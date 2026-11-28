@@ -103,6 +103,9 @@ class ShowOpenWithDialog extends FileOpenAction {
 /// `'pdf'`, `'html'`, `'comic'`, `'epub'`, `'document'`, `'markdown'`,
 /// `'installer'`, `'archive'`,
 /// `'external'`, or `'package:<name>'`).
+/// [htmlViewerAvailable] and [epubReaderAvailable] say whether this platform has those two viewers (they are
+/// Android platform views; callers pass `PlatformFeatures.htmlViewer` / `.epubReader`). Without one, HTML opens in
+/// the editor and an EPUB asks "open with"; a saved preference for the missing viewer is ignored the same way.
 /// [needsSystemAppForLocal] and [isSupportedMedia] are pre-computed by the
 /// caller (the former depends on `widget.container.isLocalStorage`, the
 /// latter on `MediaViewerConstants`) since neither belongs in a function
@@ -118,15 +121,17 @@ FileOpenAction decideFileOpenAction({
   required String? extensionPreference,
   required bool needsSystemAppForLocal,
   required bool isSupportedMedia,
+  bool htmlViewerAvailable = true,
+  bool epubReaderAvailable = true,
 }) {
   if (needsSystemAppForLocal) return const OpenWithSystemApp();
   final pref = extensionPreference;
   if (pref == 'editor' || pref == 'markdown') return const OpenInEditor();
   if (pref == 'media') return const OpenInMediaViewer();
   if (pref == 'pdf') return const OpenInPdfViewer();
-  if (pref == 'html') return const OpenInHtmlViewer();
+  if (pref == 'html' && htmlViewerAvailable) return const OpenInHtmlViewer();
   if (pref == 'comic') return const OpenInComicReader();
-  if (pref == 'epub') return const OpenInEpubReader();
+  if (pref == 'epub' && epubReaderAvailable) return const OpenInEpubReader();
   // Only meaningful for .apk (the chooser is the only thing that saves them);
   // anything else with one of these values -- a hand-edited settings file --
   // falls through to the normal extension fallback instead of being
@@ -139,9 +144,14 @@ FileOpenAction decideFileOpenAction({
   if (pref == 'external') return const OpenWithSystemApp();
   if (isSupportedMedia) return const OpenInMediaViewer();
   if (ext == 'pdf') return const OpenInPdfViewer();
-  if (ext == 'epub') return const OpenInEpubReader();
+  if (ext == 'epub') {
+    return epubReaderAvailable ? const OpenInEpubReader() : const ShowOpenWithDialog();
+  }
   if (kComicExtensions.contains(ext)) return const OpenInComicReader();
-  if (ext == 'html' || ext == 'htm') return const OpenInHtmlViewer();
+  if (ext == 'html' || ext == 'htm') {
+    // No in-app HTML viewer on this platform: show the markup in the text editor (nothing is rendered or run).
+    return htmlViewerAvailable ? const OpenInHtmlViewer() : const OpenInEditor();
+  }
   if (ext == 'txt' || ext == 'md' || ext == 'markdown') {
     return const OpenInEditor();
   }

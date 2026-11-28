@@ -250,6 +250,8 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
       extensionPreference: pref,
       needsSystemAppForLocal: needsSystemAppForLocal,
       isSupportedMedia: _isSupportedMedia(openName),
+      htmlViewerAvailable: PlatformFeatures.htmlViewer,
+      epubReaderAvailable: PlatformFeatures.epubReader,
     );
     switch (action) {
       case OpenInEditor():

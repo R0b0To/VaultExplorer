@@ -64,6 +64,8 @@ extension _CategoryActions on _CategoryContentViewState {
       needsSystemAppForLocal:
           container.isLocalStorage && (ext == 'html' || ext == 'htm'),
       isSupportedMedia: false,
+      htmlViewerAvailable: PlatformFeatures.htmlViewer,
+      epubReaderAvailable: PlatformFeatures.epubReader,
     );
     switch (action) {
       case OpenInEditor():

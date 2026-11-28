@@ -272,4 +272,62 @@ void main() {
       expect(decide('epub', local: true), isA<OpenWithSystemApp>());
     });
   });
+
+  group('decideFileOpenAction — a platform without the HTML viewer or the EPUB reader', () {
+    FileOpenAction decide(
+      String ext, {
+      String? pref,
+      bool html = false,
+      bool epub = false,
+      bool local = false,
+    }) => decideFileOpenAction(
+      ext: ext,
+      extensionPreference: pref,
+      needsSystemAppForLocal: local,
+      isSupportedMedia: false,
+      htmlViewerAvailable: html,
+      epubReaderAvailable: epub,
+    );
+
+    test('with both available (the Android default) nothing changes', () {
+      expect(decide('html', html: true, epub: true), isA<OpenInHtmlViewer>());
+      expect(decide('htm', html: true, epub: true), isA<OpenInHtmlViewer>());
+      expect(decide('epub', html: true, epub: true), isA<OpenInEpubReader>());
+      expect(decide('x', pref: 'html', html: true, epub: true), isA<OpenInHtmlViewer>());
+      expect(decide('x', pref: 'epub', html: true, epub: true), isA<OpenInEpubReader>());
+      expect(
+        decideFileOpenAction(
+          ext: 'html',
+          extensionPreference: null,
+          needsSystemAppForLocal: false,
+          isSupportedMedia: false,
+        ),
+        isA<OpenInHtmlViewer>(),
+        reason: 'the flags default to true, so existing callers are unchanged',
+      );
+    });
+
+    test('HTML opens in the text editor', () {
+      expect(decide('html'), isA<OpenInEditor>());
+      expect(decide('htm'), isA<OpenInEditor>());
+    });
+
+    test('an EPUB asks how to open it', () {
+      expect(decide('epub'), isA<ShowOpenWithDialog>());
+    });
+
+    test('a saved preference for the missing viewer is ignored, not followed into a crash', () {
+      expect(decide('html', pref: 'html'), isA<OpenInEditor>());
+      expect(decide('epub', pref: 'epub'), isA<ShowOpenWithDialog>());
+      expect(decide('xhtml', pref: 'html'), isA<ShowOpenWithDialog>());
+    });
+
+    test('preferences and types that do not need the missing viewers are untouched', () {
+      expect(decide('html', pref: 'editor'), isA<OpenInEditor>());
+      expect(decide('epub', pref: 'external'), isA<OpenWithSystemApp>());
+      expect(decide('cbz'), isA<OpenInComicReader>());
+      expect(decide('pdf'), isA<OpenInPdfViewer>());
+      expect(decide('html', local: true), isA<OpenWithSystemApp>());
+    });
+  });
 }

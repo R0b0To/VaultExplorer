@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -406,13 +407,14 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
         return;
       }
       if ((extension == 'html' || extension == 'htm') &&
-          !container.isLocalStorage) {
+          !container.isLocalStorage &&
+          PlatformFeatures.htmlViewer) {
         await _pushItemViewer(
           HtmlViewerScreen(container: container, filePath: node.path),
         );
         return;
       }
-      if (extension == 'epub' ||
+      if ((extension == 'epub' && PlatformFeatures.epubReader) ||
           const {'cbz', 'cbr', 'cb7', 'cbt'}.contains(extension)) {
         await _openBookItem(container, node, extension == 'epub');
         return;

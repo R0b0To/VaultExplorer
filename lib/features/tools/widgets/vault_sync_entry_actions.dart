@@ -6,6 +6,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/features/browser/file_open_dispatch.dart';
@@ -64,6 +65,8 @@ Future<void> openVaultSyncFile(
     extensionPreference: null,
     needsSystemAppForLocal: false,
     isSupportedMedia: MediaViewerConstants.isSupported(name),
+    htmlViewerAvailable: PlatformFeatures.htmlViewer,
+    epubReaderAvailable: PlatformFeatures.epubReader,
   );
   if (action is OpenInMediaViewer) {
     viewer = MediaViewerScreen(

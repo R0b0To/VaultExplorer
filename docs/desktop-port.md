@@ -589,6 +589,13 @@ failure).
 - Windows: the engine was validated under Wine on v1.39 (see "Windows" above; re-run it after the rebase); the
   Flutter app on Windows is untested.
 - macOS / iOS: not started.
+- Android-only viewers and channels on desktop (`PlatformFeatures`, `lib/core/utils/platform_features.dart`): the HTML viewer and
+  the EPUB reader are Android WebView platform views, which do not exist on desktop, so `PlatformFeatures.htmlViewer` /
+  `.epubReader` are false there and `decideFileOpenAction` (`file_open_dispatch.dart`) routes around them: HTML opens in
+  the text editor, an EPUB asks "open with", and a saved preference for the missing viewer is ignored. The text editor's
+  non-UTF-8 charsets (UTF-16 files are detected from their byte-order mark) go through an Android-only channel; on desktop
+  `editor_text_codecs.dart` converts UTF-16LE/BE, ISO-8859-1 and US-ASCII in Dart and the encoding picker offers those.
+  Still open: the PDF viewer, the comic reader and the real desktop HTML / EPUB viewers (Phase 6).
 
 ## Raw drives (BitLocker, VeraCrypt, LUKS disks and partitions)
 

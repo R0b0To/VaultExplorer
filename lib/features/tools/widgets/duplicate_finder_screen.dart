@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
@@ -136,7 +137,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
       return;
     }
 
-  if (ext == 'html' || ext == 'htm') {
+  if ((ext == 'html' || ext == 'htm') && PlatformFeatures.htmlViewer) {
       Navigator.push(
         context,
         MaterialPageRoute(

@@ -123,4 +123,14 @@ abstract final class PlatformFeatures {
 
   /// Microphone voice recorder.
   static bool get audioRecorder => isAndroid;
+
+  // ── Viewers ───────────────────────────────────────────────────────────────
+
+  /// The in-app HTML viewer. It is an Android WebView platform view (`AndroidView`), which does not exist on
+  /// desktop; there an HTML file opens in the text editor instead (Phase 6, "HTML", gives it a desktop viewer).
+  static bool get htmlViewer => isAndroid;
+
+  /// The in-app EPUB reader, the same kind of Android WebView platform view as [htmlViewer]; on desktop an EPUB goes
+  /// through the "Open with" choice (Phase 6, "comic and EPUB", gives it a desktop reader).
+  static bool get epubReader => isAndroid;
 }

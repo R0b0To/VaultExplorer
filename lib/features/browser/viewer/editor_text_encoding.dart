@@ -1,6 +1,8 @@
 import 'dart:convert' as convert;
 
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/features/browser/viewer/editor_text_codecs.dart';
 
 const _textEncodingChannel = MethodChannel(
   'com.aeidolon.vaultexplorer/text_encoding',
@@ -36,6 +38,11 @@ class EditorTextEncoding {
   );
 
   static Future<List<EditorTextEncoding>> available() async {
+    // The desktop builds have no charset channel (it is `TextEncodingChannel.kt`): they offer what
+    // editor_text_codecs.dart converts in Dart.
+    if (PlatformFeatures.isDesktop) {
+      return [for (final name in kDartTextCharsets) EditorTextEncoding(name, name)];
+    }
     final charsets = await _textEncodingChannel.invokeListMethod<Object?>(
       'availableCharsets',
     );
@@ -67,6 +74,10 @@ class EditorTextEncoding {
     // Most editor files are UTF-8. Decode these in Dart to avoid copying the
     // entire file through a platform-channel message and a native String.
     if (_isUtf8) return convert.utf8.decode(payload, allowMalformed: true);
+    if (PlatformFeatures.isDesktop) {
+      _requireDartCharset();
+      return decodeDartText(name, payload);
+    }
     return _textEncodingChannel
         .invokeMethod<String>('decode', {'charset': name, 'bytes': payload})
         .then((text) => text!);
@@ -83,12 +94,27 @@ class EditorTextEncoding {
       return bytes;
     }
 
-    final bytes = await _textEncodingChannel.invokeMethod<Uint8List>('encode', {
-      'charset': name,
-      'text': text,
-    });
+    final Uint8List? bytes;
+    if (PlatformFeatures.isDesktop) {
+      _requireDartCharset();
+      bytes = encodeDartText(name, text);
+    } else {
+      bytes = await _textEncodingChannel.invokeMethod<Uint8List>('encode', {
+        'charset': name,
+        'text': text,
+      });
+    }
     if (bytes == null || _bom.isEmpty) return bytes ?? Uint8List(0);
     return Uint8List.fromList([..._bom, ...bytes]);
+  }
+
+  /// A charset only the Android channel can convert (a saved choice, say) is a clear error on desktop, not a missing plugin.
+  void _requireDartCharset() {
+    if (isDartTextCharset(name)) return;
+    throw PlatformException(
+      code: 'UNSUPPORTED_CHARSET',
+      message: 'This build cannot convert $name. Supported: ${kDartTextCharsets.join(', ')}.',
+    );
   }
 
   bool get _isUtf8 =>

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
@@ -58,7 +59,7 @@ Future<void> showMetadataEditMenu(
     return;
   }
   final l10n = context.l10n;
-  final choice = await showModalBottomSheet<_MenuChoice>(
+  final choice = await showAdaptiveSheet<_MenuChoice>(
     context: context,
     showDragHandle: true,
     builder: (sheetContext) => SafeArea(

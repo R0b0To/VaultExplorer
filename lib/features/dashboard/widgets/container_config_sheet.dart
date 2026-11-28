@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/widgets/layout/adaptive_route_frame.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -226,7 +227,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
   }
 
   Future<void> _setupPattern() async {
-    final hash = await showModalBottomSheet<String>(
+    final hash = await showAdaptiveSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (_) => const PatternSetupSheet(),
@@ -239,7 +240,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
   }
 
   Future<void> _setupPin() async {
-    final hash = await showModalBottomSheet<String>(
+    final hash = await showAdaptiveSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (_) => const PinSetupSheet(),
@@ -338,7 +339,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
             .unlockSettings();
         return;
       }
-      final hash = await showModalBottomSheet<String>(
+      final hash = await showAdaptiveSheet<String>(
         context: context,
         isScrollControlled: true,
         builder: (context) =>
@@ -368,7 +369,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
             .unlockSettings();
         return;
       }
-      final hash = await showModalBottomSheet<String>(
+      final hash = await showAdaptiveSheet<String>(
         context: context,
         isScrollControlled: true,
         builder: (context) => _PinVerifySheet(storedHash: state.pinHash!),

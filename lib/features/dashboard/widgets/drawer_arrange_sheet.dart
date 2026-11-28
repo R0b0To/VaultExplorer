@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
@@ -15,7 +16,7 @@ Future<void> showDrawerArrangeSheet(
   BuildContext context, {
   bool includeVaults = true,
 }) {
-  return showModalBottomSheet<void>(
+  return showAdaptiveSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
@@ -17,7 +18,7 @@ class FileOperationsSheet extends ConsumerWidget {
 
   static void show(BuildContext context) {
     isOpenNotifier.value = true;
-    showModalBottomSheet(
+    showAdaptiveSheet(
       context: context,
       isScrollControlled: true,
       builder: (_) => const FileOperationsSheet(),
@@ -30,8 +31,7 @@ class FileOperationsSheet extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final svc = ref.read(fileOperationServiceProvider);
 
-    return DraggableScrollableSheet(
-      expand: false,
+    return AdaptiveDraggableSheet(
       initialChildSize: 0.5,
       minChildSize: 0.25,
       maxChildSize: 0.92,

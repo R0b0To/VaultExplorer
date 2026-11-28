@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
@@ -20,7 +21,7 @@ import 'package:vaultexplorer/features/tools/widgets/vault_sync_screen.dart';
 /// from the toolbar the generator is a standalone helper, the result is
 /// copied from the sheet itself.
 Future<void> showQuickPasswordGenerator(BuildContext context) {
-  return showModalBottomSheet<String>(
+  return showAdaptiveSheet<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 
@@ -15,7 +16,7 @@ Future<int?> showDurationPickerDialog(
   int minMinutes = 1,
   int maxMinutes = 1440, // 24 hours
 }) {
-  return showModalBottomSheet<int>(
+  return showAdaptiveSheet<int>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

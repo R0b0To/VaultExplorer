@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 
 import 'gallery_facets.dart';
@@ -22,13 +23,12 @@ Future<void> showGalleryFilterSheet(
   required List<GalleryFilterSubject> Function() subjects,
   required int Function() visibleCount,
 }) {
-  return showModalBottomSheet<void>(
+  return showAdaptiveSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (context) => DraggableScrollableSheet(
-      expand: false,
+    builder: (context) => AdaptiveDraggableSheet(
       initialChildSize: 0.8,
       minChildSize: 0.4,
       maxChildSize: 0.95,

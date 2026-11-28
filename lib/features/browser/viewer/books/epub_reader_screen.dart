@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -467,7 +468,7 @@ class _EpubReaderScreenState extends ConsumerState<EpubReaderScreen> {
                 level: 0,
               ),
           ];
-    final picked = await showModalBottomSheet<_BookLocation>(
+    final picked = await showAdaptiveSheet<_BookLocation>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -626,7 +627,7 @@ class _EpubReaderScreenState extends ConsumerState<EpubReaderScreen> {
   /// Reader settings, built from the same pieces as the app's settings
   /// screens (section headers, grouped cards, option pickers, slider tiles)
   /// so it follows the active theme instead of carrying its own palette.
-  Future<void> _showAppearance() => showModalBottomSheet<void>(
+  Future<void> _showAppearance() => showAdaptiveSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -635,6 +636,9 @@ class _EpubReaderScreenState extends ConsumerState<EpubReaderScreen> {
     barrierColor: Colors.transparent,
     backgroundColor: Colors.transparent,
     elevation: 0,
+    // On desktop the panel is a dialog anchored to the bottom edge, so the
+    // book stays visible above it like it does above the sheet.
+    dialogAlignment: Alignment.bottomCenter,
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setSheetState) {
         final l10n = context.l10n;

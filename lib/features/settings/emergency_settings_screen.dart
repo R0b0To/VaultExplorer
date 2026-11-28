@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_panic_api.dart';
 import 'package:vaultexplorer/data/services/password_hasher.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -219,7 +220,7 @@ class _EmergencySettingsScreenState
 
   Future<void> _setupDuressPin() async {
     final masterPinHash = ref.read(appSettingsControllerProvider).settings.masterPinHash;
-    final hash = await showModalBottomSheet<String>(
+    final hash = await showAdaptiveSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (_) => PinSetupSheet(
@@ -254,7 +255,7 @@ class _EmergencySettingsScreenState
 
   Future<void> _setupDuressPattern() async {
     final masterPatternHash = ref.read(appSettingsControllerProvider).settings.masterPatternHash;
-    final hash = await showModalBottomSheet<String>(
+    final hash = await showAdaptiveSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (_) => PatternSetupSheet(

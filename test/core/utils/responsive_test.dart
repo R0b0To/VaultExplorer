@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/layout/adaptive_page_route.dart';
 import 'package:vaultexplorer/core/widgets/layout/adaptive_route_frame.dart';
@@ -434,6 +435,9 @@ void main() {
     testWidgets('showAdaptiveSheet: bottom sheet below, dialog on large', (
       tester,
     ) async {
+      // A desktop OS always gets the dialog; this test is about the window.
+      PlatformFeatures.debugIsDesktopOverride = false;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
       Future<void> open(Size window) async {
         await useWindow(tester, window);
         await tester.pumpWidget(
@@ -469,6 +473,88 @@ void main() {
       expect(find.text('sheet body'), findsOneWidget);
       expect(find.byType(Dialog), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);
+    });
+
+    testWidgets('showAdaptiveSheet: a desktop OS gets a dialog even in a small '
+        'window, and the content sees the dialog size', (tester) async {
+      PlatformFeatures.debugIsDesktopOverride = true;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+      await useWindow(tester, const Size(500, 700));
+
+      Size? seen;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showAdaptiveSheet<void>(
+                  context: context,
+                  builder: (sheetContext) {
+                    seen = MediaQuery.sizeOf(sheetContext);
+                    return const SizedBox(
+                      height: 120,
+                      child: Center(child: Text('sheet body')),
+                    );
+                  },
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      // The content is told the dialog's size, not the window's.
+      expect(seen!.width, lessThanOrEqualTo(452));
+      expect(seen!.height, lessThanOrEqualTo(652));
+    });
+
+    testWidgets('AdaptiveDraggableSheet: draggable on a phone, a fixed panel '
+        'in a dialog', (tester) async {
+      Future<void> open(Size window, {required bool desktop}) async {
+        PlatformFeatures.debugIsDesktopOverride = desktop;
+        await useWindow(tester, window);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showAdaptiveSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => AdaptiveDraggableSheet(
+                      initialChildSize: 0.6,
+                      builder: (context, scrollController) => ListView(
+                        controller: scrollController,
+                        children: const [Text('first row')],
+                      ),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+      }
+
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+
+      await open(const Size(411, 891), desktop: false);
+      expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+      expect(find.text('first row'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await open(const Size(1280, 800), desktop: true);
+      expect(find.byType(DraggableScrollableSheet), findsNothing);
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.text('first row'), findsOneWidget);
     });
   });
 }

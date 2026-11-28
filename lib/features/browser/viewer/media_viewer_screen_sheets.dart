@@ -13,7 +13,7 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
       _playlistController.currentFile,
     );
 
-    showModalBottomSheet(
+    showAdaptiveSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -166,7 +166,7 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
         .mediaViewerToolbarConfig
         .equalizer;
 
-    showModalBottomSheet<void>(
+    showAdaptiveSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -174,6 +174,7 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
       // them for the same gesture. Tap outside / back still closes it.
       enableDrag: false,
       constraints: const BoxConstraints(maxWidth: 640),
+      dialogMaxWidth: 640,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.sheet),
@@ -199,7 +200,7 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
 
   void _showPlaylistOptionsMenu() {
     _menuOpened();
-    showModalBottomSheet(
+    showAdaptiveSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -645,7 +646,7 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
       toolbarSettings.config.mediaViewerToolbarConfig,
     );
 
-    showModalBottomSheet(
+    showAdaptiveSheet(
       context: context,
       isScrollControlled: true,
       builder: (context) {
@@ -781,12 +782,13 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
             ),
       ).whenComplete(onClosed);
     } else {
-      showModalBottomSheet<void>(
+      showAdaptiveSheet<void>(
         context: context,
         barrierColor: Colors.transparent,
         showDragHandle: true,
         isScrollControlled: true,
         constraints: BoxConstraints(maxHeight: size.height * 0.38),
+        dialogAlignment: Alignment.bottomCenter,
         builder: (context) => sheet,
       ).whenComplete(onClosed);
     }

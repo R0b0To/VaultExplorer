@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/entropy_pool.dart';
@@ -129,7 +130,7 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
   }
 
   Future<void> _openPasswordGenerator({bool isHidden = false}) async {
-    final password = await showModalBottomSheet<String>(
+    final password = await showAdaptiveSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,

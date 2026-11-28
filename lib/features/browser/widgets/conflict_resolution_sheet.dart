@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/data/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -58,7 +59,7 @@ class ConflictResolutionSheet extends StatefulWidget {
     String? cancelLabel,
     bool caseSensitive = false,
   }) {
-    return showModalBottomSheet<ConflictPlan>(
+    return showAdaptiveSheet<ConflictPlan>(
       context: context,
       isScrollControlled: true,
       isDismissible: false,
@@ -127,9 +128,8 @@ class _ConflictResolutionSheetState extends State<ConflictResolutionSheet> {
       maxChildSize = 0.9;
     }
 
-    return DraggableScrollableSheet(
+    return AdaptiveDraggableSheet(
       key: ValueKey(isLandscape),
-      expand: false,
       initialChildSize: initialChildSize,
       minChildSize: minChildSize,
       maxChildSize: maxChildSize,

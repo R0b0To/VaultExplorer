@@ -1420,7 +1420,7 @@ Future<void> _showImageEditorColorPicker(
   required ValueChanged<Color> onChanged,
   ValueChanged<bool>? onInteraction,
 }) async {
-  await showModalBottomSheet<void>(
+  await showAdaptiveSheet<void>(
     context: context,
     backgroundColor: const Color(0xFF202020),
     isScrollControlled: true,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
@@ -31,7 +32,7 @@ Future<ScopeSheetResult?> showGalleryScopeSheet(
   bool showHidden = false,
   bool Function(String dirPath)? skipDirectory,
 }) {
-  return showModalBottomSheet<ScopeSheetResult>(
+  return showAdaptiveSheet<ScopeSheetResult>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
@@ -152,7 +153,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     if (writable.isEmpty) return;
 
     MountedContainer? target = writable.length == 1 ? writable.first : null;
-    target ??= await showModalBottomSheet<MountedContainer>(
+    target ??= await showAdaptiveSheet<MountedContainer>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
@@ -180,7 +181,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     );
     if (target == null || !context.mounted) return;
 
-  final choice = await showModalBottomSheet<String>(
+  final choice = await showAdaptiveSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(

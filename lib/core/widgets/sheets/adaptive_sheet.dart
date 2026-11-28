@@ -1,20 +1,46 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 
+/// Whether sheets opened from [context] show as centered dialogs.
+///
+/// Always on a desktop OS, whatever the window size (a bottom sheet is a touch
+/// idiom, and in a small desktop window it still reads as a phone screen), and
+/// on any other window large enough for the docked sidebar (tablet landscape,
+/// unfolded foldable).
+bool prefersSheetDialog(BuildContext context) =>
+    PlatformFeatures.isDesktop || context.prefersDialogs;
+
 /// Shows [builder]'s content as a bottom sheet on a phone or small tablet and
-/// as a centered modal dialog on a large window (tablet landscape, desktop).
+/// as a centered modal dialog on a desktop or large window.
 ///
-/// A drop-in for `showModalBottomSheet` for sheets whose content sizes itself
-/// to its contents (a column of options, a short form). The sheet-only
-/// options ([showDragHandle], [shape], [enableDrag], [constraints],
-/// [isScrollControlled], [useSafeArea]) apply to the bottom sheet only; the
-/// dialog draws its own rounded surface and is dismissed with Escape or by
-/// tapping outside, as long as [isDismissible] allows it. Leaving
-/// [showDragHandle] null keeps the app theme's choice for the bottom sheet.
+/// A drop-in for `showModalBottomSheet`. The sheet-only options
+/// ([showDragHandle], [enableDrag], [isScrollControlled], [useSafeArea]) apply
+/// to the bottom sheet only; the dialog draws its own rounded surface, is
+/// dismissed with Escape or by tapping outside as long as [isDismissible]
+/// allows it, and takes [dialogMaxWidth] as its width limit.
 ///
-/// Do not use it for a sheet whose content needs the sheet's own height, such
-/// as one built on `DraggableScrollableSheet`: keep those on
-/// `showModalBottomSheet`.
+/// In the dialog, the content sees the dialog's own size as the window size
+/// (`MediaQuery.size`, zero safe-area padding). Sheets that choose a
+/// portrait/landscape or compact/wide layout from the media query (the PIN and
+/// pattern pads, the reader settings) therefore lay out for the 560 px dialog
+/// they are in, not for the whole desktop window behind it.
+///
+/// [constraints] caps the dialog too: its `maxWidth` lowers [dialogMaxWidth]
+/// and its `maxHeight` lowers the dialog's height limit.
+///
+/// [dialogAlignment] places the dialog. Leave it centered for ordinary
+/// sheets; a panel that should stay clear of the content behind it (a reader's
+/// settings over the book, with a transparent [barrierColor]) can anchor to
+/// `Alignment.bottomCenter`, where it sits flush with the bottom edge like the
+/// sheet it replaces. A transparent [backgroundColor] gives a dialog with no
+/// surface of its own, for content that draws its own.
+///
+/// For a sheet built on `DraggableScrollableSheet`, put
+/// [AdaptiveDraggableSheet] in the builder instead: the dialog has no drag
+/// extent to resize.
 Future<T?> showAdaptiveSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -23,12 +49,16 @@ Future<T?> showAdaptiveSheet<T>({
   bool? showDragHandle,
   bool enableDrag = true,
   bool isDismissible = true,
+  bool useRootNavigator = false,
   Color? backgroundColor,
+  Color? barrierColor,
+  double? elevation,
   ShapeBorder? shape,
   BoxConstraints? constraints,
   double dialogMaxWidth = 560,
+  AlignmentGeometry dialogAlignment = Alignment.center,
 }) {
-  if (!context.prefersDialogs) {
+  if (!prefersSheetDialog(context)) {
     return showModalBottomSheet<T>(
       context: context,
       builder: builder,
@@ -37,36 +67,133 @@ Future<T?> showAdaptiveSheet<T>({
       showDragHandle: showDragHandle,
       enableDrag: enableDrag,
       isDismissible: isDismissible,
+      useRootNavigator: useRootNavigator,
       backgroundColor: backgroundColor,
+      barrierColor: barrierColor,
+      elevation: elevation,
       shape: shape,
       constraints: constraints,
     );
   }
 
   final theme = Theme.of(context);
+  final transparent = backgroundColor == Colors.transparent;
   final surface =
       backgroundColor ??
       theme.bottomSheetTheme.modalBackgroundColor ??
       theme.bottomSheetTheme.backgroundColor ??
       theme.colorScheme.surfaceContainerLow;
   final windowHeight = MediaQuery.sizeOf(context).height;
+  final maxWidth = math.min(
+    dialogMaxWidth,
+    constraints?.maxWidth ?? double.infinity,
+  );
+  final maxHeight = math.min(
+    math.max(240.0, windowHeight - 48),
+    constraints?.maxHeight ?? double.infinity,
+  );
+  final anchoredBottom = dialogAlignment == Alignment.bottomCenter;
 
   return showDialog<T>(
     context: context,
     barrierDismissible: isDismissible,
+    barrierColor: barrierColor ?? Colors.black54,
+    useRootNavigator: useRootNavigator,
     builder: (dialogContext) => Dialog(
       backgroundColor: surface,
       surfaceTintColor: Colors.transparent,
-      clipBehavior: Clip.antiAlias,
-      insetPadding: const EdgeInsets.all(24),
+      elevation: transparent ? 0.0 : elevation,
+      shadowColor: transparent ? Colors.transparent : null,
+      clipBehavior: transparent ? Clip.none : Clip.antiAlias,
+      alignment: dialogAlignment,
+      insetPadding: EdgeInsets.fromLTRB(24, 24, 24, anchoredBottom ? 0 : 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: dialogMaxWidth,
-          maxHeight: windowHeight - 48,
+        constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                size: Size(box.maxWidth, box.maxHeight),
+                padding: EdgeInsets.zero,
+                viewPadding: EdgeInsets.zero,
+              ),
+              child: Builder(builder: builder),
+            );
+          },
         ),
-        child: builder(dialogContext),
       ),
     ),
   );
+}
+
+/// A drop-in for `DraggableScrollableSheet(expand: false, ...)` inside a
+/// [showAdaptiveSheet] builder.
+///
+/// On a phone it is the draggable sheet, unchanged. Where [showAdaptiveSheet]
+/// opens a dialog there is nothing to drag, so the content gets a fixed-height
+/// panel instead: [initialChildSize] of the dialog's available height, between
+/// 360 px and [dialogMaxHeight], with an ordinary scroll controller for the
+/// content's list.
+class AdaptiveDraggableSheet extends StatefulWidget {
+  const AdaptiveDraggableSheet({
+    super.key,
+    required this.builder,
+    this.initialChildSize = 0.5,
+    this.minChildSize = 0.25,
+    this.maxChildSize = 1.0,
+    this.dialogMaxHeight = 720,
+  });
+
+  final ScrollableWidgetBuilder builder;
+  final double initialChildSize;
+  final double minChildSize;
+  final double maxChildSize;
+
+  /// Tallest the panel grows in a dialog.
+  final double dialogMaxHeight;
+
+  @override
+  State<AdaptiveDraggableSheet> createState() => _AdaptiveDraggableSheetState();
+}
+
+class _AdaptiveDraggableSheetState extends State<AdaptiveDraggableSheet> {
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!prefersSheetDialog(context)) {
+      return DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: widget.initialChildSize,
+        minChildSize: widget.minChildSize,
+        maxChildSize: widget.maxChildSize,
+        builder: widget.builder,
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final available = box.maxHeight.isFinite
+            ? box.maxHeight
+            : MediaQuery.sizeOf(context).height;
+        final wanted = math.min(
+          widget.dialogMaxHeight,
+          available * widget.initialChildSize,
+        );
+        final height = math.min(available, math.max(360.0, wanted));
+        return SizedBox(
+          height: height,
+          child: widget.builder(context, _controller),
+        );
+      },
+    );
+  }
 }

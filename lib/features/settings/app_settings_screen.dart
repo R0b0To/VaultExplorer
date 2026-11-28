@@ -1216,7 +1216,7 @@ class _SecuritySettingsScreenState
       case MasterUnlockMethod.pattern:
         final hash = state.settings.masterPatternHash;
         if (hash == null || !mounted) return true;
-        final result = await showModalBottomSheet<String>(
+        final result = await showAdaptiveSheet<String>(
           context: context,
           isScrollControlled: true,
           builder: (_) => PatternVerifySheet(storedHash: hash),
@@ -1225,7 +1225,7 @@ class _SecuritySettingsScreenState
       case MasterUnlockMethod.pin:
         final hash = state.settings.masterPinHash;
         if (hash == null || !mounted) return true;
-        final result = await showModalBottomSheet<String>(
+        final result = await showAdaptiveSheet<String>(
           context: context,
           isScrollControlled: true,
           builder: (_) => PinVerifySheet(storedHash: hash),
@@ -1241,7 +1241,7 @@ class _SecuritySettingsScreenState
         .read(duressSettingsServiceProvider)
         .getPatternHash();
     if (!mounted) return false;
-    final hash = await showModalBottomSheet<String>(
+    final hash = await showAdaptiveSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (_) => PatternSetupSheet(
@@ -1262,7 +1262,7 @@ class _SecuritySettingsScreenState
         .read(duressSettingsServiceProvider)
         .getPinHash();
     if (!mounted) return false;
-    final hash = await showModalBottomSheet<String>(
+    final hash = await showAdaptiveSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (_) => PinSetupSheet(

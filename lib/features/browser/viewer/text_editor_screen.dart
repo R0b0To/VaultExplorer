@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/filesystem_type.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
@@ -2080,7 +2081,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
 
   void _showDrawerItemContextMenu(RawEntry entry, String fullPath) {
     final cs = Theme.of(context).colorScheme;
-    showModalBottomSheet(
+    showAdaptiveSheet(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(

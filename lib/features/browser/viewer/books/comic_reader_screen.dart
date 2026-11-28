@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -633,7 +634,7 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
     unawaited(_saveState());
   }
 
-  Future<void> _showReaderSettings() => showModalBottomSheet<void>(
+  Future<void> _showReaderSettings() => showAdaptiveSheet<void>(
     context: context,
     showDragHandle: true,
     builder: (sheetContext) => StatefulBuilder(
@@ -752,7 +753,7 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
   }
 
   Future<void> _showBookmarks() async {
-    final picked = await showModalBottomSheet<int>(
+    final picked = await showAdaptiveSheet<int>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(

@@ -3,6 +3,8 @@ package com.aeidolon.vaultexplorer.usb
 import android.hardware.usb.*
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.ConcurrentHashMap
+import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.VeLog
 
 sealed class UsbOpenResult {
@@ -10,17 +12,46 @@ sealed class UsbOpenResult {
     data class Failure(val code: String, val message: String) : UsbOpenResult()
 }
 
+internal enum class UsbTransportMode { BOT, UASP }
+
+internal fun chooseInitialProtocol(
+    hasBot: Boolean,
+    hasUasp: Boolean,
+    kernelDriver: String?,
+    cachedPreference: UsbTransportMode?,
+): UsbTransportMode = when {
+    !hasBot && hasUasp -> UsbTransportMode.UASP
+    hasBot && !hasUasp -> UsbTransportMode.BOT
+    kernelDriver == "uas" -> UsbTransportMode.UASP
+    kernelDriver == "usb-storage" -> UsbTransportMode.BOT
+    cachedPreference != null -> cachedPreference
+    else -> UsbTransportMode.BOT
+}
+
 /**
- * Minimal USB Mass Storage (Bulk-Only Transport) client.
+ * Minimal USB Mass Storage client supporting both Bulk-Only Transport (BOT, protocol 0x50)
+ * and USB Attached SCSI Protocol (UASP, protocol 0x62 via usbfs).
  * Talks SCSI READ(10)/WRITE(10) (or READ(16)/WRITE(16) for drives >2TB),
  * READ CAPACITY, and SYNCHRONIZE CACHE directly to a USB device.
  */
 class UsbMassStorageDevice private constructor(
     private val connection: UsbDeviceConnection,
-    private val intf: UsbInterface,
-    private val epIn: UsbEndpoint,
-    private val epOut: UsbEndpoint,
+    private val botIntf: UsbInterface?,
+    private val uaspIntf: UsbInterface?,
+    private val epIn: UsbEndpoint?,
+    private val epOut: UsbEndpoint?,
+    private val uaspEndpoints: UaspEndpoints?,
+    private val kernelDriver: String?,
+    private val deviceKey: String,
 ) {
+    private var mode: UsbTransportMode = UsbTransportMode.BOT
+    private var activeIntf: UsbInterface = botIntf ?: uaspIntf!!
+    private var uaspHandle: Long = 0L
+    private var uaspStreamsAllocated: Int = 0
+    private var uaspTagCounter: Int = 0
+    private val uaspStatusBuf = ByteArray(256)
+    private val uaspMetaOut = IntArray(4)
+
     var sectorSize: Int = 512; private set
     var sectorCount: Long = 0; private set
 
@@ -40,19 +71,25 @@ class UsbMassStorageDevice private constructor(
     private var discoveryDeadlineNs = Long.MAX_VALUE
     private fun overBudget(): Boolean = System.nanoTime() > discoveryDeadlineNs
 
-    // How long one command may wait for the device to *answer* (IN data / CSW) before we give up on it
-    // and reset. Normal I/O keeps the old single 5 s timeout; capacity discovery is far more patient
-    // because a bridge that is spinning up a large HDD can sit on the very first command for 10+ s.
+    // How long one command may wait for the device to *answer* (IN data / CSW / Status IU) before we
+    // give up on it and reset. Normal I/O keeps the single 5 s timeout; capacity discovery is far more
+    // patient because a bridge that is spinning up a large HDD can sit on the very first command for 10+ s.
     private var inPatienceMs: Long = TIMEOUT_MS.toLong()
     private var lastTimedOut = false      // did the most recent command end in a timeout (vs a quick STALL/error)?
     private var sawInTraffic = false      // has *anything* come back on the IN pipe in this discovery round?
     private var silentDevice = false      // INQUIRY and TEST UNIT READY both got no answer at all
 
     private val ioLock = Any()
-   // 128 KB per command is the proven maximum size for stable USB BOT transfers; re-derived from the
+    // 128 KB per command is the proven maximum size for stable USB transfers; re-derived from the
     // real sector size once it is known (256 sectors @ 512 B, 32 @ 4 KiB).
     private var maxSectorsPerCommand: Int = INITIAL_MAX_SECTORS_PER_COMMAND
     private var minSectorsPerCommand: Int = MIN_SECTORS_PER_COMMAND
+
+    private data class MassStorageCandidate(
+        val interfaceId: Int,
+        val botIntf: UsbInterface?,
+        val uaspIntf: UsbInterface?,
+    )
 
     companion object {
         private const val CBW_SIGNATURE = 0x43425355 // "USBC"
@@ -73,19 +110,63 @@ class UsbMassStorageDevice private constructor(
         private const val DISCOVERY_BUDGET_MS = 120_000L
         // Per-command patience while discovering capacity: first round, then after a reset.
         private const val FIRST_ROUND_PATIENCE_MS = 20_000L
+        private const val DUAL_BOT_PROBE_PATIENCE_MS = 5_000L
         private const val RESET_ROUND_PATIENCE_MS = 15_000L
         // After a port reset the bridge re-initialises its USB side (and often the disk link).
         private const val PORT_RESET_SETTLE_MS = 1500L
-        
+        private const val MAX_UASP_STREAMS = 4
+
         // CRITICAL: Linux kernel drivers/usb/core/devio.c enforces MAX_USBFS_BUFFER_SIZE = 16384.
         // Single bulkTransfer calls larger than 16 KB fail with -EINVAL (-1) immediately.
         private const val MAX_BULK_CHUNK_BYTES = 16 * 1024
-        
+
         // 128 KB per SCSI command provides optimal throughput without endpoint stalls
         private const val INITIAL_MAX_SECTORS_PER_COMMAND = 256
         private const val MIN_SECTORS_PER_COMMAND = 16 // 8 KB floor
         private const val MAX_BYTES_PER_COMMAND = 128 * 1024
         private const val MIN_BYTES_PER_COMMAND = 8 * 1024
+
+        private val preferredProtocols = ConcurrentHashMap<String, UsbTransportMode>()
+
+        fun isSupportedDevice(device: UsbDevice): Boolean = findCandidates(device).isNotEmpty()
+
+        fun clearPreferredProtocol(deviceName: String) {
+            val prefix = "$deviceName:"
+            preferredProtocols.keys.removeIf { it.startsWith(prefix) }
+        }
+
+        private fun deviceCacheKey(device: UsbDevice): String =
+            "${device.deviceName}:${device.vendorId}:${device.productId}"
+
+        private fun findCandidates(device: UsbDevice): List<MassStorageCandidate> {
+            val byId = LinkedHashMap<Int, Pair<UsbInterface?, UsbInterface?>>()
+            for (i in 0 until device.interfaceCount) {
+                val intf = device.getInterface(i)
+                if (intf.interfaceClass != 0x08 || intf.interfaceSubclass != 0x06) continue
+                val current = byId[intf.id] ?: (null to null)
+                when (intf.interfaceProtocol) {
+                    UaspProtocol.PROTOCOL_BOT -> if (current.first == null) {
+                        byId[intf.id] = intf to current.second
+                    }
+                    UaspProtocol.PROTOCOL_UASP -> if (current.second == null) {
+                        byId[intf.id] = current.first to intf
+                    }
+                }
+            }
+            return byId.entries.map { (id, pair) -> MassStorageCandidate(id, pair.first, pair.second) }
+        }
+
+        private fun extractBotEndpoints(intf: UsbInterface?): Pair<UsbEndpoint, UsbEndpoint>? {
+            if (intf == null) return null
+            var epIn: UsbEndpoint? = null
+            var epOut: UsbEndpoint? = null
+            for (e in 0 until intf.endpointCount) {
+                val ep = intf.getEndpoint(e)
+                if (ep.type != UsbConstants.USB_ENDPOINT_XFER_BULK) continue
+                if (ep.direction == UsbConstants.USB_DIR_IN) epIn = ep else epOut = ep
+            }
+            return if (epIn != null && epOut != null) epIn to epOut else null
+        }
 
         internal fun isSupportedSectorSize(size: Int): Boolean =
             size in 512..65536 && (size and (size - 1)) == 0
@@ -107,88 +188,137 @@ class UsbMassStorageDevice private constructor(
             (openDiagnostic(usbManager, device) as? UsbOpenResult.Success)?.device
 
         fun openDiagnostic(usbManager: UsbManager, device: UsbDevice): UsbOpenResult {
-            for (i in 0 until device.interfaceCount) {
-                val intf = device.getInterface(i)
-                if (intf.interfaceClass == 0x08 &&
-                    intf.interfaceSubclass == 0x06 &&
-                    intf.interfaceProtocol == 0x50) {
-                    logDeviceIdentity(device, intf)
-                    val connection = usbManager.openDevice(device)
-                    if (connection == null) {
-                        VeLog.w(TAG) { "open: usbManager.openDevice() returned null for ${device.deviceName}" }
-                        return UsbOpenResult.Failure("USB_OPEN_FAILED", "Failed to open USB device connection")
-                    }
-
-                    val claimed = connection.claimInterface(intf, true)
-                    if (!claimed) {
-                        VeLog.w(TAG) { "open: claimInterface failed for ${device.deviceName} interfaceId=${intf.id}" }
-                        connection.close()
-                        return UsbOpenResult.Failure("USB_INTERFACE_CLAIM_FAILED", "Failed to claim USB mass-storage interface")
-                    }
-
-                    var epIn: UsbEndpoint? = null
-                    var epOut: UsbEndpoint? = null
-                    for (e in 0 until intf.endpointCount) {
-                        val ep = intf.getEndpoint(e)
-                        if (ep.type != UsbConstants.USB_ENDPOINT_XFER_BULK) continue
-                        if (ep.direction == UsbConstants.USB_DIR_IN) epIn = ep else epOut = ep
-                    }
-                    if (epIn == null || epOut == null) {
-                        VeLog.w(TAG) { "open: missing bulk endpoint(s) for ${device.deviceName} (epIn=${epIn != null} epOut=${epOut != null})" }
-                        connection.releaseInterface(intf)
-                        connection.close()
-                        return UsbOpenResult.Failure("USB_ENDPOINT_ERROR", "USB device is missing a required bulk endpoint")
-                    }
-
-                    // Select the Bulk-Only alternate setting explicitly (drives that also expose UASP
-                    // have a second alt setting) and put the endpoints into a known state. The kernel
-                    // driver we just force-detached may have been aborted mid-command. Best effort.
-                    val setIfOk = connection.setInterface(intf)
-                    if (!setIfOk) {
-                        VeLog.d(TAG) { "open: setInterface(alt=${intf.alternateSetting}) not accepted; continuing" }
-                    }
-
-                    val msd = UsbMassStorageDevice(connection, intf, epIn, epOut)
-                    // Hardware fingerprint first, so a bug report on a non-reproducible drive says what it is:
-                    // ids, endpoint packet size (1024 = SuperSpeed, 512 = High-Speed), what the drive asks the
-                    // port to supply, and which protocols (50 = BOT, 62 = UASP) its alternate settings offer.
-                    msd.trace(deviceFingerprint(device, epIn, setIfOk))
-                    val capacityOk = msd.readCapacity()
-                    msd.tracing = false
-                    if (!capacityOk) {
-                        VeLog.w(TAG) {
-                            "open: READ CAPACITY failed for ${device.deviceName} " +
-                                "lastError=${msd.lastError?.toLogString() ?: "none"} trace=${msd.openTrace}"
-                        }
-                        val detail = msd.openTrace.toString().trim()
-                        msd.close()
-                        return UsbOpenResult.Failure(
-                            "USB_CAPACITY_FAILED",
-                            if (detail.isEmpty()) "Failed to read USB device capacity"
-                            else "Failed to read USB device capacity [$detail]",
-                        )
-                    }
-                      VeLog.i(TAG) {
-                        "open: ready device=${device.deviceName} sectorSize=${msd.sectorSize} " +
-                            "sectorCount=${msd.sectorCount} totalCapacityBytes=${msd.sectorCount * msd.sectorSize} " +
-                            "use16ByteCdb=${msd.use16ByteCdb} capacityTruncated=${msd.capacityTruncated} trace=${msd.openTrace}"
-                    }
-                    return UsbOpenResult.Success(msd)
-                }
+            val candidates = findCandidates(device)
+            if (candidates.isEmpty()) {
+                return UsbOpenResult.Failure("USB_NOT_FOUND", "No USB mass-storage interface found on device")
             }
-            return UsbOpenResult.Failure("USB_NOT_FOUND", "No USB mass-storage interface found on device")
+
+            var lastFailure: UsbOpenResult.Failure? = null
+            for (candidate in candidates) {
+                val primaryIntf = candidate.botIntf ?: candidate.uaspIntf ?: continue
+                logDeviceIdentity(device, primaryIntf)
+                val connection = usbManager.openDevice(device)
+                if (connection == null) {
+                    VeLog.w(TAG) { "open: usbManager.openDevice() returned null for ${device.deviceName}" }
+                    return UsbOpenResult.Failure("USB_OPEN_FAILED", "Failed to open USB device connection")
+                }
+
+                // Read which kernel driver is currently bound BEFORE claimInterface(..., true) detaches it.
+                val fd = connection.fileDescriptor
+                val kernelDriver = if (fd >= 0 && NativeEngine.isLoaded) {
+                    NativeEngine.usbGetDriverNative(fd, candidate.interfaceId)
+                } else {
+                    null
+                }
+
+                val claimed = connection.claimInterface(primaryIntf, true)
+                if (!claimed) {
+                    VeLog.w(TAG) { "open: claimInterface failed for ${device.deviceName} interfaceId=${candidate.interfaceId}" }
+                    connection.close()
+                    lastFailure = UsbOpenResult.Failure(
+                        "USB_INTERFACE_CLAIM_FAILED",
+                        "Failed to claim USB mass-storage interface",
+                    )
+                    continue
+                }
+
+                val botPair = extractBotEndpoints(candidate.botIntf)
+                val usableBotIntf = if (botPair != null) candidate.botIntf else null
+                val rawDescriptors = try { connection.rawDescriptors } catch (_: Exception) { null }
+                val configId = try {
+                    if (device.configurationCount > 0) device.getConfiguration(0).id else null
+                } catch (_: Exception) { null }
+                val uaspEps = if (candidate.uaspIntf != null && rawDescriptors != null && NativeEngine.isLoaded) {
+                    UaspProtocol.parseUaspEndpoints(
+                        rawDescriptors, candidate.uaspIntf.id, candidate.uaspIntf.alternateSetting, configId
+                    ) ?: UaspProtocol.parseUaspEndpoints(
+                        rawDescriptors, candidate.uaspIntf.id, candidate.uaspIntf.alternateSetting, null
+                    )
+                } else {
+                    null
+                }
+                val usableUaspIntf = if (uaspEps != null) candidate.uaspIntf else null
+
+                if (usableBotIntf == null && usableUaspIntf == null) {
+                    VeLog.w(TAG) { "open: missing usable BOT/UASP endpoints for ${device.deviceName}" }
+                    connection.releaseInterface(primaryIntf)
+                    connection.close()
+                    lastFailure = UsbOpenResult.Failure(
+                        "USB_ENDPOINT_ERROR",
+                        "USB device is missing a required bulk endpoint",
+                    )
+                    continue
+                }
+
+                val cacheKey = deviceCacheKey(device)
+                val initialMode = chooseInitialProtocol(
+                    hasBot = usableBotIntf != null,
+                    hasUasp = usableUaspIntf != null,
+                    kernelDriver = kernelDriver,
+                    cachedPreference = preferredProtocols[cacheKey],
+                )
+
+                val msd = UsbMassStorageDevice(
+                    connection = connection,
+                    botIntf = usableBotIntf,
+                    uaspIntf = usableUaspIntf,
+                    epIn = botPair?.first,
+                    epOut = botPair?.second,
+                    uaspEndpoints = uaspEps,
+                    kernelDriver = kernelDriver,
+                    deviceKey = cacheKey,
+                )
+
+                val activated = msd.activateMode(initialMode)
+                val fpEp = botPair?.first ?: (0 until primaryIntf.endpointCount)
+                    .map { primaryIntf.getEndpoint(it) }
+                    .firstOrNull { it.type == UsbConstants.USB_ENDPOINT_XFER_BULK }
+                msd.trace(deviceFingerprint(device, fpEp, kernelDriver, initialMode, activated))
+
+                val capacityOk = msd.readCapacityWithProtocolFallback(initialMode, activated)
+                msd.tracing = false
+                if (!capacityOk) {
+                    VeLog.w(TAG) {
+                        "open: READ CAPACITY failed for ${device.deviceName} " +
+                            "lastError=${msd.lastError?.toLogString() ?: "none"} trace=${msd.openTrace}"
+                    }
+                    val detail = msd.openTrace.toString().trim()
+                    msd.close()
+                    return UsbOpenResult.Failure(
+                        "USB_CAPACITY_FAILED",
+                        if (detail.isEmpty()) "Failed to read USB device capacity"
+                        else "Failed to read USB device capacity [$detail]",
+                    )
+                }
+                preferredProtocols[cacheKey] = msd.mode
+                VeLog.i(TAG) {
+                    "open: ready device=${device.deviceName} mode=${msd.mode} sectorSize=${msd.sectorSize} " +
+                        "sectorCount=${msd.sectorCount} totalCapacityBytes=${msd.sectorCount * msd.sectorSize} " +
+                        "use16ByteCdb=${msd.use16ByteCdb} capacityTruncated=${msd.capacityTruncated} trace=${msd.openTrace}"
+                }
+                return UsbOpenResult.Success(msd)
+            }
+            return lastFailure ?: UsbOpenResult.Failure("USB_NOT_FOUND", "No USB mass-storage interface found on device")
         }
 
-        private fun deviceFingerprint(device: UsbDevice, epIn: UsbEndpoint, setIfOk: Boolean): String {
+        private fun deviceFingerprint(
+            device: UsbDevice,
+            ep: UsbEndpoint?,
+            kernelDriver: String?,
+            mode: UsbTransportMode,
+            setIfOk: Boolean,
+        ): String {
             val protocols = (0 until device.interfaceCount).map { device.getInterface(it) }
                 .filter { it.interfaceClass == 0x08 }
                 .joinToString(",") { "%d.%d=%02x".format(it.id, it.alternateSetting, it.interfaceProtocol) }
             val power = try {
                 if (device.configurationCount > 0) "${device.getConfiguration(0).maxPower}mA" else "?"
             } catch (_: Exception) { "?" }
-            return "dev=%04x:%04x mps=%d pwr=%s if=%s%s".format(
-                device.vendorId, device.productId, epIn.maxPacketSize, power, protocols,
-                if (setIfOk) "" else " setif=fail",
+            val drv = if (!kernelDriver.isNullOrEmpty()) " drv=$kernelDriver" else ""
+            val m = if (mode == UsbTransportMode.UASP) " mode=uasp" else " mode=bot"
+            return "dev=%04x:%04x mps=%d pwr=%s if=%s%s%s%s".format(
+                device.vendorId, device.productId, ep?.maxPacketSize ?: 0, power, protocols,
+                drv, m, if (setIfOk) "" else " setif=fail",
             )
         }
 
@@ -207,27 +337,122 @@ class UsbMassStorageDevice private constructor(
         }
     }
 
+    private fun hasUsableUasp(): Boolean =
+        uaspIntf != null && uaspEndpoints != null && NativeEngine.isLoaded
+
+    private fun closeUaspSession() {
+        if (uaspHandle != 0L) {
+            NativeEngine.usbUaspCloseNative(uaspHandle)
+            uaspHandle = 0L
+        }
+        uaspStreamsAllocated = 0
+    }
+
+    private fun activateMode(target: UsbTransportMode): Boolean {
+        if (target == UsbTransportMode.BOT) {
+            closeUaspSession()
+            val intf = botIntf ?: return false
+            mode = UsbTransportMode.BOT
+            activeIntf = intf
+            return connection.setInterface(intf)
+        }
+
+        val intf = uaspIntf ?: return false
+        val eps = uaspEndpoints ?: return false
+        if (!NativeEngine.isLoaded) return false
+        mode = UsbTransportMode.UASP
+        activeIntf = intf
+        val setIfOk = connection.setInterface(intf)
+        if (!setIfOk) {
+            VeLog.d(TAG) { "activateMode(UASP): setInterface(alt=${intf.alternateSetting}) not accepted; continuing" }
+        }
+        val fd = connection.fileDescriptor
+        if (fd < 0) return false
+        if (uaspHandle == 0L) {
+            uaspHandle = NativeEngine.usbUaspOpenNative(fd)
+        }
+        if (uaspHandle == 0L) return false
+        if (eps.supportsStreams) {
+            val want = minOf(eps.maxStreams, MAX_UASP_STREAMS)
+            val got = NativeEngine.usbUaspAllocStreamsNative(
+                uaspHandle, want, eps.statusEp, eps.dataInEp, eps.dataOutEp
+            )
+            if (got <= 0) {
+                VeLog.w(TAG) { "activateMode(UASP): allocStreams($want) failed rc=$got" }
+                trace("uasp-streams=err($got)")
+                closeUaspSession()
+                return false
+            }
+            uaspStreamsAllocated = got
+            trace("uasp(streams=$got)")
+        } else {
+            uaspStreamsAllocated = 0
+            trace("uasp(no-streams)")
+        }
+        return setIfOk || !eps.supportsStreams || uaspStreamsAllocated > 0
+    }
+
     private fun resetRecovery(reason: String = "unknown") {
+        if (mode == UsbTransportMode.UASP) {
+            resetRecoveryUasp(reason)
+            return
+        }
+        val inEp = epIn ?: return
+        val outEp = epOut ?: return
         val start = System.nanoTime()
         try {
             // Use 1000ms timeout for reset recovery so stalled pipes fail fast instead of hanging the UI for 15s
             connection.controlTransfer(
                 0x21,
                 0xFF,
-                0, intf.id, null, 0, 1000
+                0, activeIntf.id, null, 0, 1000
             )
-            clearHalt(epIn)
-            clearHalt(epOut)
-            // A raw CLEAR_FEATURE(ENDPOINT_HALT) only clears the *device* side. SET_INTERFACE goes
-            // through the kernel's usb_set_interface(), which also resets the host-side endpoint
-            // state (data toggle / xHCI ring) -- without it a drive can time out on every command
-            // after the first STALL. Falls back to the kernel's manual clear-halt on single-alt devices.
-            connection.setInterface(intf)
+            val fd = connection.fileDescriptor
+            val clearedIn = if (fd >= 0 && NativeEngine.isLoaded) NativeEngine.usbClearHaltNative(fd, inEp.address) else -1
+            val clearedOut = if (fd >= 0 && NativeEngine.isLoaded) NativeEngine.usbClearHaltNative(fd, outEp.address) else -1
+            if (clearedIn != 0) clearHalt(inEp)
+            if (clearedOut != 0) clearHalt(outEp)
+            // If kernel USBDEVFS_CLEAR_HALT did not run, fall back to setInterface() to reset host xHCI endpoint state.
+            if (clearedIn != 0 || clearedOut != 0) {
+                connection.setInterface(activeIntf)
+            }
         } catch (e: Exception) {
             VeLog.w(TAG) { "resetRecovery: failed: ${e.message}" }
         } finally {
             val ms = (System.nanoTime() - start) / 1_000_000.0
             VeLog.d(TAG) { "resetRecovery: reason=$reason took ${"%.2f".format(ms)}ms" }
+        }
+    }
+
+    private fun resetRecoveryUasp(reason: String) {
+        val eps = uaspEndpoints ?: return
+        val handle = uaspHandle
+        val start = System.nanoTime()
+        try {
+            if (handle != 0L) {
+                NativeEngine.usbUaspFreeStreamsNative(handle)
+                uaspStreamsAllocated = 0
+            }
+            val fd = connection.fileDescriptor
+            if (fd >= 0 && NativeEngine.isLoaded) {
+                NativeEngine.usbClearHaltNative(fd, eps.cmdEp)
+                NativeEngine.usbClearHaltNative(fd, eps.statusEp)
+                NativeEngine.usbClearHaltNative(fd, eps.dataInEp)
+                NativeEngine.usbClearHaltNative(fd, eps.dataOutEp)
+            }
+            connection.setInterface(activeIntf)
+            if (handle != 0L && eps.supportsStreams) {
+                val want = minOf(eps.maxStreams, MAX_UASP_STREAMS)
+                val got = NativeEngine.usbUaspAllocStreamsNative(
+                    handle, want, eps.statusEp, eps.dataInEp, eps.dataOutEp
+                )
+                uaspStreamsAllocated = if (got > 0) got else 0
+            }
+        } catch (e: Exception) {
+            VeLog.w(TAG) { "resetRecoveryUasp: failed: ${e.message}" }
+        } finally {
+            val ms = (System.nanoTime() - start) / 1_000_000.0
+            VeLog.d(TAG) { "resetRecoveryUasp: reason=$reason took ${"%.2f".format(ms)}ms" }
         }
     }
 
@@ -245,11 +470,12 @@ class UsbMassStorageDevice private constructor(
      * the read retried exactly once; a timeout (dead link) is not retried.
      */
     private fun readCsw(): ByteArray? {
+        val inEp = epIn ?: return null
         val csw = ByteArray(13)
         var n = bulkInPatient(csw, 0, 13)
         if (n == 13) return csw
         if (n < 0 && !lastTimedOut) {
-            clearHalt(epIn)
+            clearHalt(inEp)
             n = bulkInPatient(csw, 0, 13)
             if (n == 13) return csw
         }
@@ -264,11 +490,12 @@ class UsbMassStorageDevice private constructor(
      * returned immediately so the caller can clear the halt (BOT §6.7). Sets [lastTimedOut].
      */
     private fun bulkInPatient(buffer: ByteArray, offset: Int, length: Int): Int {
+        val inEp = epIn ?: return -1
         val start = System.nanoTime()
         lastTimedOut = false
         while (true) {
             val callStart = System.nanoTime()
-            val r = connection.bulkTransfer(epIn, buffer, offset, length, TIMEOUT_MS)
+            val r = connection.bulkTransfer(inEp, buffer, offset, length, TIMEOUT_MS)
             if (r > 0) sawInTraffic = true
             if (r >= 0) return r
             val callMs = (System.nanoTime() - callStart) / 1_000_000
@@ -280,12 +507,14 @@ class UsbMassStorageDevice private constructor(
     }
 
     private fun requestSense(): Triple<Int, Int, Int>? {
+        val inEp = epIn ?: return null
+        val outEp = epOut ?: return null
         val cdb = byteArrayOf(0x03, 0, 0, 0, 18, 0)
         var result: Triple<Int, Int, Int>? = null
 
         tag++
         val cbw = buildCbw(cdb, 18, dirIn = true)
-        if (connection.bulkTransfer(epOut, cbw, cbw.size, TIMEOUT_MS) != cbw.size) {
+        if (connection.bulkTransfer(outEp, cbw, cbw.size, TIMEOUT_MS) != cbw.size) {
             return null
         }
         val data = ByteArray(18)
@@ -296,7 +525,7 @@ class UsbMassStorageDevice private constructor(
             val ascq = data[13].toInt() and 0xFF
             result = Triple(senseKey, asc, ascq)
         } else if (got < 0) {
-            clearHalt(epIn)
+            clearHalt(inEp)
         }
         if (readCsw() == null) {
             // Phase error: the next command would be sent into an out-of-sync device.
@@ -368,9 +597,18 @@ class UsbMassStorageDevice private constructor(
             )
         }
 
-      tag++
+        if (mode == UsbTransportMode.UASP) {
+            return executeUaspCommand(
+                cdb, buffer, bufferOffset, dataLen, dirIn, mustBeFull, ::recordError
+            )
+        }
+
+        val inEp = epIn ?: run { recordError("CBW_SEND"); return false }
+        val outEp = epOut ?: run { recordError("CBW_SEND"); return false }
+
+        tag++
         val cbw = buildCbw(cdb, dataLen, dirIn)
-        val cbwSent = connection.bulkTransfer(epOut, cbw, cbw.size, TIMEOUT_MS)
+        val cbwSent = connection.bulkTransfer(outEp, cbw, cbw.size, TIMEOUT_MS)
         if (cbwSent != cbw.size) {
             recordError("CBW_SEND")
             VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=cbwSent($cbwSent)!=expected(${cbw.size})" }
@@ -381,7 +619,7 @@ class UsbMassStorageDevice private constructor(
         var totalTransferred = 0
         var dataStageStalled = false
         if (dataLen > 0 && buffer != null) {
-            val endpoint = if (dirIn) epIn else epOut
+            val endpoint = if (dirIn) inEp else outEp
             while (totalTransferred < dataLen) {
                 // Must not exceed MAX_BULK_CHUNK_BYTES (16 KB) for Linux devio compatibility
                 val chunkSize = minOf(MAX_BULK_CHUNK_BYTES, dataLen - totalTransferred)
@@ -457,55 +695,219 @@ class UsbMassStorageDevice private constructor(
         return true
     }
 
+    private fun executeUaspCommand(
+        cdb: ByteArray,
+        buffer: ByteArray?,
+        bufferOffset: Int,
+        dataLen: Int,
+        dirIn: Boolean,
+        mustBeFull: Boolean,
+        recordError: (String, Int, Triple<Int, Int, Int>?, Boolean, Int) -> Unit,
+    ): Boolean {
+        val eps = uaspEndpoints ?: run { recordError("CBW_SEND", -1, null, false, 0); return false }
+        if (uaspHandle == 0L || cdb.size > 16) {
+            recordError("CBW_SEND", -1, null, false, 0)
+            return false
+        }
+        val useStreams = eps.supportsStreams && uaspStreamsAllocated > 0
+        val cmdTag = if (useStreams) {
+            1 + (uaspTagCounter++ % uaspStreamsAllocated)
+        } else {
+            1 + (uaspTagCounter++ and 0x7FFF)
+        }
+        val cmdIu = UaspProtocol.buildCommandIu(cmdTag, cdb)
+        val timeoutMs = (if (dirIn || dataLen == 0) inPatienceMs else TIMEOUT_MS.toLong())
+            .coerceIn(1L, Int.MAX_VALUE.toLong())
+            .toInt()
+
+        val rc = NativeEngine.usbUaspExecuteNative(
+            handle = uaspHandle,
+            epCmd = eps.cmdEp,
+            epStatus = eps.statusEp,
+            epDataIn = eps.dataInEp,
+            epDataOut = eps.dataOutEp,
+            useStreams = useStreams,
+            streamId = if (useStreams) cmdTag else 0,
+            cmdIu = cmdIu,
+            data = buffer,
+            dataOffset = bufferOffset,
+            dataLen = dataLen,
+            dirIn = dirIn,
+            timeoutMs = timeoutMs,
+            statusOut = uaspStatusBuf,
+            metaOut = uaspMetaOut,
+        )
+
+        val stage = when (uaspMetaOut[0]) {
+            1 -> "CBW_SEND"
+            2 -> "DATA_TRANSFER"
+            3 -> "CSW_READ"
+            4 -> "CSW_SIGNATURE"
+            5 -> "CSW_STATUS"
+            else -> "CSW_READ"
+        }
+        val transferred = uaspMetaOut[1]
+        val statusLen = uaspMetaOut[2]
+        val statusOrErr = uaspMetaOut[3]
+
+        if (dirIn && transferred > 0) sawInTraffic = true
+
+        if (rc == 0) {
+            sawInTraffic = true
+            if (mustBeFull && transferred < dataLen) {
+                recordError("DATA_TRANSFER", 0, null, false, transferred)
+                VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=uasp short data" }
+                return false
+            }
+            return true
+        }
+
+        if (rc == 1) {
+            lastTimedOut = true
+            recordError(stage, -1, null, false, transferred)
+            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=uaspTimeout" }
+            resetRecoveryUasp("uasp_timeout")
+            return false
+        }
+
+        if (stage == "CSW_STATUS") {
+            sawInTraffic = true
+            val parsed = UaspProtocol.parseSenseIu(uaspStatusBuf, statusLen)
+            if (parsed != null) {
+                recordError("CSW_STATUS", parsed.scsiStatus, parsed.sense, parsed.senseFailed, transferred)
+                if (parsed.scsiStatus != 0x02) resetRecoveryUasp("uasp_status_${parsed.scsiStatus}")
+            } else {
+                val respCode = if (statusLen >= 8 && uaspStatusBuf[0] == UaspProtocol.IU_ID_RESPONSE) {
+                    uaspStatusBuf[7].toInt() and 0xFF
+                } else {
+                    statusOrErr
+                }
+                recordError("CSW_STATUS", respCode, null, true, transferred)
+                resetRecoveryUasp("uasp_status_$respCode")
+            }
+            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()}" }
+            return false
+        }
+
+        recordError(stage, -1, null, false, transferred)
+        VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=uaspErr($statusOrErr)" }
+        if (statusOrErr != -19) { // -ENODEV: device already disconnected
+            resetRecoveryUasp("uasp_err_$statusOrErr")
+        }
+        return false
+    }
+
+    private fun readCapacityWithProtocolFallback(
+        initialMode: UsbTransportMode,
+        initialActivated: Boolean,
+    ): Boolean {
+        discoveryDeadlineNs = System.nanoTime() + DISCOVERY_BUDGET_MS * 1_000_000L
+        try {
+            if (initialMode == UsbTransportMode.UASP) {
+                if (initialActivated && readCapacity()) return true
+                val stage = lastError?.stage
+                val canFallbackBot = botIntf != null && !overBudget() && (!initialActivated || stage != "CSW_STATUS")
+                if (canFallbackBot) {
+                    trace("|fallback-bot|")
+                    if (activateMode(UsbTransportMode.BOT) && readCapacity()) return true
+                }
+                return false
+            }
+
+            // Initial mode is BOT.
+            val canTryUasp = hasUsableUasp()
+            val firstPatience = if (canTryUasp && kernelDriver != "usb-storage") {
+                DUAL_BOT_PROBE_PATIENCE_MS
+            } else {
+                FIRST_ROUND_PATIENCE_MS
+            }
+            inPatienceMs = firstPatience
+            silentDevice = false
+            sawInTraffic = false
+            if (discoverCapacity()) return finishGeometry()
+            val firstStage = lastError?.stage
+            if (firstStage == "CSW_STATUS" || overBudget()) return false
+
+            if (canTryUasp) {
+                trace("|try-uasp|")
+                if (activateMode(UsbTransportMode.UASP)) {
+                    inPatienceMs = FIRST_ROUND_PATIENCE_MS
+                    silentDevice = false
+                    sawInTraffic = false
+                    if (discoverCapacity()) return finishGeometry()
+                    if (lastError?.stage == "CSW_STATUS" || overBudget()) return false
+                }
+                if (!overBudget()) {
+                    trace("|bot-retry|")
+                    activateMode(UsbTransportMode.BOT)
+                }
+            }
+
+            if (readCapacity(skipRung1 = true)) return true
+
+            if (canTryUasp && kernelDriver != "usb-storage" &&
+                lastError?.stage != "CSW_STATUS" && !overBudget()
+            ) {
+                trace("|port-reset-uasp|")
+                if (activateMode(UsbTransportMode.UASP)) {
+                    inPatienceMs = RESET_ROUND_PATIENCE_MS
+                    silentDevice = false
+                    sawInTraffic = false
+                    if (discoverCapacity()) return finishGeometry()
+                }
+            }
+            return false
+        } finally {
+            inPatienceMs = TIMEOUT_MS.toLong()
+        }
+    }
+
     /**
      * Capacity discovery with an escalating recovery ladder. Each rung is only tried if the previous one
      * failed at the *transport* level (the device did not answer, as opposed to answering with a SCSI
      * error, which no reset can fix):
      *
      *  1. plain discovery, very patient (a bridge spinning up a big HDD can need 10+ s for its first answer);
-     *  2. Bulk-Only reset recovery, then discover again   (skipped when the device was completely silent,
-     *     because a BOT reset is a request to the same firmware that is not answering);
+     *  2. transport reset recovery, then discover again (skipped when the device was completely silent);
      *  3. USB port reset (hidden `resetDevice()`, best effort -- see [portReset]), settle, re-claim, discover
      *     again: the heavy hammer that un-wedges a hung bridge or a host-side endpoint left half-aborted by
      *     the force-detached kernel driver. Where it is unavailable this is one more patient round.
      */
-    private fun readCapacity(): Boolean {
-        discoveryDeadlineNs = System.nanoTime() + DISCOVERY_BUDGET_MS * 1_000_000L
-        try {
-            for (rung in 1..3) {
-                when (rung) {
-                    1 -> inPatienceMs = FIRST_ROUND_PATIENCE_MS
-                    2 -> {
-                        if (silentDevice) continue
-                        trace("|bot-reset|")
-                        resetRecovery("capacity_ladder")
-                        inPatienceMs = RESET_ROUND_PATIENCE_MS
-                    }
-                    3 -> {
-                        // No public API resets a USB port; UsbDeviceConnection.resetDevice() is hidden and
-                        // may be absent or blocked. Without it this rung is simply one more patient round
-                        // (a drive that needs 30+ s to come up still gets its chance).
-                        val performed = portReset()
-                        if (performed == null) {
-                            trace("|port-reset=n/a|")
-                            connection.setInterface(intf)
-                        } else {
-                            trace("|port-reset|")
-                        }
-                        inPatienceMs = RESET_ROUND_PATIENCE_MS
-                    }
+    private fun readCapacity(skipRung1: Boolean = false): Boolean {
+        val startRung = if (skipRung1) 2 else 1
+        for (rung in startRung..3) {
+            when (rung) {
+                1 -> inPatienceMs = FIRST_ROUND_PATIENCE_MS
+                2 -> {
+                    if (silentDevice) continue
+                    trace(if (mode == UsbTransportMode.UASP) "|uasp-reset|" else "|bot-reset|")
+                    resetRecovery("capacity_ladder")
+                    inPatienceMs = RESET_ROUND_PATIENCE_MS
                 }
-                silentDevice = false
-                sawInTraffic = false
-                if (discoverCapacity()) return finishGeometry()
-                val stage = lastError?.stage
-                // A real SCSI answer (CHECK CONDITION) is final; so is running out of time.
-                if ((stage != null && stage == "CSW_STATUS") || overBudget()) break
+                3 -> {
+                    // No public API resets a USB port; UsbDeviceConnection.resetDevice() is hidden and
+                    // may be absent or blocked. Without it this rung is simply one more patient round
+                    // (a drive that needs 30+ s to come up still gets its chance).
+                    val performed = portReset()
+                    when (performed) {
+                        null -> {
+                            trace("|port-reset=n/a|")
+                            activateMode(mode)
+                        }
+                        true -> trace("|port-reset=ok|")
+                        false -> trace("|port-reset=fail|")
+                    }
+                    inPatienceMs = RESET_ROUND_PATIENCE_MS
+                }
             }
-            return false
-        } finally {
-            inPatienceMs = TIMEOUT_MS.toLong()
+            silentDevice = false
+            sawInTraffic = false
+            if (discoverCapacity()) return finishGeometry()
+            val stage = lastError?.stage
+            // A real SCSI answer (CHECK CONDITION) is final; so is running out of time.
+            if ((stage != null && stage == "CSW_STATUS") || overBudget()) break
         }
+        return false
     }
 
     /**
@@ -515,6 +917,10 @@ class UsbMassStorageDevice private constructor(
      * by the platform's non-SDK-interface restrictions) and otherwise the reset's own result.
      */
     private fun portReset(): Boolean? {
+        if (mode == UsbTransportMode.UASP && uaspHandle != 0L) {
+            NativeEngine.usbUaspFreeStreamsNative(uaspHandle)
+            uaspStreamsAllocated = 0
+        }
         val method = try {
             UsbDeviceConnection::class.java.getMethod("resetDevice")
         } catch (e: Throwable) {
@@ -530,16 +936,24 @@ class UsbMassStorageDevice private constructor(
         VeLog.i(TAG) { "portReset: resetDevice() -> $ok" }
         try { Thread.sleep(PORT_RESET_SETTLE_MS) } catch (_: InterruptedException) { Thread.currentThread().interrupt() }
         // A reset can drop the claim on some stacks; claiming again is a no-op if we still hold it.
-        connection.claimInterface(intf, true)
-        connection.setInterface(intf)
+        connection.claimInterface(activeIntf, true)
+        activateMode(mode)
         startUnitSent = false
         return ok
     }
 
     private fun finishGeometry(): Boolean {
+        val maxBytes = if (mode == UsbTransportMode.UASP &&
+            uaspHandle != 0L &&
+            !NativeEngine.usbUaspSupportsLargeTransferNative(uaspHandle)
+        ) {
+            MAX_BULK_CHUNK_BYTES
+        } else {
+            MAX_BYTES_PER_COMMAND
+        }
         // Size the per-command transfer from the real sector size (was a fixed 256 sectors, i.e. 1 MiB
         // per command on a 4Kn drive).
-        maxSectorsPerCommand = maxOf(1, MAX_BYTES_PER_COMMAND / sectorSize)
+        maxSectorsPerCommand = maxOf(1, maxBytes / sectorSize)
         minSectorsPerCommand = maxOf(1, MIN_BYTES_PER_COMMAND / sectorSize)
         return true
     }
@@ -594,6 +1008,12 @@ class UsbMassStorageDevice private constructor(
         val deadline = System.nanoTime() + NOT_READY_BUDGET_MS * 1_000_000L
         var attempt = 0
         if (inquirySilent) {
+            if (mode == UsbTransportMode.BOT && hasUsableUasp() && kernelDriver != "usb-storage") {
+                // On a dual-protocol device where BOT got zero answer, move straight to UASP instead
+                // of burning another 5s on TEST UNIT READY.
+                silentDevice = true
+                return
+            }
             // INQUIRY got no answer in the full patience window. One cheap second opinion (a bridge that
             // only chokes on INQUIRY would still answer this) before declaring the device silent.
             val saved = inPatienceMs
@@ -849,9 +1269,10 @@ class UsbMassStorageDevice private constructor(
             put(0.toByte())
         }.array()
 
-   fun close() {
+    fun close() {
         synchronized(ioLock) {
-            connection.releaseInterface(intf)
+            closeUaspSession()
+            connection.releaseInterface(activeIntf)
             connection.close()
         }
     }

@@ -644,6 +644,7 @@ set(VE_ENGINE_SOURCES
         containers/vhd_image.cpp
         jni/jni_runtime.cpp
         jni/jni_callbacks.cpp
+        jni/usb_usbfs_bridge.cpp
         jni/avif_bridge.cpp
         io/carrier_fd_cache.cpp
         containers/carrier_profiler.cpp

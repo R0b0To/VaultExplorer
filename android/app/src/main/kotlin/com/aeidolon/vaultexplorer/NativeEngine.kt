@@ -428,4 +428,24 @@ internal object NativeEngine {
         keyfileFds: IntArray? = null,
         readOnly: Boolean = false
     ): Map<String, Any?>?
+
+    @JvmStatic external fun usbGetDriverNative(fd: Int, interfaceId: Int): String?
+    @JvmStatic external fun usbClearHaltNative(fd: Int, endpointAddress: Int): Int
+    @JvmStatic external fun usbUaspOpenNative(fd: Int): Long
+    @JvmStatic external fun usbUaspSupportsLargeTransferNative(handle: Long): Boolean
+    @JvmStatic external fun usbUaspAllocStreamsNative(
+        handle: Long, numStreams: Int, epStatus: Int, epDataIn: Int, epDataOut: Int
+    ): Int
+    @JvmStatic external fun usbUaspFreeStreamsNative(handle: Long): Int
+    @JvmStatic external fun usbUaspCloseNative(handle: Long)
+    @JvmStatic external fun usbUaspExecuteNative(
+        handle: Long,
+        epCmd: Int, epStatus: Int, epDataIn: Int, epDataOut: Int,
+        useStreams: Boolean, streamId: Int,
+        cmdIu: ByteArray,
+        data: ByteArray?, dataOffset: Int, dataLen: Int, dirIn: Boolean,
+        timeoutMs: Int,
+        statusOut: ByteArray,
+        metaOut: IntArray
+    ): Int
 }

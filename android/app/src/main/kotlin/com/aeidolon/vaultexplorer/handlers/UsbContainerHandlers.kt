@@ -87,10 +87,7 @@ class UsbContainerHandlers(
 
     fun handleListUsbDevices(call: MethodCall, result: MethodChannel.Result) {
         val list = usbManager.deviceList.values
-            .filter { device -> (0 until device.interfaceCount).any { i ->
-                val intf = device.getInterface(i)
-                intf.interfaceClass == 0x08 && intf.interfaceSubclass == 0x06 && intf.interfaceProtocol == 0x50
-            } }
+            .filter { device -> UsbMassStorageDevice.isSupportedDevice(device) }
             .map { device ->
                 mapOf(
                     "deviceName" to device.deviceName,
@@ -535,6 +532,7 @@ class UsbContainerHandlers(
      *  created, which has no [ContainerSession] yet -- is physically
      *  unplugged. */
     fun onDeviceDetached(device: UsbDevice) {
+        UsbMassStorageDevice.clearPreferredProtocol(device.deviceName)
         val containerUri = "usb:${device.deviceName}"
         val existingVolId = ContainerSessionRegistry.getVolumeIdByUri(containerUri)
         val inFlightVolId = UsbBlockBridge.volIdForDeviceName(device.deviceName)

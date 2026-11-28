@@ -1190,6 +1190,11 @@ if(NOT ANDROID)
     set(FV_CRYPTO_SOURCES
             crypto/eme.cpp crypto/siv.cpp crypto/scrypt.cpp
             crypto/xchacha20poly1305.cpp crypto/cryfs_block_cipher.cpp crypto/cryfs_legacy_ciphers.cpp)
+    if(VAULTEXPLORER_DESKTOP)
+        # The desktop foldervault_core mixes user entropy into key generation (FV_USE_USERENTROPY, above), so every
+        # executable that links it needs userentropy::fillRandom; without it these tests failed at link time.
+        list(APPEND FV_CRYPTO_SOURCES crypto/user_entropy.cpp)
+    endif()
     add_executable(foldervault_test foldervault/test/fv_tests.cpp ${FV_CRYPTO_SOURCES})
     target_link_libraries(foldervault_test foldervault_core mbedcrypto)
     # The gocryptfs known-answer vectors are located via an absolute path baked in
@@ -1301,6 +1306,10 @@ if(NOT ANDROID)
     foreach(host_test ${VAULTEXPLORER_HOST_TESTS})
         target_include_directories(${host_test} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
         target_compile_options(${host_test} PRIVATE -Wall -Wextra)
+        # Many of these tests check with plain assert(), some with the setup call inside it. A Release build defines
+        # NDEBUG, which removes every assert: such a test then passes without checking anything (archive_split_test
+        # even crashes, because its archive is never created). The tests always build with asserts on.
+        target_compile_options(${host_test} PRIVATE -UNDEBUG)
         if(VAULTEXPLORER_ENABLE_SANITIZERS)
             target_compile_options(${host_test} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer -g)
             target_link_options(${host_test} PRIVATE -fsanitize=address,undefined)

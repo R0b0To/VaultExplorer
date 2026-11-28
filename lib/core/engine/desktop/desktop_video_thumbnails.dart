@@ -136,6 +136,7 @@ class DesktopVideoThumbnails {
     this.native,
     this.maxConcurrent = 2,
     this.maxNativeConcurrent = 2,
+    this.isPlaybackPlaying,
     this.grabTimeout = const Duration(seconds: 20),
     void Function(String message)? log,
   })  : assert(maxConcurrent > 0),
@@ -148,6 +149,11 @@ class DesktopVideoThumbnails {
 
   /// Tried first for every request; null (tests) means libmpv only.
   final NativeVideoThumbnailer? native;
+
+  /// Whether a video or audio file is playing in the viewer. While it is, the libmpv fallback (which software-decodes
+  /// next to the player) runs one player at a time instead of [maxConcurrent]; the native route is never held back,
+  /// it costs the player nothing.
+  final bool Function()? isPlaybackPlaying;
 
   /// Native video thumbnails running at once. They are cheap (a keyframe each), but this keeps a burst of them (the
   /// editor's film strip) from filling the thumbnail pool and holding image tiles back.
@@ -279,7 +285,8 @@ class DesktopVideoThumbnails {
   // ── slots ───────────────────────────────────────────────────────────────
 
   Future<bool> _acquire(_Run run) {
-    if (_slotsInUse < maxConcurrent) {
+    final cap = (isPlaybackPlaying?.call() ?? false) ? 1 : maxConcurrent;
+    if (_slotsInUse < cap) {
       _slotsInUse++;
       return Future.value(true);
     }

@@ -163,6 +163,16 @@ through libmpv. The native thumbnailers have host tests:
     build/desktop-engine/thumb_test                                                              # images
     build/desktop-engine/video_thumb_test android/app/src/main/cpp/imaging/test/fixtures         # videos
 
+All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 35 `ctest` entries) build and run in
+the desktop configuration too:
+
+    cmake --build build/desktop-engine --target host_tests
+    (cd build/desktop-engine && ctest --output-on-failure)       # expect: 100% tests passed
+
+They always build with `assert` enabled, also in a Release build (`-UNDEBUG` in `CMakeLists.txt`): many of them check with
+plain `assert()`, and with `NDEBUG` such a test passes without checking anything. The folder-vault and volume-manager tests
+link `crypto/user_entropy.cpp` in this configuration, because the desktop `foldervault_core` mixes user entropy into key generation.
+
 ## Run the app on Linux
 
 0. Linux packages for the secret store (saved vaults and credentials live in the OS keyring):

@@ -7,8 +7,8 @@ import 'package:vaultexplorer/core/engine/desktop/desktop_images.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_native_thumbnails.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_video_thumbnails.dart';
 import 'package:vaultexplorer/core/engine/desktop/ve_native.dart';
-import 'package:vaultexplorer/core/services/desktop_thumbnail_slots.dart';
 import 'package:vaultexplorer/core/engine/desktop/video_frame_decoder.dart';
+import 'package:vaultexplorer/core/services/desktop_thumbnail_slots.dart';
 
 /// A reply as the worker sends it: [resultCode, bytes?, info ints].
 List<Object?> _ok({
@@ -300,6 +300,41 @@ void main() {
       expect(peak, 2);
     });
 
+    test('while something is playing the libmpv fallback runs one player at a time', () async {
+      for (final playing in [true, false]) {
+        var running = 0, peak = 0;
+        final gates = <Completer<void>>[];
+        final service = DesktopVideoThumbnails(
+          openVaultFile: (vol, path) async => VideoSource(url: 'http://127.0.0.1/$path', close: () async {}),
+          grab: ({required url, required isLocalFile, start, required timeout}) async {
+            running++;
+            peak = running > peak ? running : peak;
+            final gate = Completer<void>();
+            gates.add(gate);
+            await gate.future;
+            running--;
+            return GrabbedFrame(encoded: Uint8List.fromList([7]), duration: const Duration(seconds: 10));
+          },
+          decode: (encoded, targetSize) async =>
+              DecodedFrame(png: encoded, sourceWidth: 640, sourceHeight: 360, isBlank: false),
+          native: (r) async => const NativeImageUnsupported(), // everything goes to libmpv
+          maxConcurrent: 2,
+          isPlaybackPlaying: () => playing,
+          grabTimeout: const Duration(seconds: 1),
+        );
+        final results = [for (var i = 0; i < 3; i++) service.thumbnail(VideoThumbnailRequest(volId: 1, path: 'v$i.mp4'))];
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(running, playing ? 1 : 2, reason: 'playing=$playing');
+        for (var i = 0; i < 40 && !(gates.length == 3 && gates.every((g) => g.isCompleted)); i++) {
+          for (final g in gates) {
+            if (!g.isCompleted) g.complete();
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+        expect((await Future.wait(results)).every((t) => t != null), isTrue);
+        expect(peak, playing ? 1 : 2, reason: 'playing=$playing');
+      }
+    });
     test('a locked vault drops its queued native requests', () async {
       final gate = Completer<void>();
       var started = 0;

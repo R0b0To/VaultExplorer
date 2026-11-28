@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <errno.h>
 #include <poll.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -43,6 +44,7 @@ struct UaspSession {
     bool supportsBulkScatterGather = false;
     bool supportsNoPacketSizeLim = false;
     int allocatedStreams = 0;
+    int badIuLogs = 0;
     uint8_t streamEps[3] = {0, 0, 0};
 
     // Heap-owned separately so usbdevfs_urb (which ends in a flexible array) is never embedded
@@ -149,6 +151,17 @@ void discardAndDrainPending(
     }
 }
 
+void logUaspAnomaly(UaspSession* session, const char* fmt, ...) {
+    if (!session || session->badIuLogs >= 8) return;
+    ++session->badIuLogs;
+    char msg[192];
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(msg, sizeof(msg), fmt, args);
+    va_end(args);
+    LOGI("%s", msg);
+}
+
 void writeMetaAndStatus(
     JNIEnv* env,
     jintArray metaOut,
@@ -219,6 +232,12 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_usbUaspOpenNative(
         session->supportsBulkScatterGather = (caps & USBDEVFS_CAP_BULK_SCATTER_GATHER) != 0;
         session->supportsNoPacketSizeLim = (caps & USBDEVFS_CAP_NO_PACKET_SIZE_LIM) != 0;
     }
+    LOGI(
+        "uasp open: caps=0x%x sg=%d noPktLim=%d",
+        caps,
+        session->supportsBulkScatterGather ? 1 : 0,
+        session->supportsNoPacketSizeLim ? 1 : 0
+    );
     return reinterpret_cast<jlong>(session.release());
     JNI_CATCH_RETURN(0L)
 }
@@ -434,6 +453,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_usbUaspExecuteNative(
                 }
                 const int got = session->statusUrb->actual_length;
                 if (got < 4) {
+                    logUaspAnomaly(session, "uasp short status IU: got=%d tag=0x%04x", got, expectedTag);
                     badIu = true;
                     fatalLoopExit = true;
                     break;
@@ -443,6 +463,11 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_usbUaspExecuteNative(
                     (static_cast<uint16_t>(session->statusBuf[2]) << 8) |
                     static_cast<uint16_t>(session->statusBuf[3]);
                 if (rxTag != expectedTag) {
+                    logUaspAnomaly(
+                        session,
+                        "uasp tag mismatch: iuId=0x%02x rxTag=0x%04x expectedTag=0x%04x got=%d",
+                        iuId, rxTag, expectedTag, got
+                    );
                     badIu = true;
                     fatalLoopExit = true;
                     break;
@@ -452,6 +477,11 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_usbUaspExecuteNative(
                         (iuId == kIuReadReady && dirIn == JNI_TRUE) ||
                         (iuId == kIuWriteReady && dirIn == JNI_FALSE);
                     if (!readyMatches) {
+                        logUaspAnomaly(
+                            session,
+                            "uasp unexpected ready IU: iuId=0x%02x dirIn=%d tag=0x%04x",
+                            iuId, (dirIn == JNI_TRUE) ? 1 : 0, expectedTag
+                        );
                         badIu = true;
                         fatalLoopExit = true;
                         break;
@@ -480,6 +510,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_usbUaspExecuteNative(
                     statusPending = true;
                 } else if (iuId == kIuStatus) {
                     if (got < 16) {
+                        logUaspAnomaly(session, "uasp short sense IU: got=%d tag=0x%04x", got, expectedTag);
                         badIu = true;
                         fatalLoopExit = true;
                         break;
@@ -493,12 +524,18 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_usbUaspExecuteNative(
                         break;
                     }
                 } else if (iuId == kIuResponse) {
+                    logUaspAnomaly(
+                        session,
+                        "uasp response IU: got=%d respCode=0x%02x tag=0x%04x",
+                        got, (got >= 8) ? session->statusBuf[7] : 0, expectedTag
+                    );
                     statusLen = std::min<int>(got, static_cast<int>(kStatusBufBytes));
                     statusDone = true;
                     badIu = true;
                     fatalLoopExit = true;
                     break;
                 } else {
+                    logUaspAnomaly(session, "uasp unknown IU: iuId=0x%02x got=%d tag=0x%04x", iuId, got, expectedTag);
                     badIu = true;
                     fatalLoopExit = true;
                     break;

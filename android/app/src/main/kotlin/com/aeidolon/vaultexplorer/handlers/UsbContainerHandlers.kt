@@ -300,12 +300,33 @@ class UsbContainerHandlers(
                             }
                         }
                     } else {
+                        val detached = UsbBlockBridge.wasDetached(targetVolId)
+                        val lastIoError = UsbBlockBridge.lastError(targetVolId)
+                        VeLog.diagW("UsbContainerHandlers") {
+                            "unlockUsb failed: volId=$targetVolId detached=$detached " +
+                                "ioError=${lastIoError?.toLogString() ?: "none"}"
+                        }
                         UsbBlockBridge.unregister(targetVolId)
-                        result.error("AUTH_FAIL",
-                            if (args.protectHiddenVolume)
-                                "Incorrect password/keyfiles, or the hidden volume password/keyfiles did not match"
-                            else
-                                "Incorrect password/keyfiles or invalid drive", null)
+                        when {
+                            detached -> result.error(
+                                "USB_DEVICE_DISCONNECTED",
+                                "USB device disconnected during unlock",
+                                null,
+                            )
+                            lastIoError != null -> result.error(
+                                "USB_IO_ERROR",
+                                "USB read failed during unlock [${lastIoError.stage} op=0x${lastIoError.opcode.toString(16)} errno=${lastIoError.nativeErrno} lba=${lastIoError.lba}]",
+                                null,
+                            )
+                            else -> result.error(
+                                "AUTH_FAIL",
+                                if (args.protectHiddenVolume)
+                                    "Incorrect password/keyfiles, or the hidden volume password/keyfiles did not match"
+                                else
+                                    "Incorrect password/keyfiles or invalid drive",
+                                null,
+                            )
+                        }
                     }
                 }
             } catch (e: Exception) {

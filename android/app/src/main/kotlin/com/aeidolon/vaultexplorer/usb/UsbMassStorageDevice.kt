@@ -4,6 +4,7 @@ import android.hardware.usb.*
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.VeLog
 
@@ -80,6 +81,7 @@ class UsbMassStorageDevice private constructor(
     private var silentDevice = false      // INQUIRY and TEST UNIT READY both got no answer at all
 
     private val ioLock = Any()
+    private val diagFailureCount = AtomicInteger(0)
     // 128 KB per command is the proven maximum size for stable USB transfers; re-derived from the
     // real sector size once it is known (256 sectors @ 512 B, 32 @ 4 KiB).
     private var maxSectorsPerCommand: Int = INITIAL_MAX_SECTORS_PER_COMMAND
@@ -115,6 +117,7 @@ class UsbMassStorageDevice private constructor(
         // After a port reset the bridge re-initialises its USB side (and often the disk link).
         private const val PORT_RESET_SETTLE_MS = 1500L
         private const val MAX_UASP_STREAMS = 4
+        private const val MAX_DIAG_SCSI_LOGS = 8
 
         // CRITICAL: Linux kernel drivers/usb/core/devio.c enforces MAX_USBFS_BUFFER_SIZE = 16384.
         // Single bulkTransfer calls larger than 16 KB fail with -EINVAL (-1) immediately.
@@ -190,6 +193,11 @@ class UsbMassStorageDevice private constructor(
         fun openDiagnostic(usbManager: UsbManager, device: UsbDevice): UsbOpenResult {
             val candidates = findCandidates(device)
             if (candidates.isEmpty()) {
+                VeLog.diagW(TAG) {
+                    "open: no USB mass-storage interface dev=%04x:%04x ifCount=%d".format(
+                        device.vendorId, device.productId, device.interfaceCount
+                    )
+                }
                 return UsbOpenResult.Failure("USB_NOT_FOUND", "No USB mass-storage interface found on device")
             }
 
@@ -199,7 +207,7 @@ class UsbMassStorageDevice private constructor(
                 logDeviceIdentity(device, primaryIntf)
                 val connection = usbManager.openDevice(device)
                 if (connection == null) {
-                    VeLog.w(TAG) { "open: usbManager.openDevice() returned null for ${device.deviceName}" }
+                    VeLog.diagW(TAG) { "open: openDevice returned null dev=%04x:%04x".format(device.vendorId, device.productId) }
                     return UsbOpenResult.Failure("USB_OPEN_FAILED", "Failed to open USB device connection")
                 }
 
@@ -213,7 +221,11 @@ class UsbMassStorageDevice private constructor(
 
                 val claimed = connection.claimInterface(primaryIntf, true)
                 if (!claimed) {
-                    VeLog.w(TAG) { "open: claimInterface failed for ${device.deviceName} interfaceId=${candidate.interfaceId}" }
+                    VeLog.diagW(TAG) {
+                        "open: claimInterface failed dev=%04x:%04x interfaceId=${candidate.interfaceId}".format(
+                            device.vendorId, device.productId
+                        )
+                    }
                     connection.close()
                     lastFailure = UsbOpenResult.Failure(
                         "USB_INTERFACE_CLAIM_FAILED",
@@ -240,7 +252,11 @@ class UsbMassStorageDevice private constructor(
                 val usableUaspIntf = if (uaspEps != null) candidate.uaspIntf else null
 
                 if (usableBotIntf == null && usableUaspIntf == null) {
-                    VeLog.w(TAG) { "open: missing usable BOT/UASP endpoints for ${device.deviceName}" }
+                    VeLog.diagW(TAG) {
+                        "open: missing usable BOT/UASP endpoints dev=%04x:%04x interfaceId=${candidate.interfaceId} " +
+                            "hasBotIntf=${candidate.botIntf != null} hasUaspIntf=${candidate.uaspIntf != null}"
+                                .format(device.vendorId, device.productId)
+                    }
                     connection.releaseInterface(primaryIntf)
                     connection.close()
                     lastFailure = UsbOpenResult.Failure(
@@ -274,12 +290,20 @@ class UsbMassStorageDevice private constructor(
                     .map { primaryIntf.getEndpoint(it) }
                     .firstOrNull { it.type == UsbConstants.USB_ENDPOINT_XFER_BULK }
                 msd.trace(deviceFingerprint(device, fpEp, kernelDriver, initialMode, activated))
+                if (candidate.uaspIntf != null && usableUaspIntf == null) {
+                    val skipReason = when {
+                        !NativeEngine.isLoaded -> "no-native"
+                        rawDescriptors == null -> "no-desc"
+                        else -> "bad-eps(cfg=${configId ?: -1})"
+                    }
+                    msd.trace("uasp-skip=$skipReason")
+                }
 
                 val capacityOk = msd.readCapacityWithProtocolFallback(initialMode, activated)
                 msd.tracing = false
                 if (!capacityOk) {
-                    VeLog.w(TAG) {
-                        "open: READ CAPACITY failed for ${device.deviceName} " +
+                    VeLog.diagW(TAG) {
+                        "open: READ CAPACITY failed mode=${msd.mode} " +
                             "lastError=${msd.lastError?.toLogString() ?: "none"} trace=${msd.openTrace}"
                     }
                     val detail = msd.openTrace.toString().trim()
@@ -291,10 +315,10 @@ class UsbMassStorageDevice private constructor(
                     )
                 }
                 preferredProtocols[cacheKey] = msd.mode
-                VeLog.i(TAG) {
-                    "open: ready device=${device.deviceName} mode=${msd.mode} sectorSize=${msd.sectorSize} " +
-                        "sectorCount=${msd.sectorCount} totalCapacityBytes=${msd.sectorCount * msd.sectorSize} " +
-                        "use16ByteCdb=${msd.use16ByteCdb} capacityTruncated=${msd.capacityTruncated} trace=${msd.openTrace}"
+                VeLog.diag(TAG) {
+                    "open: ready mode=${msd.mode} sectorSize=${msd.sectorSize} " +
+                        "sectorCount=${msd.sectorCount} use16ByteCdb=${msd.use16ByteCdb} " +
+                        "capacityTruncated=${msd.capacityTruncated} trace=${msd.openTrace}"
                 }
                 return UsbOpenResult.Success(msd)
             }
@@ -354,31 +378,48 @@ class UsbMassStorageDevice private constructor(
             val intf = botIntf ?: return false
             mode = UsbTransportMode.BOT
             activeIntf = intf
-            return connection.setInterface(intf)
+            val ok = connection.setInterface(intf)
+            if (!ok) {
+                VeLog.diagW(TAG) { "activateMode(BOT): setInterface(alt=${intf.alternateSetting}) returned false" }
+            }
+            return ok
         }
 
         val intf = uaspIntf ?: return false
         val eps = uaspEndpoints ?: return false
-        if (!NativeEngine.isLoaded) return false
+        if (!NativeEngine.isLoaded) {
+            trace("uasp-no-native")
+            VeLog.diagW(TAG) { "activateMode(UASP): NativeEngine not loaded" }
+            return false
+        }
         mode = UsbTransportMode.UASP
         activeIntf = intf
         val setIfOk = connection.setInterface(intf)
         if (!setIfOk) {
-            VeLog.d(TAG) { "activateMode(UASP): setInterface(alt=${intf.alternateSetting}) not accepted; continuing" }
+            trace("uasp-setif=fail")
+            VeLog.diagW(TAG) { "activateMode(UASP): setInterface(alt=${intf.alternateSetting}) not accepted; continuing" }
         }
         val fd = connection.fileDescriptor
-        if (fd < 0) return false
+        if (fd < 0) {
+            trace("uasp-fd=err($fd)")
+            VeLog.diagW(TAG) { "activateMode(UASP): invalid fd=$fd" }
+            return false
+        }
         if (uaspHandle == 0L) {
             uaspHandle = NativeEngine.usbUaspOpenNative(fd)
         }
-        if (uaspHandle == 0L) return false
+        if (uaspHandle == 0L) {
+            trace("uasp-open=fail")
+            VeLog.diagW(TAG) { "activateMode(UASP): usbUaspOpenNative returned 0" }
+            return false
+        }
         if (eps.supportsStreams) {
             val want = minOf(eps.maxStreams, MAX_UASP_STREAMS)
             val got = NativeEngine.usbUaspAllocStreamsNative(
                 uaspHandle, want, eps.statusEp, eps.dataInEp, eps.dataOutEp
             )
             if (got <= 0) {
-                VeLog.w(TAG) { "activateMode(UASP): allocStreams($want) failed rc=$got" }
+                VeLog.diagW(TAG) { "activateMode(UASP): allocStreams($want) failed rc=$got" }
                 trace("uasp-streams=err($got)")
                 closeUaspSession()
                 return false
@@ -417,10 +458,10 @@ class UsbMassStorageDevice private constructor(
                 connection.setInterface(activeIntf)
             }
         } catch (e: Exception) {
-            VeLog.w(TAG) { "resetRecovery: failed: ${e.message}" }
+            VeLog.diagW(TAG) { "resetRecovery: failed reason=$reason err=${e.javaClass.simpleName}" }
         } finally {
             val ms = (System.nanoTime() - start) / 1_000_000.0
-            VeLog.d(TAG) { "resetRecovery: reason=$reason took ${"%.2f".format(ms)}ms" }
+            VeLog.i(TAG) { "resetRecovery: reason=$reason took ${"%.2f".format(ms)}ms" }
         }
     }
 
@@ -430,7 +471,10 @@ class UsbMassStorageDevice private constructor(
         val start = System.nanoTime()
         try {
             if (handle != 0L) {
-                NativeEngine.usbUaspFreeStreamsNative(handle)
+                val freeRc = NativeEngine.usbUaspFreeStreamsNative(handle)
+                if (freeRc < 0) {
+                    VeLog.diagW(TAG) { "resetRecoveryUasp: freeStreams failed rc=$freeRc reason=$reason" }
+                }
                 uaspStreamsAllocated = 0
             }
             val fd = connection.fileDescriptor
@@ -440,19 +484,25 @@ class UsbMassStorageDevice private constructor(
                 NativeEngine.usbClearHaltNative(fd, eps.dataInEp)
                 NativeEngine.usbClearHaltNative(fd, eps.dataOutEp)
             }
-            connection.setInterface(activeIntf)
+            val setIfOk = connection.setInterface(activeIntf)
+            if (!setIfOk) {
+                VeLog.diagW(TAG) { "resetRecoveryUasp: setInterface returned false reason=$reason" }
+            }
             if (handle != 0L && eps.supportsStreams) {
                 val want = minOf(eps.maxStreams, MAX_UASP_STREAMS)
                 val got = NativeEngine.usbUaspAllocStreamsNative(
                     handle, want, eps.statusEp, eps.dataInEp, eps.dataOutEp
                 )
+                if (got <= 0) {
+                    VeLog.diagW(TAG) { "resetRecoveryUasp: allocStreams($want) failed rc=$got reason=$reason" }
+                }
                 uaspStreamsAllocated = if (got > 0) got else 0
             }
         } catch (e: Exception) {
-            VeLog.w(TAG) { "resetRecoveryUasp: failed: ${e.message}" }
+            VeLog.diagW(TAG) { "resetRecoveryUasp: failed reason=$reason err=${e.javaClass.simpleName}" }
         } finally {
             val ms = (System.nanoTime() - start) / 1_000_000.0
-            VeLog.d(TAG) { "resetRecoveryUasp: reason=$reason took ${"%.2f".format(ms)}ms" }
+            VeLog.i(TAG) { "resetRecoveryUasp: reason=$reason took ${"%.2f".format(ms)}ms" }
         }
     }
 
@@ -543,7 +593,29 @@ class UsbMassStorageDevice private constructor(
             "sense=%d/%02x/%02x".format(e.senseKey, e.asc, e.ascq)
         e.stage == "CSW_STATUS" -> "csw=${e.cswStatus}" + if (e.requestSenseFailed) "(no-sense)" else ""
         // transport failure: say whether the device went silent (timeout) or failed fast (stall/error), and how long it took
-        else -> e.stage.lowercase() + (if (lastTimedOut) "+timeout" else "") + "@%.1fs".format(e.elapsedMs / 1000.0)
+        else -> e.stage.lowercase() +
+            (if (lastTimedOut) "+timeout" else if (e.nativeErrno != 0) "(${e.nativeErrno})" else "") +
+            "@%.1fs".format(e.elapsedMs / 1000.0)
+    }
+
+    private inline fun logRateLimited(
+        errorWhenOverflow: Boolean = false,
+        crossinline msg: () -> String,
+    ) {
+        if (diagFailureCount.incrementAndGet() <= MAX_DIAG_SCSI_LOGS) {
+            VeLog.diagW(TAG) { msg() }
+        } else if (errorWhenOverflow) {
+            VeLog.e(TAG) { msg() }
+        } else {
+            VeLog.w(TAG) { msg() }
+        }
+    }
+
+    private fun logScsiFailure(note: String? = null) {
+        val errLog = lastError?.toLogString()
+        logRateLimited {
+            "USB_SCSI_FAIL $errLog" + if (note != null) " note=$note" else ""
+        }
     }
 
     internal fun trace(text: String) {
@@ -580,6 +652,7 @@ class UsbMassStorageDevice private constructor(
     ): Boolean {
         val cmdStart = System.nanoTime()
         lastTimedOut = false
+        lastError = null
         fun elapsedMs() = (System.nanoTime() - cmdStart) / 1_000_000.0
         val opcode = if (cdb.isNotEmpty()) cdb[0].toInt() and 0xFF else 0
         val dirLabel = if (dirIn) "IN" else "OUT"
@@ -587,13 +660,15 @@ class UsbMassStorageDevice private constructor(
         val mustBeFull = dirIn && (opcode == 0x28 || opcode == 0x88)
 
         fun recordError(stage: String, cswStatus: Int = -1, sense: Triple<Int, Int, Int>? = null,
-                        requestSenseFailed: Boolean = false, transferredBytes: Int = 0) {
+                        requestSenseFailed: Boolean = false, transferredBytes: Int = 0,
+                        nativeErrno: Int = 0) {
             lastError = UsbIoError(
                 opcode = opcode, lba = lba, sectorCount = sectorCount,
                 requestedBytes = dataLen, transferredBytes = transferredBytes, direction = dirLabel,
                 cdbSize = cdb.size, stage = stage, cswStatus = cswStatus,
                 senseKey = sense?.first ?: -1, asc = sense?.second ?: -1, ascq = sense?.third ?: -1,
-                requestSenseFailed = requestSenseFailed, elapsedMs = elapsedMs(), retryNumber = retryNumber,
+                requestSenseFailed = requestSenseFailed, elapsedMs = elapsedMs(),
+                retryNumber = retryNumber, nativeErrno = nativeErrno,
             )
         }
 
@@ -611,7 +686,7 @@ class UsbMassStorageDevice private constructor(
         val cbwSent = connection.bulkTransfer(outEp, cbw, cbw.size, TIMEOUT_MS)
         if (cbwSent != cbw.size) {
             recordError("CBW_SEND")
-            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=cbwSent($cbwSent)!=expected(${cbw.size})" }
+            logScsiFailure("cbwSent($cbwSent)!=expected(${cbw.size})")
             resetRecovery("cbw_send_failed")
             return false
         }
@@ -636,7 +711,7 @@ class UsbMassStorageDevice private constructor(
                         // Timeout (after the full patience): the device is not answering at all -- reset.
                         lastTimedOut = true
                         recordError("DATA_TRANSFER", transferredBytes = totalTransferred)
-                        VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=chunkTimeout($result)atOffset($totalTransferred)" }
+                        logScsiFailure("chunkTimeout($result)atOffset($totalTransferred)")
                         resetRecovery("data_transfer_timeout")
                         return false
                     }
@@ -646,7 +721,7 @@ class UsbMassStorageDevice private constructor(
                     // of resetting, otherwise the sense data is lost and the reset itself raises a
                     // fresh UNIT ATTENTION on the next command.
                     dataStageStalled = true
-                    VeLog.d(TAG) { "executeCommand: opcode=0x${opcode.toString(16)} data stage stalled at offset=$totalTransferred" }
+                    VeLog.i(TAG) { "executeCommand: opcode=0x${opcode.toString(16)} data stage stalled at offset=$totalTransferred" }
                     clearHalt(endpoint)
                     break
                 }
@@ -659,7 +734,7 @@ class UsbMassStorageDevice private constructor(
         val csw = readCsw()
         if (csw == null) {
             recordError(if (dataStageStalled) "DATA_TRANSFER" else "CSW_READ", transferredBytes = totalTransferred)
-            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=cswRead failed (dataStageStalled=$dataStageStalled)" }
+            logScsiFailure("cswRead failed (dataStageStalled=$dataStageStalled)")
             resetRecovery("csw_read_failed")
             return false
         }
@@ -667,7 +742,7 @@ class UsbMassStorageDevice private constructor(
         val status = csw[12].toInt()
         if (sig != CSW_SIGNATURE) {
             recordError("CSW_SIGNATURE", transferredBytes = totalTransferred)
-            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=sig=0x${sig.toString(16)}" }
+            logScsiFailure("sig=0x${sig.toString(16)}")
             resetRecovery("csw_signature_mismatch")
             return false
         }
@@ -683,13 +758,13 @@ class UsbMassStorageDevice private constructor(
             }
             recordError("CSW_STATUS", cswStatus = status, sense = sense,
                        requestSenseFailed = senseFailed, transferredBytes = totalTransferred)
-            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()}" }
+            logScsiFailure()
             return false
         }
         if (dataStageStalled || (mustBeFull && totalTransferred < dataLen)) {
             // The device says "good" but did not deliver the data: never hand that back as a success.
             recordError("DATA_TRANSFER", cswStatus = 0, transferredBytes = totalTransferred)
-            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=short/stalled data with good status" }
+            logScsiFailure("short/stalled data with good status")
             return false
         }
         return true
@@ -702,11 +777,11 @@ class UsbMassStorageDevice private constructor(
         dataLen: Int,
         dirIn: Boolean,
         mustBeFull: Boolean,
-        recordError: (String, Int, Triple<Int, Int, Int>?, Boolean, Int) -> Unit,
+        recordError: (String, Int, Triple<Int, Int, Int>?, Boolean, Int, Int) -> Unit,
     ): Boolean {
-        val eps = uaspEndpoints ?: run { recordError("CBW_SEND", -1, null, false, 0); return false }
+        val eps = uaspEndpoints ?: run { recordError("CBW_SEND", -1, null, false, 0, 0); return false }
         if (uaspHandle == 0L || cdb.size > 16) {
-            recordError("CBW_SEND", -1, null, false, 0)
+            recordError("CBW_SEND", -1, null, false, 0, 0)
             return false
         }
         val useStreams = eps.supportsStreams && uaspStreamsAllocated > 0
@@ -755,8 +830,8 @@ class UsbMassStorageDevice private constructor(
         if (rc == 0) {
             sawInTraffic = true
             if (mustBeFull && transferred < dataLen) {
-                recordError("DATA_TRANSFER", 0, null, false, transferred)
-                VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=uasp short data" }
+                recordError("DATA_TRANSFER", 0, null, false, transferred, 0)
+                logScsiFailure("uasp short data")
                 return false
             }
             return true
@@ -764,8 +839,8 @@ class UsbMassStorageDevice private constructor(
 
         if (rc == 1) {
             lastTimedOut = true
-            recordError(stage, -1, null, false, transferred)
-            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=uaspTimeout" }
+            recordError(stage, -1, null, false, transferred, statusOrErr)
+            logScsiFailure("uaspTimeout")
             resetRecoveryUasp("uasp_timeout")
             return false
         }
@@ -774,7 +849,7 @@ class UsbMassStorageDevice private constructor(
             sawInTraffic = true
             val parsed = UaspProtocol.parseSenseIu(uaspStatusBuf, statusLen)
             if (parsed != null) {
-                recordError("CSW_STATUS", parsed.scsiStatus, parsed.sense, parsed.senseFailed, transferred)
+                recordError("CSW_STATUS", parsed.scsiStatus, parsed.sense, parsed.senseFailed, transferred, 0)
                 if (parsed.scsiStatus != 0x02) resetRecoveryUasp("uasp_status_${parsed.scsiStatus}")
             } else {
                 val respCode = if (statusLen >= 8 && uaspStatusBuf[0] == UaspProtocol.IU_ID_RESPONSE) {
@@ -782,15 +857,15 @@ class UsbMassStorageDevice private constructor(
                 } else {
                     statusOrErr
                 }
-                recordError("CSW_STATUS", respCode, null, true, transferred)
+                recordError("CSW_STATUS", respCode, null, true, transferred, 0)
                 resetRecoveryUasp("uasp_status_$respCode")
             }
-            VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()}" }
+            logScsiFailure()
             return false
         }
 
-        recordError(stage, -1, null, false, transferred)
-        VeLog.w(TAG) { "USB_SCSI_FAIL ${lastError?.toLogString()} note=uaspErr($statusOrErr)" }
+        recordError(stage, -1, null, false, transferred, statusOrErr)
+        logScsiFailure("uaspErr($statusOrErr)")
         if (statusOrErr != -19) { // -ENODEV: device already disconnected
             resetRecoveryUasp("uasp_err_$statusOrErr")
         }
@@ -924,16 +999,16 @@ class UsbMassStorageDevice private constructor(
         val method = try {
             UsbDeviceConnection::class.java.getMethod("resetDevice")
         } catch (e: Throwable) {
-            VeLog.i(TAG) { "portReset: resetDevice() not available (${e.javaClass.simpleName})" }
+            VeLog.diag(TAG) { "portReset: resetDevice() not available (${e.javaClass.simpleName})" }
             return null
         }
         val ok = try {
             method.invoke(connection) as? Boolean ?: false
         } catch (e: Throwable) {
-            VeLog.w(TAG) { "portReset: resetDevice() blocked/failed (${e.javaClass.simpleName}: ${e.message})" }
+            VeLog.diagW(TAG) { "portReset: resetDevice() blocked/failed (${e.javaClass.simpleName}: ${e.message})" }
             return null
         }
-        VeLog.i(TAG) { "portReset: resetDevice() -> $ok" }
+        VeLog.diag(TAG) { "portReset: resetDevice() -> $ok" }
         try { Thread.sleep(PORT_RESET_SETTLE_MS) } catch (_: InterruptedException) { Thread.currentThread().interrupt() }
         // A reset can drop the claim on some stacks; claiming again is a no-op if we still hold it.
         connection.claimInterface(activeIntf, true)
@@ -973,7 +1048,7 @@ class UsbMassStorageDevice private constructor(
                 } else {
                     // Bridge without READ CAPACITY(16): the first 2^32 sectors are still addressable
                     // with 10-byte CDBs. Better a drive that mounts its first 2 TiB than none at all.
-                    VeLog.w(TAG) { "discoverCapacity: RC10 overflowed and RC16 failed; capping at 2^32 sectors" }
+                    VeLog.diagW(TAG) { "discoverCapacity: RC10 overflowed and RC16 failed; capping at 2^32 sectors" }
                     sectorCount = 0x100000000L
                     capacityTruncated = true
                 }
@@ -998,7 +1073,7 @@ class UsbMassStorageDevice private constructor(
         val inquiryData = ByteArray(36)
         var inquirySilent = false
         if (!executeCommand(inquiry, inquiryData, 0, 36, dirIn = true)) {
-            VeLog.d(TAG) { "prepareLun: INQUIRY failed; continuing with readiness probe" }
+            VeLog.i(TAG) { "prepareLun: INQUIRY failed; continuing with readiness probe" }
             inquirySilent = lastTimedOut && !sawInTraffic
         } else {
             trace("inq(type=%d,ver=%d)".format(inquiryData[0].toInt() and 0x1F, inquiryData[2].toInt() and 0xFF))
@@ -1032,7 +1107,7 @@ class UsbMassStorageDevice private constructor(
             // UNIT ATTENTION clears after one report; NOT READY gets a longer, time-based budget.
             val withinBudget = if (notReady) System.nanoTime() < deadline else attempt < READINESS_RETRY_ATTEMPTS - 1
             if ((!unitAttention && !notReady) || !withinBudget) {
-                VeLog.d(TAG) {
+                VeLog.i(TAG) {
                     "prepareLun: TEST UNIT READY did not succeed; continuing to READ CAPACITY " +
                         "lastError=${error?.toLogString() ?: "none"}"
                 }
@@ -1078,13 +1153,13 @@ class UsbMassStorageDevice private constructor(
                 else -> false
             }
             if (!retryable || attempt == CAPACITY_RETRY_ATTEMPTS - 1 || overBudget()) {
-                VeLog.d(TAG) {
+                VeLog.i(TAG) {
                     "$command stopped retrying at attempt ${attempt + 1}; " +
                         "lastError=${error?.toLogString() ?: "none"}"
                 }
                 return false
             }
-            VeLog.d(TAG) {
+            VeLog.i(TAG) {
                 "$command retry ${attempt + 1}/${CAPACITY_RETRY_ATTEMPTS - 1}; " +
                     "lastError=${error?.toLogString() ?: "none"}"
             }
@@ -1141,7 +1216,7 @@ class UsbMassStorageDevice private constructor(
 
     fun readSectors(startSector: Long, count: Int, out: ByteArray): Boolean {
         if (!rangeValid(startSector, count)) {
-            VeLog.e(TAG) { "readSectors: range out of bounds start=$startSector count=$count deviceSectors=$sectorCount" }
+            logRateLimited(errorWhenOverflow = true) { "readSectors: range out of bounds start=$startSector count=$count deviceSectors=$sectorCount" }
             return false
         }
         return synchronized(ioLock) {
@@ -1173,7 +1248,7 @@ class UsbMassStorageDevice private constructor(
                     chunk = smaller
                 }
                 if (!succeeded) {
-                    VeLog.e(TAG) { "readSectors: failed at sector ${startSector + done}" }
+                    logRateLimited(errorWhenOverflow = true) { "readSectors: failed at sector ${startSector + done}" }
                     return false
                 }
                 if (chunk < attemptChunk && chunk < maxSectorsPerCommand) {
@@ -1187,7 +1262,7 @@ class UsbMassStorageDevice private constructor(
 
     fun writeSectors(startSector: Long, count: Int, data: ByteArray): Boolean {
         if (!rangeValid(startSector, count)) {
-            VeLog.e(TAG) { "writeSectors: range out of bounds start=$startSector count=$count deviceSectors=$sectorCount" }
+            logRateLimited(errorWhenOverflow = true) { "writeSectors: range out of bounds start=$startSector count=$count deviceSectors=$sectorCount" }
             return false
         }
         return synchronized(ioLock) {
@@ -1219,7 +1294,7 @@ class UsbMassStorageDevice private constructor(
                     chunk = smaller
                 }
                 if (!succeeded) {
-                    VeLog.e(TAG) { "writeSectors: failed at sector ${startSector + done}" }
+                    logRateLimited(errorWhenOverflow = true) { "writeSectors: failed at sector ${startSector + done}" }
                     return false
                 }
                 if (chunk < attemptChunk && chunk < maxSectorsPerCommand) {
@@ -1239,13 +1314,13 @@ class UsbMassStorageDevice private constructor(
             val ok = executeCommand(cdb, null, 0, 0, dirIn = false)
             if (!ok) {
                 if (lastError?.senseKey == 0x05) {
-                    VeLog.d(TAG) { "sync: drive reported ILLEGAL REQUEST for SYNCHRONIZE CACHE (no volatile cache)" }
+                    VeLog.i(TAG) { "sync: drive reported ILLEGAL REQUEST for SYNCHRONIZE CACHE (no volatile cache)" }
                     return true
                 }
-                VeLog.w(TAG) { "sync: SYNCHRONIZE CACHE failed on device" }
+                VeLog.diagW(TAG) { "sync: SYNCHRONIZE CACHE failed lastError=${lastError?.toLogString() ?: "none"}" }
                 return false
             }
-            VeLog.d(TAG) { "sync: SYNCHRONIZE CACHE successful" }
+            VeLog.i(TAG) { "sync: SYNCHRONIZE CACHE successful" }
             true
         }
     }

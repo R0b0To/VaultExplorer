@@ -206,4 +206,17 @@ class UaspProtocolTest {
         assertEquals(UsbTransportMode.UASP, chooseInitialProtocol(hasBot = true, hasUasp = true, kernelDriver = null, cachedPreference = UsbTransportMode.UASP))
         assertEquals(UsbTransportMode.BOT, chooseInitialProtocol(hasBot = true, hasUasp = true, kernelDriver = "", cachedPreference = null))
     }
+
+    @Test
+    fun `UsbIoError formats nativeErrno only when non-zero`() {
+        val plain = UsbIoError(
+            opcode = 0x25, lba = -1, sectorCount = 0,
+            requestedBytes = 8, transferredBytes = 0, direction = "IN",
+            cdbSize = 10, stage = "DATA_TRANSFER",
+        )
+        assertFalse(plain.toLogString().contains("nativeErrno="))
+
+        val withErrno = plain.copy(nativeErrno = -22)
+        assertTrue(withErrno.toLogString().contains("nativeErrno=-22"))
+    }
 }

@@ -36,6 +36,7 @@ data class UsbIoError(
     val requestSenseFailed: Boolean = false,
     val elapsedMs: Double = 0.0,
     val retryNumber: Int = 0,
+    val nativeErrno: Int = 0,
 ) {
     /** One-line, log-friendly rendering — matches the USB_SCSI_FAIL field
      *  set from the reliability-fix spec (opcode/lba/sectors/bytes/status/
@@ -45,5 +46,6 @@ data class UsbIoError(
             "requestedBytes=$requestedBytes transferredBytes=$transferredBytes " +
             "dir=$direction cdbSize=$cdbSize stage=$stage cswStatus=$cswStatus " +
             "senseKey=$senseKey asc=$asc ascq=$ascq requestSenseFailed=$requestSenseFailed " +
-            "retry=$retryNumber elapsedMs=${"%.2f".format(elapsedMs)}"
+            "retry=$retryNumber elapsedMs=${"%.2f".format(elapsedMs)}" +
+            if (nativeErrno != 0) " nativeErrno=$nativeErrno" else ""
 }

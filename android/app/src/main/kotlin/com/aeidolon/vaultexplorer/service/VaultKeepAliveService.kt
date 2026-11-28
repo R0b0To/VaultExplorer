@@ -13,6 +13,7 @@ import android.provider.DocumentsContract
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.MainActivity
+import com.aeidolon.vaultexplorer.MemoryTrimmer
 import com.aeidolon.vaultexplorer.R
 import com.aeidolon.vaultexplorer.bridge.UsbBlockBridge
 import com.aeidolon.vaultexplorer.bridge.VaultForceLockedBridge
@@ -170,6 +171,28 @@ class VaultKeepAliveService : Service() {
         }
 
         fun hasRunningInstance(): Boolean = instance != null && isRunning
+
+        /**
+         * Starts the service when an unlocked vault is exposed to other apps
+         * (DocumentsProvider root or auto-mounted sub-folders), independent of
+         * the "keep vaults running in background" setting. Without it the
+         * process hosting the provider is just a cached process the moment
+         * the Activity stops, and the first memory-pressure event kills it
+         * together with every decrypted key. No-op when nothing is exposed;
+         * idempotent when the service is already running. Safe to call from
+         * the foreground only -- a background start is swallowed and logged.
+         */
+        fun ensureRunningForProviderSessions(context: Context) {
+            if (!ContainerSessionRegistry.hasProviderExposedSession()) return
+            try {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, VaultKeepAliveService::class.java),
+                )
+            } catch (e: Exception) {
+                VeLog.w(TAG, e) { "Could not start keep-alive service for provider-exposed vault: ${e.message}" }
+            }
+        }
     }
 
     private lateinit var executor: ExecutorService
@@ -229,6 +252,18 @@ class VaultKeepAliveService : Service() {
     }
 
     override fun onBind(intent: Intent?) = null
+
+    /**
+     * This service is alive exactly while unlocked vaults need the process, and
+     * (unlike MainActivity) it survives the UI going away, so it is the one
+     * place that keeps receiving trim callbacks while the vault is only
+     * serving files to other apps. Hand them to [MemoryTrimmer] so freed
+     * native memory is actually returned to the OS.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        MemoryTrimmer.onTrimMemory(level)
+    }
 
     override fun onDestroy() {
         autoCloseCallbacks.values.forEach(mainHandler::removeCallbacks)

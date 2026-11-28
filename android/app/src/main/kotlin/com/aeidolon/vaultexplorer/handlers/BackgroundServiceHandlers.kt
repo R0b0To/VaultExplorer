@@ -2,6 +2,7 @@ package com.aeidolon.vaultexplorer.handlers
 
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.aeidolon.vaultexplorer.HeadlessUiPolicy
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
@@ -26,14 +27,26 @@ class BackgroundServiceHandlers(private val activity: MainActivity) {
         VaultKeepAliveService.updateLockOnAppBackgroundUris(
             call.argument<List<String>>("lockOnAppBackgroundUris"),
         )
+        // Dart's verdict on whether releasing the UI is safe for the mounted vaults
+        // (absent when the settings-screen toggle calls this: keeps the last one).
+        HeadlessUiPolicy.updateDartAllows(call.argument<Boolean>("allowHeadlessUi"))
         val hasSessions = ContainerSessionRegistry.hasAnyActiveSessions()
+        // A vault exposed to other apps (DocumentsProvider root / mounted sub-folders)
+        // needs its process protected regardless of the "keep vaults running in
+        // background" setting: other apps can read it while the UI is hidden, and
+        // an unprotected process is the first thing the OS reclaims under pressure.
+        val providerExposed = ContainerSessionRegistry.hasProviderExposedSession()
         val intent = Intent(activity, VaultKeepAliveService::class.java)
-        if (enabled && hasSessions) {
-            VeLog.d(TAG) { "handleSyncBackgroundService: enabled=true, hasSessions=true -> startForegroundService" }
+        if ((enabled || providerExposed) && hasSessions) {
+            VeLog.d(TAG) {
+                "handleSyncBackgroundService: enabled=$enabled, providerExposed=$providerExposed, " +
+                    "hasSessions=true -> startForegroundService"
+            }
             ContextCompat.startForegroundService(activity, intent)
         } else {
             VeLog.d(TAG) {
-                "handleSyncBackgroundService: enabled=$enabled, hasSessions=$hasSessions -> stopService " +
+                "handleSyncBackgroundService: enabled=$enabled, providerExposed=$providerExposed, " +
+                    "hasSessions=$hasSessions -> stopService " +
                     "(activeSessions=${ContainerSessionRegistry.activeSessions.keys.toList()})"
             }
             activity.stopService(intent)

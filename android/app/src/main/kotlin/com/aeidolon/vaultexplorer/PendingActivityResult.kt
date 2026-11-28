@@ -24,6 +24,9 @@ class PendingActivityResult {
         pending = result
     }
 
+    /** True while a system picker / create-document / import / export is awaiting its result. */
+    fun isPending(): Boolean = pending != null
+
     /** Takes and clears the pending result, or null if none is waiting. */
     fun take(): MethodChannel.Result? {
         val r = pending

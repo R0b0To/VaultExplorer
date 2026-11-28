@@ -164,7 +164,13 @@ class VaultDashboardController extends _$VaultDashboardController {
     // otherwise shadow the notifier's state inside this closure.
     ref.listen(appSettingsControllerProvider, (previous, next) {
       if (!identical(previous?.settings, next.settings)) {
+        final lockPolicyChanged = previous != null &&
+            previous.settings.lockContainersOnScreenLock !=
+                next.settings.lockContainersOnScreenLock;
         this.state = this.state._copy(appSettings: next.settings);
+        // Native's "may the UI be released" verdict depends on this app-wide
+        // policy; without a re-sync it would go stale until the next mount.
+        if (lockPolicyChanged) _syncSecureScreen();
       }
     });
 
@@ -427,8 +433,28 @@ class VaultDashboardController extends _$VaultDashboardController {
                 })
                 .map((container) => container.uri)
                 .toList(growable: false),
+            allowHeadlessUi: _allowHeadlessUi(),
           ),
     );
+  }
+
+  /// Whether native may release the Flutter UI while these vaults stay
+  /// mounted (HeadlessUiPolicy.kt). Destroying the engine also destroys
+  /// everything that only this engine drives: the screen-off lock, the
+  /// app-wide inactivity timer, and per-container "screen lock only". So the
+  /// answer is true only if every mounted vault is covered by something
+  /// native keeps running (never, a timed or "immediately" per-container
+  /// setting, all backed by native alarms) or by an app-wide policy that is
+  /// off. A vault whose record is unknown counts as not covered.
+  bool _allowHeadlessUi() {
+    if (state.mounted.isEmpty) return false;
+    return state.mounted.every((container) {
+      final record = state.records[container.uri];
+      if (record == null) return false;
+      if (record.autoCloseScreenLockOnly) return false;
+      if (record.isExemptFromGlobalLock) return true;
+      return !state.appSettings.lockContainersOnScreenLock;
+    });
   }
 
   void scheduleAutoClose(MountedContainer container) {

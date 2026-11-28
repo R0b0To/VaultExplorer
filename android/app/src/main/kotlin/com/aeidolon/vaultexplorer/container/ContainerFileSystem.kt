@@ -419,12 +419,25 @@ fun endBatchDelete(volId: Int) {
         override fun initialValue(): ByteArray = ByteArray(256 * 1024)
     }
 
+    /**
+     * What a thread's bounce buffer may grow to and keep. It used to grow to the
+     * largest `length` ever requested and was never released, i.e. up to the
+     * 64 MB chunk limit per worker thread for the life of the thread. Larger
+     * one-off reads get a transient array the thread does not retain.
+     */
+    private const val MAX_POOLED_READ_BYTES = 1024 * 1024
+
     fun readStream(volId: Int, streamPtr: Long, offset: Long, out: ByteArray, length: Int, bufferOffset: Int): Int {
         if (bufferOffset == 0) return readStream(volId, streamPtr, offset, out, length)
-        var tmp = readBufferPool.get()
-        if (tmp == null || tmp.size < length) {
-            tmp = ByteArray(length.coerceAtLeast(256 * 1024))
-            readBufferPool.set(tmp)
+        val tmp: ByteArray = if (length <= MAX_POOLED_READ_BYTES) {
+            var pooled = readBufferPool.get()
+            if (pooled.size < length) {
+                pooled = ByteArray(length.coerceAtLeast(256 * 1024))
+                readBufferPool.set(pooled)
+            }
+            pooled
+        } else {
+            ByteArray(length)
         }
         val bytesRead = readStream(volId, streamPtr, offset, tmp, length)
         // A count the caller's buffer cannot hold means the native read

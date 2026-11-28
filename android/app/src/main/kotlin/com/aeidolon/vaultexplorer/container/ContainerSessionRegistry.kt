@@ -214,6 +214,20 @@ object ContainerSessionRegistry {
 
     fun isUnlocked(volId: Int) = activeSessions.containsKey(volId)
     fun hasAnyActiveSessions() = activeSessions.isNotEmpty()
+
+    /**
+     * True while some unlocked vault is reachable by *other apps*: it is exposed
+     * as a DocumentsProvider root, or has auto-mounted sub-folders (which the
+     * provider publishes as roots of their own). Another app can read or write
+     * through it at any moment while this app's UI is hidden, so the process
+     * hosting it is worth protecting from being reclaimed -- see
+     * VaultKeepAliveService.ensureRunningForProviderSessions.
+     */
+    fun hasProviderExposedSession(): Boolean =
+        activeSessions.values.any { it.documentProvider || it.subFolderMounts.isNotEmpty() }
+
+    /** True while any unlocked vault lives on a USB device (needs the Activity's detach receiver). */
+    fun hasUsbSession(): Boolean = activeSessions.values.any { it.isUsbSource }
     fun getFreeVolumeId(): Int? = (0 until MAX_VOLUMES).firstOrNull { !activeSessions.containsKey(it) }
     fun getVolumeIdByUri(uri: String): Int? = activeSessions.entries.find { it.value.uri == uri }?.key
 

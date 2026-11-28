@@ -1525,9 +1525,16 @@ class VaultLifecycleApi {
   /// itself, so it's safe (and cheap) to call this every time [enabled]
   /// or the set of mounted containers changes -- see
   /// BackgroundServiceHandlers.kt.
+  ///
+  /// [allowHeadlessUi] is Dart's verdict on whether native may release the
+  /// Flutter UI while the vaults stay mounted (see HeadlessUiPolicy.kt): true
+  /// only when no mounted vault depends on this engine to auto-lock
+  /// (screen-off lock, inactivity timer, "screen lock only"). Omit it to keep
+  /// native's last verdict.
   Future<void> syncBackgroundService({
     required bool enabled,
     List<String>? lockOnAppBackgroundUris,
+    bool? allowHeadlessUi,
   }) async {
     try {
       final arguments = <String, Object?>{
@@ -1535,6 +1542,9 @@ class VaultLifecycleApi {
       };
       if (lockOnAppBackgroundUris != null) {
         arguments['lockOnAppBackgroundUris'] = lockOnAppBackgroundUris;
+      }
+      if (allowHeadlessUi != null) {
+        arguments['allowHeadlessUi'] = allowHeadlessUi;
       }
       await _channel.invokeMethod(ChannelMethods.syncBackgroundService, arguments);
     } catch (e) {

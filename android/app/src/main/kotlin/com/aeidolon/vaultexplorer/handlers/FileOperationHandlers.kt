@@ -3,9 +3,9 @@ package com.aeidolon.vaultexplorer.handlers
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
+import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.bridge.CopyProgressBridge
 import com.aeidolon.vaultexplorer.cancellation.CopyCancellation
@@ -18,7 +18,9 @@ class FileOperationHandlers(
         const val MAX_CHUNK_BYTES = 64 * 1024 * 1024  // 64 MB
     }
 
-    private val queryExecutor: ExecutorService = Executors.newFixedThreadPool(4)
+    // Process-wide pool whose idle threads exit. This used to be a per-instance
+    // fixed pool, i.e. 4 more threads stranded on every MainActivity re-creation.
+    private val queryExecutor: ExecutorService = AppExecutors.query
 
     fun handleDecryptFile(call: MethodCall, result: MethodChannel.Result) {
         val fileName = call.argument<String>("fileName")

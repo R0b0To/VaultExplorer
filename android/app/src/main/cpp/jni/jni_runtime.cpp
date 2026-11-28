@@ -1,6 +1,7 @@
 #include "jni_callbacks.h"
 #include "crypto/thread_pool.h"
 #include <android/log.h>
+#include <malloc.h>
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "VaultExplorer_C++", __VA_ARGS__)
 
@@ -236,4 +237,22 @@ extern "C" void JNI_OnUnload(JavaVM* vm, void*) {
     g_yieldWriteLockBrieflyMethod = nullptr;
     g_yieldCopyLocksBrieflyMethod = nullptr;
     g_vm = nullptr;
+}
+
+// Returns freed-but-retained allocator pages to the OS. The vault process can
+// sit in the background for hours serving the DocumentsProvider; after a burst
+// of file access the allocator (scudo) keeps the freed buffers (2 MB I/O
+// buffers, FFmpeg/libarchive scratch, thumbnail decode buffers...) resident,
+// and that still counts towards RSS, which is what lmkd ranks kill candidates
+// on. mallopt() simply returns 0 for an option the running allocator doesn't
+// know, so both calls are safe on every supported API level. Never throws and
+// takes no locks of ours; cheap enough to call from a debounced trim path.
+extern "C" JNIEXPORT void JNICALL
+Java_com_aeidolon_vaultexplorer_NativeEngine_purgeAllocatorNative(JNIEnv*, jclass) {
+#ifdef M_PURGE_ALL
+    mallopt(M_PURGE_ALL, 0);  // also purges other threads' caches (newer Android)
+#endif
+#ifdef M_PURGE
+    mallopt(M_PURGE, 0);
+#endif
 }

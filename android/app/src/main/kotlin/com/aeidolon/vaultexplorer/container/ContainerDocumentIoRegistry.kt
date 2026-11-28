@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.container
 
+import com.aeidolon.vaultexplorer.MemoryTrimmer
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -31,10 +32,15 @@ object ContainerDocumentIoRegistry {
     fun isLockPending(volId: Int): Boolean = lock.withLock { volId in lockPending }
 
     /** Returns null once a lock has started draining this container. */
-    fun acquireHandle(volId: Int): HandleLease? = lock.withLock {
-        if (volId in lockPending) return null
-        activeHandles[volId] = (activeHandles[volId] ?: 0) + 1
-        HandleLease(volId)
+    fun acquireHandle(volId: Int): HandleLease? {
+        val lease = lock.withLock {
+            if (volId in lockPending) return null
+            activeHandles[volId] = (activeHandles[volId] ?: 0) + 1
+            HandleLease(volId)
+        }
+        // Traffic is back: a purge scheduled for the quiet period would only be undone.
+        MemoryTrimmer.cancelIdlePurge()
+        return lease
     }
 
     /**
@@ -68,10 +74,15 @@ object ContainerDocumentIoRegistry {
     }
 
     private fun releaseHandle(volId: Int) {
-        lock.withLock {
-            val count = activeHandles[volId] ?: return@withLock
+        val noHandlesLeft = lock.withLock {
+            val count = activeHandles[volId] ?: return@withLock false
             if (count <= 1) activeHandles.remove(volId) else activeHandles[volId] = count - 1
             handlesDrained.signalAll()
+            activeHandles.isEmpty()
         }
+        // The last open descriptor just closed: a burst of access by another
+        // app (gallery scan, backup) is over. Return what it left behind once
+        // things stay quiet. Done outside the lock -- it only posts a callback.
+        if (noHandlesLeft) MemoryTrimmer.scheduleIdlePurge()
     }
 }

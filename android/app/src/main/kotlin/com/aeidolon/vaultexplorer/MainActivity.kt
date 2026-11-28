@@ -15,7 +15,6 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.EventChannel
-import java.util.concurrent.Executors
 import java.util.concurrent.ThreadPoolExecutor
 import com.aeidolon.vaultexplorer.handlers.OpenWithChooser
 import android.net.Uri
@@ -398,13 +397,17 @@ open class MainActivity : FlutterFragmentActivity() {
     }
     private val ACTION_USB_PERMISSION = "com.aeidolon.vaultexplorer.USB_PERMISSION"
     private var usbPermissionReceiver: BroadcastReceiver? = null
-    private val ioExecutor = Executors.newFixedThreadPool(4) as ThreadPoolExecutor
+    // Process-scoped pools (see AppExecutors): per-Activity fixed pools were never
+    // shut down and leaked their threads on every Activity re-creation.
+    private val ioExecutor = AppExecutors.io
     private val imageThumbnailExecutor get() = VideoThumbnailCoordinator.imageExecutor
     private val videoThumbnailExecutor get() = VideoThumbnailCoordinator.videoExecutor
-    private val fullResExecutor = Executors.newFixedThreadPool(2) as ThreadPoolExecutor
-    private val pdfExecutor = Executors.newFixedThreadPool(2) as ThreadPoolExecutor
+    private val fullResExecutor = AppExecutors.fullRes
+    private val pdfExecutor = AppExecutors.pdf
     private var usbDetachReceiver: BroadcastReceiver? = null
     private var screenOffReceiver: BroadcastReceiver? = null
+    private val headlessHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val releaseUiRunnable = Runnable { releaseUiIfSafe() }
     private var pendingOpenMediaPlayer = false
     private var vaultCameraPlugin: com.aeidolon.vaultexplorer.camera.VaultCameraPlugin? = null
     private var viewerOrientationPlugin: com.aeidolon.vaultexplorer.viewer.ViewerOrientationPlugin? = null
@@ -479,6 +482,7 @@ open class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(R.style.NormalTheme)
         super.onCreate(savedInstanceState)
+        ProcessExitDiagnostics.logOncePerProcess(this)
         handleMediaPlayerNotificationIntent(intent)
         ioExecutor.execute {
             ScheduledSyncHandlers.rescheduleAll(applicationContext)
@@ -544,6 +548,7 @@ open class MainActivity : FlutterFragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        headlessHandler.removeCallbacks(releaseUiRunnable)
         if (nativePlayerManagerLazy.isInitialized()) nativePlayerManager.setAppInBackground(false)
     }
 
@@ -554,7 +559,52 @@ open class MainActivity : FlutterFragmentActivity() {
         if (nativePlayerManagerLazy.isInitialized()) nativePlayerManager.setAppInBackground(true)
         // Stopped from the PiP window: the person closed it.
         pipController.onStop()
+        scheduleUiRelease()
     }
+
+    /**
+     * Headless mode (see [HeadlessUiPolicy]): only the main UI is ever released --
+     * the share / quick-capture activities are short-lived separate tasks.
+     */
+    private val canReleaseUiInBackground: Boolean
+        get() = javaClass == MainActivity::class.java && HeadlessUiPolicy.isEnabled
+
+    private fun scheduleUiRelease() {
+        if (!canReleaseUiInBackground || isChangingConfigurations || isFinishing) return
+        headlessHandler.removeCallbacks(releaseUiRunnable)
+        headlessHandler.postDelayed(releaseUiRunnable, HeadlessUiPolicy.releaseAfterMs)
+    }
+
+    private fun releaseUiIfSafe() {
+        if (isFinishing || isDestroyed) return
+        val blockers = HeadlessUiPolicy.blockers(currentHeadlessState())
+        if (blockers.isNotEmpty()) {
+            VeLog.d("MainActivity") { "headless: keeping the UI, ${blockers.first()}" }
+            // The blocker may be transient (operation finished, playback ended) or
+            // Dart's verdict may change while we're hidden; look again later.
+            headlessHandler.postDelayed(releaseUiRunnable, HeadlessUiPolicy.releaseAfterMs)
+            return
+        }
+        VeLog.i("MainActivity") { "headless: releasing the UI; vaults stay up behind the keep-alive service" }
+        // No cached engine: finishing the Activity destroys the Flutter engine and
+        // its Dart heap. The task stays in Recents and re-adopts the unlocked
+        // sessions (getActiveContainerSessions) when the user opens it again.
+        finish()
+    }
+
+    private fun currentHeadlessState() = HeadlessUiPolicy.State(
+        dartAllows = HeadlessUiPolicy.dartAllowsRelease,
+        keepAliveServiceRunning = com.aeidolon.vaultexplorer.service.VaultKeepAliveService.hasRunningInstance(),
+        hasActiveSession = com.aeidolon.vaultexplorer.container.ContainerSessionRegistry.hasAnyActiveSessions(),
+        hasUsbSession = com.aeidolon.vaultexplorer.container.ContainerSessionRegistry.hasUsbSession(),
+        hasActiveOperations = com.aeidolon.vaultexplorer.service.VaultKeepAliveService.hasActiveOperations,
+        mediaSessionPresent = com.aeidolon.vaultexplorer.engine.VaultPlaybackSession.snapshot() != null,
+        recordingActive = VaultCameraRecordingService.isRunning ||
+            com.aeidolon.vaultexplorer.service.VaultAutomationRecordingService.isRecording,
+        mirrorPushActive = MirrorPushEvents.snapshot().activeCount > 0,
+        activityResultPending = pendingResult.isPending(),
+        inPictureInPicture = isInPictureInPictureMode,
+    )
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
@@ -636,6 +686,7 @@ open class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        headlessHandler.removeCallbacks(releaseUiRunnable)
         // The receiver treats a non-null channel as "the app is open". Without
         // this, a destroyed engine keeps answering that question: SYNC_VAULT
         // gets handed to nobody and the headless unlock sync is skipped.
@@ -673,7 +724,6 @@ open class MainActivity : FlutterFragmentActivity() {
             PanicManager.hooks = null
         }
 
-        vaultUnlockHandlers.onActivityDestroyed()
         usbHandlers.onActivityDestroyed()
         super.onDestroy()
     }
@@ -729,6 +779,9 @@ open class MainActivity : FlutterFragmentActivity() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         methodChannel?.invokeMethod("onTrimMemory", mapOf("level" to level))
+        // Native/Kotlin side: give freed allocator pages back too (debounced). While the
+        // UI is gone VaultKeepAliveService receives this instead.
+        MemoryTrimmer.onTrimMemory(level)
     }
 
     /**

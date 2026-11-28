@@ -10,6 +10,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.locks.ReentrantLock
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.releaseIdleThreads
 
 /**
  * Process-wide coordinator for hardware video-decoder access and thumbnail
@@ -92,23 +93,23 @@ object VideoThumbnailCoordinator {
      *  `MainActivity.resizeExecutorPools()` — only the ownership of the
      *  pool moved here, not the sizing policy. */
     val imageExecutor: ThreadPoolExecutor =
-        Executors.newFixedThreadPool(3) as ThreadPoolExecutor
+        (Executors.newFixedThreadPool(3) as ThreadPoolExecutor).releaseIdleThreads()
 
      /** Bounded pool for video thumbnail decode work from the **in-app**
      *  pipeline only. Resized per device capability by
      *  `MainActivity.resizeExecutorPools()`. */
     val videoExecutor: ThreadPoolExecutor =
-        Executors.newFixedThreadPool(1) as ThreadPoolExecutor
+        (Executors.newFixedThreadPool(1) as ThreadPoolExecutor).releaseIdleThreads()
 
     /** Low-priority single-thread pool for background image dimension header
      *  probes (`probeImageDimensions`), keeping them off [imageExecutor] so
      *  visible thumbnails never wait behind a batch probe. */
-    val probeExecutor: ThreadPoolExecutor = Executors.newFixedThreadPool(1) { runnable ->
+    val probeExecutor: ThreadPoolExecutor = (Executors.newFixedThreadPool(1) { runnable ->
         Thread({
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
             runnable.run()
         }, "ve-img-probe").apply { isDaemon = true }
-    } as ThreadPoolExecutor
+    } as ThreadPoolExecutor).releaseIdleThreads()
 
     /** Bounded pool for image thumbnail decode work from the **SAF**
      *  pipeline only (other installed apps browsing an exposed vault
@@ -117,14 +118,14 @@ object VideoThumbnailCoordinator {
      *  another app, not the user's own foreground screen, and it should
      *  never be able to make the in-app grid feel slow. */
     val safImageExecutor: ThreadPoolExecutor =
-        Executors.newFixedThreadPool(1) as ThreadPoolExecutor
+        (Executors.newFixedThreadPool(1) as ThreadPoolExecutor).releaseIdleThreads()
 
     /** Bounded pool for video thumbnail decode work from the **SAF**
      *  pipeline only. Same rationale as [safImageExecutor]; kept
      *  single-threaded since video frame extraction is the more
      *  decoder-contending case. */
     val safVideoExecutor: ThreadPoolExecutor =
-        Executors.newFixedThreadPool(1) as ThreadPoolExecutor
+        (Executors.newFixedThreadPool(1) as ThreadPoolExecutor).releaseIdleThreads()
 
     /** Single-thread pool dedicated to the playback-active "gate" probe
      *  in `ThumbnailHandlers.handleSetPlaybackActive` — deliberately its
@@ -143,7 +144,7 @@ object VideoThumbnailCoordinator {
      *  tapping a video to play it must never be held hostage by an
      *  unrelated (or even the same) file's slow cloud thumbnail pull. */
     val playbackGateExecutor: ThreadPoolExecutor =
-        Executors.newFixedThreadPool(1) as ThreadPoolExecutor
+        (Executors.newFixedThreadPool(1) as ThreadPoolExecutor).releaseIdleThreads()
 
     /** Returns true if [e] looks like a hardware video-decoder resource
      *  exhaustion error (OMX_ErrorInsufficientResources / NO_MEMORY). */

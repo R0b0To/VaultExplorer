@@ -24,6 +24,13 @@ internal object NativeEngine {
     @JvmStatic
     external fun getMaxVolumesNative(): Int
 
+    /**
+     * Returns freed-but-retained native allocator pages to the OS (see
+     * jni_runtime.cpp). Called from [MemoryTrimmer]; safe to call any time.
+     */
+    @JvmStatic
+    external fun purgeAllocatorNative()
+
     @JvmStatic
     external fun emergencyPurgeNative(volId: Int)
 

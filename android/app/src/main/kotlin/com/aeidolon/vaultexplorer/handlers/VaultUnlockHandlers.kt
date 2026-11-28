@@ -1,8 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
 import android.net.Uri
-import android.os.Handler
-import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import java.util.Base64
@@ -15,6 +13,8 @@ import kotlin.concurrent.withLock
 import com.aeidolon.vaultexplorer.container.ContainerEngine
 import com.aeidolon.vaultexplorer.container.ContainerLifecycleCore
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
+import com.aeidolon.vaultexplorer.container.SplitFuseThread
+import com.aeidolon.vaultexplorer.service.VaultKeepAliveService
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.UriNameResolver
@@ -122,12 +122,10 @@ class VaultUnlockHandlers(
     private val nativeOps: NativeOpSupport,
     private val derivedKeyHandlers: DerivedKeyHandlers,
 ) {
-    private val fuseThread = HandlerThread("split-container-fuse").apply { start() }
-    private val fuseHandler = Handler(fuseThread.looper)
-
-    fun onActivityDestroyed() {
-        fuseThread.quitSafely()
-    }
+    // Process-scoped, not Activity-scoped: the proxy file descriptor behind an
+    // unlocked SAF-backed container is served on this thread, and that container
+    // outlives the Activity (keep-alive service, DocumentsProvider). See SplitFuseThread.
+    private val fuseHandler get() = SplitFuseThread.handler
 
     private fun censorUri(rawUri: String?): String {
         if (rawUri.isNullOrEmpty()) return "<null>"
@@ -813,6 +811,9 @@ class VaultUnlockHandlers(
                 activity.contentResolver.notifyChange(
                     DocumentsContract.buildRootsUri(
                         "com.aeidolon.vaultexplorer.documents"), null)
+                // Exposing a vault to other apps must also protect the process hosting
+                // it; don't wait for Dart's next syncBackgroundService round-trip.
+                if (docProvider) VaultKeepAliveService.ensureRunningForProviderSessions(activity)
                 result.success(true)
             } else {
                 result.success(false)

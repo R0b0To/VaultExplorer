@@ -431,7 +431,7 @@ void selectDevice(UsbDeviceInfo device) {
       final picked = await ref.read(vaultLifecycleApiProvider).pickKeyfiles();
       if (!ref.mounted) return;
       if (picked.isNotEmpty) {
-        final newKeyfiles = mergeKeyfiles(state.keyfiles, picked);
+        final newKeyfiles = mergeKeyfilesByUri(state.keyfiles, picked);
         state = state._copy(keyfiles: newKeyfiles, pickingKeyfiles: false);
       } else {
         state = state._copy(pickingKeyfiles: false);
@@ -442,8 +442,7 @@ void selectDevice(UsbDeviceInfo device) {
   }
 
   void removeKeyfile(KeyfileRef k) {
-    final newKeyfiles = state.keyfiles.where((item) => item != k).toList();
-    state = state._copy(keyfiles: newKeyfiles);
+    state = state._copy(keyfiles: removeKeyfileByValue(state.keyfiles, k));
   }
 
   Future<void> pickHiddenKeyfiles() async {
@@ -452,7 +451,7 @@ void selectDevice(UsbDeviceInfo device) {
       final picked = await ref.read(vaultLifecycleApiProvider).pickKeyfiles();
       if (!ref.mounted) return;
       if (picked.isNotEmpty) {
-        final newKeyfiles = mergeKeyfiles(state.hiddenKeyfiles, picked);
+        final newKeyfiles = mergeKeyfilesByUri(state.hiddenKeyfiles, picked);
         state = state._copy(
           hiddenKeyfiles: newKeyfiles,
           pickingHiddenKeyfiles: false,
@@ -466,10 +465,7 @@ void selectDevice(UsbDeviceInfo device) {
   }
 
   void removeHiddenKeyfile(KeyfileRef k) {
-    final newKeyfiles = state.hiddenKeyfiles
-        .where((item) => item != k)
-        .toList();
-    state = state._copy(hiddenKeyfiles: newKeyfiles);
+    state = state._copy(hiddenKeyfiles: removeKeyfileByValue(state.hiddenKeyfiles, k));
   }
 
   Future<void> cancelUnlock() async {

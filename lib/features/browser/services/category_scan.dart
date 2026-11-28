@@ -4,6 +4,10 @@ import 'package:vaultexplorer/core/utils/bounded_semaphore.dart';
 import 'package:vaultexplorer/core/utils/cancellation_token.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reCategoryScan1 = RegExp(r'^/+|/+$');
+
 /// Recursion-depth guard for [CategoryScanner].
 const categoryScanMaxDepth = 32;
 
@@ -117,7 +121,7 @@ void _addAncestors(Set<String> folders, String dirPath) {
 List<String> normalizeScanRoots(Iterable<String> roots) {
   final cleaned = <String>{};
   for (final raw in roots) {
-    final path = raw.replaceAll(RegExp(r'^/+|/+$'), '');
+    final path = raw.replaceAll(_reCategoryScan1, '');
     if (path.isEmpty) return const <String>[];
     cleaned.add(path);
   }

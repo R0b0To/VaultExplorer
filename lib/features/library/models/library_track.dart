@@ -1,5 +1,9 @@
 import 'package:vaultexplorer/features/library/tags/tag_models.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reLibraryTrack1 = RegExp(r'^\s*\d{1,3}\s*[-._)]\s*');
+
 /// One indexed audio file.
 ///
 /// [path] is relative to the container root, the same form the file browser
@@ -83,7 +87,7 @@ class LibraryTrack {
     var s = fileName;
     final dot = s.lastIndexOf('.');
     if (dot > 0) s = s.substring(0, dot);
-    s = s.replaceFirst(RegExp(r'^\s*\d{1,3}\s*[-._)]\s*'), '').trim();
+    s = s.replaceFirst(_reLibraryTrack1, '').trim();
     return s.isEmpty ? fileName : s;
   }
 

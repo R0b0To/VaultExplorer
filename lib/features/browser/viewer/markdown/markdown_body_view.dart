@@ -13,6 +13,12 @@ import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_link_syn
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_parser.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/markdown_image.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reMarkdownBodyView1 = RegExp(r'[^a-z0-9]');
+final _reMarkdownBodyView2 = RegExp(r'[^\w\s-]');
+final _reMarkdownBodyView3 = RegExp(r'\s+');
+
 class MarkdownBodyView extends ConsumerStatefulWidget {
   final String source;
   final MountedContainer container;
@@ -194,7 +200,7 @@ class MarkdownBodyViewState extends ConsumerState<MarkdownBodyView> {
 
   GlobalKey? _resolveHeadingKey(String target) {
     final slug = _slugify(target);
-    final alpha = target.replaceAll(RegExp(r'[^a-z0-9]'), '');
+    final alpha = target.replaceAll(_reMarkdownBodyView1, '');
 
     if (_headingAnchorKeys.containsKey(slug)) return _headingAnchorKeys[slug];
     if (_headingAnchorKeys.containsKey(target)) {
@@ -220,8 +226,8 @@ class MarkdownBodyViewState extends ConsumerState<MarkdownBodyView> {
     return text
         .trim()
         .toLowerCase()
-        .replaceAll(RegExp(r'[^\w\s-]'), '')
-        .replaceAll(RegExp(r'\s+'), '-');
+        .replaceAll(_reMarkdownBodyView2, '')
+        .replaceAll(_reMarkdownBodyView3, '-');
   }
 
   static String _plainTextOf(List<MdInline> inlines) {
@@ -483,7 +489,7 @@ class MarkdownBodyViewState extends ConsumerState<MarkdownBodyView> {
 
       final rawLower = plainText.toLowerCase().trim();
       _headingAnchorKeys.putIfAbsent(rawLower, () => key);
-      final alpha = rawLower.replaceAll(RegExp(r'[^a-z0-9]'), '');
+      final alpha = rawLower.replaceAll(_reMarkdownBodyView1, '');
       if (alpha.isNotEmpty) _headingAnchorKeys.putIfAbsent(alpha, () => key);
     } else if (block is MdBlockquote) {
       for (final child in block.children) {

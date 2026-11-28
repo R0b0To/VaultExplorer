@@ -1,5 +1,9 @@
 import 'dart:developer' as developer;
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reVeLog1 = RegExp(r'(\.[a-zA-Z0-9_-]{1,10})$');
+
 /// Lightweight debug logger for VaultExplorer.
 ///
 /// All methods are zero-cost no-ops when [enabled] is `false` — no string
@@ -32,7 +36,7 @@ abstract final class VeLog {
         final isDocument = segments.contains('document') || rawUri.contains('/document/');
 
         final lastSeg = Uri.decodeComponent(segments.isNotEmpty ? segments.last : '');
-        final extMatch = RegExp(r'(\.[a-zA-Z0-9_-]{1,10})$').firstMatch(lastSeg);
+        final extMatch = _reVeLog1.firstMatch(lastSeg);
         final ext = extMatch?.group(1) ?? '';
 
         final kind = isTree && isDocument
@@ -48,7 +52,7 @@ abstract final class VeLog {
     }
 
     final decoded = Uri.decodeComponent(rawUri);
-    final extMatch = RegExp(r'(\.[a-zA-Z0-9_-]{1,10})$').firstMatch(decoded);
+    final extMatch = _reVeLog1.firstMatch(decoded);
     final ext = extMatch?.group(1) ?? '';
     return 'file://[path]/***$ext';
   }

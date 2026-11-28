@@ -302,10 +302,22 @@ object ContainerEngine {
         // managesOwnWriteLocking-aware write-back) via copyFileViaBackend below,
         // rather than this function's own unwrapped extractFile/writeBackFile
         // calls. See copyFileViaBackend's doc comment for why that split exists.
-        return copyFileViaBackend(srcVolId, srcPath, destVolId, destPath, opId,
+        return copyFileViaBackend(srcPath, destPath,
             extract = { path, dest -> extractFile(path, dest, srcVolId, opId) },
             writeBack = { path, source -> writeBackFile(path, source, destVolId, opId) })
     }
+
+    /**
+     * Plaintext intermediates of copies that are running right now. Lets the
+     * startup orphan sweep (see MainActivity.onCreate) delete `ve_copy_*`
+     * files left by a crashed or killed process without touching one a live
+     * copy is still using.
+     */
+    private val activeCopyTempFiles: MutableSet<String> =
+        java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    fun isActiveCopyTempFile(file: java.io.File): Boolean =
+        activeCopyTempFiles.contains(file.absolutePath)
 
     /**
      * The folder-vault half of [copyFile]: extract [srcPath] to a plaintext
@@ -351,20 +363,8 @@ object ContainerEngine {
      * the extract half of the copy until that entry point gets the same
      * treatment.
      */
-    /**
-     * Plaintext intermediates of copies that are running right now. Lets the
-     * startup orphan sweep (see MainActivity.onCreate) delete `ve_copy_*`
-     * files left by a crashed or killed process without touching one a live
-     * copy is still using.
-     */
-    private val activeCopyTempFiles: MutableSet<String> =
-        java.util.concurrent.ConcurrentHashMap.newKeySet()
-
-    fun isActiveCopyTempFile(file: java.io.File): Boolean =
-        activeCopyTempFiles.contains(file.absolutePath)
-
     fun copyFileViaBackend(
-        srcVolId: Int, srcPath: String, destVolId: Int, destPath: String, opId: Int = 0,
+        srcPath: String, destPath: String,
         extract: (path: String, destinationPath: String) -> Boolean,
         writeBack: (path: String, sourcePath: String) -> Boolean,
     ): Boolean {
@@ -445,7 +445,7 @@ object ContainerEngine {
 
     fun closeStream(stream: Long, volId: Int) {
         if (VaultBackendRegistry.get(volId) != null) {
-            VaultStreamRegistry.close(volId, stream)
+            VaultStreamRegistry.close(stream)
         } else {
             NativeEngine.closeStream(stream, volId)
         }

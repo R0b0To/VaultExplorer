@@ -50,7 +50,7 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
                     call.argument<ByteArray>("data") ?: error("data is required"),
                 )
             }
-            "finishWrite" -> run(call, result) {
+            "finishWrite" -> run(result) {
                 ContainerFileSystem.finishWrite(
                     number(call, "volId").toInt(),
                     requiredString(call, "path"),
@@ -100,7 +100,7 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
                     singlePass = true,
                 )
             }
-            "copyFile" -> run(call, result) {
+            "copyFile" -> run(result) {
                 val srcVol = ContainerSessionRegistry.getVolumeIdByUri(requiredString(call, "srcUri"))
                     ?: error("Source vault is not mounted")
                 val destVol = ContainerSessionRegistry.getVolumeIdByUri(requiredString(call, "destUri"))
@@ -113,11 +113,11 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
                     number(call, "opId", 0).toInt(),
                 )
             }
-            "cancelCopy" -> run(call, result) {
+            "cancelCopy" -> run(result) {
                 CopyCancellation.cancel(number(call, "opId").toInt())
                 true
             }
-            "clearCopyState" -> run(call, result) {
+            "clearCopyState" -> run(result) {
                 CopyCancellation.clear(number(call, "opId").toInt())
                 true
             }
@@ -144,64 +144,64 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
                     call.argument<ByteArray>("data") ?: error("data is required"),
                 )
             }
-            "safCreateDirectory" -> run(call, result) {
+            "safCreateDirectory" -> run(result) {
                 saf.createDirectory(
                     Uri.parse(requiredString(call, "treeUri")),
                     call.argument<String>("parentPath") ?: "",
                     requiredString(call, "dirName"),
                 )
             }
-            "safRenameFile" -> run(call, result) {
+            "safRenameFile" -> run(result) {
                 saf.renameFile(
                     Uri.parse(requiredString(call, "treeUri")),
                     requiredString(call, "filePath"),
                     requiredString(call, "newName"),
                 )
             }
-            "safDeleteFile" -> run(call, result) {
+            "safDeleteFile" -> run(result) {
                 saf.deleteRecursively(
                     Uri.parse(requiredString(call, "treeUri")),
                     requiredString(call, "filePath"),
                 )
             }
-            "beginHashSession" -> run(call, result) {
+            "beginHashSession" -> run(result) {
                 val opId = number(call, "opId").toInt()
                 val algorithms = call.argument<List<String>>("algorithms") ?: error("algorithms are required")
                 require(algorithms == listOf("SHA-256")) { "Scheduled sync only supports SHA-256" }
                 hashSessions[opId] = MessageDigest.getInstance("SHA-256")
                 null
             }
-            "updateHashSession" -> run(call, result) {
+            "updateHashSession" -> run(result) {
                 val digest = hashSessions[number(call, "opId").toInt()] ?: error("Hash session is missing")
                 digest.update(call.argument<ByteArray>("bytes") ?: error("bytes are required"))
                 null
             }
-            "finishHashSession" -> run(call, result) {
+            "finishHashSession" -> run(result) {
                 val opId = number(call, "opId").toInt()
                 val digest = hashSessions.remove(opId) ?: error("Hash session is missing")
                 mapOf("SHA-256" to digest.digest().joinToString("") { "%02x".format(it) })
             }
-            "discardHashSession" -> run(call, result) {
+            "discardHashSession" -> run(result) {
                 hashSessions.remove(number(call, "opId").toInt())
                 null
             }
-            "getSyncTargetBinding" -> run(call, result) {
+            "getSyncTargetBinding" -> run(result) {
                 ScheduledSyncHandlers.getSyncTargetBinding(
                     appContext,
                     requiredString(call, "vaultUri"),
                     requiredString(call, "ruleId"),
                 )
             }
-            "getMountedVolumeId" -> run(call, result) {
+            "getMountedVolumeId" -> run(result) {
                 ContainerSessionRegistry.getVolumeIdByUri(requiredString(call, "vaultUri"))
             }
-            "getRawPath" -> run(call, result) {
+            "getRawPath" -> run(result) {
                 UriToPath.getRawPath(
                     appContext,
                     Uri.parse(requiredString(call, "uri")),
                 )
             }
-            "updateAutomationSyncProgress" -> run(call, result) {
+            "updateAutomationSyncProgress" -> run(result) {
                 val progress = call.argument<Number>("progress")?.toInt()
                 VaultAutomationProgress.updateProgress(
                     opId = number(call, "opId").toInt(),
@@ -231,7 +231,7 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
             result.error("NOT_MOUNTED", "Vault is not mounted", null)
             return
         }
-        run(call, result) { operation(volId) }
+        run(result) { operation(volId) }
     }
 
     private fun safCall(
@@ -245,10 +245,10 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
             return
         }
         val path = call.argument<String>("filePath") ?: call.argument<String>("dirPath") ?: ""
-        run(call, result) { operation(Uri.parse(tree), path) }
+        run(result) { operation(Uri.parse(tree), path) }
     }
 
-    private fun run(call: MethodCall, result: MethodChannel.Result, operation: () -> Any?) {
+    private fun run(result: MethodChannel.Result, operation: () -> Any?) {
         executor.execute {
             try {
                 val value = operation()

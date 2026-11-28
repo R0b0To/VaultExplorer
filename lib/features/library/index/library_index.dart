@@ -1,5 +1,9 @@
 import 'package:vaultexplorer/features/library/models/library_track.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reLibraryIndex1 = RegExp(r'^0+(?=\d)');
+
 /// Case and accent folding for sorting, grouping and search.
 class LibraryText {
   LibraryText._();
@@ -90,8 +94,8 @@ class LibraryText {
         while (ej < b.length && _isDigit(b.codeUnitAt(ej))) {
           ej++;
         }
-        final na = a.substring(i, ei).replaceFirst(RegExp(r'^0+(?=\d)'), '');
-        final nb = b.substring(j, ej).replaceFirst(RegExp(r'^0+(?=\d)'), '');
+        final na = a.substring(i, ei).replaceFirst(_reLibraryIndex1, '');
+        final nb = b.substring(j, ej).replaceFirst(_reLibraryIndex1, '');
         if (na.length != nb.length) return na.length - nb.length;
         final c = na.compareTo(nb);
         if (c != 0) return c;

@@ -647,7 +647,7 @@ class VaultCameraSession(
             // Another app took the camera, or the HAL dropped it. Previously this closed the
             // device silently and left the UI on a frozen preview with a dead shutter button.
             VeLog.w(TAG) { "Camera device ${device.id} disconnected" }
-            releaseAfterDeviceLoss(device, "camera disconnected")
+            releaseAfterDeviceLoss(device)
             failOpen("camera disconnected")
             pendingRecordStart?.invoke(false, "camera disconnected")
             pendingRecordStart = null
@@ -656,7 +656,7 @@ class VaultCameraSession(
 
         override fun onError(device: CameraDevice, error: Int) {
             VeLog.e(TAG) { "Camera device error $error on device ${device.id}" }
-            releaseAfterDeviceLoss(device, "camera error $error")
+            releaseAfterDeviceLoss(device)
 
             // IN_USE / MAX_CAMERAS_IN_USE / CAMERA_DEVICE / CAMERA_SERVICE while opening are
             // frequently transient (CameraX retries them too).
@@ -676,7 +676,7 @@ class VaultCameraSession(
     }
 
     /** Common teardown when the device goes away underneath us (disconnect / error). */
-    private fun releaseAfterDeviceLoss(device: CameraDevice, @Suppress("UNUSED_PARAMETER") why: String) {
+    private fun releaseAfterDeviceLoss(device: CameraDevice) {
         dropStillFlow("camera unavailable")
         try { captureSession?.close() } catch (_: Exception) {}
         try { videoRecorder?.releaseEncoder() } catch (_: Exception) {}

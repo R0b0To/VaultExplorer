@@ -123,7 +123,7 @@ object ContainerFileSystem {
             // Empty (the Dart side normally handles that before it gets here)
             // or unreadable: nothing worth streaming, so keep the previous
             // path. An empty file has no plaintext to leak to a temp file.
-            return ContainerEngine.copyFileViaBackend(srcVolId, srcPath, destVolId, destPath, opId,
+            return ContainerEngine.copyFileViaBackend(srcPath, destPath,
                 extract = { path, dest -> extractFileLocked(srcVolId, path, dest, opId) },
                 writeBack = { path, source -> writeBackFile(destVolId, path, source, opId) })
         }

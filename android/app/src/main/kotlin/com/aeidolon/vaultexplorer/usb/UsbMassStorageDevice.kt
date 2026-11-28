@@ -152,7 +152,7 @@ class UsbMassStorageDevice private constructor(
                     // Hardware fingerprint first, so a bug report on a non-reproducible drive says what it is:
                     // ids, endpoint packet size (1024 = SuperSpeed, 512 = High-Speed), what the drive asks the
                     // port to supply, and which protocols (50 = BOT, 62 = UASP) its alternate settings offer.
-                    msd.trace(deviceFingerprint(device, intf, epIn, setIfOk))
+                    msd.trace(deviceFingerprint(device, epIn, setIfOk))
                     val capacityOk = msd.readCapacity()
                     msd.tracing = false
                     if (!capacityOk) {
@@ -179,7 +179,7 @@ class UsbMassStorageDevice private constructor(
             return UsbOpenResult.Failure("USB_NOT_FOUND", "No USB mass-storage interface found on device")
         }
 
-        private fun deviceFingerprint(device: UsbDevice, intf: UsbInterface, epIn: UsbEndpoint, setIfOk: Boolean): String {
+        private fun deviceFingerprint(device: UsbDevice, epIn: UsbEndpoint, setIfOk: Boolean): String {
             val protocols = (0 until device.interfaceCount).map { device.getInterface(it) }
                 .filter { it.interfaceClass == 0x08 }
                 .joinToString(",") { "%d.%d=%02x".format(it.id, it.alternateSetting, it.interfaceProtocol) }

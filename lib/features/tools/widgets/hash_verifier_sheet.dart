@@ -737,44 +737,10 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
             overflow: TextOverflow.ellipsis,
           ),
         ],
-        if (state.verifyBusy) ...[
-          const SizedBox(height: 6),
-          LinearProgressIndicator(
-            value: (state.verifyTotal != null && state.verifyTotal! > 0)
-                ? (state.verifyDone ?? 0) / state.verifyTotal!
-                : null,
-            borderRadius: BorderRadius.circular(AppRadius.full),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            state.verifyTotal != null
-                ? context.l10n.splitJoinOperationProgress(
-                    formatBytes(state.verifyDone ?? 0),
-                    formatBytes(state.verifyTotal!),
-                  )
-                : formatBytes(state.verifyDone ?? 0),
-            style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+        ..._buildVerifyProgress(context, state, cs, textTheme),
         const SizedBox(height: 10),
         if (state.verifyBusy)
-          OutlinedButton(
-            onPressed: () => ref.read(hashVerifierProvider.notifier).cancelVerify(),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(46),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              shape: const StadiumBorder(),
-            ),
-            child: Text(
-              context.l10n.hashVerifierCancelButton,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-            ),
-          )
+          _buildVerifyCancelButton(context)
         else
           FilledButton(
             onPressed: state.rows.any((r) => r.matchedSource != null) && !state.isBusy
@@ -807,6 +773,58 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
   /// duplicated identically between _buildVerifyTab and
   /// _buildVaultVerifySection; only leftControls itself differs between
   /// the two tabs, so it's passed in rather than rebuilt here.
+  /// Progress bar and byte counter shown while a verify run is in flight
+  /// (shared by the manifest and the vault verify tabs).
+  List<Widget> _buildVerifyProgress(
+    BuildContext context,
+    HashVerifierState state,
+    ColorScheme cs,
+    TextTheme textTheme,
+  ) {
+    return [
+      if (state.verifyBusy) ...[
+        const SizedBox(height: 6),
+        LinearProgressIndicator(
+          value: (state.verifyTotal != null && state.verifyTotal! > 0)
+              ? (state.verifyDone ?? 0) / state.verifyTotal!
+              : null,
+          borderRadius: BorderRadius.circular(AppRadius.full),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          state.verifyTotal != null
+              ? context.l10n.splitJoinOperationProgress(
+                  formatBytes(state.verifyDone ?? 0),
+                  formatBytes(state.verifyTotal!),
+                )
+              : formatBytes(state.verifyDone ?? 0),
+          style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    ];
+  }
+
+  /// Cancel button shown in place of the verify action while a run is busy.
+  Widget _buildVerifyCancelButton(BuildContext context) {
+    return OutlinedButton(
+      onPressed: () => ref.read(hashVerifierProvider.notifier).cancelVerify(),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(46),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        shape: const StadiumBorder(),
+      ),
+      child: Text(
+        context.l10n.hashVerifierCancelButton,
+        maxLines: 2,
+        textAlign: TextAlign.center,
+        overflow: TextOverflow.ellipsis,
+        softWrap: true,
+      ),
+    );
+  }
+
   List<Widget> _buildVerifyResultsSection(
     BuildContext context,
     HashVerifierState state,
@@ -1637,44 +1655,10 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
             overflow: TextOverflow.ellipsis,
           ),
         ],
-        if (state.verifyBusy) ...[
-          const SizedBox(height: 6),
-          LinearProgressIndicator(
-            value: (state.verifyTotal != null && state.verifyTotal! > 0)
-                ? (state.verifyDone ?? 0) / state.verifyTotal!
-                : null,
-            borderRadius: BorderRadius.circular(AppRadius.full),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            state.verifyTotal != null
-                ? context.l10n.splitJoinOperationProgress(
-                    formatBytes(state.verifyDone ?? 0),
-                    formatBytes(state.verifyTotal!),
-                  )
-                : formatBytes(state.verifyDone ?? 0),
-            style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+        ..._buildVerifyProgress(context, state, cs, textTheme),
         const SizedBox(height: 10),
         if (state.verifyBusy)
-          OutlinedButton(
-            onPressed: () => ref.read(hashVerifierProvider.notifier).cancelVerify(),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(46),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              shape: const StadiumBorder(),
-            ),
-            child: Text(
-              context.l10n.hashVerifierCancelButton,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              softWrap: true,
-            ),
-          )
+          _buildVerifyCancelButton(context)
         else
           FilledButton.icon(
             onPressed: (manifestFromVault && !state.loadingManifest)

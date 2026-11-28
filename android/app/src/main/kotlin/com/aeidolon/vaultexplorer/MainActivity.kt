@@ -578,7 +578,6 @@ open class MainActivity : FlutterFragmentActivity() {
     override fun onResume() {
         super.onResume()
         pipController.onResume()
-        systemHandlers.setBackgroundProtectionActive(false)
         if (systemHandlers.userWantsSecureScreen) {
             privacyCurtain.armPendingReveal()
         }

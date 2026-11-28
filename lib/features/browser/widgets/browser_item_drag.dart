@@ -32,6 +32,7 @@ import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_pane_scope.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drop_target.dart';
 import 'package:vaultexplorer/features/browser/widgets/shortcut_target_preview.dart';
+import 'package:vaultexplorer/features/browser/widgets/item_grab_area.dart';
 
 export 'package:vaultexplorer/features/browser/controllers/browser_drag_session.dart'
     show BrowserDropMode;
@@ -331,6 +332,7 @@ class _HoldDragGate {
     required this.selectsFirst,
     required this.onSelect,
     required this.touchAllowed,
+    this.mouseAllowed,
   });
 
   /// Whether a hold that starts now is the one that *selects* the tile
@@ -346,6 +348,11 @@ class _HoldDragGate {
   /// False for an unselected tile in selection mode: that hold belongs to the
   /// range-select recognizer.
   final bool Function() touchAllowed;
+
+  /// Whether a mouse press may start a drag of this tile. Null: always. False
+  /// beside the name of a details-table row, where the press starts a marquee
+  /// selection instead.
+  final bool Function(PointerDownEvent event)? mouseAllowed;
 
   /// Kind of the pointer that last went down on the tile, i.e. the one whose
   /// drag is running or about to run.
@@ -498,6 +505,7 @@ class _HoldThenDragRecognizer extends MultiDragGestureRecognizer {
   bool isPointerAllowed(PointerDownEvent event) {
     if (event.kind == PointerDeviceKind.mouse) {
       if ((event.buttons & kPrimaryMouseButton) == 0) return false;
+      if (!(gate.mouseAllowed?.call(event) ?? true)) return false;
     } else if (!gate.touchAllowed()) {
       return false;
     }
@@ -631,6 +639,10 @@ class BrowserItemDragItem extends StatefulWidget {
   final ValueChanged<RawEntry> onItemLongPress;
   final BrowserItemDropHandler? onDrop;
 
+  /// A mouse press beside the tile's [ItemGrabArea] does not drag the item
+  /// (the list starts a marquee selection there instead).
+  final bool gapsStartMarquee;
+
   const BrowserItemDragItem({
     super.key,
     required this.child,
@@ -649,6 +661,7 @@ class BrowserItemDragItem extends StatefulWidget {
     this.qualityFor,
     required this.onItemLongPress,
     required this.onDrop,
+    this.gapsStartMarquee = false,
   });
 
   @override
@@ -668,6 +681,9 @@ class _BrowserItemDragItemState extends State<BrowserItemDragItem> {
     // for touch; a mouse can always grab it.
     touchAllowed: () =>
         !widget.isSelectionMode || widget.selectedItems.contains(widget.entry),
+    mouseAllowed: (event) =>
+        !widget.gapsStartMarquee ||
+        pressIsOnItemGrabArea(context, event.position),
   );
 
   /// The first stage of a select-first hold (see [_HoldThenDragPointerState]).

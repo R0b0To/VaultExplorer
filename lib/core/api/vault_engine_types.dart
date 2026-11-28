@@ -7,19 +7,30 @@ import 'package:vaultexplorer/data/models/clipboard_item.dart';
 
 typedef KeyfileRef = ({String uri, String displayName});
 
-/// [existing] followed by every keyfile in [picked] that is not already in it
-/// (matched by uri, so picking the same file twice adds it once).
-List<KeyfileRef> mergeKeyfiles(
+/// Merges [picked] into [existing], skipping any entry whose [KeyfileRef.uri]
+/// is already present. Used by every "pick keyfiles/carriers" flow (the
+/// unlock and container-creation controllers alike) -- the merge-by-uri
+/// semantics are identical regardless of what the picked files represent.
+List<KeyfileRef> mergeKeyfilesByUri(
   List<KeyfileRef> existing,
   List<KeyfileRef> picked,
 ) {
-  final seen = existing.map((k) => k.uri).toSet();
-  return [
-    ...existing,
-    for (final k in picked)
-      if (seen.add(k.uri)) k,
-  ];
+  final seenUris = existing.map((k) => k.uri).toSet();
+  final merged = List<KeyfileRef>.from(existing);
+  for (final k in picked) {
+    if (seenUris.add(k.uri)) merged.add(k);
+  }
+  return merged;
 }
+
+/// Removes a single entry by value equality. Used by every "remove
+/// keyfile" action. (Composite's carrier removal is index-based instead,
+/// since carrier order is meaningful, and is intentionally left as its own
+/// implementation rather than forced through this helper.)
+List<KeyfileRef> removeKeyfileByValue(
+  List<KeyfileRef> keyfiles,
+  KeyfileRef toRemove,
+) => keyfiles.where((k) => k != toRemove).toList();
 
 /// What a Cryptomator vault folder looks like from its files alone, without the password (see
 /// `VaultLifecycleApi.probeCryptomatorVault`). Only [legacy7] may be offered the format upgrade;

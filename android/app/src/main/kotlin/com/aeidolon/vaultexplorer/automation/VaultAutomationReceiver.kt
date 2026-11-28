@@ -460,7 +460,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             ACTION_STOP_RECORDING -> handleStopRecording(context, vaultUri!!)
             ACTION_START_AUDIO_RECORDING -> handleStartAudioRecording(context, vaultUri!!, intent)
             ACTION_STOP_AUDIO_RECORDING -> handleStopAudioRecording(context, vaultUri!!)
-            else -> handleWipe(context, intent) // ACTION_WIPE_FILE; doesn't need vaultUri, see handleWipe
+            else -> handleWipe(intent) // ACTION_WIPE_FILE; doesn't need vaultUri, see handleWipe
         }
         var automaticSyncOutcome: Outcome? = null
         val unlockedSession = vaultUri?.let { uri ->
@@ -1103,7 +1103,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
      * a specific vault -- it still needed a valid token to get here at all
      * (checked in handleAction before this is reached).
      */
-    private fun handleWipe(context: Context, intent: Intent): Outcome {
+    private fun handleWipe(intent: Intent): Outcome {
         val path = intent.getStringExtra(EXTRA_SOURCE_PATH)
             ?: return Outcome("INVALID_ARGS", "source_path is required")
         return if (SecureFileWipe.secureDeleteFile(File(path))) {

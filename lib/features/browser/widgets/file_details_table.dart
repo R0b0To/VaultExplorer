@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
@@ -23,6 +26,31 @@ abstract final class FileDetailsTable {
     FileDetailColumn.type => 110,
   };
 
+  /// Narrowest and widest a column can be dragged to, at normal text size.
+  static const double minColumnWidth = 48;
+  static const double maxColumnWidth = 480;
+
+  /// The name keeps at least this much room (at normal text size) however
+  /// the columns are widened.
+  static const double minNameWidth = 120;
+
+  static double clampWidth(double width) =>
+      width.clamp(minColumnWidth, maxColumnWidth).toDouble();
+
+  /// The most the columns can take together, in the same units as
+  /// [columnWidth], for a list [availableWidth] pixels wide. [factor] is the
+  /// text scale the rows are drawn at, and [fixedPixels] what the row spends
+  /// on everything but the name and the columns.
+  static double maxColumnsWidth({
+    required double availableWidth,
+    required double factor,
+    required double fixedPixels,
+  }) {
+    if (factor <= 0) return double.infinity;
+    final pixels = availableWidth - fixedPixels - minNameWidth * factor;
+    return pixels / factor;
+  }
+
   /// Whether a column's text sits against the right edge (numbers) or the
   /// left (everything else).
   static bool alignsEnd(FileDetailColumn column) =>
@@ -45,9 +73,102 @@ abstract final class FileDetailsTable {
   }) => isCompact && columns.isNotEmpty && context.screen.useWideLayout;
 }
 
+/// The widths the user dragged the columns to. Header and rows both read them
+/// through [FileDetailColumnScope], which is what keeps them aligned while a
+/// divider is being dragged.
+class FileDetailColumnWidths extends ChangeNotifier {
+  FileDetailColumnWidths([Map<FileDetailColumn, double> initial = const {}])
+    : _overrides = {
+        for (final e in initial.entries)
+          e.key: FileDetailsTable.clampWidth(e.value),
+      };
+
+  final Map<FileDetailColumn, double> _overrides;
+
+  double widthOf(FileDetailColumn column) =>
+      _overrides[column] ?? FileDetailsTable.columnWidth(column);
+
+  /// Only the columns whose width the user changed.
+  Map<FileDetailColumn, double> get overrides => Map.unmodifiable(_overrides);
+
+  void setWidth(FileDetailColumn column, double width) {
+    final value = FileDetailsTable.clampWidth(width);
+    if (_overrides[column] == value) return;
+    _overrides[column] = value;
+    notifyListeners();
+  }
+
+  /// Back to the default width.
+  void reset(FileDetailColumn column) {
+    if (_overrides.remove(column) != null) notifyListeners();
+  }
+
+  /// Takes the widths the saved settings now hold (another pane or the
+  /// settings screen changed them).
+  void replaceAll(Map<FileDetailColumn, double> next) {
+    final clamped = {
+      for (final e in next.entries) e.key: FileDetailsTable.clampWidth(e.value),
+    };
+    if (mapEquals(_overrides, clamped)) return;
+    _overrides
+      ..clear()
+      ..addAll(clamped);
+    notifyListeners();
+  }
+}
+
+/// Hands the column widths to the header and the rows below it.
+///
+/// When the columns together would leave the name less than its minimum room
+/// (a narrow window, or a column dragged very wide), every column shrinks by
+/// the same factor, so rows never overflow.
+class FileDetailColumnScope extends InheritedNotifier<FileDetailColumnWidths> {
+  const FileDetailColumnScope({
+    super.key,
+    required FileDetailColumnWidths widths,
+    required this.columns,
+    required this.maxColumnsWidth,
+    required super.child,
+  }) : super(notifier: widths);
+
+  final List<FileDetailColumn> columns;
+
+  /// The most the columns may take together, or null for no limit.
+  final double? maxColumnsWidth;
+
+  FileDetailColumnWidths get widths => notifier!;
+
+  /// 1, or less when the columns have to shrink to fit.
+  double get fit {
+    final limit = maxColumnsWidth;
+    if (limit == null || columns.isEmpty) return 1;
+    var total = 0.0;
+    for (final column in columns) {
+      total += widths.widthOf(column);
+    }
+    if (total <= 0 || total <= limit) return 1;
+    return math.max(0.4, limit / total);
+  }
+
+  double widthOf(FileDetailColumn column) => widths.widthOf(column) * fit;
+
+  static FileDetailColumnScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FileDetailColumnScope>();
+
+  /// The width of [column] to draw, at normal text size.
+  static double columnWidthOf(BuildContext context, FileDetailColumn column) =>
+      maybeOf(context)?.widthOf(column) ?? FileDetailsTable.columnWidth(column);
+
+  @override
+  bool updateShouldNotify(FileDetailColumnScope oldWidget) =>
+      oldWidget.notifier != notifier ||
+      oldWidget.maxColumnsWidth != maxColumnsWidth ||
+      !listEquals(oldWidget.columns, columns);
+}
+
 /// The header of the details table. Clicking a label sorts by it; clicking
 /// the sorted label again reverses the order, and an arrow shows both.
-class FileDetailsHeader extends StatelessWidget {
+class FileDetailsHeader extends StatefulWidget {
   const FileDetailsHeader({
     super.key,
     required this.columns,
@@ -57,6 +178,8 @@ class FileDetailsHeader extends StatelessWidget {
     required this.zoomLevel,
     required this.trailingSlotWidth,
     this.largeThumbnail = false,
+    this.widths,
+    this.onResizeEnd,
   });
 
   final List<FileDetailColumn> columns;
@@ -75,14 +198,59 @@ class FileDetailsHeader extends StatelessWidget {
   /// selection indicator, so the last column ends where the rows' does.
   final double trailingSlotWidth;
 
+  /// The column widths the dividers change. Without them the dividers are
+  /// not drawn and the columns keep their default widths.
+  final FileDetailColumnWidths? widths;
+
+  /// Called when a divider is let go, to save the widths.
+  final VoidCallback? onResizeEnd;
+
+  @override
+  State<FileDetailsHeader> createState() => _FileDetailsHeaderState();
+}
+
+class _FileDetailsHeaderState extends State<FileDetailsHeader> {
+  final GlobalKey _nameKey = GlobalKey();
+
+  /// Moves the divider on [column]'s left edge by [dxPixels]. The columns sit
+  /// right of the name, so dragging left widens the column and takes room from
+  /// the name; the name keeps its minimum.
+  void _resize(
+    FileDetailColumn column,
+    double dxPixels,
+    double factor,
+    double fit,
+  ) {
+    final widths = widget.widths;
+    final unit = factor * fit;
+    if (widths == null || unit <= 0) return;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // Positive: the divider moved towards the columns' edge, so narrower.
+    var shrink = rtl ? -dxPixels : dxPixels;
+    if (shrink < 0) {
+      final nameWidth = _nameKey.currentContext?.size?.width;
+      if (nameWidth != null) {
+        final room = math.max(
+          0.0,
+          nameWidth - FileDetailsTable.minNameWidth * factor,
+        );
+        shrink = math.max(shrink, -room);
+      }
+    }
+    widths.setWidth(column, widths.widthOf(column) - shrink / unit);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    final columns = widget.columns;
+    final zoomLevel = widget.zoomLevel;
     // The rows are drawn under a text scale of the system's times the zoom.
     final factor = MediaQuery.textScalerOf(context).scale(1.0) * zoomLevel;
+    final fit = FileDetailColumnScope.maybeOf(context)?.fit ?? 1.0;
     // The row's leading icon (compact size, clamped) plus the gap after it.
-    final leadingWidth = largeThumbnail
+    final leadingWidth = widget.largeThumbnail
         ? (54.0 * zoomLevel).clamp(36.0, 80.0) + 10.0
         : (32.0 * zoomLevel).clamp(24.0, 64.0) + 10.0;
 
@@ -105,29 +273,84 @@ class FileDetailsHeader extends StatelessWidget {
             children: [
               SizedBox(width: leadingWidth),
               Expanded(
-                child: _HeaderCell(
-                  label: l10n.sortFieldName,
-                  sorted: sortBy == SortBy.name,
-                  ascending: sortAscending,
-                  alignEnd: false,
-                  onTap: () => onSortBy(SortBy.name),
+                child: KeyedSubtree(
+                  key: _nameKey,
+                  child: _HeaderCell(
+                    label: l10n.sortFieldName,
+                    sorted: widget.sortBy == SortBy.name,
+                    ascending: widget.sortAscending,
+                    alignEnd: false,
+                    onTap: () => widget.onSortBy(SortBy.name),
+                  ),
                 ),
               ),
               for (final column in columns) ...[
-                const SizedBox(width: 8),
+                if (widget.widths == null)
+                  const SizedBox(width: 8)
+                else
+                  _ColumnDivider(
+                    onDrag: (dx) => _resize(column, dx, factor, fit),
+                    onEnd: () => widget.onResizeEnd?.call(),
+                    onReset: () {
+                      widget.widths!.reset(column);
+                      widget.onResizeEnd?.call();
+                    },
+                  ),
                 SizedBox(
-                  width: FileDetailsTable.columnWidth(column) * factor,
+                  width: FileDetailColumnScope.columnWidthOf(context, column) *
+                      factor,
                   child: _HeaderCell(
                     label: column.getLocalizedLabel(l10n),
-                    sorted: sortBy == FileDetailsTable.sortFor(column),
-                    ascending: sortAscending,
+                    sorted: widget.sortBy == FileDetailsTable.sortFor(column),
+                    ascending: widget.sortAscending,
                     alignEnd: FileDetailsTable.alignsEnd(column),
-                    onTap: () => onSortBy(FileDetailsTable.sortFor(column)),
+                    onTap: () =>
+                        widget.onSortBy(FileDetailsTable.sortFor(column)),
                   ),
                 ),
               ],
-              SizedBox(width: trailingSlotWidth),
+              SizedBox(width: widget.trailingSlotWidth),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The 8 px gap before a column, which doubles as its resize handle: drag to
+/// resize, double-click to go back to the default width.
+class _ColumnDivider extends StatelessWidget {
+  const _ColumnDivider({
+    required this.onDrag,
+    required this.onEnd,
+    required this.onReset,
+  });
+
+  final ValueChanged<double> onDrag;
+  final VoidCallback onEnd;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeColumn,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
+        onHorizontalDragEnd: (_) => onEnd(),
+        onHorizontalDragCancel: onEnd,
+        onDoubleTap: onReset,
+        child: SizedBox(
+          width: 8,
+          height: double.infinity,
+          child: Center(
+            child: Container(
+              width: 1,
+              height: 14,
+              color: cs.outlineVariant.withValues(alpha: 0.8),
+            ),
           ),
         ),
       ),

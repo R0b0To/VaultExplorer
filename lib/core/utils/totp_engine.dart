@@ -20,6 +20,10 @@ import 'dart:typed_data';
 
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reTotpEngine1 = RegExp(r'[\s\-_]');
+
 /// Thrown by [base32Decode] when the input isn't valid RFC 4648 base32.
 class Base32Exception implements Exception {
   final String message;
@@ -104,7 +108,7 @@ enum TotpAlgorithm {
   /// -- falling back to SHA1, the default essentially every real-world TOTP
   /// issuer uses, for blank or unrecognized input.
   static TotpAlgorithm fromFieldValue(String? raw) {
-    final normalized = (raw ?? '').toUpperCase().replaceAll(RegExp(r'[\s\-_]'), '');
+    final normalized = (raw ?? '').toUpperCase().replaceAll(_reTotpEngine1, '');
     return switch (normalized) {
       'SHA256' => TotpAlgorithm.sha256,
       'SHA512' => TotpAlgorithm.sha512,

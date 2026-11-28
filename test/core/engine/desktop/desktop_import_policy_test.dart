@@ -35,12 +35,62 @@ void main() {
           case 'fold':
             final got = foldName(f[2], f[1] == 'true');
             if (got != f[3]) failures.add('fold "${f[2]}" (caseSensitive=${f[1]}): expected "${f[3]}", got "$got"');
+          case 'collide':
+            final got = resolveCaseCollisions(f[1].split('|')).join('|');
+            if (got != f[2]) failures.add('collide {${f[1]}}: expected {${f[2]}}, got {$got}');
           default:
             failures.add('unknown row kind "${f[0]}"');
         }
       }
       expect(rows, greaterThan(0));
       expect(failures, isEmpty);
+    });
+  });
+
+  group('export names', () {
+    test('resolveCaseCollisions: empty and distinct lists are returned as they are', () {
+      expect(resolveCaseCollisions(<String>[]), isEmpty);
+      expect(resolveCaseCollisions(['a', 'b', 'c.txt']), ['a', 'b', 'c.txt']);
+    });
+
+    test('hostSafeExportName leaves holdable names alone', () {
+      for (final good in ['Notes.txt', 'CONNIE', 'archive.tar.gz', '.hidden', 'a b', 'COM10', 'ünï.txt']) {
+        expect(hostSafeExportName(good), good, reason: good);
+      }
+    });
+
+    test('hostSafeExportName repairs what Windows cannot create', () {
+      expect(hostSafeExportName('a:b'), 'a_b');
+      expect(hostSafeExportName('what?*"<>|'), 'what______');
+      expect(hostSafeExportName('a\\b'), 'a_b');
+      expect(hostSafeExportName('tab\there'), 'tab_here');
+      expect(hostSafeExportName('CON'), '_CON');
+      expect(hostSafeExportName('nul.txt'), '_nul.txt');
+      expect(hostSafeExportName('LPT9'), '_LPT9');
+      expect(hostSafeExportName('notes.'), 'notes_');
+      expect(hostSafeExportName('notes  '), 'notes__');
+      expect(hostSafeExportName('CON.'), '_CON_');
+      expect(hostSafeExportName(''), '_');
+    });
+
+    test('a repaired name passes the Windows rules of the shared validator', () {
+      for (final bad in ['a:b', 'what?*"<>|', 'CON', 'nul.txt', 'notes.', 'notes ', 'CON.', 'a\u0001b', 'x\u007fy']) {
+        expect(importNameIssues(hostSafeExportName(bad), FilesystemType.ntfs, isDir: false), isEmpty, reason: bad);
+      }
+    });
+
+    test('planExportNames on a non-Windows host only separates names that differ by case', () {
+      expect(planExportNames(['a:b', 'CON', 'Notes', 'notes'], windowsHost: false), ['a:b', 'CON', 'Notes', 'notes (1)']);
+    });
+
+    test('planExportNames on a Windows host repairs first, then keeps colliding names apart', () {
+      expect(planExportNames(['a:b', 'a_b', 'A_B'], windowsHost: true), ['a_b', 'a_b (1)', 'A_B (2)']);
+      expect(planExportNames(['Docs', 'docs', 'CON'], windowsHost: true), ['Docs', 'docs (1)', '_CON']);
+    });
+
+    test('the repaired name never lands on a real sibling', () {
+      // "a:b" repairs to "a_b", which a real sibling already has: the later one is renamed, not the real one.
+      expect(planExportNames(['a_b', 'a:b'], windowsHost: true), ['a_b', 'a_b (1)']);
     });
   });
 

@@ -2,6 +2,14 @@ import 'markdown_ast.dart';
 import 'markdown_entities.dart';
 import 'markdown_inline_parser.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reMarkdownParser1 = RegExp(r'(\n *)+$');
+final _reMarkdownParser2 = RegExp(r'^[ \t]*#+[ \t]*$');
+final _reMarkdownParser3 = RegExp(r'[ \t]+#+[ \t]*$');
+final _reMarkdownParser4 = RegExp(r'\s+');
+final _reMarkdownParser5 = RegExp(r'<!--[\s\S]*?-->');
+
 // CommonMark 0.31.2 block parsing (spec chapters 3-5), in the shape of the
 // reference implementation: every input line is matched against the open
 // containers (block quotes, list items), then tested for new block starts,
@@ -315,10 +323,10 @@ class _BlockParser {
           block.info = resolveEscapesAndEntities(firstLine.trim());
           block.literal = nl < 0 ? '' : content.substring(nl + 1);
         } else {
-          block.literal = content.replaceFirst(RegExp(r'(\n *)+$'), '\n');
+          block.literal = content.replaceFirst(_reMarkdownParser1, '\n');
         }
       case 'html_block':
-        block.literal = block.content.replaceFirst(RegExp(r'(\n *)+$'), '');
+        block.literal = block.content.replaceFirst(_reMarkdownParser1, '');
       case 'paragraph':
         final (rest, consumed) = _stripReferenceDefinitions(block.content);
         if (consumed > 0 || rest != block.content) {
@@ -557,8 +565,8 @@ class _BlockParser {
     h.level = m.group(0)!.trim().length;
     h.content = line
         .substring(offset)
-        .replaceFirst(RegExp(r'^[ \t]*#+[ \t]*$'), '')
-        .replaceFirst(RegExp(r'[ \t]+#+[ \t]*$'), '');
+        .replaceFirst(_reMarkdownParser2, '')
+        .replaceFirst(_reMarkdownParser3, '');
     _advanceOffset(line.length - offset, false);
     return 2;
   }
@@ -856,7 +864,7 @@ class _Converter {
         var code = c.literal;
         if (code.endsWith('\n')) code = code.substring(0, code.length - 1);
         String? language;
-        if (c.isFenced && c.info.isNotEmpty) language = c.info.split(RegExp(r'\s+')).first;
+        if (c.isFenced && c.info.isNotEmpty) language = c.info.split(_reMarkdownParser4).first;
         return [MdCodeBlock(code, language, sourceLine: c.startLine)];
       case 'html_block':
         final h = _htmlBlock(c);
@@ -887,7 +895,7 @@ class _Converter {
     var raw = c.literal.trim();
     if (c.htmlType == 2) {
       // Comments are invisible, but text sharing their line is not.
-      raw = raw.replaceAll(RegExp(r'<!--[\s\S]*?-->'), '').trim();
+      raw = raw.replaceAll(_reMarkdownParser5, '').trim();
     }
     if (raw.isEmpty) return null;
     if (_hrTagPattern.hasMatch(raw)) return MdHorizontalRule(sourceLine: c.startLine);

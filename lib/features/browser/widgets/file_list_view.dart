@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
@@ -60,6 +62,12 @@ class FileListView extends StatefulWidget {
   final bool isDetailed;
   final Set<RawEntry> selectedItems;
   final List<FileDetailColumn> detailColumns;
+
+  /// Widths the user dragged the details-table columns to (see
+  /// [FileDetailsHeader]), and how to save new ones when a divider is let go.
+  final Map<FileDetailColumn, double> detailColumnWidths;
+  final ValueChanged<Map<FileDetailColumn, double>>?
+  onDetailColumnWidthsChanged;
 
   /// The direction of the folder's sort ([sortBy] is the field), and how to
   /// change it. When [onSortBy] is set and the compact layout has room (see
@@ -153,6 +161,8 @@ class FileListView extends StatefulWidget {
     this.groupBuilder,
     required this.selectedItems,
     this.detailColumns = const [FileDetailColumn.date, FileDetailColumn.size],
+    this.detailColumnWidths = const {},
+    this.onDetailColumnWidthsChanged,
     this.sortAscending = true,
     this.onSortBy,
     this.longFileNameMode = LongFileNameDisplayMode.ellipsizeEnd,
@@ -264,10 +274,20 @@ class FileListViewState extends State<FileListView> {
   int _anchorChild = -1;
   double _anchorChildFraction = 0.0;
 
+  late final FileDetailColumnWidths _columnWidths = FileDetailColumnWidths(
+    widget.detailColumnWidths,
+  );
+
   @override
   void initState() {
     super.initState();
     _zoomLevel = widget.initialZoomLevel;
+  }
+
+  @override
+  void dispose() {
+    _columnWidths.dispose();
+    super.dispose();
   }
 
   int? _findChildIndex(Key key) {
@@ -395,6 +415,9 @@ class FileListViewState extends State<FileListView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialZoomLevel != widget.initialZoomLevel) {
       _zoomLevel = widget.initialZoomLevel;
+    }
+    if (!mapEquals(oldWidget.detailColumnWidths, widget.detailColumnWidths)) {
+      _columnWidths.replaceAll(widget.detailColumnWidths);
     }
     if (oldWidget.items != widget.items) {
       _entryIndexMap.clear();
@@ -649,11 +672,16 @@ class FileListViewState extends State<FileListView> {
         archiveRootPath: widget.archiveRootPath,
       );
     }
+    // In the details table a mouse press beside the name (not on the icon or
+    // the text) starts a marquee instead of dragging the item.
+    final gapStartsMarquee = PlatformFeatures.isDesktop && _useTable(context);
     return HoldSelectableItem(
       key: ValueKey(entry),
       index: index,
       entry: entry,
+      gapStartsMarquee: gapStartsMarquee,
        child: BrowserItemDragItem(
+        gapsStartMarquee: gapStartsMarquee,
         entry: entry,
         container: (widget.containerFor?.call(entry) ?? widget.container),
         containerFor: widget.containerFor,
@@ -756,6 +784,12 @@ class FileListViewState extends State<FileListView> {
     final scrollPhysics = _ZoomScrollPhysics(isZooming: () => _isZooming);
     final useTable = _useTable(context);
 
+    final headerTrailingSlot =
+        ((widget.isSelectionMode && !PlatformFeatures.isDesktop) ||
+            widget.showItemActionsMenu)
+        ? 36.0
+        : 0.0;
+
     return HoldRangeSelectContainer(
       items: widget.items,
       selectedItems: widget.selectedItems,
@@ -769,10 +803,37 @@ class FileListViewState extends State<FileListView> {
       onScaleStart: _handleScaleStart,
       onScaleUpdate: _handleScaleUpdate,
       onScaleEnd: _handleScaleEnd,
-      child: Column(
+      // The column widths are shared by the header and every row through the
+      // scope; its limit keeps the name its room when the window is narrow.
+      child: LayoutBuilder(
+        builder: (context, constraints) => FileDetailColumnScope(
+          widths: _columnWidths,
+          columns: widget.detailColumns,
+          maxColumnsWidth: useTable
+              ? FileDetailsTable.maxColumnsWidth(
+                  availableWidth: constraints.maxWidth,
+                  factor:
+                      MediaQuery.textScalerOf(context).scale(1.0) * _zoomLevel,
+                  // Row margin and padding, the leading icon and its gap, the
+                  // item-button slot and the gap before each column.
+                  fixedPixels:
+                      26 +
+                      (widget.largeThumbnail
+                          ? (54.0 * _zoomLevel).clamp(36.0, 80.0)
+                          : (32.0 * _zoomLevel).clamp(24.0, 64.0)) +
+                      10 +
+                      headerTrailingSlot +
+                      8.0 * widget.detailColumns.length,
+                )
+              : null,
+          child: Column(
         children: [
           if (useTable)
             FileDetailsHeader(
+              widths: _columnWidths,
+              onResizeEnd: () => widget.onDetailColumnWidthsChanged?.call(
+                _columnWidths.overrides,
+              ),
               columns: widget.detailColumns,
               sortBy: widget.sortBy!,
               sortAscending: widget.sortAscending,
@@ -781,11 +842,7 @@ class FileListViewState extends State<FileListView> {
               largeThumbnail: widget.largeThumbnail,
               // The rows keep 36 px at their right edge for the item menu
               // button or, while selecting, the selection indicator.
-              trailingSlotWidth:
-                  ((widget.isSelectionMode && !PlatformFeatures.isDesktop) ||
-                          widget.showItemActionsMenu)
-                  ? 36
-                  : 0,
+              trailingSlotWidth: headerTrailingSlot,
             ),
           Expanded(
             child: MediaQuery(
@@ -828,6 +885,8 @@ class FileListViewState extends State<FileListView> {
             ),
           ),
         ],
+          ),
+        ),
       ),
     );
   }

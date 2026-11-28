@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/features/settings/widgets/skin_color_picker_sheet.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reSkinInlineColorEditor1 = RegExp('[0-9a-fA-F]');
+
 /// A color editor that lives inside the floating panel instead of a modal
 /// sheet, so the app stays visible and every change shows up as it is made.
 ///
@@ -122,7 +126,7 @@ class _SkinInlineColorEditorState extends State<SkinInlineColorEditor> {
             maxLength: 8,
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[0-9a-fA-F]')),
+              FilteringTextInputFormatter.allow(_reSkinInlineColorEditor1),
             ],
             decoration: InputDecoration(
               labelText: context.l10n.skinRGBARGB,

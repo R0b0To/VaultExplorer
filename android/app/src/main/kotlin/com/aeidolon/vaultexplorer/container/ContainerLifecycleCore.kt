@@ -283,7 +283,7 @@ object ContainerLifecycleCore {
             val proxyParts = if (rawOpenRefused) listOf(SplitPartInfo(uri, parts.first().sizeBytes)) else parts
             if (pfd == null && !isSplit) {
                 val access = SafContainerProbe.open(
-                    context, safUri, wantWrite = !readOnly, label = censorUri(uriString),
+                    context, safUri, wantWrite = !readOnly,
                 )
                 when (access) {
                     is SafContainerAccess.Direct -> {

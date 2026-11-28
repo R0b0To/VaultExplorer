@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_drag_session.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_pane_scope.dart';
+import 'package:vaultexplorer/features/browser/widgets/item_grab_area.dart';
 
 /// A custom scale recognizer that prioritizes pinch-to-zoom over single-finger scrolling.
 /// A custom scale recognizer that prioritizes pinch-to-zoom over single-finger scrolling
@@ -108,7 +109,15 @@ class HoldSelectMetadata {
   final int index;
   final RawEntry entry;
 
-  const HoldSelectMetadata({required this.index, required this.entry});
+  /// Whether a mouse press on this item but off its [ItemGrabArea] (beside
+  /// the name, in the details table) starts a marquee selection.
+  final bool gapStartsMarquee;
+
+  const HoldSelectMetadata({
+    required this.index,
+    required this.entry,
+    this.gapStartsMarquee = false,
+  });
 }
 
 /// Wraps an individual item (file or directory cell/tile) in a zero-overhead
@@ -119,17 +128,25 @@ class HoldSelectableItem extends StatelessWidget {
   final RawEntry entry;
   final Widget child;
 
+  /// See [HoldSelectMetadata.gapStartsMarquee].
+  final bool gapStartsMarquee;
+
   const HoldSelectableItem({
     super.key,
     required this.index,
     required this.entry,
     required this.child,
+    this.gapStartsMarquee = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return MetaData(
-      metaData: HoldSelectMetadata(index: index, entry: entry),
+      metaData: HoldSelectMetadata(
+        index: index,
+        entry: entry,
+        gapStartsMarquee: gapStartsMarquee,
+      ),
       behavior: HitTestBehavior.translucent,
       child: child,
     );
@@ -235,6 +252,11 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
   Offset? _mouseMarqueeCurrent;
   bool _mouseMarqueeMoved = false;
   bool _mouseMarqueeAdditive = false;
+
+  /// The marquee started on a row's empty stretch, not on blank list space: a
+  /// plain click there belongs to the row (it selects or opens it), so letting
+  /// go without moving must not clear the selection.
+  bool _mouseMarqueeFromRowGap = false;
   bool _mouseMarqueeBlocksDrawer = false;
   Set<RawEntry> _mouseMarqueeBaseSelection = const {};
   ValueChanged<bool>? _setDrawerDragBlocked;
@@ -309,6 +331,23 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
       }
     }
     return null;
+  }
+
+  /// Whether a press at [globalPosition] on [item] lands beside the item's
+  /// grab area (its icon and name) on a row that allows a marquee there.
+  bool _isRowGapPress(Offset globalPosition, HoldSelectMetadata item) {
+    if (!item.gapStartsMarquee) return false;
+    final renderBox =
+        _containerKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null || !renderBox.hasSize || !renderBox.attached) {
+      return false;
+    }
+    final result = BoxHitTestResult();
+    renderBox.hitTest(
+      result,
+      position: renderBox.globalToLocal(globalPosition),
+    );
+    return !hitPathHasItemGrabArea(result);
   }
 
   // ── Gestures ───────────────────────────────────────────────────────────────
@@ -411,11 +450,17 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
       return;
     }
     _pointerDownItem = _findItemAt(event.position);
+    final downItem = _pointerDownItem;
+    final onRowGap =
+        downItem != null &&
+        event.kind == PointerDeviceKind.mouse &&
+        _isRowGapPress(event.position, downItem);
     if (widget.enableMouseMarquee &&
         event.kind == PointerDeviceKind.mouse &&
         (event.buttons & kPrimaryButton) != 0 &&
-        _pointerDownItem == null &&
+        (downItem == null || onRowGap) &&
         !_isFrozen()) {
+      _mouseMarqueeFromRowGap = onRowGap;
       _mouseMarqueePointer = event.pointer;
       _mouseMarqueeStart = event.position;
       _mouseMarqueeCurrent = event.position;
@@ -528,7 +573,10 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
 
   void _finishMouseMarquee(int pointer, {bool cancelled = false}) {
     if (_mouseMarqueePointer != pointer) return;
-    if (!cancelled && !_mouseMarqueeMoved && !_mouseMarqueeAdditive) {
+    if (!cancelled &&
+        !_mouseMarqueeMoved &&
+        !_mouseMarqueeAdditive &&
+        !_mouseMarqueeFromRowGap) {
       widget.onSelectionChanged(const <RawEntry>{});
     }
     if (_mouseMarqueeBlocksDrawer) {
@@ -539,6 +587,7 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
     _mouseMarqueeCurrent = null;
     _mouseMarqueeMoved = false;
     _mouseMarqueeAdditive = false;
+    _mouseMarqueeFromRowGap = false;
     _mouseMarqueeBlocksDrawer = false;
     _mouseMarqueeBaseSelection = const {};
     if (mounted) setState(() {});

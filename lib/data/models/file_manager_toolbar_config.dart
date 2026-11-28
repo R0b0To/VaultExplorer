@@ -152,6 +152,10 @@ class FileManagerToolbarConfig {
   final List<FileDetailColumn> detailColumnsOrder;
   final Set<FileDetailColumn> hiddenDetailColumns;
 
+  /// Widths the user dragged the details-table columns to, at normal text
+  /// size. A column that is not here has its default width.
+  final Map<FileDetailColumn, double> detailColumnWidths;
+
   /// Order and visibility of the actions in the item actions sheet and the
   /// selection bar. Always holds every [FileItemAction] exactly once (see
   /// [fromJson]).
@@ -260,6 +264,7 @@ class FileManagerToolbarConfig {
       FileDetailColumn.type,
     ],
     this.hiddenDetailColumns = const {FileDetailColumn.type},
+    this.detailColumnWidths = const {},
     this.itemActionsOrder = FileItemAction.values,
     this.hiddenItemActions = const {},
     this.quickItemActions = FileItemAction.defaultQuickActions,
@@ -323,6 +328,7 @@ class FileManagerToolbarConfig {
       FileDetailColumn.type,
     ],
     hiddenDetailColumns: {FileDetailColumn.type},
+    detailColumnWidths: {},
     itemActionsOrder: FileItemAction.values,
     hiddenItemActions: {},
     quickItemActions: FileItemAction.defaultQuickActions,
@@ -553,6 +559,7 @@ class FileManagerToolbarConfig {
     Set<String>? collapsedBookmarkGroupUris,
     List<FileDetailColumn>? detailColumnsOrder,
     Set<FileDetailColumn>? hiddenDetailColumns,
+    Map<FileDetailColumn, double>? detailColumnWidths,
     List<FileItemAction>? itemActionsOrder,
     Set<FileItemAction>? hiddenItemActions,
     Set<FileItemAction>? quickItemActions,
@@ -619,6 +626,7 @@ class FileManagerToolbarConfig {
         collapsedBookmarkGroupUris ?? this.collapsedBookmarkGroupUris,
     detailColumnsOrder: detailColumnsOrder ?? this.detailColumnsOrder,
     hiddenDetailColumns: hiddenDetailColumns ?? this.hiddenDetailColumns,
+    detailColumnWidths: detailColumnWidths ?? this.detailColumnWidths,
     itemActionsOrder: itemActionsOrder ?? this.itemActionsOrder,
     hiddenItemActions: hiddenItemActions ?? this.hiddenItemActions,
     quickItemActions: quickItemActions ?? this.quickItemActions,
@@ -690,6 +698,7 @@ class FileManagerToolbarConfig {
     'bottomSelectionBar',
     'detailColumnsOrder',
     'hiddenDetailColumns',
+    'detailColumnWidths',
     'itemActionsOrder',
     'hiddenItemActions',
     'quickItemActions',
@@ -819,6 +828,9 @@ class FileManagerToolbarConfig {
     'collapsedBookmarkGroupUris': collapsedBookmarkGroupUris.toList()..sort(),
     'detailColumnsOrder': detailColumnsOrder.map((c) => c.toJson()).toList(),
     'hiddenDetailColumns': hiddenDetailColumns.map((c) => c.toJson()).toList(),
+    'detailColumnWidths': {
+      for (final e in detailColumnWidths.entries) e.key.toJson(): e.value,
+    },
     'itemActionsOrder': itemActionsOrder.map((a) => a.toJson()).toList(),
     'hiddenItemActions': hiddenItemActions.map((a) => a.toJson()).toList(),
     'quickItemActions': quickItemActions.map((a) => a.toJson()).toList(),
@@ -892,6 +904,16 @@ class FileManagerToolbarConfig {
               .whereType<FileDetailColumn>()
               .toSet()
         : const {FileDetailColumn.type};
+    final detailColumnWidths = <FileDetailColumn, double>{};
+    final rawWidths = j['detailColumnWidths'];
+    if (rawWidths is Map) {
+      rawWidths.forEach((key, value) {
+        final column = FileDetailColumn.fromJson(key as String?);
+        if (column != null && value is num && value.isFinite) {
+          detailColumnWidths[column] = value.toDouble();
+        }
+      });
+    }
     // Unknown names are dropped, duplicates collapsed, and any action the
     // stored list lacks (a config from before the action existed) is
     // appended in its default position order, so the list is always complete.
@@ -1063,6 +1085,7 @@ class FileManagerToolbarConfig {
             ]
           : rawDetailColumns,
       hiddenDetailColumns: hiddenDetailColumns,
+      detailColumnWidths: detailColumnWidths,
       itemActionsOrder: rawItemActions,
       hiddenItemActions: hiddenItemActions,
       quickItemActions: quickItemActions,

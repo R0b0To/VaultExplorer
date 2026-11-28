@@ -10,6 +10,7 @@ import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_details_table.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_name_label.dart';
+import 'package:vaultexplorer/features/browser/widgets/item_grab_area.dart';
 
 abstract final class TileSelectionStyle {
   static Color selectedBackground(ColorScheme cs) =>
@@ -128,8 +129,9 @@ class FileRowShell extends StatelessWidget {
     FileDetailColumn.type => 50,
   };
 
-  double _baseWidth(FileDetailColumn col) =>
-      tableColumns ? FileDetailsTable.columnWidth(col) : _columnBaseWidth(col);
+  double _baseWidth(FileDetailColumn col, BuildContext context) => tableColumns
+      ? FileDetailColumnScope.columnWidthOf(context, col)
+      : _columnBaseWidth(col);
 
   String _columnText(FileDetailColumn col, BuildContext context) =>
       switch (col) {
@@ -140,7 +142,7 @@ class FileRowShell extends StatelessWidget {
 
   double _columnWidth(FileDetailColumn col, BuildContext context) {
     final textScaler = MediaQuery.textScalerOf(context);
-    final maxWidth = textScaler.scale(_baseWidth(col));
+    final maxWidth = textScaler.scale(_baseWidth(col, context));
     if (tableColumns || col != FileDetailColumn.date) return maxWidth;
 
     final painter = TextPainter(
@@ -154,6 +156,17 @@ class FileRowShell extends StatelessWidget {
     )..layout();
     return painter.width > maxWidth ? maxWidth : painter.width;
   }
+
+  /// In the details table only the name's own text is the item's grab area
+  /// (see [ItemGrabArea]); the stretch after it is left free, so a press
+  /// there can start a marquee selection.
+  Widget _nameGrab({required Widget child}) => tableColumns
+      ? Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: ItemGrabArea(child: child),
+        )
+      : child;
 
   Widget _buildColumnWidget(
     FileDetailColumn col,
@@ -346,7 +359,7 @@ class FileRowShell extends StatelessWidget {
               if (!isCompact && detailColumns.isNotEmpty) {
                 for (final col in detailColumns) {
                   columnsRequiredWidth +=
-                      textScaler.scale(_baseWidth(col)) + 8.0; // 8.0 for SizedBox
+                      textScaler.scale(_baseWidth(col, context)) + 8.0; // 8.0 for SizedBox
                 }
               }
 
@@ -375,7 +388,9 @@ class FileRowShell extends StatelessWidget {
 
               return Row(
                 children: [
-                  Stack(
+                  ItemGrabArea(
+                    enabled: tableColumns,
+                    child: Stack(
                     clipBehavior: Clip.none,
                     children: [
                       if (entry.isPlaceholder || onIconTap == null)
@@ -439,9 +454,11 @@ class FileRowShell extends StatelessWidget {
                         ),
                     ],
                   ),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: (effectiveDetailed && !entry.isDir)
+                    child: _nameGrab(
+                      child: (effectiveDetailed && !entry.isDir)
                         ? _buildDetailedNameBlock(context, textTheme, cs)
                         : FileNameLabel(
                             text: displayName,
@@ -456,6 +473,7 @@ class FileRowShell extends StatelessWidget {
                               isDir: entry.isDir,
                             ),
                           ),
+                    ),
                   ),
                   if ((tableColumns || !isCompact) &&
                       !effectiveDetailed &&

@@ -1,5 +1,10 @@
 import 'package:vaultexplorer/core/utils/storage_uri_path.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reBreadcrumbPathCodec1 = RegExp(r'^/[A-Za-z]:(/|$)');
+final _reBreadcrumbPathCodec2 = RegExp(r'[\\/]');
+
 /// Where a typed path points, relative to the storage the file browser is in.
 class BreadcrumbPathTarget {
   /// A place inside the storage. [relative] is the browser's own form of a
@@ -50,11 +55,11 @@ class BreadcrumbPathCodec {
     var root = readablePathFromUri(rootUri);
 
     // `file:///C:/Users/me` comes back as `/C:/Users/me`.
-    if (RegExp(r'^/[A-Za-z]:(/|$)').hasMatch(root)) root = root.substring(1);
+    if (_reBreadcrumbPathCodec1.hasMatch(root)) root = root.substring(1);
 
     if (_driveStart.hasMatch(root)) {
       final segments = root
-          .split(RegExp(r'[\\/]'))
+          .split(_reBreadcrumbPathCodec2)
           .where((s) => s.isNotEmpty)
           .toList();
       // Drive letters compare and show upper-case, as Explorer does.

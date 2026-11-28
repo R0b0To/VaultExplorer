@@ -36,6 +36,58 @@ String uniqueNameAgainst(Set<String> existingFolded, String desiredName, {bool c
   }
 }
 
+/// Destination names for [names] written side by side into one folder of a case-insensitive destination, which is
+/// what a host folder is treated as for export (ImportExportHandlers.resolveCaseCollisions; the shared golden table
+/// has `collide` rows). The first claimant of each lower-cased name keeps it; every later one that differs only by
+/// case gets a unique "name (1)" that also avoids every other name in the list, so no entry replaces another and
+/// nothing is dropped. The result has the same size and order as [names].
+List<String> resolveCaseCollisions(List<String> names) {
+  final claimed = <String>{};
+  final taken = <String>{for (final n in names) n.toLowerCase()};
+  final result = <String>[];
+  for (final n in names) {
+    if (claimed.add(n.toLowerCase())) {
+      result.add(n);
+      continue;
+    }
+    final unique = uniqueNameAgainst(taken, n, caseSensitive: false);
+    taken.add(unique.toLowerCase());
+    claimed.add(unique.toLowerCase());
+    result.add(unique);
+  }
+  return result;
+}
+
+/// [name] with every problem a Windows file system (FAT32, exFAT, NTFS: the same character, reserved-name and
+/// trailing-character rules) has with it repaired, for an export to a Windows folder. A vault can hold names such as
+/// `a:b`, `CON.txt` or `notes.` that the host cannot create; without this the export of that entry fails. Characters
+/// the rules forbid (and control characters) become `_`, a reserved device name gets a leading `_`, and trailing
+/// spaces and dots become `_` (Windows would strip them silently). The rules are the shared ones of
+/// `FilesystemRules` / `isReservedDeviceName` (name_validation.dart checks the same table), not a copy. A name that
+/// needs no repair is returned unchanged. Names over the length limit are left alone (a vault name of at most 255
+/// UTF-8 bytes is never over 255 UTF-16 units).
+String hostSafeExportName(String name) {
+  final rules = FilesystemRules.of(FilesystemType.ntfs);
+  final out = StringBuffer();
+  for (final code in name.codeUnits) {
+    final control = rules.disallowControlChars && (code <= 0x1F || code == 0x7F);
+    out.writeCharCode(rules.illegalCharCodes.contains(code) || control ? 0x5F : code);
+  }
+  var safe = out.toString();
+  if (safe.isEmpty) return '_';
+  if (rules.disallowReservedDeviceNames && isReservedDeviceName(safe)) safe = '_$safe';
+  if (rules.disallowTrailingSpaceOrDot) {
+    safe = safe.replaceFirstMapped(RegExp(r'[ .]+$'), (m) => '_' * m.group(0)!.length);
+  }
+  return safe;
+}
+
+/// The names the children of one exported vault folder get in the host folder, in order: first made holdable by a
+/// Windows host ([windowsHost], via [hostSafeExportName]), then kept apart where they differ only by case
+/// ([resolveCaseCollisions]), so two names that repair to the same text (`a:b` and `a_b`) cannot replace each other.
+List<String> planExportNames(List<String> names, {required bool windowsHost}) =>
+    resolveCaseCollisions(windowsHost ? [for (final n in names) hostSafeExportName(n)] : names);
+
 final AppLocalizationsEn _english = AppLocalizationsEn();
 
 /// Why [name] cannot be created under the rule set [fsType], one English sentence per problem; empty when it

@@ -575,7 +575,15 @@ failure).
   case-insensitive destination get unique names; every file is hashed before it is written and read back out of the
   vault afterwards, and "delete after import" is only offered after a complete run whose read-back matched. The
   rules are checked against the same known-answer table as Android (`test/fixtures/import_policy_golden.tsv`). Not
-  yet: progress events while the read-back runs, and the same checks for export.
+  yet: progress events while the read-back runs.
+- Export to a folder (`desktop_transfers.dart`, names planned in `desktop_import_policy.dart`): the children of
+  each exported vault folder are written under names planned for the whole folder: siblings that differ only by case
+  get unique names (`Notes` / `notes` -> `notes (1)`, Android: `resolveCaseCollisions`, same golden table), and
+  on Windows a name the host cannot create is repaired first (`hostSafeExportName`: characters `<>:"/\|?*` and
+  control characters become `_`, a reserved device name such as `CON` gets a leading `_`, trailing spaces and dots
+  become `_`), using the shared `FilesystemRules` of the name validator, not a copy. A destination folder is always
+  treated as case-insensitive (it can be a USB stick on Linux), so on Linux a case-only collision is renamed too.
+  Names over the host limit are not shortened. The single-file "save as" export is unchanged (the dialog owns the name).
 - Share sheet; JPEG/WebP encoding for the image editor (PNG only for now).
 - Pre-flight free-space check on create (Android reports `INSUFFICIENT_SPACE`; desktop just fails).
 - Windows: the engine was validated under Wine on v1.39 (see "Windows" above; re-run it after the rebase); the

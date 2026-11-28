@@ -9,6 +9,10 @@ import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 part 'logcat_service.g.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reLogcatService1 = RegExp(r'^(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})\.(\d{3})');
+
 @Riverpod(keepAlive: true)
 LogcatService logcatService(Ref ref) => const LogcatService();
 
@@ -41,7 +45,7 @@ class LogcatService {
   static DateTime? parseLogcatTimestamp(String line) {
     if (line.length < 18) return null;
     try {
-      final match = RegExp(r'^(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})\.(\d{3})').firstMatch(line);
+      final match = _reLogcatService1.firstMatch(line);
       if (match == null) return null;
       final now = DateTime.now();
       final month = int.parse(match.group(1)!);

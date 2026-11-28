@@ -3,6 +3,12 @@ import 'markdown_case_fold.dart';
 import 'markdown_entities.dart';
 import 'markdown_link_syntax.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reMarkdownInlineParser1 = RegExp(r'[ \t\r\n]+');
+final _reMarkdownInlineParser2 = RegExp(r' +$');
+final _reMarkdownInlineParser3 = RegExp(r'[^ ]');
+
 // CommonMark 0.31.2 inline parsing (spec chapter 6), in the shape of the
 // reference implementation: a left-to-right scan that builds a node list,
 // a delimiter stack for emphasis, and a bracket stack for links and images.
@@ -29,7 +35,7 @@ List<MdInline> parseInline(
 /// Case-folds and collapses whitespace in a `[label]` (brackets included).
 String normalizeReferenceLabel(String bracketed) {
   return caseFoldForMatching(
-    bracketed.substring(1, bracketed.length - 1).trim().replaceAll(RegExp(r'[ \t\r\n]+'), ' '),
+    bracketed.substring(1, bracketed.length - 1).trim().replaceAll(_reMarkdownInlineParser1, ' '),
   );
 }
 
@@ -281,7 +287,7 @@ class _InlineParser {
     final last = root.last;
     if (last != null && last.kind == _K.text && last.text.endsWith(' ')) {
       final hard = last.text.length >= 2 && last.text[last.text.length - 2] == ' ';
-      last.text = last.text.replaceFirst(RegExp(r' +$'), '');
+      last.text = last.text.replaceFirst(_reMarkdownInlineParser2, '');
       root.append(_N(hard ? _K.hardbreak : _K.softbreak));
     } else {
       root.append(_N(_K.softbreak));
@@ -326,7 +332,7 @@ class _InlineParser {
         if (contents.length >= 2 &&
             contents.startsWith(' ') &&
             contents.endsWith(' ') &&
-            RegExp(r'[^ ]').hasMatch(contents)) {
+            _reMarkdownInlineParser3.hasMatch(contents)) {
           contents = contents.substring(1, contents.length - 1);
         }
         root.append(_N(_K.code, contents));

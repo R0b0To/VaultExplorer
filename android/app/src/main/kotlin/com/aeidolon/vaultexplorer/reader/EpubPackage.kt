@@ -60,7 +60,7 @@ class EpubPackage(
             val opfPath = parseRootfile(read("META-INF/container.xml"))
                 ?: throw BookFormatException(BookError.NOT_FOUND, "container.xml names no package document")
             val opfDir = opfPath.substringBeforeLast('/', "")
-            val opf = parseOpf(read(opfPath), opfDir)
+            val opf = parseOpf(read(opfPath))
             if (opf.spine.isEmpty()) {
                 throw BookFormatException(BookError.NOT_FOUND, "Package document has an empty reading order")
             }
@@ -139,7 +139,7 @@ class EpubPackage(
 
             val opfPath = parseRootfile(read("META-INF/container.xml")) ?: return null
             val opfDir = opfPath.substringBeforeLast('/', "")
-            val opf = parseOpf(read(opfPath), opfDir)
+            val opf = parseOpf(read(opfPath))
             val item = pickCoverItem(opf.manifest, opf.coverId) ?: return null
             return resolvePath(opfDir, item.href).takeIf { dir.find(it) != null }
         }
@@ -218,7 +218,7 @@ class EpubPackage(
             return null
         }
 
-        private fun parseOpf(bytes: ByteArray, @Suppress("UNUSED_PARAMETER") opfDir: String): Opf {
+        private fun parseOpf(bytes: ByteArray): Opf {
             val p = newParser(bytes)
             var title = ""
             val authors = ArrayList<String>()

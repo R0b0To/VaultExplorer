@@ -1,6 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reTagText1 = RegExp(r'\d+');
+final _reTagText2 = RegExp(r'(?<!\d)([12]\d{3})(?!\d)');
+final _reTagText3 = RegExp(r'^\((\d{1,3})\)\s*(.*)$');
+final _reTagText4 = RegExp(r'^\d{1,3}$');
+
 /// Text helpers shared by the tag readers.
 class TagText {
   TagText._();
@@ -83,7 +90,7 @@ class TagText {
   /// First run of digits in [s], 0 when there is none.
   static int leadingInt(String? s) {
     if (s == null) return 0;
-    final m = RegExp(r'\d+').firstMatch(s);
+    final m = _reTagText1.firstMatch(s);
     if (m == null) return 0;
     return int.tryParse(m.group(0)!) ?? 0;
   }
@@ -100,7 +107,7 @@ class TagText {
   /// First plausible four-digit year in [s] ("2004", "2004-05-06", ...), else 0.
   static int year(String? s) {
     if (s == null) return 0;
-    final m = RegExp(r'(?<!\d)([12]\d{3})(?!\d)').firstMatch(s);
+    final m = _reTagText2.firstMatch(s);
     if (m == null) return 0;
     return int.tryParse(m.group(1)!) ?? 0;
   }
@@ -109,7 +116,7 @@ class TagText {
   static String? genre(String? raw) {
     final s = clean(raw);
     if (s == null) return null;
-    final paren = RegExp(r'^\((\d{1,3})\)\s*(.*)$').firstMatch(s);
+    final paren = _reTagText3.firstMatch(s);
     if (paren != null) {
       final rest = clean(paren.group(2));
       if (rest != null) return rest;
@@ -117,7 +124,7 @@ class TagText {
     }
     if (s == '(RX)') return 'Remix';
     if (s == '(CR)') return 'Cover';
-    if (RegExp(r'^\d{1,3}$').hasMatch(s)) {
+    if (_reTagText4.hasMatch(s)) {
       return id3GenreByIndex(int.parse(s)) ?? s;
     }
     return s;

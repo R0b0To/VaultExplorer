@@ -13,6 +13,12 @@ import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_import_shared.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reOtpauthUriListCodec1 = RegExp(r'[\r\n]+');
+final _reOtpauthUriListCodec2 = RegExp(r',(?=\s*otpauth://)');
+final _reOtpauthUriListCodec3 = RegExp(r'[\s\-]');
+
 class OtpAuthUriListCodec implements PasswordFormatCodec {
   const OtpAuthUriListCodec();
 
@@ -57,9 +63,9 @@ class OtpAuthUriListCodec implements PasswordFormatCodec {
 
     final records = <ExchangeRecord>[];
     final warnings = <String>[];
-    for (final line in text.split(RegExp(r'[\r\n]+'))) {
+    for (final line in text.split(_reOtpauthUriListCodec1)) {
       // A line may hold several URIs joined by commas.
-      for (final piece in line.split(RegExp(r',(?=\s*otpauth://)'))) {
+      for (final piece in line.split(_reOtpauthUriListCodec2)) {
         final uri = piece.trim();
         if (!uri.startsWith('otpauth://')) continue;
         try {
@@ -119,7 +125,7 @@ class OtpAuthUriListCodec implements PasswordFormatCodec {
 
     final label = account.isEmpty ? enc(issuer) : '${enc(issuer)}:${enc(account)}';
     final params = <String>[
-      'secret=${enc(config.secret.replaceAll(RegExp(r'[\s\-]'), '').toUpperCase())}',
+      'secret=${enc(config.secret.replaceAll(_reOtpauthUriListCodec3, '').toUpperCase())}',
       'issuer=${enc(issuer)}',
     ];
     switch (config.kind) {

@@ -8,6 +8,10 @@ import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
 import 'package:vaultexplorer/features/settings/logcat_controller.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reLogcatScreen1 = RegExp(r'\b([VDIWEF])/');
+
 class LogcatScreen extends ConsumerStatefulWidget {
   const LogcatScreen({super.key});
 
@@ -653,7 +657,7 @@ class _LogcatScreenState extends ConsumerState<LogcatScreen> {
   }
 
   Color _lineColor(String line) {
-    final levelMatch = RegExp(r'\b([VDIWEF])/').firstMatch(line);
+    final levelMatch = _reLogcatScreen1.firstMatch(line);
     if (levelMatch == null) return Colors.white70;
     switch (levelMatch.group(1)) {
       case 'E':

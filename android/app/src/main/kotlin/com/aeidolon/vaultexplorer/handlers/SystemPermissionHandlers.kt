@@ -49,10 +49,6 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
         result.success(true)
     }
 
-    fun setBackgroundProtectionActive(active: Boolean) {
-        // Disabled dynamic toggling on pause/resume to prevent SurfaceFlinger hardware flashes
-    }
-
     private fun applySecureFlag() {
         if (userWantsSecureScreen) {
             activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)

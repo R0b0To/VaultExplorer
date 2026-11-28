@@ -1,3 +1,7 @@
+
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reAppStorageVaultUri1 = RegExp('[?#]');
 /// Tells whether a vault's URI points into *app storage*: the app's private
 /// `<filesDir>/vaults` folder on Android, where a vault lives inside the app's
 /// own sandbox instead of at a location the user picked.
@@ -31,7 +35,7 @@ abstract final class AppStorageVaultUri {
   static String? _decodedPath(String uri) {
     if (!uri.startsWith('file://')) return null;
     var rest = uri.substring('file://'.length);
-    final cut = rest.indexOf(RegExp('[?#]'));
+    final cut = rest.indexOf(_reAppStorageVaultUri1);
     if (cut >= 0) rest = rest.substring(0, cut);
     if (!rest.startsWith('/')) return null;
     try {

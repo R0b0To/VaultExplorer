@@ -35,5 +35,5 @@ object VaultStreamRegistry {
         return chunk.size
     }
 
-    fun close(volId: Int, handle: Long) { streams.remove(handle) }
+    fun close(handle: Long) { streams.remove(handle) }
 }

@@ -81,7 +81,7 @@ internal object SafContainerProbe {
 
     private enum class Check { OK, NOT_RANDOM_ACCESS, WRITE_NOT_ALLOWED }
 
-    fun open(context: Context, uri: Uri, wantWrite: Boolean, label: String): SafContainerAccess {
+    fun open(context: Context, uri: Uri, wantWrite: Boolean): SafContainerAccess {
         val resolver = context.contentResolver
         var writeDenied = false
 

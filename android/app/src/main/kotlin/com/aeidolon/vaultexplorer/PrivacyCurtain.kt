@@ -41,11 +41,9 @@ import android.view.ViewGroup
  * or under memory pressure. A short safety-net timeout still exists so a
  * missed/late signal can never leave the curtain stuck up forever.
  *
- * Note this is one of two complementary fixes for the same bug -
- * [SystemPermissionHandlers.setBackgroundProtectionActive] forces
- * FLAG_SECURE for the same paused window, which closes a separate leak
- * path: the OS's own task-snapshot mechanism, which this curtain (being
- * purely about the *live* frame) has no influence over.
+ * FLAG_SECURE (see [SystemPermissionHandlers]) separately covers the OS's
+ * own task-snapshot mechanism, which this curtain (being purely about the
+ * *live* frame) has no influence over.
  */
 class PrivacyCurtain(private val activity: Activity) {
 

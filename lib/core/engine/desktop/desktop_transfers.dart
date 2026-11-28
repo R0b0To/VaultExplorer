@@ -645,7 +645,7 @@ class DesktopTransfers {
         for (final item in items) {
           if (_isCancelled(opId)) break;
           final sourceName = item.path.split('/').last;
-          final destName = _unique(taken, sourceName, false);
+          final destName = _unique(taken, Platform.isWindows ? hostSafeExportName(sourceName) : sourceName, false);
           taken.add(destName.toLowerCase());
           progress.currentName = sourceName;
           final count = await _exportEntry(vol, item.path, item.isDir, p.join(destDir, destName), opId, progress);
@@ -689,10 +689,15 @@ class DesktopTransfers {
     await Directory(destPath).create(recursive: true);
     var count = 1;
     progress.done++;
-    for (final child in await _listVault(vol, vaultPath)) {
+    // A vault folder can hold "Notes" and "notes" or a name Windows cannot create; the host folder cannot, so
+    // the destination names are planned for the whole folder first (Android: resolveCaseCollisions).
+    final children = await _listVault(vol, vaultPath);
+    final destNames = planExportNames([for (final c in children) c.name], windowsHost: Platform.isWindows);
+    for (var i = 0; i < children.length; i++) {
       if (_isCancelled(opId)) break;
+      final child = children[i];
       progress.currentName = child.name;
-      count += await _exportEntry(vol, _join(vaultPath, child.name), child.isDir, p.join(destPath, child.name), opId, progress);
+      count += await _exportEntry(vol, _join(vaultPath, child.name), child.isDir, p.join(destPath, destNames[i]), opId, progress);
     }
     return count;
   }

@@ -6,6 +6,15 @@ import 'dart:typed_data';
 import 'exif_tag_names.dart';
 import 'metadata_source.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reImageMetadataReader1 = RegExp(r'0+$');
+final _reImageMetadataReader2 = RegExp(r'^(xmlns(:|$)|rdf:about$)');
+final _reImageMetadataReader3 = RegExp(r'<rdf:Description\b([^>]*?)/?>');
+final _reImageMetadataReader4 = RegExp(r'<rdf:li[^>]*>(.*?)</rdf:li>', dotAll: true);
+final _reImageMetadataReader5 = RegExp(r'<[^>]+>');
+final _reImageMetadataReader6 = RegExp(r'\s+');
+
 /// One name/value pair of a metadata directory.
 class MetadataTag {
   const MetadataTag(this.name, this.value);
@@ -1107,7 +1116,7 @@ class ImageMetadataReader {
   static String _trim(double v) {
     if (v == v.roundToDouble()) return v.toInt().toString();
     var s = v.toStringAsFixed(4);
-    s = s.replaceFirst(RegExp(r'0+$'), '');
+    s = s.replaceFirst(_reImageMetadataReader1, '');
     return s.endsWith('.') ? s.substring(0, s.length - 1) : s;
   }
 
@@ -1115,10 +1124,10 @@ class ImageMetadataReader {
 
   static void _readXmp(String xmp, List<MetadataDirectory> out) {
     final tags = <MetadataTag>[];
-    final skip = RegExp(r'^(xmlns(:|$)|rdf:about$)');
+    final skip = _reImageMetadataReader2;
 
     // Properties written as attributes of rdf:Description.
-    for (final d in RegExp(r'<rdf:Description\b([^>]*?)/?>').allMatches(xmp)) {
+    for (final d in _reImageMetadataReader3.allMatches(xmp)) {
       for (final a in RegExp(
         r'''([\w.\-]+:[\w.\-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')''',
       ).allMatches(d[1]!)) {
@@ -1141,10 +1150,10 @@ class ImageMetadataReader {
       for (final m in prop.allMatches(d[1]!)) {
         final name = m[1]!;
         final content = m[2] ?? '';
-        final items = RegExp(r'<rdf:li[^>]*>(.*?)</rdf:li>', dotAll: true)
+        final items = _reImageMetadataReader4
             .allMatches(content)
             .map(
-              (l) => _unescape(l[1]!.replaceAll(RegExp(r'<[^>]+>'), '').trim()),
+              (l) => _unescape(l[1]!.replaceAll(_reImageMetadataReader5, '').trim()),
             )
             .where((v) => v.isNotEmpty)
             .toList();
@@ -1152,8 +1161,8 @@ class ImageMetadataReader {
             ? items.join(', ')
             : _unescape(
                 content
-                    .replaceAll(RegExp(r'<[^>]+>'), ' ')
-                    .replaceAll(RegExp(r'\s+'), ' ')
+                    .replaceAll(_reImageMetadataReader5, ' ')
+                    .replaceAll(_reImageMetadataReader6, ' ')
                     .trim(),
               );
         if (value.isEmpty) continue;

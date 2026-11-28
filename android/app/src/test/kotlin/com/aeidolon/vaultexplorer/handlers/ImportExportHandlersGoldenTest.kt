@@ -58,6 +58,12 @@ class ImportExportHandlersGoldenTest {
                         failures.add("fold \"${f[2]}\" (caseSensitive=${f[1]}): expected \"${f[3]}\", got \"$got\"")
                     }
                 }
+                "collide" -> {
+                    val got = ImportExportHandlers.resolveCaseCollisions(f[1].split('|')).joinToString("|")
+                    if (got != f[2]) {
+                        failures.add("collide {${f[1]}}: expected {${f[2]}}, got {$got}")
+                    }
+                }
                 else -> failures.add("unknown row kind \"${f[0]}\"")
             }
         }

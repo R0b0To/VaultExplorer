@@ -2,6 +2,12 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reAudioMetadataParser1 = RegExp(r'^\s*(\d{4})');
+final _reAudioMetadataParser2 = RegExp(r'^\(\d+\)(.*)$');
+final _reAudioMetadataParser3 = RegExp(r'^\d+$');
+
 /// Tags and stream facts read straight from the first bytes of an audio file.
 ///
 /// Codec, duration, bitrate, sample rate and channel count come from the
@@ -87,7 +93,7 @@ class AudioMetadataParser {
   /// "2019-05-03" / "2019" -> "2019". Returns null when there is no year.
   static String? _yearOf(String? s) {
     if (s == null) return null;
-    final m = RegExp(r'^\s*(\d{4})').firstMatch(s);
+    final m = _reAudioMetadataParser1.firstMatch(s);
     return m?.group(1);
   }
 
@@ -97,9 +103,9 @@ class AudioMetadataParser {
   static String? _genreOf(String? s) {
     if (s == null) return null;
     final t = s.trim();
-    final prefixed = RegExp(r'^\(\d+\)(.*)$').firstMatch(t);
+    final prefixed = _reAudioMetadataParser2.firstMatch(t);
     if (prefixed != null) return _clean(prefixed.group(1));
-    if (RegExp(r'^\d+$').hasMatch(t)) return null;
+    if (_reAudioMetadataParser3.hasMatch(t)) return null;
     return _clean(t);
   }
 

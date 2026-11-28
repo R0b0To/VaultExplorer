@@ -6,6 +6,7 @@
 #   unique <caseSensitive> <names already taken, folded, joined by | ; - for none> <desired name> <expected name>
 #   margin <totalBytes> <availableBytes> <fits: true|false>
 #   fold   <caseSensitive> <name> <expected folded name>
+#   collide <sibling names joined by |> <their destination names joined by |>   (resolveCaseCollisions: names written into one case-insensitive folder)
 unique	false	-	anything.txt	anything.txt
 unique	false	other.txt	photo.jpg	photo.jpg
 unique	false	photo.jpg	photo.jpg	photo (1).jpg
@@ -26,3 +27,9 @@ margin	144703488	148897792	true
 fold	false	Notes	notes
 fold	true	Notes	Notes
 fold	false	ÄÖ.TXT	äö.txt
+collide	Notes.txt|a.txt|notes.txt	Notes.txt|a.txt|notes (1).txt
+collide	README|readme|ReadMe|other	README|readme (1)|ReadMe (2)|other
+collide	a|A|a (1)	a|A (2)|a (1)
+collide	a|b|c.txt	a|b|c.txt
+collide	x.tar.gz|X.TAR.GZ	x.tar.gz|X.TAR (1).GZ
+collide	.hidden|.HIDDEN	.hidden|.HIDDEN (1)

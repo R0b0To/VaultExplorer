@@ -5410,6 +5410,10 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                                                     sortBy: sortBy,
                                                     sortAscending: sortAscending,
                                                     onSortBy: _onSortChanged,
+                                                    onDetailColumnWidthsChanged: (widths) =>
+                                                        _updateToolbarConfigField(
+                                                          (c) => c.copyWith(detailColumnWidths: widths),
+                                                        ),
                                                     masonryKey: _masonryKey,
                                                     gridKey: _gridKey,
                                                     listKey: _listKey,

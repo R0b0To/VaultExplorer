@@ -235,7 +235,7 @@ class MirrorSyncCoordinator(
         return "_" + digest.joinToString("") { "%02x".format(it) }
     }
 
-    private fun mirrorChildFor(realDoc: DocumentFile, mirroredParent: File, isDirectory: Boolean): File {
+    private fun mirrorChildFor(realDoc: DocumentFile, mirroredParent: File): File {
         val key = realDoc.uri.toString()
         val existing = registry.mirrorFor(key)
         val expectedName = sanitizedMirrorName(realDoc.name)
@@ -512,7 +512,7 @@ class MirrorSyncCoordinator(
             val realUris = realChildren.map { it.uri.toString() }.toSet()
             val children = realChildren.map { child ->
                 val childKey = child.uri.toString()
-                val mirrored = mirrorChildFor(child, mirroredParent, isDirectory = child.isDirectory)
+                val mirrored = mirrorChildFor(child, mirroredParent)
                 // This child is now confirmed present in an actual real-side
                 // listing of its parent -- lift any neverListed protection
                 // it was carrying (see MirrorRegistry.neverListed's doc

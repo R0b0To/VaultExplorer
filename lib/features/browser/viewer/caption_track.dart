@@ -13,6 +13,13 @@
 
 import 'package:material_ui/material_ui.dart';
 
+// Compiled once: constructing a RegExp inside a function re-parses the
+// pattern on every call.
+final _reCaptionTrack1 = RegExp(r'^\uFEFF?WEBVTT[^\n]*\r?\n');
+final _reCaptionTrack2 = RegExp(r'\r?\n\r?\n+');
+final _reCaptionTrack3 = RegExp(r'\r?\n');
+final _reCaptionTrack4 = RegExp(r'\s+');
+
 @immutable
 class Caption {
   final Duration start;
@@ -51,15 +58,15 @@ class CaptionTrack {
     // to the first blank line) -- it isn't a cue and would otherwise be
     // mistaken for a malformed one and skipped anyway, but stripping it
     // explicitly keeps the parser's assumptions honest.
-    final withoutHeader = data.replaceFirst(RegExp(r'^\uFEFF?WEBVTT[^\n]*\r?\n'), '');
+    final withoutHeader = data.replaceFirst(_reCaptionTrack1, '');
     return CaptionTrack(_parseCueBlocks(withoutHeader, timestampSeparator: '.'));
   }
 
   static List<Caption> _parseCueBlocks(String data, {required String timestampSeparator}) {
     final captions = <Caption>[];
-    final blocks = data.split(RegExp(r'\r?\n\r?\n+'));
+    final blocks = data.split(_reCaptionTrack2);
     for (final block in blocks) {
-      final lines = block.split(RegExp(r'\r?\n')).where((l) => l.trim().isNotEmpty).toList();
+      final lines = block.split(_reCaptionTrack3).where((l) => l.trim().isNotEmpty).toList();
       if (lines.isEmpty) continue;
 
       // The cue-timing line is usually the 2nd line (after a numeric SRT
@@ -85,7 +92,7 @@ class CaptionTrack {
     final start = _parseTimestamp(parts[0].trim(), timestampSeparator);
     // WebVTT cue settings (e.g. "align:start line:90%") can trail the end
     // timestamp on the same line -- only the first token is the timestamp.
-    final endToken = parts[1].trim().split(RegExp(r'\s+')).first;
+    final endToken = parts[1].trim().split(_reCaptionTrack4).first;
     final end = _parseTimestamp(endToken, timestampSeparator);
     if (start == null || end == null) return null;
     return _TimeRange(start, end);

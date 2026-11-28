@@ -150,44 +150,54 @@ class _MarkdownImagePickerDialogState
             Expanded(
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
-                  : ListView(
-                      shrinkWrap: true,
-                      children: [
-                        if (parentPath != null)
-                          ListTile(
-                            leading: const Icon(Icons.arrow_upward_rounded),
-                            title: const Text('..'),
-                            onTap: () => _openDirectory(parentPath),
-                          ),
-                        for (final entry in visibleEntries)
-                          ListTile(
-                            leading: Icon(
-                              entry.isDir
-                                  ? Icons.folder_outlined
-                                  : Icons.image_outlined,
-                            ),
-                            title: Text(
-                              entry.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            onTap: entry.isDir
-                                ? () => _openDirectory(
-                                    _currentDirectory.isEmpty
-                                        ? entry.name
-                                        : p.posix.join(
-                                            _currentDirectory,
-                                            entry.name,
-                                          ),
-                                  )
-                                : () => _selectImage(entry),
-                          ),
-                        if (visibleEntries.isEmpty)
-                          Padding(
+                  : ListView.builder(
+                      // Built lazily: a vault folder can hold thousands of
+                      // entries and the list already has a bounded height.
+                      itemCount:
+                          (parentPath != null ? 1 : 0) +
+                          visibleEntries.length +
+                          (visibleEntries.isEmpty ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (parentPath != null) {
+                          if (index == 0) {
+                            return ListTile(
+                              leading: const Icon(Icons.arrow_upward_rounded),
+                              title: const Text('..'),
+                              onTap: () => _openDirectory(parentPath),
+                            );
+                          }
+                          index -= 1;
+                        }
+                        if (index >= visibleEntries.length) {
+                          return Padding(
                             padding: const EdgeInsets.all(16),
                             child: Text(context.l10n.noImagesFoundMessage),
+                          );
+                        }
+                        final entry = visibleEntries[index];
+                        return ListTile(
+                          leading: Icon(
+                            entry.isDir
+                                ? Icons.folder_outlined
+                                : Icons.image_outlined,
                           ),
-                      ],
+                          title: Text(
+                            entry.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          onTap: entry.isDir
+                              ? () => _openDirectory(
+                                  _currentDirectory.isEmpty
+                                      ? entry.name
+                                      : p.posix.join(
+                                          _currentDirectory,
+                                          entry.name,
+                                        ),
+                                )
+                              : () => _selectImage(entry),
+                        );
+                      },
                     ),
             ),
           ],

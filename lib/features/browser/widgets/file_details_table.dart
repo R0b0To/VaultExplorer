@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
@@ -265,9 +266,7 @@ class _FileDetailsHeaderState extends State<FileDetailsHeader> {
           // 1 px of row margin plus 12 px of row padding on each side.
           padding: const EdgeInsets.symmetric(horizontal: 13),
           decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: borderColor),
-            ),
+            border: Border(bottom: BorderSide(color: borderColor)),
           ),
           child: Row(
             children: [
@@ -297,7 +296,8 @@ class _FileDetailsHeaderState extends State<FileDetailsHeader> {
                     },
                   ),
                 SizedBox(
-                  width: FileDetailColumnScope.columnWidthOf(context, column) *
+                  width:
+                      FileDetailColumnScope.columnWidthOf(context, column) *
                       factor,
                   child: _HeaderCell(
                     label: column.getLocalizedLabel(l10n),
@@ -320,7 +320,7 @@ class _FileDetailsHeaderState extends State<FileDetailsHeader> {
 
 /// The 8 px gap before a column, which doubles as its resize handle: drag to
 /// resize, double-click to go back to the default width.
-class _ColumnDivider extends StatelessWidget {
+class _ColumnDivider extends StatefulWidget {
   const _ColumnDivider({
     required this.onDrag,
     required this.onEnd,
@@ -332,16 +332,31 @@ class _ColumnDivider extends StatelessWidget {
   final VoidCallback onReset;
 
   @override
+  State<_ColumnDivider> createState() => _ColumnDividerState();
+}
+
+class _ColumnDividerState extends State<_ColumnDivider> {
+  var _dragStarted = false;
+
+  void _finishDrag() {
+    if (!_dragStarted) return;
+    _dragStarted = false;
+    widget.onEnd();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return MouseRegion(
       cursor: SystemMouseCursors.resizeColumn,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
-        onHorizontalDragEnd: (_) => onEnd(),
-        onHorizontalDragCancel: onEnd,
-        onDoubleTap: onReset,
+        dragStartBehavior: DragStartBehavior.down,
+        onHorizontalDragStart: (_) => _dragStarted = true,
+        onHorizontalDragUpdate: (details) => widget.onDrag(details.delta.dx),
+        onHorizontalDragEnd: (_) => _finishDrag(),
+        onHorizontalDragCancel: _finishDrag,
+        onDoubleTap: widget.onReset,
         child: SizedBox(
           width: 8,
           height: double.infinity,
@@ -398,10 +413,7 @@ class _HeaderCell extends StatelessWidget {
             ? MainAxisAlignment.end
             : MainAxisAlignment.start,
         children: [
-          if (alignEnd && arrow != null) ...[
-            arrow,
-            const SizedBox(width: 2),
-          ],
+          if (alignEnd && arrow != null) ...[arrow, const SizedBox(width: 2)],
           Flexible(
             child: Text(
               label,
@@ -411,10 +423,7 @@ class _HeaderCell extends StatelessWidget {
               softWrap: false,
             ),
           ),
-          if (!alignEnd && arrow != null) ...[
-            const SizedBox(width: 2),
-            arrow,
-          ],
+          if (!alignEnd && arrow != null) ...[const SizedBox(width: 2), arrow],
         ],
       ),
     );

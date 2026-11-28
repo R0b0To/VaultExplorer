@@ -32,37 +32,44 @@ Widget _app(FileDetailColumnWidths widths, {VoidCallback? onEnd}) =>
     );
 
 void main() {
-  testWidgets('dragging a divider left widens its column and saves on release',
-      (tester) async {
-    tester.view.physicalSize = const Size(1000, 600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final widths = FileDetailColumnWidths();
-    addTearDown(widths.dispose);
-    var ended = 0;
-    await tester.pumpWidget(_app(widths, onEnd: () => ended++));
+  testWidgets(
+    'dragging a divider left widens its column and saves on release',
+    (tester) async {
+      tester.view.physicalSize = const Size(1000, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final widths = FileDetailColumnWidths();
+      addTearDown(widths.dispose);
+      var ended = 0;
+      await tester.pumpWidget(_app(widths, onEnd: () => ended++));
 
-    final before = widths.widthOf(FileDetailColumn.date);
-    final dividers = find.byWidgetPredicate(
-      (w) => w is MouseRegion && w.cursor == SystemMouseCursors.resizeColumn,
-    );
-    expect(dividers, findsNWidgets(2));
+      final before = widths.widthOf(FileDetailColumn.date);
+      final dividers = find.byWidgetPredicate(
+        (w) => w is MouseRegion && w.cursor == SystemMouseCursors.resizeColumn,
+      );
+      expect(dividers, findsNWidgets(2));
 
-    final gesture = await tester.startGesture(tester.getCenter(dividers.first));
-    await gesture.moveBy(const Offset(-40, 0));
-    await gesture.moveBy(const Offset(-20, 0));
-    await gesture.up();
-    await tester.pump();
+      final gesture = await tester.startGesture(
+        tester.getCenter(dividers.first),
+      );
+      await gesture.moveBy(const Offset(-40, 0));
+      await gesture.moveBy(const Offset(-20, 0));
+      await gesture.up();
+      await tester.pumpAndSettle();
 
-    expect(widths.widthOf(FileDetailColumn.date), closeTo(before + 60, 1));
-    expect(widths.widthOf(FileDetailColumn.size),
-        FileDetailsTable.columnWidth(FileDetailColumn.size));
-    expect(ended, 1);
-    expect(widths.overrides.keys, [FileDetailColumn.date]);
-  });
+      expect(widths.widthOf(FileDetailColumn.date), closeTo(before + 60, 1));
+      expect(
+        widths.widthOf(FileDetailColumn.size),
+        FileDetailsTable.columnWidth(FileDetailColumn.size),
+      );
+      expect(ended, 1);
+      expect(widths.overrides.keys, [FileDetailColumn.date]);
+    },
+  );
 
-  testWidgets('a column cannot be dragged narrower than its minimum',
-      (tester) async {
+  testWidgets('a column cannot be dragged narrower than its minimum', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1000, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -76,7 +83,7 @@ void main() {
     final gesture = await tester.startGesture(tester.getCenter(dividers.last));
     await gesture.moveBy(const Offset(300, 0));
     await gesture.up();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(
       widths.widthOf(FileDetailColumn.size),
@@ -84,8 +91,9 @@ void main() {
     );
   });
 
-  testWidgets('the name keeps its minimum room when a column is widened',
-      (tester) async {
+  testWidgets('the name keeps its minimum room when a column is widened', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(600, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -99,14 +107,15 @@ void main() {
     final gesture = await tester.startGesture(tester.getCenter(dividers.first));
     await gesture.moveBy(const Offset(-500, 0));
     await gesture.up();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     // Whatever the drag asked for, the header row did not overflow.
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a double click on a divider restores the default width',
-      (tester) async {
+  testWidgets('a double click on a divider restores the default width', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1000, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -146,7 +155,8 @@ void main() {
     );
     expect(probe.fit, closeTo(0.5, 1e-9));
     expect(
-      probe.widthOf(FileDetailColumn.date) + probe.widthOf(FileDetailColumn.size),
+      probe.widthOf(FileDetailColumn.date) +
+          probe.widthOf(FileDetailColumn.size),
       closeTo(200, 1e-9),
     );
   });
@@ -163,10 +173,7 @@ void main() {
       FileDetailColumn.date: 220,
       FileDetailColumn.size: 70.5,
     });
-    expect(
-      FileManagerToolbarConfig.fromJson({}).detailColumnWidths,
-      isEmpty,
-    );
+    expect(FileManagerToolbarConfig.fromJson({}).detailColumnWidths, isEmpty);
     // Junk is dropped, not thrown on.
     expect(
       FileManagerToolbarConfig.fromJson({

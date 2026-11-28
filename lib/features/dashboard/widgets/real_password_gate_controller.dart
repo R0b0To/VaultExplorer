@@ -9,7 +9,7 @@
 // (overrideWithValue on vaultLifecycleApiProvider to test this without a
 // real container).
 //
-// _PatternVerifySheet/_PinVerifySheet/_DisplayNameDialog in the same file
+// _PinVerifySheet/_DisplayNameDialog in the same file
 // are NOT touched -- confirmed (again, on a fresh read) to be genuinely
 // trivial ephemeral UI state (error-flash timing, a bare TextEditingController
 // wrapper), nothing domain/async/shared to extract.

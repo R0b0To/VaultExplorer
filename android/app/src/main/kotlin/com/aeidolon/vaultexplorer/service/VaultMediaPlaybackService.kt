@@ -1,7 +1,6 @@
 package com.aeidolon.vaultexplorer.service
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -246,24 +245,14 @@ class VaultMediaPlaybackService : Service() {
 
     // --- Notification content ---
 
-    private fun ensureChannel() {
-        val localized = NotificationLocale.wrap(this)
-        val identity = if (DisguiseModeHandlers.isDecoyActive(this)) {
-            localized.getString(R.string.decoy_app_name)
-        } else {
-            localized.getString(R.string.app_name)
-        }
-        val channel = NotificationChannel(CHANNEL_ID, identity, NotificationManager.IMPORTANCE_LOW).apply {
-            description = localized.getString(R.string.vault_media_channel_description)
-            setShowBadge(false)
+    private fun ensureChannel() =
+        ServiceNotifications.ensureLowImportanceChannel(this, CHANNEL_ID, R.string.vault_media_channel_description) {
             lockscreenVisibility = if (VaultPlaybackSession.areFileNamesVisible()) {
                 Notification.VISIBILITY_PRIVATE
             } else {
                 Notification.VISIBILITY_PUBLIC
             }
         }
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-    }
 
     private fun contentIntent(): PendingIntent =
         PendingIntent.getActivity(

@@ -6,6 +6,7 @@ import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
@@ -92,7 +93,7 @@ class KeyfilePassphraseGeneratorScreen extends ConsumerWidget {
       return;
     }
 
-    final selectedVault = await showModalBottomSheet<MountedContainer>(
+    final selectedVault = await showAdaptiveSheet<MountedContainer>(
       context: context,
       builder: (ctx) {
         return SafeArea(

@@ -10,6 +10,7 @@ import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.da
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
@@ -51,6 +52,7 @@ import 'package:vaultexplorer/features/settings/search/settings_search_widgets.d
 import 'package:vaultexplorer/features/settings/settings_live_refresh.dart';
 import 'package:vaultexplorer/features/settings/widgets/global_thumbnail_defaults_tiles.dart';
 import 'package:vaultexplorer/features/settings/widgets/settings_detail_frame.dart';
+import 'package:vaultexplorer/features/settings/widgets/settings_page_body.dart';
 import '../../app/vault_explorer_app.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
@@ -746,7 +748,7 @@ class _SecuritySettingsScreenState
   }
 
   Future<void> _openPasswordGenerator() async {
-    final password = await showModalBottomSheet<String>(
+    final password = await showAdaptiveSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -941,7 +943,7 @@ class _SecuritySettingsScreenState
     String? message,
     required List<MasterUnlockMethod> options,
   }) {
-    return showModalBottomSheet<MasterUnlockMethod>(
+    return showAdaptiveSheet<MasterUnlockMethod>(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
       shape: const RoundedRectangleBorder(
@@ -1424,543 +1426,537 @@ class _SecuritySettingsScreenState
     final textTheme = Theme.of(context).textTheme;
 
     final body = SafeArea(
-      child: Align(
-        alignment: widget.embedded ? Alignment.topLeft : Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: widget.embedded ? 680 : 800),
-          child: ListView(
-            padding: EdgeInsets.symmetric(horizontal: widget.embedded ? 24 : 16, vertical: 12),
+      child: SettingsPageBody(
+        embedded: widget.embedded,
+        children: [
+          // 1. App Authentication
+          SectionHeader(context.l10n.masterLockTitle),
+          SectionCard(
             children: [
-              // 1. App Authentication
-              SectionHeader(context.l10n.masterLockTitle),
-              SectionCard(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      CompactSwitchListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                        ),
-                        title: Text(
-                          context.l10n.masterLockTitle,
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          state.settings.masterLockActive
-                              ? context.l10n.masterPasswordActiveSubtitle
-                              : context.l10n.masterLockInactiveSubtitle,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                        value: state.settings.useMasterPassword,
-                        onChanged: (v) => _toggleMasterPassword(state, v),
+                  CompactSwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                    ),
+                    title: Text(
+                      context.l10n.masterLockTitle,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
-                      if (state.settings.useMasterPassword &&
-                          state.showPwFields) ...[
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: AutofillGroup(
-                            child: Column(
-                              children: [
-                                TextField(
-                                  controller: _pwCtrl,
-                                  obscureText: _obscurePw,
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: cs.surfaceContainerHighest,
-                                    labelText:
-                                        context.l10n.masterPasswordFieldLabel,
-                                    suffixIcon: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton(
-                                          icon: Icon(
-                                            Icons.auto_awesome_rounded,
-                                            size: 20,
-                                            color: cs.primary,
-                                          ),
-                                          tooltip: context
-                                              .l10n
-                                              .generateStrongPasswordTooltip,
-                                          onPressed: _openPasswordGenerator,
-                                        ),
-                                        PasswordVisibilityToggle(
-                                          obscured: _obscurePw,
-                                          onToggle: () => setState(
-                                            () => _obscurePw = !_obscurePw,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                TextField(
-                                  controller: _pwConfirmCtrl,
-                                  obscureText: _obscureConfirm,
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: cs.surfaceContainerHighest,
-                                    labelText:
-                                        context.l10n.confirmPasswordLabel,
-                                    suffixIcon: PasswordVisibilityToggle(
-                                      obscured: _obscureConfirm,
-                                      onToggle: () => setState(
-                                        () =>
-                                            _obscureConfirm = !_obscureConfirm,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                if (state.pwError != null) ...[
-                                  const SizedBox(height: 10),
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text(
-                                      state.pwError!,
-                                      style: textTheme.bodySmall?.copyWith(
-                                        color: cs.error,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                                const SizedBox(height: 16),
-                                Row(
+                    ),
+                    subtitle: Text(
+                      state.settings.masterLockActive
+                          ? context.l10n.masterPasswordActiveSubtitle
+                          : context.l10n.masterLockInactiveSubtitle,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    value: state.settings.useMasterPassword,
+                    onChanged: (v) => _toggleMasterPassword(state, v),
+                  ),
+                  if (state.settings.useMasterPassword &&
+                      state.showPwFields) ...[
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: AutofillGroup(
+                        child: Column(
+                          children: [
+                            TextField(
+                              controller: _pwCtrl,
+                              obscureText: _obscurePw,
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: cs.surfaceContainerHighest,
+                                labelText:
+                                    context.l10n.masterPasswordFieldLabel,
+                                suffixIcon: Row(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Expanded(
-                                      child: OutlinedButton(
-                                        onPressed: state.saving
-                                            ? null
-                                            : _cancelPasswordSetup,
-                                        child: Text(context.l10n.cancel),
+                                    IconButton(
+                                      icon: Icon(
+                                        Icons.auto_awesome_rounded,
+                                        size: 20,
+                                        color: cs.primary,
                                       ),
+                                      tooltip: context
+                                          .l10n
+                                          .generateStrongPasswordTooltip,
+                                      onPressed: _openPasswordGenerator,
                                     ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: FilledButton(
-                                        onPressed: state.saving
-                                            ? null
-                                            : _confirmPassword,
-                                        child: state.saving
-                                            ? const SizedBox(
-                                                width: 16,
-                                                height: 16,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: Colors.white,
-                                                    ),
-                                              )
-                                            : Text(context.l10n.setPassword),
+                                    PasswordVisibilityToggle(
+                                      obscured: _obscurePw,
+                                      onToggle: () => setState(
+                                        () => _obscurePw = !_obscurePw,
                                       ),
                                     ),
                                   ],
                                 ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _pwConfirmCtrl,
+                              obscureText: _obscureConfirm,
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: cs.surfaceContainerHighest,
+                                labelText:
+                                    context.l10n.confirmPasswordLabel,
+                                suffixIcon: PasswordVisibilityToggle(
+                                  obscured: _obscureConfirm,
+                                  onToggle: () => setState(
+                                    () =>
+                                        _obscureConfirm = !_obscureConfirm,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (state.pwError != null) ...[
+                              const SizedBox(height: 10),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  state.pwError!,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: cs.error,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: state.saving
+                                        ? null
+                                        : _cancelPasswordSetup,
+                                    child: Text(context.l10n.cancel),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: FilledButton(
+                                    onPressed: state.saving
+                                        ? null
+                                        : _confirmPassword,
+                                    child: state.saving
+                                        ? const SizedBox(
+                                            width: 16,
+                                            height: 16,
+                                            child:
+                                                CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.white,
+                                                ),
+                                          )
+                                        : Text(context.l10n.setPassword),
+                                  ),
+                                ),
                               ],
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ],
-                  ),
-                  if (state.settings.masterLockActive &&
-                      !state.showPwFields) ...[
-                    OptionPickerTile<MasterUnlockMethod>(
-                      label: context.l10n.unlockCredentialsLabel,
-                      value: state.settings.masterUnlockMethod,
-                      subtitle: state.settings.masterUnlockMethod
-                          .getLocalizedSubtitle(context.l10n),
-                      options: MasterUnlockMethod.values
-                          .where(
-                            (m) =>
-                                m != MasterUnlockMethod.biometrics ||
-                                state.biometricAvailable ||
-                                state.settings.masterUnlockMethod == m,
-                          )
-                          .map((m) {
-                            final isUnavailableBio =
-                                m == MasterUnlockMethod.biometrics &&
-                                !state.biometricAvailable;
-                            return SelectOption(
-                              value: m,
-                              label: isUnavailableBio
-                                  ? '${m.getLocalizedLabel(context.l10n)} ${context.l10n.unavailableSuffixLabel}'
-                                  : m.getLocalizedLabel(context.l10n),
-                              subtitle: m.getLocalizedSubtitle(context.l10n),
-                            );
-                          })
-                          .toList(),
-                      onChanged: _selectMasterUnlockMethod,
+                      ),
                     ),
-                    ..._buildCredentialTiles(state, textTheme, cs),
                   ],
                 ],
               ),
-              const SizedBox(height: 16),
-
-              // 2. App Lock Behavior
               if (state.settings.masterLockActive &&
                   !state.showPwFields) ...[
-                SectionHeader(context.l10n.appLockBehaviorTitle),
-                SectionCard(
-                  children: [
-                    OptionPickerTile<int>(
-                      label: context.l10n.autoLockTimeoutLabel,
-                      value: state.settings.appLockScreenLockOnly
-                          ? kScreenLockOnlyAutoLockDuration
-                          : state.settings.appLockAfterMins,
-                      options: autoLockDurationOptions(
-                        context,
-                        zeroOption: SelectOption(
-                          value: 0,
-                          label: context.l10n.immediately,
-                        ),
-                        screenLockOnlyOption: SelectOption(
-                          value: kScreenLockOnlyAutoLockDuration,
-                          label: context.l10n.screenLockOnlyAutoLockOption,
-                          subtitle:
-                              context.l10n.screenLockOnlyAutoLockOptionSubtitle,
-                        ),
-                        currentMinutes: state.settings.appLockScreenLockOnly
-                            ? kScreenLockOnlyAutoLockDuration
-                            : state.settings.appLockAfterMins,
-                      ),
-                      onChanged: (v) {
-                        if (v == kCustomAutoLockDuration) {
-                          pickCustomAutoLockDuration(
-                            context,
-                            currentMinutes: state.settings.appLockAfterMins,
-                            onPicked: (mins) => ref
-                                .read(appSettingsControllerProvider.notifier)
-                                .updateSettings(
-                                  (s) => s.copyWith(
-                                    appLockAfterMins: mins,
-                                    appLockScreenLockOnly: false,
-                                  ),
-                                ),
-                          );
-                        } else if (v == kScreenLockOnlyAutoLockDuration) {
-                          ref
-                              .read(appSettingsControllerProvider.notifier)
-                              .updateSettings(
-                                (s) => s.copyWith(
-                                  appLockAfterMins: 0,
-                                  appLockScreenLockOnly: true,
-                                ),
-                              );
-                        } else {
-                          ref
-                              .read(appSettingsControllerProvider.notifier)
-                              .updateSettings(
-                                (s) => s.copyWith(
-                                  appLockAfterMins: v,
-                                  appLockScreenLockOnly: false,
-                                ),
-                              );
-                        }
-                      },
+                OptionPickerTile<MasterUnlockMethod>(
+                  label: context.l10n.unlockCredentialsLabel,
+                  value: state.settings.masterUnlockMethod,
+                  subtitle: state.settings.masterUnlockMethod
+                      .getLocalizedSubtitle(context.l10n),
+                  options: MasterUnlockMethod.values
+                      .where(
+                        (m) =>
+                            m != MasterUnlockMethod.biometrics ||
+                            state.biometricAvailable ||
+                            state.settings.masterUnlockMethod == m,
+                      )
+                      .map((m) {
+                        final isUnavailableBio =
+                            m == MasterUnlockMethod.biometrics &&
+                            !state.biometricAvailable;
+                        return SelectOption(
+                          value: m,
+                          label: isUnavailableBio
+                              ? '${m.getLocalizedLabel(context.l10n)} ${context.l10n.unavailableSuffixLabel}'
+                              : m.getLocalizedLabel(context.l10n),
+                          subtitle: m.getLocalizedSubtitle(context.l10n),
+                        );
+                      })
+                      .toList(),
+                  onChanged: _selectMasterUnlockMethod,
+                ),
+                ..._buildCredentialTiles(state, textTheme, cs),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // 2. App Lock Behavior
+          if (state.settings.masterLockActive &&
+              !state.showPwFields) ...[
+            SectionHeader(context.l10n.appLockBehaviorTitle),
+            SectionCard(
+              children: [
+                OptionPickerTile<int>(
+                  label: context.l10n.autoLockTimeoutLabel,
+                  value: state.settings.appLockScreenLockOnly
+                      ? kScreenLockOnlyAutoLockDuration
+                      : state.settings.appLockAfterMins,
+                  options: autoLockDurationOptions(
+                    context,
+                    zeroOption: SelectOption(
+                      value: 0,
+                      label: context.l10n.immediately,
                     ),
-                    if (PlatformFeatures.lockOnScreenOff &&
-                        !state.settings.appLockScreenLockOnly)
-                      CompactSwitchListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                        ),
-                        title: Text(
-                          context.l10n.lockAppOnScreenOffTitle,
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          context.l10n.lockAppOnScreenOffSubtitle,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                        value: state.settings.lockAppOnScreenLock,
-                        onChanged: (v) => ref
+                    screenLockOnlyOption: SelectOption(
+                      value: kScreenLockOnlyAutoLockDuration,
+                      label: context.l10n.screenLockOnlyAutoLockOption,
+                      subtitle:
+                          context.l10n.screenLockOnlyAutoLockOptionSubtitle,
+                    ),
+                    currentMinutes: state.settings.appLockScreenLockOnly
+                        ? kScreenLockOnlyAutoLockDuration
+                        : state.settings.appLockAfterMins,
+                  ),
+                  onChanged: (v) {
+                    if (v == kCustomAutoLockDuration) {
+                      pickCustomAutoLockDuration(
+                        context,
+                        currentMinutes: state.settings.appLockAfterMins,
+                        onPicked: (mins) => ref
                             .read(appSettingsControllerProvider.notifier)
                             .updateSettings(
-                              (s) => s.copyWith(lockAppOnScreenLock: v),
+                              (s) => s.copyWith(
+                                appLockAfterMins: mins,
+                                appLockScreenLockOnly: false,
+                              ),
                             ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-              ],
-
-              // 3. Auto-Lock & Screen Privacy (vault containers)
-              SectionHeader(context.l10n.autoLockContainersTitle),
-              SectionCard(
-                children: [
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.autoLockContainersTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.autoLockContainersSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.lockContainersOnScreenLock,
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings(
-                          (s) => s.copyWith(
-                            lockContainersOnScreenLock: v,
-                            autoLockMins: v && s.autoLockMins == 0
-                                ? 5
-                                : (!v ? 0 : s.autoLockMins),
-                            autoLockScreenLockOnly: !v
-                                ? false
-                                : s.autoLockScreenLockOnly,
-                          ),
-                        ),
-                  ),
-                  if (state.settings.lockContainersOnScreenLock)
-                    OptionPickerTile<int>(
-                      label: context.l10n.autoLockTimeoutLabel,
-                      value: state.settings.autoLockScreenLockOnly
-                          ? kScreenLockOnlyAutoLockDuration
-                          : state.settings.autoLockMins,
-                      options: autoLockDurationOptions(
-                        context,
-                        zeroOption: SelectOption(
-                          value: 0,
-                          label: context.l10n.immediately,
-                        ),
-                        screenLockOnlyOption: SelectOption(
-                          value: kScreenLockOnlyAutoLockDuration,
-                          label: context.l10n.screenLockOnlyAutoLockOption,
-                          subtitle:
-                              context.l10n.screenLockOnlyAutoLockOptionSubtitle,
-                        ),
-                        currentMinutes: state.settings.autoLockScreenLockOnly
-                            ? kScreenLockOnlyAutoLockDuration
-                            : state.settings.autoLockMins,
-                      ),
-                      onChanged: (v) {
-                        if (v == kCustomAutoLockDuration) {
-                          pickCustomAutoLockDuration(
-                            context,
-                            currentMinutes: state.settings.autoLockMins,
-                            onPicked: (mins) => ref
-                                .read(appSettingsControllerProvider.notifier)
-                                .updateSettings(
-                                  (s) => s.copyWith(
-                                    autoLockMins: mins,
-                                    autoLockScreenLockOnly: false,
-                                  ),
-                                ),
-                          );
-                        } else if (v == kScreenLockOnlyAutoLockDuration) {
-                          ref
-                              .read(appSettingsControllerProvider.notifier)
-                              .updateSettings(
-                                (s) => s.copyWith(
-                                  autoLockMins: 0,
-                                  autoLockScreenLockOnly: true,
-                                ),
-                              );
-                        } else {
-                          ref
-                              .read(appSettingsControllerProvider.notifier)
-                              .updateSettings(
-                                (s) => s.copyWith(
-                                  autoLockMins: v,
-                                  autoLockScreenLockOnly: false,
-                                ),
-                              );
-                        }
-                      },
-                    ),
-                  if (PlatformFeatures.screenshotBlocking)
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.blockScreenshotsTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.blockScreenshotsSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.blockScreenshots,
-                    onChanged: (v) async {
-                      await ref
-                          .read(secureScreenPolicyProvider)
-                          .apply(preference: v);
-                      await ref
+                      );
+                    } else if (v == kScreenLockOnlyAutoLockDuration) {
+                      ref
                           .read(appSettingsControllerProvider.notifier)
                           .updateSettings(
-                            (s) => s.copyWith(blockScreenshots: v),
+                            (s) => s.copyWith(
+                              appLockAfterMins: 0,
+                              appLockScreenLockOnly: true,
+                            ),
                           );
-                    },
-                  ),
-                  if (PlatformFeatures.derivedKeyCache)
+                    } else {
+                      ref
+                          .read(appSettingsControllerProvider.notifier)
+                          .updateSettings(
+                            (s) => s.copyWith(
+                              appLockAfterMins: v,
+                              appLockScreenLockOnly: false,
+                            ),
+                          );
+                    }
+                  },
+                ),
+                if (PlatformFeatures.lockOnScreenOff &&
+                    !state.settings.appLockScreenLockOnly)
                   CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                    ),
                     title: Text(
-                      context.l10n.cacheDerivedKeysTitle,
+                      context.l10n.lockAppOnScreenOffTitle,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     subtitle: Text(
-                      context.l10n.cacheDerivedKeysSubtitle,
+                      context.l10n.lockAppOnScreenOffSubtitle,
                       style: textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
                     ),
-                    value: state.settings.defaultDerivedKeyCacheEnabled,
+                    value: state.settings.lockAppOnScreenLock,
                     onChanged: (v) => ref
                         .read(appSettingsControllerProvider.notifier)
                         .updateSettings(
-                          (s) => s.copyWith(defaultDerivedKeyCacheEnabled: v),
+                          (s) => s.copyWith(lockAppOnScreenLock: v),
                         ),
                   ),
-                ],
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
+
+          // 3. Auto-Lock & Screen Privacy (vault containers)
+          SectionHeader(context.l10n.autoLockContainersTitle),
+          SectionCard(
+            children: [
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.autoLockContainersTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.autoLockContainersSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.lockContainersOnScreenLock,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(
+                        lockContainersOnScreenLock: v,
+                        autoLockMins: v && s.autoLockMins == 0
+                            ? 5
+                            : (!v ? 0 : s.autoLockMins),
+                        autoLockScreenLockOnly: !v
+                            ? false
+                            : s.autoLockScreenLockOnly,
+                      ),
+                    ),
               ),
-              const SizedBox(height: 16),
-
-              if (PlatformFeatures.maskMode) ...[
-                // 3a. Mask Mode
-                SectionHeader(context.l10n.sectionMaskMode),
-                SectionCard(
-                  children: [
-                    CompactSwitchListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                      title: Text(
-                        context.l10n.discreteModeTitle,
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        state.disguiseMode == DisguiseMode.decoy
-                            ? context.l10n.discreteModeActiveSubtitle
-                            : context.l10n.discreteModeInactiveSubtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      value: state.disguiseMode == DisguiseMode.decoy,
-                      onChanged: _setDiscreteMode,
+              if (state.settings.lockContainersOnScreenLock)
+                OptionPickerTile<int>(
+                  label: context.l10n.autoLockTimeoutLabel,
+                  value: state.settings.autoLockScreenLockOnly
+                      ? kScreenLockOnlyAutoLockDuration
+                      : state.settings.autoLockMins,
+                  options: autoLockDurationOptions(
+                    context,
+                    zeroOption: SelectOption(
+                      value: 0,
+                      label: context.l10n.immediately,
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-              ],
-
-              if (PlatformFeatures.panicResponder) ...[
-                // 3b. Emergency Panic & Duress
-                SectionHeader(context.l10n.emergencyPanicTitle),
-                SectionCard(
-                  children: [
-                    ListTile(
-                      leading: Icon(Icons.warning_amber_rounded, color: cs.error),
-                      title: Text(
-                        context.l10n.emergencyPanicTitle,
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        context.l10n.emergencyPanicSubtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const EmergencySettingsScreen()),
-                        ),
-                      ),
+                    screenLockOnlyOption: SelectOption(
+                      value: kScreenLockOnlyAutoLockDuration,
+                      label: context.l10n.screenLockOnlyAutoLockOption,
+                      subtitle:
+                          context.l10n.screenLockOnlyAutoLockOptionSubtitle,
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-              ],
-
-              if (PlatformFeatures.quickCapture) ...[
-                // 3c. Quick Capture
-                SectionHeader(context.l10n.quickCaptureSettingsTitle),
-                SectionCard(
-                  children: [
-                    ListTile(
-                      leading: Icon(Icons.bolt_rounded, color: cs.primary),
-                      title: Text(
-                        context.l10n.quickCaptureSettingsTitle,
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        context.l10n.quickCaptureSettingsSubtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const QuickCaptureSettingsScreen()),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-              ],
-
-              // 3d. Authenticator (TOTP 2FA)
-              SectionHeader(context.l10n.authenticatorSettingsTitle),
-              SectionCard(
-                children: [
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.authenticatorEnableTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.authenticatorEnableSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.enableAuthenticator,
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings(
-                          (s) => s.copyWith(enableAuthenticator: v),
-                        ),
+                    currentMinutes: state.settings.autoLockScreenLockOnly
+                        ? kScreenLockOnlyAutoLockDuration
+                        : state.settings.autoLockMins,
                   ),
-                ],
+                  onChanged: (v) {
+                    if (v == kCustomAutoLockDuration) {
+                      pickCustomAutoLockDuration(
+                        context,
+                        currentMinutes: state.settings.autoLockMins,
+                        onPicked: (mins) => ref
+                            .read(appSettingsControllerProvider.notifier)
+                            .updateSettings(
+                              (s) => s.copyWith(
+                                autoLockMins: mins,
+                                autoLockScreenLockOnly: false,
+                              ),
+                            ),
+                      );
+                    } else if (v == kScreenLockOnlyAutoLockDuration) {
+                      ref
+                          .read(appSettingsControllerProvider.notifier)
+                          .updateSettings(
+                            (s) => s.copyWith(
+                              autoLockMins: 0,
+                              autoLockScreenLockOnly: true,
+                            ),
+                          );
+                    } else {
+                      ref
+                          .read(appSettingsControllerProvider.notifier)
+                          .updateSettings(
+                            (s) => s.copyWith(
+                              autoLockMins: v,
+                              autoLockScreenLockOnly: false,
+                            ),
+                          );
+                    }
+                  },
+                ),
+              if (PlatformFeatures.screenshotBlocking)
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.blockScreenshotsTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.blockScreenshotsSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.blockScreenshots,
+                onChanged: (v) async {
+                  await ref
+                      .read(secureScreenPolicyProvider)
+                      .apply(preference: v);
+                  await ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWith(blockScreenshots: v),
+                      );
+                },
+              ),
+              if (PlatformFeatures.derivedKeyCache)
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.cacheDerivedKeysTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.cacheDerivedKeysSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.defaultDerivedKeyCacheEnabled,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(defaultDerivedKeyCacheEnabled: v),
+                    ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+
+          if (PlatformFeatures.maskMode) ...[
+            // 3a. Mask Mode
+            SectionHeader(context.l10n.sectionMaskMode),
+            SectionCard(
+              children: [
+                CompactSwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  title: Text(
+                    context.l10n.discreteModeTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    state.disguiseMode == DisguiseMode.decoy
+                        ? context.l10n.discreteModeActiveSubtitle
+                        : context.l10n.discreteModeInactiveSubtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  value: state.disguiseMode == DisguiseMode.decoy,
+                  onChanged: _setDiscreteMode,
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+          ],
+
+          if (PlatformFeatures.panicResponder) ...[
+            // 3b. Emergency Panic & Duress
+            SectionHeader(context.l10n.emergencyPanicTitle),
+            SectionCard(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.warning_amber_rounded, color: cs.error),
+                  title: Text(
+                    context.l10n.emergencyPanicTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.emergencyPanicSubtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const EmergencySettingsScreen()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+          ],
+
+          if (PlatformFeatures.quickCapture) ...[
+            // 3c. Quick Capture
+            SectionHeader(context.l10n.quickCaptureSettingsTitle),
+            SectionCard(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.bolt_rounded, color: cs.primary),
+                  title: Text(
+                    context.l10n.quickCaptureSettingsTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.quickCaptureSettingsSubtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const QuickCaptureSettingsScreen()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+          ],
+
+          // 3d. Authenticator (TOTP 2FA)
+          SectionHeader(context.l10n.authenticatorSettingsTitle),
+          SectionCard(
+            children: [
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.authenticatorEnableTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.authenticatorEnableSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.enableAuthenticator,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(enableAuthenticator: v),
+                    ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
 
@@ -2040,181 +2036,175 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final body = SafeArea(
-      child: Align(
-        alignment: embedded ? Alignment.topLeft : Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: embedded ? 680 : 800),
-          child: ListView(
-            padding: EdgeInsets.symmetric(horizontal: embedded ? 24 : 16, vertical: 12),
+      child: SettingsPageBody(
+        embedded: embedded,
+        children: [
+          SectionCard(
             children: [
-              SectionCard(
-                children: [
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.fastStorageAccessTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      state.hasAllStorageAccess
-                          ? context.l10n.fastStorageAccessGrantedSubtitle
-                          : context.l10n.fastStorageAccessNotGrantedSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.hasAllStorageAccess,
-                    onChanged: (v) =>
-                        _toggleStoragePermission(context, ref, state, v),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.fastStorageAccessTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.keepVaultsRunningInBackgroundTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.keepVaultsRunningInBackgroundSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.keepVaultsRunningInBackground,
-                    onChanged: (v) async {
-                      if (v) {
-                        final granted = await ref
-                            .read(vaultLifecycleApiProvider)
-                            .requestNotificationPermission();
-                        if (!granted && context.mounted) {
-                          showAppSnackBar(
-                            context,
-                            message: context
-                                .l10n
-                                .notificationPermissionDeniedMessage,
-                            tone: AppBannerTone.warning,
-                          );
-                        }
-                      }
-                      await ref
-                          .read(vaultLifecycleApiProvider)
-                          .syncBackgroundService(enabled: v);
-                      await ref
-                          .read(appSettingsControllerProvider.notifier)
-                          .updateSettings(
-                            (s) => s.copyWith(keepVaultsRunningInBackground: v),
-                          );
-                    },
+                ),
+                subtitle: Text(
+                  state.hasAllStorageAccess
+                      ? context.l10n.fastStorageAccessGrantedSubtitle
+                      : context.l10n.fastStorageAccessNotGrantedSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
                   ),
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.usbAttachPromptTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.usbAttachPromptSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.usbAttachPromptEnabled,
-                    onChanged: (v) async {
-                      final ok = await ref
-                          .read(appSettingsControllerProvider.notifier)
-                          .setUsbAttachPromptEnabled(v);
-                      if (!ok && context.mounted) {
-                        showAppSnackBar(
-                          context,
-                          message:
-                              context.l10n.usbAttachPromptUpdateErrorMessage,
-                          tone: AppBannerTone.warning,
-                        );
-                      }
-                    },
+                ),
+                value: state.hasAllStorageAccess,
+                onChanged: (v) =>
+                    _toggleStoragePermission(context, ref, state, v),
+              ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.keepVaultsRunningInBackgroundTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.androidFileProviderTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.androidFileProviderSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.defaultDocumentProvider,
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings(
-                          (s) => s.copyWith(defaultDocumentProvider: v),
-                        ),
+                ),
+                subtitle: Text(
+                  context.l10n.keepVaultsRunningInBackgroundSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
                   ),
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.shareSheetIntegrationTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.shareSheetIntegrationSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.shareTargetEnabled,
-                    onChanged: (v) async {
-                      final ok = await ref
-                          .read(appSettingsControllerProvider.notifier)
-                          .setShareTargetEnabled(v);
-                      if (!ok && context.mounted) {
-                        showAppSnackBar(
-                          context,
-                          message: context
-                              .l10n
-                              .shareSheetIntegrationUpdateErrorMessage,
-                          tone: AppBannerTone.warning,
-                        );
-                      }
-                    },
+                ),
+                value: state.settings.keepVaultsRunningInBackground,
+                onChanged: (v) async {
+                  if (v) {
+                    final granted = await ref
+                        .read(vaultLifecycleApiProvider)
+                        .requestNotificationPermission();
+                    if (!granted && context.mounted) {
+                      showAppSnackBar(
+                        context,
+                        message: context
+                            .l10n
+                            .notificationPermissionDeniedMessage,
+                        tone: AppBannerTone.warning,
+                      );
+                    }
+                  }
+                  await ref
+                      .read(vaultLifecycleApiProvider)
+                      .syncBackgroundService(enabled: v);
+                  await ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWith(keepVaultsRunningInBackground: v),
+                      );
+                },
+              ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.usbAttachPromptTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.autoLockOnShareImportTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.autoLockOnShareImportSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.autoLockOnShareImport,
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings(
-                          (s) => s.copyWith(autoLockOnShareImport: v),
-                        ),
+                ),
+                subtitle: Text(
+                  context.l10n.usbAttachPromptSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
                   ),
-                ],
+                ),
+                value: state.usbAttachPromptEnabled,
+                onChanged: (v) async {
+                  final ok = await ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .setUsbAttachPromptEnabled(v);
+                  if (!ok && context.mounted) {
+                    showAppSnackBar(
+                      context,
+                      message:
+                          context.l10n.usbAttachPromptUpdateErrorMessage,
+                      tone: AppBannerTone.warning,
+                    );
+                  }
+                },
+              ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.androidFileProviderTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.androidFileProviderSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.defaultDocumentProvider,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(defaultDocumentProvider: v),
+                    ),
+              ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.shareSheetIntegrationTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.shareSheetIntegrationSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.shareTargetEnabled,
+                onChanged: (v) async {
+                  final ok = await ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .setShareTargetEnabled(v);
+                  if (!ok && context.mounted) {
+                    showAppSnackBar(
+                      context,
+                      message: context
+                          .l10n
+                          .shareSheetIntegrationUpdateErrorMessage,
+                      tone: AppBannerTone.warning,
+                    );
+                  }
+                },
+              ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.autoLockOnShareImportTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.autoLockOnShareImportSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.autoLockOnShareImport,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(autoLockOnShareImport: v),
+                    ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
 
@@ -2264,182 +2254,176 @@ class FileHandlingSettingsScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final body = SafeArea(
-      child: Align(
-        alignment: embedded ? Alignment.topLeft : Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: embedded ? 680 : 800),
-          child: ListView(
-            padding: EdgeInsets.symmetric(horizontal: embedded ? 24 : 16, vertical: 12),
+      child: SettingsPageBody(
+        embedded: embedded,
+        children: [
+          SectionCard(
             children: [
-              SectionCard(
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.autoOpenOnUnlockTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  state.settings.autoOpenOnUnlock
+                      ? context.l10n.autoOpenOnUnlockActiveSubtitle
+                      : context.l10n.autoOpenOnUnlockInactiveSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.autoOpenOnUnlock,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings((s) => s.copyWith(autoOpenOnUnlock: v)),
+              ),
+              OptionPickerTile<DeleteAfterImportMode>(
+                label: context.l10n.deleteAfterImportLabel,
+                value: state.settings.deleteAfterImportMode,
+                subtitle: state.settings.deleteAfterImportMode
+                    .getLocalizedSubtitle(context.l10n),
+                options: DeleteAfterImportMode.values.map((mode) {
+                  return SelectOption(
+                    value: mode,
+                    label: mode.getLocalizedLabel(context.l10n),
+                    subtitle: mode.getLocalizedSubtitle(context.l10n),
+                  );
+                }).toList(),
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(deleteAfterImportMode: v),
+                    ),
+              ),
+              const GlobalThumbnailDefaultsTiles(),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.enableJsHtmlTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  state.settings.htmlEnableJavaScript
+                      ? context.l10n.jsEnabledSubtitle
+                      : context.l10n.jsDisabledSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.htmlEnableJavaScript,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(htmlEnableJavaScript: v),
+                    ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.autoOpenOnUnlockTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    child: Text(
+                      context.l10n.fileAssociationsHeader,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    subtitle: Text(
-                      state.settings.autoOpenOnUnlock
-                          ? context.l10n.autoOpenOnUnlockActiveSubtitle
-                          : context.l10n.autoOpenOnUnlockInactiveSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.autoOpenOnUnlock,
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings((s) => s.copyWith(autoOpenOnUnlock: v)),
                   ),
-                  OptionPickerTile<DeleteAfterImportMode>(
-                    label: context.l10n.deleteAfterImportLabel,
-                    value: state.settings.deleteAfterImportMode,
-                    subtitle: state.settings.deleteAfterImportMode
-                        .getLocalizedSubtitle(context.l10n),
-                    options: DeleteAfterImportMode.values.map((mode) {
-                      return SelectOption(
-                        value: mode,
-                        label: mode.getLocalizedLabel(context.l10n),
-                        subtitle: mode.getLocalizedSubtitle(context.l10n),
-                      );
-                    }).toList(),
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings(
-                          (s) => s.copyWith(deleteAfterImportMode: v),
+                  if (state.settings.extensionPreferences.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                      child: Text(
+                        context.l10n.noFileAssociationsYet,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                          height: 1.3,
                         ),
-                  ),
-                  const GlobalThumbnailDefaultsTiles(),
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.enableJsHtmlTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      ),
+                    )
+                  else ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                      child: Text(
+                        context.l10n.defaultActionsHeader,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ),
-                    subtitle: Text(
-                      state.settings.htmlEnableJavaScript
-                          ? context.l10n.jsEnabledSubtitle
-                          : context.l10n.jsDisabledSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.htmlEnableJavaScript,
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings(
-                          (s) => s.copyWith(htmlEnableJavaScript: v),
+                    ...state.settings.extensionPreferences.entries.map((
+                      entry,
+                    ) {
+                      return ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
                         ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                        child: Text(
-                          context.l10n.fileAssociationsHeader,
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      if (state.settings.extensionPreferences.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                          child: Text(
-                            context.l10n.noFileAssociationsYet,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                              height: 1.3,
-                            ),
-                          ),
-                        )
-                      else ...[
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-                          child: Text(
-                            context.l10n.defaultActionsHeader,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        ...state.settings.extensionPreferences.entries.map((
-                          entry,
-                        ) {
-                          return ListTile(
-                            dense: true,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                            ),
-                            title: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: cs.primaryContainer.withValues(
-                                      alpha: 0.3,
-                                    ),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    '.${entry.key.toUpperCase()}',
-                                    style: textTheme.labelMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: cs.primary,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    _labelForAssociation(context, entry.value),
-                                    style: textTheme.bodyMedium,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            trailing: IconButton(
-                              icon: Icon(
-                                Icons.delete_outline_rounded,
-                                color: cs.error,
-                                size: 20,
+                        title: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
                               ),
-                              tooltip: context.l10n.removeAssociationTooltip,
-                              onPressed: () {
-                                final newPrefs = Map<String, String>.from(
-                                  state.settings.extensionPreferences,
-                                )..remove(entry.key);
-                                ref
-                                    .read(
-                                      appSettingsControllerProvider.notifier,
-                                    )
-                                    .updateSettings(
-                                      (s) => s.copyWith(
-                                        extensionPreferences: newPrefs,
-                                      ),
-                                    );
-                              },
+                              decoration: BoxDecoration(
+                                color: cs.primaryContainer.withValues(
+                                  alpha: 0.3,
+                                ),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '.${entry.key.toUpperCase()}',
+                                style: textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: cs.primary,
+                                ),
+                              ),
                             ),
-                          );
-                        }),
-                      ],
-                    ],
-                  ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _labelForAssociation(context, entry.value),
+                                style: textTheme.bodyMedium,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        trailing: IconButton(
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            color: cs.error,
+                            size: 20,
+                          ),
+                          tooltip: context.l10n.removeAssociationTooltip,
+                          onPressed: () {
+                            final newPrefs = Map<String, String>.from(
+                              state.settings.extensionPreferences,
+                            )..remove(entry.key);
+                            ref
+                                .read(
+                                  appSettingsControllerProvider.notifier,
+                                )
+                                .updateSettings(
+                                  (s) => s.copyWith(
+                                    extensionPreferences: newPrefs,
+                                  ),
+                                );
+                          },
+                        ),
+                      );
+                    }),
+                  ],
                 ],
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
 
@@ -2500,266 +2484,260 @@ class AppearanceSettingsScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final body = SafeArea(
-      child: Align(
-        alignment: embedded ? Alignment.topLeft : Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: embedded ? 680 : 800),
-          child: ListView(
-            padding: EdgeInsets.symmetric(horizontal: embedded ? 24 : 16, vertical: 12),
+      child: SettingsPageBody(
+        embedded: embedded,
+        children: [
+          // Theme & Styling
+          SectionHeader(context.l10n.appThemeLabel),
+          SectionCard(
             children: [
-              // Theme & Styling
-              SectionHeader(context.l10n.appThemeLabel),
-              SectionCard(
-                children: [
-                  OptionPickerTile<ThemeMode>(
-                    label: context.l10n.appThemeLabel,
-                    value: state.settings.themeMode,
-                    options: [
-                      SelectOption(
-                        value: ThemeMode.system,
-                        label: context.l10n.systemDefault,
-                      ),
-                      SelectOption(
-                        value: ThemeMode.light,
-                        label: context.l10n.lightTheme,
-                      ),
-                      SelectOption(
-                        value: ThemeMode.dark,
-                        label: context.l10n.darkTheme,
-                      ),
-                    ],
-                    onChanged: (v) {
-                      appThemeModeNotifier.value = v;
-                      ref
-                          .read(appSettingsControllerProvider.notifier)
-                          .updateSettings((s) => s.copyWith(themeMode: v));
-                    },
+              OptionPickerTile<ThemeMode>(
+                label: context.l10n.appThemeLabel,
+                value: state.settings.themeMode,
+                options: [
+                  SelectOption(
+                    value: ThemeMode.system,
+                    label: context.l10n.systemDefault,
                   ),
-                  if (state.androidSdkInt >= _kAndroidSdkS)
-                    CompactSwitchListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                      ),
-                      title: Text(
-                        context.l10n.useMaterialYouTitle,
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        context.l10n.useMaterialYouSubtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      value: state.settings.useDynamicColor,
-                      onChanged: (v) {
-                        appUseDynamicColorNotifier.value = v;
-                        ref
-                            .read(appSettingsControllerProvider.notifier)
-                            .updateSettings(
-                              (s) => s.copyWith(useDynamicColor: v),
-                            );
-                      },
-                    ),
-                  ListTile(
-                    leading: Icon(Icons.palette_outlined, color: cs.primary),
-                    title: Text(
-                      context.l10n.skinAppSkin,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      ref.watch(appSkinSettingsProvider).preset ==
-                              AppSkinPreset.custom
-                          ? ref
-                                .watch(appSkinSettingsProvider)
-                                .customAppSkin
-                                .name
-                          : appSkinPresetLabel(
-                              context,
-                              ref.watch(appSkinSettingsProvider).preset,
-                            ),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const AppSkinSettingsScreen()),
-                      ),
-                    ),
+                  SelectOption(
+                    value: ThemeMode.light,
+                    label: context.l10n.lightTheme,
                   ),
-                  // Language Selection
-                  OptionPickerTile<String>(
-                    label: context.l10n.languageLabel,
-                    value:
-                        (state.settings.languageCode != null &&
-                            state.settings.languageCode!.isNotEmpty)
-                        ? state.settings.languageCode!
-                        : 'system',
-                    options: [
-                      SelectOption(
-                        value: 'system',
-                        label: context.l10n.systemDefault,
-                      ),
-                      ...AppLocalizations.supportedLocales
-                          .map((locale) => locale.languageCode)
-                          .toSet()
-                          .map((code) {
-                            final locale = AppLocalizations.supportedLocales
-                                .firstWhere((l) => l.languageCode == code);
-                            return SelectOption(
-                              value: code,
-                              label: _getNativeLanguageName(locale),
-                            );
-                          }),
-                    ],
-                    onChanged: (v) {
-                      final isSystem = v == 'system' || v.trim().isEmpty;
-                      final code = isSystem ? null : v;
-                      appLocaleNotifier.value = code != null
-                          ? Locale(code)
-                          : null;
-                      ref
-                          .read(appSettingsControllerProvider.notifier)
-                          .updateSettings(
-                            (s) => s.copyWith(
-                              languageCode: code,
-                              clearLanguageCode: isSystem,
-                            ),
-                          );
-                    },
+                  SelectOption(
+                    value: ThemeMode.dark,
+                    label: context.l10n.darkTheme,
                   ),
                 ],
+                onChanged: (v) {
+                  appThemeModeNotifier.value = v;
+                  ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings((s) => s.copyWith(themeMode: v));
+                },
               ),
-              const SizedBox(height: 16),
-
-              // Dashboard Layout & Cards
-              SectionHeader(context.l10n.navBarVaultsLabel),
-              SectionCard(
-                children: [
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.showStorageLocationsTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.showStorageLocationsSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.showStorageLocationsInDrawer,
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings(
-                          (s) => s.copyWith(showStorageLocationsInDrawer: v),
-                        ),
+              if (state.androidSdkInt >= _kAndroidSdkS)
+                CompactSwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
                   ),
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.drawerArrangeTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                  title: Text(
+                    context.l10n.useMaterialYouTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
-                    subtitle: Text(
-                      context.l10n.drawerArrangeSettingsSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    trailing: Icon(
-                      Icons.drag_indicator_rounded,
+                  ),
+                  subtitle: Text(
+                    context.l10n.useMaterialYouSubtitle,
+                    style: textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
-                    onTap: () => showDrawerArrangeSheet(context),
                   ),
-                  OptionPickerTile<ContainerSortMode>(
-                    label: context.l10n.sortContainersByLabel,
-                    value: state.settings.containerSortMode,
-                    options: ContainerSortMode.values.map((mode) {
-                      return SelectOption(
-                        value: mode,
-                        label: mode.getLocalizedLabel(context.l10n),
-                      );
-                    }).toList(),
-                    onChanged: (v) => ref
+                  value: state.settings.useDynamicColor,
+                  onChanged: (v) {
+                    appUseDynamicColorNotifier.value = v;
+                    ref
                         .read(appSettingsControllerProvider.notifier)
                         .updateSettings(
-                          (s) => s.copyWith(containerSortMode: v),
-                        ),
-                  ),
-                  OptionPickerTile<DashboardLayoutMode>(
-                    label: context.l10n.dashboardLayoutLabel,
-                    value: state.settings.dashboardLayoutMode,
-                    options: DashboardLayoutMode.values.map((mode) {
-                      return SelectOption(
-                        value: mode,
-                        label: mode.getLocalizedLabel(context.l10n),
-                      );
-                    }).toList(),
-                    onChanged: (v) => ref
-                        .read(appSettingsControllerProvider.notifier)
-                        .updateSettings(
-                          (s) => s.copyWith(dashboardLayoutMode: v),
-                        ),
-                  ),
-                ],
-              ),
-
-              // Android only streams back-gesture progress from 14 on, so
-              // below that there is nothing for this switch to control.
-              if (state.androidSdkInt >= _kAndroidSdkU) ...[
-                const SizedBox(height: 16),
-                SectionHeader(context.l10n.sectionNavigation),
-                SectionCard(
-                  children: [
-                    CompactSwitchListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                      ),
-                      title: Text(
-                        context.l10n.predictiveBackAnimationsLabel,
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        context.l10n.predictiveBackAnimationsDesc,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      value: state.settings.predictiveBackAnimations,
-                      onChanged: (v) {
-                        // Takes effect on the very next back gesture, no
-                        // restart: the gesture handlers read this notifier.
-                        appPredictiveBackNotifier.value = v;
-                        ref
-                            .read(appSettingsControllerProvider.notifier)
-                            .updateSettings(
-                              (s) => s.copyWith(predictiveBackAnimations: v),
-                            );
-                      },
-                    ),
-                  ],
+                          (s) => s.copyWith(useDynamicColor: v),
+                        );
+                  },
                 ),
-              ],
-              const SizedBox(height: 16),
-
-              // Category shortcuts in the drawer
-              SectionHeader(context.l10n.categoryShortcutsTitle),
-              const SectionCard(children: [CategoryShortcutsEditor()]),
+              ListTile(
+                leading: Icon(Icons.palette_outlined, color: cs.primary),
+                title: Text(
+                  context.l10n.skinAppSkin,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  ref.watch(appSkinSettingsProvider).preset ==
+                          AppSkinPreset.custom
+                      ? ref
+                            .watch(appSkinSettingsProvider)
+                            .customAppSkin
+                            .name
+                      : appSkinPresetLabel(
+                          context,
+                          ref.watch(appSkinSettingsProvider).preset,
+                        ),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const AppSkinSettingsScreen()),
+                  ),
+                ),
+              ),
+              // Language Selection
+              OptionPickerTile<String>(
+                label: context.l10n.languageLabel,
+                value:
+                    (state.settings.languageCode != null &&
+                        state.settings.languageCode!.isNotEmpty)
+                    ? state.settings.languageCode!
+                    : 'system',
+                options: [
+                  SelectOption(
+                    value: 'system',
+                    label: context.l10n.systemDefault,
+                  ),
+                  ...AppLocalizations.supportedLocales
+                      .map((locale) => locale.languageCode)
+                      .toSet()
+                      .map((code) {
+                        final locale = AppLocalizations.supportedLocales
+                            .firstWhere((l) => l.languageCode == code);
+                        return SelectOption(
+                          value: code,
+                          label: _getNativeLanguageName(locale),
+                        );
+                      }),
+                ],
+                onChanged: (v) {
+                  final isSystem = v == 'system' || v.trim().isEmpty;
+                  final code = isSystem ? null : v;
+                  appLocaleNotifier.value = code != null
+                      ? Locale(code)
+                      : null;
+                  ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWith(
+                          languageCode: code,
+                          clearLanguageCode: isSystem,
+                        ),
+                      );
+                },
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+
+          // Dashboard Layout & Cards
+          SectionHeader(context.l10n.navBarVaultsLabel),
+          SectionCard(
+            children: [
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.showStorageLocationsTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.showStorageLocationsSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.showStorageLocationsInDrawer,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(showStorageLocationsInDrawer: v),
+                    ),
+              ),
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.drawerArrangeTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.drawerArrangeSettingsSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.drag_indicator_rounded,
+                  color: cs.onSurfaceVariant,
+                ),
+                onTap: () => showDrawerArrangeSheet(context),
+              ),
+              OptionPickerTile<ContainerSortMode>(
+                label: context.l10n.sortContainersByLabel,
+                value: state.settings.containerSortMode,
+                options: ContainerSortMode.values.map((mode) {
+                  return SelectOption(
+                    value: mode,
+                    label: mode.getLocalizedLabel(context.l10n),
+                  );
+                }).toList(),
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(containerSortMode: v),
+                    ),
+              ),
+              OptionPickerTile<DashboardLayoutMode>(
+                label: context.l10n.dashboardLayoutLabel,
+                value: state.settings.dashboardLayoutMode,
+                options: DashboardLayoutMode.values.map((mode) {
+                  return SelectOption(
+                    value: mode,
+                    label: mode.getLocalizedLabel(context.l10n),
+                  );
+                }).toList(),
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(dashboardLayoutMode: v),
+                    ),
+              ),
+            ],
+          ),
+
+          // Android only streams back-gesture progress from 14 on, so
+          // below that there is nothing for this switch to control.
+          if (state.androidSdkInt >= _kAndroidSdkU) ...[
+            const SizedBox(height: 16),
+            SectionHeader(context.l10n.sectionNavigation),
+            SectionCard(
+              children: [
+                CompactSwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                  ),
+                  title: Text(
+                    context.l10n.predictiveBackAnimationsLabel,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.predictiveBackAnimationsDesc,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  value: state.settings.predictiveBackAnimations,
+                  onChanged: (v) {
+                    // Takes effect on the very next back gesture, no
+                    // restart: the gesture handlers read this notifier.
+                    appPredictiveBackNotifier.value = v;
+                    ref
+                        .read(appSettingsControllerProvider.notifier)
+                        .updateSettings(
+                          (s) => s.copyWith(predictiveBackAnimations: v),
+                        );
+                  },
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 16),
+
+          // Category shortcuts in the drawer
+          SectionHeader(context.l10n.categoryShortcutsTitle),
+          const SectionCard(children: [CategoryShortcutsEditor()]),
+        ],
       ),
     );
 
@@ -2956,125 +2934,119 @@ class AdvancedSettingsScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     final body = SafeArea(
-      child: Align(
-        alignment: embedded ? Alignment.topLeft : Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: embedded ? 680 : 800),
-          child: ListView(
-            padding: EdgeInsets.symmetric(horizontal: embedded ? 24 : 16, vertical: 12),
+      child: SettingsPageBody(
+        embedded: embedded,
+        children: [
+          // Backup & Restore
+          SectionHeader(context.l10n.sectionBackupRestore),
+          SectionCard(
             children: [
-              // Backup & Restore
-              SectionHeader(context.l10n.sectionBackupRestore),
-              SectionCard(
-                children: [
-                  ListTile(
-                    title: Text(
-                      context.l10n.exportSettingsTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.exportSettingsSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    trailing: state.exportBusy
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation(cs.primary),
-                            ),
-                          )
-                        : null,
-                    enabled: !state.backupBusy,
-                    onTap: () => _exportSettings(context, ref, state),
+              ListTile(
+                title: Text(
+                  context.l10n.exportSettingsTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                  ListTile(
-                    title: Text(
-                      context.l10n.importSettingsTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.importSettingsSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    trailing: state.importBusy
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation(cs.primary),
-                            ),
-                          )
-                        : null,
-                    enabled: !state.backupBusy,
-                    onTap: () => _importSettings(context, ref, state),
+                ),
+                subtitle: Text(
+                  context.l10n.exportSettingsSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
                   ),
-                ],
+                ),
+                trailing: state.exportBusy
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation(cs.primary),
+                        ),
+                      )
+                    : null,
+                enabled: !state.backupBusy,
+                onTap: () => _exportSettings(context, ref, state),
               ),
-              const SizedBox(height: 16),
-
-              // Debug & Diagnostics
-              SectionHeader(context.l10n.sectionDebug),
-              SectionCard(
-                children: [
-                  CompactSwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(
-                      context.l10n.debugLoggingTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.debugLoggingSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    value: state.settings.debugLoggingEnabled,
-                    onChanged: (val) {
-                      VeLog.enabled = val;
-                      ref
-                          .read(appSettingsControllerProvider.notifier)
-                          .updateSettings(
-                            (s) => s.copyWith(debugLoggingEnabled: val),
-                          );
-                    },
+              ListTile(
+                title: Text(
+                  context.l10n.importSettingsTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                  if (PlatformFeatures.logcat)
-                  ListTile(
-                    title: Text(
-                      context.l10n.logcatTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      context.l10n.logcatSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const LogcatScreen())),
-                    ),
+                ),
+                subtitle: Text(
+                  context.l10n.importSettingsSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
                   ),
-                ],
+                ),
+                trailing: state.importBusy
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation(cs.primary),
+                        ),
+                      )
+                    : null,
+                enabled: !state.backupBusy,
+                onTap: () => _importSettings(context, ref, state),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+
+          // Debug & Diagnostics
+          SectionHeader(context.l10n.sectionDebug),
+          SectionCard(
+            children: [
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.debugLoggingTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.debugLoggingSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.debugLoggingEnabled,
+                onChanged: (val) {
+                  VeLog.enabled = val;
+                  ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWith(debugLoggingEnabled: val),
+                      );
+                },
+              ),
+              if (PlatformFeatures.logcat)
+              ListTile(
+                title: Text(
+                  context.l10n.logcatTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.logcatSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const LogcatScreen())),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
 

@@ -1,12 +1,11 @@
 package com.aeidolon.vaultexplorer
 
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import com.aeidolon.vaultexplorer.bridge.IncomingShareBridge
 import com.aeidolon.vaultexplorer.bridge.LocalIncomingShareBridge
+import com.aeidolon.vaultexplorer.handlers.sharedStreamUris
 
 /**
  * Dedicated Share Activity running in an isolated task window.
@@ -54,24 +53,7 @@ class VaultShareActivity : MainActivity() {
         val flags = intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION
         if (flags == 0) return
 
-        val uris = mutableListOf<Uri>()
-        if (action == Intent.ACTION_SEND) {
-            val single = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-            }
-            single?.let { uris.add(it) }
-        } else {
-            val many = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-            }
-            many?.let { uris.addAll(it) }
-        }
+        val uris = intent.sharedStreamUris()
 
         intent.clipData?.let { clip ->
             for (i in 0 until clip.itemCount) {

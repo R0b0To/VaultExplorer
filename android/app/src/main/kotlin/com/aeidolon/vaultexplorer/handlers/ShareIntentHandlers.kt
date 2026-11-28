@@ -111,24 +111,7 @@ class ShareIntentHandlers(
         // could possibly still be relevant by the time a pop happens.
         lastReferrerPackage = activity.referrer?.host
 
-        val uris = mutableListOf<Uri>()
-        if (action == Intent.ACTION_SEND) {
-            val single = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-            }
-            single?.let { uris.add(it) }
-        } else {
-            val many = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-            }
-            many?.let { uris.addAll(it) }
-        }
+        val uris = intent.sharedStreamUris()
         if (uris.isEmpty()) return
 
         // Consume the intent so that if the activity is recreated or resumed,
@@ -339,4 +322,27 @@ class ShareIntentHandlers(
         IncomingShareBridge.deliver(items)
         result.success(true)
     }
+}
+
+/** The `EXTRA_STREAM` URI(s) of an `ACTION_SEND` / `ACTION_SEND_MULTIPLE` intent (empty if it carries none). */
+internal fun Intent.sharedStreamUris(): MutableList<Uri> {
+    val uris = mutableListOf<Uri>()
+    if (action == Intent.ACTION_SEND) {
+        val single = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+        }
+        single?.let { uris.add(it) }
+    } else {
+        val many = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+        }
+        many?.let { uris.addAll(it) }
+    }
+    return uris
 }

@@ -27,7 +27,7 @@ import 'package:vaultexplorer/features/dashboard/widgets/real_password_gate_cont
 import 'package:vaultexplorer/features/dashboard/widgets/vault_info_screen.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_relocation_flow.dart';
 import 'package:vaultexplorer/features/sync/ui/sync_rule_editor_sheet.dart';
-import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
+import 'package:vaultexplorer/features/lock/widgets/pattern_pin_verify_sheet.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_setup_sheet.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_setup_sheet.dart';
@@ -342,7 +342,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
         context: context,
         isScrollControlled: true,
         builder: (context) =>
-            _PatternVerifySheet(storedHash: state.patternHash!),
+            PatternVerifySheet(storedHash: state.patternHash!),
       );
       if (hash != null && mounted) {
         final savedPassword = await ref

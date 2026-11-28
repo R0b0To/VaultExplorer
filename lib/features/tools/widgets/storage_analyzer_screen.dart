@@ -25,6 +25,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
@@ -121,7 +122,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
     StorageAnalyzer notifier,
   ) async {
     final l10n = context.l10n;
-    await showModalBottomSheet<void>(
+    await showAdaptiveSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) {
@@ -212,7 +213,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
     final textTheme = context.typography;
     final canBrowse = widget.onOpenInBrowser != null;
 
-    await showModalBottomSheet<void>(
+    await showAdaptiveSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

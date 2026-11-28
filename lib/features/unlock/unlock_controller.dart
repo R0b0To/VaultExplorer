@@ -1065,11 +1065,7 @@ class UnlockController extends _$UnlockController {
       final picked = await ref.read(vaultLifecycleApiProvider).pickKeyfiles();
       if (!ref.mounted) return;
       if (picked.isNotEmpty) {
-        final existing = state.keyfiles.map((k) => k.uri).toSet();
-        final newKeyfiles = List<KeyfileRef>.from(state.keyfiles);
-        for (final k in picked) {
-          if (existing.add(k.uri)) newKeyfiles.add(k);
-        }
+        final newKeyfiles = mergeKeyfiles(state.keyfiles, picked);
         state = state._copy(keyfiles: newKeyfiles, pickingKeyfiles: false);
       } else {
         state = state._copy(pickingKeyfiles: false);
@@ -1090,11 +1086,7 @@ class UnlockController extends _$UnlockController {
       final picked = await ref.read(vaultLifecycleApiProvider).pickKeyfiles();
       if (!ref.mounted) return;
       if (picked.isNotEmpty) {
-        final existing = state.hiddenKeyfiles.map((k) => k.uri).toSet();
-        final newKeyfiles = List<KeyfileRef>.from(state.hiddenKeyfiles);
-        for (final k in picked) {
-          if (existing.add(k.uri)) newKeyfiles.add(k);
-        }
+        final newKeyfiles = mergeKeyfiles(state.hiddenKeyfiles, picked);
         state = state._copy(
           hiddenKeyfiles: newKeyfiles,
           pickingHiddenKeyfiles: false,

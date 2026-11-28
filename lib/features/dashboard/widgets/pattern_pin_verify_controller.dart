@@ -1,5 +1,6 @@
-// _PatternVerifySheet/_PinVerifySheet (in container_config_dialogs.dart,
-// a `part of container_config_sheet.dart` file) were plain StatefulWidgets
+// PatternVerifySheet (lock/widgets/pattern_pin_verify_sheet.dart) and
+// _PinVerifySheet (in container_config_dialogs.dart, a `part of
+// container_config_sheet.dart` file) were plain StatefulWidgets
 // holding a single-attempt verify flow's error/reset state directly. Mirrors
 // PatternSetupController/PinSetupController's shape, but simpler -- this is
 // a one-shot "check against an already-known hash" flow, not a two-step

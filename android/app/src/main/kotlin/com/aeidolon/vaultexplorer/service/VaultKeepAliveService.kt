@@ -1,7 +1,6 @@
 package com.aeidolon.vaultexplorer.service
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -457,41 +456,11 @@ class VaultKeepAliveService : Service() {
         }
     }
 
-    private fun currentIdentityLabel(): String =
-        if (DisguiseModeHandlers.isDecoyActive(this)) {
-            NotificationLocale.wrap(this).getString(R.string.decoy_app_name)
-        } else {
-            NotificationLocale.wrap(this).getString(R.string.app_name)
-        }
+    private fun ensureChannel() =
+        ServiceNotifications.ensureLowImportanceChannel(this, CHANNEL_ID, R.string.vault_keep_alive_channel_description)
 
-    private fun ensureChannel() {
-        val identity = currentIdentityLabel()
-        val localized = NotificationLocale.wrap(this)
-        val nm = getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            identity,
-            NotificationManager.IMPORTANCE_LOW,
-        ).apply {
-            description = localized.getString(R.string.vault_keep_alive_channel_description)
-            setShowBadge(false)
-        }
-        nm.createNotificationChannel(channel)
-    }
-
-    private fun getContentIntent(): PendingIntent {
-        var pi = cachedContentIntent
-        if (pi == null) {
-            pi = PendingIntent.getActivity(
-                this,
-                0,
-                Intent(this, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-            cachedContentIntent = pi
-        }
-        return pi
-    }
+    private fun getContentIntent(): PendingIntent =
+        cachedContentIntent ?: ServiceNotifications.openAppIntent(this).also { cachedContentIntent = it }
 
     private fun getLockAllIntent(): PendingIntent {
         var pi = cachedLockAllIntent
@@ -533,7 +502,7 @@ class VaultKeepAliveService : Service() {
         } else {
             val openCount = ContainerSessionRegistry.activeSessions.size
             if (hasActiveOperations) {
-                contentTitle = currentProgressTitle ?: currentIdentityLabel()
+                contentTitle = currentProgressTitle ?: ServiceNotifications.identityLabel(this)
                 contentText = currentProgressText ?: localized.resources.getQuantityString(
                     R.plurals.vault_keep_alive_notification_text, openCount, openCount,
                 )
@@ -541,7 +510,7 @@ class VaultKeepAliveService : Service() {
                 contentTitle = localized.getString(R.string.mirror_push_notification_title)
                 contentText = localized.getString(R.string.mirror_push_notification_text)
             } else {
-                contentTitle = currentIdentityLabel()
+                contentTitle = ServiceNotifications.identityLabel(this)
                 contentText = localized.resources.getQuantityString(
                     R.plurals.vault_keep_alive_notification_text, openCount, openCount,
                 )

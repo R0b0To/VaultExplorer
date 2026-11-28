@@ -23,6 +23,7 @@ import 'package:vaultexplorer/features/browser/viewer/playlist_swipe_claim.dart'
 import 'package:vaultexplorer/features/browser/viewer/models/viewer_adjustments.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/color_adjust_filter.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/android_spherical_video_view.dart';
+import 'package:vaultexplorer/features/browser/viewer/widgets/edge_gesture_overlays.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/edge_swipe_claim_recognizer.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/swipe_to_seek_claim_recognizer.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/swipe_seek_hud.dart';
@@ -334,18 +335,8 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
       _getMatrixScale(_videoTransformationController.value) >
       _baselineZoomScale + 0.001;
 
-  Widget _fadeWhileDismissing(Widget child) {
-    final progress = widget.dismissProgress;
-    if (progress == null) return child;
-    return ValueListenableBuilder<double>(
-      valueListenable: progress,
-      child: child,
-      builder: (context, value, child) => Opacity(
-        opacity: (1.0 - value).clamp(0.0, 1.0).toDouble(),
-        child: child,
-      ),
-    );
-  }
+  Widget _fadeWhileDismissing(Widget child) =>
+      fadeWhileDismissing(widget.dismissProgress, child);
 
   double get _effectiveMinZoomScale => widget.pinchZoomOutEnabled
       ? widget.minVideoZoomScale.clamp(
@@ -2019,63 +2010,12 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
     required bool isLeft,
     required IconData icon,
     required double level,
-  }) {
-    final clampedLevel = level.clamp(0.0, 1.0);
-    final percent = (clampedLevel * 100).round();
-    return Positioned(
-      left: isLeft ? 40 : null,
-      right: isLeft ? null : 40,
-      child: IgnorePointer(
-        child: _fadeWhileDismissing(
-          Container(
-          width: 56,
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: Colors.white, size: 20),
-              const SizedBox(height: 8),
-              Container(
-                height: 72,
-                width: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: FractionallySizedBox(
-                    widthFactor: 1.0,
-                    heightFactor: clampedLevel,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '$percent%',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          ),
-        ),
-      ),
-    );
-  }
+  }) => buildEdgeGestureHud(
+    isLeft: isLeft,
+    icon: icon,
+    level: level,
+    dismissProgress: widget.dismissProgress,
+  );
 
   bool _canStartSwipeToSeek() {
     if (!widget.swipeToSeekEnabled ||
@@ -2139,37 +2079,15 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
     required GestureDragUpdateCallback onDragUpdate,
     required GestureDragEndCallback onDragEnd,
     required VoidCallback onDragCancel,
-  }) {
-    return RawGestureDetector(
-      behavior: HitTestBehavior.translucent,
-      gestures: <Type, GestureRecognizerFactory>{
-        EdgeSwipeClaimRecognizer:
-            GestureRecognizerFactoryWithHandlers<EdgeSwipeClaimRecognizer>(
-              () {
-                final recognizer = EdgeSwipeClaimRecognizer(
-                  canClaim: _canStartEdgeSwipe,
-                );
-                onClaimCreated(recognizer);
-                return recognizer;
-              },
-              (recognizer) {
-                recognizer
-                  ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
-                  ..onStart = onDragStart
-                  ..onUpdate = onDragUpdate
-                  ..onEnd = onDragEnd
-                  ..onCancel = onDragCancel;
-              },
-            ),
-      },
-      // Listener with translucent behavior ensures the hit-test tree registers
-      // this strip across its entire bounds while allowing taps underneath.
-      child: Listener(
-        behavior: HitTestBehavior.translucent,
-        child: const SizedBox.expand(),
-      ),
-    );
-  }
+  }) => buildEdgeSwipeStrip(
+    context,
+    canClaim: _canStartEdgeSwipe,
+    onClaimCreated: onClaimCreated,
+    onDragStart: onDragStart,
+    onDragUpdate: onDragUpdate,
+    onDragEnd: onDragEnd,
+    onDragCancel: onDragCancel,
+  );
 
   void _onGlobalPointerDown(PointerDownEvent event) {
     if (event.kind != PointerDeviceKind.touch) return;

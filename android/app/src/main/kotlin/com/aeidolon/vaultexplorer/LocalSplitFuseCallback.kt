@@ -29,6 +29,24 @@ object SafSplitResolver {
         return partSuffixRegex.containsMatchIn(fileName)
     }
 
+    /** The document id of [uri]'s parent folder, or null when the id has no recognizable path structure. */
+    private fun parentDocumentId(uri: Uri): String? {
+        val docId = if (DocumentsContract.isTreeUri(uri)) {
+            DocumentsContract.getTreeDocumentId(uri)
+        } else {
+            DocumentsContract.getDocumentId(uri)
+        }
+        return if (docId.contains("/")) {
+            docId.substringBeforeLast("/")
+        } else if (docId.contains(":")) {
+            val volume = docId.substringBefore(":")
+            val path = docId.substringAfter(":")
+            if (path.contains("/")) "$volume:${path.substringBeforeLast("/")}" else "$volume:"
+        } else {
+            null
+        }
+    }
+
     fun resolveParts(context: Context, firstUri: Uri, displayName: String): List<SplitPartInfo> {
         val rawFile = UriToPath.getRawFile(context, firstUri)
         VeLog.i("VaultExplorer_C++") { "SafSplitResolver: resolving parts" }
@@ -153,20 +171,7 @@ object SafSplitResolver {
 
             val prefixTreeUri = SafFolderGrants.findCoveringTreeUriByDocIdPrefix(context, firstUri)
             if (prefixTreeUri != null && prefixTreeUri != recordedTreeUri) {
-                val docId = if (DocumentsContract.isTreeUri(firstUri)) {
-                    DocumentsContract.getTreeDocumentId(firstUri)
-                } else {
-                    DocumentsContract.getDocumentId(firstUri)
-                }
-                val parentDocId = if (docId.contains("/")) {
-                    docId.substringBeforeLast("/")
-                } else if (docId.contains(":")) {
-                    val volume = docId.substringBefore(":")
-                    val path = docId.substringAfter(":")
-                    if (path.contains("/")) "$volume:${path.substringBeforeLast("/")}" else "$volume:"
-                } else {
-                    null
-                }
+                val parentDocId = parentDocumentId(firstUri)
                 if (parentDocId != null) {
                     val found = queryChildrenAndMatch(prefixTreeUri, parentDocId)
                     VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy0 (prefix): matched ${found.size} part(s)" }
@@ -178,21 +183,7 @@ object SafSplitResolver {
 
         // Strategy 1: Query SAF parent directory for sibling document URIs
         try {
-            val docId = if (DocumentsContract.isTreeUri(firstUri)) {
-                DocumentsContract.getTreeDocumentId(firstUri)
-            } else {
-                DocumentsContract.getDocumentId(firstUri)
-            }
-
-            val parentDocId = if (docId.contains("/")) {
-                docId.substringBeforeLast("/")
-            } else if (docId.contains(":")) {
-                val volume = docId.substringBefore(":")
-                val path = docId.substringAfter(":")
-                if (path.contains("/")) "$volume:${path.substringBeforeLast("/")}" else "$volume:"
-            } else {
-                null
-            }
+            val parentDocId = parentDocumentId(firstUri)
             if (parentDocId != null) {
                 val childrenUri = DocumentsContract.buildChildDocumentsUri(firstUri.authority, parentDocId)
                 val projection = arrayOf(

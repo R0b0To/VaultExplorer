@@ -7,6 +7,20 @@ import 'package:vaultexplorer/data/models/clipboard_item.dart';
 
 typedef KeyfileRef = ({String uri, String displayName});
 
+/// [existing] followed by every keyfile in [picked] that is not already in it
+/// (matched by uri, so picking the same file twice adds it once).
+List<KeyfileRef> mergeKeyfiles(
+  List<KeyfileRef> existing,
+  List<KeyfileRef> picked,
+) {
+  final seen = existing.map((k) => k.uri).toSet();
+  return [
+    ...existing,
+    for (final k in picked)
+      if (seen.add(k.uri)) k,
+  ];
+}
+
 /// What a Cryptomator vault folder looks like from its files alone, without the password (see
 /// `VaultLifecycleApi.probeCryptomatorVault`). Only [legacy7] may be offered the format upgrade;
 /// [configMissing] is the "vault.cryptomator has not synced yet" case and must never be upgraded.

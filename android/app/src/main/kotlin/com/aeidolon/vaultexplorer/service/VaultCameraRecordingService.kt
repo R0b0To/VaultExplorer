@@ -1,7 +1,6 @@
 package com.aeidolon.vaultexplorer.service
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -11,7 +10,6 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.R
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.bridge.VaultCameraStopRequestedBridge
@@ -163,41 +161,11 @@ class VaultCameraRecordingService : Service() {
         super.onDestroy()
     }
 
-    private fun currentIdentityLabel(): String =
-        if (DisguiseModeHandlers.isDecoyActive(this)) {
-            NotificationLocale.wrap(this).getString(R.string.decoy_app_name)
-        } else {
-            NotificationLocale.wrap(this).getString(R.string.app_name)
-        }
+    private fun ensureChannel() =
+        ServiceNotifications.ensureLowImportanceChannel(this, CHANNEL_ID, R.string.camera_recording_channel_description)
 
-    private fun ensureChannel() {
-        val identity = currentIdentityLabel()
-        val localized = NotificationLocale.wrap(this)
-        val nm = getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            identity,
-            NotificationManager.IMPORTANCE_LOW,
-        ).apply {
-            description = localized.getString(R.string.camera_recording_channel_description)
-            setShowBadge(false)
-        }
-        nm.createNotificationChannel(channel)
-    }
-
-    private fun getContentIntent(): PendingIntent {
-        var pi = cachedContentIntent
-        if (pi == null) {
-            pi = PendingIntent.getActivity(
-                this,
-                0,
-                Intent(this, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-            cachedContentIntent = pi
-        }
-        return pi
-    }
+    private fun getContentIntent(): PendingIntent =
+        cachedContentIntent ?: ServiceNotifications.openAppIntent(this).also { cachedContentIntent = it }
 
     private fun getStopIntent(): PendingIntent = PendingIntent.getService(
         this,

@@ -35,6 +35,8 @@ import 'package:vaultexplorer/features/browser/controllers/storage_root_request.
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_bookmarks_section.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_categories_section.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_group.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.dart';
+import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/lock_all_vaults.dart';
@@ -533,6 +535,14 @@ class AppNavigationDrawer extends ConsumerWidget {
     );
     final primary = primaryLocalContainer;
     final vaultsExpanded = ref.watch(_vaultsExpandedProvider);
+    // The user's order of the menu's blocks; repaired if it lacks a block.
+    final sectionOrder = DrawerSection.orderedFrom(
+      ref.watch(
+        appSettingsControllerProvider.select(
+          (s) => s.settings.drawerSectionOrder,
+        ),
+      ),
+    );
 
     final isDashboard = currentVolId == null && selectedTabIndex == 0;
     final isTools = currentVolId == null && selectedTabIndex == 1;
@@ -658,19 +668,31 @@ class AppNavigationDrawer extends ConsumerWidget {
                   8,
                 ),
                 children: [
+                  // The blocks of the menu, in the order the user arranged
+                  // them (long-press a block's title to change it). Keyed by
+                  // section so a block keeps its state when it moves.
+                  for (final section in sectionOrder)
+                    KeyedSubtree(
+                      key: ValueKey('drawer_section_${section.storageKey}'),
+                      child: switch (section) {
                   // Encrypted vaults (swipeable rows with lock button). The
                   // "Vaults" header doubles as the Dashboard shortcut, like
                   // "This PC" above the list of drives.
-                  DrawerGroup(children: [
+                  DrawerSection.vaults => DrawerGroup(children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 4, 2, 4),
                       child: Row(
                         children: [
                           Expanded(
+                            child: ContextMenuRegion(
+                            onOpen: (_) => showDrawerArrangeSheet(context),
                             child: ListTile(
                               dense: true,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
+                              ),
+                              onLongPress: touchOnlyLongPress(
+                                () => showDrawerArrangeSheet(context),
                               ),
                               selected: isDashboard,
                               selectedTileColor: cs.secondaryContainer
@@ -723,6 +745,7 @@ class AppNavigationDrawer extends ConsumerWidget {
                                     .read(_vaultsExpandedProvider.notifier)
                                     .toggle(),
                               ),
+                            ),
                             ),
                           ),
                           if (dashboardState.mounted.isNotEmpty)
@@ -883,7 +906,7 @@ class AppNavigationDrawer extends ConsumerWidget {
 
                   // Bookmarks of unlocked vaults and available storage
                   // locations; empty (and invisible) when there are none.
-                  DrawerBookmarksSection(
+                  DrawerSection.bookmarks => DrawerBookmarksSection(
                     vaults: [
                       for (final item in displayItems)
                         if (item is MountedVaultItem) item.container,
@@ -904,8 +927,9 @@ class AppNavigationDrawer extends ConsumerWidget {
                     docked: docked,
                   ),
 
-                  if (showStorageLocations)
-                    DrawerGroup(children: [
+                  DrawerSection.storage => !showStorageLocations
+                    ? const SizedBox.shrink()
+                    : DrawerGroup(children: [
                     // Keeps the drives' free space current while the list is on screen.
                     if (PlatformFeatures.isDesktop) const DriveListRefresher(),
                     Builder(
@@ -1168,7 +1192,7 @@ class AppNavigationDrawer extends ConsumerWidget {
                     ]),
 
                   // 3b. Category shortcuts (Images, Videos, Audio, Documents)
-                  DrawerCategoriesSection(
+                  DrawerSection.categories => DrawerCategoriesSection(
                     primaryLocalContainer: primary,
                     currentVolId: currentVolId,
                     onOpenLocalStorage: onOpenLocalStorage,
@@ -1179,8 +1203,11 @@ class AppNavigationDrawer extends ConsumerWidget {
 
                   // 3b. Authenticator Destination (same screen as the
                   // dashboard app bar shortcut, reachable from every tab)
-                  if (enableAuthenticator)
-                    ListTile(
+                  DrawerSection.authenticator => !enableAuthenticator
+                    ? const SizedBox.shrink()
+                    : ContextMenuRegion(
+                    onOpen: (_) => showDrawerArrangeSheet(context),
+                    child: ListTile(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -1203,8 +1230,13 @@ class AppNavigationDrawer extends ConsumerWidget {
                           ),
                         );
                       },
+                      onLongPress: touchOnlyLongPress(
+                        () => showDrawerArrangeSheet(context),
+                      ),
                     ),
-
+                    ),
+                      },
+                    ),
                 ],
               ),
             ),

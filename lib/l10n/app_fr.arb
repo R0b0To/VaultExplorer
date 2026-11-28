@@ -3637,5 +3637,9 @@
   "fileOpWinTimeRemaining": "Temps restant : {time}",
   "fileOpWinCalculating": "Calcul en cours…",
   "fileOpWinItemsRemaining": "Éléments restants : {count} ({size})",
-  "fileOpWinItemsRemainingNoSize": "Éléments restants : {count}"
+  "fileOpWinItemsRemainingNoSize": "Éléments restants : {count}",
+  "drawerArrangeTitle": "Réorganiser le menu latéral",
+  "drawerArrangeHint": "Faites glisser les poignées pour placer les blocs du menu latéral dans l'ordre souhaité. Vous pouvez aussi appuyer longuement sur le titre d'un bloc dans le menu pour ouvrir cet écran.",
+  "drawerArrangeRestore": "Rétablir l'ordre par défaut",
+  "drawerArrangeSettingsSubtitle": "Choisissez l'ordre des coffres, favoris, stockage et catégories"
 }

@@ -3637,5 +3637,9 @@
   "fileOpWinTimeRemaining": "남은 시간: {time}",
   "fileOpWinCalculating": "계산 중…",
   "fileOpWinItemsRemaining": "남은 항목: {count} ({size})",
-  "fileOpWinItemsRemainingNoSize": "남은 항목: {count}"
+  "fileOpWinItemsRemainingNoSize": "남은 항목: {count}",
+  "drawerArrangeTitle": "사이드 메뉴 정렬",
+  "drawerArrangeHint": "핸들을 드래그해 사이드 메뉴의 블록을 원하는 순서로 배치하세요. 메뉴에서 블록 제목을 길게 눌러 이 화면을 열 수도 있습니다.",
+  "drawerArrangeRestore": "기본 순서로 복원",
+  "drawerArrangeSettingsSubtitle": "보관함, 북마크, 저장소, 카테고리의 순서를 선택"
 }

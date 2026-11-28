@@ -13229,4 +13229,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return 'Verbleibende Elemente: $count';
   }
+
+  @override
+  String get drawerArrangeTitle => 'Seitenmenü anordnen';
+
+  @override
+  String get drawerArrangeHint =>
+      'Ziehe an den Griffen, um die Blöcke des Seitenmenüs in die gewünschte Reihenfolge zu bringen. Du kannst auch den Titel eines Blocks im Menü lange drücken, um dies zu öffnen.';
+
+  @override
+  String get drawerArrangeRestore => 'Standardreihenfolge wiederherstellen';
+
+  @override
+  String get drawerArrangeSettingsSubtitle =>
+      'Reihenfolge von Tresoren, Lesezeichen, Speicher und Kategorien festlegen';
 }

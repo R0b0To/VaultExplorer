@@ -13246,4 +13246,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return 'Elementi rimanenti: $count';
   }
+
+  @override
+  String get drawerArrangeTitle => 'Riordina il menu laterale';
+
+  @override
+  String get drawerArrangeHint =>
+      'Trascina le maniglie per mettere i blocchi del menu laterale nell\'ordine che preferisci. Puoi anche tenere premuto il titolo di un blocco nel menu per aprire questa schermata.';
+
+  @override
+  String get drawerArrangeRestore => 'Ripristina ordine predefinito';
+
+  @override
+  String get drawerArrangeSettingsSubtitle =>
+      'Scegli l\'ordine di cassaforti, preferiti, archiviazione e categorie';
 }

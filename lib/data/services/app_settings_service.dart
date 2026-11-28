@@ -15,6 +15,7 @@ import 'package:vaultexplorer/data/models/playlist_scroll_mode.dart';
 import 'package:vaultexplorer/data/models/video_playback_mode.dart';
 import 'package:vaultexplorer/data/models/container_sort_mode.dart';
 import 'package:vaultexplorer/data/models/dashboard_layout_mode.dart';
+import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
@@ -232,6 +233,12 @@ class AppSettings {
   List<String> categoryShortcutOrder;
   List<String> hiddenCategoryShortcuts;
 
+  /// The order of the side menu's blocks (vaults, bookmarks, storage,
+  /// categories, authenticator) as `DrawerSection.storageKey`s. Read it through
+  /// `DrawerSection.orderedFrom`, which repairs a list that is missing a block
+  /// or has one the app no longer knows.
+  List<String> drawerSectionOrder;
+
   /// What each category browser last showed, by `FileCategory.storageKey`:
   /// the source (`CategorySourceFilter.storageKey`) and whether the original
   /// folder structure was on (the keys of the categories where it is).
@@ -306,6 +313,7 @@ class AppSettings {
     this.categoryShortcutsEnabled = true,
     this.categoryShortcutOrder = FileCategory.defaultOrderKeys,
     this.hiddenCategoryShortcuts = const [],
+    this.drawerSectionOrder = DrawerSection.defaultOrderKeys,
     this.categorySources = const {},
     this.categoryLayouts = const {},
     this.categoryFolderStructure = const [],
@@ -461,6 +469,7 @@ class AppSettings {
     bool? categoryShortcutsEnabled,
     List<String>? categoryShortcutOrder,
     List<String>? hiddenCategoryShortcuts,
+    List<String>? drawerSectionOrder,
     Map<String, String>? categorySources,
     Map<String, String>? categoryLayouts,
     List<String>? categoryFolderStructure,
@@ -554,6 +563,7 @@ class AppSettings {
           categoryShortcutOrder ?? this.categoryShortcutOrder,
       hiddenCategoryShortcuts:
           hiddenCategoryShortcuts ?? this.hiddenCategoryShortcuts,
+      drawerSectionOrder: drawerSectionOrder ?? this.drawerSectionOrder,
       categorySources: categorySources ?? this.categorySources,
       categoryLayouts: categoryLayouts ?? this.categoryLayouts,
       categoryFolderStructure:
@@ -652,6 +662,7 @@ class AppSettings {
     'categoryShortcutsEnabled': categoryShortcutsEnabled,
     'categoryShortcutOrder': categoryShortcutOrder,
     'hiddenCategoryShortcuts': hiddenCategoryShortcuts,
+    'drawerSectionOrder': drawerSectionOrder,
     'categorySources': categorySources,
     'categoryLayouts': categoryLayouts,
     'categoryFolderStructure': categoryFolderStructure,
@@ -738,6 +749,7 @@ class AppSettings {
     categoryShortcutsEnabled: other.categoryShortcutsEnabled,
     categoryShortcutOrder: other.categoryShortcutOrder,
     hiddenCategoryShortcuts: other.hiddenCategoryShortcuts,
+    drawerSectionOrder: other.drawerSectionOrder,
     categorySources: other.categorySources,
     categoryLayouts: other.categoryLayouts,
     categoryFolderStructure: other.categoryFolderStructure,
@@ -859,6 +871,9 @@ class AppSettings {
     hiddenCategoryShortcuts:
         (j['hiddenCategoryShortcuts'] as List?)?.whereType<String>().toList() ??
         const [],
+    drawerSectionOrder:
+        (j['drawerSectionOrder'] as List?)?.whereType<String>().toList() ??
+        DrawerSection.defaultOrderKeys,
     categorySources: {
       for (final e in ((j['categorySources'] as Map?) ?? const {}).entries)
         if (e.key is String && e.value is String)

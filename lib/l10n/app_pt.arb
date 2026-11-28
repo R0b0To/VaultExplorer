@@ -3637,5 +3637,9 @@
   "fileOpWinTimeRemaining": "Tempo restante: {time}",
   "fileOpWinCalculating": "Calculando…",
   "fileOpWinItemsRemaining": "Itens restantes: {count} ({size})",
-  "fileOpWinItemsRemainingNoSize": "Itens restantes: {count}"
+  "fileOpWinItemsRemainingNoSize": "Itens restantes: {count}",
+  "drawerArrangeTitle": "Organizar o menu lateral",
+  "drawerArrangeHint": "Arraste as alças para colocar os blocos do menu lateral na ordem que preferir. Você também pode manter pressionado o título de um bloco no menu para abrir esta tela.",
+  "drawerArrangeRestore": "Restaurar ordem padrão",
+  "drawerArrangeSettingsSubtitle": "Escolha a ordem de cofres, favoritos, armazenamento e categorias"
 }

@@ -12511,4 +12511,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return '남은 항목: $count';
   }
+
+  @override
+  String get drawerArrangeTitle => '사이드 메뉴 정렬';
+
+  @override
+  String get drawerArrangeHint =>
+      '핸들을 드래그해 사이드 메뉴의 블록을 원하는 순서로 배치하세요. 메뉴에서 블록 제목을 길게 눌러 이 화면을 열 수도 있습니다.';
+
+  @override
+  String get drawerArrangeRestore => '기본 순서로 복원';
+
+  @override
+  String get drawerArrangeSettingsSubtitle => '보관함, 북마크, 저장소, 카테고리의 순서를 선택';
 }

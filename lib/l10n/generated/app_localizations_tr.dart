@@ -13120,4 +13120,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return 'Kalan öğe: $count';
   }
+
+  @override
+  String get drawerArrangeTitle => 'Arrange side menu';
+
+  @override
+  String get drawerArrangeHint =>
+      'Drag the handles to put the side menu\'s blocks in the order you like. You can also long-press a block\'s title in the menu to open this.';
+
+  @override
+  String get drawerArrangeRestore => 'Restore default order';
+
+  @override
+  String get drawerArrangeSettingsSubtitle =>
+      'Choose the order of vaults, bookmarks, storage and categories';
 }

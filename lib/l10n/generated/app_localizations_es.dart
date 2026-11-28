@@ -13254,4 +13254,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return 'Elementos restantes: $count';
   }
+
+  @override
+  String get drawerArrangeTitle => 'Ordenar el menú lateral';
+
+  @override
+  String get drawerArrangeHint =>
+      'Arrastra los controladores para colocar los bloques del menú lateral en el orden que quieras. También puedes mantener pulsado el título de un bloque en el menú para abrir esto.';
+
+  @override
+  String get drawerArrangeRestore => 'Restaurar orden predeterminado';
+
+  @override
+  String get drawerArrangeSettingsSubtitle =>
+      'Elige el orden de las bóvedas, los marcadores, el almacenamiento y las categorías';
 }

@@ -12317,4 +12317,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return '剩余项目：$count';
   }
+
+  @override
+  String get drawerArrangeTitle => '排列侧边菜单';
+
+  @override
+  String get drawerArrangeHint =>
+      '拖动手柄，将侧边菜单的各个区块按你喜欢的顺序排列。也可以在菜单中长按某个区块的标题来打开此界面。';
+
+  @override
+  String get drawerArrangeRestore => '恢复默认顺序';
+
+  @override
+  String get drawerArrangeSettingsSubtitle => '选择保险库、收藏、存储和分类的顺序';
 }

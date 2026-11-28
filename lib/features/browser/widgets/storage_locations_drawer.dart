@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
@@ -16,6 +17,7 @@ import 'package:vaultexplorer/features/dashboard/widgets/app_navigation_drawer.d
     show DrawerFooterStrip, DriveListRefresher, DriveUsageBar, driveFreeOfTotal;
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_categories_section.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_group.dart';
+import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_screen.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
@@ -179,6 +181,18 @@ class StorageLocationsDrawer extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final externals = ref.watch(externalStorageLocationsProvider);
     final primary = primaryLocalContainer;
+    // The user's arrangement of the menu, kept to the two blocks this menu
+    // has (the order is shared with the real menu).
+    final sectionOrder = [
+      for (final s in DrawerSection.orderedFrom(
+        ref.watch(
+          appSettingsControllerProvider.select(
+            (st) => st.settings.drawerSectionOrder,
+          ),
+        ),
+      ))
+        if (s == DrawerSection.storage || s == DrawerSection.categories) s,
+    ];
 
     // Same structure as the main side menu: grouped rows in a scrolling list
     // and the Settings button pinned in the shared footer strip.
@@ -200,7 +214,11 @@ class StorageLocationsDrawer extends ConsumerWidget {
                     vertical: 8,
                   ),
                   children: [
-                    DrawerGroup(children: [
+                    for (final section in sectionOrder)
+                      KeyedSubtree(
+                        key: ValueKey('drawer_section_${section.storageKey}'),
+                        child: switch (section) {
+                    DrawerSection.storage => DrawerGroup(children: [
                       // Keeps the drives' free space current while the list
                       // is on screen.
                       if (PlatformFeatures.isDesktop) const DriveListRefresher(),
@@ -257,7 +275,7 @@ class StorageLocationsDrawer extends ConsumerWidget {
 
                     // Category shortcuts: the same ones the real drawer has,
                     // over phone storage and storage locations only.
-                    DrawerCategoriesSection(
+                    DrawerSection.categories => DrawerCategoriesSection(
                       primaryLocalContainer: primary,
                       currentVolId: activeVolId,
                       onOpenLocalStorage:
@@ -266,6 +284,9 @@ class StorageLocationsDrawer extends ConsumerWidget {
                       onOpenCategory: onOpenCategory,
                       includeVaults: false,
                     ),
+                    _ => const SizedBox.shrink(),
+                        },
+                      ),
                   ],
                 ),
               ),

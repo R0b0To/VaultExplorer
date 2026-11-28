@@ -3637,5 +3637,9 @@
   "fileOpWinTimeRemaining": "Tiempo restante: {time}",
   "fileOpWinCalculating": "Calculando…",
   "fileOpWinItemsRemaining": "Elementos restantes: {count} ({size})",
-  "fileOpWinItemsRemainingNoSize": "Elementos restantes: {count}"
+  "fileOpWinItemsRemainingNoSize": "Elementos restantes: {count}",
+  "drawerArrangeTitle": "Ordenar el menú lateral",
+  "drawerArrangeHint": "Arrastra los controladores para colocar los bloques del menú lateral en el orden que quieras. También puedes mantener pulsado el título de un bloque en el menú para abrir esto.",
+  "drawerArrangeRestore": "Restaurar orden predeterminado",
+  "drawerArrangeSettingsSubtitle": "Elige el orden de las bóvedas, los marcadores, el almacenamiento y las categorías"
 }

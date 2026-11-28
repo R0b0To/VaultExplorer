@@ -21948,6 +21948,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Items remaining: {count}'**
   String fileOpWinItemsRemainingNoSize(int count);
+
+  /// Title of the sheet (and of the Settings row that opens it) where the side menu blocks are put in the order the user wants
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange side menu'**
+  String get drawerArrangeTitle;
+
+  /// Explanation under the title of the Arrange side menu sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the handles to put the side menu\'s blocks in the order you like. You can also long-press a block\'s title in the menu to open this.'**
+  String get drawerArrangeHint;
+
+  /// Button in the Arrange side menu sheet that puts the side menu blocks back in their original order
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default order'**
+  String get drawerArrangeRestore;
+
+  /// Subtitle of the Settings row that opens the Arrange side menu sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the order of vaults, bookmarks, storage and categories'**
+  String get drawerArrangeSettingsSubtitle;
 }
 
 class _AppLocalizationsDelegate

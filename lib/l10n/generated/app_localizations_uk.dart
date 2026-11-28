@@ -13331,4 +13331,18 @@ class AppLocalizationsUk extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return 'Залишилося елементів: $count';
   }
+
+  @override
+  String get drawerArrangeTitle => 'Упорядкувати бічне меню';
+
+  @override
+  String get drawerArrangeHint =>
+      'Перетягуйте маркери, щоб розташувати блоки бічного меню в потрібному порядку. Також можна довго утримувати заголовок блока в меню, щоб відкрити цей екран.';
+
+  @override
+  String get drawerArrangeRestore => 'Відновити типовий порядок';
+
+  @override
+  String get drawerArrangeSettingsSubtitle =>
+      'Виберіть порядок сховищ, закладок, місць зберігання та категорій';
 }

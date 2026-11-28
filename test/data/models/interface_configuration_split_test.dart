@@ -108,6 +108,7 @@ AppSettings _customSettings() => AppSettings(
   categoryShortcutsEnabled: false,
   categoryShortcutOrder: AppSettings().categoryShortcutOrder.reversed.toList(),
   hiddenCategoryShortcuts: ['videos'],
+  drawerSectionOrder: ['categories', 'authenticator', 'vaults', 'storage', 'bookmarks'],
   desktopPreviewPaneCollapsed: true,
   categorySources: {'images': 'vault:3', 'audio': 'device'},
   categoryLayouts: {'gallery': 'masonry', 'images': 'list'},

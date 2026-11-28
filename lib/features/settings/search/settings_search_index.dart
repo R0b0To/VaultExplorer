@@ -901,6 +901,14 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     keywords: ['local storage', 'sd card', 'usb', 'vault list', 'navigation'],
   ),
   _e(
+    'appearance.arrange_drawer',
+    SettingsDestination.appearance,
+    (l) => l.drawerArrangeTitle,
+    section: (l) => l.navBarVaultsLabel,
+    details: [(l) => l.drawerArrangeSettingsSubtitle],
+    keywords: ['sidebar', 'side menu', 'drawer', 'reorder', 'order', 'groups'],
+  ),
+  _e(
     'appearance.sort_containers',
     SettingsDestination.appearance,
     (l) => l.sortContainersByLabel,

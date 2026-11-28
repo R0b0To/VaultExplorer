@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_group.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -60,14 +61,26 @@ class DrawerCategoriesSection extends ConsumerWidget {
     final l10n = context.l10n;
     return DrawerGroup(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-          child: Text(
-            l10n.categoriesSectionTitle.toUpperCase(),
-            style: textTheme.labelSmall?.copyWith(
-              color: cs.onSurfaceVariant,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.1,
+        // Long-press / right-click the title to rearrange the menu's blocks
+        // (in the decoy menu the sheet lists only what that menu has).
+        ContextMenuRegion(
+          onOpen: (_) =>
+              showDrawerArrangeSheet(context, includeVaults: includeVaults),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onLongPress: touchOnlyLongPress(
+              () => showDrawerArrangeSheet(context, includeVaults: includeVaults),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              child: Text(
+                l10n.categoriesSectionTitle.toUpperCase(),
+                style: textTheme.labelSmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.1,
+                ),
+              ),
             ),
           ),
         ),

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/category_shortcuts_editor.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
@@ -2659,6 +2660,26 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                         .updateSettings(
                           (s) => s.copyWith(showStorageLocationsInDrawer: v),
                         ),
+                  ),
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    title: Text(
+                      context.l10n.drawerArrangeTitle,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      context.l10n.drawerArrangeSettingsSubtitle,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    trailing: Icon(
+                      Icons.drag_indicator_rounded,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    onTap: () => showDrawerArrangeSheet(context),
                   ),
                   OptionPickerTile<ContainerSortMode>(
                     label: context.l10n.sortContainersByLabel,

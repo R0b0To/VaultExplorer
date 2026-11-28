@@ -12509,4 +12509,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return '残りの項目: $count';
   }
+
+  @override
+  String get drawerArrangeTitle => 'サイドメニューを並べ替え';
+
+  @override
+  String get drawerArrangeHint =>
+      'ハンドルをドラッグして、サイドメニューのブロックを好きな順序に並べ替えます。メニュー内のブロックのタイトルを長押ししても開けます。';
+
+  @override
+  String get drawerArrangeRestore => 'デフォルトの順序に戻す';
+
+  @override
+  String get drawerArrangeSettingsSubtitle => '保管庫、ブックマーク、ストレージ、カテゴリの順序を選択';
 }

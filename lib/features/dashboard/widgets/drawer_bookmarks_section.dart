@@ -17,6 +17,7 @@ import 'package:vaultexplorer/features/browser/controllers/bookmark_navigation_r
 import 'package:vaultexplorer/features/browser/controllers/file_browser_pins_bookmarks_controller.dart';
 import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/sidebar_drop_target.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_group.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_screen.dart';
@@ -259,14 +260,24 @@ class _DrawerBookmarksSectionState
     // the title laid out like the categories one.
     return DrawerGroup(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-          child: Text(
-            context.l10n.drawerBookmarksSectionTitle.toUpperCase(),
-            style: textTheme.labelSmall?.copyWith(
-              color: cs.onSurfaceVariant,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.1,
+        // Long-press / right-click the title to rearrange the menu's blocks.
+        ContextMenuRegion(
+          onOpen: (_) => showDrawerArrangeSheet(context),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onLongPress: touchOnlyLongPress(
+              () => showDrawerArrangeSheet(context),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              child: Text(
+                context.l10n.drawerBookmarksSectionTitle.toUpperCase(),
+                style: textTheme.labelSmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.1,
+                ),
+              ),
             ),
           ),
         ),

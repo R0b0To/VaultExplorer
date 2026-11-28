@@ -3637,5 +3637,9 @@
   "fileOpWinTimeRemaining": "剩余时间：{time}",
   "fileOpWinCalculating": "正在计算…",
   "fileOpWinItemsRemaining": "剩余项目：{count} ({size})",
-  "fileOpWinItemsRemainingNoSize": "剩余项目：{count}"
+  "fileOpWinItemsRemainingNoSize": "剩余项目：{count}",
+  "drawerArrangeTitle": "排列侧边菜单",
+  "drawerArrangeHint": "拖动手柄，将侧边菜单的各个区块按你喜欢的顺序排列。也可以在菜单中长按某个区块的标题来打开此界面。",
+  "drawerArrangeRestore": "恢复默认顺序",
+  "drawerArrangeSettingsSubtitle": "选择保险库、收藏、存储和分类的顺序"
 }

@@ -13293,4 +13293,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String fileOpWinItemsRemainingNoSize(int count) {
     return 'العناصر المتبقية: $count';
   }
+
+  @override
+  String get drawerArrangeTitle => 'ترتيب القائمة الجانبية';
+
+  @override
+  String get drawerArrangeHint =>
+      'اسحب المقابض لوضع كتل القائمة الجانبية بالترتيب الذي تريده. يمكنك أيضًا الضغط مطولًا على عنوان أي كتلة في القائمة لفتح هذه الشاشة.';
+
+  @override
+  String get drawerArrangeRestore => 'استعادة الترتيب الافتراضي';
+
+  @override
+  String get drawerArrangeSettingsSubtitle =>
+      'اختر ترتيب الخزائن والمفضلة والتخزين والتصنيفات';
 }

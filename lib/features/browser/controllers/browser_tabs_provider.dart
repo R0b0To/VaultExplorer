@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_selection_controller.dart';
@@ -10,12 +11,17 @@ import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 
 part 'browser_tabs_provider.g.dart';
 
-/// Hard cap on all simultaneously open browser tabs, including Dashboard.
+/// Cap on all simultaneously open browser tabs, including Dashboard, on
+/// Android. Desktop has no cap (see [maxBrowserTabs]).
 ///
 /// Dual pane splits this budget between two groups, so it is one more than a
 /// single strip needs. Each open tab keeps its listing in memory, which is why
-/// the cap is raised by one rather than removed.
+/// the cap is raised by one rather than removed on a phone.
 const int kMaxBrowserTabs = 6;
+
+/// The tab cap of the current platform, or null when there is none. Desktop
+/// has the memory and the screen room for as many tabs as the user opens.
+int? get maxBrowserTabs => PlatformFeatures.isDesktop ? null : kMaxBrowserTabs;
 
 /// One of the two tab groups of a workspace. In the landscape dual-pane layout
 /// each group owns a pane; everywhere else all groups share one strip, with
@@ -261,7 +267,10 @@ class BrowserTabsState {
   }
 
   bool get hasMultiple => tabs.length > 1;
-  bool get atLimit => tabs.length >= kMaxBrowserTabs;
+  bool get atLimit {
+    final cap = maxBrowserTabs;
+    return cap != null && tabs.length >= cap;
+  }
 
   /// The pane that has focus (the active tab's pane).
   TabPane? get focusedPane => activeTab?.pane;

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
@@ -54,8 +55,16 @@ class _Workspace {
 void main() {
   late ProviderContainer container;
 
-  setUp(() => container = ProviderContainer());
-  tearDown(() => container.dispose());
+  // The tab cap is Android-only, so the suite runs as Android by default
+  // whatever host it runs on; the desktop cases switch the override.
+  setUp(() {
+    PlatformFeatures.debugIsDesktopOverride = false;
+    container = ProviderContainer();
+  });
+  tearDown(() {
+    PlatformFeatures.debugIsDesktopOverride = null;
+    container.dispose();
+  });
 
   _Workspace workspace(
     int volId, {
@@ -162,6 +171,16 @@ void main() {
       expect(w.state.atLimit, isTrue);
       expect(w.tabs.openTab(_container(99)), isNull);
       expect(w.state.tabs, hasLength(kMaxBrowserTabs));
+    });
+
+    test('desktop has no tab cap', () {
+      PlatformFeatures.debugIsDesktopOverride = true;
+      final w = workspace(1);
+      for (var i = 1; i < kMaxBrowserTabs * 3; i++) {
+        expect(w.tabs.openTab(_container(i + 1)), isNotNull);
+      }
+      expect(w.state.atLimit, isFalse);
+      expect(w.state.tabs, hasLength(kMaxBrowserTabs * 3));
     });
 
     test('swapToPrevious flips between two tabs', () {

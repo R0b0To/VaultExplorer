@@ -1315,7 +1315,32 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         emitEvent("tracksChanged", mapOf(
             "audioTracks" to getAudioTracks(),
             "subtitleTracks" to getSubtitleTracks(),
+            "isSpherical" to hasSphericalProjection(),
         ))
+    }
+
+    /**
+     * True when the video can be viewed as a 360 sphere: a video track carries
+     * projection metadata, or it is exactly 2:1, the shape of an equirectangular
+     * panorama. Many 360 videos have no metadata at all (they are only flagged
+     * by a platform's upload step), so the aspect ratio is the fallback. Plain
+     * videos are almost never 2:1, and the button only offers a view, so a rare
+     * false positive costs nothing.
+     */
+    private fun hasSphericalProjection(): Boolean {
+        val p = player ?: return false
+        for (group in p.currentTracks.groups) {
+            if (group.type != C.TRACK_TYPE_VIDEO) continue
+            for (trackIdx in 0 until group.length) {
+                val format = group.getTrackFormat(trackIdx)
+                if (format.projectionData != null) return true
+                val quarterTurn = format.rotationDegrees == 90 || format.rotationDegrees == 270
+                val w = if (quarterTurn) format.height else format.width
+                val h = if (quarterTurn) format.width else format.height
+                if (w > 0 && h > 0 && kotlin.math.abs(w.toDouble() / h - 2.0) < 0.02) return true
+            }
+        }
+        return false
     }
 
     private fun emitEvent(type: String, data: Map<String, Any?>) {

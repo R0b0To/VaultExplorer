@@ -468,6 +468,59 @@ void main() {
     }
   });
 
+  group('SelectionAppBar - extract inside an archive', () {
+    testWidgets('puts Extract in the bar itself, not in More', (tester) async {
+      var extracted = false;
+      await tester.pumpWidget(
+        _buildTestApp(
+          SelectionAppBar(
+            selectedCount: 1,
+            selectionLabel: '15 MB',
+            singleSelected: true,
+            singleFileSelected: false,
+            isInsideArchive: true,
+            onExtractSelectedArchive: () => extracted = true,
+            showEditVideoOption: false,
+            onEditVideo: () {},
+            showEditImageOption: false,
+            onEditImage: () {},
+            onClose: () {},
+            onSelectAll: () {},
+            onRename: () {},
+            onCopy: () {},
+            onCut: () {},
+            onExport: () {},
+            onCompressSelection: () {},
+            onDelete: () {},
+            onOpenWithApp: () {},
+            onShare: () {},
+            showPinOption: false,
+            showUnpinOption: false,
+            onPin: () {},
+            onUnpin: () {},
+            showBookmarkOption: false,
+            showUnbookmarkOption: false,
+            onBookmark: () {},
+            onUnbookmark: () {},
+            showEncryptOption: false,
+            showDecryptOption: false,
+            onEncrypt: () {},
+            onDecrypt: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Extract is a direct button, and with nothing else to offer there is no
+      // More menu to hold a lone entry.
+      expect(find.byIcon(Icons.unarchive_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.more_vert_rounded), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.unarchive_outlined));
+      expect(extracted, isTrue);
+    });
+  });
+
   group('SelectionAppBar / SelectionAppBarWide - edit metadata in archive', () {
     testWidgets('SelectionAppBar does not show Edit metadata when isInsideArchive is true', (tester) async {
       await tester.pumpWidget(

@@ -1821,35 +1821,47 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
                     _initialized &&
                     controller?.backend is NativeMedia3Controller &&
                     widget.showUI)
-                  Positioned(
-                    top: MediaQuery.paddingOf(context).top + 72,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _sphericalModePill(
-                            label: _sphericalMode ? 'Exit 360°' : '360°',
-                            icon: Icons.explore_outlined,
-                            selected: _sphericalMode,
-                            onTap: _toggleSphericalMode,
-                          ),
-                          if (_sphericalMode) ...[
-                            const SizedBox(width: 8),
-                            _sphericalModePill(
-                              label: 'Gyro',
-                              icon: Icons.screen_rotation_alt_outlined,
-                              selected: _sphericalSensorEnabled,
-                              onTap: () => setState(
-                                () => _sphericalSensorEnabled =
-                                    !_sphericalSensorEnabled,
+                  // Only videos with spherical projection metadata get the 360
+                  // controls. Once in 360 mode they stay so it can be exited.
+                  ValueListenableBuilder<bool>(
+                    valueListenable:
+                        (controller!.backend as NativeMedia3Controller)
+                            .sphericalAvailableNotifier,
+                    builder: (context, sphericalAvailable, _) {
+                      if (!sphericalAvailable && !_sphericalMode) {
+                        return const SizedBox.shrink();
+                      }
+                      return Positioned(
+                        top: MediaQuery.paddingOf(context).top + 72,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _sphericalModePill(
+                                label: _sphericalMode ? 'Exit 360°' : '360°',
+                                icon: Icons.explore_outlined,
+                                selected: _sphericalMode,
+                                onTap: _toggleSphericalMode,
                               ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                              if (_sphericalMode) ...[
+                                const SizedBox(width: 8),
+                                _sphericalModePill(
+                                  label: 'Gyro',
+                                  icon: Icons.screen_rotation_alt_outlined,
+                                  selected: _sphericalSensorEnabled,
+                                  onTap: () => setState(
+                                    () => _sphericalSensorEnabled =
+                                        !_sphericalSensorEnabled,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 // Lets a curved or L-shaped swipe be claimed for the playlist
                 // pager before the zoom viewer under it takes the touch. Audio

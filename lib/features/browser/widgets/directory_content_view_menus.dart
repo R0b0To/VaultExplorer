@@ -504,7 +504,8 @@ extension _DirectoryMenus on _DirectoryContentViewState {
           unawaited(toggleMusicMode(context, ref, musicEntry)),
       isGalleryMode: _isGalleryMode,
       onToggleGallery: () => unawaited(_toggleGalleryMode()),
-      onPickGalleryFolders: () => unawaited(_editGalleryFolders()),
+      onPickGalleryFolders:
+          _isGalleryMode ? () => unawaited(_editGalleryFolders()) : null,
       galleryFolderCount: toolbarConfig
           .galleryFoldersForStorage(widget.container.uri)
           .length,
@@ -651,7 +652,8 @@ extension _DirectoryMenus on _DirectoryContentViewState {
         onToggleShowListThumbnails: (v) =>
             _updateToolbarConfigField((c) => c.copyWith(showListThumbnails: v)),
         onOpenSettings: _openFileManagerSettings,
-        onPickGalleryFolders: () => unawaited(_editGalleryFolders()),
+        onPickGalleryFolders:
+            _isGalleryMode ? () => unawaited(_editGalleryFolders()) : null,
         galleryFolderCount: toolbarConfig
             .galleryFoldersForStorage(widget.container.uri)
             .length,

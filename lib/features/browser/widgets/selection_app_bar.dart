@@ -175,8 +175,11 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         // actions stay in More, even when the title leaves spare room.
         final configuredAvailableActions = orderFileItemActions(
           [
+            // Inside an archive Extract is the one thing the selection can do,
+            // so it is always a bar button rather than a lone More entry.
             if (canShowExtractButton &&
-                quickItemActions.contains(FileItemAction.extract))
+                (isInsideArchive ||
+                    quickItemActions.contains(FileItemAction.extract)))
               FileItemAction.extract,
             if (canShowShareButton &&
                 quickItemActions.contains(FileItemAction.share))
@@ -277,7 +280,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
             (!isInsideArchive &&
                 onEditMetadata != null &&
                 shown(FileItemAction.editMetadata)) ||
-            singleSelected;
+            (!isInsideArchive && singleSelected);
 
         Widget buildActionButton(FileItemAction action) => switch (action) {
           FileItemAction.extract => IconButton(

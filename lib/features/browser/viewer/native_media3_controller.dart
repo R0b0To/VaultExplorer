@@ -193,6 +193,13 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   final ValueNotifier<MediaDiagnosticsInfo> diagnosticsNotifier =
       ValueNotifier<MediaDiagnosticsInfo>(const MediaDiagnosticsInfo());
 
+  /// Whether the current video can be viewed in 360 mode: it carries spherical
+  /// projection metadata or is 2:1 (equirectangular). False for ordinary
+  /// videos.
+  final ValueNotifier<bool> sphericalAvailableNotifier = ValueNotifier<bool>(
+    false,
+  );
+
   List<AudioTrackInfo> get audioTracks => audioTracksNotifier.value;
   List<SubtitleTrackInfo> get subtitleTracks => subtitleTracksNotifier.value;
   MediaDiagnosticsInfo get diagnostics => diagnosticsNotifier.value;
@@ -398,6 +405,8 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   }
 
   void _updateTracksFromMap(Map<String, dynamic> eventMap) {
+    final spherical = eventMap['isSpherical'];
+    if (spherical is bool) sphericalAvailableNotifier.value = spherical;
     final rawAudio = eventMap['audioTracks'] as List?;
     if (rawAudio != null) {
       audioTracksNotifier.value = rawAudio
@@ -688,6 +697,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     _eventSubscription = null;
     audioTracksNotifier.dispose();
     subtitleTracksNotifier.dispose();
+    sphericalAvailableNotifier.dispose();
     try {
       await _cmdChannel.invokeMethod('release');
     } catch (_) {

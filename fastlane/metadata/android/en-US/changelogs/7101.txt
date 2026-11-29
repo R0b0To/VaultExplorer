@@ -1,0 +1,8 @@
+360° video playback with gyro support
+Background audio and video recording
+UASP support for USB OTG storage
+Reorderable navigation drawer & new-tab settings
+Remember "Open with" app preferences
+Improved SAF & USB storage stability
+Fixed photo thumbnail EXIF rotation
+Vault, memory, and background optimizations

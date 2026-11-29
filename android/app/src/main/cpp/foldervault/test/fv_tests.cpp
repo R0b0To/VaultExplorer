@@ -3163,16 +3163,26 @@ static void testCheckCryfs() {
 
     // a leftover block nothing references: informational only
     {
-        std::string blockPath;
-        std::string shard;
-        for (auto& e : std::filesystem::directory_iterator(root))
-            if (e.is_directory() && e.path().filename().string().size() == 3) { shard = e.path().string(); break; }
-        for (auto& e : std::filesystem::directory_iterator(shard)) { blockPath = e.path().string(); break; }
-        std::filesystem::copy_file(blockPath, shard + "/00000000000000000000000000000");
+        std::filesystem::path blockPath;
+        std::filesystem::path shard;
+        for (const auto& candidateShard : std::filesystem::directory_iterator(root)) {
+            if (!candidateShard.is_directory() || candidateShard.path().filename().string().size() != 3) continue;
+            for (const auto& candidateBlock : std::filesystem::directory_iterator(candidateShard.path())) {
+                if (!candidateBlock.is_regular_file()) continue;
+                shard = candidateShard.path();
+                blockPath = candidateBlock.path();
+                break;
+            }
+            if (!blockPath.empty()) break;
+        }
+        CHECK(!blockPath.empty());
+        if (blockPath.empty()) return;
+        const auto orphanBlock = shard / "00000000000000000000000000000";
+        std::filesystem::copy_file(blockPath, orphanBlock);
         auto r = ck::checkVault(VaultFormat::Cryfs, *st, credsPw(pw), env);
         CHECK(r.outcome == ck::Outcome::Ok && r.report.healthy());
         CHECK(hasIssue(r.report.issues, ck::Severity::Info, "/", "not part of any file or folder"));
-        std::filesystem::remove(shard + "/00000000000000000000000000000");
+        std::filesystem::remove(orphanBlock);
     }
 
     // find the blocks of big.bin (the largest ones) and damage them

@@ -121,7 +121,7 @@ void main() {
     test('requires a hidden password or keyfile', () {
       final result = run(hiddenPassword: '', hasHiddenKeyfiles: false);
       expect(result.isValid, isFalse);
-      expect(result.error, contains('password or keyfile is required'));
+      expect(result.error, l10n.hiddenVolumeErrorCredentialsRequired);
     });
 
     test('accepts empty hidden password when keyfiles are present instead', () {
@@ -142,7 +142,7 @@ void main() {
         hiddenKeyfileUris: {'content://a'},
       );
       expect(result.isValid, isFalse);
-      expect(result.error, contains('cannot be'));
+      expect(result.error, l10n.hiddenVolumeErrorCredentialsMustDiffer);
     });
 
     test('accepts identical passwords if PIM differs', () {

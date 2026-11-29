@@ -75,7 +75,7 @@ void main() {
       expect(find.text('New symbolic link'), findsOneWidget);
       expect(find.text('Link name'), findsOneWidget);
       expect(find.text('Points to'), findsOneWidget);
-      expect(find.textContaining('Relative targets are resolved inside this vault'), findsOneWidget);
+      expect(find.textContaining('Relative targets resolve inside this vault'), findsOneWidget);
       expect(createEnabled(tester), isFalse);
     });
 

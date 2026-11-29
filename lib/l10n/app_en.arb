@@ -1114,6 +1114,30 @@
   "@lightModeDelayLabel": {
     "description": "Settings picker label: how long the app stays in the background before Light mode closes its interface"
   },
+  "memoryProfileTitle": "Memory Usage",
+  "@memoryProfileTitle": {
+    "description": "Settings picker title: how much memory the image/thumbnail caches may use"
+  },
+  "memoryProfileSubtitle": "Limits how much memory the image and thumbnail caches may use: up to about 140 MB on Low, 320 MB on Balanced and 620 MB on High. Lower settings free memory but reload images more often. Auto picks a level from your device.",
+  "@memoryProfileSubtitle": {
+    "description": "Settings picker subtitle explaining the memory profiles and their approximate cache ceilings"
+  },
+  "memoryProfileAuto": "Auto",
+  "@memoryProfileAuto": {
+    "description": "Memory profile option: pick a level from the device"
+  },
+  "memoryProfileLow": "Low",
+  "@memoryProfileLow": {
+    "description": "Memory profile option: smallest caches"
+  },
+  "memoryProfileBalanced": "Balanced",
+  "@memoryProfileBalanced": {
+    "description": "Memory profile option: medium caches"
+  },
+  "memoryProfileHigh": "High",
+  "@memoryProfileHigh": {
+    "description": "Memory profile option: largest caches"
+  },
   "notificationPermissionDeniedMessage": "Notification permission denied. Vaults stay open, but no notification is shown.",
   "@notificationPermissionDeniedMessage": {
     "description": "Warning shown when the user denies the POST_NOTIFICATIONS prompt after enabling the keep-vaults-running-in-background setting"

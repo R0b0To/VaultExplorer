@@ -2108,6 +2108,34 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                       );
                 },
               ),
+              OptionPickerTile<String>(
+                label: context.l10n.memoryProfileTitle,
+                subtitle: context.l10n.memoryProfileSubtitle,
+                value: state.settings.memoryProfile,
+                options: [
+                  SelectOption(
+                    value: kMemoryProfileAuto,
+                    label: context.l10n.memoryProfileAuto,
+                  ),
+                  SelectOption(
+                    value: kMemoryProfileLow,
+                    label: context.l10n.memoryProfileLow,
+                  ),
+                  SelectOption(
+                    value: kMemoryProfileBalanced,
+                    label: context.l10n.memoryProfileBalanced,
+                  ),
+                  SelectOption(
+                    value: kMemoryProfileHigh,
+                    label: context.l10n.memoryProfileHigh,
+                  ),
+                ],
+                // DeviceCapabilityService resizes the caches live: the
+                // dashboard controller listens for this setting changing.
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings((s) => s.copyWith(memoryProfile: v)),
+              ),
               if (PlatformFeatures.backgroundService) ...[
                 CompactSwitchListTile(
                   contentPadding: const EdgeInsets.symmetric(

@@ -66,6 +66,9 @@ Future<void> runDeferredStartupWork(ProviderContainer container) async {
     final settings = await container
         .read(appSettingsServiceProvider)
         .loadSettings();
+    // Apply the user's "Memory usage" choice; DeviceCapabilityService.init (started
+    // above) applies the detected tier, and an explicit profile overrides it.
+    DeviceCapabilityService.setProfile(settings.memoryProfile);
     await container
         .read(vaultLifecycleApiProvider)
         .setNotificationLocale(settings.languageCode);

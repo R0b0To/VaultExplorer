@@ -812,6 +812,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lightModeDelayLabel => 'Close interface after';
 
   @override
+  String get memoryProfileTitle => 'Memory Usage';
+
+  @override
+  String get memoryProfileSubtitle =>
+      'Limits how much memory the image and thumbnail caches may use: up to about 140 MB on Low, 320 MB on Balanced and 620 MB on High. Lower settings free memory but reload images more often. Auto picks a level from your device.';
+
+  @override
+  String get memoryProfileAuto => 'Auto';
+
+  @override
+  String get memoryProfileLow => 'Low';
+
+  @override
+  String get memoryProfileBalanced => 'Balanced';
+
+  @override
+  String get memoryProfileHigh => 'High';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Notification permission denied. Vaults stay open, but no notification is shown.';
 

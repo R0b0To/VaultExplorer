@@ -372,6 +372,28 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     available: () => PlatformFeatures.backgroundService,
   ),
   _e(
+    'storage.memory_profile',
+    SettingsDestination.storage,
+    (l) => l.memoryProfileTitle,
+    details: [
+      (l) => l.memoryProfileSubtitle,
+      (l) => l.memoryProfileAuto,
+      (l) => l.memoryProfileLow,
+      (l) => l.memoryProfileBalanced,
+      (l) => l.memoryProfileHigh,
+    ],
+    keywords: [
+      'memory',
+      'ram',
+      'low memory',
+      'cache',
+      'image cache',
+      'thumbnail cache',
+      'performance',
+      'slow',
+    ],
+  ),
+  _e(
     'storage.light_mode',
     SettingsDestination.storage,
     (l) => l.lightModeTitle,

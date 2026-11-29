@@ -2,6 +2,9 @@
 #include "crypto/thread_pool.h"
 #include <android/log.h>
 #include <malloc.h>
+#include <sys/mman.h>
+#include <stdio.h>
+#include <string.h>
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "VaultExplorer_C++", __VA_ARGS__)
 
@@ -255,4 +258,53 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_purgeAllocatorNative(JNIEnv*, jclas
 #ifdef M_PURGE
     mallopt(M_PURGE, 0);
 #endif
+}
+
+#ifndef MADV_PAGEOUT
+#define MADV_PAGEOUT 21  // Linux 5.4+; older kernels answer EINVAL, which we ignore
+#endif
+
+// Asks the kernel to reclaim this process's idle private memory right now:
+// clean file pages (libflutter, libapp, the engine library, dex/oat) are
+// dropped and anonymous pages (Java heap, malloc arenas) go to zram, exactly
+// what Android's own app compaction does to *cached* processes. Our process is
+// a foreground-service process while it only serves the DocumentsProvider, so
+// the system never compacts it, and after the Flutter engine is destroyed
+// those pages stay resident for no benefit.
+//
+// MADV_PAGEOUT is a pure hint: content is never altered, touched pages simply
+// fault back in. To stay conservative only *private* readable mappings are
+// advised; shared ones (ashmem, memfd JIT cache, graphics buffers under /dev)
+// and kernel-provided regions are skipped. Returns the number of bytes advised
+// (not necessarily reclaimed), or -1 if the maps file couldn't be read.
+static long long compactPrivateMappings() {
+    FILE* maps = fopen("/proc/self/maps", "re");
+    if (maps == nullptr) return -1;
+    long long advised = 0;
+    char line[1024];
+    while (fgets(line, sizeof line, maps) != nullptr) {
+        unsigned long long start = 0, end = 0;
+        char perms[8] = {0};
+        int pathOffset = 0;
+        if (sscanf(line, "%llx-%llx %7s %*s %*s %*s %n", &start, &end, perms, &pathOffset) < 3) continue;
+        if (perms[0] != 'r' || perms[3] != 'p') continue;
+        const char* path = line + pathOffset;
+        if (strncmp(path, "/dev/", 5) == 0 || strncmp(path, "/memfd:", 7) == 0 ||
+            strncmp(path, "[vvar", 5) == 0 || strncmp(path, "[vsyscall", 9) == 0 ||
+            strncmp(path, "[vectors", 8) == 0) {
+            continue;
+        }
+        if (end <= start || end - start < 4096) continue;
+        if (madvise(reinterpret_cast<void*>(static_cast<uintptr_t>(start)),
+                    static_cast<size_t>(end - start), MADV_PAGEOUT) == 0) {
+            advised += static_cast<long long>(end - start);
+        }
+    }
+    fclose(maps);
+    return advised;
+}
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_aeidolon_vaultexplorer_NativeEngine_compactProcessNative(JNIEnv*, jclass) {
+    return static_cast<jlong>(compactPrivateMappings());
 }

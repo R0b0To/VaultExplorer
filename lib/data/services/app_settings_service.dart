@@ -46,6 +46,25 @@ const int kDefaultLightModeDelayMins = 5;
 const int kMinLightModeDelayMins = 1;
 const int kMaxLightModeDelayMins = 1440;
 
+/// Memory profile ([AppSettings.memoryProfile]): how much memory the image and
+/// thumbnail caches may use. [kMemoryProfileAuto] picks a level from the
+/// device's capabilities; the others force one (see DeviceCapabilityService).
+const String kMemoryProfileAuto = 'auto';
+const String kMemoryProfileLow = 'low';
+const String kMemoryProfileBalanced = 'balanced';
+const String kMemoryProfileHigh = 'high';
+const List<String> kMemoryProfiles = [
+  kMemoryProfileAuto,
+  kMemoryProfileLow,
+  kMemoryProfileBalanced,
+  kMemoryProfileHigh,
+];
+
+/// Returns [raw] if it is a known profile, otherwise [kMemoryProfileAuto].
+/// Settings files can be imported or come from a newer/older build.
+String normalizeMemoryProfile(Object? raw) =>
+    raw is String && kMemoryProfiles.contains(raw) ? raw : kMemoryProfileAuto;
+
 enum AuthenticatorSearchPlacement {
   bottom,
   top;
@@ -160,6 +179,10 @@ class AppSettings {
   /// an operation, media session or recording is active (HeadlessUiPolicy.kt).
   bool lightModeEnabled;
   int lightModeDelayMins;
+
+  /// Which cache budgets to use: one of [kMemoryProfiles]. Defaults to auto,
+  /// which classifies the device (the same behaviour as before this setting).
+  String memoryProfile;
 
   /// Whether opening a category (Images, Videos, ...) may keep an index of the
   /// matching files inside each writable vault, in the vault's own
@@ -297,6 +320,7 @@ class AppSettings {
     this.keepVaultsRunningInBackground = false,
     this.lightModeEnabled = false,
     this.lightModeDelayMins = kDefaultLightModeDelayMins,
+    this.memoryProfile = kMemoryProfileAuto,
     this.categoryIndexInVaults = true,
     this.lockContainersOnScreenLock = true,
     this.defaultDerivedKeyCacheEnabled = false,
@@ -450,6 +474,7 @@ class AppSettings {
     bool? keepVaultsRunningInBackground,
     bool? lightModeEnabled,
     int? lightModeDelayMins,
+    String? memoryProfile,
     bool? categoryIndexInVaults,
     bool? defaultDerivedKeyCacheEnabled,
     bool? lockContainersOnScreenLock,
@@ -527,6 +552,7 @@ class AppSettings {
           keepVaultsRunningInBackground ?? this.keepVaultsRunningInBackground,
       lightModeEnabled: lightModeEnabled ?? this.lightModeEnabled,
       lightModeDelayMins: lightModeDelayMins ?? this.lightModeDelayMins,
+      memoryProfile: memoryProfile ?? this.memoryProfile,
       categoryIndexInVaults:
           categoryIndexInVaults ?? this.categoryIndexInVaults,
       defaultDerivedKeyCacheEnabled:
@@ -653,6 +679,7 @@ class AppSettings {
     'keepVaultsRunningInBackground': keepVaultsRunningInBackground,
     'lightModeEnabled': lightModeEnabled,
     'lightModeDelayMins': lightModeDelayMins,
+    'memoryProfile': memoryProfile,
     'categoryIndexInVaults': categoryIndexInVaults,
     'defaultDerivedKeyCacheEnabled': defaultDerivedKeyCacheEnabled,
     'lockContainersOnScreenLock': lockContainersOnScreenLock,
@@ -742,6 +769,7 @@ class AppSettings {
     keepVaultsRunningInBackground: other.keepVaultsRunningInBackground,
     lightModeEnabled: other.lightModeEnabled,
     lightModeDelayMins: other.lightModeDelayMins,
+    memoryProfile: other.memoryProfile,
     categoryIndexInVaults: other.categoryIndexInVaults,
     defaultDerivedKeyCacheEnabled: other.defaultDerivedKeyCacheEnabled,
     lockContainersOnScreenLock: other.lockContainersOnScreenLock,
@@ -827,6 +855,7 @@ class AppSettings {
                 kDefaultLightModeDelayMins)
             .clamp(kMinLightModeDelayMins, kMaxLightModeDelayMins)
             .toInt(),
+    memoryProfile: normalizeMemoryProfile(j['memoryProfile']),
     categoryIndexInVaults: j['categoryIndexInVaults'] as bool? ?? true,
     defaultDerivedKeyCacheEnabled:
         j['defaultDerivedKeyCacheEnabled'] as bool? ?? false,

@@ -68,6 +68,7 @@ void main() {
         keepVaultsRunningInBackground: true,
         lightModeEnabled: true,
         lightModeDelayMins: 15,
+        memoryProfile: kMemoryProfileLow,
         lockContainersOnScreenLock: false,
         defaultDerivedKeyCacheEnabled: true,
         autoLockMins: 5,
@@ -99,6 +100,7 @@ void main() {
       expect(roundTripped.keepVaultsRunningInBackground, original.keepVaultsRunningInBackground);
       expect(roundTripped.lightModeEnabled, original.lightModeEnabled);
       expect(roundTripped.lightModeDelayMins, original.lightModeDelayMins);
+      expect(roundTripped.memoryProfile, original.memoryProfile);
       expect(roundTripped.lockContainersOnScreenLock, original.lockContainersOnScreenLock);
       expect(roundTripped.defaultDerivedKeyCacheEnabled, original.defaultDerivedKeyCacheEnabled);
       expect(roundTripped.autoLockMins, original.autoLockMins);

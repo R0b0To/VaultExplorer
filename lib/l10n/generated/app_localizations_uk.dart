@@ -834,6 +834,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get lightModeDelayLabel => 'Закривати інтерфейс через';
 
   @override
+  String get memoryProfileTitle => 'Використання пам\'яті';
+
+  @override
+  String get memoryProfileSubtitle =>
+      'Обмежує, скільки пам\'яті можуть займати кеші зображень і мініатюр: до близько 140 МБ на «Низькому», 320 МБ на «Збалансованому» та 620 МБ на «Високому». Нижчі значення звільняють пам\'ять, але частіше перезавантажують зображення. «Авто» обирає рівень залежно від пристрою.';
+
+  @override
+  String get memoryProfileAuto => 'Авто';
+
+  @override
+  String get memoryProfileLow => 'Низький';
+
+  @override
+  String get memoryProfileBalanced => 'Збалансований';
+
+  @override
+  String get memoryProfileHigh => 'Високий';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Дозвіл на сповіщення відхилено. Сховища залишаться відкритими, але без сповіщення.';
 

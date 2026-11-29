@@ -815,6 +815,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get lightModeDelayLabel => 'Arayüzü şu süre sonra kapat';
 
   @override
+  String get memoryProfileTitle => 'Bellek kullanımı';
+
+  @override
+  String get memoryProfileSubtitle =>
+      'Görsel ve küçük resim önbelleklerinin kullanabileceği belleği sınırlar: Düşük seçeneğinde yaklaşık 140 MB, Dengeli seçeneğinde 320 MB ve Yüksek seçeneğinde 620 MB\'a kadar. Düşük ayarlar belleği boşaltır ancak görselleri daha sık yeniden yükler. Otomatik, cihazınıza göre bir düzey seçer.';
+
+  @override
+  String get memoryProfileAuto => 'Otomatik';
+
+  @override
+  String get memoryProfileLow => 'Düşük';
+
+  @override
+  String get memoryProfileBalanced => 'Dengeli';
+
+  @override
+  String get memoryProfileHigh => 'Yüksek';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Bildirim izni reddedildi. Kasalar açık kalır ancak bildirim gösterilmez.';
 

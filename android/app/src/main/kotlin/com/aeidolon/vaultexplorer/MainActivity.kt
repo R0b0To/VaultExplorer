@@ -383,6 +383,18 @@ private object ChannelMethods {
 open class MainActivity : FlutterFragmentActivity() {
     companion object {
         @Volatile var activeMainActivity: MainActivity? = null
+
+        /**
+         * Created-and-not-yet-destroyed instances, including the share and
+         * quick-capture subclasses. Only touched on the main thread; read by
+         * MemoryTrimmer to know whether any UI exists.
+         */
+        @Volatile private var liveInstances = 0
+
+        init {
+            // The headless reclaim must never run while any UI exists (MemoryTrimmer).
+            MemoryTrimmer.uiAlive = { liveInstances > 0 }
+        }
         const val ACTION_OPEN_MEDIA_PLAYER =
             "com.aeidolon.vaultexplorer.action.OPEN_MEDIA_PLAYER"
     }
@@ -482,6 +494,7 @@ open class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(R.style.NormalTheme)
         super.onCreate(savedInstanceState)
+        liveInstances++
         ProcessExitDiagnostics.logOncePerProcess(this)
         handleMediaPlayerNotificationIntent(intent)
         ioExecutor.execute {
@@ -687,6 +700,10 @@ open class MainActivity : FlutterFragmentActivity() {
 
     override fun onDestroy() {
         headlessHandler.removeCallbacks(releaseUiRunnable)
+        liveInstances = (liveInstances - 1).coerceAtLeast(0)
+        // Once the engine has finished freeing, hand its memory back to the OS (a
+        // no-op unless the process is only serving vaults; see MemoryTrimmer).
+        if (liveInstances == 0) MemoryTrimmer.onUiGone()
         // The receiver treats a non-null channel as "the app is open". Without
         // this, a destroyed engine keeps answering that question: SYNC_VAULT
         // gets handed to nobody and the headless unlock sync is skipped.

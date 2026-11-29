@@ -791,6 +791,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lightModeDelayLabel => 'インターフェースを閉じるまでの時間';
 
   @override
+  String get memoryProfileTitle => 'メモリ使用量';
+
+  @override
+  String get memoryProfileSubtitle =>
+      '画像とサムネイルのキャッシュが使用できるメモリを制限します。最大で、低は約140 MB、バランスは約320 MB、高は約620 MBです。低い設定ではメモリを節約できますが、画像の再読み込みが増えます。自動ではデバイスに合わせて段階が選ばれます。';
+
+  @override
+  String get memoryProfileAuto => '自動';
+
+  @override
+  String get memoryProfileLow => '低';
+
+  @override
+  String get memoryProfileBalanced => 'バランス';
+
+  @override
+  String get memoryProfileHigh => '高';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       '通知の権限が拒否されました。保管庫は開いたままですが、通知は表示されません。';
 

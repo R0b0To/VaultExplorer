@@ -1400,6 +1400,42 @@ abstract class AppLocalizations {
   /// **'Close interface after'**
   String get lightModeDelayLabel;
 
+  /// Settings picker title: how much memory the image/thumbnail caches may use
+  ///
+  /// In en, this message translates to:
+  /// **'Memory Usage'**
+  String get memoryProfileTitle;
+
+  /// Settings picker subtitle explaining the memory profiles and their approximate cache ceilings
+  ///
+  /// In en, this message translates to:
+  /// **'Limits how much memory the image and thumbnail caches may use: up to about 140 MB on Low, 320 MB on Balanced and 620 MB on High. Lower settings free memory but reload images more often. Auto picks a level from your device.'**
+  String get memoryProfileSubtitle;
+
+  /// Memory profile option: pick a level from the device
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get memoryProfileAuto;
+
+  /// Memory profile option: smallest caches
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get memoryProfileLow;
+
+  /// Memory profile option: medium caches
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get memoryProfileBalanced;
+
+  /// Memory profile option: largest caches
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get memoryProfileHigh;
+
   /// Warning shown when the user denies the POST_NOTIFICATIONS prompt after enabling the keep-vaults-running-in-background setting
   ///
   /// In en, this message translates to:

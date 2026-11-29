@@ -819,6 +819,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lightModeDelayLabel => 'Oberfläche schließen nach';
 
   @override
+  String get memoryProfileTitle => 'Speichernutzung';
+
+  @override
+  String get memoryProfileSubtitle =>
+      'Begrenzt, wie viel Speicher die Bild- und Vorschaubild-Caches belegen dürfen: bis zu etwa 140 MB bei Niedrig, 320 MB bei Ausgewogen und 620 MB bei Hoch. Niedrigere Stufen geben Speicher frei, laden Bilder aber häufiger neu. Automatisch wählt eine Stufe passend zum Gerät.';
+
+  @override
+  String get memoryProfileAuto => 'Automatisch';
+
+  @override
+  String get memoryProfileLow => 'Niedrig';
+
+  @override
+  String get memoryProfileBalanced => 'Ausgewogen';
+
+  @override
+  String get memoryProfileHigh => 'Hoch';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Benachrichtigungsberechtigung verweigert. Tresore bleiben geöffnet, aber ohne Benachrichtigung.';
 

@@ -818,6 +818,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lightModeDelayLabel => 'Fechar a interface após';
 
   @override
+  String get memoryProfileTitle => 'Uso de memória';
+
+  @override
+  String get memoryProfileSubtitle =>
+      'Limita a memória que os caches de imagens e miniaturas podem usar: até cerca de 140 MB em Baixo, 320 MB em Equilibrado e 620 MB em Alto. Níveis mais baixos liberam memória, mas recarregam as imagens com mais frequência. Automático escolhe um nível de acordo com o dispositivo.';
+
+  @override
+  String get memoryProfileAuto => 'Automático';
+
+  @override
+  String get memoryProfileLow => 'Baixo';
+
+  @override
+  String get memoryProfileBalanced => 'Equilibrado';
+
+  @override
+  String get memoryProfileHigh => 'Alto';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Permissão de notificações negada. Os cofres continuam abertos, mas sem notificação.';
 

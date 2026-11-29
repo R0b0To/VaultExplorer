@@ -787,6 +787,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lightModeDelayLabel => '在此时间后关闭界面';
 
   @override
+  String get memoryProfileTitle => '内存使用';
+
+  @override
+  String get memoryProfileSubtitle =>
+      '限制图片和缩略图缓存可使用的内存：低档最多约 140 MB，均衡约 320 MB，高档约 620 MB。较低的设置可释放内存，但会更频繁地重新加载图片。自动会根据设备选择档位。';
+
+  @override
+  String get memoryProfileAuto => '自动';
+
+  @override
+  String get memoryProfileLow => '低';
+
+  @override
+  String get memoryProfileBalanced => '均衡';
+
+  @override
+  String get memoryProfileHigh => '高';
+
+  @override
   String get notificationPermissionDeniedMessage => '通知权限被拒绝。保险库仍保持打开，但不会显示通知。';
 
   @override

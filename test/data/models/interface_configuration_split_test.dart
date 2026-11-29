@@ -69,6 +69,7 @@ AppSettings _customSettings() => AppSettings(
   keepVaultsRunningInBackground: true,
   lightModeEnabled: true,
   lightModeDelayMins: 15,
+  memoryProfile: kMemoryProfileLow,
   defaultDerivedKeyCacheEnabled: true,
   lockContainersOnScreenLock: false,
   autoLockMins: 5,

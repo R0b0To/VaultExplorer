@@ -817,6 +817,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lightModeDelayLabel => 'Cerrar la interfaz después de';
 
   @override
+  String get memoryProfileTitle => 'Uso de memoria';
+
+  @override
+  String get memoryProfileSubtitle =>
+      'Limita cuánta memoria pueden usar las cachés de imágenes y miniaturas: hasta unos 140 MB en Bajo, 320 MB en Equilibrado y 620 MB en Alto. Los valores más bajos liberan memoria pero recargan las imágenes con más frecuencia. Automático elige un nivel según tu dispositivo.';
+
+  @override
+  String get memoryProfileAuto => 'Automático';
+
+  @override
+  String get memoryProfileLow => 'Bajo';
+
+  @override
+  String get memoryProfileBalanced => 'Equilibrado';
+
+  @override
+  String get memoryProfileHigh => 'Alto';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Permiso de notificaciones denegado. Las bóvedas seguirán abiertas, pero sin notificación.';
 

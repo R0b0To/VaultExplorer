@@ -790,6 +790,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lightModeDelayLabel => '인터페이스를 닫을 때까지의 시간';
 
   @override
+  String get memoryProfileTitle => '메모리 사용량';
+
+  @override
+  String get memoryProfileSubtitle =>
+      '이미지 및 썸네일 캐시가 사용할 수 있는 메모리를 제한합니다. 최대 낮음은 약 140MB, 균형은 약 320MB, 높음은 약 620MB입니다. 낮은 설정은 메모리를 절약하지만 이미지를 더 자주 다시 불러옵니다. 자동은 기기에 맞는 단계를 선택합니다.';
+
+  @override
+  String get memoryProfileAuto => '자동';
+
+  @override
+  String get memoryProfileLow => '낮음';
+
+  @override
+  String get memoryProfileBalanced => '균형';
+
+  @override
+  String get memoryProfileHigh => '높음';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       '알림 권한이 거부되었습니다. 볼트는 계속 열려 있지만 알림은 표시되지 않습니다.';
 

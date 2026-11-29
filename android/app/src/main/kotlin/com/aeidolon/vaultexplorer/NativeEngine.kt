@@ -31,6 +31,14 @@ internal object NativeEngine {
     @JvmStatic
     external fun purgeAllocatorNative()
 
+    /**
+     * Asks the kernel to page out this process's idle private memory (see
+     * jni_runtime.cpp). Returns bytes advised, or -1 if unavailable. Only
+     * [MemoryTrimmer] calls this, and only once the UI is gone.
+     */
+    @JvmStatic
+    external fun compactProcessNative(): Long
+
     @JvmStatic
     external fun emergencyPurgeNative(volId: Int)
 

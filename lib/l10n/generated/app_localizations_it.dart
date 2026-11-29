@@ -821,6 +821,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lightModeDelayLabel => 'Chiudi l\'interfaccia dopo';
 
   @override
+  String get memoryProfileTitle => 'Uso della memoria';
+
+  @override
+  String get memoryProfileSubtitle =>
+      'Limita la memoria che le cache di immagini e miniature possono usare: fino a circa 140 MB su Basso, 320 MB su Bilanciato e 620 MB su Alto. Livelli più bassi liberano memoria ma ricaricano le immagini più spesso. Auto sceglie un livello in base al dispositivo.';
+
+  @override
+  String get memoryProfileAuto => 'Auto';
+
+  @override
+  String get memoryProfileLow => 'Basso';
+
+  @override
+  String get memoryProfileBalanced => 'Bilanciato';
+
+  @override
+  String get memoryProfileHigh => 'Alto';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Permesso notifiche negato. I vault restano aperti, ma senza notifica.';
 

@@ -11,6 +11,7 @@ import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
+import 'package:vaultexplorer/core/services/device_capability_service.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
@@ -171,11 +172,18 @@ class VaultDashboardController extends _$VaultDashboardController {
                     next.settings.lightModeEnabled ||
                 previous.settings.lightModeDelayMins !=
                     next.settings.lightModeDelayMins);
+        final memoryProfileChanged = previous != null &&
+            previous.settings.memoryProfile != next.settings.memoryProfile;
         this.state = this.state._copy(appSettings: next.settings);
         // Native's "may the UI be released" verdict and its delay depend on
         // these settings; without a re-sync they would go stale until the
         // next mount.
         if (headlessInputsChanged) _syncSecureScreen();
+        // "Memory usage": resize the caches right away (also covers a settings
+        // import); startup applies it in runDeferredStartupWork.
+        if (memoryProfileChanged) {
+          DeviceCapabilityService.setProfile(next.settings.memoryProfile);
+        }
       }
     });
 

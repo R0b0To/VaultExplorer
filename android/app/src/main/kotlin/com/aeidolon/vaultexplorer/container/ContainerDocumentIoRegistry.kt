@@ -31,6 +31,9 @@ object ContainerDocumentIoRegistry {
      */
     fun isLockPending(volId: Int): Boolean = lock.withLock { volId in lockPending }
 
+    /** True while any other app holds an open document descriptor on any container. */
+    fun hasActiveHandles(): Boolean = lock.withLock { activeHandles.isNotEmpty() }
+
     /** Returns null once a lock has started draining this container. */
     fun acquireHandle(volId: Int): HandleLease? {
         val lease = lock.withLock {

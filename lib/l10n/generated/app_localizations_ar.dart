@@ -851,6 +851,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lightModeDelayLabel => 'إغلاق الواجهة بعد';
 
   @override
+  String get memoryProfileTitle => 'استخدام الذاكرة';
+
+  @override
+  String get memoryProfileSubtitle =>
+      'يحدّد مقدار الذاكرة التي يمكن أن تستخدمها ذاكرات التخزين المؤقت للصور والصور المصغرة: حتى نحو 140 ميغابايت في الوضع المنخفض، و320 ميغابايت في المتوازن، و620 ميغابايت في المرتفع. تحرر الإعدادات الأقل الذاكرة لكنها تعيد تحميل الصور بشكل أكثر. يختار الوضع التلقائي مستوى مناسبًا لجهازك.';
+
+  @override
+  String get memoryProfileAuto => 'تلقائي';
+
+  @override
+  String get memoryProfileLow => 'منخفض';
+
+  @override
+  String get memoryProfileBalanced => 'متوازن';
+
+  @override
+  String get memoryProfileHigh => 'مرتفع';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'تم رفض إذن الإشعارات. ستبقى الخزنات مفتوحة، لكن لن يظهر إشعار.';
 

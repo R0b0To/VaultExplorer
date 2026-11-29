@@ -777,6 +777,16 @@ class AppLocalizationsZh extends AppLocalizations {
       '显示通知，并在您离开应用后使已打开的保险库保持可用。保险库密钥会一直保留在内存中，直到锁定为止。';
 
   @override
+  String get lightModeTitle => '轻量模式（后台释放内存）';
+
+  @override
+  String get lightModeSubtitle =>
+      '应用在后台停留达到所选时间后，关闭应用界面以释放内存。已解锁的保险库仍可供其他应用使用。重新打开需要片刻，未保存的编辑内容将丢失。仅在保险库于后台保持运行或与其他应用共享时有效；如果有保险库依赖锁屏时自动锁定，或有操作正在进行，则不会生效。';
+
+  @override
+  String get lightModeDelayLabel => '在此时间后关闭界面';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       '通知权限被拒绝。保险库仍会保持打开，但不会显示持续通知。';
 

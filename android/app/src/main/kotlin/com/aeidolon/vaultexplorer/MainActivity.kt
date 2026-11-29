@@ -576,7 +576,7 @@ open class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun releaseUiIfSafe() {
-        if (isFinishing || isDestroyed) return
+        if (isFinishing || isDestroyed || !HeadlessUiPolicy.isEnabled) return
         val blockers = HeadlessUiPolicy.blockers(currentHeadlessState())
         if (blockers.isNotEmpty()) {
             VeLog.d("MainActivity") { "headless: keeping the UI, ${blockers.first()}" }

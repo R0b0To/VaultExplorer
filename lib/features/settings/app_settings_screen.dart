@@ -2107,6 +2107,64 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                       );
                 },
               ),
+              if (PlatformFeatures.backgroundService) ...[
+                CompactSwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                  ),
+                  title: Text(
+                    context.l10n.lightModeTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.lightModeSubtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  value: state.settings.lightModeEnabled,
+                  onChanged: (v) => ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWith(lightModeEnabled: v),
+                      ),
+                ),
+                if (state.settings.lightModeEnabled)
+                  OptionPickerTile<int>(
+                    label: context.l10n.lightModeDelayLabel,
+                    value: state.settings.lightModeDelayMins,
+                    // The shared auto-lock picker offers the standard
+                    // presets plus the current custom value and "Custom…";
+                    // its required "zero" entry has no meaning here
+                    // (Light mode is switched off with the toggle).
+                    options: autoLockDurationOptions(
+                      context,
+                      zeroOption: const SelectOption(value: 0, label: ''),
+                      currentMinutes: state.settings.lightModeDelayMins,
+                    ).where((option) => option.value != 0).toList(),
+                    onChanged: (v) {
+                      if (v == kCustomAutoLockDuration) {
+                        pickCustomAutoLockDuration(
+                          context,
+                          currentMinutes: state.settings.lightModeDelayMins,
+                          onPicked: (mins) => ref
+                              .read(appSettingsControllerProvider.notifier)
+                              .updateSettings(
+                                (s) => s.copyWith(lightModeDelayMins: mins),
+                              ),
+                        );
+                      } else {
+                        ref
+                            .read(appSettingsControllerProvider.notifier)
+                            .updateSettings(
+                              (s) => s.copyWith(lightModeDelayMins: v),
+                            );
+                      }
+                    },
+                  ),
+              ],
               CompactSwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                 title: Text(

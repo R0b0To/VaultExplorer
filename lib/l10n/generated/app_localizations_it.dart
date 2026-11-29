@@ -810,6 +810,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra una notifica e mantiene i vault aperti disponibili dopo aver lasciato l\'app. Le chiavi del vault restano in memoria finché non vengono bloccate.';
 
   @override
+  String get lightModeTitle =>
+      'Modalità leggera (libera memoria in background)';
+
+  @override
+  String get lightModeSubtitle =>
+      'Libera memoria chiudendo l\'interfaccia dell\'app dopo il tempo scelto trascorso in background. I vault sbloccati restano disponibili alle altre app. La riapertura richiede un istante e le modifiche non salvate vanno perse. Funziona solo finché i vault restano attivi in background o condivisi con altre app, e non quando un vault dipende dal blocco automatico al blocco dello schermo o è in corso un\'operazione.';
+
+  @override
+  String get lightModeDelayLabel => 'Chiudi l\'interfaccia dopo';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Permesso di notifica negato. I vault resteranno comunque aperti, ma la notifica persistente non verrà mostrata.';
 

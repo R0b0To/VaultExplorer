@@ -38,6 +38,13 @@ const _kMasterSalt = 'vc_master_salt_v2';
 const _kMasterPatternHash = 'vc_master_pattern_hash_v1';
 const _kMasterPinHash = 'vc_master_pin_hash_v1';
 
+/// Light mode ([AppSettings.lightModeEnabled]): how long the app must stay in
+/// the background before its interface is released. Matches the range of the
+/// shared duration picker (1 minute to 24 hours).
+const int kDefaultLightModeDelayMins = 5;
+const int kMinLightModeDelayMins = 1;
+const int kMaxLightModeDelayMins = 1440;
+
 enum AuthenticatorSearchPlacement {
   bottom,
   top;
@@ -143,6 +150,15 @@ class AppSettings {
   bool videoAutoPlay;
   bool blockScreenshots;
   bool keepVaultsRunningInBackground;
+
+  /// Android "Light mode": after the app has been in the background for
+  /// [lightModeDelayMins], close its interface (Flutter engine, Dart heap,
+  /// image caches) to free memory while unlocked vaults stay available to other
+  /// apps. Opt-in because reopening starts the interface from scratch. Native
+  /// still refuses while a vault depends on the live UI for auto-lock, or while
+  /// an operation, media session or recording is active (HeadlessUiPolicy.kt).
+  bool lightModeEnabled;
+  int lightModeDelayMins;
 
   /// Whether opening a category (Images, Videos, ...) may keep an index of the
   /// matching files inside each writable vault, in the vault's own
@@ -274,6 +290,8 @@ class AppSettings {
     this.videoAutoPlay = true,
     this.blockScreenshots = true,
     this.keepVaultsRunningInBackground = false,
+    this.lightModeEnabled = false,
+    this.lightModeDelayMins = kDefaultLightModeDelayMins,
     this.categoryIndexInVaults = true,
     this.lockContainersOnScreenLock = true,
     this.defaultDerivedKeyCacheEnabled = false,
@@ -423,6 +441,8 @@ class AppSettings {
     bool? videoAutoPlay,
     bool? blockScreenshots,
     bool? keepVaultsRunningInBackground,
+    bool? lightModeEnabled,
+    int? lightModeDelayMins,
     bool? categoryIndexInVaults,
     bool? defaultDerivedKeyCacheEnabled,
     bool? lockContainersOnScreenLock,
@@ -496,6 +516,8 @@ class AppSettings {
       blockScreenshots: blockScreenshots ?? this.blockScreenshots,
       keepVaultsRunningInBackground:
           keepVaultsRunningInBackground ?? this.keepVaultsRunningInBackground,
+      lightModeEnabled: lightModeEnabled ?? this.lightModeEnabled,
+      lightModeDelayMins: lightModeDelayMins ?? this.lightModeDelayMins,
       categoryIndexInVaults:
           categoryIndexInVaults ?? this.categoryIndexInVaults,
       defaultDerivedKeyCacheEnabled:
@@ -618,6 +640,8 @@ class AppSettings {
     'videoAutoPlay': videoAutoPlay,
     'blockScreenshots': blockScreenshots,
     'keepVaultsRunningInBackground': keepVaultsRunningInBackground,
+    'lightModeEnabled': lightModeEnabled,
+    'lightModeDelayMins': lightModeDelayMins,
     'categoryIndexInVaults': categoryIndexInVaults,
     'defaultDerivedKeyCacheEnabled': defaultDerivedKeyCacheEnabled,
     'lockContainersOnScreenLock': lockContainersOnScreenLock,
@@ -703,6 +727,8 @@ class AppSettings {
     videoAutoPlay: other.videoAutoPlay,
     blockScreenshots: other.blockScreenshots,
     keepVaultsRunningInBackground: other.keepVaultsRunningInBackground,
+    lightModeEnabled: other.lightModeEnabled,
+    lightModeDelayMins: other.lightModeDelayMins,
     categoryIndexInVaults: other.categoryIndexInVaults,
     defaultDerivedKeyCacheEnabled: other.defaultDerivedKeyCacheEnabled,
     lockContainersOnScreenLock: other.lockContainersOnScreenLock,
@@ -779,6 +805,13 @@ class AppSettings {
     blockScreenshots: j['blockScreenshots'] as bool? ?? true,
     keepVaultsRunningInBackground:
         j['keepVaultsRunningInBackground'] as bool? ?? false,
+    lightModeEnabled: j['lightModeEnabled'] as bool? ?? false,
+    // Settings files can be imported, so never trust the stored range.
+    lightModeDelayMins:
+        ((j['lightModeDelayMins'] as num?)?.toInt() ??
+                kDefaultLightModeDelayMins)
+            .clamp(kMinLightModeDelayMins, kMaxLightModeDelayMins)
+            .toInt(),
     categoryIndexInVaults: j['categoryIndexInVaults'] as bool? ?? true,
     defaultDerivedKeyCacheEnabled:
         j['defaultDerivedKeyCacheEnabled'] as bool? ?? false,

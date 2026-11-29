@@ -66,6 +66,8 @@ AppSettings _customSettings() => AppSettings(
   videoAutoPlay: false,
   blockScreenshots: false,
   keepVaultsRunningInBackground: true,
+  lightModeEnabled: true,
+  lightModeDelayMins: 15,
   defaultDerivedKeyCacheEnabled: true,
   lockContainersOnScreenLock: false,
   autoLockMins: 5,

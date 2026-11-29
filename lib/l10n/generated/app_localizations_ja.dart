@@ -781,6 +781,16 @@ class AppLocalizationsJa extends AppLocalizations {
       '通知を表示し、アプリを離れた後も開いている保管庫を利用可能な状態に保ちます。保管庫の鍵はロックされるまでメモリに残ります。';
 
   @override
+  String get lightModeTitle => 'ライトモード（バックグラウンドでメモリを解放）';
+
+  @override
+  String get lightModeSubtitle =>
+      'アプリが選択した時間バックグラウンドにあると、アプリの画面を閉じてメモリを解放します。ロック解除済みの保管庫は他のアプリから引き続き利用できます。再度開くには少し時間がかかり、未保存の編集内容は失われます。保管庫をバックグラウンドで維持している場合、または他のアプリと共有している場合にのみ動作し、画面ロック時の自動ロックに依存する保管庫がある場合や処理の実行中は動作しません。';
+
+  @override
+  String get lightModeDelayLabel => 'インターフェースを閉じるまでの時間';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       '通知の権限が拒否されました。保管庫は引き続き開いたままになりますが、常駐通知は表示されません。';
 

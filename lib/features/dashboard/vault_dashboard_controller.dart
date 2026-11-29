@@ -164,13 +164,18 @@ class VaultDashboardController extends _$VaultDashboardController {
     // otherwise shadow the notifier's state inside this closure.
     ref.listen(appSettingsControllerProvider, (previous, next) {
       if (!identical(previous?.settings, next.settings)) {
-        final lockPolicyChanged = previous != null &&
-            previous.settings.lockContainersOnScreenLock !=
-                next.settings.lockContainersOnScreenLock;
+        final headlessInputsChanged = previous != null &&
+            (previous.settings.lockContainersOnScreenLock !=
+                    next.settings.lockContainersOnScreenLock ||
+                previous.settings.lightModeEnabled !=
+                    next.settings.lightModeEnabled ||
+                previous.settings.lightModeDelayMins !=
+                    next.settings.lightModeDelayMins);
         this.state = this.state._copy(appSettings: next.settings);
-        // Native's "may the UI be released" verdict depends on this app-wide
-        // policy; without a re-sync it would go stale until the next mount.
-        if (lockPolicyChanged) _syncSecureScreen();
+        // Native's "may the UI be released" verdict and its delay depend on
+        // these settings; without a re-sync they would go stale until the
+        // next mount.
+        if (headlessInputsChanged) _syncSecureScreen();
       }
     });
 
@@ -434,8 +439,20 @@ class VaultDashboardController extends _$VaultDashboardController {
                 .map((container) => container.uri)
                 .toList(growable: false),
             allowHeadlessUi: _allowHeadlessUi(),
+            headlessReleaseDelayMs: _headlessReleaseDelayMs(),
           ),
     );
+  }
+
+  /// The user's Light-mode delay for native (HeadlessUiPolicy.kt): 0 when the
+  /// mode is off, otherwise the chosen minutes, kept inside the supported range.
+  int _headlessReleaseDelayMs() {
+    final settings = state.appSettings;
+    if (!settings.lightModeEnabled) return 0;
+    final mins = settings.lightModeDelayMins
+        .clamp(kMinLightModeDelayMins, kMaxLightModeDelayMins)
+        .toInt();
+    return mins * Duration.millisecondsPerMinute;
   }
 
   /// Whether native may release the Flutter UI while these vaults stay

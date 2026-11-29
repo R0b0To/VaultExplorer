@@ -809,6 +809,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher une notification et garder les coffres ouverts disponibles après avoir quitté l\'application. Les clés du coffre restent en mémoire jusqu\'au verrouillage.';
 
   @override
+  String get lightModeTitle =>
+      'Mode léger (libérer la mémoire en arrière-plan)';
+
+  @override
+  String get lightModeSubtitle =>
+      'Libère de la mémoire en fermant l\'interface de l\'application une fois qu\'elle est restée en arrière-plan pendant la durée choisie. Les coffres déverrouillés restent disponibles pour les autres applications. La réouverture prend un instant et les modifications non enregistrées sont perdues. Ne fonctionne que tant que les coffres restent actifs en arrière-plan ou partagés avec d\'autres applications, et pas lorsqu\'un coffre dépend du verrouillage automatique au verrouillage de l\'écran ou qu\'une opération est en cours.';
+
+  @override
+  String get lightModeDelayLabel => 'Fermer l\'interface après';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Autorisation de notification refusée. Les coffres resteront tout de même ouverts, mais la notification persistante ne sera pas affichée.';
 

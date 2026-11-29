@@ -30,6 +30,8 @@ class BackgroundServiceHandlers(private val activity: MainActivity) {
         // Dart's verdict on whether releasing the UI is safe for the mounted vaults
         // (absent when the settings-screen toggle calls this: keeps the last one).
         HeadlessUiPolicy.updateDartAllows(call.argument<Boolean>("allowHeadlessUi"))
+        // The user's Light-mode delay in ms (0 = off); absent keeps the current one.
+        HeadlessUiPolicy.updateReleaseDelayMs(call.argument<Number>("headlessReleaseDelayMs")?.toLong())
         val hasSessions = ContainerSessionRegistry.hasAnyActiveSessions()
         // A vault exposed to other apps (DocumentsProvider root / mounted sub-folders)
         // needs its process protected regardless of the "keep vaults running in

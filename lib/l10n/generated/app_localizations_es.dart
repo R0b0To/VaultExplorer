@@ -807,6 +807,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Muestra una notificación y mantiene las bóvedas abiertas disponibles después de salir de la app. Las claves de la bóveda permanecen en memoria hasta que se bloqueen.';
 
   @override
+  String get lightModeTitle => 'Modo ligero (liberar memoria en segundo plano)';
+
+  @override
+  String get lightModeSubtitle =>
+      'Libera memoria cerrando la interfaz de la app cuando lleva en segundo plano el tiempo elegido. Las bóvedas desbloqueadas siguen disponibles para otras apps. Volver a abrir tarda un momento y se pierden los cambios sin guardar. Solo funciona mientras las bóvedas se mantienen abiertas en segundo plano o compartidas con otras apps, y no cuando una bóveda depende del bloqueo automático al bloquear la pantalla o hay una operación en curso.';
+
+  @override
+  String get lightModeDelayLabel => 'Cerrar la interfaz después de';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Permiso de notificaciones denegado. Las bóvedas seguirán abiertas, pero no se mostrará la notificación persistente.';
 

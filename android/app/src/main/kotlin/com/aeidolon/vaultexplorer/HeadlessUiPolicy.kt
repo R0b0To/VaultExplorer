@@ -10,8 +10,10 @@ package com.aeidolon.vaultexplorer
  * in Kotlin/native state, and Dart re-adopts them on the next cold start via
  * `getActiveContainerSessions`.
  *
- * Releasing the UI is not free, which is why this is **off by default**
- * ([releaseAfterMs] = 0) and every precondition below must hold:
+ * Releasing the UI is not free, which is why it is opt-in: the user enables
+ * "Light mode" in Settings, which pushes a delay via `syncBackgroundService`
+ * ([updateReleaseDelayMs]; 0 = off, the default until Dart says otherwise).
+ * Every precondition below must also hold:
  *
  *  - The user comes back to a cold-started UI (Dart navigation state is not
  *    restored), and unsaved Dart-side editor state is gone.
@@ -28,14 +30,37 @@ package com.aeidolon.vaultexplorer
  */
 internal object HeadlessUiPolicy {
 
+    /** Shortest delay honoured; anything positive but smaller is raised to this. */
+    const val MIN_RELEASE_DELAY_MS = 60_000L
+
+    /** Longest delay honoured (24 h, the Settings picker's own ceiling). */
+    const val MAX_RELEASE_DELAY_MS = 24L * 60L * 60_000L
+
     /**
-     * How long the UI must stay hidden before it is released.
-     * 0 disables the feature (the shipped default); something like
-     * `3 * 60_000L` turns it on.
+     * How long the UI must stay hidden before it is released; 0 means the
+     * feature is off. Set from the user's "Light mode" setting. Note that
+     * the countdown is a main-thread `postDelayed`, which pauses while the
+     * device is in deep sleep, so it measures awake time, which is what
+     * matters for freeing memory while the phone is in use.
      */
-    val releaseAfterMs: Long = 0L
+    @Volatile
+    var releaseAfterMs: Long = 0L
+        private set
 
     val isEnabled: Boolean get() = releaseAfterMs > 0L
+
+    /**
+     * Applies the delay Dart sent. `null` (argument absent, e.g. the
+     * settings-screen toggle that calls `syncBackgroundService` with only
+     * `enabled`) keeps the current value; zero or negative turns the feature
+     * off; anything else is clamped to [MIN_RELEASE_DELAY_MS]..[MAX_RELEASE_DELAY_MS].
+     */
+    fun updateReleaseDelayMs(raw: Long?) {
+        if (raw != null) releaseAfterMs = normalizeDelayMs(raw)
+    }
+
+    internal fun normalizeDelayMs(raw: Long): Long =
+        if (raw <= 0L) 0L else raw.coerceIn(MIN_RELEASE_DELAY_MS, MAX_RELEASE_DELAY_MS)
 
     @Volatile
     private var dartAllows = false

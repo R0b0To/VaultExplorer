@@ -805,6 +805,16 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir bildirim göster ve uygulamadan çıktıktan sonra açık kasaları kullanılabilir tut. Kasa anahtarları kilitlenene kadar bellekte kalır.';
 
   @override
+  String get lightModeTitle => 'Hafif mod (arka planda belleği boşalt)';
+
+  @override
+  String get lightModeSubtitle =>
+      'Uygulama seçilen süre boyunca arka planda kaldığında arayüzünü kapatarak bellek boşaltır. Kilidi açılmış kasalar diğer uygulamalar için kullanılabilir kalır. Yeniden açmak biraz zaman alır ve kaydedilmemiş düzenlemeler kaybolur. Yalnızca kasalar arka planda açık tutulurken veya diğer uygulamalarla paylaşılırken çalışır; bir kasa ekran kilidinde otomatik kilitlemeye bağlıysa veya bir işlem sürüyorsa çalışmaz.';
+
+  @override
+  String get lightModeDelayLabel => 'Arayüzü şu süre sonra kapat';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Bildirim izni reddedildi. Kasalar yine de açık kalacak ancak sürekli bildirim gösterilmeyecek.';
 

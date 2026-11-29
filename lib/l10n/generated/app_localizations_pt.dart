@@ -808,6 +808,16 @@ class AppLocalizationsPt extends AppLocalizations {
       'Exibir uma notificação e manter os cofres abertos disponíveis após sair do app. As chaves do cofre permanecem na memória até serem bloqueadas.';
 
   @override
+  String get lightModeTitle => 'Modo Leve (Liberar Memória em Segundo Plano)';
+
+  @override
+  String get lightModeSubtitle =>
+      'Libera memória fechando a interface do app depois que ele permanece em segundo plano pelo tempo escolhido. Os cofres desbloqueados continuam disponíveis para outros apps. Reabrir leva um instante e as alterações não salvas são perdidas. Só funciona enquanto os cofres são mantidos ativos em segundo plano ou compartilhados com outros apps, e não quando um cofre depende do bloqueio automático ao bloquear a tela ou há uma operação em andamento.';
+
+  @override
+  String get lightModeDelayLabel => 'Fechar a interface após';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Permissão de notificação negada. Os cofres continuarão abertos, mas a notificação contínua não será exibida.';
 

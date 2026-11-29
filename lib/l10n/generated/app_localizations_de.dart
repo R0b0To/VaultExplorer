@@ -808,6 +808,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt eine Benachrichtigung an und hält geöffnete Tresore auch nach Verlassen der App verfügbar. Tresorschlüssel bleiben bis zum Sperren im Speicher.';
 
   @override
+  String get lightModeTitle =>
+      'Leichtmodus (Speicher im Hintergrund freigeben)';
+
+  @override
+  String get lightModeSubtitle =>
+      'Gibt Speicher frei, indem die Oberfläche der App geschlossen wird, sobald sie die gewählte Zeit im Hintergrund war. Entsperrte Tresore bleiben für andere Apps verfügbar. Das erneute Öffnen dauert einen Moment, und nicht gespeicherte Änderungen gehen verloren. Funktioniert nur, solange Tresore im Hintergrund geöffnet bleiben oder mit anderen Apps geteilt werden, und nicht, wenn ein Tresor auf die automatische Sperre beim Sperren des Bildschirms angewiesen ist oder ein Vorgang läuft.';
+
+  @override
+  String get lightModeDelayLabel => 'Oberfläche schließen nach';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       'Benachrichtigungsberechtigung verweigert. Tresore bleiben weiterhin geöffnet, aber die dauerhafte Benachrichtigung wird nicht angezeigt.';
 

@@ -66,6 +66,8 @@ void main() {
         videoAutoPlay: false,
         blockScreenshots: false,
         keepVaultsRunningInBackground: true,
+        lightModeEnabled: true,
+        lightModeDelayMins: 15,
         lockContainersOnScreenLock: false,
         defaultDerivedKeyCacheEnabled: true,
         autoLockMins: 5,
@@ -95,6 +97,8 @@ void main() {
       expect(roundTripped.videoAutoPlay, original.videoAutoPlay);
       expect(roundTripped.blockScreenshots, original.blockScreenshots);
       expect(roundTripped.keepVaultsRunningInBackground, original.keepVaultsRunningInBackground);
+      expect(roundTripped.lightModeEnabled, original.lightModeEnabled);
+      expect(roundTripped.lightModeDelayMins, original.lightModeDelayMins);
       expect(roundTripped.lockContainersOnScreenLock, original.lockContainersOnScreenLock);
       expect(roundTripped.defaultDerivedKeyCacheEnabled, original.defaultDerivedKeyCacheEnabled);
       expect(roundTripped.autoLockMins, original.autoLockMins);

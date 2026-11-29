@@ -1382,6 +1382,24 @@ abstract class AppLocalizations {
   /// **'Show a notification and keep open vaults available after you leave the app. Vault keys stay in memory until locked.'**
   String get keepVaultsRunningInBackgroundSubtitle;
 
+  /// Settings toggle title
+  ///
+  /// In en, this message translates to:
+  /// **'Light Mode (Free Memory in Background)'**
+  String get lightModeTitle;
+
+  /// Settings toggle subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Frees memory by closing the app\'s interface once it has been in the background for the chosen time. Unlocked vaults stay available to other apps. Reopening takes a moment and unsaved edits are lost. Works only while vaults are kept running in the background or shared with other apps, and not while a vault relies on screen-lock auto-lock or an operation is in progress.'**
+  String get lightModeSubtitle;
+
+  /// Settings picker label: how long the app stays in the background before Light mode closes its interface
+  ///
+  /// In en, this message translates to:
+  /// **'Close interface after'**
+  String get lightModeDelayLabel;
+
   /// Warning shown when the user denies the POST_NOTIFICATIONS prompt after enabling the keep-vaults-running-in-background setting
   ///
   /// In en, this message translates to:

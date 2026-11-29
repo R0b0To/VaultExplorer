@@ -780,6 +780,16 @@ class AppLocalizationsKo extends AppLocalizations {
       '알림을 표시하고 앱을 나간 후에도 열려 있는 볼트를 계속 사용할 수 있게 합니다. 볼트 키는 잠글 때까지 메모리에 남아 있습니다.';
 
   @override
+  String get lightModeTitle => '라이트 모드(백그라운드에서 메모리 확보)';
+
+  @override
+  String get lightModeSubtitle =>
+      '앱이 선택한 시간 동안 백그라운드에 있으면 앱의 인터페이스를 닫아 메모리를 확보합니다. 잠금 해제된 볼트는 다른 앱에서 계속 사용할 수 있습니다. 다시 열 때 잠시 걸리며 저장하지 않은 편집 내용은 사라집니다. 볼트를 백그라운드에서 유지하거나 다른 앱과 공유하는 동안에만 작동하며, 볼트가 화면 잠금 시 자동 잠금에 의존하거나 작업이 진행 중일 때는 작동하지 않습니다.';
+
+  @override
+  String get lightModeDelayLabel => '인터페이스를 닫을 때까지의 시간';
+
+  @override
   String get notificationPermissionDeniedMessage =>
       '알림 권한이 거부되었습니다. 볼트는 계속 열려 있지만, 지속 알림은 표시되지 않습니다.';
 

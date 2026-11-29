@@ -1531,10 +1531,15 @@ class VaultLifecycleApi {
   /// only when no mounted vault depends on this engine to auto-lock
   /// (screen-off lock, inactivity timer, "screen lock only"). Omit it to keep
   /// native's last verdict.
+  ///
+  /// [headlessReleaseDelayMs] is the user's Light-mode delay in milliseconds:
+  /// how long the app must stay in the background before native closes the
+  /// Flutter UI. 0 turns Light mode off; omit it to keep native's last value.
   Future<void> syncBackgroundService({
     required bool enabled,
     List<String>? lockOnAppBackgroundUris,
     bool? allowHeadlessUi,
+    int? headlessReleaseDelayMs,
   }) async {
     try {
       final arguments = <String, Object?>{
@@ -1545,6 +1550,9 @@ class VaultLifecycleApi {
       }
       if (allowHeadlessUi != null) {
         arguments['allowHeadlessUi'] = allowHeadlessUi;
+      }
+      if (headlessReleaseDelayMs != null) {
+        arguments['headlessReleaseDelayMs'] = headlessReleaseDelayMs;
       }
       await _channel.invokeMethod(ChannelMethods.syncBackgroundService, arguments);
     } catch (e) {

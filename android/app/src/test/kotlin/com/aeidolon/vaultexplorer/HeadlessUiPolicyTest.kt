@@ -29,15 +29,67 @@ class HeadlessUiPolicyTest {
     )
 
     @Before
-    fun resetDartVerdict() {
+    fun resetPolicy() {
         HeadlessUiPolicy.updateDartAllows(false)
+        HeadlessUiPolicy.updateReleaseDelayMs(0L)
     }
 
     @Test
-    fun `shipped default is off`() {
+    fun `off until the user enables it`() {
         // Releasing the UI resets Dart navigation state; it must be a conscious opt-in.
+        // Dart sends 0 when Light mode is off.
         assertFalse(HeadlessUiPolicy.isEnabled)
         assertEquals(0L, HeadlessUiPolicy.releaseAfterMs)
+    }
+
+    @Test
+    fun `a positive delay enables the feature and is applied as given`() {
+        HeadlessUiPolicy.updateReleaseDelayMs(5 * 60_000L)
+        assertTrue(HeadlessUiPolicy.isEnabled)
+        assertEquals(5 * 60_000L, HeadlessUiPolicy.releaseAfterMs)
+    }
+
+    @Test
+    fun `zero or negative delay turns the feature off again`() {
+        HeadlessUiPolicy.updateReleaseDelayMs(5 * 60_000L)
+        HeadlessUiPolicy.updateReleaseDelayMs(0L)
+        assertFalse(HeadlessUiPolicy.isEnabled)
+
+        HeadlessUiPolicy.updateReleaseDelayMs(5 * 60_000L)
+        HeadlessUiPolicy.updateReleaseDelayMs(-1L)
+        assertFalse(HeadlessUiPolicy.isEnabled)
+        assertEquals(0L, HeadlessUiPolicy.releaseAfterMs)
+    }
+
+    @Test
+    fun `absent delay keeps the current one`() {
+        // The settings-screen toggle calls syncBackgroundService without the argument.
+        HeadlessUiPolicy.updateReleaseDelayMs(10 * 60_000L)
+        HeadlessUiPolicy.updateReleaseDelayMs(null)
+        assertEquals(10 * 60_000L, HeadlessUiPolicy.releaseAfterMs)
+
+        HeadlessUiPolicy.updateReleaseDelayMs(0L)
+        HeadlessUiPolicy.updateReleaseDelayMs(null)
+        assertFalse(HeadlessUiPolicy.isEnabled)
+    }
+
+    @Test
+    fun `delay is clamped to sane bounds`() {
+        // Too small a delay would tear the UI down during an ordinary app switch...
+        HeadlessUiPolicy.updateReleaseDelayMs(1L)
+        assertEquals(HeadlessUiPolicy.MIN_RELEASE_DELAY_MS, HeadlessUiPolicy.releaseAfterMs)
+        HeadlessUiPolicy.updateReleaseDelayMs(5_000L)
+        assertEquals(HeadlessUiPolicy.MIN_RELEASE_DELAY_MS, HeadlessUiPolicy.releaseAfterMs)
+
+        // ...and an absurd (e.g. imported or corrupted) one must not park a timer for years.
+        HeadlessUiPolicy.updateReleaseDelayMs(Long.MAX_VALUE)
+        assertEquals(HeadlessUiPolicy.MAX_RELEASE_DELAY_MS, HeadlessUiPolicy.releaseAfterMs)
+
+        // The settings picker's own range (1 min .. 24 h) passes through untouched.
+        HeadlessUiPolicy.updateReleaseDelayMs(60_000L)
+        assertEquals(60_000L, HeadlessUiPolicy.releaseAfterMs)
+        HeadlessUiPolicy.updateReleaseDelayMs(24L * 60L * 60_000L)
+        assertEquals(24L * 60L * 60_000L, HeadlessUiPolicy.releaseAfterMs)
     }
 
     @Test

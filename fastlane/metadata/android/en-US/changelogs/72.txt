@@ -1,0 +1,10 @@
+## Added
+
+- **Memory usage profiles:** Choose Auto, Low, Balanced, or High to control the image and thumbnail cache budgets. Auto adapts to device capabilities, while lower budgets reduce memory use.
+
+## Improved
+
+- **PDF isolation on Android:** Renders PDFs in a dedicated isolated service with resource limits. If rendering fails, the document closes with a clear error message.
+- **Password handling:** Preserves leading and trailing spaces when unlocking. If a typed password is refused, VaultExplorer retries once without surrounding whitespace.
+- **Background memory use:** Reclaims idle process memory after the app UI is released while vaults remain available, and avoids reclaiming memory during active file operations.
+- **Localization:** Shorter strings across supported languages.

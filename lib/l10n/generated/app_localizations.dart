@@ -451,25 +451,25 @@ abstract class AppLocalizations {
   /// Validation error for names that are exactly "." or ".."
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" is a reserved navigation name and can\'t be used as a {noun} name.'**
+  /// **'\"{name}\" is reserved and can\'t be a {noun} name.'**
   String validationReservedNavName(String name, String noun);
 
   /// Validation error for a specific illegal character in a name
   ///
   /// In en, this message translates to:
-  /// **'\"{char}\" at position {position} is not allowed in a name on {fsLabel}.'**
+  /// **'\"{char}\" at position {position} isn\'t allowed on {fsLabel}.'**
   String validationIllegalChar(String char, int position, String fsLabel);
 
   /// Validation error for a non-printable control character in a name
   ///
   /// In en, this message translates to:
-  /// **'Position {position} contains a non-printable control character (code {code}), which is not allowed on {fsLabel}.'**
+  /// **'Position {position}: control character (code {code}) isn\'t allowed on {fsLabel}.'**
   String validationControlChar(int position, String code, String fsLabel);
 
   /// Validation error for Windows-family reserved device names
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" is a reserved device name on {fsLabel} (matches CON, PRN, AUX, NUL, COM0–9, or LPT0–9) and can\'t be used, with or without a file extension.'**
+  /// **'\"{name}\" is a reserved device name on {fsLabel} (CON, PRN, AUX, NUL, COM0–9, LPT0–9), with or without an extension.'**
   String validationReservedDeviceName(String name, String fsLabel);
 
   /// Validation error for a trailing space in a name
@@ -545,13 +545,13 @@ abstract class AppLocalizations {
   /// Delete confirmation body when the selection includes at least one folder
   ///
   /// In en, this message translates to:
-  /// **'These items will be permanently deleted, including all contents of any selected folders.'**
+  /// **'These items and all folder contents will be permanently deleted.'**
   String get deleteFoldersWarning;
 
   /// Delete confirmation body when the selection is files only
   ///
   /// In en, this message translates to:
-  /// **'These items will be permanently erased from your encrypted volume.'**
+  /// **'These items will be permanently deleted from the volume.'**
   String get deleteFilesWarning;
 
   /// Generic Delete action label
@@ -671,13 +671,13 @@ abstract class AppLocalizations {
   /// Validation error when neither a hidden password nor keyfiles were supplied
   ///
   /// In en, this message translates to:
-  /// **'A hidden password or keyfile is required when creating a hidden volume'**
+  /// **'A hidden volume needs its own password or keyfile.'**
   String get hiddenVolumeErrorCredentialsRequired;
 
   /// Validation error when the hidden volume credentials exactly match the outer volume credentials
   ///
   /// In en, this message translates to:
-  /// **'Hidden volume credentials (password, PIM, and keyfiles) cannot be identical to the outer volume credentials.'**
+  /// **'Hidden volume credentials (password, PIM, keyfiles) can\'t match the outer volume\'s.'**
   String get hiddenVolumeErrorCredentialsMustDiffer;
 
   /// Vault item type name: a saved password/login
@@ -6257,7 +6257,7 @@ abstract class AppLocalizations {
   /// Subtitle of the report-an-issue bottom sheet
   ///
   /// In en, this message translates to:
-  /// **'Pick the option that best matches your issue — it opens a pre-filled GitHub form'**
+  /// **'Pick the closest match — opens a pre-filled GitHub form'**
   String get reportIssueSheetSubtitle;
 
   /// Option in the report-an-issue sheet for a general app bug
@@ -6371,7 +6371,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: no network access
   ///
   /// In en, this message translates to:
-  /// **'VaultExplorer does not request the android.permission.INTERNET permission on Android. It cannot communicate over any network.'**
+  /// **'VaultExplorer doesn\'t request the android.permission.INTERNET permission, so it can\'t use any network.'**
   String get privacyPointNoNetworkBody;
 
   /// Privacy sheet point title: no unencrypted disk leaks
@@ -6419,7 +6419,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: POSIX acceleration and storage access
   ///
   /// In en, this message translates to:
-  /// **'Files inside directory vaults are read and written directly when possible, bypassing Android\'s slower SAF layer for large folders.'**
+  /// **'Directory vault files are read and written directly when possible, bypassing Android\'s slower SAF layer.'**
   String get privacyPointPosixBody;
 
   /// Privacy sheet point title: screen and clipboard protection
@@ -6455,7 +6455,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: external links open in browser
   ///
   /// In en, this message translates to:
-  /// **'Tapping links hands off to your default browser app, which handles the request.'**
+  /// **'Links open in your default browser.'**
   String get privacyPointExternalLinksBody;
 
   /// Warning banner shown above the file list when a folder's listing was capped at the max item count
@@ -6689,7 +6689,7 @@ abstract class AppLocalizations {
   /// Music library empty state message when the vault has no audio files
   ///
   /// In en, this message translates to:
-  /// **'This vault has no audio files, or they are in folders that could not be read.'**
+  /// **'No audio files in this vault, or their folders couldn\'t be read.'**
   String get libraryEmptyMessage;
 
   /// Music library message when a search has no matches
@@ -6977,7 +6977,7 @@ abstract class AppLocalizations {
   /// Shown when a mixed list is played: only the tracks in one location can play together
   ///
   /// In en, this message translates to:
-  /// **'Playing {count, plural, =1{1 track} other{{count} tracks}} from {source}. The rest of this list is in other locations.'**
+  /// **'Playing {count, plural, =1{1 track} other{{count} tracks}} from {source}. The rest are in other locations.'**
   String musicPlayPartialNote(num count, String source);
 
   /// Menu item that picks an image from the location's files as an album or artist cover
@@ -7955,7 +7955,7 @@ abstract class AppLocalizations {
   /// Warning shown on Vault > Verify Entire Vault when the loaded manifest is an external/on-device file rather than a vault file
   ///
   /// In en, this message translates to:
-  /// **'Verifying an entire vault requires a manifest loaded from inside a vault.'**
+  /// **'Verifying a whole vault needs a manifest from inside a vault.'**
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage;
 
   /// Label for target vault selector in Duplicate File Finder
@@ -8015,7 +8015,7 @@ abstract class AppLocalizations {
   /// Message when no duplicate files are found
   ///
   /// In en, this message translates to:
-  /// **'All files in the scanned vault(s) contain unique byte contents.'**
+  /// **'No duplicates — all scanned files are unique.'**
   String get duplicateFinderNoDuplicatesMessage;
 
   /// Action to select redundant copies
@@ -8063,7 +8063,7 @@ abstract class AppLocalizations {
   /// Shown when a Tools-tab action calls into a ContainerToolService method that still throws UnimplementedError
   ///
   /// In en, this message translates to:
-  /// **'This tool isn\'t wired up to the native engine yet — check back in a future update.'**
+  /// **'Not available yet — coming in a future update.'**
   String get toolNotImplementedYetMessage;
 
   /// Segmented button option: split mode
@@ -8415,7 +8415,7 @@ abstract class AppLocalizations {
   /// Notice shown when the directory walk hit its entry cap
   ///
   /// In en, this message translates to:
-  /// **'Scan stopped early after {count} files — results may be incomplete.'**
+  /// **'Scan stopped after {count} files — results may be incomplete.'**
   String storageAnalyzerScanTruncatedNotice(String count);
 
   /// Shown when a mounted volume's directory walk found no files
@@ -8517,7 +8517,7 @@ abstract class AppLocalizations {
   /// Banner shown when some folders could not be listed completely during a scan
   ///
   /// In en, this message translates to:
-  /// **'Some folders couldn\'t be fully read, so totals may be lower than the real figures.'**
+  /// **'Some folders couldn\'t be fully read, so totals may be too low.'**
   String get storageAnalyzerPartialNotice;
 
   /// Banner shown when the volume was modified elsewhere after the scan
@@ -9525,7 +9525,7 @@ abstract class AppLocalizations {
   /// Tooltip explaining why a type-mismatch entry can't be synced automatically
   ///
   /// In en, this message translates to:
-  /// **'A file on one side and a folder on the other — resolve manually in the file browser'**
+  /// **'File on one side, folder on the other — resolve in the file browser'**
   String get vaultSyncTypeMismatchTooltip;
 
   /// Tooltip on the per-entry action button in the Vault Sync diff list
@@ -9573,13 +9573,13 @@ abstract class AppLocalizations {
   /// Warning in Vault Sync when the two folders overlap
   ///
   /// In en, this message translates to:
-  /// **'The two folders must not be the same or nested inside each other.'**
+  /// **'The folders can\'t be the same or nested.'**
   String get vaultSyncOverlapWarning;
 
   /// Extra line in the Vault Sync confirmation when files will flow from an encrypted vault to plain device storage or a document provider. {targets} is a comma-separated list of destination names
   ///
   /// In en, this message translates to:
-  /// **'Files copied out of a vault to {targets} will be stored unencrypted.'**
+  /// **'Files copied out of a vault to {targets} are stored unencrypted.'**
   String vaultSyncPlaintextWarning(Object targets);
 
   /// Subtitle under a vault in the Vault Sync storage selector
@@ -9615,7 +9615,7 @@ abstract class AppLocalizations {
   /// Empty-state message on the Vault Sync location picker when no storage is available
   ///
   /// In en, this message translates to:
-  /// **'Add a folder or document provider with the + button, or mount a vault.'**
+  /// **'Add a folder or provider with +, or mount a vault.'**
   String get vaultSyncNoStoragesMessage;
 
   /// Short badge shown next to a Vault Sync side that's mounted read-only
@@ -9627,7 +9627,7 @@ abstract class AppLocalizations {
   /// Tooltip explaining the read-only badge on a Vault Sync side
   ///
   /// In en, this message translates to:
-  /// **'This vault is mounted read-only — files can\'t be copied into it'**
+  /// **'Read-only vault — can\'t copy files into it'**
   String get vaultSyncReadOnlyTooltip;
 
   /// Sync Now button label while a sync run is in progress
@@ -9679,7 +9679,7 @@ abstract class AppLocalizations {
   /// Toggle description for remembering layout mode and sort order per folder
   ///
   /// In en, this message translates to:
-  /// **'Save each folder\'s view layout (list, grid, masonry) and sort order separately'**
+  /// **'Save layout (list, grid, masonry) and sort order per folder'**
   String get rememberPerFolderLayoutDesc;
 
   /// Settings row label for the app-wide fallback folder layout
@@ -9967,7 +9967,7 @@ abstract class AppLocalizations {
   /// Subtitle for the full automation tier option
   ///
   /// In en, this message translates to:
-  /// **'Automation may also sync configured folders and import or export files while this vault is unlocked'**
+  /// **'Automation can also sync folders and import or export files while this vault is unlocked'**
   String get automationTierFullSubtitle;
 
   /// Tappable link on the Automation settings screen that opens the in-app automation tutorial
@@ -10351,7 +10351,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message before discarding all image editor changes
   ///
   /// In en, this message translates to:
-  /// **'This discards every crop and drawing change made in this session.'**
+  /// **'Discards all crop and drawing changes from this session.'**
   String get resetImageConfirmMessage;
 
   /// Dialog title when placing a text annotation on the image
@@ -11545,7 +11545,7 @@ abstract class AppLocalizations {
   /// Subtitle on the hidden volume switch informing that setup is in the following step
   ///
   /// In en, this message translates to:
-  /// **'Hidden volume parameters will be configured in the next step.'**
+  /// **'Hidden volume parameters are set in the next step.'**
   String get hiddenVolumeConfiguredInNextStepNotice;
 
   /// Informational banner on the hidden volume wizard step
@@ -11725,7 +11725,7 @@ abstract class AppLocalizations {
   /// Subtitle describing Level 2 panic purge
   ///
   /// In en, this message translates to:
-  /// **'Wipe dashboard vault list, reset master lock and app settings, and purge Keystore'**
+  /// **'Wipe vault list, reset master lock and settings, purge Keystore'**
   String get panicTierCredentialSubtitle;
 
   /// Label for Tier 3 panic purge
@@ -11803,7 +11803,7 @@ abstract class AppLocalizations {
   /// Subtitle when the boot trigger is active.
   ///
   /// In en, this message translates to:
-  /// **'Armed — {tier} will run automatically the next time this device boots, then disarm itself'**
+  /// **'Armed — {tier} runs on the next boot, then disarms'**
   String panicBootTriggerArmedSubtitle(Object tier);
 
   /// Subtitle when the boot trigger is disabled.
@@ -11857,7 +11857,7 @@ abstract class AppLocalizations {
   /// Switch subtitle for PanicKit responder
   ///
   /// In en, this message translates to:
-  /// **'Allow paired external panic apps (e.g. Ripple, Wasted) to trigger panic'**
+  /// **'Let paired panic apps (e.g. Ripple, Wasted) trigger panic'**
   String get panicKitEnableSubtitle;
 
   /// Switch title to enforce sender package and certificate signature verification
@@ -12269,7 +12269,7 @@ abstract class AppLocalizations {
   /// Option description: scroll long file names horizontally
   ///
   /// In en, this message translates to:
-  /// **'Keeps the full name, slowly scrolling it back and forth so all of it stays readable.'**
+  /// **'Scrolls the full name back and forth.'**
   String get longFileNameMarqueeDesc;
 
   /// Setting label to show 3-dot action buttons on items in list, grid and masonry views
@@ -12539,7 +12539,7 @@ abstract class AppLocalizations {
   /// Explains the keep-audio-playing setting: audio continues and is controlled from the notification
   ///
   /// In en, this message translates to:
-  /// **'Audio keeps playing in the background when you leave the player; use the notification to control it'**
+  /// **'Keep playing audio in the background; control it from the notification'**
   String get keepAudioPlayingSubtitle;
 
   /// Snackbar message when media controls are reset to defaults
@@ -12743,7 +12743,7 @@ abstract class AppLocalizations {
   /// Description for the swipe-to-dismiss gesture setting: down for a single item or horizontal playlist, sideways when the playlist scrolls vertically
   ///
   /// In en, this message translates to:
-  /// **'Close the viewer by swiping down. When a playlist scrolls vertically, swipe sideways instead'**
+  /// **'Swipe down to close the viewer. With a vertical playlist, swipe sideways.'**
   String get swipeToDismissSubtitle;
 
   /// Title for brightness swipe gesture setting
@@ -12887,7 +12887,7 @@ abstract class AppLocalizations {
   /// Hint shown when a sync rule came from another device and has no folder chosen on this device
   ///
   /// In en, this message translates to:
-  /// **'This rule was set up on another device. Choose the folder to use on this device.'**
+  /// **'This rule was set up on another device. Choose the folder to use here.'**
   String get autoSyncTargetNotSetHere;
 
   /// Label passed to the folder picker title ('Select {side} Folder') when choosing the sync target
@@ -13151,7 +13151,7 @@ abstract class AppLocalizations {
   /// Validation message: the chosen folder is inside the synced folder or contains it
   ///
   /// In en, this message translates to:
-  /// **'The folder to sync with can\'t be inside this folder or contain it.'**
+  /// **'The sync folder can\'t be inside this folder or contain it.'**
   String get autoSyncProblemOverlapsTarget;
 
   /// Validation message: another auto-sync rule already covers this folder or a folder above/inside it
@@ -13175,7 +13175,7 @@ abstract class AppLocalizations {
   /// Error shown when the saved auto-sync settings of a vault could not be read
   ///
   /// In en, this message translates to:
-  /// **'The saved auto-sync settings for this vault couldn\'t be read.'**
+  /// **'This vault\'s auto-sync settings couldn\'t be read.'**
   String get autoSyncConfigUnreadable;
 
   /// Dashboard banner shown while a sync is transferring files: the folder name and progress
@@ -13187,7 +13187,7 @@ abstract class AppLocalizations {
   /// Dashboard banner shown when the latest sync of some folder needs the user's attention
   ///
   /// In en, this message translates to:
-  /// **'Some folders couldn\'t be fully synced. Open a folder\'s Auto-sync settings for details.'**
+  /// **'Some folders didn\'t fully sync. See a folder\'s Auto-sync settings for details.'**
   String get autoSyncBannerAttention;
 
   /// Title of the background notification while folders are being synced (keep generic: no names)
@@ -13229,7 +13229,7 @@ abstract class AppLocalizations {
   /// Explains what the Quick Capture Quick Settings tile does and its no-unlock-prompt behavior
   ///
   /// In en, this message translates to:
-  /// **'Opens the camera straight from Quick Settings, with no PIN or pattern prompt. You still choose and unlock a vault before anything is saved.'**
+  /// **'Opens the camera straight from Quick Settings, with no PIN or pattern prompt. You still choose and unlock a vault before saving.'**
   String get quickCaptureTileToggleSubtitle;
 
   /// Button that requests pinning the Quick Capture shortcut to the home screen
@@ -13511,7 +13511,7 @@ abstract class AppLocalizations {
   /// Notice shown when an unencrypted plain disk image is selected in the unlock screen
   ///
   /// In en, this message translates to:
-  /// **'Unencrypted disk image detected. No password is required to mount this volume.'**
+  /// **'Unencrypted disk image — no password needed to mount it.'**
   String get plainDiskImageNotice;
 
   /// Error message shown when a selected external storage location cannot be accessed or is disconnected
@@ -13583,7 +13583,7 @@ abstract class AppLocalizations {
   /// Empty state message on the Authenticator screen
   ///
   /// In en, this message translates to:
-  /// **'Add a TOTP secret to a password item, or create a standalone Authenticator item, in any unlocked vault to see live codes here.'**
+  /// **'Add a TOTP secret to a password item, or create an Authenticator item, in any unlocked vault to see live codes here.'**
   String get authenticatorEmptyStateMessage;
 
   /// Shown on the Authenticator screen when no vault is currently unlocked
@@ -14195,7 +14195,7 @@ abstract class AppLocalizations {
   /// Dialog prompt asking to scan the next QR code in a multi-part export
   ///
   /// In en, this message translates to:
-  /// **'Google Authenticator split this export across multiple QR codes. Scan the next one now?'**
+  /// **'Google Authenticator split this export across several QR codes. Scan the next one?'**
   String get authenticatorMultiQrMessage;
 
   /// Confirmation button label to scan the next QR code in a multi-part export
@@ -14219,13 +14219,13 @@ abstract class AppLocalizations {
   /// Hint when a multi-account QR code was scanned in the single item edit screen
   ///
   /// In en, this message translates to:
-  /// **'Populated with first account ({title}). To import all accounts, scan in the Authenticator screen.'**
+  /// **'Filled with the first account ({title}). To import all, scan in the Authenticator screen.'**
   String authenticatorSingleAccountImportedHint(String title);
 
   /// Error message when attempting to advance HOTP in a read-only vault
   ///
   /// In en, this message translates to:
-  /// **'This vault is read-only, so the HOTP counter cannot be advanced.'**
+  /// **'Read-only vault — the HOTP counter can\'t advance.'**
   String get authenticatorHotpReadOnlyError;
 
   /// Error message when saving updated HOTP counter fails
@@ -14321,7 +14321,7 @@ abstract class AppLocalizations {
   /// Body message of confirmation dialog when reverting file
   ///
   /// In en, this message translates to:
-  /// **'Discard all unsaved edits and reload the file from the vault?'**
+  /// **'Discard unsaved edits and reload the file from the vault?'**
   String get textEditorRevertDialogMessage;
 
   /// Action button to confirm reverting file changes
@@ -14393,7 +14393,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message before deleting file or folder
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete \"{name}\"? This action cannot be undone.'**
+  /// **'Delete \"{name}\"? Can\'t be undone.'**
   String textEditorDeleteConfirmMessage(String name);
 
   /// Menu item that opens the video editor for a video file
@@ -14615,7 +14615,7 @@ abstract class AppLocalizations {
   /// Explanation in the export sheet of why cut points snap to keyframes
   ///
   /// In en, this message translates to:
-  /// **'Cuts are lossless, so nothing is re-encoded. Each clip starts at the nearest keyframe before your start point and ends at the next keyframe after your end point. The thin bars under the timeline show exactly what will be saved.'**
+  /// **'Cuts are lossless: nothing is re-encoded. Clips start at the keyframe before your start point and end at the keyframe after your end point. The bars under the timeline show what will be saved.'**
   String get videoEditorLosslessNote;
 
   /// Progress message shown while probing video and keyframes
@@ -14633,7 +14633,7 @@ abstract class AppLocalizations {
   /// Message of confirmation dialog when exiting with unsaved edits
   ///
   /// In en, this message translates to:
-  /// **'You have unsaved changes. Are you sure you want to discard them?'**
+  /// **'Unsaved changes. Discard them?'**
   String get videoEditorDiscardMessage;
 
   /// Button to confirm discarding unsaved edits
@@ -14675,7 +14675,7 @@ abstract class AppLocalizations {
   /// Warning shown in export sheet when the source video has subtitle tracks
   ///
   /// In en, this message translates to:
-  /// **'Note: Embedded subtitle tracks cannot be preserved in lossless export.'**
+  /// **'Embedded subtitle tracks can\'t be kept in a lossless export.'**
   String get videoEditorSubtitlesWarning;
 
   /// Button to remove / delete the selected segment
@@ -14897,7 +14897,7 @@ abstract class AppLocalizations {
   /// Persistent warning above the carrier list explaining why selected archives block composite vault creation and must be removed.
   ///
   /// In en, this message translates to:
-  /// **'Remove the archive from this selection to continue. Archives cannot be used as composite carriers because adding a vault can corrupt them.'**
+  /// **'Remove the archive to continue. Archives can\'t be composite carriers because adding a vault can corrupt them.'**
   String get compositeArchiveCarrierBlockingWarning;
 
   /// Short warning shown beside an archive in the composite carrier list.
@@ -14939,7 +14939,7 @@ abstract class AppLocalizations {
   /// Explains that double-tap plays or pauses and the zoom level chip resets the zoom.
   ///
   /// In en, this message translates to:
-  /// **'Double-tap the middle of the video or audio screen to play or pause instead of zooming. Tap the zoom level shown while zoomed to reset the view.'**
+  /// **'Double-tap the middle of the video or audio screen to play or pause instead of zooming. While zoomed, tap the zoom level to reset.'**
   String get doubleTapPlayPauseSubtitle;
 
   /// Setting label for double-tapping the left or right side of a video to skip backward or forward.
@@ -14951,7 +14951,7 @@ abstract class AppLocalizations {
   /// Explains that double-tapping the left or right side of a video skips backward or forward, and that repeated taps skip further.
   ///
   /// In en, this message translates to:
-  /// **'Double-tap the left or right side of a video to jump backward or forward. Keep tapping to skip further.'**
+  /// **'Double-tap the left or right side of a video to skip back or forward. Keep tapping to skip further.'**
   String get doubleTapSkipSubtitle;
 
   /// Label of the slider that sets how many seconds one double-tap skips.
@@ -14969,7 +14969,7 @@ abstract class AppLocalizations {
   /// Explains that playlist navigation and playback advance wrap to the beginning.
   ///
   /// In en, this message translates to:
-  /// **'Continue from the first item after the last when navigating or playing through the playlist.'**
+  /// **'Return to the first item after the last when playing or navigating the playlist.'**
   String get loopPlaylistSubtitle;
 
   /// Settings toggle for showing decrypted file names in the media notification and connected media controls
@@ -15215,7 +15215,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoSyncScheduleNotificationRequired.
   ///
   /// In en, this message translates to:
-  /// **'Allow notifications so Android can show “Syncing vault...” while the background sync runs.'**
+  /// **'Allow notifications so Android can show “Syncing vault...” during background sync.'**
   String get autoSyncScheduleNotificationRequired;
 
   /// No description provided for @autoSyncScheduleFailed.
@@ -15239,7 +15239,7 @@ abstract class AppLocalizations {
   /// Explains that the schedule uses local time and suggests how to test it soon.
   ///
   /// In en, this message translates to:
-  /// **'Device local time. For a quick test, choose a time a minute or two from now; Android may run it later.'**
+  /// **'Device local time. To test, pick a time a minute or two ahead; Android may run it later.'**
   String get autoSyncScheduledTimeSubtitle;
 
   /// No description provided for @autoSyncExactAlarmAccessTitle.
@@ -15263,7 +15263,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoSyncExactAlarmAccessUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Could not open Android alarm settings. Enable Alarms & reminders for Vault Explorer in system settings, then try again.'**
+  /// **'Couldn\'t open Android alarm settings. Enable Alarms & reminders for Vault Explorer manually, then retry.'**
   String get autoSyncExactAlarmAccessUnavailable;
 
   /// Title of the permission prompt shown when opening Local Storage without All files access
@@ -15287,7 +15287,7 @@ abstract class AppLocalizations {
   /// Prompt asking whether to hide Local Storage and other storage locations after permission is declined
   ///
   /// In en, this message translates to:
-  /// **'All files access was not granted. Hide Local Storage and added locations from the sidebar? You can show them again in Settings.'**
+  /// **'All files access wasn\'t granted. Hide Local Storage and added locations from the sidebar? You can show them again in Settings.'**
   String get hideStorageLocationsPrompt;
 
   /// Button label for hiding a storage location section from the sidebar
@@ -16985,7 +16985,7 @@ abstract class AppLocalizations {
   /// Explanation at the bottom of the audio editor's export sheet
   ///
   /// In en, this message translates to:
-  /// **'Cuts are lossless: the audio is copied, not re-encoded, so quality doesn\'t change. Cuts land on the nearest audio frame, a few milliseconds from where you set them. Tags and cover art aren\'t carried over.'**
+  /// **'Cuts are lossless: audio is copied, not re-encoded. Cuts land on the nearest audio frame, a few milliseconds off. Tags and cover art aren\'t carried over.'**
   String get audioEditorLosslessNote;
 
   /// Explains the 'Cut out' mode in the audio editor's segments sheet
@@ -16997,7 +16997,7 @@ abstract class AppLocalizations {
   /// Banner in the audio editor for a format this device can't decode (or encode), so it can be played but not exported. {format} is the file extension in capitals, e.g. WMA
   ///
   /// In en, this message translates to:
-  /// **'{format} files can\'t be edited on this device, so this file can be played here but not exported.'**
+  /// **'{format} files can\'t be edited on this device. You can play this file but not export it.'**
   String audioEditorUnsupportedFormat(String format);
 
   /// Tooltip of the button that jumps the audio editor playhead to the previous segment edge
@@ -17027,13 +17027,13 @@ abstract class AppLocalizations {
   /// Info banner in the audio editor for a format that can't be copied and will be re-encoded to AAC on export. {format} is the file extension in capitals, e.g. FLAC
   ///
   /// In en, this message translates to:
-  /// **'{format} audio can\'t be copied as it is, so it will be re-encoded to AAC (.m4a) when you export.'**
+  /// **'{format} audio can\'t be copied as is, so export re-encodes it to AAC (.m4a).'**
   String audioEditorReencodeBanner(String format);
 
   /// Explanation at the bottom of the audio editor's export sheet when the output is re-encoded rather than copied
   ///
   /// In en, this message translates to:
-  /// **'This format can\'t be copied, so the exported audio is re-encoded to AAC. Quality stays high, but it isn\'t bit-for-bit identical. Cuts land exactly where you set them. Tags and cover art aren\'t carried over.'**
+  /// **'This format can\'t be copied, so exported audio is re-encoded to AAC. Quality stays high but isn\'t bit-identical. Cuts land exactly where you set them. Tags and cover art aren\'t carried over.'**
   String get audioEditorReencodeNote;
 
   /// Label of the media viewer action that repeats a chosen section of a video or audio file
@@ -17405,7 +17405,7 @@ abstract class AppLocalizations {
   /// Body of the dialog confirming that an unsaved audio recording will be deleted
   ///
   /// In en, this message translates to:
-  /// **'This recording hasn\'t been saved and will be permanently deleted.'**
+  /// **'This unsaved recording will be permanently deleted.'**
   String get audioRecordingDiscardMessage;
 
   /// No description provided for @skinAreaDashboard.
@@ -17681,7 +17681,7 @@ abstract class AppLocalizations {
   /// Explanation at the bottom of the audio editor's export sheet when a lower bitrate is chosen and the audio will be re-encoded to AAC
   ///
   /// In en, this message translates to:
-  /// **'The audio is re-encoded to AAC at a lower bitrate, so the file is smaller but quality is reduced. Cuts land exactly where you set them. Tags and cover art aren\'t carried over.'**
+  /// **'Re-encodes to AAC at a lower bitrate: smaller file, lower quality. Cuts land exactly where you set them. Tags and cover art aren\'t carried over.'**
   String get audioEditorCompressNote;
 
   /// Title of the wizard step where the user moves a finger over a pad to add randomness to the new volume's keys
@@ -17693,7 +17693,7 @@ abstract class AppLocalizations {
   /// Explanation at the top of the randomness step: finger movement is mixed into the keys and salts in addition to (never instead of) the device's secure random generator
   ///
   /// In en, this message translates to:
-  /// **'Drag your finger around the pad in unpredictable, varied strokes. Your movements are stirred into the encryption keys and salts in addition to the device’s secure random generator, never instead of it.'**
+  /// **'Drag your finger around the pad in varied, unpredictable strokes. Your movements are mixed into the encryption keys and salts alongside the device\'s secure random generator, never replacing it.'**
   String get entropyIntro;
 
   /// Hint shown inside the empty touch pad of the randomness step
@@ -17723,7 +17723,7 @@ abstract class AppLocalizations {
   /// Status text of the randomness step after the user skipped it
   ///
   /// In en, this message translates to:
-  /// **'Skipped. Only the device’s secure random generator will be used. Draw on the pad to add randomness again.'**
+  /// **'Skipped. Only the device\'s secure random generator is used. Draw on the pad to add randomness again.'**
   String get entropySkippedStatus;
 
   /// Caption above the live hex display of the random pool in the randomness step
@@ -17783,7 +17783,7 @@ abstract class AppLocalizations {
   /// Intro under the Permissions header on the vault Automation screen
   ///
   /// In en, this message translates to:
-  /// **'These are Android permissions, so they apply to the whole app, not just this vault. Only the ones this vault\'s setup can use are listed, each with its current status.'**
+  /// **'These are Android permissions, so they apply to the whole app, not just this vault. Only those this vault\'s setup can use are listed, with their status.'**
   String get automationPermissionsIntro;
 
   /// Title of the red summary banner when a required permission is missing
@@ -17843,7 +17843,7 @@ abstract class AppLocalizations {
   /// Snackbar after the person refuses a permission prompt; the button then opens settings
   ///
   /// In en, this message translates to:
-  /// **'Permission not granted. If Android doesn\'t ask again, turn it on in the app\'s settings.'**
+  /// **'Permission not granted. If Android doesn\'t ask again, enable it in app settings.'**
   String get automationPermDeniedMessage;
 
   /// Snackbar when the app's system settings page could not be opened
@@ -17921,13 +17921,13 @@ abstract class AppLocalizations {
   /// Message of the red summary banner: how many required permissions are missing
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 required permission is missing. Some automation actions will fail until it\'s granted.} other{{count} required permissions are missing. Some automation actions will fail until they\'re granted.}}'**
+  /// **'{count, plural, =1{1 required permission missing. Some automation actions fail until it\'s granted.} other{{count} required permissions missing. Some automation actions fail until they\'re granted.}}'**
   String automationPermSetupNeededMessage(int count);
 
   /// Message of the amber summary banner: how many recommended settings are still off
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recommended setting is still off. Automation works, but may be less reliable.} other{{count} recommended settings are still off. Automation works, but may be less reliable.}}'**
+  /// **'{count, plural, =1{1 recommended setting is off. Automation works but may be less reliable.} other{{count} recommended settings are off. Automation works but may be less reliable.}}'**
   String automationPermAlmostReadyMessage(int count);
 
   /// Toggle label: reset list zoom and grid/masonry column count to their defaults when the layout mode changes
@@ -17939,7 +17939,7 @@ abstract class AppLocalizations {
   /// Toggle description: reset list zoom and grid/masonry column count to their defaults when the layout mode changes
   ///
   /// In en, this message translates to:
-  /// **'Return the list zoom and grid/masonry column count to their defaults whenever you switch layouts'**
+  /// **'Reset list zoom and grid/masonry columns to their defaults when you switch layouts'**
   String get resetSizeOnLayoutChangeDesc;
 
   /// Explanation under the Use global default switch in a vault's thumbnail settings
@@ -17963,7 +17963,7 @@ abstract class AppLocalizations {
   /// Confirmation shown before resetting the thumbnail settings of vaults that have their own; count is how many
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 vault has its own thumbnail settings. Make it follow the default instead?} other{{count} vaults have their own thumbnail settings. Make them follow the default instead?}}'**
+  /// **'{count, plural, =1{1 vault has its own thumbnail settings. Make it follow the default?} other{{count} vaults have their own thumbnail settings. Make them follow the default?}}'**
   String resetVaultThumbnailsConfirmMessage(num count);
 
   /// Snackbar shown after resetting vault thumbnail settings; count is how many vaults changed
@@ -18701,7 +18701,7 @@ abstract class AppLocalizations {
   /// Error shown when a segmented video recording runs out of vault space.
   ///
   /// In en, this message translates to:
-  /// **'Not enough free space in the vault. Recording stopped; the part that could not be saved is kept for review.'**
+  /// **'Not enough vault space. Recording stopped; the part that couldn\'t be saved is kept for review.'**
   String get cameraSegmentSpaceMessage;
 
   /// Title of the dialog shown when leaving the audio recorder during a segmented recording.
@@ -18713,7 +18713,7 @@ abstract class AppLocalizations {
   /// Body of the dialog shown when leaving the audio recorder during a segmented recording.
   ///
   /// In en, this message translates to:
-  /// **'The parts recorded so far are already saved in the vault. Stop now and save the rest?'**
+  /// **'Parts recorded so far are already saved in the vault. Stop now and save the rest?'**
   String get audioSegmentedStopMessage;
 
   /// Confirm button that stops a segmented audio recording and saves its last part.
@@ -18731,7 +18731,7 @@ abstract class AppLocalizations {
   /// Body of the dialog shown when parts of a segmented audio recording could not be saved to the vault.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 recorded part could not be saved.} other{{count} recorded parts could not be saved.}} Free up space and try again, or discard them.'**
+  /// **'{count, plural, =1{1 recorded part couldn\'t be saved.} other{{count} recorded parts couldn\'t be saved.}} Free up space and retry, or discard them.'**
   String audioUnsavedPartsMessage(int count);
 
   /// Button that retries saving recorded parts that could not be written to the vault.
@@ -18947,7 +18947,7 @@ abstract class AppLocalizations {
   /// Explanation shown when biometric unlock is chosen without any other credential set
   ///
   /// In en, this message translates to:
-  /// **'Biometric unlock needs a password, PIN, or pattern to fall back on. Choose one to set up as well.'**
+  /// **'Biometric unlock needs a password, PIN or pattern as a fallback. Set one up too.'**
   String get masterLockBackupMessage;
 
   /// Name of the password credential in the master lock settings
@@ -19931,7 +19931,7 @@ abstract class AppLocalizations {
   /// Error message when the Vault Sync folder explorer cannot list a folder
   ///
   /// In en, this message translates to:
-  /// **'One of the two storages couldn\'t be listed. Try again, and make sure both are still unlocked and connected.'**
+  /// **'One of the two storages couldn\'t be listed. Make sure both are unlocked and connected, then retry.'**
   String get vaultSyncExplorerLoadFailedMessage;
 
   /// Vault Sync filter chip: show every difference
@@ -20021,13 +20021,13 @@ abstract class AppLocalizations {
   /// Extra paragraph in the Vault Sync confirmation dialog when the sync deletes items
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item will be permanently deleted. This can\'t be undone.} other{{count} items will be permanently deleted. This can\'t be undone.}}'**
+  /// **'{count, plural, =1{Permanently delete 1 item? Can\'t be undone.} other{Permanently delete {count} items? Can\'t be undone.}}'**
   String vaultSyncConfirmDeletionsMessage(num count);
 
   /// Banner in Vault Sync shown after a delete that the comparison cannot account for
   ///
   /// In en, this message translates to:
-  /// **'Results may be out of date after deleting. Compare again to refresh the counts.'**
+  /// **'Results may be out of date after deleting. Compare again to refresh.'**
   String get vaultSyncResultsStaleMessage;
 
   /// App bar title in Vault Sync selection mode
@@ -20087,7 +20087,7 @@ abstract class AppLocalizations {
   /// Body of the Vault Sync delete confirmation dialog. {where} is one or two storage names
   ///
   /// In en, this message translates to:
-  /// **'These items will be permanently deleted from {where}, including everything inside any folder. This can\'t be undone.'**
+  /// **'Permanently deletes these items from {where}, including folder contents. Can\'t be undone.'**
   String vaultSyncDeleteConfirmMessage(String where);
 
   /// Snackbar after a successful delete in Vault Sync
@@ -20393,7 +20393,7 @@ abstract class AppLocalizations {
   /// Subtitle of the switch that keeps the category index inside vaults
   ///
   /// In en, this message translates to:
-  /// **'Saved encrypted inside each vault, in its configuration folder, when you open a category, so its files appear instantly next time. Nothing is saved on your phone.'**
+  /// **'Saved encrypted in each vault\'s configuration folder when you open a category, so files appear instantly next time. Nothing is saved on your phone.'**
   String get categoryIndexInVaultsSubtitle;
 
   /// Settings action that removes the category index from the unlocked vaults
@@ -20453,7 +20453,7 @@ abstract class AppLocalizations {
   /// Explains that shortcut entries open relative targets within the vault and reject absolute or broken targets
   ///
   /// In en, this message translates to:
-  /// **'Shortcuts open their targets when tapped. Relative targets stay inside this vault; absolute or broken targets cannot be opened.'**
+  /// **'Shortcuts open their targets when tapped. Relative targets stay inside this vault; absolute or broken ones can\'t be opened.'**
   String get vaultListingSymbolicLinksNote;
 
   /// Heading for vault entries that could not be listed in the current folder
@@ -20525,7 +20525,7 @@ abstract class AppLocalizations {
   /// Explains the gallery folder picker: subfolders are included and choosing none scans the whole storage
   ///
   /// In en, this message translates to:
-  /// **'Choose which folders the gallery scans. Subfolders are included. With none chosen, the whole storage is scanned.'**
+  /// **'Choose which folders the gallery scans (subfolders included). With none chosen, the whole storage is scanned.'**
   String get galleryFoldersHint;
 
   /// Header of the gallery filter sheet when filters are applied: how many items are left out of the total
@@ -20837,7 +20837,7 @@ abstract class AppLocalizations {
   /// Warning row for a Cryptomator vault whose vault.cryptomator is missing (usually not synced yet); the user must wait and must not upgrade
   ///
   /// In en, this message translates to:
-  /// **'vault.cryptomator is missing. If another app syncs this vault, wait for it to finish, then try again. Do not upgrade.'**
+  /// **'vault.cryptomator is missing. If another app syncs this vault, wait for it to finish, then retry. Don\'t upgrade.'**
   String get cryptomatorConfigMissingWarning;
 
   /// Generic error when the Cryptomator format upgrade fails without a more specific message
@@ -20867,7 +20867,7 @@ abstract class AppLocalizations {
   /// Helper text under the symbolic link target field: relative targets are resolved within the vault; absolute targets are not followed
   ///
   /// In en, this message translates to:
-  /// **'Stored exactly as written. Relative targets are resolved inside this vault when opened; absolute targets are not followed.'**
+  /// **'Stored as written. Relative targets resolve inside this vault when opened; absolute targets aren\'t followed.'**
   String get symbolicLinkTargetHelper;
 
   /// Error under the symbolic link target field when it exceeds the 32,767-byte limit
@@ -20897,7 +20897,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation dialog for deleting a symbolic link; says only the link is removed, not what it points to
   ///
   /// In en, this message translates to:
-  /// **'Delete the link \"{name}\"? Only the link is removed; what it points to is not touched.'**
+  /// **'Delete the link \"{name}\"? Only the link is removed, not what it points to.'**
   String deleteSymbolicLinkMessage(String name);
 
   /// Title of the dialog for renaming a symbolic link
@@ -20945,7 +20945,7 @@ abstract class AppLocalizations {
   /// Helper text under the symbolic link target field for native LUKS/VeraCrypt filesystems
   ///
   /// In en, this message translates to:
-  /// **'Use a relative path inside this container. The target may be missing; renaming or deleting the link does not change the target.'**
+  /// **'Use a relative path inside this container. The target may be missing; renaming or deleting the link doesn\'t change it.'**
   String get symbolicLinkTargetHelperRelative;
 
   /// Error under the symbolic link target field when a native target is absolute or escapes the container root
@@ -20987,7 +20987,7 @@ abstract class AppLocalizations {
   /// Note explaining which file formats support metadata changes
   ///
   /// In en, this message translates to:
-  /// **'Tags, dates and removal are written into JPEG, PNG and WebP images, and dates into HEIC photos. Other files only get a new modified date.'**
+  /// **'Tags, dates and removal are written into JPEG, PNG and WebP images, and dates into HEIC. Other files only get a new modified date.'**
   String get metadataFormatsNote;
 
   /// Message shown when metadata cannot be changed because the vault is read-only
@@ -21161,13 +21161,13 @@ abstract class AppLocalizations {
   /// Description for the option to include folders marked with a .nomedia file
   ///
   /// In en, this message translates to:
-  /// **'Include folders marked with a .nomedia file, which gallery apps normally skip'**
+  /// **'Include folders marked with .nomedia, which gallery apps normally skip'**
   String get showNoMediaFoldersDesc;
 
   /// Notice shown when an image with protected metadata is edited: only a still-image copy can be saved; the original file and embedded content are protected.
   ///
   /// In en, this message translates to:
-  /// **'The edited copy will be a still image. The original file, its EXIF metadata, and any embedded video remain unchanged.'**
+  /// **'The edited copy is a still image. The original file, its EXIF metadata and any embedded video are unchanged.'**
   String get motionPhotoCopyNote;
 
   /// Label for the independent storage location of the gallery metadata index.
@@ -21275,7 +21275,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryMetadataClearConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'This deletes saved photo details. The index will be rebuilt as you browse the gallery.'**
+  /// **'Deletes saved photo details. The index is rebuilt as you browse.'**
   String get galleryMetadataClearConfirmMessage;
 
   /// No description provided for @galleryMetadataIndexClearedMessage.
@@ -21299,7 +21299,7 @@ abstract class AppLocalizations {
   /// No description provided for @musicIndexClearConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'This deletes saved track details. Music Mode will rebuild the index the next time it opens.'**
+  /// **'Deletes saved track details. Music Mode rebuilds the index next time it opens.'**
   String get musicIndexClearConfirmMessage;
 
   /// No description provided for @musicIndexClearedMessage.
@@ -21317,7 +21317,7 @@ abstract class AppLocalizations {
   /// No description provided for @appIndexClearedUnlockMessage.
   ///
   /// In en, this message translates to:
-  /// **'App-storage copy cleared. Open the vault with write access to clear any index copy inside it.'**
+  /// **'App-storage copy cleared. Open the vault with write access to clear its in-vault index copy.'**
   String get appIndexClearedUnlockMessage;
 
   /// No description provided for @savedIndexClearFailedMessage.
@@ -21335,7 +21335,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearLocalStorageThumbnailCacheMessage.
   ///
   /// In en, this message translates to:
-  /// **'This will delete cached thumbnails for Local Storage. They will be regenerated the next time you browse media.'**
+  /// **'Deletes cached thumbnails for Local Storage. They\'re regenerated as you browse media.'**
   String get clearLocalStorageThumbnailCacheMessage;
 
   /// Format name identified while probing the selected container.
@@ -21491,7 +21491,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation dialog for resetting file manager settings
   ///
   /// In en, this message translates to:
-  /// **'This puts every option on this screen back to its default, including tabs, layout, toolbar, grid, thumbnail, viewer and skin settings. Your files, bookmarks and per-folder choices are not changed.'**
+  /// **'Resets every option on this screen to its default, including tabs, layout, toolbar, grid, thumbnail, viewer and skin settings. Files, bookmarks and per-folder choices are unchanged.'**
   String get resetFileManagerSettingsMessage;
 
   /// Desktop: text over the file browser while files are dragged in from the operating system's file manager and held over it
@@ -21581,7 +21581,7 @@ abstract class AppLocalizations {
   /// Note shown when creating a vault in app storage: only this app can see it, and it is deleted with the app or its data
   ///
   /// In en, this message translates to:
-  /// **'Kept inside the app\'s private storage, where only this app can reach it. It is deleted if you uninstall the app or clear its data, so keep a backup of anything important.'**
+  /// **'Kept in the app\'s private storage, where only this app can reach it. Uninstalling the app or clearing its data deletes it, so back up anything important.'**
   String get appStorageCreateNote;
 
   /// Text field label for the name of a new vault kept in app storage
@@ -21635,7 +21635,7 @@ abstract class AppLocalizations {
   /// Body of the confirmation dialog for moving a vault into app storage; explains the copy is verified first
   ///
   /// In en, this message translates to:
-  /// **'The vault is copied into the app\'s private storage and checked byte for byte before anything else happens. Your saved password and settings move with it.'**
+  /// **'The vault is copied into the app\'s private storage and verified byte for byte first. Your saved password and settings move with it.'**
   String get relocateToAppStorageBody;
 
   /// Title of the confirmation dialog for moving a vault out of app storage
@@ -21647,13 +21647,13 @@ abstract class AppLocalizations {
   /// Body of the confirmation dialog for moving a vault out of app storage; explains the user picks the destination
   ///
   /// In en, this message translates to:
-  /// **'You will choose where to save the vault. It is copied there and checked byte for byte before anything else happens. Your saved password and settings move with it.'**
+  /// **'You choose where to save the vault. It\'s copied there and verified byte for byte first. Your saved password and settings move with it.'**
   String get relocateFromAppStorageBody;
 
   /// Warning that vaults in app storage are deleted by uninstalling, clearing app data, or the emergency wipe
   ///
   /// In en, this message translates to:
-  /// **'Vaults in app storage are deleted if you uninstall the app, clear its data, or run the emergency wipe. Keep a backup of anything important.'**
+  /// **'Vaults in app storage are deleted if you uninstall the app, clear its data or run the emergency wipe. Back up anything important.'**
   String get appStorageRiskNote;
 
   /// Checkbox label: delete the original vault once the copy has been verified
@@ -21701,13 +21701,13 @@ abstract class AppLocalizations {
   /// Note after a move: biometric unlock could not be carried over and the password is needed again
   ///
   /// In en, this message translates to:
-  /// **'Biometric unlock could not be carried over. Unlock this vault with its password and set up biometrics again.'**
+  /// **'Biometric unlock couldn\'t be carried over. Unlock with the password and set up biometrics again.'**
   String get relocateNoteBiometricsDropped;
 
   /// Note after a move: automation access was reset and must be turned on again
   ///
   /// In en, this message translates to:
-  /// **'Automation access for this vault was reset. Turn it on again in the vault\'s automation settings.'**
+  /// **'Automation access was reset for this vault. Turn it on again in its automation settings.'**
   String get relocateNoteAutomationReset;
 
   /// Note after a move: the original could not be deleted and is still at its old location
@@ -21743,13 +21743,13 @@ abstract class AppLocalizations {
   /// Error: the copy did not match the original and was discarded
   ///
   /// In en, this message translates to:
-  /// **'The copy did not match the original, so it was discarded. Nothing was changed.'**
+  /// **'The copy didn\'t match the original and was discarded. Nothing changed.'**
   String get relocateErrorVerifyFailed;
 
   /// Error: the copy was made but the app could not switch to it, so it was removed
   ///
   /// In en, this message translates to:
-  /// **'The copy was made but the app could not switch to it, so it was removed. Nothing was changed.'**
+  /// **'The copy was made but the app couldn\'t switch to it, so it was removed. Nothing changed.'**
   String get relocateErrorSwitchFailed;
 
   /// Generic error for a failed vault move; details is the technical reason and may be empty
@@ -21767,7 +21767,7 @@ abstract class AppLocalizations {
   /// Body of the dialog confirming deletion of a vault stored in app storage; name is the vault's name
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" is stored inside the app, so removing it deletes it permanently. There is no other copy unless you made a backup.'**
+  /// **'\"{name}\" is stored inside the app, so removing it deletes it permanently. No other copy exists unless you made a backup.'**
   String deleteAppStorageVaultBody(String name);
 
   /// Dialog button: move the vault out of app storage instead of deleting it
@@ -21791,7 +21791,7 @@ abstract class AppLocalizations {
   /// Explains the 'Modified from date taken' option: only the modified date changes, files without a date taken are skipped, file contents are untouched
   ///
   /// In en, this message translates to:
-  /// **'Sets each file\'s modified date to the date taken stored inside it. Files without a date taken are skipped. The files themselves are not changed.'**
+  /// **'Sets each file\'s modified date to its date taken. Files without one are skipped. The files themselves aren\'t changed.'**
   String get dateToModifiedNote;
 
   /// Tooltip of the Vaults page button and label of the setting that picks how vaults are laid out
@@ -21875,7 +21875,7 @@ abstract class AppLocalizations {
   /// Description of the specific storage option of the new tab setting
   ///
   /// In en, this message translates to:
-  /// **'Always opens the location chosen below. If it can\'t be opened, you are asked instead.'**
+  /// **'Always opens the location chosen below. If it can\'t be opened, you\'re asked instead.'**
   String get newTabBehaviorSpecificStorageDesc;
 
   /// Label of the picker that chooses the storage new tabs open
@@ -21929,7 +21929,7 @@ abstract class AppLocalizations {
   /// Desktop note under the drive list when at least one disk cannot be opened by this app
   ///
   /// In en, this message translates to:
-  /// **'Some drives are listed but cannot be opened. Reading a disk directly needs root or the \"disk\" group on Linux, or running VaultExplorer as administrator on Windows.'**
+  /// **'Some drives are listed but can\'t be opened. Reading a disk directly needs root or the \"disk\" group on Linux, or administrator rights on Windows.'**
   String get drivesNeedAccessNote;
 
   /// Tag on a drive in the desktop drive list: a file system on it is mounted by the operating system
@@ -22078,7 +22078,7 @@ abstract class AppLocalizations {
   /// Helper text in the Home customization sheet
   ///
   /// In en, this message translates to:
-  /// **'Choose which sections to show on the Home page and drag to reorder them.'**
+  /// **'Pick which sections appear on Home and drag to reorder them.'**
   String get homeArrangeHint;
 
   /// Subtitle for the Customize Home entry in Appearance settings
@@ -22102,7 +22102,7 @@ abstract class AppLocalizations {
   /// Message shown on the Home page when all sections are hidden
   ///
   /// In en, this message translates to:
-  /// **'All Home sections are hidden. Customize Home from here or by long-pressing Home in the side menu.'**
+  /// **'All sections are hidden. Customize Home here or long-press Home in the side menu.'**
   String get homeAllSectionsHiddenMessage;
 
   /// Message shown when only the Bookmarks section is enabled on Home and there are no bookmarks

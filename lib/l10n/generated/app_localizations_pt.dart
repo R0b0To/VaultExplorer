@@ -223,22 +223,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String validationReservedNavName(String name, String noun) {
-    return '\"$name\" é um nome de navegação reservado e não pode ser usado como nome de $noun.';
+    return '\"$name\" é reservado e não pode ser usado como nome de $noun.';
   }
 
   @override
   String validationIllegalChar(String char, int position, String fsLabel) {
-    return '\"$char\" na posição $position não é permitido em um nome em $fsLabel.';
+    return '\"$char\" na posição $position não é permitido em $fsLabel.';
   }
 
   @override
   String validationControlChar(int position, String code, String fsLabel) {
-    return 'A posição $position contém um caractere de controle não imprimível (código $code), o que não é permitido em $fsLabel.';
+    return 'Posição $position: caractere de controle (código $code) não é permitido em $fsLabel.';
   }
 
   @override
   String validationReservedDeviceName(String name, String fsLabel) {
-    return '\"$name\" é um nome de dispositivo reservado em $fsLabel (corresponde a CON, PRN, AUX, NUL, COM0–9 ou LPT0–9) e não pode ser usado, com ou sem extensão de arquivo.';
+    return '\"$name\" é um nome de dispositivo reservado em $fsLabel (CON, PRN, AUX, NUL, COM0–9, LPT0–9), com ou sem extensão.';
   }
 
   @override
@@ -305,11 +305,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteFoldersWarning =>
-      'Estes itens serão excluídos permanentemente, incluindo todo o conteúdo de quaisquer pastas selecionadas.';
+      'Estes itens e todo o conteúdo das pastas serão excluídos permanentemente.';
 
   @override
   String get deleteFilesWarning =>
-      'Estes itens serão apagados permanentemente do seu volume criptografado.';
+      'Estes itens serão excluídos permanentemente do volume.';
 
   @override
   String get delete => 'Excluir';
@@ -403,11 +403,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hiddenVolumeErrorCredentialsRequired =>
-      'É necessária uma senha oculta ou arquivo-chave ao criar um volume oculto';
+      'Um volume oculto precisa de senha ou arquivo-chave próprios.';
 
   @override
   String get hiddenVolumeErrorCredentialsMustDiffer =>
-      'As credenciais do volume oculto (senha, PIM e arquivos-chave) não podem ser idênticas às credenciais do volume externo.';
+      'As credenciais do volume oculto (senha, PIM, arquivos-chave) não podem ser iguais às do volume externo.';
 
   @override
   String get vaultItemTypePassword => 'Senha';
@@ -3729,7 +3729,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get reportIssueSheetSubtitle =>
-      'Escolha a opção que melhor corresponde ao seu problema — isso abrirá um formulário pré-preenchido no GitHub';
+      'Escolha a opção mais próxima — abre um formulário do GitHub preenchido';
 
   @override
   String get reportIssueBugTitle => 'Relatório de Bug';
@@ -3795,7 +3795,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPointNoNetworkBody =>
-      'O VaultExplorer não solicita a permissão android.permission.INTERNET no Android. Ele não pode se comunicar por nenhuma rede.';
+      'O VaultExplorer não solicita a permissão android.permission.INTERNET, então não pode usar nenhuma rede.';
 
   @override
   String get privacyPointNoDiskLeaksTitle => 'Descriptografado na memória';
@@ -3825,7 +3825,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPointPosixBody =>
-      'Arquivos dentro de cofres de pasta são lidos e gravados diretamente sempre que possível, contornando a camada SAF mais lenta do Android para pastas grandes.';
+      'Os arquivos dos cofres de pasta são lidos e gravados diretamente quando possível, sem passar pela camada SAF, mais lenta, do Android.';
 
   @override
   String get privacyPointScreenClipboardTitle =>
@@ -3848,7 +3848,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyPointExternalLinksBody =>
-      'Tocar em links transfere a solicitação para o seu aplicativo de navegador padrão, que a processa.';
+      'Os links abrem no navegador padrão.';
 
   @override
   String get truncatedListingWarning =>
@@ -3993,7 +3993,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get libraryEmptyMessage =>
-      'Este cofre não possui arquivos de áudio ou eles estão em pastas que não puderam ser lidas.';
+      'Nenhum arquivo de áudio neste cofre, ou as pastas deles não puderam ser lidas.';
 
   @override
   String get libraryNoResults => 'Nenhum resultado corresponde à sua pesquisa';
@@ -4188,7 +4188,7 @@ class AppLocalizationsPt extends AppLocalizations {
       other: '$count faixas',
       one: '1 faixa',
     );
-    return 'Reproduzindo $_temp0 de $source. O restante desta lista está em outros locais.';
+    return 'Reproduzindo $_temp0 de $source. As demais estão em outros locais.';
   }
 
   @override
@@ -4887,7 +4887,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
-      'Verificar um cofre inteiro requer um manifesto carregado de dentro de um cofre.';
+      'Verificar um cofre inteiro exige um manifesto de dentro de um cofre.';
 
   @override
   String get duplicateFinderTargetLabel => 'Cofre de Destino';
@@ -4922,7 +4922,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get duplicateFinderNoDuplicatesMessage =>
-      'Todos os arquivos do(s) cofre(s) verificado(s) contêm conteúdo de bytes exclusivo.';
+      'Nenhum duplicado — todos os arquivos verificados são únicos.';
 
   @override
   String get duplicateFinderSelectRedundant => 'Selecionar Redundantes';
@@ -4949,7 +4949,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get toolNotImplementedYetMessage =>
-      'Esta ferramenta ainda não está conectada ao mecanismo nativo — verifique novamente em uma atualização futura.';
+      'Ainda não disponível — chegará em uma atualização futura.';
 
   @override
   String get splitJoinModeSplit => 'Dividir';
@@ -5176,7 +5176,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String storageAnalyzerScanTruncatedNotice(String count) {
-    return 'A verificação parou antecipadamente após $count arquivos — os resultados podem estar incompletos.';
+    return 'A verificação parou após $count arquivos — os resultados podem estar incompletos.';
   }
 
   @override
@@ -5251,7 +5251,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storageAnalyzerPartialNotice =>
-      'Algumas pastas não puderam ser totalmente lidas, portanto os totais podem ser inferiores aos reais.';
+      'Algumas pastas não puderam ser lidas por completo, então os totais podem estar abaixo do real.';
 
   @override
   String get storageAnalyzerStaleNotice =>
@@ -5881,7 +5881,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultSyncTypeMismatchTooltip =>
-      'Um arquivo de um lado e uma pasta do outro — resolva manualmente no navegador de arquivos';
+      'Arquivo de um lado, pasta do outro — resolva no navegador de arquivos';
 
   @override
   String get vaultSyncChangeActionTooltip => 'Alterar ação de sincronização';
@@ -5912,11 +5912,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultSyncOverlapWarning =>
-      'As duas pastas não podem ser a mesma nem estar aninhadas uma dentro da outra.';
+      'As pastas não podem ser iguais nem estar aninhadas.';
 
   @override
   String vaultSyncPlaintextWarning(Object targets) {
-    return 'Arquivos copiados de um cofre para $targets serão armazenados sem criptografia.';
+    return 'Arquivos copiados de um cofre para $targets são armazenados sem criptografia.';
   }
 
   @override
@@ -5940,14 +5940,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultSyncNoStoragesMessage =>
-      'Adicione uma pasta ou um provedor de documentos com o botão + ou monte um cofre.';
+      'Adicione uma pasta ou provedor com +, ou monte um cofre.';
 
   @override
   String get vaultSyncReadOnlyBadge => 'Somente leitura';
 
   @override
   String get vaultSyncReadOnlyTooltip =>
-      'Este cofre está montado somente leitura — os arquivos não podem ser copiados para ele';
+      'Cofre somente leitura — não é possível copiar arquivos para ele';
 
   @override
   String get vaultSyncSyncingButton => 'Sincronizando…';
@@ -5980,7 +5980,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rememberPerFolderLayoutDesc =>
-      'Salvar o layout de visualização (lista, grade, mosaico) e a ordem de classificação de cada pasta separadamente';
+      'Salva o layout (lista, grade, mosaico) e a ordenação por pasta';
 
   @override
   String get defaultFolderLayoutLabel => 'Layout padrão da pasta';
@@ -6139,7 +6139,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get automationTierFullSubtitle =>
-      'A automação também pode sincronizar pastas configuradas e importar ou exportar arquivos enquanto este cofre estiver desbloqueado';
+      'A automação também pode sincronizar pastas e importar ou exportar arquivos enquanto este cofre estiver desbloqueado';
 
   @override
   String get automationTutorialLinkLabel =>
@@ -6349,7 +6349,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get resetImageConfirmMessage =>
-      'Isso descarta todos os cortes e desenhos feitos nesta sessão.';
+      'Descarta todas as alterações de corte e desenho desta sessão.';
 
   @override
   String get addTextAnnotationTitle => 'Adicionar texto';
@@ -7040,7 +7040,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hiddenVolumeConfiguredInNextStepNotice =>
-      'Os parâmetros do volume oculto serão configurados na próxima etapa.';
+      'Os parâmetros do volume oculto são definidos na próxima etapa.';
 
   @override
   String get hiddenVolumeExplanationBanner =>
@@ -7166,7 +7166,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get panicTierCredentialSubtitle =>
-      'Limpa a lista de cofres, redefine bloqueio mestre e configurações do app, e limpa o Keystore';
+      'Apaga a lista de cofres, redefine o bloqueio mestre e as configurações e limpa o Keystore';
 
   @override
   String get panicTierNuclearLabel => 'Nível 3: Limpeza Total (Nuclear)';
@@ -7211,7 +7211,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String panicBootTriggerArmedSubtitle(Object tier) {
-    return 'Armado — $tier será executado automaticamente na próxima vez que o dispositivo iniciar, depois desarma-se';
+    return 'Armado — $tier é executado na próxima inicialização e depois é desarmado';
   }
 
   @override
@@ -7245,7 +7245,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get panicKitEnableSubtitle =>
-      'Permite que aplicativos externos pareados (ex.: Ripple, Wasted) disparem o pânico';
+      'Permite que apps de pânico pareados (ex.: Ripple, Wasted) acionem o pânico';
 
   @override
   String get panicKitEnforcePairingTitle => 'Exigir Pareamento de Apps';
@@ -7506,7 +7506,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get longFileNameMarqueeDesc =>
-      'Rola o nome completo lentamente para frente e para trás.';
+      'Rola o nome completo de um lado para o outro.';
 
   @override
   String get showItemActionsMenuLabel => 'Mostrar menu de 3 pontos nos itens';
@@ -7658,7 +7658,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get keepAudioPlayingSubtitle =>
-      'O áudio continua em segundo plano ao sair do reprodutor, com controlo pela notificação';
+      'Continua tocando o áudio em segundo plano; controle pela notificação';
 
   @override
   String get mediaControlsResetSuccess =>
@@ -7784,7 +7784,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get swipeToDismissSubtitle =>
-      'Deslize para baixo para fechar o visualizador. Se a playlist rolar na vertical, deslize para o lado';
+      'Deslize para baixo para fechar o visualizador. Com playlist vertical, deslize para o lado.';
 
   @override
   String get edgeSwipeBrightnessTitle => 'Gesto de deslize para brilho';
@@ -7862,7 +7862,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncTargetNotSetHere =>
-      'Esta regra foi configurada em outro dispositivo. Escolha a pasta a usar neste dispositivo.';
+      'Esta regra foi configurada em outro dispositivo. Escolha a pasta a usar aqui.';
 
   @override
   String get autoSyncPickerSideLabel => 'Destino de sincronização';
@@ -8019,7 +8019,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncProblemOverlapsTarget =>
-      'A pasta de sincronização não pode estar dentro desta pasta nem contê-la.';
+      'A pasta de sincronização não pode ficar dentro desta pasta nem conter esta pasta.';
 
   @override
   String get autoSyncProblemOverlapsOtherRule =>
@@ -8035,7 +8035,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncConfigUnreadable =>
-      'Não foi possível ler as configurações de sincronização automática salvas para este cofre.';
+      'Não foi possível ler as configurações de sincronização automática deste cofre.';
 
   @override
   String autoSyncBannerRunning(String target, int done, int total) {
@@ -8044,7 +8044,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncBannerAttention =>
-      'Algumas pastas não puderam ser totalmente sincronizadas. Abra as configurações de sincronização automática de uma pasta para ver os detalhes.';
+      'Algumas pastas não foram totalmente sincronizadas. Veja os detalhes nas configurações de sincronização automática da pasta.';
 
   @override
   String get autoSyncNotificationTitle => 'Sincronizando pastas';
@@ -8069,7 +8069,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get quickCaptureTileToggleSubtitle =>
-      'Abre a câmera diretamente das Configurações Rápidas, sem solicitar PIN ou padrão. Você ainda escolhe e desbloqueia um cofre antes de salvar qualquer coisa.';
+      'Abre a câmera direto das Configurações rápidas, sem pedir PIN ou padrão. Você ainda escolhe e desbloqueia um cofre antes de salvar.';
 
   @override
   String get quickCaptureAddShortcutTitle => 'Adicionar à Tela Inicial';
@@ -8275,7 +8275,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get plainDiskImageNotice =>
-      'Imagem de disco não criptografada detectada. Nenhuma senha é necessária para montar este volume.';
+      'Imagem de disco sem criptografia — não é preciso senha para montá-la.';
 
   @override
   String storageLocationUnavailable(String name) {
@@ -8316,7 +8316,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authenticatorEmptyStateMessage =>
-      'Adicione um segredo TOTP a um item de senha ou crie um item Autenticador independente em qualquer cofre desbloqueado para ver os códigos em tempo real aqui.';
+      'Adicione um segredo TOTP a um item de senha, ou crie um item Autenticador, em qualquer cofre desbloqueado para ver os códigos em tempo real aqui.';
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
@@ -8649,7 +8649,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authenticatorMultiQrMessage =>
-      'O Google Authenticator dividiu esta exportação em vários códigos QR. Digitalizar o próximo agora?';
+      'O Google Authenticator dividiu esta exportação em vários códigos QR. Escanear o próximo?';
 
   @override
   String get authenticatorScanNextQr => 'Digitalizar próximo';
@@ -8665,12 +8665,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Preenchido com a primeira conta ($title). Para importar todas as contas, digitalize na tela do Autenticador.';
+    return 'Preenchido com a primeira conta ($title). Para importar todas, escaneie na tela Autenticador.';
   }
 
   @override
   String get authenticatorHotpReadOnlyError =>
-      'Este cofre é somente leitura, portanto o contador HOTP não pode ser avançado.';
+      'Cofre somente leitura — o contador HOTP não pode avançar.';
 
   @override
   String get authenticatorHotpSaveError =>
@@ -8725,7 +8725,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get textEditorRevertDialogMessage =>
-      'Descartar todas as edições não salvas e recarregar o arquivo do cofre?';
+      'Descartar as edições não salvas e recarregar o arquivo do cofre?';
 
   @override
   String get revertButton => 'Reverter';
@@ -8764,7 +8764,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String textEditorDeleteConfirmMessage(String name) {
-    return 'Tem certeza de que deseja excluir \"$name\"? Esta ação não pode ser desfeita.';
+    return 'Excluir \"$name\"? Não pode ser desfeito.';
   }
 
   @override
@@ -8911,7 +8911,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get videoEditorLosslessNote =>
-      'Os cortes são sem perdas, portanto nada é recodificado. Cada clipe começa no quadro-chave mais próximo antes do seu ponto inicial e termina no próximo quadro-chave após o seu ponto final. As barras finas sob a linha do tempo mostram exatamente o que será salvo.';
+      'Os cortes são sem perdas: nada é recodificado. Cada clipe começa no quadro-chave anterior ao ponto inicial e termina no quadro-chave após o ponto final. As barras sob a linha do tempo mostram o que será salvo.';
 
   @override
   String get videoEditorAnalyzing => 'Analisando vídeo…';
@@ -8921,7 +8921,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get videoEditorDiscardMessage =>
-      'Você tem alterações não salvas. Tem certeza de que deseja descartá-las?';
+      'Alterações não salvas. Descartá-las?';
 
   @override
   String get videoEditorDiscardAction => 'Descartar';
@@ -8944,7 +8944,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get videoEditorSubtitlesWarning =>
-      'Nota: faixas de legendas incorporadas não podem ser preservadas na exportação sem perdas.';
+      'Faixas de legenda incorporadas não podem ser mantidas em uma exportação sem perdas.';
 
   @override
   String get videoEditorRemoveSection => 'Remover seção';
@@ -9057,7 +9057,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get compositeArchiveCarrierBlockingWarning =>
-      'Remova o arquivo compactado desta seleção para continuar. Arquivos compactados não podem ser usados como portadores de um cofre composto, pois adicionar um cofre pode danificá-los.';
+      'Remova o arquivo compactado para continuar. Arquivos compactados não podem ser portadores compostos, pois adicionar um cofre pode corrompê-los.';
 
   @override
   String get compositeArchiveCarrierRowWarning =>
@@ -9083,7 +9083,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get doubleTapPlayPauseSubtitle =>
-      'Toque duas vezes no centro da tela de vídeo ou áudio para reproduzir ou pausar em vez de dar zoom. Toque no nível de zoom exibido durante o zoom para redefinir a visualização.';
+      'Toque duas vezes no centro da tela de vídeo ou áudio para reproduzir ou pausar em vez de aplicar zoom. Com zoom, toque no nível de zoom para redefinir.';
 
   @override
   String get doubleTapSkipTitle => 'Toque duplo para pular';
@@ -9100,7 +9100,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get loopPlaylistSubtitle =>
-      'Volte ao primeiro item após o último ao navegar ou reproduzir a lista.';
+      'Volta ao primeiro item depois do último ao reproduzir ou navegar pela playlist.';
 
   @override
   String get showFileNamesInMediaNotificationTitle =>
@@ -9241,7 +9241,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncScheduleNotificationRequired =>
-      'Permita notificações para que o Android mostre «A sincronizar cofre...» durante a sincronização em segundo plano.';
+      'Permita notificações para que o Android mostre “Syncing vault...” durante a sincronização em segundo plano.';
 
   @override
   String get autoSyncScheduleFailed =>
@@ -9255,7 +9255,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncScheduledTimeSubtitle =>
-      'Hora local do dispositivo. Para um teste rápido, escolha um horário daqui a um ou dois minutos; o Android pode executá-lo mais tarde.';
+      'Hora local do dispositivo. Para testar, escolha um horário um ou dois minutos à frente; o Android pode executá-la mais tarde.';
 
   @override
   String get autoSyncExactAlarmAccessTitle =>
@@ -9270,7 +9270,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoSyncExactAlarmAccessUnavailable =>
-      'Não foi possível abrir as configurações de alarmes do Android. Ative “Alarmes e lembretes” para o Vault Explorer nas configurações do sistema e tente novamente.';
+      'Não foi possível abrir as configurações de alarme do Android. Ative “Alarmes e lembretes” para o Vault Explorer manualmente e tente novamente.';
 
   @override
   String get localStoragePermissionTitle =>
@@ -9284,7 +9284,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hideStorageLocationsPrompt =>
-      'O acesso a todos os arquivos não foi concedido. Quer ocultar o armazenamento local e os locais adicionados da barra lateral? Pode voltar a mostrá-los nas Definições.';
+      'O acesso a todos os arquivos não foi concedido. Ocultar o Armazenamento local e os locais adicionados da barra lateral? Você pode mostrá-los de novo em Configurações.';
 
   @override
   String get hide => 'Ocultar';
@@ -10270,7 +10270,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get audioEditorLosslessNote =>
-      'Os cortes são sem perda: o áudio é copiado, não recodificado, então a qualidade não muda. Os cortes caem no quadro de áudio mais próximo, a poucos milissegundos de onde você os definiu. Tags e capa não são mantidas.';
+      'Os cortes são sem perdas: o áudio é copiado, não recodificado. Os cortes caem no quadro de áudio mais próximo, a poucos milissegundos do ponto definido. Tags e capa não são mantidas.';
 
   @override
   String get audioEditorCutOutModeDescription =>
@@ -10278,7 +10278,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String audioEditorUnsupportedFormat(String format) {
-    return 'Arquivos $format não podem ser editados neste dispositivo, então este arquivo pode ser reproduzido aqui, mas não exportado.';
+    return 'Arquivos $format não podem ser editados neste dispositivo. Você pode reproduzir este arquivo, mas não exportá-lo.';
   }
 
   @override
@@ -10295,12 +10295,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String audioEditorReencodeBanner(String format) {
-    return 'O áudio $format não pode ser copiado como está, então será recodificado para AAC (.m4a) ao exportar.';
+    return 'O áudio $format não pode ser copiado como está, então a exportação o recodifica para AAC (.m4a).';
   }
 
   @override
   String get audioEditorReencodeNote =>
-      'Este formato não pode ser copiado como está, então o áudio exportado é recodificado para AAC. A qualidade continua alta, mas não é idêntica bit a bit. Os cortes caem exatamente onde você os definiu. Tags e capa não são mantidas.';
+      'Este formato não pode ser copiado, então o áudio exportado é recodificado para AAC. A qualidade continua alta, mas não é idêntica bit a bit. Os cortes caem exatamente onde você os define. Tags e capa não são mantidas.';
 
   @override
   String get mediaViewerActionAbLoop => 'Repetição A-B';
@@ -10505,7 +10505,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get audioRecordingDiscardMessage =>
-      'Esta gravação não foi salva e será excluída permanentemente.';
+      'Esta gravação não salva será excluída permanentemente.';
 
   @override
   String get skinAreaDashboard => 'Painel';
@@ -10661,14 +10661,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get audioEditorCompressNote =>
-      'O áudio é recodificado para AAC com uma taxa de bits menor, então o arquivo fica menor, mas a qualidade diminui. Os cortes caem exatamente onde você os definiu. Tags e capa não são mantidas.';
+      'Recodifica para AAC com bitrate menor: arquivo menor, qualidade reduzida. Os cortes caem exatamente onde você os define. Tags e capa não são mantidas.';
 
   @override
   String get entropyStepTitle => 'Adicionar Aleatoriedade';
 
   @override
   String get entropyIntro =>
-      'Deslize o dedo pela área com movimentos variados e imprevisíveis. Seus movimentos são misturados às chaves de criptografia e aos salts, além do gerador aleatório seguro do dispositivo, nunca no lugar dele.';
+      'Arraste o dedo pelo pad com traços variados e imprevisíveis. Seus movimentos são misturados às chaves de criptografia e aos salts junto com o gerador aleatório seguro do dispositivo, sem nunca substituí-lo.';
 
   @override
   String get entropyPadHint => 'Desenhe aqui com o dedo';
@@ -10688,7 +10688,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get entropySkippedStatus =>
-      'Ignorado. Somente o gerador aleatório seguro do dispositivo será usado. Desenhe na área para adicionar aleatoriedade novamente.';
+      'Ignorado. Apenas o gerador aleatório seguro do dispositivo é usado. Desenhe no pad para adicionar aleatoriedade novamente.';
 
   @override
   String get entropyPoolLabel => 'Pool Aleatório';
@@ -10722,7 +10722,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get automationPermissionsIntro =>
-      'Estas são permissões do Android, portanto, aplicam-se a todo o aplicativo, não apenas a este cofre. Apenas as permissões que a configuração deste cofre pode usar são listadas, cada uma com seu status atual.';
+      'São permissões do Android, então valem para o app inteiro, não só para este cofre. Apenas as que a configuração deste cofre pode usar são listadas, com o status de cada uma.';
 
   @override
   String get automationPermSetupNeededTitle => 'Configuração necessária';
@@ -10754,7 +10754,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get automationPermDeniedMessage =>
-      'Permissão não concedida. Se o Android não perguntar novamente, ative-a nas configurações do aplicativo.';
+      'Permissão não concedida. Se o Android não perguntar de novo, ative nas configurações do app.';
 
   @override
   String get automationPermSettingsOpenFailedMessage =>
@@ -10805,9 +10805,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Faltam $count permissões obrigatórias. Algumas ações de automação falharão até que sejam concedidas.',
+          'Faltam $count permissões necessárias. Algumas ações de automação falham até que sejam concedidas.',
       one:
-          'Falta 1 permissão obrigatória. Algumas ações de automação falharão até que ela seja concedida.',
+          'Falta 1 permissão necessária. Algumas ações de automação falham até que seja concedida.',
     );
     return '$_temp0';
   }
@@ -10818,9 +10818,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count configurações recomendadas ainda estão desativadas. A automação funciona, mas pode ser menos estável.',
+          '$count configurações recomendadas estão desativadas. A automação funciona, mas pode ser menos confiável.',
       one:
-          '1 configuração recomendada ainda está desativada. A automação funciona, mas pode ser menos estável.',
+          '1 configuração recomendada está desativada. A automação funciona, mas pode ser menos confiável.',
     );
     return '$_temp0';
   }
@@ -10831,7 +10831,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get resetSizeOnLayoutChangeDesc =>
-      'Restaurar o zoom da lista e o número de colunas da grade e do mosaico para os valores padrão ao alternar o layout';
+      'Redefine o zoom da lista e as colunas de grade/mosaico para o padrão ao trocar de layout';
 
   @override
   String get thumbnailUseGlobalDefaultDesc =>
@@ -10851,9 +10851,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count cofres têm configurações de miniaturas próprias. Fazê-los seguir o padrão?',
+          '$count cofres têm configurações de miniatura próprias. Fazê-los seguir o padrão?',
       one:
-          '1 cofre tem configurações de miniaturas próprias. Fazê-lo seguir o padrão?',
+          '1 cofre tem configurações de miniatura próprias. Fazê-lo seguir o padrão?',
     );
     return '$_temp0';
   }
@@ -11279,14 +11279,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cameraSegmentSpaceMessage =>
-      'Espaço livre insuficiente no cofre. Gravação interrompida; a parte que não pôde ser salva foi mantida para revisão.';
+      'Espaço insuficiente no cofre. A gravação foi interrompida; a parte que não pôde ser salva é mantida para revisão.';
 
   @override
   String get audioSegmentedStopTitle => 'Parar gravação?';
 
   @override
   String get audioSegmentedStopMessage =>
-      'As partes gravadas até o momento já estão salvas no cofre. Parar agora e salvar o restante?';
+      'As partes gravadas até agora já estão salvas no cofre. Parar agora e salvar o restante?';
 
   @override
   String get audioSegmentedStopAction => 'Parar e salvar';
@@ -11299,8 +11299,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Não foi possível salvar $count partes gravadas.',
-      one: 'Não foi possível salvar 1 parte gravada.',
+      other: '$count partes gravadas não puderam ser salvas.',
+      one: '1 parte gravada não pôde ser salva.',
     );
     return '$_temp0 Libere espaço e tente novamente, ou descarte-as.';
   }
@@ -11418,7 +11418,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get masterLockBackupMessage =>
-      'O desbloqueio biométrico precisa de uma senha, PIN ou padrão como alternativa. Escolha um para configurar também.';
+      'O desbloqueio biométrico precisa de uma senha, PIN ou padrão como alternativa. Configure um também.';
 
   @override
   String get masterCredentialPassword => 'Senha';
@@ -11965,7 +11965,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultSyncExplorerLoadFailedMessage =>
-      'Não foi possível listar um dos dois armazenamentos. Tente novamente e verifique se ambos continuam desbloqueados e conectados.';
+      'Um dos dois armazenamentos não pôde ser listado. Verifique se ambos estão desbloqueados e conectados e tente novamente.';
 
   @override
   String get vaultSyncFilterAll => 'Todos';
@@ -12023,16 +12023,15 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count itens serão excluídos permanentemente. Isso não pode ser desfeito.',
-      one: '1 item será excluído permanentemente. Isso não pode ser desfeito.',
+      other: 'Excluir $count itens permanentemente? Não pode ser desfeito.',
+      one: 'Excluir 1 item permanentemente? Não pode ser desfeito.',
     );
     return '$_temp0';
   }
 
   @override
   String get vaultSyncResultsStaleMessage =>
-      'Os resultados podem estar desatualizados após a exclusão. Compare novamente para atualizar as contagens.';
+      'Os resultados podem estar desatualizados após excluir. Compare novamente para atualizar.';
 
   @override
   String vaultSyncSelectedCount(num count) {
@@ -12071,7 +12070,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String vaultSyncDeleteConfirmMessage(String where) {
-    return 'Estes itens serão excluídos permanentemente de $where, incluindo todo o conteúdo das pastas. Isso não pode ser desfeito.';
+    return 'Exclui permanentemente estes itens de $where, incluindo o conteúdo das pastas. Não pode ser desfeito.';
   }
 
   @override
@@ -12284,7 +12283,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get categoryIndexInVaultsSubtitle =>
-      'Salvo criptografado dentro de cada cofre, em sua pasta de configuração, ao abrir uma categoria, para que seus arquivos apareçam instantaneamente da próxima vez. Nada é salvo no seu telefone.';
+      'Salvo criptografado na pasta de configuração de cada cofre ao abrir uma categoria, para que os arquivos apareçam na hora da próxima vez. Nada é salvo no celular.';
 
   @override
   String get categoryIndexClear => 'Limpar índices de categoria';
@@ -12327,7 +12326,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultListingSymbolicLinksNote =>
-      'Toque um atalho para abrir o destino. Destinos relativos permanecem dentro deste cofre; destinos absolutos ou inválidos não podem ser abertos.';
+      'Atalhos abrem o destino ao serem tocados. Destinos relativos ficam dentro deste cofre; destinos absolutos ou quebrados não podem ser abertos.';
 
   @override
   String get vaultListingHiddenEntriesTitle => 'Entradas não exibidas';
@@ -12365,7 +12364,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get galleryFoldersHint =>
-      'Escolha as pastas que a galeria analisa. As subpastas estão incluídas. Sem nenhuma escolhida, todo o armazenamento é analisado.';
+      'Escolha quais pastas a galeria verifica (subpastas incluídas). Sem nenhuma escolhida, todo o armazenamento é verificado.';
 
   @override
   String galleryFilterShownOfTotal(int shown, int total) {
@@ -12540,7 +12539,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cryptomatorConfigMissingWarning =>
-      'vault.cryptomator está ausente. Se outro aplicativo sincroniza este cofre, aguarde o término e tente novamente. Não atualize.';
+      'vault.cryptomator está ausente. Se outro app sincroniza este cofre, aguarde o término e tente novamente. Não faça upgrade.';
 
   @override
   String get cryptomatorUpgradeFailedMessage =>
@@ -12557,7 +12556,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get symbolicLinkTargetHelper =>
-      'O destino é salvo exatamente como digitado. Ao abrir, destinos relativos são resolvidos dentro deste cofre; destinos absolutos não são seguidos.';
+      'Armazenado como escrito. Destinos relativos são resolvidos dentro deste cofre ao abrir; destinos absolutos não são seguidos.';
 
   @override
   String get symbolicLinkTargetTooLong =>
@@ -12576,7 +12575,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String deleteSymbolicLinkMessage(String name) {
-    return 'Excluir o link \"$name\"? Apenas o link é removido; o que ele aponta não é alterado.';
+    return 'Excluir o link \"$name\"? Apenas o link é removido, não o destino dele.';
   }
 
   @override
@@ -12603,7 +12602,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get symbolicLinkTargetHelperRelative =>
-      'Use um caminho relativo dentro deste contêiner. O destino pode não existir; renomear ou excluir o link não altera o destino.';
+      'Use um caminho relativo dentro deste contêiner. O destino pode não existir; renomear ou excluir o link não o altera.';
 
   @override
   String get symbolicLinkTargetOutsideVault =>
@@ -12627,7 +12626,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get metadataFormatsNote =>
-      'Etiquetas, datas e remoção são gravadas em imagens JPEG, PNG e WebP. Os outros arquivos só recebem uma nova data de modificação.';
+      'Tags, datas e remoções são gravadas em imagens JPEG, PNG e WebP, e as datas em HEIC. Outros arquivos recebem apenas uma nova data de modificação.';
 
   @override
   String get metadataReadOnlyMessage => 'Este cofre é somente leitura';
@@ -12734,11 +12733,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get showNoMediaFoldersDesc =>
-      'Incluir pastas com um arquivo .nomedia, que os apps de galeria normalmente ignoram';
+      'Inclui pastas marcadas com .nomedia, que os apps de galeria normalmente ignoram';
 
   @override
   String get motionPhotoCopyNote =>
-      'A cópia editada será uma imagem estática. O arquivo original, os dados EXIF e qualquer vídeo incorporado permanecerão intactos.';
+      'A cópia editada é uma imagem estática. O arquivo original, seus metadados EXIF e qualquer vídeo incorporado não mudam.';
 
   @override
   String get galleryMetadataIndexStorageLabel =>
@@ -12801,7 +12800,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get galleryMetadataClearConfirmMessage =>
-      'This deletes saved photo details. The index will be rebuilt as you browse the gallery.';
+      'Exclui os detalhes de fotos salvos. O índice é recriado enquanto você navega.';
 
   @override
   String get galleryMetadataIndexClearedMessage =>
@@ -12815,7 +12814,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get musicIndexClearConfirmMessage =>
-      'This deletes saved track details. Music Mode will rebuild the index the next time it opens.';
+      'Exclui os detalhes de faixas salvos. O Modo de música recria o índice na próxima vez que for aberto.';
 
   @override
   String get musicIndexClearedMessage => 'Music index cleared.';
@@ -12825,7 +12824,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appIndexClearedUnlockMessage =>
-      'App-storage copy cleared. Open the vault with write access to clear any index copy inside it.';
+      'Cópia no armazenamento do app apagada. Abra o cofre com acesso de gravação para apagar a cópia do índice dentro dele.';
 
   @override
   String get savedIndexClearFailedMessage =>
@@ -12837,7 +12836,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clearLocalStorageThumbnailCacheMessage =>
-      'This will delete cached thumbnails for Local Storage. They will be regenerated the next time you browse media.';
+      'Exclui as miniaturas em cache do Armazenamento local. Elas são recriadas ao navegar pelas mídias.';
 
   @override
   String vcToolsDetectedFormat(String format) {
@@ -12935,7 +12934,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get resetFileManagerSettingsMessage =>
-      'Isso devolve todas as opções desta tela ao valor padrão, incluindo as configurações de abas, layout, barra de ferramentas, grade, miniaturas, visualizador e aparência. Seus arquivos, favoritos e escolhas por pasta não são alterados.';
+      'Redefine todas as opções desta tela para o padrão, incluindo abas, layout, barra de ferramentas, grade, miniaturas, visualizador e tema. Arquivos, favoritos e escolhas por pasta não mudam.';
 
   @override
   String get dropImportOverlayLabel => 'Solte para importar para esta pasta';
@@ -12994,7 +12993,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appStorageCreateNote =>
-      'Fica no armazenamento privado do app, que só ele consegue acessar. É excluído se você desinstalar o app ou limpar os dados dele, então mantenha um backup do que for importante.';
+      'Fica no armazenamento privado do app, que só ele acessa. Desinstalar o app ou limpar seus dados o exclui, então faça backup de tudo que for importante.';
 
   @override
   String get vaultNameLabel => 'Nome do cofre';
@@ -13025,18 +13024,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get relocateToAppStorageBody =>
-      'O cofre é copiado para o armazenamento privado do app e verificado byte a byte antes de qualquer outra coisa. Sua senha salva e suas configurações vão junto.';
+      'O cofre é copiado para o armazenamento privado do app e verificado byte a byte primeiro. Sua senha salva e as configurações vão junto.';
 
   @override
   String get relocateFromAppStorageTitle => 'Tirar do armazenamento do app?';
 
   @override
   String get relocateFromAppStorageBody =>
-      'Você escolherá onde salvar o cofre. Ele é copiado para lá e verificado byte a byte antes de qualquer outra coisa. Sua senha salva e suas configurações vão junto.';
+      'Você escolhe onde salvar o cofre. Ele é copiado para lá e verificado byte a byte primeiro. Sua senha salva e as configurações vão junto.';
 
   @override
   String get appStorageRiskNote =>
-      'Os cofres no armazenamento do app são excluídos se você desinstalar o app, limpar os dados dele ou executar a limpeza de emergência. Mantenha um backup do que for importante.';
+      'Cofres no armazenamento do app são excluídos se você desinstalar o app, limpar seus dados ou executar a limpeza de emergência. Faça backup de tudo que for importante.';
 
   @override
   String get relocateDeleteOriginal =>
@@ -13064,11 +13063,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get relocateNoteBiometricsDropped =>
-      'Não foi possível manter o desbloqueio biométrico. Desbloqueie este cofre com a senha e configure a biometria novamente.';
+      'Não foi possível transferir o desbloqueio biométrico. Desbloqueie com a senha e configure a biometria novamente.';
 
   @override
   String get relocateNoteAutomationReset =>
-      'O acesso de automação deste cofre foi redefinido. Ative-o novamente nas configurações de automação do cofre.';
+      'O acesso de automação deste cofre foi redefinido. Ative-o novamente nas configurações de automação dele.';
 
   @override
   String get relocateNoteOriginalLeftBehind =>
@@ -13091,11 +13090,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get relocateErrorVerifyFailed =>
-      'A cópia não correspondia ao original e foi descartada. Nada foi alterado.';
+      'A cópia não correspondia ao original e foi descartada. Nada mudou.';
 
   @override
   String get relocateErrorSwitchFailed =>
-      'A cópia foi feita, mas o app não conseguiu passar para ela, então ela foi removida. Nada foi alterado.';
+      'A cópia foi feita, mas o app não conseguiu passar a usá-la, então ela foi removida. Nada mudou.';
 
   @override
   String relocateErrorGeneric(String details) {
@@ -13107,7 +13106,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String deleteAppStorageVaultBody(String name) {
-    return '\"$name\" está armazenado dentro do app, então removê-lo o exclui permanentemente. Não há outra cópia, a menos que você tenha feito um backup.';
+    return '\"$name\" está armazenado dentro do app, então removê-lo o exclui permanentemente. Não existe outra cópia, a menos que você tenha feito um backup.';
   }
 
   @override
@@ -13121,7 +13120,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dateToModifiedNote =>
-      'Define a data de modificação de cada arquivo como a data da captura armazenada nele. Arquivos sem data da captura são ignorados. Os próprios arquivos não são alterados.';
+      'Define a data de modificação de cada arquivo como a data em que foi tirado. Arquivos sem essa data são ignorados. Os arquivos em si não são alterados.';
 
   @override
   String get dashboardLayoutLabel => 'Layout';
@@ -13166,7 +13165,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get newTabBehaviorSpecificStorageDesc =>
-      'Abre sempre o local escolhido abaixo. Se não for possível abri-lo, você será perguntado.';
+      'Sempre abre o local escolhido abaixo. Se não for possível abri-lo, você será perguntado.';
 
   @override
   String get newTabStorageLabel => 'Local das novas abas';
@@ -13198,7 +13197,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get drivesNeedAccessNote =>
-      'Some drives are listed but cannot be opened. Reading a disk directly needs root or the \"disk\" group on Linux, or running VaultExplorer as administrator on Windows.';
+      'Alguns drives aparecem na lista, mas não podem ser abertos. Ler um disco diretamente exige root ou o grupo \"disk\" no Linux, ou direitos de administrador no Windows.';
 
   @override
   String get driveInUseLabel => 'Mounted by the system';
@@ -13296,7 +13295,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get homeArrangeHint =>
-      'Escolha quais seções mostrar na página inicial e arraste para reordenar.';
+      'Escolha as seções do início e arraste para reordenar.';
 
   @override
   String get homeArrangeSettingsSubtitle =>
@@ -13310,7 +13309,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get homeAllSectionsHiddenMessage =>
-      'Todas as seções da página inicial estão ocultas. Personalize o início aqui ou pressionando e segurando Início no menu lateral.';
+      'Todas as seções estão ocultas. Personalize o início aqui ou mantenha Início pressionado no menu lateral.';
 
   @override
   String get homeBookmarksEmptyMessage => 'Nenhum favorito ainda';

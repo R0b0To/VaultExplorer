@@ -285,7 +285,7 @@
   "@validationEmptyName": {
     "description": "Validation error when a file/folder name field is empty"
   },
-  "validationReservedNavName": "\"{name}\" is a reserved navigation name and can't be used as a {noun} name.",
+  "validationReservedNavName": "\"{name}\" is reserved and can't be a {noun} name.",
   "@validationReservedNavName": {
     "description": "Validation error for names that are exactly \".\" or \"..\"",
     "placeholders": {
@@ -297,7 +297,7 @@
       }
     }
   },
-  "validationIllegalChar": "\"{char}\" at position {position} is not allowed in a name on {fsLabel}.",
+  "validationIllegalChar": "\"{char}\" at position {position} isn't allowed on {fsLabel}.",
   "@validationIllegalChar": {
     "description": "Validation error for a specific illegal character in a name",
     "placeholders": {
@@ -312,7 +312,7 @@
       }
     }
   },
-  "validationControlChar": "Position {position} contains a non-printable control character (code {code}), which is not allowed on {fsLabel}.",
+  "validationControlChar": "Position {position}: control character (code {code}) isn't allowed on {fsLabel}.",
   "@validationControlChar": {
     "description": "Validation error for a non-printable control character in a name",
     "placeholders": {
@@ -327,7 +327,7 @@
       }
     }
   },
-  "validationReservedDeviceName": "\"{name}\" is a reserved device name on {fsLabel} (matches CON, PRN, AUX, NUL, COM0–9, or LPT0–9) and can't be used, with or without a file extension.",
+  "validationReservedDeviceName": "\"{name}\" is a reserved device name on {fsLabel} (CON, PRN, AUX, NUL, COM0–9, LPT0–9), with or without an extension.",
   "@validationReservedDeviceName": {
     "description": "Validation error for Windows-family reserved device names",
     "placeholders": {
@@ -447,11 +447,11 @@
       }
     }
   },
-  "deleteFoldersWarning": "These items will be permanently deleted, including all contents of any selected folders.",
+  "deleteFoldersWarning": "These items and all folder contents will be permanently deleted.",
   "@deleteFoldersWarning": {
     "description": "Delete confirmation body when the selection includes at least one folder"
   },
-  "deleteFilesWarning": "These items will be permanently erased from your encrypted volume.",
+  "deleteFilesWarning": "These items will be permanently deleted from the volume.",
   "@deleteFilesWarning": {
     "description": "Delete confirmation body when the selection is files only"
   },
@@ -564,11 +564,11 @@
   "@hiddenVolumeErrorTooLargeForContainer": {
     "description": "Validation error when the hidden volume plus header reservation exceeds the outer container size"
   },
-  "hiddenVolumeErrorCredentialsRequired": "A hidden password or keyfile is required when creating a hidden volume",
+  "hiddenVolumeErrorCredentialsRequired": "A hidden volume needs its own password or keyfile.",
   "@hiddenVolumeErrorCredentialsRequired": {
     "description": "Validation error when neither a hidden password nor keyfiles were supplied"
   },
-  "hiddenVolumeErrorCredentialsMustDiffer": "Hidden volume credentials (password, PIM, and keyfiles) cannot be identical to the outer volume credentials.",
+  "hiddenVolumeErrorCredentialsMustDiffer": "Hidden volume credentials (password, PIM, keyfiles) can't match the outer volume's.",
   "@hiddenVolumeErrorCredentialsMustDiffer": {
     "description": "Validation error when the hidden volume credentials exactly match the outer volume credentials"
   },
@@ -4755,7 +4755,7 @@
   "@reportIssueSheetTitle": {
     "description": "Title of the bottom sheet shown when tapping Report an Issue on the about screen"
   },
-  "reportIssueSheetSubtitle": "Pick the option that best matches your issue — it opens a pre-filled GitHub form",
+  "reportIssueSheetSubtitle": "Pick the closest match — opens a pre-filled GitHub form",
   "@reportIssueSheetSubtitle": {
     "description": "Subtitle of the report-an-issue bottom sheet"
   },
@@ -4836,7 +4836,7 @@
   "@privacyPointNoNetworkTitle": {
     "description": "Privacy sheet point title: no network access"
   },
-  "privacyPointNoNetworkBody": "VaultExplorer does not request the android.permission.INTERNET permission on Android. It cannot communicate over any network.",
+  "privacyPointNoNetworkBody": "VaultExplorer doesn't request the android.permission.INTERNET permission, so it can't use any network.",
   "@privacyPointNoNetworkBody": {
     "description": "Privacy sheet point body: no network access"
   },
@@ -4868,7 +4868,7 @@
   "@privacyPointPosixTitle": {
     "description": "Privacy sheet point title: POSIX acceleration and storage access"
   },
-  "privacyPointPosixBody": "Files inside directory vaults are read and written directly when possible, bypassing Android's slower SAF layer for large folders.",
+  "privacyPointPosixBody": "Directory vault files are read and written directly when possible, bypassing Android's slower SAF layer.",
   "@privacyPointPosixBody": {
     "description": "Privacy sheet point body: POSIX acceleration and storage access"
   },
@@ -4892,7 +4892,7 @@
   "@privacyPointExternalLinksTitle": {
     "description": "Privacy sheet point title: external links open in browser"
   },
-  "privacyPointExternalLinksBody": "Tapping links hands off to your default browser app, which handles the request.",
+  "privacyPointExternalLinksBody": "Links open in your default browser.",
   "@privacyPointExternalLinksBody": {
     "description": "Privacy sheet point body: external links open in browser"
   },
@@ -5084,7 +5084,7 @@
   "@libraryEmptyTitle": {
     "description": "Music library empty state title when the vault has no audio files"
   },
-  "libraryEmptyMessage": "This vault has no audio files, or they are in folders that could not be read.",
+  "libraryEmptyMessage": "No audio files in this vault, or their folders couldn't be read.",
   "@libraryEmptyMessage": {
     "description": "Music library empty state message when the vault has no audio files"
   },
@@ -5301,7 +5301,7 @@
       }
     }
   },
-  "musicPlayPartialNote": "Playing {count, plural, =1{1 track} other{{count} tracks}} from {source}. The rest of this list is in other locations.",
+  "musicPlayPartialNote": "Playing {count, plural, =1{1 track} other{{count} tracks}} from {source}. The rest are in other locations.",
   "@musicPlayPartialNote": {
     "description": "Shown when a mixed list is played: only the tracks in one location can play together",
     "placeholders": {
@@ -6108,7 +6108,7 @@
   "@hashVerifierVaultVerifyButton": {
     "description": "Button that scans the loaded manifest's vault and verifies every file it finds against it"
   },
-  "hashVerifierVaultVerifyRequiresVaultManifestMessage": "Verifying an entire vault requires a manifest loaded from inside a vault.",
+  "hashVerifierVaultVerifyRequiresVaultManifestMessage": "Verifying a whole vault needs a manifest from inside a vault.",
   "@hashVerifierVaultVerifyRequiresVaultManifestMessage": {
     "description": "Warning shown on Vault > Verify Entire Vault when the loaded manifest is an external/on-device file rather than a vault file"
   },
@@ -6148,7 +6148,7 @@
   "@duplicateFinderNoDuplicatesTitle": {
     "description": "Title when no duplicate files are found"
   },
-  "duplicateFinderNoDuplicatesMessage": "All files in the scanned vault(s) contain unique byte contents.",
+  "duplicateFinderNoDuplicatesMessage": "No duplicates — all scanned files are unique.",
   "@duplicateFinderNoDuplicatesMessage": {
     "description": "Message when no duplicate files are found"
   },
@@ -6180,7 +6180,7 @@
   "@duplicateFinderSearchHint": {
     "description": "Search field hint text in Duplicate Finder"
   },
-  "toolNotImplementedYetMessage": "This tool isn't wired up to the native engine yet — check back in a future update.",
+  "toolNotImplementedYetMessage": "Not available yet — coming in a future update.",
   "@toolNotImplementedYetMessage": {
     "description": "Shown when a Tools-tab action calls into a ContainerToolService method that still throws UnimplementedError"
   },
@@ -6449,7 +6449,7 @@
   "@storageAnalyzerScanningMessage": {
     "description": "Shown while the recursive directory walk is in progress"
   },
-  "storageAnalyzerScanTruncatedNotice": "Scan stopped early after {count} files — results may be incomplete.",
+  "storageAnalyzerScanTruncatedNotice": "Scan stopped after {count} files — results may be incomplete.",
   "@storageAnalyzerScanTruncatedNotice": {
     "description": "Notice shown when the directory walk hit its entry cap",
     "placeholders": {
@@ -6550,7 +6550,7 @@
       }
     }
   },
-  "storageAnalyzerPartialNotice": "Some folders couldn't be fully read, so totals may be lower than the real figures.",
+  "storageAnalyzerPartialNotice": "Some folders couldn't be fully read, so totals may be too low.",
   "@storageAnalyzerPartialNotice": {
     "description": "Banner shown when some folders could not be listed completely during a scan"
   },
@@ -7375,7 +7375,7 @@
   "@vaultSyncStatusTypeMismatch": {
     "description": "Status badge for an entry that's a file on one side and a folder on the other"
   },
-  "vaultSyncTypeMismatchTooltip": "A file on one side and a folder on the other — resolve manually in the file browser",
+  "vaultSyncTypeMismatchTooltip": "File on one side, folder on the other — resolve in the file browser",
   "@vaultSyncTypeMismatchTooltip": {
     "description": "Tooltip explaining why a type-mismatch entry can't be synced automatically"
   },
@@ -7417,11 +7417,11 @@
       "side": {}
     }
   },
-  "vaultSyncOverlapWarning": "The two folders must not be the same or nested inside each other.",
+  "vaultSyncOverlapWarning": "The folders can't be the same or nested.",
   "@vaultSyncOverlapWarning": {
     "description": "Warning in Vault Sync when the two folders overlap"
   },
-  "vaultSyncPlaintextWarning": "Files copied out of a vault to {targets} will be stored unencrypted.",
+  "vaultSyncPlaintextWarning": "Files copied out of a vault to {targets} are stored unencrypted.",
   "@vaultSyncPlaintextWarning": {
     "description": "Extra line in the Vault Sync confirmation when files will flow from an encrypted vault to plain device storage or a document provider. {targets} is a comma-separated list of destination names",
     "placeholders": {
@@ -7448,7 +7448,7 @@
   "@vaultSyncNoStoragesTitle": {
     "description": "Empty-state title on the Vault Sync location picker when no vault, device storage or saved location is available"
   },
-  "vaultSyncNoStoragesMessage": "Add a folder or document provider with the + button, or mount a vault.",
+  "vaultSyncNoStoragesMessage": "Add a folder or provider with +, or mount a vault.",
   "@vaultSyncNoStoragesMessage": {
     "description": "Empty-state message on the Vault Sync location picker when no storage is available"
   },
@@ -7456,7 +7456,7 @@
   "@vaultSyncReadOnlyBadge": {
     "description": "Short badge shown next to a Vault Sync side that's mounted read-only"
   },
-  "vaultSyncReadOnlyTooltip": "This vault is mounted read-only — files can't be copied into it",
+  "vaultSyncReadOnlyTooltip": "Read-only vault — can't copy files into it",
   "@vaultSyncReadOnlyTooltip": {
     "description": "Tooltip explaining the read-only badge on a Vault Sync side"
   },
@@ -7493,7 +7493,7 @@
   "@rememberPerFolderLayoutLabel": {
     "description": "Toggle label for remembering layout mode and sort order per folder"
   },
-  "rememberPerFolderLayoutDesc": "Save each folder's view layout (list, grid, masonry) and sort order separately",
+  "rememberPerFolderLayoutDesc": "Save layout (list, grid, masonry) and sort order per folder",
   "@rememberPerFolderLayoutDesc": {
     "description": "Toggle description for remembering layout mode and sort order per folder"
   },
@@ -7685,7 +7685,7 @@
   "@automationTierFullLabel": {
     "description": "Automation tier picker option: unlock/lock plus file import-export and sync"
   },
-  "automationTierFullSubtitle": "Automation may also sync configured folders and import or export files while this vault is unlocked",
+  "automationTierFullSubtitle": "Automation can also sync folders and import or export files while this vault is unlocked",
   "@automationTierFullSubtitle": {
     "description": "Subtitle for the full automation tier option"
   },
@@ -7941,7 +7941,7 @@
   "@resetImageConfirmTitle": {
     "description": "Confirmation dialog title before discarding all image editor changes"
   },
-  "resetImageConfirmMessage": "This discards every crop and drawing change made in this session.",
+  "resetImageConfirmMessage": "Discards all crop and drawing changes from this session.",
   "@resetImageConfirmMessage": {
     "description": "Confirmation dialog message before discarding all image editor changes"
   },
@@ -8877,7 +8877,7 @@
   "@cryfsBlockSizeDefaultLabel": {
     "description": "Label for the default 32 KiB block size option in CryFS"
   },
-  "hiddenVolumeConfiguredInNextStepNotice": "Hidden volume parameters will be configured in the next step.",
+  "hiddenVolumeConfiguredInNextStepNotice": "Hidden volume parameters are set in the next step.",
   "@hiddenVolumeConfiguredInNextStepNotice": {
     "description": "Subtitle on the hidden volume switch informing that setup is in the following step"
   },
@@ -9019,7 +9019,7 @@
   "@panicTierCredentialLabel": {
     "description": "Label for Tier 2 panic purge"
   },
-  "panicTierCredentialSubtitle": "Wipe dashboard vault list, reset master lock and app settings, and purge Keystore",
+  "panicTierCredentialSubtitle": "Wipe vault list, reset master lock and settings, purge Keystore",
   "@panicTierCredentialSubtitle": {
     "description": "Subtitle describing Level 2 panic purge"
   },
@@ -9076,7 +9076,7 @@
   "@panicBootTriggerArmTitle": {
     "description": "Title for the toggle to enable the boot trigger."
   },
-  "panicBootTriggerArmedSubtitle": "Armed — {tier} will run automatically the next time this device boots, then disarm itself",
+  "panicBootTriggerArmedSubtitle": "Armed — {tier} runs on the next boot, then disarms",
   "@panicBootTriggerArmedSubtitle": {
     "description": "Subtitle when the boot trigger is active.",
     "placeholders": {
@@ -9122,7 +9122,7 @@
   "@panicKitEnableTitle": {
     "description": "Switch title to enable listening for external PanicKit triggers"
   },
-  "panicKitEnableSubtitle": "Allow paired external panic apps (e.g. Ripple, Wasted) to trigger panic",
+  "panicKitEnableSubtitle": "Let paired panic apps (e.g. Ripple, Wasted) trigger panic",
   "@panicKitEnableSubtitle": {
     "description": "Switch subtitle for PanicKit responder"
   },
@@ -9408,7 +9408,7 @@
   "@longFileNameMarqueeLabel": {
     "description": "Option label: scroll long file names horizontally"
   },
-  "longFileNameMarqueeDesc": "Keeps the full name, slowly scrolling it back and forth so all of it stays readable.",
+  "longFileNameMarqueeDesc": "Scrolls the full name back and forth.",
   "@longFileNameMarqueeDesc": {
     "description": "Option description: scroll long file names horizontally"
   },
@@ -9548,7 +9548,7 @@
   "mediaViewerActionLockControls": "Lock controls",
   "mediaViewerHoldToUnlock": "Hold to unlock",
   "keepAudioPlayingTitle": "Keep audio playing after closing",
-  "keepAudioPlayingSubtitle": "Audio keeps playing in the background when you leave the player; use the notification to control it",
+  "keepAudioPlayingSubtitle": "Keep playing audio in the background; control it from the notification",
   "@mediaPlayerControlsTitle": {
     "description": "Title for media player toolbar customization screen"
   },
@@ -9689,7 +9689,7 @@
   "@swipeToDismissTitle": {
     "description": "Title for the swipe-to-dismiss gesture setting in the media viewer"
   },
-  "swipeToDismissSubtitle": "Close the viewer by swiping down. When a playlist scrolls vertically, swipe sideways instead",
+  "swipeToDismissSubtitle": "Swipe down to close the viewer. With a vertical playlist, swipe sideways.",
   "@swipeToDismissSubtitle": {
     "description": "Description for the swipe-to-dismiss gesture setting: down for a single item or horizontal playlist, sideways when the playlist scrolls vertically"
   },
@@ -9785,7 +9785,7 @@
   "@autoSyncChooseFolder": {
     "description": "Placeholder on the target tile before a folder has been chosen"
   },
-  "autoSyncTargetNotSetHere": "This rule was set up on another device. Choose the folder to use on this device.",
+  "autoSyncTargetNotSetHere": "This rule was set up on another device. Choose the folder to use here.",
   "@autoSyncTargetNotSetHere": {
     "description": "Hint shown when a sync rule came from another device and has no folder chosen on this device"
   },
@@ -9982,7 +9982,7 @@
   "@autoSyncProblemNoTarget": {
     "description": "Validation message: no folder to sync with was chosen"
   },
-  "autoSyncProblemOverlapsTarget": "The folder to sync with can't be inside this folder or contain it.",
+  "autoSyncProblemOverlapsTarget": "The sync folder can't be inside this folder or contain it.",
   "@autoSyncProblemOverlapsTarget": {
     "description": "Validation message: the chosen folder is inside the synced folder or contains it"
   },
@@ -9998,7 +9998,7 @@
   "@autoSyncReadOnlyNotice": {
     "description": "Notice shown when the vault is read-only so auto-sync settings can't be saved"
   },
-  "autoSyncConfigUnreadable": "The saved auto-sync settings for this vault couldn't be read.",
+  "autoSyncConfigUnreadable": "This vault's auto-sync settings couldn't be read.",
   "@autoSyncConfigUnreadable": {
     "description": "Error shown when the saved auto-sync settings of a vault could not be read"
   },
@@ -10017,7 +10017,7 @@
       }
     }
   },
-  "autoSyncBannerAttention": "Some folders couldn't be fully synced. Open a folder's Auto-sync settings for details.",
+  "autoSyncBannerAttention": "Some folders didn't fully sync. See a folder's Auto-sync settings for details.",
   "@autoSyncBannerAttention": {
     "description": "Dashboard banner shown when the latest sync of some folder needs the user's attention"
   },
@@ -10053,7 +10053,7 @@
   "@quickCaptureTileToggleTitle": {
     "description": "Switch label to enable/disable the Quick Capture Quick Settings tile"
   },
-  "quickCaptureTileToggleSubtitle": "Opens the camera straight from Quick Settings, with no PIN or pattern prompt. You still choose and unlock a vault before anything is saved.",
+  "quickCaptureTileToggleSubtitle": "Opens the camera straight from Quick Settings, with no PIN or pattern prompt. You still choose and unlock a vault before saving.",
   "@quickCaptureTileToggleSubtitle": {
     "description": "Explains what the Quick Capture Quick Settings tile does and its no-unlock-prompt behavior"
   },
@@ -10289,7 +10289,7 @@
   "@createCompositeHintAction": {
     "description": "Action label to open the composite container wizard"
   },
-  "plainDiskImageNotice": "Unencrypted disk image detected. No password is required to mount this volume.",
+  "plainDiskImageNotice": "Unencrypted disk image — no password needed to mount it.",
   "@plainDiskImageNotice": {
     "description": "Notice shown when an unencrypted plain disk image is selected in the unlock screen"
   },
@@ -10342,7 +10342,7 @@
   "@authenticatorEmptyStateTitle": {
     "description": "Empty state title on the Authenticator screen when no TOTP-capable items exist"
   },
-  "authenticatorEmptyStateMessage": "Add a TOTP secret to a password item, or create a standalone Authenticator item, in any unlocked vault to see live codes here.",
+  "authenticatorEmptyStateMessage": "Add a TOTP secret to a password item, or create an Authenticator item, in any unlocked vault to see live codes here.",
   "@authenticatorEmptyStateMessage": {
     "description": "Empty state message on the Authenticator screen"
   },
@@ -10760,7 +10760,7 @@
   "@authenticatorMultiQrTitle": {
     "description": "Dialog title when Google Authenticator export is split across multiple QR codes"
   },
-  "authenticatorMultiQrMessage": "Google Authenticator split this export across multiple QR codes. Scan the next one now?",
+  "authenticatorMultiQrMessage": "Google Authenticator split this export across several QR codes. Scan the next one?",
   "@authenticatorMultiQrMessage": {
     "description": "Dialog prompt asking to scan the next QR code in a multi-part export"
   },
@@ -10781,7 +10781,7 @@
   "@passwordInterchangeOptionalPasswordHelper": {
     "description": "Helper text for the password field when importing an optionally encrypted backup"
   },
-  "authenticatorSingleAccountImportedHint": "Populated with first account ({title}). To import all accounts, scan in the Authenticator screen.",
+  "authenticatorSingleAccountImportedHint": "Filled with the first account ({title}). To import all, scan in the Authenticator screen.",
   "@authenticatorSingleAccountImportedHint": {
     "description": "Hint when a multi-account QR code was scanned in the single item edit screen",
     "placeholders": {
@@ -10790,7 +10790,7 @@
       }
     }
   },
-  "authenticatorHotpReadOnlyError": "This vault is read-only, so the HOTP counter cannot be advanced.",
+  "authenticatorHotpReadOnlyError": "Read-only vault — the HOTP counter can't advance.",
   "@authenticatorHotpReadOnlyError": {
     "description": "Error message when attempting to advance HOTP in a read-only vault"
   },
@@ -10862,7 +10862,7 @@
   "@textEditorRevertDialogTitle": {
     "description": "Title of confirmation dialog when reverting file to saved state"
   },
-  "textEditorRevertDialogMessage": "Discard all unsaved edits and reload the file from the vault?",
+  "textEditorRevertDialogMessage": "Discard unsaved edits and reload the file from the vault?",
   "@textEditorRevertDialogMessage": {
     "description": "Body message of confirmation dialog when reverting file"
   },
@@ -10915,7 +10915,7 @@
       }
     }
   },
-  "textEditorDeleteConfirmMessage": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+  "textEditorDeleteConfirmMessage": "Delete \"{name}\"? Can't be undone.",
   "@textEditorDeleteConfirmMessage": {
     "description": "Confirmation dialog message before deleting file or folder",
     "placeholders": {
@@ -11107,7 +11107,7 @@
   "@videoEditorExportSeparate": {
     "description": "Export sheet option that writes one file per clip"
   },
-  "videoEditorLosslessNote": "Cuts are lossless, so nothing is re-encoded. Each clip starts at the nearest keyframe before your start point and ends at the next keyframe after your end point. The thin bars under the timeline show exactly what will be saved.",
+  "videoEditorLosslessNote": "Cuts are lossless: nothing is re-encoded. Clips start at the keyframe before your start point and end at the keyframe after your end point. The bars under the timeline show what will be saved.",
   "@videoEditorLosslessNote": {
     "description": "Explanation in the export sheet of why cut points snap to keyframes"
   },
@@ -11119,7 +11119,7 @@
   "@videoEditorDiscardTitle": {
     "description": "Title of confirmation dialog when exiting with unsaved edits"
   },
-  "videoEditorDiscardMessage": "You have unsaved changes. Are you sure you want to discard them?",
+  "videoEditorDiscardMessage": "Unsaved changes. Discard them?",
   "@videoEditorDiscardMessage": {
     "description": "Message of confirmation dialog when exiting with unsaved edits"
   },
@@ -11147,7 +11147,7 @@
   "@videoEditorCustomFileName": {
     "description": "Field label for entering a custom file name during export"
   },
-  "videoEditorSubtitlesWarning": "Note: Embedded subtitle tracks cannot be preserved in lossless export.",
+  "videoEditorSubtitlesWarning": "Embedded subtitle tracks can't be kept in a lossless export.",
   "@videoEditorSubtitlesWarning": {
     "description": "Warning shown in export sheet when the source video has subtitle tracks"
   },
@@ -11346,7 +11346,7 @@
   "@keepAudioPlayingSubtitle": {
     "description": "Explains the keep-audio-playing setting: audio continues and is controlled from the notification"
   },
-  "compositeArchiveCarrierBlockingWarning": "Remove the archive from this selection to continue. Archives cannot be used as composite carriers because adding a vault can corrupt them.",
+  "compositeArchiveCarrierBlockingWarning": "Remove the archive to continue. Archives can't be composite carriers because adding a vault can corrupt them.",
   "@compositeArchiveCarrierBlockingWarning": {
     "description": "Persistent warning above the carrier list explaining why selected archives block composite vault creation and must be removed."
   },
@@ -11374,7 +11374,7 @@
   "@doubleTapPlayPauseTitle": {
     "description": "Setting label for double-tapping the video or audio screen to play or pause instead of zooming."
   },
-  "doubleTapPlayPauseSubtitle": "Double-tap the middle of the video or audio screen to play or pause instead of zooming. Tap the zoom level shown while zoomed to reset the view.",
+  "doubleTapPlayPauseSubtitle": "Double-tap the middle of the video or audio screen to play or pause instead of zooming. While zoomed, tap the zoom level to reset.",
   "@doubleTapPlayPauseSubtitle": {
     "description": "Explains that double-tap plays or pauses and the zoom level chip resets the zoom."
   },
@@ -11382,7 +11382,7 @@
   "@doubleTapSkipTitle": {
     "description": "Setting label for double-tapping the left or right side of a video to skip backward or forward."
   },
-  "doubleTapSkipSubtitle": "Double-tap the left or right side of a video to jump backward or forward. Keep tapping to skip further.",
+  "doubleTapSkipSubtitle": "Double-tap the left or right side of a video to skip back or forward. Keep tapping to skip further.",
   "@doubleTapSkipSubtitle": {
     "description": "Explains that double-tapping the left or right side of a video skips backward or forward, and that repeated taps skip further."
   },
@@ -11394,7 +11394,7 @@
   "@loopPlaylistTitle": {
     "description": "Setting label for wrapping playlist navigation from the last item to the first."
   },
-  "loopPlaylistSubtitle": "Continue from the first item after the last when navigating or playing through the playlist.",
+  "loopPlaylistSubtitle": "Return to the first item after the last when playing or navigating the playlist.",
   "showFileNamesInMediaNotificationTitle": "Show file names in media notifications",
   "showFileNamesInMediaNotificationSubtitle": "Displays decrypted file names in the notification, lock screen, and on connected devices.",
   "@showFileNamesInMediaNotificationTitle": {
@@ -11477,21 +11477,21 @@
   "autoSyncScheduleWarningTitle": "Enable scheduled sync?",
   "autoSyncScheduleWarningMessage": "The app unlocks this vault in the background once a day and locks it after syncing. Android may delay runs. With delete-after-import on, a source file is removed only after the vault copy is committed and its size and SHA-256 match.",
   "autoSyncScheduleEnable": "Enable schedule",
-  "autoSyncScheduleNotificationRequired": "Allow notifications so Android can show “Syncing vault...” while the background sync runs.",
+  "autoSyncScheduleNotificationRequired": "Allow notifications so Android can show “Syncing vault...” during background sync.",
   "autoSyncScheduleFailed": "Rule saved, but the scheduled sync could not be enabled.",
   "autoSyncSavedScheduled": "Rule and daily schedule saved.",
   "autoSyncScheduledTimeTitle": "Daily run time",
   "@autoSyncScheduledTimeTitle": {
     "description": "Label for selecting the local time of a scheduled daily vault sync."
   },
-  "autoSyncScheduledTimeSubtitle": "Device local time. For a quick test, choose a time a minute or two from now; Android may run it later.",
+  "autoSyncScheduledTimeSubtitle": "Device local time. To test, pick a time a minute or two ahead; Android may run it later.",
   "@autoSyncScheduledTimeSubtitle": {
     "description": "Explains that the schedule uses local time and suggests how to test it soon."
   },
   "autoSyncExactAlarmAccessTitle": "Allow exact alarms for daily sync?",
   "autoSyncExactAlarmAccessMessage": "Android requires Alarms & reminders access to start a daily sync while the app is closed. Allow it on the next screen, return here, then turn Scheduled sync on again.",
   "autoSyncExactAlarmAccessOpen": "Open settings",
-  "autoSyncExactAlarmAccessUnavailable": "Could not open Android alarm settings. Enable Alarms & reminders for Vault Explorer in system settings, then try again.",
+  "autoSyncExactAlarmAccessUnavailable": "Couldn't open Android alarm settings. Enable Alarms & reminders for Vault Explorer manually, then retry.",
   "localStoragePermissionTitle": "Allow access to Local Storage",
   "@localStoragePermissionTitle": {
     "description": "Title of the permission prompt shown when opening Local Storage without All files access"
@@ -11504,7 +11504,7 @@
   "@hideStorageLocationsTitle": {
     "description": "Title of the prompt asking whether to hide storage locations after access is declined"
   },
-  "hideStorageLocationsPrompt": "All files access was not granted. Hide Local Storage and added locations from the sidebar? You can show them again in Settings.",
+  "hideStorageLocationsPrompt": "All files access wasn't granted. Hide Local Storage and added locations from the sidebar? You can show them again in Settings.",
   "@hideStorageLocationsPrompt": {
     "description": "Prompt asking whether to hide Local Storage and other storage locations after permission is declined"
   },
@@ -12001,7 +12001,7 @@
   "@audioEditorReplaceOriginalHint": {
     "description": "Explanation under the replace-original switch in the audio editor's export sheet"
   },
-  "audioEditorLosslessNote": "Cuts are lossless: the audio is copied, not re-encoded, so quality doesn't change. Cuts land on the nearest audio frame, a few milliseconds from where you set them. Tags and cover art aren't carried over.",
+  "audioEditorLosslessNote": "Cuts are lossless: audio is copied, not re-encoded. Cuts land on the nearest audio frame, a few milliseconds off. Tags and cover art aren't carried over.",
   "@audioEditorLosslessNote": {
     "description": "Explanation at the bottom of the audio editor's export sheet"
   },
@@ -12009,7 +12009,7 @@
   "@audioEditorCutOutModeDescription": {
     "description": "Explains the 'Cut out' mode in the audio editor's segments sheet"
   },
-  "audioEditorUnsupportedFormat": "{format} files can't be edited on this device, so this file can be played here but not exported.",
+  "audioEditorUnsupportedFormat": "{format} files can't be edited on this device. You can play this file but not export it.",
   "@audioEditorUnsupportedFormat": {
     "description": "Banner in the audio editor for a format this device can't decode (or encode), so it can be played but not exported. {format} is the file extension in capitals, e.g. WMA",
     "placeholders": {
@@ -12034,7 +12034,7 @@
   "@audioEditorStepForward": {
     "description": "Tooltip of the button that moves the audio editor playhead forward by one small fixed step (0.1 s), the audio counterpart of stepping forward one video frame"
   },
-  "audioEditorReencodeBanner": "{format} audio can't be copied as it is, so it will be re-encoded to AAC (.m4a) when you export.",
+  "audioEditorReencodeBanner": "{format} audio can't be copied as is, so export re-encodes it to AAC (.m4a).",
   "@audioEditorReencodeBanner": {
     "description": "Info banner in the audio editor for a format that can't be copied and will be re-encoded to AAC on export. {format} is the file extension in capitals, e.g. FLAC",
     "placeholders": {
@@ -12043,7 +12043,7 @@
       }
     }
   },
-  "audioEditorReencodeNote": "This format can't be copied, so the exported audio is re-encoded to AAC. Quality stays high, but it isn't bit-for-bit identical. Cuts land exactly where you set them. Tags and cover art aren't carried over.",
+  "audioEditorReencodeNote": "This format can't be copied, so exported audio is re-encoded to AAC. Quality stays high but isn't bit-identical. Cuts land exactly where you set them. Tags and cover art aren't carried over.",
   "@audioEditorReencodeNote": {
     "description": "Explanation at the bottom of the audio editor's export sheet when the output is re-encoded rather than copied"
   },
@@ -12334,7 +12334,7 @@
   "@audioRecordingDiscardTitle": {
     "description": "Title of the dialog confirming that an unsaved audio recording will be deleted"
   },
-  "audioRecordingDiscardMessage": "This recording hasn't been saved and will be permanently deleted.",
+  "audioRecordingDiscardMessage": "This unsaved recording will be permanently deleted.",
   "@audioRecordingDiscardMessage": {
     "description": "Body of the dialog confirming that an unsaved audio recording will be deleted"
   },
@@ -12486,7 +12486,7 @@
       }
     }
   },
-  "audioEditorCompressNote": "The audio is re-encoded to AAC at a lower bitrate, so the file is smaller but quality is reduced. Cuts land exactly where you set them. Tags and cover art aren't carried over.",
+  "audioEditorCompressNote": "Re-encodes to AAC at a lower bitrate: smaller file, lower quality. Cuts land exactly where you set them. Tags and cover art aren't carried over.",
   "@audioEditorCompressNote": {
     "description": "Explanation at the bottom of the audio editor's export sheet when a lower bitrate is chosen and the audio will be re-encoded to AAC"
   },
@@ -12494,7 +12494,7 @@
   "@entropyStepTitle": {
     "description": "Title of the wizard step where the user moves a finger over a pad to add randomness to the new volume's keys"
   },
-  "entropyIntro": "Drag your finger around the pad in unpredictable, varied strokes. Your movements are stirred into the encryption keys and salts in addition to the device’s secure random generator, never instead of it.",
+  "entropyIntro": "Drag your finger around the pad in varied, unpredictable strokes. Your movements are mixed into the encryption keys and salts alongside the device's secure random generator, never replacing it.",
   "@entropyIntro": {
     "description": "Explanation at the top of the randomness step: finger movement is mixed into the keys and salts in addition to (never instead of) the device's secure random generator"
   },
@@ -12519,7 +12519,7 @@
   "@entropyComplete": {
     "description": "Status text of the randomness step once enough movement was collected"
   },
-  "entropySkippedStatus": "Skipped. Only the device’s secure random generator will be used. Draw on the pad to add randomness again.",
+  "entropySkippedStatus": "Skipped. Only the device's secure random generator is used. Draw on the pad to add randomness again.",
   "@entropySkippedStatus": {
     "description": "Status text of the randomness step after the user skipped it"
   },
@@ -12559,7 +12559,7 @@
   "@automationPermissionsSectionHeader": {
     "description": "Section header above the checklist of Android permissions automation needs"
   },
-  "automationPermissionsIntro": "These are Android permissions, so they apply to the whole app, not just this vault. Only the ones this vault's setup can use are listed, each with its current status.",
+  "automationPermissionsIntro": "These are Android permissions, so they apply to the whole app, not just this vault. Only those this vault's setup can use are listed, with their status.",
   "@automationPermissionsIntro": {
     "description": "Intro under the Permissions header on the vault Automation screen"
   },
@@ -12599,7 +12599,7 @@
   "@automationPermTagOptional": {
     "description": "Small tag on a missing permission that only matters for one way of triggering automation"
   },
-  "automationPermDeniedMessage": "Permission not granted. If Android doesn't ask again, turn it on in the app's settings.",
+  "automationPermDeniedMessage": "Permission not granted. If Android doesn't ask again, enable it in app settings.",
   "@automationPermDeniedMessage": {
     "description": "Snackbar after the person refuses a permission prompt; the button then opens settings"
   },
@@ -12651,7 +12651,7 @@
   "@automationPermOverlayDescription": {
     "description": "Permission row description for Display over other apps"
   },
-  "automationPermSetupNeededMessage": "{count, plural, =1{1 required permission is missing. Some automation actions will fail until it's granted.} other{{count} required permissions are missing. Some automation actions will fail until they're granted.}}",
+  "automationPermSetupNeededMessage": "{count, plural, =1{1 required permission missing. Some automation actions fail until it's granted.} other{{count} required permissions missing. Some automation actions fail until they're granted.}}",
   "@automationPermSetupNeededMessage": {
     "description": "Message of the red summary banner: how many required permissions are missing",
     "placeholders": {
@@ -12660,7 +12660,7 @@
       }
     }
   },
-  "automationPermAlmostReadyMessage": "{count, plural, =1{1 recommended setting is still off. Automation works, but may be less reliable.} other{{count} recommended settings are still off. Automation works, but may be less reliable.}}",
+  "automationPermAlmostReadyMessage": "{count, plural, =1{1 recommended setting is off. Automation works but may be less reliable.} other{{count} recommended settings are off. Automation works but may be less reliable.}}",
   "@automationPermAlmostReadyMessage": {
     "description": "Message of the amber summary banner: how many recommended settings are still off",
     "placeholders": {
@@ -12673,7 +12673,7 @@
   "@resetSizeOnLayoutChangeLabel": {
     "description": "Toggle label: reset list zoom and grid/masonry column count to their defaults when the layout mode changes"
   },
-  "resetSizeOnLayoutChangeDesc": "Return the list zoom and grid/masonry column count to their defaults whenever you switch layouts",
+  "resetSizeOnLayoutChangeDesc": "Reset list zoom and grid/masonry columns to their defaults when you switch layouts",
   "@resetSizeOnLayoutChangeDesc": {
     "description": "Toggle description: reset list zoom and grid/masonry column count to their defaults when the layout mode changes"
   },
@@ -12689,7 +12689,7 @@
   "@resetVaultThumbnailsSubtitle": {
     "description": "Subtitle of the reset-all-vaults thumbnail action"
   },
-  "resetVaultThumbnailsConfirmMessage": "{count, plural, =1{1 vault has its own thumbnail settings. Make it follow the default instead?} other{{count} vaults have their own thumbnail settings. Make them follow the default instead?}}",
+  "resetVaultThumbnailsConfirmMessage": "{count, plural, =1{1 vault has its own thumbnail settings. Make it follow the default?} other{{count} vaults have their own thumbnail settings. Make them follow the default?}}",
   "@resetVaultThumbnailsConfirmMessage": {
     "description": "Confirmation shown before resetting the thumbnail settings of vaults that have their own; count is how many",
     "placeholders": {
@@ -13222,7 +13222,7 @@
   "@cameraSegmentLengthTooltip": {
     "description": "Tooltip of the menu that picks how long each part of a segmented video or audio recording is."
   },
-  "cameraSegmentSpaceMessage": "Not enough free space in the vault. Recording stopped; the part that could not be saved is kept for review.",
+  "cameraSegmentSpaceMessage": "Not enough vault space. Recording stopped; the part that couldn't be saved is kept for review.",
   "@cameraSegmentSpaceMessage": {
     "description": "Error shown when a segmented video recording runs out of vault space."
   },
@@ -13230,7 +13230,7 @@
   "@audioSegmentedStopTitle": {
     "description": "Title of the dialog shown when leaving the audio recorder during a segmented recording."
   },
-  "audioSegmentedStopMessage": "The parts recorded so far are already saved in the vault. Stop now and save the rest?",
+  "audioSegmentedStopMessage": "Parts recorded so far are already saved in the vault. Stop now and save the rest?",
   "@audioSegmentedStopMessage": {
     "description": "Body of the dialog shown when leaving the audio recorder during a segmented recording."
   },
@@ -13242,7 +13242,7 @@
   "@audioUnsavedPartsTitle": {
     "description": "Title of the dialog shown when parts of a segmented audio recording could not be saved to the vault."
   },
-  "audioUnsavedPartsMessage": "{count, plural, =1{1 recorded part could not be saved.} other{{count} recorded parts could not be saved.}} Free up space and try again, or discard them.",
+  "audioUnsavedPartsMessage": "{count, plural, =1{1 recorded part couldn't be saved.} other{{count} recorded parts couldn't be saved.}} Free up space and retry, or discard them.",
   "@audioUnsavedPartsMessage": {
     "description": "Body of the dialog shown when parts of a segmented audio recording could not be saved to the vault.",
     "placeholders": {
@@ -13396,7 +13396,7 @@
   "@masterLockBackupTitle": {
     "description": "Title of the sheet asking for a fallback credential when biometric unlock is chosen"
   },
-  "masterLockBackupMessage": "Biometric unlock needs a password, PIN, or pattern to fall back on. Choose one to set up as well.",
+  "masterLockBackupMessage": "Biometric unlock needs a password, PIN or pattern as a fallback. Set one up too.",
   "@masterLockBackupMessage": {
     "description": "Explanation shown when biometric unlock is chosen without any other credential set"
   },
@@ -13697,7 +13697,7 @@
   "@vaultSyncExplorerLoadFailedTitle": {
     "description": "Error title when the Vault Sync folder explorer cannot list a folder"
   },
-  "vaultSyncExplorerLoadFailedMessage": "One of the two storages couldn't be listed. Try again, and make sure both are still unlocked and connected.",
+  "vaultSyncExplorerLoadFailedMessage": "One of the two storages couldn't be listed. Make sure both are unlocked and connected, then retry.",
   "@vaultSyncExplorerLoadFailedMessage": {
     "description": "Error message when the Vault Sync folder explorer cannot list a folder"
   },
@@ -13762,7 +13762,7 @@
       }
     }
   },
-  "vaultSyncConfirmDeletionsMessage": "{count, plural, =1{1 item will be permanently deleted. This can't be undone.} other{{count} items will be permanently deleted. This can't be undone.}}",
+  "vaultSyncConfirmDeletionsMessage": "{count, plural, =1{Permanently delete 1 item? Can't be undone.} other{Permanently delete {count} items? Can't be undone.}}",
   "@vaultSyncConfirmDeletionsMessage": {
     "description": "Extra paragraph in the Vault Sync confirmation dialog when the sync deletes items",
     "placeholders": {
@@ -13771,7 +13771,7 @@
       }
     }
   },
-  "vaultSyncResultsStaleMessage": "Results may be out of date after deleting. Compare again to refresh the counts.",
+  "vaultSyncResultsStaleMessage": "Results may be out of date after deleting. Compare again to refresh.",
   "@vaultSyncResultsStaleMessage": {
     "description": "Banner in Vault Sync shown after a delete that the comparison cannot account for"
   },
@@ -13829,7 +13829,7 @@
       }
     }
   },
-  "vaultSyncDeleteConfirmMessage": "These items will be permanently deleted from {where}, including everything inside any folder. This can't be undone.",
+  "vaultSyncDeleteConfirmMessage": "Permanently deletes these items from {where}, including folder contents. Can't be undone.",
   "@vaultSyncDeleteConfirmMessage": {
     "description": "Body of the Vault Sync delete confirmation dialog. {where} is one or two storage names",
     "placeholders": {
@@ -14127,7 +14127,7 @@
   "@categoryIndexInVaultsTitle": {
     "description": "Settings switch: keep an index of category files inside each vault"
   },
-  "categoryIndexInVaultsSubtitle": "Saved encrypted inside each vault, in its configuration folder, when you open a category, so its files appear instantly next time. Nothing is saved on your phone.",
+  "categoryIndexInVaultsSubtitle": "Saved encrypted in each vault's configuration folder when you open a category, so files appear instantly next time. Nothing is saved on your phone.",
   "@categoryIndexInVaultsSubtitle": {
     "description": "Subtitle of the switch that keeps the category index inside vaults"
   },
@@ -14177,7 +14177,7 @@
   "@vaultListingSymbolicLinksTitle": {
     "description": "Heading for the symbolic links section in vault listing details"
   },
-  "vaultListingSymbolicLinksNote": "Shortcuts open their targets when tapped. Relative targets stay inside this vault; absolute or broken targets cannot be opened.",
+  "vaultListingSymbolicLinksNote": "Shortcuts open their targets when tapped. Relative targets stay inside this vault; absolute or broken ones can't be opened.",
   "@vaultListingSymbolicLinksNote": {
     "description": "Explains that shortcut entries open relative targets within the vault and reject absolute or broken targets"
   },
@@ -14225,7 +14225,7 @@
   "@galleryFoldersMenu": {
     "description": "Options-menu entry and title of the sheet where the gallery's folders are chosen"
   },
-  "galleryFoldersHint": "Choose which folders the gallery scans. Subfolders are included. With none chosen, the whole storage is scanned.",
+  "galleryFoldersHint": "Choose which folders the gallery scans (subfolders included). With none chosen, the whole storage is scanned.",
   "@galleryFoldersHint": {
     "description": "Explains the gallery folder picker: subfolders are included and choosing none scans the whole storage"
   },
@@ -14469,7 +14469,7 @@
   "@cryptomatorUpgradeUnlockedError": {
     "description": "Error shown when the format upgrade is refused because the vault is unlocked"
   },
-  "cryptomatorConfigMissingWarning": "vault.cryptomator is missing. If another app syncs this vault, wait for it to finish, then try again. Do not upgrade.",
+  "cryptomatorConfigMissingWarning": "vault.cryptomator is missing. If another app syncs this vault, wait for it to finish, then retry. Don't upgrade.",
   "@cryptomatorConfigMissingWarning": {
     "description": "Warning row for a Cryptomator vault whose vault.cryptomator is missing (usually not synced yet); the user must wait and must not upgrade"
   },
@@ -14489,7 +14489,7 @@
   "@symbolicLinkTargetHint": {
     "description": "Hint of the field where the user types what a new symbolic link points to"
   },
-  "symbolicLinkTargetHelper": "Stored exactly as written. Relative targets are resolved inside this vault when opened; absolute targets are not followed.",
+  "symbolicLinkTargetHelper": "Stored as written. Relative targets resolve inside this vault when opened; absolute targets aren't followed.",
   "@symbolicLinkTargetHelper": {
     "description": "Helper text under the symbolic link target field: relative targets are resolved within the vault; absolute targets are not followed"
   },
@@ -14509,7 +14509,7 @@
   "@deleteSymbolicLinkTitle": {
     "description": "Title of the confirmation dialog for deleting a symbolic link"
   },
-  "deleteSymbolicLinkMessage": "Delete the link \"{name}\"? Only the link is removed; what it points to is not touched.",
+  "deleteSymbolicLinkMessage": "Delete the link \"{name}\"? Only the link is removed, not what it points to.",
   "@deleteSymbolicLinkMessage": {
     "description": "Body of the confirmation dialog for deleting a symbolic link; says only the link is removed, not what it points to",
     "placeholders": {
@@ -14546,7 +14546,7 @@
   "@emptyFolder": {
     "description": "Message shown when the current folder has no entries"
   },
-  "symbolicLinkTargetHelperRelative": "Use a relative path inside this container. The target may be missing; renaming or deleting the link does not change the target.",
+  "symbolicLinkTargetHelperRelative": "Use a relative path inside this container. The target may be missing; renaming or deleting the link doesn't change it.",
   "@symbolicLinkTargetHelperRelative": {
     "description": "Helper text under the symbolic link target field for native LUKS/VeraCrypt filesystems"
   },
@@ -14574,7 +14574,7 @@
   "@removeMetadataAction": {
     "description": "Action to remove metadata from files"
   },
-  "metadataFormatsNote": "Tags, dates and removal are written into JPEG, PNG and WebP images, and dates into HEIC photos. Other files only get a new modified date.",
+  "metadataFormatsNote": "Tags, dates and removal are written into JPEG, PNG and WebP images, and dates into HEIC. Other files only get a new modified date.",
   "@metadataFormatsNote": {
     "description": "Note explaining which file formats support metadata changes"
   },
@@ -14716,11 +14716,11 @@
   "@showNoMediaFoldersLabel": {
     "description": "Label for the option to show folders marked with a .nomedia file"
   },
-  "showNoMediaFoldersDesc": "Include folders marked with a .nomedia file, which gallery apps normally skip",
+  "showNoMediaFoldersDesc": "Include folders marked with .nomedia, which gallery apps normally skip",
   "@showNoMediaFoldersDesc": {
     "description": "Description for the option to include folders marked with a .nomedia file"
   },
-  "motionPhotoCopyNote": "The edited copy will be a still image. The original file, its EXIF metadata, and any embedded video remain unchanged.",
+  "motionPhotoCopyNote": "The edited copy is a still image. The original file, its EXIF metadata and any embedded video are unchanged.",
   "@motionPhotoCopyNote": {
     "description": "Notice shown when an image with protected metadata is edited: only a still-image copy can be saved; the original file and embedded content are protected."
   },
@@ -14744,17 +14744,17 @@
   "libraryStorageDisabled": "Saved music index is disabled; tracks are rescanned each time.",
   "galleryMetadataClearAction": "Clear saved gallery index",
   "galleryMetadataClearConfirmTitle": "Clear gallery metadata index?",
-  "galleryMetadataClearConfirmMessage": "This deletes saved photo details. The index will be rebuilt as you browse the gallery.",
+  "galleryMetadataClearConfirmMessage": "Deletes saved photo details. The index is rebuilt as you browse.",
   "galleryMetadataIndexClearedMessage": "Gallery metadata index cleared.",
   "musicIndexClearAction": "Clear saved music index",
   "musicIndexClearConfirmTitle": "Clear saved music index?",
-  "musicIndexClearConfirmMessage": "This deletes saved track details. Music Mode will rebuild the index the next time it opens.",
+  "musicIndexClearConfirmMessage": "Deletes saved track details. Music Mode rebuilds the index next time it opens.",
   "musicIndexClearedMessage": "Music index cleared.",
   "clearSavedIndexButton": "Clear index",
-  "appIndexClearedUnlockMessage": "App-storage copy cleared. Open the vault with write access to clear any index copy inside it.",
+  "appIndexClearedUnlockMessage": "App-storage copy cleared. Open the vault with write access to clear its in-vault index copy.",
   "savedIndexClearFailedMessage": "Could not clear all saved index data.",
   "libraryStorageReadOnly": "Vault is read-only; the music index is not saved.",
-  "clearLocalStorageThumbnailCacheMessage": "This will delete cached thumbnails for Local Storage. They will be regenerated the next time you browse media.",
+  "clearLocalStorageThumbnailCacheMessage": "Deletes cached thumbnails for Local Storage. They're regenerated as you browse media.",
   "vcToolsDetectedFormat": "Detected: {format}",
   "@vcToolsDetectedFormat": {
     "description": "Format name identified while probing the selected container.",
@@ -14889,7 +14889,7 @@
   "@resetFileManagerSettingsTitle": {
     "description": "Title of the confirmation dialog for resetting file manager settings"
   },
-  "resetFileManagerSettingsMessage": "This puts every option on this screen back to its default, including tabs, layout, toolbar, grid, thumbnail, viewer and skin settings. Your files, bookmarks and per-folder choices are not changed.",
+  "resetFileManagerSettingsMessage": "Resets every option on this screen to its default, including tabs, layout, toolbar, grid, thumbnail, viewer and skin settings. Files, bookmarks and per-folder choices are unchanged.",
   "@resetFileManagerSettingsMessage": {
     "description": "Body of the confirmation dialog for resetting file manager settings"
   },
@@ -14959,7 +14959,7 @@
   "@storageLocationAppStorage": {
     "description": "Name of the app's private storage; also shown as a marker on vaults kept there"
   },
-  "appStorageCreateNote": "Kept inside the app's private storage, where only this app can reach it. It is deleted if you uninstall the app or clear its data, so keep a backup of anything important.",
+  "appStorageCreateNote": "Kept in the app's private storage, where only this app can reach it. Uninstalling the app or clearing its data deletes it, so back up anything important.",
   "@appStorageCreateNote": {
     "description": "Note shown when creating a vault in app storage: only this app can see it, and it is deleted with the app or its data"
   },
@@ -14995,7 +14995,7 @@
   "@relocateToAppStorageTitle": {
     "description": "Title of the confirmation dialog for moving a vault into app storage"
   },
-  "relocateToAppStorageBody": "The vault is copied into the app's private storage and checked byte for byte before anything else happens. Your saved password and settings move with it.",
+  "relocateToAppStorageBody": "The vault is copied into the app's private storage and verified byte for byte first. Your saved password and settings move with it.",
   "@relocateToAppStorageBody": {
     "description": "Body of the confirmation dialog for moving a vault into app storage; explains the copy is verified first"
   },
@@ -15003,11 +15003,11 @@
   "@relocateFromAppStorageTitle": {
     "description": "Title of the confirmation dialog for moving a vault out of app storage"
   },
-  "relocateFromAppStorageBody": "You will choose where to save the vault. It is copied there and checked byte for byte before anything else happens. Your saved password and settings move with it.",
+  "relocateFromAppStorageBody": "You choose where to save the vault. It's copied there and verified byte for byte first. Your saved password and settings move with it.",
   "@relocateFromAppStorageBody": {
     "description": "Body of the confirmation dialog for moving a vault out of app storage; explains the user picks the destination"
   },
-  "appStorageRiskNote": "Vaults in app storage are deleted if you uninstall the app, clear its data, or run the emergency wipe. Keep a backup of anything important.",
+  "appStorageRiskNote": "Vaults in app storage are deleted if you uninstall the app, clear its data or run the emergency wipe. Back up anything important.",
   "@appStorageRiskNote": {
     "description": "Warning that vaults in app storage are deleted by uninstalling, clearing app data, or the emergency wipe"
   },
@@ -15039,11 +15039,11 @@
   "@relocatedFromAppStorage": {
     "description": "Snackbar/dialog title after a vault was moved out of app storage"
   },
-  "relocateNoteBiometricsDropped": "Biometric unlock could not be carried over. Unlock this vault with its password and set up biometrics again.",
+  "relocateNoteBiometricsDropped": "Biometric unlock couldn't be carried over. Unlock with the password and set up biometrics again.",
   "@relocateNoteBiometricsDropped": {
     "description": "Note after a move: biometric unlock could not be carried over and the password is needed again"
   },
-  "relocateNoteAutomationReset": "Automation access for this vault was reset. Turn it on again in the vault's automation settings.",
+  "relocateNoteAutomationReset": "Automation access was reset for this vault. Turn it on again in its automation settings.",
   "@relocateNoteAutomationReset": {
     "description": "Note after a move: automation access was reset and must be turned on again"
   },
@@ -15067,11 +15067,11 @@
   "@relocateErrorNotVaultFolder": {
     "description": "Error: the folder does not contain a vault configuration file"
   },
-  "relocateErrorVerifyFailed": "The copy did not match the original, so it was discarded. Nothing was changed.",
+  "relocateErrorVerifyFailed": "The copy didn't match the original and was discarded. Nothing changed.",
   "@relocateErrorVerifyFailed": {
     "description": "Error: the copy did not match the original and was discarded"
   },
-  "relocateErrorSwitchFailed": "The copy was made but the app could not switch to it, so it was removed. Nothing was changed.",
+  "relocateErrorSwitchFailed": "The copy was made but the app couldn't switch to it, so it was removed. Nothing changed.",
   "@relocateErrorSwitchFailed": {
     "description": "Error: the copy was made but the app could not switch to it, so it was removed"
   },
@@ -15088,7 +15088,7 @@
   "@deleteAppStorageVaultTitle": {
     "description": "Title of the dialog confirming deletion of a vault stored in app storage"
   },
-  "deleteAppStorageVaultBody": "\"{name}\" is stored inside the app, so removing it deletes it permanently. There is no other copy unless you made a backup.",
+  "deleteAppStorageVaultBody": "\"{name}\" is stored inside the app, so removing it deletes it permanently. No other copy exists unless you made a backup.",
   "@deleteAppStorageVaultBody": {
     "description": "Body of the dialog confirming deletion of a vault stored in app storage; name is the vault's name",
     "placeholders": {
@@ -15109,7 +15109,7 @@
   "@dateModeToModified": {
     "description": "Option in Edit date & time to set each file's modified date from the date taken stored inside the file"
   },
-  "dateToModifiedNote": "Sets each file's modified date to the date taken stored inside it. Files without a date taken are skipped. The files themselves are not changed.",
+  "dateToModifiedNote": "Sets each file's modified date to its date taken. Files without one are skipped. The files themselves aren't changed.",
   "@dateToModifiedNote": {
     "description": "Explains the 'Modified from date taken' option: only the modified date changes, files without a date taken are skipped, file contents are untouched"
   },
@@ -15165,7 +15165,7 @@
   "@newTabBehaviorSpecificStorage": {
     "description": "New tab behavior: always open one chosen storage"
   },
-  "newTabBehaviorSpecificStorageDesc": "Always opens the location chosen below. If it can't be opened, you are asked instead.",
+  "newTabBehaviorSpecificStorageDesc": "Always opens the location chosen below. If it can't be opened, you're asked instead.",
   "@newTabBehaviorSpecificStorageDesc": {
     "description": "Description of the specific storage option of the new tab setting"
   },
@@ -15206,7 +15206,7 @@
   "@noDrivesDetectedTitle": {
     "description": "Desktop empty state of the drive list: the operating system lists no disk"
   },
-  "drivesNeedAccessNote": "Some drives are listed but cannot be opened. Reading a disk directly needs root or the \"disk\" group on Linux, or running VaultExplorer as administrator on Windows.",
+  "drivesNeedAccessNote": "Some drives are listed but can't be opened. Reading a disk directly needs root or the \"disk\" group on Linux, or administrator rights on Windows.",
   "@drivesNeedAccessNote": {
     "description": "Desktop note under the drive list when at least one disk cannot be opened by this app"
   },
@@ -15366,7 +15366,7 @@
   "@homeArrangeTitle": {
     "description": "Title for the sheet and setting that controls which sections appear on the Home page and their order"
   },
-  "homeArrangeHint": "Choose which sections to show on the Home page and drag to reorder them.",
+  "homeArrangeHint": "Pick which sections appear on Home and drag to reorder them.",
   "@homeArrangeHint": {
     "description": "Helper text in the Home customization sheet"
   },
@@ -15382,7 +15382,7 @@
   "@homeAllSectionsHiddenTitle": {
     "description": "Title shown on the Home page when all sections are hidden"
   },
-  "homeAllSectionsHiddenMessage": "All Home sections are hidden. Customize Home from here or by long-pressing Home in the side menu.",
+  "homeAllSectionsHiddenMessage": "All sections are hidden. Customize Home here or long-press Home in the side menu.",
   "@homeAllSectionsHiddenMessage": {
     "description": "Message shown on the Home page when all sections are hidden"
   },

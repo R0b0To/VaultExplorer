@@ -222,22 +222,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String validationReservedNavName(String name, String noun) {
-    return '\"$name\" is a reserved navigation name and can\'t be used as a $noun name.';
+    return '\"$name\" is reserved and can\'t be a $noun name.';
   }
 
   @override
   String validationIllegalChar(String char, int position, String fsLabel) {
-    return '\"$char\" at position $position is not allowed in a name on $fsLabel.';
+    return '\"$char\" at position $position isn\'t allowed on $fsLabel.';
   }
 
   @override
   String validationControlChar(int position, String code, String fsLabel) {
-    return 'Position $position contains a non-printable control character (code $code), which is not allowed on $fsLabel.';
+    return 'Position $position: control character (code $code) isn\'t allowed on $fsLabel.';
   }
 
   @override
   String validationReservedDeviceName(String name, String fsLabel) {
-    return '\"$name\" is a reserved device name on $fsLabel (matches CON, PRN, AUX, NUL, COM0–9, or LPT0–9) and can\'t be used, with or without a file extension.';
+    return '\"$name\" is a reserved device name on $fsLabel (CON, PRN, AUX, NUL, COM0–9, LPT0–9), with or without an extension.';
   }
 
   @override
@@ -303,11 +303,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteFoldersWarning =>
-      'These items will be permanently deleted, including all contents of any selected folders.';
+      'These items and all folder contents will be permanently deleted.';
 
   @override
   String get deleteFilesWarning =>
-      'These items will be permanently erased from your encrypted volume.';
+      'These items will be permanently deleted from the volume.';
 
   @override
   String get delete => 'Delete';
@@ -401,11 +401,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hiddenVolumeErrorCredentialsRequired =>
-      'A hidden password or keyfile is required when creating a hidden volume';
+      'A hidden volume needs its own password or keyfile.';
 
   @override
   String get hiddenVolumeErrorCredentialsMustDiffer =>
-      'Hidden volume credentials (password, PIM, and keyfiles) cannot be identical to the outer volume credentials.';
+      'Hidden volume credentials (password, PIM, keyfiles) can\'t match the outer volume\'s.';
 
   @override
   String get vaultItemTypePassword => 'Password';
@@ -3668,7 +3668,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportIssueSheetSubtitle =>
-      'Pick the option that best matches your issue — it opens a pre-filled GitHub form';
+      'Pick the closest match — opens a pre-filled GitHub form';
 
   @override
   String get reportIssueBugTitle => 'Bug Report';
@@ -3733,7 +3733,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPointNoNetworkBody =>
-      'VaultExplorer does not request the android.permission.INTERNET permission on Android. It cannot communicate over any network.';
+      'VaultExplorer doesn\'t request the android.permission.INTERNET permission, so it can\'t use any network.';
 
   @override
   String get privacyPointNoDiskLeaksTitle => 'Decrypted in memory';
@@ -3761,7 +3761,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPointPosixBody =>
-      'Files inside directory vaults are read and written directly when possible, bypassing Android\'s slower SAF layer for large folders.';
+      'Directory vault files are read and written directly when possible, bypassing Android\'s slower SAF layer.';
 
   @override
   String get privacyPointScreenClipboardTitle =>
@@ -3783,7 +3783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyPointExternalLinksBody =>
-      'Tapping links hands off to your default browser app, which handles the request.';
+      'Links open in your default browser.';
 
   @override
   String get truncatedListingWarning =>
@@ -3928,7 +3928,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryEmptyMessage =>
-      'This vault has no audio files, or they are in folders that could not be read.';
+      'No audio files in this vault, or their folders couldn\'t be read.';
 
   @override
   String get libraryNoResults => 'Nothing matches your search';
@@ -4121,7 +4121,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count tracks',
       one: '1 track',
     );
-    return 'Playing $_temp0 from $source. The rest of this list is in other locations.';
+    return 'Playing $_temp0 from $source. The rest are in other locations.';
   }
 
   @override
@@ -4811,7 +4811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
-      'Verifying an entire vault requires a manifest loaded from inside a vault.';
+      'Verifying a whole vault needs a manifest from inside a vault.';
 
   @override
   String get duplicateFinderTargetLabel => 'Target Vault';
@@ -4845,7 +4845,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duplicateFinderNoDuplicatesMessage =>
-      'All files in the scanned vault(s) contain unique byte contents.';
+      'No duplicates — all scanned files are unique.';
 
   @override
   String get duplicateFinderSelectRedundant => 'Select Redundant';
@@ -4871,7 +4871,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolNotImplementedYetMessage =>
-      'This tool isn\'t wired up to the native engine yet — check back in a future update.';
+      'Not available yet — coming in a future update.';
 
   @override
   String get splitJoinModeSplit => 'Split';
@@ -5096,7 +5096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String storageAnalyzerScanTruncatedNotice(String count) {
-    return 'Scan stopped early after $count files — results may be incomplete.';
+    return 'Scan stopped after $count files — results may be incomplete.';
   }
 
   @override
@@ -5171,7 +5171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storageAnalyzerPartialNotice =>
-      'Some folders couldn\'t be fully read, so totals may be lower than the real figures.';
+      'Some folders couldn\'t be fully read, so totals may be too low.';
 
   @override
   String get storageAnalyzerStaleNotice =>
@@ -5791,7 +5791,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultSyncTypeMismatchTooltip =>
-      'A file on one side and a folder on the other — resolve manually in the file browser';
+      'File on one side, folder on the other — resolve in the file browser';
 
   @override
   String get vaultSyncChangeActionTooltip => 'Change sync action';
@@ -5822,11 +5822,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultSyncOverlapWarning =>
-      'The two folders must not be the same or nested inside each other.';
+      'The folders can\'t be the same or nested.';
 
   @override
   String vaultSyncPlaintextWarning(Object targets) {
-    return 'Files copied out of a vault to $targets will be stored unencrypted.';
+    return 'Files copied out of a vault to $targets are stored unencrypted.';
   }
 
   @override
@@ -5847,14 +5847,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultSyncNoStoragesMessage =>
-      'Add a folder or document provider with the + button, or mount a vault.';
+      'Add a folder or provider with +, or mount a vault.';
 
   @override
   String get vaultSyncReadOnlyBadge => 'Read-only';
 
   @override
   String get vaultSyncReadOnlyTooltip =>
-      'This vault is mounted read-only — files can\'t be copied into it';
+      'Read-only vault — can\'t copy files into it';
 
   @override
   String get vaultSyncSyncingButton => 'Syncing…';
@@ -5887,7 +5887,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rememberPerFolderLayoutDesc =>
-      'Save each folder\'s view layout (list, grid, masonry) and sort order separately';
+      'Save layout (list, grid, masonry) and sort order per folder';
 
   @override
   String get defaultFolderLayoutLabel => 'Default Folder Layout';
@@ -6044,7 +6044,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automationTierFullSubtitle =>
-      'Automation may also sync configured folders and import or export files while this vault is unlocked';
+      'Automation can also sync folders and import or export files while this vault is unlocked';
 
   @override
   String get automationTutorialLinkLabel =>
@@ -6249,7 +6249,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetImageConfirmMessage =>
-      'This discards every crop and drawing change made in this session.';
+      'Discards all crop and drawing changes from this session.';
 
   @override
   String get addTextAnnotationTitle => 'Add text';
@@ -6933,7 +6933,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hiddenVolumeConfiguredInNextStepNotice =>
-      'Hidden volume parameters will be configured in the next step.';
+      'Hidden volume parameters are set in the next step.';
 
   @override
   String get hiddenVolumeExplanationBanner =>
@@ -7055,7 +7055,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panicTierCredentialSubtitle =>
-      'Wipe dashboard vault list, reset master lock and app settings, and purge Keystore';
+      'Wipe vault list, reset master lock and settings, purge Keystore';
 
   @override
   String get panicTierNuclearLabel => 'Level 3: Nuclear Wipe';
@@ -7100,7 +7100,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String panicBootTriggerArmedSubtitle(Object tier) {
-    return 'Armed — $tier will run automatically the next time this device boots, then disarm itself';
+    return 'Armed — $tier runs on the next boot, then disarms';
   }
 
   @override
@@ -7132,7 +7132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panicKitEnableSubtitle =>
-      'Allow paired external panic apps (e.g. Ripple, Wasted) to trigger panic';
+      'Let paired panic apps (e.g. Ripple, Wasted) trigger panic';
 
   @override
   String get panicKitEnforcePairingTitle => 'Enforce App Pairing';
@@ -7388,7 +7388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get longFileNameMarqueeDesc =>
-      'Keeps the full name, slowly scrolling it back and forth so all of it stays readable.';
+      'Scrolls the full name back and forth.';
 
   @override
   String get showItemActionsMenuLabel => 'Show 3-Dot Item Menus';
@@ -7535,7 +7535,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepAudioPlayingSubtitle =>
-      'Audio keeps playing in the background when you leave the player; use the notification to control it';
+      'Keep playing audio in the background; control it from the notification';
 
   @override
   String get mediaControlsResetSuccess => 'Media controls reset to defaults';
@@ -7656,7 +7656,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get swipeToDismissSubtitle =>
-      'Close the viewer by swiping down. When a playlist scrolls vertically, swipe sideways instead';
+      'Swipe down to close the viewer. With a vertical playlist, swipe sideways.';
 
   @override
   String get edgeSwipeBrightnessTitle => 'Brightness Swipe Gesture';
@@ -7734,7 +7734,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoSyncTargetNotSetHere =>
-      'This rule was set up on another device. Choose the folder to use on this device.';
+      'This rule was set up on another device. Choose the folder to use here.';
 
   @override
   String get autoSyncPickerSideLabel => 'Sync Target';
@@ -7889,7 +7889,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoSyncProblemOverlapsTarget =>
-      'The folder to sync with can\'t be inside this folder or contain it.';
+      'The sync folder can\'t be inside this folder or contain it.';
 
   @override
   String get autoSyncProblemOverlapsOtherRule =>
@@ -7905,7 +7905,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoSyncConfigUnreadable =>
-      'The saved auto-sync settings for this vault couldn\'t be read.';
+      'This vault\'s auto-sync settings couldn\'t be read.';
 
   @override
   String autoSyncBannerRunning(String target, int done, int total) {
@@ -7914,7 +7914,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoSyncBannerAttention =>
-      'Some folders couldn\'t be fully synced. Open a folder\'s Auto-sync settings for details.';
+      'Some folders didn\'t fully sync. See a folder\'s Auto-sync settings for details.';
 
   @override
   String get autoSyncNotificationTitle => 'Syncing folders';
@@ -7939,7 +7939,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickCaptureTileToggleSubtitle =>
-      'Opens the camera straight from Quick Settings, with no PIN or pattern prompt. You still choose and unlock a vault before anything is saved.';
+      'Opens the camera straight from Quick Settings, with no PIN or pattern prompt. You still choose and unlock a vault before saving.';
 
   @override
   String get quickCaptureAddShortcutTitle => 'Add to Home Screen';
@@ -8146,7 +8146,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plainDiskImageNotice =>
-      'Unencrypted disk image detected. No password is required to mount this volume.';
+      'Unencrypted disk image — no password needed to mount it.';
 
   @override
   String storageLocationUnavailable(String name) {
@@ -8185,7 +8185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authenticatorEmptyStateMessage =>
-      'Add a TOTP secret to a password item, or create a standalone Authenticator item, in any unlocked vault to see live codes here.';
+      'Add a TOTP secret to a password item, or create an Authenticator item, in any unlocked vault to see live codes here.';
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
@@ -8515,7 +8515,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authenticatorMultiQrMessage =>
-      'Google Authenticator split this export across multiple QR codes. Scan the next one now?';
+      'Google Authenticator split this export across several QR codes. Scan the next one?';
 
   @override
   String get authenticatorScanNextQr => 'Scan Next';
@@ -8531,12 +8531,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Populated with first account ($title). To import all accounts, scan in the Authenticator screen.';
+    return 'Filled with the first account ($title). To import all, scan in the Authenticator screen.';
   }
 
   @override
   String get authenticatorHotpReadOnlyError =>
-      'This vault is read-only, so the HOTP counter cannot be advanced.';
+      'Read-only vault — the HOTP counter can\'t advance.';
 
   @override
   String get authenticatorHotpSaveError =>
@@ -8590,7 +8590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textEditorRevertDialogMessage =>
-      'Discard all unsaved edits and reload the file from the vault?';
+      'Discard unsaved edits and reload the file from the vault?';
 
   @override
   String get revertButton => 'Revert';
@@ -8629,7 +8629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String textEditorDeleteConfirmMessage(String name) {
-    return 'Are you sure you want to delete \"$name\"? This action cannot be undone.';
+    return 'Delete \"$name\"? Can\'t be undone.';
   }
 
   @override
@@ -8776,7 +8776,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoEditorLosslessNote =>
-      'Cuts are lossless, so nothing is re-encoded. Each clip starts at the nearest keyframe before your start point and ends at the next keyframe after your end point. The thin bars under the timeline show exactly what will be saved.';
+      'Cuts are lossless: nothing is re-encoded. Clips start at the keyframe before your start point and end at the keyframe after your end point. The bars under the timeline show what will be saved.';
 
   @override
   String get videoEditorAnalyzing => 'Analyzing video…';
@@ -8786,7 +8786,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoEditorDiscardMessage =>
-      'You have unsaved changes. Are you sure you want to discard them?';
+      'Unsaved changes. Discard them?';
 
   @override
   String get videoEditorDiscardAction => 'Discard';
@@ -8809,7 +8809,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoEditorSubtitlesWarning =>
-      'Note: Embedded subtitle tracks cannot be preserved in lossless export.';
+      'Embedded subtitle tracks can\'t be kept in a lossless export.';
 
   @override
   String get videoEditorRemoveSection => 'Remove section';
@@ -8922,7 +8922,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compositeArchiveCarrierBlockingWarning =>
-      'Remove the archive from this selection to continue. Archives cannot be used as composite carriers because adding a vault can corrupt them.';
+      'Remove the archive to continue. Archives can\'t be composite carriers because adding a vault can corrupt them.';
 
   @override
   String get compositeArchiveCarrierRowWarning =>
@@ -8948,14 +8948,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doubleTapPlayPauseSubtitle =>
-      'Double-tap the middle of the video or audio screen to play or pause instead of zooming. Tap the zoom level shown while zoomed to reset the view.';
+      'Double-tap the middle of the video or audio screen to play or pause instead of zooming. While zoomed, tap the zoom level to reset.';
 
   @override
   String get doubleTapSkipTitle => 'Double-tap to skip';
 
   @override
   String get doubleTapSkipSubtitle =>
-      'Double-tap the left or right side of a video to jump backward or forward. Keep tapping to skip further.';
+      'Double-tap the left or right side of a video to skip back or forward. Keep tapping to skip further.';
 
   @override
   String get doubleTapSkipDurationTitle => 'Skip time';
@@ -8965,7 +8965,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loopPlaylistSubtitle =>
-      'Continue from the first item after the last when navigating or playing through the playlist.';
+      'Return to the first item after the last when playing or navigating the playlist.';
 
   @override
   String get showFileNamesInMediaNotificationTitle =>
@@ -9102,7 +9102,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoSyncScheduleNotificationRequired =>
-      'Allow notifications so Android can show “Syncing vault...” while the background sync runs.';
+      'Allow notifications so Android can show “Syncing vault...” during background sync.';
 
   @override
   String get autoSyncScheduleFailed =>
@@ -9116,7 +9116,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoSyncScheduledTimeSubtitle =>
-      'Device local time. For a quick test, choose a time a minute or two from now; Android may run it later.';
+      'Device local time. To test, pick a time a minute or two ahead; Android may run it later.';
 
   @override
   String get autoSyncExactAlarmAccessTitle =>
@@ -9131,7 +9131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoSyncExactAlarmAccessUnavailable =>
-      'Could not open Android alarm settings. Enable Alarms & reminders for Vault Explorer in system settings, then try again.';
+      'Couldn\'t open Android alarm settings. Enable Alarms & reminders for Vault Explorer manually, then retry.';
 
   @override
   String get localStoragePermissionTitle => 'Allow access to Local Storage';
@@ -9144,7 +9144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hideStorageLocationsPrompt =>
-      'All files access was not granted. Hide Local Storage and added locations from the sidebar? You can show them again in Settings.';
+      'All files access wasn\'t granted. Hide Local Storage and added locations from the sidebar? You can show them again in Settings.';
 
   @override
   String get hide => 'Hide';
@@ -10124,7 +10124,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get audioEditorLosslessNote =>
-      'Cuts are lossless: the audio is copied, not re-encoded, so quality doesn\'t change. Cuts land on the nearest audio frame, a few milliseconds from where you set them. Tags and cover art aren\'t carried over.';
+      'Cuts are lossless: audio is copied, not re-encoded. Cuts land on the nearest audio frame, a few milliseconds off. Tags and cover art aren\'t carried over.';
 
   @override
   String get audioEditorCutOutModeDescription =>
@@ -10132,7 +10132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String audioEditorUnsupportedFormat(String format) {
-    return '$format files can\'t be edited on this device, so this file can be played here but not exported.';
+    return '$format files can\'t be edited on this device. You can play this file but not export it.';
   }
 
   @override
@@ -10149,12 +10149,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String audioEditorReencodeBanner(String format) {
-    return '$format audio can\'t be copied as it is, so it will be re-encoded to AAC (.m4a) when you export.';
+    return '$format audio can\'t be copied as is, so export re-encodes it to AAC (.m4a).';
   }
 
   @override
   String get audioEditorReencodeNote =>
-      'This format can\'t be copied, so the exported audio is re-encoded to AAC. Quality stays high, but it isn\'t bit-for-bit identical. Cuts land exactly where you set them. Tags and cover art aren\'t carried over.';
+      'This format can\'t be copied, so exported audio is re-encoded to AAC. Quality stays high but isn\'t bit-identical. Cuts land exactly where you set them. Tags and cover art aren\'t carried over.';
 
   @override
   String get mediaViewerActionAbLoop => 'A-B repeat';
@@ -10359,7 +10359,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get audioRecordingDiscardMessage =>
-      'This recording hasn\'t been saved and will be permanently deleted.';
+      'This unsaved recording will be permanently deleted.';
 
   @override
   String get skinAreaDashboard => 'Dashboard';
@@ -10513,14 +10513,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get audioEditorCompressNote =>
-      'The audio is re-encoded to AAC at a lower bitrate, so the file is smaller but quality is reduced. Cuts land exactly where you set them. Tags and cover art aren\'t carried over.';
+      'Re-encodes to AAC at a lower bitrate: smaller file, lower quality. Cuts land exactly where you set them. Tags and cover art aren\'t carried over.';
 
   @override
   String get entropyStepTitle => 'Add randomness';
 
   @override
   String get entropyIntro =>
-      'Drag your finger around the pad in unpredictable, varied strokes. Your movements are stirred into the encryption keys and salts in addition to the device’s secure random generator, never instead of it.';
+      'Drag your finger around the pad in varied, unpredictable strokes. Your movements are mixed into the encryption keys and salts alongside the device\'s secure random generator, never replacing it.';
 
   @override
   String get entropyPadHint => 'Draw here with your finger';
@@ -10540,7 +10540,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entropySkippedStatus =>
-      'Skipped. Only the device’s secure random generator will be used. Draw on the pad to add randomness again.';
+      'Skipped. Only the device\'s secure random generator is used. Draw on the pad to add randomness again.';
 
   @override
   String get entropyPoolLabel => 'Random pool';
@@ -10573,7 +10573,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automationPermissionsIntro =>
-      'These are Android permissions, so they apply to the whole app, not just this vault. Only the ones this vault\'s setup can use are listed, each with its current status.';
+      'These are Android permissions, so they apply to the whole app, not just this vault. Only those this vault\'s setup can use are listed, with their status.';
 
   @override
   String get automationPermSetupNeededTitle => 'Setup needed';
@@ -10605,7 +10605,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automationPermDeniedMessage =>
-      'Permission not granted. If Android doesn\'t ask again, turn it on in the app\'s settings.';
+      'Permission not granted. If Android doesn\'t ask again, enable it in app settings.';
 
   @override
   String get automationPermSettingsOpenFailedMessage =>
@@ -10656,9 +10656,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count required permissions are missing. Some automation actions will fail until they\'re granted.',
+          '$count required permissions missing. Some automation actions fail until they\'re granted.',
       one:
-          '1 required permission is missing. Some automation actions will fail until it\'s granted.',
+          '1 required permission missing. Some automation actions fail until it\'s granted.',
     );
     return '$_temp0';
   }
@@ -10669,9 +10669,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count recommended settings are still off. Automation works, but may be less reliable.',
+          '$count recommended settings are off. Automation works but may be less reliable.',
       one:
-          '1 recommended setting is still off. Automation works, but may be less reliable.',
+          '1 recommended setting is off. Automation works but may be less reliable.',
     );
     return '$_temp0';
   }
@@ -10681,7 +10681,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetSizeOnLayoutChangeDesc =>
-      'Return the list zoom and grid/masonry column count to their defaults whenever you switch layouts';
+      'Reset list zoom and grid/masonry columns to their defaults when you switch layouts';
 
   @override
   String get thumbnailUseGlobalDefaultDesc =>
@@ -10700,9 +10700,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count vaults have their own thumbnail settings. Make them follow the default instead?',
+          '$count vaults have their own thumbnail settings. Make them follow the default?',
       one:
-          '1 vault has its own thumbnail settings. Make it follow the default instead?',
+          '1 vault has its own thumbnail settings. Make it follow the default?',
     );
     return '$_temp0';
   }
@@ -11120,14 +11120,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraSegmentSpaceMessage =>
-      'Not enough free space in the vault. Recording stopped; the part that could not be saved is kept for review.';
+      'Not enough vault space. Recording stopped; the part that couldn\'t be saved is kept for review.';
 
   @override
   String get audioSegmentedStopTitle => 'Stop recording?';
 
   @override
   String get audioSegmentedStopMessage =>
-      'The parts recorded so far are already saved in the vault. Stop now and save the rest?';
+      'Parts recorded so far are already saved in the vault. Stop now and save the rest?';
 
   @override
   String get audioSegmentedStopAction => 'Stop and save';
@@ -11140,10 +11140,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count recorded parts could not be saved.',
-      one: '1 recorded part could not be saved.',
+      other: '$count recorded parts couldn\'t be saved.',
+      one: '1 recorded part couldn\'t be saved.',
     );
-    return '$_temp0 Free up space and try again, or discard them.';
+    return '$_temp0 Free up space and retry, or discard them.';
   }
 
   @override
@@ -11258,7 +11258,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get masterLockBackupMessage =>
-      'Biometric unlock needs a password, PIN, or pattern to fall back on. Choose one to set up as well.';
+      'Biometric unlock needs a password, PIN or pattern as a fallback. Set one up too.';
 
   @override
   String get masterCredentialPassword => 'Password';
@@ -11789,7 +11789,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultSyncExplorerLoadFailedMessage =>
-      'One of the two storages couldn\'t be listed. Try again, and make sure both are still unlocked and connected.';
+      'One of the two storages couldn\'t be listed. Make sure both are unlocked and connected, then retry.';
 
   @override
   String get vaultSyncFilterAll => 'All';
@@ -11846,15 +11846,15 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items will be permanently deleted. This can\'t be undone.',
-      one: '1 item will be permanently deleted. This can\'t be undone.',
+      other: 'Permanently delete $count items? Can\'t be undone.',
+      one: 'Permanently delete 1 item? Can\'t be undone.',
     );
     return '$_temp0';
   }
 
   @override
   String get vaultSyncResultsStaleMessage =>
-      'Results may be out of date after deleting. Compare again to refresh the counts.';
+      'Results may be out of date after deleting. Compare again to refresh.';
 
   @override
   String vaultSyncSelectedCount(num count) {
@@ -11893,7 +11893,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String vaultSyncDeleteConfirmMessage(String where) {
-    return 'These items will be permanently deleted from $where, including everything inside any folder. This can\'t be undone.';
+    return 'Permanently deletes these items from $where, including folder contents. Can\'t be undone.';
   }
 
   @override
@@ -12105,7 +12105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryIndexInVaultsSubtitle =>
-      'Saved encrypted inside each vault, in its configuration folder, when you open a category, so its files appear instantly next time. Nothing is saved on your phone.';
+      'Saved encrypted in each vault\'s configuration folder when you open a category, so files appear instantly next time. Nothing is saved on your phone.';
 
   @override
   String get categoryIndexClear => 'Clear category indexes';
@@ -12148,7 +12148,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultListingSymbolicLinksNote =>
-      'Shortcuts open their targets when tapped. Relative targets stay inside this vault; absolute or broken targets cannot be opened.';
+      'Shortcuts open their targets when tapped. Relative targets stay inside this vault; absolute or broken ones can\'t be opened.';
 
   @override
   String get vaultListingHiddenEntriesTitle => 'Entries that are not shown';
@@ -12186,7 +12186,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryFoldersHint =>
-      'Choose which folders the gallery scans. Subfolders are included. With none chosen, the whole storage is scanned.';
+      'Choose which folders the gallery scans (subfolders included). With none chosen, the whole storage is scanned.';
 
   @override
   String galleryFilterShownOfTotal(int shown, int total) {
@@ -12360,7 +12360,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cryptomatorConfigMissingWarning =>
-      'vault.cryptomator is missing. If another app syncs this vault, wait for it to finish, then try again. Do not upgrade.';
+      'vault.cryptomator is missing. If another app syncs this vault, wait for it to finish, then retry. Don\'t upgrade.';
 
   @override
   String get cryptomatorUpgradeFailedMessage => 'Could not upgrade the vault';
@@ -12376,7 +12376,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get symbolicLinkTargetHelper =>
-      'Stored exactly as written. Relative targets are resolved inside this vault when opened; absolute targets are not followed.';
+      'Stored as written. Relative targets resolve inside this vault when opened; absolute targets aren\'t followed.';
 
   @override
   String get symbolicLinkTargetTooLong =>
@@ -12395,7 +12395,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteSymbolicLinkMessage(String name) {
-    return 'Delete the link \"$name\"? Only the link is removed; what it points to is not touched.';
+    return 'Delete the link \"$name\"? Only the link is removed, not what it points to.';
   }
 
   @override
@@ -12421,7 +12421,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get symbolicLinkTargetHelperRelative =>
-      'Use a relative path inside this container. The target may be missing; renaming or deleting the link does not change the target.';
+      'Use a relative path inside this container. The target may be missing; renaming or deleting the link doesn\'t change it.';
 
   @override
   String get symbolicLinkTargetOutsideVault =>
@@ -12445,7 +12445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get metadataFormatsNote =>
-      'Tags, dates and removal are written into JPEG, PNG and WebP images, and dates into HEIC photos. Other files only get a new modified date.';
+      'Tags, dates and removal are written into JPEG, PNG and WebP images, and dates into HEIC. Other files only get a new modified date.';
 
   @override
   String get metadataReadOnlyMessage => 'This vault is read-only';
@@ -12550,11 +12550,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showNoMediaFoldersDesc =>
-      'Include folders marked with a .nomedia file, which gallery apps normally skip';
+      'Include folders marked with .nomedia, which gallery apps normally skip';
 
   @override
   String get motionPhotoCopyNote =>
-      'The edited copy will be a still image. The original file, its EXIF metadata, and any embedded video remain unchanged.';
+      'The edited copy is a still image. The original file, its EXIF metadata and any embedded video are unchanged.';
 
   @override
   String get galleryMetadataIndexStorageLabel =>
@@ -12617,7 +12617,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryMetadataClearConfirmMessage =>
-      'This deletes saved photo details. The index will be rebuilt as you browse the gallery.';
+      'Deletes saved photo details. The index is rebuilt as you browse.';
 
   @override
   String get galleryMetadataIndexClearedMessage =>
@@ -12631,7 +12631,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicIndexClearConfirmMessage =>
-      'This deletes saved track details. Music Mode will rebuild the index the next time it opens.';
+      'Deletes saved track details. Music Mode rebuilds the index next time it opens.';
 
   @override
   String get musicIndexClearedMessage => 'Music index cleared.';
@@ -12641,7 +12641,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appIndexClearedUnlockMessage =>
-      'App-storage copy cleared. Open the vault with write access to clear any index copy inside it.';
+      'App-storage copy cleared. Open the vault with write access to clear its in-vault index copy.';
 
   @override
   String get savedIndexClearFailedMessage =>
@@ -12653,7 +12653,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearLocalStorageThumbnailCacheMessage =>
-      'This will delete cached thumbnails for Local Storage. They will be regenerated the next time you browse media.';
+      'Deletes cached thumbnails for Local Storage. They\'re regenerated as you browse media.';
 
   @override
   String vcToolsDetectedFormat(String format) {
@@ -12749,7 +12749,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetFileManagerSettingsMessage =>
-      'This puts every option on this screen back to its default, including tabs, layout, toolbar, grid, thumbnail, viewer and skin settings. Your files, bookmarks and per-folder choices are not changed.';
+      'Resets every option on this screen to its default, including tabs, layout, toolbar, grid, thumbnail, viewer and skin settings. Files, bookmarks and per-folder choices are unchanged.';
 
   @override
   String get dropImportOverlayLabel => 'Drop to import into this folder';
@@ -12808,7 +12808,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appStorageCreateNote =>
-      'Kept inside the app\'s private storage, where only this app can reach it. It is deleted if you uninstall the app or clear its data, so keep a backup of anything important.';
+      'Kept in the app\'s private storage, where only this app can reach it. Uninstalling the app or clearing its data deletes it, so back up anything important.';
 
   @override
   String get vaultNameLabel => 'Vault name';
@@ -12839,18 +12839,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relocateToAppStorageBody =>
-      'The vault is copied into the app\'s private storage and checked byte for byte before anything else happens. Your saved password and settings move with it.';
+      'The vault is copied into the app\'s private storage and verified byte for byte first. Your saved password and settings move with it.';
 
   @override
   String get relocateFromAppStorageTitle => 'Move out of app storage?';
 
   @override
   String get relocateFromAppStorageBody =>
-      'You will choose where to save the vault. It is copied there and checked byte for byte before anything else happens. Your saved password and settings move with it.';
+      'You choose where to save the vault. It\'s copied there and verified byte for byte first. Your saved password and settings move with it.';
 
   @override
   String get appStorageRiskNote =>
-      'Vaults in app storage are deleted if you uninstall the app, clear its data, or run the emergency wipe. Keep a backup of anything important.';
+      'Vaults in app storage are deleted if you uninstall the app, clear its data or run the emergency wipe. Back up anything important.';
 
   @override
   String get relocateDeleteOriginal =>
@@ -12876,11 +12876,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relocateNoteBiometricsDropped =>
-      'Biometric unlock could not be carried over. Unlock this vault with its password and set up biometrics again.';
+      'Biometric unlock couldn\'t be carried over. Unlock with the password and set up biometrics again.';
 
   @override
   String get relocateNoteAutomationReset =>
-      'Automation access for this vault was reset. Turn it on again in the vault\'s automation settings.';
+      'Automation access was reset for this vault. Turn it on again in its automation settings.';
 
   @override
   String get relocateNoteOriginalLeftBehind =>
@@ -12902,11 +12902,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relocateErrorVerifyFailed =>
-      'The copy did not match the original, so it was discarded. Nothing was changed.';
+      'The copy didn\'t match the original and was discarded. Nothing changed.';
 
   @override
   String get relocateErrorSwitchFailed =>
-      'The copy was made but the app could not switch to it, so it was removed. Nothing was changed.';
+      'The copy was made but the app couldn\'t switch to it, so it was removed. Nothing changed.';
 
   @override
   String relocateErrorGeneric(String details) {
@@ -12918,7 +12918,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteAppStorageVaultBody(String name) {
-    return '\"$name\" is stored inside the app, so removing it deletes it permanently. There is no other copy unless you made a backup.';
+    return '\"$name\" is stored inside the app, so removing it deletes it permanently. No other copy exists unless you made a backup.';
   }
 
   @override
@@ -12932,7 +12932,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateToModifiedNote =>
-      'Sets each file\'s modified date to the date taken stored inside it. Files without a date taken are skipped. The files themselves are not changed.';
+      'Sets each file\'s modified date to its date taken. Files without one are skipped. The files themselves aren\'t changed.';
 
   @override
   String get dashboardLayoutLabel => 'Layout';
@@ -12977,7 +12977,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newTabBehaviorSpecificStorageDesc =>
-      'Always opens the location chosen below. If it can\'t be opened, you are asked instead.';
+      'Always opens the location chosen below. If it can\'t be opened, you\'re asked instead.';
 
   @override
   String get newTabStorageLabel => 'Location for new tabs';
@@ -13009,7 +13009,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get drivesNeedAccessNote =>
-      'Some drives are listed but cannot be opened. Reading a disk directly needs root or the \"disk\" group on Linux, or running VaultExplorer as administrator on Windows.';
+      'Some drives are listed but can\'t be opened. Reading a disk directly needs root or the \"disk\" group on Linux, or administrator rights on Windows.';
 
   @override
   String get driveInUseLabel => 'Mounted by the system';
@@ -13107,7 +13107,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeArrangeHint =>
-      'Choose which sections to show on the Home page and drag to reorder them.';
+      'Pick which sections appear on Home and drag to reorder them.';
 
   @override
   String get homeArrangeSettingsSubtitle =>
@@ -13121,7 +13121,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAllSectionsHiddenMessage =>
-      'All Home sections are hidden. Customize Home from here or by long-pressing Home in the side menu.';
+      'All sections are hidden. Customize Home here or long-press Home in the side menu.';
 
   @override
   String get homeBookmarksEmptyMessage => 'No bookmarks yet';

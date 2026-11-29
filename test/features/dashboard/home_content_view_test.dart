@@ -12,40 +12,7 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/services/vault_marks_store.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/home_content_view.dart';
-
-class _FakeAppSettingsService extends AppSettingsService {
-  _FakeAppSettingsService([AppSettings? initial])
-    : _settings = initial ?? AppSettings();
-
-  AppSettings _settings;
-
-  @override
-  Future<AppSettings> loadSettings() async => _settings;
-
-  @override
-  Future<void> saveSettings(AppSettings settings) async {
-    _settings = settings;
-  }
-
-  @override
-  Future<AppSettings> updateSettings(
-    AppSettings Function(AppSettings current) updater,
-  ) async {
-    _settings = updater(_settings);
-    return _settings;
-  }
-
-  @override
-  Future<void> saveMasterPassword(
-    AppSettings settings,
-    String hash,
-    String salt, {
-    bool makeActive = true,
-  }) async {}
-
-  @override
-  Future<void> clearMasterPassword(AppSettings settings) async {}
-}
+import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 
 class _FakeStorageLocations extends ExternalStorageLocationsNotifier {
   _FakeStorageLocations(this._locations);
@@ -114,8 +81,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          appSettingsServiceProvider.overrideWithValue(
-            _FakeAppSettingsService(settings),
+          appSettingsControllerProvider.overrideWithValue(
+            AppSettingsViewState(
+              settings: settings ?? AppSettings(),
+              loading: false,
+            ),
           ),
           externalStorageLocationsProvider.overrideWith(
             () => _FakeStorageLocations(const [_sdCard]),

@@ -12335,4 +12335,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backgroundRecordingBusyMessage => '已有录制正在进行。请先停止，再开始新的录制。';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => '自定义主页';
+
+  @override
+  String get homeArrangeHint => '选择要在主页显示的部分，并拖动以重新排序。';
+
+  @override
+  String get homeArrangeSettingsSubtitle => '显示、隐藏并重新排序主页部分';
+
+  @override
+  String get homeArrangeRestore => '恢复默认设置';
+
+  @override
+  String get homeAllSectionsHiddenTitle => '主页未显示任何内容';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      '所有主页部分均已隐藏。可在此处自定义主页，或在侧边栏长按“主页”进行设置。';
+
+  @override
+  String get homeBookmarksEmptyMessage => '暂无书签';
 }

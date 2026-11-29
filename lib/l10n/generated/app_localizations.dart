@@ -22026,6 +22026,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A recording is already in progress. Stop it before starting another.'**
   String get backgroundRecordingBusyMessage;
+
+  /// Name of the Home page: the screen the app opens on, listing vaults, storage and categories. Shown as the side menu entry, the tab title, the new-tab choice and the file manager window title.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
+
+  /// Title for the sheet and setting that controls which sections appear on the Home page and their order
+  ///
+  /// In en, this message translates to:
+  /// **'Customize Home'**
+  String get homeArrangeTitle;
+
+  /// Helper text in the Home customization sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which sections to show on the Home page and drag to reorder them.'**
+  String get homeArrangeHint;
+
+  /// Subtitle for the Customize Home entry in Appearance settings
+  ///
+  /// In en, this message translates to:
+  /// **'Show, hide, and reorder Home page sections'**
+  String get homeArrangeSettingsSubtitle;
+
+  /// Action in the Home customization sheet to restore default section visibility and order
+  ///
+  /// In en, this message translates to:
+  /// **'Restore defaults'**
+  String get homeArrangeRestore;
+
+  /// Title shown on the Home page when all sections are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing shown on Home'**
+  String get homeAllSectionsHiddenTitle;
+
+  /// Message shown on the Home page when all sections are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'All Home sections are hidden. Customize Home from here or by long-pressing Home in the side menu.'**
+  String get homeAllSectionsHiddenMessage;
+
+  /// Message shown when only the Bookmarks section is enabled on Home and there are no bookmarks
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet'**
+  String get homeBookmarksEmptyMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -36,6 +36,7 @@ import 'package:vaultexplorer/features/dashboard/widgets/drawer_bookmarks_sectio
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_categories_section.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_group.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/home_arrange_sheet.dart';
 import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
@@ -93,10 +94,15 @@ class AppNavigationDrawer extends ConsumerWidget {
   final ValueChanged<VaultListItem>? onDeleteVault;
   final VoidCallback? onAddVault;
 
-  /// What the "Vaults" header does where the menu has no tab bar of its own to
-  /// switch (a file manager window): shows the Vaults page there. When null
-  /// the header goes through [onSelectTab] like Tools and Settings do.
+  /// What the "Home" entry does where the menu has no tab bar of its own to
+  /// switch (a file manager window): shows the Home page there. When null
+  /// the entry goes through [onSelectTab] like Tools and Settings do.
   final VoidCallback? onOpenVaults;
+
+  /// True while a category tab is in front. Such a tab has no storage of its
+  /// own ([currentVolId] is null) but is not the Home page either, so Home is
+  /// then not highlighted.
+  final bool categoryTabActive;
 
   /// Set only while the file manager is open with tabs: the long-press menus
   /// of vaults and storages then offer "Open in new tab".
@@ -132,6 +138,7 @@ class AppNavigationDrawer extends ConsumerWidget {
     this.onOpenVaults,
     this.onOpenInNewTab,
     this.onOpenCategory,
+    this.categoryTabActive = false,
     this.keepBrowserTabsOnNavigate = false,
     this.docked = false,
     this.onHideSidebar,
@@ -544,7 +551,8 @@ class AppNavigationDrawer extends ConsumerWidget {
       ),
     );
 
-    final isDashboard = currentVolId == null && selectedTabIndex == 0;
+    final isHome =
+        currentVolId == null && selectedTabIndex == 0 && !categoryTabActive;
     final isTools = currentVolId == null && selectedTabIndex == 1;
     final isSettings = currentVolId == null && selectedTabIndex == 2;
 
@@ -668,6 +676,51 @@ class AppNavigationDrawer extends ConsumerWidget {
                   8,
                 ),
                 children: [
+                  // Home: the page the app opens on. Its own row above the
+                  // blocks, not one of the arrangeable sections, so it is
+                  // always the first entry of the menu.
+                  //
+                  // Long-press (touch) or right-click (desktop) customizes
+                  // which sections appear on the Home page and their order.
+                  DrawerGroup(
+                    children: [
+                      ContextMenuRegion(
+                        onOpen: (_) => showHomeArrangeSheet(context),
+                        child: ListTile(
+                          dense: true,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          selected: isHome,
+                          leading: Icon(
+                            PlatformFeatures.homeIcon,
+                            color: isHome ? cs.primary : cs.onSurfaceVariant,
+                          ),
+                          title: Text(
+                            context.l10n.homeTitle,
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontWeight: isHome
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                          onLongPress: touchOnlyLongPress(
+                            () => showHomeArrangeSheet(context),
+                          ),
+                          onTap: () {
+                            final openHome = onOpenVaults;
+                            if (openHome == null) {
+                              _navigateToTab(context, 0);
+                            } else {
+                              _closeDrawer(context);
+                              openHome();
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+
                   // The blocks of the menu, in the order the user arranged
                   // them (long-press a block's title to change it). Keyed by
                   // section so a block keeps its state when it moves.
@@ -675,118 +728,105 @@ class AppNavigationDrawer extends ConsumerWidget {
                     KeyedSubtree(
                       key: ValueKey('drawer_section_${section.storageKey}'),
                       child: switch (section) {
-                  // Encrypted vaults (swipeable rows with lock button). The
-                  // "Vaults" header doubles as the Dashboard shortcut, like
-                  // "This PC" above the list of drives.
+                  // Encrypted vaults (rows with lock button). Discreet section
+                  // header matching Bookmarks and Categories; Home sits above.
                   DrawerSection.vaults => DrawerGroup(children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 4, 2, 4),
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        6,
+                        4,
+                        vaultsExpanded ? 4 : 6,
+                      ),
                       child: Row(
                         children: [
                           Expanded(
                             child: ContextMenuRegion(
-                            onOpen: (_) => showDrawerArrangeSheet(context),
-                            child: ListTile(
-                              dense: true,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              onLongPress: touchOnlyLongPress(
-                                () => showDrawerArrangeSheet(context),
-                              ),
-                              selected: isDashboard,
-                              selectedTileColor: cs.secondaryContainer
-                                  .withValues(alpha: 0.5),
-                              leading: Icon(
-                                Icons.shield_rounded,
-                                color: isDashboard
-                                    ? cs.primary
-                                    : cs.onSurfaceVariant,
-                              ),
-                              title: Text(
-                                context.l10n.vaultsSectionTitle,
-                                style: textTheme.bodyLarge?.copyWith(
-                                  fontWeight: isDashboard
-                                      ? FontWeight.bold
-                                      : FontWeight.w500,
-                                ),
-                              ),
-                              onTap: () {
-                                final openVaults = onOpenVaults;
-                                if (openVaults == null) {
-                                  _navigateToTab(context, 0);
-                                } else {
-                                  _closeDrawer(context);
-                                  openVaults();
-                                }
-                              },
-                              // Expand / collapse inside the pill, so the
-                              // card's outer edges stay on the same rail as
-                              // the cards below.
-                              trailing: IconButton(
-                                tooltip: vaultsExpanded
-                                    ? MaterialLocalizations.of(
-                                        context,
-                                      ).expandedIconTapHint
-                                    : MaterialLocalizations.of(
-                                        context,
-                                      ).collapsedIconTapHint,
-                                visualDensity: VisualDensity.compact,
-                                iconSize: 20,
-                                icon: AnimatedRotation(
-                                  turns: vaultsExpanded ? 0.25 : 0,
-                                  duration: const Duration(milliseconds: 150),
-                                  child: Icon(
-                                    Icons.chevron_right_rounded,
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                onPressed: () => ref
+                              onOpen: (_) => showDrawerArrangeSheet(context),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: () => ref
                                     .read(_vaultsExpandedProvider.notifier)
                                     .toggle(),
-                              ),
-                            ),
-                            ),
-                          ),
-                          if (dashboardState.mounted.isNotEmpty)
-                            PopupMenuButton<String>(
-                              icon: Icon(
-                                Icons.more_vert,
-                                size: 20,
-                                color: cs.onSurfaceVariant,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              padding: EdgeInsets.zero,
-                              onSelected: (action) {
-                                if (action == 'lock_all') {
-                                  _lockAllVaults(
-                                    context,
-                                    ref,
-                                    dashboardState.mounted,
-                                  );
-                                }
-                              },
-                              itemBuilder: (ctx) => [
-                                PopupMenuItem<String>(
-                                  value: 'lock_all',
+                                onLongPress: touchOnlyLongPress(
+                                  () => showDrawerArrangeSheet(context),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                  ),
                                   child: Row(
                                     children: [
-                                      Icon(
-                                        Icons.lock_outline_rounded,
-                                        size: 20,
-                                        color: cs.error,
-                                      ),
-                                      const SizedBox(width: 12),
                                       Text(
-                                        context.l10n.lockAllVaultsTitle,
-                                        style: TextStyle(color: cs.error),
+                                        context.l10n.vaultsSectionTitle
+                                            .toUpperCase(),
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: cs.onSurfaceVariant,
+                                          fontWeight: FontWeight.bold,
+                                          letterSpacing: 1.1,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      AnimatedRotation(
+                                        turns: vaultsExpanded ? 0.25 : 0,
+                                        duration: const Duration(
+                                          milliseconds: 150,
+                                        ),
+                                        child: Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 16,
+                                          color: cs.onSurfaceVariant,
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
-                              ],
+                              ),
+                            ),
+                          ),
+                          if (dashboardState.mounted.isNotEmpty)
+                            SizedBox(
+                              width: 32,
+                              height: 32,
+                              child: PopupMenuButton<String>(
+                                icon: Icon(
+                                  Icons.more_vert,
+                                  size: 18,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                padding: EdgeInsets.zero,
+                                onSelected: (action) {
+                                  if (action == 'lock_all') {
+                                    _lockAllVaults(
+                                      context,
+                                      ref,
+                                      dashboardState.mounted,
+                                    );
+                                  }
+                                },
+                                itemBuilder: (ctx) => [
+                                  PopupMenuItem<String>(
+                                    value: 'lock_all',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.lock_outline_rounded,
+                                          size: 20,
+                                          color: cs.error,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Text(
+                                          context.l10n.lockAllVaultsTitle,
+                                          style: TextStyle(color: cs.error),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                         ],
                       ),
@@ -802,7 +842,7 @@ class AppNavigationDrawer extends ConsumerWidget {
                             volId != null && volId == currentVolId;
 
                         return Padding(
-                          padding: const EdgeInsets.only(left: 6, bottom: 4),
+                          padding: const EdgeInsets.only(bottom: 4),
                           // Items dragged out of a file manager pane can be
                           // dropped on an unlocked vault; a locked one refuses.
                           child: SidebarDropTarget(
@@ -879,7 +919,6 @@ class AppNavigationDrawer extends ConsumerWidget {
                     ],
                     if (vaultsExpanded && onAddVault != null)
                       ListTile(
-                        contentPadding: const EdgeInsets.only(left: 22, right: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -946,9 +985,6 @@ class AppNavigationDrawer extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         selected: currentVolId == kDecoyLocalVolId,
-                        selectedTileColor: cs.secondaryContainer.withValues(
-                          alpha: 0.5,
-                        ),
                         leading: Icon(
                           PlatformFeatures.localStorageIcon,
                           color: currentVolId == kDecoyLocalVolId

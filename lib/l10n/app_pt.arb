@@ -3650,5 +3650,13 @@
   "backgroundRecordingMinimizeTooltip": "Continuar gravando em segundo plano",
   "backgroundRecordingReturnLabel": "Voltar ao gravador",
   "backgroundRecordingStopLabel": "Parar e salvar",
-  "backgroundRecordingBusyMessage": "Já há uma gravação em andamento. Pare-a antes de iniciar outra."
+  "backgroundRecordingBusyMessage": "Já há uma gravação em andamento. Pare-a antes de iniciar outra.",
+  "homeTitle": "Home",
+  "homeArrangeTitle": "Personalizar início",
+  "homeArrangeHint": "Escolha quais seções mostrar na página inicial e arraste para reordenar.",
+  "homeArrangeSettingsSubtitle": "Mostrar, ocultar e reordenar as seções da página inicial",
+  "homeArrangeRestore": "Restaurar padrões",
+  "homeAllSectionsHiddenTitle": "Nada exibido no início",
+  "homeAllSectionsHiddenMessage": "Todas as seções da página inicial estão ocultas. Personalize o início aqui ou pressionando e segurando Início no menu lateral.",
+  "homeBookmarksEmptyMessage": "Nenhum favorito ainda"
 }

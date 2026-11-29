@@ -13126,18 +13126,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get drawerArrangeTitle => 'Arrange side menu';
+  String get drawerArrangeTitle => 'Yan menüyü düzenle';
 
   @override
   String get drawerArrangeHint =>
-      'Drag the handles to put the side menu\'s blocks in the order you like. You can also long-press a block\'s title in the menu to open this.';
+      'Yan menüdeki bölümleri istediğiniz sıraya koymak için tutamaçları sürükleyin. Bunu açmak için menüdeki bir bölüm başlığına uzun da basabilirsiniz.';
 
   @override
-  String get drawerArrangeRestore => 'Restore default order';
+  String get drawerArrangeRestore => 'Varsayılan sırayı geri yükle';
 
   @override
   String get drawerArrangeSettingsSubtitle =>
-      'Choose the order of vaults, bookmarks, storage and categories';
+      'Kasaların, yer imlerinin, depolamanın ve kategorilerin sırasını seçin';
 
   @override
   String get backgroundRecordingVideoLabel => 'Video kaydediliyor';
@@ -13158,4 +13158,32 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get backgroundRecordingBusyMessage =>
       'Zaten devam eden bir kayıt var. Yenisini başlatmadan önce durdurun.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => 'Ana Sayfayı Özelleştir';
+
+  @override
+  String get homeArrangeHint =>
+      'Ana Sayfada hangi bölümlerin gösterileceğini seçin ve sıralamak için sürükleyin.';
+
+  @override
+  String get homeArrangeSettingsSubtitle =>
+      'Ana Sayfa bölümlerini gösterin, gizleyin ve yeniden sıralayın';
+
+  @override
+  String get homeArrangeRestore => 'Varsayılanları geri yükle';
+
+  @override
+  String get homeAllSectionsHiddenTitle =>
+      'Ana Sayfada gösterilecek bir şey yok';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      'Tüm Ana Sayfa bölümleri gizli. Ana Sayfayı buradan veya yan menüde Ana Sayfa öğesine uzun basarak özelleştirin.';
+
+  @override
+  String get homeBookmarksEmptyMessage => 'Henüz yer imi yok';
 }

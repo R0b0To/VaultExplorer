@@ -1620,7 +1620,7 @@ class _TabItemState extends ConsumerState<_TabItem> {
           );
     final name = tab.isCategory
         ? tab.category!.label(context.l10n)
-        : tab.container?.displayName ?? context.l10n.vaultsSectionTitle;
+        : tab.container?.displayName ?? context.l10n.homeTitle;
     final label = folderLabel ?? name;
     // Background tabs are dimmed so the selected one stands out clearly.
     final fg = active

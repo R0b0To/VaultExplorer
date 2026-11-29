@@ -13373,4 +13373,32 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get backgroundRecordingBusyMessage =>
       'Запис уже триває. Зупиніть його, перш ніж почати новий.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => 'Налаштувати головну';
+
+  @override
+  String get homeArrangeHint =>
+      'Виберіть розділи для показу на головній сторінці та перетягуйте їх для зміни порядку.';
+
+  @override
+  String get homeArrangeSettingsSubtitle =>
+      'Показувати, приховувати та змінювати порядок розділів головної сторінки';
+
+  @override
+  String get homeArrangeRestore => 'Відновити типові налаштування';
+
+  @override
+  String get homeAllSectionsHiddenTitle =>
+      'На головній сторінці нічого не відображається';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      'Усі розділи головної сторінки приховані. Налаштуйте головну тут або довгим натисканням на Головна в бічному меню.';
+
+  @override
+  String get homeBookmarksEmptyMessage => 'Закладок ще немає';
 }

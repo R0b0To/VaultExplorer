@@ -12,6 +12,9 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/app_storage_vault_uri.dart';
+import 'package:vaultexplorer/data/models/external_storage_location.dart';
+import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/home_content_view.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_relocation_flow.dart';
 import 'package:vaultexplorer/core/widgets/activity/clipboard_fab.dart';
 import 'package:vaultexplorer/core/widgets/activity/floating_activity_stack.dart';
@@ -19,10 +22,12 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
+import 'package:vaultexplorer/data/models/vault_marks.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/browser/browser_tabs_host.dart';
+import 'package:vaultexplorer/features/browser/controllers/bookmark_navigation_request.dart';
 import 'package:vaultexplorer/features/browser/controllers/chrome_bar_slot.dart';
 import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
@@ -40,6 +45,7 @@ import 'package:vaultexplorer/features/dashboard/widgets/dashboard_app_bar.dart'
 import 'package:vaultexplorer/features/decoy/local/decoy_local_repository.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
+import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_screen.dart';
 import 'package:vaultexplorer/features/sync/ui/sync_status_banner.dart';
 import 'package:vaultexplorer/features/unlock/unlock_sheet.dart';
 import 'package:vaultexplorer/features/unlock/usb_unlock_sheet.dart';
@@ -128,6 +134,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
   // (SD card / USB) rather than the primary local storage, this holds the
   // container to open once the grant lands (see _openLocalStorage).
   MountedContainer? _pendingLocalStorageOriginContainer;
+  VaultBookmark? _pendingLocalStorageOriginBookmark;
   int _localStoragePermissionRequestId = 0;
   void showAddOptionsSheet() => _showAddOptionsSheet();
 
@@ -464,6 +471,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
   Future<void> _openLocalStorage({
     int? currentVolId,
     MountedContainer? external,
+    VaultBookmark? pendingBookmark,
   }) async {
     if (currentVolId == kDecoyLocalVolId) return;
 
@@ -472,7 +480,11 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     if (!mounted) return;
 
     if (hasAccess) {
-      await _navigateToLocalStorage(currentVolId, target: external);
+      await _navigateToLocalStorage(
+        currentVolId,
+        target: external,
+        bookmark: pendingBookmark,
+      );
       return;
     }
 
@@ -495,6 +507,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
       _pendingLocalStoragePermissionCheck = true;
       _pendingLocalStorageOriginVolId = external?.volId ?? currentVolId;
       _pendingLocalStorageOriginContainer = external;
+      _pendingLocalStorageOriginBookmark = pendingBookmark;
       final settingsOpened = await lifecycle.requestAllFilesAccess(
         openSettings: true,
       );
@@ -514,7 +527,11 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
       return;
     }
 
-    await _navigateToLocalStorage(currentVolId, target: external);
+    await _navigateToLocalStorage(
+      currentVolId,
+      target: external,
+      bookmark: pendingBookmark,
+    );
   }
 
   Future<void> _finishLocalStoragePermissionRequest(int requestId) async {
@@ -535,12 +552,18 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
 
     final originVolId = _pendingLocalStorageOriginVolId;
     final originContainer = _pendingLocalStorageOriginContainer;
+    final originBookmark = _pendingLocalStorageOriginBookmark;
     _pendingLocalStoragePermissionCheck = false;
     _pendingLocalStorageOriginVolId = null;
     _pendingLocalStorageOriginContainer = null;
+    _pendingLocalStorageOriginBookmark = null;
 
     if (granted) {
-      await _navigateToLocalStorage(originVolId, target: originContainer);
+      await _navigateToLocalStorage(
+        originVolId,
+        target: originContainer,
+        bookmark: originBookmark,
+      );
     } else {
       await _promptToHideStorageLocations();
     }
@@ -565,6 +588,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
   Future<void> _navigateToLocalStorage(
     int? currentVolId, {
     MountedContainer? target,
+    VaultBookmark? bookmark,
   }) async {
     var container = target ?? _localStorageContainer;
     if (container == null) {
@@ -580,16 +604,20 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
       setState(() => _localStorageContainer = container);
       widget.localStorageNotifier?.value = container;
     }
+    final requests = ref.read(bookmarkNavigationRequestsProvider.notifier);
     if (widget.onOpenBrowser != null) {
       widget.onOpenBrowser!(container);
+      if (bookmark != null) requests.request(container.volId, bookmark);
       return;
     }
     final tabs = _workspaceState;
     final actions = _workspaceActions;
     if (tabs != null && actions != null) {
       actions.replaceActive(container);
+      if (bookmark != null) requests.request(container.volId, bookmark);
       return;
     }
+    if (bookmark != null) requests.request(container.volId, bookmark);
     if (currentVolId == null) {
       await Navigator.push(context, _buildLocalStorageRoute(container));
     } else {
@@ -1057,21 +1085,217 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         .handleSwipeToRemove(item.uri, record);
   }
 
+  /// The Home page: the vaults, storage locations, bookmarks, and category
+  /// shortcuts the user chose to show, on the screen the app opens on.
   Widget _buildBody(
     List<VaultListItem> displayItems,
     VaultDashboardViewState state,
-    AppSettings appSettings,
-  ) => VaultDashboardContentView(
-    items: displayItems,
-    state: state,
-    settings: appSettings,
-    onAdd: _showAddOptionsSheet,
-    reorderEnabled: !_isSearchFiltering,
-    filteredEmpty: _isSearchFiltering && displayItems.isEmpty,
-    onOpen: openItem,
-    onEdit: _requestEdit,
-    onDelete: _requestDelete,
-  );
+    AppSettings appSettings, {
+    required Set<String> collapsedBookmarkGroupUris,
+    bool loadBookmarks = true,
+  }) {
+    final externalStorages = ref.watch(externalStorageLocationsProvider);
+    final bookmarkContainers = loadBookmarks
+        ? <MountedContainer>[
+            for (final item in displayItems)
+              if (item is MountedVaultItem) item.container,
+            if (_localStorageContainer != null) _localStorageContainer!,
+            for (final loc in externalStorages)
+              buildExternalStorageContainer(
+                rootPath: loc.resolvedUri,
+                displayName: loc.displayName,
+                volId: loc.volId,
+              ),
+          ]
+        : const <MountedContainer>[];
+    final hasVaults = displayItems.isNotEmpty || _isSearchFiltering;
+
+    return HomeContentView(
+      searching: _isSearchFiltering,
+      hasVaults: hasVaults,
+      isLoadingVaults: state.isLoading,
+      vaults: VaultDashboardContentView(
+        items: displayItems,
+        state: state,
+        settings: appSettings,
+        onAdd: _showAddOptionsSheet,
+        reorderEnabled: !_isSearchFiltering,
+        filteredEmpty: _isSearchFiltering && displayItems.isEmpty,
+        onOpen: openItem,
+        onEdit: _requestEdit,
+        onDelete: _requestDelete,
+        shrinkWrap: true,
+      ),
+      bookmarkContainers: bookmarkContainers,
+      collapsedBookmarkGroupUris: collapsedBookmarkGroupUris,
+      onToggleBookmarkGroup: (uri) => unawaited(
+        ref
+            .read(fileManagerToolbarSettingsProvider(null).notifier)
+            .toggleBookmarkGroupCollapsed(uri),
+      ),
+      onOpenBookmark: (container, bookmark, {required bool inNewTab}) =>
+          unawaited(_openBookmark(container, bookmark, inNewTab: inNewTab)),
+      onManageBookmarks: _manageBookmarks,
+      canOpenBookmarkInNewTab:
+          appSettings.useBrowserTabs && _workspaceActions != null,
+      onOpenLocalStorage: () => unawaited(_openLocalStorage()),
+      onOpenStorageLocation: (loc) => unawaited(_openStorageLocation(loc)),
+      // Categories open as tabs, so they need the tab workspace.
+      onOpenCategory: widget.workspaceConfig == null ? null : _openCategory,
+    );
+  }
+
+  /// Opens a bookmarked folder or file from the Home page.
+  Future<void> _openBookmark(
+    MountedContainer container,
+    VaultBookmark bookmark, {
+    required bool inNewTab,
+  }) async {
+    if (container.isPrimaryLocalStorage) {
+      final hasAccess = await ref
+          .read(vaultLifecycleApiProvider)
+          .hasAllFilesAccess();
+      if (!mounted) return;
+      if (!hasAccess) {
+        await _openLocalStorage(pendingBookmark: bookmark);
+        return;
+      }
+    } else if (container.isExternalStorage) {
+      final loc = ref
+          .read(externalStorageLocationsProvider)
+          .where((l) => l.volId == container.volId)
+          .firstOrNull;
+      if (loc == null) return;
+      if (!loc.resolvedUri.startsWith('content://')) {
+        final hasAccess = await ref
+            .read(vaultLifecycleApiProvider)
+            .hasAllFilesAccess();
+        if (!mounted) return;
+        if (!hasAccess) {
+          await _openLocalStorage(
+            currentVolId: container.volId,
+            external: container,
+            pendingBookmark: bookmark,
+          );
+          return;
+        }
+      }
+      final accessible = await ref
+          .read(externalStorageLocationsProvider.notifier)
+          .isAccessible(loc);
+      if (!mounted) return;
+      if (!accessible) {
+        showAppSnackBar(
+          context,
+          message: context.l10n.storageLocationUnavailable(loc.displayName),
+          tone: AppBannerTone.warning,
+        );
+        return;
+      }
+    }
+
+    final requests = ref.read(bookmarkNavigationRequestsProvider.notifier);
+    final tabsEnabled = ref
+        .read(appSettingsControllerProvider)
+        .settings
+        .useBrowserTabs;
+    final actions = _workspaceActions;
+
+    if (inNewTab && tabsEnabled && actions != null) {
+      final tabId = actions.openTab(
+        container,
+        origin: BrowserTabOrigin.home,
+      );
+      if (tabId == null) {
+        showAppSnackBar(
+          context,
+          message: context.l10n.browserTabLimitReached(kMaxBrowserTabs),
+          tone: AppBannerTone.warning,
+        );
+        return;
+      }
+      requests.request(container.volId, bookmark);
+      return;
+    }
+
+    if (widget.onOpenBrowser != null) {
+      widget.onOpenBrowser!(container, origin: BrowserTabOrigin.home);
+      requests.request(container.volId, bookmark);
+      return;
+    }
+
+    if (_workspaceState != null && actions != null) {
+      actions.replaceActive(container, origin: BrowserTabOrigin.home);
+      requests.request(container.volId, bookmark);
+      return;
+    }
+
+    requests.request(container.volId, bookmark);
+    await _openBrowser(container);
+  }
+
+  void _manageBookmarks(MountedContainer container) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SkinAreaScope(
+          area: SkinArea.settings,
+          child: FileManagerBookmarksScreen(container: container),
+        ),
+      ),
+    );
+  }
+
+  /// A storage location the user added (or a drive the system lists), opened
+  /// from its Home tile the same way the side menu opens it.
+  Future<void> _openStorageLocation(ExternalStorageLocation loc) async {
+    final container = buildExternalStorageContainer(
+      rootPath: loc.resolvedUri,
+      displayName: loc.displayName,
+      volId: loc.volId,
+    );
+    // Raw-path volumes (SD card / USB) go through the all-files-access flow,
+    // like Local Storage; a missing grant would otherwise only be reported as
+    // "unavailable" below.
+    if (!loc.resolvedUri.startsWith('content://')) {
+      await _openLocalStorage(
+        currentVolId: container.volId,
+        external: container,
+      );
+      return;
+    }
+    final accessible = await ref
+        .read(externalStorageLocationsProvider.notifier)
+        .isAccessible(loc);
+    if (!mounted) return;
+    if (!accessible) {
+      showAppSnackBar(
+        context,
+        message: context.l10n.storageLocationUnavailable(loc.displayName),
+        tone: AppBannerTone.warning,
+      );
+      return;
+    }
+    await _openBrowser(container);
+  }
+
+  /// A category tile: opens a tab gathering that kind of file from every
+  /// storage, as the side menu's category shortcut does.
+  void _openCategory(FileCategory category) {
+    final actions = _workspaceActions;
+    if (actions == null) return;
+    final tabId = actions.openCategoryTab(
+      category,
+      primaryLocalContainer: _localStorageContainer,
+      includeVaults: true,
+    );
+    if (tabId == null && mounted) {
+      showAppSnackBar(
+        context,
+        message: context.l10n.browserTabLimitReached(kMaxBrowserTabs),
+        tone: AppBannerTone.warning,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1086,7 +1310,14 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     if (widget.backPreviewOnly) {
       return ColoredBox(
         color: Theme.of(context).scaffoldBackgroundColor,
-        child: _buildBody(displayItems, state, appSettings),
+        child: _buildBody(
+          displayItems,
+          state,
+          appSettings,
+          collapsedBookmarkGroupUris:
+              toolbarSettings.config.collapsedBookmarkGroupUris,
+          loadBookmarks: false,
+        ),
       );
     }
 
@@ -1137,7 +1368,15 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
       child: Column(
         children: [
           const SyncStatusBanner(),
-          Expanded(child: _buildBody(displayItems, state, appSettings)),
+          Expanded(
+            child: _buildBody(
+              displayItems,
+              state,
+              appSettings,
+              collapsedBookmarkGroupUris:
+                  toolbarSettings.config.collapsedBookmarkGroupUris,
+            ),
+          ),
         ],
       ),
     );

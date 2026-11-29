@@ -30,6 +30,12 @@ class VaultDashboardContentView extends ConsumerWidget {
   final ValueChanged<VaultListItem> onEdit;
   final ValueChanged<VaultListItem> onDelete;
 
+  /// True when the list is one block of a larger scrolling page (the Home
+  /// page): it sizes itself to its rows instead of scrolling on its own, and
+  /// draws nothing when there are no vaults (the page has its own "add a
+  /// vault" row) instead of the full-screen empty state.
+  final bool shrinkWrap;
+
   const VaultDashboardContentView({
     super.key,
     required this.items,
@@ -41,13 +47,14 @@ class VaultDashboardContentView extends ConsumerWidget {
     required this.onOpen,
     required this.onEdit,
     required this.onDelete,
+    this.shrinkWrap = false,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (items.isEmpty && !state.isLoading) {
       if (filteredEmpty) {
-        return Center(
+        final noResults = Center(
           child: Text(
             context.l10n.noResultsTitle,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -55,8 +62,14 @@ class VaultDashboardContentView extends ConsumerWidget {
             ),
           ),
         );
+        return shrinkWrap
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: noResults,
+              )
+            : noResults;
       }
-      return EmptyState(onAdd: onAdd);
+      return shrinkWrap ? const SizedBox.shrink() : EmptyState(onAdd: onAdd);
     }
 
     final layout = defaultTargetPlatform == TargetPlatform.android
@@ -214,6 +227,16 @@ class VaultDashboardContentView extends ConsumerWidget {
       );
     }
 
+    final cells = Wrap(
+      spacing: _kGridGap,
+      children: [for (var i = 0; i < items.length; i++) cell(i)],
+    );
+    if (shrinkWrap) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _kGridSidePadding),
+        child: Align(alignment: Alignment.topLeft, child: cells),
+      );
+    }
     return Align(
       alignment: Alignment.topLeft,
       child: SizedBox(
@@ -225,10 +248,7 @@ class VaultDashboardContentView extends ConsumerWidget {
             _kGridSidePadding,
             120,
           ),
-          child: Wrap(
-            spacing: _kGridGap,
-            children: [for (var i = 0; i < items.length; i++) cell(i)],
-          ),
+          child: cells,
         ),
       ),
     );
@@ -267,7 +287,12 @@ class VaultDashboardContentView extends ConsumerWidget {
   ) {
     final vaultList = ReorderableListView.builder(
       buildDefaultDragHandles: false,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+      shrinkWrap: shrinkWrap,
+      primary: shrinkWrap ? false : null,
+      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
+      padding: shrinkWrap
+          ? const EdgeInsets.fromLTRB(16, 4, 16, 4)
+          : const EdgeInsets.fromLTRB(16, 12, 16, 120),
       itemCount: items.length,
       onReorderItem: (oldIndex, newIndex) => ref
           .read(vaultDashboardControllerProvider.notifier)
@@ -293,40 +318,43 @@ class VaultDashboardContentView extends ConsumerWidget {
   /// fit drop out; on a phone the rows become two-line list rows.
   Widget _buildDetails(BuildContext context, WidgetRef ref, double usable) {
     final rowWidth = usable - _kGridSidePadding * 2;
+    final rows = ReorderableListView.builder(
+      buildDefaultDragHandles: false,
+      shrinkWrap: shrinkWrap,
+      primary: shrinkWrap ? false : null,
+      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
+      padding: EdgeInsets.fromLTRB(
+        _kGridSidePadding,
+        0,
+        _kGridSidePadding,
+        shrinkWrap ? 4 : 120,
+      ),
+      itemCount: items.length,
+      onReorderItem: (oldIndex, newIndex) => ref
+          .read(vaultDashboardControllerProvider.notifier)
+          .handleReorder(oldIndex, newIndex),
+      proxyDecorator: _dragProxy,
+      itemBuilder: (context, index) => _buildCardRow(
+        ref,
+        index,
+        dragEnabled: _dragAllowed,
+        layout: DashboardLayoutMode.details,
+        rowWidth: rowWidth,
+      ),
+    );
     return Column(
+      mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             _kGridSidePadding,
-            12,
+            shrinkWrap ? 4 : 12,
             _kGridSidePadding,
             0,
           ),
           child: VaultDetailsHeader(width: rowWidth),
         ),
-        Expanded(
-          child: ReorderableListView.builder(
-            buildDefaultDragHandles: false,
-            padding: const EdgeInsets.fromLTRB(
-              _kGridSidePadding,
-              0,
-              _kGridSidePadding,
-              120,
-            ),
-            itemCount: items.length,
-            onReorderItem: (oldIndex, newIndex) => ref
-                .read(vaultDashboardControllerProvider.notifier)
-                .handleReorder(oldIndex, newIndex),
-            proxyDecorator: _dragProxy,
-            itemBuilder: (context, index) => _buildCardRow(
-              ref,
-              index,
-              dragEnabled: _dragAllowed,
-              layout: DashboardLayoutMode.details,
-              rowWidth: rowWidth,
-            ),
-          ),
-        ),
+        if (shrinkWrap) rows else Expanded(child: rows),
       ],
     );
   }

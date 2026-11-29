@@ -13373,4 +13373,31 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get backgroundRecordingBusyMessage =>
       'Un enregistrement est déjà en cours. Arrêtez-le avant d\'en démarrer un autre.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => 'Personnaliser l’accueil';
+
+  @override
+  String get homeArrangeHint =>
+      'Choisissez les sections à afficher sur la page d’accueil et faites-les glisser pour les réorganiser.';
+
+  @override
+  String get homeArrangeSettingsSubtitle =>
+      'Afficher, masquer et réorganiser les sections de la page d’accueil';
+
+  @override
+  String get homeArrangeRestore => 'Rétablir les valeurs par défaut';
+
+  @override
+  String get homeAllSectionsHiddenTitle => 'Rien n’est affiché sur l’accueil';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      'Toutes les sections de l’accueil sont masquées. Personnalisez l’accueil ici ou par un appui long sur Accueil dans le menu latéral.';
+
+  @override
+  String get homeBookmarksEmptyMessage => 'Aucun signet pour l’instant';
 }

@@ -3640,5 +3640,17 @@
   "backgroundRecordingMinimizeTooltip": "Arka planda kaydetmeye devam et",
   "backgroundRecordingReturnLabel": "Kaydediciye dön",
   "backgroundRecordingStopLabel": "Durdur ve kaydet",
-  "backgroundRecordingBusyMessage": "Zaten devam eden bir kayıt var. Yenisini başlatmadan önce durdurun."
+  "backgroundRecordingBusyMessage": "Zaten devam eden bir kayıt var. Yenisini başlatmadan önce durdurun.",
+  "homeTitle": "Home",
+  "homeArrangeTitle": "Ana Sayfayı Özelleştir",
+  "homeArrangeHint": "Ana Sayfada hangi bölümlerin gösterileceğini seçin ve sıralamak için sürükleyin.",
+  "homeArrangeSettingsSubtitle": "Ana Sayfa bölümlerini gösterin, gizleyin ve yeniden sıralayın",
+  "homeArrangeRestore": "Varsayılanları geri yükle",
+  "homeAllSectionsHiddenTitle": "Ana Sayfada gösterilecek bir şey yok",
+  "homeAllSectionsHiddenMessage": "Tüm Ana Sayfa bölümleri gizli. Ana Sayfayı buradan veya yan menüde Ana Sayfa öğesine uzun basarak özelleştirin.",
+  "homeBookmarksEmptyMessage": "Henüz yer imi yok",
+  "drawerArrangeTitle": "Yan menüyü düzenle",
+  "drawerArrangeHint": "Yan menüdeki bölümleri istediğiniz sıraya koymak için tutamaçları sürükleyin. Bunu açmak için menüdeki bir bölüm başlığına uzun da basabilirsiniz.",
+  "drawerArrangeRestore": "Varsayılan sırayı geri yükle",
+  "drawerArrangeSettingsSubtitle": "Kasaların, yer imlerinin, depolamanın ve kategorilerin sırasını seçin"
 }

@@ -3650,5 +3650,13 @@
   "backgroundRecordingMinimizeTooltip": "Продовжити запис у фоновому режимі",
   "backgroundRecordingReturnLabel": "Повернутися до запису",
   "backgroundRecordingStopLabel": "Зупинити та зберегти",
-  "backgroundRecordingBusyMessage": "Запис уже триває. Зупиніть його, перш ніж почати новий."
+  "backgroundRecordingBusyMessage": "Запис уже триває. Зупиніть його, перш ніж почати новий.",
+  "homeTitle": "Home",
+  "homeArrangeTitle": "Налаштувати головну",
+  "homeArrangeHint": "Виберіть розділи для показу на головній сторінці та перетягуйте їх для зміни порядку.",
+  "homeArrangeSettingsSubtitle": "Показувати, приховувати та змінювати порядок розділів головної сторінки",
+  "homeArrangeRestore": "Відновити типові налаштування",
+  "homeAllSectionsHiddenTitle": "На головній сторінці нічого не відображається",
+  "homeAllSectionsHiddenMessage": "Усі розділи головної сторінки приховані. Налаштуйте головну тут або довгим натисканням на Головна в бічному меню.",
+  "homeBookmarksEmptyMessage": "Закладок ще немає"
 }

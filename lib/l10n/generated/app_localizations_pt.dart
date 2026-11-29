@@ -13268,4 +13268,31 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get backgroundRecordingBusyMessage =>
       'Já há uma gravação em andamento. Pare-a antes de iniciar outra.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => 'Personalizar início';
+
+  @override
+  String get homeArrangeHint =>
+      'Escolha quais seções mostrar na página inicial e arraste para reordenar.';
+
+  @override
+  String get homeArrangeSettingsSubtitle =>
+      'Mostrar, ocultar e reordenar as seções da página inicial';
+
+  @override
+  String get homeArrangeRestore => 'Restaurar padrões';
+
+  @override
+  String get homeAllSectionsHiddenTitle => 'Nada exibido no início';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      'Todas as seções da página inicial estão ocultas. Personalize o início aqui ou pressionando e segurando Início no menu lateral.';
+
+  @override
+  String get homeBookmarksEmptyMessage => 'Nenhum favorito ainda';
 }

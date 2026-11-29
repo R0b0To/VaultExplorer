@@ -12540,4 +12540,29 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get backgroundRecordingBusyMessage =>
       '이미 녹음 또는 녹화가 진행 중입니다. 새로 시작하기 전에 먼저 중지하세요.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => '홈 맞춤설정';
+
+  @override
+  String get homeArrangeHint => '홈 화면에 표시할 섹션을 선택하고 드래그하여 순서를 변경하세요.';
+
+  @override
+  String get homeArrangeSettingsSubtitle => '홈 화면 섹션 표시, 숨기기 및 순서 변경';
+
+  @override
+  String get homeArrangeRestore => '기본값 복원';
+
+  @override
+  String get homeAllSectionsHiddenTitle => '홈에 표시할 항목이 없습니다';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      '모든 홈 섹션이 숨겨져 있습니다. 여기에서 또는 사이드 메뉴의 홈을 길게 눌러 홈을 맞춤설정할 수 있습니다.';
+
+  @override
+  String get homeBookmarksEmptyMessage => '아직 북마크가 없습니다';
 }

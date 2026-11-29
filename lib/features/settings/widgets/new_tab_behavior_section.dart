@@ -28,14 +28,14 @@ class NewTabBehaviorSection extends ConsumerWidget {
     );
     final externals = ref.watch(externalStorageLocationsProvider);
 
-    // The Vaults page first, then this device's storage and every added
+    // The Home page first, then this device's storage and every added
     // external storage. A saved
     // storage that no longer exists stays visible (so the row never claims
     // another storage) and makes new tabs ask instead.
     final storageOptions = <SelectOption<String>>[
       SelectOption(
         value: kNewTabVaultsPageId,
-        label: l10n.vaultsSectionTitle,
+        label: l10n.homeTitle,
       ),
       SelectOption(
         value: kNewTabLocalStorageId,

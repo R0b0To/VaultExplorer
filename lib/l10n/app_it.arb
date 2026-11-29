@@ -3650,5 +3650,13 @@
   "backgroundRecordingMinimizeTooltip": "Continua a registrare in background",
   "backgroundRecordingReturnLabel": "Torna al registratore",
   "backgroundRecordingStopLabel": "Interrompi e salva",
-  "backgroundRecordingBusyMessage": "Una registrazione è già in corso. Interrompila prima di avviarne un'altra."
+  "backgroundRecordingBusyMessage": "Una registrazione è già in corso. Interrompila prima di avviarne un'altra.",
+  "homeTitle": "Home",
+  "homeArrangeTitle": "Personalizza Home",
+  "homeArrangeHint": "Scegli quali sezioni mostrare nella pagina Home e trascinale per riordinarle.",
+  "homeArrangeSettingsSubtitle": "Mostra, nascondi e riordina le sezioni della pagina Home",
+  "homeArrangeRestore": "Ripristina predefiniti",
+  "homeAllSectionsHiddenTitle": "Nulla da mostrare nella Home",
+  "homeAllSectionsHiddenMessage": "Tutte le sezioni della Home sono nascoste. Personalizza la Home da qui oppure tenendo premuto Home nel menu laterale.",
+  "homeBookmarksEmptyMessage": "Nessun segnalibro ancora"
 }

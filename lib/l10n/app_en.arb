@@ -15333,5 +15333,37 @@
   "backgroundRecordingBusyMessage": "A recording is already in progress. Stop it before starting another.",
   "@backgroundRecordingBusyMessage": {
     "description": "Shown when a new recording is started while another one is still running in the background"
+  },
+  "homeTitle": "Home",
+  "@homeTitle": {
+    "description": "Name of the Home page: the screen the app opens on, listing vaults, storage and categories. Shown as the side menu entry, the tab title, the new-tab choice and the file manager window title."
+  },
+  "homeArrangeTitle": "Customize Home",
+  "@homeArrangeTitle": {
+    "description": "Title for the sheet and setting that controls which sections appear on the Home page and their order"
+  },
+  "homeArrangeHint": "Choose which sections to show on the Home page and drag to reorder them.",
+  "@homeArrangeHint": {
+    "description": "Helper text in the Home customization sheet"
+  },
+  "homeArrangeSettingsSubtitle": "Show, hide, and reorder Home page sections",
+  "@homeArrangeSettingsSubtitle": {
+    "description": "Subtitle for the Customize Home entry in Appearance settings"
+  },
+  "homeArrangeRestore": "Restore defaults",
+  "@homeArrangeRestore": {
+    "description": "Action in the Home customization sheet to restore default section visibility and order"
+  },
+  "homeAllSectionsHiddenTitle": "Nothing shown on Home",
+  "@homeAllSectionsHiddenTitle": {
+    "description": "Title shown on the Home page when all sections are hidden"
+  },
+  "homeAllSectionsHiddenMessage": "All Home sections are hidden. Customize Home from here or by long-pressing Home in the side menu.",
+  "@homeAllSectionsHiddenMessage": {
+    "description": "Message shown on the Home page when all sections are hidden"
+  },
+  "homeBookmarksEmptyMessage": "No bookmarks yet",
+  "@homeBookmarksEmptyMessage": {
+    "description": "Message shown when only the Bookmarks section is enabled on Home and there are no bookmarks"
   }
 }

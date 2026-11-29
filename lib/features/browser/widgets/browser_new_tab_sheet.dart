@@ -216,8 +216,8 @@ class BrowserNewTabSheet extends ConsumerWidget {
             const SizedBox(height: 8),
             if (allowDashboard)
               ListTile(
-                leading: Icon(Icons.dashboard_rounded, color: cs.primary),
-                title: Text(context.l10n.vaultsSectionTitle),
+                leading: Icon(PlatformFeatures.homeIcon, color: cs.primary),
+                title: Text(context.l10n.homeTitle),
                 onTap: pickDashboard,
               ),
             if (allowDashboard &&

@@ -3650,5 +3650,13 @@
   "backgroundRecordingMinimizeTooltip": "在后台继续录制",
   "backgroundRecordingReturnLabel": "返回录制界面",
   "backgroundRecordingStopLabel": "停止并保存",
-  "backgroundRecordingBusyMessage": "已有录制正在进行。请先停止，再开始新的录制。"
+  "backgroundRecordingBusyMessage": "已有录制正在进行。请先停止，再开始新的录制。",
+  "homeTitle": "Home",
+  "homeArrangeTitle": "自定义主页",
+  "homeArrangeHint": "选择要在主页显示的部分，并拖动以重新排序。",
+  "homeArrangeSettingsSubtitle": "显示、隐藏并重新排序主页部分",
+  "homeArrangeRestore": "恢复默认设置",
+  "homeAllSectionsHiddenTitle": "主页未显示任何内容",
+  "homeAllSectionsHiddenMessage": "所有主页部分均已隐藏。可在此处自定义主页，或在侧边栏长按“主页”进行设置。",
+  "homeBookmarksEmptyMessage": "暂无书签"
 }

@@ -3650,5 +3650,13 @@
   "backgroundRecordingMinimizeTooltip": "バックグラウンドで録音・録画を続ける",
   "backgroundRecordingReturnLabel": "レコーダーに戻る",
   "backgroundRecordingStopLabel": "停止して保存",
-  "backgroundRecordingBusyMessage": "すでに録音または録画が進行中です。新しく開始する前に停止してください。"
+  "backgroundRecordingBusyMessage": "すでに録音または録画が進行中です。新しく開始する前に停止してください。",
+  "homeTitle": "Home",
+  "homeArrangeTitle": "ホームをカスタマイズ",
+  "homeArrangeHint": "ホーム画面に表示するセクションを選択し、ドラッグして並べ替えます。",
+  "homeArrangeSettingsSubtitle": "ホーム画面のセクションの表示・非表示と並べ替え",
+  "homeArrangeRestore": "デフォルトに戻す",
+  "homeAllSectionsHiddenTitle": "ホームに表示する項目がありません",
+  "homeAllSectionsHiddenMessage": "ホームのすべてのセクションが非表示です。ここから、またはサイドメニューのホームを長押ししてカスタマイズできます。",
+  "homeBookmarksEmptyMessage": "ブックマークはまだありません"
 }

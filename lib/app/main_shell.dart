@@ -1152,6 +1152,10 @@ class _MainShellState extends ConsumerState<MainShell>
             ? _toggleDockedSidebar
             : null,
         currentVolId: currentVolId,
+        categoryTabActive:
+            workspace != null &&
+            (ref.read(browserTabsProvider(workspace)).activeTab?.isCategory ??
+                false),
         primaryLocalContainer: _primaryLocalStorageContainer,
         localStorageNotifier: _localStorageNotifier,
         onOpenInNewTab: workspaceActions == null || !tabsEnabled

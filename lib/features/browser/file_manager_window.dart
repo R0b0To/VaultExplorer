@@ -480,6 +480,9 @@ Widget _buildSidebar({
       docked: docked,
       onHideSidebar: (docked && !hasTitleBar) ? _toggleSidebar : null,
       currentVolId: currentVolId,
+      categoryTabActive:
+          ref.read(browserTabsProvider(_workspace)).activeTab?.isCategory ??
+          false,
       primaryLocalContainer: _env.primaryLocalContainer(),
       onOpenInNewTab: _tabsEnabled ? _openInNewTab : null,
       keepBrowserTabsOnNavigate: true,
@@ -518,7 +521,7 @@ Widget _buildSidebar({
     if (active.isDashboard || active.isCategory) {
       final title = active.isCategory
           ? active.category!.label(context.l10n)
-          : context.l10n.vaultsSectionTitle;
+          : context.l10n.homeTitle;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) entry.setTitle(title);
       });

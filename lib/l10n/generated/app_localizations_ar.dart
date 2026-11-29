@@ -13329,4 +13329,32 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get backgroundRecordingBusyMessage =>
       'هناك تسجيل قيد التنفيذ بالفعل. أوقفه قبل بدء تسجيل جديد.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => 'تخصيص الصفحة الرئيسية';
+
+  @override
+  String get homeArrangeHint =>
+      'اختر الأقسام التي تظهر في الصفحة الرئيسية واسحبها لإعادة ترتيبها.';
+
+  @override
+  String get homeArrangeSettingsSubtitle =>
+      'إظهار وإخفاء وإعادة ترتيب أقسام الصفحة الرئيسية';
+
+  @override
+  String get homeArrangeRestore => 'استعادة الإعدادات الافتراضية';
+
+  @override
+  String get homeAllSectionsHiddenTitle =>
+      'لا يوجد شيء معروض في الصفحة الرئيسية';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      'جميع أقسام الصفحة الرئيسية مخفية. يمكنك تخصيص الصفحة الرئيسية من هنا أو بالضغط مطولاً على الرئيسية في القائمة الجانبية.';
+
+  @override
+  String get homeBookmarksEmptyMessage => 'لا توجد إشارات مرجعية بعد';
 }

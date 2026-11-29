@@ -3650,5 +3650,13 @@
   "backgroundRecordingMinimizeTooltip": "Continuer l'enregistrement en arrière-plan",
   "backgroundRecordingReturnLabel": "Retour à l'enregistreur",
   "backgroundRecordingStopLabel": "Arrêter et sauvegarder",
-  "backgroundRecordingBusyMessage": "Un enregistrement est déjà en cours. Arrêtez-le avant d'en démarrer un autre."
+  "backgroundRecordingBusyMessage": "Un enregistrement est déjà en cours. Arrêtez-le avant d'en démarrer un autre.",
+  "homeTitle": "Home",
+  "homeArrangeTitle": "Personnaliser l’accueil",
+  "homeArrangeHint": "Choisissez les sections à afficher sur la page d’accueil et faites-les glisser pour les réorganiser.",
+  "homeArrangeSettingsSubtitle": "Afficher, masquer et réorganiser les sections de la page d’accueil",
+  "homeArrangeRestore": "Rétablir les valeurs par défaut",
+  "homeAllSectionsHiddenTitle": "Rien n’est affiché sur l’accueil",
+  "homeAllSectionsHiddenMessage": "Toutes les sections de l’accueil sont masquées. Personnalisez l’accueil ici ou par un appui long sur Accueil dans le menu latéral.",
+  "homeBookmarksEmptyMessage": "Aucun signet pour l’instant"
 }

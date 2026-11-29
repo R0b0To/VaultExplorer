@@ -13290,4 +13290,31 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get backgroundRecordingBusyMessage =>
       'Una registrazione è già in corso. Interrompila prima di avviarne un\'altra.';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => 'Personalizza Home';
+
+  @override
+  String get homeArrangeHint =>
+      'Scegli quali sezioni mostrare nella pagina Home e trascinale per riordinarle.';
+
+  @override
+  String get homeArrangeSettingsSubtitle =>
+      'Mostra, nascondi e riordina le sezioni della pagina Home';
+
+  @override
+  String get homeArrangeRestore => 'Ripristina predefiniti';
+
+  @override
+  String get homeAllSectionsHiddenTitle => 'Nulla da mostrare nella Home';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      'Tutte le sezioni della Home sono nascoste. Personalizza la Home da qui oppure tenendo premuto Home nel menu laterale.';
+
+  @override
+  String get homeBookmarksEmptyMessage => 'Nessun segnalibro ancora';
 }

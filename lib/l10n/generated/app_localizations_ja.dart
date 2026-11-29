@@ -12544,4 +12544,29 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get backgroundRecordingBusyMessage =>
       'すでに録音または録画が進行中です。新しく開始する前に停止してください。';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeArrangeTitle => 'ホームをカスタマイズ';
+
+  @override
+  String get homeArrangeHint => 'ホーム画面に表示するセクションを選択し、ドラッグして並べ替えます。';
+
+  @override
+  String get homeArrangeSettingsSubtitle => 'ホーム画面のセクションの表示・非表示と並べ替え';
+
+  @override
+  String get homeArrangeRestore => 'デフォルトに戻す';
+
+  @override
+  String get homeAllSectionsHiddenTitle => 'ホームに表示する項目がありません';
+
+  @override
+  String get homeAllSectionsHiddenMessage =>
+      'ホームのすべてのセクションが非表示です。ここから、またはサイドメニューのホームを長押ししてカスタマイズできます。';
+
+  @override
+  String get homeBookmarksEmptyMessage => 'ブックマークはまだありません';
 }

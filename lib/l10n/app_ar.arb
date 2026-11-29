@@ -3650,5 +3650,13 @@
   "backgroundRecordingMinimizeTooltip": "متابعة التسجيل في الخلفية",
   "backgroundRecordingReturnLabel": "العودة إلى المسجّل",
   "backgroundRecordingStopLabel": "إيقاف وحفظ",
-  "backgroundRecordingBusyMessage": "هناك تسجيل قيد التنفيذ بالفعل. أوقفه قبل بدء تسجيل جديد."
+  "backgroundRecordingBusyMessage": "هناك تسجيل قيد التنفيذ بالفعل. أوقفه قبل بدء تسجيل جديد.",
+  "homeTitle": "Home",
+  "homeArrangeTitle": "تخصيص الصفحة الرئيسية",
+  "homeArrangeHint": "اختر الأقسام التي تظهر في الصفحة الرئيسية واسحبها لإعادة ترتيبها.",
+  "homeArrangeSettingsSubtitle": "إظهار وإخفاء وإعادة ترتيب أقسام الصفحة الرئيسية",
+  "homeArrangeRestore": "استعادة الإعدادات الافتراضية",
+  "homeAllSectionsHiddenTitle": "لا يوجد شيء معروض في الصفحة الرئيسية",
+  "homeAllSectionsHiddenMessage": "جميع أقسام الصفحة الرئيسية مخفية. يمكنك تخصيص الصفحة الرئيسية من هنا أو بالضغط مطولاً على الرئيسية في القائمة الجانبية.",
+  "homeBookmarksEmptyMessage": "لا توجد إشارات مرجعية بعد"
 }

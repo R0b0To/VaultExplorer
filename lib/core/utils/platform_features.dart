@@ -42,6 +42,11 @@ abstract final class PlatformFeatures {
   static IconData get localStorageIcon =>
       isDesktop ? Icons.home_rounded : Icons.phone_android_rounded;
 
+  /// Icon for the Home page. Not a house on desktop, where that is already the
+  /// icon of the home-folder storage ([localStorageIcon]).
+  static IconData get homeIcon =>
+      isDesktop ? Icons.space_dashboard_rounded : Icons.space_dashboard_rounded;
+
   /// Icon for an extra storage location: an SD card on Android, a drive on
   /// desktop.
   static IconData get externalStorageIcon =>

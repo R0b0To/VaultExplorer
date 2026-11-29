@@ -478,6 +478,13 @@ host -> DesktopImages (desktop_images.dart)
   Android builds none of this.
 - Not done natively: GIF / BMP / ICO / TIFF (Flutter fallback), animated WebP (Flutter shows the first frame), ICC
   colour profiles, HEIC / AVIF / JPEG XL (neither route can decode them).
+- `probeImageDimensions` (the gallery and masonry layouts ask for the upright size of a folder's pictures before any
+  thumbnail exists) reads the first 32 KiB of each file and parses the header in Dart (`image_header_probe.dart`, pure
+  Dart; `desktop_image_probe.dart` does the reading): JPEG with its EXIF orientation, PNG, GIF, BMP, WebP and
+  HEIC / HEIF / AVIF (`ispe` of the primary item, with its `irot` rotation). A JPEG whose header lies further in (a big
+  colour profile) is read in growing steps up to 1 MiB, the limit Android's probe uses. Anything else, an unreadable
+  file or a damaged one answers 0, 0. The EXIF orientation of a WebP or HEIC is not read (only the HEIC rotation
+  property is), and nothing is decoded, so this works for the formats thumbnails cannot show.
 
 ### Video thumbnails
 

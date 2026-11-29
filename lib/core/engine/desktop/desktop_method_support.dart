@@ -139,9 +139,6 @@ const Set<String> desktopPendingMethods = {
   'bookOpen',
   'bookReadEntry',
 
-  // Phase 6.3 -- images.
-  'probeImageDimensions',
-
   // Phase 6.4 -- audio and video editing.
   'audioEditExport',
   'audioEditProbe',

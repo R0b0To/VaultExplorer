@@ -35,6 +35,7 @@ import 'desktop_transfer_service.dart';
 import 'desktop_hash.dart';
 import 'desktop_host_info.dart';
 import 'desktop_images.dart';
+import 'desktop_image_probe.dart';
 import 'desktop_media_server.dart';
 import 'desktop_method_support.dart';
 import 'desktop_mounts.dart';
@@ -523,6 +524,8 @@ class DesktopEngineHost {
         }
       case ChannelMethods.encodeImage:
         return _images.encode(args);
+      case ChannelMethods.probeImageDimensions:
+        return _probeImageDimensions(args);
 
       // ── video thumbnails ── (null on any failure: the callers treat that as "no thumbnail for this video")
       case ChannelMethods.getVideoThumbnail:
@@ -1784,6 +1787,31 @@ class DesktopEngineHost {
       preserveAlpha: args['preserveAlpha'] == true,
       hostFile: isLocal,
     );
+  }
+
+  /// `probeImageDimensions` (the names Android's handler reads): the upright size of each file from its header alone, as
+  /// one flat list [w0, h0, w1, h1, ...] with 0, 0 where it could not be read. A vault file belongs to a mounted volume
+  /// (NOT_MOUNTED otherwise); a local one is a path on this machine, absolute already or relative to the folder that
+  /// was added.
+  Future<List<int>> _probeImageDimensions(Map<Object?, Object?> args) {
+    final root = args['filePath'];
+    final names = args['fileNames'];
+    if (root is! String || names is! List) {
+      throw PlatformException(code: 'INVALID_ARGS', message: 'filePath and fileNames required');
+    }
+    final files = names.cast<String>();
+    if (args['isLocalStorage'] == true) {
+      return DesktopImageProbe(
+        readRange: readHostRange,
+      ).probeAll([for (final f in files) p.isAbsolute(f) ? f : p.join(root, f)]);
+    }
+    final vol = _vol(root);
+    return DesktopImageProbe(
+      readRange: (path, offset, length) async {
+        final r = await pool.call('read', [vol, path, offset, length]) as List<Object?>;
+        return r[0] == veOk ? r[1] as Uint8List : null;
+      },
+    ).probeAll(files);
   }
 
   /// Parses the arguments shared by `getVideoThumbnail` and `getVideoThumbnailWithSize` (same names Android's

@@ -19,7 +19,25 @@ bool pageTitleBelongsInCaption(BuildContext context) =>
     !NativeWindowChrome.of(context) &&
     DesktopCaptionClaimsScope.maybeOf(context) != null &&
     !DockedSidebarScope.of(context) &&
-    !context.titleBarHostsSidebarMenu;
+    !context.titleBarHostsSidebarMenu &&
+    !CaptionTitleHostedScope.of(context);
+
+/// Marks a pane that sits under a page which already draws its title in the
+/// window's title bar (the settings page's detail pane, say). The pages shown
+/// in it keep their own app bar: a second title bar, with a second set of
+/// minimize / maximize / close buttons, would otherwise appear in the middle
+/// of the window.
+class CaptionTitleHostedScope extends InheritedWidget {
+  const CaptionTitleHostedScope({super.key, required super.child});
+
+  /// Whether [context] lives in such a pane.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CaptionTitleHostedScope>() !=
+      null;
+
+  @override
+  bool updateShouldNotify(CaptionTitleHostedScope oldWidget) => false;
+}
 
 /// A page title in the window's title bar, left of the minimize / maximize /
 /// close buttons. [trailing] (a search box, say) sits right before them. The

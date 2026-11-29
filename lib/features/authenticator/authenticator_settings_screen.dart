@@ -10,6 +10,7 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_screen.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 class AuthenticatorSettingsScreen extends ConsumerWidget {
   const AuthenticatorSettingsScreen({super.key});
@@ -23,7 +24,7 @@ class AuthenticatorSettingsScreen extends ConsumerWidget {
     final textTheme = context.typography;
     final l10n = context.l10n;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(l10n.authenticatorSettingsTitle),
       ),

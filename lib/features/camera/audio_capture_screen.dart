@@ -29,6 +29,7 @@ import 'camera_capture_controls_controller.dart';
 import 'camera_capture_lock_controller.dart';
 import 'camera_vault_service.dart';
 import 'vault_audio_recorder_controller.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 const String _tag = 'AudioCaptureScreen';
 
@@ -1061,7 +1062,7 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
         if (didPop) return;
         unawaited(_requestClose());
       },
-      child: Scaffold(
+      child: CaptionScaffold(
         appBar: AppBar(
           leading: CloseButton(onPressed: () => unawaited(_requestClose())),
           title: Text(context.l10n.audioRecorder),

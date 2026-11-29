@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_controller.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_screen.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 class VaultItemDetailScreen extends ConsumerWidget {
   final MountedContainer container;
@@ -121,7 +122,7 @@ class VaultItemDetailScreen extends ConsumerWidget {
         .toList();
     return PopScope(
       canPop: true,
-      child: Scaffold(
+      child: CaptionScaffold(
         appBar: AppBar(
           title: Text(currentItem.title),
           actions: [

@@ -15,6 +15,7 @@ import 'package:vaultexplorer/data/models/video_aspect_ratio_mode.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_session_bridge.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_action_glyph.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 /// The settings sections for the Media Player Controls page, mirroring the
 /// master-detail / hub-and-spoke pattern used in [AppSettingsScreen].
@@ -325,7 +326,24 @@ class _MediaViewerToolbarSettingsScreenState
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
 
-    return Scaffold(
+    return CaptionScaffold(
+      captionTitleInteractive: _isSearching,
+      captionTitle: _isSearching
+          ? TextField(
+              controller: _searchController,
+              autofocus: true,
+              style: textTheme.titleSmall,
+              decoration: InputDecoration(
+                hintText: 'Search video settings & controls…',
+                hintStyle: textTheme.titleSmall?.copyWith(
+                  color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+                ),
+                border: InputBorder.none,
+                isDense: true,
+              ),
+              onChanged: (val) => setState(() => _searchQuery = val.trim()),
+            )
+          : null,
       appBar: AppBar(
         leading: _isSearching
             ? IconButton(
@@ -1485,7 +1503,7 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
 
     if (embedded) return body;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           l10n.playbackSettingsTitle,
@@ -2185,7 +2203,7 @@ class _MediaViewerToolbarLayoutScreenState
 
     if (widget.embedded) return body;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           l10n.toolbarLayoutSectionHeader,
@@ -2406,7 +2424,7 @@ class MediaViewerAdvancedSettingsScreen extends ConsumerWidget {
 
     if (embedded) return body;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           l10n.advancedOptionsTitle,

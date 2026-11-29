@@ -29,6 +29,7 @@ import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dar
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_screen.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 class AuthenticatorScreen extends ConsumerStatefulWidget {
   const AuthenticatorScreen({super.key});
@@ -404,7 +405,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
         registry.hasAnyEntry &&
         settings.enableAuthenticator;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(context.l10n.authenticatorScreenTitle),
         actions: [

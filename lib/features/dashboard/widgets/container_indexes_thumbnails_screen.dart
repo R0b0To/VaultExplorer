@@ -13,6 +13,7 @@ import 'package:vaultexplorer/features/browser/gallery/filter/vault_gallery_meta
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/container_config_controller.dart';
 import 'package:vaultexplorer/features/library/controllers/library_providers.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 class ContainerIndexesThumbnailsScreen extends ConsumerStatefulWidget {
   const ContainerIndexesThumbnailsScreen({
@@ -578,7 +579,7 @@ class _ContainerIndexesThumbnailsScreenState
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(context.l10n.indexesAndThumbnailsTitle),
         actions: [

@@ -9,6 +9,7 @@ import 'package:vaultexplorer/features/library/widgets/library_cover.dart';
 import 'package:vaultexplorer/features/library/widgets/library_widgets.dart';
 import 'package:vaultexplorer/features/library/widgets/music_covers.dart';
 import 'package:vaultexplorer/features/library/widgets/music_mini_player.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 enum _DetailMenu { chooseCover, removeCover }
 
@@ -84,7 +85,7 @@ class LibraryDetailScreen extends StatelessWidget {
     ].join(' · ');
     final showSource = hub.sourceCount > 1;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [

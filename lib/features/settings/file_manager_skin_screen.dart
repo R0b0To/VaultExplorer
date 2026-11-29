@@ -14,6 +14,7 @@ import 'package:vaultexplorer/features/browser/widgets/grid_card_shell.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/widgets/app_skin_shortcut_tile.dart';
 import 'package:vaultexplorer/features/settings/widgets/skin_color_picker_sheet.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 /// Where the person chooses how the file manager looks: a built-in skin, or
 /// individual icon, background and text-color options.
@@ -48,7 +49,7 @@ class FileManagerSkinScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           l10n.fileSkinScreenTitle,

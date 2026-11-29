@@ -10,6 +10,7 @@ import 'package:vaultexplorer/data/services/skin_backup_service.dart';
 import 'package:vaultexplorer/features/settings/settings_live_refresh.dart';
 import 'package:vaultexplorer/features/settings/custom_app_skin_screen.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 class AppSkinSettingsScreen extends ConsumerWidget {
   final bool showFileManagerSkinShortcut;
@@ -204,7 +205,7 @@ class AppSkinSettingsScreen extends ConsumerWidget {
         !exportableSkins.any((skin) => skin.id == appSkin.customAppSkin.id)) {
       exportableSkins.add(appSkin.customAppSkin);
     }
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(context.l10n.skinAppSkin),
         actions: [

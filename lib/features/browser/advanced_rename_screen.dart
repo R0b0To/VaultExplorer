@@ -13,6 +13,7 @@ import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/viewer/advanced_rename_controller.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 part 'advanced_rename_cards.dart';
 
@@ -734,7 +735,37 @@ class _AdvancedRenameScreenState extends ConsumerState<AdvancedRenameScreen> {
     AdvancedRenameFormState state,
   ) {
     final l10n = context.l10n;
-    return Scaffold(
+    final statusText = hasErrors
+        ? l10n.advancedRenameResolveConflicts
+        : (state.selectedEntries.isEmpty
+              ? l10n.advancedRenameNoFilesSelected
+              : l10n.advancedRenameReadyCount(
+                  validRenameCount,
+                  widget.oldEntries.length,
+                ));
+    return CaptionScaffold(
+      // The 40px title bar has no room for two lines: title and status sit
+      // side by side there.
+      captionTitle: Row(
+        children: [
+          Text(
+            l10n.advancedRenameBatchTitle,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              statusText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelMedium?.copyWith(
+                color: hasErrors ? cs.error : cs.onSurfaceVariant,
+                fontWeight: hasErrors ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+          ),
+        ],
+      ),
       appBar: AppBar(
         titleSpacing: 16,
         title: Column(
@@ -869,7 +900,7 @@ class _AdvancedRenameScreenState extends ConsumerState<AdvancedRenameScreen> {
     final l10n = context.l10n;
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
+      child: CaptionScaffold(
         appBar: AppBar(
           title: Text(
             l10n.advancedRenameBatchTitle,

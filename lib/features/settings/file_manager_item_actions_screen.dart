@@ -4,6 +4,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/file_item_action.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 /// Lets the user choose which item actions are shown, and in what order, in
 /// the item actions sheet and the selection bar.
@@ -31,7 +32,7 @@ class FileManagerItemActionsScreen extends ConsumerWidget {
     final menuActions = order.where((a) => !quickSet.contains(a)).toList();
     final quickRowFull = quickActions.length >= FileItemAction.maxQuickActions;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           context.l10n.itemActionsMenuTitle,

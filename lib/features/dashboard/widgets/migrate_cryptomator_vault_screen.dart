@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/migrate_cryptomator_vault_controller.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 /// Confirmation + password screen for the one-way Cryptomator format 7 -> 8 upgrade. Pops with `true` after a
 /// successful upgrade so the caller can re-probe the vault and drop its "Upgrade vault format" row.
@@ -54,7 +55,7 @@ class _MigrateCryptomatorVaultScreenState
 
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           context.l10n.cryptomatorUpgradeTitle,

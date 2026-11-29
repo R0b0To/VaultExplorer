@@ -15,6 +15,7 @@ import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';
 import 'package:vaultexplorer/features/settings/file_manager_skin_screen.dart';
 import 'package:vaultexplorer/features/settings/widgets/file_manager_skin_mode_notice.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 CustomAppSkin createCustomAppSkinFromCurrent(AppSkinSettings settings) {
   final light = buildLightTheme(
@@ -534,7 +535,7 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
     return _buildControlsPage(skin);
   }
 
-  Widget _buildControlsPage(CustomAppSkin skin) => Scaffold(
+  Widget _buildControlsPage(CustomAppSkin skin) => CaptionScaffold(
     appBar: AppBar(title: Text(context.l10n.skinCustomizeSkin)),
     body: SafeArea(
       child: Center(

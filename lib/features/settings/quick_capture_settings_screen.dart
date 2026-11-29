@@ -5,6 +5,7 @@ import 'package:vaultexplorer/core/api/quick_capture_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 /// Settings for the Quick Capture entry point (Quick Settings tile +
 /// pinned home screen shortcut -- see VaultQuickCaptureActivity,
@@ -66,7 +67,7 @@ class _QuickCaptureSettingsScreenState
     final textTheme = Theme.of(context).textTheme;
     final tileEnabled = _settings?.tileEnabled ?? false;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           context.l10n.quickCaptureSettingsTitle,

@@ -11,6 +11,7 @@ import 'package:vaultexplorer/features/lock/duress_settings_service.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_setup_sheet.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_setup_sheet.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 class EmergencySettingsScreen extends ConsumerStatefulWidget {
   const EmergencySettingsScreen({super.key});
@@ -326,7 +327,7 @@ class _EmergencySettingsScreenState
       PanicTier.nuclearWipe => context.l10n.panicTierNuclearSubtitle,
     };
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           context.l10n.emergencyPanicTitle,

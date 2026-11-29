@@ -7,6 +7,7 @@ import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
     show AppBannerTone;
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
 import 'package:vaultexplorer/features/settings/logcat_controller.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 // Compiled once: constructing a RegExp inside a function re-parses the
 // pattern on every call.
@@ -264,8 +265,31 @@ class _LogcatScreenState extends ConsumerState<LogcatScreen> {
     final textTheme = Theme.of(context).textTheme;
     final filtered = logState.filteredLines;
 
-    return Scaffold(
+    return CaptionScaffold(
       backgroundColor: Colors.black,
+      // The search field lives in the title, so it has to take presses.
+      captionTitleInteractive: _isSearching,
+      captionTitle: _isSearching
+          ? TextField(
+              controller: _searchCtrl,
+              autofocus: true,
+              style: TextStyle(color: cs.onSurface, fontSize: 14),
+              cursorColor: cs.primary,
+              decoration: InputDecoration(
+                hintText: context.l10n.logcatSearchHint,
+                hintStyle: TextStyle(color: cs.onSurfaceVariant),
+                border: InputBorder.none,
+                isDense: true,
+              ),
+              onChanged: (val) {
+                _clearLogSelection();
+                ref.read(logcatControllerProvider.notifier).setSearchQuery(val);
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _scrollToBottom(animate: false),
+                );
+              },
+            )
+          : null,
       appBar: AppBar(
         backgroundColor: cs.surfaceContainerHigh,
         foregroundColor: cs.onSurface,

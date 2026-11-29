@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'report_issue_sheet.dart';
 import '../../app/vault_explorer_app.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 const _kGithubUrl = 'https://github.com/R0b0To/VaultExplorer';
 const _kReleasesUrl = '$_kGithubUrl/releases';
@@ -392,7 +393,7 @@ class AboutScreen extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title:
             Text(context.l10n.aboutScreenTitle, style: const TextStyle(fontWeight: FontWeight.bold)),

@@ -32,6 +32,7 @@ import 'package:vaultexplorer/features/browser/gallery/filter/vault_gallery_meta
 import 'package:vaultexplorer/features/library/controllers/library_providers.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 class FileManagerToolbarSettingsScreen extends ConsumerWidget {
   final String? containerUri;
@@ -256,7 +257,7 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
+    return CaptionScaffold(
       appBar: AppBar(
         title: Text(
           context.l10n.fileManagerSettingsTitle,

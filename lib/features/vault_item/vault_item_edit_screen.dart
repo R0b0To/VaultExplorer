@@ -19,6 +19,7 @@ import 'package:vaultexplorer/features/authenticator/widgets/qr_scanner_screen.d
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
 
 import '../../core/filesystem/filesystem_type.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 class VaultItemEditScreen extends ConsumerStatefulWidget {
   final MountedContainer container;
@@ -338,7 +339,7 @@ try {
           Navigator.pop(context);
         }
       },
-      child: Scaffold(
+      child: CaptionScaffold(
         appBar: AppBar(
           title: Text(
             _isNew

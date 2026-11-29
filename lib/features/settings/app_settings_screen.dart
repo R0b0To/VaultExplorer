@@ -422,6 +422,12 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
 
   /// The right-hand detail pane on wide/landscape layouts.
   Widget _buildDetailPane() {
+    // The pages in this pane sit under the settings page's own title bar, so
+    // they keep a plain app bar instead of drawing a second title bar.
+    return CaptionTitleHostedScope(child: _buildDetailNavigator());
+  }
+
+  Widget _buildDetailNavigator() {
     return Navigator(
       key: ValueKey((_selectedSection, _detailNonce)),
       onGenerateInitialRoutes: (navigator, initialRoute) {

@@ -218,8 +218,25 @@ bool rar5SkipFailed(struct archive* a, int skipResult) {
 }
 
 int openArchiveWithCallbacks(struct archive* a, CallbackState& state, const std::string& passphrase) {
-    archive_read_support_format_all(a);
-    archive_read_support_filter_all(a);
+    // Register only the archive formats and compression filters VaultExplorer exposes
+    // so -Wl,--gc-sections can strip unused decoders (lha, mtree, warc, xar, uu, rpm, ...).
+    archive_read_support_format_zip(a);
+    archive_read_support_format_7zip(a);
+    archive_read_support_format_rar(a);
+    archive_read_support_format_rar5(a);
+    archive_read_support_format_tar(a);
+    archive_read_support_format_iso9660(a);
+    archive_read_support_format_cpio(a);
+    archive_read_support_format_cab(a);
+    archive_read_support_format_ar(a);
+    archive_read_support_format_empty(a);
+    archive_read_support_filter_gzip(a);
+    archive_read_support_filter_bzip2(a);
+    archive_read_support_filter_xz(a);
+    archive_read_support_filter_lzma(a);
+    archive_read_support_filter_zstd(a);
+    archive_read_support_filter_lzip(a);
+    archive_read_support_filter_compress(a);
     if (!passphrase.empty()) {
         archive_read_add_passphrase(a, passphrase.c_str());
     }

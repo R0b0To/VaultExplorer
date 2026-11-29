@@ -129,6 +129,13 @@ if(NOT VAULTEXPLORER_DESKTOP)  # ZXing is only used by jni/qr_bridge.cpp
     set(ZXING_C_API OFF CACHE BOOL "" FORCE)
     set(ZXING_UNIT_TESTS OFF CACHE BOOL "" FORCE)
     set(ZXING_BLACKBOX_TESTS OFF CACHE BOOL "" FORCE)
+    # qr_bridge.cpp only decodes QRCode; skip 1D/Aztec/DataMatrix/MaxiCode/PDF417 decoders.
+    set(ZXING_ENABLE_1D OFF CACHE BOOL "" FORCE)
+    set(ZXING_ENABLE_AZTEC OFF CACHE BOOL "" FORCE)
+    set(ZXING_ENABLE_DATAMATRIX OFF CACHE BOOL "" FORCE)
+    set(ZXING_ENABLE_MAXICODE OFF CACHE BOOL "" FORCE)
+    set(ZXING_ENABLE_PDF417 OFF CACHE BOOL "" FORCE)
+    set(ZXING_ENABLE_QRCODE ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(zxing_cpp)
 endif()
 
@@ -797,7 +804,8 @@ endif()
 if(NOT VAULTEXPLORER_DESKTOP)
     target_link_options(vaultexplorer PRIVATE
             "-Wl,-z,max-page-size=16384"
-            "-Wl,-z,common-page-size=16384")
+            "-Wl,-z,common-page-size=16384"
+            "-Wl,--icf=safe")
 endif()
 
 set_source_files_properties(${VC_ARGON2_DIR}/src/core.c
@@ -890,6 +898,16 @@ target_link_libraries(
         ${VE_FV_LIB}
         ${VE_VOLMAN_LIB})
 
+# Keep every non-JNI / non-VE_API symbol hidden so --gc-sections can strip unused
+# code from static dependencies and .dynsym/.dynstr/.plt stay minimal.
+if(UNIX AND NOT APPLE)
+    target_link_options(vaultexplorer PRIVATE "-Wl,--exclude-libs,ALL")
+endif()
+set_target_properties(vaultexplorer PROPERTIES
+        C_VISIBILITY_PRESET hidden
+        CXX_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON)
+
 if(VAULTEXPLORER_DESKTOP)
     find_package(Threads REQUIRED)
     target_link_libraries(vaultexplorer Threads::Threads ve_imaging utf8proc)
@@ -947,14 +965,6 @@ if(VAULTEXPLORER_DESKTOP)
         target_compile_options(vaultexplorer PRIVATE
                 "$<$<COMPILE_LANGUAGE:C>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/ffi/compat/ve_win_types.h>")
     endif()
-    # Export only the ve_* C ABI (VE_API); keep every engine symbol private so the
-    # library cannot clash with anything the host process (Flutter) already loads.
-    if(UNIX AND NOT APPLE)
-        # The static dependencies (bzip2, zstd, mbedTLS, BoringSSL, ...) were not built with hidden
-        # visibility, so without this their symbols would be exported from the .so and could clash
-        # with copies already loaded into the host process. Only the ve_* ABI should be visible.
-        target_link_options(vaultexplorer PRIVATE "-Wl,--exclude-libs,ALL")
-    endif()
     if(WIN32)
         # POSIX header stand-ins (termios.h, pwd.h, grp.h, sys/ioctl.h, ...). Windows ONLY: on Linux they would
         # shadow the real system headers.
@@ -963,10 +973,7 @@ if(VAULTEXPLORER_DESKTOP)
         set_target_properties(vaultexplorer PROPERTIES PREFIX "")
     endif()
     set_target_properties(vaultexplorer PROPERTIES
-            OUTPUT_NAME vaultexplorer_engine
-            C_VISIBILITY_PRESET hidden
-            CXX_VISIBILITY_PRESET hidden
-            VISIBILITY_INLINES_HIDDEN ON)
+            OUTPUT_NAME vaultexplorer_engine)
 
     # Black-box smoke test: only touches the exported ve_* C ABI, like a dart:ffi host.
     add_executable(ve_smoke_test ffi/test/ve_smoke_test.cpp)
@@ -1005,6 +1012,39 @@ set_source_files_properties(
         crypto/prims.cpp
         PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra"
 )
+
+if(ANDROID)
+    # Global Android flags use -Os for size; keep -O3 on hot crypto/KDF targets and sources.
+    target_compile_options(mbedcrypto PRIVATE -O3)
+    target_compile_options(crypto PRIVATE -O3)
+    set_property(
+            SOURCE
+            ${VC_CRYPTO_DIR}/Twofish.c
+            ${VC_CRYPTO_DIR}/Serpent.c
+            ${VC_CRYPTO_DIR}/Camellia.c
+            ${VC_CRYPTO_DIR}/kuznyechik.c
+            ${VC_CRYPTO_DIR}/Whirlpool.c
+            ${VC_CRYPTO_DIR}/Streebog.c
+            ${VC_CRYPTO_DIR}/blake2s.c
+            ${VC_ARGON2_DIR}/src/argon2.c
+            ${VC_ARGON2_DIR}/src/core.c
+            ${VC_ARGON2_DIR}/src/ref.c
+            ${VC_ARGON2_DIR}/src/blake2/blake2b.c
+            ${ARGON2_SIMD_SOURCES}
+            crypto/cascade.cpp
+            crypto/cipher_shim.cpp
+            crypto/cryfs_block_cipher.cpp
+            crypto/cryfs_legacy_ciphers.cpp
+            crypto/eme.cpp
+            crypto/luks_cipher.cpp
+            crypto/prims.cpp
+            crypto/scrypt.cpp
+            crypto/siv.cpp
+            crypto/xchacha20poly1305.cpp
+            TARGET_DIRECTORY vaultexplorer
+            APPEND PROPERTY COMPILE_OPTIONS "-O3"
+    )
+endif()
 
 if(NOT ANDROID)
     # Opt-in ASan+UBSan for the host-side test executables below. Off by

@@ -40,7 +40,7 @@ jmethodID g_exportIsTrackingMethod = nullptr;
 jclass    g_exportCancellationClass = nullptr;
 jmethodID g_exportIsCancelledMethod = nullptr;
 
-extern "C" jint JNI_OnLoad(JavaVM* vm, void*) {
+extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     g_vm = vm;
     JNIEnv* env = nullptr;
     if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK) return JNI_ERR;
@@ -184,7 +184,7 @@ extern "C" jint JNI_OnLoad(JavaVM* vm, void*) {
     return JNI_VERSION_1_6;
 }
 
-extern "C" void JNI_OnUnload(JavaVM* vm, void*) {
+extern "C" JNIEXPORT void JNICALL JNI_OnUnload(JavaVM* vm, void*) {
     JNIEnv* env = nullptr;
     if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) == JNI_OK) {
         if (g_usbBridgeClass) env->DeleteGlobalRef(g_usbBridgeClass);

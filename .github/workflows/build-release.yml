@@ -110,9 +110,14 @@ jobs:
 
           for MODE in "${MODES[@]}"; do
             echo "Building $MODE APK for ${{ matrix.flavor }}..."
+            EXTRA_ARGS=()
+            if [ "$MODE" != "debug" ]; then
+              EXTRA_ARGS+=(--split-debug-info=build/symbols)
+            fi
             .flutter/bin/flutter build apk --$MODE \
               --target-platform=${{ matrix.target_platform }} \
-              --build-number=$VERSION_CODE
+              --build-number=$VERSION_CODE \
+              "${EXTRA_ARGS[@]}"
           done
 
       - name: Prepare APKs for Release
@@ -136,6 +141,14 @@ jobs:
         with:
           name: VaultExplorer-${{ matrix.flavor }}-APK
           path: ${{ env.BUILD_DIR }}/release-apk/*.apk
+          retention-days: 30
+
+      - name: Upload Dart debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: VaultExplorer-${{ matrix.flavor }}-symbols
+          path: build/symbols/*.symbols
+          if-no-files-found: ignore
           retention-days: 30
 
   release:

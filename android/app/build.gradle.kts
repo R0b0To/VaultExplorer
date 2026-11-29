@@ -21,6 +21,17 @@ tasks.matching { it.name == "packageDebugUnitTestForUnitTest" }.configureEach {
     mustRunAfter("copyFlutterAssetsDebug")
 }
 
+// Drop web-only JS assets from desktop/cross-platform plugins when packaging Android.
+tasks.matching { it.name.startsWith("copyFlutterAssets") }.configureEach {
+    doLast {
+        val outDir = outputs.files.singleFile
+        delete(
+            file("$outDir/flutter_assets/packages/media_kit"),
+            file("$outDir/flutter_assets/packages/wakelock_plus"),
+        )
+    }
+}
+
 val ndkVersionPin = "28.2.13676358"
 
 val targetAbi: String? = System.getenv("VAULTEXPLORER_TARGET_ABI")
@@ -52,8 +63,15 @@ android {
     packaging {
         jniLibs {
             pickFirsts += "lib/**/libc++_shared.so"
+            // libavif links libyuv.a statically into libvaultexplorer.so; libyuv.so is an unused CMake byproduct.
+            excludes += "lib/**/libyuv.so"
             useLegacyPackaging = true
         }
+    }
+
+    androidResources {
+        // Keep only the 12 locales supported by VaultExplorer (strips ~74 unused AndroidX/Material locales from resources.arsc).
+        localeFilters += listOf("en", "ar", "de", "es", "fr", "it", "ja", "ko", "pt", "tr", "uk", "zh")
     }
 
     defaultConfig {
@@ -72,8 +90,8 @@ android {
                 )
                 val repoRootDir = rootProject.file("..").canonicalPath
                 val prefixMap = "-ffile-prefix-map=$repoRootDir=/build"
-                cFlags("-O3", "-funroll-loops", prefixMap, "-fno-ident")
-                cppFlags("-O3", "-funroll-loops", prefixMap, "-fno-ident")
+                cFlags("-Os", "-fvisibility=hidden", prefixMap, "-fno-ident")
+                cppFlags("-Os", "-fvisibility=hidden", "-fvisibility-inlines-hidden", prefixMap, "-fno-ident")
 
                 targetAbi?.let { abi ->
                     abiFilters.clear()

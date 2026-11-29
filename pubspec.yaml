@@ -73,7 +73,7 @@ flutter:
           style: italic
 flutter_launcher_icons:
   android: true
-  image_path: "assets/images/app_icon.png"
+  image_path: "packaging/app_icon.png"
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/app_icon.png"
+  adaptive_icon_foreground: "packaging/app_icon.png"
   adaptive_icon_monochrome: "assets/images/app_icon_monochrome.png"

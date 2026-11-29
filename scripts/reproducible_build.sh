@@ -129,6 +129,7 @@ fi
 # Build release APK
 run_flutter $TASKSET flutter build apk --release \
   --target-platform "$TARGET_PLATFORM" \
+  --split-debug-info=build/symbols \
   --build-number "$VERSION_CODE"
 
 RAW_APK="build/app/outputs/flutter-apk/app-release.apk"

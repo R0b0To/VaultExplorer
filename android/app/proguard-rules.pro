@@ -1,6 +1,14 @@
-# Keep the entire package that interacts with native C++ code
--keep class com.aeidolon.vaultexplorer.** { *; }
--keepclassmembers class com.aeidolon.vaultexplorer.** { *; }
+# Keep classes and callbacks looked up via JNI FindClass / GetMethodID / GetStaticMethodID
+-keep class com.aeidolon.vaultexplorer.bridge.** { *; }
+-keep class com.aeidolon.vaultexplorer.cancellation.** { *; }
+-keep class com.aeidolon.vaultexplorer.container.ContainerSessionRegistry {
+    public static void yieldWriteLockBriefly(int);
+    public static void yieldCopyLocksBriefly(int, int);
+}
+-keep class com.aeidolon.vaultexplorer.foldervault.FolderVaultStorage { *; }
+-keep class * implements com.aeidolon.vaultexplorer.foldervault.FolderVaultStorage { *; }
+-keep class com.aeidolon.vaultexplorer.foldervault.FolderVaultSessionProvider { *; }
+-keep class * implements com.aeidolon.vaultexplorer.foldervault.FolderVaultSessionProvider { *; }
 
 # Prevent ProGuard/R8 from renaming any native methods or their containing classes
 -keepclasseswithmembernames class * {
@@ -20,6 +28,10 @@
     public static int d(...);
 }
 
-# Media3 / ExoPlayer — native player pipeline
--keep class androidx.media3.** { *; }
+# SphericalOrientationController reflects on Media3's internal spherical GL view/renderer
+-keep class androidx.media3.exoplayer.video.spherical.** { *; }
+-keepclassmembers class androidx.media3.exoplayer.video.spherical.** { *; }
+
+# NextLib FFmpeg Media3 extension (reflectively/JNI-bound decoders)
+-keep class io.github.anilbeesetti.nextlib.media3ext.** { *; }
 -dontwarn androidx.media3.**

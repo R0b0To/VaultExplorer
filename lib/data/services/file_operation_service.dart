@@ -1478,6 +1478,10 @@ class FileOperationService extends ChangeNotifier {
     };
     _beginBatches(guardedVolIds);
     var nativeBatchStarted = false;
+    // Folders copied by this run, with the time each one had at the source.
+    // They are stamped once everything is written and the native batch has
+    // closed: adding entries to a folder moves its own time.
+    final dirTimes = <({String path, int secs})>[];
     try {
       final batchWriteT0 = PerfTrace.begin();
       await _fileIoApi.beginBatchWrite(dest);
@@ -1839,7 +1843,8 @@ class FileOperationService extends ChangeNotifier {
                     r.item.isDir,
                     createdDestPaths,
                     op,
-                    r.item.modifiedSecs,
+                    await _topLevelModifiedSecs(src, r.item),
+                    dirTimes: dirTimes,
                   );
                   if (ok) {
                     ok = await _deleteEntryRecursive(
@@ -1867,7 +1872,8 @@ class FileOperationService extends ChangeNotifier {
                   r.item.isDir,
                   createdDestPaths,
                   op,
-                  r.item.modifiedSecs,
+                  await _topLevelModifiedSecs(src, r.item),
+                  dirTimes: dirTimes,
                 );
                 if (!ok) {
                   op._recordItemResult(
@@ -1968,6 +1974,7 @@ class FileOperationService extends ChangeNotifier {
       } finally {
         try {
           if (nativeBatchStarted) await _fileIoApi.endBatchWrite(dest);
+          await _applyDirTimes(dest, dirTimes);
         } finally {
           _endBatches(guardedVolIds);
           _unbindOperationListener(op);
@@ -2342,6 +2349,9 @@ class FileOperationService extends ChangeNotifier {
   ) async {
     if (op.cancelRequested) throw const _CancelledException();
     if (isDir) {
+      // Read before anything is copied; stamped after everything is, since
+      // writing into the new folder moves its own time.
+      final sourceStat = await FileStat.stat(sourcePath);
       await Directory(destPath).create(recursive: true);
       await for (final entity in Directory(
         sourcePath,
@@ -2351,6 +2361,14 @@ class FileOperationService extends ChangeNotifier {
           await _copyLocalEntry(entity.path, childDest, true, op);
         } else if (entity is File) {
           await _copyLocalFile(entity.path, childDest, op);
+        }
+      }
+      if (sourceStat.type == FileSystemEntityType.directory) {
+        try {
+          // setLastModified takes no type check: it stamps a folder too.
+          await File(destPath).setLastModified(sourceStat.modified);
+        } on FileSystemException {
+          // The copy itself is fine; only its timestamp is not carried over.
         }
       }
     } else {
@@ -2567,8 +2585,9 @@ class FileOperationService extends ChangeNotifier {
     bool isDir,
     List<String> createdDestPaths,
     FileOperation op,
-    int modifiedSecs,
-  ) async {
+    int modifiedSecs, {
+    required List<({String path, int secs})> dirTimes,
+  }) async {
     if (op.cancelRequested) throw const _CancelledException();
 
     if (!isDir) {
@@ -2587,9 +2606,6 @@ class FileOperationService extends ChangeNotifier {
     if (children == null) return false;
     await _fileIoApi.createDirectory(dest, destPath);
     createdDestPaths.add(destPath);
-    if (modifiedSecs > 0) {
-      await _fileIoApi.setLastModifiedTime(dest, destPath, modifiedSecs);
-    }
 
     // Same handling as the top-level one in `_run`: siblings that differ only
     // by case would land on one entry of a case-insensitive destination, and
@@ -2626,10 +2642,63 @@ class FileOperationService extends ChangeNotifier {
         createdDestPaths,
         op,
         e.modifiedSecs,
+        dirTimes: dirTimes,
       );
       if (!ok) allOk = false;
     }
+    // The folder keeps the time it had at the source. Only noted here: it is
+    // stamped by [_applyDirTimes] once the whole run is done, because the
+    // files written into it (and the native batch closing) move its time.
+    if (allOk && modifiedSecs > 0) {
+      dirTimes.add((path: destPath, secs: modifiedSecs));
+    }
     return allOk;
+  }
+
+  /// The source time of a top-level item. Files and folders that arrive with
+  /// one use it as is; a folder that arrived without one (some entry points
+  /// build their clipboard items from a path only) is looked up in its
+  /// parent's listing. Only top-level folders are looked up: everything
+  /// below them comes with its time from the listing already being read.
+  Future<int> _topLevelModifiedSecs(
+    MountedContainer src,
+    ClipboardItem item,
+  ) async {
+    if (!item.isDir || item.modifiedSecs > 0) return item.modifiedSecs;
+    try {
+      final cut = item.path.lastIndexOf('/');
+      final parent = cut < 0 ? '' : item.path.substring(0, cut);
+      final name = cut < 0 ? item.path : item.path.substring(cut + 1);
+      final raw = await _fileIoApi.listDirectory(src, parent);
+      for (final line in raw ?? const <String>[]) {
+        if (line.startsWith('System:')) continue;
+        final entry = RawEntry.parse(line);
+        if (entry.name == name) return entry.modifiedSecs;
+      }
+    } catch (_) {
+      // No time to carry over; the folder is still copied.
+    }
+    return 0;
+  }
+
+  /// Stamps the copied folders, deepest first. Best effort: a backend that
+  /// cannot set a folder's time (a storage-access-framework tree, for one)
+  /// leaves it as it was written, and never fails the copy.
+  Future<void> _applyDirTimes(
+    MountedContainer dest,
+    List<({String path, int secs})> dirTimes,
+  ) async {
+    if (dirTimes.isEmpty) return;
+    int depth(String path) => '/'.allMatches(path).length;
+    final ordered = [...dirTimes]
+      ..sort((a, b) => depth(b.path).compareTo(depth(a.path)));
+    for (final d in ordered) {
+      try {
+        await _fileIoApi.setLastModifiedTime(dest, d.path, d.secs);
+      } catch (_) {
+        // See above.
+      }
+    }
   }
 
   /// Lowercased names a case-colliding child must not be renamed to: every

@@ -900,10 +900,6 @@ class ImportExportHandlers(
             if (!ok) {
                 throw java.io.IOException("Failed to create directory: $targetFatPath. Storage might be full or write-protected.")
             }
-            val lastModified = src.lastModifiedSeconds
-            if (lastModified > 0) {
-                ContainerFileSystem.setLastModifiedTime(volId, targetFatPath, lastModified)
-            }
             var count = 0
             val fsKind = FilesystemNameValidator.kindFor(volId)
             // On a destination that treats "Notes" and "notes" as one name,
@@ -939,6 +935,11 @@ class ImportExportHandlers(
                     opId, total, doneCounter, totalBytes, transferredCounter,
                     verifications, destCaseSensitive,
                 )
+            }
+            // The folder's own time goes on last: every file written into it moves it.
+            val lastModified = src.lastModifiedSeconds
+            if (lastModified > 0) {
+                ContainerFileSystem.setLastModifiedTime(volId, targetFatPath, lastModified)
             }
             return count
         }

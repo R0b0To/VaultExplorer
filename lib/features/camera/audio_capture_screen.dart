@@ -1275,26 +1275,23 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
       },
       child: CaptionScaffold(
         appBar: AppBar(
-          leading: CloseButton(onPressed: () => unawaited(_requestClose())),
+          // While recording, closing the screen keeps the recording going in
+          // the background (same as the camera); the X returns once it stops.
+          leading: _phase == _Phase.recording || _phase == _Phase.paused
+              ? IconButton(
+                  tooltip: context.l10n.backgroundRecordingMinimizeTooltip,
+                  icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                  onPressed: () => unawaited(_minimizeRecording()),
+                )
+              : CloseButton(onPressed: () => unawaited(_requestClose())),
           title: Text(context.l10n.audioRecorder),
           actions: [
-            ?_buildMinimizeAction(context),
             ?_buildSegmentAction(context, segmentMinutes),
             ?_buildQualityAction(context, selectedQuality),
           ],
         ),
         body: SafeArea(child: _buildBody(context)),
       ),
-    );
-  }
-
-  /// Sends a running recording to the background. Null unless one is running.
-  Widget? _buildMinimizeAction(BuildContext context) {
-    if (_phase != _Phase.recording && _phase != _Phase.paused) return null;
-    return IconButton(
-      tooltip: context.l10n.backgroundRecordingMinimizeTooltip,
-      icon: const Icon(Icons.keyboard_arrow_down_rounded),
-      onPressed: () => unawaited(_minimizeRecording()),
     );
   }
 

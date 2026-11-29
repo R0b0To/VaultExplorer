@@ -1,0 +1,1 @@
+VaultExplorer 1.68.0 adds 360° video with touch and gyro controls, background audio/video recording, and UASP support for compatible USB drives. Improved Android storage access, SAF read-only handling, folder refresh, and memory use.

@@ -152,6 +152,7 @@ jobs:
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-nasm
+            bash
             make
             diffutils
 
@@ -171,13 +172,23 @@ jobs:
           # Resolve Git for Windows before MSYS2 goes on PATH: MSYS2's own git can fail outside an MSYS2 shell,
           # and the engine's CMake fetches its dependencies with git (same reason build_windows.ps1 passes it).
           $git = (Get-Command git).Source
-          $env:PATH = (Join-Path '${{ steps.msys2.outputs.msys2-location }}' 'ucrt64\bin') + ";$env:PATH"
+          $msysRoot = '${{ steps.msys2.outputs.msys2-location }}'
+          $ucrtBin = Join-Path $msysRoot 'ucrt64\bin'
+          $msysUsrBin = Join-Path $msysRoot 'usr\bin'
+          $ffmpegBash = Join-Path $msysUsrBin 'bash.exe'
+          $ffmpegMake = Join-Path $msysUsrBin 'make.exe'
+          foreach ($tool in $ffmpegBash, $ffmpegMake, (Join-Path $msysUsrBin 'diff.exe')) {
+            if (-not (Test-Path $tool)) { throw "Required MSYS2 FFmpeg tool not found: $tool" }
+          }
+          $env:PATH = "$ucrtBin;$msysUsrBin;$env:PATH"
           # A short build path keeps the fetched dependencies well under Windows' 260-character limit.
           $out = Join-Path $env:RUNNER_TEMP 've-engine'
 
           cmake -S android/app/src/main/cpp -B $out -G Ninja `
             -DVAULTEXPLORER_DESKTOP=ON -DCMAKE_BUILD_TYPE=Release `
-            "-DGIT_EXECUTABLE:FILEPATH=$git" "-DVE_WINFSP_INCLUDE_DIR=$env:WINFSP_INC" 2>&1 | Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'engine-configure.log')
+            "-DGIT_EXECUTABLE:FILEPATH=$git" "-DVE_WINFSP_INCLUDE_DIR=$env:WINFSP_INC" `
+            "-DVE_BASH_PROGRAM:FILEPATH=$ffmpegBash" "-DVE_MAKE_PROGRAM:FILEPATH=$ffmpegMake" `
+            2>&1 | Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'engine-configure.log')
           if ($LASTEXITCODE -ne 0) { throw 'engine CMake configure failed' }
           if (-not (Select-String -Path (Join-Path $env:RUNNER_TEMP 'engine-configure.log') -Pattern 'OS mounts enabled' -Quiet)) {
             throw 'WinFsp headers were not picked up, so the engine would be built without OS mounts'

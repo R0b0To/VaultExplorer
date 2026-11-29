@@ -84,6 +84,8 @@ Then rerun this script, or pass -Msys2Root with your MSYS2 install folder.
 }
 
 $msysUsrBin = Join-Path $msysRoot 'usr\bin'
+$ffmpegBash = Join-Path $msysUsrBin 'bash.exe'
+$ffmpegMake = Join-Path $msysUsrBin 'make.exe'
 $missingFfmpegTools = @('bash.exe', 'make.exe', 'diff.exe') |
     Where-Object { -not (Test-Path -LiteralPath (Join-Path $msysUsrBin $_)) }
 if ($missingFfmpegTools.Count -gt 0) {
@@ -134,7 +136,8 @@ try {
     Write-Host 'Configuring the Windows engine DLL...'
     & $cmake -S $cppSource -B $engineBuild -G Ninja `
         '-DVAULTEXPLORER_DESKTOP=ON' '-DCMAKE_BUILD_TYPE=Release' `
-        "-DGIT_EXECUTABLE:FILEPATH=$($git.Source)"
+        "-DGIT_EXECUTABLE:FILEPATH=$($git.Source)" `
+        "-DVE_BASH_PROGRAM:FILEPATH=$ffmpegBash" "-DVE_MAKE_PROGRAM:FILEPATH=$ffmpegMake"
     Assert-NativeSuccess 'CMake configure for vaultexplorer_engine.dll'
 
     Write-Host 'Building vaultexplorer_engine.dll...'

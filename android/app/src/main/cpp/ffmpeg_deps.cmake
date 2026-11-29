@@ -29,7 +29,11 @@ if(NOT VE_WITH_FFMPEG)
 endif()
 # A missing prerequisite is an ERROR, not a warning: a warning scrolls by, and an engine without FFmpeg looks exactly like
 # a slow engine at run time (every video quietly takes the libmpv route).
-find_program(VE_MAKE_PROGRAM NAMES gmake make)
+# Prefer make over gmake: on Windows the latter may resolve to Strawberry
+# Perl's native gmake, which cannot interpret the MSYS paths in FFmpeg's
+# generated Makefile. The Windows build scripts put MSYS2 usr/bin on PATH and
+# pass its make.exe explicitly.
+find_program(VE_MAKE_PROGRAM NAMES make gmake)
 if(NOT VE_MAKE_PROGRAM)
     message(FATAL_ERROR "No `make` found, which FFmpeg's build needs (native video thumbnails). Install it "
                         "(Debian/Ubuntu: sudo apt install make; MSYS2: pacman -S make diffutils) -- or configure with "

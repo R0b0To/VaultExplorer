@@ -423,8 +423,10 @@ media viewer -> NativeVideoController -> VideoPlaybackBackend
   `captionText`), volume boost and the 10-band equalizer (an mpv `lavfi` filter chain, `audioFilterChain`),
   decoder mode (`hwdec`: auto -> `auto-safe`, hardware -> `auto`, software / ffmpeg -> `no`), resume position
   (`Media.start`), diagnostics (hwdec, codecs, dropped frames).
-- **Not on desktop:** scrub-preview frames (the viewer hides the preview), picture-in-picture, background
-  playback / media notification, graphical (PGS / VobSub) subtitles in the viewer's caption layer.
+- **Scrub preview** (the mini box or fullscreen frame the seekbar shows while the thumb is dragged, chosen in Media
+  player controls > Playback & display): made by the engine, not by libmpv, see "Scrub preview" below.
+- **Not on desktop:** picture-in-picture, background playback / media notification, graphical (PGS / VobSub)
+  subtitles in the viewer's caption layer.
 - **Dependencies** (see NOTICE.md): `media_kit`, `media_kit_video`, `media_kit_libs_linux`,
   `media_kit_libs_windows_video`. Linux: `sudo apt install libmpv-dev` to build, `libmpv2` at run time. Windows:
   the libs package downloads libmpv while building (needs Developer Mode for symlinks, and 7-Zip/tar available).
@@ -525,6 +527,43 @@ host -> DesktopVideoThumbnails (desktop_video_thumbnails.dart: which frame(s), s
   `Player.screenshot` and the first-frame signal of an off-screen `VideoController` are the first things to check on
   a real Linux / Windows build -- and they matter much less now that they are only the fallback.
 
+### Scrub preview
+
+While the seekbar thumb is dragged the viewer shows the frame under it, either as a small box above the thumb or as a
+frame filling the video area (`ScrubPreviewStyle`, Media player controls > Playback & display). The widgets, the
+debounce and the frame cache (`VideoScrubPreviewController`) are shared with Android; what differs is where a frame
+comes from. Android decodes it with a MediaCodec session of its own, opened per drag. Desktop asks the engine's
+thumbnailer for it:
+
+```
+seekbar -> VideoScrubPreviewController (one request in flight, cache) -> DesktopVideoBackend.getScrubPreviewFrame
+        -> DesktopScrubPreview (desktop_scrub_preview.dart: session rules, drops stale pictures)
+        -> DesktopEngineHost.scrubPreviewFrame -> DesktopNativeThumbnails.videoVaultFile / videoHostFile
+        -> ve_video_thumbnail with an explicit time (the thumbnail pool; one blocking call)
+```
+
+- **Why not libmpv**: `Player.screenshot` encodes its JPEG in pure Dart, one pixel at a time -- fine for the single frame
+  of a thumbnail, far too slow to run on every tick of a drag. The engine route is the container header plus one
+  keyframe (the figures under "Video thumbnails"), on a worker isolate, with rotation, pixel aspect and colours already
+  right. It never touches the player that is playing the video, so a drag cannot disturb playback, and nothing
+  decrypted touches storage.
+- **Session**: `startScrubPreview` makes one tiny picture at the start of the video, only to learn whether the video can
+  be previewed at all; its answer is Android's `available`. `getScrubPreviewFrame` makes the picture at a position, at the
+  size and quality the viewer asks for (200 px / 55 for the mini box, 1280 px / 70 for fullscreen). `endScrubPreview` (or
+  disposing the backend) closes it, and a picture still being made for a closed session, or overtaken by a newer
+  request, is dropped.
+- **Accuracy**: a frame is the nearest keyframe **at or before** the position, so a video with sparse keyframes
+  previews in steps. Android's scrub decoder decodes forward from the keyframe and is finer. After the drag the player
+  seeks to the exact position as before.
+- **No preview for**: what the engine cannot decode (AV1, containers and codecs outside the list under "Video
+  thumbnails", an engine built with `-DVE_WITH_FFMPEG=OFF`) and audio-only files. `startScrubPreview` answers false, and
+  the viewer shows nothing for that drag -- as Android does for a codec it has no decoder for. There is **no libmpv
+  fallback**, on purpose: a player per tick of a drag would be too slow to be of use.
+- Tests: `desktop_scrub_preview_test.dart` (session rules and the races of a drag: ended or restarted while a picture
+  is being made, overtaken by a newer request) and `desktop_video_backend_scrub_test.dart` (the backend's wiring). The
+  engine call itself is the thumbnailer's, covered by `video_thumb_test.cpp`; the whole path has **not been run inside
+  Flutter** on a real Linux / Windows build.
+
 ### Diagnosing thumbnails
 
 Set `VE_THUMB_TRACE` before starting the app and every thumbnail says how it was made: `VE_THUMB_TRACE=1` prints the
@@ -567,8 +606,8 @@ failure).
 - Windows: folder vaults on a real Windows machine (above), the new ext resize sources (`e2fsprogs/resize`, `filesystems/ext_resize_glue.c`) under
   MinGW, and re-running the engine smoke test after the rebase.
 - PDF, camera, video/audio editing -- need their
-  desktop backends (they are platform code on Android). Video **playback** and **thumbnails** are done (below);
-  scrub-preview frames, picture-in-picture and background playback / media session are not.
+  desktop backends (they are platform code on Android). Video **playback**, **thumbnails** and the seekbar's
+  **scrub preview** are done (below); picture-in-picture and background playback / media session are not.
 - Import (`desktop_transfers.dart`, rules in `desktop_import_policy.dart`): names are checked with Android's two
   rule sets (encrypted vault for a folder vault, the conservative union for a disk-image container); a name that
   cannot be held is skipped and reported (`onImportItemSkipped`); siblings that differ only by case on a

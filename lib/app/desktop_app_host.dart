@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/widgets.dart';
 import 'package:vaultexplorer/app/app_navigator_key.dart';
 import 'package:vaultexplorer/app/secondary_window_app.dart';
+import 'package:vaultexplorer/app/semantics_switch.dart';
 import 'package:vaultexplorer/app/vault_explorer_app.dart';
 import 'package:vaultexplorer/core/utils/mouse_nav_buttons.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
@@ -44,6 +45,7 @@ class _DesktopAppHostState extends State<DesktopAppHost> {
     // The mouse's back and forward buttons serve every window, so this is
     // installed once for the life of the app and not by any one window.
     MouseNavDispatcher.instance.install();
+    installSemanticsTrace();
     _windows.openStartupWindow();
   }
 
@@ -62,13 +64,17 @@ class _DesktopAppHostState extends State<DesktopAppHost> {
   Widget build(BuildContext context) {
     return ViewCollection(
       views: _windows.buildViews(
-        mainBuilder: (context) => const DesktopSemanticsGate(
-          child: MainWindowChrome(
-            child: VaultExplorerApp(ownsMouseNavigation: false),
+        mainBuilder: (context) => semanticsSwitch(
+          const DesktopSemanticsGate(
+            child: MainWindowChrome(
+              child: VaultExplorerApp(ownsMouseNavigation: false),
+            ),
           ),
         ),
         secondaryBuilder: (context, entry) =>
-            DesktopSemanticsGate(child: SecondaryWindowApp(entry: entry)),
+            semanticsSwitch(
+              DesktopSemanticsGate(child: SecondaryWindowApp(entry: entry)),
+            ),
       ),
     );
   }

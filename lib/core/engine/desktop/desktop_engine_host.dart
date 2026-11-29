@@ -179,6 +179,44 @@ class DesktopEngineHost {
     log: (message) => debugPrint('[desktop-thumbnail] $message'),
   );
 
+  /// One picture of a video for the player's scrub preview (what the seekbar shows while it is dragged; see
+  /// desktop_scrub_preview.dart): the keyframe at or before [position], at most [maxSize] px on its longest edge,
+  /// as a JPEG of [quality]. It is the engine's own FFmpeg decoder in the thumbnail pool -- no player, no media-server
+  /// session, nothing on the UI isolate -- and there is no libmpv fallback: a video the engine cannot decode answers
+  /// [NativeImageUnsupported] and simply gets no preview, because a libmpv player per tick of a drag would be far too
+  /// slow to be of use. [isLocalFile] says [path] is a file on this machine rather than one inside vault [volId].
+  Future<NativeImageOutcome> scrubPreviewFrame({
+    required int volId,
+    required String path,
+    required bool isLocalFile,
+    required Duration position,
+    required int maxSize,
+    required int quality,
+  }) {
+    // A drag is only worth following while it is current: a frame that takes this long is for a place the thumb has
+    // long left, and the viewer asks for the next one as soon as this one is back.
+    const timeout = Duration(seconds: 5);
+    // The engine reads a negative time as "no explicit time" (it would pick a frame by strategy), so never pass one.
+    final timeUs = position.isNegative ? 0 : position.inMicroseconds;
+    // The strategy is ignored once a time is given; firstFrame is the one that cannot surprise.
+    final strategy = ThumbnailGenerationStrategy.firstFrame.index;
+    return isLocalFile
+        ? _nativeThumbs.videoHostFile(path,
+            targetSize: maxSize,
+            quality: quality,
+            strategy: strategy,
+            framePosition: 0,
+            explicitTimeUs: timeUs,
+            timeout: timeout)
+        : _nativeThumbs.videoVaultFile(volId, path,
+            targetSize: maxSize,
+            quality: quality,
+            strategy: strategy,
+            framePosition: 0,
+            explicitTimeUs: timeUs,
+            timeout: timeout);
+  }
+
   /// Handing files to other apps + a few host-file helpers (see desktop_external.dart).
   final DesktopExternal _external = DesktopExternal();
   final DesktopStorage _storage = const DesktopStorage();

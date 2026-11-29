@@ -9,6 +9,8 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_engine_binding.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_media_server.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_native_thumbnails.dart' show NativeImageOutcome;
+import 'package:vaultexplorer/core/engine/desktop/desktop_scrub_preview.dart';
 import 'package:vaultexplorer/data/models/audio_equalizer_settings.dart';
 import 'package:vaultexplorer/data/models/media_decoder_mode.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_media3_controller.dart'
@@ -26,8 +28,11 @@ import 'package:vaultexplorer/features/browser/viewer/video_playback_backend.dar
 ///  * mpv may only use the `http` / `tcp` protocols (`file` for plain local-storage items), so a container
 ///    that references other files or URLs cannot make it read or fetch anything else.
 ///
+/// The seekbar's scrub preview (the mini box or the fullscreen frame shown while the thumb is dragged) is made by the
+/// engine's own FFmpeg thumbnailer, not by libmpv: see [DesktopScrubPreview].
+///
 /// Android-only features have no meaning here and answer inertly: background playback / media session
-/// (`mediaSession`), scrub-preview frames and the Media3 decoder-contention handling.
+/// (`mediaSession`) and the Media3 decoder-contention handling.
 class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements VideoPlaybackBackend {
   DesktopVideoBackend({
     required this.volId,
@@ -42,12 +47,14 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     AudioEqualizerSettings? equalizer,
     this.initialPositionMs = 0,
     DesktopMediaServer? server,
+    ScrubFrameSource? scrubFrameSource,
   }) : _speed = initialSpeed,
        _videoDecoderMode = videoDecoderMode,
        _volumeBoostEnabled = volumeBoostEnabled,
        _volumeBoostGainMb = volumeBoostGainMb,
        _equalizer = equalizer ?? AudioEqualizerSettings.defaults,
        _serverOverride = server,
+       _scrubSourceOverride = scrubFrameSource,
        super(const NativeVideoValue());
 
   final int volId;
@@ -58,6 +65,9 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
   final int initialPositionMs;
 
   final DesktopMediaServer? _serverOverride;
+
+  /// Where scrub-preview pictures come from; null means the engine (see [_engineScrubFrame]). Tests hand one in.
+  final ScrubFrameSource? _scrubSourceOverride;
 
   double _speed;
   MediaDecoderMode _videoDecoderMode;
@@ -570,16 +580,45 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     return info;
   }
 
-  // ── scrub preview: not offered on desktop (the viewer hides the preview when this answers false) ──
+  // ── scrub preview (the mini box / fullscreen frame shown while the seekbar thumb is dragged) ──
+  //
+  // Made from the file itself by the engine, never from the player that is playing it, so a drag cannot disturb
+  // playback. The viewer shows no preview when [startScrubPreview] answers false (a codec or container the engine
+  // cannot decode, or no picture at all).
+
+  DesktopScrubPreview? _scrubPreview;
+
+  DesktopScrubPreview get _scrub => _scrubPreview ??= DesktopScrubPreview(
+    source: _scrubSourceOverride ?? _engineScrubFrame,
+    log: (message) => debugPrint('[desktop-scrub] $message'),
+  );
+
+  Future<NativeImageOutcome> _engineScrubFrame(Duration position, {required int maxSize, required int quality}) =>
+      DesktopEngineRuntime.instance.host.scrubPreviewFrame(
+        volId: volId,
+        path: filePath,
+        isLocalFile: isLocalStorage,
+        position: position,
+        maxSize: maxSize,
+        quality: quality,
+      );
 
   @override
-  Future<bool> startScrubPreview() async => false;
+  Future<bool> startScrubPreview() async {
+    if (_disposed) return false;
+    return _scrub.start();
+  }
 
   @override
-  Future<Uint8List?> getScrubPreviewFrame(Duration position, {int maxSize = 200, int quality = 55}) async => null;
+  Future<Uint8List?> getScrubPreviewFrame(Duration position, {int maxSize = 200, int quality = 55}) async {
+    if (_disposed) return null;
+    return _scrub.frame(position, maxSize: maxSize, quality: quality);
+  }
 
   @override
-  Future<void> endScrubPreview() async {}
+  Future<void> endScrubPreview() async {
+    _scrubPreview?.end();
+  }
 
   // ── teardown ────────────────────────────────────────────────────────────
 
@@ -596,6 +635,9 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     if (_disposed) return;
     _disposed = true;
     _positionTimer?.cancel();
+    // A drag still in flight loses its picture instead of delivering it to a viewer that has gone.
+    _scrubPreview?.end();
+    _scrubPreview = null;
     value = const NativeVideoValue();
     for (final s in _subscriptions) {
       await s.cancel();

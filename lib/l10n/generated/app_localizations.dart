@@ -127,7 +127,7 @@ abstract class AppLocalizations {
   /// Explains that disabling the setting stops Android from offering VaultExplorer on USB insertion but leaves manual USB mounting available in the app
   ///
   /// In en, this message translates to:
-  /// **'When enabled, Android offers VaultExplorer when a USB drive is connected. Turn it off to stop this prompt; you can still open drives from Mount USB Drive.'**
+  /// **'Show Android\'s prompt when a USB drive is connected. Mount USB Drive still works when off.'**
   String get usbAttachPromptSubtitle;
 
   /// Shown if Android could not change the USB attach-handler component state
@@ -1379,7 +1379,7 @@ abstract class AppLocalizations {
   /// Settings toggle subtitle
   ///
   /// In en, this message translates to:
-  /// **'Show a notification and keep open vaults available after you leave the app. Vault keys stay in memory until locked.'**
+  /// **'Keep open vaults available in the background, with a notification. Keys stay in memory until locked.'**
   String get keepVaultsRunningInBackgroundSubtitle;
 
   /// Settings toggle title
@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// Settings toggle subtitle
   ///
   /// In en, this message translates to:
-  /// **'Frees memory by closing the app\'s interface once it has been in the background for the chosen time. Unlocked vaults stay available to other apps. Reopening takes a moment and unsaved edits are lost. Works only while vaults are kept running in the background or shared with other apps, and not while a vault relies on screen-lock auto-lock or an operation is in progress.'**
+  /// **'Closes the app\'s interface after the chosen time in the background to free memory. Unlocked vaults stay available to other apps. Unsaved edits are lost. Works only while vaults are kept running or shared with other apps, not with screen-lock auto-lock or an operation in progress.'**
   String get lightModeSubtitle;
 
   /// Settings picker label: how long the app stays in the background before Light mode closes its interface
@@ -1403,7 +1403,7 @@ abstract class AppLocalizations {
   /// Warning shown when the user denies the POST_NOTIFICATIONS prompt after enabling the keep-vaults-running-in-background setting
   ///
   /// In en, this message translates to:
-  /// **'Notification permission denied. Vaults will still stay open, but the ongoing notification won\'t be shown.'**
+  /// **'Notification permission denied. Vaults stay open, but no notification is shown.'**
   String get notificationPermissionDeniedMessage;
 
   /// Settings toggle title
@@ -1439,13 +1439,13 @@ abstract class AppLocalizations {
   /// Confirmation dialog body when turning Discrete Mode on
   ///
   /// In en, this message translates to:
-  /// **'The app icon and name on your home screen will change to \"Archive Explorer\". It will function as a zip archive browser and extractor.\n\nTo access your vault, open Archive Explorer and hold your finger on the title for 2 seconds.'**
+  /// **'The app icon and name change to \"Archive Explorer\", a zip browser and extractor.\n\nTo open your vault, hold the title for 2 seconds.'**
   String get enableDiscreteModeMessage;
 
   /// Confirmation dialog body when turning Discrete Mode off
   ///
   /// In en, this message translates to:
-  /// **'The app icon and name on your home screen will change back to \"Vault Explorer\".'**
+  /// **'The icon and name change back to \"Vault Explorer\".'**
   String get disableDiscreteModeMessage;
 
   /// Generic Enable action label
@@ -1463,13 +1463,13 @@ abstract class AppLocalizations {
   /// Snackbar shown after turning Discrete Mode on
   ///
   /// In en, this message translates to:
-  /// **'Mask Mode enabled. The app will close — reopen from the new launcher icon.'**
+  /// **'Mask Mode enabled. The app will close — reopen it from the new icon.'**
   String get discreteModeEnabledSnack;
 
   /// Snackbar shown after turning Discrete Mode off
   ///
   /// In en, this message translates to:
-  /// **'Mask Mode disabled. The app will close — reopen from the new launcher icon.'**
+  /// **'Mask Mode disabled. The app will close — reopen it from the new icon.'**
   String get discreteModeDisabledSnack;
 
   /// Error snackbar when toggling Discrete Mode fails
@@ -1595,7 +1595,7 @@ abstract class AppLocalizations {
   /// Settings subtitle for the sidebar storage locations visibility option
   ///
   /// In en, this message translates to:
-  /// **'Shows Local Storage and added locations. Opening Local Storage requires All files access.'**
+  /// **'Show Local Storage and added locations. Local Storage needs All files access.'**
   String get showStorageLocationsSubtitle;
 
   /// Title of the pinned dashboard card that opens real device storage, and the app bar title of the screen it opens
@@ -1613,7 +1613,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog body when granting All Files Access
   ///
   /// In en, this message translates to:
-  /// **'Granting \"All Files Access\" allows Vault Explorer to perform direct POSIX file operations, speeding up folder vault performance'**
+  /// **'All Files Access enables direct file operations and speeds up folder vaults.'**
   String get enableFastStorageAccessMessage;
 
   /// Confirmation dialog title when revoking All Files Access
@@ -1625,7 +1625,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog body when revoking All Files Access
   ///
   /// In en, this message translates to:
-  /// **'Android requires \"All Files Access\" to be turned off inside System Settings. Would you like to open Settings to turn it off?'**
+  /// **'Android requires turning off All Files Access in System Settings. Open Settings?'**
   String get disableStorageAccessMessage;
 
   /// Confirmation dialog title when granting storage permission on Android 8-10 (API 26-29), before All Files Access existed
@@ -1637,13 +1637,13 @@ abstract class AppLocalizations {
   /// Confirmation dialog body when granting storage permission on Android 8-10 (API 26-29), before All Files Access existed
   ///
   /// In en, this message translates to:
-  /// **'Vault Explorer needs storage permission to perform direct file operations, speeding up folder vault performance. Android will now ask you to confirm.'**
+  /// **'Storage permission enables direct file operations and speeds up folder vaults. Android will ask you to confirm.'**
   String get enableStoragePermissionLegacyMessage;
 
   /// Confirmation dialog body when revoking storage permission on Android 8-10 (API 26-29) -- apps can't revoke their own runtime grants, so this must go through Settings
   ///
   /// In en, this message translates to:
-  /// **'Android requires storage permission to be turned off inside System Settings. Would you like to open Settings to turn it off?'**
+  /// **'Android requires turning off storage permission in System Settings. Open Settings?'**
   String get disableStoragePermissionLegacyMessage;
 
   /// Button label to open the system settings app
@@ -1697,7 +1697,7 @@ abstract class AppLocalizations {
   /// Empty state text for the file associations list
   ///
   /// In en, this message translates to:
-  /// **'No remembered file associations yet. You will be prompted when opening files.'**
+  /// **'No saved file associations.'**
   String get noFileAssociationsYet;
 
   /// Header above the list of remembered file associations
@@ -1727,7 +1727,7 @@ abstract class AppLocalizations {
   /// Settings row subtitle for exporting app settings to a file
   ///
   /// In en, this message translates to:
-  /// **'Save app, file manager, media player and text editor settings to a file. Custom skins are optional.'**
+  /// **'Save app, file manager, media player and text editor settings to a file. Skins optional.'**
   String get exportSettingsSubtitle;
 
   /// Settings row title for importing app settings from a file
@@ -1751,7 +1751,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message before overwriting settings with an imported file
   ///
   /// In en, this message translates to:
-  /// **'This replaces your current app settings. Your skins and interface layout aren\'t affected. This can\'t be undone.'**
+  /// **'Replaces your app settings. Skins and layout are kept. Can\'t be undone.'**
   String get importSettingsConfirmMessage;
 
   /// Export chooser option: export settings without custom skins
@@ -1781,13 +1781,13 @@ abstract class AppLocalizations {
   /// Confirmation message before importing a settings file that also restores layout and look (no skins in the file)
   ///
   /// In en, this message translates to:
-  /// **'This replaces your current app, file manager, media player and text editor settings, including their layout. Your skins aren\'t affected. This can\'t be undone.'**
+  /// **'Replaces your app, file manager, media player and text editor settings, including layout. Skins are kept. Can\'t be undone.'**
   String get importSettingsConfirmFullMessage;
 
   /// Confirmation message before importing a settings file that also restores layout and adds its skins
   ///
   /// In en, this message translates to:
-  /// **'This replaces your current app, file manager, media player and text editor settings, including their layout, and adds the skins from this file. A skin you already have is replaced by the file\'s version. This can\'t be undone.'**
+  /// **'Replaces your app, file manager, media player and text editor settings, including layout, and adds this file\'s skins. Skins you already have are replaced. Can\'t be undone.'**
   String get importSettingsConfirmFullSkinsMessage;
 
   /// Snackbar shown after successfully exporting settings
@@ -1985,7 +1985,7 @@ abstract class AppLocalizations {
   /// Shown when biometric unlock was switched off because the device's enrolled biometrics changed
   ///
   /// In en, this message translates to:
-  /// **'Your device\'s biometrics changed, so biometric unlock was turned off. Use your password.'**
+  /// **'Device biometrics changed, so biometric unlock was turned off. Use your password.'**
   String get biometricsChangedFallbackMessage;
 
   /// Reason string shown by the OS biometric prompt
@@ -2129,7 +2129,7 @@ abstract class AppLocalizations {
   /// Shown when a correct PIN was entered but no cached password/keyfile exists yet to complete the unlock
   ///
   /// In en, this message translates to:
-  /// **'Initializing secure credentials. Please unlock manually once to authorize PIN access.'**
+  /// **'Setting up secure credentials. Unlock manually once to allow PIN access.'**
   String get initSecureCredsPinMessage;
 
   /// Button label to configure a PIN unlock when none is set yet
@@ -2183,7 +2183,7 @@ abstract class AppLocalizations {
   /// Error when a picked folder doesn't match any supported folder-vault format
   ///
   /// In en, this message translates to:
-  /// **'No masterkey.cryptomator, gocryptfs.conf, or cryfs.config found in that folder.'**
+  /// **'No masterkey.cryptomator, gocryptfs.conf, or cryfs.config in this folder.'**
   String get noVaultFolderFormatDetected;
 
   /// Error when relocating a container whose saved record has gone missing
@@ -2231,7 +2231,7 @@ abstract class AppLocalizations {
   /// Status shown while a selected container is being checked or unlocked, especially when it is stored remotely
   ///
   /// In en, this message translates to:
-  /// **'Loading container from storage… Large or cloud-stored containers can take a while.'**
+  /// **'Loading container… Large or cloud containers can take a while.'**
   String get loadingContainerFromStorage;
 
   /// Progress label while trying successive LUKS keyslots
@@ -2315,7 +2315,7 @@ abstract class AppLocalizations {
   /// Longer explanation shown when a saved container's file can't be found
   ///
   /// In en, this message translates to:
-  /// **'The container file may have been moved, deleted, or its host storage is currently disconnected.'**
+  /// **'The container was moved or deleted, or its storage is disconnected.'**
   String get containerMissingExplanation;
 
   /// Generic retry button label
@@ -2447,13 +2447,13 @@ abstract class AppLocalizations {
   /// Message shown when biometric unlock has no saved credentials to use yet, for a local container
   ///
   /// In en, this message translates to:
-  /// **'Initializing secure credentials. Please unlock manually once to authorize biometric access.'**
+  /// **'Setting up secure credentials. Unlock manually once to allow biometric access.'**
   String get initSecureCredsBiometricMessage;
 
   /// Message shown when pattern unlock has no saved credentials to use yet, for a local container
   ///
   /// In en, this message translates to:
-  /// **'Initializing secure credentials. Please unlock manually once to authorize pattern access.'**
+  /// **'Setting up secure credentials. Unlock manually once to allow pattern access.'**
   String get initSecureCredsPatternMessage;
 
   /// Add-vault option title
@@ -2603,7 +2603,7 @@ abstract class AppLocalizations {
   /// Warning shown when browsing a read-only container with in-container thumbnail caching selected
   ///
   /// In en, this message translates to:
-  /// **'Read-only mount — thumbnails will show but won\'t be saved inside the container this session.'**
+  /// **'Read-only mount — thumbnails show but aren\'t saved in the container this session.'**
   String get readOnlyThumbnailWarning;
 
   /// Error status when listing a directory fails
@@ -2627,7 +2627,7 @@ abstract class AppLocalizations {
   /// Explanatory message in the dialog prompting for an archive's password
   ///
   /// In en, this message translates to:
-  /// **'This archive is password protected. Enter the password to view its contents.'**
+  /// **'Password-protected archive. Enter the password to view it.'**
   String get archivePasswordPromptMessage;
 
   /// Error status when extracting a single file from an open archive fails
@@ -2777,7 +2777,7 @@ abstract class AppLocalizations {
   /// Error status when a recursive media scan hits its folder-count safety cap without finding any media
   ///
   /// In en, this message translates to:
-  /// **'Stopped scanning after checking many folders. No media found.'**
+  /// **'Scan stopped after many folders. No media found.'**
   String get mediaScanLimitReached;
 
   /// Error status when no external app can handle a file
@@ -2801,13 +2801,13 @@ abstract class AppLocalizations {
   /// Error when starting a cut operation on a read-only container
   ///
   /// In en, this message translates to:
-  /// **'This container is mounted read-only — items can\'t be moved from here.'**
+  /// **'Read-only container — items can\'t be moved.'**
   String get readOnlyCantMove;
 
   /// Error when pasting into a read-only container
   ///
   /// In en, this message translates to:
-  /// **'This container is mounted read-only — items can\'t be pasted here.'**
+  /// **'Read-only container — items can\'t be pasted.'**
   String get readOnlyCantPaste;
 
   /// Error when the clipboard's source container can't be identified
@@ -2825,13 +2825,13 @@ abstract class AppLocalizations {
   /// Error when the clipboard's source container is no longer mounted
   ///
   /// In en, this message translates to:
-  /// **'Cross-container paste requires both containers to remain mounted.'**
+  /// **'Both containers must stay mounted to paste between them.'**
   String get crossContainerPasteRequiresBothMounted;
 
   /// Error when attempting to delete items from a read-only container
   ///
   /// In en, this message translates to:
-  /// **'This container is mounted read-only — items can\'t be deleted.'**
+  /// **'Read-only container — items can\'t be deleted.'**
   String get readOnlyCantDelete;
 
   /// Status message after a successful batch delete
@@ -2861,13 +2861,13 @@ abstract class AppLocalizations {
   /// Confirmation dialog body for deleting the original imported folder
   ///
   /// In en, this message translates to:
-  /// **'Delete the original folder from your device now that it has been imported?'**
+  /// **'Imported. Delete the original folder from your device?'**
   String get deleteOriginalFolderMessage;
 
   /// Confirmation dialog body for deleting the original imported files
   ///
   /// In en, this message translates to:
-  /// **'Delete the original file(s) from your device now that they have been imported?'**
+  /// **'Imported. Delete the original files from your device?'**
   String get deleteOriginalFilesMessage;
 
   /// Button label to keep the original imported files/folder on-device
@@ -3017,7 +3017,7 @@ abstract class AppLocalizations {
   /// Error shown when folder vault creation returns failure
   ///
   /// In en, this message translates to:
-  /// **'Vault creation failed — make sure the selected folder is empty.'**
+  /// **'Vault creation failed — the folder must be empty.'**
   String get vaultCreationFailedEmptyFolder;
 
   /// Fallback error message when a platform exception has no message
@@ -3071,7 +3071,7 @@ abstract class AppLocalizations {
   /// Error shown when the chosen destination can't fit the requested container size
   ///
   /// In en, this message translates to:
-  /// **'Not enough free space at the destination. Need {needed}, only {available} available.'**
+  /// **'Not enough free space. Need {needed}, have {available}.'**
   String insufficientSpaceForContainer(String needed, String available);
 
   /// Segmented button option: create a single encrypted container file
@@ -3245,7 +3245,7 @@ abstract class AppLocalizations {
   /// Informational note below the folder vault creation form
   ///
   /// In en, this message translates to:
-  /// **'Folder vaults don\'t support keyfiles, PIM, hidden volumes, or VeraCrypt/LUKS cipher choices.'**
+  /// **'Folder vaults don\'t support keyfiles, PIM, hidden volumes or VeraCrypt/LUKS ciphers.'**
   String get folderVaultLimitationsNote;
 
   /// Button label to create a new vault
@@ -3317,7 +3317,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog body before formatting a USB drive
   ///
   /// In en, this message translates to:
-  /// **'This will permanently erase everything currently on this USB drive and replace it with a new encrypted container. This cannot be undone.'**
+  /// **'This permanently erases everything on this USB drive and replaces it with a new encrypted container. Can\'t be undone.'**
   String get eraseDeviceMessage;
 
   /// Confirmation dialog button to proceed with erasing and formatting a USB drive
@@ -3347,7 +3347,7 @@ abstract class AppLocalizations {
   /// Warning banner shown on the USB container creation screen
   ///
   /// In en, this message translates to:
-  /// **'Formatting erases everything currently on the selected drive.'**
+  /// **'Formatting erases everything on the drive.'**
   String get formattingErasesEverythingWarning;
 
   /// Label above the USB device picker list
@@ -3407,7 +3407,7 @@ abstract class AppLocalizations {
   /// Switch subtitle explaining Quick Format's tradeoff
   ///
   /// In en, this message translates to:
-  /// **'Skips zero-filling the drive. Faster, but does not securely erase old data.'**
+  /// **'Skips zero-filling. Faster, but old data isn\'t securely erased.'**
   String get quickFormatDescription;
 
   /// Submit button label to format the USB drive and create the container
@@ -3479,7 +3479,7 @@ abstract class AppLocalizations {
   /// Explains the Use backup header unlock option
   ///
   /// In en, this message translates to:
-  /// **'Open with the backup copy of the header stored at the end of the volume. Use it if the main header is damaged.'**
+  /// **'Use the backup header at the end of the volume if the main header is damaged.'**
   String get useBackupHeaderToggleSubtitle;
 
   /// Picker choice that leaves a setting unchanged (e.g. keep the header PRF when changing a password)
@@ -3491,19 +3491,19 @@ abstract class AppLocalizations {
   /// Tools row subtitle for volume expansion
   ///
   /// In en, this message translates to:
-  /// **'Make a standard volume larger, like the desktop Volume Expander'**
+  /// **'Enlarge a standard volume, like the desktop Volume Expander'**
   String get toolExpandVolumeSubtitle;
 
   /// Explains LUKS container expansion behavior and supported in-place filesystem growth
   ///
   /// In en, this message translates to:
-  /// **'Back up the container first. Supports LUKS1 and LUKS2. NTFS and ext2/3/4 filesystems can be expanded in place (FAT and exFAT cannot). The added space can be initialized with encrypted zeros. A keyfile replaces the password if used.'**
+  /// **'Back up the container first. Supports LUKS1 and LUKS2. NTFS and ext2/3/4 can be grown in place; FAT and exFAT can\'t. Added space can be filled with encrypted zeros. A keyfile replaces the password.'**
   String get luksToolsExpandNote;
 
   /// Explains BitLocker container expansion: what is supported, what is rewritten, and the backup advice
   ///
   /// In en, this message translates to:
-  /// **'Back up the container first. This rewrites BitLocker\'s metadata so the encrypted volume covers the added space, so check the result on a copy before relying on it. Works on fully encrypted BitLocker volumes from Windows 7 or later, either as a raw volume file or inside a fixed or dynamic VHD or VHDX. For a disk image enter the new total disk size: the virtual disk and its last partition (MBR or GPT) are enlarged too, so the BitLocker partition must be the last one. BitLocker To Go and encrypt-on-write (used-space-only) volumes are not supported. NTFS can be expanded in place (FAT and exFAT cannot). The added space can optionally be filled with encrypted zeros. Unlock with the password or the 48-digit recovery key.'**
+  /// **'Back up the container first. This rewrites BitLocker metadata to cover the added space; test on a copy first. Works with fully encrypted BitLocker volumes (Windows 7+), as a raw file or inside a fixed or dynamic VHD/VHDX. For disk images, enter the new total size; the virtual disk and its last partition (MBR or GPT) grow too, so the BitLocker partition must be last. BitLocker To Go and used-space-only encryption aren\'t supported. NTFS grows in place; FAT and exFAT don\'t. Added space can be filled with encrypted zeros. Unlock with the password or 48-digit recovery key.'**
   String get bitlockerToolsExpandNote;
 
   /// Credential field label for BitLocker tools: a password or the 48-digit recovery key
@@ -3551,7 +3551,7 @@ abstract class AppLocalizations {
   /// Explains the initialize new space switch
   ///
   /// In en, this message translates to:
-  /// **'Fills the added space with data encrypted under the volume key so it cannot be told apart from the rest. Turn off for a quick expand.'**
+  /// **'Fills the added space with encrypted data so it can\'t be told apart from the rest. Turn off for a quick expand.'**
   String get vcToolsInitFreeSpaceHint;
 
   /// Button: run the expansion
@@ -3563,7 +3563,7 @@ abstract class AppLocalizations {
   /// Note about volume expansion
   ///
   /// In en, this message translates to:
-  /// **'The container is enlarged first. Then the file system inside is grown into the added space where that is possible without reformatting (NTFS, ext2/3/4). FAT and exFAT cannot be grown in place; their added space stays unallocated. Back up the volume first.'**
+  /// **'The container is enlarged first, then the file system grows into the new space where possible (NTFS, ext2/3/4). FAT and exFAT can\'t grow in place; their new space stays unallocated. Back up first.'**
   String get vcToolsExpandNote;
 
   /// Success message after expansion
@@ -3581,7 +3581,7 @@ abstract class AppLocalizations {
   /// Explains the grow file system switch
   ///
   /// In en, this message translates to:
-  /// **'Lets NTFS and ext2/3/4 volumes use the added space right away, without reformatting.'**
+  /// **'Lets NTFS and ext2/3/4 volumes use the new space right away, without reformatting.'**
   String get vcToolsGrowFsToggleHint;
 
   /// Button: grow only the file system of a volume that was expanded earlier
@@ -3605,25 +3605,25 @@ abstract class AppLocalizations {
   /// Result: this file system (FAT/exFAT) cannot be grown in place
   ///
   /// In en, this message translates to:
-  /// **'This file system cannot be grown in place (FAT and exFAT cannot). The added space stays unallocated until the volume is reformatted; back up its files first.'**
+  /// **'This file system can\'t grow in place (FAT, exFAT). The new space stays unallocated until you reformat; back up your files first.'**
   String get vcToolsFsUnsupported;
 
   /// Result: file system growth could not run because files remain open
   ///
   /// In en, this message translates to:
-  /// **'Files are still open in the volume. Close them, lock the volume, then retry “Only grow the file system”.'**
+  /// **'Files are still open. Close them, lock the volume, then retry “Only grow the file system”.'**
   String get vcToolsFsBusy;
 
   /// Result: the file system is dirty and must be checked before it can be grown
   ///
   /// In en, this message translates to:
-  /// **'The file system is marked as needing a check. Run Check & Repair on the volume, then use “Only grow the file system”.'**
+  /// **'The file system needs a check. Run Check & Repair, then use “Only grow the file system”.'**
   String get vcToolsFsNeedsCheck;
 
   /// Result: growing the file system failed
   ///
   /// In en, this message translates to:
-  /// **'The file system could not be grown. The volume itself is expanded; run Check & Repair on it before using it.'**
+  /// **'The file system couldn\'t be grown. The volume itself is expanded; run Check & Repair before using it.'**
   String get vcToolsFsFailed;
 
   /// Button: analyze the outer volume for hidden volume space
@@ -3641,7 +3641,7 @@ abstract class AppLocalizations {
   /// Shown when the outer volume has no free space at its end
   ///
   /// In en, this message translates to:
-  /// **'There is no room for a hidden volume: the end of the outer volume is in use.'**
+  /// **'No room for a hidden volume: the end of the outer volume is in use.'**
   String get vcToolsNoRoom;
 
   /// Size of the hidden volume in MiB
@@ -3689,7 +3689,7 @@ abstract class AppLocalizations {
   /// Warning about hidden volumes
   ///
   /// In en, this message translates to:
-  /// **'The hidden volume takes the free space at the end of the outer volume. Afterwards, mount the outer volume with hidden volume protection whenever you write to it, or the hidden volume can be overwritten.'**
+  /// **'The hidden volume uses the free space at the end of the outer volume. Always mount the outer volume with hidden volume protection when writing to it, or the hidden volume can be overwritten.'**
   String get vcToolsHiddenNote;
 
   /// Hidden volume password confirmation mismatch
@@ -3983,7 +3983,7 @@ abstract class AppLocalizations {
   /// Description for app cache thumbnail mode
   ///
   /// In en, this message translates to:
-  /// **'Stored encrypted in the App cache. Fast; cleared automatically under storage pressure.'**
+  /// **'Encrypted in the app cache. Fast; cleared automatically when storage is low.'**
   String get thumbnailCacheAppCacheDesc;
 
   /// Label for in-container thumbnail mode
@@ -3995,7 +3995,7 @@ abstract class AppLocalizations {
   /// Description for in-container thumbnail mode
   ///
   /// In en, this message translates to:
-  /// **'Stored inside the encrypted container. Protected by the container itself, but writes are slower.'**
+  /// **'Stored inside the encrypted container. Protected, but writes are slower.'**
   String get thumbnailCacheInContainerDesc;
 
   /// Local-storage label (decoy's explorer, or the real app's Local Storage card) for the in-container thumbnail mode, shown instead of thumbnailCacheInContainerLabel since there's no container to name in real device storage
@@ -4007,7 +4007,7 @@ abstract class AppLocalizations {
   /// Local-storage description (decoy's explorer, or the real app's Local Storage card) for the in-container thumbnail mode, shown instead of thumbnailCacheInContainerDesc since there's no container to name in real device storage
   ///
   /// In en, this message translates to:
-  /// **'Stored in a hidden .thumbcache folder in the root. Unlike the app cache, it isn\'t cleared automatically.'**
+  /// **'Stored in a hidden .thumbcache folder in the root. Not cleared automatically.'**
   String get thumbnailCacheHiddenFolderDesc;
 
   /// Label for disabled thumbnail mode
@@ -4061,13 +4061,13 @@ abstract class AppLocalizations {
   /// Warning message about CryFS performance without direct storage access
   ///
   /// In en, this message translates to:
-  /// **'CryFS vaults use thousands of small block files. Without Direct Storage Access, performance will be significantly slower.'**
+  /// **'CryFS uses thousands of small block files. Without Direct Storage Access it\'s much slower.'**
   String get cryfsStorageAccessWarning;
 
   /// Warning message about folder vault performance without direct storage access
   ///
   /// In en, this message translates to:
-  /// **'Direct Storage Access is disabled. Opening and reading files in folder vaults may be slower.'**
+  /// **'Direct Storage Access is off. Folder vaults may be slower.'**
   String get folderVaultStorageAccessWarning;
 
   /// Progress label while requesting USB permission
@@ -4367,7 +4367,7 @@ abstract class AppLocalizations {
   /// Dialog message when closing text editor with unsaved changes
   ///
   /// In en, this message translates to:
-  /// **'You have unsaved changes. Would you like to save before closing?'**
+  /// **'Unsaved changes. Save before closing?'**
   String get unsavedChangesMessage;
 
   /// Button label to discard changes
@@ -4493,7 +4493,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message explaining the effect of enabling JavaScript in the HTML viewer
   ///
   /// In en, this message translates to:
-  /// **'The page will be allowed to run its own local scripts. It still has no network access — nothing in this vault can be sent or received over the internet.'**
+  /// **'The page can run its own local scripts. It still has no network access.'**
   String get enableJavaScriptDialogMessage;
 
   /// Menu item to disable JavaScript in HTML viewer
@@ -4763,7 +4763,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message for clearing a vault's thumbnail cache
   ///
   /// In en, this message translates to:
-  /// **'This will delete cached thumbnails for this vault. They will be regenerated the next time you browse media.'**
+  /// **'Deletes cached thumbnails for this vault. They\'re rebuilt when you browse media.'**
   String get clearThumbnailCacheDialogMessage;
 
   /// Confirm button label for clearing thumbnail cache
@@ -4835,7 +4835,7 @@ abstract class AppLocalizations {
   /// Explanation shown while security settings are locked
   ///
   /// In en, this message translates to:
-  /// **'Authenticate with original container credentials to modify security settings.'**
+  /// **'Authenticate with the original credentials to change security settings.'**
   String get authenticateOriginalCredentialsMessage;
 
   /// Label for the option picker choosing the container's unlock method
@@ -4925,7 +4925,7 @@ abstract class AppLocalizations {
   /// Warning shown when attempting to change the credentials of a BitLocker drive
   ///
   /// In en, this message translates to:
-  /// **'BitLocker credentials cannot be changed in-app. Use \"Manage BitLocker\" on Windows.'**
+  /// **'BitLocker credentials can\'t be changed here. Use \"Manage BitLocker\" on Windows.'**
   String get bitlockerCredentialsChangeNotSupportedMessage;
 
   /// Section header for system/OS integration settings
@@ -5171,7 +5171,7 @@ abstract class AppLocalizations {
   /// Explanatory note on the Vault Information screen (BitLocker) about limited field availability
   ///
   /// In en, this message translates to:
-  /// **'This app doesn\'t parse BitLocker\'s own header metadata, so cipher and version details aren\'t available here.'**
+  /// **'BitLocker header metadata isn\'t parsed, so cipher and version details aren\'t available.'**
   String get vaultInfoBitlockerNote;
 
   /// Inline validation error shown near the save button when a pattern hasn't been set up
@@ -5183,7 +5183,7 @@ abstract class AppLocalizations {
   /// Inline validation error shown near the save button when neither a password nor cached derived key with keyfiles is provided
   ///
   /// In en, this message translates to:
-  /// **'A password or \"Cache Derived Key\" with keyfiles is required for this unlock method.'**
+  /// **'This unlock method needs a password, or \"Cache Derived Key\" with keyfiles.'**
   String get passwordOrCacheDerivedKeyRequiredMessage;
 
   /// Primary button label to save container configuration changes
@@ -5321,7 +5321,7 @@ abstract class AppLocalizations {
   /// Message for the dashboard's empty state when no vaults exist
   ///
   /// In en, this message translates to:
-  /// **'Mount a VeraCrypt container, connect a USB drive, or create a brand-new encrypted vault to get started.'**
+  /// **'Mount a VeraCrypt container, connect a USB drive, or create a new vault.'**
   String get dashboardEmptyStateMessage;
 
   /// Sort menu option: sort by file/folder name
@@ -5525,7 +5525,7 @@ abstract class AppLocalizations {
   /// Explanation body text in the folder document provider sheet
   ///
   /// In en, this message translates to:
-  /// **'This folder is exposed as its own storage location, so other apps can browse and open its files directly.'**
+  /// **'This folder is exposed as a storage location, so other apps can browse its files.'**
   String get folderExposedAsStorageExplanation;
 
   /// Header title in the conflict resolution sheet showing how many items collided
@@ -5537,7 +5537,7 @@ abstract class AppLocalizations {
   /// Subtitle in the conflict resolution sheet
   ///
   /// In en, this message translates to:
-  /// **'Choose what happens to each item, or apply one choice to all.'**
+  /// **'Choose an action for each item, or apply one to all.'**
   String get conflictResolutionSubtitle;
 
   /// Apply-to-all chip: skip every conflicting item
@@ -5681,7 +5681,7 @@ abstract class AppLocalizations {
   /// Shown in the media viewer when there isn't enough free memory to decode a very large image right now
   ///
   /// In en, this message translates to:
-  /// **'Not enough free memory to preview this image. Close other apps and try again.'**
+  /// **'Not enough memory to preview this image. Close other apps and retry.'**
   String get imagePreviewOutOfMemoryMessage;
 
   /// Error message shown when an image fails to decode/render
@@ -5753,7 +5753,7 @@ abstract class AppLocalizations {
   /// Toggle description for showing media thumbnails in list view
   ///
   /// In en, this message translates to:
-  /// **'Display thumbnail previews for images and videos in list view'**
+  /// **'Show image and video thumbnails in list view'**
   String get showMediaThumbnailsDesc;
 
   /// Toggle label for showing file names in grid view
@@ -5801,7 +5801,7 @@ abstract class AppLocalizations {
   /// Toggle description for automatically starting playlist mode
   ///
   /// In en, this message translates to:
-  /// **'Automatically start in playlist mode when opening a media item'**
+  /// **'Start in playlist mode when opening a media item'**
   String get autoStartPlaylistModeDesc;
 
   /// Toggle label for showing the playlist thumbnail carousel
@@ -6017,7 +6017,7 @@ abstract class AppLocalizations {
   /// Error message shown when camera/microphone permissions are denied
   ///
   /// In en, this message translates to:
-  /// **'Camera and microphone permissions are required to use the camera.'**
+  /// **'Camera and microphone permissions required.'**
   String get cameraPermissionsRequiredMessage;
 
   /// Generic camera initialization error message
@@ -6065,7 +6065,7 @@ abstract class AppLocalizations {
   /// Error toast shown when a camera capture is larger than the vault's currently available space
   ///
   /// In en, this message translates to:
-  /// **'Not enough free space in the vault. Free up space and try again.'**
+  /// **'Not enough vault space. Free some up and retry.'**
   String get cameraNotEnoughVaultSpaceMessage;
 
   /// Error toast when saving a finished video recording throws an exception
@@ -6347,7 +6347,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: no unencrypted disk leaks
   ///
   /// In en, this message translates to:
-  /// **'Decryption and re-encryption happen in system memory. The few operations that need a scratch file, such as recording video or exporting, keep it in private app storage and overwrite it with zeros when done.'**
+  /// **'Decryption and re-encryption happen in memory. The few operations that need a scratch file, such as recording video or exporting, keep it in private app storage and zero it when done.'**
   String get privacyPointNoDiskLeaksBody;
 
   /// Privacy sheet point title: no analytics or telemetry
@@ -6359,7 +6359,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: no analytics or telemetry
   ///
   /// In en, this message translates to:
-  /// **'There is zero crash reporting, usage tracking, or third-party SDK collecting data about you or your device.'**
+  /// **'No crash reporting, usage tracking or third-party SDK collects data about you or your device.'**
   String get privacyPointNoAnalyticsBody;
 
   /// Privacy sheet point title: secrets stay in Android Keystore
@@ -6371,7 +6371,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: secrets stay in Android Keystore
   ///
   /// In en, this message translates to:
-  /// **'Remembered passwords, patterns, and cached derived keys are encrypted with AES-GCM using a key held in the Android Keystore (hardware-backed where supported).'**
+  /// **'Remembered passwords, patterns and cached derived keys are AES-GCM encrypted with a key in the Android Keystore (hardware-backed where supported).'**
   String get privacyPointKeystoreBody;
 
   /// Privacy sheet point title: POSIX acceleration and storage access
@@ -6407,7 +6407,7 @@ abstract class AppLocalizations {
   /// Privacy sheet point body: Mask Mode disguise
   ///
   /// In en, this message translates to:
-  /// **'Optionally disguises the app as a working local file manager, with a different icon and name. Hold the title for 2 seconds to reach your real vault.'**
+  /// **'Optionally disguises the app as a working local file manager with a different icon and name. Hold the title for 2 seconds to reach your vault.'**
   String get privacyPointMaskModeBody;
 
   /// Privacy sheet point title: external links open in browser
@@ -6473,7 +6473,7 @@ abstract class AppLocalizations {
   /// Switch subtitle explaining automatic thumbnail sizing
   ///
   /// In en, this message translates to:
-  /// **'Grid and masonry thumbnails are generated at the on-screen size of each cell, so fewer columns give sharper thumbnails. The size below is used everywhere else.'**
+  /// **'Grid and masonry thumbnails are generated at each cell\'s on-screen size, so fewer columns give sharper thumbnails. The size below applies everywhere else.'**
   String get thumbnailAutoSizeDescription;
 
   /// Summary line when thumbnail size follows the grid cell size instead of a fixed value
@@ -6737,7 +6737,7 @@ abstract class AppLocalizations {
   /// Music library note shown when the last scan could not read every folder
   ///
   /// In en, this message translates to:
-  /// **'Some folders could not be read, so files that may have been removed are still listed.'**
+  /// **'Some folders couldn\'t be read, so removed files may still be listed.'**
   String get libraryIncompleteNote;
 
   /// Music library note: number of files whose tags could not be read
@@ -8355,7 +8355,7 @@ abstract class AppLocalizations {
   /// Empty state message when no volumes are mounted
   ///
   /// In en, this message translates to:
-  /// **'Open Local Storage or mount a vault first, then come back here to see its storage breakdown.'**
+  /// **'Open Local Storage or mount a vault first.'**
   String get storageAnalyzerNoTargetsMessage;
 
   /// Capacity gauge caption
@@ -8595,13 +8595,13 @@ abstract class AppLocalizations {
   /// Confirmation text for deleting files from the Storage Analyzer
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes the selected items from this storage and frees {size}. It can\'t be undone.'**
+  /// **'Permanently deletes the selected items and frees {size}. Can\'t be undone.'**
   String storageAnalyzerDeleteFilesMessage(String size);
 
   /// Confirmation text for deleting a selection that includes folders
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes the selected items ({files} files, including everything inside selected folders) and frees {size}. It can\'t be undone.'**
+  /// **'Permanently deletes the selected items ({files} files, including folder contents) and frees {size}. Can\'t be undone.'**
   String storageAnalyzerDeleteFoldersMessage(String files, String size);
 
   /// Snackbar after a successful delete from the Storage Analyzer
@@ -9097,13 +9097,13 @@ abstract class AppLocalizations {
   /// Empty-state message when no vaults are mounted, shown on the Duplicate Finder screen
   ///
   /// In en, this message translates to:
-  /// **'Unlock and mount at least one vault container to scan for duplicate files.'**
+  /// **'Mount at least one vault to scan for duplicates.'**
   String get duplicateFinderNoVaultsMessage;
 
   /// Confirmation dialog body before permanently deleting selected duplicate files
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to permanently delete {count} duplicate file(s) ({size}) from your vault(s)? This action cannot be undone.'**
+  /// **'Permanently delete {count} duplicate file(s) ({size}) from your vault(s)? Can\'t be undone.'**
   String duplicateFinderConfirmDeleteMessage(Object count, Object size);
 
   /// Destructive confirm button label in the delete-duplicates dialog
@@ -9381,7 +9381,7 @@ abstract class AppLocalizations {
   /// Intro text on the Vault Sync tool
   ///
   /// In en, this message translates to:
-  /// **'Pick two folders — in a vault, on device storage or on a document provider such as an SD card or cloud drive — to see what\'s missing, modified, or newer in each.'**
+  /// **'Pick two folders (vault, device storage or document provider) to see what\'s missing, modified or newer.'**
   String get vaultSyncIntroSubtitle;
 
   /// Button label to start comparing the two selected vault locations
@@ -9405,7 +9405,7 @@ abstract class AppLocalizations {
   /// Explains that the comparison was stopped without changing anything because a vault folder was unreadable, and suggests locking and unlocking the vault
   ///
   /// In en, this message translates to:
-  /// **'A folder in a vault couldn\'t be read, so the comparison was stopped instead of guessing. Nothing was changed. Lock and unlock the vault again, then compare again.'**
+  /// **'A vault folder couldn\'t be read, so the comparison stopped. Nothing was changed. Lock and unlock the vault, then compare again.'**
   String get vaultSyncScanFailedMessage;
 
   /// Live stats shown under the progress bar while comparing
@@ -9525,7 +9525,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message before starting a Vault Sync run
   ///
   /// In en, this message translates to:
-  /// **'This will copy {count} items ({bytes} total) between the two sides. Existing files with the same name will be overwritten.'**
+  /// **'Copies {count} items ({bytes}) between the two sides. Files with the same name are overwritten.'**
   String vaultSyncConfirmMessage(Object count, Object bytes);
 
   /// App bar title on the Vault Sync location picker sheet, naming which side is being picked
@@ -9609,7 +9609,7 @@ abstract class AppLocalizations {
   /// Message shown per side when a Vault Sync destination doesn't have enough free space
   ///
   /// In en, this message translates to:
-  /// **'Not enough space on {side} — needs {required}, only {free} free.'**
+  /// **'Not enough space on {side}: need {required}, {free} free.'**
   String vaultSyncNotEnoughSpaceMessage(
     Object side,
     Object required,
@@ -9715,13 +9715,13 @@ abstract class AppLocalizations {
   /// Explanation shown when a stored automation password already exists
   ///
   /// In en, this message translates to:
-  /// **'A password is stored for unattended UNLOCK_VAULT calls. Save a new one to replace it, or save an empty field to clear it — automation can also supply a password directly in the broadcast instead of relying on this.'**
+  /// **'A password is stored for unattended UNLOCK_VAULT. Save a new one to replace it, or save empty to clear it. Automation can also send a password in the broadcast.'**
   String get automationPasswordStoredHint;
 
   /// Explanation shown when no automation password is stored yet
   ///
   /// In en, this message translates to:
-  /// **'Optional. Without a stored password, automation must supply one with every UNLOCK_VAULT broadcast.'**
+  /// **'Optional. Without one, automation must send a password with every UNLOCK_VAULT broadcast.'**
   String get automationPasswordNotStoredHint;
 
   /// Text field label when replacing an already-stored automation password
@@ -9757,7 +9757,7 @@ abstract class AppLocalizations {
   /// Explanation of how the shared automation API token is used
   ///
   /// In en, this message translates to:
-  /// **'Shared by every vault with automation access enabled. Automation sends this back on every broadcast; a wrong or missing token gets silently ignored, not an error.'**
+  /// **'Shared by all vaults with automation access. Sent back on every broadcast; a wrong or missing token is silently ignored.'**
   String get automationTokenDescription;
 
   /// Button that regenerates the automation API token
@@ -9775,7 +9775,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog message before regenerating the automation API token
   ///
   /// In en, this message translates to:
-  /// **'Any Tasker profile or MacroDroid macro using the current token will stop working silently until you update it with the new one.'**
+  /// **'Tasker profiles and MacroDroid macros using the current token silently stop working until you update them.'**
   String get automationRegenerateTokenDialogMessage;
 
   /// Confirm button label on the regenerate-token dialog
@@ -9829,7 +9829,7 @@ abstract class AppLocalizations {
   /// Explanatory note above the copyable automation configuration strings, including the Broadcast-vs-Activity troubleshooting tip
   ///
   /// In en, this message translates to:
-  /// **'Tap any value below to copy it. In Tasker, use a \"Send Intent\" action; in MacroDroid, use an \"Intent\" action with Intent Type set to Broadcast — not Activity or Service, which fails with \"unable to find explicit activity class\".'**
+  /// **'Tap a value to copy it. In Tasker, use \"Send Intent\"; in MacroDroid, use \"Intent\" with Intent Type set to Broadcast. Activity or Service fail with \"unable to find explicit activity class\".'**
   String get automationConfigIntro;
 
   /// Row label for the copyable app package name
@@ -10789,7 +10789,7 @@ abstract class AppLocalizations {
   /// Description of how automation keyfiles and PIM are used for vault unlock
   ///
   /// In en, this message translates to:
-  /// **'Stored alongside the automation password above and used the same way for UNLOCK_VAULT -- for a VeraCrypt/LUKS vault normally unlocked with a keyfile and/or a non-default PIM instead of just a password.'**
+  /// **'Stored with the automation password and used the same way for UNLOCK_VAULT, for VeraCrypt/LUKS vaults that need a keyfile or non-default PIM.'**
   String get automationKeyfilesPimDescription;
 
   /// Button label for saving automation PIM
@@ -10801,7 +10801,7 @@ abstract class AppLocalizations {
   /// Description of the camera automation opt-in
   ///
   /// In en, this message translates to:
-  /// **'Lets automation trigger TAKE_PHOTO / START_RECORDING / STOP_RECORDING / START_AUDIO_RECORDING / STOP_AUDIO_RECORDING for this vault. Off by default even at Full access -- unlike file import/export, a photo needs no on-screen indication at all, so this is a separate, explicit opt-in.'**
+  /// **'Lets automation trigger TAKE_PHOTO / START_RECORDING / STOP_RECORDING / START_AUDIO_RECORDING / STOP_AUDIO_RECORDING for this vault. Off by default, even at Full access: a photo needs no on-screen indicator, so this is a separate opt-in.'**
   String get automationCameraDescription;
 
   /// Dialog title requesting display over other apps permission for camera automation
@@ -11233,19 +11233,19 @@ abstract class AppLocalizations {
   /// Informational banner on why backing up header/config is critical
   ///
   /// In en, this message translates to:
-  /// **'A container\'s header carries its key material -- lose it (bad sectors, a botched write) and even an intact data area is unrecoverable. A folder vault keeps the same thing in one small config file at its root. Keep this backup somewhere separate from the container itself.'**
+  /// **'A container\'s header holds its key material. If it\'s lost (bad sectors, failed write), the data is unrecoverable even if intact. Folder vaults keep this in one small config file in the root. Store the backup separately from the container.'**
   String get headerBackupExportInfoBanner;
 
   /// Warning informational banner about overwriting headers during restore
   ///
   /// In en, this message translates to:
-  /// **'Restoring overwrites the target\'s current header (or config file) with the backup\'s -- the backup is verified as genuine for this format first, but make sure you\'ve picked the right target.'**
+  /// **'Restoring overwrites the target\'s header (or config file) with the backup. The backup is verified for this format first, but check you\'ve picked the right target.'**
   String get headerBackupRestoreInfoBanner;
 
   /// Warning shown when attempting to export the header of an unhealthy container
   ///
   /// In en, this message translates to:
-  /// **'This container didn\'t come back healthy ({diagnosis}). Backing it up now means the backup carries the same problem. Run Check & Repair first if you can -- or back it up anyway if this is your only chance to capture it.'**
+  /// **'This container isn\'t healthy ({diagnosis}); the backup will carry the same problem. Run Check & Repair first, or back up anyway if this is your only chance.'**
   String headerBackupUnhealthyExportWarning(String diagnosis);
 
   /// Button label to force a backup despite container issues
@@ -11263,7 +11263,7 @@ abstract class AppLocalizations {
   /// Success banner shown after the backup file has been saved
   ///
   /// In en, this message translates to:
-  /// **'Backup saved. Keep it somewhere separate from this container.'**
+  /// **'Backup saved. Store it separately from the container.'**
   String get headerBackupSavedBanner;
 
   /// Button label to pick destination and save the generated backup
@@ -11281,13 +11281,13 @@ abstract class AppLocalizations {
   /// Error when restoring a folder vault backup to a container target
   ///
   /// In en, this message translates to:
-  /// **'This backup is for a folder vault, but the selected target is a container file.'**
+  /// **'This backup is for a folder vault, but the target is a container file.'**
   String get headerBackupMismatchFolderVaultError;
 
   /// Error when restoring a container file backup to a folder vault target
   ///
   /// In en, this message translates to:
-  /// **'This backup is for a container file, but the selected target is a folder vault.'**
+  /// **'This backup is for a container file, but the target is a folder vault.'**
   String get headerBackupMismatchContainerFileError;
 
   /// Success banner shown after successfully restoring a header
@@ -11389,7 +11389,7 @@ abstract class AppLocalizations {
   /// Subtitle explaining what remembering the container does
   ///
   /// In en, this message translates to:
-  /// **'Pin it on the dashboard so you don\'t have to re-pick these files next time. Stores which files are linked together, encrypted, on this device.'**
+  /// **'Pin it to the dashboard to skip re-picking these files. Which files are linked is stored encrypted on this device.'**
   String get compositeRememberContainerSubtitle;
 
   /// Section header for encryption and filesystem options
@@ -11473,7 +11473,7 @@ abstract class AppLocalizations {
   /// Banner message when only 1 carrier of a composite container was picked
   ///
   /// In en, this message translates to:
-  /// **'Composite carrier detected. A composite container requires all of its carrier files to unlock.'**
+  /// **'Composite carrier detected. All carrier files are needed to unlock.'**
   String get compositeSingleCarrierWarningBanner;
 
   /// Title shown when one or more carrier files can no longer be accessed
@@ -11485,7 +11485,7 @@ abstract class AppLocalizations {
   /// Explanation text when carrier files are missing
   ///
   /// In en, this message translates to:
-  /// **'One or more carrier files can no longer be accessed or have been moved.'**
+  /// **'One or more carrier files were moved or are inaccessible.'**
   String get compositeCarriersMissingExplanation;
 
   /// Button to relocate or reselect missing carrier files
@@ -11515,7 +11515,7 @@ abstract class AppLocalizations {
   /// Informational banner on the hidden volume wizard step
   ///
   /// In en, this message translates to:
-  /// **'A hidden volume resides inside the free space of the outer volume. Its password and keyfiles MUST be different from the outer volume.'**
+  /// **'A hidden volume lives in the outer volume\'s free space. Its password and keyfiles MUST differ from the outer volume\'s.'**
   String get hiddenVolumeExplanationBanner;
 
   /// Section header for hidden volume passwords and keyfiles
@@ -11539,7 +11539,7 @@ abstract class AppLocalizations {
   /// Subtitle describing the share sheet integration toggle
   ///
   /// In en, this message translates to:
-  /// **'Let other apps share files directly into a vault via Android\'s Share menu.'**
+  /// **'Let other apps share files into a vault via Android\'s Share menu.'**
   String get shareSheetIntegrationSubtitle;
 
   /// Snackbar error shown when toggling share sheet integration fails
@@ -11557,7 +11557,7 @@ abstract class AppLocalizations {
   /// Settings switch subtitle explaining that vaults unlocked for a share import will be locked again once the import finishes
   ///
   /// In en, this message translates to:
-  /// **'Automatically re-lock a vault if it was unlocked specifically to import a shared file'**
+  /// **'Re-lock a vault that was unlocked only to import a shared file'**
   String get autoLockOnShareImportSubtitle;
 
   /// Warning shown when a pending share intent has expired
@@ -11677,7 +11677,7 @@ abstract class AppLocalizations {
   /// Subtitle describing Level 1 panic purge
   ///
   /// In en, this message translates to:
-  /// **'Unmount vaults, zeroize memory, and purge remembered vault passwords/credentials'**
+  /// **'Unmount vaults, zero memory, purge remembered passwords'**
   String get panicTierSessionSubtitle;
 
   /// Label for Tier 2 panic purge
@@ -11701,7 +11701,7 @@ abstract class AppLocalizations {
   /// Subtitle describing Level 3 panic purge
   ///
   /// In en, this message translates to:
-  /// **'Zero-fill and shred all app storage on disk, then request system uninstall'**
+  /// **'Zero-fill and shred all app storage, then request uninstall'**
   String get panicTierNuclearSubtitle;
 
   /// Switch title for enabling the Quick Settings emergency panic tile
@@ -11737,7 +11737,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog body before manually executing emergency panic
   ///
   /// In en, this message translates to:
-  /// **'This will immediately execute {tier}. Open containers and credentials will be purged according to this level.'**
+  /// **'Runs {tier} immediately. Open containers and credentials are purged per this level.'**
   String triggerPanicConfirmMessage(String tier);
 
   /// Confirmation button label to execute emergency panic
@@ -11785,7 +11785,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog body explaining how the boot trigger works.
   ///
   /// In en, this message translates to:
-  /// **'The next time this device boots — including an ordinary restart or automatic update, not only one you trigger yourself — {tier} will run automatically, before you open the app. This fires once, then disarms itself.'**
+  /// **'On the next boot — including a normal restart or automatic update — {tier} runs automatically before you open the app. It fires once, then disarms.'**
   String panicBootTriggerConfirmMessage(Object tier);
 
   /// Action button to confirm arming the trigger.
@@ -11833,7 +11833,7 @@ abstract class AppLocalizations {
   /// Switch subtitle for PanicKit pairing enforcement
   ///
   /// In en, this message translates to:
-  /// **'Verify package identity and SHA-256 certificate digest on every trigger broadcast'**
+  /// **'Verify package identity and SHA-256 certificate digest on every trigger'**
   String get panicKitEnforcePairingSubtitle;
 
   /// Label for the paired PanicKit trigger app package
@@ -12067,7 +12067,7 @@ abstract class AppLocalizations {
   /// Status when structure is healthy but content has not been checked
   ///
   /// In en, this message translates to:
-  /// **'No structural problems found. Run a deep scan with the password to also verify file contents.'**
+  /// **'No structural problems. Run a deep scan with the password to verify file contents too.'**
   String get repairFolderVaultHealthyStructureOnly;
 
   /// Pluralized issue count in folder vault report
@@ -12197,7 +12197,7 @@ abstract class AppLocalizations {
   /// Option description: ellipsize the beginning of long file names
   ///
   /// In en, this message translates to:
-  /// **'Trims the beginning of long names, keeping the end and file extension visible.'**
+  /// **'Trims the start of long names; the end and extension stay visible.'**
   String get longFileNameEllipsizeStartDesc;
 
   /// Option label: ellipsize the middle of long file names
@@ -12209,7 +12209,7 @@ abstract class AppLocalizations {
   /// Option description: ellipsize the middle of long file names
   ///
   /// In en, this message translates to:
-  /// **'Trims the middle of long names, keeping the start and the file extension visible.'**
+  /// **'Trims the middle of long names; the start and extension stay visible.'**
   String get longFileNameEllipsizeMiddleDesc;
 
   /// Option label: ellipsize the end of long file names
@@ -12221,7 +12221,7 @@ abstract class AppLocalizations {
   /// Option description: ellipsize the end of long file names
   ///
   /// In en, this message translates to:
-  /// **'Trims the end of long names, keeping the start visible.'**
+  /// **'Trims the end of long names; the start stays visible.'**
   String get longFileNameEllipsizeEndDesc;
 
   /// Option label: scroll long file names horizontally
@@ -12245,7 +12245,7 @@ abstract class AppLocalizations {
   /// Setting description to show 3-dot action buttons on items in list, grid and masonry views
   ///
   /// In en, this message translates to:
-  /// **'Display a 3-dot action button on files and folders in list, grid and masonry views'**
+  /// **'Show a 3-dot menu on files and folders in list, grid and masonry views'**
   String get showItemActionsMenuDesc;
 
   /// Label for the gallery grid card aspect ratio picker
@@ -12281,7 +12281,7 @@ abstract class AppLocalizations {
   /// Description explaining that the top app bar hides when scrolling down
   ///
   /// In en, this message translates to:
-  /// **'Hide the top bar when scrolling down to maximize viewing space'**
+  /// **'Hide the top bar when scrolling down'**
   String get autoHideAppBarDesc;
 
   /// Label for toggle option to auto-hide the bottom toolbar when scrolling down
@@ -12293,7 +12293,7 @@ abstract class AppLocalizations {
   /// Description explaining that the bottom toolbar hides when scrolling down
   ///
   /// In en, this message translates to:
-  /// **'Hide the bottom toolbar when scrolling down to maximize viewing space'**
+  /// **'Hide the bottom toolbar when scrolling down'**
   String get autoHideToolbarDesc;
 
   /// Label for toggle option to auto-hide the path navigation bar when scrolling down
@@ -12305,7 +12305,7 @@ abstract class AppLocalizations {
   /// Description explaining that the breadcrumb bar hides when scrolling down
   ///
   /// In en, this message translates to:
-  /// **'Hide the path navigation bar when scrolling down to maximize viewing space'**
+  /// **'Hide the path bar when scrolling down'**
   String get autoHideBreadcrumbBarDesc;
 
   /// Label for option to collapse bottom toolbar actions into a floating action button
@@ -12317,7 +12317,7 @@ abstract class AppLocalizations {
   /// Description explaining that the bottom bar will be replaced by a floating button
   ///
   /// In en, this message translates to:
-  /// **'Replace the bottom bar with a single floating button for maximum viewing space'**
+  /// **'Replace the bottom bar with a floating button'**
   String get useFabForToolbarDesc;
 
   /// Label for toggle option to show the selection action bar at the bottom of the screen
@@ -12365,13 +12365,13 @@ abstract class AppLocalizations {
   /// Confirmation message when removing a storage location
   ///
   /// In en, this message translates to:
-  /// **'Remove \"{name}\" from storage locations? Files on the storage will not be deleted.'**
+  /// **'Remove \"{name}\" from storage locations? Its files aren\'t deleted.'**
   String removeStorageLocationConfirm(String name);
 
   /// Error shown when the user picks a folder or vault that this app itself exposed via Storage Access Framework (e.g. its document-provider or an exposed subfolder), which would be a redundant self-reference
   ///
   /// In en, this message translates to:
-  /// **'That\'s already this app\'s own vault storage, so it can\'t be added again as an external location. Open it from your list of vaults instead.'**
+  /// **'This is the app\'s own vault storage and can\'t be added as an external location. Open it from your vault list.'**
   String get storageLocationSelfReferenceError;
 
   /// Subtitle shown under primary internal phone storage
@@ -12695,7 +12695,7 @@ abstract class AppLocalizations {
   /// Description for swipe across screen to seek gesture setting
   ///
   /// In en, this message translates to:
-  /// **'Swipe horizontally across the screen to seek. In playlists, navigation buttons must be used instead of swiping between items'**
+  /// **'Swipe horizontally to seek. In playlists, use the navigation buttons to change items.'**
   String get swipeToSeekSubtitle;
 
   /// Title for the swipe-to-dismiss gesture setting in the media viewer
@@ -12833,7 +12833,7 @@ abstract class AppLocalizations {
   /// Introductory text at the top of the auto-sync settings sheet
   ///
   /// In en, this message translates to:
-  /// **'Keeps this folder and another folder in step automatically. If the same file changed on both sides, both versions are kept unless you choose otherwise below.'**
+  /// **'Keeps this folder and another in sync. If a file changed on both sides, both versions are kept unless you choose otherwise.'**
   String get autoSyncSheetIntro;
 
   /// Section label above the folder an auto-sync rule syncs with
@@ -12887,7 +12887,7 @@ abstract class AppLocalizations {
   /// Explanation of the vault-to-folder sync direction
   ///
   /// In en, this message translates to:
-  /// **'A backup: the folder follows the vault. Changes made in the folder are not copied back.'**
+  /// **'Backup: the folder follows the vault. Changes in the folder aren\'t copied back.'**
   String get autoSyncDirectionVaultToTargetHint;
 
   /// Sync direction option: the folder is the source and the vault imports from it
@@ -12899,7 +12899,7 @@ abstract class AppLocalizations {
   /// Explanation of the folder-to-vault sync direction
   ///
   /// In en, this message translates to:
-  /// **'An import: the vault follows the folder. Changes made in the vault are not copied back.'**
+  /// **'Import: the vault follows the folder. Changes in the vault aren\'t copied back.'**
   String get autoSyncDirectionTargetToVaultHint;
 
   /// Section label for what to do when both sides changed the same file
@@ -12977,7 +12977,7 @@ abstract class AppLocalizations {
   /// Explanation of the keep-in-sync-while-unlocked switch, including its limits
   ///
   /// In en, this message translates to:
-  /// **'Checks for changes from time to time while the vault is open. Not every change is noticed straight away.'**
+  /// **'Checks for changes periodically while the vault is open. Not every change is noticed instantly.'**
   String get autoSyncLiveSubtitle;
 
   /// Switch: also propagate deletions to the other side
@@ -12989,7 +12989,7 @@ abstract class AppLocalizations {
   /// Explanation of the copy-deletions switch, including the safety pause
   ///
   /// In en, this message translates to:
-  /// **'A file deleted on one side is deleted on the other. Deletions are paused if a folder looks unexpectedly empty.'**
+  /// **'Deleting a file on one side deletes it on the other. Deletions pause if a folder looks unexpectedly empty.'**
   String get autoSyncDeleteSubtitle;
 
   /// Switch: delete imported source files after a verified folder-to-vault sync
@@ -13001,7 +13001,7 @@ abstract class AppLocalizations {
   /// Explains that source cleanup is available only for imports and happens after a committed checksum-verified copy
   ///
   /// In en, this message translates to:
-  /// **'For folder-to-vault sync only. A source file is deleted after the vault copy is committed and its SHA-256 checksum matches.'**
+  /// **'Folder-to-vault only. A source file is deleted after the vault copy is committed and its SHA-256 matches.'**
   String get autoSyncDeleteSourceAfterImportSubtitle;
 
   /// Label of the text field listing file, folder, and path patterns that auto-sync skips
@@ -13013,7 +13013,7 @@ abstract class AppLocalizations {
   /// Explains that name patterns match folders and contents anywhere, while slash-separated patterns are relative to the sync root
   ///
   /// In en, this message translates to:
-  /// **'One pattern per line: *.tmp matches names anywhere; node_modules skips that folder and its contents anywhere; Projects/old skips that path from the sync root and everything inside it.'**
+  /// **'One pattern per line: *.tmp matches names anywhere; node_modules skips that folder anywhere; Projects/old skips that path from the sync root.'**
   String get autoSyncIgnoreHelper;
 
   /// Status text when a sync rule has not completed a sync yet
@@ -13043,7 +13043,7 @@ abstract class AppLocalizations {
   /// Note on the latest sync run: deletions were held back as a safety measure
   ///
   /// In en, this message translates to:
-  /// **'Deletions were paused because a folder looked unexpectedly empty or too many files would have been deleted.'**
+  /// **'Deletions paused: a folder looked unexpectedly empty or too many files would be deleted.'**
   String get autoSyncReportDeletionsPaused;
 
   /// Note on the latest sync run: part of a folder could not be read
@@ -13127,7 +13127,7 @@ abstract class AppLocalizations {
   /// Validation message: the chosen folder is the encrypted storage of a vault; a vault must be picked from the unlocked vaults instead
   ///
   /// In en, this message translates to:
-  /// **'This folder holds the encrypted data of a vault. Unlock that vault and choose it from the vault list instead.'**
+  /// **'This folder holds a vault\'s encrypted data. Unlock that vault and pick it from the vault list.'**
   String get autoSyncProblemTargetIsVault;
 
   /// Notice shown when the vault is read-only so auto-sync settings can't be saved
@@ -15125,7 +15125,7 @@ abstract class AppLocalizations {
   /// Explains the consequences of deleting imported files when syncing the entire Local Storage root into a vault
   ///
   /// In en, this message translates to:
-  /// **'This one-way sync will scan the entire Local Storage root. With Delete source files after import enabled, files copied into the vault and verified by SHA-256 can then be removed from your device. Continue only if you intend to delete those originals.'**
+  /// **'This one-way sync scans the entire Local Storage root. With Delete source files after import on, files copied into the vault and verified by SHA-256 are removed from your device. Continue only if you want those originals deleted.'**
   String get autoSyncLocalRootDeleteWarningMessage;
 
   /// Explicit confirmation button for the Local Storage root deletion warning
@@ -15143,7 +15143,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoSyncScheduledSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Runs in the background when the app is closed. Android may delay it or stop a long run. The vault is locked again when sync finishes.'**
+  /// **'Runs in the background when the app is closed. Android may delay it or stop a long run. The vault re-locks when done.'**
   String get autoSyncScheduledSubtitle;
 
   /// No description provided for @autoSyncScheduledSetupRequired.
@@ -15167,7 +15167,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoSyncScheduleWarningMessage.
   ///
   /// In en, this message translates to:
-  /// **'The app will unlock this vault in the background once a day and lock it after syncing. Android may delay a run. If delete after import is on, a source file is removed only after the vault copy is committed and its size and SHA-256 checksum match.'**
+  /// **'The app unlocks this vault in the background once a day and locks it after syncing. Android may delay runs. With delete-after-import on, a source file is removed only after the vault copy is committed and its size and SHA-256 match.'**
   String get autoSyncScheduleWarningMessage;
 
   /// No description provided for @autoSyncScheduleEnable.
@@ -15215,7 +15215,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoSyncExactAlarmAccessMessage.
   ///
   /// In en, this message translates to:
-  /// **'Android requires Alarms & reminders access so Vault Explorer can start a daily sync at your chosen time while the app is closed. On the next screen, allow it, return here, then turn on Scheduled sync again.'**
+  /// **'Android requires Alarms & reminders access to start a daily sync while the app is closed. Allow it on the next screen, return here, then turn Scheduled sync on again.'**
   String get autoSyncExactAlarmAccessMessage;
 
   /// No description provided for @autoSyncExactAlarmAccessOpen.
@@ -17555,7 +17555,7 @@ abstract class AppLocalizations {
   /// Description for toggle in editor appearance settings to hide the app bar while typing
   ///
   /// In en, this message translates to:
-  /// **'Hide the top bar while editing to maximize vertical space'**
+  /// **'Hide the top bar while editing for more space'**
   String get textEditorAutoHideAppBarDescription;
 
   /// Context menu item to copy a file or folder

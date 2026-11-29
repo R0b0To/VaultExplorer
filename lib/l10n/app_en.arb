@@ -4,7 +4,7 @@
   "@usbAttachPromptTitle": {
     "description": "Settings toggle title for enabling or disabling VaultExplorer as an Android handler when a USB mass-storage device is connected"
   },
-  "usbAttachPromptSubtitle": "When enabled, Android offers VaultExplorer when a USB drive is connected. Turn it off to stop this prompt; you can still open drives from Mount USB Drive.",
+  "usbAttachPromptSubtitle": "Show Android's prompt when a USB drive is connected. Mount USB Drive still works when off.",
   "@usbAttachPromptSubtitle": {
     "description": "Explains that disabling the setting stops Android from offering VaultExplorer on USB insertion but leaves manual USB mounting available in the app"
   },
@@ -1098,7 +1098,7 @@
   "@keepVaultsRunningInBackgroundTitle": {
     "description": "Settings toggle title"
   },
-  "keepVaultsRunningInBackgroundSubtitle": "Show a notification and keep open vaults available after you leave the app. Vault keys stay in memory until locked.",
+  "keepVaultsRunningInBackgroundSubtitle": "Keep open vaults available in the background, with a notification. Keys stay in memory until locked.",
   "@keepVaultsRunningInBackgroundSubtitle": {
     "description": "Settings toggle subtitle"
   },
@@ -1106,7 +1106,7 @@
   "@lightModeTitle": {
     "description": "Settings toggle title"
   },
-  "lightModeSubtitle": "Frees memory by closing the app's interface once it has been in the background for the chosen time. Unlocked vaults stay available to other apps. Reopening takes a moment and unsaved edits are lost. Works only while vaults are kept running in the background or shared with other apps, and not while a vault relies on screen-lock auto-lock or an operation is in progress.",
+  "lightModeSubtitle": "Closes the app's interface after the chosen time in the background to free memory. Unlocked vaults stay available to other apps. Unsaved edits are lost. Works only while vaults are kept running or shared with other apps, not with screen-lock auto-lock or an operation in progress.",
   "@lightModeSubtitle": {
     "description": "Settings toggle subtitle"
   },
@@ -1114,7 +1114,7 @@
   "@lightModeDelayLabel": {
     "description": "Settings picker label: how long the app stays in the background before Light mode closes its interface"
   },
-  "notificationPermissionDeniedMessage": "Notification permission denied. Vaults will still stay open, but the ongoing notification won't be shown.",
+  "notificationPermissionDeniedMessage": "Notification permission denied. Vaults stay open, but no notification is shown.",
   "@notificationPermissionDeniedMessage": {
     "description": "Warning shown when the user denies the POST_NOTIFICATIONS prompt after enabling the keep-vaults-running-in-background setting"
   },
@@ -1138,11 +1138,11 @@
   "@disableDiscreteModeTitle": {
     "description": "Confirmation dialog title when turning Discrete Mode off"
   },
-  "enableDiscreteModeMessage": "The app icon and name on your home screen will change to \"Archive Explorer\". It will function as a zip archive browser and extractor.\n\nTo access your vault, open Archive Explorer and hold your finger on the title for 2 seconds.",
+  "enableDiscreteModeMessage": "The app icon and name change to \"Archive Explorer\", a zip browser and extractor.\n\nTo open your vault, hold the title for 2 seconds.",
   "@enableDiscreteModeMessage": {
     "description": "Confirmation dialog body when turning Discrete Mode on"
   },
-  "disableDiscreteModeMessage": "The app icon and name on your home screen will change back to \"Vault Explorer\".",
+  "disableDiscreteModeMessage": "The icon and name change back to \"Vault Explorer\".",
   "@disableDiscreteModeMessage": {
     "description": "Confirmation dialog body when turning Discrete Mode off"
   },
@@ -1154,11 +1154,11 @@
   "@disable": {
     "description": "Generic Disable action label"
   },
-  "discreteModeEnabledSnack": "Mask Mode enabled. The app will close — reopen from the new launcher icon.",
+  "discreteModeEnabledSnack": "Mask Mode enabled. The app will close — reopen it from the new icon.",
   "@discreteModeEnabledSnack": {
     "description": "Snackbar shown after turning Discrete Mode on"
   },
-  "discreteModeDisabledSnack": "Mask Mode disabled. The app will close — reopen from the new launcher icon.",
+  "discreteModeDisabledSnack": "Mask Mode disabled. The app will close — reopen it from the new icon.",
   "@discreteModeDisabledSnack": {
     "description": "Snackbar shown after turning Discrete Mode off"
   },
@@ -1242,7 +1242,7 @@
   "@showStorageLocationsTitle": {
     "description": "Settings toggle title for showing the Storage Locations section (Local Storage and added locations) in the navigation drawer"
   },
-  "showStorageLocationsSubtitle": "Shows Local Storage and added locations. Opening Local Storage requires All files access.",
+  "showStorageLocationsSubtitle": "Show Local Storage and added locations. Local Storage needs All files access.",
   "@showStorageLocationsSubtitle": {
     "description": "Settings subtitle for the sidebar storage locations visibility option"
   },
@@ -1254,7 +1254,7 @@
   "@enableFastStorageAccessTitle": {
     "description": "Confirmation dialog title when granting All Files Access"
   },
-  "enableFastStorageAccessMessage": "Granting \"All Files Access\" allows Vault Explorer to perform direct POSIX file operations, speeding up folder vault performance",
+  "enableFastStorageAccessMessage": "All Files Access enables direct file operations and speeds up folder vaults.",
   "@enableFastStorageAccessMessage": {
     "description": "Confirmation dialog body when granting All Files Access"
   },
@@ -1262,7 +1262,7 @@
   "@disableStorageAccessTitle": {
     "description": "Confirmation dialog title when revoking All Files Access"
   },
-  "disableStorageAccessMessage": "Android requires \"All Files Access\" to be turned off inside System Settings. Would you like to open Settings to turn it off?",
+  "disableStorageAccessMessage": "Android requires turning off All Files Access in System Settings. Open Settings?",
   "@disableStorageAccessMessage": {
     "description": "Confirmation dialog body when revoking All Files Access"
   },
@@ -1270,11 +1270,11 @@
   "@enableStoragePermissionLegacyTitle": {
     "description": "Confirmation dialog title when granting storage permission on Android 8-10 (API 26-29), before All Files Access existed"
   },
-  "enableStoragePermissionLegacyMessage": "Vault Explorer needs storage permission to perform direct file operations, speeding up folder vault performance. Android will now ask you to confirm.",
+  "enableStoragePermissionLegacyMessage": "Storage permission enables direct file operations and speeds up folder vaults. Android will ask you to confirm.",
   "@enableStoragePermissionLegacyMessage": {
     "description": "Confirmation dialog body when granting storage permission on Android 8-10 (API 26-29), before All Files Access existed"
   },
-  "disableStoragePermissionLegacyMessage": "Android requires storage permission to be turned off inside System Settings. Would you like to open Settings to turn it off?",
+  "disableStoragePermissionLegacyMessage": "Android requires turning off storage permission in System Settings. Open Settings?",
   "@disableStoragePermissionLegacyMessage": {
     "description": "Confirmation dialog body when revoking storage permission on Android 8-10 (API 26-29) -- apps can't revoke their own runtime grants, so this must go through Settings"
   },
@@ -1310,7 +1310,7 @@
   "@fileAssociationsHeader": {
     "description": "Settings subsection header"
   },
-  "noFileAssociationsYet": "No remembered file associations yet. You will be prompted when opening files.",
+  "noFileAssociationsYet": "No saved file associations.",
   "@noFileAssociationsYet": {
     "description": "Empty state text for the file associations list"
   },
@@ -1330,7 +1330,7 @@
   "@exportSettingsTitle": {
     "description": "Settings row title for exporting app settings to a file"
   },
-  "exportSettingsSubtitle": "Save app, file manager, media player and text editor settings to a file. Custom skins are optional.",
+  "exportSettingsSubtitle": "Save app, file manager, media player and text editor settings to a file. Skins optional.",
   "@exportSettingsSubtitle": {
     "description": "Settings row subtitle for exporting app settings to a file"
   },
@@ -1346,7 +1346,7 @@
   "@importSettingsConfirmTitle": {
     "description": "Confirmation dialog title before overwriting settings with an imported file"
   },
-  "importSettingsConfirmMessage": "This replaces your current app settings. Your skins and interface layout aren't affected. This can't be undone.",
+  "importSettingsConfirmMessage": "Replaces your app settings. Skins and layout are kept. Can't be undone.",
   "@importSettingsConfirmMessage": {
     "description": "Confirmation dialog message before overwriting settings with an imported file"
   },
@@ -1366,11 +1366,11 @@
   "@exportSettingsWithSkinsSubtitle": {
     "description": "Subtitle of the settings-and-skins export option"
   },
-  "importSettingsConfirmFullMessage": "This replaces your current app, file manager, media player and text editor settings, including their layout. Your skins aren't affected. This can't be undone.",
+  "importSettingsConfirmFullMessage": "Replaces your app, file manager, media player and text editor settings, including layout. Skins are kept. Can't be undone.",
   "@importSettingsConfirmFullMessage": {
     "description": "Confirmation message before importing a settings file that also restores layout and look (no skins in the file)"
   },
-  "importSettingsConfirmFullSkinsMessage": "This replaces your current app, file manager, media player and text editor settings, including their layout, and adds the skins from this file. A skin you already have is replaced by the file's version. This can't be undone.",
+  "importSettingsConfirmFullSkinsMessage": "Replaces your app, file manager, media player and text editor settings, including layout, and adds this file's skins. Skins you already have are replaced. Can't be undone.",
   "@importSettingsConfirmFullSkinsMessage": {
     "description": "Confirmation message before importing a settings file that also restores layout and adds its skins"
   },
@@ -1512,7 +1512,7 @@
   "@biometricNotAvailable": {
     "description": "Error shown when biometric auth is requested but unsupported"
   },
-  "biometricsChangedFallbackMessage": "Your device's biometrics changed, so biometric unlock was turned off. Use your password.",
+  "biometricsChangedFallbackMessage": "Device biometrics changed, so biometric unlock was turned off. Use your password.",
   "@biometricsChangedFallbackMessage": {
     "description": "Shown when biometric unlock was switched off because the device's enrolled biometrics changed"
   },
@@ -1636,7 +1636,7 @@
       }
     }
   },
-  "initSecureCredsPinMessage": "Initializing secure credentials. Please unlock manually once to authorize PIN access.",
+  "initSecureCredsPinMessage": "Setting up secure credentials. Unlock manually once to allow PIN access.",
   "@initSecureCredsPinMessage": {
     "description": "Shown when a correct PIN was entered but no cached password/keyfile exists yet to complete the unlock"
   },
@@ -1672,7 +1672,7 @@
   "@containerAlreadyMounted": {
     "description": "Snackbar shown when trying to unlock a container that's already open"
   },
-  "noVaultFolderFormatDetected": "No masterkey.cryptomator, gocryptfs.conf, or cryfs.config found in that folder.",
+  "noVaultFolderFormatDetected": "No masterkey.cryptomator, gocryptfs.conf, or cryfs.config in this folder.",
   "@noVaultFolderFormatDetected": {
     "description": "Error when a picked folder doesn't match any supported folder-vault format"
   },
@@ -1714,7 +1714,7 @@
   "@decryptingLabel": {
     "description": "Generic progress label while decrypting"
   },
-  "loadingContainerFromStorage": "Loading container from storage… Large or cloud-stored containers can take a while.",
+  "loadingContainerFromStorage": "Loading container… Large or cloud containers can take a while.",
   "@loadingContainerFromStorage": {
     "description": "Status shown while a selected container is being checked or unlocked, especially when it is stored remotely"
   },
@@ -1804,7 +1804,7 @@
   "@containerMissingTitle": {
     "description": "Error card title when the container file cannot be found"
   },
-  "containerMissingExplanation": "The container file may have been moved, deleted, or its host storage is currently disconnected.",
+  "containerMissingExplanation": "The container was moved or deleted, or its storage is disconnected.",
   "@containerMissingExplanation": {
     "description": "Longer explanation shown when a saved container's file can't be found"
   },
@@ -1907,11 +1907,11 @@
       }
     }
   },
-  "initSecureCredsBiometricMessage": "Initializing secure credentials. Please unlock manually once to authorize biometric access.",
+  "initSecureCredsBiometricMessage": "Setting up secure credentials. Unlock manually once to allow biometric access.",
   "@initSecureCredsBiometricMessage": {
     "description": "Message shown when biometric unlock has no saved credentials to use yet, for a local container"
   },
-  "initSecureCredsPatternMessage": "Initializing secure credentials. Please unlock manually once to authorize pattern access.",
+  "initSecureCredsPatternMessage": "Setting up secure credentials. Unlock manually once to allow pattern access.",
   "@initSecureCredsPatternMessage": {
     "description": "Message shown when pattern unlock has no saved credentials to use yet, for a local container"
   },
@@ -2046,7 +2046,7 @@
       }
     }
   },
-  "readOnlyThumbnailWarning": "Read-only mount — thumbnails will show but won't be saved inside the container this session.",
+  "readOnlyThumbnailWarning": "Read-only mount — thumbnails show but aren't saved in the container this session.",
   "@readOnlyThumbnailWarning": {
     "description": "Warning shown when browsing a read-only container with in-container thumbnail caching selected"
   },
@@ -2072,7 +2072,7 @@
   "@archivePasswordPromptTitle": {
     "description": "Title of the dialog prompting for a password to open an encrypted archive"
   },
-  "archivePasswordPromptMessage": "This archive is password protected. Enter the password to view its contents.",
+  "archivePasswordPromptMessage": "Password-protected archive. Enter the password to view it.",
   "@archivePasswordPromptMessage": {
     "description": "Explanatory message in the dialog prompting for an archive's password"
   },
@@ -2197,7 +2197,7 @@
   "@mediaScanCancelled": {
     "description": "Status shown after the user cancels an in-progress recursive media scan"
   },
-  "mediaScanLimitReached": "Stopped scanning after checking many folders. No media found.",
+  "mediaScanLimitReached": "Scan stopped after many folders. No media found.",
   "@mediaScanLimitReached": {
     "description": "Error status when a recursive media scan hits its folder-count safety cap without finding any media"
   },
@@ -2218,11 +2218,11 @@
   "@couldNotShareFiles": {
     "description": "Error status when sharing the selected files with another app fails"
   },
-  "readOnlyCantMove": "This container is mounted read-only — items can't be moved from here.",
+  "readOnlyCantMove": "Read-only container — items can't be moved.",
   "@readOnlyCantMove": {
     "description": "Error when starting a cut operation on a read-only container"
   },
-  "readOnlyCantPaste": "This container is mounted read-only — items can't be pasted here.",
+  "readOnlyCantPaste": "Read-only container — items can't be pasted.",
   "@readOnlyCantPaste": {
     "description": "Error when pasting into a read-only container"
   },
@@ -2234,11 +2234,11 @@
   "@crossContainerPasteNotConfigured": {
     "description": "Error when a cross-container paste is attempted but not supported by the current screen"
   },
-  "crossContainerPasteRequiresBothMounted": "Cross-container paste requires both containers to remain mounted.",
+  "crossContainerPasteRequiresBothMounted": "Both containers must stay mounted to paste between them.",
   "@crossContainerPasteRequiresBothMounted": {
     "description": "Error when the clipboard's source container is no longer mounted"
   },
-  "readOnlyCantDelete": "This container is mounted read-only — items can't be deleted.",
+  "readOnlyCantDelete": "Read-only container — items can't be deleted.",
   "@readOnlyCantDelete": {
     "description": "Error when attempting to delete items from a read-only container"
   },
@@ -2268,11 +2268,11 @@
   "@deleteOriginalTitle": {
     "description": "Confirmation dialog title after an import, asking whether to delete the source"
   },
-  "deleteOriginalFolderMessage": "Delete the original folder from your device now that it has been imported?",
+  "deleteOriginalFolderMessage": "Imported. Delete the original folder from your device?",
   "@deleteOriginalFolderMessage": {
     "description": "Confirmation dialog body for deleting the original imported folder"
   },
-  "deleteOriginalFilesMessage": "Delete the original file(s) from your device now that they have been imported?",
+  "deleteOriginalFilesMessage": "Imported. Delete the original files from your device?",
   "@deleteOriginalFilesMessage": {
     "description": "Confirmation dialog body for deleting the original imported files"
   },
@@ -2407,7 +2407,7 @@
   "@vaultCreatedSuccessfully": {
     "description": "Success snackbar after creating a folder vault"
   },
-  "vaultCreationFailedEmptyFolder": "Vault creation failed — make sure the selected folder is empty.",
+  "vaultCreationFailedEmptyFolder": "Vault creation failed — the folder must be empty.",
   "@vaultCreationFailedEmptyFolder": {
     "description": "Error shown when folder vault creation returns failure"
   },
@@ -2443,7 +2443,7 @@
   "@containerCreationCancelledOrFailed": {
     "description": "Error shown when container creation returns failure"
   },
-  "insufficientSpaceForContainer": "Not enough free space at the destination. Need {needed}, only {available} available.",
+  "insufficientSpaceForContainer": "Not enough free space. Need {needed}, have {available}.",
   "@insufficientSpaceForContainer": {
     "description": "Error shown when the chosen destination can't fit the requested container size",
     "placeholders": {
@@ -2567,7 +2567,7 @@
   "@tapToChooseVaultLocation": {
     "description": "Placeholder hint for the folder vault destination picker card"
   },
-  "folderVaultLimitationsNote": "Folder vaults don't support keyfiles, PIM, hidden volumes, or VeraCrypt/LUKS cipher choices.",
+  "folderVaultLimitationsNote": "Folder vaults don't support keyfiles, PIM, hidden volumes or VeraCrypt/LUKS ciphers.",
   "@folderVaultLimitationsNote": {
     "description": "Informational note below the folder vault creation form"
   },
@@ -2620,7 +2620,7 @@
       }
     }
   },
-  "eraseDeviceMessage": "This will permanently erase everything currently on this USB drive and replace it with a new encrypted container. This cannot be undone.",
+  "eraseDeviceMessage": "This permanently erases everything on this USB drive and replaces it with a new encrypted container. Can't be undone.",
   "@eraseDeviceMessage": {
     "description": "Confirmation dialog body before formatting a USB drive"
   },
@@ -2640,7 +2640,7 @@
   "@usbContainerCreationFailed": {
     "description": "Error shown when USB container creation returns failure"
   },
-  "formattingErasesEverythingWarning": "Formatting erases everything currently on the selected drive.",
+  "formattingErasesEverythingWarning": "Formatting erases everything on the drive.",
   "@formattingErasesEverythingWarning": {
     "description": "Warning banner shown on the USB container creation screen"
   },
@@ -2680,7 +2680,7 @@
   "@quickFormatTitle": {
     "description": "Switch title for skipping a full zero-fill when formatting a USB drive"
   },
-  "quickFormatDescription": "Skips zero-filling the drive. Faster, but does not securely erase old data.",
+  "quickFormatDescription": "Skips zero-filling. Faster, but old data isn't securely erased.",
   "@quickFormatDescription": {
     "description": "Switch subtitle explaining Quick Format's tradeoff"
   },
@@ -2728,7 +2728,7 @@
   "@useBackupHeaderToggleTitle": {
     "description": "Unlock option: open the volume using the backup header embedded at its end"
   },
-  "useBackupHeaderToggleSubtitle": "Open with the backup copy of the header stored at the end of the volume. Use it if the main header is damaged.",
+  "useBackupHeaderToggleSubtitle": "Use the backup header at the end of the volume if the main header is damaged.",
   "@useBackupHeaderToggleSubtitle": {
     "description": "Explains the Use backup header unlock option"
   },
@@ -2736,15 +2736,15 @@
   "@keepCurrentOption": {
     "description": "Picker choice that leaves a setting unchanged (e.g. keep the header PRF when changing a password)"
   },
-  "toolExpandVolumeSubtitle": "Make a standard volume larger, like the desktop Volume Expander",
+  "toolExpandVolumeSubtitle": "Enlarge a standard volume, like the desktop Volume Expander",
   "@toolExpandVolumeSubtitle": {
     "description": "Tools row subtitle for volume expansion"
   },
-  "luksToolsExpandNote": "Back up the container first. Supports LUKS1 and LUKS2. NTFS and ext2/3/4 filesystems can be expanded in place (FAT and exFAT cannot). The added space can be initialized with encrypted zeros. A keyfile replaces the password if used.",
+  "luksToolsExpandNote": "Back up the container first. Supports LUKS1 and LUKS2. NTFS and ext2/3/4 can be grown in place; FAT and exFAT can't. Added space can be filled with encrypted zeros. A keyfile replaces the password.",
   "@luksToolsExpandNote": {
     "description": "Explains LUKS container expansion behavior and supported in-place filesystem growth"
   },
-  "bitlockerToolsExpandNote": "Back up the container first. This rewrites BitLocker's metadata so the encrypted volume covers the added space, so check the result on a copy before relying on it. Works on fully encrypted BitLocker volumes from Windows 7 or later, either as a raw volume file or inside a fixed or dynamic VHD or VHDX. For a disk image enter the new total disk size: the virtual disk and its last partition (MBR or GPT) are enlarged too, so the BitLocker partition must be the last one. BitLocker To Go and encrypt-on-write (used-space-only) volumes are not supported. NTFS can be expanded in place (FAT and exFAT cannot). The added space can optionally be filled with encrypted zeros. Unlock with the password or the 48-digit recovery key.",
+  "bitlockerToolsExpandNote": "Back up the container first. This rewrites BitLocker metadata to cover the added space; test on a copy first. Works with fully encrypted BitLocker volumes (Windows 7+), as a raw file or inside a fixed or dynamic VHD/VHDX. For disk images, enter the new total size; the virtual disk and its last partition (MBR or GPT) grow too, so the BitLocker partition must be last. BitLocker To Go and used-space-only encryption aren't supported. NTFS grows in place; FAT and exFAT don't. Added space can be filled with encrypted zeros. Unlock with the password or 48-digit recovery key.",
   "@bitlockerToolsExpandNote": {
     "description": "Explains BitLocker container expansion: what is supported, what is rewritten, and the backup advice"
   },
@@ -2776,7 +2776,7 @@
   "@vcToolsInitFreeSpace": {
     "description": "Switch: fill the added space with encrypted data"
   },
-  "vcToolsInitFreeSpaceHint": "Fills the added space with data encrypted under the volume key so it cannot be told apart from the rest. Turn off for a quick expand.",
+  "vcToolsInitFreeSpaceHint": "Fills the added space with encrypted data so it can't be told apart from the rest. Turn off for a quick expand.",
   "@vcToolsInitFreeSpaceHint": {
     "description": "Explains the initialize new space switch"
   },
@@ -2784,7 +2784,7 @@
   "@vcToolsExpandAction": {
     "description": "Button: run the expansion"
   },
-  "vcToolsExpandNote": "The container is enlarged first. Then the file system inside is grown into the added space where that is possible without reformatting (NTFS, ext2/3/4). FAT and exFAT cannot be grown in place; their added space stays unallocated. Back up the volume first.",
+  "vcToolsExpandNote": "The container is enlarged first, then the file system grows into the new space where possible (NTFS, ext2/3/4). FAT and exFAT can't grow in place; their new space stays unallocated. Back up first.",
   "@vcToolsExpandNote": {
     "description": "Note about volume expansion"
   },
@@ -2796,7 +2796,7 @@
   "@vcToolsGrowFsToggle": {
     "description": "Switch: also grow the file system inside the volume after expanding it"
   },
-  "vcToolsGrowFsToggleHint": "Lets NTFS and ext2/3/4 volumes use the added space right away, without reformatting.",
+  "vcToolsGrowFsToggleHint": "Lets NTFS and ext2/3/4 volumes use the new space right away, without reformatting.",
   "@vcToolsGrowFsToggleHint": {
     "description": "Explains the grow file system switch"
   },
@@ -2812,19 +2812,19 @@
   "@vcToolsFsAlreadyFills": {
     "description": "Result: the file system already fills the volume"
   },
-  "vcToolsFsUnsupported": "This file system cannot be grown in place (FAT and exFAT cannot). The added space stays unallocated until the volume is reformatted; back up its files first.",
+  "vcToolsFsUnsupported": "This file system can't grow in place (FAT, exFAT). The new space stays unallocated until you reformat; back up your files first.",
   "@vcToolsFsUnsupported": {
     "description": "Result: this file system (FAT/exFAT) cannot be grown in place"
   },
-  "vcToolsFsBusy": "Files are still open in the volume. Close them, lock the volume, then retry “Only grow the file system”.",
+  "vcToolsFsBusy": "Files are still open. Close them, lock the volume, then retry “Only grow the file system”.",
   "@vcToolsFsBusy": {
     "description": "Result: file system growth could not run because files remain open"
   },
-  "vcToolsFsNeedsCheck": "The file system is marked as needing a check. Run Check & Repair on the volume, then use “Only grow the file system”.",
+  "vcToolsFsNeedsCheck": "The file system needs a check. Run Check & Repair, then use “Only grow the file system”.",
   "@vcToolsFsNeedsCheck": {
     "description": "Result: the file system is dirty and must be checked before it can be grown"
   },
-  "vcToolsFsFailed": "The file system could not be grown. The volume itself is expanded; run Check & Repair on it before using it.",
+  "vcToolsFsFailed": "The file system couldn't be grown. The volume itself is expanded; run Check & Repair before using it.",
   "@vcToolsFsFailed": {
     "description": "Result: growing the file system failed"
   },
@@ -2836,7 +2836,7 @@
   "@vcToolsMaxHidden": {
     "description": "Label before the maximum hidden volume size"
   },
-  "vcToolsNoRoom": "There is no room for a hidden volume: the end of the outer volume is in use.",
+  "vcToolsNoRoom": "No room for a hidden volume: the end of the outer volume is in use.",
   "@vcToolsNoRoom": {
     "description": "Shown when the outer volume has no free space at its end"
   },
@@ -2868,7 +2868,7 @@
   "@vcToolsHiddenDone": {
     "description": "Success message after creating the hidden volume"
   },
-  "vcToolsHiddenNote": "The hidden volume takes the free space at the end of the outer volume. Afterwards, mount the outer volume with hidden volume protection whenever you write to it, or the hidden volume can be overwritten.",
+  "vcToolsHiddenNote": "The hidden volume uses the free space at the end of the outer volume. Always mount the outer volume with hidden volume protection when writing to it, or the hidden volume can be overwritten.",
   "@vcToolsHiddenNote": {
     "description": "Warning about hidden volumes"
   },
@@ -3073,7 +3073,7 @@
   "@thumbnailCacheAppCacheLabel": {
     "description": "Label for app cache thumbnail mode"
   },
-  "thumbnailCacheAppCacheDesc": "Stored encrypted in the App cache. Fast; cleared automatically under storage pressure.",
+  "thumbnailCacheAppCacheDesc": "Encrypted in the app cache. Fast; cleared automatically when storage is low.",
   "@thumbnailCacheAppCacheDesc": {
     "description": "Description for app cache thumbnail mode"
   },
@@ -3081,7 +3081,7 @@
   "@thumbnailCacheInContainerLabel": {
     "description": "Label for in-container thumbnail mode"
   },
-  "thumbnailCacheInContainerDesc": "Stored inside the encrypted container. Protected by the container itself, but writes are slower.",
+  "thumbnailCacheInContainerDesc": "Stored inside the encrypted container. Protected, but writes are slower.",
   "@thumbnailCacheInContainerDesc": {
     "description": "Description for in-container thumbnail mode"
   },
@@ -3089,7 +3089,7 @@
   "@thumbnailCacheHiddenFolderLabel": {
     "description": "Local-storage label (decoy's explorer, or the real app's Local Storage card) for the in-container thumbnail mode, shown instead of thumbnailCacheInContainerLabel since there's no container to name in real device storage"
   },
-  "thumbnailCacheHiddenFolderDesc": "Stored in a hidden .thumbcache folder in the root. Unlike the app cache, it isn't cleared automatically.",
+  "thumbnailCacheHiddenFolderDesc": "Stored in a hidden .thumbcache folder in the root. Not cleared automatically.",
   "@thumbnailCacheHiddenFolderDesc": {
     "description": "Local-storage description (decoy's explorer, or the real app's Local Storage card) for the in-container thumbnail mode, shown instead of thumbnailCacheInContainerDesc since there's no container to name in real device storage"
   },
@@ -3125,11 +3125,11 @@
   "@unlockVaultButtonLabel": {
     "description": "Button label to unlock a folder vault"
   },
-  "cryfsStorageAccessWarning": "CryFS vaults use thousands of small block files. Without Direct Storage Access, performance will be significantly slower.",
+  "cryfsStorageAccessWarning": "CryFS uses thousands of small block files. Without Direct Storage Access it's much slower.",
   "@cryfsStorageAccessWarning": {
     "description": "Warning message about CryFS performance without direct storage access"
   },
-  "folderVaultStorageAccessWarning": "Direct Storage Access is disabled. Opening and reading files in folder vaults may be slower.",
+  "folderVaultStorageAccessWarning": "Direct Storage Access is off. Folder vaults may be slower.",
   "@folderVaultStorageAccessWarning": {
     "description": "Warning message about folder vault performance without direct storage access"
   },
@@ -3329,7 +3329,7 @@
   "@unsavedChangesTitle": {
     "description": "Dialog title when closing text editor with unsaved changes"
   },
-  "unsavedChangesMessage": "You have unsaved changes. Would you like to save before closing?",
+  "unsavedChangesMessage": "Unsaved changes. Save before closing?",
   "@unsavedChangesMessage": {
     "description": "Dialog message when closing text editor with unsaved changes"
   },
@@ -3428,7 +3428,7 @@
   "@enableJavaScriptDialogTitle": {
     "description": "Confirmation dialog title shown before enabling JavaScript in the HTML viewer"
   },
-  "enableJavaScriptDialogMessage": "The page will be allowed to run its own local scripts. It still has no network access — nothing in this vault can be sent or received over the internet.",
+  "enableJavaScriptDialogMessage": "The page can run its own local scripts. It still has no network access.",
   "@enableJavaScriptDialogMessage": {
     "description": "Confirmation dialog message explaining the effect of enabling JavaScript in the HTML viewer"
   },
@@ -3633,7 +3633,7 @@
   "@clearThumbnailCacheDialogTitle": {
     "description": "Confirmation dialog title for clearing a vault's thumbnail cache"
   },
-  "clearThumbnailCacheDialogMessage": "This will delete cached thumbnails for this vault. They will be regenerated the next time you browse media.",
+  "clearThumbnailCacheDialogMessage": "Deletes cached thumbnails for this vault. They're rebuilt when you browse media.",
   "@clearThumbnailCacheDialogMessage": {
     "description": "Confirmation dialog message for clearing a vault's thumbnail cache"
   },
@@ -3681,7 +3681,7 @@
   "@securityOptionsLockedTitle": {
     "description": "Title shown when security settings are locked pending authentication"
   },
-  "authenticateOriginalCredentialsMessage": "Authenticate with original container credentials to modify security settings.",
+  "authenticateOriginalCredentialsMessage": "Authenticate with the original credentials to change security settings.",
   "@authenticateOriginalCredentialsMessage": {
     "description": "Explanation shown while security settings are locked"
   },
@@ -3751,7 +3751,7 @@
   "@changeContainerPasswordTitle": {
     "description": "List tile title to change a container's password"
   },
-  "bitlockerCredentialsChangeNotSupportedMessage": "BitLocker credentials cannot be changed in-app. Use \"Manage BitLocker\" on Windows.",
+  "bitlockerCredentialsChangeNotSupportedMessage": "BitLocker credentials can't be changed here. Use \"Manage BitLocker\" on Windows.",
   "@bitlockerCredentialsChangeNotSupportedMessage": {
     "description": "Warning shown when attempting to change the credentials of a BitLocker drive"
   },
@@ -3915,7 +3915,7 @@
   "@vaultInfoNoValue": {
     "description": "Generic boolean value shown on the Vault Information screen"
   },
-  "vaultInfoBitlockerNote": "This app doesn't parse BitLocker's own header metadata, so cipher and version details aren't available here.",
+  "vaultInfoBitlockerNote": "BitLocker header metadata isn't parsed, so cipher and version details aren't available.",
   "@vaultInfoBitlockerNote": {
     "description": "Explanatory note on the Vault Information screen (BitLocker) about limited field availability"
   },
@@ -3923,7 +3923,7 @@
   "@patternSetupRequiredAboveBeforeSaving": {
     "description": "Inline validation error shown near the save button when a pattern hasn't been set up"
   },
-  "passwordOrCacheDerivedKeyRequiredMessage": "A password or \"Cache Derived Key\" with keyfiles is required for this unlock method.",
+  "passwordOrCacheDerivedKeyRequiredMessage": "This unlock method needs a password, or \"Cache Derived Key\" with keyfiles.",
   "@passwordOrCacheDerivedKeyRequiredMessage": {
     "description": "Inline validation error shown near the save button when neither a password nor cached derived key with keyfiles is provided"
   },
@@ -4020,7 +4020,7 @@
   "@noContainersYetTitle": {
     "description": "Title for the dashboard's empty state when no vaults exist"
   },
-  "dashboardEmptyStateMessage": "Mount a VeraCrypt container, connect a USB drive, or create a brand-new encrypted vault to get started.",
+  "dashboardEmptyStateMessage": "Mount a VeraCrypt container, connect a USB drive, or create a new vault.",
   "@dashboardEmptyStateMessage": {
     "description": "Message for the dashboard's empty state when no vaults exist"
   },
@@ -4176,7 +4176,7 @@
   "@filterDocumentsOption": {
     "description": "Browser file-type filter menu option: documents only"
   },
-  "folderExposedAsStorageExplanation": "This folder is exposed as its own storage location, so other apps can browse and open its files directly.",
+  "folderExposedAsStorageExplanation": "This folder is exposed as a storage location, so other apps can browse its files.",
   "@folderExposedAsStorageExplanation": {
     "description": "Explanation body text in the folder document provider sheet"
   },
@@ -4189,7 +4189,7 @@
       }
     }
   },
-  "conflictResolutionSubtitle": "Choose what happens to each item, or apply one choice to all.",
+  "conflictResolutionSubtitle": "Choose an action for each item, or apply one to all.",
   "@conflictResolutionSubtitle": {
     "description": "Subtitle in the conflict resolution sheet"
   },
@@ -4315,7 +4315,7 @@
   "@imagePreviewTooLargeMessage": {
     "description": "Shown in the media viewer when an image has too many pixels to decode for a preview"
   },
-  "imagePreviewOutOfMemoryMessage": "Not enough free memory to preview this image. Close other apps and try again.",
+  "imagePreviewOutOfMemoryMessage": "Not enough memory to preview this image. Close other apps and retry.",
   "@imagePreviewOutOfMemoryMessage": {
     "description": "Shown in the media viewer when there isn't enough free memory to decode a very large image right now"
   },
@@ -4379,7 +4379,7 @@
   "@showMediaThumbnailsLabel": {
     "description": "Toggle label for showing media thumbnails in list view"
   },
-  "showMediaThumbnailsDesc": "Display thumbnail previews for images and videos in list view",
+  "showMediaThumbnailsDesc": "Show image and video thumbnails in list view",
   "@showMediaThumbnailsDesc": {
     "description": "Toggle description for showing media thumbnails in list view"
   },
@@ -4411,7 +4411,7 @@
   "@autoStartPlaylistModeLabel": {
     "description": "Toggle label for automatically starting playlist mode"
   },
-  "autoStartPlaylistModeDesc": "Automatically start in playlist mode when opening a media item",
+  "autoStartPlaylistModeDesc": "Start in playlist mode when opening a media item",
   "@autoStartPlaylistModeDesc": {
     "description": "Toggle description for automatically starting playlist mode"
   },
@@ -4575,7 +4575,7 @@
   "@panoramaStitchFailedError": {
     "description": "Error shown when panorama stitching fails"
   },
-  "cameraPermissionsRequiredMessage": "Camera and microphone permissions are required to use the camera.",
+  "cameraPermissionsRequiredMessage": "Camera and microphone permissions required.",
   "@cameraPermissionsRequiredMessage": {
     "description": "Error message shown when camera/microphone permissions are denied"
   },
@@ -4617,7 +4617,7 @@
   "@cameraCouldNotSaveCaptureMessage": {
     "description": "Error toast shown when saving a captured photo or video fails; the capture remains available for retry"
   },
-  "cameraNotEnoughVaultSpaceMessage": "Not enough free space in the vault. Free up space and try again.",
+  "cameraNotEnoughVaultSpaceMessage": "Not enough vault space. Free some up and retry.",
   "@cameraNotEnoughVaultSpaceMessage": {
     "description": "Error toast shown when a camera capture is larger than the vault's currently available space"
   },
@@ -4820,7 +4820,7 @@
   "@privacyPointNoDiskLeaksTitle": {
     "description": "Privacy sheet point title: no unencrypted disk leaks"
   },
-  "privacyPointNoDiskLeaksBody": "Decryption and re-encryption happen in system memory. The few operations that need a scratch file, such as recording video or exporting, keep it in private app storage and overwrite it with zeros when done.",
+  "privacyPointNoDiskLeaksBody": "Decryption and re-encryption happen in memory. The few operations that need a scratch file, such as recording video or exporting, keep it in private app storage and zero it when done.",
   "@privacyPointNoDiskLeaksBody": {
     "description": "Privacy sheet point body: no unencrypted disk leaks"
   },
@@ -4828,7 +4828,7 @@
   "@privacyPointNoAnalyticsTitle": {
     "description": "Privacy sheet point title: no analytics or telemetry"
   },
-  "privacyPointNoAnalyticsBody": "There is zero crash reporting, usage tracking, or third-party SDK collecting data about you or your device.",
+  "privacyPointNoAnalyticsBody": "No crash reporting, usage tracking or third-party SDK collects data about you or your device.",
   "@privacyPointNoAnalyticsBody": {
     "description": "Privacy sheet point body: no analytics or telemetry"
   },
@@ -4836,7 +4836,7 @@
   "@privacyPointKeystoreTitle": {
     "description": "Privacy sheet point title: secrets stay in Android Keystore"
   },
-  "privacyPointKeystoreBody": "Remembered passwords, patterns, and cached derived keys are encrypted with AES-GCM using a key held in the Android Keystore (hardware-backed where supported).",
+  "privacyPointKeystoreBody": "Remembered passwords, patterns and cached derived keys are AES-GCM encrypted with a key in the Android Keystore (hardware-backed where supported).",
   "@privacyPointKeystoreBody": {
     "description": "Privacy sheet point body: secrets stay in Android Keystore"
   },
@@ -4860,7 +4860,7 @@
   "@privacyPointMaskModeTitle": {
     "description": "Privacy sheet point title: Mask Mode disguise"
   },
-  "privacyPointMaskModeBody": "Optionally disguises the app as a working local file manager, with a different icon and name. Hold the title for 2 seconds to reach your real vault.",
+  "privacyPointMaskModeBody": "Optionally disguises the app as a working local file manager with a different icon and name. Hold the title for 2 seconds to reach your vault.",
   "@privacyPointMaskModeBody": {
     "description": "Privacy sheet point body: Mask Mode disguise"
   },
@@ -4909,7 +4909,7 @@
   "@thumbnailAutoSizeLabel": {
     "description": "Switch title: generate grid and masonry thumbnails at the on-screen pixel size of each cell"
   },
-  "thumbnailAutoSizeDescription": "Grid and masonry thumbnails are generated at the on-screen size of each cell, so fewer columns give sharper thumbnails. The size below is used everywhere else.",
+  "thumbnailAutoSizeDescription": "Grid and masonry thumbnails are generated at each cell's on-screen size, so fewer columns give sharper thumbnails. The size below applies everywhere else.",
   "@thumbnailAutoSizeDescription": {
     "description": "Switch subtitle explaining automatic thumbnail sizing"
   },
@@ -5126,7 +5126,7 @@
   "@libraryMenuDeleteSavedDone": {
     "description": "Snackbar after the saved music library index was deleted"
   },
-  "libraryIncompleteNote": "Some folders could not be read, so files that may have been removed are still listed.",
+  "libraryIncompleteNote": "Some folders couldn't be read, so removed files may still be listed.",
   "@libraryIncompleteNote": {
     "description": "Music library note shown when the last scan could not read every folder"
   },
@@ -6401,7 +6401,7 @@
   "@storageAnalyzerNoTargetsTitle": {
     "description": "Empty state title when no volumes are mounted"
   },
-  "storageAnalyzerNoTargetsMessage": "Open Local Storage or mount a vault first, then come back here to see its storage breakdown.",
+  "storageAnalyzerNoTargetsMessage": "Open Local Storage or mount a vault first.",
   "@storageAnalyzerNoTargetsMessage": {
     "description": "Empty state message when no volumes are mounted"
   },
@@ -6615,7 +6615,7 @@
       }
     }
   },
-  "storageAnalyzerDeleteFilesMessage": "This permanently deletes the selected items from this storage and frees {size}. It can't be undone.",
+  "storageAnalyzerDeleteFilesMessage": "Permanently deletes the selected items and frees {size}. Can't be undone.",
   "@storageAnalyzerDeleteFilesMessage": {
     "description": "Confirmation text for deleting files from the Storage Analyzer",
     "placeholders": {
@@ -6624,7 +6624,7 @@
       }
     }
   },
-  "storageAnalyzerDeleteFoldersMessage": "This permanently deletes the selected items ({files} files, including everything inside selected folders) and frees {size}. It can't be undone.",
+  "storageAnalyzerDeleteFoldersMessage": "Permanently deletes the selected items ({files} files, including folder contents) and frees {size}. Can't be undone.",
   "@storageAnalyzerDeleteFoldersMessage": {
     "description": "Confirmation text for deleting a selection that includes folders",
     "placeholders": {
@@ -7019,11 +7019,11 @@
   "@duplicateFinderNoVaultsTitle": {
     "description": "Empty-state title when no vaults are mounted, shown on the Duplicate Finder screen"
   },
-  "duplicateFinderNoVaultsMessage": "Unlock and mount at least one vault container to scan for duplicate files.",
+  "duplicateFinderNoVaultsMessage": "Mount at least one vault to scan for duplicates.",
   "@duplicateFinderNoVaultsMessage": {
     "description": "Empty-state message when no vaults are mounted, shown on the Duplicate Finder screen"
   },
-  "duplicateFinderConfirmDeleteMessage": "Are you sure you want to permanently delete {count} duplicate file(s) ({size}) from your vault(s)? This action cannot be undone.",
+  "duplicateFinderConfirmDeleteMessage": "Permanently delete {count} duplicate file(s) ({size}) from your vault(s)? Can't be undone.",
   "@duplicateFinderConfirmDeleteMessage": {
     "description": "Confirmation dialog body before permanently deleting selected duplicate files",
     "placeholders": {
@@ -7263,7 +7263,7 @@
   "@vaultSyncIntroTitle": {
     "description": "Title of the idle-state intro card in Vault Sync before a comparison has run"
   },
-  "vaultSyncIntroSubtitle": "Pick two folders — in a vault, on device storage or on a document provider such as an SD card or cloud drive — to see what's missing, modified, or newer in each.",
+  "vaultSyncIntroSubtitle": "Pick two folders (vault, device storage or document provider) to see what's missing, modified or newer.",
   "@vaultSyncIntroSubtitle": {
     "description": "Intro text on the Vault Sync tool"
   },
@@ -7279,7 +7279,7 @@
   "@vaultSyncScanFailedTitle": {
     "description": "Title shown when Vault Sync stops because a folder in a vault could not be read"
   },
-  "vaultSyncScanFailedMessage": "A folder in a vault couldn't be read, so the comparison was stopped instead of guessing. Nothing was changed. Lock and unlock the vault again, then compare again.",
+  "vaultSyncScanFailedMessage": "A vault folder couldn't be read, so the comparison stopped. Nothing was changed. Lock and unlock the vault, then compare again.",
   "@vaultSyncScanFailedMessage": {
     "description": "Explains that the comparison was stopped without changing anything because a vault folder was unreadable, and suggests locking and unlocking the vault"
   },
@@ -7378,7 +7378,7 @@
   "@vaultSyncConfirmTitle": {
     "description": "Confirmation dialog title before starting a Vault Sync run"
   },
-  "vaultSyncConfirmMessage": "This will copy {count} items ({bytes} total) between the two sides. Existing files with the same name will be overwritten.",
+  "vaultSyncConfirmMessage": "Copies {count} items ({bytes}) between the two sides. Files with the same name are overwritten.",
   "@vaultSyncConfirmMessage": {
     "description": "Confirmation dialog message before starting a Vault Sync run",
     "placeholders": {
@@ -7444,7 +7444,7 @@
   "@vaultSyncNotEnoughSpaceTitle": {
     "description": "Title of the blocking dialog shown when a Vault Sync destination doesn't have enough free space"
   },
-  "vaultSyncNotEnoughSpaceMessage": "Not enough space on {side} — needs {required}, only {free} free.",
+  "vaultSyncNotEnoughSpaceMessage": "Not enough space on {side}: need {required}, {free} free.",
   "@vaultSyncNotEnoughSpaceMessage": {
     "description": "Message shown per side when a Vault Sync destination doesn't have enough free space",
     "placeholders": {
@@ -7517,11 +7517,11 @@
   "@automationPasswordSectionHeader": {
     "description": "Section header above the stored automation password field"
   },
-  "automationPasswordStoredHint": "A password is stored for unattended UNLOCK_VAULT calls. Save a new one to replace it, or save an empty field to clear it — automation can also supply a password directly in the broadcast instead of relying on this.",
+  "automationPasswordStoredHint": "A password is stored for unattended UNLOCK_VAULT. Save a new one to replace it, or save empty to clear it. Automation can also send a password in the broadcast.",
   "@automationPasswordStoredHint": {
     "description": "Explanation shown when a stored automation password already exists"
   },
-  "automationPasswordNotStoredHint": "Optional. Without a stored password, automation must supply one with every UNLOCK_VAULT broadcast.",
+  "automationPasswordNotStoredHint": "Optional. Without one, automation must send a password with every UNLOCK_VAULT broadcast.",
   "@automationPasswordNotStoredHint": {
     "description": "Explanation shown when no automation password is stored yet"
   },
@@ -7545,7 +7545,7 @@
   "@automationTokenSectionHeader": {
     "description": "Section header above the shared automation API token"
   },
-  "automationTokenDescription": "Shared by every vault with automation access enabled. Automation sends this back on every broadcast; a wrong or missing token gets silently ignored, not an error.",
+  "automationTokenDescription": "Shared by all vaults with automation access. Sent back on every broadcast; a wrong or missing token is silently ignored.",
   "@automationTokenDescription": {
     "description": "Explanation of how the shared automation API token is used"
   },
@@ -7557,7 +7557,7 @@
   "@automationRegenerateTokenDialogTitle": {
     "description": "Confirmation dialog title before regenerating the automation API token"
   },
-  "automationRegenerateTokenDialogMessage": "Any Tasker profile or MacroDroid macro using the current token will stop working silently until you update it with the new one.",
+  "automationRegenerateTokenDialogMessage": "Tasker profiles and MacroDroid macros using the current token silently stop working until you update them.",
   "@automationRegenerateTokenDialogMessage": {
     "description": "Confirmation dialog message before regenerating the automation API token"
   },
@@ -7593,7 +7593,7 @@
   "@automationConfigSectionHeader": {
     "description": "Section header above the copyable Tasker/MacroDroid configuration values"
   },
-  "automationConfigIntro": "Tap any value below to copy it. In Tasker, use a \"Send Intent\" action; in MacroDroid, use an \"Intent\" action with Intent Type set to Broadcast — not Activity or Service, which fails with \"unable to find explicit activity class\".",
+  "automationConfigIntro": "Tap a value to copy it. In Tasker, use \"Send Intent\"; in MacroDroid, use \"Intent\" with Intent Type set to Broadcast. Activity or Service fail with \"unable to find explicit activity class\".",
   "@automationConfigIntro": {
     "description": "Explanatory note above the copyable automation configuration strings, including the Broadcast-vs-Activity troubleshooting tip"
   },
@@ -8320,7 +8320,7 @@
   "@automationKeyfilesPimSectionHeader": {
     "description": "Section header for automation keyfiles and PIM settings"
   },
-  "automationKeyfilesPimDescription": "Stored alongside the automation password above and used the same way for UNLOCK_VAULT -- for a VeraCrypt/LUKS vault normally unlocked with a keyfile and/or a non-default PIM instead of just a password.",
+  "automationKeyfilesPimDescription": "Stored with the automation password and used the same way for UNLOCK_VAULT, for VeraCrypt/LUKS vaults that need a keyfile or non-default PIM.",
   "@automationKeyfilesPimDescription": {
     "description": "Description of how automation keyfiles and PIM are used for vault unlock"
   },
@@ -8328,7 +8328,7 @@
   "@automationSavePimButton": {
     "description": "Button label for saving automation PIM"
   },
-  "automationCameraDescription": "Lets automation trigger TAKE_PHOTO / START_RECORDING / STOP_RECORDING / START_AUDIO_RECORDING / STOP_AUDIO_RECORDING for this vault. Off by default even at Full access -- unlike file import/export, a photo needs no on-screen indication at all, so this is a separate, explicit opt-in.",
+  "automationCameraDescription": "Lets automation trigger TAKE_PHOTO / START_RECORDING / STOP_RECORDING / START_AUDIO_RECORDING / STOP_AUDIO_RECORDING for this vault. Off by default, even at Full access: a photo needs no on-screen indicator, so this is a separate opt-in.",
   "@automationCameraDescription": {
     "description": "Description of the camera automation opt-in"
   },
@@ -8631,15 +8631,15 @@
   "@headerBackupTargetFolderSubtitle": {
     "description": "Option tile subtitle listing supported folder vault formats"
   },
-  "headerBackupExportInfoBanner": "A container's header carries its key material -- lose it (bad sectors, a botched write) and even an intact data area is unrecoverable. A folder vault keeps the same thing in one small config file at its root. Keep this backup somewhere separate from the container itself.",
+  "headerBackupExportInfoBanner": "A container's header holds its key material. If it's lost (bad sectors, failed write), the data is unrecoverable even if intact. Folder vaults keep this in one small config file in the root. Store the backup separately from the container.",
   "@headerBackupExportInfoBanner": {
     "description": "Informational banner on why backing up header/config is critical"
   },
-  "headerBackupRestoreInfoBanner": "Restoring overwrites the target's current header (or config file) with the backup's -- the backup is verified as genuine for this format first, but make sure you've picked the right target.",
+  "headerBackupRestoreInfoBanner": "Restoring overwrites the target's header (or config file) with the backup. The backup is verified for this format first, but check you've picked the right target.",
   "@headerBackupRestoreInfoBanner": {
     "description": "Warning informational banner about overwriting headers during restore"
   },
-  "headerBackupUnhealthyExportWarning": "This container didn't come back healthy ({diagnosis}). Backing it up now means the backup carries the same problem. Run Check & Repair first if you can -- or back it up anyway if this is your only chance to capture it.",
+  "headerBackupUnhealthyExportWarning": "This container isn't healthy ({diagnosis}); the backup will carry the same problem. Run Check & Repair first, or back up anyway if this is your only chance.",
   "@headerBackupUnhealthyExportWarning": {
     "description": "Warning shown when attempting to export the header of an unhealthy container",
     "placeholders": {
@@ -8656,7 +8656,7 @@
   "@headerBackupExportHeader": {
     "description": "Button label to initiate container header export"
   },
-  "headerBackupSavedBanner": "Backup saved. Keep it somewhere separate from this container.",
+  "headerBackupSavedBanner": "Backup saved. Store it separately from the container.",
   "@headerBackupSavedBanner": {
     "description": "Success banner shown after the backup file has been saved"
   },
@@ -8668,11 +8668,11 @@
   "@headerBackupPickBackupFile": {
     "description": "Button label to open file picker for a backup file to restore"
   },
-  "headerBackupMismatchFolderVaultError": "This backup is for a folder vault, but the selected target is a container file.",
+  "headerBackupMismatchFolderVaultError": "This backup is for a folder vault, but the target is a container file.",
   "@headerBackupMismatchFolderVaultError": {
     "description": "Error when restoring a folder vault backup to a container target"
   },
-  "headerBackupMismatchContainerFileError": "This backup is for a container file, but the selected target is a folder vault.",
+  "headerBackupMismatchContainerFileError": "This backup is for a container file, but the target is a folder vault.",
   "@headerBackupMismatchContainerFileError": {
     "description": "Error when restoring a container file backup to a folder vault target"
   },
@@ -8763,7 +8763,7 @@
   "@compositeRememberContainerTitle": {
     "description": "Title for switch to remember composite container"
   },
-  "compositeRememberContainerSubtitle": "Pin it on the dashboard so you don't have to re-pick these files next time. Stores which files are linked together, encrypted, on this device.",
+  "compositeRememberContainerSubtitle": "Pin it to the dashboard to skip re-picking these files. Which files are linked is stored encrypted on this device.",
   "@compositeRememberContainerSubtitle": {
     "description": "Subtitle explaining what remembering the container does"
   },
@@ -8829,7 +8829,7 @@
   "@compositeBadgeDefault": {
     "description": "Badge text for composite container format"
   },
-  "compositeSingleCarrierWarningBanner": "Composite carrier detected. A composite container requires all of its carrier files to unlock.",
+  "compositeSingleCarrierWarningBanner": "Composite carrier detected. All carrier files are needed to unlock.",
   "@compositeSingleCarrierWarningBanner": {
     "description": "Banner message when only 1 carrier of a composite container was picked"
   },
@@ -8837,7 +8837,7 @@
   "@compositeCarriersMissingTitle": {
     "description": "Title shown when one or more carrier files can no longer be accessed"
   },
-  "compositeCarriersMissingExplanation": "One or more carrier files can no longer be accessed or have been moved.",
+  "compositeCarriersMissingExplanation": "One or more carrier files were moved or are inaccessible.",
   "@compositeCarriersMissingExplanation": {
     "description": "Explanation text when carrier files are missing"
   },
@@ -8857,7 +8857,7 @@
   "@hiddenVolumeConfiguredInNextStepNotice": {
     "description": "Subtitle on the hidden volume switch informing that setup is in the following step"
   },
-  "hiddenVolumeExplanationBanner": "A hidden volume resides inside the free space of the outer volume. Its password and keyfiles MUST be different from the outer volume.",
+  "hiddenVolumeExplanationBanner": "A hidden volume lives in the outer volume's free space. Its password and keyfiles MUST differ from the outer volume's.",
   "@hiddenVolumeExplanationBanner": {
     "description": "Informational banner on the hidden volume wizard step"
   },
@@ -8873,7 +8873,7 @@
   "@shareSheetIntegrationTitle": {
     "description": "Title for the setting that enables Android share sheet integration"
   },
-  "shareSheetIntegrationSubtitle": "Let other apps share files directly into a vault via Android's Share menu.",
+  "shareSheetIntegrationSubtitle": "Let other apps share files into a vault via Android's Share menu.",
   "@shareSheetIntegrationSubtitle": {
     "description": "Subtitle describing the share sheet integration toggle"
   },
@@ -8885,7 +8885,7 @@
   "@autoLockOnShareImportTitle": {
     "description": "Settings switch title for automatically re-locking a vault after importing shared files"
   },
-  "autoLockOnShareImportSubtitle": "Automatically re-lock a vault if it was unlocked specifically to import a shared file",
+  "autoLockOnShareImportSubtitle": "Re-lock a vault that was unlocked only to import a shared file",
   "@autoLockOnShareImportSubtitle": {
     "description": "Settings switch subtitle explaining that vaults unlocked for a share import will be locked again once the import finishes"
   },
@@ -8987,7 +8987,7 @@
   "@panicTierSessionLabel": {
     "description": "Label for Tier 1 panic purge"
   },
-  "panicTierSessionSubtitle": "Unmount vaults, zeroize memory, and purge remembered vault passwords/credentials",
+  "panicTierSessionSubtitle": "Unmount vaults, zero memory, purge remembered passwords",
   "@panicTierSessionSubtitle": {
     "description": "Subtitle describing Level 1 panic purge"
   },
@@ -9003,7 +9003,7 @@
   "@panicTierNuclearLabel": {
     "description": "Label for Tier 3 panic purge"
   },
-  "panicTierNuclearSubtitle": "Zero-fill and shred all app storage on disk, then request system uninstall",
+  "panicTierNuclearSubtitle": "Zero-fill and shred all app storage, then request uninstall",
   "@panicTierNuclearSubtitle": {
     "description": "Subtitle describing Level 3 panic purge"
   },
@@ -9027,7 +9027,7 @@
   "@triggerPanicConfirmTitle": {
     "description": "Confirmation dialog title before manually executing emergency panic"
   },
-  "triggerPanicConfirmMessage": "This will immediately execute {tier}. Open containers and credentials will be purged according to this level.",
+  "triggerPanicConfirmMessage": "Runs {tier} immediately. Open containers and credentials are purged per this level.",
   "@triggerPanicConfirmMessage": {
     "description": "Confirmation dialog body before manually executing emergency panic",
     "placeholders": {
@@ -9069,7 +9069,7 @@
   "@panicBootTriggerConfirmTitle": {
     "description": "Confirmation dialog title."
   },
-  "panicBootTriggerConfirmMessage": "The next time this device boots — including an ordinary restart or automatic update, not only one you trigger yourself — {tier} will run automatically, before you open the app. This fires once, then disarms itself.",
+  "panicBootTriggerConfirmMessage": "On the next boot — including a normal restart or automatic update — {tier} runs automatically before you open the app. It fires once, then disarms.",
   "@panicBootTriggerConfirmMessage": {
     "description": "Confirmation dialog body explaining how the boot trigger works.",
     "placeholders": {
@@ -9106,7 +9106,7 @@
   "@panicKitEnforcePairingTitle": {
     "description": "Switch title to enforce sender package and certificate signature verification"
   },
-  "panicKitEnforcePairingSubtitle": "Verify package identity and SHA-256 certificate digest on every trigger broadcast",
+  "panicKitEnforcePairingSubtitle": "Verify package identity and SHA-256 certificate digest on every trigger",
   "@panicKitEnforcePairingSubtitle": {
     "description": "Switch subtitle for PanicKit pairing enforcement"
   },
@@ -9262,7 +9262,7 @@
   "@repairFolderVaultHealthyDeepScan": {
     "description": "Status when folder vault deep scan verifies successfully"
   },
-  "repairFolderVaultHealthyStructureOnly": "No structural problems found. Run a deep scan with the password to also verify file contents.",
+  "repairFolderVaultHealthyStructureOnly": "No structural problems. Run a deep scan with the password to verify file contents too.",
   "@repairFolderVaultHealthyStructureOnly": {
     "description": "Status when structure is healthy but content has not been checked"
   },
@@ -9360,7 +9360,7 @@
   "@longFileNameEllipsizeStartLabel": {
     "description": "Option label: ellipsize the beginning of long file names"
   },
-  "longFileNameEllipsizeStartDesc": "Trims the beginning of long names, keeping the end and file extension visible.",
+  "longFileNameEllipsizeStartDesc": "Trims the start of long names; the end and extension stay visible.",
   "@longFileNameEllipsizeStartDesc": {
     "description": "Option description: ellipsize the beginning of long file names"
   },
@@ -9368,7 +9368,7 @@
   "@longFileNameEllipsizeMiddleLabel": {
     "description": "Option label: ellipsize the middle of long file names"
   },
-  "longFileNameEllipsizeMiddleDesc": "Trims the middle of long names, keeping the start and the file extension visible.",
+  "longFileNameEllipsizeMiddleDesc": "Trims the middle of long names; the start and extension stay visible.",
   "@longFileNameEllipsizeMiddleDesc": {
     "description": "Option description: ellipsize the middle of long file names"
   },
@@ -9376,7 +9376,7 @@
   "@longFileNameEllipsizeEndLabel": {
     "description": "Option label: ellipsize the end of long file names"
   },
-  "longFileNameEllipsizeEndDesc": "Trims the end of long names, keeping the start visible.",
+  "longFileNameEllipsizeEndDesc": "Trims the end of long names; the start stays visible.",
   "@longFileNameEllipsizeEndDesc": {
     "description": "Option description: ellipsize the end of long file names"
   },
@@ -9392,7 +9392,7 @@
   "@showItemActionsMenuLabel": {
     "description": "Setting label to show 3-dot action buttons on items in list, grid and masonry views"
   },
-  "showItemActionsMenuDesc": "Display a 3-dot action button on files and folders in list, grid and masonry views",
+  "showItemActionsMenuDesc": "Show a 3-dot menu on files and folders in list, grid and masonry views",
   "@showItemActionsMenuDesc": {
     "description": "Setting description to show 3-dot action buttons on items in list, grid and masonry views"
   },
@@ -9416,7 +9416,7 @@
   "@autoHideAppBarLabel": {
     "description": "Label for toggle option to auto-hide the top app bar when scrolling down"
   },
-  "autoHideAppBarDesc": "Hide the top bar when scrolling down to maximize viewing space",
+  "autoHideAppBarDesc": "Hide the top bar when scrolling down",
   "@autoHideAppBarDesc": {
     "description": "Description explaining that the top app bar hides when scrolling down"
   },
@@ -9424,7 +9424,7 @@
   "@autoHideToolbarLabel": {
     "description": "Label for toggle option to auto-hide the bottom toolbar when scrolling down"
   },
-  "autoHideToolbarDesc": "Hide the bottom toolbar when scrolling down to maximize viewing space",
+  "autoHideToolbarDesc": "Hide the bottom toolbar when scrolling down",
   "@autoHideToolbarDesc": {
     "description": "Description explaining that the bottom toolbar hides when scrolling down"
   },
@@ -9432,7 +9432,7 @@
   "@autoHideBreadcrumbBarLabel": {
     "description": "Label for toggle option to auto-hide the path navigation bar when scrolling down"
   },
-  "autoHideBreadcrumbBarDesc": "Hide the path navigation bar when scrolling down to maximize viewing space",
+  "autoHideBreadcrumbBarDesc": "Hide the path bar when scrolling down",
   "@autoHideBreadcrumbBarDesc": {
     "description": "Description explaining that the breadcrumb bar hides when scrolling down"
   },
@@ -9440,7 +9440,7 @@
   "@useFabForToolbarLabel": {
     "description": "Label for option to collapse bottom toolbar actions into a floating action button"
   },
-  "useFabForToolbarDesc": "Replace the bottom bar with a single floating button for maximum viewing space",
+  "useFabForToolbarDesc": "Replace the bottom bar with a floating button",
   "@useFabForToolbarDesc": {
     "description": "Description explaining that the bottom bar will be replaced by a floating button"
   },
@@ -9472,7 +9472,7 @@
   "@removeStorageLocationTitle": {
     "description": "Dialog/menu title for removing a storage location"
   },
-  "removeStorageLocationConfirm": "Remove \"{name}\" from storage locations? Files on the storage will not be deleted.",
+  "removeStorageLocationConfirm": "Remove \"{name}\" from storage locations? Its files aren't deleted.",
   "@removeStorageLocationConfirm": {
     "description": "Confirmation message when removing a storage location",
     "placeholders": {
@@ -9481,7 +9481,7 @@
       }
     }
   },
-  "storageLocationSelfReferenceError": "That's already this app's own vault storage, so it can't be added again as an external location. Open it from your list of vaults instead.",
+  "storageLocationSelfReferenceError": "This is the app's own vault storage and can't be added as an external location. Open it from your vault list.",
   "@storageLocationSelfReferenceError": {
     "description": "Error shown when the user picks a folder or vault that this app itself exposed via Storage Access Framework (e.g. its document-provider or an exposed subfolder), which would be a redundant self-reference"
   },
@@ -9657,7 +9657,7 @@
   "@swipeToSeekTitle": {
     "description": "Title for swipe across screen to seek gesture setting"
   },
-  "swipeToSeekSubtitle": "Swipe horizontally across the screen to seek. In playlists, navigation buttons must be used instead of swiping between items",
+  "swipeToSeekSubtitle": "Swipe horizontally to seek. In playlists, use the navigation buttons to change items.",
   "@swipeToSeekSubtitle": {
     "description": "Description for swipe across screen to seek gesture setting"
   },
@@ -9749,7 +9749,7 @@
   "@autoSyncSheetTitle": {
     "description": "Title of the auto-sync settings sheet for a folder"
   },
-  "autoSyncSheetIntro": "Keeps this folder and another folder in step automatically. If the same file changed on both sides, both versions are kept unless you choose otherwise below.",
+  "autoSyncSheetIntro": "Keeps this folder and another in sync. If a file changed on both sides, both versions are kept unless you choose otherwise.",
   "@autoSyncSheetIntro": {
     "description": "Introductory text at the top of the auto-sync settings sheet"
   },
@@ -9785,7 +9785,7 @@
   "@autoSyncDirectionVaultToTarget": {
     "description": "Sync direction option: the vault is the source and the folder is a backup"
   },
-  "autoSyncDirectionVaultToTargetHint": "A backup: the folder follows the vault. Changes made in the folder are not copied back.",
+  "autoSyncDirectionVaultToTargetHint": "Backup: the folder follows the vault. Changes in the folder aren't copied back.",
   "@autoSyncDirectionVaultToTargetHint": {
     "description": "Explanation of the vault-to-folder sync direction"
   },
@@ -9793,7 +9793,7 @@
   "@autoSyncDirectionTargetToVault": {
     "description": "Sync direction option: the folder is the source and the vault imports from it"
   },
-  "autoSyncDirectionTargetToVaultHint": "An import: the vault follows the folder. Changes made in the vault are not copied back.",
+  "autoSyncDirectionTargetToVaultHint": "Import: the vault follows the folder. Changes in the vault aren't copied back.",
   "@autoSyncDirectionTargetToVaultHint": {
     "description": "Explanation of the folder-to-vault sync direction"
   },
@@ -9845,7 +9845,7 @@
   "@autoSyncLiveTitle": {
     "description": "Switch: keep syncing while the vault stays unlocked"
   },
-  "autoSyncLiveSubtitle": "Checks for changes from time to time while the vault is open. Not every change is noticed straight away.",
+  "autoSyncLiveSubtitle": "Checks for changes periodically while the vault is open. Not every change is noticed instantly.",
   "@autoSyncLiveSubtitle": {
     "description": "Explanation of the keep-in-sync-while-unlocked switch, including its limits"
   },
@@ -9853,7 +9853,7 @@
   "@autoSyncDeleteTitle": {
     "description": "Switch: also propagate deletions to the other side"
   },
-  "autoSyncDeleteSubtitle": "A file deleted on one side is deleted on the other. Deletions are paused if a folder looks unexpectedly empty.",
+  "autoSyncDeleteSubtitle": "Deleting a file on one side deletes it on the other. Deletions pause if a folder looks unexpectedly empty.",
   "@autoSyncDeleteSubtitle": {
     "description": "Explanation of the copy-deletions switch, including the safety pause"
   },
@@ -9861,7 +9861,7 @@
   "@autoSyncDeleteSourceAfterImportTitle": {
     "description": "Switch: delete imported source files after a verified folder-to-vault sync"
   },
-  "autoSyncDeleteSourceAfterImportSubtitle": "For folder-to-vault sync only. A source file is deleted after the vault copy is committed and its SHA-256 checksum matches.",
+  "autoSyncDeleteSourceAfterImportSubtitle": "Folder-to-vault only. A source file is deleted after the vault copy is committed and its SHA-256 matches.",
   "@autoSyncDeleteSourceAfterImportSubtitle": {
     "description": "Explains that source cleanup is available only for imports and happens after a committed checksum-verified copy"
   },
@@ -9869,7 +9869,7 @@
   "@autoSyncIgnoreLabel": {
     "description": "Label of the text field listing file, folder, and path patterns that auto-sync skips"
   },
-  "autoSyncIgnoreHelper": "One pattern per line: *.tmp matches names anywhere; node_modules skips that folder and its contents anywhere; Projects/old skips that path from the sync root and everything inside it.",
+  "autoSyncIgnoreHelper": "One pattern per line: *.tmp matches names anywhere; node_modules skips that folder anywhere; Projects/old skips that path from the sync root.",
   "@autoSyncIgnoreHelper": {
     "description": "Explains that name patterns match folders and contents anywhere, while slash-separated patterns are relative to the sync root"
   },
@@ -9910,7 +9910,7 @@
       }
     }
   },
-  "autoSyncReportDeletionsPaused": "Deletions were paused because a folder looked unexpectedly empty or too many files would have been deleted.",
+  "autoSyncReportDeletionsPaused": "Deletions paused: a folder looked unexpectedly empty or too many files would be deleted.",
   "@autoSyncReportDeletionsPaused": {
     "description": "Note on the latest sync run: deletions were held back as a safety measure"
   },
@@ -9966,7 +9966,7 @@
   "@autoSyncProblemOverlapsOtherRule": {
     "description": "Validation message: another auto-sync rule already covers this folder or a folder above/inside it"
   },
-  "autoSyncProblemTargetIsVault": "This folder holds the encrypted data of a vault. Unlock that vault and choose it from the vault list instead.",
+  "autoSyncProblemTargetIsVault": "This folder holds a vault's encrypted data. Unlock that vault and pick it from the vault list.",
   "@autoSyncProblemTargetIsVault": {
     "description": "Validation message: the chosen folder is the encrypted storage of a vault; a vault must be picked from the unlocked vaults instead"
   },
@@ -11438,7 +11438,7 @@
   "@autoSyncLocalRootDeleteWarningTitle": {
     "description": "Warning title shown when deleting imported files from the entire Local Storage root"
   },
-  "autoSyncLocalRootDeleteWarningMessage": "This one-way sync will scan the entire Local Storage root. With Delete source files after import enabled, files copied into the vault and verified by SHA-256 can then be removed from your device. Continue only if you intend to delete those originals.",
+  "autoSyncLocalRootDeleteWarningMessage": "This one-way sync scans the entire Local Storage root. With Delete source files after import on, files copied into the vault and verified by SHA-256 are removed from your device. Continue only if you want those originals deleted.",
   "@autoSyncLocalRootDeleteWarningMessage": {
     "description": "Explains the consequences of deleting imported files when syncing the entire Local Storage root into a vault"
   },
@@ -11447,11 +11447,11 @@
     "description": "Explicit confirmation button for the Local Storage root deletion warning"
   },
   "autoSyncScheduledTitle": "Run daily while the vault is locked",
-  "autoSyncScheduledSubtitle": "Runs in the background when the app is closed. Android may delay it or stop a long run. The vault is locked again when sync finishes.",
+  "autoSyncScheduledSubtitle": "Runs in the background when the app is closed. Android may delay it or stop a long run. The vault re-locks when done.",
   "autoSyncScheduledSetupRequired": "Requires Full automation access and a saved vault password.",
   "autoSyncScheduledConfigure": "Set up background access",
   "autoSyncScheduleWarningTitle": "Enable scheduled sync?",
-  "autoSyncScheduleWarningMessage": "The app will unlock this vault in the background once a day and lock it after syncing. Android may delay a run. If delete after import is on, a source file is removed only after the vault copy is committed and its size and SHA-256 checksum match.",
+  "autoSyncScheduleWarningMessage": "The app unlocks this vault in the background once a day and locks it after syncing. Android may delay runs. With delete-after-import on, a source file is removed only after the vault copy is committed and its size and SHA-256 match.",
   "autoSyncScheduleEnable": "Enable schedule",
   "autoSyncScheduleNotificationRequired": "Allow notifications so Android can show “Syncing vault...” while the background sync runs.",
   "autoSyncScheduleFailed": "Rule saved, but the scheduled sync could not be enabled.",
@@ -11465,7 +11465,7 @@
     "description": "Explains that the schedule uses local time and suggests how to test it soon."
   },
   "autoSyncExactAlarmAccessTitle": "Allow exact alarms for daily sync?",
-  "autoSyncExactAlarmAccessMessage": "Android requires Alarms & reminders access so Vault Explorer can start a daily sync at your chosen time while the app is closed. On the next screen, allow it, return here, then turn on Scheduled sync again.",
+  "autoSyncExactAlarmAccessMessage": "Android requires Alarms & reminders access to start a daily sync while the app is closed. Allow it on the next screen, return here, then turn Scheduled sync on again.",
   "autoSyncExactAlarmAccessOpen": "Open settings",
   "autoSyncExactAlarmAccessUnavailable": "Could not open Android alarm settings. Enable Alarms & reminders for Vault Explorer in system settings, then try again.",
   "localStoragePermissionTitle": "Allow access to Local Storage",
@@ -12389,7 +12389,7 @@
   "@textEditorAutoHideAppBarLabel": {
     "description": "Label for toggle in editor appearance settings to hide the app bar while typing"
   },
-  "textEditorAutoHideAppBarDescription": "Hide the top bar while editing to maximize vertical space",
+  "textEditorAutoHideAppBarDescription": "Hide the top bar while editing for more space",
   "@textEditorAutoHideAppBarDescription": {
     "description": "Description for toggle in editor appearance settings to hide the app bar while typing"
   },

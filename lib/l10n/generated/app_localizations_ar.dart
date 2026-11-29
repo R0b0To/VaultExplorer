@@ -13,7 +13,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get usbAttachPromptSubtitle =>
-      'عند التفعيل، يعرض Android تطبيق VaultExplorer عند توصيل محرك USB. أوقف هذا الخيار لإيقاف المطالبة؛ لا يزال بإمكانك فتح المحركات من «تركيب محرك USB».';
+      'إظهار مطالبة Android عند توصيل محرك USB. يبقى «تحميل محرك USB» متاحًا عند الإيقاف.';
 
   @override
   String get usbAttachPromptUpdateErrorMessage => 'تعذر تحديث إعداد اتصال USB.';
@@ -838,21 +838,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get keepVaultsRunningInBackgroundSubtitle =>
-      'عرض إشعار وإبقاء الخزنات المفتوحة متاحة بعد مغادرة التطبيق. تبقى مفاتيح الخزنة في الذاكرة حتى يتم قفلها.';
+      'إبقاء الخزنات المفتوحة متاحة في الخلفية مع إشعار. تبقى المفاتيح في الذاكرة حتى القفل.';
 
   @override
   String get lightModeTitle => 'الوضع الخفيف (تحرير الذاكرة في الخلفية)';
 
   @override
   String get lightModeSubtitle =>
-      'يحرر الذاكرة بإغلاق واجهة التطبيق بعد بقائه في الخلفية للمدة المحددة. تبقى الخزنات المفتوحة متاحة للتطبيقات الأخرى. تستغرق إعادة الفتح لحظة وتُفقد التعديلات غير المحفوظة. يعمل فقط أثناء إبقاء الخزنات نشطة في الخلفية أو مشاركتها مع تطبيقات أخرى، ولا يعمل عندما تعتمد خزنة على القفل التلقائي عند قفل الشاشة أو عند وجود عملية جارية.';
+      'يغلق واجهة التطبيق بعد المدة المحددة في الخلفية لتحرير الذاكرة. تبقى الخزنات المفتوحة متاحة للتطبيقات الأخرى. تُفقد التعديلات غير المحفوظة. يعمل فقط أثناء إبقاء الخزنات نشطة أو مشاركتها مع تطبيقات أخرى، وليس مع القفل التلقائي عند قفل الشاشة أو أثناء عملية جارية.';
 
   @override
   String get lightModeDelayLabel => 'إغلاق الواجهة بعد';
 
   @override
   String get notificationPermissionDeniedMessage =>
-      'تم رفض إذن الإشعارات. ستبقى الخزنات مفتوحة، لكن لن يظهر الإشعار المستمر.';
+      'تم رفض إذن الإشعارات. ستبقى الخزنات مفتوحة، لكن لن يظهر إشعار.';
 
   @override
   String get discreteModeTitle => 'وضع التمويه';
@@ -873,11 +873,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'سيتغير رمز التطبيق واسمه على شاشتك الرئيسية إلى \"Archive Explorer\". سيعمل كمتصفح ومستخرج لأرشيفات zip.\n\nللوصول إلى خزنتك، افتح Archive Explorer واضغط مطولاً على العنوان لمدة ثانيتين.';
+      'سيتغير رمز التطبيق واسمه إلى \"Archive Explorer\"، وهو متصفح ومستخرج لملفات zip.\n\nلفتح خزنتك، اضغط مطولًا على العنوان لمدة ثانيتين.';
 
   @override
   String get disableDiscreteModeMessage =>
-      'سيعود رمز التطبيق واسمه على شاشتك الرئيسية إلى \"Vault Explorer\".';
+      'سيعود الرمز والاسم إلى \"Vault Explorer\".';
 
   @override
   String get enable => 'تفعيل';
@@ -887,11 +887,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get discreteModeEnabledSnack =>
-      'تم تفعيل وضع التمويه. سيُغلق التطبيق — أعد فتحه من أيقونة المشغّل الجديدة.';
+      'تم تفعيل وضع التمويه. سيُغلق التطبيق — أعد فتحه من الرمز الجديد.';
 
   @override
   String get discreteModeDisabledSnack =>
-      'تم تعطيل وضع التمويه. سيُغلق التطبيق — أعد فتحه من أيقونة المشغّل الجديدة.';
+      'تم إيقاف وضع التمويه. سيُغلق التطبيق — أعد فتحه من الرمز الجديد.';
 
   @override
   String get failedToChangeDiscreteMode => 'فشل تغيير وضع التمويه';
@@ -962,7 +962,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showStorageLocationsSubtitle =>
-      'يعرض التخزين المحلي والمواقع المضافة. يتطلب فتح التخزين المحلي إذن الوصول إلى جميع الملفات.';
+      'عرض التخزين المحلي والمواقع المضافة. يتطلب التخزين المحلي الوصول إلى جميع الملفات.';
 
   @override
   String get localStorageCardTitle => 'التخزين المحلي';
@@ -973,14 +973,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enableFastStorageAccessMessage =>
-      'يتيح منح \"الوصول إلى جميع الملفات\" لتطبيق Vault Explorer إجراء عمليات ملفات POSIX مباشرة، مما يسرّع أداء خزنات المجلدات بمقدار يصل إلى 1000 ضعف.';
+      'يتيح \"الوصول إلى جميع الملفات\" عمليات ملفات مباشرة ويسرّع خزنات المجلدات.';
 
   @override
   String get disableStorageAccessTitle => 'تعطيل الوصول إلى وحدة التخزين';
 
   @override
   String get disableStorageAccessMessage =>
-      'يتطلب Android إيقاف تشغيل \"الوصول إلى جميع الملفات\" من داخل إعدادات النظام. هل تريد فتح الإعدادات لإيقاف تشغيله؟';
+      'يتطلب Android إيقاف \"الوصول إلى جميع الملفات\" من إعدادات النظام. فتح الإعدادات؟';
 
   @override
   String get enableStoragePermissionLegacyTitle =>
@@ -988,11 +988,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enableStoragePermissionLegacyMessage =>
-      'يحتاج Vault Explorer إلى إذن التخزين لإجراء عمليات ملفات مباشرة، مما يسرّع أداء خزنات المجلدات. سيطلب منك Android الآن التأكيد.';
+      'يتيح إذن التخزين عمليات ملفات مباشرة ويسرّع خزنات المجلدات. سيطلب Android تأكيدك.';
 
   @override
   String get disableStoragePermissionLegacyMessage =>
-      'يتطلب Android إيقاف تشغيل إذن التخزين من داخل إعدادات النظام. هل تريد فتح الإعدادات لإيقاف تشغيله؟';
+      'يتطلب Android إيقاف إذن التخزين من إعدادات النظام. فتح الإعدادات؟';
 
   @override
   String get openSettings => 'فتح الإعدادات';
@@ -1021,8 +1021,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fileAssociationsHeader => 'ارتباطات الملفات';
 
   @override
-  String get noFileAssociationsYet =>
-      'لا توجد ارتباطات ملفات محفوظة بعد. سيُطلب منك الاختيار عند فتح الملفات.';
+  String get noFileAssociationsYet => 'لا توجد ارتباطات ملفات محفوظة.';
 
   @override
   String get defaultActionsHeader =>
@@ -1039,7 +1038,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportSettingsSubtitle =>
-      'حفظ إعدادات التطبيق ومدير الملفات ومشغل الوسائط ومحرر النصوص في ملف. المظاهر المخصصة اختيارية.';
+      'حفظ إعدادات التطبيق ومدير الملفات ومشغل الوسائط ومحرر النصوص في ملف. السمات اختيارية.';
 
   @override
   String get importSettingsTitle => 'استيراد الإعدادات';
@@ -1053,7 +1052,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importSettingsConfirmMessage =>
-      'سيستبدل هذا إعدادات التطبيق الحالية. لن تتأثر مظاهرك وتخطيط الواجهة. لا يمكن التراجع عن هذا الإجراء.';
+      'سيستبدل إعدادات التطبيق الحالية. تبقى السمات والتخطيط كما هي. لا يمكن التراجع.';
 
   @override
   String get exportSettingsOnlyTitle => 'الإعدادات فقط';
@@ -1071,11 +1070,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importSettingsConfirmFullMessage =>
-      'سيستبدل هذا الإعدادات الحالية للتطبيق ومدير الملفات ومشغل الوسائط ومحرر النصوص، بما في ذلك تخطيطها. لن تتأثر مظاهرك. لا يمكن التراجع عن هذا الإجراء.';
+      'سيستبدل إعدادات التطبيق ومدير الملفات ومشغل الوسائط ومحرر النصوص، بما فيها التخطيط. تبقى السمات كما هي. لا يمكن التراجع.';
 
   @override
   String get importSettingsConfirmFullSkinsMessage =>
-      'سيستبدل هذا الإعدادات الحالية للتطبيق ومدير الملفات ومشغل الوسائط ومحرر النصوص، بما في ذلك تخطيطها، وسيضيف المظاهر الموجودة في هذا الملف. سيُستبدل أي مظهر لديك بالفعل بنسخة الملف. لا يمكن التراجع عن هذا الإجراء.';
+      'سيستبدل إعدادات التطبيق ومدير الملفات ومشغل الوسائط ومحرر النصوص، بما فيها التخطيط، ويضيف سمات هذا الملف. تُستبدل السمات الموجودة لديك. لا يمكن التراجع.';
 
   @override
   String get exportSettingsSuccessMessage => 'تم تصدير الإعدادات';
@@ -1181,7 +1180,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get biometricsChangedFallbackMessage =>
-      'تغيّرت البيانات الحيوية للجهاز، لذلك تم إيقاف فتح القفل بالبصمة. استخدم كلمة المرور.';
+      'تغيّرت البيانات الحيوية للجهاز، لذا أُوقف فتح القفل البيومتري. استخدم كلمة المرور.';
 
   @override
   String get unlockVaultExplorerReason => 'فتح قفل VaultExplorer';
@@ -1295,7 +1294,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get initSecureCredsPinMessage =>
-      'جارٍ تهيئة بيانات الاعتماد الآمنة. يرجى فتح القفل يدويًا مرة واحدة لتفويض الوصول عبر رمز PIN.';
+      'جارٍ إعداد بيانات الاعتماد الآمنة. افتح القفل يدويًا مرة واحدة للسماح بالوصول عبر PIN.';
 
   @override
   String get setPinButton => 'تعيين رمز PIN';
@@ -1324,7 +1323,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noVaultFolderFormatDetected =>
-      'لم يتم العثور على masterkey.cryptomator أو gocryptfs.conf أو cryfs.config في ذلك المجلد.';
+      'لا يوجد masterkey.cryptomator أو gocryptfs.conf أو cryfs.config في هذا المجلد.';
 
   @override
   String get savedContainerSettingsNotFound =>
@@ -1356,7 +1355,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadingContainerFromStorage =>
-      'جارٍ تحميل الحاوية من وحدة التخزين… قد يستغرق ذلك بعض الوقت إذا كانت كبيرة أو محفوظة في السحابة.';
+      'جارٍ تحميل الحاوية… قد تستغرق الحاويات الكبيرة أو السحابية وقتًا.';
 
   @override
   String luksKeyslotProgress(int attempted, int total) {
@@ -1410,7 +1409,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get containerMissingExplanation =>
-      'ربما تم نقل ملف الحاوية أو حذفه، أو أن وحدة التخزين المضيفة له غير متصلة حاليًا.';
+      'تم نقل الحاوية أو حذفها، أو أن وحدة تخزينها غير متصلة.';
 
   @override
   String get retryButtonLabel => 'إعادة المحاولة';
@@ -1489,11 +1488,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get initSecureCredsBiometricMessage =>
-      'جارٍ تهيئة بيانات الاعتماد الآمنة. يرجى فتح القفل يدويًا مرة واحدة لتفويض الوصول بالبصمة الحيوية.';
+      'جارٍ إعداد بيانات الاعتماد الآمنة. افتح القفل يدويًا مرة واحدة للسماح بالوصول البيومتري.';
 
   @override
   String get initSecureCredsPatternMessage =>
-      'جارٍ تهيئة بيانات الاعتماد الآمنة. يرجى فتح القفل يدويًا مرة واحدة لتفويض الوصول بالنمط.';
+      'جارٍ إعداد بيانات الاعتماد الآمنة. افتح القفل يدويًا مرة واحدة للسماح بالوصول عبر النمط.';
 
   @override
   String get mountExistingContainerTitle => 'تحميل حاوية موجودة';
@@ -1605,7 +1604,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readOnlyThumbnailWarning =>
-      'تحميل للقراءة فقط — ستظهر الصور المصغّرة لكن لن يتم حفظها داخل الحاوية في هذه الجلسة.';
+      'تحميل للقراءة فقط — تظهر الصور المصغرة لكن لن تُحفظ في الحاوية في هذه الجلسة.';
 
   @override
   String failedLoadingFolder(String type) {
@@ -1622,7 +1621,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get archivePasswordPromptMessage =>
-      'هذا الأرشيف محمي بكلمة مرور. أدخل كلمة المرور لعرض محتوياته.';
+      'الأرشيف محمي بكلمة مرور. أدخل كلمة المرور لعرضه.';
 
   @override
   String get failedToReadFileFromArchive => 'فشل قراءة الملف من الأرشيف';
@@ -1712,7 +1711,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mediaScanLimitReached =>
-      'تم إيقاف البحث بعد فحص عدد كبير من المجلدات. لم يُعثر على وسائط.';
+      'توقف الفحص بعد عدد كبير من المجلدات. لم يُعثر على وسائط.';
 
   @override
   String get noAppFoundForFileType =>
@@ -1727,12 +1726,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get couldNotShareFiles => 'تعذّرت مشاركة الملفات المحددة';
 
   @override
-  String get readOnlyCantMove =>
-      'هذه الحاوية مثبَّتة للقراءة فقط — لا يمكن نقل العناصر منها.';
+  String get readOnlyCantMove => 'الحاوية للقراءة فقط — لا يمكن نقل العناصر.';
 
   @override
-  String get readOnlyCantPaste =>
-      'هذه الحاوية مثبَّتة للقراءة فقط — لا يمكن لصق العناصر هنا.';
+  String get readOnlyCantPaste => 'الحاوية للقراءة فقط — لا يمكن لصق العناصر.';
 
   @override
   String get clipboardSourceInvalid => 'مصدر الحافظة غير صالح';
@@ -1743,11 +1740,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get crossContainerPasteRequiresBothMounted =>
-      'يتطلب اللصق بين الحاويات بقاء كلتا الحاويتين مثبَّتتين.';
+      'يجب أن تبقى الحاويتان محملتين للصق بينهما.';
 
   @override
-  String get readOnlyCantDelete =>
-      'هذه الحاوية مثبَّتة للقراءة فقط — لا يمكن حذف العناصر.';
+  String get readOnlyCantDelete => 'الحاوية للقراءة فقط — لا يمكن حذف العناصر.';
 
   @override
   String deletedCount(num count) {
@@ -1787,11 +1783,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteOriginalFolderMessage =>
-      'هل تريد حذف المجلد الأصلي من جهازك الآن بعد استيراده؟';
+      'تم الاستيراد. حذف المجلد الأصلي من جهازك؟';
 
   @override
   String get deleteOriginalFilesMessage =>
-      'هل تريد حذف الملف (الملفات) الأصلية من جهازك الآن بعد استيرادها؟';
+      'تم الاستيراد. حذف الملفات الأصلية من جهازك؟';
 
   @override
   String get keepOriginal => 'الاحتفاظ بالأصل';
@@ -1901,7 +1897,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultCreationFailedEmptyFolder =>
-      'فشل إنشاء الخزنة — تأكد من أن المجلد المحدد فارغ.';
+      'فشل إنشاء الخزنة — يجب أن يكون المجلد فارغًا.';
 
   @override
   String get unknownErrorOccurred => 'حدث خطأ غير معروف';
@@ -1933,7 +1929,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insufficientSpaceForContainer(String needed, String available) {
-    return 'لا توجد مساحة كافية في الوجهة. المطلوب $needed، والمتاح فقط $available.';
+    return 'مساحة فارغة غير كافية. المطلوب $needed، المتاح $available.';
   }
 
   @override
@@ -2023,7 +2019,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get folderVaultLimitationsNote =>
-      'لا تدعم خزنات المجلدات ملفات المفاتيح أو PIM أو الوحدات المخفية أو اختيار شيفرات VeraCrypt/LUKS.';
+      'لا تدعم خزنات المجلدات ملفات المفاتيح أو PIM أو الوحدات المخفية أو شيفرات VeraCrypt/LUKS.';
 
   @override
   String get createVaultButton => 'إنشاء الخزنة';
@@ -2064,7 +2060,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eraseDeviceMessage =>
-      'سيؤدي هذا إلى مسح كل ما هو موجود حاليًا على محرك USB هذا نهائيًا واستبداله بحاوية مشفّرة جديدة. لا يمكن التراجع عن هذا الإجراء.';
+      'سيؤدي هذا إلى مسح كل شيء على محرك USB هذا نهائيًا واستبداله بحاوية مشفّرة جديدة. لا يمكن التراجع.';
 
   @override
   String get eraseAndCreateButton => 'مسح وإنشاء';
@@ -2081,7 +2077,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get formattingErasesEverythingWarning =>
-      'تؤدي التهيئة إلى مسح كل ما هو موجود حاليًا على المحرك المحدد.';
+      'ستؤدي التهيئة إلى مسح كل شيء على المحرك.';
 
   @override
   String get selectUsbDriveLabel => 'اختيار محرك USB';
@@ -2113,7 +2109,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickFormatDescription =>
-      'تخطي ملء المحرك بالأصفار. أسرع، لكن لا يمحو البيانات القديمة بأمان.';
+      'يتخطى التعبئة بالأصفار. أسرع، لكن البيانات القديمة لا تُمسح بشكل آمن.';
 
   @override
   String get eraseAndCreateContainerButton => 'مسح وإنشاء الحاوية';
@@ -2151,22 +2147,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get useBackupHeaderToggleSubtitle =>
-      'الفتح باستخدام نسخة الرأس الاحتياطية المخزنة في نهاية وحدة التخزين. استخدم هذا الخيار إذا كان الرأس الرئيسي تالفاً.';
+      'استخدام رأس النسخة الاحتياطية في نهاية وحدة التخزين إذا كان الرأس الرئيسي تالفًا.';
 
   @override
   String get keepCurrentOption => 'الاحتفاظ بالحالي';
 
   @override
   String get toolExpandVolumeSubtitle =>
-      'تكبير حجم وحدة تخزين قياسية، مثل أداة توسيع وحدات التخزين على سطح المكتب';
+      'تكبير وحدة تخزين قياسية، مثل Volume Expander على سطح المكتب';
 
   @override
   String get luksToolsExpandNote =>
-      'قم بعمل نسخة احتياطية للحاوية أولاً. يدعم LUKS1 وLUKS2. يمكن توسيع أنظمة الملفات NTFS وext2/3/4 في مكانها (لا يمكن توسيع FAT وexFAT). يمكن تهيئة المساحة المضافة بأصفار مشفرة. يحل ملف المفتاح محل كلمة المرور إذا تم استخدامه.';
+      'أنشئ نسخة احتياطية من الحاوية أولًا. يدعم LUKS1 وLUKS2. يمكن توسيع NTFS وext2/3/4 في مكانها، أما FAT وexFAT فلا. يمكن ملء المساحة المضافة بأصفار مشفّرة. يحل ملف المفتاح محل كلمة المرور.';
 
   @override
   String get bitlockerToolsExpandNote =>
-      'أنشئ نسخة احتياطية من الحاوية أولًا. تعيد هذه الأداة كتابة بيانات BitLocker الوصفية ليغطي الحجم المشفّر المساحة المضافة، لذا تحقق من النتيجة على نسخة قبل الاعتماد عليها. تعمل مع وحدات BitLocker المشفّرة بالكامل من Windows 7 أو أحدث، سواء كملف وحدة خام أو داخل VHD أو VHDX ثابت أو ديناميكي. في صورة القرص أدخل الحجم الإجمالي الجديد للقرص: يُوسَّع القرص الافتراضي وآخر قسم فيه (MBR أو GPT) أيضًا، لذا يجب أن يكون قسم BitLocker هو الأخير. لا تُدعم وحدات BitLocker To Go ولا وحدات التشفير عند الكتابة (المساحة المستخدمة فقط). يمكن توسيع NTFS في مكانه (ولا يمكن توسيع FAT وexFAT). يمكن اختياريًا ملء المساحة المضافة بأصفار مشفّرة. افتح القفل بكلمة المرور أو بمفتاح الاسترداد المكوّن من 48 رقمًا.';
+      'أنشئ نسخة احتياطية من الحاوية أولًا. يعيد هذا كتابة بيانات BitLocker الوصفية لتغطية المساحة المضافة؛ جرّبه على نسخة أولًا. يعمل مع وحدات BitLocker المشفّرة بالكامل (Windows 7 أو أحدث)، كملف خام أو داخل VHD/VHDX ثابت أو ديناميكي. بالنسبة لصور الأقراص، أدخل الحجم الإجمالي الجديد؛ يكبر القرص الافتراضي وآخر قسم فيه (MBR أو GPT) أيضًا، لذا يجب أن يكون قسم BitLocker الأخير. لا يُدعم BitLocker To Go ولا التشفير للمساحة المستخدمة فقط. يمكن توسيع NTFS في مكانه، أما FAT وexFAT فلا. يمكن ملء المساحة المضافة بأصفار مشفّرة. افتح القفل بكلمة المرور أو مفتاح الاسترداد المكوّن من 48 رقمًا.';
 
   @override
   String get bitlockerToolsPasswordLabel => 'كلمة المرور أو مفتاح الاسترداد';
@@ -2192,14 +2188,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vcToolsInitFreeSpaceHint =>
-      'ملء المساحة المضافة ببيانات مشفرة بمفتاح وحدة التخزين حتى لا يمكن تمييزها عن البقية. أوقف التفعيل للتوسيع السريع.';
+      'يملأ المساحة المضافة ببيانات مشفّرة بحيث لا يمكن تمييزها عن الباقي. أوقفه للتوسيع السريع.';
 
   @override
   String get vcToolsExpandAction => 'توسيع وحدة التخزين';
 
   @override
   String get vcToolsExpandNote =>
-      'يتم تكبير الحاوية أولًا. بعد ذلك يُوسَّع نظام الملفات بداخلها ليشمل المساحة المضافة متى أمكن ذلك دون إعادة تهيئة (NTFS وext2/3/4). لا يمكن توسيع FAT وexFAT في مكانهما، وتبقى المساحة المضافة غير مخصصة. أنشئ نسخة احتياطية من وحدة التخزين أولًا.';
+      'تُكبَّر الحاوية أولًا، ثم يتوسع نظام الملفات إلى المساحة الجديدة متى أمكن (NTFS وext2/3/4). لا يمكن توسيع FAT وexFAT في مكانهما؛ وتبقى مساحتهما الجديدة غير مخصصة. أنشئ نسخة احتياطية أولًا.';
 
   @override
   String get vcToolsExpandDone => 'تم توسيع وحدة التخزين';
@@ -2209,7 +2205,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vcToolsGrowFsToggleHint =>
-      'يتيح لوحدات NTFS وext2/3/4 استخدام المساحة المضافة فورًا دون إعادة تهيئة.';
+      'يتيح لوحدات NTFS وext2/3/4 استخدام المساحة الجديدة فورًا دون إعادة التهيئة.';
 
   @override
   String get vcToolsGrowFsOnlyAction => 'توسيع نظام الملفات فقط';
@@ -2223,19 +2219,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vcToolsFsUnsupported =>
-      'لا يمكن توسيع نظام الملفات هذا في مكانه (FAT وexFAT غير مدعومين). ستبقى المساحة المضافة غير مخصصة حتى تتم إعادة تهيئة وحدة التخزين؛ انسخ ملفاتها احتياطيًا أولًا.';
+      'لا يمكن توسيع نظام الملفات هذا في مكانه (FAT وexFAT). ستبقى المساحة الجديدة غير مخصصة حتى إعادة التهيئة؛ انسخ ملفاتك احتياطيًا أولًا.';
 
   @override
   String get vcToolsFsBusy =>
-      'لا تزال هناك ملفات مفتوحة في وحدة التخزين. أغلقها، ثم اقفل وحدة التخزين، وأعد المحاولة عبر «توسيع نظام الملفات فقط».';
+      'لا تزال هناك ملفات مفتوحة. أغلقها، ثم اقفل وحدة التخزين، وأعد المحاولة عبر «توسيع نظام الملفات فقط».';
 
   @override
   String get vcToolsFsNeedsCheck =>
-      'نظام الملفات مُعلَّم بأنه يحتاج إلى فحص. شغّل «الفحص والإصلاح» على وحدة التخزين ثم استخدم «توسيع نظام الملفات فقط».';
+      'يحتاج نظام الملفات إلى فحص. شغّل «الفحص والإصلاح»، ثم استخدم «توسيع نظام الملفات فقط».';
 
   @override
   String get vcToolsFsFailed =>
-      'تعذّر توسيع نظام الملفات. تم تكبير وحدة التخزين نفسها؛ شغّل «الفحص والإصلاح» قبل استخدامها.';
+      'تعذّر توسيع نظام الملفات. تم توسيع وحدة التخزين نفسها؛ شغّل «الفحص والإصلاح» قبل استخدامها.';
 
   @override
   String get vcToolsAnalyzeAction => 'التحقق من المساحة الفارغة';
@@ -2245,7 +2241,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vcToolsNoRoom =>
-      'لا توجد مساحة لوحدة تخزين مخفية: نهاية وحدة التخزين الخارجية قيد الاستخدام.';
+      'لا توجد مساحة لوحدة مخفية: نهاية الوحدة الخارجية مستخدمة.';
 
   @override
   String get vcToolsHiddenSizeLabel => 'حجم وحدة التخزين المخفية (ميغابايت)';
@@ -2271,7 +2267,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vcToolsHiddenNote =>
-      'تأخذ وحدة التخزين المخفية المساحة الحرة في نهاية وحدة التخزين الخارجية. بعد ذلك، قم بتركيب وحدة التخزين الخارجية مع تمكين حماية وحدة التخزين المخفية عند الكتابة إليها، وإلا فقد يتم الكتابة فوقها.';
+      'تستخدم الوحدة المخفية المساحة الفارغة في نهاية الوحدة الخارجية. قم دائمًا بتحميل الوحدة الخارجية مع حماية الوحدة المخفية عند الكتابة إليها، وإلا قد تُستبدل الوحدة المخفية.';
 
   @override
   String get vcToolsPasswordsDiffer => 'كلمتا المرور غير متطابقتين.';
@@ -2440,21 +2436,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thumbnailCacheAppCacheDesc =>
-      'مخزَّنة بشكل مشفّر في ذاكرة التخزين المؤقت للتطبيق. سريعة؛ تُمسح تلقائيًا عند ضغط التخزين.';
+      'مشفّرة في ذاكرة التطبيق المؤقتة. سريعة؛ تُمسح تلقائيًا عند انخفاض مساحة التخزين.';
 
   @override
   String get thumbnailCacheInContainerLabel => 'داخل الحاوية';
 
   @override
   String get thumbnailCacheInContainerDesc =>
-      'مخزَّنة داخل الحاوية المشفّرة. محمية بواسطة الحاوية نفسها، لكن الكتابة أبطأ.';
+      'تُخزَّن داخل الحاوية المشفّرة. محمية، لكن الكتابة أبطأ.';
 
   @override
   String get thumbnailCacheHiddenFolderLabel => 'مجلد مخفي';
 
   @override
   String get thumbnailCacheHiddenFolderDesc =>
-      'يُخزَّن في مجلد مخفي باسم .thumbcache داخل المجلد الجذري. على عكس ذاكرة التخزين المؤقت للتطبيق، لا يُحذف تلقائيًا.';
+      'تُخزَّن في مجلد .thumbcache مخفي في الجذر. لا تُمسح تلقائيًا.';
 
   @override
   String get thumbnailCacheDisabledLabel => 'معطّل';
@@ -2483,11 +2479,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cryfsStorageAccessWarning =>
-      'تستخدم خزنات CryFS آلاف ملفات الكتل الصغيرة. بدون الوصول المباشر لوحدة التخزين، سيكون الأداء أبطأ بكثير.';
+      'يستخدم CryFS آلاف ملفات الكتل الصغيرة. بدون الوصول المباشر لوحدة التخزين يكون أبطأ بكثير.';
 
   @override
   String get folderVaultStorageAccessWarning =>
-      'الوصول المباشر لوحدة التخزين مُعطّل. قد يكون فتح الملفات وقراءتها في خزنات المجلدات أبطأ.';
+      'الوصول المباشر لوحدة التخزين معطّل. قد تكون خزنات المجلدات أبطأ.';
 
   @override
   String get requestingPermission => 'جارٍ طلب الإذن…';
@@ -2641,7 +2637,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unsavedChangesMessage =>
-      'لديك تغييرات غير محفوظة. هل تريد حفظها قبل الإغلاق؟';
+      'لديك تغييرات غير محفوظة. هل تريد الحفظ قبل الإغلاق؟';
 
   @override
   String get discardButton => 'تجاهل';
@@ -2713,7 +2709,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enableJavaScriptDialogMessage =>
-      'سيُسمح للصفحة بتشغيل نصوصها البرمجية المحلية الخاصة بها. ما زال لا يوجد لديها وصول إلى الشبكة — لا يمكن إرسال أو استقبال أي شيء في هذه الخزنة عبر الإنترنت.';
+      'ستتمكن الصفحة من تشغيل نصوصها المحلية. وما زال ليس لديها وصول إلى الشبكة.';
 
   @override
   String get disableJavaScriptMenu => 'تعطيل JavaScript';
@@ -2860,7 +2856,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clearThumbnailCacheDialogMessage =>
-      'سيؤدي هذا إلى حذف الصور المصغّرة المخزّنة مؤقتًا لهذه الخزنة. سيُعاد إنشاؤها في المرة التالية التي تتصفح فيها الوسائط.';
+      'سيحذف الصور المصغرة المخزنة مؤقتًا لهذه الخزنة. ستُعاد إنشاؤها عند تصفح الوسائط.';
 
   @override
   String get clearCacheButton => 'مسح ذاكرة التخزين المؤقت';
@@ -2902,7 +2898,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authenticateOriginalCredentialsMessage =>
-      'أجرِ المصادقة ببيانات اعتماد الحاوية الأصلية لتعديل إعدادات الأمان.';
+      'صادق باستخدام بيانات الاعتماد الأصلية لتغيير إعدادات الأمان.';
 
   @override
   String get unlockCredentialsLabel => 'بيانات اعتماد فتح القفل';
@@ -2966,7 +2962,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bitlockerCredentialsChangeNotSupportedMessage =>
-      'لا يمكن تغيير بيانات اعتماد BitLocker داخل التطبيق. استخدم \"إدارة BitLocker\" على Windows.';
+      'لا يمكن تغيير بيانات اعتماد BitLocker هنا. استخدم \"Manage BitLocker\" على Windows.';
 
   @override
   String get systemIntegrationSectionHeader => 'النظام والتكامل';
@@ -3097,7 +3093,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultInfoBitlockerNote =>
-      'لا يقوم هذا التطبيق بتحليل بيانات تعريف رأس BitLocker الخاصة به، لذا فإن تفاصيل الشيفرة والإصدار غير متاحة هنا.';
+      'لا تُحلَّل بيانات رأس BitLocker الوصفية، لذا لا تتوفر تفاصيل الشيفرة والإصدار.';
 
   @override
   String get patternSetupRequiredAboveBeforeSaving =>
@@ -3105,7 +3101,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get passwordOrCacheDerivedKeyRequiredMessage =>
-      'مطلوب كلمة مرور أو \"تخزين المفتاح المشتق مؤقتًا\" مع ملفات مفاتيح لطريقة فتح القفل هذه.';
+      'تتطلب طريقة فتح القفل هذه كلمة مرور، أو \"تخزين المفتاح المشتق مؤقتًا\" مع ملفات المفاتيح.';
 
   @override
   String get saveConfigurationButton => 'حفظ التكوين';
@@ -3182,7 +3178,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboardEmptyStateMessage =>
-      'قم بتحميل حاوية VeraCrypt، أو وصّل محرك USB، أو أنشئ خزنة مشفّرة جديدة تمامًا للبدء.';
+      'حمّل حاوية VeraCrypt، أو وصّل محرك USB، أو أنشئ خزنة جديدة.';
 
   @override
   String get sortFieldName => 'الاسم';
@@ -3316,7 +3312,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get folderExposedAsStorageExplanation =>
-      'يُعرض هذا المجلد كموقع تخزين مستقل خاص به، بحيث يمكن للتطبيقات الأخرى تصفح ملفاته وفتحها مباشرةً.';
+      'هذا المجلد معروض كموقع تخزين، لذا يمكن للتطبيقات الأخرى تصفح ملفاته.';
 
   @override
   String conflictItemsAlreadyExistTitle(num count) {
@@ -3335,7 +3331,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get conflictResolutionSubtitle =>
-      'اختر ما سيحدث لكل عنصر، أو طبّق اختيارًا واحدًا على الكل.';
+      'اختر إجراءً لكل عنصر، أو طبّق إجراءً واحدًا على الجميع.';
 
   @override
   String get skipAllChipLabel => 'تخطي الكل';
@@ -3445,7 +3441,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get imagePreviewOutOfMemoryMessage =>
-      'لا توجد ذاكرة كافية لمعاينة هذه الصورة. أغلق التطبيقات الأخرى وحاول مرة أخرى.';
+      'لا توجد ذاكرة كافية لمعاينة هذه الصورة. أغلق التطبيقات الأخرى وأعد المحاولة.';
 
   @override
   String get invalidOrCorruptedImageMessage => 'تنسيق صورة غير صالح أو تالف.';
@@ -3486,7 +3482,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showMediaThumbnailsDesc =>
-      'عرض معاينات مصغّرة للصور والفيديوهات في طريقة عرض القائمة';
+      'عرض الصور المصغرة للصور والفيديو في عرض القائمة';
 
   @override
   String get showFileNamesLabel => 'إظهار أسماء الملفات';
@@ -3512,7 +3508,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoStartPlaylistModeDesc =>
-      'البدء تلقائيًا في وضع قائمة التشغيل عند فتح عنصر وسائط';
+      'البدء في وضع قائمة التشغيل عند فتح عنصر وسائط';
 
   @override
   String get showPlaylistCarouselLabel => 'إظهار عرض قائمة التشغيل الدائري';
@@ -3636,7 +3632,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cameraPermissionsRequiredMessage =>
-      'يلزم إذنا الكاميرا والميكروفون لاستخدام الكاميرا.';
+      'أذونات الكاميرا والميكروفون مطلوبة.';
 
   @override
   String cameraErrorMessage(String error) {
@@ -3667,7 +3663,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cameraNotEnoughVaultSpaceMessage =>
-      'لا توجد مساحة كافية في الخزنة. أفرغ بعض المساحة ثم حاول مرة أخرى.';
+      'مساحة الخزنة غير كافية. حرّر بعض المساحة وأعد المحاولة.';
 
   @override
   String cameraCouldNotSaveRecordingWithReasonMessage(String error) {
@@ -3829,21 +3825,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyPointNoDiskLeaksBody =>
-      'يتم فك التشفير وإعادة التشفير داخل ذاكرة النظام. أما العمليات القليلة التي تحتاج إلى ملف مؤقت، مثل تسجيل الفيديو أو التصدير، فتحتفظ به في مساحة التخزين الخاصة بالتطبيق وتكتب فوقه أصفارًا عند الانتهاء.';
+      'تتم عمليات فك التشفير وإعادة التشفير في الذاكرة. العمليات القليلة التي تحتاج إلى ملف مؤقت، مثل تسجيل الفيديو أو التصدير، تحتفظ به في تخزين التطبيق الخاص وتملؤه بالأصفار عند الانتهاء.';
 
   @override
   String get privacyPointNoAnalyticsTitle => 'لا تحليلات ولا قياس عن بُعد';
 
   @override
   String get privacyPointNoAnalyticsBody =>
-      'لا يوجد أي إبلاغ عن الأعطال، أو تتبع للاستخدام، أو حزمة تطوير برمجيات (SDK) خارجية تجمع بيانات عنك أو عن جهازك.';
+      'لا يوجد أي تقرير أعطال أو تتبع للاستخدام أو SDK تابع لجهة خارجية يجمع بيانات عنك أو عن جهازك.';
 
   @override
   String get privacyPointKeystoreTitle => 'تبقى الأسرار داخل Android Keystore';
 
   @override
   String get privacyPointKeystoreBody =>
-      'يتم تشفير كلمات المرور المحفوظة والأنماط والمفاتيح المشتقة المخزَّنة مؤقتًا باستخدام AES-GCM بمفتاح محفوظ في Android Keystore (مدعوم بالأجهزة حيثما كان ذلك متاحًا).';
+      'تُشفَّر كلمات المرور والأنماط المحفوظة والمفاتيح المشتقة المخزنة مؤقتًا بـ AES-GCM باستخدام مفتاح في Android Keystore (مدعوم بالعتاد حيثما أمكن).';
 
   @override
   String get privacyPointPosixTitle => 'تسريع POSIX والوصول إلى وحدة التخزين';
@@ -3864,7 +3860,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyPointMaskModeBody =>
-      'يموّه التطبيق اختياريًا كمدير ملفات محلي يعمل فعليًا، بأيقونة واسم مختلفين. اضغط مطولاً على العنوان لمدة ثانيتين للوصول إلى خزنتك الحقيقية.';
+      'يمكنه اختياريًا تمويه التطبيق على هيئة مدير ملفات محلي يعمل، برمز واسم مختلفين. اضغط مطولًا على العنوان لمدة ثانيتين للوصول إلى خزنتك.';
 
   @override
   String get privacyPointExternalLinksTitle =>
@@ -3903,7 +3899,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thumbnailAutoSizeDescription =>
-      'يتم إنشاء الصور المصغرة للشبكة والفسيفساء بالحجم الفعلي لكل خلية على الشاشة، لذا فإن عدد أعمدة أقل يمنح صورًا مصغرة أكثر وضوحًا. يُستخدم الحجم الموضح أدناه في كل مكان آخر.';
+      'تُنشأ الصور المصغرة في عرضَي الشبكة والمتداخل بحجم كل خلية على الشاشة، لذا تعطي الأعمدة الأقل صورًا أوضح. يُطبَّق الحجم أدناه في كل مكان آخر.';
 
   @override
   String thumbnailQualityAutoSummary(int quality) {
@@ -4076,7 +4072,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get libraryIncompleteNote =>
-      'تعذر قراءة بعض المجلدات، لذا لا تزال الملفات التي ربما تمت إزالتها مدرجة في القائمة.';
+      'تعذّرت قراءة بعض المجلدات، لذا قد تظل الملفات المحذوفة مدرجة.';
 
   @override
   String libraryReadFailuresNote(num count) {
@@ -5236,7 +5232,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storageAnalyzerNoTargetsMessage =>
-      'افتح التخزين المحلي أو حمّل خزنة أولاً، ثم عُد إلى هنا لعرض تفاصيل التخزين.';
+      'افتح التخزين المحلي أو حمّل خزنة أولًا.';
 
   @override
   String storageAnalyzerUsedOfTotal(String used, String total) {
@@ -5392,12 +5388,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String storageAnalyzerDeleteFilesMessage(String size) {
-    return 'سيؤدي هذا إلى حذف العناصر المحددة نهائياً من وحدة التخزين هذه وتوفير $size. لا يمكن التراجع عن ذلك.';
+    return 'يحذف العناصر المحددة نهائيًا ويحرر $size. لا يمكن التراجع.';
   }
 
   @override
   String storageAnalyzerDeleteFoldersMessage(String files, String size) {
-    return 'سيؤدي هذا إلى حذف العناصر المحددة نهائياً ($files ملفاً، بما في ذلك كل ما داخل المجلدات المحددة) وتوفير $size. لا يمكن التراجع عن ذلك.';
+    return 'يحذف العناصر المحددة نهائيًا ($files ملفًا، بما في ذلك محتويات المجلدات) ويحرر $size. لا يمكن التراجع.';
   }
 
   @override
@@ -5685,11 +5681,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get duplicateFinderNoVaultsMessage =>
-      'افتح قفل حاوية خزنة واحدة على الأقل وقم بتحميلها للبحث عن الملفات المكررة.';
+      'حمّل خزنة واحدة على الأقل لفحص الملفات المكررة.';
 
   @override
   String duplicateFinderConfirmDeleteMessage(Object count, Object size) {
-    return 'هل أنت متأكد من رغبتك في حذف $count ملف مكرر ($size) نهائيًا من خزنتك (خزناتك)؟ لا يمكن التراجع عن هذا الإجراء.';
+    return 'حذف $count ملف(ات) مكررة ($size) نهائيًا من خزناتك؟ لا يمكن التراجع.';
   }
 
   @override
@@ -5875,7 +5871,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultSyncIntroSubtitle =>
-      'اختر مجلدين (في خزنة أو على تخزين الجهاز أو لدى موفّر مستندات مثل بطاقة SD أو مساحة سحابية) لمعرفة ما هو مفقود أو مُعدَّل أو أحدث في كل منهما.';
+      'اختر مجلدين (خزنة أو تخزين الجهاز أو موفر مستندات) لمعرفة ما هو مفقود أو معدّل أو أحدث.';
 
   @override
   String get vaultSyncCompareButton => 'مقارنة';
@@ -5888,7 +5884,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultSyncScanFailedMessage =>
-      'تعذّرت قراءة مجلد داخل الخزنة، لذلك أُوقفت المقارنة بدلاً من التخمين. لم يتم تغيير أي شيء. أقفل الخزنة ثم افتحها مجدداً وقارن مرة أخرى.';
+      'تعذّرت قراءة مجلد في الخزنة، لذلك توقفت المقارنة. لم يتغير شيء. اقفل الخزنة وافتحها، ثم قارن مجددًا.';
 
   @override
   String vaultSyncCompareStatsLabel(Object dirs, Object entries) {
@@ -5963,7 +5959,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String vaultSyncConfirmMessage(Object count, Object bytes) {
-    return 'سيؤدي هذا إلى نسخ $count عنصر ($bytes إجمالاً) بين الجانبين. سيتم استبدال الملفات الموجودة التي تحمل نفس الاسم.';
+    return 'سيتم نسخ $count عنصرًا ($bytes) بين الجانبين. تُستبدل الملفات التي لها الاسم نفسه.';
   }
 
   @override
@@ -6019,7 +6015,7 @@ class AppLocalizationsAr extends AppLocalizations {
     Object required,
     Object free,
   ) {
-    return 'لا توجد مساحة كافية في $side — مطلوب $required، والمتاح فقط $free.';
+    return 'لا توجد مساحة كافية على $side: المطلوب $required، المتاح $free.';
   }
 
   @override
@@ -6076,11 +6072,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get automationPasswordStoredHint =>
-      'توجد كلمة مرور محفوظة لطلبات UNLOCK_VAULT غير المراقَبة. احفظ كلمة جديدة لاستبدالها، أو احفظ حقلاً فارغًا لمسحها — يمكن للأتمتة أيضًا توفير كلمة مرور مباشرةً ضمن البث بدلاً من الاعتماد على هذه.';
+      'توجد كلمة مرور محفوظة لـ UNLOCK_VAULT دون إشراف. احفظ كلمة جديدة لاستبدالها، أو احفظ حقلًا فارغًا لمسحها. يمكن للأتمتة أيضًا إرسال كلمة مرور ضمن البث.';
 
   @override
   String get automationPasswordNotStoredHint =>
-      'اختياري. بدون كلمة مرور محفوظة، يجب على الأتمتة توفير واحدة مع كل بث UNLOCK_VAULT.';
+      'اختياري. بدونها، يجب أن ترسل الأتمتة كلمة مرور مع كل بث UNLOCK_VAULT.';
 
   @override
   String get automationNewPasswordFieldLabel => 'كلمة مرور جديدة';
@@ -6099,7 +6095,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get automationTokenDescription =>
-      'مشترك بين جميع الخزنات التي تم تفعيل وصول الأتمتة لها. ترسل الأتمتة هذا الرمز مرة أخرى مع كل بث؛ يتم تجاهل الرمز الخاطئ أو المفقود بصمت دون ظهور خطأ.';
+      'مشترك بين كل الخزنات التي لديها وصول للأتمتة. يُرسَل مع كل بث؛ يُتجاهل الرمز الخاطئ أو المفقود بصمت.';
 
   @override
   String get automationRegenerateTokenButton => 'إعادة توليد الرمز';
@@ -6109,7 +6105,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get automationRegenerateTokenDialogMessage =>
-      'سيتوقف أي ملف تعريف Tasker أو ماكرو MacroDroid يستخدم الرمز الحالي عن العمل بصمت إلى أن تُحدّثه بالرمز الجديد.';
+      'ستتوقف ملفات Tasker الشخصية وماكرو MacroDroid التي تستخدم الرمز الحالي عن العمل بصمت حتى تحدّثها.';
 
   @override
   String get automationRegenerateConfirmLabel => 'إعادة التوليد';
@@ -6140,7 +6136,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get automationConfigIntro =>
-      'اضغط على أي قيمة أدناه لنسخها. في Tasker، استخدم إجراء \"Send Intent\"؛ وفي MacroDroid، استخدم إجراء \"Intent\" مع ضبط Intent Type على Broadcast — وليس Activity أو Service، اللذين يفشلان بخطأ \"unable to find explicit activity class\".';
+      'انقر على قيمة لنسخها. في Tasker استخدم \"Send Intent\"؛ وفي MacroDroid استخدم \"Intent\" مع ضبط Intent Type على Broadcast. يفشل Activity أو Service مع الخطأ \"unable to find explicit activity class\".';
 
   @override
   String get automationConfigPackageLabel => 'اسم الحزمة';
@@ -6676,14 +6672,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get automationKeyfilesPimDescription =>
-      'يُخزَّن إلى جانب كلمة مرور الأتمتة أعلاه ويُستخدم بنفس الطريقة لاستدعاءات UNLOCK_VAULT — لخزنة VeraCrypt/LUKS التي تُفتح عادةً بملف مفتاح و/أو قيمة PIM غير افتراضية بدلاً من كلمة مرور فقط.';
+      'تُخزَّن مع كلمة مرور الأتمتة وتُستخدم بالطريقة نفسها في UNLOCK_VAULT، لخزنات VeraCrypt/LUKS التي تتطلب ملف مفتاح أو PIM غير افتراضي.';
 
   @override
   String get automationSavePimButton => 'حفظ PIM';
 
   @override
   String get automationCameraDescription =>
-      'تتيح للأتمتة تشغيل TAKE_PHOTO / START_RECORDING / STOP_RECORDING / START_AUDIO_RECORDING / STOP_AUDIO_RECORDING لهذه الخزنة. مُعطَّل افتراضيًا حتى مع الوصول الكامل — على عكس استيراد/تصدير الملفات، لا تحتاج الصورة إلى أي مؤشر على الشاشة على الإطلاق، لذا فهذا خيار انضمام منفصل وصريح.';
+      'يسمح للأتمتة بتشغيل TAKE_PHOTO / START_RECORDING / STOP_RECORDING / START_AUDIO_RECORDING / STOP_AUDIO_RECORDING لهذه الخزنة. معطّل افتراضيًا حتى مع الوصول الكامل: فالصورة لا تحتاج إلى أي مؤشر على الشاشة، لذا هذا خيار منفصل.';
 
   @override
   String get automationOverlayPermissionTitle => 'الظهور فوق التطبيقات الأخرى';
@@ -6920,15 +6916,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get headerBackupExportInfoBanner =>
-      'يحمل رأس الحاوية مادة المفتاح الخاصة بها — فقدانه (قطاعات تالفة، كتابة فاشلة) يجعل حتى منطقة البيانات السليمة غير قابلة للاسترداد. تحتفظ خزنة المجلد بنفس الشيء في ملف تكوين صغير عند جذرها. احتفظ بهذه النسخة الاحتياطية في مكان منفصل عن الحاوية نفسها.';
+      'يحتوي رأس الحاوية على مواد المفاتيح. إذا فُقد (قطاعات تالفة، فشل في الكتابة)، تصبح البيانات غير قابلة للاسترداد حتى لو كانت سليمة. تحتفظ خزنات المجلدات بذلك في ملف إعدادات صغير واحد في الجذر. احفظ النسخة الاحتياطية بعيدًا عن الحاوية.';
 
   @override
   String get headerBackupRestoreInfoBanner =>
-      'تؤدي الاستعادة إلى استبدال الرأس الحالي للهدف (أو ملف التكوين) بالنسخة الاحتياطية — يتم التحقق من أن النسخة الاحتياطية أصلية لهذا التنسيق أولاً، ولكن تأكد من اختيار الهدف الصحيح.';
+      'تؤدي الاستعادة إلى استبدال رأس الهدف (أو ملف الإعدادات) بالنسخة الاحتياطية. يتم التحقق من النسخة لهذا التنسيق أولًا، لكن تأكد من اختيار الهدف الصحيح.';
 
   @override
   String headerBackupUnhealthyExportWarning(String diagnosis) {
-    return 'هذه الحاوية لم تعد بحالة سليمة ($diagnosis). نسخها احتياطيًا الآن يعني أن النسخة الاحتياطية ستحمل نفس المشكلة. قم بتشغيل الفحص والإصلاح أولاً إن أمكن — أو انسخها احتياطيًا على أي حال إذا كانت هذه فرصتك الوحيدة لالتقاطها.';
+    return 'هذه الحاوية غير سليمة ($diagnosis)؛ ستحمل النسخة الاحتياطية المشكلة نفسها. شغّل «الفحص والإصلاح» أولًا، أو انسخ احتياطيًا على أي حال إن كانت هذه فرصتك الوحيدة.';
   }
 
   @override
@@ -6939,7 +6935,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get headerBackupSavedBanner =>
-      'تم حفظ النسخة الاحتياطية. احتفظ بها في مكان منفصل عن هذه الحاوية.';
+      'تم حفظ النسخة الاحتياطية. احتفظ بها بعيدًا عن الحاوية.';
 
   @override
   String get headerBackupSaveBackupFile => 'حفظ ملف النسخة الاحتياطية';
@@ -6949,11 +6945,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get headerBackupMismatchFolderVaultError =>
-      'هذه النسخة الاحتياطية مخصصة لخزنة مجلد، لكن الهدف المحدد هو ملف حاوية.';
+      'هذه النسخة الاحتياطية لخزنة مجلد، لكن الهدف ملف حاوية.';
 
   @override
   String get headerBackupMismatchContainerFileError =>
-      'هذه النسخة الاحتياطية مخصصة لملف حاوية، لكن الهدف المحدد هو خزنة مجلد.';
+      'هذه النسخة الاحتياطية لملف حاوية، لكن الهدف خزنة مجلد.';
 
   @override
   String get headerBackupRestoredSuccess => 'تمت استعادة الرأس.';
@@ -7015,7 +7011,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get compositeRememberContainerSubtitle =>
-      'تثبيتها في لوحة التحكم حتى لا تضطر إلى إعادة اختيار هذه الملفات في المرة القادمة. يخزن الملفات المرتبطة معًا مشفرة على هذا الجهاز.';
+      'ثبّتها في لوحة التحكم لتجنب إعادة اختيار هذه الملفات. تُخزَّن الملفات المرتبطة مشفّرة على هذا الجهاز.';
 
   @override
   String get compositeEncryptionAndFilesystemHeader => 'التشفير ونظام الملفات';
@@ -7064,14 +7060,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get compositeSingleCarrierWarningBanner =>
-      'تم اكتشاف حامل مركب. تتطلب الحاوية المركبة جميع ملفات الحامل الخاصة بها لفتح القفل.';
+      'تم اكتشاف حامل مركّب. تلزم جميع ملفات الحامل لفتح القفل.';
 
   @override
   String get compositeCarriersMissingTitle => 'ملفات الحامل المركب مفقودة';
 
   @override
   String get compositeCarriersMissingExplanation =>
-      'تعذر الوصول إلى ملف أو أكثر من ملفات الحامل أو تم نقلها.';
+      'تم نقل ملف حامل واحد أو أكثر أو لا يمكن الوصول إليه.';
 
   @override
   String get compositeRelocateCarriersButton => 'إعادة تحديد موقع ملفات الحامل';
@@ -7088,7 +7084,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hiddenVolumeExplanationBanner =>
-      'توجد الحاوية المخفية داخل المساحة الحرة للحاوية الخارجية. يجب أن تختلف كلمة مرورها وملفات المفاتيح تمامًا عن الحاوية الخارجية.';
+      'توجد الوحدة المخفية في المساحة الفارغة للوحدة الخارجية. يجب أن تختلف كلمة مرورها وملفات مفاتيحها عن تلك الخاصة بالوحدة الخارجية.';
 
   @override
   String get hiddenVolumeCredentialsSectionHeader =>
@@ -7103,7 +7099,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareSheetIntegrationSubtitle =>
-      'السماح للتطبيقات الأخرى بمشاركة الملفات مباشرة إلى الحاوية عبر قائمة المشاركة في Android.';
+      'السماح للتطبيقات الأخرى بمشاركة الملفات إلى الخزنة عبر قائمة المشاركة في Android.';
 
   @override
   String get shareSheetIntegrationUpdateErrorMessage =>
@@ -7114,7 +7110,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoLockOnShareImportSubtitle =>
-      'إعادة قفل الخزينة تلقائيًا إذا تم إلغاء قفلها خصيصًا لاستيراد ملف تمت مشاركته';
+      'إعادة قفل الخزنة التي فُتحت فقط لاستيراد ملف مشارَك';
 
   @override
   String get shareImportExpiredMessage =>
@@ -7207,7 +7203,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get panicTierSessionSubtitle =>
-      'إلغاء تحميل الخزائن، تصفير الذاكرة، ومسح كلمات المرور/بيانات الاعتماد المحفوظة للخزائن';
+      'إلغاء تحميل الخزنات، وتصفير الذاكرة، ومسح كلمات المرور المحفوظة';
 
   @override
   String get panicTierCredentialLabel => 'المستوى 2: مسح بيانات الاعتماد';
@@ -7221,7 +7217,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get panicTierNuclearSubtitle =>
-      'الكتابة بالأصفار وإتلاف جميع ملفات التطبيق على القرص، ثم طلب إلغاء تثبيت النظام';
+      'ملء كل تخزين التطبيق بالأصفار وتمزيقه، ثم طلب إلغاء التثبيت';
 
   @override
   String get panicQuickTileTitle => 'مربّع الإعدادات السريعة';
@@ -7241,7 +7237,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String triggerPanicConfirmMessage(String tier) {
-    return 'سيؤدي هذا إلى تنفيذ $tier فوراً. سيتم مسح الحاويات المفتوحة وبيانات الاعتماد وفقاً لهذا المستوى.';
+    return 'سيُنفَّذ $tier فورًا. ستُمسح الحاويات المفتوحة وبيانات الاعتماد وفق هذا المستوى.';
   }
 
   @override
@@ -7271,7 +7267,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String panicBootTriggerConfirmMessage(Object tier) {
-    return 'في المرة القادمة التي يعمل فيها الجهاز — بما في ذلك إعادة التشغيل العادية أو التحديث التلقائي — سيتم تشغيل $tier تلقائياً قبل فتح التطبيق. يتم هذا لمرة واحدة فقط ثم يتوقف.';
+    return 'عند التشغيل التالي — بما في ذلك إعادة تشغيل عادية أو تحديث تلقائي — سيُنفَّذ $tier تلقائيًا قبل أن تفتح التطبيق. يعمل مرة واحدة ثم يُعطَّل.';
   }
 
   @override
@@ -7298,7 +7294,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get panicKitEnforcePairingSubtitle =>
-      'التحقق من هوية الحزمة وخلاصة شهادة SHA-256 في كل بث تشغيل';
+      'التحقق من هوية الحزمة وبصمة الشهادة SHA-256 عند كل تشغيل';
 
   @override
   String get panicKitPairedAppLabel => 'تطبيق التشغيل المقترن';
@@ -7433,7 +7429,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repairFolderVaultHealthyStructureOnly =>
-      'لم يتم العثور على مشاكل هيكلية. قم بإجراء فحص عميق باستخدام كلمة المرور للتحقق من محتويات الملفات.';
+      'لا توجد مشكلات في البنية. شغّل فحصًا معمّقًا بكلمة المرور للتحقق من محتويات الملفات أيضًا.';
 
   @override
   String repairFolderVaultIssuesCount(num count) {
@@ -7536,21 +7532,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get longFileNameEllipsizeStartDesc =>
-      'يقتطع بداية الأسماء الطويلة مع إبقاء النهاية وامتداد الملف ظاهرين.';
+      'يقتطع بداية الأسماء الطويلة؛ تبقى النهاية والامتداد ظاهرين.';
 
   @override
   String get longFileNameEllipsizeMiddleLabel => 'اختصار من المنتصف';
 
   @override
   String get longFileNameEllipsizeMiddleDesc =>
-      'يقتطع منتصف الأسماء الطويلة مع إبقاء البداية وامتداد الملف ظاهرين.';
+      'يقتطع منتصف الأسماء الطويلة؛ يبقى البدء والامتداد ظاهرين.';
 
   @override
   String get longFileNameEllipsizeEndLabel => 'اختصار من النهاية';
 
   @override
   String get longFileNameEllipsizeEndDesc =>
-      'يقتطع نهاية الأسماء الطويلة مع إبقاء البداية ظاهرة.';
+      'يقتطع نهاية الأسماء الطويلة؛ يبقى البدء ظاهرًا.';
 
   @override
   String get longFileNameMarqueeLabel => 'نص متحرك (تمرير)';
@@ -7564,7 +7560,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showItemActionsMenuDesc =>
-      'عرض زر إجراءات ثلاثي النقاط على الملفات والمجلدات في عروض القائمة';
+      'عرض قائمة بثلاث نقاط على الملفات والمجلدات في عروض القائمة والشبكة والمتداخل';
 
   @override
   String get gridAspectRatioLabel => 'نسبة أبعاد الشبكة';
@@ -7582,30 +7578,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoHideAppBarLabel => 'إخفاء شريط التطبيق تلقائيًا عند التمرير';
 
   @override
-  String get autoHideAppBarDesc =>
-      'إخفاء الشريط العلوي عند التمرير لأسفل لزيادة مساحة العرض';
+  String get autoHideAppBarDesc => 'إخفاء الشريط العلوي عند التمرير لأسفل';
 
   @override
   String get autoHideToolbarLabel => 'إخفاء شريط الأدوات تلقائيًا عند التمرير';
 
   @override
   String get autoHideToolbarDesc =>
-      'إخفاء شريط الأدوات السفلي عند التمرير للأسفل لتكبير مساحة العرض';
+      'إخفاء شريط الأدوات السفلي عند التمرير لأسفل';
 
   @override
   String get autoHideBreadcrumbBarLabel =>
       'إخفاء شريط المسار تلقائيًا عند التمرير';
 
   @override
-  String get autoHideBreadcrumbBarDesc =>
-      'إخفاء شريط التنقل بالمسار عند التمرير للأسفل لتكبير مساحة العرض';
+  String get autoHideBreadcrumbBarDesc => 'إخفاء شريط المسار عند التمرير لأسفل';
 
   @override
   String get useFabForToolbarLabel => 'استخدام زر عائم لشريط الأدوات';
 
   @override
-  String get useFabForToolbarDesc =>
-      'استبدال الشريط السفلي بزر عائم لزيادة مساحة العرض إلى الحد الأقصى';
+  String get useFabForToolbarDesc => 'استبدال الشريط السفلي بزر عائم';
 
   @override
   String get bottomSelectionBarLabel => 'إظهار شريط التحديد في الأسفل';
@@ -7631,12 +7624,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String removeStorageLocationConfirm(String name) {
-    return 'هل تريد إزالة \"$name\" من مواقع التخزين؟ لن يتم حذف الملفات.';
+    return 'هل تريد إزالة \"$name\" من مواقع التخزين؟ لن تُحذف ملفاته.';
   }
 
   @override
   String get storageLocationSelfReferenceError =>
-      'هذا بالفعل تخزين خاص بخزنة هذا التطبيق نفسه، لذا لا يمكن إضافته مرة أخرى كموقع خارجي. افتحه بدلاً من ذلك من قائمة الخزنات لديك.';
+      'هذا هو تخزين خزنات التطبيق نفسه ولا يمكن إضافته كموقع خارجي. افتحه من قائمة الخزنات.';
 
   @override
   String get internalStorageSubtitle => 'وحدة التخزين الداخلية';
@@ -7826,7 +7819,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get swipeToSeekSubtitle =>
-      'اسحب أفقياً عبر الشاشة للتقديم والتأخير. في قوائم التشغيل، يجب استخدام أزرار التنقل بدلاً من السحب بين العناصر';
+      'اسحب أفقيًا للتقديم أو الترجيع. في قوائم التشغيل، استخدم أزرار التنقل لتغيير العناصر.';
 
   @override
   String get swipeToDismissTitle => 'السحب للإغلاق';
@@ -7900,7 +7893,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncSheetIntro =>
-      'يُبقي هذا المجلد ومجلدًا آخر متطابقين تلقائيًا. إذا تغيّر الملف نفسه في الجانبين، يُحتفَظ بالنسختين ما لم تختر خلاف ذلك أدناه.';
+      'تحافظ على تزامن هذا المجلد مع مجلد آخر. إذا تغيّر ملف على الجانبين، يُحتفظ بالنسختين ما لم تختر غير ذلك.';
 
   @override
   String get autoSyncTargetSection => 'المزامنة مع';
@@ -7930,14 +7923,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncDirectionVaultToTargetHint =>
-      'نسخ احتياطي: يتبع المجلد الخزنة. لا تُنسخ التغييرات التي تُجرى في المجلد إلى الخزنة.';
+      'نسخ احتياطي: يتبع المجلد الخزنة. لا تُنسخ التغييرات في المجلد إلى الخزنة.';
 
   @override
   String get autoSyncDirectionTargetToVault => 'من المجلد إلى الخزنة';
 
   @override
   String get autoSyncDirectionTargetToVaultHint =>
-      'استيراد: تتبع الخزنة المجلد. لا تُنسخ التغييرات التي تُجرى في الخزنة إلى المجلد.';
+      'استيراد: تتبع الخزنة المجلد. لا تُنسخ التغييرات في الخزنة إلى المجلد.';
 
   @override
   String get autoSyncConflictSection => 'إذا تغيّر ملف في الجانبين';
@@ -7979,14 +7972,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncLiveSubtitle =>
-      'يتحقق من التغييرات من حين لآخر أثناء فتح الخزنة. لا تُلاحَظ كل التغييرات فورًا.';
+      'تتحقق من التغييرات بشكل دوري أثناء فتح الخزنة. لا تُرصد كل التغييرات فورًا.';
 
   @override
   String get autoSyncDeleteTitle => 'نسخ عمليات الحذف أيضًا';
 
   @override
   String get autoSyncDeleteSubtitle =>
-      'يُحذف الملف المحذوف في جانب من الجانب الآخر أيضًا. تُوقَف عمليات الحذف مؤقتًا إذا بدا مجلد فارغًا على نحو غير متوقع.';
+      'حذف ملف في جانب يحذفه في الجانب الآخر. تتوقف عمليات الحذف مؤقتًا إذا بدا مجلد فارغًا على نحو غير متوقع.';
 
   @override
   String get autoSyncDeleteSourceAfterImportTitle =>
@@ -7994,14 +7987,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncDeleteSourceAfterImportSubtitle =>
-      'لمزامنة المجلد إلى الخزنة فقط. يُحذف الملف المصدر بعد حفظ نسخته في الخزنة والتحقق من تطابق بصمة SHA-256.';
+      'من المجلد إلى الخزنة فقط. يُحذف الملف المصدر بعد تثبيت نسخة الخزنة وتطابق SHA-256 الخاص بها.';
 
   @override
   String get autoSyncIgnoreLabel => 'تخطي الملفات والمجلدات المطابقة لـ';
 
   @override
   String get autoSyncIgnoreHelper =>
-      'نمط واحد في كل سطر: يطابق *.tmp الأسماء في أي مكان؛ ويتخطى node_modules المجلد ومحتوياته أينما وُجد؛ ويتخطى Projects/old هذا المسار من جذر المزامنة وكل ما بداخله.';
+      'نمط واحد في كل سطر: *.tmp يطابق الأسماء في أي مكان؛ node_modules يتخطى ذلك المجلد في أي مكان؛ Projects/old يتخطى ذلك المسار من جذر المزامنة.';
 
   @override
   String get autoSyncNeverSynced => 'لم تتم المزامنة بعد';
@@ -8023,7 +8016,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncReportDeletionsPaused =>
-      'أُوقفت عمليات الحذف مؤقتًا لأن مجلدًا بدا فارغًا على نحو غير متوقع أو لأن عددًا كبيرًا من الملفات كان سيُحذف.';
+      'أُوقف الحذف مؤقتًا: بدا مجلد فارغًا على نحو غير متوقع أو كان سيُحذف عدد كبير جدًا من الملفات.';
 
   @override
   String get autoSyncReportIncomplete =>
@@ -8070,7 +8063,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncProblemTargetIsVault =>
-      'يحتوي هذا المجلد على البيانات المشفّرة لخزنة. افتح قفل الخزنة واخترها من قائمة الخزائن بدلًا من ذلك.';
+      'يحتوي هذا المجلد على البيانات المشفّرة لخزنة. افتح قفل تلك الخزنة واخترها من قائمة الخزنات.';
 
   @override
   String get autoSyncReadOnlyNotice =>
@@ -9258,7 +9251,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncLocalRootDeleteWarningMessage =>
-      'ستفحص هذه المزامنة أحادية الاتجاه جذر التخزين المحلي بالكامل. عند تفعيل حذف الملفات المصدرية بعد الاستيراد، يمكن حذف الملفات المنسوخة إلى الخزنة بعد التحقق من تطابق SHA-256. تابع فقط إذا كنت تقصد حذف هذه الملفات الأصلية من جهازك.';
+      'تفحص هذه المزامنة أحادية الاتجاه جذر التخزين المحلي بالكامل. عند تفعيل «حذف الملفات المصدرية بعد الاستيراد»، تُزال من جهازك الملفات المنسوخة إلى الخزنة والمتحقق منها عبر SHA-256. تابع فقط إذا كنت تريد حذف تلك الأصول.';
 
   @override
   String get autoSyncLocalRootDeleteWarningConfirm => 'أفهم';
@@ -9268,7 +9261,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncScheduledSubtitle =>
-      'يعمل في الخلفية عند إغلاق التطبيق. قد يؤخر Android التشغيل أو يوقف المهام الطويلة. تُقفل الخزنة مجددًا بعد انتهاء المزامنة.';
+      'يعمل في الخلفية عند إغلاق التطبيق. قد يؤخره Android أو يوقف التشغيل الطويل. تُقفل الخزنة مجددًا عند الانتهاء.';
 
   @override
   String get autoSyncScheduledSetupRequired =>
@@ -9282,7 +9275,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncScheduleWarningMessage =>
-      'سيفتح التطبيق هذه الخزنة في الخلفية مرة يوميًا ويقفلها بعد المزامنة. قد يؤخر Android التشغيل. عند تفعيل الحذف بعد الاستيراد، لن يُحذف الملف المصدر إلا بعد حفظ نسخته في الخزنة والتحقق من تطابق الحجم وبصمة SHA-256.';
+      'يفتح التطبيق قفل هذه الخزنة في الخلفية مرة يوميًا ويقفلها بعد المزامنة. قد يؤخر Android عمليات التشغيل. عند تفعيل الحذف بعد الاستيراد، لا يُحذف الملف المصدر إلا بعد تثبيت نسخة الخزنة وتطابق حجمها وSHA-256.';
 
   @override
   String get autoSyncScheduleEnable => 'تفعيل الجدولة';
@@ -9311,7 +9304,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoSyncExactAlarmAccessMessage =>
-      'يتطلب Android إذن «المنبّهات والتذكيرات» لكي يبدأ Vault Explorer المزامنة اليومية في الوقت الذي تختاره والتطبيق مغلق. اسمح بذلك في الشاشة التالية، ثم عُد إلى هنا وفعّل المزامنة المجدولة مرة أخرى.';
+      'يتطلب Android الوصول إلى «المنبهات والتذكيرات» لبدء مزامنة يومية أثناء إغلاق التطبيق. اسمح به في الشاشة التالية، ثم عُد إلى هنا وفعّل المزامنة المجدولة مرة أخرى.';
 
   @override
   String get autoSyncExactAlarmAccessOpen => 'فتح الإعدادات';
@@ -10643,7 +10636,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get textEditorAutoHideAppBarDescription =>
-      'إخفاء الشريط العلوي أثناء التحرير لزيادة المساحة الرأسية';
+      'إخفاء الشريط العلوي أثناء التحرير لتوفير مساحة أكبر';
 
   @override
   String get textEditorCopyToMenuItem => 'نسخ إلى...';

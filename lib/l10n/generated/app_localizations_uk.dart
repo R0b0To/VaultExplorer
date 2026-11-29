@@ -13,7 +13,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get usbAttachPromptSubtitle =>
-      'Якщо ввімкнено, Android пропонує VaultExplorer після підключення USB-накопичувача. Вимкніть, щоб прибрати цей запит; накопичувачі й надалі можна відкривати через «Підключити USB-накопичувач».';
+      'Показувати запит Android під час підключення USB-диска. «Змонтувати USB-диск» працює і за вимкненого параметра.';
 
   @override
   String get usbAttachPromptUpdateErrorMessage =>
@@ -821,21 +821,21 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get keepVaultsRunningInBackgroundSubtitle =>
-      'Показувати сповіщення та залишати сховища відкритими після виходу з програми. Ключі сховищ залишаються в пам\'яті до блокування.';
+      'Тримати відкриті сховища доступними у фоні зі сповіщенням. Ключі залишаються в пам\'яті до блокування.';
 
   @override
   String get lightModeTitle => 'Полегшений режим (звільняти пам\'ять у фоні)';
 
   @override
   String get lightModeSubtitle =>
-      'Звільняє пам\'ять, закриваючи інтерфейс програми після того, як вона пробула у фоні вибраний час. Розблоковані сховища залишаються доступними для інших програм. Повторне відкриття займає мить, а незбережені зміни буде втрачено. Працює лише поки сховища тримаються відкритими у фоні або надані іншим програмам, і не працює, якщо сховище залежить від автоблокування під час блокування екрана або триває операція.';
+      'Закриває інтерфейс застосунку після вибраного часу у фоні, щоб звільнити пам\'ять. Розблоковані сховища залишаються доступними для інших застосунків. Незбережені зміни втрачаються. Працює лише поки сховища тримаються відкритими або надані іншим застосункам, і не працює з автоблокуванням під час блокування екрана чи під час операції.';
 
   @override
   String get lightModeDelayLabel => 'Закривати інтерфейс через';
 
   @override
   String get notificationPermissionDeniedMessage =>
-      'Дозвіл на сповіщення відхилено. Сховища все одно залишатимуться відкритими, але постійне сповіщення не відображатиметься.';
+      'Дозвіл на сповіщення відхилено. Сховища залишаться відкритими, але без сповіщення.';
 
   @override
   String get discreteModeTitle => 'Режим маскування';
@@ -856,11 +856,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get enableDiscreteModeMessage =>
-      'Іконка та назва програми зміняться на \"Archive Explorer\". Вона працюватиме як звичайний переглядач архівів.\n\nДля доступу до ваших сховищ відкрийте Archive Explorer і затисніть заголовок на 3 секунди.';
+      'Значок і назва застосунку зміняться на \"Archive Explorer\" — переглядач і розпакувальник zip.\n\nЩоб відкрити сховище, утримуйте заголовок 2 секунди.';
 
   @override
   String get disableDiscreteModeMessage =>
-      'Іконка та назва програми зміняться назад на \"Vault Explorer\".';
+      'Значок і назва повернуться до \"Vault Explorer\".';
 
   @override
   String get enable => 'Увімкнути';
@@ -870,11 +870,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get discreteModeEnabledSnack =>
-      'Режим маскування увімкнено. Програма закриється — відкрийте її з нової іконки.';
+      'Режим маскування увімкнено. Застосунок закриється — відкрийте його знову через новий значок.';
 
   @override
   String get discreteModeDisabledSnack =>
-      'Режим маскування вимкнено. Програма закриється — відкрийте її з нової іконки.';
+      'Режим маскування вимкнено. Застосунок закриється — відкрийте його знову через новий значок.';
 
   @override
   String get failedToChangeDiscreteMode =>
@@ -949,7 +949,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get showStorageLocationsSubtitle =>
-      'Показує локальне сховище й додані розташування. Щоб відкрити локальне сховище, потрібен доступ до всіх файлів.';
+      'Показує локальне сховище та додані місця. Для локального сховища потрібен доступ до всіх файлів.';
 
   @override
   String get localStorageCardTitle => 'Локальне сховище';
@@ -959,14 +959,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get enableFastStorageAccessMessage =>
-      'Надання дозволу \"Доступ до всіх файлів\" дозволяє Vault Explorer виконувати прямі POSIX операції, прискорюючи роботу до 1000 разів.';
+      '«Доступ до всіх файлів» вмикає прямі файлові операції та пришвидшує папкові сховища.';
 
   @override
   String get disableStorageAccessTitle => 'Вимкнути доступ до сховища';
 
   @override
   String get disableStorageAccessMessage =>
-      'Вимкніть дозвіл \"Доступ до всіх файлів\" у системних налаштуваннях Android. Відкрити налаштування зараз?';
+      'Android вимагає вимкнути «Доступ до всіх файлів» у системних налаштуваннях. Відкрити налаштування?';
 
   @override
   String get enableStoragePermissionLegacyTitle =>
@@ -974,11 +974,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get enableStoragePermissionLegacyMessage =>
-      'Vault Explorer потрібен доступ до пам\'яті для виконання прямих файлових операцій, що значно прискорює роботу захищених папок. Зараз Android запитає підтвердження.';
+      'Дозвіл на сховище вмикає прямі файлові операції та пришвидшує папкові сховища. Android попросить підтвердження.';
 
   @override
   String get disableStoragePermissionLegacyMessage =>
-      'Вимкнути доступ до пам\'яті в Android можна лише в системних налаштуваннях. Відкрити налаштування зараз?';
+      'Android вимагає вимкнути дозвіл на сховище в системних налаштуваннях. Відкрити налаштування?';
 
   @override
   String get openSettings => 'Відкрити налаштування';
@@ -1008,8 +1008,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fileAssociationsHeader => 'Асоціації файлів';
 
   @override
-  String get noFileAssociationsYet =>
-      'Немає збережених асоціацій файлів. Програма запитуватиме, чим відкривати файли.';
+  String get noFileAssociationsYet => 'Збережених прив\'язок файлів немає.';
 
   @override
   String get defaultActionsHeader =>
@@ -1026,7 +1025,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get exportSettingsSubtitle =>
-      'Зберегти у файл налаштування програми, менеджера файлів, медіаплеєра та текстового редактора. Власні теми — за бажанням.';
+      'Зберегти налаштування застосунку, менеджера файлів, медіаплеєра й текстового редактора у файл. Теми — за бажанням.';
 
   @override
   String get importSettingsTitle => 'Імпорт налаштувань';
@@ -1040,7 +1039,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get importSettingsConfirmMessage =>
-      'Це замінить ваші поточні налаштування програми. Ваші теми оформлення та розташування інтерфейсу не зміняться. Дію не можна скасувати.';
+      'Замінює налаштування застосунку. Теми та розташування елементів не змінюються. Це неможливо скасувати.';
 
   @override
   String get exportSettingsOnlyTitle => 'Лише налаштування';
@@ -1058,11 +1057,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get importSettingsConfirmFullMessage =>
-      'Це замінить ваші поточні налаштування програми, менеджера файлів, медіаплеєра та текстового редактора, зокрема їхнє розташування. Ваші теми не зміняться. Дію не можна скасувати.';
+      'Замінює налаштування застосунку, менеджера файлів, медіаплеєра й текстового редактора, зокрема розташування елементів. Теми не змінюються. Це неможливо скасувати.';
 
   @override
   String get importSettingsConfirmFullSkinsMessage =>
-      'Це замінить ваші поточні налаштування програми, менеджера файлів, медіаплеєра та текстового редактора, зокрема їхнє розташування, і додасть теми з цього файлу. Тему, яка у вас уже є, буде замінено версією з файлу. Дію не можна скасувати.';
+      'Замінює налаштування застосунку, менеджера файлів, медіаплеєра й текстового редактора, зокрема розташування елементів, і додає теми з цього файлу. Наявні теми замінюються. Це неможливо скасувати.';
 
   @override
   String get exportSettingsSuccessMessage => 'Налаштування експортовано';
@@ -1171,7 +1170,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get biometricsChangedFallbackMessage =>
-      'Біометричні дані пристрою змінилися, тому біометричне розблокування вимкнено. Використайте пароль.';
+      'Біометричні дані пристрою змінилися, тож біометричне розблокування вимкнено. Використайте пароль.';
 
   @override
   String get unlockVaultExplorerReason => 'Розблокувати VaultExplorer';
@@ -1281,7 +1280,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get initSecureCredsPinMessage =>
-      'Ініціалізація захищених даних. Розблокуйте вручну для авторизації доступу за PIN-кодом.';
+      'Налаштування захищених облікових даних. Розблокуйте вручну один раз, щоб дозволити доступ за PIN-кодом.';
 
   @override
   String get setPinButton => 'Встановити PIN-код';
@@ -1311,7 +1310,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get noVaultFolderFormatDetected =>
-      'У вибраній папці не знайдено masterkey.cryptomator, gocryptfs.conf або cryfs.config.';
+      'У цій папці немає masterkey.cryptomator, gocryptfs.conf чи cryfs.config.';
 
   @override
   String get savedContainerSettingsNotFound =>
@@ -1343,7 +1342,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get loadingContainerFromStorage =>
-      'Завантаження контейнера зі сховища… Великі контейнери або файли в хмарі можуть завантажуватися довше.';
+      'Завантаження контейнера… Великі контейнери або контейнери в хмарі можуть завантажуватися довго.';
 
   @override
   String luksKeyslotProgress(int attempted, int total) {
@@ -1397,7 +1396,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get containerMissingExplanation =>
-      'Файл контейнера міг бути переміщений, видалений, або носій наразі відключено.';
+      'Контейнер переміщено чи видалено, або його сховище відключено.';
 
   @override
   String get retryButtonLabel => 'Повторити';
@@ -1475,11 +1474,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get initSecureCredsBiometricMessage =>
-      'Ініціалізація захищених даних. Розблокуйте вручну для надання біометричного доступу.';
+      'Налаштування захищених облікових даних. Розблокуйте вручну один раз, щоб дозволити біометричний доступ.';
 
   @override
   String get initSecureCredsPatternMessage =>
-      'Ініціалізація захищених даних. Розблокуйте вручну для налаштування графічного ключа.';
+      'Налаштування захищених облікових даних. Розблокуйте вручну один раз, щоб дозволити доступ за графічним ключем.';
 
   @override
   String get mountExistingContainerTitle => 'Змонтувати наявний контейнер';
@@ -1590,7 +1589,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get readOnlyThumbnailWarning =>
-      'Монтування лише для читання — мініатюри не зберігатимуться всередині сховища в цій сесії.';
+      'Монтування лише для читання — мініатюри показуються, але в цьому сеансі не зберігаються в контейнері.';
 
   @override
   String failedLoadingFolder(String type) {
@@ -1607,7 +1606,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get archivePasswordPromptMessage =>
-      'Цей архів захищено паролем. Введіть пароль для перегляду його вмісту.';
+      'Архів захищено паролем. Введіть пароль, щоб переглянути його.';
 
   @override
   String get failedToReadFileFromArchive =>
@@ -1698,7 +1697,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get mediaScanLimitReached =>
-      'Сканування зупинено після перевірки великої кількості папок. Медіафайлів не знайдено.';
+      'Сканування зупинено після багатьох папок. Медіа не знайдено.';
 
   @override
   String get noAppFoundForFileType =>
@@ -1714,11 +1713,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get readOnlyCantMove =>
-      'Контейнер змонтовано лише для читання — переміщення неможливе.';
+      'Контейнер лише для читання — елементи не можна перемістити.';
 
   @override
   String get readOnlyCantPaste =>
-      'Контейнер змонтовано лише для читання — вставка неможлива.';
+      'Контейнер лише для читання — елементи не можна вставити.';
 
   @override
   String get clipboardSourceInvalid => 'Джерело буфера обміну недійсне';
@@ -1729,11 +1728,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get crossContainerPasteRequiresBothMounted =>
-      'Вставка між сховищами вимагає, щоб обидва контейнери були відкриті.';
+      'Обидва контейнери мають залишатися змонтованими, щоб вставляти між ними.';
 
   @override
   String get readOnlyCantDelete =>
-      'Контейнер змонтовано лише для читання — видалення неможливе.';
+      'Контейнер лише для читання — елементи не можна видалити.';
 
   @override
   String deletedCount(num count) {
@@ -1770,11 +1769,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get deleteOriginalFolderMessage =>
-      'Видалити оригінальну папку з пам\'яті пристрою після імпорту?';
+      'Імпортовано. Видалити оригінальну папку з пристрою?';
 
   @override
   String get deleteOriginalFilesMessage =>
-      'Видалити оригінальні файли з пам\'яті пристрою після імпорту?';
+      'Імпортовано. Видалити оригінальні файли з пристрою?';
 
   @override
   String get keepOriginal => 'Залишити оригінал';
@@ -1881,7 +1880,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultCreationFailedEmptyFolder =>
-      'Помилка створення сховища — переконайтеся, що вибрана папка порожня.';
+      'Не вдалося створити сховище — папка має бути порожньою.';
 
   @override
   String get unknownErrorOccurred => 'Виникла невідома помилка';
@@ -1914,7 +1913,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String insufficientSpaceForContainer(String needed, String available) {
-    return 'Недостатньо вільного місця у місці призначення. Потрібно $needed, доступно лише $available.';
+    return 'Недостатньо вільного місця. Потрібно $needed, доступно $available.';
   }
 
   @override
@@ -2009,7 +2008,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get folderVaultLimitationsNote =>
-      'Сховища папок не підтримують ключові файли, PIM, приховані томи та вибір алгоритмів шифрування VeraCrypt/LUKS.';
+      'Папкові сховища не підтримують ключові файли, PIM, приховані томи та шифри VeraCrypt/LUKS.';
 
   @override
   String get createVaultButton => 'Створити сховище';
@@ -2051,7 +2050,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get eraseDeviceMessage =>
-      'Це безповоротно видалить усі дані на цьому USB-накопичувачі та створить новий зашифрований контейнер. Дію не можна скасувати.';
+      'Назавжди стирає все на цьому USB-диску й замінює його новим зашифрованим контейнером. Це неможливо скасувати.';
 
   @override
   String get eraseAndCreateButton => 'Стерти та створити';
@@ -2069,7 +2068,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get formattingErasesEverythingWarning =>
-      'Форматування повністю видалить усі дані на вибраному диску.';
+      'Форматування стирає все на диску.';
 
   @override
   String get selectUsbDriveLabel => 'Виберіть USB-диск';
@@ -2102,7 +2101,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get quickFormatDescription =>
-      'Пропускає заповнення нулями. Швидше, але не видаляє старі дані безповоротно.';
+      'Пропускає заповнення нулями. Швидше, але старі дані не стираються безпечно.';
 
   @override
   String get eraseAndCreateContainerButton => 'Стерти та створити контейнер';
@@ -2141,22 +2140,22 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get useBackupHeaderToggleSubtitle =>
-      'Відкрити з резервною копією заголовка, збереженою в кінці тому. Використовуйте, якщо основний заголовок пошкоджено.';
+      'Використати резервний заголовок у кінці тому, якщо основний пошкоджено.';
 
   @override
   String get keepCurrentOption => 'Зберегти поточний';
 
   @override
   String get toolExpandVolumeSubtitle =>
-      'Збільшити стандартний том, як у десктопній утиліті розширення томів';
+      'Збільшити стандартний том, як Volume Expander на комп\'ютері';
 
   @override
   String get luksToolsExpandNote =>
-      'Спочатку створіть резервну копію контейнера. Підтримуються LUKS1 та LUKS2. Файлові системи NTFS та ext2/3/4 можна розширювати безпосередньо (FAT та exFAT не підтримуються). Додане місце можна ініціалізувати зашифрованими нулями. Файл ключа замінює пароль, якщо використовується.';
+      'Спершу створіть резервну копію контейнера. Підтримуються LUKS1 і LUKS2. NTFS та ext2/3/4 можна розширити на місці, FAT і exFAT — ні. Додане місце можна заповнити зашифрованими нулями. Ключовий файл замінює пароль.';
 
   @override
   String get bitlockerToolsExpandNote =>
-      'Спершу створіть резервну копію контейнера. Ця дія переписує метадані BitLocker, щоб зашифрований том охоплював додане місце, тож перевірте результат на копії, перш ніж покладатися на нього. Працює з повністю зашифрованими томами BitLocker із Windows 7 або новішої — як необроблений файл тому, так і всередині фіксованого чи динамічного VHD або VHDX. Для образу диска введіть новий загальний розмір диска: віртуальний диск і його останній розділ (MBR або GPT) також збільшуються, тому розділ BitLocker має бути останнім. BitLocker To Go і томи із шифруванням під час запису (лише використаний простір) не підтримуються. NTFS можна розширити на місці (FAT і exFAT — ні). Додане місце за бажанням можна заповнити зашифрованими нулями. Розблокуйте паролем або 48-значним ключем відновлення.';
+      'Спершу створіть резервну копію контейнера. Це переписує метадані BitLocker, щоб охопити додане місце; спершу перевірте на копії. Працює з повністю зашифрованими томами BitLocker (Windows 7 і новіші) як необроблений файл або всередині фіксованого чи динамічного VHD/VHDX. Для образів дисків введіть новий загальний розмір; віртуальний диск і його останній розділ (MBR або GPT) теж збільшуються, тож розділ BitLocker має бути останнім. BitLocker To Go і шифрування лише використаного місця не підтримуються. NTFS можна розширити на місці, FAT і exFAT — ні. Додане місце можна заповнити зашифрованими нулями. Розблокуйте паролем або 48-цифровим ключем відновлення.';
 
   @override
   String get bitlockerToolsPasswordLabel => 'Пароль або ключ відновлення';
@@ -2182,14 +2181,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vcToolsInitFreeSpaceHint =>
-      'Заповнює доданий простір даними, зашифрованими ключем тому, щоб його не можна було відрізнити від решти. Вимкніть для швидкого розширення.';
+      'Заповнює додане місце зашифрованими даними, щоб його не можна було відрізнити від решти. Вимкніть для швидкого розширення.';
 
   @override
   String get vcToolsExpandAction => 'Розширити том';
 
   @override
   String get vcToolsExpandNote =>
-      'Спочатку збільшується контейнер. Потім файлову систему всередині розширюють на додатковий простір, якщо це можливо без повторного форматування (NTFS, ext2/3/4). FAT і exFAT не можна розширити на місці; їхній додатковий простір залишається нерозподіленим. Спершу створіть резервну копію тому.';
+      'Спершу збільшується контейнер, потім файлова система займає нове місце, якщо це можливо (NTFS, ext2/3/4). FAT і exFAT не можна розширити на місці; нове місце залишається нерозподіленим. Спершу створіть резервну копію.';
 
   @override
   String get vcToolsExpandDone => 'Том розширено';
@@ -2199,7 +2198,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vcToolsGrowFsToggleHint =>
-      'Дає томам NTFS і ext2/3/4 змогу одразу використовувати додатковий простір без повторного форматування.';
+      'Дозволяє томам NTFS та ext2/3/4 одразу використовувати нове місце без переформатування.';
 
   @override
   String get vcToolsGrowFsOnlyAction => 'Лише розширити файлову систему';
@@ -2213,19 +2212,19 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vcToolsFsUnsupported =>
-      'Цю файлову систему не можна розширити на місці (FAT і exFAT не можна). Додатковий простір залишиться нерозподіленим, доки том не буде відформатовано повторно; спершу збережіть його файли.';
+      'Цю файлову систему не можна розширити на місці (FAT, exFAT). Нове місце залишається нерозподіленим до переформатування; спершу створіть резервну копію файлів.';
 
   @override
   String get vcToolsFsBusy =>
-      'У томі все ще відкриті файли. Закрийте їх, заблокуйте том і повторіть спробу «Лише збільшити файлову систему».';
+      'Деякі файли ще відкриті. Закрийте їх, заблокуйте том і повторіть «Лише розширити файлову систему».';
 
   @override
   String get vcToolsFsNeedsCheck =>
-      'Файлову систему позначено як таку, що потребує перевірки. Запустіть «Перевірити й виправити» для тому, а потім скористайтеся «Лише розширити файлову систему».';
+      'Файлову систему потрібно перевірити. Запустіть «Перевірка та відновлення», потім скористайтеся «Лише розширити файлову систему».';
 
   @override
   String get vcToolsFsFailed =>
-      'Не вдалося розширити файлову систему. Сам том збільшено; запустіть «Перевірити й виправити» перед використанням.';
+      'Не вдалося розширити файлову систему. Сам том розширено; перед використанням запустіть «Перевірка та відновлення».';
 
   @override
   String get vcToolsAnalyzeAction => 'Перевірити вільне місце';
@@ -2235,7 +2234,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vcToolsNoRoom =>
-      'Немає місця для прихованого тому: кінець зовнішнього тому використовується.';
+      'Немає місця для прихованого тому: кінець зовнішнього тому зайнятий.';
 
   @override
   String get vcToolsHiddenSizeLabel => 'Розмір прихованого тому (МіБ)';
@@ -2260,7 +2259,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vcToolsHiddenNote =>
-      'Прихований том займає вільне місце в кінці зовнішнього тому. Надалі монтуйте зовнішній том із захистом прихованого тому щоразу, коли записуєте на нього, інакше прихований том може бути перезаписано.';
+      'Прихований том використовує вільне місце наприкінці зовнішнього тому. Під час запису у зовнішній том завжди монтуйте його із захистом прихованого тому, інакше прихований том може бути перезаписано.';
 
   @override
   String get vcToolsPasswordsDiffer => 'Паролі не збігаються.';
@@ -2426,21 +2425,21 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get thumbnailCacheAppCacheDesc =>
-      'Зберігається в кеші програми. Швидко; очищається системою при нестачі пам\'яті.';
+      'Зашифровано в кеші застосунку. Швидко; автоматично очищається, коли бракує місця.';
 
   @override
   String get thumbnailCacheInContainerLabel => 'Всередині контейнера';
 
   @override
   String get thumbnailCacheInContainerDesc =>
-      'Зберігається всередині контейнера. Захищено шифруванням, але запис повільніший.';
+      'Зберігаються всередині зашифрованого контейнера. Захищено, але запис повільніший.';
 
   @override
   String get thumbnailCacheHiddenFolderLabel => 'Прихована папка';
 
   @override
   String get thumbnailCacheHiddenFolderDesc =>
-      'Зберігається у прихованій папці .thumbcache у кореневому каталозі. На відміну від кешу програми, вона не очищається автоматично.';
+      'Зберігаються у прихованій папці .thumbcache в корені. Автоматично не очищається.';
 
   @override
   String get thumbnailCacheDisabledLabel => 'Вимкнено';
@@ -2469,11 +2468,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get cryfsStorageAccessWarning =>
-      'Сховища CryFS використовують тисячі блокових файлів. Без прямого доступу швидкість буде значно нижчою.';
+      'CryFS використовує тисячі невеликих блокових файлів. Без прямого доступу до сховища він значно повільніший.';
 
   @override
   String get folderVaultStorageAccessWarning =>
-      'Прямий доступ до сховища вимкнено. Читання файлів у папкових сховищах може бути повільнішим.';
+      'Прямий доступ до сховища вимкнено. Папкові сховища можуть працювати повільніше.';
 
   @override
   String get requestingPermission => 'Запит дозволу…';
@@ -2627,7 +2626,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get unsavedChangesMessage =>
-      'Ви маєте незбережені зміни. Бажаєте зберегти їх перед закриттям?';
+      'Є незбережені зміни. Зберегти перед закриттям?';
 
   @override
   String get discardButton => 'Відкинути';
@@ -2701,7 +2700,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get enableJavaScriptDialogMessage =>
-      'Сторінка зможе виконувати локальні скрипти. Вона все одно не матиме доступу до інтернету — жодні дані не можуть бути передані назовні.';
+      'Сторінка зможе виконувати власні локальні скрипти. Доступу до мережі вона, як і раніше, не матиме.';
 
   @override
   String get disableJavaScriptMenu => 'Вимкнути JavaScript';
@@ -2847,7 +2846,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get clearThumbnailCacheDialogMessage =>
-      'Це видалить кешовані мініатюри для цього сховища. Вони створяться повторно під час перегляду медіа.';
+      'Видаляє кешовані мініатюри цього сховища. Вони створюються знову під час перегляду медіа.';
 
   @override
   String get clearCacheButton => 'Очистити кеш';
@@ -2889,7 +2888,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get authenticateOriginalCredentialsMessage =>
-      'Підтвердьте початкові облікові дані контейнера для зміни параметрів безпеки.';
+      'Щоб змінити налаштування безпеки, автентифікуйтеся за допомогою початкових облікових даних.';
 
   @override
   String get unlockCredentialsLabel => 'Спосіб розблокування';
@@ -2952,7 +2951,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get bitlockerCredentialsChangeNotSupportedMessage =>
-      'Зміна пароля BitLocker не підтримується у програмі. Використовуйте засоби Windows.';
+      'Облікові дані BitLocker тут змінити не можна. Скористайтеся «Керування BitLocker» у Windows.';
 
   @override
   String get systemIntegrationSectionHeader => 'Система та інтеграція';
@@ -3087,7 +3086,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultInfoBitlockerNote =>
-      'Ця програма не зчитує метадані заголовка BitLocker, тому деталі шифрування та версії тут недоступні.';
+      'Метадані заголовка BitLocker не аналізуються, тому відомості про шифр і версію недоступні.';
 
   @override
   String get patternSetupRequiredAboveBeforeSaving =>
@@ -3095,7 +3094,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get passwordOrCacheDerivedKeyRequiredMessage =>
-      'Для цього методу потрібен пароль або кешований ключ із ключовими файлами.';
+      'Цей спосіб розблокування потребує пароля або «Кешувати похідний ключ» разом із ключовими файлами.';
 
   @override
   String get saveConfigurationButton => 'Зберегти конфігурацію';
@@ -3171,7 +3170,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dashboardEmptyStateMessage =>
-      'Змонтуйте контейнер VeraCrypt, підключіть USB-диск або створіть нове зашифроване сховище.';
+      'Змонтуйте контейнер VeraCrypt, підключіть USB-диск або створіть нове сховище.';
 
   @override
   String get sortFieldName => 'Назва';
@@ -3302,7 +3301,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get folderExposedAsStorageExplanation =>
-      'Ця папка відкрита як окреме сховище, тому інші програми можуть відкривати її файли напряму.';
+      'Цю папку відкрито як місце зберігання, тож інші застосунки можуть переглядати її файли.';
 
   @override
   String conflictItemsAlreadyExistTitle(num count) {
@@ -3319,7 +3318,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get conflictResolutionSubtitle =>
-      'Виберіть дію для кожного елемента або застосуйте одну дію до всіх.';
+      'Виберіть дію для кожного елемента або застосуйте одну до всіх.';
 
   @override
   String get skipAllChipLabel => 'Пропустити всі';
@@ -3418,7 +3417,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get imagePreviewOutOfMemoryMessage =>
-      'Недостатньо вільної пам\'яті для попереднього перегляду цього зображення. Закрийте інші програми та спробуйте знову.';
+      'Недостатньо пам\'яті для перегляду цього зображення. Закрийте інші застосунки й повторіть спробу.';
 
   @override
   String get invalidOrCorruptedImageMessage =>
@@ -3460,7 +3459,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get showMediaThumbnailsDesc =>
-      'Відображати попередній перегляд зображень та відео у списку';
+      'Показувати мініатюри зображень і відео в режимі списку';
 
   @override
   String get showFileNamesLabel => 'Показувати назви файлів';
@@ -3487,7 +3486,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoStartPlaylistModeDesc =>
-      'Автоматично відкривати список під час перегляду медіа';
+      'Починати в режимі плейлиста під час відкриття медіафайлу';
 
   @override
   String get showPlaylistCarouselLabel => 'Показувати карусель списку';
@@ -3614,7 +3613,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get cameraPermissionsRequiredMessage =>
-      'Для використання камери потрібні дозволи на камеру та мікрофон.';
+      'Потрібні дозволи на камеру та мікрофон.';
 
   @override
   String cameraErrorMessage(String error) {
@@ -3645,7 +3644,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get cameraNotEnoughVaultSpaceMessage =>
-      'У сховищі недостатньо вільного місця. Звільніть місце й повторіть спробу.';
+      'Недостатньо місця у сховищі. Звільніть місце й повторіть спробу.';
 
   @override
   String cameraCouldNotSaveRecordingWithReasonMessage(String error) {
@@ -3809,21 +3808,21 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get privacyPointNoDiskLeaksBody =>
-      'Дешифрування та повторне шифрування відбуваються в оперативній пам\'яті. Кілька операцій, яким потрібен тимчасовий файл, наприклад запис відео чи експорт, зберігають його у приватному сховищі програми та перезаписують нулями після завершення.';
+      'Розшифрування й повторне шифрування відбуваються в пам\'яті. Кілька операцій, яким потрібен тимчасовий файл (наприклад, запис відео чи експорт), зберігають його в приватному сховищі застосунку й після завершення затирають нулями.';
 
   @override
   String get privacyPointNoAnalyticsTitle => 'Без аналітики та телеметрії';
 
   @override
   String get privacyPointNoAnalyticsBody =>
-      'У програмі повністю відсутні збір помилок, трекери активності чи сторонні SDK, що збирають інформацію про вас чи ваш пристрій.';
+      'Жодні звіти про збої, відстеження використання чи сторонні SDK не збирають дані про вас або ваш пристрій.';
 
   @override
   String get privacyPointKeystoreTitle => 'Секрети захищені в Android Keystore';
 
   @override
   String get privacyPointKeystoreBody =>
-      'Збережені паролі, графічні ключі та кешовані похідні ключі шифруються за допомогою AES-GCM із ключем, що зберігається в Android Keystore (апаратно захищеному, де це підтримується).';
+      'Запам\'ятовані паролі, графічні ключі та кешовані похідні ключі шифруються AES-GCM за допомогою ключа в Android Keystore (апаратного, якщо підтримується).';
 
   @override
   String get privacyPointPosixTitle => 'Прискорення POSIX та прямий доступ';
@@ -3845,7 +3844,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get privacyPointMaskModeBody =>
-      'За бажанням маскує програму під повноцінний локальний файловий менеджер із іншою назвою та значком. Затисніть заголовок на 2 секунди, щоб відкрити справжнє сховище.';
+      'За бажанням маскує застосунок під робочий локальний файловий менеджер з іншими значком і назвою. Утримуйте заголовок 2 секунди, щоб потрапити до сховища.';
 
   @override
   String get privacyPointExternalLinksTitle =>
@@ -3884,7 +3883,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get thumbnailAutoSizeDescription =>
-      'Мініатюри для сітки та мозаїки створюються за екранним розміром кожної клітинки, тому менша кількість стовпців забезпечує чіткіші мініатюри. Розмір, указаний нижче, використовується скрізь в інших місцях.';
+      'Мініатюри в режимах сітки та мозаїки створюються за екранним розміром кожної клітинки, тому за меншої кількості стовпців вони чіткіші. Розмір нижче застосовується скрізь в інших місцях.';
 
   @override
   String thumbnailQualityAutoSummary(int quality) {
@@ -4057,7 +4056,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get libraryIncompleteNote =>
-      'Деякі папки не вдалося прочитати, тому файли, які могли бути видалені, все ще відображаються.';
+      'Деякі папки не вдалося прочитати, тому видалені файли можуть усе ще відображатися.';
 
   @override
   String libraryReadFailuresNote(num count) {
@@ -5200,7 +5199,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get storageAnalyzerNoTargetsMessage =>
-      'Відкрийте локальне сховище або підключіть сховище, а потім поверніться сюди, щоб переглянути використання місця.';
+      'Спершу відкрийте локальне сховище або змонтуйте сховище.';
 
   @override
   String storageAnalyzerUsedOfTotal(String used, String total) {
@@ -5358,12 +5357,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String storageAnalyzerDeleteFilesMessage(String size) {
-    return 'Вибрані елементи буде назавжди видалено з цього сховища, звільнивши $size. Цю дію неможливо скасувати.';
+    return 'Назавжди видаляє вибрані елементи й звільняє $size. Це неможливо скасувати.';
   }
 
   @override
   String storageAnalyzerDeleteFoldersMessage(String files, String size) {
-    return 'Вибрані елементи буде назавжди видалено ($files файлів, включно з усім вмістом вибраних папок), звільнивши $size. Цю дію неможливо скасувати.';
+    return 'Назавжди видаляє вибрані елементи ($files файлів, разом із вмістом папок) і звільняє $size. Це неможливо скасувати.';
   }
 
   @override
@@ -5655,11 +5654,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get duplicateFinderNoVaultsMessage =>
-      'Відкрийте хоча б одне сховище для пошуку дублікатів файлів.';
+      'Змонтуйте принаймні одне сховище, щоб шукати дублікати.';
 
   @override
   String duplicateFinderConfirmDeleteMessage(Object count, Object size) {
-    return 'Ви впевнені, що хочете безповоротно видалити $count дублікатів ($size) зі сховищ? Цю дію не можна буде скасувати.';
+    return 'Назавжди видалити $count дублікат(ів) файлів ($size) зі сховищ? Це неможливо скасувати.';
   }
 
   @override
@@ -5846,7 +5845,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultSyncIntroSubtitle =>
-      'Виберіть дві папки (у сховищі, у пам\'яті пристрою чи в провайдера документів, як-от SD-карта або хмарний диск), щоб побачити відсутні, змінені чи новіші файли в кожній.';
+      'Виберіть дві папки (сховище, пам\'ять пристрою або постачальник документів), щоб побачити, що відсутнє, змінено чи новіше.';
 
   @override
   String get vaultSyncCompareButton => 'Порівняти';
@@ -5859,7 +5858,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultSyncScanFailedMessage =>
-      'Не вдалося прочитати папку в сховищі, тому порівняння зупинено замість припущень. Нічого не змінено. Заблокуйте й знову розблокуйте сховище, потім порівняйте ще раз.';
+      'Не вдалося прочитати папку у сховищі, тому порівняння зупинено. Нічого не змінено. Заблокуйте й розблокуйте сховище, потім порівняйте знову.';
 
   @override
   String vaultSyncCompareStatsLabel(Object dirs, Object entries) {
@@ -5934,7 +5933,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String vaultSyncConfirmMessage(Object count, Object bytes) {
-    return 'Це скопіює $count елементів (загалом $bytes) між двома сторонами. Наявні однойменні файли буде перезаписано.';
+    return 'Копіює $count елементів ($bytes) між двома сторонами. Файли з однаковими іменами буде перезаписано.';
   }
 
   @override
@@ -5991,7 +5990,7 @@ class AppLocalizationsUk extends AppLocalizations {
     Object required,
     Object free,
   ) {
-    return 'Недостатньо вільного місця на $side — потрібно $required, вільно лише $free.';
+    return 'Недостатньо місця на $side: потрібно $required, вільно $free.';
   }
 
   @override
@@ -6049,11 +6048,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get automationPasswordStoredHint =>
-      'Пароль збережено для автоматичних викликів UNLOCK_VAULT. Збережіть новий для заміни або порожній для видалення — автоматизація також може передавати пароль безпосередньо у broadcast-інтентах.';
+      'Для UNLOCK_VAULT без нагляду збережено пароль. Збережіть новий, щоб замінити його, або порожній, щоб видалити. Автоматизація також може надсилати пароль у broadcast.';
 
   @override
   String get automationPasswordNotStoredHint =>
-      'Необов\'язково. Без збереженого пароля автоматизація має передавати його з кожним broadcast-інтентом UNLOCK_VAULT.';
+      'Необов\'язково. Без нього автоматизація має надсилати пароль у кожному broadcast UNLOCK_VAULT.';
 
   @override
   String get automationNewPasswordFieldLabel => 'Новий пароль';
@@ -6072,7 +6071,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get automationTokenDescription =>
-      'Спільний для всіх сховищ із увімкненою автоматизацією. Передається в кожному інтенті; неправильний або відсутній токен тихо ігнорується без виклику помилки.';
+      'Спільний для всіх сховищ із доступом автоматизації. Надсилається в кожному broadcast; хибний або відсутній токен мовчки ігнорується.';
 
   @override
   String get automationRegenerateTokenButton => 'Згенерувати новий токен';
@@ -6082,7 +6081,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get automationRegenerateTokenDialogMessage =>
-      'Будь-який профіль Tasker або макрос MacroDroid, який використовує поточний токен, перестане працювати, доки ви не оновите його на новий.';
+      'Профілі Tasker і макроси MacroDroid, що використовують поточний токен, мовчки перестануть працювати, доки ви їх не оновите.';
 
   @override
   String get automationRegenerateConfirmLabel => 'Згенерувати';
@@ -6115,7 +6114,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get automationConfigIntro =>
-      'Торкніться будь-якого значення нижче, щоб скопіювати. У Tasker використовуйте дію \"Send Intent\"; у MacroDroid — \"Intent\" з типом Broadcast (не Activity чи Service, інакше виникне помилка \"unable to find explicit activity class\").';
+      'Торкніться значення, щоб скопіювати. У Tasker використовуйте «Send Intent», у MacroDroid — «Intent» з Intent Type, встановленим на Broadcast. Activity або Service завершуються помилкою «unable to find explicit activity class».';
 
   @override
   String get automationConfigPackageLabel => 'Ім\'я пакета';
@@ -6658,14 +6657,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get automationKeyfilesPimDescription =>
-      'Зберігається разом із паролем автоматизації вище та використовується так само для UNLOCK_VAULT — для сховищ VeraCrypt/LUKS, які зазвичай розблоковуються за допомогою ключ. файлу та/або нестандартного PIM замість лише пароля.';
+      'Зберігається разом із паролем автоматизації та використовується так само в UNLOCK_VAULT — для сховищ VeraCrypt/LUKS, яким потрібен ключовий файл або нестандартний PIM.';
 
   @override
   String get automationSavePimButton => 'Зберегти PIM';
 
   @override
   String get automationCameraDescription =>
-      'Дозволяє автоматизації викликати TAKE_PHOTO / START_RECORDING / STOP_RECORDING / START_AUDIO_RECORDING / STOP_AUDIO_RECORDING для цього сховища. Вимкнено за замовчуванням навіть при повному доступі — на відміну від імпорту/експорту файлів, знімання не потребує жодних індикацій на екрані, тому це окремий явний дозвіл.';
+      'Дозволяє автоматизації запускати TAKE_PHOTO / START_RECORDING / STOP_RECORDING / START_AUDIO_RECORDING / STOP_AUDIO_RECORDING для цього сховища. За умовчанням вимкнено навіть за повного доступу: для фото не потрібен індикатор на екрані, тож це окремий дозвіл.';
 
   @override
   String get automationOverlayPermissionTitle => 'Показ поверх інших програм';
@@ -6903,15 +6902,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get headerBackupExportInfoBanner =>
-      'Заголовок контейнера містить ключові дані для шифрування — у разі його втрати (биті сектори, збій запису) навіть неушкоджену ділянку даних відновити неможливо. Сховище у папці зберігає це в одному невеликому файлі конфігурації у корені. Зберігайте цю резервну копію окремо від самого контейнера.';
+      'Заголовок контейнера містить ключовий матеріал. Якщо його втрачено (пошкоджені сектори, невдалий запис), дані неможливо відновити, навіть якщо вони цілі. Папкові сховища зберігають це в одному невеликому файлі конфігурації в корені. Зберігайте резервну копію окремо від контейнера.';
 
   @override
   String get headerBackupRestoreInfoBanner =>
-      'Відновлення перезаписує поточний заголовок (або файл конфігурації) даними з резервної копії. Спершу копія перевіряється на сумісність із цим форматом, але переконайтеся, що ви вибрали правильну ціль.';
+      'Відновлення перезаписує заголовок (або файл конфігурації) цілі резервною копією. Копію спершу перевіряють на відповідність цьому формату, але переконайтеся, що вибрано правильну ціль.';
 
   @override
   String headerBackupUnhealthyExportWarning(String diagnosis) {
-    return 'Цей контейнер має пошкодження ($diagnosis). Створення копії зараз означає, що резервна копія міститиме ту саму проблему. За можливості спочатку виконайте «Перевірка та відновлення» або створіть копію зараз, якщо це єдина можливість зберегти стан.';
+    return 'Цей контейнер у несправному стані ($diagnosis); резервна копія матиме ту саму проблему. Спершу запустіть «Перевірка та відновлення» або все одно створіть копію, якщо це ваш єдиний шанс.';
   }
 
   @override
@@ -6922,7 +6921,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get headerBackupSavedBanner =>
-      'Резервну копію збережено. Зберігайте її окремо від цього контейнера.';
+      'Резервну копію збережено. Зберігайте її окремо від контейнера.';
 
   @override
   String get headerBackupSaveBackupFile => 'Зберегти файл резервної копії';
@@ -6932,11 +6931,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get headerBackupMismatchFolderVaultError =>
-      'Ця резервна копія призначена для сховища в папці, але вибраною ціллю є файл-контейнер.';
+      'Ця резервна копія для папкового сховища, але ціль — файл контейнера.';
 
   @override
   String get headerBackupMismatchContainerFileError =>
-      'Ця резервна копія призначена для файлу-контейнера, але вибраною ціллю є сховище в папці.';
+      'Ця резервна копія для файлу контейнера, але ціль — папкове сховище.';
 
   @override
   String get headerBackupRestoredSuccess => 'Заголовок відновлено.';
@@ -6997,7 +6996,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get compositeRememberContainerSubtitle =>
-      'Закріпіть на панелі керування, щоб не вибирати ці файли знову. Зберігає зв\'язок між файлами в зашифрованому вигляді на цьому пристрої.';
+      'Закріпіть на панелі, щоб не вибирати ці файли знову. Відомості про пов\'язані файли зберігаються зашифрованими на цьому пристрої.';
 
   @override
   String get compositeEncryptionAndFilesystemHeader =>
@@ -7048,14 +7047,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get compositeSingleCarrierWarningBanner =>
-      'Виявлено композитний носій. Для розблокування композитного контейнера потрібні всі його файли-носії.';
+      'Виявлено складений носій. Для розблокування потрібні всі файли-носії.';
 
   @override
   String get compositeCarriersMissingTitle => 'Відсутні композитні носії';
 
   @override
   String get compositeCarriersMissingExplanation =>
-      'Один або декілька файлів-носіїв більше недоступні або були переміщені.';
+      'Один або кілька файлів-носіїв переміщено чи вони недоступні.';
 
   @override
   String get compositeRelocateCarriersButton => 'Вказати розташування носіїв';
@@ -7072,7 +7071,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get hiddenVolumeExplanationBanner =>
-      'Прихований том розташовується у вільному просторі зовнішнього тому. Його пароль і ключові файли ОБОВ\'ЯЗКОВО повинні відрізнятися від зовнішнього тому.';
+      'Прихований том розміщується у вільному місці зовнішнього тому. Його пароль і ключові файли МАЮТЬ відрізнятися від пароля й ключових файлів зовнішнього тому.';
 
   @override
   String get hiddenVolumeCredentialsSectionHeader =>
@@ -7088,7 +7087,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get shareSheetIntegrationSubtitle =>
-      'Дозволити іншим програмам передавати файли безпосередньо у сховище через меню «Поділитися» Android.';
+      'Дозволити іншим застосункам надсилати файли до сховища через меню «Поділитися» в Android.';
 
   @override
   String get shareSheetIntegrationUpdateErrorMessage =>
@@ -7099,7 +7098,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoLockOnShareImportSubtitle =>
-      'Автоматично блокувати сховище, якщо його було розблоковано спеціально для імпорту отриманого файлу';
+      'Повторно блокувати сховище, розблоковане лише для імпорту надісланого файлу';
 
   @override
   String get shareImportExpiredMessage =>
@@ -7189,7 +7188,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get panicTierSessionSubtitle =>
-      'Розмонтувати сховища, обнулити пам\'ять і видалити збережені паролі/облікові дані сховищ';
+      'Розмонтувати сховища, обнулити пам\'ять, видалити збережені паролі';
 
   @override
   String get panicTierCredentialLabel => 'Рівень 2: Очищення облікових даних';
@@ -7203,7 +7202,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get panicTierNuclearSubtitle =>
-      'Записати нулями та знищити всі дані програми на диску, після чого запросити видалення програми';
+      'Заповнити нулями й знищити все сховище застосунку, потім запросити видалення';
 
   @override
   String get panicQuickTileTitle => 'Плитка швидких налаштувань';
@@ -7224,7 +7223,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String triggerPanicConfirmMessage(String tier) {
-    return 'Це негайно виконає $tier. Відкриті контейнери та облікові дані буде видалено згідно з цим рівнем.';
+    return 'Негайно виконує $tier. Відкриті контейнери та облікові дані очищаються відповідно до цього рівня.';
   }
 
   @override
@@ -7256,7 +7255,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String panicBootTriggerConfirmMessage(Object tier) {
-    return 'Під час наступного запуску або перезавантаження пристрою (зокрема звичайного перезапуску чи автоматичного оновлення, а не лише ініційованого вами) $tier виконається автоматично ще до відкриття програми. Спрацьовує один раз, після чого тригер вимикається.';
+    return 'Під час наступного завантаження (зокрема звичайного перезапуску чи автоматичного оновлення) $tier виконається автоматично ще до відкриття застосунку. Спрацьовує один раз, після чого знімається з охорони.';
   }
 
   @override
@@ -7285,7 +7284,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get panicKitEnforcePairingSubtitle =>
-      'Перевіряти ідентифікатор пакета та відбиток сертифіката SHA-256 під час кожного сигналу запуску';
+      'Перевіряти ідентичність пакета й SHA-256-відбиток сертифіката під час кожного запуску';
 
   @override
   String get panicKitPairedAppLabel => 'Підключена програма запуску';
@@ -7424,7 +7423,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get repairFolderVaultHealthyStructureOnly =>
-      'Структурних проблем не виявлено. Запустіть глибоке сканування з паролем, щоб також перевірити вміст файлів.';
+      'Структурних проблем немає. Запустіть глибоке сканування з паролем, щоб перевірити й вміст файлів.';
 
   @override
   String repairFolderVaultIssuesCount(num count) {
@@ -7523,21 +7522,21 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get longFileNameEllipsizeStartDesc =>
-      'Обтинає початок довгих імен, залишаючи кінець і розширення файлу видимими.';
+      'Скорочує початок довгих назв; кінець і розширення залишаються видимими.';
 
   @override
   String get longFileNameEllipsizeMiddleLabel => 'Скорочувати посередині';
 
   @override
   String get longFileNameEllipsizeMiddleDesc =>
-      'Обтинає середину довгих імен, залишаючи початок і розширення файлу видимими.';
+      'Скорочує середину довгих назв; початок і розширення залишаються видимими.';
 
   @override
   String get longFileNameEllipsizeEndLabel => 'Скорочувати в кінці';
 
   @override
   String get longFileNameEllipsizeEndDesc =>
-      'Обтинає кінець довгих імен, залишаючи початок видимим.';
+      'Скорочує кінець довгих назв; початок залишається видимим.';
 
   @override
   String get longFileNameMarqueeLabel => 'Рухомий рядок';
@@ -7552,7 +7551,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get showItemActionsMenuDesc =>
-      'Відображати кнопку дії з трьома крапками для файлів і папок у списках, сітках та мозаїці';
+      'Показувати меню з трьома крапками для файлів і папок у режимах списку, сітки та мозаїки';
 
   @override
   String get gridAspectRatioLabel => 'Співвідношення сторін сітки';
@@ -7572,7 +7571,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoHideAppBarDesc =>
-      'Приховувати верхню панель під час прокручування вниз, щоб збільшити простір перегляду';
+      'Приховувати верхню панель під час прокручування вниз';
 
   @override
   String get autoHideToolbarLabel =>
@@ -7580,7 +7579,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoHideToolbarDesc =>
-      'Ховати нижню панель інструментів під час прокручування вниз, щоб збільшити простір перегляду';
+      'Приховувати нижню панель інструментів під час прокручування вниз';
 
   @override
   String get autoHideBreadcrumbBarLabel =>
@@ -7588,14 +7587,13 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoHideBreadcrumbBarDesc =>
-      'Ховати панель навігації шляхом під час прокручування вниз, щоб збільшити простір перегляду';
+      'Приховувати рядок шляху під час прокручування вниз';
 
   @override
   String get useFabForToolbarLabel => 'Плавуча кнопка для панелі інструментів';
 
   @override
-  String get useFabForToolbarDesc =>
-      'Замінити нижню панель плавучою кнопкою для максимального простору перегляду';
+  String get useFabForToolbarDesc => 'Замінити нижню панель плаваючою кнопкою';
 
   @override
   String get bottomSelectionBarLabel => 'Панель вибору внизу';
@@ -7622,12 +7620,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String removeStorageLocationConfirm(String name) {
-    return 'Вилучити «$name» з місць зберігання? Файли не буде видалено.';
+    return 'Вилучити «$name» з місць зберігання? Його файли не буде видалено.';
   }
 
   @override
   String get storageLocationSelfReferenceError =>
-      'Це вже власне сховище цієї програми, тому додати його ще раз як зовнішнє розташування не можна. Відкрийте його зі списку своїх сховищ.';
+      'Це власне сховище застосунку для сховищ, його не можна додати як зовнішнє місце. Відкрийте його зі списку сховищ.';
 
   @override
   String get internalStorageSubtitle => 'Внутрішня пам\'ять';
@@ -7819,7 +7817,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get swipeToSeekSubtitle =>
-      'Проведіть горизонтально по екрану для перемотування. У списках відтворення слід використовувати кнопки навігації замість проведення між елементами';
+      'Проведіть пальцем по горизонталі, щоб перемотати. У плейлистах для зміни елемента користуйтеся кнопками навігації.';
 
   @override
   String get swipeToDismissTitle => 'Свайп для закриття';
@@ -7895,7 +7893,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncSheetIntro =>
-      'Автоматично підтримує цю папку та іншу папку в однаковому стані. Якщо той самий файл змінено з обох боків, зберігаються обидві версії, доки нижче не вибрано інше.';
+      'Підтримує синхронність цієї та іншої папки. Якщо файл змінено з обох боків, зберігаються обидві версії, якщо ви не виберете інше.';
 
   @override
   String get autoSyncTargetSection => 'Синхронізувати з';
@@ -7925,14 +7923,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncDirectionVaultToTargetHint =>
-      'Резервна копія: папка повторює вміст сховища. Зміни в папці не копіюються назад.';
+      'Резервне копіювання: папка повторює сховище. Зміни в папці назад не копіюються.';
 
   @override
   String get autoSyncDirectionTargetToVault => 'З папки у сховище';
 
   @override
   String get autoSyncDirectionTargetToVaultHint =>
-      'Імпорт: сховище повторює вміст папки. Зміни у сховищі не копіюються назад.';
+      'Імпорт: сховище повторює папку. Зміни у сховищі назад не копіюються.';
 
   @override
   String get autoSyncConflictSection => 'Якщо файл змінено з обох боків';
@@ -7977,14 +7975,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncLiveSubtitle =>
-      'Час від часу перевіряє зміни, поки сховище відкрите. Не кожна зміна помічається одразу.';
+      'Періодично перевіряє зміни, поки сховище відкрите. Не кожну зміну буде помічено одразу.';
 
   @override
   String get autoSyncDeleteTitle => 'Синхронізувати також видалення';
 
   @override
   String get autoSyncDeleteSubtitle =>
-      'Файл, видалений в одному місці, видаляється і в іншому. Для захисту від втрати даних видалення призупиняється, якщо папка раптово виявилася порожньою.';
+      'Видалення файлу з одного боку видаляє його й з іншого. Видалення призупиняється, якщо папка раптом виглядає порожньою.';
 
   @override
   String get autoSyncDeleteSourceAfterImportTitle =>
@@ -7992,14 +7990,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncDeleteSourceAfterImportSubtitle =>
-      'Лише для синхронізації з папки до сховища. Вихідний файл видаляється після запису копії у сховище та перевірки збігу контрольної суми SHA-256.';
+      'Лише для папка → сховище. Вихідний файл видаляється після фіксації копії у сховищі та збігу SHA-256.';
 
   @override
   String get autoSyncIgnoreLabel => 'Пропускати файли й папки за шаблоном';
 
   @override
   String get autoSyncIgnoreHelper =>
-      'Один шаблон на рядок: *.tmp відповідає назвам у будь-якому місці; node_modules пропускає цю папку та її вміст; Projects/old пропускає цей шлях від кореня синхронізації та все всередині.';
+      'Один шаблон на рядок: *.tmp збігається з іменами будь-де; node_modules пропускає цю папку будь-де; Projects/old пропускає цей шлях від кореня синхронізації.';
 
   @override
   String get autoSyncNeverSynced => 'Ще не синхронізовано';
@@ -8021,7 +8019,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncReportDeletionsPaused =>
-      'Видалення призупинено для захисту даних: папка раптово спорожніла або видаляється забагато файлів одночасно.';
+      'Видалення призупинено: папка виглядала несподівано порожньою або було б видалено забагато файлів.';
 
   @override
   String get autoSyncReportIncomplete =>
@@ -8070,7 +8068,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncProblemTargetIsVault =>
-      'У цій папці зберігаються зашифровані дані сховища. Розблокуйте сховище та виберіть його у списку сховищ.';
+      'У цій папці зберігаються зашифровані дані сховища. Розблокуйте це сховище й виберіть його зі списку сховищ.';
 
   @override
   String get autoSyncReadOnlyNotice =>
@@ -9264,7 +9262,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncLocalRootDeleteWarningMessage =>
-      'Ця одностороння синхронізація перевірить увесь корінь локального сховища. Якщо ввімкнено видалення вихідних файлів після імпорту, файли, скопійовані до сховища, можуть бути видалені з пристрою після перевірки SHA-256. Продовжуйте, лише якщо справді хочете видалити ці оригінали.';
+      'Ця одностороння синхронізація сканує весь корінь локального сховища. Якщо ввімкнено «Видаляти вихідні файли після імпорту», файли, скопійовані до сховища та перевірені за SHA-256, видаляються з пристрою. Продовжуйте, лише якщо хочете видалити ці оригінали.';
 
   @override
   String get autoSyncLocalRootDeleteWarningConfirm => 'Зрозуміло';
@@ -9275,7 +9273,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncScheduledSubtitle =>
-      'Працює у фоновому режимі із закритою програмою. Android може відкласти запуск або зупинити тривале завдання. Після синхронізації сховище знову блокується.';
+      'Працює у фоні, коли застосунок закрито. Android може затримати її або зупинити тривале виконання. Після завершення сховище знову блокується.';
 
   @override
   String get autoSyncScheduledSetupRequired =>
@@ -9290,7 +9288,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncScheduleWarningMessage =>
-      'Програма раз на день розблоковуватиме це сховище у фоновому режимі та блокуватиме його після синхронізації. Android може відкласти запуск. Якщо ввімкнено видалення після імпорту, вихідний файл буде видалено лише після запису копії у сховище та перевірки збігу розміру й контрольної суми SHA-256.';
+      'Застосунок розблоковує це сховище у фоні раз на день і блокує після синхронізації. Android може затримувати запуски. Якщо ввімкнено видалення після імпорту, вихідний файл видаляється лише після фіксації копії у сховищі та збігу розміру й SHA-256.';
 
   @override
   String get autoSyncScheduleEnable => 'Увімкнути розклад';
@@ -9319,7 +9317,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get autoSyncExactAlarmAccessMessage =>
-      'Android вимагає доступу до «Будильників і нагадувань», щоб Vault Explorer запускав щоденну синхронізацію у вибраний час, коли програму закрито. Дозвольте доступ на наступному екрані, поверніться сюди й увімкніть заплановану синхронізацію знову.';
+      'Android вимагає доступу до «Будильників і нагадувань», щоб запускати щоденну синхронізацію за закритого застосунку. Дозвольте його на наступному екрані, поверніться сюди й знову ввімкніть заплановану синхронізацію.';
 
   @override
   String get autoSyncExactAlarmAccessOpen => 'Відкрити налаштування';
@@ -10677,7 +10675,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get textEditorAutoHideAppBarDescription =>
-      'Приховувати верхню панель під час редагування для збільшення вертикального простору';
+      'Приховувати верхню панель під час редагування, щоб було більше місця';
 
   @override
   String get textEditorCopyToMenuItem => 'Копіювати до…';

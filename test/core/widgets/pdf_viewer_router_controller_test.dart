@@ -27,8 +27,10 @@ void main() {
   late bool revokeInvoked;
   late String? lastRevokedToken;
   late bool throwOnRegister;
+  late int legacyOpenCalls;
 
   setUp(() {
+    legacyOpenCalls = 0;
     jetpackSupported = true;
     revokeInvoked = false;
     lastRevokedToken = null;
@@ -44,6 +46,9 @@ void main() {
             throw PlatformException(code: 'register_failed');
           }
           return {'contentUri': 'content://fake/doc', 'token': 'tok-1'};
+        case 'openPdf':
+          legacyOpenCalls++;
+          return null;
         case 'revokeJetpackPdfSession':
           revokeInvoked = true;
           lastRevokedToken = call.arguments['token'] as String?;
@@ -112,7 +117,7 @@ void main() {
       expect(state.sessionToken, isNull);
     });
 
-    test('falls back when registration throws', () async {
+    test('fails closed when registration throws (never falls back)', () async {
       throwOnRegister = true;
       final completer = Completer<PdfViewerRouterState>();
       final provider = pdfViewerRouterControllerProvider(_testContainer(), 'doc.pdf', null);
@@ -128,10 +133,12 @@ void main() {
       addTearDown(sub.close);
 
       final state = await completer.future;
-      expect(state.mode, PdfViewerMode.fallback);
+      expect(state.mode, PdfViewerMode.failed);
+      expect(state.contentUri, isNull);
+      expect(legacyOpenCalls, 0);
     });
 
-    test('falls back with neither container+path nor localUri', () async {
+    test('fails closed with neither container+path nor localUri', () async {
       final completer = Completer<PdfViewerRouterState>();
       final provider = pdfViewerRouterControllerProvider(null, null, null);
       final sub = container.listen(
@@ -146,7 +153,7 @@ void main() {
       addTearDown(sub.close);
 
       final state = await completer.future;
-      expect(state.mode, PdfViewerMode.fallback);
+      expect(state.mode, PdfViewerMode.failed);
     });
 
     test('registers a local session when only localUri is given', () async {
@@ -188,7 +195,7 @@ void main() {
       expect(container.read(provider).jetpackLoaded, isTrue);
     });
 
-    test('onJetpackError before first load revokes the session and falls back', () async {
+    test('onJetpackError before first load revokes the session and fails closed (no fallback)', () async {
       final completer = Completer<PdfViewerRouterState>();
       final provider = pdfViewerRouterControllerProvider(_testContainer(), 'doc.pdf', null);
       final sub = container.listen(
@@ -207,11 +214,36 @@ void main() {
       container.read(provider.notifier).onJetpackError();
 
       final state = container.read(provider);
-      expect(state.mode, PdfViewerMode.fallback);
+      expect(state.mode, PdfViewerMode.failed);
       expect(state.contentUri, isNull);
       expect(state.sessionToken, isNull);
       expect(revokeInvoked, isTrue);
       expect(lastRevokedToken, 'tok-1');
+      expect(legacyOpenCalls, 0);
+    });
+
+    test('a failed state is terminal: later callbacks cannot move it to fallback', () async {
+      final completer = Completer<PdfViewerRouterState>();
+      final provider = pdfViewerRouterControllerProvider(_testContainer(), 'doc.pdf', null);
+      final sub = container.listen(
+        provider,
+        (prev, next) {
+          if (next.mode != PdfViewerMode.probing && !completer.isCompleted) {
+            completer.complete(next);
+          }
+        },
+        fireImmediately: true,
+      );
+      addTearDown(sub.close);
+      await completer.future;
+      final notifier = container.read(provider.notifier);
+
+      notifier.onJetpackError();
+      notifier.onJetpackError();
+      notifier.onJetpackLoaded();
+
+      expect(container.read(provider).mode, PdfViewerMode.failed);
+      expect(legacyOpenCalls, 0);
     });
 
     test('onJetpackError after a successful load is a no-op (treated as transient)', () async {

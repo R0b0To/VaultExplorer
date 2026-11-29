@@ -13336,4 +13336,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'Nessun segnalibro ancora';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'Impossibile caricare il PDF nella sandbox sicura. Il documento non può essere visualizzato.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'Il renderer PDF si è arrestato in modo imprevisto durante l\'elaborazione di questo documento. Il documento è stato chiuso per proteggere il tuo vault.';
 }

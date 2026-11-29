@@ -9,7 +9,9 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_load_controller.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 
-/// Renders PDFs with the OS's own `android.graphics.pdf.PdfRenderer`.
+/// Legacy PDF viewer: used only on devices without the sandboxed AndroidX viewer. Pages are rendered by
+/// `android.graphics.pdf.PdfRenderer` inside an isolated process (IsolatedPdfRendererService), never in the
+/// app's own process.
 class PdfViewerBase extends ConsumerStatefulWidget {
   final MountedContainer? container;
   final String? pdfPath;
@@ -139,6 +141,15 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
     } else {
       _scrollController.jumpTo(finalOffset);
     }
+  }
+
+  /// The isolated renderer process died under a page request. Every other page of this document is now
+  /// unrenderable too, so replace the viewer with the crash message rather than a wall of broken-image icons.
+  void _onRendererCrashed() {
+    if (!mounted) return;
+    ref
+        .read(pdfViewerLoadProvider(_identityKey).notifier)
+        .markRendererCrashed(context.l10n);
   }
 
   void _resolveSourceAndOpen() {
@@ -692,6 +703,7 @@ void _handleDoubleTap() {
                         onSizeKnown: () {
                           if (mounted) setState(() {});
                         },
+                        onRendererCrashed: _onRendererCrashed,
                       ),
                     ),
                   ),
@@ -735,6 +747,7 @@ class _PdfPageView extends ConsumerStatefulWidget {
     required this.pageSizeCache,
     required this.imageCache,
     this.onSizeKnown,
+    this.onRendererCrashed,
   });
 
   final int handle;
@@ -744,6 +757,7 @@ class _PdfPageView extends ConsumerStatefulWidget {
   final Map<int, PdfPageSize> pageSizeCache;
   final _PdfImageCache imageCache;
   final VoidCallback? onSizeKnown;
+  final VoidCallback? onRendererCrashed;
 
   @override
   ConsumerState<_PdfPageView> createState() => _PdfPageViewState();
@@ -787,8 +801,9 @@ class _PdfPageViewState extends ConsumerState<_PdfPageView> {
         widget.pageSizeCache[widget.pageIndex] = size;
         widget.onSizeKnown?.call();
       }
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _hasError = true);
+      if (isPdfRendererCrash(e)) widget.onRendererCrashed?.call();
       return;
     }
     if (!mounted) return;
@@ -817,8 +832,9 @@ class _PdfPageViewState extends ConsumerState<_PdfPageView> {
       );
       widget.imageCache.put(cacheKey, png);
       if (mounted) setState(() => _bytes = png);
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _hasError = true);
+      if (isPdfRendererCrash(e)) widget.onRendererCrashed?.call();
     }
   }
 

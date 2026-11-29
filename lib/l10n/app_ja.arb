@@ -3664,5 +3664,7 @@
   "homeArrangeRestore": "デフォルトに戻す",
   "homeAllSectionsHiddenTitle": "ホームに表示する項目がありません",
   "homeAllSectionsHiddenMessage": "ホームのすべてのセクションが非表示です。ここから、またはサイドメニューのホームを長押ししてカスタマイズできます。",
-  "homeBookmarksEmptyMessage": "ブックマークはまだありません"
+  "homeBookmarksEmptyMessage": "ブックマークはまだありません",
+  "pdfViewerSecureSandboxFailed": "セキュアなサンドボックスでPDFを読み込めませんでした。ドキュメントを表示できません。",
+  "pdfViewerRendererCrashed": "このドキュメントの処理中にPDFレンダラーが予期せず停止しました。ボールトを保護するため、ドキュメントを閉じました。"
 }

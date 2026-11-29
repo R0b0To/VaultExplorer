@@ -12379,4 +12379,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => '暂无书签';
+
+  @override
+  String get pdfViewerSecureSandboxFailed => '无法在安全沙盒中加载 PDF。无法显示该文档。';
+
+  @override
+  String get pdfViewerRendererCrashed => '处理此文档时 PDF 渲染器意外停止。为保护您的保险库，已关闭该文档。';
 }

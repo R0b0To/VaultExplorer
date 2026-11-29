@@ -13205,4 +13205,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'Henüz yer imi yok';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'PDF güvenli korumalı alanda yüklenemedi. Belge görüntülenemiyor.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'PDF oluşturucu bu belgeyi işlerken beklenmedik şekilde durdu. Kasanızı korumak için belge kapatıldı.';
 }

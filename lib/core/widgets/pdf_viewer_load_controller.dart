@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_pdf_api.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
@@ -5,6 +6,22 @@ import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'pdf_viewer_load_controller.g.dart';
+
+/// Channel error code the native side uses when the isolated renderer process crashed, hung or was killed.
+/// Keep in sync with CODE_RENDERER_CRASHED in PdfViewerHandlers.kt.
+const String kPdfRendererCrashedCode = 'PDF_RENDERER_CRASHED';
+
+/// True for a failure that means the isolated renderer process itself went away (as opposed to "this page or
+/// file is bad").
+bool isPdfRendererCrash(Object error) =>
+    error is PlatformException && error.code == kPdfRendererCrashedCode;
+
+/// The text for a failed open. Always a fixed string: error text from the renderer, and anything that could
+/// carry a path or file name, is never shown.
+String _failureMessage(Object error, AppLocalizations l10n) =>
+    isPdfRendererCrash(error)
+        ? l10n.pdfViewerRendererCrashed
+        : l10n.pdfViewerSecureSandboxFailed;
 
 class PdfViewerLoadState {
   final bool isLoading;
@@ -82,7 +99,7 @@ class PdfViewerLoad extends _$PdfViewerLoad {
       state = PdfViewerLoadState(
         isLoading: false,
         hasError: true,
-        errorMessage: l10n.pdfViewerFailedToInspectSize('$e'),
+        errorMessage: _failureMessage(e, l10n),
       );
     }
   }
@@ -112,9 +129,21 @@ class PdfViewerLoad extends _$PdfViewerLoad {
       state = PdfViewerLoadState(
         isLoading: false,
         hasError: true,
-        errorMessage: '${l10n.pdfViewerFailedToLoad}: $e',
+        errorMessage: _failureMessage(e, l10n),
       );
     }
+  }
+
+  /// The isolated renderer died while the document was open (a crafted PDF can do that to PDFium). The native
+  /// side has already torn the process and handle down; this only turns the viewer into an error screen so the
+  /// app keeps running and the user is told what happened.
+  void markRendererCrashed(AppLocalizations l10n) {
+    if (!ref.mounted) return;
+    state = PdfViewerLoadState(
+      isLoading: false,
+      hasError: true,
+      errorMessage: l10n.pdfViewerRendererCrashed,
+    );
   }
 
   void setNoSourceError(String message) {

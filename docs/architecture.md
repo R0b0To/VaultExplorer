@@ -238,6 +238,40 @@ rather than Flutter plugins — video via AndroidX Media3/ExoPlayer, PDF via
 the AndroidX Jetpack PDF library (`androidx.pdf`) — both decode through the
 OS's own codec/renderer.
 
+**PDF parsing never happens in the main process.** The vault's keys and
+decrypted buffers live there, and PDFium is C++ fed an untrusted file, so a
+memory-corruption bug in it must not be able to land next to them:
+
+- *Capable devices* (API 31+ and SDK extension 13): `androidx.pdf`, which
+  parses in the platform's sandboxed renderer.
+- *Older devices*: `android.graphics.pdf.PdfRenderer`, but only inside
+  `pdf/IsolatedPdfRendererService` (`android:isolatedProcess="true"`,
+  `exported="false"`; SELinux domain `isolated_app`: no permissions, no file
+  access, no network). The host binds it with `BIND_AUTO_CREATE` through the
+  AIDL interface `IIsolatedPdfRenderer`, hands it a **read-only** file
+  descriptor (the vault's proxy fd, or a `"r"` SAF/file fd), and gets pages
+  back as ashmem-backed `Bitmap`s which it PNG-encodes for Dart. One document
+  per process (`bindIsolatedService` instance per document on API 29+; one at
+  a time on 26-28), and the service kills its own process on destroy.
+  `IsolatedPdfRendererClient` links a death recipient (a crash on a crafted
+  file becomes an in-viewer error, not an app crash), puts a watchdog on
+  every call (a hung PDFium is killed after the timeout) and unbinds as soon
+  as the viewer closes, the container locks, or the panic action runs.
+- **Fail closed.** The legacy renderer is chosen only by capability
+  (`isJetpackPdfViewerSupported`), never as a reaction to an error: if
+  `androidx.pdf` fails on a document, the viewer shows the secure error state
+  and stops (`PdfViewerMode.failed`). Otherwise a hostile PDF could fail the
+  sandboxed viewer on purpose to be re-parsed by the weaker path. The native
+  `PdfRendererRegistry` enforces it too (`PDF_FALLBACK_FORBIDDEN` on a capable
+  device), and `scripts/check_code_boundaries.py` fails the build if
+  `android.graphics.pdf` shows up outside the isolated service or if a second
+  place can enter `PdfViewerMode.fallback`.
+
+To check on a device: with a PDF open on an API < 31 device,
+`adb shell ps -AZ | grep vaultexplorer` should show an extra process under a
+`u0_i…` UID with context `u:r:isolated_app:s0…`; it disappears when the
+viewer is closed.
+
 Comics (`.cbz`) and EPUB e-books have their own readers rather than going
 through the media viewer's playlist. The playlist and its prefetch/thumbnail
 code address files by container path, and the archive engine's single-entry
@@ -1104,7 +1138,7 @@ not every constant is spelled out by name.
 | Media/thumbnails | `openWithApp`, `shareFile`, `get{Image,Video}Thumbnail[WithSize]`, `setPlaybackActive`, `getAvifInfo`/`decodeAvifFrame`, `encodeImage` (image editor, §1.3) |
 | Video editor (§1.3) | `videoEditProbe`, `videoEditExport`, `cancelVideoEdit` |
 | Audio editor (§1.3) | `audioEditProbe`, `audioEditWaveform`, `audioEditExport`, `cancelAudioEdit` |
-| Native PDF viewer (`pdf/`, backs the AndroidX Jetpack platform view, NOTICE.md) | `openPdf`, `getPdfPageSize`, `renderPdfPage`, `closePdf`, `isJetpackPdfViewerSupported`, `register/revokeJetpackPdfSession`, `printPdf` |
+| Native PDF viewer (`pdf/`, backs the AndroidX Jetpack platform view, NOTICE.md) | `openPdf`, `getPdfPageSize`, `renderPdfPage`, `closePdf` (legacy path only; served by the isolated renderer process, §1.2), `isJetpackPdfViewerSupported`, `register/revokeJetpackPdfSession`, `printPdf` |
 | Comic / EPUB readers (`reader/`, `handlers/BookReaderHandlers.kt`) | `bookOpen` (parses the ZIP directory; returns a session token plus the page list or the parsed EPUB package), `bookReadEntry`, `bookClose`. The EPUB WebView's per-view channel additionally takes `loadEntry` (optionally `atEnd`), `setTextZoom`, `setBookStyle`, `setScrollFraction`, `turnPage`, `pageScroll`, and sends `pageFinished`, `scroll` and `chapterEdge` events |
 | Archive engine (native libarchive, see §1) | `archiveScanVault`/`archiveScanLocal`, `archiveExtractVaultEntry`/`archiveExtractVaultAll`/`archiveExtractLocalEntry`, `archiveCreate`, `archiveStageBrowseEntry`/`archiveDiscardBrowseFile`, plus `pickArchiveFile`/`pickExtractFolder` |
 | Header backup & repair ("Check & Repair" tool) | `diagnoseUnmountedContainerFile`, `diagnoseMountedVolumeFilesystem`, `runMountedVolumeFilesystemCheck`, `exportContainerHeader`, `restoreBackupHeaderUnmounted`/`restoreContainerHeaderRegion`, `pickFolderVaultForRepair`, `checkFolderVault`, `repairFolderVault`, `resolveFolderVaultConfigFile`/`restoreFolderVaultConfig` |

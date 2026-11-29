@@ -13320,4 +13320,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'Noch keine Lesezeichen';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'Das PDF konnte in der sicheren Sandbox nicht geladen werden. Das Dokument kann nicht angezeigt werden.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'Der PDF-Renderer wurde beim Verarbeiten dieses Dokuments unerwartet beendet. Das Dokument wurde geschlossen, um Ihren Tresor zu schützen.';
 }

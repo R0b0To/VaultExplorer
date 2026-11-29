@@ -12584,4 +12584,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => '아직 북마크가 없습니다';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      '보안 샌드박스에서 PDF를 불러오지 못했습니다. 문서를 표시할 수 없습니다.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      '이 문서를 처리하는 중 PDF 렌더러가 예기치 않게 중지되었습니다. 볼트를 보호하기 위해 문서를 닫았습니다.';
 }

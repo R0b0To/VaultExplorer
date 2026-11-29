@@ -13125,4 +13125,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'No bookmarks yet';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'Failed to load PDF in secure sandbox. Document cannot be displayed.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'The PDF renderer stopped unexpectedly while processing this document. The document was closed to protect your vault.';
 }

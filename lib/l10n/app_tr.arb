@@ -3658,5 +3658,7 @@
   "drawerArrangeTitle": "Yan menüyü düzenle",
   "drawerArrangeHint": "Yan menüdeki bölümleri istediğiniz sıraya koymak için tutamaçları sürükleyin. Bunu açmak için menüdeki bir bölüm başlığına uzun da basabilirsiniz.",
   "drawerArrangeRestore": "Varsayılan sırayı geri yükle",
-  "drawerArrangeSettingsSubtitle": "Kasaların, yer imlerinin, depolamanın ve kategorilerin sırasını seçin"
+  "drawerArrangeSettingsSubtitle": "Kasaların, yer imlerinin, depolamanın ve kategorilerin sırasını seçin",
+  "pdfViewerSecureSandboxFailed": "PDF güvenli korumalı alanda yüklenemedi. Belge görüntülenemiyor.",
+  "pdfViewerRendererCrashed": "PDF oluşturucu bu belgeyi işlerken beklenmedik şekilde durdu. Kasanızı korumak için belge kapatıldı."
 }

@@ -87,7 +87,54 @@ class _PdfViewerRouterState extends ConsumerState<PdfViewerRouter> {
         );
       case PdfViewerMode.jetpack:
         return _buildJetpackScaffold(context, state);
+      case PdfViewerMode.failed:
+        return _buildSecureErrorScaffold(context);
     }
+  }
+
+  /// Terminal state when the sandboxed viewer cannot show this document. Deliberately offers no retry and no
+  /// "open another way": see [PdfViewerMode.failed].
+  Widget _buildSecureErrorScaffold(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.title, overflow: TextOverflow.ellipsis),
+      ),
+      body: Container(
+        color: cs.surface,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.error_outline_rounded, color: cs.error, size: 48),
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n.pdfViewerCannotOpenTitle,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  context.l10n.pdfViewerSecureSandboxFailed,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: cs.onSurfaceVariant),
+                ),
+                const SizedBox(height: 24),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: Text(context.l10n.goBack),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildProbingScaffold(BuildContext context) {

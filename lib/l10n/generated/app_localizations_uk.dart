@@ -13420,4 +13420,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'Закладок ще немає';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'Не вдалося завантажити PDF у безпечному пісочному середовищі. Документ неможливо відобразити.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'Засіб відображення PDF несподівано зупинився під час обробки цього документа. Документ закрито, щоб захистити ваше сховище.';
 }

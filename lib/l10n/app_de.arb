@@ -3664,5 +3664,7 @@
   "homeArrangeRestore": "Standard wiederherstellen",
   "homeAllSectionsHiddenTitle": "Auf der Startseite wird nichts angezeigt",
   "homeAllSectionsHiddenMessage": "Alle Startseitenbereiche sind ausgeblendet. Passen Sie die Startseite hier an oder indem Sie im Seitenmenü lange auf Startseite drücken.",
-  "homeBookmarksEmptyMessage": "Noch keine Lesezeichen"
+  "homeBookmarksEmptyMessage": "Noch keine Lesezeichen",
+  "pdfViewerSecureSandboxFailed": "Das PDF konnte in der sicheren Sandbox nicht geladen werden. Das Dokument kann nicht angezeigt werden.",
+  "pdfViewerRendererCrashed": "Der PDF-Renderer wurde beim Verarbeiten dieses Dokuments unerwartet beendet. Das Dokument wurde geschlossen, um Ihren Tresor zu schützen."
 }

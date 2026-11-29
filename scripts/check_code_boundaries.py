@@ -19,6 +19,14 @@ Exits non-zero (and prints every offence) if any of these regress:
    logSwallowed in lib/core/api/vault_engine_types.dart, or VeLog) or carry a
    comment saying why it's safe to ignore.
 
+5. android.graphics.pdf.PdfRenderer (PDFium, C++) is used only by
+   IsolatedPdfRendererService, which runs in an isolated process. Anywhere
+   else it would parse untrusted PDFs inside the main process, next to the
+   vault's keys and decrypted buffers.
+6. PdfViewerMode.fallback (the legacy renderer) is entered in exactly one
+   place in the Dart router: the "device lacks the sandboxed viewer" branch.
+   Entering it from an error path is the downgrade this rule exists to stop.
+
 The point is to stop the debt re-accumulating, not to be a linter: it uses
 plain regexes, so keep the rules few and obvious.
 """
@@ -29,6 +37,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "lib"
+ANDROID_MAIN = ROOT / "android" / "app" / "src" / "main"
+
+PDF_RENDERER_HOME = "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/pdf/IsolatedPdfRendererService.kt"
+ROUTER_CONTROLLER = "lib/core/widgets/pdf_viewer_router_controller.dart"
 
 CHANNEL_FILE = "lib/core/api/vault_engine_channel.dart"
 CHANNEL_NAME = "com.aeidolon.vaultexplorer/engine"
@@ -72,6 +84,11 @@ def line_of(text: str, index: int) -> int:
     return text.count("\n", 0, index) + 1
 
 
+# An import from the platform pdf package, or a fully-qualified constructor call. Comments that merely
+# mention the class are fine.
+PLATFORM_PDF_USE = re.compile(r"^\s*import\s+android\.graphics\.pdf\.|android\.graphics\.pdf\.PdfRenderer\s*\(", re.M)
+FALLBACK_MODE = re.compile(r"PdfViewerMode\.fallback")
+
 RAW_NAME = re.compile(r"invoke(?:Map|List)?Method(?:<[^>(]*(?:<[^>]*>)?[^>(]*>)?\(\s*'([^']+)'")
 EMPTY_CATCH = re.compile(r"\bcatch\s*\(\s*\w+(?:\s*,\s*\w+)?\s*\)\s*\{\s*\}")
 
@@ -110,6 +127,32 @@ def main() -> int:
                 f"{rel}:{line_of(text, m.start())}: empty catch block; log it "
                 "(logSwallowed / VeLog) or add a comment saying why ignoring it is safe"
             )
+
+    for path in sorted(ANDROID_MAIN.rglob("*")):
+        if path.suffix not in (".kt", ".java"):
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        if rel == PDF_RENDERER_HOME:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for m in PLATFORM_PDF_USE.finditer(text):
+            problems.append(
+                f"{rel}:{line_of(text, m.start())}: uses android.graphics.pdf in the main process; "
+                "PDF rendering belongs in IsolatedPdfRendererService (isolated process)"
+            )
+
+    router = (ROOT / ROUTER_CONTROLLER).read_text(encoding="utf-8")
+    entries = [line_of(router, m.start()) for m in FALLBACK_MODE.finditer(router)]
+    # Only assignments count (doc comments and the switch case in the widget mention the mode too).
+    assignments = [
+        n for n in entries
+        if "mode: PdfViewerMode.fallback" in router.splitlines()[n - 1]
+    ]
+    if len(assignments) != 1:
+        problems.append(
+            f"{ROUTER_CONTROLLER}: PdfViewerMode.fallback is assigned {len(assignments)} times; it must be "
+            "entered in exactly one place (the 'sandboxed viewer unsupported' branch), never from an error path"
+        )
 
     if problems:
         print(f"check_code_boundaries: {len(problems)} problem(s)\n")

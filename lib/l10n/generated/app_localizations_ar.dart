@@ -13376,4 +13376,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'لا توجد إشارات مرجعية بعد';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'تعذّر تحميل ملف PDF في بيئة العزل الآمنة. لا يمكن عرض المستند.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'توقّف عارض PDF بشكل غير متوقع أثناء معالجة هذا المستند. تم إغلاق المستند لحماية خزنتك.';
 }

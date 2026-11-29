@@ -17,6 +17,7 @@ import 'package:vaultexplorer/data/services/biometric_enrollment_guard.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
+import 'package:vaultexplorer/features/unlock/typed_password.dart';
 import 'package:vaultexplorer/features/unlock/unlock_lockout_throttle.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
@@ -343,6 +344,11 @@ class UnlockController extends _$UnlockController {
   late final void Function(UnlockProgress) _onUnlockProgress;
   int? _trackedActiveVolId;
   final Set<String> _profilingCarrierUris = <String>{};
+
+  /// Set by [_unlockAttempt] when it ended because the credentials were
+  /// refused (as opposed to an I/O error, a cancel or a success), which is
+  /// the only outcome [unlock] retries.
+  bool _authFailedLastAttempt = false;
 
   @override
   UnlockState build(UnlockParams params) {
@@ -1552,7 +1558,59 @@ class UnlockController extends _$UnlockController {
     return existing;
   }
 
+  /// Unlocks with the password exactly as typed.
+  ///
+  /// Whitespace is part of a password, so it is sent untouched (see
+  /// typed_password.dart). Builds before this stripped it, so somebody used to
+  /// a stray trailing space would now be refused; a refused attempt whose typed
+  /// password has surrounding whitespace is therefore repeated once without it.
   Future<void> unlock({
+    String? passwordText,
+    String? pimText,
+    String? hiddenPasswordText,
+    String? hiddenPimText,
+    String? passwordOverride,
+    Uint8List? preservedKey,
+    bool? shouldCacheDerivedKeyOverride,
+    List<String>? keyfilePathsOverride,
+    required AppLocalizations l10n,
+    bool passwordPrefilled = false,
+  }) async {
+    final retried = await unlockWithWhitespaceFallback(
+      typed: passwordText,
+      // A saved password or a cached key is replayed exactly as stored.
+      retryAllowed: passwordOverride == null && preservedKey == null,
+      attempt: (password) {
+        _authFailedLastAttempt = false;
+        return _unlockAttempt(
+          passwordText: password,
+          pimText: pimText,
+          hiddenPasswordText: hiddenPasswordText,
+          hiddenPimText: hiddenPimText,
+          passwordOverride: passwordOverride,
+          preservedKey: preservedKey,
+          shouldCacheDerivedKeyOverride: shouldCacheDerivedKeyOverride,
+          keyfilePathsOverride: keyfilePathsOverride,
+          l10n: l10n,
+          passwordPrefilled: passwordPrefilled,
+        );
+      },
+      wasRefused: () => _authFailedLastAttempt,
+      stillActive: () => ref.mounted,
+      onRetry: () => VeLog.i(
+        'UnlockController',
+        'Typed password was refused as typed; retrying without surrounding whitespace',
+      ),
+    );
+    if (retried && ref.mounted && state.mountedSuccess != null) {
+      VeLog.i(
+        'UnlockController',
+        'Unlocked only after removing whitespace around the typed password',
+      );
+    }
+  }
+
+  Future<void> _unlockAttempt({
     String? passwordText,
     String? pimText,
     String? hiddenPasswordText,
@@ -1567,7 +1625,7 @@ class UnlockController extends _$UnlockController {
     final uri = state.selectedUri;
     if (uri == null) return;
 
-    var effectivePassword = (passwordOverride ?? passwordText ?? '').trim();
+    var effectivePassword = passwordOverride ?? passwordText ?? '';
     final effectiveKeyfiles =
         keyfilePathsOverride ?? state.keyfiles.map((k) => k.uri).toList();
     // Keyfiles the user picked for this unlock, as opposed to ones replayed
@@ -1623,6 +1681,7 @@ class UnlockController extends _$UnlockController {
         );
 
         if (result == null) {
+          _authFailedLastAttempt = true;
           if (ref.mounted) {
             state = state._copy(
               loading: false,
@@ -1789,8 +1848,7 @@ class UnlockController extends _$UnlockController {
             await crypto.clearDerivedKey(uri);
             if (effectivePassword.isEmpty) {
               effectivePassword =
-                  (await ref.read(containerRepositoryProvider).getPassword(uri))
-                      ?.trim() ??
+                  await ref.read(containerRepositoryProvider).getPassword(uri) ??
                   '';
             }
             if (effectivePassword.isNotEmpty) {
@@ -1808,6 +1866,7 @@ class UnlockController extends _$UnlockController {
         }
 
         if (result == null) {
+          _authFailedLastAttempt = true;
           if (ref.mounted) {
             state = state._copy(
               loading: false,
@@ -1965,7 +2024,7 @@ class UnlockController extends _$UnlockController {
           // credentials of its own, so replay everything that was saved with
           // the password -- PIM and keyfiles included.
           final repo = ref.read(containerRepositoryProvider);
-          effectivePassword = (await repo.getPassword(uri))?.trim() ?? '';
+          effectivePassword = await repo.getPassword(uri) ?? '';
           if (retryPim == 0) {
             retryPim = clampPim(int.tryParse(await repo.getPim(uri) ?? '') ?? 0);
           }
@@ -2002,6 +2061,7 @@ class UnlockController extends _$UnlockController {
       }
 
       if (result == null) {
+        _authFailedLastAttempt = true;
         if (ref.mounted) {
           state = state._copy(
             loading: false,
@@ -2080,6 +2140,7 @@ class UnlockController extends _$UnlockController {
     } on PlatformException catch (e) {
       if (ref.mounted && e.code != 'CANCELLED') {
         final authError = _localizedUnlockAuthError(e, l10n);
+        if (authError != null) _authFailedLastAttempt = true;
         state = state._copy(loading: false, error: authError ?? e.message ?? '$e');
       }
     } catch (e) {

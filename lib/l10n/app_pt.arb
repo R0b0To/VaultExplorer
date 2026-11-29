@@ -3664,5 +3664,7 @@
   "homeArrangeRestore": "Restaurar padrões",
   "homeAllSectionsHiddenTitle": "Nada exibido no início",
   "homeAllSectionsHiddenMessage": "Todas as seções da página inicial estão ocultas. Personalize o início aqui ou pressionando e segurando Início no menu lateral.",
-  "homeBookmarksEmptyMessage": "Nenhum favorito ainda"
+  "homeBookmarksEmptyMessage": "Nenhum favorito ainda",
+  "pdfViewerSecureSandboxFailed": "Falha ao carregar o PDF na sandbox segura. Não é possível exibir o documento.",
+  "pdfViewerRendererCrashed": "O renderizador de PDF parou inesperadamente ao processar este documento. O documento foi fechado para proteger o seu cofre."
 }

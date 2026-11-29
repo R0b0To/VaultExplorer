@@ -12588,4 +12588,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'ブックマークはまだありません';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'セキュアなサンドボックスでPDFを読み込めませんでした。ドキュメントを表示できません。';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'このドキュメントの処理中にPDFレンダラーが予期せず停止しました。ボールトを保護するため、ドキュメントを閉じました。';
 }

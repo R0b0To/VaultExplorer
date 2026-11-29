@@ -105,6 +105,58 @@ void main() {
       expect(state.isReady, isFalse);
     });
 
+    test('a failed open shows the fixed secure-sandbox message, never the exception text', () async {
+      nextError = PlatformException(
+        code: 'PDF_OPEN_FAILED',
+        message: 'ErrnoException/EACCES /vault/secret-plans.pdf',
+      );
+
+      final notifier =
+          container.read(pdfViewerLoadProvider('key-1').notifier);
+      await notifier.openVaultPdf(_testContainer(), 'secret-plans.pdf', l10n);
+
+      final state = container.read(pdfViewerLoadProvider('key-1'));
+      expect(state.hasError, isTrue);
+      expect(state.errorMessage, l10n.pdfViewerSecureSandboxFailed);
+      expect(state.errorMessage, isNot(contains('secret-plans')));
+    });
+
+    test('a renderer crash on open shows the crash message', () async {
+      nextError = PlatformException(code: kPdfRendererCrashedCode, message: 'x');
+
+      final notifier =
+          container.read(pdfViewerLoadProvider('key-2').notifier);
+      await notifier.openLocalPdf('/path/to/crafted.pdf', l10n);
+
+      final state = container.read(pdfViewerLoadProvider('key-2'));
+      expect(state.hasError, isTrue);
+      expect(state.errorMessage, l10n.pdfViewerRendererCrashed);
+    });
+
+    test('markRendererCrashed turns an open viewer into the crash error state', () async {
+      nextResult = <String, dynamic>{'handle': 5, 'pageCount': 3};
+      final notifier =
+          container.read(pdfViewerLoadProvider('key-4').notifier);
+      await notifier.openVaultPdf(_testContainer(), 'doc.pdf', l10n);
+      expect(container.read(pdfViewerLoadProvider('key-4')).isReady, isTrue);
+
+      notifier.markRendererCrashed(l10n);
+
+      final state = container.read(pdfViewerLoadProvider('key-4'));
+      expect(state.isReady, isFalse);
+      expect(state.hasError, isTrue);
+      expect(state.errorMessage, l10n.pdfViewerRendererCrashed);
+    });
+
+    test('isPdfRendererCrash matches only the crash code', () {
+      expect(
+        isPdfRendererCrash(PlatformException(code: kPdfRendererCrashedCode)),
+        isTrue,
+      );
+      expect(isPdfRendererCrash(PlatformException(code: 'PDF_RENDER_FAILED')), isFalse);
+      expect(isPdfRendererCrash(StateError('x')), isFalse);
+    });
+
     test('openLocalPdf succeeds and sets ready state', () async {
       nextResult = <String, dynamic>{'handle': 99, 'pageCount': 12};
 

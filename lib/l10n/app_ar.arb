@@ -3664,5 +3664,7 @@
   "homeArrangeRestore": "استعادة الإعدادات الافتراضية",
   "homeAllSectionsHiddenTitle": "لا يوجد شيء معروض في الصفحة الرئيسية",
   "homeAllSectionsHiddenMessage": "جميع أقسام الصفحة الرئيسية مخفية. يمكنك تخصيص الصفحة الرئيسية من هنا أو بالضغط مطولاً على الرئيسية في القائمة الجانبية.",
-  "homeBookmarksEmptyMessage": "لا توجد إشارات مرجعية بعد"
+  "homeBookmarksEmptyMessage": "لا توجد إشارات مرجعية بعد",
+  "pdfViewerSecureSandboxFailed": "تعذّر تحميل ملف PDF في بيئة العزل الآمنة. لا يمكن عرض المستند.",
+  "pdfViewerRendererCrashed": "توقّف عارض PDF بشكل غير متوقع أثناء معالجة هذا المستند. تم إغلاق المستند لحماية خزنتك."
 }

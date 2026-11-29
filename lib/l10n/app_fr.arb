@@ -3664,5 +3664,7 @@
   "homeArrangeRestore": "Rétablir les valeurs par défaut",
   "homeAllSectionsHiddenTitle": "Rien n’est affiché sur l’accueil",
   "homeAllSectionsHiddenMessage": "Toutes les sections de l’accueil sont masquées. Personnalisez l’accueil ici ou par un appui long sur Accueil dans le menu latéral.",
-  "homeBookmarksEmptyMessage": "Aucun signet pour l’instant"
+  "homeBookmarksEmptyMessage": "Aucun signet pour l’instant",
+  "pdfViewerSecureSandboxFailed": "Échec du chargement du PDF dans le bac à sable sécurisé. Le document ne peut pas être affiché.",
+  "pdfViewerRendererCrashed": "Le moteur de rendu PDF s'est arrêté de façon inattendue pendant le traitement de ce document. Le document a été fermé pour protéger votre coffre."
 }

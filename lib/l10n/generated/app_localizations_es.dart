@@ -13344,4 +13344,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'Aún no hay marcadores';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'No se pudo cargar el PDF en el entorno aislado seguro. No se puede mostrar el documento.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'El renderizador de PDF se detuvo inesperadamente al procesar este documento. Se cerró el documento para proteger su bóveda.';
 }

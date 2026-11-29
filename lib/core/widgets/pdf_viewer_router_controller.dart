@@ -27,6 +27,12 @@ import 'package:vaultexplorer/data/models/mounted_container.dart';
 
 part 'pdf_viewer_router_controller.g.dart';
 
+/// Whether the device has the sandboxed AndroidX PDF viewer (API 31+ and SDK extension 13). This is a pure
+/// capability check, never a result of trying the viewer on a document.
+///
+/// If the probe itself cannot be answered this says `false`; that is safe because the native layer is the
+/// authority: it refuses the legacy renderer on any device where the sandboxed viewer exists
+/// (`PDF_FALLBACK_FORBIDDEN`), so a wrong `false` ends in the secure error state, not in a downgrade.
 @Riverpod(keepAlive: true)
 Future<bool> pdfJetpackSupported(Ref ref) async {
   try {
@@ -36,7 +42,14 @@ Future<bool> pdfJetpackSupported(Ref ref) async {
   }
 }
 
-enum PdfViewerMode { probing, jetpack, fallback }
+/// - [probing]: capability check / session registration in flight.
+/// - [jetpack]: the sandboxed AndroidX viewer.
+/// - [fallback]: the legacy renderer, which runs in an isolated process. Entered ONLY when the device
+///   lacks the sandboxed viewer, never as a reaction to an error.
+/// - [failed]: secure error state. Entered when the sandboxed viewer cannot be used for this document for
+///   any reason; it is terminal and never retries through the legacy renderer (a hostile PDF could
+///   otherwise trigger the error on purpose to force a downgrade).
+enum PdfViewerMode { probing, jetpack, fallback, failed }
 
 class PdfViewerRouterState {
   final PdfViewerMode mode;
@@ -89,11 +102,14 @@ class PdfViewerRouterController extends _$PdfViewerRouterController {
     try {
       supported = await ref.read(pdfJetpackSupportedProvider.future);
     } catch (_) {
-      supported = false;
+      // Not reachable while the provider swallows probe errors, but "could not tell" must never be read as
+      // "unsupported": fail closed.
+      if (ref.mounted) state = state._copy(mode: PdfViewerMode.failed);
+      return;
     }
     if (!ref.mounted) return;
     if (!supported) {
-      VeLog.d('JetpackPdfViewer', 'Not supported on this device, falling back');
+      VeLog.d('JetpackPdfViewer', 'Sandboxed viewer not supported on this device, using the isolated fallback');
       state = state._copy(mode: PdfViewerMode.fallback);
       return;
     }
@@ -108,7 +124,7 @@ class PdfViewerRouterController extends _$PdfViewerRouterController {
       } else if (localUri != null && localUri!.isNotEmpty) {
         session = await _api.registerLocalJetpackPdfSession(localUri!);
       } else {
-        if (ref.mounted) state = state._copy(mode: PdfViewerMode.fallback);
+        if (ref.mounted) state = state._copy(mode: PdfViewerMode.failed);
         return;
       }
       if (!ref.mounted) {
@@ -125,7 +141,8 @@ class PdfViewerRouterController extends _$PdfViewerRouterController {
         sessionToken: session.token,
       );
     } catch (_) {
-      if (ref.mounted) state = state._copy(mode: PdfViewerMode.fallback);
+      // Fail closed: a registration error is not a reason to hand the file to another renderer.
+      if (ref.mounted) state = state._copy(mode: PdfViewerMode.failed);
     }
   }
 
@@ -134,9 +151,10 @@ class PdfViewerRouterController extends _$PdfViewerRouterController {
     state = state._copy(jetpackLoaded: true);
   }
 
-  /// Only falls back on error *before* the first successful load -- an
-  /// error after the viewer has already rendered is treated as transient
-  /// rather than fatal, same as the original.
+  /// An error before the first successful load ends in the secure error state, and ONLY there: the document
+  /// is never re-opened with the legacy renderer (that would let a malformed PDF pick the weaker parser by
+  /// failing the sandboxed one on purpose). An error after the viewer has already rendered is treated as
+  /// transient rather than fatal, same as the original.
   void onJetpackError() {
     if (!ref.mounted || state.jetpackLoaded) return;
     final token = _sessionToken;
@@ -144,6 +162,6 @@ class PdfViewerRouterController extends _$PdfViewerRouterController {
     if (token != null) {
       unawaited(_api.revokeJetpackPdfSession(token));
     }
-    state = PdfViewerRouterState(mode: PdfViewerMode.fallback);
+    state = const PdfViewerRouterState(mode: PdfViewerMode.failed);
   }
 }

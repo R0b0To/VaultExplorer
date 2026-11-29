@@ -15389,5 +15389,13 @@
   "homeBookmarksEmptyMessage": "No bookmarks yet",
   "@homeBookmarksEmptyMessage": {
     "description": "Message shown when only the Bookmarks section is enabled on Home and there are no bookmarks"
+  },
+  "pdfViewerSecureSandboxFailed": "Failed to load PDF in secure sandbox. Document cannot be displayed.",
+  "@pdfViewerSecureSandboxFailed": {
+    "description": "Error shown in the PDF viewer when the sandboxed PDF viewer fails on a document (the app never retries with a weaker renderer)"
+  },
+  "pdfViewerRendererCrashed": "The PDF renderer stopped unexpectedly while processing this document. The document was closed to protect your vault.",
+  "@pdfViewerRendererCrashed": {
+    "description": "Error shown in the legacy PDF viewer when its isolated renderer process crashes or hangs while processing a document"
   }
 }

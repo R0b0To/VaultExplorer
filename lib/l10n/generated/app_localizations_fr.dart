@@ -13419,4 +13419,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'Aucun signet pour l’instant';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'Échec du chargement du PDF dans le bac à sable sécurisé. Le document ne peut pas être affiché.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'Le moteur de rendu PDF s\'est arrêté de façon inattendue pendant le traitement de ce document. Le document a été fermé pour protéger votre coffre.';
 }

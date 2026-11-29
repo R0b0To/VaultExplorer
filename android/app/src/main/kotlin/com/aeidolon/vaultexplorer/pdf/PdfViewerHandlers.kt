@@ -1,6 +1,7 @@
 package com.aeidolon.vaultexplorer.pdf
 
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
+import com.aeidolon.vaultexplorer.OpenDiagnostics
 import com.aeidolon.vaultexplorer.MainActivity
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -21,6 +22,26 @@ class PdfViewerHandlers(
     private val activity: MainActivity,
     private val pdfExecutor: ExecutorService,
 ) {
+    private companion object {
+        /** Dart shows the "renderer stopped unexpectedly" state for this code. Keep in sync with
+         *  kPdfRendererCrashedCode in lib/core/widgets/pdf_viewer_load_controller.dart. */
+        const val CODE_RENDERER_CRASHED = "PDF_RENDERER_CRASHED"
+        const val CODE_FALLBACK_FORBIDDEN = "PDF_FALLBACK_FORBIDDEN"
+    }
+
+    /**
+     * Failures of the legacy (isolated-process) renderer. The error message is only a class/errno tag: nothing
+     * the renderer process said and no path or file name ever reaches Dart, which shows fixed strings anyway.
+     */
+    private fun reportFailure(result: MethodChannel.Result, e: Throwable, defaultCode: String) {
+        val code = when (e) {
+            is PdfFallbackForbiddenException -> CODE_FALLBACK_FORBIDDEN
+            is RendererTerminatedException -> CODE_RENDERER_CRASHED
+            else -> defaultCode
+        }
+        activity.runOnUiThread { result.error(code, OpenDiagnostics.failureTag(e), null) }
+    }
+
     fun handleOpenPdf(call: MethodCall, result: MethodChannel.Result) {
         val localUri = call.argument<String>("localUri")
         if (localUri != null) {
@@ -31,7 +52,7 @@ class PdfViewerHandlers(
                         result.success(mapOf("handle" to opened.handle, "pageCount" to opened.pageCount))
                     }
                 } catch (e: Exception) {
-                    activity.runOnUiThread { result.error("PDF_OPEN_FAILED", e.message, null) }
+                    reportFailure(result, e, "PDF_OPEN_FAILED")
                 }
             }
             return
@@ -55,7 +76,7 @@ class PdfViewerHandlers(
                     result.success(mapOf("handle" to opened.handle, "pageCount" to opened.pageCount))
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("PDF_OPEN_FAILED", e.message, null) }
+                reportFailure(result, e, "PDF_OPEN_FAILED")
             }
         }
     }
@@ -74,7 +95,7 @@ class PdfViewerHandlers(
                     result.success(mapOf("width" to size.widthPts, "height" to size.heightPts))
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("PDF_PAGE_SIZE_FAILED", e.message, null) }
+                reportFailure(result, e, "PDF_PAGE_SIZE_FAILED")
             }
         }
     }
@@ -93,7 +114,7 @@ class PdfViewerHandlers(
                 val png = PdfRendererRegistry.renderPage(handle, pageIndex, width, height)
                 activity.runOnUiThread { result.success(png) }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("PDF_RENDER_FAILED", e.message, null) }
+                reportFailure(result, e, "PDF_RENDER_FAILED")
             }
         }
     }

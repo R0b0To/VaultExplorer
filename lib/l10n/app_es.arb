@@ -3664,5 +3664,7 @@
   "homeArrangeRestore": "Restaurar valores predeterminados",
   "homeAllSectionsHiddenTitle": "No hay nada que mostrar en inicio",
   "homeAllSectionsHiddenMessage": "Todas las secciones de inicio están ocultas. Personaliza inicio desde aquí o manteniendo pulsado Inicio en el menú lateral.",
-  "homeBookmarksEmptyMessage": "Aún no hay marcadores"
+  "homeBookmarksEmptyMessage": "Aún no hay marcadores",
+  "pdfViewerSecureSandboxFailed": "No se pudo cargar el PDF en el entorno aislado seguro. No se puede mostrar el documento.",
+  "pdfViewerRendererCrashed": "El renderizador de PDF se detuvo inesperadamente al procesar este documento. Se cerró el documento para proteger su bóveda."
 }

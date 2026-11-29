@@ -13314,4 +13314,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get homeBookmarksEmptyMessage => 'Nenhum favorito ainda';
+
+  @override
+  String get pdfViewerSecureSandboxFailed =>
+      'Falha ao carregar o PDF na sandbox segura. Não é possível exibir o documento.';
+
+  @override
+  String get pdfViewerRendererCrashed =>
+      'O renderizador de PDF parou inesperadamente ao processar este documento. O documento foi fechado para proteger o seu cofre.';
 }

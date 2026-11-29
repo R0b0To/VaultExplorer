@@ -60,6 +60,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    buildFeatures {
+        // IIsolatedPdfRenderer.aidl (src/main/aidl): the Binder boundary to the isolated PDF renderer process.
+        aidl = true
+    }
+
     packaging {
         jniLibs {
             pickFirsts += "lib/**/libc++_shared.so"

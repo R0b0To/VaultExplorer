@@ -233,6 +233,13 @@
         <receiver
             android:name="com.aeidolon.vaultexplorer.service.ContainerAutoCloseAlarmReceiver"
             android:exported="false" />
+        <!-- Legacy PDF path only (devices without the sandboxed AndroidX viewer). Runs
+             android.graphics.pdf.PdfRenderer (PDFium) in its own isolated process: its own
+             throwaway UID, SELinux domain isolated_app, no permissions, no file access, no network. -->
+        <service
+            android:name=".pdf.IsolatedPdfRendererService"
+            android:isolatedProcess="true"
+            android:exported="false" />
         <service
             android:name="com.aeidolon.vaultexplorer.service.VaultMediaPlaybackService"
             android:exported="false"

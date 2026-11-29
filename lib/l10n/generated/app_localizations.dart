@@ -22110,6 +22110,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No bookmarks yet'**
   String get homeBookmarksEmptyMessage;
+
+  /// Error shown in the PDF viewer when the sandboxed PDF viewer fails on a document (the app never retries with a weaker renderer)
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load PDF in secure sandbox. Document cannot be displayed.'**
+  String get pdfViewerSecureSandboxFailed;
+
+  /// Error shown in the legacy PDF viewer when its isolated renderer process crashes or hangs while processing a document
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF renderer stopped unexpectedly while processing this document. The document was closed to protect your vault.'**
+  String get pdfViewerRendererCrashed;
 }
 
 class _AppLocalizationsDelegate

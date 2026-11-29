@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "排列侧边菜单",
   "drawerArrangeHint": "拖动手柄，将侧边菜单的各个区块按你喜欢的顺序排列。也可以在菜单中长按某个区块的标题来打开此界面。",
   "drawerArrangeRestore": "恢复默认顺序",
-  "drawerArrangeSettingsSubtitle": "选择保险库、收藏、存储和分类的顺序"
+  "drawerArrangeSettingsSubtitle": "选择保险库、收藏、存储和分类的顺序",
+  "backgroundRecordingVideoLabel": "正在录制视频",
+  "backgroundRecordingAudioLabel": "正在录制音频",
+  "backgroundRecordingMinimizeTooltip": "在后台继续录制",
+  "backgroundRecordingReturnLabel": "返回录制界面",
+  "backgroundRecordingStopLabel": "停止并保存",
+  "backgroundRecordingBusyMessage": "已有录制正在进行。请先停止，再开始新的录制。"
 }

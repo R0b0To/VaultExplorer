@@ -23,6 +23,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:vaultexplorer/core/services/desktop_thumbnail_slots.dart';
 import 'package:vaultexplorer/core/services/playback_playing_signal.dart';
+import 'package:vaultexplorer/core/windowing/window_caption.dart' show kWindowChannel;
 import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
@@ -45,6 +46,7 @@ import 'desktop_split_join.dart';
 import 'desktop_transfers.dart';
 import 'desktop_video_thumbnails.dart';
 import 'desktop_volume_tools.dart';
+import 'desktop_window_security.dart';
 import 'engine_worker_pool.dart';
 import 'mpv_frame_grabber.dart';
 import 've_native.dart';
@@ -221,6 +223,14 @@ class DesktopEngineHost {
   final DesktopExternal _external = DesktopExternal();
   final DesktopStorage _storage = const DesktopStorage();
 
+  /// `setSecureScreen`: keeps the app's windows out of screenshots and screen recordings (Windows; see
+  /// desktop_window_security.dart).
+  final DesktopWindowSecurity _windowSecurity = DesktopWindowSecurity(
+    isWindows: defaultTargetPlatform == TargetPlatform.windows,
+    call: (method, arguments) => kWindowChannel.invokeMethod<Object?>(method, arguments),
+    onError: (message, error) => debugPrint('[desktop-window] $message: $error'),
+  );
+
   /// "Expose this folder" as a real directory in the OS (FUSE on Linux; see desktop_mounts.dart) -- the
   /// desktop counterpart of Android's DocumentsProvider.
   late final DesktopMounts _mounts = DesktopMounts(pool: pool);
@@ -296,7 +306,6 @@ class DesktopEngineHost {
     'biometricKeyCreate': false,
     'clearCopyState': null,
     // Android window/OS integration with no desktop equivalent (or nothing to do): quiet no-ops.
-    'setSecureScreen': null,
     'setRecentsSnapshotBlocked': null,
     'setDebugLogging': null,
     'checkPendingShareRequest': null,
@@ -523,6 +532,10 @@ class DesktopEngineHost {
           final t = await _videoThumbnail(args);
           return t == null ? null : {'bytes': t.bytes, 'width': t.width, 'height': t.height};
         }
+
+      // ── window security ──
+      case ChannelMethods.setSecureScreen:
+        return _windowSecurity.setProtected(args['enabled'] as bool? ?? false);
 
       // ── other applications ──
       case ChannelMethods.launchUrl:

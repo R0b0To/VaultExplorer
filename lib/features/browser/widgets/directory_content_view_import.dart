@@ -527,6 +527,15 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
       _setStatus(context.l10n.readOnlyContainerWarning, error: true);
       return;
     }
+    // One recording at a time: the camera and microphone cannot serve two. A
+    // recording left running in the background is returned to instead.
+    if (!BackgroundCaptureHost.instance.guardNewRecording(
+      context,
+      kind: BackgroundCaptureKind.video,
+      container: widget.container,
+    )) {
+      return;
+    }
     _signalActivity();
     try {
       final captured = await Navigator.push<CameraCaptureResult>(
@@ -570,6 +579,15 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
   Future<void> _recordAudio() async {
     if (_isReadOnly) {
       _setStatus(context.l10n.readOnlyContainerWarning, error: true);
+      return;
+    }
+    // One recording at a time. Opening a fresh audio screen would also cancel
+    // a recording still running in the background (it resets the recorder).
+    if (!BackgroundCaptureHost.instance.guardNewRecording(
+      context,
+      kind: BackgroundCaptureKind.audio,
+      container: widget.container,
+    )) {
       return;
     }
     _signalActivity();

@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "Упорядкувати бічне меню",
   "drawerArrangeHint": "Перетягуйте маркери, щоб розташувати блоки бічного меню в потрібному порядку. Також можна довго утримувати заголовок блока в меню, щоб відкрити цей екран.",
   "drawerArrangeRestore": "Відновити типовий порядок",
-  "drawerArrangeSettingsSubtitle": "Виберіть порядок сховищ, закладок, місць зберігання та категорій"
+  "drawerArrangeSettingsSubtitle": "Виберіть порядок сховищ, закладок, місць зберігання та категорій",
+  "backgroundRecordingVideoLabel": "Триває запис відео",
+  "backgroundRecordingAudioLabel": "Триває запис аудіо",
+  "backgroundRecordingMinimizeTooltip": "Продовжити запис у фоновому режимі",
+  "backgroundRecordingReturnLabel": "Повернутися до запису",
+  "backgroundRecordingStopLabel": "Зупинити та зберегти",
+  "backgroundRecordingBusyMessage": "Запис уже триває. Зупиніть його, перш ніж почати новий."
 }

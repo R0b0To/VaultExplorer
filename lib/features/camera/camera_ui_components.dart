@@ -409,6 +409,10 @@ class CameraTopControlsBar extends StatelessWidget {
   final bool hasFlash;
   final double iconTurns;
   final VoidCallback onClose;
+
+  /// Shown in place of the close icon while recording, when closing the screen
+  /// does not end the recording but sends it to the background.
+  final IconData? recordingCloseIcon;
   final ValueChanged<String> onVideoQualityChanged;
   final ValueChanged<String> onPhotoResolutionChanged;
   final VoidCallback onCycleTimerDelay;
@@ -449,6 +453,7 @@ class CameraTopControlsBar extends StatelessWidget {
     this.hasFlash = true,
     required this.iconTurns,
     required this.onClose,
+    this.recordingCloseIcon,
     required this.onVideoQualityChanged,
     required this.onPhotoResolutionChanged,
     required this.onCycleTimerDelay,
@@ -557,7 +562,13 @@ class CameraTopControlsBar extends StatelessWidget {
             buildRotatedWidget(
               iconTurns: iconTurns,
               child: IconButton(
-                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                icon: Icon(
+                  isRecording
+                      ? (recordingCloseIcon ?? Icons.close_rounded)
+                      : Icons.close_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
                 onPressed: onClose,
               ),
             ),

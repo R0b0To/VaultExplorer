@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "사이드 메뉴 정렬",
   "drawerArrangeHint": "핸들을 드래그해 사이드 메뉴의 블록을 원하는 순서로 배치하세요. 메뉴에서 블록 제목을 길게 눌러 이 화면을 열 수도 있습니다.",
   "drawerArrangeRestore": "기본 순서로 복원",
-  "drawerArrangeSettingsSubtitle": "보관함, 북마크, 저장소, 카테고리의 순서를 선택"
+  "drawerArrangeSettingsSubtitle": "보관함, 북마크, 저장소, 카테고리의 순서를 선택",
+  "backgroundRecordingVideoLabel": "동영상 녹화 중",
+  "backgroundRecordingAudioLabel": "오디오 녹음 중",
+  "backgroundRecordingMinimizeTooltip": "백그라운드에서 계속 녹음·녹화",
+  "backgroundRecordingReturnLabel": "녹음기로 돌아가기",
+  "backgroundRecordingStopLabel": "중지하고 저장",
+  "backgroundRecordingBusyMessage": "이미 녹음 또는 녹화가 진행 중입니다. 새로 시작하기 전에 먼저 중지하세요."
 }

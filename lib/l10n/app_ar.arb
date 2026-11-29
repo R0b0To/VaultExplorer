@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "ترتيب القائمة الجانبية",
   "drawerArrangeHint": "اسحب المقابض لوضع كتل القائمة الجانبية بالترتيب الذي تريده. يمكنك أيضًا الضغط مطولًا على عنوان أي كتلة في القائمة لفتح هذه الشاشة.",
   "drawerArrangeRestore": "استعادة الترتيب الافتراضي",
-  "drawerArrangeSettingsSubtitle": "اختر ترتيب الخزائن والمفضلة والتخزين والتصنيفات"
+  "drawerArrangeSettingsSubtitle": "اختر ترتيب الخزائن والمفضلة والتخزين والتصنيفات",
+  "backgroundRecordingVideoLabel": "جارٍ تسجيل الفيديو",
+  "backgroundRecordingAudioLabel": "جارٍ تسجيل الصوت",
+  "backgroundRecordingMinimizeTooltip": "متابعة التسجيل في الخلفية",
+  "backgroundRecordingReturnLabel": "العودة إلى المسجّل",
+  "backgroundRecordingStopLabel": "إيقاف وحفظ",
+  "backgroundRecordingBusyMessage": "هناك تسجيل قيد التنفيذ بالفعل. أوقفه قبل بدء تسجيل جديد."
 }

@@ -147,6 +147,7 @@ import 'package:vaultexplorer/features/library/controllers/library_providers.dar
 import 'package:vaultexplorer/features/library/widgets/music_mode_actions.dart';
 import 'package:vaultexplorer/features/library/widgets/music_mode_bar.dart';
 import 'package:vaultexplorer/features/camera/audio_capture_screen.dart';
+import 'package:vaultexplorer/features/camera/background/background_capture_host.dart';
 import 'package:vaultexplorer/features/camera/camera_capture_screen.dart';
 import 'package:vaultexplorer/features/image_editor/image_editor_screen.dart';
 import 'package:vaultexplorer/features/video_editor/video_editor_screen.dart';

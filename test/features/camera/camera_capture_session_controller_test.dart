@@ -250,5 +250,28 @@ void main() {
         isFalse,
       );
     });
+
+    test('restore puts back a state that was saved earlier', () {
+      // A recording that carried on in the background keeps a snapshot of the
+      // screen's session state; when the screen comes back it restores it.
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final provider = cameraCaptureSessionProvider('session-r');
+      final notifier = container.read(provider.notifier);
+
+      notifier.startRecording();
+      notifier.updateTimerText('01:23');
+      final snapshot = container.read(provider);
+      expect(snapshot.isRecording, isTrue);
+
+      // What a fresh screen starts from.
+      notifier.restore(const CameraCaptureSessionState());
+      expect(container.read(provider).isRecording, isFalse);
+      expect(container.read(provider).timerText, '00:00');
+
+      notifier.restore(snapshot);
+      expect(container.read(provider).isRecording, isTrue);
+      expect(container.read(provider).timerText, '01:23');
+    });
   });
 }

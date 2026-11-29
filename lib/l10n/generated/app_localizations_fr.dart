@@ -13353,4 +13353,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get drawerArrangeSettingsSubtitle =>
       'Choisissez l\'ordre des coffres, favoris, stockage et catégories';
+
+  @override
+  String get backgroundRecordingVideoLabel => 'Enregistrement vidéo en cours';
+
+  @override
+  String get backgroundRecordingAudioLabel => 'Enregistrement audio en cours';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip =>
+      'Continuer l\'enregistrement en arrière-plan';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'Retour à l\'enregistreur';
+
+  @override
+  String get backgroundRecordingStopLabel => 'Arrêter et sauvegarder';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'Un enregistrement est déjà en cours. Arrêtez-le avant d\'en démarrer un autre.';
 }

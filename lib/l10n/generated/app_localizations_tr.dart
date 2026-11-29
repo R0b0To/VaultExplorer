@@ -13144,4 +13144,24 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get drawerArrangeSettingsSubtitle =>
       'Choose the order of vaults, bookmarks, storage and categories';
+
+  @override
+  String get backgroundRecordingVideoLabel => 'Video kaydediliyor';
+
+  @override
+  String get backgroundRecordingAudioLabel => 'Ses kaydediliyor';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip =>
+      'Arka planda kaydetmeye devam et';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'Kaydediciye dön';
+
+  @override
+  String get backgroundRecordingStopLabel => 'Durdur ve kaydet';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'Zaten devam eden bir kayıt var. Yenisini başlatmadan önce durdurun.';
 }

@@ -13063,4 +13063,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get drawerArrangeSettingsSubtitle =>
       'Choose the order of vaults, bookmarks, storage and categories';
+
+  @override
+  String get backgroundRecordingVideoLabel => 'Recording video';
+
+  @override
+  String get backgroundRecordingAudioLabel => 'Recording audio';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip =>
+      'Keep recording in the background';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'Back to the recorder';
+
+  @override
+  String get backgroundRecordingStopLabel => 'Stop and save';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'A recording is already in progress. Stop it before starting another.';
 }

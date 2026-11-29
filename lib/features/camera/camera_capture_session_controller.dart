@@ -217,6 +217,14 @@ class CameraCaptureSession extends _$CameraCaptureSession {
     state = state.copyWith(timerText: text);
   }
 
+  /// Puts back the state a screen had when it let go of a recording that
+  /// carried on in the background. The provider is auto-disposed, so while no
+  /// screen was watching it, its state was reset; the live camera behind it
+  /// was not.
+  void restore(CameraCaptureSessionState snapshot) {
+    state = snapshot;
+  }
+
   void setEncrypting(bool encrypting, {String label = ''}) {
     state = state.copyWith(
       isEncrypting: encrypting,

@@ -13317,4 +13317,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get drawerArrangeSettingsSubtitle =>
       'اختر ترتيب الخزائن والمفضلة والتخزين والتصنيفات';
+
+  @override
+  String get backgroundRecordingVideoLabel => 'جارٍ تسجيل الفيديو';
+
+  @override
+  String get backgroundRecordingAudioLabel => 'جارٍ تسجيل الصوت';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip => 'متابعة التسجيل في الخلفية';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'العودة إلى المسجّل';
+
+  @override
+  String get backgroundRecordingStopLabel => 'إيقاف وحفظ';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'هناك تسجيل قيد التنفيذ بالفعل. أوقفه قبل بدء تسجيل جديد.';
 }

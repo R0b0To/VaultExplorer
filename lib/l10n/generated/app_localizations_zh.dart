@@ -12340,4 +12340,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get drawerArrangeSettingsSubtitle => '选择保险库、收藏、存储和分类的顺序';
+
+  @override
+  String get backgroundRecordingVideoLabel => '正在录制视频';
+
+  @override
+  String get backgroundRecordingAudioLabel => '正在录制音频';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip => '在后台继续录制';
+
+  @override
+  String get backgroundRecordingReturnLabel => '返回录制界面';
+
+  @override
+  String get backgroundRecordingStopLabel => '停止并保存';
+
+  @override
+  String get backgroundRecordingBusyMessage => '已有录制正在进行。请先停止，再开始新的录制。';
 }

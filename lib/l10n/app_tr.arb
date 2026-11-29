@@ -3634,5 +3634,11 @@
   "fileOpWinTimeRemaining": "Kalan süre: {time}",
   "fileOpWinCalculating": "Hesaplanıyor…",
   "fileOpWinItemsRemaining": "Kalan öğe: {count} ({size})",
-  "fileOpWinItemsRemainingNoSize": "Kalan öğe: {count}"
+  "fileOpWinItemsRemainingNoSize": "Kalan öğe: {count}",
+  "backgroundRecordingVideoLabel": "Video kaydediliyor",
+  "backgroundRecordingAudioLabel": "Ses kaydediliyor",
+  "backgroundRecordingMinimizeTooltip": "Arka planda kaydetmeye devam et",
+  "backgroundRecordingReturnLabel": "Kaydediciye dön",
+  "backgroundRecordingStopLabel": "Durdur ve kaydet",
+  "backgroundRecordingBusyMessage": "Zaten devam eden bir kayıt var. Yenisini başlatmadan önce durdurun."
 }

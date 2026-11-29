@@ -17,6 +17,7 @@ import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'background/recording_clock.dart';
 import 'camera_capture_controls_controller.dart';
 import 'camera_capture_session_controller.dart';
 import 'camera_ui_components.dart';
@@ -126,6 +127,9 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
   int recordingSnapshotCount = 0;
 
   bool _isTogglingPause = false;
+
+  /// True while a pause or resume is in flight.
+  bool get isTogglingPause => _isTogglingPause;
   Duration _pausedBefore = Duration.zero;
   DateTime? _pausedSince;
 
@@ -240,6 +244,10 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
     captureIsPaused = false;
     captureSnapshotAvailable = snapshotAvailable;
     recordingSnapshotCount = 0;
+    _startClockTimer();
+  }
+
+  void _startClockTimer() {
     timer?.cancel();
     timer = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (!mounted || recordingStart == null) return;
@@ -251,6 +259,36 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
         captureSessionController.updateTimerText(text);
       }
     });
+  }
+
+  /// The recording clock as plain values, for handing the recording to
+  /// `BackgroundVideoRecording` when this screen is left mid-recording.
+  RecordingClockState exportRecordingClock() => RecordingClockState(
+    start: recordingStart,
+    pausedBefore: _pausedBefore,
+    pausedSince: _pausedSince,
+  );
+
+  /// Takes a recording's clock back from `BackgroundVideoRecording` and starts
+  /// the on-screen timer from where it stands, so the person returning to the
+  /// camera sees the time carry on rather than restart.
+  void importRecordingClock(
+    RecordingClockState state, {
+    required bool snapshotAvailable,
+    required int snapshotCount,
+  }) {
+    recordingStart = state.start;
+    _pausedBefore = state.pausedBefore;
+    _pausedSince = state.pausedSince;
+    captureIsPaused = state.isPaused;
+    captureSnapshotAvailable = snapshotAvailable;
+    recordingSnapshotCount = snapshotCount;
+    // The timer text is only redrawn when it changes, so seed it now.
+    final elapsed = recordingElapsed.inSeconds;
+    captureSessionController.updateTimerText(
+      '${(elapsed ~/ 60).toString().padLeft(2, '0')}:${(elapsed % 60).toString().padLeft(2, '0')}',
+    );
+    _startClockTimer();
   }
 
   /// Stops the recording timer and clears the pause/snapshot state. Returns

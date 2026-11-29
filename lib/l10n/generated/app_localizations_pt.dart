@@ -13249,4 +13249,24 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get drawerArrangeSettingsSubtitle =>
       'Escolha a ordem de cofres, favoritos, armazenamento e categorias';
+
+  @override
+  String get backgroundRecordingVideoLabel => 'Gravando vídeo';
+
+  @override
+  String get backgroundRecordingAudioLabel => 'Gravando áudio';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip =>
+      'Continuar gravando em segundo plano';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'Voltar ao gravador';
+
+  @override
+  String get backgroundRecordingStopLabel => 'Parar e salvar';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'Já há uma gravação em andamento. Pare-a antes de iniciar outra.';
 }

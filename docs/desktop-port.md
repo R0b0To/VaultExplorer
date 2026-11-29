@@ -332,6 +332,12 @@ app ends when the last one is gone.
 - Without native windows (Android, `VE_MULTI_WINDOW=0`, or an embedder that refuses them) the app runs in the
   runner's single window exactly as before. If only the main window cannot be created, it is drawn in the runner's
   window instead, and closing it ends the app.
+- Screenshots and screen recordings (`setSecureScreen`, the "secure screen" setting and Decoy Mode): on Windows the runner
+  calls `SetWindowDisplayAffinity` on every window of the app (`WDA_EXCLUDEFROMCAPTURE`, or `WDA_MONITOR`, a black
+  rectangle, before Windows 10 version 2004), and on a window opened later when that window first talks to the runner
+  (its caption or placement call); `desktop_window_security.dart` sends the call. Linux: X11 and Wayland give an application no way to keep its own window out of a capture, so
+  nothing is attempted and the call answers `false`. `setRecentsSnapshotBlocked` stays a no-op on desktop (there is no
+  recents snapshot); whether the taskbar thumbnail or Alt+Tab preview of a protected window shows its content has not been checked.
 
 ## Folder vaults (gocryptfs / Cryptomator / CryFS) -- Linux and Windows
 

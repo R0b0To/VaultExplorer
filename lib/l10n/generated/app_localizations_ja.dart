@@ -12532,4 +12532,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get drawerArrangeSettingsSubtitle => '保管庫、ブックマーク、ストレージ、カテゴリの順序を選択';
+
+  @override
+  String get backgroundRecordingVideoLabel => '動画を録画中';
+
+  @override
+  String get backgroundRecordingAudioLabel => '音声を録音中';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip => 'バックグラウンドで録音・録画を続ける';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'レコーダーに戻る';
+
+  @override
+  String get backgroundRecordingStopLabel => '停止して保存';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'すでに録音または録画が進行中です。新しく開始する前に停止してください。';
 }

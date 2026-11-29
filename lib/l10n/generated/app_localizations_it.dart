@@ -13271,4 +13271,24 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get drawerArrangeSettingsSubtitle =>
       'Scegli l\'ordine di cassaforti, preferiti, archiviazione e categorie';
+
+  @override
+  String get backgroundRecordingVideoLabel => 'Registrazione video in corso';
+
+  @override
+  String get backgroundRecordingAudioLabel => 'Registrazione audio in corso';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip =>
+      'Continua a registrare in background';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'Torna al registratore';
+
+  @override
+  String get backgroundRecordingStopLabel => 'Interrompi e salva';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'Una registrazione è già in corso. Interrompila prima di avviarne un\'altra.';
 }

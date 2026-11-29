@@ -101,28 +101,35 @@ extension _MediaViewerPlayback on _MediaViewerScreenState {
         // playback stalled behind a dialog nobody can see.
         shouldResume = false;
       } else {
-        final answer = await showDialog<bool>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text(context.l10n.resumePlaybackPromptTitle),
-            content: Text(
-              context.l10n.resumePlaybackPromptMessage(
-                formatClockDuration(savedPosition),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: Text(context.l10n.resumePlaybackStartOver),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(context.l10n.resumePlaybackResume),
-              ),
-            ],
-          ),
+        final settings = ref.read(
+          fileManagerToolbarSettingsProvider(null).notifier,
         );
-        shouldResume = answer == true;
+        final answer = await ResumePlaybackDialog.show(
+          context,
+          position: formatClockDuration(savedPosition),
+        );
+        shouldResume = answer?.resume == true;
+        if (answer != null && answer.dontAskAgain) {
+          // Remember the pick so the prompt doesn't come back; it can be
+          // changed again under the "Resume playback" media setting.
+          // Not awaited: the settings write is encrypted storage I/O and
+          // must not hold up the playback that is waiting on this answer.
+          unawaited(
+            settings
+                .setMediaViewerResumePlaybackMode(
+                  answer.resume
+                      ? ResumePlaybackMode.always
+                      : ResumePlaybackMode.never,
+                )
+                .catchError((Object e) {
+                  VeLog.w(
+                    'MediaViewer',
+                    'Could not save resume playback mode',
+                    e,
+                  );
+                }),
+          );
+        }
       }
     }
     if (!mounted ||

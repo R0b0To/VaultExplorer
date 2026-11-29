@@ -24,6 +24,8 @@ import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 
 import 'active_recording_registry.dart';
+import 'audio_part_save.dart';
+import 'background/background_audio_recording.dart';
 import 'audio_waveform_trimmer.dart';
 import 'camera_capture_controls_controller.dart';
 import 'camera_capture_lock_controller.dart';
@@ -75,10 +77,17 @@ class AudioCaptureScreen extends ConsumerStatefulWidget {
   final MountedContainer container;
   final String targetDirPath;
 
+  /// A recording that carried on in the background after this screen was left
+  /// (see [BackgroundAudioRecording]). When set, the screen takes it back
+  /// instead of starting from a blank recorder, so the person returns to the
+  /// recording exactly where it is.
+  final BackgroundAudioRecording? resumeRecording;
+
   const AudioCaptureScreen({
     super.key,
     required this.container,
     required this.targetDirPath,
+    this.resumeRecording,
   });
 
   @override
@@ -119,6 +128,15 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
   /// Set once the take is safely in the vault.
   bool _saved = false;
 
+  /// Set while the screen is taking a background recording back: it cannot be
+  /// left until that has finished.
+  bool _adopting = false;
+
+  /// The recording was handed to a [BackgroundAudioRecording] and this screen
+  /// is on its way out. [dispose] then leaves everything the recording uses
+  /// (the native recorder, holds, lock callback, unsaved parts) to the session.
+  bool _handedOff = false;
+
   // --- Segmented recording --------------------------------------------------
   // With a part length chosen, the recording is cut into parts that are saved
   // into the vault as soon as each one closes. There is no review: starting and
@@ -153,7 +171,7 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
   AppLifecycleState _lifecycle = AppLifecycleState.resumed;
 
   // --- Recording -----------------------------------------------------------
-  final Stopwatch _clock = Stopwatch();
+  late final Stopwatch _clock = widget.resumeRecording?.clock ?? Stopwatch();
   Timer? _ticker;
   bool _pollInFlight = false;
   final List<double> _levels = List<double>.filled(
@@ -196,7 +214,16 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
     _events.addBackgroundRecordingStopRequestedListener(
       _onBackgroundStopRequested,
     );
-    unawaited(_init());
+    final Future<AudioRecordingHandback>? handback = widget.resumeRecording
+        ?.takeBack();
+    if (handback != null) {
+      // The recording is still running natively; starting from a blank
+      // recorder (which cancels whatever is running) would end it.
+      _adopting = true;
+      unawaited(_adoptBackgroundRecording(handback));
+    } else {
+      unawaited(_init());
+    }
   }
 
   @override
@@ -207,15 +234,17 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
     _events.removeBackgroundRecordingStopRequestedListener(
       _onBackgroundStopRequested,
     );
-    _releaseRecordingResources();
     final waveOp = _waveOpId;
     if (waveOp != null) unawaited(_audioEditApi.cancel(waveOp));
     _waveOpId = null;
-    // Whatever is still unsaved gets wiped rather than left in the cache.
-    unawaited(_recorder.cancel());
-    final leftover = _recordedPath;
-    if (leftover != null) unawaited(_recorder.discard(leftover));
-    _wipeUnsavedSegments();
+    if (!_handedOff) {
+      _releaseRecordingResources();
+      // Whatever is still unsaved gets wiped rather than left in the cache.
+      unawaited(_recorder.cancel());
+      final leftover = _recordedPath;
+      if (leftover != null) unawaited(_recorder.discard(leftover));
+      _wipeUnsavedSegments();
+    }
     _player?.removeListener(_onPlayerTick);
     unawaited(_player?.dispose());
     super.dispose();
@@ -547,11 +576,6 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
   /// Saves one part under the next part name and wipes its temp file. Returns
   /// false, leaving the file in place, when it could not be saved.
   Future<bool> _saveAudioSegment(AudioSegment part) async {
-    final bytes = await _vaultService.localFileSize(part.path);
-    if (bytes != null && !await _vaultService.hasEnoughSpaceFor(bytes)) {
-      _noteSegmentFailure(notEnoughSpace: true);
-      return false;
-    }
     final index = _segmentIndex + 1;
     final name = _vaultService.segmentName(
       prefix: 'AUD_',
@@ -559,34 +583,26 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
       groupStart: _segmentGroupStart ?? _startedAt ?? DateTime.now(),
       index: index,
     );
-    final virtualPath = _vaultService.buildVirtualPath(name);
-    try {
-      final ok = widget.container.isLocalStorage
-          ? await _fileIo.writeFileFromLocalPath(
-              widget.container,
-              virtualPath,
-              part.path,
-            )
-          : await _recorder.saveToVault(
-              path: part.path,
-              volId: widget.container.volId,
-              virtualPath: virtualPath,
-            );
-      if (!ok || !await _vaultService.finalizeVaultWrite(virtualPath)) {
-        await _deletePartialVaultFile(virtualPath);
+    final result = await saveAudioPart(
+      container: widget.container,
+      vaultService: _vaultService,
+      fileIo: _fileIo,
+      recorder: _recorder,
+      path: part.path,
+      name: name,
+    );
+    switch (result) {
+      case AudioPartSaveResult.saved:
+        _segmentIndex = index;
+        _firstSegmentName ??= name;
+        return true;
+      case AudioPartSaveResult.notEnoughSpace:
+        _noteSegmentFailure(notEnoughSpace: true);
+        return false;
+      case AudioPartSaveResult.failed:
         _noteSegmentFailure(notEnoughSpace: false);
         return false;
-      }
-    } catch (e) {
-      VeLog.w(_tag, 'saving a part failed', e);
-      await _deletePartialVaultFile(virtualPath);
-      _noteSegmentFailure(notEnoughSpace: false);
-      return false;
     }
-    await _recorder.discard(part.path);
-    _segmentIndex = index;
-    _firstSegmentName ??= name;
-    return true;
   }
 
   /// A part could not be saved while recording continues: tell the user once
@@ -987,8 +1003,196 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
     );
   }
 
+  /// Leaves the screen while the recording carries on in the background.
+  ///
+  /// The recording itself lives natively and does not depend on this screen, so
+  /// what has to survive is the bookkeeping around it. It moves to a
+  /// [BackgroundAudioRecording] (the stopwatch, the part numbering and polling,
+  /// and the holds that keep the vault from locking), and the app shows a
+  /// recording bar until the person comes back to it or stops it from there.
+  Future<void> _minimizeRecording() async {
+    if (_busy || _adopting || _handedOff) return;
+    if (_phase != _Phase.recording && _phase != _Phase.paused) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    _busy = true;
+    try {
+      // This screen's own timers stop first, so only one side ever saves parts.
+      _ticker?.cancel();
+      _segmentTimer?.cancel();
+      // A part being saved must finish first, so its number is final.
+      await _segmentChain;
+      final stillRecording =
+          _phase == _Phase.recording || _phase == _Phase.paused;
+      if (!mounted ||
+          !stillRecording ||
+          !(ModalRoute.of(context)?.isCurrent ?? false)) {
+        // Something else took over (a lock, a dialog): stay where we are.
+        if (mounted && stillRecording) _restartRecordingTimers();
+        return;
+      }
+
+      final session = BackgroundAudioRecording(
+        recorder: _recorder,
+        container: widget.container,
+        targetDirPath: widget.targetDirPath,
+        vaultService: _vaultService,
+        fileIo: _fileIo,
+        engineEvents: _events,
+        registry: _registry,
+        sessionLock: _sessionLockController,
+        dashboard: _dashboardController,
+        opService: ref.read(fileOperationServiceProvider),
+        l10n: context.l10n,
+        clock: _clock,
+        startedAt: _startedAt,
+        quality: _recordingQuality,
+        paused: _phase == _Phase.paused,
+        segmented: _segmentedRecording,
+        segmentGroupStart: _segmentGroupStart,
+        segmentIndex: _segmentIndex,
+        firstSegmentName: _firstSegmentName,
+        unsavedSegments: _unsavedSegments,
+        recordedLevels: _recordedLevels,
+      );
+
+      // Nothing below awaits, so the recording has exactly one owner at every
+      // moment. This screen stops listening first (the session listens from
+      // here on), then gives up the holds it took when the recording started.
+      _events.removeBackgroundRecordingStopRequestedListener(
+        _onBackgroundStopRequested,
+      );
+      _handedOff = true;
+      _resourcesHeld = false;
+      _autoLockPausedForRecording = false;
+      session.attach();
+      Navigator.of(context).pop();
+    } finally {
+      _busy = false;
+    }
+  }
+
+  void _restartRecordingTimers() {
+    if (_phase == _Phase.recording) _startTicker();
+    if (_segmentedRecording) {
+      _segmentTimer?.cancel();
+      _segmentTimer = Timer.periodic(
+        _segmentPollInterval,
+        (_) => unawaited(_collectSegments()),
+      );
+    }
+  }
+
+  /// Takes back a recording that carried on without this screen.
+  ///
+  /// While it is still running, the screen picks it up where it is: the same
+  /// stopwatch, part numbering and holds. After a stop that needed the
+  /// person's say (a take that could not be saved, parts that could not be
+  /// saved), what comes back is that take, in the usual review.
+  Future<void> _adoptBackgroundRecording(
+    Future<AudioRecordingHandback> pending,
+  ) async {
+    AudioRecordingHandback? handback;
+    try {
+      handback = await pending;
+    } catch (e) {
+      VeLog.w(_tag, 'taking back the recording failed', e);
+    }
+    if (!mounted) return;
+    if (handback == null) {
+      setState(() => _adopting = false);
+      unawaited(_init());
+      return;
+    }
+
+    final l10n = context.l10n;
+    _startedAt = handback.startedAt;
+    _recordingQuality = handback.quality;
+    _segmentedRecording = handback.segmented;
+    _segmentGroupStart = handback.segmentGroupStart;
+    _segmentIndex = handback.segmentIndex;
+    _firstSegmentName = handback.firstSegmentName;
+    _unsavedSegments
+      ..clear()
+      ..addAll(handback.unsavedSegments);
+    _recordedLevels
+      ..clear()
+      ..addAll(handback.recordedLevels);
+    if (_unsavedSegments.isNotEmpty) {
+      _segmentFailureMessage = handback.unsavedNotEnoughSpace
+          ? l10n.cameraNotEnoughVaultSpaceMessage
+          : l10n.cameraCouldNotSaveRecordingMessage;
+    }
+
+    if (handback.isRecording) {
+      // The holds the session was keeping come back with the recording; they
+      // are not taken again (they are counted).
+      _resourcesHeld = true;
+      _autoLockPausedForRecording = true;
+      unawaited(_fileIo.setKeepScreenOn(true));
+      _registry.register(widget.container.uri, _stopAndSaveForLock);
+      setState(() {
+        _phase = handback!.isPaused ? _Phase.paused : _Phase.recording;
+        _adopting = false;
+      });
+      _startTicker();
+      if (_segmentedRecording) {
+        _segmentTimer?.cancel();
+        _segmentTimer = Timer.periodic(
+          _segmentPollInterval,
+          (_) => unawaited(_collectSegments()),
+        );
+        // A part may have closed while nobody was polling.
+        unawaited(_collectSegments());
+      }
+      return;
+    }
+
+    final reviewPath = handback.reviewPath;
+    if (reviewPath != null) {
+      // A single take that could not be saved: the usual review, where it can
+      // be trimmed, saved again or discarded.
+      _recordedPath = reviewPath;
+      _durationMs = handback.reviewDurationMs;
+      _trimStartMs = 0;
+      _trimEndMs = _durationMs;
+      await _initPlayer(reviewPath);
+      if (!mounted) return;
+      setState(() {
+        _phase = _Phase.reviewing;
+        _adopting = false;
+      });
+      unawaited(_loadWaveform(reviewPath));
+      return;
+    }
+
+    if (_unsavedSegments.isNotEmpty) {
+      // Parts of a segmented take that could not be saved: the usual "retry or
+      // discard" question, as at the end of any segmented recording.
+      setState(() {
+        _phase = _Phase.stopping;
+        _adopting = false;
+      });
+      _busy = true;
+      try {
+        await _finishSegmentedRecording(const AudioRecordingResult(success: true));
+      } finally {
+        _segmentTimer?.cancel();
+        _segmentedRecording = false;
+        _busy = false;
+      }
+      return;
+    }
+
+    // Nothing left to decide about.
+    setState(() {
+      _phase = _Phase.ready;
+      _adopting = false;
+    });
+    unawaited(_init());
+  }
+
   Future<void> _requestClose() async {
-    if (_busy) return;
+    if (_busy || _adopting) return;
     switch (_phase) {
       case _Phase.preparing:
       case _Phase.needsPermission:
@@ -1060,19 +1264,37 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        unawaited(_requestClose());
+        if (_phase == _Phase.recording || _phase == _Phase.paused) {
+          // Back while recording does not end the recording: it carries on in
+          // the background, behind whatever the person opens next. Ending it
+          // (and the discard question) stays on the close button.
+          unawaited(_minimizeRecording());
+        } else {
+          unawaited(_requestClose());
+        }
       },
       child: CaptionScaffold(
         appBar: AppBar(
           leading: CloseButton(onPressed: () => unawaited(_requestClose())),
           title: Text(context.l10n.audioRecorder),
           actions: [
+            ?_buildMinimizeAction(context),
             ?_buildSegmentAction(context, segmentMinutes),
             ?_buildQualityAction(context, selectedQuality),
           ],
         ),
         body: SafeArea(child: _buildBody(context)),
       ),
+    );
+  }
+
+  /// Sends a running recording to the background. Null unless one is running.
+  Widget? _buildMinimizeAction(BuildContext context) {
+    if (_phase != _Phase.recording && _phase != _Phase.paused) return null;
+    return IconButton(
+      tooltip: context.l10n.backgroundRecordingMinimizeTooltip,
+      icon: const Icon(Icons.keyboard_arrow_down_rounded),
+      onPressed: () => unawaited(_minimizeRecording()),
     );
   }
 

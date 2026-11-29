@@ -12534,4 +12534,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get drawerArrangeSettingsSubtitle => '보관함, 북마크, 저장소, 카테고리의 순서를 선택';
+
+  @override
+  String get backgroundRecordingVideoLabel => '동영상 녹화 중';
+
+  @override
+  String get backgroundRecordingAudioLabel => '오디오 녹음 중';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip => '백그라운드에서 계속 녹음·녹화';
+
+  @override
+  String get backgroundRecordingReturnLabel => '녹음기로 돌아가기';
+
+  @override
+  String get backgroundRecordingStopLabel => '중지하고 저장';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      '이미 녹음 또는 녹화가 진행 중입니다. 새로 시작하기 전에 먼저 중지하세요.';
 }

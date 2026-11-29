@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/widgets/activity/file_operation_windows.dart';
 import 'package:vaultexplorer/data/models/app_skin_preset.dart';
 import 'package:vaultexplorer/features/browser/viewer/pip/picture_in_picture_layer.dart';
+import 'package:vaultexplorer/features/camera/background/background_capture_layer.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_editor_overlay.dart';
 import 'package:vaultexplorer/core/api/quick_capture_api.dart';
@@ -150,8 +151,13 @@ class _VaultExplorerAppState extends ConsumerState<VaultExplorerApp> {
                               },
                               child: SkinEditorHost(
                                 child: PictureInPictureLayer(
-                                  child: DesktopModalWindowDrag(
-                                    child: child ?? const SizedBox.shrink(),
+                                  // Draws the recording bar while a camera or
+                                  // audio recording carries on after its
+                                  // capture screen was left.
+                                  child: BackgroundCaptureLayer(
+                                    child: DesktopModalWindowDrag(
+                                      child: child ?? const SizedBox.shrink(),
+                                    ),
                                   ),
                                 ),
                               ),

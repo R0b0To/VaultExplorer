@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "サイドメニューを並べ替え",
   "drawerArrangeHint": "ハンドルをドラッグして、サイドメニューのブロックを好きな順序に並べ替えます。メニュー内のブロックのタイトルを長押ししても開けます。",
   "drawerArrangeRestore": "デフォルトの順序に戻す",
-  "drawerArrangeSettingsSubtitle": "保管庫、ブックマーク、ストレージ、カテゴリの順序を選択"
+  "drawerArrangeSettingsSubtitle": "保管庫、ブックマーク、ストレージ、カテゴリの順序を選択",
+  "backgroundRecordingVideoLabel": "動画を録画中",
+  "backgroundRecordingAudioLabel": "音声を録音中",
+  "backgroundRecordingMinimizeTooltip": "バックグラウンドで録音・録画を続ける",
+  "backgroundRecordingReturnLabel": "レコーダーに戻る",
+  "backgroundRecordingStopLabel": "停止して保存",
+  "backgroundRecordingBusyMessage": "すでに録音または録画が進行中です。新しく開始する前に停止してください。"
 }

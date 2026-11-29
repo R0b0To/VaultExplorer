@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "Riordina il menu laterale",
   "drawerArrangeHint": "Trascina le maniglie per mettere i blocchi del menu laterale nell'ordine che preferisci. Puoi anche tenere premuto il titolo di un blocco nel menu per aprire questa schermata.",
   "drawerArrangeRestore": "Ripristina ordine predefinito",
-  "drawerArrangeSettingsSubtitle": "Scegli l'ordine di cassaforti, preferiti, archiviazione e categorie"
+  "drawerArrangeSettingsSubtitle": "Scegli l'ordine di cassaforti, preferiti, archiviazione e categorie",
+  "backgroundRecordingVideoLabel": "Registrazione video in corso",
+  "backgroundRecordingAudioLabel": "Registrazione audio in corso",
+  "backgroundRecordingMinimizeTooltip": "Continua a registrare in background",
+  "backgroundRecordingReturnLabel": "Torna al registratore",
+  "backgroundRecordingStopLabel": "Interrompi e salva",
+  "backgroundRecordingBusyMessage": "Una registrazione è già in corso. Interrompila prima di avviarne un'altra."
 }

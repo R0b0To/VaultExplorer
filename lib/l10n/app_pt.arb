@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "Organizar o menu lateral",
   "drawerArrangeHint": "Arraste as alças para colocar os blocos do menu lateral na ordem que preferir. Você também pode manter pressionado o título de um bloco no menu para abrir esta tela.",
   "drawerArrangeRestore": "Restaurar ordem padrão",
-  "drawerArrangeSettingsSubtitle": "Escolha a ordem de cofres, favoritos, armazenamento e categorias"
+  "drawerArrangeSettingsSubtitle": "Escolha a ordem de cofres, favoritos, armazenamento e categorias",
+  "backgroundRecordingVideoLabel": "Gravando vídeo",
+  "backgroundRecordingAudioLabel": "Gravando áudio",
+  "backgroundRecordingMinimizeTooltip": "Continuar gravando em segundo plano",
+  "backgroundRecordingReturnLabel": "Voltar ao gravador",
+  "backgroundRecordingStopLabel": "Parar e salvar",
+  "backgroundRecordingBusyMessage": "Já há uma gravação em andamento. Pare-a antes de iniciar outra."
 }

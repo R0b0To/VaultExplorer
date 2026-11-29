@@ -15309,5 +15309,29 @@
   "drawerArrangeSettingsSubtitle": "Choose the order of vaults, bookmarks, storage and categories",
   "@drawerArrangeSettingsSubtitle": {
     "description": "Subtitle of the Settings row that opens the Arrange side menu sheet"
+  },
+  "backgroundRecordingVideoLabel": "Recording video",
+  "@backgroundRecordingVideoLabel": {
+    "description": "Label of the floating recording bar while a video recording carries on in the background"
+  },
+  "backgroundRecordingAudioLabel": "Recording audio",
+  "@backgroundRecordingAudioLabel": {
+    "description": "Label of the floating recording bar while an audio recording carries on in the background"
+  },
+  "backgroundRecordingMinimizeTooltip": "Keep recording in the background",
+  "@backgroundRecordingMinimizeTooltip": {
+    "description": "Tooltip of the button that sends a running recording to the background so the rest of the app can be used"
+  },
+  "backgroundRecordingReturnLabel": "Back to the recorder",
+  "@backgroundRecordingReturnLabel": {
+    "description": "Screen reader label of the floating recording bar: tapping it returns to the recorder"
+  },
+  "backgroundRecordingStopLabel": "Stop and save",
+  "@backgroundRecordingStopLabel": {
+    "description": "Screen reader label of the stop button on the floating recording bar; stops the recording and saves it"
+  },
+  "backgroundRecordingBusyMessage": "A recording is already in progress. Stop it before starting another.",
+  "@backgroundRecordingBusyMessage": {
+    "description": "Shown when a new recording is started while another one is still running in the background"
   }
 }

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:vaultexplorer/core/api/vault_engine_types.dart' show logSwallowed;
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/data/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
@@ -14,6 +13,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'active_recording_registry.dart';
+import 'background/background_video_recording.dart';
 import 'background_video_save.dart';
 import 'camera_vault_service.dart';
 import 'camera_capture_controls_controller.dart';
@@ -47,10 +47,17 @@ class CameraCaptureScreen extends ConsumerStatefulWidget {
   final MountedContainer container;
   final String targetDirPath;
 
+  /// A recording that carried on in the background after this screen was left
+  /// (see [BackgroundVideoRecording]). When set, the screen takes it back
+  /// instead of opening the camera afresh, so the person returns to the
+  /// recording exactly where it is.
+  final BackgroundVideoRecording? resumeRecording;
+
   const CameraCaptureScreen({
     super.key,
     required this.container,
     required this.targetDirPath,
+    this.resumeRecording,
   });
 
   @override
@@ -93,6 +100,19 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
   bool _isReviewingMedia = false;
 
   bool _lockedRouteDismissalScheduled = false;
+
+  // --- Recording that carries on without this screen -------------------------
+
+  /// Set while the screen is taking a background recording back: the camera is
+  /// not shown and the screen cannot be left until it has finished.
+  bool _adopting = false;
+
+  /// The recording was handed to a [BackgroundVideoRecording] and this screen
+  /// is on its way out. [dispose] then leaves everything the recording uses
+  /// (camera, holds, lock callback) to the session.
+  bool _handedOff = false;
+
+  bool _minimizing = false;
 
   // --- Segmented video recording ------------------------------------------
   // With a part length chosen, a recording is cut into parts that are handed
@@ -319,7 +339,18 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
     _activeRecordingRegistry = ref.read(activeRecordingRegistryProvider);
     _sessionLockController = ref.read(sessionLockControllerProvider);
     _dashboardController = ref.read(vaultDashboardControllerProvider.notifier);
-    cameraController = VaultCameraController(engineEvents);
+
+    // Taking a background recording back: its live camera is reused, so it is
+    // never reopened (which would end the recording). A recording that ended
+    // while this screen was gone has no camera left to reuse; it only has
+    // something waiting to be reviewed. Decided before takeBack() changes the
+    // session's phase.
+    final resumed = widget.resumeRecording;
+    final resumeLive = resumed != null && !resumed.needsReview;
+    final Future<VideoRecordingHandback>? handback = resumed?.takeBack();
+    cameraController = resumeLive
+        ? resumed.controller
+        : VaultCameraController(engineEvents);
 
     engineEvents.addBackgroundRecordingStopRequestedListener(
       _onBackgroundRecordingStopRequestedEvent,
@@ -338,7 +369,12 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
     cameraEventSubscription = cameraController.events.listen(
       handleCameraEvent,
     );
-    initCamera();
+    if (handback != null) {
+      _adopting = true;
+      unawaited(_adoptBackgroundRecording(handback, live: resumeLive));
+    } else {
+      initCamera();
+    }
     startSensorListener();
     unawaited(refreshDisplayRotation());
   }
@@ -356,7 +392,8 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
     if (_isReviewingMedia && capturedMedia.isNotEmpty) {
       return true;
     }
-    if (captureIsRecording ||
+    if (_adopting ||
+        captureIsRecording ||
         isEncrypting ||
         captureIsCountingDown ||
         pendingPhotoCount > 0) {
@@ -379,6 +416,10 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
     if (!_isOwnRouteCurrent) return;
     if (_isReviewingMedia && capturedMedia.isNotEmpty) {
       setState(() => _isReviewingMedia = false);
+    } else if (captureIsRecording) {
+      // Back while recording does not end the recording: it carries on in the
+      // background.
+      unawaited(_minimizeRecording());
     } else if (capturedMedia.isNotEmpty) {
       HapticFeedback.lightImpact();
       _backWithCapturedMedia();
@@ -397,8 +438,153 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
     }
   }
 
+  /// Leaves the screen while the recording carries on in the background.
+  ///
+  /// The native camera session does not depend on this screen, so what has to
+  /// survive is the Dart side of the recording. It moves to a
+  /// [BackgroundVideoRecording] (the live camera controller, the clock, the
+  /// part bookkeeping of a segmented recording, and the holds that keep the
+  /// vault from locking), and the app shows a recording bar until the person
+  /// comes back to it or stops it from there.
+  Future<void> _minimizeRecording() async {
+    if (_minimizing || _handedOff || _adopting || !captureIsRecording) return;
+    if (isEncrypting || isStartingVideo) return;
+    _minimizing = true;
+    try {
+      // Work still in flight on this screen would land on a screen that is
+      // gone: a photo being taken during the recording, a pause or resume.
+      var waits = 0;
+      while ((pendingPhotoCount > 0 || isTogglingPause) &&
+          mounted &&
+          waits < 30) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        waits++;
+      }
+      if (!mounted || !captureIsRecording) return;
+      // A part being picked up must finish first, so its number is final.
+      await _segmentChain;
+      if (!mounted || !captureIsRecording || isEncrypting) return;
+      // A sheet or dialog may have opened over the screen meanwhile; popping
+      // then would close that instead.
+      if (!_isOwnRouteCurrent) return;
+
+      final session = BackgroundVideoRecording(
+        controller: cameraController,
+        container: widget.container,
+        targetDirPath: widget.targetDirPath,
+        vaultService: _vaultService,
+        fileIoApi: captureFileIoApi,
+        engineEvents: engineEvents,
+        registry: _activeRecordingRegistry,
+        sessionLock: _sessionLockController,
+        dashboard: _dashboardController,
+        opService: ref.read(fileOperationServiceProvider),
+        l10n: context.l10n,
+        cameraState: captureSession,
+        clock: exportRecordingClock(),
+        capturedMedia: capturedMedia,
+        backgroundSaves: _backgroundSaves,
+        snapshotAvailable: captureSnapshotAvailable,
+        snapshotCount: recordingSnapshotCount,
+        segmented: _segmentedRecording,
+        segmentGroupStart: _segmentGroupStart,
+        segmentIndex: _segmentIndex,
+        segmentSpaceWarned: _segmentSpaceWarned,
+        firstSavedName: _firstSavedCaptureName,
+        hasSavedVideo: _hasSavedVideoCapture,
+      );
+
+      // Nothing below awaits, so the recording has exactly one owner at every
+      // moment. This screen stops listening first (the session listens from
+      // here on), then gives up the holds it took when the recording started.
+      engineEvents.removeBackgroundRecordingStopRequestedListener(
+        _onBackgroundRecordingStopRequestedEvent,
+      );
+      unawaited(cameraEventSubscription?.cancel());
+      cameraEventSubscription = null;
+      timer?.cancel();
+      _handedOff = true;
+      _autoLockPausedForRecording = false;
+      _backgroundRecordingActive = false;
+      session.attach();
+      Navigator.of(context).pop();
+    } finally {
+      _minimizing = false;
+    }
+  }
+
+  /// Takes back a recording that carried on without this screen.
+  ///
+  /// While it is still running, the screen picks it up where it is: the same
+  /// live camera, the clock, the part bookkeeping, and the holds. After a stop
+  /// that needed the person's say (photos taken during the recording, a vault
+  /// without room), what comes back is the media waiting to be reviewed, and
+  /// the camera is opened afresh as usual.
+  Future<void> _adoptBackgroundRecording(
+    Future<VideoRecordingHandback> pending, {
+    required bool live,
+  }) async {
+    VideoRecordingHandback? handback;
+    try {
+      handback = await pending;
+    } catch (e) {
+      logSwallowed('adoptBackgroundRecording', e);
+    }
+    if (!mounted) return;
+
+    if (handback == null) {
+      setState(() => _adopting = false);
+      if (!live) await initCamera();
+      return;
+    }
+
+    capturedMedia.addAll(handback.capturedMedia);
+    _backgroundSaves.addAll(handback.backgroundSaves);
+    _firstSavedCaptureName = handback.firstSavedName;
+    _hasSavedVideoCapture = handback.hasSavedVideo;
+
+    if (live) {
+      _segmentedRecording = handback.segmented;
+      _segmentGroupStart = handback.segmentGroupStart;
+      _segmentIndex = handback.segmentIndex;
+      _segmentSpaceWarned = handback.segmentSpaceWarned;
+
+      captureSessionController.restore(handback.cameraState);
+      importRecordingClock(
+        handback.clock,
+        snapshotAvailable: handback.snapshotAvailable,
+        snapshotCount: handback.snapshotCount,
+      );
+      // The holds the session was keeping come back with the recording; they
+      // are not taken again (they are counted).
+      _autoLockPausedForRecording = true;
+      _backgroundRecordingActive = true;
+      unawaited(captureFileIoApi.setKeepScreenOn(true));
+      _activeRecordingRegistry.register(
+        widget.container.uri,
+        stopVideoRecording,
+      );
+      setState(() {
+        captureIsRecording = true;
+        _adopting = false;
+      });
+      // A part may have closed while nobody was listening.
+      if (_segmentedRecording) unawaited(_collectVideoSegments());
+    } else {
+      setState(() {
+        if (capturedMedia.isNotEmpty) _isReviewingMedia = true;
+        _adopting = false;
+      });
+      await initCamera();
+    }
+  }
+
   @override
   void dispose() {
+    // A recording handed to a BackgroundVideoRecording keeps its holds (the
+    // auto-lock pause and recording service flags were cleared on hand-over),
+    // its lock-time stop callback and its camera. None of them is this
+    // screen's to release any more.
     _resumeAutoLockAfterRecording();
     engineEvents.removeBackgroundRecordingStopRequestedListener(
       _onBackgroundRecordingStopRequestedEvent,
@@ -418,12 +604,16 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
       unawaited(panoController.close());
       panoController.dispose();
     }
-    unawaited(cameraController.dispose());
+    if (!_handedOff) {
+      unawaited(cameraController.dispose());
+    }
 
-    if (captureIsRecording) {
+    if (captureIsRecording && !_handedOff) {
       unawaited(captureFileIoApi.setKeepScreenOn(false));
     }
-    _activeRecordingRegistry.unregister(widget.container.uri);
+    if (!_handedOff) {
+      _activeRecordingRegistry.unregister(widget.container.uri);
+    }
     if (_backgroundRecordingActive) {
       unawaited(captureFileIoApi.stopBackgroundRecording());
     }
@@ -835,50 +1025,23 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
     required String virtualPath,
     required int estimatedBytes,
   }) {
-    final job = BackgroundVideoSave(
+    return enqueueBackgroundVideoSave(
+      opSvc: opSvc,
       container: widget.container,
+      targetDirPath: widget.targetDirPath,
       vaultService: _vaultService,
       fileIoApi: captureFileIoApi,
+      sessionLock: _sessionLockController,
+      dashboard: _dashboardController,
+      l10n: context.l10n,
       videoPath: item.videoPath!,
-      virtualPath: virtualPath,
       trimStartMs: item.trimStartMs,
       trimEndMs: item.trimEndMs,
       durationMs: item.videoDurationMs,
-      failureMessage: context.l10n.statusFailed,
+      name: name,
+      virtualPath: virtualPath,
+      estimatedBytes: estimatedBytes,
     );
-
-    // Leaving this screen must not let the vault lock itself out from under
-    // the write, so hold both auto-lock timers until the operation ends.
-    // Both holds are counted, so they stack with the screen's own.
-    final sessionLock = _sessionLockController;
-    final dashboard = _dashboardController;
-    final volId = widget.container.volId;
-    sessionLock.pauseVaultAutoLock();
-    dashboard.pauseAutoCloseForActivity(volId);
-
-    final op = opSvc.enqueueImport(
-      dest: widget.container,
-      destDirPath: widget.targetDirPath,
-      items: [
-        ClipboardItem(path: name, isDir: false, sizeBytes: estimatedBytes),
-      ],
-      isFolder: false,
-      performImport: job.run,
-      l10n: context.l10n,
-    );
-
-    void releaseOnFinish() {
-      final finished =
-          op.status != FileOperationStatus.pending &&
-          op.status != FileOperationStatus.running;
-      if (!finished) return;
-      op.removeListener(releaseOnFinish);
-      dashboard.resumeAutoCloseAfterActivity(volId);
-      sessionLock.resumeVaultAutoLock();
-    }
-
-    op.addListener(releaseOnFinish);
-    return op;
   }
 
   Future<void> _commitAllMediaToVault(List<CapturedMediaItem> mediaToSave) async {
@@ -1408,10 +1571,14 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
     }
 
     return PopScope(
-      canPop: !captureIsRecording && !isEncrypting && !captureIsCountingDown && capturedMedia.isEmpty && pendingPhotoCount == 0,
+      canPop: !_adopting && !captureIsRecording && !isEncrypting && !captureIsCountingDown && capturedMedia.isEmpty && pendingPhotoCount == 0,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (capturedMedia.isNotEmpty) {
+        if (captureIsRecording) {
+          // Back while recording does not end the recording: it carries on in
+          // the background, behind whatever the person opens next.
+          unawaited(_minimizeRecording());
+        } else if (capturedMedia.isNotEmpty) {
           HapticFeedback.lightImpact();
           _backWithCapturedMedia();
         }
@@ -1537,7 +1704,18 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
                 flashMode: captureControls.flashMode,
                 hasFlash: captureHasFlash,
                 iconTurns: captureIconTurns,
-                onClose: () => Navigator.pop(context),
+                onClose: () {
+                  if (_adopting) return;
+                  // While recording, closing the screen keeps the recording
+                  // going in the background (it used to tear the camera down
+                  // and lose the take).
+                  if (captureIsRecording) {
+                    unawaited(_minimizeRecording());
+                  } else {
+                    Navigator.pop(context);
+                  }
+                },
+                recordingCloseIcon: Icons.keyboard_arrow_down_rounded,
                 onVideoQualityChanged: changeQuality,
                 onPhotoResolutionChanged: changePhotoResolution,
                 onCycleTimerDelay: captureControlsController.cycleTimerDelay,

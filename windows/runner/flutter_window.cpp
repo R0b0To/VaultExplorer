@@ -309,6 +309,61 @@ void PlaceAtCursor(HWND hwnd, double anchor_x, double anchor_y) {
                SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
+// Windows from Windows 10 version 2004 (build 19041) can be left out of screenshots and screen recordings
+// altogether; older ones only know WDA_MONITOR, which captures the window as a black rectangle. The SDK headers of
+// an older toolchain do not define the newer value.
+#ifndef WDA_EXCLUDEFROMCAPTURE
+#define WDA_EXCLUDEFROMCAPTURE 0x00000011
+#endif
+
+// Whether the windows of this process are kept out of captures (set by "setCaptureProtection"). A window that is
+// created later is covered by the first call it makes on the window channel, see the handler (a window that never
+// calls the runner stays unprotected until the setting is applied again).
+bool g_capture_protected = false;
+
+// Keeps [hwnd] out of screenshots and screen recordings (the Windows counterpart of Android's FLAG_SECURE), or
+// takes the protection off again. The newer mode is tried first: on a build that does not know it the call fails
+// and the older one is used.
+bool SetCaptureProtection(HWND hwnd, bool on) {
+  if (!on) return SetWindowDisplayAffinity(hwnd, WDA_NONE) != FALSE;
+  return SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE) != FALSE ||
+         SetWindowDisplayAffinity(hwnd, WDA_MONITOR) != FALSE;
+}
+
+// Protects [hwnd] if it is not protected yet. Cheap enough for the calls that arrive continuously (a tab being
+// dragged polls the runner every few milliseconds): a window that already has an affinity is left alone.
+void EnsureCaptureProtection(HWND hwnd) {
+  DWORD affinity = WDA_NONE;
+  if (GetWindowDisplayAffinity(hwnd, &affinity) && affinity != WDA_NONE) return;
+  SetCaptureProtection(hwnd, true);
+}
+
+struct CaptureProtectionRun {
+  bool on;
+  int applied;
+  int failed;
+};
+
+BOOL CALLBACK ProtectThreadWindow(HWND hwnd, LPARAM lparam) {
+  auto* run = reinterpret_cast<CaptureProtectionRun*>(lparam);
+  if (SetCaptureProtection(hwnd, run->on)) {
+    run->applied++;
+  } else {
+    run->failed++;
+  }
+  return TRUE;
+}
+
+// Applies [on] to every top-level window of the UI thread (the main window, the secondary windows, a native dialog)
+// and remembers it for the windows that come later. True when at least one window took it and none refused.
+bool SetCaptureProtectionForAllWindows(bool on) {
+  g_capture_protected = on;
+  CaptureProtectionRun run = {on, 0, 0};
+  EnumThreadWindows(GetCurrentThreadId(), ProtectThreadWindow,
+                    reinterpret_cast<LPARAM>(&run));
+  return run.applied > 0 && run.failed == 0;
+}
+
 }  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -352,7 +407,17 @@ bool FlutterWindow::OnCreate() {
           return;
         }
         const auto& method = call.method_name();
-        if (method == "useCustomCaption") {
+        // Windows talk to the runner while they are set up (their caption, their place), which is the moment a
+        // window created after "setCaptureProtection" gets the protection too.
+        if (g_capture_protected && method != "setCaptureProtection") {
+          EnsureCaptureProtection(hwnd);
+        }
+        if (method == "setCaptureProtection") {
+          // Keeps every window of the app out of screenshots and screen recordings while the person has asked
+          // for protected screens. Answers whether the windows took it.
+          result->Success(flutter::EncodableValue(SetCaptureProtectionForAllWindows(
+              ReadBool(call.arguments(), "enabled", false))));
+        } else if (method == "useCustomCaption") {
           // The Flutter title bar replaces the OS caption of a secondary
           // window. The main window already runs without one.
           if (hwnd != GetHandle()) {

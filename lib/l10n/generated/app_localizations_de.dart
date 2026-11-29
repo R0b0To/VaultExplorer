@@ -13254,4 +13254,24 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get drawerArrangeSettingsSubtitle =>
       'Reihenfolge von Tresoren, Lesezeichen, Speicher und Kategorien festlegen';
+
+  @override
+  String get backgroundRecordingVideoLabel => 'Videoaufnahme läuft';
+
+  @override
+  String get backgroundRecordingAudioLabel => 'Audioaufnahme läuft';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip =>
+      'Im Hintergrund weiter aufnehmen';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'Zurück zum Recorder';
+
+  @override
+  String get backgroundRecordingStopLabel => 'Beenden und speichern';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'Es läuft bereits eine Aufnahme. Sie muss beendet werden, bevor eine neue gestartet werden kann.';
 }

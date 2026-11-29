@@ -2,8 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
+import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
+import 'package:vaultexplorer/data/models/clipboard_item.dart';
+import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/data/services/session_lock_controller.dart';
+import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 
 import 'camera_vault_service.dart';
 
@@ -184,4 +189,71 @@ class BackgroundVideoSave {
       await CapturedVideoChannel.discard(path);
     }
   }
+}
+
+/// Hands one recorded video to the file-operation system and returns the
+/// operation. The save (trim, write into the vault, wipe of the plaintext
+/// copy) runs in the background, so the caller can leave its screen at once
+/// and the progress shows in the usual transfer UI.
+///
+/// Shared by the camera screen and by a recording that carries on without its
+/// screen (`BackgroundVideoRecording`), so both save a video the same way.
+///
+/// Leaving the screen must not let the vault lock itself out from under the
+/// write, so both auto-lock timers are held until the operation ends. The
+/// holds are counted, so they stack with a recording's own.
+FileOperation enqueueBackgroundVideoSave({
+  required FileOperationService opSvc,
+  required MountedContainer container,
+  required String targetDirPath,
+  required CameraVaultService vaultService,
+  required VaultFileIoApi fileIoApi,
+  required SessionLockController sessionLock,
+  required VaultDashboardController dashboard,
+  required AppLocalizations l10n,
+  required String videoPath,
+  required int trimStartMs,
+  required int trimEndMs,
+  required int durationMs,
+  required String name,
+  required String virtualPath,
+  required int estimatedBytes,
+}) {
+  final job = BackgroundVideoSave(
+    container: container,
+    vaultService: vaultService,
+    fileIoApi: fileIoApi,
+    videoPath: videoPath,
+    virtualPath: virtualPath,
+    trimStartMs: trimStartMs,
+    trimEndMs: trimEndMs,
+    durationMs: durationMs,
+    failureMessage: l10n.statusFailed,
+  );
+
+  final volId = container.volId;
+  sessionLock.pauseVaultAutoLock();
+  dashboard.pauseAutoCloseForActivity(volId);
+
+  final op = opSvc.enqueueImport(
+    dest: container,
+    destDirPath: targetDirPath,
+    items: [ClipboardItem(path: name, isDir: false, sizeBytes: estimatedBytes)],
+    isFolder: false,
+    performImport: job.run,
+    l10n: l10n,
+  );
+
+  void releaseOnFinish() {
+    final finished =
+        op.status != FileOperationStatus.pending &&
+        op.status != FileOperationStatus.running;
+    if (!finished) return;
+    op.removeListener(releaseOnFinish);
+    dashboard.resumeAutoCloseAfterActivity(volId);
+    sessionLock.resumeVaultAutoLock();
+  }
+
+  op.addListener(releaseOnFinish);
+  return op;
 }

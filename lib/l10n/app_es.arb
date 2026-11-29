@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "Ordenar el menú lateral",
   "drawerArrangeHint": "Arrastra los controladores para colocar los bloques del menú lateral en el orden que quieras. También puedes mantener pulsado el título de un bloque en el menú para abrir esto.",
   "drawerArrangeRestore": "Restaurar orden predeterminado",
-  "drawerArrangeSettingsSubtitle": "Elige el orden de las bóvedas, los marcadores, el almacenamiento y las categorías"
+  "drawerArrangeSettingsSubtitle": "Elige el orden de las bóvedas, los marcadores, el almacenamiento y las categorías",
+  "backgroundRecordingVideoLabel": "Grabando vídeo",
+  "backgroundRecordingAudioLabel": "Grabando audio",
+  "backgroundRecordingMinimizeTooltip": "Seguir grabando en segundo plano",
+  "backgroundRecordingReturnLabel": "Volver a la grabadora",
+  "backgroundRecordingStopLabel": "Detener y guardar",
+  "backgroundRecordingBusyMessage": "Ya hay una grabación en curso. Debe detenerse antes de iniciar otra."
 }

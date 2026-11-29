@@ -3644,5 +3644,11 @@
   "drawerArrangeTitle": "Seitenmenü anordnen",
   "drawerArrangeHint": "Ziehe an den Griffen, um die Blöcke des Seitenmenüs in die gewünschte Reihenfolge zu bringen. Du kannst auch den Titel eines Blocks im Menü lange drücken, um dies zu öffnen.",
   "drawerArrangeRestore": "Standardreihenfolge wiederherstellen",
-  "drawerArrangeSettingsSubtitle": "Reihenfolge von Tresoren, Lesezeichen, Speicher und Kategorien festlegen"
+  "drawerArrangeSettingsSubtitle": "Reihenfolge von Tresoren, Lesezeichen, Speicher und Kategorien festlegen",
+  "backgroundRecordingVideoLabel": "Videoaufnahme läuft",
+  "backgroundRecordingAudioLabel": "Audioaufnahme läuft",
+  "backgroundRecordingMinimizeTooltip": "Im Hintergrund weiter aufnehmen",
+  "backgroundRecordingReturnLabel": "Zurück zum Recorder",
+  "backgroundRecordingStopLabel": "Beenden und speichern",
+  "backgroundRecordingBusyMessage": "Es läuft bereits eine Aufnahme. Sie muss beendet werden, bevor eine neue gestartet werden kann."
 }

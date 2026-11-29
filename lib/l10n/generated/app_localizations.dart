@@ -21990,6 +21990,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the order of vaults, bookmarks, storage and categories'**
   String get drawerArrangeSettingsSubtitle;
+
+  /// Label of the floating recording bar while a video recording carries on in the background
+  ///
+  /// In en, this message translates to:
+  /// **'Recording video'**
+  String get backgroundRecordingVideoLabel;
+
+  /// Label of the floating recording bar while an audio recording carries on in the background
+  ///
+  /// In en, this message translates to:
+  /// **'Recording audio'**
+  String get backgroundRecordingAudioLabel;
+
+  /// Tooltip of the button that sends a running recording to the background so the rest of the app can be used
+  ///
+  /// In en, this message translates to:
+  /// **'Keep recording in the background'**
+  String get backgroundRecordingMinimizeTooltip;
+
+  /// Screen reader label of the floating recording bar: tapping it returns to the recorder
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the recorder'**
+  String get backgroundRecordingReturnLabel;
+
+  /// Screen reader label of the stop button on the floating recording bar; stops the recording and saves it
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and save'**
+  String get backgroundRecordingStopLabel;
+
+  /// Shown when a new recording is started while another one is still running in the background
+  ///
+  /// In en, this message translates to:
+  /// **'A recording is already in progress. Stop it before starting another.'**
+  String get backgroundRecordingBusyMessage;
 }
 
 class _AppLocalizationsDelegate

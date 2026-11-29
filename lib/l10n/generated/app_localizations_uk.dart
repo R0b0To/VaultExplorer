@@ -13355,4 +13355,24 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get drawerArrangeSettingsSubtitle =>
       'Виберіть порядок сховищ, закладок, місць зберігання та категорій';
+
+  @override
+  String get backgroundRecordingVideoLabel => 'Триває запис відео';
+
+  @override
+  String get backgroundRecordingAudioLabel => 'Триває запис аудіо';
+
+  @override
+  String get backgroundRecordingMinimizeTooltip =>
+      'Продовжити запис у фоновому режимі';
+
+  @override
+  String get backgroundRecordingReturnLabel => 'Повернутися до запису';
+
+  @override
+  String get backgroundRecordingStopLabel => 'Зупинити та зберегти';
+
+  @override
+  String get backgroundRecordingBusyMessage =>
+      'Запис уже триває. Зупиніть його, перш ніж почати новий.';
 }

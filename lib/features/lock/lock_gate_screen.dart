@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/app/main_shell.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
@@ -23,15 +26,106 @@ class LockGateScreen extends ConsumerStatefulWidget {
   ConsumerState<LockGateScreen> createState() => _LockGateScreenState();
 }
 
-class _LockGateScreenState extends ConsumerState<LockGateScreen> {
+const _kLogTag = 'LockGateScreen';
+
+/// How long after the app is in the foreground the gate waits before it
+/// starts the biometric prompt by itself, so the window has settled (and the
+/// keyguard is gone) by the time the system prompt is asked to appear.
+const _kAutoPromptDelay = Duration(milliseconds: 300);
+
+class _LockGateScreenState extends ConsumerState<LockGateScreen>
+    with WidgetsBindingObserver {
   final _pwCtrl = TextEditingController();
   bool _obscure = true;
   bool _navigating = false;
 
+  /// The gate has loaded with biometrics as its method and still owes the
+  /// person the prompt that opens on its own. Cleared once that prompt has
+  /// been started; see [_armAutoPrompt].
+  bool _autoPromptPending = false;
+  Timer? _autoPromptTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _autoPromptTimer?.cancel();
     _pwCtrl.dispose();
     super.dispose();
+  }
+
+  /// Same notion of "in the foreground" the decoy shell uses: a null state
+  /// (no lifecycle message yet) counts as foreground.
+  bool get _isForeground {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == null || state == AppLifecycleState.resumed;
+  }
+
+  /// Asks for the biometric prompt to open on its own, as soon as the app is
+  /// in the foreground.
+  ///
+  /// The gate is not always created with the app in the foreground. With the
+  /// app lock on "Immediately" and following the screen lock, it is pushed by
+  /// `SessionLockController.handleScreenOff`, while the screen is turning off
+  /// and the activity is being paused. The system biometric prompt cannot be
+  /// shown to an activity in that state: androidx silently drops a request
+  /// made once the activity has stopped (no callback, so the plugin's future
+  /// never completes), and one made while it is pausing is cancelled by the
+  /// system, which [LockGate.tryBiometric] swallows as a dismissal. All that
+  /// is left to show the prompt then is the plugin's restart on resume, which
+  /// starts in the middle of the resume transition; when that one does not
+  /// take, the gate sits on its biometric screen and the person has to press
+  /// Authenticate.
+  ///
+  /// So the prompt is only started while the app is resumed. When the gate is
+  /// not in that state yet, [didChangeAppLifecycleState] starts it on the next
+  /// resume.
+  void _armAutoPrompt() {
+    _autoPromptPending = true;
+    _startAutoPromptWhenForeground();
+  }
+
+  void _startAutoPromptWhenForeground() {
+    if (!_autoPromptPending) return;
+    if (!_isForeground) {
+      VeLog.d(
+        _kLogTag,
+        'auto biometric prompt deferred until resumed '
+        '(lifecycle=${WidgetsBinding.instance.lifecycleState})',
+      );
+      return;
+    }
+    _autoPromptTimer?.cancel();
+    _autoPromptTimer = Timer(_kAutoPromptDelay, () {
+      if (!mounted || !_autoPromptPending) return;
+      // The app can leave again during the delay (the screen going off right
+      // after the gate appeared); the next resume starts the prompt then.
+      if (!_isForeground) return;
+      _autoPromptPending = false;
+      VeLog.d(_kLogTag, 'auto biometric prompt: starting');
+      ref.read(lockGateProvider.notifier).tryBiometric(context.l10n);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _startAutoPromptWhenForeground();
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        // Still pending when it had not started yet, so it starts on resume.
+        _autoPromptTimer?.cancel();
+        _autoPromptTimer = null;
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
+    }
   }
 
   void _goToDashboard() {
@@ -213,14 +307,7 @@ class _LockGateScreenState extends ConsumerState<LockGateScreen> {
       final justLoadedWithBiometrics =
           previous?.settings == null &&
           next.settings?.masterUnlockMethod == MasterUnlockMethod.biometrics;
-      if (justLoadedWithBiometrics) {
-        final l10n = context.l10n;
-        Future<void>.delayed(const Duration(milliseconds: 300), () {
-          if (mounted) {
-            ref.read(lockGateProvider.notifier).tryBiometric(l10n);
-          }
-        });
-      }
+      if (justLoadedWithBiometrics) _armAutoPrompt();
     });
 
     final cs = Theme.of(context).colorScheme;

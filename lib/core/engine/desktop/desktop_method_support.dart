@@ -133,11 +133,9 @@ const Set<String> desktopPendingMethods = {
   'openPdf',
   'renderPdfPage',
 
-  // Phase 6.2 -- comic (.cbz) and e-book (.epub) readers.
-  'bookClose',
-  'bookCover',
-  'bookOpen',
-  'bookReadEntry',
+  // Phase 6.2 -- the comic reader (.cbz) is done (desktop_books.dart). E-books (.epub) are not: they need an XML reader
+  // and a surface to render the HTML on, so bookOpen answers the status `unsupported` for them (the app falls back to
+  // the archive browser) and bookCover has no cover to give.
 
   // Phase 6.4 -- audio and video editing.
   'audioEditExport',

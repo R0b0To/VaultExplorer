@@ -602,14 +602,25 @@ failure).
 
 ## Not yet
 
-- Engine-channel coverage: `ChannelMethods` has 283 methods. The desktop host answers 155 of them (including the
-  crypto primitives), gives 42 more an Android-only default (`_androidOnlyDefaults`), lists 66 as Android-only
+- Engine-channel coverage: `ChannelMethods` has 291 methods. The desktop host answers 166 of them (including the
+  crypto primitives), gives 44 more an Android-only default (`_androidOnlyDefaults`), lists 71 as Android-only
   (`desktopAndroidOnlyMethods`: automation, panic, quick capture, share sheet, formatting a USB drive, SAF, APK install, Jetpack PDF, ...)
-  and 20 as pending (`desktopPendingMethods`, grouped by the plan phase that delivers them:
-  split containers, AVIF, PDF, comic/EPUB, image probing, audio/video editing). The coverage test fails when a method is in none of these places or is in two of them, so the split above
+  and 15 as pending (`desktopPendingMethods`, grouped by the plan phase that delivers them:
+  split containers, AVIF, PDF, audio/video editing). The coverage test fails when a method is in none of these places or is in two of them, so the split above
   stays true; run it to see the current numbers. These counts cover the one engine channel only. Camera, Media3,
   picture-in-picture, brightness, panorama, disguise mode and the platform views use their own channels, which the
   desktop binding passes to Flutter (they throw `MissingPluginException` on desktop unless the Dart caller is guarded).
+- Comic reader (`.cbz`): `bookOpen`, `bookReadEntry`, `bookClose` and `bookCover` are answered by `desktop_books.dart` over a
+  Dart port of Android's ZIP reader (`book_zip.dart`, from `reader/BookZip.kt`): the central directory (Zip64 too) is
+  parsed once, and every page is then read with a few ranged reads straight from the decrypted file and inflated in
+  memory (stored and deflate only; at most 48 MiB per entry, 64 MiB of directory), so nothing is staged on disk, also
+  for folder vaults. Up to six books are open at a time (the eldest is closed). The cover is the first page in the
+  reader's own order (`comicPageNames`, so no third copy of the sort), tried up to three times, and made by the
+  native thumbnailer from memory (`DesktopImages.thumbnailFromBytes`). An encrypted or non-ZIP archive answers the
+  status the app already knows (`encrypted`, `notZip`), which sends it to the archive browser. E-books (`kind: epub`)
+  are not supported yet: they need an XML reader and a surface to render the HTML on, so `bookOpen` answers
+  `unsupported` for them and `bookCover` has no cover (the dispatcher already sends an EPUB to "open with" on
+  desktop).
   Answered since the earlier counts: `getAppVersion` (the version name from `desktop_host_info.dart`; a test keeps it
   equal to `pubspec.yaml`), `getContainerSizeInfo` (file size, plus free space from `df -Pk` on Linux or PowerShell
   on Windows, `null` when unknown), `resolveRawStoragePath`, `exportAppSettingsFile` / `importAppSettingsFile`

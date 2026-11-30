@@ -80,6 +80,107 @@ void main() {
     expect(find.byType(LockGateScreen), findsNothing);
     expect(popResult, isTrue);
   });
+
+  group('the biometric prompt that opens on its own', () {
+    // The gate can be created while the app is going to the background (app
+    // lock "Immediately" + screen lock: it is pushed when the screen turns
+    // off). The system prompt cannot be shown then, so the gate must wait for
+    // the app to be resumed instead of firing once and never trying again.
+    setUp(() {
+      TestWidgetsFlutterBinding.instance
+          .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+
+    Future<_RecordingLockGate> pumpGate(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      addTearDown(
+        () => tester.binding
+            .handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+      );
+
+      final gate = _RecordingLockGate();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [lockGateProvider.overrideWith(() => gate)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const LockGateScreen(),
+          ),
+        ),
+      );
+      return gate;
+    }
+
+    void background(WidgetTester tester) {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    }
+
+    void foreground(WidgetTester tester) {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    }
+
+    testWidgets('starts shortly after the gate loads while the app is in the '
+        'foreground', (tester) async {
+      final gate = await pumpGate(tester);
+
+      gate.finishLoading();
+      await tester.pump();
+      expect(gate.biometricCalls, 0);
+
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(gate.biometricCalls, 1);
+    });
+
+    testWidgets('is held back while the app is in the background and starts '
+        'when it is resumed', (tester) async {
+      final gate = await pumpGate(tester);
+
+      background(tester);
+      gate.finishLoading();
+      await tester.pump(const Duration(seconds: 2));
+      expect(gate.biometricCalls, 0);
+
+      foreground(tester);
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(gate.biometricCalls, 1);
+    });
+
+    testWidgets('does not start if the app leaves again during the delay, '
+        'and starts on the next resume', (tester) async {
+      final gate = await pumpGate(tester);
+
+      gate.finishLoading();
+      await tester.pump(const Duration(milliseconds: 100));
+      background(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(gate.biometricCalls, 0);
+
+      foreground(tester);
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(gate.biometricCalls, 1);
+    });
+
+    testWidgets('starts only once per gate: later resumes leave the person '
+        'to the Authenticate button', (tester) async {
+      final gate = await pumpGate(tester);
+
+      gate.finishLoading();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(gate.biometricCalls, 1);
+
+      background(tester);
+      foreground(tester);
+      await tester.pump(const Duration(seconds: 1));
+      expect(gate.biometricCalls, 1);
+    });
+  });
 }
 
 class _FakeLockGate extends LockGate {
@@ -100,5 +201,26 @@ class _FakeLockGate extends LockGate {
       navigateTick: state.navigateTick + 1,
     );
     return false;
+  }
+}
+
+/// A gate that is still loading until [finishLoading], and counts the
+/// biometric prompts the screen asks it to start.
+class _RecordingLockGate extends LockGate {
+  int biometricCalls = 0;
+
+  @override
+  LockGateState build() => const LockGateState();
+
+  void finishLoading() {
+    state = LockGateState(
+      loading: false,
+      settings: AppSettings(masterUnlockMethod: MasterUnlockMethod.biometrics),
+    );
+  }
+
+  @override
+  Future<void> tryBiometric(AppLocalizations l10n) async {
+    biometricCalls++;
   }
 }

@@ -100,6 +100,38 @@ class DesktopImages {
     return _flutterThumbnail(vol, path, targetSize: targetSize, hostFile: hostFile);
   }
 
+  /// A thumbnail of a picture that is already in memory (the cover page of a comic read out of its archive), with the
+  /// same answers as [thumbnail]: width / height are those of the source image, null means "cannot be decoded", and a
+  /// picture the limits refuse is a PlatformException (IMAGE_TOO_LARGE / OUT_OF_MEMORY).
+  Future<ThumbnailResult?> thumbnailFromBytes(
+    Uint8List data, {
+    required int targetSize,
+    int quality = 70,
+    bool preserveAlpha = false,
+  }) async {
+    if (data.isEmpty) return null;
+    final engine = native;
+    if (engine != null) {
+      final outcome = await engine.memory(data, targetSize: targetSize, quality: quality, preserveAlpha: preserveAlpha);
+      switch (outcome) {
+        case NativeImageThumb():
+          return (bytes: outcome.bytes, width: outcome.sourceWidth, height: outcome.sourceHeight);
+        case NativeImageFailed():
+          return null;
+        case NativeImageRefused():
+          throw PlatformException(
+            code: outcome.outOfMemory ? 'OUT_OF_MEMORY' : 'IMAGE_TOO_LARGE',
+            message: outcome.outOfMemory
+                ? 'Not enough memory to decode this image'
+                : 'Decoding this image would need more memory than the limit allows',
+          );
+        case NativeImageUnsupported():
+          break; // not one of the formats the engine handles: Flutter's codecs below
+      }
+    }
+    return _flutterThumbnailFromData(data, targetSize: targetSize);
+  }
+
   /// Flutter's codecs: the whole file is read into Dart, decoded by dart:ui with scaling, answered as PNG.
   Future<ThumbnailResult?> _flutterThumbnail(
     int? vol,
@@ -114,6 +146,11 @@ class DesktopImages {
       data = await readWhole(vol!, path, maxSourceBytes);
     }
     if (data == null || data.isEmpty) return null;
+    return _flutterThumbnailFromData(data, targetSize: targetSize);
+  }
+
+  /// The decoding half of [_flutterThumbnail]: [data] is the whole picture.
+  Future<ThumbnailResult?> _flutterThumbnailFromData(Uint8List data, {required int targetSize}) async {
     await _acquire();
     try {
       ui.ImmutableBuffer? buffer;

@@ -27,7 +27,9 @@ import 'package:vaultexplorer/core/windowing/window_caption.dart' show kWindowCh
 import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
+import 'book_zip.dart';
 import 'desktop_archive.dart';
+import 'desktop_books.dart';
 import 'desktop_composite.dart';
 import 'desktop_crypto.dart';
 import 'desktop_external.dart';
@@ -143,6 +145,9 @@ class DesktopEngineHost {
   /// Thumbnails (the engine's own decoder, Flutter's codecs for what it does not handle) and image export (see
   /// desktop_images.dart).
   late final DesktopImages _images = DesktopImages(readWhole: _readWholeVaultFile, native: _nativeThumbs);
+
+  /// The comic reader's engine side: `bookOpen` / `bookReadEntry` / `bookClose` / `bookCover` (desktop_books.dart).
+  late final DesktopBooks _books = DesktopBooks(openSource: _openBookSource, thumbnailer: _bookThumbnail);
 
   /// Video thumbnails: one frame, decoded by the engine itself where it can (FFmpeg, in the thumbnail pool) and out
   /// of libmpv, read through the loopback media server like playback is, where it cannot (see
@@ -566,6 +571,17 @@ class DesktopEngineHost {
           args['bytes'] as Uint8List,
         );
         return null;
+
+      // ── comic reader (.cbz) ──
+      case ChannelMethods.bookOpen:
+        return _book(() => _books.open(args));
+      case ChannelMethods.bookReadEntry:
+        return _book(() => _books.readEntry(args));
+      case ChannelMethods.bookClose:
+        await _books.close(args);
+        return null;
+      case ChannelMethods.bookCover:
+        return _book(() => _books.cover(args));
 
       // ── digests ──
       case ChannelMethods.hashBytesSha256:
@@ -1845,6 +1861,54 @@ class DesktopEngineHost {
       throw PlatformException(code: 'NOT_MOUNTED', message: 'Container not mounted');
     }
     return vol;
+  }
+
+  /// Runs a reader call and turns its errors into the PlatformExceptions the reader screens expect.
+  Future<T> _book<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on BookReaderError catch (e) {
+      throw PlatformException(code: e.code, message: e.message);
+    }
+  }
+
+  /// The file a `bookOpen` / `bookCover` call names: `localPathOrUri` is a path on this machine, otherwise `volId` +
+  /// `vaultPath` is a file of an unlocked slot (read through the engine, nothing is staged on disk).
+  Future<BookByteSource> _openBookSource(Map<Object?, Object?> args) async {
+    final local = args['localPathOrUri'];
+    if (local is String && local.isNotEmpty) {
+      final source = await HostFileByteSource.open(local);
+      if (source == null) throw const BookReaderError('FILE_NOT_FOUND', 'Could not open file');
+      return source;
+    }
+    final volId = args['volId'];
+    final path = args['vaultPath'];
+    if (volId is! num || path is! String || path.isEmpty) {
+      throw const BookReaderError('INVALID_ARGS', 'volId+vaultPath or localPathOrUri required');
+    }
+    final vol = volId.toInt();
+    final size = await pool.call('fileSize', [vol, path]) as int;
+    if (size < 0) {
+      // A negative size is minus the error: a slot that is not unlocked is "not mounted", as on Android.
+      throw size == -veErrNotUnlocked
+          ? const BookReaderError('NOT_MOUNTED', 'Container not mounted')
+          : const BookReaderError('FILE_NOT_FOUND', 'Could not open file');
+    }
+    return FunctionByteSource(
+      size: size,
+      read: (offset, length) async {
+        final r = await pool.call('read', [vol, path, offset, length]) as List<Object?>;
+        return r[0] == veOk ? r[1] as Uint8List : Uint8List(0);
+      },
+    );
+  }
+
+  Future<BookThumbnail?> _bookThumbnail(Uint8List data, int targetSize, int quality) async {
+    try {
+      return await _images.thumbnailFromBytes(data, targetSize: targetSize, quality: quality);
+    } on PlatformException catch (e) {
+      throw BookReaderError(e.code, e.message ?? e.code);
+    }
   }
 
   void _throwFor(int rc) {

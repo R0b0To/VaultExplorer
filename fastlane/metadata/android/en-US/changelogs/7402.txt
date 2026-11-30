@@ -1,0 +1,4 @@
+Encrypted Quick Capture video review, preview & trim
+Retry failed Quick Capture saves without re-recording
+Unlock VeraCrypt volumes with PIMs over 2,000
+Preserve folder dates on copy, move & extraction

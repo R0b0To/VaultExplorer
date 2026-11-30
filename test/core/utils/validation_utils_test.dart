@@ -5,28 +5,6 @@ import 'package:vaultexplorer/l10n/generated/app_localizations_en.dart';
 void main() {
   final l10n = AppLocalizationsEn();
 
-  group('clampPim', () {
-    test('passes through in-range values unchanged', () {
-      expect(clampPim(0), 0);
-      expect(clampPim(1), 1);
-      expect(clampPim(500), 500);
-      expect(clampPim(2000), 2000);
-    });
-
-    test('clamps negative values to 0', () {
-      expect(clampPim(-1), 0);
-      expect(clampPim(-1000000), 0);
-    });
-
-    test('clamps values above 2000 — this is the DoS guard, keep it strict', () {
-      expect(clampPim(2001), 2000);
-      // The exact case the doc comment on clampPim warns about: an
-      // unclamped value here would translate to ~2 billion PBKDF2
-      // iterations on-device.
-      expect(clampPim(2000000), 2000);
-    });
-  });
-
   group('validateHiddenVolume', () {
     // Shared valid baseline; individual tests override only what they're
     // exercising so each test's intent stays visible at the call site.

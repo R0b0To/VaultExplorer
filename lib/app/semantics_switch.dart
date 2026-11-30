@@ -18,7 +18,9 @@ final bool _noSemantics = Platform.environment['VE_NO_SEMANTICS'] == '1';
 final bool _traceSemantics = Platform.environment['VE_SEMANTICS_TRACE'] == '1';
 
 /// [child] as it is, or with its semantics excluded when VE_NO_SEMANTICS=1.
-Widget semanticsSwitch(Widget child) => _noSemantics ? ExcludeSemantics(child: child) : child;
+/// [disableSemantics] overrides the environment setting when supplied.
+Widget semanticsSwitch(Widget child, {bool? disableSemantics}) =>
+    (disableSemantics ?? _noSemantics) ? ExcludeSemantics(child: child) : child;
 
 /// Starts the VE_SEMANTICS_TRACE output (a no-op without the variable). Call once, after the bindings exist.
 void installSemanticsTrace() {

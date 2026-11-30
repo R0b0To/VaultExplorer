@@ -1,0 +1,5 @@
+## Improved
+
+- **Encrypted Quick Capture:** Review, preview, and trim videos from a temporary encrypted scratchpad. If saving to a vault fails, retry without recording again.
+- **VeraCrypt PIM support:** Unlock volumes with PIM values above 2,000, up to VeraCrypt's supported maximum.
+- **Folder timestamps:** Preserve folder modification times during copy, move, and archive extraction, including nested folders where supported.

@@ -1,4 +1,0 @@
-Memory profiles: Auto, Low, Balanced & High
-Safer PDF rendering in isolated Android service
-Passwords with spaces now work as entered
-Improved idle memory reclaim & vault reliability

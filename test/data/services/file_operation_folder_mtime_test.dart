@@ -1,14 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:test/test.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/data/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations_en.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   final l10n = AppLocalizationsEn();
 
   late Directory tempDir;

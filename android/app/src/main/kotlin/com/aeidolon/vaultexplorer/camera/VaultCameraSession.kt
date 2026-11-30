@@ -2092,12 +2092,19 @@ class VaultCameraSession(
         startRecordingInternal(VaultChunkWriter(volId, virtualPath), segmentSeconds, callback)
     }
 
+    /**
+     * Records for the Quick Capture scratchpad [token]: the recording is
+     * written (encrypted) through a [ScratchpadChunkWriter] registered here,
+     * which [stopRecordingForReview] later fills from the recorder's temp
+     * file. Segmented recording is not offered for the scratchpad.
+     */
     fun startRecordingToScratchpad(
         scratchpadFile: File,
         key: SecretKey,
+        token: String,
         callback: (Boolean, String?) -> Unit,
     ) {
-        startRecordingInternal(ScratchpadChunkWriter(scratchpadFile, key), 0, callback)
+        startRecordingInternal(ScratchpadChunkWriter(scratchpadFile, key, token), 0, callback)
     }
 
     private fun startRecordingInternal(writer: ChunkSink, segmentSeconds: Int, callback: (Boolean, String?) -> Unit) {
@@ -2158,6 +2165,10 @@ class VaultCameraSession(
                 callback(false, null, 0, null, "not recording")
                 return@runOnCameraThread
             }
+            // Read before it is cleared: a recording started for the Quick
+            // Capture scratchpad registered an encrypting writer here, which
+            // must receive the recording (see below).
+            val scratchpadWriter = recordingChunkWriter as? ScratchpadChunkWriter
             isRecording = false
             recordingHasSnapshot = false
             videoRecorder = null
@@ -2178,6 +2189,7 @@ class VaultCameraSession(
             // report it as "no video" instead of handing it on.
             if (path == null || File(path).let { !it.exists() || it.length() == 0L }) {
                 if (path != null) VaultVideoRecorder.secureDeleteFile(File(path))
+                scratchpadWriter?.abort()
                 callback(false, null, 0, null, "no video was captured")
                 createSessionLocked()
                 return@runOnCameraThread
@@ -2215,9 +2227,67 @@ class VaultCameraSession(
                 }
             } else null
 
+            if (scratchpadWriter != null) {
+                // The preview is restored first: encrypting a long recording
+                // takes a while and must not hold the camera thread. The
+                // recording's temp file stays valid in the meantime (the
+                // recorder only released its encoders).
+                createSessionLocked()
+                encryptRecordingIntoScratchpad(
+                    plainPath = path,
+                    writer = scratchpadWriter,
+                    durationMs = result.durationMs,
+                    thumbBytes = thumbBytes,
+                    callback = callback,
+                )
+                return@runOnCameraThread
+            }
+
             callback(true, path, result.durationMs, thumbBytes, null)
             createSessionLocked()
         }
+    }
+
+    /**
+     * Encrypts a finished recording's plaintext temp file through [writer]
+     * and wipes the plaintext, then reports `scratchpad://<token>/1` as the
+     * video's path. The Quick Capture review, trim and save all work from
+     * that handle against the encrypted file.
+     *
+     * The plaintext is wiped only once the ciphertext is complete and
+     * fsynced. If encrypting fails (out of space, say) the plaintext is NOT
+     * wiped and its path is returned instead, so the recording is not lost:
+     * the caller treats a path that is not a handle as a plain temp file,
+     * which it can still save or discard (and which the startup sweep covers).
+     */
+    private fun encryptRecordingIntoScratchpad(
+        plainPath: String,
+        writer: ScratchpadChunkWriter,
+        durationMs: Long,
+        thumbBytes: ByteArray?,
+        callback: (Boolean, String?, Long, ByteArray?, String?) -> Unit,
+    ) {
+        Thread({
+            val plain = File(plainPath)
+            val start = SystemClock.elapsedRealtime()
+            val encrypted = try {
+                VaultVideoRecorder.streamFileToSink(plain, writer)
+            } catch (e: Exception) {
+                VeLog.e(TAG, e) { "encrypting the recording into the scratchpad failed" }
+                false
+            }
+            val token = writer.token
+            if (encrypted && token != null) {
+                VeLog.i(TAG) { "[PERF] recording encrypted into scratchpad in ${SystemClock.elapsedRealtime() - start}ms" }
+                VaultVideoRecorder.secureDeleteFile(plain)
+                callback(true, "$SCRATCHPAD_HANDLE_PREFIX$token/1", durationMs, thumbBytes, null)
+            } else {
+                writer.abort()
+                VaultVideoRecorder.secureDeleteFile(writer.file)
+                VeLog.w(TAG) { "scratchpad encryption failed; handing the plaintext recording on instead" }
+                callback(true, plainPath, durationMs, thumbBytes, null)
+            }
+        }, "vx-scratchpad-encrypt").start()
     }
 
     fun stopRecording(callback: (Boolean, Long, String?) -> Unit) {

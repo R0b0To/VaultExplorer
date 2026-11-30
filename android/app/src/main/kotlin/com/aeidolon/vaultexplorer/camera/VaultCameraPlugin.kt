@@ -337,14 +337,16 @@ class VaultCameraPlugin(
                     )
                 }
                 "startVideoRecordingToScratchpad" -> withSession(call, result) { session, args ->
-                    val scratchpadPath = args["scratchpadPath"] as? String
-                        ?: return@withSession result.error("bad_args", "scratchpadPath required", null)
-                    val token = args["sessionToken"] as? String
-                        ?: return@withSession result.error("bad_args", "sessionToken required", null)
+                    val token = (args["sessionToken"] as? String)?.takeIf { isValidScratchpadToken(it) }
+                        ?: return@withSession result.error("bad_args", "valid sessionToken required", null)
                     val key = ScratchpadKeyStore.get(token)
                         ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
                     VeLog.d(TAG) { "startVideoRecordingToScratchpad" }
-                    session.startRecordingToScratchpad(java.io.File(scratchpadPath), key) { ok, error ->
+                    // The file is always the session's canonical scratchpad (what
+                    // finalize, trim and discard all look for), never a path
+                    // taken from the Dart side.
+                    val scratchpadFile = ScratchpadTransfer.scratchpadFile(context.cacheDir, token)
+                    session.startRecordingToScratchpad(scratchpadFile, key, token) { ok, error ->
                         // Read here, on the camera thread, where the session state lives.
                         val snapshotAvailable = ok && session.snapshotWhileRecordingAvailable
                         mainHandler.post {
@@ -472,15 +474,22 @@ class VaultCameraPlugin(
                         return
                     }
                     saveExecutor.execute {
+                        val source = java.io.File(videoPath)
                         val ok = try {
-                            VaultVideoRecorder.streamFileToSinkAndWipe(
-                                java.io.File(videoPath),
-                                ScratchpadChunkWriter(java.io.File(scratchpadPath), key)
+                            // Always the session's canonical scratchpad, whatever path Dart sent.
+                            ScratchpadTransfer.encryptFile(
+                                source,
+                                ScratchpadTransfer.scratchpadFile(context.cacheDir, token),
+                                key,
+                                token,
                             )
                         } catch (e: Exception) {
                             VeLog.e(TAG, e) { "saveVideoToScratchpad failed" }
                             false
                         }
+                        // The plaintext goes only once its ciphertext is complete; a
+                        // failed encryption must not cost the only copy.
+                        if (ok) VaultVideoRecorder.secureDeleteFile(source)
                         mainHandler.post { result.success(mapOf<String, Any?>("success" to ok)) }
                     }
                 }
@@ -495,7 +504,13 @@ class VaultCameraPlugin(
                     // it, so it runs on the save thread too.
                     saveExecutor.execute {
                         try {
-                            VaultVideoRecorder.secureDeleteFile(java.io.File(videoPath))
+                            val scratchpadToken = scratchpadTokenOf(videoPath)
+                            if (scratchpadToken != null) {
+                                // An encrypted Quick Capture video: wipe it and forget its key.
+                                ScratchpadTransfer.destroy(context.cacheDir, scratchpadToken)
+                            } else if (!videoPath.startsWith(SCRATCHPAD_HANDLE_PREFIX)) {
+                                VaultVideoRecorder.secureDeleteFile(java.io.File(videoPath))
+                            }
                         } catch (e: Exception) {
                             VeLog.w(TAG, e) { "discardVideo failed" }
                         }

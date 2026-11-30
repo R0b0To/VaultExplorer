@@ -342,6 +342,7 @@ class ArchiveService {
     final ensuredDirs = <String>{};
 
     final subDirs = archiveContext.getSubDirectories(subPath);
+    final folderDestinations = <String, String>{};
     for (final dirPath in subDirs) {
       final relativePath = subPath.isEmpty
           ? dirPath
@@ -353,6 +354,7 @@ class ArchiveService {
           : '$targetDirInContainer/$relativePath';
 
       await _ensureDirectory(container, destDir, ensuredDirs);
+      folderDestinations[_cleanArchiveEntryPath(dirPath)] = destDir;
     }
 
     final allFiles = archiveContext.allEntries.where((e) => !e.isDirectory);
@@ -386,6 +388,7 @@ class ArchiveService {
       if (ok) count++;
     }
 
+    await _restoreFolderTimes(container, archiveContext, folderDestinations);
     return count;
   }
 
@@ -427,6 +430,19 @@ class ArchiveService {
         onProgress?.call(count, p.basename(destPath));
       }
     }
+
+    final folderDestinations = {
+      for (final mapping in _selectedExtractDestinations(
+        archiveContext.allEntries
+            .where((entry) => entry.isDirectory)
+            .map((entry) => _cleanArchiveEntryPath(entry.path)),
+        entryPaths,
+      ).entries)
+        mapping.key: targetDirInContainer.isEmpty
+            ? mapping.value
+            : '$targetDirInContainer/${mapping.value}',
+    };
+    await _restoreFolderTimes(container, archiveContext, folderDestinations);
     return count;
   }
 
@@ -654,6 +670,40 @@ class ArchiveService {
       return written;
     } finally {
       await _archive.discardBrowseFile(stagedPath);
+    }
+  }
+
+  /// Gives the extracted folders the modified time their archive records for
+  /// them. [destByArchiveDir] maps an archive folder's path to where it was
+  /// extracted. Only folders the archive lists as entries of their own have a
+  /// time to restore. Done once everything is extracted, deepest first,
+  /// because writing files into a folder moves its own time. Best effort,
+  /// like [_restoreEntryModifiedTime].
+  static Future<void> _restoreFolderTimes(
+    MountedContainer container,
+    ArchiveContext archiveContext,
+    Map<String, String> destByArchiveDir,
+  ) async {
+    if (destByArchiveDir.isEmpty) return;
+    final secsByArchiveDir = <String, int>{
+      for (final entry in archiveContext.allEntries)
+        if (entry.isDirectory)
+          _cleanArchiveEntryPath(entry.path):
+              entry.modTime.millisecondsSinceEpoch ~/ 1000,
+    };
+    final stamps = <({String path, int secs})>[
+      for (final mapping in destByArchiveDir.entries)
+        if ((secsByArchiveDir[mapping.key] ?? 0) > 0)
+          (path: mapping.value, secs: secsByArchiveDir[mapping.key]!),
+    ];
+    int depth(String path) => '/'.allMatches(path).length;
+    stamps.sort((a, b) => depth(b.path).compareTo(depth(a.path)));
+    for (final stamp in stamps) {
+      try {
+        await _fileIo.setLastModifiedTime(container, stamp.path, stamp.secs);
+      } catch (_) {
+        // The extraction already succeeded.
+      }
     }
   }
 

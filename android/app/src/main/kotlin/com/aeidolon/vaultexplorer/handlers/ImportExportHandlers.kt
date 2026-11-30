@@ -403,9 +403,15 @@ class ImportExportHandlers(
             transferredCounter: java.util.concurrent.atomic.AtomicLong,
         ): Int
 
+        /** Gives the entry [name] of this destination the time it had in the vault. Best effort. */
+        abstract fun setModified(name: String, epochSeconds: Long)
+
         class Saf(private val activity: Activity, private val doc: DocumentFile) : ExportDestination() {
             override fun childDirectory(name: String): ExportDestination? =
                 doc.createDirectory(name)?.let { Saf(activity, it) }
+
+            // The document API has no way to set a modification time: an entry keeps the time it was written.
+            override fun setModified(name: String, epochSeconds: Long) {}
 
             override fun writeLeaf(
                 volId: Int, fatPath: String, name: String, opId: Int, total: Int,
@@ -452,6 +458,15 @@ class ImportExportHandlers(
                 return if (d.exists() || d.mkdirs()) Raw(d) else null
             }
 
+            override fun setModified(name: String, epochSeconds: Long) {
+                if (epochSeconds <= 0L) return
+                try {
+                    File(dir, name).setLastModified(epochSeconds * 1000L)
+                } catch (_: Exception) {
+                    // The export itself is fine; only its timestamp is not carried over.
+                }
+            }
+
             override fun writeLeaf(
                 volId: Int, fatPath: String, name: String, opId: Int, total: Int,
                 doneCounter: java.util.concurrent.atomic.AtomicInteger, totalBytes: Long,
@@ -485,6 +500,9 @@ class ImportExportHandlers(
         opId: Int = 0, total: Int = 0, doneCounter: java.util.concurrent.atomic.AtomicInteger = java.util.concurrent.atomic.AtomicInteger(0),
         totalBytes: Long = 0L, transferredCounter: java.util.concurrent.atomic.AtomicLong = java.util.concurrent.atomic.AtomicLong(0L),
         destName: String? = null,
+        // The entry's time in the vault. A child comes with it from its parent's listing; a selected item does
+        // not (-1), and is looked up.
+        modifiedSecs: Long = -1L,
     ): Int {
         if (opId > 0 && ExportCancellation.isCancelled(opId)) {
             throw ExportCancelledException("Export cancelled")
@@ -492,8 +510,11 @@ class ImportExportHandlers(
         // The name the entry gets in the destination: normally the vault name,
         // but a case-colliding sibling is exported under a unique one.
         val name = destName ?: fatPath.substringAfterLast("/")
+        val entryModifiedSecs = if (modifiedSecs >= 0L) modifiedSecs else containerModifiedSecs(volId, fatPath)
         if (!isDir) {
-            return dest.writeLeaf(volId, fatPath, name, opId, total, doneCounter, totalBytes, transferredCounter)
+            val written = dest.writeLeaf(volId, fatPath, name, opId, total, doneCounter, totalBytes, transferredCounter)
+            if (written > 0) dest.setModified(name, entryModifiedSecs)
+            return written
         }
         val destDir = dest.childDirectory(name) ?: return 0
         val children = ContainerFileSystem.listDirectory(volId, fatPath) ?: return 0
@@ -517,9 +538,25 @@ class ImportExportHandlers(
             count += exportEntryRecursive(
                 destDir, "$fatPath/${parsed.name}", parsed.isDir, volId,
                 opId, total, doneCounter, totalBytes, transferredCounter, destNames[i],
+                parsed.mtimeUnixSecs,
             )
         }
+        // The folder's own time goes on last: every entry written into it moves it.
+        dest.setModified(name, entryModifiedSecs)
         return count
+    }
+
+    /** The time of the vault entry at [fatPath], read from its parent's listing; 0 when unknown. */
+    private fun containerModifiedSecs(volId: Int, fatPath: String): Long {
+        val name = fatPath.substringAfterLast("/")
+        val parent = fatPath.substringBeforeLast("/", "")
+        val listing = ContainerFileSystem.listDirectory(volId, parent) ?: return 0L
+        for (entry in listing) {
+            if (entry.startsWith("System:")) continue
+            val parsed = DirEntryWire.parse(entry) ?: continue
+            if (parsed.name == name) return parsed.mtimeUnixSecs
+        }
+        return 0L
     }
 
     /** Container-side counterpart to [countEntriesRecursive]/[countEntriesRaw]
@@ -1223,6 +1260,12 @@ class ImportExportHandlers(
                     val rawDest = rawFileFor(destUri)
                     if (rawDest != null) {
                         val ok = ContainerFileSystem.extractToFile(pending.volId, pending.sourcePath, rawDest.absolutePath)
+                        if (ok && rawDest.exists()) {
+                            val modifiedSecs = containerModifiedSecs(pending.volId, pending.sourcePath)
+                            if (modifiedSecs > 0L) {
+                                try { rawDest.setLastModified(modifiedSecs * 1000L) } catch (_: Exception) {}
+                            }
+                        }
                         activity.runOnUiThread { res.success(ok && rawDest.exists()) }
                     } else {
                         val tempFile = File(activity.cacheDir, "export_${System.nanoTime()}")

@@ -1014,26 +1014,30 @@ class FileOperationService extends ChangeNotifier {
       final modifiedSecs = <int>[];
       int totalInputBytes = 0;
 
-      // Returns how many entries the folder put into the archive. A folder that
-      // ends up with none is an empty folder: it goes in as an entry of its own
-      // (a name with a trailing '/', which the native side reads as "folder"),
-      // otherwise it would vanish from the archive, and archiving only empty
-      // folders would produce nothing at all.
-      Future<int> collect(
+      // Every folder goes in as an entry of its own (a name with a trailing
+      // '/', which the native side reads as "folder"), ahead of what it holds:
+      // that is what keeps its modified time when the archive is extracted,
+      // and an empty folder would otherwise vanish from the archive (archiving
+      // only empty folders would produce nothing at all).
+      Future<void> collect(
         String containerPath,
         String archivePath,
         int folderModifiedSecs,
       ) async {
         if (op.cancelRequested) throw const _CancelledException();
+        srcPaths.add(
+          source.isRawLocal ? p.join(source.uri, containerPath) : containerPath,
+        );
+        entryNames.add('$archivePath/');
+        modifiedSecs.add(folderModifiedSecs);
         final rawList = await _fileIoApi.listDirectory(source, containerPath);
         final children = RawEntry.parseAll(rawList ?? const []);
-        var added = 0;
         for (final child in children) {
           if (child.name.startsWith('System:')) continue;
           final childContainerPath = '$containerPath/${child.name}';
           final childArchivePath = '$archivePath/${child.name}';
           if (child.isDir) {
-            added += await collect(
+            await collect(
               childContainerPath,
               childArchivePath,
               child.modifiedSecs,
@@ -1047,26 +1051,18 @@ class FileOperationService extends ChangeNotifier {
             entryNames.add(childArchivePath);
             modifiedSecs.add(child.modifiedSecs);
             totalInputBytes += child.sizeBytes;
-            added++;
           }
         }
-        if (added == 0) {
-          srcPaths.add(
-            source.isRawLocal
-                ? p.join(source.uri, containerPath)
-                : containerPath,
-          );
-          entryNames.add('$archivePath/');
-          modifiedSecs.add(folderModifiedSecs);
-          added++;
-        }
-        return added;
       }
 
       for (final item in items) {
         if (op.cancelRequested) throw const _CancelledException();
         if (item.isDir) {
-          await collect(item.path, item.name, item.modifiedSecs);
+          await collect(
+            item.path,
+            item.name,
+            await _topLevelModifiedSecs(source, item),
+          );
         } else {
           srcPaths.add(
             source.isRawLocal ? p.join(source.uri, item.path) : item.path,

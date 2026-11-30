@@ -35,10 +35,11 @@ import 'engine_worker_pool.dart';
 import 've_native.dart';
 
 class _VaultEntry {
-  _VaultEntry(this.name, this.isDir, this.sizeBytes);
+  _VaultEntry(this.name, this.isDir, this.sizeBytes, this.modifiedSecs);
   final String name;
   final bool isDir;
   final int sizeBytes;
+  final int modifiedSecs;
 }
 
 class _PickedEntry {
@@ -177,7 +178,60 @@ class DesktopTransfers {
     if (b < 0) return null;
     final c = wire.indexOf('|', b + 1);
     if (c < 0) return null;
-    return _VaultEntry(wire.substring(c + 1), wire[0] == 'D', int.tryParse(wire.substring(a + 1, b)) ?? 0);
+    return _VaultEntry(
+      wire.substring(c + 1),
+      wire[0] == 'D',
+      int.tryParse(wire.substring(a + 1, b)) ?? 0,
+      int.tryParse(wire.substring(b + 1, c)) ?? 0,
+    );
+  }
+
+  // ── modified times ──────────────────────────────────────────────────────
+  //
+  // The engine's import and export move bytes only, so a transfer gives the entry on the far side the time it
+  // had on this one. Folders last: every entry written into a folder moves its own time. All best effort: a
+  // time that cannot be set never fails a transfer.
+
+  /// Whole seconds of the host entry at [path]; 0 when it is gone or has no usable time.
+  Future<int> _hostModifiedSecs(String path) async {
+    try {
+      final stat = await FileStat.stat(path);
+      if (stat.type == FileSystemEntityType.notFound) return 0;
+      final secs = stat.modified.millisecondsSinceEpoch ~/ 1000;
+      return secs > 0 ? secs : 0;
+    } on FileSystemException {
+      return 0;
+    }
+  }
+
+  /// Whole seconds of the vault entry at [vaultPath], read from its parent's listing; 0 when unknown.
+  Future<int> _vaultModifiedSecs(int vol, String vaultPath) async {
+    final cut = vaultPath.lastIndexOf('/');
+    final parent = cut < 0 ? '' : vaultPath.substring(0, cut);
+    final name = cut < 0 ? vaultPath : vaultPath.substring(cut + 1);
+    for (final e in await _listVault(vol, parent)) {
+      if (e.name == name) return e.modifiedSecs;
+    }
+    return 0;
+  }
+
+  Future<void> _stampVault(int vol, String vaultPath, int secs) async {
+    if (secs <= 0) return;
+    try {
+      await pool.call('setMtime', [vol, vaultPath, secs]);
+    } catch (_) {
+      // See above.
+    }
+  }
+
+  Future<void> _stampHost(String path, int secs) async {
+    if (secs <= 0) return;
+    try {
+      // `setLastModified` takes a folder's path as well as a file's.
+      await File(path).setLastModified(DateTime.fromMillisecondsSinceEpoch(secs * 1000));
+    } on FileSystemException {
+      // See above.
+    }
   }
 
   Future<List<_VaultEntry>> _listVault(int vol, String dir) async {
@@ -455,12 +509,15 @@ class DesktopTransfers {
       progress.done++;
       if (opId > 0) _emitProgress('onImportProgress', opId, progress);
       if (rc != veOk) return 0;
+      await _stampVault(vol, vaultPath, await _hostModifiedSecs(hostPath));
       run.verifications.add((vaultPath: vaultPath, sha256: expected));
       return 1;
     }
     if ((await pool.call('mkdir', [vol, vaultPath]) as int) != veOk) return 0;
     var count = 1;
     progress.done++;
+    // Read before anything is imported; stamped after everything is.
+    final folderSecs = await _hostModifiedSecs(hostPath);
 
     // The whole listing first: which children collide on this destination depends on all of them. Sorted, so
     // the same folder always gives the same result (the later of two colliding names is the one renamed).
@@ -491,6 +548,7 @@ class DesktopTransfers {
       if (!child.isDir) progress.currentName = child.name;
       count += await _importEntry(vol, child.path, _join(vaultPath, plan.destName!), child.isDir, opId, progress, run);
     }
+    if (!_isCancelled(opId)) await _stampVault(vol, vaultPath, folderSecs);
     return count;
   }
 
@@ -648,7 +706,15 @@ class DesktopTransfers {
           final destName = _unique(taken, Platform.isWindows ? hostSafeExportName(sourceName) : sourceName, false);
           taken.add(destName.toLowerCase());
           progress.currentName = sourceName;
-          final count = await _exportEntry(vol, item.path, item.isDir, p.join(destDir, destName), opId, progress);
+          final count = await _exportEntry(
+            vol,
+            item.path,
+            item.isDir,
+            p.join(destDir, destName),
+            opId,
+            progress,
+            await _vaultModifiedSecs(vol, item.path),
+          );
           successCount += count;
           if (opId > 0) {
             emit('onExportItemFinished', {
@@ -670,7 +736,15 @@ class DesktopTransfers {
     }
   }
 
-  Future<int> _exportEntry(int vol, String vaultPath, bool isDir, String destPath, int opId, _Progress progress) async {
+  Future<int> _exportEntry(
+    int vol,
+    String vaultPath,
+    bool isDir,
+    String destPath,
+    int opId,
+    _Progress progress,
+    int modifiedSecs,
+  ) async {
     if (!isDir) {
       final rc = await pool.call('export', [vol, vaultPath, destPath, opId]) as int;
       progress.done++;
@@ -684,6 +758,7 @@ class DesktopTransfers {
         }
         return 0;
       }
+      await _stampHost(destPath, modifiedSecs);
       return 1;
     }
     await Directory(destPath).create(recursive: true);
@@ -697,8 +772,17 @@ class DesktopTransfers {
       if (_isCancelled(opId)) break;
       final child = children[i];
       progress.currentName = child.name;
-      count += await _exportEntry(vol, _join(vaultPath, child.name), child.isDir, p.join(destPath, destNames[i]), opId, progress);
+      count += await _exportEntry(
+        vol,
+        _join(vaultPath, child.name),
+        child.isDir,
+        p.join(destPath, destNames[i]),
+        opId,
+        progress,
+        child.modifiedSecs,
+      );
     }
+    if (!_isCancelled(opId)) await _stampHost(destPath, modifiedSecs);
     return count;
   }
 
@@ -715,6 +799,8 @@ class DesktopTransfers {
       } on FileSystemException {
         // nothing was created
       }
+    } else {
+      await _stampHost(location.path, await _vaultModifiedSecs(vol, sourcePath));
     }
     return rc == veOk;
   }

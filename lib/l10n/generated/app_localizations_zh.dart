@@ -3560,8 +3560,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacyPointPosixTitle => 'POSIX加速与存储访问';
 
   @override
-  String get privacyPointPosixBody =>
-      '文件夹保险库中的文件在可能时会被直接读写，绕过Android较慢的SAF层。';
+  String get privacyPointPosixBody => '文件夹保险库中的文件在可能时会被直接读写，绕过Android较慢的SAF层。';
 
   @override
   String get privacyPointScreenClipboardTitle => '屏幕与剪贴板保护';
@@ -6702,8 +6701,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get panicTierCredentialLabel => '级别 2：凭据清除';
 
   @override
-  String get panicTierCredentialSubtitle =>
-      '清除保险库列表，重置主锁和设置，清除Keystore';
+  String get panicTierCredentialSubtitle => '清除保险库列表，重置主锁和设置，清除Keystore';
 
   @override
   String get panicTierNuclearLabel => '级别 3：彻底销毁 (Nuclear Wipe)';
@@ -9996,8 +9994,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get automationPermTagOptional => '可选';
 
   @override
-  String get automationPermDeniedMessage =>
-      '未授予权限。如果Android不再询问，请在应用设置中启用。';
+  String get automationPermDeniedMessage => '未授予权限。如果Android不再询问，请在应用设置中启用。';
 
   @override
   String get automationPermSettingsOpenFailedMessage =>
@@ -11666,8 +11663,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get symbolicLinkTargetHint => '指向';
 
   @override
-  String get symbolicLinkTargetHelper =>
-      '按输入原样存储。相对目标在打开时于此保险库内解析；不会跟随绝对目标。';
+  String get symbolicLinkTargetHelper => '按输入原样存储。相对目标在打开时于此保险库内解析；不会跟随绝对目标。';
 
   @override
   String get symbolicLinkTargetTooLong => '目标过长（最多 32,767 字节）';
@@ -11898,8 +11894,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'Clear gallery metadata index?';
 
   @override
-  String get galleryMetadataClearConfirmMessage =>
-      '将删除已保存的照片详情。浏览时会重新生成索引。';
+  String get galleryMetadataClearConfirmMessage => '将删除已保存的照片详情。浏览时会重新生成索引。';
 
   @override
   String get galleryMetadataIndexClearedMessage =>
@@ -11912,8 +11907,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get musicIndexClearConfirmTitle => 'Clear saved music index?';
 
   @override
-  String get musicIndexClearConfirmMessage =>
-      '将删除已保存的曲目详情。音乐模式下次打开时会重新生成索引。';
+  String get musicIndexClearConfirmMessage => '将删除已保存的曲目详情。音乐模式下次打开时会重新生成索引。';
 
   @override
   String get musicIndexClearedMessage => 'Music index cleared.';
@@ -12118,8 +12112,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '由您选择保险库的保存位置。保险库会先复制到该位置并逐字节验证。已保存的密码和设置会随之迁移。';
 
   @override
-  String get appStorageRiskNote =>
-      '如果卸载应用、清除其数据或执行紧急擦除，应用存储中的保险库会被删除。请备份重要内容。';
+  String get appStorageRiskNote => '如果卸载应用、清除其数据或执行紧急擦除，应用存储中的保险库会被删除。请备份重要内容。';
 
   @override
   String get relocateDeleteOriginal => '副本校验通过后删除原件';
@@ -12143,8 +12136,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get relocatedFromAppStorage => '保险库已移出应用存储。';
 
   @override
-  String get relocateNoteBiometricsDropped =>
-      '无法迁移生物识别解锁。请使用密码解锁，并重新设置生物识别。';
+  String get relocateNoteBiometricsDropped => '无法迁移生物识别解锁。请使用密码解锁，并重新设置生物识别。';
 
   @override
   String get relocateNoteAutomationReset => '此保险库的自动化访问已被重置。请在其自动化设置中重新开启。';
@@ -12193,8 +12185,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dateModeToModified => '修改日期来自拍摄日期';
 
   @override
-  String get dateToModifiedNote =>
-      '将每个文件的修改日期设为其拍摄日期。没有拍摄日期的文件会被跳过。文件本身不会被更改。';
+  String get dateToModifiedNote => '将每个文件的修改日期设为其拍摄日期。没有拍摄日期的文件会被跳过。文件本身不会被更改。';
 
   @override
   String get dashboardLayoutLabel => '布局';

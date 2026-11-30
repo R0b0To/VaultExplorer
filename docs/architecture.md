@@ -1518,6 +1518,41 @@ than take this summary on faith:
   the keep-alive notification once it has files to transfer, and the notification
   text is counts-only because Mask Mode shows it under the disguised identity.
 
+- **Capture-First + Encrypted Scratchpad (Quick Capture)**
+  (`android/.../camera/Scratchpad*.kt`, `lib/features/camera/quick_capture_screen.dart`,
+  `lib/core/api/quick_capture_api.dart`). Quick Capture shoots before the person
+  has chosen (or unlocked) a vault, so what it records must wait somewhere that
+  is not plaintext. Each captured video gets a *scratchpad session*: a random
+  AES-256 key held only in the process heap (`ScratchpadKeyStore`, never
+  persisted, never sent over a channel) and a ciphertext file
+  `quickcapture_<token>.enc` in the cache (`[16-byte IV][AES-CTR ciphertext]`).
+  CTR is seekable, so `ScratchpadReader` decrypts any range in memory; the
+  review player (`ScratchpadMedia3DataSource`), the filmstrip, the scrub
+  preview and the trimmer read the scratchpad directly and no plaintext copy of
+  a review video exists. Dart never sees a path for such a video, only the
+  handle `scratchpad://<token>/<version>` (`ScratchpadHandle`), which stands in
+  for `CapturedMediaItem.videoPath` everywhere (the version changes when a trim
+  replaces the file). The recorder's own MP4 (MediaRecorder needs a seekable
+  file) is the one unavoidable plaintext moment: `stopRecordingForReview`
+  streams it through the registered `ScratchpadChunkWriter`, fsyncs, and only
+  then wipes it; if encrypting fails the plaintext is kept and handed on as a
+  plain path rather than lost. A trim likewise muxes to a transient
+  `vx_vid_trim_*` file (also swept at startup) that is encrypted back and wiped
+  at once; the replacement is swapped in by rename only after it is complete.
+  **Saving is a two-stage commit.** `finalizeSession` only writes the decrypted
+  content into the destination vault and never deletes anything; Dart then
+  runs the vault's `finishWrite`; only after both succeed does
+  `discardSession` forget the key and wipe the scratchpad. A failed write
+  removes the incomplete destination file (recorded, and retried before the next
+  attempt if the vault was unreachable) and leaves the encrypted original and
+  its key in place, so the save can be retried without recording again. Keys die
+  with the process, so a scratchpad file with no live key is unrecoverable and is
+  wiped by the startup sweep (`sweepOrphaned`, which skips tokens whose key is
+  still live), and by the plugin on engine teardown for the sessions it opened.
+  Known limits: photos still wait in memory, and the parts of a segmented
+  recording that fail to save wait as plaintext temp files until saved or
+  discarded.
+
 ---
 
 ## Cross-references

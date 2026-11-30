@@ -24,14 +24,6 @@ String formatBytes(int bytes) {
   return '${size.toStringAsFixed((size < 10 && idx > 0) ? 1 : 0)} ${suffixes[idx]}';
 }
 
-// ── validation_utils.dart ───────────────────────────────────────────────────
-
-int clampPim(int value) {
-  if (value < 0) return 0;
-  if (value > 2000) return 2000;
-  return value;
-}
-
 // ── lru_cache.dart ──────────────────────────────────────────────────────────
 
 
@@ -154,31 +146,6 @@ void main() {
 
     test('values just above a boundary cross to larger unit', () {
       expect(formatBytes(1025), '1.0 KB');
-    });
-  });
-
-  // ── clampPim ───────────────────────────────────────────────────────────────
-
-  group('clampPim', () {
-    test('zero passes through', () => expect(clampPim(0), 0));
-    test('positive value in range passes through', () {
-      expect(clampPim(1),    1);
-      expect(clampPim(1000), 1000);
-      expect(clampPim(2000), 2000);
-    });
-    test('negative value is clamped to 0', () {
-      expect(clampPim(-1),         0);
-      expect(clampPim(-1000000),   0);
-    });
-    test('value above 2000 is clamped to 2000', () {
-      expect(clampPim(2001),       2000);
-      expect(clampPim(2000000),    2000);
-      expect(clampPim(2000000000), 2000);
-    });
-    test('boundary values are exact', () {
-      expect(clampPim(1999), 1999);
-      expect(clampPim(2000), 2000);
-      expect(clampPim(2001), 2000);
     });
   });
 

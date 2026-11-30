@@ -255,7 +255,8 @@ bool EngineBridgeLinux::ExportSingle(TransferBatch* batch,
 bool EngineBridgeLinux::ExportTree(TransferBatch* batch,
                                    const std::string& vault_path,
                                    const std::string& dest_dir,
-                                   int32_t op_id) const {
+                                   int32_t op_id,
+                                   int64_t modified_secs) const {
   if (batch->cancelled.load()) return false;
   if (mkdir(dest_dir.c_str(), 0700) != 0 && errno != EEXIST) {
     return false;
@@ -272,12 +273,14 @@ bool EngineBridgeLinux::ExportTree(TransferBatch* batch,
     const std::string child_vault = JoinPath(vault_path, row.name);
     const std::string child_dest = UniqueChildPath(dest_dir, SanitizePosixFileName(row.name));
     if (row.is_dir) {
-      if (!ExportTree(batch, child_vault, child_dest, op_id)) return false;
+      if (!ExportTree(batch, child_vault, child_dest, op_id, row.modified_secs)) return false;
     } else {
       if (!ExportSingle(batch, child_vault, child_dest, op_id)) return false;
       ApplyModifiedTime(child_dest, row.modified_secs);
     }
   }
+  // Last: every entry written into the folder above moved its own time.
+  ApplyModifiedTime(dest_dir, modified_secs);
   return true;
 }
 
@@ -320,7 +323,7 @@ bool EngineBridgeLinux::StageBatch(
     const std::string safe_name = SanitizePosixFileName(item.name);
     const std::string dest_path = UniqueChildPath(batch->staging_dir, safe_name);
     if (item.is_dir) {
-      if (!ExportTree(batch, item.vault_path, dest_path, op_id)) {
+      if (!ExportTree(batch, item.vault_path, dest_path, op_id, item.modified_secs)) {
         all_ok = false;
         break;
       }

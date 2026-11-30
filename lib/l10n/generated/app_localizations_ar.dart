@@ -7571,8 +7571,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get longFileNameMarqueeLabel => 'نص متحرك (تمرير)';
 
   @override
-  String get longFileNameMarqueeDesc =>
-      'يمرّر الاسم الكامل ذهابًا وإيابًا.';
+  String get longFileNameMarqueeDesc => 'يمرّر الاسم الكامل ذهابًا وإيابًا.';
 
   @override
   String get showItemActionsMenuLabel => 'إظهار قائمة الإجراءات (3 نقاط)';

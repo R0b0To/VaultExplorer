@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/api/quick_capture_api.dart' show ScratchpadHandle;
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
@@ -210,6 +211,9 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
     _disposeFilmstrip();
     final loadId = _filmstripLoadId;
     final fileIo = ref.read(vaultFileIoApiProvider);
+    // An encrypted Quick Capture video has no file to hand to the thumbnailer:
+    // its frames are decoded from the scratchpad in memory.
+    final scratchpadToken = ScratchpadHandle.tokenOf(path);
     const frameCount = 10;
     final durationUs = media.videoDurationMs * 1000;
     final frames = <FilmstripEntry>[];
@@ -245,12 +249,21 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
       }
       final timeUs = i * durationUs ~/ frameCount;
       try {
-        final bytes = await fileIo.getVideoThumbnailFromLocalPath(
-          path,
-          targetSize: 100,
-          quality: 45,
-          timeUs: timeUs,
-        );
+        final bytes = scratchpadToken != null
+            ? await ref
+                  .read(quickCaptureApiProvider)
+                  .scratchpadFrame(
+                    scratchpadToken,
+                    timeUs: timeUs,
+                    targetSize: 100,
+                    quality: 45,
+                  )
+            : await fileIo.getVideoThumbnailFromLocalPath(
+                path,
+                targetSize: 100,
+                quality: 45,
+                timeUs: timeUs,
+              );
         if (bytes == null) continue;
         final codec = await ui.instantiateImageCodec(bytes);
         try {

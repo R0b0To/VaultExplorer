@@ -3639,8 +3639,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get privacyPointExternalLinksTitle => '외부 링크는 브라우저에서 열립니다';
 
   @override
-  String get privacyPointExternalLinksBody =>
-      '링크는 기본 브라우저에서 열립니다.';
+  String get privacyPointExternalLinksBody => '링크는 기본 브라우저에서 열립니다.';
 
   @override
   String get truncatedListingWarning =>
@@ -4684,8 +4683,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get duplicateFinderSearchHint => '파일 이름 또는 경로로 중복 항목 검색...';
 
   @override
-  String get toolNotImplementedYetMessage =>
-      '아직 사용할 수 없습니다. 이후 업데이트에서 제공됩니다.';
+  String get toolNotImplementedYetMessage => '아직 사용할 수 없습니다. 이후 업데이트에서 제공됩니다.';
 
   @override
   String get splitJoinModeSplit => '분할';
@@ -5629,15 +5627,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultSyncNoStoragesTitle => '아직 동기화할 저장소가 없습니다';
 
   @override
-  String get vaultSyncNoStoragesMessage =>
-      '+로 폴더나 제공자를 추가하거나 볼트를 마운트하세요.';
+  String get vaultSyncNoStoragesMessage => '+로 폴더나 제공자를 추가하거나 볼트를 마운트하세요.';
 
   @override
   String get vaultSyncReadOnlyBadge => '읽기 전용';
 
   @override
-  String get vaultSyncReadOnlyTooltip =>
-      '읽기 전용 볼트 — 파일을 복사할 수 없습니다';
+  String get vaultSyncReadOnlyTooltip => '읽기 전용 볼트 — 파일을 복사할 수 없습니다';
 
   @override
   String get vaultSyncSyncingButton => '동기화 중…';
@@ -6020,8 +6016,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resetImageConfirmTitle => '이미지를 재설정할까요?';
 
   @override
-  String get resetImageConfirmMessage =>
-      '이번 세션의 자르기 및 그리기 변경 사항을 모두 취소합니다.';
+  String get resetImageConfirmMessage => '이번 세션의 자르기 및 그리기 변경 사항을 모두 취소합니다.';
 
   @override
   String get addTextAnnotationTitle => '텍스트 추가';
@@ -7239,8 +7234,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keepAudioPlayingTitle => '닫은 후에도 오디오 계속 재생';
 
   @override
-  String get keepAudioPlayingSubtitle =>
-      '백그라운드에서 오디오를 계속 재생하고 알림에서 제어합니다';
+  String get keepAudioPlayingSubtitle => '백그라운드에서 오디오를 계속 재생하고 알림에서 제어합니다';
 
   @override
   String get mediaControlsResetSuccess => '미디어 컨트롤을 기본값으로 초기화했습니다';
@@ -7819,8 +7813,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get createCompositeHintAction => '복합 볼륨 마법사 열기';
 
   @override
-  String get plainDiskImageNotice =>
-      '암호화되지 않은 디스크 이미지입니다. 마운트에 비밀번호가 필요 없습니다.';
+  String get plainDiskImageNotice => '암호화되지 않은 디스크 이미지입니다. 마운트에 비밀번호가 필요 없습니다.';
 
   @override
   String storageLocationUnavailable(String name) {
@@ -8458,8 +8451,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get videoEditorCustomFileName => '출력 파일 이름';
 
   @override
-  String get videoEditorSubtitlesWarning =>
-      '포함된 자막 트랙은 무손실 내보내기에서 유지할 수 없습니다.';
+  String get videoEditorSubtitlesWarning => '포함된 자막 트랙은 무손실 내보내기에서 유지할 수 없습니다.';
 
   @override
   String get videoEditorRemoveSection => '구간 삭제';
@@ -8612,7 +8604,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get loopPlaylistTitle => '재생목록 반복';
 
   @override
-  String get loopPlaylistSubtitle => '재생목록을 재생하거나 이동할 때 마지막 항목 다음에 첫 항목으로 돌아갑니다.';
+  String get loopPlaylistSubtitle =>
+      '재생목록을 재생하거나 이동할 때 마지막 항목 다음에 첫 항목으로 돌아갑니다.';
 
   @override
   String get showFileNamesInMediaNotificationTitle => '미디어 알림에 파일 이름 표시';
@@ -12027,8 +12020,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showNoMediaFoldersLabel => '.nomedia 폴더 표시';
 
   @override
-  String get showNoMediaFoldersDesc =>
-      '갤러리 앱이 보통 건너뛰는 .nomedia 폴더를 포함합니다';
+  String get showNoMediaFoldersDesc => '갤러리 앱이 보통 건너뛰는 .nomedia 폴더를 포함합니다';
 
   @override
   String get motionPhotoCopyNote =>

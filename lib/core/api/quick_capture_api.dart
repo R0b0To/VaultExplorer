@@ -51,6 +51,45 @@ typedef ScratchpadSession = ({String sessionToken, String scratchpadPath});
 
 typedef ScratchpadFinalizeResult = ({bool success, String? error});
 
+typedef ScratchpadTrimResult = ({bool success, int durationMs});
+
+/// The opaque stand-in for an encrypted Quick Capture video, used wherever a
+/// video's path is passed around (`CapturedMediaItem.videoPath`, the player,
+/// discard): `scratchpad://<token>/<version>`. No plaintext file exists for
+/// such a video; native code resolves the handle to the encrypted scratchpad
+/// and its RAM-only key. The version changes whenever the scratchpad is
+/// replaced (a trim), so a player holding the old handle knows to reopen.
+///
+/// Mirrors `SCRATCHPAD_HANDLE_PREFIX` / `scratchpadTokenOf` in
+/// ScratchpadReader.kt.
+abstract final class ScratchpadHandle {
+  static const String prefix = 'scratchpad://';
+
+  static bool isHandle(String path) => path.startsWith(prefix);
+
+  static String build(String token, int version) => '$prefix$token/$version';
+
+  /// The session token inside [handle], or null if [handle] is not one.
+  static String? tokenOf(String handle) {
+    if (!isHandle(handle)) return null;
+    final rest = handle.substring(prefix.length);
+    final slash = rest.indexOf('/');
+    final token = slash < 0 ? rest : rest.substring(0, slash);
+    return token.isEmpty ? null : token;
+  }
+
+  /// [handle] for the next version of the same scratchpad.
+  static String nextVersion(String handle) {
+    final token = tokenOf(handle);
+    if (token == null) return handle;
+    final slash = handle.indexOf('/', prefix.length);
+    final current = slash < 0
+        ? 0
+        : int.tryParse(handle.substring(slash + 1)) ?? 0;
+    return build(token, current + 1);
+  }
+}
+
 /// Everything Dart needs for the Quick Capture flow (see
 /// docs/architecture.md, "Capture-First + Encrypted Scratchpad"):
 /// settings + the pending-request pull for the Quick Settings tile /
@@ -161,14 +200,17 @@ class QuickCaptureApi {
     }
   }
 
-  /// Decrypts the scratchpad for [sessionToken] and writes it into the
-  /// already-mounted vault at [virtualPath] (see
-  /// ScratchpadTransfer.finalizeIntoVault). The scratchpad file is wiped
-  /// and the key forgotten either way, success or failure. The caller
-  /// still needs to call VaultLifecycleApi.finishWrite/
-  /// CameraVaultService.finalizeVaultWrite afterward on success -- this
-  /// only performs the write, matching how the in-vault camera path
-  /// already splits those two steps.
+  /// Stage one of a save: decrypts the scratchpad for [sessionToken] and
+  /// writes it into the already-mounted vault at [virtualPath] (see
+  /// ScratchpadTransfer.finalizeIntoVault).
+  ///
+  /// This never destroys anything. The encrypted scratchpad and its key stay
+  /// whether the write succeeds or fails, so a failed save can be retried
+  /// without recording again. The caller must then complete the
+  /// vault-specific finishWrite (CameraVaultService.finalizeVaultWrite) and,
+  /// only once that has succeeded, call [discardSession] to wipe the
+  /// scratchpad and forget its key. On failure it removes the incomplete
+  /// destination file instead, before any retry.
   Future<ScratchpadFinalizeResult> finalizeSession({
     required String sessionToken,
     required int volId,
@@ -193,9 +235,10 @@ class QuickCaptureApi {
     }
   }
 
-   /// Wipes the scratchpad for [sessionToken] unread and forgets its key.
-  /// Safe to call even if the session already expired or was already
-  /// finalized -- ScratchpadTransfer.discard is a no-op on a missing
+  /// Wipes the scratchpad for [sessionToken] and forgets its key. This is both
+  /// stage two of a successful save (after finishWrite) and the way to abandon
+  /// a capture. Safe to call even if the session already expired or was
+  /// already discarded -- ScratchpadTransfer.destroy is a no-op on a missing
   /// file.
   Future<void> discardSession(String sessionToken) async {
     try {
@@ -204,6 +247,71 @@ class QuickCaptureApi {
       });
     } catch (e) {
       logSwallowed('discardSession', e, expected: true);
+    }
+  }
+
+  /// Cuts the encrypted video for [sessionToken] down to [startMs]..[endMs] and
+  /// replaces it, re-encrypted, in place (see ScratchpadVideoOps.trim). On
+  /// failure the existing scratchpad is untouched and [success] is false. On
+  /// success [durationMs] is the new length, and the caller should move the
+  /// item to [ScratchpadHandle.nextVersion] of its handle.
+  Future<ScratchpadTrimResult> trimSession({
+    required String sessionToken,
+    required int startMs,
+    required int endMs,
+  }) async {
+    try {
+      final result = await _scratchpadChannel.invokeMapMethod<String, dynamic>(
+        'trimSession',
+        {'sessionToken': sessionToken, 'startMs': startMs, 'endMs': endMs},
+      );
+      return (
+        success: result?['success'] as bool? ?? false,
+        durationMs: (result?['durationMs'] as num?)?.toInt() ?? 0,
+      );
+    } catch (e) {
+      logSwallowed('trimSession', e);
+      return (success: false, durationMs: 0);
+    }
+  }
+
+  /// Size in bytes of the decrypted video, or null when there is no scratchpad
+  /// for [sessionToken]. Used for the free-space check before saving.
+  Future<int?> scratchpadSize(String sessionToken) async {
+    try {
+      final size = await _scratchpadChannel.invokeMethod<num>(
+        'scratchpadSize',
+        {'sessionToken': sessionToken},
+      );
+      if (size == null || size < 0) return null;
+      return size.toInt();
+    } catch (e) {
+      logSwallowed('scratchpadSize', e, expected: true);
+      return null;
+    }
+  }
+
+  /// A JPEG of the frame at [timeUs], decoded from the encrypted scratchpad in
+  /// memory, for the review filmstrip. Null if it could not be read.
+  Future<Uint8List?> scratchpadFrame(
+    String sessionToken, {
+    required int timeUs,
+    int targetSize = 100,
+    int quality = 45,
+  }) async {
+    try {
+      return await _scratchpadChannel.invokeMethod<Uint8List>(
+        'scratchpadFrame',
+        {
+          'sessionToken': sessionToken,
+          'timeUs': timeUs,
+          'targetSize': targetSize,
+          'quality': quality,
+        },
+      );
+    } catch (e) {
+      logSwallowed('scratchpadFrame', e, expected: true);
+      return null;
     }
   }
 

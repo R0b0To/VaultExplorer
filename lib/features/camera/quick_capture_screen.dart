@@ -73,7 +73,18 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
 
   _Phase _phase = _Phase.camera;
 
-  ScratchpadSession? _pendingScratchpad;
+  /// The scratchpad session opened for the recording in progress. When the
+  /// recording stops, its encrypted video joins the tray under a
+  /// `scratchpad://<token>/<version>` handle (see [ScratchpadHandle]) -- that
+  /// handle, not this field, is what keeps the session reachable afterwards,
+  /// so several videos can wait in the tray at once, each with its own key.
+  ScratchpadSession? _recordingScratchpad;
+
+  /// Where an unfinished save of an item may have left a partial file. It is
+  /// removed before the item is written again (the vault may have been locked
+  /// when the save failed, so the delete cannot always happen right away).
+  final Map<CapturedMediaItem, ({String containerUri, String virtualPath})>
+  _incompleteWrites = {};
 
   // --- Segmented video recording ---------------------------------------------
   // Quick capture normally lets the person pick the vault after shooting. A
@@ -218,9 +229,17 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
       unawaited(captureFileIoApi.stopBackgroundRecording());
     }
 
-    final pending = _pendingScratchpad;
-    if (pending != null) {
-      unawaited(_quickCaptureApi.discardSession(pending.sessionToken));
+    // Whatever has not been saved dies with the screen: the session of a
+    // recording in progress, and every video still waiting in the tray
+    // (encrypted ones lose their key, plaintext fallbacks are wiped).
+    final recording = _recordingScratchpad;
+    _recordingScratchpad = null;
+    if (recording != null) {
+      unawaited(_quickCaptureApi.discardSession(recording.sessionToken));
+    }
+    for (final item in capturedMedia) {
+      final path = item.videoPath;
+      if (item.isVideo && path != null) _discardVideoPath(path);
     }
 
     SystemChrome.setPreferredOrientations([
@@ -402,6 +421,40 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     return true;
   }
 
+  /// Throws away a video of the tray: an encrypted one loses its scratchpad
+  /// and key, a plain temp file is wiped. Both are idempotent.
+  void _discardVideoPath(String path) {
+    final token = ScratchpadHandle.tokenOf(path);
+    if (token != null) {
+      unawaited(_quickCaptureApi.discardSession(token));
+    } else {
+      unawaited(cameraController.discardVideo(path));
+    }
+  }
+
+  /// Discards the videos of the tray that the review screen has dropped.
+  void _discardRemovedVideos(List<CapturedMediaItem> remaining) {
+    for (final item in capturedMedia) {
+      final path = item.videoPath;
+      if (item.isVideo && path != null && !remaining.contains(item)) {
+        _discardVideoPath(path);
+        _incompleteWrites.remove(item);
+      }
+    }
+  }
+
+  /// Removes the partial file a failed earlier save of [item] may have left in
+  /// the vault, so a retry starts clean.
+  Future<void> _clearIncompleteWrite(
+    CapturedMediaItem item,
+    String containerUri,
+    CameraVaultService vaultService,
+  ) async {
+    final stale = _incompleteWrites.remove(item);
+    if (stale == null || stale.containerUri != containerUri) return;
+    await vaultService.deleteFile(stale.virtualPath);
+  }
+
   Future<void> _commitAllMediaToVault(List<CapturedMediaItem> mediaToSave) async {
     if (mediaToSave.isEmpty) return;
 
@@ -470,21 +523,58 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
           firstName ??= name;
           successfullySaved.add(item);
         } else if (item.isVideo && item.videoPath != null) {
-          var finalVideoPath = item.videoPath!;
-          if (item.trimStartMs > 0 || (item.trimEndMs > 0 && item.trimEndMs < item.videoDurationMs)) {
-            final trimmed = await cameraController.trimVideo(
-              videoPath: item.videoPath!,
-              startMs: item.trimStartMs,
-              endMs: item.trimEndMs,
-            );
-            if (trimmed != null) {
-              finalVideoPath = trimmed;
-              item.videoPath = trimmed;
+          // An encrypted video is a scratchpad handle; a plain path only
+          // appears when a recording could not be encrypted.
+          final scratchpadToken = ScratchpadHandle.tokenOf(item.videoPath!);
+          final hasTrim =
+              item.trimStartMs > 0 ||
+              (item.trimEndMs > 0 && item.trimEndMs < item.videoDurationMs);
+          if (hasTrim) {
+            if (scratchpadToken != null) {
+              // Cut inside the scratchpad: the source is read decrypted in
+              // memory, the result is re-encrypted and swapped in. If this
+              // fails the untrimmed capture is untouched and nothing is saved
+              // (saving something other than what was trimmed would be wrong).
+              final cutMs = item.trimEndMs - item.trimStartMs;
+              final trimmed = await _quickCaptureApi.trimSession(
+                sessionToken: scratchpadToken,
+                startMs: item.trimStartMs,
+                endMs: item.trimEndMs,
+              );
+              if (!trimmed.success) {
+                if (mounted) {
+                  _returnToReviewWithError(
+                    context.l10n.cameraCouldNotSaveCaptureMessage,
+                    mediaToSave,
+                    successfullySaved,
+                  );
+                }
+                return;
+              }
+              item.videoPath = ScratchpadHandle.nextVersion(item.videoPath!);
+              item.videoDurationMs = trimmed.durationMs > 0
+                  ? trimmed.durationMs
+                  : cutMs;
               item.trimStartMs = 0;
               item.trimEndMs = item.videoDurationMs;
+            } else {
+              final trimmed = await cameraController.trimVideo(
+                videoPath: item.videoPath!,
+                startMs: item.trimStartMs,
+                endMs: item.trimEndMs,
+              );
+              if (trimmed != null) {
+                item.videoPath = trimmed;
+                item.trimStartMs = 0;
+                item.trimEndMs = item.videoDurationMs;
+              }
             }
           }
-          final videoBytes = await vaultService.localFileSize(finalVideoPath);
+          final videoPath = item.videoPath!;
+          final videoToken = ScratchpadHandle.tokenOf(videoPath);
+          final videoBytes = videoToken != null
+              ? await _quickCaptureApi.scratchpadSize(videoToken)
+              : await vaultService.localFileSize(videoPath);
           if (videoBytes != null &&
               !await vaultService.hasEnoughSpaceFor(videoBytes)) {
             if (mounted) {
@@ -496,15 +586,35 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
             }
             return;
           }
+          // A failed earlier attempt may have left a partial file behind.
+          await _clearIncompleteWrite(item, container.uri, vaultService);
           final name = await vaultService.nextAvailableName(isPhoto: false);
           final virtualPath = vaultService.buildVirtualPath(name);
-          final ok = await cameraController.saveVideoToVault(
-            videoPath: finalVideoPath,
-            volId: container.volId,
+          _incompleteWrites[item] = (
+            containerUri: container.uri,
             virtualPath: virtualPath,
           );
-          if (!ok || !await vaultService.finalizeVaultWrite(virtualPath)) {
-            await vaultService.deleteFile(virtualPath);
+
+          // Stage one: write the capture into the vault, then complete the
+          // vault's own finishWrite. The encrypted original and its key are
+          // not touched by either, so a failure here can always be retried.
+          final written = videoToken != null
+              ? (await _quickCaptureApi.finalizeSession(
+                  sessionToken: videoToken,
+                  volId: container.volId,
+                  virtualPath: virtualPath,
+                )).success
+              : await cameraController.saveVideoToVault(
+                  videoPath: videoPath,
+                  volId: container.volId,
+                  virtualPath: virtualPath,
+                );
+          if (!written || !await vaultService.finalizeVaultWrite(virtualPath)) {
+            // Remove the incomplete destination file. If that cannot be done
+            // now it stays recorded and is retried before the next attempt.
+            if (await vaultService.deleteFile(virtualPath)) {
+              _incompleteWrites.remove(item);
+            }
             if (mounted) {
               _returnToReviewWithError(
                 context.l10n.cameraCouldNotSaveCaptureMessage,
@@ -514,7 +624,15 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
             }
             return;
           }
-          await cameraController.discardVideo(finalVideoPath);
+
+          // Stage two: only now that the video is safely in the vault is the
+          // encrypted original destroyed and its key forgotten.
+          _incompleteWrites.remove(item);
+          if (videoToken != null) {
+            await _quickCaptureApi.discardSession(videoToken);
+          } else {
+            await cameraController.discardVideo(videoPath);
+          }
           firstName ??= name;
           hasVideo = true;
           successfullySaved.add(item);
@@ -620,7 +738,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
         showErrorToast(context.l10n.cameraRecordingFailedMessage);
         return;
       }
-      _pendingScratchpad = session;
+      _recordingScratchpad = session;
 
       await cameraController.setOrientationDegrees(
         await computePreviewRotationDegrees(),
@@ -633,7 +751,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
 
       if (!result.success) {
         await _quickCaptureApi.discardSession(session.sessionToken);
-        _pendingScratchpad = null;
+        _recordingScratchpad = null;
         showErrorToast(
           result.error ?? context.l10n.cameraRecordingFailedMessage,
         );
@@ -684,6 +802,16 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     }
     _resumeAutoLockAfterRecording();
 
+    // A plain recording is encrypted into its scratchpad as it stops, which
+    // takes a moment for a long video: block the controls and say so meanwhile.
+    final encryptsOnStop = !_segmentedRecording;
+    if (encryptsOnStop && mounted) {
+      captureSessionController.setEncrypting(
+        true,
+        label: context.l10n.savingLabel,
+      );
+    }
+
     try {
       // Photos taken during the recording are already in the tray; they do not
       // make the video any less the first thing the user is leaving with.
@@ -701,19 +829,33 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
 
       final elapsedMs = recordedMs;
 
-      final session = _pendingScratchpad;
+      final session = _recordingScratchpad;
+      _recordingScratchpad = null;
       if (elapsedMs < 500 || !result.success || result.videoPath == null) {
         if (session != null) {
           await _quickCaptureApi.discardSession(session.sessionToken);
         }
         if (result.videoPath != null) {
-          await cameraController.discardVideo(result.videoPath!);
+          final path = result.videoPath!;
+          final token = ScratchpadHandle.tokenOf(path);
+          if (token != null) {
+            await _quickCaptureApi.discardSession(token);
+          } else {
+            await cameraController.discardVideo(path);
+          }
         }
-        _pendingScratchpad = null;
         if (mounted) {
           showErrorToast(context.l10n.cameraRecordingTooShortMessage);
         }
         return;
+      }
+
+      // Normally the video comes back as an encrypted scratchpad handle. If
+      // the native side could not encrypt it, the recording is handed on as a
+      // plain temp file instead (so it is not lost) and the scratchpad opened
+      // for it is not needed.
+      if (session != null && !ScratchpadHandle.isHandle(result.videoPath!)) {
+        await _quickCaptureApi.discardSession(session.sessionToken);
       }
 
       setState(() {
@@ -729,17 +871,20 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
         }
       });
     } catch (e) {
-      final session = _pendingScratchpad;
+      final session = _recordingScratchpad;
       if (session != null) {
         await _quickCaptureApi.discardSession(session.sessionToken);
       }
-      _pendingScratchpad = null;
+      _recordingScratchpad = null;
       if (mounted) {
         showErrorToast(
           context.l10n.cameraCouldNotSaveRecordingWithReasonMessage('$e'),
         );
       }
     } finally {
+      if (encryptsOnStop && mounted) {
+        captureSessionController.setEncrypting(false);
+      }
       _segmentedRecording = false;
       unawaited(captureFileIoApi.setKeepScreenOn(false));
       if (_backgroundRecordingActive) {
@@ -980,11 +1125,12 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
   void _discardAllMedia() {
     for (final item in capturedMedia) {
       if (item.isVideo && item.videoPath != null) {
-        cameraController.discardVideo(item.videoPath!);
+        _discardVideoPath(item.videoPath!);
       }
     }
-    final session = _pendingScratchpad;
-    _pendingScratchpad = null;
+    _incompleteWrites.clear();
+    final session = _recordingScratchpad;
+    _recordingScratchpad = null;
     if (session != null) {
       unawaited(_quickCaptureApi.discardSession(session.sessionToken));
     }
@@ -1025,6 +1171,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
               initialMedia: capturedMedia,
               iconTurns: captureIconTurns,
               onMediaChanged: (updated) {
+                _discardRemovedVideos(updated);
                 setState(() {
                   capturedMedia
                     ..clear()

@@ -220,11 +220,34 @@ class VaultVideoRecorder(
             if (!srcFile.exists() || startMs >= endMs) return sourcePath
             val destFile = File.createTempFile("vx_vid_trim_", ".mp4", srcFile.parentFile)
 
-            var extractor: MediaExtractor? = null
+            val extractor = MediaExtractor()
+            try {
+                extractor.setDataSource(sourcePath)
+                muxTrimmedRange(extractor, destFile, startMs, endMs)
+                secureDeleteFile(srcFile)
+                return destFile.absolutePath
+            } catch (e: Exception) {
+                VeLog.e(TAG, e) { "trimVideo failed" }
+                secureDeleteFile(destFile)
+                return sourcePath
+            } finally {
+                try { extractor.release() } catch (_: Exception) {}
+            }
+        }
+
+        /**
+         * Copies the samples of [extractor] (already given its data source) that
+         * fall in [startMs]..[endMs] into a new MP4 at [destFile], without
+         * re-encoding. Throws on any failure; the caller owns [extractor] and
+         * [destFile] (and wipes the latter if this throws).
+         *
+         * Shared by [trimVideo] (a plaintext file) and
+         * [ScratchpadVideoOps.trim] (an encrypted scratchpad read through a
+         * decrypting data source).
+         */
+        internal fun muxTrimmedRange(extractor: MediaExtractor, destFile: File, startMs: Long, endMs: Long) {
             var muxer: MediaMuxer? = null
             try {
-                extractor = MediaExtractor()
-                extractor.setDataSource(sourcePath)
                 val trackCount = extractor.trackCount
                 muxer = MediaMuxer(destFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
 
@@ -282,15 +305,8 @@ class VaultVideoRecorder(
                 }
 
                 muxer.stop()
-                secureDeleteFile(srcFile)
-                return destFile.absolutePath
-            } catch (e: Exception) {
-                VeLog.e(TAG, e) { "trimVideo failed" }
-                secureDeleteFile(destFile)
-                return sourcePath
             } finally {
                 try { muxer?.release() } catch (_: Exception) {}
-                try { extractor?.release() } catch (_: Exception) {}
             }
         }
     }

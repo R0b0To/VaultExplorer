@@ -80,7 +80,8 @@ void ApplyFileModifiedTime(const std::wstring& path, int64_t modified_secs) {
       FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
       nullptr,
       OPEN_EXISTING,
-      FILE_ATTRIBUTE_NORMAL,
+      // A folder cannot be opened without backup semantics; a file does not mind.
+      FILE_FLAG_BACKUP_SEMANTICS,
       nullptr);
   if (h == INVALID_HANDLE_VALUE) return;
   const FILETIME ft = UnixSecondsToFileTime(modified_secs);
@@ -374,7 +375,8 @@ bool EngineBridgeWin::ExportSingle(TransferBatch* batch,
 bool EngineBridgeWin::ExportTree(TransferBatch* batch,
                                  const std::string& vault_path,
                                  const std::wstring& dest_win_dir,
-                                 int32_t op_id) const {
+                                 int32_t op_id,
+                                 int64_t modified_secs) const {
   if (batch->cancelled.load()) return false;
   CreateDirectoryW(dest_win_dir.c_str(), nullptr);
   ApplyNoIndexAttributes(dest_win_dir);
@@ -392,12 +394,14 @@ bool EngineBridgeWin::ExportTree(TransferBatch* batch,
     const std::wstring safe_name = SanitizeWindowsFileName(row.name);
     const std::wstring child_dest = UniqueChildPath(dest_win_dir, safe_name);
     if (row.is_dir) {
-      if (!ExportTree(batch, child_vault, child_dest, op_id)) return false;
+      if (!ExportTree(batch, child_vault, child_dest, op_id, row.modified_secs)) return false;
     } else {
       if (!ExportSingle(batch, child_vault, child_dest, op_id)) return false;
       ApplyFileModifiedTime(child_dest, row.modified_secs);
     }
   }
+  // Last: every entry written into the folder above moved its own time.
+  ApplyFileModifiedTime(dest_win_dir, modified_secs);
   return true;
 }
 
@@ -439,7 +443,7 @@ bool EngineBridgeWin::StageBatch(
     const std::wstring safe_name = SanitizeWindowsFileName(item.name);
     const std::wstring dest_path = UniqueChildPath(staging_root, safe_name);
     if (item.is_dir) {
-      if (!ExportTree(batch, item.vault_path, dest_path, op_id)) {
+      if (!ExportTree(batch, item.vault_path, dest_path, op_id, item.modified_secs)) {
         all_ok = false;
         break;
       }

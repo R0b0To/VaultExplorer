@@ -7436,8 +7436,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get longFileNameMarqueeLabel => 'Kaydır (kayan yazı)';
 
   @override
-  String get longFileNameMarqueeDesc =>
-      'Tam adı ileri geri kaydırır.';
+  String get longFileNameMarqueeDesc => 'Tam adı ileri geri kaydırır.';
 
   @override
   String get showItemActionsMenuLabel => '3 noktalı öğe menülerini göster';

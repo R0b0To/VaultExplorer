@@ -38,6 +38,11 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.ui.PlayerView
+import com.aeidolon.vaultexplorer.camera.SCRATCHPAD_HANDLE_PREFIX
+import com.aeidolon.vaultexplorer.camera.ScratchpadKeyStore
+import com.aeidolon.vaultexplorer.camera.ScratchpadMediaDataSource
+import com.aeidolon.vaultexplorer.camera.ScratchpadTransfer
+import com.aeidolon.vaultexplorer.camera.scratchpadTokenOf
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.mkv.MatroskaExtractor
@@ -209,6 +214,9 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     private val previewRequestSeq = AtomicLong(0)
     private var previewExtractor: MediaExtractor? = null
     private var previewCodec: MediaCodec? = null
+    // Data source behind previewExtractor when the video is an encrypted scratchpad;
+    // closed with the session so its file handle never outlives it.
+    private var previewScratchSource: ScratchpadMediaDataSource? = null
     private var previewDurationUs: Long = 0L
     // Clockwise degrees (0/90/180/270) the container says a decoded frame
     // must be turned to appear upright. MediaCodec's ByteBuffer/Image output
@@ -271,12 +279,21 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         isLocalStorage: Boolean,
         extractorsFactory: ExtractorsFactory,
     ): ProgressiveMediaSource {
-        val dataSourceFactory: DataSource.Factory = if (isLocalStorage) {
+        // An encrypted Quick Capture video is played straight from its
+        // scratchpad, decrypted in memory (see ScratchpadMedia3DataSource).
+        val isScratchpad = isLocalStorage && filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX)
+        val dataSourceFactory: DataSource.Factory = if (isScratchpad) {
+            ScratchpadMedia3DataSource.Factory(context.cacheDir)
+        } else if (isLocalStorage) {
             DefaultDataSource.Factory(context)
         } else {
             VaultMedia3DataSourceFactory(volId, filePath)
         }
-       val mediaUri = if (isLocalStorage) {
+       val mediaUri = if (isScratchpad) {
+            // The handle has no file extension; hint the container so the
+            // extractor does not have to sniff its way to MP4.
+            Uri.parse("$filePath.mp4")
+        } else if (isLocalStorage) {
             if (filePath.startsWith("content://")) {
                 val resolved = com.aeidolon.vaultexplorer.MainActivity.activeMainActivity
                     ?.safStorageManager
@@ -1021,12 +1038,22 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         // one-off leak would.
         var extractor: MediaExtractor? = null
         var codec: MediaCodec? = null
+        var scratchSource: ScratchpadMediaDataSource? = null
         var success = false
         try {
             val ext = MediaExtractor()
             extractor = ext
             if (isLocalStorage) {
-                if (filePath.startsWith("content://")) {
+                if (filePath.startsWith(SCRATCHPAD_HANDLE_PREFIX)) {
+                    val token = scratchpadTokenOf(filePath)
+                    val key = token?.let { ScratchpadKeyStore.get(it) }
+                    if (token == null || key == null) return false
+                    val source = ScratchpadMediaDataSource(
+                        ScratchpadTransfer.scratchpadFile(context.cacheDir, token), key,
+                    )
+                    scratchSource = source
+                    ext.setDataSource(source)
+                } else if (filePath.startsWith("content://")) {
                     val resolved = com.aeidolon.vaultexplorer.MainActivity.activeMainActivity
                         ?.safStorageManager?.resolveDocumentUriFromTreePath(filePath)
                         ?: Uri.parse(filePath)
@@ -1067,6 +1094,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
 
             previewExtractor = ext
             previewCodec = dec
+            previewScratchSource = scratchSource
             previewDurationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
                 format.getLong(MediaFormat.KEY_DURATION)
             } else {
@@ -1085,6 +1113,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
                 runCatching { codec?.stop() }
                 runCatching { codec?.release() }
                 runCatching { extractor?.release() }
+                runCatching { scratchSource?.close() }
             }
         }
     }
@@ -1096,6 +1125,8 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
         previewCodec = null
         runCatching { previewExtractor?.release() }
         previewExtractor = null
+        runCatching { previewScratchSource?.close() }
+        previewScratchSource = null
         previewDurationUs = 0L
         previewRotationDegrees = 0
         previewCursor.reset()

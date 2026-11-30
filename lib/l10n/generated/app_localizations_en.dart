@@ -7387,8 +7387,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get longFileNameMarqueeLabel => 'Scroll (marquee)';
 
   @override
-  String get longFileNameMarqueeDesc =>
-      'Scrolls the full name back and forth.';
+  String get longFileNameMarqueeDesc => 'Scrolls the full name back and forth.';
 
   @override
   String get showItemActionsMenuLabel => 'Show 3-Dot Item Menus';
@@ -8785,8 +8784,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoEditorDiscardTitle => 'Discard edits?';
 
   @override
-  String get videoEditorDiscardMessage =>
-      'Unsaved changes. Discard them?';
+  String get videoEditorDiscardMessage => 'Unsaved changes. Discard them?';
 
   @override
   String get videoEditorDiscardAction => 'Discard';

@@ -11,7 +11,7 @@ import javax.crypto.SecretKey
  * Scratchpad"), keyed by an opaque session token.
  *
  * Keys live ONLY here, in this process's heap, for exactly as long as a
- * capture is awaiting a save/discard decision. They are never written to
+ * capture is awaiting a successful save or a discard. They are never written to
  * disk, never included in a backup, and never cross the Flutter method
  * channel -- Dart only ever holds the token (via
  * [QuickCaptureScratchpadPlugin]) and the scratchpad file's path, both of
@@ -46,10 +46,17 @@ object ScratchpadKeyStore {
 
     fun get(token: String): SecretKey? = keys[token]
 
+    /** True while a key is held for [token], i.e. while its scratchpad file
+     *  is still recoverable. A scratchpad file without a live key is an
+     *  orphan (see [ScratchpadTransfer.sweepOrphaned]). */
+    fun isLive(token: String): Boolean = keys.containsKey(token)
+
     /** Drops the key for [token], if present. Wiping the scratchpad file
      *  itself (if any) is the caller's responsibility -- see
-     *  [ScratchpadTransfer.finalizeIntoVault]/[ScratchpadTransfer.discard] --
-     *  this only ever forgets the key. */
+     *  [ScratchpadTransfer.destroy] -- this only ever forgets the key.
+     *
+     *  A key must outlive every failed save: it is forgotten only once the
+     *  capture has been written into the vault, or discarded. */
     fun forget(token: String) {
         keys.remove(token)
     }

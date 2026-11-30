@@ -8919,8 +8919,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get videoEditorDiscardTitle => 'Scartare le modifiche?';
 
   @override
-  String get videoEditorDiscardMessage =>
-      'Modifiche non salvate. Scartarle?';
+  String get videoEditorDiscardMessage => 'Modifiche non salvate. Scartarle?';
 
   @override
   String get videoEditorDiscardAction => 'Scarta';

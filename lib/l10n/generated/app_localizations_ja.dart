@@ -3534,8 +3534,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reportIssueSheetTitle => '問題を報告';
 
   @override
-  String get reportIssueSheetSubtitle =>
-      '最も近い項目を選ぶと、入力済みのGitHubフォームが開きます';
+  String get reportIssueSheetSubtitle => '最も近い項目を選ぶと、入力済みのGitHubフォームが開きます';
 
   @override
   String get reportIssueBugTitle => 'バグ報告';
@@ -3643,8 +3642,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get privacyPointExternalLinksTitle => '外部リンクはブラウザで開きます';
 
   @override
-  String get privacyPointExternalLinksBody =>
-      'リンクは既定のブラウザで開きます。';
+  String get privacyPointExternalLinksBody => 'リンクは既定のブラウザで開きます。';
 
   @override
   String get truncatedListingWarning =>
@@ -4690,8 +4688,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get duplicateFinderSearchHint => 'ファイル名またはパスで重複を検索...';
 
   @override
-  String get toolNotImplementedYetMessage =>
-      'まだ利用できません。今後のアップデートで対応予定です。';
+  String get toolNotImplementedYetMessage => 'まだ利用できません。今後のアップデートで対応予定です。';
 
   @override
   String get splitJoinModeSplit => '分割';
@@ -5617,8 +5614,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOverlapWarning =>
-      '2つのフォルダは同一にも入れ子にもできません。';
+  String get vaultSyncOverlapWarning => '2つのフォルダは同一にも入れ子にもできません。';
 
   @override
   String vaultSyncPlaintextWarning(Object targets) {
@@ -5648,8 +5644,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultSyncReadOnlyBadge => '読み取り専用';
 
   @override
-  String get vaultSyncReadOnlyTooltip =>
-      '読み取り専用の保管庫のため、ファイルをコピーできません';
+  String get vaultSyncReadOnlyTooltip => '読み取り専用の保管庫のため、ファイルをコピーできません';
 
   @override
   String get vaultSyncSyncingButton => '同期中…';
@@ -7248,8 +7243,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keepAudioPlayingTitle => '閉じた後も音声を再生し続ける';
 
   @override
-  String get keepAudioPlayingSubtitle =>
-      'バックグラウンドで音声を再生し続け、通知から操作できます';
+  String get keepAudioPlayingSubtitle => 'バックグラウンドで音声を再生し続け、通知から操作できます';
 
   @override
   String get mediaControlsResetSuccess => 'メディア操作設定をデフォルトに戻しました';
@@ -7829,8 +7823,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get createCompositeHintAction => 'コンポジットウィザードを開く';
 
   @override
-  String get plainDiskImageNotice =>
-      '暗号化されていないディスクイメージです。マウントにパスワードは不要です。';
+  String get plainDiskImageNotice => '暗号化されていないディスクイメージです。マウントにパスワードは不要です。';
 
   @override
   String storageLocationUnavailable(String name) {
@@ -8259,8 +8252,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorRevertDialogTitle => '変更を破棄しますか？';
 
   @override
-  String get textEditorRevertDialogMessage =>
-      '未保存の編集を破棄し、保管庫からファイルを再読み込みしますか？';
+  String get textEditorRevertDialogMessage => '未保存の編集を破棄し、保管庫からファイルを再読み込みしますか？';
 
   @override
   String get revertButton => '元に戻す';

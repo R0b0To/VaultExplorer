@@ -82,10 +82,13 @@ class EngineBridgeWin {
                     const std::string& vault_path,
                     const std::wstring& dest_win_path,
                     int32_t op_id) const;
+  // [modified_secs] is the folder's own time at the source; it is applied once
+  // everything inside has been written, because writing into a folder moves it.
   bool ExportTree(TransferBatch* batch,
                   const std::string& vault_path,
                   const std::wstring& dest_win_dir,
-                  int32_t op_id) const;
+                  int32_t op_id,
+                  int64_t modified_secs) const;
   void CollectVirtualRecursive(int32_t vol_id,
                                const std::string& vault_path,
                                const std::wstring& rel_win_path,

@@ -317,8 +317,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Ці елементи та весь вміст папок буде назавжди видалено.';
 
   @override
-  String get deleteFilesWarning =>
-      'Ці елементи буде назавжди видалено з тому.';
+  String get deleteFilesWarning => 'Ці елементи буде назавжди видалено з тому.';
 
   @override
   String get delete => 'Видалити';
@@ -7561,8 +7560,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get longFileNameMarqueeLabel => 'Рухомий рядок';
 
   @override
-  String get longFileNameMarqueeDesc =>
-      'Прокручує повну назву вперед і назад.';
+  String get longFileNameMarqueeDesc => 'Прокручує повну назву вперед і назад.';
 
   @override
   String get showItemActionsMenuLabel =>
@@ -8995,8 +8993,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get videoEditorDiscardTitle => 'Скасувати зміни?';
 
   @override
-  String get videoEditorDiscardMessage =>
-      'Є незбережені зміни. Скасувати їх?';
+  String get videoEditorDiscardMessage => 'Є незбережені зміни. Скасувати їх?';
 
   @override
   String get videoEditorDiscardAction => 'Скасувати';

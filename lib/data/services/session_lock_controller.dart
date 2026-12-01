@@ -77,6 +77,11 @@ class SessionLockController {
   Timer? _vaultLockTimer;
   Timer? _appLockTimer;
   DateTime? _pausedAt;
+
+  /// When the app gate was last passed ([notifyAppUnlocked]). A background
+  /// period that began before this has already been answered for by the gate
+  /// -- see the resumed branch of [handleAppLifecycleState].
+  DateTime? _appUnlockedAt;
   bool _isAppLocked = false;
   bool _appLockedOnScreenOff = false;
   bool _vaultLockedOnScreenOff = false;
@@ -348,6 +353,7 @@ class SessionLockController {
   void notifyAppUnlocked({bool preserveBackgroundState = false}) {
     VeLog.i(_kLogTag, 'notifyAppUnlocked: app gate unlocked, resetting lock state');
     _isAppLocked = false;
+    _appUnlockedAt = _now();
     if (!preserveBackgroundState) {
       _pausedAt = null;
       _persistPausedAt(null);
@@ -509,6 +515,28 @@ class SessionLockController {
       final settings = _settings!();
       final hasMasterLock = _hasMasterLock(settings);
 
+      // The app gate is what answers for time spent away. If it was passed
+      // after this background period began, the person has unlocked since
+      // leaving and is plainly back: counting the same absence again would
+      // lock the app right after they unlocked it. That happens with the
+      // lock set to "Immediately" and following the screen lock: the gate is
+      // shown while the screen turns off, the shell it replaces never sees
+      // the matching resume, and so the background period it recorded is
+      // still pending when the next shell comes up. A resume that reaches
+      // that shell first -- the window regaining focus when the biometric
+      // prompt closes does it -- would then lock again straight away.
+      final unlockedAt = _appUnlockedAt;
+      final gateAnsweredForAbsence =
+          unlockedAt != null && pausedAt.isBefore(unlockedAt);
+      final evaluateAppLockNow = evaluateAppLock && !gateAnsweredForAbsence;
+      if (gateAnsweredForAbsence) {
+        VeLog.d(
+          _kLogTag,
+          'handleAppLifecycleState: app gate was passed at $unlockedAt, after '
+          'this background period began ($pausedAt); not locking the app again',
+        );
+      }
+
       VeLog.i(
         _kLogTag,
         'handleAppLifecycleState: resumed after awayDuration=$awayDuration '
@@ -516,7 +544,7 @@ class SessionLockController {
         'appLockAfterMins=${settings.appLockAfterMins}, autoLockMins=${settings.autoLockMins})',
       );
 
-      if (!evaluateAppLock) {
+      if (!evaluateAppLockNow) {
         _scheduleAppLockTimer();
       } else if (hasMasterLock && !_isAppLocked && !lockedAppOnScreenOff) {
         if (settings.appLockScreenLockOnly) {

@@ -13341,4 +13341,120 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'Il renderer PDF si è arrestato in modo imprevisto durante l\'elaborazione di questo documento. Il documento è stato chiuso per proteggere il tuo vault.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'Dove vuoi salvarlo?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'Vault';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle =>
+      'Sblocca un vault e salva al suo interno.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => 'Archivio dell\'app';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'Nessuno sblocco necessario. Resta cifrato nell\'app finché non lo sposti in un vault.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'Cartella del dispositivo';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return 'Salvato come normale file non cifrato in $folder. Le altre app e chiunque abbia il telefono in mano possono vederlo.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'La cartella scelta non è più utilizzabile. Sceglila di nuovo nelle impostazioni di Cattura rapida.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'Salvato nell\'archivio dell\'app. Spostalo in un vault quando hai tempo.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return 'Salvato in $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => 'Salva senza sbloccare';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'Offri l\'archivio dell\'app';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'Mantiene le catture cifrate nell\'app finché non hai tempo di spostarle in un vault. Al salvataggio non ti viene chiesto nulla.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle =>
+      'Offri una cartella del dispositivo';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'Salva file non cifrati che altre app possono vedere. Solo per catture che puoi lasciare senza protezione.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'Nessuna cartella scelta';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'Non disponibile. Scegli di nuovo la cartella.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'Catture in attesa';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'Niente in attesa';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'In attesa di essere spostate in un vault: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'Sono state salvate senza sbloccare un vault. Restano cifrate nell\'app finché non le sposti in un vault.';
+
+  @override
+  String get captureInboxEmpty => 'Nessuna cattura in attesa.';
+
+  @override
+  String get captureInboxMoveAll => 'Sposta tutto in un vault';
+
+  @override
+  String get captureInboxMoveOne => 'Sposta in un vault';
+
+  @override
+  String get captureInboxPhoto => 'Foto';
+
+  @override
+  String get captureInboxVideo => 'Video';
+
+  @override
+  String get captureInboxUnreadableTitle => 'Impossibile aprirla';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'La sua chiave non esiste più, quindi può solo essere eliminata.';
+
+  @override
+  String get captureInboxDeleteTitle => 'Eliminare questa cattura?';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'Verrà cancellata definitivamente. L\'operazione non può essere annullata.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return 'Spostato in $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'Impossibile spostare tutte le catture. Quelle rimaste sono ancora qui.';
 }

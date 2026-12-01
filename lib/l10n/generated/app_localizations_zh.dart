@@ -12376,4 +12376,113 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdfViewerRendererCrashed => '处理此文档时 PDF 渲染器意外停止。为保护您的保险库，已关闭该文档。';
+
+  @override
+  String get quickCaptureSaveTargetTitle => '要保存到哪里？';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => '保险库';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle => '解锁一个保险库并保存到其中。';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => '应用存储空间';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      '无需解锁。在您将其移入保险库之前，它会在应用内保持加密。';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => '设备文件夹';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return '将作为普通的未加密文件保存到 $folder。其他应用和拿到手机的任何人都能看到。';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      '所选文件夹已无法使用。请在快速捕获设置中重新选择。';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast => '已保存到应用存储空间。有空时请将其移入保险库。';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return '已保存到 $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => '无需解锁即可保存';
+
+  @override
+  String get quickCaptureInboxToggleTitle => '提供应用存储空间选项';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      '在您有空将捕获内容移入保险库之前，使其在应用内保持加密。保存时不会要求您做任何操作。';
+
+  @override
+  String get quickCaptureDeviceToggleTitle => '提供设备文件夹选项';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      '保存其他应用可见的未加密文件。仅适用于您不介意不受保护的捕获内容。';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => '未选择文件夹';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable => '不可用。请重新选择文件夹。';
+
+  @override
+  String get quickCaptureInboxEntryTitle => '待处理的捕获';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => '没有待处理项';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return '等待移入保险库：$count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      '这些内容是在未解锁保险库的情况下保存的。在您将其移入保险库之前，它们会在应用内保持加密。';
+
+  @override
+  String get captureInboxEmpty => '没有待处理的捕获。';
+
+  @override
+  String get captureInboxMoveAll => '全部移入保险库';
+
+  @override
+  String get captureInboxMoveOne => '移入保险库';
+
+  @override
+  String get captureInboxPhoto => '照片';
+
+  @override
+  String get captureInboxVideo => '视频';
+
+  @override
+  String get captureInboxUnreadableTitle => '无法打开';
+
+  @override
+  String get captureInboxUnreadableHint => '其密钥已丢失，因此只能删除。';
+
+  @override
+  String get captureInboxDeleteTitle => '删除此捕获？';
+
+  @override
+  String get captureInboxDeleteBody => '将被永久清除，无法撤销。';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return '已移至 $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed => '无法移动所有捕获。剩余的仍在此处。';
 }

@@ -13351,4 +13351,121 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'El renderizador de PDF se detuvo inesperadamente al procesar este documento. Se cerró el documento para proteger su bóveda.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => '¿Dónde desea guardarlo?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'Bóveda';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle =>
+      'Desbloquee una bóveda y guarde en ella.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle =>
+      'Almacenamiento de la app';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'No requiere desbloqueo. Permanece cifrado dentro de la app hasta que lo mueva a una bóveda.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'Carpeta del dispositivo';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return 'Se guarda como un archivo normal sin cifrar en $folder. Otras apps y cualquiera que tenga el teléfono pueden verlo.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'La carpeta elegida ya no se puede usar. Vuelva a elegirla en los ajustes de Captura rápida.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'Guardado en el almacenamiento de la app. Muévalo a una bóveda cuando tenga tiempo.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return 'Guardado en $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => 'Guardar sin desbloquear';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'Ofrecer almacenamiento de la app';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'Mantiene las capturas cifradas dentro de la app hasta que tenga tiempo de moverlas a una bóveda. Al guardar no se le pide nada.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle =>
+      'Ofrecer una carpeta del dispositivo';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'Guarda archivos sin cifrar que otras apps pueden ver. Solo para capturas que no le importe dejar sin protección.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'Ninguna carpeta elegida';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'No disponible. Vuelva a elegir la carpeta.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'Capturas en espera';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'No hay nada en espera';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'Pendientes de mover a una bóveda: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'Se guardaron sin desbloquear una bóveda. Permanecen cifradas dentro de la app hasta que las mueva a una bóveda.';
+
+  @override
+  String get captureInboxEmpty => 'No hay capturas en espera.';
+
+  @override
+  String get captureInboxMoveAll => 'Mover todo a una bóveda';
+
+  @override
+  String get captureInboxMoveOne => 'Mover a una bóveda';
+
+  @override
+  String get captureInboxPhoto => 'Foto';
+
+  @override
+  String get captureInboxVideo => 'Vídeo';
+
+  @override
+  String get captureInboxUnreadableTitle => 'No se puede abrir';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'Su clave ya no existe, así que solo se puede eliminar.';
+
+  @override
+  String get captureInboxDeleteTitle => '¿Eliminar esta captura?';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'Se borrará de forma permanente. No se puede deshacer.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return 'Movido a $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'No se pudieron mover todas las capturas. Las restantes siguen aquí.';
 }

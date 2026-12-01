@@ -13131,4 +13131,119 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'The PDF renderer stopped unexpectedly while processing this document. The document was closed to protect your vault.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'Where should this be saved?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'Vault';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle =>
+      'Unlock a vault and save into it.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => 'App storage';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'No unlock needed. Stays encrypted inside the app until you move it to a vault.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'Device folder';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return 'Saved as a normal, unencrypted file in $folder. Other apps and anyone holding the phone can see it.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'The chosen folder can\'t be used any more. Choose it again in Quick Capture settings.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'Saved to app storage. Move it to a vault when you have time.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return 'Saved to $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => 'Save without unlocking';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'Offer app storage';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'Keep captures encrypted inside the app until you have time to move them to a vault. Nothing is asked of you when you save.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle => 'Offer a device folder';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'Saves unencrypted files that other apps can see. Only for captures you are fine leaving unprotected.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'No folder chosen';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'Unavailable. Choose the folder again.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'Waiting captures';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'Nothing is waiting';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'Waiting to move to a vault: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'These were saved without unlocking a vault. They stay encrypted inside the app until you move them to a vault.';
+
+  @override
+  String get captureInboxEmpty => 'No captures are waiting.';
+
+  @override
+  String get captureInboxMoveAll => 'Move all to a vault';
+
+  @override
+  String get captureInboxMoveOne => 'Move to a vault';
+
+  @override
+  String get captureInboxPhoto => 'Photo';
+
+  @override
+  String get captureInboxVideo => 'Video';
+
+  @override
+  String get captureInboxUnreadableTitle => 'Can\'t be opened';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'Its key is gone, so it can only be deleted.';
+
+  @override
+  String get captureInboxDeleteTitle => 'Delete this capture?';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'It will be wiped permanently. This can\'t be undone.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return 'Moved to $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'Could not move every capture. The ones left are still here.';
 }

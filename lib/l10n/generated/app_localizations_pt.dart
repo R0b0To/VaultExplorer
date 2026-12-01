@@ -13321,4 +13321,120 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'O renderizador de PDF parou inesperadamente ao processar este documento. O documento foi fechado para proteger o seu cofre.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'Onde salvar isto?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'Cofre';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle =>
+      'Desbloqueie um cofre e salve nele.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => 'Armazenamento do app';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'Não precisa desbloquear. Permanece criptografado dentro do app até você movê-lo para um cofre.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'Pasta do dispositivo';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return 'Salvo como um arquivo comum, sem criptografia, em $folder. Outros apps e qualquer pessoa com o telefone na mão podem vê-lo.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'A pasta escolhida não pode mais ser usada. Escolha-a novamente nas configurações de Captura Rápida.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'Salvo no armazenamento do app. Mova para um cofre quando tiver tempo.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return 'Salvo em $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => 'Salvar sem desbloquear';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'Oferecer armazenamento do app';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'Mantém as capturas criptografadas dentro do app até você ter tempo de movê-las para um cofre. Nada é pedido a você ao salvar.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle =>
+      'Oferecer uma pasta do dispositivo';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'Salva arquivos sem criptografia que outros apps podem ver. Apenas para capturas que você aceita deixar sem proteção.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'Nenhuma pasta escolhida';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'Indisponível. Escolha a pasta novamente.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'Capturas em espera';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'Nada em espera';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'Aguardando mover para um cofre: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'Estas foram salvas sem desbloquear um cofre. Permanecem criptografadas dentro do app até você movê-las para um cofre.';
+
+  @override
+  String get captureInboxEmpty => 'Nenhuma captura em espera.';
+
+  @override
+  String get captureInboxMoveAll => 'Mover tudo para um cofre';
+
+  @override
+  String get captureInboxMoveOne => 'Mover para um cofre';
+
+  @override
+  String get captureInboxPhoto => 'Foto';
+
+  @override
+  String get captureInboxVideo => 'Vídeo';
+
+  @override
+  String get captureInboxUnreadableTitle => 'Não é possível abrir';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'A chave dela não existe mais, então ela só pode ser excluída.';
+
+  @override
+  String get captureInboxDeleteTitle => 'Excluir esta captura?';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'Ela será apagada permanentemente. Isso não pode ser desfeito.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return 'Movido para $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'Não foi possível mover todas as capturas. As restantes continuam aqui.';
 }

@@ -5,6 +5,38 @@ import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 typedef QuickCaptureSettingsSnapshot = ({bool tileEnabled});
 
+/// Where a Quick Capture may be saved when the person has no time to unlock a
+/// vault (see QuickCaptureSettings.kt). Kept apart from
+/// [QuickCaptureSettingsSnapshot], which only describes the tile.
+///
+/// [deviceFolderUsable] is false when a folder was picked but can no longer be
+/// written to (deleted, or its grant revoked); the save sheet then says so up
+/// front instead of failing after the capture.
+typedef QuickCaptureSaveTargets = ({
+  bool inboxEnabled,
+  bool deviceSaveEnabled,
+  String? deviceFolderName,
+  String? deviceFolderUri,
+  bool deviceFolderUsable,
+});
+
+/// What the inbox screen may know about a waiting capture. Never any key
+/// material; [readable] is false when its Keystore-sealed key can no longer be
+/// opened (for example after a credential purge), so it can only be deleted.
+typedef CaptureInboxEntry = ({
+  String id,
+  bool isVideo,
+  bool readable,
+  int createdAtMs,
+  int durationMs,
+  int sizeBytes,
+  bool hasThumbnail,
+});
+
+typedef InboxSaveResult = ({bool success, String? id, String? error});
+
+typedef DeviceFolderSaveResult = ({bool success, String? error});
+
 /// A Quick Capture request that was already pulled from native at cold start,
 /// handed from the startup gate (which asks in parallel with its other
 /// launch-time calls) to [MainShell], so the shell can open the capture
@@ -142,6 +174,58 @@ class QuickCaptureApi {
       return success ?? false;
     } catch (e) {
       logSwallowed('setQuickCaptureTileEnabled', e);
+      return false;
+    }
+  }
+
+  /// Falls back to "nothing extra is offered" on any failure, so a read error
+  /// can only ever send the person to the vault flow they already had, never
+  /// to a plaintext save they did not choose.
+  Future<QuickCaptureSaveTargets> getQuickCaptureSaveTargets() async {
+    const none = (
+      inboxEnabled: false,
+      deviceSaveEnabled: false,
+      deviceFolderName: null,
+      deviceFolderUri: null,
+      deviceFolderUsable: false,
+    );
+    try {
+      final result = await _channel.invokeMapMethod<String, dynamic>(
+        ChannelMethods.getQuickCaptureSaveTargets,
+      );
+      if (result == null) return none;
+      return (
+        inboxEnabled: result['inboxEnabled'] as bool? ?? false,
+        deviceSaveEnabled: result['deviceSaveEnabled'] as bool? ?? false,
+        deviceFolderName: result['deviceFolderName'] as String?,
+        deviceFolderUri: result['deviceFolderUri'] as String?,
+        deviceFolderUsable: result['deviceFolderUsable'] as bool? ?? false,
+      );
+    } catch (e) {
+      logSwallowed('getQuickCaptureSaveTargets', e);
+      return none;
+    }
+  }
+
+  Future<bool> setQuickCaptureSaveTargets({
+    required bool inboxEnabled,
+    required bool deviceSaveEnabled,
+    String? deviceFolderUri,
+    String? deviceFolderName,
+  }) async {
+    try {
+      final success = await _channel.invokeMethod<bool>(
+        ChannelMethods.setQuickCaptureSaveTargets,
+        {
+          'inboxEnabled': inboxEnabled,
+          'deviceSaveEnabled': deviceSaveEnabled,
+          'deviceFolderUri': deviceFolderUri,
+          'deviceFolderName': deviceFolderName,
+        },
+      );
+      return success ?? false;
+    } catch (e) {
+      logSwallowed('setQuickCaptureSaveTargets', e);
       return false;
     }
   }
@@ -312,6 +396,169 @@ class QuickCaptureApi {
     } catch (e) {
       logSwallowed('scratchpadFrame', e, expected: true);
       return null;
+    }
+  }
+
+  // --- App-storage inbox ------------------------------------------------------
+  // The persistent sibling of the scratchpad (see CaptureInbox.kt): captures
+  // made without a vault wait here, encrypted under a Keystore-sealed key, until
+  // they are moved into a vault. Writing needs no unlock; the inbox screen that
+  // reads and moves them sits behind the app lock.
+
+  /// Seals one capture into the inbox. Exactly one of [photoBytes],
+  /// [sessionToken] (an encrypted scratchpad video, adopted without
+  /// re-encrypting) or [videoPath] (a plain recording that could not be
+  /// encrypted) must be given. On success a scratchpad session has ended, so
+  /// the caller must not use its handle again.
+  Future<InboxSaveResult> saveToInbox({
+    required bool isVideo,
+    Uint8List? photoBytes,
+    String? sessionToken,
+    String? videoPath,
+    Uint8List? thumbnail,
+    int durationMs = 0,
+  }) async {
+    try {
+      final result = await _scratchpadChannel.invokeMapMethod<String, dynamic>(
+        'saveToInbox',
+        {
+          'kind': isVideo ? 'video' : 'photo',
+          'photoBytes': photoBytes,
+          'sessionToken': sessionToken,
+          'videoPath': videoPath,
+          'thumbnail': thumbnail,
+          'durationMs': durationMs,
+        },
+      );
+      return (
+        success: result?['success'] as bool? ?? false,
+        id: result?['id'] as String?,
+        error: result?['error'] as String?,
+      );
+    } catch (e) {
+      logSwallowed('saveToInbox', e);
+      return (success: false, id: null, error: e.toString());
+    }
+  }
+
+  Future<List<CaptureInboxEntry>> listInbox() async {
+    try {
+      final raw = await _scratchpadChannel
+          .invokeListMethod<Map<Object?, Object?>>('inboxList');
+      return [
+        for (final m in raw ?? const <Map<Object?, Object?>>[])
+          (
+            id: m['id'] as String,
+            isVideo: m['kind'] == 'video',
+            readable: m['readable'] as bool? ?? false,
+            createdAtMs: (m['createdAtMs'] as num?)?.toInt() ?? 0,
+            durationMs: (m['durationMs'] as num?)?.toInt() ?? 0,
+            sizeBytes: (m['sizeBytes'] as num?)?.toInt() ?? 0,
+            hasThumbnail: m['hasThumbnail'] as bool? ?? false,
+          ),
+      ];
+    } catch (e) {
+      logSwallowed('inboxList', e);
+      return const [];
+    }
+  }
+
+  /// How many captures wait in the inbox. 0 on any failure.
+  Future<int> inboxCount() async {
+    try {
+      final count = await _scratchpadChannel.invokeMethod<num>('inboxCount');
+      return count?.toInt() ?? 0;
+    } catch (e) {
+      logSwallowed('inboxCount', e, expected: true);
+      return 0;
+    }
+  }
+
+  /// The decrypted thumbnail (or, for a photo and [thumbnail] false, the whole
+  /// image) of [id], decrypted in memory only. Null if unreadable or too big.
+  Future<Uint8List?> inboxPayload(String id, {bool thumbnail = true}) async {
+    try {
+      return await _scratchpadChannel.invokeMethod<Uint8List>(
+        'inboxPayload',
+        {'id': id, 'thumbnail': thumbnail},
+      );
+    } catch (e) {
+      logSwallowed('inboxPayload', e, expected: true);
+      return null;
+    }
+  }
+
+  /// Stage one of moving an inbox entry into a mounted vault: writes it to
+  /// [virtualPath] and changes nothing else, exactly like [finalizeSession].
+  /// The caller runs the vault's finishWrite and only then [deleteInboxItem].
+  Future<ScratchpadFinalizeResult> finalizeInboxItem({
+    required String id,
+    required int volId,
+    required String virtualPath,
+  }) async {
+    try {
+      final result = await _scratchpadChannel.invokeMapMethod<String, dynamic>(
+        'inboxFinalize',
+        {'id': id, 'volId': volId, 'virtualPath': virtualPath},
+      );
+      return (
+        success: result?['success'] as bool? ?? false,
+        error: result?['error'] as String?,
+      );
+    } catch (e) {
+      logSwallowed('inboxFinalize', e);
+      return (success: false, error: e.toString());
+    }
+  }
+
+  /// Wipes an inbox entry for good. Safe for one that is already gone.
+  Future<bool> deleteInboxItem(String id) async {
+    try {
+      return await _scratchpadChannel.invokeMethod<bool>(
+            'inboxDelete',
+            {'id': id},
+          ) ??
+          false;
+    } catch (e) {
+      logSwallowed('inboxDelete', e);
+      return false;
+    }
+  }
+
+  // --- Device folder (plain files) ---------------------------------------------
+
+  /// Writes a capture as an ordinary **unencrypted** file into the folder the
+  /// person picked in Quick Capture settings. Exactly one of [photoBytes],
+  /// [sessionToken] or [videoPath] must be given. Writes only: a scratchpad
+  /// and its key stay until the caller has seen success and discards the
+  /// session, so a failed save can be sent somewhere else instead.
+  Future<DeviceFolderSaveResult> saveToDeviceFolder({
+    required String treeUri,
+    required String displayName,
+    required String mimeType,
+    Uint8List? photoBytes,
+    String? sessionToken,
+    String? videoPath,
+  }) async {
+    try {
+      final result = await _scratchpadChannel.invokeMapMethod<String, dynamic>(
+        'saveToDeviceFolder',
+        {
+          'treeUri': treeUri,
+          'displayName': displayName,
+          'mimeType': mimeType,
+          'photoBytes': photoBytes,
+          'sessionToken': sessionToken,
+          'videoPath': videoPath,
+        },
+      );
+      return (
+        success: result?['success'] as bool? ?? false,
+        error: result?['error'] as String?,
+      );
+    } catch (e) {
+      logSwallowed('saveToDeviceFolder', e);
+      return (success: false, error: e.toString());
     }
   }
 

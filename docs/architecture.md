@@ -1150,7 +1150,7 @@ not every constant is spelled out by name.
 | Automation settings (per-vault, gates §5.4) | `get/regenerateAutomationToken`, `getAutomationVaultConfig`, `setAutomationTier`, `set/getAutomationPassword`/`Keyfiles`/`Pim`, `setAutomationCaptureEnabled` |
 | Share sheet (§1.4) | `setShareTargetEnabled`/`isShareTargetEnabled`, `checkPendingShareRequest`, `cancelPendingShareRequest`, `returnToSharingApp`, `prepareShareImport` |
 | Document providers & SAF storage | `safListDirectory`, `safCheckTreeAccess`, `safGetFileSize`, `safReadFileChunk`/`safWriteFileChunk`, `safCreateFile`/`safCreateDirectory`, `safRenameFile`, `safDeleteFile`, `safCopyFile`, `safGetSpaceInfo`, `safGetThumbnail`, `safOpenWithApp`, `safShareFiles`, `safGetDocumentUri`, `getStorageVolumes`, `getMirrorPushActivity` |
-| Panic & quick capture | `getPanicSettings`, `setPanicTier`, `setQuickTileEnabled`, `triggerPanic`, the `*PanicKit*` and `*PanicBootTrigger*` settings calls, `getQuickCaptureSettings`, `setQuickCaptureTileEnabled`, `checkPendingQuickCaptureRequest`, `requestPinQuickCaptureShortcut` |
+| Panic & quick capture | `getPanicSettings`, `setPanicTier`, `setQuickTileEnabled`, `triggerPanic`, the `*PanicKit*` and `*PanicBootTrigger*` settings calls, `getQuickCaptureSettings`, `setQuickCaptureTileEnabled`, `getQuickCaptureSaveTargets`, `setQuickCaptureSaveTargets`, `checkPendingQuickCaptureRequest`, `requestPinQuickCaptureShortcut` |
 | Security | `setSecureScreen`, `setDebugLogging`, `setRecentsSnapshotBlocked`, `notifyResumedFramePainted`, `set/clearSensitiveClipboardText` |
 | Background service & camera | `syncBackgroundService`, `updateBackgroundServiceProgress`, `start/stopBackgroundRecording` |
 | Local/decoy file ops (plain device storage, no vault involved) | `getLocalFileUri`, `openLocalFileWithApp`, `shareLocalFile`, `queryCategoryIndex` (MediaStore candidate paths for the category views) |
@@ -1552,6 +1552,55 @@ than take this summary on faith:
   Known limits: photos still wait in memory, and the parts of a segmented
   recording that fail to save wait as plaintext temp files until saved or
   discarded.
+
+- **Quick Capture without a vault: the app-storage inbox and the device folder**
+  (`android/.../camera/CaptureInbox.kt`, `DeviceFolderSaver.kt`,
+  `lib/features/camera/quick_capture_save_target_sheet.dart`,
+  `capture_inbox_screen.dart`). The scratchpad's RAM-only key is the right trade
+  for a capture that is saved or discarded within seconds, and the wrong one for
+  "I have no time to unlock anything right now": the capture would die with the
+  process. Pressing Save therefore offers, before anything is unlocked, up to
+  two more places besides a vault (Quick Capture settings, "Save without
+  unlocking"; with both off the flow is exactly the old one):
+  *App storage* (on by default) seals the capture into
+  `filesDir/capture_inbox/` and *Device folder* (off by default, needs a folder
+  picked once through the system picker) writes an ordinary file there.
+  Neither asks for the app lock or a vault.
+  *Inbox format.* Per entry `<id>.enc` (`[IV][AES-256-CTR]`, byte-for-byte the
+  scratchpad format, so a finished video scratchpad is adopted by one atomic
+  rename and re-encrypts nothing however long it is), `<id>.thumb` (same key)
+  and `<id>.meta`: JSON (kind, time, size, the entry's own random data key)
+  sealed with AES-GCM by one **non-auth-bound Android Keystore key**
+  (`vaultexplorer_capture_inbox_key`). No unlock can be asked of the person at
+  capture time, so the key needs none; it never leaves the Keystore and the
+  files are private to the app. An entry exists exactly when `.meta` and `.enc`
+  both exist; `list()` clears what a crash left half-made (after a grace period,
+  so a save in progress is never swept). Photos arrive as bytes and are
+  encrypted straight to disk; a video that could not be encrypted into a
+  scratchpad is sealed from its plain temp file, which is wiped only afterwards
+  (and only if it lies in the cache folder).
+  *The inbox is a drop box.* Writing is ungated; reading and moving are not:
+  the waiting-captures screen is reachable only from Quick Capture settings,
+  i.e. after the app lock, and a Quick Capture launch never exposes it.
+  *Moving into a vault* is the same two-stage commit as above, per entry:
+  `inboxFinalize` writes, Dart runs `finishWrite`, only then `inboxDelete`
+  wipes the sealed copy; a failure keeps that entry and everything after it.
+  *Panic.* A Tier 2 purge deletes every Keystore alias (`KeystorePurge`), so
+  the remaining inbox files are undecryptable and shown as unreadable (deletable
+  only); Tier 3 also shreds `filesDir`. Tier 1 keeps the inbox, like containers.
+  *Device folder is the one deliberate exception to "no plaintext content on
+  unencrypted storage".* It exists because the person asked for it, is opt-in,
+  is labelled as unencrypted wherever it is offered, names files `IMG_`/`VID_`
+  like a normal camera and nothing that identifies the app, writes only
+  through a persisted SAF grant that is re-checked at save time (a folder that
+  vanished or lost its grant fails the save up front instead of writing
+  elsewhere), and never touches a scratchpad's key until the write succeeded.
+  Known limits: inbox entries are AES-CTR (no per-block authentication, as for
+  the scratchpad; the `.meta` that holds the key is authenticated); a video in
+  the inbox has no in-place preview (photos have a full-screen one) and plays
+  once it is in a vault; the segmented-recording path still needs a vault
+  chosen up front; the device-folder choice is not part of settings backup (a
+  SAF grant is not portable).
 
 ---
 

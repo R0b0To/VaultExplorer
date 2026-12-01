@@ -343,6 +343,8 @@ private object ChannelMethods {
     const val CHECK_PENDING_QUICK_CAPTURE_REQUEST = "checkPendingQuickCaptureRequest"
     const val GET_QUICK_CAPTURE_SETTINGS = "getQuickCaptureSettings"
     const val SET_QUICK_CAPTURE_TILE_ENABLED = "setQuickCaptureTileEnabled"
+    const val GET_QUICK_CAPTURE_SAVE_TARGETS = "getQuickCaptureSaveTargets"
+    const val SET_QUICK_CAPTURE_SAVE_TARGETS = "setQuickCaptureSaveTargets"
     const val REQUEST_PIN_QUICK_CAPTURE_SHORTCUT = "requestPinQuickCaptureShortcut"
 
     // Panic, PanicKit & Emergency Tile integration
@@ -1687,6 +1689,10 @@ open class MainActivity : FlutterFragmentActivity() {
                     quickCaptureSettingsHandlers.handleGetQuickCaptureSettings(call, result)
                 ChannelMethods.SET_QUICK_CAPTURE_TILE_ENABLED ->
                     quickCaptureSettingsHandlers.handleSetQuickCaptureTileEnabled(call, result)
+                ChannelMethods.GET_QUICK_CAPTURE_SAVE_TARGETS ->
+                    quickCaptureSettingsHandlers.handleGetQuickCaptureSaveTargets(call, result)
+                ChannelMethods.SET_QUICK_CAPTURE_SAVE_TARGETS ->
+                    quickCaptureSettingsHandlers.handleSetQuickCaptureSaveTargets(call, result)
                 ChannelMethods.REQUEST_PIN_QUICK_CAPTURE_SHORTCUT ->
                     quickCaptureSettingsHandlers.handleRequestPinQuickCaptureShortcut(call, result)
                 ChannelMethods.RETURN_TO_SHARING_APP -> shareIntentHandlers.handleReturnToSharingApp(call, result)

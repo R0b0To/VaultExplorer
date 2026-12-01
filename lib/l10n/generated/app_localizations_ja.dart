@@ -12588,4 +12588,114 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'このドキュメントの処理中にPDFレンダラーが予期せず停止しました。ボールトを保護するため、ドキュメントを閉じました。';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'どこに保存しますか？';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => '保管庫';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle => '保管庫のロックを解除して、その中に保存します。';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => 'アプリ内ストレージ';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'ロック解除は不要です。保管庫に移動するまで、アプリ内で暗号化されたまま保持されます。';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => '端末のフォルダ';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return '$folder に、暗号化されていない通常のファイルとして保存されます。他のアプリや、端末を手にした人なら誰でも見られます。';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      '選択したフォルダは使用できなくなりました。クイックキャプチャの設定でもう一度選択してください。';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'アプリ内ストレージに保存しました。時間のあるときに保管庫へ移動してください。';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return '$folder に保存しました';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => 'ロック解除せずに保存';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'アプリ内ストレージを選択肢に表示';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      '保管庫に移動する時間ができるまで、キャプチャをアプリ内で暗号化したまま保持します。保存時に操作を求められることはありません。';
+
+  @override
+  String get quickCaptureDeviceToggleTitle => '端末のフォルダを選択肢に表示';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      '他のアプリから見える、暗号化されていないファイルとして保存します。保護なしで残してもかまわないキャプチャにのみ使用してください。';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'フォルダが選択されていません';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable => '利用できません。フォルダを選択し直してください。';
+
+  @override
+  String get quickCaptureInboxEntryTitle => '待機中のキャプチャ';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => '待機中のものはありません';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return '保管庫への移動待ち：$count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'これらは保管庫のロックを解除せずに保存されました。保管庫に移動するまで、アプリ内で暗号化されたままです。';
+
+  @override
+  String get captureInboxEmpty => '待機中のキャプチャはありません。';
+
+  @override
+  String get captureInboxMoveAll => 'すべて保管庫に移動';
+
+  @override
+  String get captureInboxMoveOne => '保管庫に移動';
+
+  @override
+  String get captureInboxPhoto => '写真';
+
+  @override
+  String get captureInboxVideo => '動画';
+
+  @override
+  String get captureInboxUnreadableTitle => '開けません';
+
+  @override
+  String get captureInboxUnreadableHint => 'キーが失われているため、削除のみ可能です。';
+
+  @override
+  String get captureInboxDeleteTitle => 'このキャプチャを削除しますか？';
+
+  @override
+  String get captureInboxDeleteBody => '完全に消去されます。この操作は元に戻せません。';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return '$vault に移動しました';
+  }
+
+  @override
+  String get captureInboxMoveFailed => '一部のキャプチャを移動できませんでした。残りはここに残っています。';
 }

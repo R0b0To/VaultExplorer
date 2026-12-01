@@ -12584,4 +12584,114 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       '이 문서를 처리하는 중 PDF 렌더러가 예기치 않게 중지되었습니다. 볼트를 보호하기 위해 문서를 닫았습니다.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => '어디에 저장할까요?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => '볼트';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle => '볼트의 잠금을 해제하고 그 안에 저장합니다.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => '앱 저장소';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      '잠금 해제가 필요 없습니다. 볼트로 옮길 때까지 앱 안에서 암호화된 상태로 유지됩니다.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => '기기 폴더';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return '$folder에 암호화되지 않은 일반 파일로 저장됩니다. 다른 앱과 휴대폰을 손에 넣은 누구나 볼 수 있습니다.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      '선택한 폴더를 더 이상 사용할 수 없습니다. 빠른 캡처 설정에서 다시 선택하세요.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      '앱 저장소에 저장했습니다. 시간이 날 때 볼트로 옮기세요.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return '$folder에 저장했습니다';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => '잠금 해제 없이 저장';
+
+  @override
+  String get quickCaptureInboxToggleTitle => '앱 저장소 옵션 제공';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      '볼트로 옮길 시간이 생길 때까지 캡처를 앱 안에서 암호화된 상태로 보관합니다. 저장할 때 아무것도 요구하지 않습니다.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle => '기기 폴더 옵션 제공';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      '다른 앱에서 볼 수 있는 암호화되지 않은 파일로 저장합니다. 보호 없이 두어도 괜찮은 캡처에만 사용하세요.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => '선택된 폴더 없음';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable => '사용할 수 없습니다. 폴더를 다시 선택하세요.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => '대기 중인 캡처';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => '대기 중인 항목 없음';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return '볼트로 이동 대기 중: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      '볼트의 잠금을 해제하지 않고 저장된 항목입니다. 볼트로 옮길 때까지 앱 안에서 암호화된 상태로 유지됩니다.';
+
+  @override
+  String get captureInboxEmpty => '대기 중인 캡처가 없습니다.';
+
+  @override
+  String get captureInboxMoveAll => '모두 볼트로 이동';
+
+  @override
+  String get captureInboxMoveOne => '볼트로 이동';
+
+  @override
+  String get captureInboxPhoto => '사진';
+
+  @override
+  String get captureInboxVideo => '동영상';
+
+  @override
+  String get captureInboxUnreadableTitle => '열 수 없음';
+
+  @override
+  String get captureInboxUnreadableHint => '키가 사라져서 삭제만 할 수 있습니다.';
+
+  @override
+  String get captureInboxDeleteTitle => '이 캡처를 삭제할까요?';
+
+  @override
+  String get captureInboxDeleteBody => '영구적으로 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return '$vault(으)로 이동했습니다';
+  }
+
+  @override
+  String get captureInboxMoveFailed => '일부 캡처를 이동하지 못했습니다. 남은 항목은 아직 여기에 있습니다.';
 }

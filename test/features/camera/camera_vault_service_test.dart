@@ -91,6 +91,35 @@ void main() {
       expect(lifecycleApi.finalizedPath, 'camera/photo.jpg');
     });
 
+    group('nextAvailableName with a capture time', () {
+      CameraVaultService serviceWith(List<String> entries) => CameraVaultService(
+        container: _container(),
+        targetDirPath: '',
+        fileIoApi: _CollidingFileIoApi(entries),
+        lifecycleApi: _FakeLifecycleApi(),
+      );
+
+      test('names a waiting capture after when it was made', () async {
+        final at = DateTime(2026, 11, 30, 18, 4, 9);
+        expect(
+          await serviceWith(const []).nextAvailableName(isPhoto: true, at: at),
+          'IMG_20261130_180409.jpg',
+        );
+        expect(
+          await serviceWith(const []).nextAvailableName(isPhoto: false, at: at),
+          'VID_20261130_180409.mp4',
+        );
+      });
+
+      test('captures made in the same second do not collide', () async {
+        final at = DateTime(2026, 11, 30, 18, 4, 9);
+        final name = await serviceWith(const [
+          'F|100|1000|IMG_20261130_180409.jpg',
+        ]).nextAvailableName(isPhoto: true, at: at);
+        expect(name, 'IMG_20261130_180409_1.jpg');
+      });
+    });
+
     group('nextAvailableAudioName', () {
       CameraVaultService serviceWith(List<String> entries) => CameraVaultService(
         container: _container(),

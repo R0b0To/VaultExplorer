@@ -13326,4 +13326,120 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'Der PDF-Renderer wurde beim Verarbeiten dieses Dokuments unerwartet beendet. Das Dokument wurde geschlossen, um Ihren Tresor zu schützen.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'Wo soll das gespeichert werden?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'Tresor';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle =>
+      'Einen Tresor entsperren und darin speichern.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => 'App-Speicher';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'Kein Entsperren nötig. Bleibt in der App verschlüsselt, bis Sie es in einen Tresor verschieben.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'Gerätenordner';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return 'Wird als normale, unverschlüsselte Datei in $folder gespeichert. Andere Apps und jeder, der das Telefon in der Hand hat, können sie sehen.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'Der gewählte Ordner kann nicht mehr verwendet werden. Wählen Sie ihn in den Einstellungen für Schnellaufnahme erneut aus.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'Im App-Speicher gespeichert. Verschieben Sie es in einen Tresor, wenn Sie Zeit haben.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return 'Gespeichert in $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection =>
+      'Speichern ohne Entsperren';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'App-Speicher anbieten';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'Aufnahmen in der App verschlüsselt aufbewahren, bis Sie Zeit haben, sie in einen Tresor zu verschieben. Beim Speichern wird nichts von Ihnen verlangt.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle => 'Gerätenordner anbieten';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'Speichert unverschlüsselte Dateien, die andere Apps sehen können. Nur für Aufnahmen, die Sie ungeschützt lassen können.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'Kein Ordner gewählt';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'Nicht verfügbar. Wählen Sie den Ordner erneut aus.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'Wartende Aufnahmen';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'Nichts wartet';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'Warten auf Verschieben in einen Tresor: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'Diese wurden gespeichert, ohne einen Tresor zu entsperren. Sie bleiben in der App verschlüsselt, bis Sie sie in einen Tresor verschieben.';
+
+  @override
+  String get captureInboxEmpty => 'Es warten keine Aufnahmen.';
+
+  @override
+  String get captureInboxMoveAll => 'Alle in einen Tresor verschieben';
+
+  @override
+  String get captureInboxMoveOne => 'In einen Tresor verschieben';
+
+  @override
+  String get captureInboxPhoto => 'Foto';
+
+  @override
+  String get captureInboxVideo => 'Video';
+
+  @override
+  String get captureInboxUnreadableTitle => 'Kann nicht geöffnet werden';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'Der Schlüssel ist nicht mehr vorhanden, daher kann sie nur gelöscht werden.';
+
+  @override
+  String get captureInboxDeleteTitle => 'Diese Aufnahme löschen?';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'Sie wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return 'Verschoben nach $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'Nicht alle Aufnahmen konnten verschoben werden. Die übrigen sind noch hier.';
 }

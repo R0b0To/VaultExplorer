@@ -13423,4 +13423,120 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'Засіб відображення PDF несподівано зупинився під час обробки цього документа. Документ закрито, щоб захистити ваше сховище.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'Куди зберегти це?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'Сховище';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle =>
+      'Розблокуйте сховище й збережіть у ньому.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => 'Пам\'ять застосунку';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'Розблокування не потрібне. Залишається зашифрованим у застосунку, доки ви не перенесете його до сховища.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'Папка на пристрої';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return 'Зберігається як звичайний незашифрований файл у $folder. Його можуть побачити інші застосунки та будь-хто, хто тримає телефон.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'Вибрану папку більше не можна використовувати. Виберіть її знову в налаштуваннях швидкого захоплення.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'Збережено в пам\'яті застосунку. Перенесіть до сховища, коли матимете час.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return 'Збережено в $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection =>
+      'Зберігати без розблокування';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'Пропонувати пам\'ять застосунку';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'Зберігає захоплення зашифрованими в застосунку, доки ви не матимете часу перенести їх до сховища. Під час збереження від вас нічого не вимагається.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle => 'Пропонувати папку на пристрої';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'Зберігає незашифровані файли, які можуть бачити інші застосунки. Лише для захоплень, які можна залишити без захисту.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'Папку не вибрано';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'Недоступно. Виберіть папку знову.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'Захоплення в очікуванні';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'Нічого не очікує';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'Очікують перенесення до сховища: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'Їх збережено без розблокування сховища. Вони залишаються зашифрованими в застосунку, доки ви не перенесете їх до сховища.';
+
+  @override
+  String get captureInboxEmpty => 'Немає захоплень в очікуванні.';
+
+  @override
+  String get captureInboxMoveAll => 'Перенести все до сховища';
+
+  @override
+  String get captureInboxMoveOne => 'Перенести до сховища';
+
+  @override
+  String get captureInboxPhoto => 'Фото';
+
+  @override
+  String get captureInboxVideo => 'Відео';
+
+  @override
+  String get captureInboxUnreadableTitle => 'Не вдається відкрити';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'Його ключ втрачено, тому його можна лише видалити.';
+
+  @override
+  String get captureInboxDeleteTitle => 'Видалити це захоплення?';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'Воно буде стерте назавжди. Це неможливо скасувати.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return 'Перенесено до $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'Не вдалося перенести всі захоплення. Решта досі тут.';
 }

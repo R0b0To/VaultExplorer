@@ -1641,4 +1641,106 @@ void main() {
       expect(controller.isLockSuppressed, isFalse);
     });
   });
+
+  group('a background period the app gate has already answered for', () {
+    // "Immediately" + screen lock: the gate is pushed while the screen turns
+    // off, so the shell it replaces never sees the matching `resumed`. The
+    // period it recorded is still pending when the next shell comes up, and a
+    // `resumed` that reaches that shell first (the window regaining focus
+    // when the biometric prompt closes) used to lock the app again right
+    // after the person unlocked it.
+    AppSettings immediateScreenLock() => AppSettings(
+      useMasterPassword: true,
+      masterPasswordHash: 'h',
+      lockAppOnScreenLock: true,
+      appLockAfterMins: 0,
+    );
+
+    test('a resume right after the gate was passed does not lock the app again '
+        '(period recorded after the screen-off lock)', () {
+      fakeAsync((async) {
+        settings = immediateScreenLock();
+        var fakeNow = DateTime(2024);
+        now = () => fakeNow;
+        buildController();
+        controller.notifyAppUnlocked(preserveBackgroundState: true);
+
+        fakeNow = fakeNow.add(const Duration(seconds: 100));
+        controller.handleScreenOff();
+        controller.handleAppLifecycleState(AppLifecycleState.hidden);
+        expect(enforceAppLockCalls, 1);
+
+        // The person comes back and unlocks; the old shell was replaced by the
+        // gate and never heard `resumed`.
+        fakeNow = fakeNow.add(const Duration(seconds: 35));
+        controller.notifyAppUnlocked(preserveBackgroundState: true);
+        fakeNow = fakeNow.add(const Duration(milliseconds: 200));
+        controller.handleAppLifecycleState(AppLifecycleState.resumed);
+        async.flushMicrotasks();
+
+        expect(enforceAppLockCalls, 1);
+        expect(controller.isAppLocked, isFalse);
+        controller.dispose();
+      });
+    });
+
+    test('a resume right after the gate was passed does not lock the app again '
+        '(period only in storage, recorded before the screen-off lock)', () {
+      fakeAsync((async) {
+        settings = immediateScreenLock();
+        var fakeNow = DateTime(2024);
+        now = () => fakeNow;
+        DateTime? stored;
+        enforceAppLockCalls = 0;
+        controller = SessionLockController(
+          now: now,
+          readPausedAt: () async => stored,
+          writePausedAt: (value) async => stored = value,
+        )..configure(
+            settings: () => settings,
+            lockAllMountedContainers: () async {},
+            enforceAppLock: () => enforceAppLockCalls++,
+            now: now,
+          );
+        controller.notifyAppUnlocked(preserveBackgroundState: true);
+
+        fakeNow = fakeNow.add(const Duration(seconds: 100));
+        controller.handleAppLifecycleState(AppLifecycleState.hidden);
+        // The screen-off lock drops the in-memory period; the stored one stays.
+        controller.handleScreenOff();
+        async.flushMicrotasks();
+        expect(enforceAppLockCalls, 1);
+        expect(stored, isNotNull);
+
+        fakeNow = fakeNow.add(const Duration(seconds: 35));
+        controller.notifyAppUnlocked(preserveBackgroundState: true);
+        fakeNow = fakeNow.add(const Duration(milliseconds: 200));
+        controller.handleAppLifecycleState(AppLifecycleState.resumed);
+        async.flushMicrotasks();
+
+        expect(enforceAppLockCalls, 1);
+        expect(controller.isAppLocked, isFalse);
+        controller.dispose();
+      });
+    });
+
+    test('leaving the app after the gate was passed still locks it', () {
+      fakeAsync((async) {
+        settings = immediateScreenLock();
+        var fakeNow = DateTime(2024);
+        now = () => fakeNow;
+        buildController();
+        controller.notifyAppUnlocked(preserveBackgroundState: true);
+
+        fakeNow = fakeNow.add(const Duration(seconds: 10));
+        controller.handleAppLifecycleState(AppLifecycleState.hidden);
+        controller.handleAppLifecycleState(AppLifecycleState.paused);
+        fakeNow = fakeNow.add(const Duration(seconds: 20));
+        controller.handleAppLifecycleState(AppLifecycleState.resumed);
+
+        expect(enforceAppLockCalls, 1);
+        controller.dispose();
+      });
+    });
+  });
 }

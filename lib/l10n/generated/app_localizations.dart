@@ -22122,6 +22122,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The PDF renderer stopped unexpectedly while processing this document. The document was closed to protect your vault.'**
   String get pdfViewerRendererCrashed;
+
+  /// Heading of the sheet shown after a Quick Capture, offering where to save it
+  ///
+  /// In en, this message translates to:
+  /// **'Where should this be saved?'**
+  String get quickCaptureSaveTargetTitle;
+
+  /// Save-target option: save into a vault (the existing flow, needs unlocking)
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get quickCaptureSaveTargetVaultTitle;
+
+  /// Subtitle of the vault save-target option
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock a vault and save into it.'**
+  String get quickCaptureSaveTargetVaultSubtitle;
+
+  /// Save-target option: keep the capture encrypted in the app's private storage
+  ///
+  /// In en, this message translates to:
+  /// **'App storage'**
+  String get quickCaptureSaveTargetAppStorageTitle;
+
+  /// Subtitle of the app-storage save-target option; explains it needs no unlock and stays encrypted
+  ///
+  /// In en, this message translates to:
+  /// **'No unlock needed. Stays encrypted inside the app until you move it to a vault.'**
+  String get quickCaptureSaveTargetAppStorageSubtitle;
+
+  /// Save-target option and settings row: a folder on the device (plain files)
+  ///
+  /// In en, this message translates to:
+  /// **'Device folder'**
+  String get quickCaptureSaveTargetDeviceTitle;
+
+  /// Subtitle of the device-folder save-target option; warns the file is not encrypted. {folder} is the folder's display name
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a normal, unencrypted file in {folder}. Other apps and anyone holding the phone can see it.'**
+  String quickCaptureSaveTargetDeviceSubtitle(String folder);
+
+  /// Shown when the chosen device folder was deleted or its access was revoked
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen folder can\'t be used any more. Choose it again in Quick Capture settings.'**
+  String get quickCaptureSaveTargetDeviceUnusable;
+
+  /// Toast after a Quick Capture was saved to the encrypted app-storage inbox
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to app storage. Move it to a vault when you have time.'**
+  String get quickCaptureSavedToAppStorageToast;
+
+  /// Toast after a Quick Capture was saved to the device folder. {folder} is the folder's display name
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to {folder}'**
+  String quickCaptureSavedToDeviceToast(String folder);
+
+  /// Section header in Quick Capture settings for the save targets that need no vault unlock
+  ///
+  /// In en, this message translates to:
+  /// **'Save without unlocking'**
+  String get quickCaptureSaveWithoutUnlockSection;
+
+  /// Switch title: offer the encrypted app-storage option when saving a Quick Capture
+  ///
+  /// In en, this message translates to:
+  /// **'Offer app storage'**
+  String get quickCaptureInboxToggleTitle;
+
+  /// Switch subtitle for the app-storage option
+  ///
+  /// In en, this message translates to:
+  /// **'Keep captures encrypted inside the app until you have time to move them to a vault. Nothing is asked of you when you save.'**
+  String get quickCaptureInboxToggleSubtitle;
+
+  /// Switch title: offer the plain device-folder option when saving a Quick Capture
+  ///
+  /// In en, this message translates to:
+  /// **'Offer a device folder'**
+  String get quickCaptureDeviceToggleTitle;
+
+  /// Switch subtitle for the device-folder option; warns the files are not encrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Saves unencrypted files that other apps can see. Only for captures you are fine leaving unprotected.'**
+  String get quickCaptureDeviceToggleSubtitle;
+
+  /// Settings row subtitle when no device folder has been picked yet
+  ///
+  /// In en, this message translates to:
+  /// **'No folder chosen'**
+  String get quickCaptureDeviceFolderNotChosen;
+
+  /// Settings row subtitle when the picked device folder can no longer be written to
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable. Choose the folder again.'**
+  String get quickCaptureDeviceFolderUnusable;
+
+  /// Settings row title and screen title for Quick Captures saved to app storage that wait to be moved into a vault
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting captures'**
+  String get quickCaptureInboxEntryTitle;
+
+  /// Settings row subtitle when no capture is waiting in the inbox
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting'**
+  String get quickCaptureInboxEntryEmpty;
+
+  /// Settings row subtitle with the number of captures waiting in the inbox. {count} is a number
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to move to a vault: {count}'**
+  String quickCaptureInboxEntryCount(int count);
+
+  /// Explanation at the top of the waiting-captures screen
+  ///
+  /// In en, this message translates to:
+  /// **'These were saved without unlocking a vault. They stay encrypted inside the app until you move them to a vault.'**
+  String get captureInboxIntro;
+
+  /// Empty state of the waiting-captures screen
+  ///
+  /// In en, this message translates to:
+  /// **'No captures are waiting.'**
+  String get captureInboxEmpty;
+
+  /// Button on the waiting-captures screen: move every waiting capture into a vault
+  ///
+  /// In en, this message translates to:
+  /// **'Move all to a vault'**
+  String get captureInboxMoveAll;
+
+  /// Menu action on one waiting capture: move it into a vault
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a vault'**
+  String get captureInboxMoveOne;
+
+  /// Title of a waiting capture that is a photo
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get captureInboxPhoto;
+
+  /// Title of a waiting capture that is a video
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get captureInboxVideo;
+
+  /// Title of a waiting capture whose key is gone
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be opened'**
+  String get captureInboxUnreadableTitle;
+
+  /// Explains that a waiting capture whose key is gone can only be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Its key is gone, so it can only be deleted.'**
+  String get captureInboxUnreadableHint;
+
+  /// Confirmation dialog title for deleting one waiting capture
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this capture?'**
+  String get captureInboxDeleteTitle;
+
+  /// Confirmation dialog text for deleting one waiting capture
+  ///
+  /// In en, this message translates to:
+  /// **'It will be wiped permanently. This can\'t be undone.'**
+  String get captureInboxDeleteBody;
+
+  /// Toast after waiting captures were moved into a vault. {vault} is the vault's display name
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {vault}'**
+  String captureInboxMovedToast(String vault);
+
+  /// Error shown when some waiting captures could not be moved; those that failed are kept
+  ///
+  /// In en, this message translates to:
+  /// **'Could not move every capture. The ones left are still here.'**
+  String get captureInboxMoveFailed;
 }
 
 class _AppLocalizationsDelegate

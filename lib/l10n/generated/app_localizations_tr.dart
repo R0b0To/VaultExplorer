@@ -13212,4 +13212,119 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'PDF oluşturucu bu belgeyi işlerken beklenmedik şekilde durdu. Kasanızı korumak için belge kapatıldı.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'Bu nereye kaydedilsin?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'Kasa';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle =>
+      'Bir kasanın kilidini açın ve içine kaydedin.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => 'Uygulama depolaması';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'Kilit açmaya gerek yok. Bir kasaya taşıyana kadar uygulama içinde şifreli kalır.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'Cihaz klasörü';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return '$folder içine şifrelenmemiş normal bir dosya olarak kaydedilir. Diğer uygulamalar ve telefonu elinde tutan herkes görebilir.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'Seçilen klasör artık kullanılamıyor. Hızlı yakalama ayarlarında yeniden seçin.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'Uygulama depolamasına kaydedildi. Vaktiniz olduğunda bir kasaya taşıyın.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return '$folder içine kaydedildi';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => 'Kilidi açmadan kaydet';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'Uygulama depolamasını sun';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'Yakalamaları bir kasaya taşıyacak vaktiniz olana kadar uygulama içinde şifreli tutar. Kaydederken sizden hiçbir şey istenmez.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle => 'Cihaz klasörünü sun';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'Diğer uygulamaların görebildiği şifrelenmemiş dosyalar kaydeder. Yalnızca korumasız bırakmakta sakınca görmediğiniz yakalamalar için.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'Klasör seçilmedi';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'Kullanılamıyor. Klasörü yeniden seçin.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'Bekleyen yakalamalar';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'Bekleyen bir şey yok';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'Bir kasaya taşınmayı bekleyen: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'Bunlar bir kasanın kilidi açılmadan kaydedildi. Bir kasaya taşıyana kadar uygulama içinde şifreli kalır.';
+
+  @override
+  String get captureInboxEmpty => 'Bekleyen yakalama yok.';
+
+  @override
+  String get captureInboxMoveAll => 'Tümünü bir kasaya taşı';
+
+  @override
+  String get captureInboxMoveOne => 'Bir kasaya taşı';
+
+  @override
+  String get captureInboxPhoto => 'Fotoğraf';
+
+  @override
+  String get captureInboxVideo => 'Video';
+
+  @override
+  String get captureInboxUnreadableTitle => 'Açılamıyor';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'Anahtarı kayboldu, bu yüzden yalnızca silinebilir.';
+
+  @override
+  String get captureInboxDeleteTitle => 'Bu yakalama silinsin mi?';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'Kalıcı olarak silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return '$vault içine taşındı';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'Tüm yakalamalar taşınamadı. Kalanlar hâlâ burada.';
 }

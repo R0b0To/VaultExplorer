@@ -13378,4 +13378,118 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'توقّف عارض PDF بشكل غير متوقع أثناء معالجة هذا المستند. تم إغلاق المستند لحماية خزنتك.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'أين تريد حفظ هذا؟';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'الخزنة';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle => 'افتح قفل خزنة واحفظ فيها.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle => 'مساحة التطبيق';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'لا حاجة لفتح القفل. يبقى مشفّرًا داخل التطبيق إلى أن تنقله إلى خزنة.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'مجلد على الجهاز';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return 'يُحفظ كملف عادي غير مشفّر في $folder. يمكن للتطبيقات الأخرى ولأي شخص يحمل الهاتف رؤيته.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'لم يعد بالإمكان استخدام المجلد المختار. اخترْه مجددًا من إعدادات التقاط سريع.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'تم الحفظ في مساحة التطبيق. انقله إلى خزنة عندما يتسع وقتك.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return 'تم الحفظ في $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection => 'الحفظ دون فتح القفل';
+
+  @override
+  String get quickCaptureInboxToggleTitle => 'عرض مساحة التطبيق';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'أبقِ اللقطات مشفّرة داخل التطبيق إلى أن يتسع وقتك لنقلها إلى خزنة. لا يُطلب منك شيء عند الحفظ.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle => 'عرض مجلد على الجهاز';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'يحفظ ملفات غير مشفّرة يمكن للتطبيقات الأخرى رؤيتها. للقطات التي لا يضيرك تركها دون حماية فقط.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'لم يتم اختيار مجلد';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'غير متاح. اختر المجلد مجددًا.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'اللقطات المنتظرة';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'لا شيء في الانتظار';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'بانتظار النقل إلى خزنة: $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'حُفظت هذه دون فتح قفل خزنة. تبقى مشفّرة داخل التطبيق إلى أن تنقلها إلى خزنة.';
+
+  @override
+  String get captureInboxEmpty => 'لا توجد لقطات منتظرة.';
+
+  @override
+  String get captureInboxMoveAll => 'نقل الكل إلى خزنة';
+
+  @override
+  String get captureInboxMoveOne => 'نقل إلى خزنة';
+
+  @override
+  String get captureInboxPhoto => 'صورة';
+
+  @override
+  String get captureInboxVideo => 'فيديو';
+
+  @override
+  String get captureInboxUnreadableTitle => 'تعذّر فتحها';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'مفتاحها لم يعد موجودًا، لذا لا يمكن سوى حذفها.';
+
+  @override
+  String get captureInboxDeleteTitle => 'حذف هذه اللقطة؟';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'ستُمحى نهائيًا. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return 'تم النقل إلى $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'تعذّر نقل كل اللقطات. ما تبقّى لا يزال هنا.';
 }

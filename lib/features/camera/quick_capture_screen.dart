@@ -20,6 +20,7 @@ import 'camera_capture_session_controller.dart';
 import 'camera_ui_components.dart';
 import 'capture_screen_mixin.dart';
 import 'camera_media_review_view.dart';
+import 'quick_capture_save_target_sheet.dart';
 import 'vault_camera_controller.dart';
 
 const _quickCaptureControlsKey = 'camera_capture';
@@ -455,9 +456,256 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     await vaultService.deleteFile(stale.virtualPath);
   }
 
+  /// Entry point of the review's Save button. Before anything is unlocked the
+  /// person may pick a place that needs no unlock (the encrypted app-storage
+  /// inbox, or a plain device folder) for when there is no time to open a
+  /// vault; with neither enabled this goes straight to the vault, as before.
   Future<void> _commitAllMediaToVault(List<CapturedMediaItem> mediaToSave) async {
     if (mediaToSave.isEmpty) return;
 
+    final targets = await _quickCaptureApi.getQuickCaptureSaveTargets();
+    if (!mounted) return;
+    var target = QuickCaptureSaveTarget.vault;
+    if (quickCaptureOffersExtraTargets(targets)) {
+      final picked = await showQuickCaptureSaveTargetSheet(
+        context: context,
+        targets: targets,
+      );
+      if (picked == null || !mounted) return;
+      target = picked;
+    }
+    switch (target) {
+      case QuickCaptureSaveTarget.appStorage:
+        await _saveToAppStorage(mediaToSave);
+        return;
+      case QuickCaptureSaveTarget.deviceFolder:
+        await _saveToDeviceFolder(mediaToSave, targets);
+        return;
+      case QuickCaptureSaveTarget.vault:
+        break;
+    }
+
+    await _commitMediaToVault(mediaToSave);
+  }
+
+  // --- Saving without a vault ------------------------------------------------
+  // Neither path below asks for the app lock or a vault: that is what they are
+  // for. Reading back what the inbox holds, and moving it into a vault, stays
+  // behind the lock (see CaptureInboxScreen). Like the vault path, both only
+  // ever write: an item is dropped from the tray after it was written, never
+  // before, and a failure returns to the review with the rest intact.
+
+  /// Applies the trim chosen in the review to a video of the tray before it is
+  /// saved anywhere. Returns false only when a scratchpad video could not be
+  /// cut: saving something other than what was trimmed would be wrong. (A plain
+  /// temp file that fails to trim is saved untrimmed, as the vault path does.)
+  Future<bool> _applyTrim(CapturedMediaItem item) async {
+    final path = item.videoPath;
+    if (path == null) return false;
+    final hasTrim =
+        item.trimStartMs > 0 ||
+        (item.trimEndMs > 0 && item.trimEndMs < item.videoDurationMs);
+    if (!hasTrim) return true;
+
+    final token = ScratchpadHandle.tokenOf(path);
+    if (token != null) {
+      final cutMs = item.trimEndMs - item.trimStartMs;
+      final trimmed = await _quickCaptureApi.trimSession(
+        sessionToken: token,
+        startMs: item.trimStartMs,
+        endMs: item.trimEndMs,
+      );
+      if (!trimmed.success) return false;
+      item.videoPath = ScratchpadHandle.nextVersion(path);
+      item.videoDurationMs = trimmed.durationMs > 0 ? trimmed.durationMs : cutMs;
+      item.trimStartMs = 0;
+      item.trimEndMs = item.videoDurationMs;
+    } else {
+      final trimmed = await cameraController.trimVideo(
+        videoPath: path,
+        startMs: item.trimStartMs,
+        endMs: item.trimEndMs,
+      );
+      if (trimmed != null) {
+        item.videoPath = trimmed;
+        item.trimStartMs = 0;
+        item.trimEndMs = item.videoDurationMs;
+      }
+    }
+    return true;
+  }
+
+  /// Seals one item into the encrypted app-storage inbox.
+  Future<bool> _sealIntoInbox(CapturedMediaItem item) async {
+    if (item.isPhoto) {
+      final bytes = item.fullPhotoBytes;
+      if (bytes == null) return false;
+      final saved = await _quickCaptureApi.saveToInbox(
+        isVideo: false,
+        photoBytes: bytes,
+        thumbnail: item.thumbnailBytes,
+      );
+      return saved.success;
+    }
+    if (!item.isVideo || item.videoPath == null) return false;
+    if (!await _applyTrim(item)) return false;
+    final path = item.videoPath!;
+    final token = ScratchpadHandle.tokenOf(path);
+    // An encrypted video is adopted as it is (its session ends with the save);
+    // only a recording that could not be encrypted arrives as a plain path.
+    final saved = await _quickCaptureApi.saveToInbox(
+      isVideo: true,
+      sessionToken: token,
+      videoPath: token == null ? path : null,
+      thumbnail: item.thumbnailBytes,
+      durationMs: item.videoDurationMs,
+    );
+    return saved.success;
+  }
+
+  Future<void> _saveToAppStorage(List<CapturedMediaItem> mediaToSave) async {
+    setState(() => _phase = _Phase.saving);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (!mounted) return;
+
+    final saved = <CapturedMediaItem>[];
+    var anyVideo = false;
+    try {
+      for (final item in List<CapturedMediaItem>.from(mediaToSave)) {
+        if (!await _sealIntoInbox(item)) {
+          if (mounted) {
+            _returnToReviewWithError(
+              context.l10n.cameraCouldNotSaveCaptureMessage,
+              mediaToSave,
+              saved,
+            );
+          }
+          return;
+        }
+        anyVideo = anyVideo || item.isVideo;
+        saved.add(item);
+      }
+      await _finishWithoutVault(
+        toast: context.l10n.quickCaptureSavedToAppStorageToast,
+        isVideo: anyVideo,
+      );
+    } catch (e) {
+      logSwallowed('QuickCapture._saveToAppStorage', e);
+      if (mounted) {
+        _returnToReviewWithError(
+          context.l10n.cameraCouldNotSaveCaptureMessage,
+          mediaToSave,
+          saved,
+        );
+      }
+    }
+  }
+
+  /// Name of a file in the device folder: the same `IMG_`/`VID_` convention
+  /// the vault uses, so nothing in a gallery says which app made it.
+  String _deviceFileName(CapturedMediaItem item, DateTime at, int index) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    final stamp =
+        '${at.year}${two(at.month)}${two(at.day)}_${two(at.hour)}${two(at.minute)}${two(at.second)}';
+    final suffix = index > 0 ? '_$index' : '';
+    return item.isPhoto ? 'IMG_$stamp$suffix.jpg' : 'VID_$stamp$suffix.mp4';
+  }
+
+  Future<void> _saveToDeviceFolder(
+    List<CapturedMediaItem> mediaToSave,
+    QuickCaptureSaveTargets targets,
+  ) async {
+    final treeUri = targets.deviceFolderUri;
+    if (treeUri == null || !targets.deviceFolderUsable) {
+      showErrorToast(context.l10n.quickCaptureSaveTargetDeviceUnusable);
+      return;
+    }
+
+    setState(() => _phase = _Phase.saving);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    if (!mounted) return;
+
+    final saved = <CapturedMediaItem>[];
+    var anyVideo = false;
+    var index = 0;
+    final now = DateTime.now();
+    try {
+      for (final item in List<CapturedMediaItem>.from(mediaToSave)) {
+        final name = _deviceFileName(item, now, index);
+        var ok = false;
+        if (item.isPhoto) {
+          final bytes = item.fullPhotoBytes;
+          if (bytes != null) {
+            ok = (await _quickCaptureApi.saveToDeviceFolder(
+              treeUri: treeUri,
+              displayName: name,
+              mimeType: 'image/jpeg',
+              photoBytes: bytes,
+            )).success;
+          }
+        } else if (item.isVideo && item.videoPath != null) {
+          ok = await _applyTrim(item);
+          if (ok) {
+            final path = item.videoPath!;
+            final token = ScratchpadHandle.tokenOf(path);
+            ok = (await _quickCaptureApi.saveToDeviceFolder(
+              treeUri: treeUri,
+              displayName: name,
+              mimeType: 'video/mp4',
+              sessionToken: token,
+              videoPath: token == null ? path : null,
+            )).success;
+            // Written: only now is the encrypted original destroyed and its key
+            // forgotten (or the plain temp file wiped).
+            if (ok) _discardVideoPath(path);
+          }
+        }
+        if (!ok) {
+          if (mounted) {
+            _returnToReviewWithError(
+              context.l10n.cameraCouldNotSaveCaptureMessage,
+              mediaToSave,
+              saved,
+            );
+          }
+          return;
+        }
+        anyVideo = anyVideo || item.isVideo;
+        saved.add(item);
+        index++;
+      }
+      await _finishWithoutVault(
+        toast: context.l10n.quickCaptureSavedToDeviceToast(
+          targets.deviceFolderName ?? '',
+        ),
+        isVideo: anyVideo,
+      );
+    } catch (e) {
+      logSwallowed('QuickCapture._saveToDeviceFolder', e);
+      if (mounted) {
+        _returnToReviewWithError(
+          context.l10n.cameraCouldNotSaveCaptureMessage,
+          mediaToSave,
+          saved,
+        );
+      }
+    }
+  }
+
+  /// Tells the person and closes the screen after a save that involved no vault
+  /// (so there is nothing to re-lock).
+  Future<void> _finishWithoutVault({
+    required String toast,
+    required bool isVideo,
+  }) async {
+    if (!mounted) return;
+    await _quickCaptureApi.showToast(toast);
+    if (mounted) {
+      Navigator.pop(context, (savedName: 'media', isVideo: isVideo));
+    }
+  }
+
+  Future<void> _commitMediaToVault(List<CapturedMediaItem> mediaToSave) async {
     if (!await _ensureAppUnlockedForSave() || !mounted) return;
 
     final destination = await Navigator.push<CryptoDestination>(

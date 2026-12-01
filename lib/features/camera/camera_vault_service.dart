@@ -33,14 +33,19 @@ class CameraVaultService {
   /// [reserved] lists names that are spoken for but not in the folder yet,
   /// such as a video that is still being written in the background. Without
   /// it two captures saved within the same second would be given one name.
+  ///
+  /// [at] stamps the name with when the capture was made rather than when it is
+  /// saved, for a capture that waited (see the waiting-captures screen).
   Future<String> nextAvailableName({
     required bool isPhoto,
     Set<String> reserved = const {},
+    DateTime? at,
   }) {
     return _nextAvailableName(
       prefix: isPhoto ? 'IMG_' : 'VID_',
       ext: isPhoto ? '.jpg' : '.mp4',
       reserved: reserved,
+      at: at,
     );
   }
 

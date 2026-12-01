@@ -13425,4 +13425,123 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pdfViewerRendererCrashed =>
       'Le moteur de rendu PDF s\'est arrêté de façon inattendue pendant le traitement de ce document. Le document a été fermé pour protéger votre coffre.';
+
+  @override
+  String get quickCaptureSaveTargetTitle => 'Où enregistrer ceci ?';
+
+  @override
+  String get quickCaptureSaveTargetVaultTitle => 'Coffre';
+
+  @override
+  String get quickCaptureSaveTargetVaultSubtitle =>
+      'Déverrouillez un coffre et enregistrez-y.';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageTitle =>
+      'Stockage de l\'application';
+
+  @override
+  String get quickCaptureSaveTargetAppStorageSubtitle =>
+      'Aucun déverrouillage requis. Reste chiffré dans l\'application jusqu\'à ce que vous le déplaciez vers un coffre.';
+
+  @override
+  String get quickCaptureSaveTargetDeviceTitle => 'Dossier de l\'appareil';
+
+  @override
+  String quickCaptureSaveTargetDeviceSubtitle(String folder) {
+    return 'Enregistré comme un fichier normal, non chiffré, dans $folder. Les autres applications et toute personne qui tient le téléphone peuvent le voir.';
+  }
+
+  @override
+  String get quickCaptureSaveTargetDeviceUnusable =>
+      'Le dossier choisi n\'est plus utilisable. Choisissez-le à nouveau dans les réglages de Capture rapide.';
+
+  @override
+  String get quickCaptureSavedToAppStorageToast =>
+      'Enregistré dans le stockage de l\'application. Déplacez-le vers un coffre quand vous aurez le temps.';
+
+  @override
+  String quickCaptureSavedToDeviceToast(String folder) {
+    return 'Enregistré dans $folder';
+  }
+
+  @override
+  String get quickCaptureSaveWithoutUnlockSection =>
+      'Enregistrer sans déverrouiller';
+
+  @override
+  String get quickCaptureInboxToggleTitle =>
+      'Proposer le stockage de l\'application';
+
+  @override
+  String get quickCaptureInboxToggleSubtitle =>
+      'Garde les captures chiffrées dans l\'application jusqu\'à ce que vous ayez le temps de les déplacer vers un coffre. Rien ne vous est demandé à l\'enregistrement.';
+
+  @override
+  String get quickCaptureDeviceToggleTitle =>
+      'Proposer un dossier de l\'appareil';
+
+  @override
+  String get quickCaptureDeviceToggleSubtitle =>
+      'Enregistre des fichiers non chiffrés que d\'autres applications peuvent voir. Uniquement pour des captures que vous pouvez laisser sans protection.';
+
+  @override
+  String get quickCaptureDeviceFolderNotChosen => 'Aucun dossier choisi';
+
+  @override
+  String get quickCaptureDeviceFolderUnusable =>
+      'Indisponible. Choisissez à nouveau le dossier.';
+
+  @override
+  String get quickCaptureInboxEntryTitle => 'Captures en attente';
+
+  @override
+  String get quickCaptureInboxEntryEmpty => 'Rien en attente';
+
+  @override
+  String quickCaptureInboxEntryCount(int count) {
+    return 'En attente de déplacement vers un coffre : $count';
+  }
+
+  @override
+  String get captureInboxIntro =>
+      'Elles ont été enregistrées sans déverrouiller de coffre. Elles restent chiffrées dans l\'application jusqu\'à ce que vous les déplaciez vers un coffre.';
+
+  @override
+  String get captureInboxEmpty => 'Aucune capture en attente.';
+
+  @override
+  String get captureInboxMoveAll => 'Tout déplacer vers un coffre';
+
+  @override
+  String get captureInboxMoveOne => 'Déplacer vers un coffre';
+
+  @override
+  String get captureInboxPhoto => 'Photo';
+
+  @override
+  String get captureInboxVideo => 'Vidéo';
+
+  @override
+  String get captureInboxUnreadableTitle => 'Impossible à ouvrir';
+
+  @override
+  String get captureInboxUnreadableHint =>
+      'Sa clé a disparu, elle ne peut donc qu\'être supprimée.';
+
+  @override
+  String get captureInboxDeleteTitle => 'Supprimer cette capture ?';
+
+  @override
+  String get captureInboxDeleteBody =>
+      'Elle sera effacée définitivement. Cette action est irréversible.';
+
+  @override
+  String captureInboxMovedToast(String vault) {
+    return 'Déplacé vers $vault';
+  }
+
+  @override
+  String get captureInboxMoveFailed =>
+      'Impossible de déplacer toutes les captures. Celles restantes sont toujours ici.';
 }

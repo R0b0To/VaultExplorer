@@ -7,6 +7,7 @@ import com.aeidolon.vaultexplorer.VeLog
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
@@ -172,6 +173,145 @@ class QuickCaptureScratchpadPlugin(
                         val key = ScratchpadKeyStore.get(token)
                         if (key == null) null
                         else ScratchpadVideoOps.frameJpeg(context.cacheDir, token, key, timeUs, targetSize, quality)
+                    }
+                }
+                "saveToInbox" -> {
+                    // Seals a capture into the app-storage inbox: no vault, no
+                    // unlock. A scratchpad video is adopted (moved, key sealed),
+                    // a photo arrives as bytes, a plain-file video (a recording
+                    // that could not be encrypted) is sealed and wiped.
+                    val kind = call.argument<String>("kind")
+                    val token = call.argument<String>("sessionToken")
+                    val photoBytes = call.argument<ByteArray>("photoBytes")
+                    val videoPath = call.argument<String>("videoPath")
+                    val thumbnail = call.argument<ByteArray>("thumbnail")
+                    val durationMs = call.argument<Number>("durationMs")?.toLong() ?: 0L
+                    runAndReply(
+                        result, "saveToInbox",
+                        failure = { e -> mapOf("success" to false, "error" to (e.message ?: "inbox save failed")) },
+                    ) {
+                        val now = System.currentTimeMillis()
+                        val id = when {
+                            kind == "photo" && photoBytes != null ->
+                                CaptureInbox.savePhoto(context.filesDir, photoBytes, thumbnail, now)
+                            kind == "video" && token != null && isValidScratchpadToken(token) ->
+                                CaptureInbox.adoptScratchpad(
+                                    context.filesDir, context.cacheDir, token, thumbnail, durationMs, now,
+                                )?.also { ownedTokens.remove(token) }
+                            kind == "video" && videoPath != null ->
+                                CaptureInbox.saveVideoFile(
+                                    context.filesDir, context.cacheDir, File(videoPath), thumbnail, durationMs, now,
+                                )
+                            else -> null
+                        }
+                        if (id != null) mapOf("success" to true, "id" to id)
+                        else mapOf("success" to false, "error" to "inbox save failed")
+                    }
+                }
+                "inboxList" -> {
+                    runAndReply(result, "inboxList", failure = { emptyList<Map<String, Any?>>() }) {
+                        CaptureInbox.list(context.filesDir).map { e ->
+                            mapOf(
+                                "id" to e.id,
+                                "kind" to e.kind,
+                                "createdAtMs" to e.createdAtMs,
+                                "durationMs" to e.durationMs,
+                                "sizeBytes" to e.sizeBytes,
+                                "hasThumbnail" to e.hasThumbnail,
+                                "readable" to e.readable,
+                            )
+                        }
+                    }
+                }
+                "inboxCount" -> {
+                    runAndReply(result, "inboxCount", failure = { 0 }) { CaptureInbox.count(context.filesDir) }
+                }
+                "inboxPayload" -> {
+                    val id = call.argument<String>("id")
+                    val thumbnail = call.argument<Boolean>("thumbnail") ?: true
+                    if (id == null || !isValidInboxId(id)) {
+                        result.error("bad_args", "a valid id is required", null)
+                        return
+                    }
+                    // Thumbnails are tiny; a full photo is capped so no request can pull a huge file into the heap.
+                    val cap = if (thumbnail) 2L * 1024 * 1024 else 64L * 1024 * 1024
+                    runAndReply(result, "inboxPayload", failure = { null }) {
+                        CaptureInbox.readPayload(context.filesDir, id, thumbnail, cap)
+                    }
+                }
+                "inboxFinalize" -> {
+                    val id = call.argument<String>("id")
+                    val volId = call.argument<Number>("volId")?.toInt()
+                    val virtualPath = call.argument<String>("virtualPath")
+                    if (id == null || !isValidInboxId(id) || volId == null || virtualPath == null) {
+                        result.error("bad_args", "id, volId and virtualPath are required", null)
+                        return
+                    }
+                    runAndReply(
+                        result, "inboxFinalize",
+                        failure = { e -> mapOf("success" to false, "error" to (e.message ?: "vault write failed")) },
+                    ) {
+                        // Writes only; the entry stays until Dart has run the
+                        // vault's finishWrite and calls "inboxDelete".
+                        val ok = CaptureInbox.finalizeIntoVault(context.filesDir, id, volId, virtualPath)
+                        mapOf("success" to ok, "error" to if (ok) null else "vault write failed")
+                    }
+                }
+                "inboxDelete" -> {
+                    val id = call.argument<String>("id")
+                    if (id == null || !isValidInboxId(id)) {
+                        result.error("bad_args", "a valid id is required", null)
+                        return
+                    }
+                    runAndReply(result, "inboxDelete", failure = { false }) { CaptureInbox.delete(context.filesDir, id) }
+                }
+                "saveToDeviceFolder" -> {
+                    // The one plaintext save of Quick Capture (see DeviceFolderSaver).
+                    // Writes only: a scratchpad and its key stay until Dart has seen
+                    // success and discards the session.
+                    val treeUri = call.argument<String>("treeUri")
+                    val displayName = call.argument<String>("displayName")
+                    val mimeType = call.argument<String>("mimeType")
+                    val token = call.argument<String>("sessionToken")
+                    val photoBytes = call.argument<ByteArray>("photoBytes")
+                    val videoPath = call.argument<String>("videoPath")
+                    if (treeUri.isNullOrBlank() || displayName.isNullOrBlank() || mimeType.isNullOrBlank() ||
+                        displayName.any { it == '/' || it == '\\' || it == '\u0000' }
+                    ) {
+                        result.error("bad_args", "treeUri, a plain displayName and mimeType are required", null)
+                        return
+                    }
+                    runAndReply(
+                        result, "saveToDeviceFolder",
+                        failure = { e -> mapOf("success" to false, "error" to (e.message ?: "device save failed")) },
+                    ) {
+                        val ok = when {
+                            photoBytes != null ->
+                                DeviceFolderSaver.writeBytes(context, treeUri, displayName, mimeType, photoBytes)
+                            token != null && isValidScratchpadToken(token) -> {
+                                val key = ScratchpadKeyStore.get(token)
+                                if (key == null) {
+                                    false
+                                } else {
+                                    DeviceFolderSaver.writeScratchpad(
+                                        context, treeUri, displayName, mimeType,
+                                        ScratchpadTransfer.scratchpadFile(context.cacheDir, token), key,
+                                    )
+                                }
+                            }
+                            videoPath != null -> {
+                                val file = File(videoPath)
+                                val inCache = try {
+                                    file.canonicalPath.startsWith(context.cacheDir.canonicalPath + File.separator)
+                                } catch (e: Exception) {
+                                    false
+                                }
+                                inCache && file.isFile &&
+                                    DeviceFolderSaver.writePlainFile(context, treeUri, displayName, mimeType, file)
+                            }
+                            else -> false
+                        }
+                        mapOf("success" to ok, "error" to if (ok) null else "device save failed")
                     }
                 }
                 "showToast" -> {

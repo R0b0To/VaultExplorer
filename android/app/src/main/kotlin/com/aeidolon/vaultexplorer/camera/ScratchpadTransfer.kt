@@ -72,7 +72,7 @@ object ScratchpadTransfer {
         return ok
     }
 
-    private fun decryptAndDrain(file: File, key: SecretKey, sink: ChunkSink): Boolean {
+    internal fun decryptAndDrain(file: File, key: SecretKey, sink: ChunkSink): Boolean {
         if (!file.exists() || file.length() <= SCRATCHPAD_IV_BYTES) {
             VeLog.e(TAG) { "decryptAndDrain: scratchpad missing or too short" }
             return false

@@ -84,6 +84,27 @@ object QuickCaptureSettings {
         prefs(context).getBoolean(PREF_STASH_ON_SHUTTER, false) && isInboxEnabled(context)
 
     /**
+     * Changes only *how* Save behaves, for the quick switch on the camera
+     * screen. That screen is open without the app lock, so this is deliberately
+     * narrower than [setSaveTargets]: it can neither switch a target on nor
+     * touch the device folder, and a default that names a target that is not
+     * switched on is stored as "ask". The person can therefore only choose among
+     * what they enabled behind the lock.
+     */
+    fun setSaveBehavior(context: Context, defaultMode: String, stashOnShutter: Boolean) {
+        val mode = if (defaultMode in DEFAULT_MODES) defaultMode else MODE_ASK
+        val allowed = when (mode) {
+            "app" -> isInboxEnabled(context)
+            "device" -> isDeviceSaveEnabled(context)
+            else -> true
+        }
+        prefs(context).edit()
+            .putString(PREF_DEFAULT_MODE, if (allowed) mode else MODE_ASK)
+            .putBoolean(PREF_STASH_ON_SHUTTER, stashOnShutter && isInboxEnabled(context))
+            .apply()
+    }
+
+    /**
      * Stores all save targets at once. A device save without a folder cannot
      * work, so it is stored as off rather than as a switch that does nothing;
      * the same goes for capture-and-stash without the inbox, and an unknown

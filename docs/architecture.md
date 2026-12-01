@@ -1150,7 +1150,7 @@ not every constant is spelled out by name.
 | Automation settings (per-vault, gates §5.4) | `get/regenerateAutomationToken`, `getAutomationVaultConfig`, `setAutomationTier`, `set/getAutomationPassword`/`Keyfiles`/`Pim`, `setAutomationCaptureEnabled` |
 | Share sheet (§1.4) | `setShareTargetEnabled`/`isShareTargetEnabled`, `checkPendingShareRequest`, `cancelPendingShareRequest`, `returnToSharingApp`, `prepareShareImport` |
 | Document providers & SAF storage | `safListDirectory`, `safCheckTreeAccess`, `safGetFileSize`, `safReadFileChunk`/`safWriteFileChunk`, `safCreateFile`/`safCreateDirectory`, `safRenameFile`, `safDeleteFile`, `safCopyFile`, `safGetSpaceInfo`, `safGetThumbnail`, `safOpenWithApp`, `safShareFiles`, `safGetDocumentUri`, `getStorageVolumes`, `getMirrorPushActivity` |
-| Panic & quick capture | `getPanicSettings`, `setPanicTier`, `setQuickTileEnabled`, `triggerPanic`, the `*PanicKit*` and `*PanicBootTrigger*` settings calls, `getQuickCaptureSettings`, `setQuickCaptureTileEnabled`, `getQuickCaptureSaveTargets`, `setQuickCaptureSaveTargets`, `setQuickCaptureLastSaveTarget`, `checkPendingQuickCaptureRequest`, `requestPinQuickCaptureShortcut` |
+| Panic & quick capture | `getPanicSettings`, `setPanicTier`, `setQuickTileEnabled`, `triggerPanic`, the `*PanicKit*` and `*PanicBootTrigger*` settings calls, `getQuickCaptureSettings`, `setQuickCaptureTileEnabled`, `getQuickCaptureSaveTargets`, `setQuickCaptureSaveTargets`, `setQuickCaptureLastSaveTarget`, `setQuickCaptureSaveBehavior`, `checkPendingQuickCaptureRequest`, `requestPinQuickCaptureShortcut` |
 | Security | `setSecureScreen`, `setDebugLogging`, `setRecentsSnapshotBlocked`, `notifyResumedFramePainted`, `set/clearSensitiveClipboardText` |
 | Background service & camera | `syncBackgroundService`, `updateBackgroundServiceProgress`, `start/stopBackgroundRecording` |
 | Local/decoy file ops (plain device storage, no vault involved) | `getLocalFileUri`, `openLocalFileWithApp`, `shareLocalFile`, `queryCategoryIndex` (MediaStore candidate paths for the category views) |
@@ -1611,6 +1611,15 @@ than take this summary on faith:
   succeeded (a failure opens the review with the usual retry), and the
   discard-on-back and dispose paths skip items whose save is in flight, since
   discarding a video's scratchpad would destroy its key under the save.
+  *Quick switch on the camera.* The Quick Capture top bar has a button (shown
+  whenever app storage or the device folder is on) that opens a small sheet to
+  change *When saving* and capture-and-stash without leaving the camera. That
+  screen opens without the app lock, so the switch is deliberately weaker than
+  settings: it goes through its own `setQuickCaptureSaveBehavior`, which writes
+  only those two values, cannot switch a target on or touch the device folder,
+  and stores a default naming a target that is not enabled as "ask". Whoever
+  holds the unlocked phone can thus re-route future captures only among places
+  the owner already enabled behind the lock.
   Known limits: inbox entries are AES-CTR (no per-block authentication, as for
   the scratchpad; the `.meta` that holds the key is authenticated); a video in
   the inbox has no in-place preview (photos have a full-screen one) and plays

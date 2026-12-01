@@ -106,7 +106,7 @@ endforeach()
 
 ExternalProject_Add(ffmpeg_ep
     GIT_REPOSITORY https://github.com/FFmpeg/FFmpeg.git
-    GIT_TAG        1041abdc962f4cc4f394aa8de9dc5236c0c3b9e7 # n8.1.3
+    GIT_TAG        74e4393595cf2b5857f0da925c4e0dd74ea306e5 # n9.1
     UPDATE_COMMAND ""
     CONFIGURE_COMMAND ${VE_FFMPEG_CONFIGURE_COMMAND} ${VE_FFMPEG_CONFIGURE_ARGS}
     BUILD_COMMAND  ${VE_MAKE_PROGRAM} -j${VE_FFMPEG_JOBS}

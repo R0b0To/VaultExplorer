@@ -248,6 +248,27 @@ class QuickCaptureApi {
     }
   }
 
+  /// Changes only how Save behaves (the default target and capture-and-stash),
+  /// for the quick switch on the camera screen. Narrower than
+  /// [setQuickCaptureSaveTargets] on purpose: that screen is open without the
+  /// app lock, and native refuses to default to a target that is not already
+  /// switched on in settings.
+  Future<bool> setQuickCaptureSaveBehavior({
+    required String defaultMode,
+    required bool stashOnShutter,
+  }) async {
+    try {
+      final success = await _channel.invokeMethod<bool>(
+        ChannelMethods.setQuickCaptureSaveBehavior,
+        {'defaultMode': defaultMode, 'stashOnShutter': stashOnShutter},
+      );
+      return success ?? false;
+    } catch (e) {
+      logSwallowed('setQuickCaptureSaveBehavior', e);
+      return false;
+    }
+  }
+
   /// Remembers which target the person picked in the save sheet (`vault`,
   /// `app` or `device`), for the "same as last time" default.
   Future<void> setQuickCaptureLastSaveTarget(String target) async {

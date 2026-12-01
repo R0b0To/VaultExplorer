@@ -152,3 +152,114 @@ Future<QuickCaptureSaveTarget?> showQuickCaptureSaveTargetSheet({
     },
   );
 }
+
+/// Name of a default mode (`ask`, `last`, `vault`, `app`, `device`) as shown to
+/// the person, shared by the settings screen and the camera's quick switch.
+String quickCaptureDefaultModeLabel(BuildContext context, String mode) {
+  final l10n = context.l10n;
+  return switch (mode) {
+    'last' => l10n.quickCaptureDefaultTargetLastTitle,
+    'vault' => l10n.quickCaptureSaveTargetVaultTitle,
+    'app' => l10n.quickCaptureSaveTargetAppStorageTitle,
+    'device' => l10n.quickCaptureSaveTargetDeviceTitle,
+    _ => l10n.quickCaptureDefaultTargetAskTitle,
+  };
+}
+
+/// The modes that can be chosen right now: asking, repeating, the vault, and
+/// only those of the other targets that are switched on in settings.
+List<String> quickCaptureSelectableModes(QuickCaptureSaveTargets targets) => [
+  'ask',
+  'last',
+  'vault',
+  if (targets.inboxEnabled) 'app',
+  if (targets.deviceSaveEnabled) 'device',
+];
+
+/// The quick switch opened from the camera screen: what Save does without
+/// asking, and capture-and-stash. It offers only what is already switched on in
+/// Quick Capture settings (which sit behind the app lock): this screen opens
+/// without the lock, so it can pick among the enabled targets but never enable
+/// one, and never touches the device folder.
+///
+/// [onChanged] stores a change and resolves with whether it was stored.
+Future<void> showQuickCaptureBehaviorSheet({
+  required BuildContext context,
+  required QuickCaptureSaveTargets targets,
+  required Future<bool> Function(String defaultMode, bool stashOnShutter)
+  onChanged,
+}) {
+  return showAdaptiveSheet<void>(
+    context: context,
+    builder: (ctx) => _BehaviorSheet(targets: targets, onChanged: onChanged),
+  );
+}
+
+class _BehaviorSheet extends StatefulWidget {
+  final QuickCaptureSaveTargets targets;
+  final Future<bool> Function(String defaultMode, bool stashOnShutter)
+  onChanged;
+
+  const _BehaviorSheet({required this.targets, required this.onChanged});
+
+  @override
+  State<_BehaviorSheet> createState() => _BehaviorSheetState();
+}
+
+class _BehaviorSheetState extends State<_BehaviorSheet> {
+  late String _mode = widget.targets.defaultMode;
+  late bool _stash = widget.targets.stashOnShutter;
+
+  Future<void> _change({String? mode, bool? stash}) async {
+    final previousMode = _mode;
+    final previousStash = _stash;
+    setState(() {
+      _mode = mode ?? _mode;
+      _stash = stash ?? _stash;
+    });
+    final stored = await widget.onChanged(_mode, _stash);
+    if (!stored && mounted) {
+      setState(() {
+        _mode = previousMode;
+        _stash = previousStash;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    return AppBottomSheet(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 4),
+            child: Text(
+              l10n.quickCaptureDefaultTargetTitle,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          if (widget.targets.inboxEnabled)
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              title: Text(l10n.quickCaptureStashToggleTitle),
+              value: _stash,
+              onChanged: (value) => _change(stash: value),
+            ),
+          for (final mode in quickCaptureSelectableModes(widget.targets))
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              title: Text(quickCaptureDefaultModeLabel(context, mode)),
+              trailing: mode == _mode ? const Icon(Icons.check_rounded) : null,
+              onTap: () => _change(mode: mode),
+            ),
+        ],
+      ),
+    );
+  }
+}

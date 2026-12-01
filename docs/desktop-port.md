@@ -363,7 +363,15 @@ app ends when the last one is gone.
 - **What the app does not control.** Exported, opened-externally, mounted or copied data is in the hands of the
   receiving app and the operating system (recent-file lists, crash and memory dumps, installation traces). The About
   screen says so; the previous wording was shared with Android and claimed more than the desktop apps can promise.
-- Not changed here: the pinned FFmpeg is `n6.0`; updating it needs playback and thumbnail testing on both platforms.
+- **FFmpeg versions.** Two separate copies exist on desktop. (1) The engine's own minimal static FFmpeg for native video
+  thumbnails (`ffmpeg_deps.cmake`) is pinned to the `n9.1` tag (commit `74e4393595cf`). (2) The player's libmpv carries its
+  own FFmpeg: on Windows it is the prebuilt libmpv that `packages/media_kit_libs_windows_video` downloads while building
+  (a vendored copy of media_kit_libs_windows_video 1.0.11 whose only change is the pin: upstream 1.0.11 fetches the
+  2023-09-24 build, mpv 0.36 with FFmpeg `n6.0`; the pin is now the media-kit build of 2026-11-23, mpv v0.42.0 with FFmpeg
+  `n9.1`, checked against its SHA-256). On Linux the player uses the distribution's libmpv, so its FFmpeg is whatever the
+  distribution ships; nothing in this repository can update that. In mpv 0.42 `--hwdec=auto-safe` is an alias of `auto`
+  (the permissive mode is `auto-unsafe`), so the app's "hardware" decoder mode, which sends `auto`, behaves like "auto"
+  there.
 
 ## Folder vaults (gocryptfs / Cryptomator / CryFS) -- Linux and Windows
 

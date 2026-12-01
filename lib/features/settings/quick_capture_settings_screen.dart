@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/features/camera/capture_inbox_screen.dart';
+import 'package:vaultexplorer/features/camera/quick_capture_save_target_sheet.dart';
 
 /// Settings for the Quick Capture entry point (Quick Settings tile +
 /// pinned home screen shortcut -- see VaultQuickCaptureActivity,
@@ -84,29 +85,15 @@ class _QuickCaptureSettingsScreenState
     );
   }
 
-  String _defaultModeLabel(String mode) {
-    final l10n = context.l10n;
-    return switch (mode) {
-      'last' => l10n.quickCaptureDefaultTargetLastTitle,
-      'vault' => l10n.quickCaptureSaveTargetVaultTitle,
-      'app' => l10n.quickCaptureSaveTargetAppStorageTitle,
-      'device' => l10n.quickCaptureSaveTargetDeviceTitle,
-      _ => l10n.quickCaptureDefaultTargetAskTitle,
-    };
-  }
+  String _defaultModeLabel(String mode) =>
+      quickCaptureDefaultModeLabel(context, mode);
 
   /// Picks what Save does without asking. Only targets that are switched on are
   /// offered; a stored default that was switched off since simply falls back to
   /// the sheet at save time.
   Future<void> _pickDefaultMode() async {
     final t = _targets;
-    final modes = <String>[
-      'ask',
-      'last',
-      'vault',
-      if (t?.inboxEnabled ?? false) 'app',
-      if (t?.deviceSaveEnabled ?? false) 'device',
-    ];
+    final modes = t == null ? const <String>['ask'] : quickCaptureSelectableModes(t);
     final picked = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(

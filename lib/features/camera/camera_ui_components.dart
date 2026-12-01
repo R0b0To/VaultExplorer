@@ -424,6 +424,14 @@ class CameraTopControlsBar extends StatelessWidget {
   final bool continuousCapture;
   final VoidCallback? onToggleContinuousCapture;
 
+  /// Quick switch for where Save puts a capture (Quick Capture only): the icon
+  /// shows the current behaviour, lit when it is not the plain "ask". The button
+  /// is hidden when [onOpenSaveBehavior] is null.
+  final IconData saveBehaviorIcon;
+  final bool saveBehaviorActive;
+  final String? saveBehaviorTooltip;
+  final VoidCallback? onOpenSaveBehavior;
+
   /// Length of one part of a segmented video recording, in minutes (0 = off).
   /// The control is hidden when [onSegmentMinutesChanged] is null, for screens
   /// that cannot record in segments.
@@ -461,6 +469,10 @@ class CameraTopControlsBar extends StatelessWidget {
     required this.onPhotoTorchActivated,
     this.continuousCapture = false,
     this.onToggleContinuousCapture,
+    this.saveBehaviorIcon = Icons.save_outlined,
+    this.saveBehaviorActive = false,
+    this.saveBehaviorTooltip,
+    this.onOpenSaveBehavior,
     this.segmentMinutes = 0,
     this.onSegmentMinutesChanged,
     this.isPanoramaMode = false,
@@ -862,6 +874,18 @@ class CameraTopControlsBar extends StatelessWidget {
                           color: continuousCapture ? Colors.amber : Colors.white,
                         ),
                         onPressed: onToggleContinuousCapture,
+                      ),
+                    ),
+                  if (onOpenSaveBehavior != null)
+                    buildRotatedWidget(
+                      iconTurns: iconTurns,
+                      child: IconButton(
+                        tooltip: saveBehaviorTooltip,
+                        icon: Icon(
+                          saveBehaviorIcon,
+                          color: saveBehaviorActive ? Colors.amber : Colors.white,
+                        ),
+                        onPressed: onOpenSaveBehavior,
                       ),
                     ),
                 ],

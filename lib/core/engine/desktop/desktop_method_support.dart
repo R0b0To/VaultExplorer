@@ -53,6 +53,7 @@ const Set<String> desktopAndroidOnlyMethods = {
   'getQuickCaptureSaveTargets',
   'setQuickCaptureSaveTargets',
   'setQuickCaptureLastSaveTarget',
+  'setQuickCaptureSaveBehavior',
   'startBackgroundRecording',
   'stopBackgroundRecording',
 

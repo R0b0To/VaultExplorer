@@ -66,6 +66,15 @@ class QuickCaptureSettingsHandlers(private val context: Context) {
         result.success(true)
     }
 
+    fun handleSetQuickCaptureSaveBehavior(call: MethodCall, result: MethodChannel.Result) {
+        QuickCaptureSettings.setSaveBehavior(
+            context = context,
+            defaultMode = call.argument<String>("defaultMode") ?: QuickCaptureSettings.MODE_ASK,
+            stashOnShutter = call.argument<Boolean>("stashOnShutter") ?: false,
+        )
+        result.success(true)
+    }
+
     fun handleSetQuickCaptureLastSaveTarget(call: MethodCall, result: MethodChannel.Result) {
         val target = call.argument<String>("target")
         if (target == null) {

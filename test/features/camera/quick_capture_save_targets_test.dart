@@ -145,6 +145,49 @@ void main() {
     });
   });
 
+  group('quickCaptureSelectableModes', () {
+    test('offers only the targets that are switched on', () {
+      expect(quickCaptureSelectableModes(_targets()), ['ask', 'last', 'vault']);
+      expect(
+        quickCaptureSelectableModes(_targets(inbox: true)),
+        ['ask', 'last', 'vault', 'app'],
+      );
+      expect(
+        quickCaptureSelectableModes(
+          _targets(device: true, uri: 'content://tree/x', usable: true),
+        ),
+        ['ask', 'last', 'vault', 'device'],
+      );
+    });
+  });
+
+  group('setQuickCaptureSaveBehavior', () {
+    test('sends only the behaviour, never a target or a folder', () async {
+      MethodCall? seen;
+      messenger.setMockMethodCallHandler(_engineChannel, (call) async {
+        seen = call;
+        return true;
+      });
+      final ok = await const QuickCaptureApi(_engineChannel)
+          .setQuickCaptureSaveBehavior(defaultMode: 'app', stashOnShutter: true);
+      expect(ok, isTrue);
+      expect(seen!.method, 'setQuickCaptureSaveBehavior');
+      expect(
+        (seen!.arguments as Map).keys.toSet(),
+        {'defaultMode', 'stashOnShutter'},
+      );
+    });
+
+    test('a failed write reports false instead of throwing', () async {
+      messenger.setMockMethodCallHandler(_engineChannel, (call) async {
+        throw PlatformException(code: 'boom');
+      });
+      final ok = await const QuickCaptureApi(_engineChannel)
+          .setQuickCaptureSaveBehavior(defaultMode: 'ask', stashOnShutter: false);
+      expect(ok, isFalse);
+    });
+  });
+
   group('getQuickCaptureSaveTargets', () {
     test('reads the native snapshot', () async {
       messenger.setMockMethodCallHandler(_engineChannel, (call) async {

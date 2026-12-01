@@ -66,15 +66,56 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
 
   bool _stashOnShutter = false;
 
+  /// What Save offers (read when the screen opens, refreshed by the quick
+  /// switch); null until read, which keeps the quick switch hidden.
+  QuickCaptureSaveTargets? _saveTargets;
+
   /// Items whose save is in flight. They stay in the tray until the native
   /// save succeeded, so a failure loses nothing, and the clean-up that normally
   /// discards the tray (back, dispose) must leave them alone meanwhile or it
   /// would destroy a video's key under the save's feet.
   final Set<CapturedMediaItem> _stashing = {};
 
-  Future<void> _loadStashSetting() async {
+  Future<void> _loadSaveTargets() async {
     final targets = await _quickCaptureApi.getQuickCaptureSaveTargets();
-    if (mounted) _stashOnShutter = targets.stashOnShutter;
+    if (!mounted) return;
+    setState(() {
+      _saveTargets = targets;
+      _stashOnShutter = targets.stashOnShutter;
+    });
+  }
+
+  /// The quick switch in the top bar: change what Save does without leaving the
+  /// camera. It can only choose among targets already switched on in settings
+  /// (see [showQuickCaptureBehaviorSheet]).
+  Future<void> _openSaveBehaviorSheet() async {
+    final targets = _saveTargets;
+    if (targets == null) return;
+    await showQuickCaptureBehaviorSheet(
+      context: context,
+      targets: targets,
+      onChanged: (mode, stash) async {
+        final stored = await _quickCaptureApi.setQuickCaptureSaveBehavior(
+          defaultMode: mode,
+          stashOnShutter: stash,
+        );
+        if (stored) await _loadSaveTargets();
+        return stored;
+      },
+    );
+  }
+
+  ({IconData icon, bool active}) _saveBehaviorIndicator(
+    QuickCaptureSaveTargets t,
+  ) {
+    if (t.stashOnShutter) return (icon: Icons.bolt_rounded, active: true);
+    return switch (t.defaultMode) {
+      'app' => (icon: Icons.inventory_2_outlined, active: true),
+      'device' => (icon: Icons.folder_open_rounded, active: true),
+      'vault' => (icon: Icons.lock_open_rounded, active: true),
+      'last' => (icon: Icons.history_rounded, active: true),
+      _ => (icon: Icons.save_outlined, active: false),
+    };
   }
 
   @override
@@ -194,7 +235,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     captureLifecycleApi = ref.read(vaultLifecycleApiProvider);
     engineEvents = ref.read(vaultEngineEventsProvider);
     _quickCaptureApi = ref.read(quickCaptureApiProvider);
-    unawaited(_loadStashSetting());
+    unawaited(_loadSaveTargets());
     _sessionLockController = ref.read(sessionLockControllerProvider);
     _dashboardController = ref.read(vaultDashboardControllerProvider.notifier);
     cameraController = VaultCameraController(engineEvents);
@@ -1610,6 +1651,18 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
                         continuousCapture: captureControls.continuousCapture,
                         onToggleContinuousCapture:
                             captureControlsController.toggleContinuousCapture,
+                        onOpenSaveBehavior:
+                            _saveTargets != null &&
+                                quickCaptureOffersExtraTargets(_saveTargets!)
+                            ? _openSaveBehaviorSheet
+                            : null,
+                        saveBehaviorIcon: _saveTargets == null
+                            ? Icons.save_outlined
+                            : _saveBehaviorIndicator(_saveTargets!).icon,
+                        saveBehaviorActive: _saveTargets != null &&
+                            _saveBehaviorIndicator(_saveTargets!).active,
+                        saveBehaviorTooltip:
+                            context.l10n.quickCaptureDefaultTargetTitle,
                         segmentMinutes: captureControls.segmentMinutes,
                         onSegmentMinutesChanged:
                             captureControlsController.selectSegmentMinutes,

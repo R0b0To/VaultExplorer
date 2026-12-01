@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/rendering.dart' show RenderAbstractViewport, RenderBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +11,6 @@ import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/playback_throttle_controller.dart';
 import 'package:vaultexplorer/core/utils/image_dimensions.dart';
-import 'package:vaultexplorer/core/utils/lru_cache.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
 import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -21,8 +21,19 @@ enum AnimatedThumbnailKind { gif, video }
 
 /// Largest GIF a tile will read whole to play. Bigger ones stay a still
 /// frame: the file is read across the platform channel and held in memory
-/// for as long as the tile animates.
-const int maxAnimatedGifBytes = 4 * 1024 * 1024;
+/// for as long as the tile animates (see [AnimatedThumbnailSlots.gifByteBudget]
+/// for the limit on all playing GIFs together).
+const int maxAnimatedGifBytes = 24 * 1024 * 1024;
+
+/// GIFs up to this size stay in a small cache after their tile stops, so
+/// scrolling back to one does not read it again.
+const int _gifCacheEntryMaxBytes = 4 * 1024 * 1024;
+const int _gifCacheBudgetBytes = 32 * 1024 * 1024;
+
+/// A GIF that could not be read is tried again after [_retryBackoff], up to
+/// this many times in all, before it is left as a still.
+const int _readRetries = 3;
+const Duration _retryBackoff = Duration(seconds: 4);
 
 /// Most pixels (per frame) a GIF may have to be played in a tile.
 const int _maxAnimatedGifPixels = 16 * 1000 * 1000;
@@ -50,11 +61,15 @@ const Duration _rotationCooldown = Duration(seconds: 10);
 class AnimatedThumbnailSlots {
   AnimatedThumbnailSlots._();
 
-  static const int maxGifs = 12;
+  static const int maxGifs = 24;
+
+  /// Encoded GIF bytes held by all playing tiles together.
+  static const int gifByteBudget = 96 * 1024 * 1024;
   static const int maxVideos = 1;
 
   static int _gifs = 0;
   static int _videos = 0;
+  static int _gifBytes = 0;
 
   /// Tiles that wanted a slot and were turned away; a video that has played
   /// for a while gives its slot up when this is not empty.
@@ -126,6 +141,17 @@ class AnimatedThumbnailSlots {
     }
   }
 
+  /// Reserves [bytes] of the GIF byte budget; false when it would not fit.
+  static bool reserveGifBytes(int bytes) {
+    if (_gifBytes + bytes > gifByteBudget) return false;
+    _gifBytes += bytes;
+    return true;
+  }
+
+  static void releaseGifBytes(int bytes) {
+    _gifBytes = _gifBytes - bytes < 0 ? 0 : _gifBytes - bytes;
+  }
+
   /// [owner] no longer wants (or no longer qualifies for) a slot.
   static void forget(Object owner) {
     _waiting.remove(owner);
@@ -141,7 +167,7 @@ class AnimatedThumbnailSlots {
 /// child and nothing else.
 ///
 /// * GIF: the file's own bytes are read (up to [maxAnimatedGifBytes]) and
-///   handed to `Image.memory`, which plays it, decoded at tile size.
+///   handed to Flutter's image codec, which plays it, decoded at tile size.
 /// * Video: the start of the video plays muted on a loop, in a native
 ///   player of its own (see [TilePreviewApi]). Only one video plays at a
 ///   time: the one nearest the middle of the screen, handing over to the
@@ -202,10 +228,11 @@ typedef _ViewState = ({bool onScreen, bool scrolling, double distance});
 class _AnimatedThumbnailOverlayState
     extends ConsumerState<AnimatedThumbnailOverlay>
     with WidgetsBindingObserver {
-  /// Bytes of recently played GIFs, so scrolling back to one does not read
-  /// it again.
-  static final LruCache<String, Uint8List> _gifBytes =
-      LruCache<String, Uint8List>(24);
+  /// Bytes of recently played small GIFs.
+  static final _GifBytesCache _gifCache = _GifBytesCache();
+
+  /// How many times reading each GIF has failed.
+  static final Map<String, int> _readFailures = <String, int>{};
 
   /// Files known not to play (too large, undecodable, no decoder), so a tile
   /// does not retry them every time it scrolls back in.
@@ -219,7 +246,8 @@ class _AnimatedThumbnailOverlayState
   DateTime? _onScreenSince;
   DateTime? _playingSince;
 
-  Uint8List? _gif;
+  ImageProvider? _gifImage;
+  int _reservedGifBytes = 0;
   TilePreviewSession? _preview;
   StreamSubscription<int>? _failureSubscription;
 
@@ -277,7 +305,7 @@ class _AnimatedThumbnailOverlayState
       _tickTimer?.cancel();
       _tickTimer = null;
       AnimatedThumbnailSlots.forget(this);
-      if (_holdsSlot || _gif != null || _preview != null) {
+      if (_holdsSlot || _gifImage != null || _preview != null) {
         _stop();
         if (mounted) setState(() {});
       }
@@ -402,7 +430,15 @@ class _AnimatedThumbnailOverlayState
     _failureSubscription = null;
     _preview = null;
     _playingSince = null;
-    _gif = null;
+    // Flutter's image cache would otherwise keep the codec (and with it the
+    // whole encoded GIF) alive long after the tile stopped playing.
+    final image = _gifImage;
+    _gifImage = null;
+    if (image != null) unawaited(image.evict());
+    if (_reservedGifBytes > 0) {
+      AnimatedThumbnailSlots.releaseGifBytes(_reservedGifBytes);
+      _reservedGifBytes = 0;
+    }
   }
 
   bool _stale(int generation) =>
@@ -412,49 +448,122 @@ class _AnimatedThumbnailOverlayState
 
   Future<void> _startGif(int generation) async {
     final fileIo = ref.read(vaultFileIoApiProvider);
-    final bytes = await _readGif(fileIo);
+    final (bytes, outcome) = await _readGif(fileIo, generation);
     if (_stale(generation)) return;
     if (bytes == null) {
-      _unplayable.add(_key);
-      _stop();
+      _giveUpOnGif(outcome);
       return;
     }
-    setState(() => _gif = bytes);
+    final object = context.findRenderObject();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final width = object is RenderBox && object.hasSize
+        ? (object.size.width * dpr).round().clamp(96, 480).toInt()
+        : 320;
+    setState(() => _gifImage = ResizeImage(MemoryImage(bytes), width: width));
   }
 
-  Future<Uint8List?> _readGif(VaultFileIoApi fileIo) async {
-    final cached = _gifBytes[_key];
-    if (cached != null) return cached;
+  /// Reads the GIF's bytes, or says why it cannot be played. Reserves their
+  /// size from the shared byte budget (released by [_stop]).
+  Future<(Uint8List?, _GifOutcome)> _readGif(
+    VaultFileIoApi fileIo,
+    int generation,
+  ) async {
+    final cached = _gifCache.get(_key);
+    if (cached != null) {
+      if (!AnimatedThumbnailSlots.reserveGifBytes(cached.length)) {
+        return (null, _GifOutcome.noBudget);
+      }
+      _reservedGifBytes = cached.length;
+      return (cached, _GifOutcome.ok);
+    }
 
     final limiter = ThumbnailConcurrency.imageLimiter;
     final turn = Completer<void>();
     try {
       await limiter.acquire(turn, priority: TaskPriority.adjacent);
     } catch (_) {
-      return null;
+      return (null, _GifOutcome.unreadable);
     }
     try {
+      // The tile may have scrolled away while waiting for its turn.
+      if (_stale(generation)) return (null, _GifOutcome.cancelled);
       final size = await fileIo.getFileSize(widget.container, widget.filePath);
-      if (size <= 0 || size > maxAnimatedGifBytes) return null;
+      if (size <= 0) return (null, _GifOutcome.unreadable);
+      if (size > maxAnimatedGifBytes) return (null, _GifOutcome.tooLarge);
+      if (_stale(generation)) return (null, _GifOutcome.cancelled);
+      if (!AnimatedThumbnailSlots.reserveGifBytes(size)) {
+        return (null, _GifOutcome.noBudget);
+      }
+      _reservedGifBytes = size;
+
       final raw = await fileIo.readFileChunk(
         widget.container,
         widget.filePath,
         0,
         size,
       );
-      if (raw == null || raw.isEmpty) return null;
-      final dimensions = extractImageDimensionsFromBytes(raw);
-      if (dimensions == null ||
-          dimensions.$1 * dimensions.$2 > _maxAnimatedGifPixels) {
-        return null;
+      if (_stale(generation)) return (null, _GifOutcome.cancelled);
+      if (raw == null || raw.length != size) {
+        return (null, _GifOutcome.unreadable);
       }
-      _gifBytes[_key] = raw;
-      return raw;
+      final dimensions = extractImageDimensionsFromBytes(raw);
+      if (dimensions == null) return (null, _GifOutcome.undecodable);
+      if (dimensions.$1 * dimensions.$2 > _maxAnimatedGifPixels) {
+        return (null, _GifOutcome.tooManyPixels);
+      }
+      _gifCache.put(_key, raw);
+      return (raw, _GifOutcome.ok);
     } catch (_) {
-      return null;
+      return (null, _GifOutcome.unreadable);
     } finally {
       limiter.release(turn);
     }
+  }
+
+  /// This GIF stays a still: for good when the file itself is the problem,
+  /// for a while when only this attempt was (unreadable, no budget left).
+  void _giveUpOnGif(_GifOutcome outcome) {
+    switch (outcome) {
+      case _GifOutcome.tooLarge:
+      case _GifOutcome.tooManyPixels:
+      case _GifOutcome.undecodable:
+        _unplayable.add(_key);
+      case _GifOutcome.unreadable:
+        final failures = (_readFailures[_key] ?? 0) + 1;
+        _readFailures[_key] = failures;
+        if (failures >= _readRetries) {
+          _unplayable.add(_key);
+        } else {
+          _skipUntil = DateTime.now().add(_retryBackoff);
+        }
+      case _GifOutcome.noBudget:
+        _skipUntil = DateTime.now().add(_retryBackoff);
+      case _GifOutcome.cancelled:
+      case _GifOutcome.ok:
+        break;
+    }
+    if (kDebugMode) {
+      debugPrint(
+        'AnimatedThumbnail: ${widget.filePath} stays a still (${outcome.name})',
+      );
+    }
+    _stop();
+    if (mounted) setState(() {});
+  }
+
+  /// Flutter's codec could not decode the GIF: leave it as a still.
+  void _onGifDecodeFailed(ImageProvider failed) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !identical(_gifImage, failed)) return;
+      _unplayable.add(_key);
+      if (kDebugMode) {
+        debugPrint(
+          'AnimatedThumbnail: ${widget.filePath} stays a still (undecodable)',
+        );
+      }
+      _stop();
+      setState(() {});
+    });
   }
 
   // ── video ─────────────────────────────────────────────────────────────────
@@ -520,31 +629,25 @@ class _AnimatedThumbnailOverlayState
   Widget? _buildLayer(BuildContext context) {
     switch (widget.kind) {
       case AnimatedThumbnailKind.gif:
-        final bytes = _gif;
-        if (bytes == null) return null;
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final dpr = MediaQuery.devicePixelRatioOf(context);
-            final width = constraints.maxWidth.isFinite
-                ? (constraints.maxWidth * dpr).round().clamp(96, 480).toInt()
-                : null;
-            return Image.memory(
-              bytes,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-              cacheWidth: width,
-              filterQuality: FilterQuality.low,
-              gaplessPlayback: true,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              frameBuilder: (context, child, frame, sync) => AnimatedOpacity(
-                opacity: frame == null && !sync ? 0 : 1,
-                duration: const Duration(milliseconds: 200),
-                child: child,
-              ),
-            );
+        final image = _gifImage;
+        if (image == null) return null;
+        return Image(
+          image: image,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          filterQuality: FilterQuality.low,
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+          errorBuilder: (_, _, _) {
+            _onGifDecodeFailed(image);
+            return const SizedBox.shrink();
           },
+          frameBuilder: (context, child, frame, sync) => AnimatedOpacity(
+            opacity: frame == null && !sync ? 0 : 1,
+            duration: const Duration(milliseconds: 200),
+            child: child,
+          ),
         );
       case AnimatedThumbnailKind.video:
         final preview = _preview;
@@ -568,6 +671,54 @@ class _AnimatedThumbnailOverlayState
                 )
               : SizedBox.expand(child: texture),
         );
+    }
+  }
+}
+
+/// Why a GIF could (or could not) be turned into bytes to play.
+enum _GifOutcome {
+  ok,
+
+  /// Bigger than [maxAnimatedGifBytes]: a still, for good.
+  tooLarge,
+
+  /// More pixels per frame than a tile will decode: a still, for good.
+  tooManyPixels,
+
+  /// Not a GIF Flutter can decode: a still, for good.
+  undecodable,
+
+  /// A read failed or came back short: retried a few times.
+  unreadable,
+
+  /// The shared byte budget is full of other GIFs: retried later.
+  noBudget,
+
+  /// The tile moved on first; nothing to report.
+  cancelled,
+}
+
+/// Small byte-budgeted cache of recently played GIFs (insertion order is
+/// recency: a hit moves the entry to the end).
+class _GifBytesCache {
+  final Map<String, Uint8List> _entries = <String, Uint8List>{};
+  int _bytes = 0;
+
+  Uint8List? get(String key) {
+    final entry = _entries.remove(key);
+    if (entry != null) _entries[key] = entry;
+    return entry;
+  }
+
+  void put(String key, Uint8List bytes) {
+    if (bytes.length > _gifCacheEntryMaxBytes) return;
+    final old = _entries.remove(key);
+    if (old != null) _bytes -= old.length;
+    _entries[key] = bytes;
+    _bytes += bytes.length;
+    while (_bytes > _gifCacheBudgetBytes && _entries.isNotEmpty) {
+      final oldest = _entries.keys.first;
+      _bytes -= _entries.remove(oldest)!.length;
     }
   }
 }

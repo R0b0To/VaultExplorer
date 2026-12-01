@@ -29,6 +29,9 @@ void main() {
         AnimatedThumbnailSlots.forget(o);
       }
       owners.clear();
+      AnimatedThumbnailSlots.releaseGifBytes(
+        AnimatedThumbnailSlots.gifByteBudget,
+      );
     });
 
     test('a lone video tile starts on its second look', () {
@@ -80,6 +83,19 @@ void main() {
       final tile = owner();
       videoAsk(tile);
       expect(videoAsk(tile), isTrue);
+    });
+
+    test('GIF bytes are reserved against a shared budget and given back', () {
+      const budget = AnimatedThumbnailSlots.gifByteBudget;
+      expect(AnimatedThumbnailSlots.reserveGifBytes(budget - 10), isTrue);
+      expect(AnimatedThumbnailSlots.reserveGifBytes(11), isFalse);
+      expect(AnimatedThumbnailSlots.reserveGifBytes(10), isTrue);
+      AnimatedThumbnailSlots.releaseGifBytes(budget - 10);
+      expect(AnimatedThumbnailSlots.reserveGifBytes(budget - 10), isTrue);
+      AnimatedThumbnailSlots.releaseGifBytes(budget);
+      // Releasing more than was reserved never goes negative.
+      AnimatedThumbnailSlots.releaseGifBytes(budget);
+      expect(AnimatedThumbnailSlots.reserveGifBytes(budget), isTrue);
     });
 
     test('a tile that stops waiting no longer counts as waiting', () {

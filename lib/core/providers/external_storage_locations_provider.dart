@@ -7,6 +7,7 @@ import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/external_storage_repository.dart';
+import 'package:vaultexplorer/data/services/private_record_file.dart';
 import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// Thrown by [ExternalStorageLocationsNotifier.promptAndAddLocation] when
@@ -19,7 +20,9 @@ class SelfReferentialStorageException implements Exception {
 
 /// Overridable so tests can run the notifier without touching disk.
 final externalStorageRepositoryProvider = Provider<ExternalStorageRepository>(
-  (ref) => const ExternalStorageRepository(),
+  (ref) => ExternalStorageRepository(
+    records: (Platform.isWindows || Platform.isLinux) ? PrivateRecordFile('external_storages') : null,
+  ),
 );
 
 class ExternalStorageLocationsNotifier extends Notifier<List<ExternalStorageLocation>> {

@@ -793,6 +793,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get customDurationDialogTitle => 'Duração Personalizada';
 
   @override
+  String get sessionOnlyVaultsTitle => 'Não salvar a lista de cofres';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'Mantém os cofres adicionados ou abertos apenas até você fechar o app; nada que os identifique é gravado em disco';
+
+  @override
   String get blockScreenshotsTitle => 'Bloquear Capturas de Tela';
 
   @override
@@ -3670,6 +3677,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'Privacidade e Segurança';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'Sem acesso à rede, a descriptografia ocorre na memória';
 
@@ -3798,6 +3813,29 @@ class AppLocalizationsPt extends AppLocalizations {
       'O VaultExplorer não solicita a permissão android.permission.INTERNET, então não pode usar nenhuma rede.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'O VaultExplorer não possui análise nem telemetria. A reprodução de mídia chega ao reprodutor integrado por uma conexão exclusivamente local neste computador, protegida por um token aleatório.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'A descriptografia e a recriptografia acontecem na memória. Algumas ações colocam dados legíveis neste computador: exportar, abrir um arquivo em outro app e pré-visualizar um arquivo de dentro de um pacote compactado. As pré-visualizações de arquivos compactados usam uma pasta privada que só a sua conta pode abrir; ela é esvaziada quando você bloqueia o cofre ou fecha o app. Edições grandes em cofres CryFS ficam na memória ou em um arquivo temporário criptografado.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => 'Lista de cofres salvos';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'Os nomes, caminhos e métodos de desbloqueio dos cofres que você escolhe lembrar ficam em um arquivo criptografado na pasta local de dados de aplicativos da sua conta, e não em Documentos nem em qualquer pasta sincronizada. Ative \"Não salvar a lista de cofres\" nas Configurações para mantê-los apenas na memória. Versões anteriores salvavam essa lista sem criptografia em Documentos; se essa pasta estiver sincronizada na nuvem, exclua o antigo arquivo containers_v2.json de lá.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'O que o sistema ainda pode manter';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'Tudo o que você exportar, abrir em outro app, montar ou copiar para fora sai da proteção do VaultExplorer: o app de destino pode manter uma cópia, e o sistema operacional pode guardar listas de arquivos recentes, despejos de falha ou de memória e rastros de instalação. Use essas ações apenas para o que precisar.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'Descriptografado na memória';
 
   @override
@@ -3810,6 +3848,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'Nenhum relatório de falhas, rastreamento de uso ou SDK de terceiros coleta dados sobre você ou seu dispositivo.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'Os segredos ficam no armazenamento de credenciais do sistema';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'Senhas e chaves memorizadas são armazenadas com a proteção de credenciais do seu sistema operacional (Windows DPAPI ou o chaveiro do Linux), e não nos próprios arquivos do VaultExplorer.';
 
   @override
   String get privacyPointKeystoreTitle =>

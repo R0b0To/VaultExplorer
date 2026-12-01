@@ -24,6 +24,7 @@
 #include "fv_storage.h"
 
 #include <windows.h>
+#include <sddl.h>
 #include <fcntl.h>
 #include <io.h>
 #include <sys/types.h>
@@ -34,6 +35,8 @@
 #include <cstdio>
 #include <cstring>
 #include <cwchar>
+#include <string>
+#include <vector>
 
 #include "fv_os.h"
 
@@ -542,6 +545,44 @@ int64_t osPwrite(int fd, const void* buf, size_t n, int64_t offset) {
 int osFsync(int fd) { return _commit(fd); }
 int osFileno(std::FILE* f) { return _fileno(f); }
 
+namespace {
+
+// A security descriptor whose DACL grants full access to the user running the process and nothing else, and does
+// not inherit entries from the parent folder -- so a scratch file is not readable through whatever ACL the temp
+// directory happens to carry (other local accounts, backup tools running as another principal). Built once.
+// Empty (sd == nullptr) if Windows refuses to build it; the caller then falls back to the default ACL, which is
+// acceptable because the scratch file only ever holds sealed records (fv_scratch.h).
+struct OwnerOnlyDescriptor {
+    PSECURITY_DESCRIPTOR sd = nullptr;
+    OwnerOnlyDescriptor() {
+        HANDLE token = nullptr;
+        if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) return;
+        DWORD need = 0;
+        GetTokenInformation(token, TokenUser, nullptr, 0, &need);
+        std::vector<uint8_t> buf(need);
+        if (need != 0 && GetTokenInformation(token, TokenUser, buf.data(), need, &need)) {
+            LPWSTR sidText = nullptr;
+            if (ConvertSidToStringSidW(reinterpret_cast<TOKEN_USER*>(buf.data())->User.Sid, &sidText)) {
+                // D:P = protected DACL (no inheritance); one ACE: allow FILE_ALL_ACCESS to this SID.
+                const std::wstring sddl = L"D:P(A;;FA;;;" + std::wstring(sidText) + L")";
+                LocalFree(sidText);
+                ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl.c_str(), SDDL_REVISION_1, &sd, nullptr);
+            }
+        }
+        CloseHandle(token);
+    }
+    ~OwnerOnlyDescriptor() {
+        if (sd) LocalFree(sd);
+    }
+};
+
+const OwnerOnlyDescriptor& ownerOnly() {
+    static const OwnerOnlyDescriptor d;   // thread-safe initialisation
+    return d;
+}
+
+}  // namespace
+
 int osMakeScratch(const std::string& utf8Dir) {
     std::wstring dir;
     if (utf8Dir.empty()) {
@@ -554,14 +595,24 @@ int osMakeScratch(const std::string& utf8Dir) {
     }
     dir = extendedPath(std::move(dir));
     if (dir.back() != L'\\') dir.push_back(L'\\');
+    SECURITY_ATTRIBUTES sa;
+    std::memset(&sa, 0, sizeof sa);
+    sa.nLength = sizeof sa;
+    sa.bInheritHandle = FALSE;
+    sa.lpSecurityDescriptor = ownerOnly().sd;
     static std::atomic<unsigned> counter{0};
     for (int attempt = 0; attempt < 32; ++attempt) {
         wchar_t name[64];
         std::swprintf(name, 64, L"cryfs_write_%08lx%08x%04x", (unsigned long)GetCurrentProcessId(),
                       (unsigned)GetTickCount64(), (counter.fetch_add(1) + attempt) & 0xFFFF);
         const std::wstring path = dir + name;
-        HANDLE h = CreateFileW(path.c_str(), GENERIC_READ | GENERIC_WRITE, kShare, nullptr, CREATE_NEW,
-                               FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+        // Share mode 0: no other process (the indexer, a scanner's user-mode helper, another app of this user) can
+        // open the file while we hold it. TEMPORARY + DELETE_ON_CLOSE keep it out of lazy writes and remove it on
+        // close; NOT_CONTENT_INDEXED keeps the search indexer away from it.
+        HANDLE h = CreateFileW(path.c_str(), GENERIC_READ | GENERIC_WRITE, 0, sa.lpSecurityDescriptor ? &sa : nullptr,
+                               CREATE_NEW,
+                               FILE_ATTRIBUTE_TEMPORARY | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED | FILE_FLAG_DELETE_ON_CLOSE,
+                               nullptr);
         if (h == INVALID_HANDLE_VALUE) {
             if (GetLastError() == ERROR_FILE_EXISTS || GetLastError() == ERROR_ALREADY_EXISTS) continue;
             return -1;

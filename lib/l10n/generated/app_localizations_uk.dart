@@ -808,6 +808,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get customDurationDialogTitle => 'Власна тривалість';
 
   @override
+  String get sessionOnlyVaultsTitle => 'Не зберігати список сховищ';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'Зберігати додані або відкриті сховища лише до закриття застосунку; на диск не записується нічого, що могло б їх ідентифікувати';
+
+  @override
   String get blockScreenshotsTitle => 'Блокувати знімки екрана';
 
   @override
@@ -3694,6 +3701,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'Конфіденційність і безпека';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'Без доступу до мережі, дешифрування відбувається в пам\'яті';
 
@@ -3822,6 +3837,29 @@ class AppLocalizationsUk extends AppLocalizations {
       'VaultExplorer не запитує дозвіл android.permission.INTERNET, тому не може користуватися жодною мережею.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'У VaultExplorer немає аналітики чи телеметрії. Відтворення медіа надходить до вбудованого програвача через суто локальне з\'єднання на цьому комп\'ютері, захищене випадковим токеном.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'Розшифрування та повторне шифрування відбуваються в пам\'яті. Лише кілька дій залишають читабельні дані на цьому комп\'ютері: експорт, відкриття файлу в іншому застосунку та попередній перегляд файлу з архіву. Для попереднього перегляду архівів використовується приватна папка, яку може відкрити лише ваш обліковий запис; вона очищається, коли ви блокуєте сховище або закриваєте застосунок. Великі зміни у сховищах CryFS утримуються в пам\'яті або в зашифрованому тимчасовому файлі.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => 'Список збережених сховищ';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'Назви, шляхи та способи розблокування сховищ, які ви вирішили запам\'ятати, зберігаються в зашифрованому файлі в локальній папці даних застосунків вашого облікового запису, а не в Документах чи будь-якій синхронізованій папці. Увімкніть «Не зберігати список сховищ» у Налаштуваннях, щоб тримати їх лише в пам\'яті. Старіші версії зберігали цей список незашифрованим у Документах; якщо ця папка синхронізується з хмарою, видаліть звідти старий файл containers_v2.json.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'Що система все ж може зберігати';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'Усе, що ви експортуєте, відкриваєте в іншому застосунку, монтуєте або копіюєте назовні, виходить з-під захисту VaultExplorer: застосунок-отримувач може зберегти копію, а ваша операційна система може зберігати списки недавніх файлів, дампи збоїв або пам\'яті та сліди встановлення. Користуйтеся цими діями лише тоді, коли це справді потрібно.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'Дешифрування в пам\'яті';
 
   @override
@@ -3834,6 +3872,14 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'Жодні звіти про збої, відстеження використання чи сторонні SDK не збирають дані про вас або ваш пристрій.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'Секрети залишаються в системному сховищі облікових даних';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'Запам\'ятані паролі й ключі зберігаються за допомогою засобів захисту облікових даних вашої операційної системи (Windows DPAPI або зв\'язки ключів Linux), а не у власних файлах VaultExplorer.';
 
   @override
   String get privacyPointKeystoreTitle => 'Секрети захищені в Android Keystore';

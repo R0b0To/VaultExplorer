@@ -1,5 +1,7 @@
 #include "fv_storage.h"
 
+#include "fv_os.h"
+
 #include <cerrno>
 #include <cstring>
 #include <fcntl.h>
@@ -286,6 +288,22 @@ bool PosixStorage::spaceInfo(int64_t& total, int64_t& free) {
     total = (int64_t)sv.f_blocks * (int64_t)sv.f_frsize;
     free = (int64_t)sv.f_bavail * (int64_t)sv.f_frsize;
     return true;
+}
+
+}  // namespace fv
+
+namespace fv {
+
+int osMakeScratch(const std::string& utf8Dir) {
+    std::string tmpl = (utf8Dir.empty() ? std::string("/tmp") : utf8Dir) + "/cryfs_write_XXXXXX";
+    std::vector<char> buf(tmpl.begin(), tmpl.end());
+    buf.push_back(0);
+    const int fd = ::mkstemp(buf.data());   // 0600
+    if (fd < 0) return -1;
+    ::unlink(buf.data());                   // nothing keeps a name on disk
+    const int fl = ::fcntl(fd, F_GETFD);
+    if (fl >= 0) ::fcntl(fd, F_SETFD, fl | FD_CLOEXEC);
+    return fd;
 }
 
 }  // namespace fv

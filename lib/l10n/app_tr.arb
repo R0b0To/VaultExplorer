@@ -3703,5 +3703,15 @@
   "quickCaptureDefaultTargetHint": "Yalnızca bir yakalama için farklı bir yer seçmek üzere ✓ düğmesine basılı tutun.",
   "quickCaptureStashToggleTitle": "Her çekimden hemen sonra uygulama depolamasına kaydet",
   "quickCaptureStashToggleSubtitle": "Önizleme ve soru yok: her fotoğraf ya da bitmiş video anında şifrelenip uygulama depolamasına kaydedilir, böylece çekmeye devam edebilirsiniz. Çekimden hemen sonra geri alabilir veya sonra Bekleyen yakalamalar içinden silebilirsiniz. Uygulama depolamasının açık olması gerekir.",
-  "quickCaptureStashSavedToast": "Uygulama depolamasına kaydedildi"
+  "quickCaptureStashSavedToast": "Uygulama depolamasına kaydedildi",
+  "privacyPointNoNetworkBodyDesktop": "VaultExplorer'da analiz veya telemetri yoktur. Medya oynatma, yerleşik oynatıcıya bu bilgisayarda yalnızca yerel çalışan ve rastgele bir belirteçle korunan bir bağlantı üzerinden ulaşır.",
+  "privacyPointNoDiskLeaksBodyDesktop": "Şifre çözme ve yeniden şifreleme bellekte gerçekleşir. Birkaç işlem bu bilgisayara okunabilir veri bırakır: dışa aktarma, bir dosyayı başka bir uygulamada açma ve bir arşiv içindeki dosyayı önizleme. Arşiv önizlemeleri yalnızca hesabınızın açabileceği özel bir klasör kullanır; kasayı kilitlediğinizde veya uygulamayı kapattığınızda boşaltılır. CryFS kasalarındaki büyük düzenlemeler bellekte veya şifreli bir geçici dosyada tutulur.",
+  "privacyPointSavedVaultsTitleDesktop": "Kayıtlı kasa listesi",
+  "privacyPointSavedVaultsBodyDesktop": "Hatırlamayı seçtiğiniz kasaların adları, yolları ve kilit açma yöntemleri Belgeler veya eşitlenen herhangi bir klasörde değil, hesabınızın yerel uygulama verileri klasöründeki şifreli bir dosyada saklanır. Bunları yalnızca bellekte tutmak için Ayarlar'da \"Kasa listesini kaydetme\" seçeneğini açın. Eski sürümler bu listeyi Belgeler içinde şifresiz saklıyordu; o klasör bulutla eşitleniyorsa oradaki eski containers_v2.json dosyasını silin.",
+  "privacyPointOsLimitsTitleDesktop": "Sistemin yine de saklayabilecekleri",
+  "privacyPointOsLimitsBodyDesktop": "Dışa aktardığınız, başka bir uygulamada açtığınız, bağladığınız veya dışarı kopyaladığınız her şey VaultExplorer korumasının dışına çıkar: alıcı uygulama bir kopyasını saklayabilir ve işletim sisteminiz son kullanılan dosyalar listelerini, çökme veya bellek dökümlerini ve kurulum izlerini tutabilir. Bu işlemleri yalnızca ihtiyacınız olanlar için kullanın.",
+  "privacyPointKeystoreTitleDesktop": "Gizli veriler sistem kimlik bilgisi deposunda kalır",
+  "privacyPointKeystoreBodyDesktop": "Hatırlanan parolalar ve anahtarlar, VaultExplorer'ın kendi dosyalarında değil, işletim sisteminizin kimlik bilgisi korumasıyla (Windows DPAPI veya Linux anahtarlığı) saklanır.",
+  "sessionOnlyVaultsTitle": "Kasa listesini kaydetme",
+  "sessionOnlyVaultsSubtitle": "Eklediğiniz veya açtığınız kasaları yalnızca uygulamayı kapatana kadar tutar; onları tanımlayan hiçbir şey diske yazılmaz"
 }

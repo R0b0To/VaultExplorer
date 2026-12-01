@@ -790,6 +790,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get customDurationDialogTitle => 'Özel süre';
 
   @override
+  String get sessionOnlyVaultsTitle => 'Kasa listesini kaydetme';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'Eklediğiniz veya açtığınız kasaları yalnızca uygulamayı kapatana kadar tutar; onları tanımlayan hiçbir şey diske yazılmaz';
+
+  @override
   String get blockScreenshotsTitle => 'Ekran görüntülerini engelle';
 
   @override
@@ -3638,6 +3645,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'Gizlilik ve güvenlik';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'Ağ erişimi yok, şifre çözme bellekte gerçekleşir';
 
@@ -3765,6 +3780,29 @@ class AppLocalizationsTr extends AppLocalizations {
       'VaultExplorer android.permission.INTERNET iznini istemez, bu yüzden hiçbir ağı kullanamaz.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer\'da analiz veya telemetri yoktur. Medya oynatma, yerleşik oynatıcıya bu bilgisayarda yalnızca yerel çalışan ve rastgele bir belirteçle korunan bir bağlantı üzerinden ulaşır.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'Şifre çözme ve yeniden şifreleme bellekte gerçekleşir. Birkaç işlem bu bilgisayara okunabilir veri bırakır: dışa aktarma, bir dosyayı başka bir uygulamada açma ve bir arşiv içindeki dosyayı önizleme. Arşiv önizlemeleri yalnızca hesabınızın açabileceği özel bir klasör kullanır; kasayı kilitlediğinizde veya uygulamayı kapattığınızda boşaltılır. CryFS kasalarındaki büyük düzenlemeler bellekte veya şifreli bir geçici dosyada tutulur.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => 'Kayıtlı kasa listesi';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'Hatırlamayı seçtiğiniz kasaların adları, yolları ve kilit açma yöntemleri Belgeler veya eşitlenen herhangi bir klasörde değil, hesabınızın yerel uygulama verileri klasöründeki şifreli bir dosyada saklanır. Bunları yalnızca bellekte tutmak için Ayarlar\'da \"Kasa listesini kaydetme\" seçeneğini açın. Eski sürümler bu listeyi Belgeler içinde şifresiz saklıyordu; o klasör bulutla eşitleniyorsa oradaki eski containers_v2.json dosyasını silin.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'Sistemin yine de saklayabilecekleri';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'Dışa aktardığınız, başka bir uygulamada açtığınız, bağladığınız veya dışarı kopyaladığınız her şey VaultExplorer korumasının dışına çıkar: alıcı uygulama bir kopyasını saklayabilir ve işletim sisteminiz son kullanılan dosyalar listelerini, çökme veya bellek dökümlerini ve kurulum izlerini tutabilir. Bu işlemleri yalnızca ihtiyacınız olanlar için kullanın.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'Bellekte şifresi çözülür';
 
   @override
@@ -3777,6 +3815,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'Çökme raporlama, kullanım takibi veya üçüncü taraf SDK\'lar sizinle ya da cihazınızla ilgili veri toplamaz.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'Gizli veriler sistem kimlik bilgisi deposunda kalır';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'Hatırlanan parolalar ve anahtarlar, VaultExplorer\'ın kendi dosyalarında değil, işletim sisteminizin kimlik bilgisi korumasıyla (Windows DPAPI veya Linux anahtarlığı) saklanır.';
 
   @override
   String get privacyPointKeystoreTitle => 'Sırlar Android Keystore\'da kalır';

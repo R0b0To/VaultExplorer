@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
@@ -41,10 +43,12 @@ class CreateContainerState {
   final bool pickingHiddenKeyfiles;
   final bool loading;
   final String? error;
-  // Defaults to true (unlike UnlockState.remember, which defaults false):
-  // unlocking an arbitrary picked file is often a one-off, but creating a
-  // brand new container is almost always something you want to find again
-  // on the dashboard afterwards.
+  // Defaults to true on Android (unlike UnlockState.remember, which defaults
+  // false): unlocking an arbitrary picked file is often a one-off, but creating
+  // a brand new container is almost always something you want to find again on
+  // the dashboard afterwards. On desktop it starts off: remembering writes the
+  // vault's path, label and format to disk, so it is something the person
+  // chooses (see [CreateContainer.build]).
   final bool remember;
 
   /// Create the vault inside the app's private storage instead of at a location the user picks
@@ -152,7 +156,8 @@ class CreateContainerState {
 @riverpod
 class CreateContainer extends _$CreateContainer {
   @override
-  CreateContainerState build() => const CreateContainerState();
+  CreateContainerState build() =>
+      CreateContainerState(remember: !(Platform.isWindows || Platform.isLinux));
 
   void setCurrentStep(int step) => state = state._copy(currentStep: step);
 

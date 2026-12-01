@@ -56,6 +56,25 @@ Uint8List _record({
   return w.done();
 }
 
+/// An [ArchiveStaging] that makes plain temp directories and records what was handed out and given back.
+class _RecordingStaging implements ArchiveStaging {
+  final List<Directory> acquired = [];
+  final List<String> released = [];
+
+  @override
+  Future<Directory> acquire() async {
+    final d = await Directory.systemTemp.createTemp('ve_arch_staging_');
+    acquired.add(d);
+    return d;
+  }
+
+  @override
+  Future<void> release(Directory dir) async {
+    released.add(dir.path);
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  }
+}
+
 class _FakeEngine {
   final List<(String, List<Object?>)> calls = [];
   Future<Object?> Function(String op, List<Object?> args)? handler;
@@ -246,23 +265,58 @@ void main() {
         };
       }
 
-      test('streams into a private archive_browse_ file with a safe name, and discards it', () async {
+      test('streams into a private archive_browse_ file under an opaque name, and discards it', () async {
         stagingEngine();
         final res = await archive.stageBrowseEntry({
           'filePath': _container,
           'vaultPath': 'a.zip',
           'targetIndex': 2,
-          'entryName': 'dir\\sub/we:ird?name.txt',
+          'entryName': 'dir\\sub/we:ird?name.TXT',
         });
         expect(res['status'], 0);
         final path = res['path'] as String;
-        expect(p.basename(path), startsWith('archive_browse_'));
-        expect(p.basename(path), endsWith('_we_ird_name.txt')); // directory part dropped, bad characters replaced
+        // Only the (lower-cased) extension of the entry's name reaches the disk, never the name itself.
+        expect(RegExp(r'^archive_browse_\d+\.txt$').hasMatch(p.basename(path)), isTrue, reason: p.basename(path));
+        expect(path.contains('ird'), isFalse);
         expect(File(path).readAsBytesSync(), [9, 9, 9]);
         expect(engine.calls.single.$2.sublist(0, 5), [_vol, 'a.zip', 2, null, -1]);
 
         expect(await archive.discardBrowseFile(path), isTrue);
         expect(File(path).existsSync(), isFalse);
+      });
+
+      test('the staged name keeps an archive-format extension and drops anything odd', () async {
+        stagingEngine();
+        Future<String> nameFor(String entry) async =>
+            p.basename((await archive.stageBrowseEntry({'filePath': '/a.zip', 'targetIndex': 0, 'entryName': entry}))['path'] as String);
+        expect(await nameFor('backup/secret-plans.tar.gz'), matches(RegExp(r'^archive_browse_\d+\.tar\.gz$')));
+        expect(await nameFor('.hidden'), matches(RegExp(r'^archive_browse_\d+$')));
+        expect(await nameFor('noext'), matches(RegExp(r'^archive_browse_\d+$')));
+        expect(await nameFor('trailing.'), matches(RegExp(r'^archive_browse_\d+$')));
+        expect(await nameFor('weird.ext with space'), matches(RegExp(r'^archive_browse_\d+$')));
+        expect(await nameFor('x.thisextensionistoolong'), matches(RegExp(r'^archive_browse_\d+$')));
+      });
+
+      test('the staging directory comes from the staging area and is released with it', () async {
+        final staging = _RecordingStaging();
+        final a = DesktopArchive(
+          call: engine.call,
+          volFor: (uri) => _vol,
+          volOrNull: (uri) => _vol,
+          isFolderVault: (vol) => false,
+          registerOp: registered.add,
+          unregisterOp: unregistered.add,
+          withActivity: (body) => body(),
+          staging: staging,
+        );
+        stagingEngine();
+        final path = (await a.stageBrowseEntry({'filePath': _container, 'targetIndex': 0, 'entryName': 'x.bin'}))['path'] as String;
+        expect(p.dirname(path), staging.acquired.single.path);
+        await a.stageBrowseEntry({'filePath': _container, 'targetIndex': 1, 'entryName': 'y.bin'});
+        expect(staging.acquired, hasLength(1)); // one directory for the whole run
+        await a.cleanupAll();
+        expect(staging.released, [staging.acquired.single.path]);
+        expect(staging.acquired.single.existsSync(), isFalse);
       });
 
       test('a failed extraction returns the status and leaves no file', () async {
@@ -433,7 +487,7 @@ void main() {
           };
           await archive.createArchive({'format': format, 'srcPaths': ['/a.txt'], 'destFilePath': '/o.bin'});
           expect(seen, isNotNull);
-          expect(p.basename(seen!), startsWith('vaultexplorer-archive-'));
+          expect(p.basename(seen!), startsWith('vaultexplorer-xfer-')); // a directory from the staging area
           expect(existedDuringCall, isTrue);
           expect(Directory(seen!).existsSync(), isFalse);
         }

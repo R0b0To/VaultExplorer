@@ -3709,5 +3709,15 @@
   "quickCaptureDefaultTargetHint": "Tieni premuto il pulsante ✓ per scegliere un altro posto solo per una cattura.",
   "quickCaptureStashToggleTitle": "Salva nell'archivio dell'app subito dopo ogni scatto",
   "quickCaptureStashToggleSubtitle": "Senza anteprima e senza domande: ogni foto o video concluso viene subito cifrato e salvato nell'archivio dell'app, così puoi continuare a scattare. Annulla subito dopo lo scatto, oppure eliminalo più tardi da Catture in attesa. Richiede l'archivio dell'app.",
-  "quickCaptureStashSavedToast": "Salvato nell'archivio dell'app"
+  "quickCaptureStashSavedToast": "Salvato nell'archivio dell'app",
+  "privacyPointNoNetworkBodyDesktop": "VaultExplorer non ha analisi né telemetria. La riproduzione multimediale raggiunge il lettore integrato tramite una connessione esclusivamente locale su questo computer, protetta da un token casuale.",
+  "privacyPointNoDiskLeaksBodyDesktop": "Decifratura e ricifratura avvengono in memoria. Alcune azioni scrivono dati leggibili su questo computer: l'esportazione, l'apertura di un file in un'altra app e l'anteprima di un file dall'interno di un archivio. Le anteprime degli archivi usano una cartella privata che solo il tuo account può aprire; viene svuotata quando blocchi il vault o chiudi l'app. Le modifiche di grandi dimensioni ai vault CryFS vengono tenute in memoria o in un file temporaneo cifrato.",
+  "privacyPointSavedVaultsTitleDesktop": "Elenco dei vault salvati",
+  "privacyPointSavedVaultsBodyDesktop": "I nomi, i percorsi e i metodi di sblocco dei vault che scegli di ricordare sono conservati in un file cifrato nella cartella locale dei dati delle applicazioni del tuo account, non in Documenti né in alcuna cartella sincronizzata. Attiva «Non salvare l'elenco dei vault» nelle Impostazioni per mantenerli solo in memoria. Le versioni precedenti salvavano questo elenco in chiaro in Documenti; se quella cartella è sincronizzata nel cloud, elimina lì il vecchio file containers_v2.json.",
+  "privacyPointOsLimitsTitleDesktop": "Cosa può comunque conservare il sistema",
+  "privacyPointOsLimitsBodyDesktop": "Tutto ciò che esporti, apri in un'altra app, monti o copi all'esterno esce dalla protezione di VaultExplorer: l'app destinataria può conservarne una copia e il sistema operativo può mantenere elenchi di file recenti, dump di arresto o di memoria e tracce di installazione. Usa queste azioni solo per ciò che ti serve.",
+  "privacyPointKeystoreTitleDesktop": "I segreti restano nell'archivio credenziali del sistema",
+  "privacyPointKeystoreBodyDesktop": "Le password e le chiavi memorizzate vengono salvate con la protezione delle credenziali del sistema operativo (Windows DPAPI o il portachiavi Linux), non nei file di VaultExplorer.",
+  "sessionOnlyVaultsTitle": "Non salvare l'elenco dei vault",
+  "sessionOnlyVaultsSubtitle": "Mantiene i vault aggiunti o aperti solo finché non chiudi l'app; nulla che li identifichi viene scritto su disco"
 }

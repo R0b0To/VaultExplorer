@@ -14,6 +14,7 @@ import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/thumbnail_settings.dart';
 import 'package:vaultexplorer/data/models/vault_delete_after_import_mode.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
+import 'package:vaultexplorer/data/services/private_record_file.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'container_repository.g.dart';
@@ -109,7 +110,14 @@ enum ContainerUnlockMethod {
 @Riverpod(keepAlive: true)
 ContainerRepository containerRepository(
   Ref ref,
-) => ContainerRepository.withCryptoApi(ref.watch(vaultCryptoApiProvider))
+) => ContainerRepository.withCryptoApi(
+  ref.watch(vaultCryptoApiProvider),
+  null,
+  // The desktop vault list is kept in a private, encrypted, non-roaming file instead of the Documents folder
+  // (which cloud-sync clients such as OneDrive Known Folder Move copy elsewhere). Android keeps its app-private
+  // file.
+  (Platform.isWindows || Platform.isLinux) ? PrivateRecordFile('containers_v2') : null,
+)
   // Read lazily: only needed when a vault is removed, and it keeps this provider
   // independent of the lifecycle API's own dependencies.
   ..clearVaultOpenPreferences = (uri) =>
@@ -147,11 +155,19 @@ class ContainerRepository {
     this._clearDerivedKey,
     this._deleteBiometricKey, [
     AppSecureStorage? secure,
-  ]) : _secure = secure ?? AppSecureStorage.instance;
+    PrivateRecordFile? records,
+  ]) : _secure = secure ?? AppSecureStorage.instance,
+       _records = records;
   ContainerRepository.withCryptoApi(
     VaultCryptoApi cryptoApi, [
     AppSecureStorage? secure,
-  ]) : this._(cryptoApi.clearDerivedKey, cryptoApi.deleteBiometricKey, secure);
+    PrivateRecordFile? records,
+  ]) : this._(
+         cryptoApi.clearDerivedKey,
+         cryptoApi.deleteBiometricKey,
+         secure,
+         records,
+       );
 
   final Future<bool> Function(String filePath, {bool removeExpiry})
   _clearDerivedKey;
@@ -161,11 +177,36 @@ class ContainerRepository {
   /// key-file backup switch) once a vault is removed. Best effort; unset in tests and non-Android contexts.
   Future<void> Function(String uri)? clearVaultOpenPreferences;
   final AppSecureStorage _secure;
+
+  /// Where the record list is kept on desktop (private, encrypted, non-roaming). Null: the plain
+  /// `containers_v2.json` in the app documents folder (Android, where that folder is app-private).
+  final PrivateRecordFile? _records;
   Map<String, ContainerRecord>? _cache;
+
+  /// Set when the saved list exists but could not be opened (the OS key store did not answer). The in-memory list
+  /// is then empty and must not be saved over the real one; the next load tries again.
+  bool _storeLocked = false;
 
   static Future<File> get _dataFile async {
     final dir = await getApplicationDocumentsDirectory();
     return File('${dir.path}/containers_v2.json');
+  }
+
+  Future<String?> _readStoredText() async {
+    final records = _records;
+    if (records != null) return records.read();
+    final file = await _dataFile;
+    if (!await file.exists()) return null;
+    return file.readAsString();
+  }
+
+  Future<void> _writeStoredText(String text) async {
+    final records = _records;
+    if (records != null) {
+      await records.write(text);
+      return;
+    }
+    await (await _dataFile).writeAsString(text);
   }
 
   Future<Map<String, ContainerRecord>> loadAll() async {
@@ -941,7 +982,7 @@ class ContainerRepository {
   Future<void> _ensureLoaded() async {
     final inFlight = _hydrateInFlight;
     if (inFlight != null) return inFlight;
-    if (_cache == null) {
+    if (_cache == null || _storeLocked) {
       await (_hydrateInFlight = _hydrate().whenComplete(() {
         _hydrateInFlight = null;
       }));
@@ -950,10 +991,20 @@ class ContainerRepository {
 
   Future<void> _hydrate() async {
     _cache = {};
+    _storeLocked = false;
     try {
-      final file = await _dataFile;
-      if (!await file.exists()) return;
-      final list = jsonDecode(await file.readAsString()) as List<dynamic>;
+      final String? stored;
+      try {
+        stored = await _readStoredText();
+      } on PrivateRecordUnavailable catch (e) {
+        // The saved list is there but its key could not be fetched (a locked or slow key store). Do not carry on
+        // with an empty list that the next save would write over it: refuse saves and retry on the next load.
+        _storeLocked = true;
+        VeLog.w(_kLogTag, '_hydrate: saved vault list is not readable right now', e);
+        return;
+      }
+      if (stored == null) return;
+      final list = jsonDecode(stored) as List<dynamic>;
 
       // Fetch all secure encrypted preferences. Isolated so that transient Keystore
       // delays or errors on cold start do not wipe out valid container records from disk.
@@ -1075,11 +1126,19 @@ class ContainerRepository {
   }
 
   Future<void> _persist() async {
+    // Session-only mode: nothing that identifies a vault reaches the disk; the list lives in memory until exit.
+    if (_records != null && SessionOnlyMode.enabled) return;
+    if (_storeLocked) {
+      VeLog.w(_kLogTag, '_persist: skipped, the saved vault list could not be opened');
+      return;
+    }
     try {
-      final file = await _dataFile;
       // .toJson() inherently excludes the secure paths so they are never written to the clear-text file.
       final list = _cache!.values.map((r) => r.toJson()).toList();
-      await file.writeAsString(jsonEncode(list));
+      await _writeStoredText(jsonEncode(list));
+    } on PrivateRecordUnavailable catch (e) {
+      _storeLocked = true;
+      VeLog.w(_kLogTag, '_persist: saved vault list is not writable right now', e);
     } catch (e) {
       _logSwallowed('_persist', e);
     }

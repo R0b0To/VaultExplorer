@@ -24,6 +24,7 @@ import 'package:vaultexplorer/core/utils/frame_jank_monitor.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
+import 'package:vaultexplorer/data/services/private_record_file.dart';
 
 void configurePlatformIntegrations(ProviderContainer container) {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -78,6 +79,7 @@ Future<void> runDeferredStartupWork(ProviderContainer container) async {
     appThemeModeNotifier.value = settings.themeMode;
     appUseDynamicColorNotifier.value = settings.useDynamicColor;
     appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
+    SessionOnlyMode.enabled = settings.sessionOnlyVaults;
     if (settings.languageCode != null) {
       appLocaleNotifier.value = Locale(settings.languageCode!);
     }

@@ -795,6 +795,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get customDurationDialogTitle => 'Durata personalizzata';
 
   @override
+  String get sessionOnlyVaultsTitle => 'Non salvare l\'elenco dei vault';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'Mantiene i vault aggiunti o aperti solo finché non chiudi l\'app; nulla che li identifichi viene scritto su disco';
+
+  @override
   String get blockScreenshotsTitle => 'Blocca screenshot';
 
   @override
@@ -3663,6 +3670,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'Privacy e sicurezza';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'Nessun accesso alla rete, la decifratura avviene in memoria';
 
@@ -3792,6 +3807,29 @@ class AppLocalizationsIt extends AppLocalizations {
       'VaultExplorer non richiede il permesso android.permission.INTERNET, quindi non può usare alcuna rete.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer non ha analisi né telemetria. La riproduzione multimediale raggiunge il lettore integrato tramite una connessione esclusivamente locale su questo computer, protetta da un token casuale.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'Decifratura e ricifratura avvengono in memoria. Alcune azioni scrivono dati leggibili su questo computer: l\'esportazione, l\'apertura di un file in un\'altra app e l\'anteprima di un file dall\'interno di un archivio. Le anteprime degli archivi usano una cartella privata che solo il tuo account può aprire; viene svuotata quando blocchi il vault o chiudi l\'app. Le modifiche di grandi dimensioni ai vault CryFS vengono tenute in memoria o in un file temporaneo cifrato.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => 'Elenco dei vault salvati';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'I nomi, i percorsi e i metodi di sblocco dei vault che scegli di ricordare sono conservati in un file cifrato nella cartella locale dei dati delle applicazioni del tuo account, non in Documenti né in alcuna cartella sincronizzata. Attiva «Non salvare l\'elenco dei vault» nelle Impostazioni per mantenerli solo in memoria. Le versioni precedenti salvavano questo elenco in chiaro in Documenti; se quella cartella è sincronizzata nel cloud, elimina lì il vecchio file containers_v2.json.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'Cosa può comunque conservare il sistema';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'Tutto ciò che esporti, apri in un\'altra app, monti o copi all\'esterno esce dalla protezione di VaultExplorer: l\'app destinataria può conservarne una copia e il sistema operativo può mantenere elenchi di file recenti, dump di arresto o di memoria e tracce di installazione. Usa queste azioni solo per ciò che ti serve.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'Decifrato in memoria';
 
   @override
@@ -3804,6 +3842,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'Nessun report di arresti anomali, tracciamento dell\'uso o SDK di terze parti raccoglie dati su di te o sul tuo dispositivo.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'I segreti restano nell\'archivio credenziali del sistema';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'Le password e le chiavi memorizzate vengono salvate con la protezione delle credenziali del sistema operativo (Windows DPAPI o il portachiavi Linux), non nei file di VaultExplorer.';
 
   @override
   String get privacyPointKeystoreTitle =>

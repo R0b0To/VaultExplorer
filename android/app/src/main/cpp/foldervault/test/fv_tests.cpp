@@ -28,6 +28,7 @@
 #include "../fv_formats.h"
 #include "../fv_gocryptfs.h"
 #include "../fv_json.h"
+#include "../fv_scratch.h"
 #include "../fv_vault.h"
 
 using namespace fv;
@@ -1539,6 +1540,190 @@ static void testCryfs(const char* cipher, int bsz) {
     const uint8_t np[] = "other";
     CHECK(changeCryfsPassword(*st, pw, 6, np, 5).status == OpenStatus::Ok);
     CHECK(openCryfs(st, pw, 6, false, env).status == OpenStatus::WrongPassword);
+}
+
+// ---- CryFS incremental-write scratch: memory first, sealed records on disk, never plaintext ---------------------
+
+// The scratch file is unlinked on POSIX, so the only way to look at it is through the open descriptor.
+static std::vector<std::string> openScratchFds(const std::string& dir) {
+    std::vector<std::string> out;
+    std::error_code ec;
+    for (auto& e : std::filesystem::directory_iterator("/proc/self/fd", ec)) {
+        std::error_code ec2;
+        auto tgt = std::filesystem::read_symlink(e.path(), ec2);
+        if (ec2) continue;
+        const std::string t = tgt.string();
+        if (t.rfind(dir, 0) == 0 && t.find("cryfs_write_") != std::string::npos) out.push_back(e.path().string());
+    }
+    return out;
+}
+static Bytes slurpBytes(const std::string& p) {
+    std::ifstream f(p, std::ios::binary);
+    return Bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+}
+static bool contains(const Bytes& hay, const Bytes& needle) {
+    return std::search(hay.begin(), hay.end(), needle.begin(), needle.end()) != hay.end();
+}
+
+static void testCryfsScratch() {
+    std::printf("cryfs scratch\n");
+    const size_t M = 1u << 20;
+
+    // small data stays in memory: no host file at all
+    {
+        TmpDir t;
+        Scratch sc(t.path);
+        CHECK(sc.writeAt(nullptr, 0, 0));
+        CHECK_EQ(sc.size(), 0);
+        Bytes d = rnd(100000, 31);
+        CHECK(sc.writeAt(d.data(), d.size(), 0));
+        CHECK(!sc.spilled());
+        CHECK(openScratchFds(t.path).empty());
+        CHECK_EQ(sc.size(), (int64_t)d.size());
+        Bytes back(d.size());
+        CHECK_EQ(sc.readAt(back.data(), back.size(), 0), (int64_t)d.size());
+        CHECK(back == d);
+        CHECK_EQ(sc.readAt(back.data(), 10, (int64_t)d.size()), 0);   // at / past the end
+        CHECK(!sc.writeAt(d.data(), 10, -1));
+    }
+
+    // spills past the limit; the host file holds only sealed records and the marker never appears in it
+    {
+        TmpDir t;
+        Scratch sc(t.path);
+        Bytes marker(48);
+        for (size_t i = 0; i < marker.size(); i++) marker[i] = (uint8_t)(0xA0 + i % 7);
+        Bytes data;
+        while (data.size() < 10 * M) data.insert(data.end(), marker.begin(), marker.end());
+        size_t off = 0;
+        while (off < data.size()) {
+            size_t n = std::min<size_t>(100003, data.size() - off);
+            CHECK(sc.writeAt(data.data() + off, n, (int64_t)off));
+            off += n;
+        }
+        CHECK(sc.spilled());
+        CHECK_EQ(sc.size(), (int64_t)data.size());
+        auto fds = openScratchFds(t.path);
+        CHECK_EQ(fds.size(), 1u);
+        if (fds.size() == 1) {
+            Bytes raw = slurpBytes(fds[0]);
+            CHECK(raw.size() >= data.size());
+            CHECK(raw.size() % Scratch::kRecord == 0);
+            CHECK(contains(data, marker));          // the search itself works: it finds the marker in the plaintext
+            CHECK(!contains(raw, marker));
+        }
+        Bytes back(data.size());
+        CHECK_EQ(sc.readAt(back.data(), back.size(), 0), (int64_t)data.size());
+        CHECK(back == data);
+    }
+
+    // random reads / writes (gaps, overlaps, writes that straddle the spill point) against a plain model
+    {
+        TmpDir t;
+        Scratch sc(t.path);
+        Bytes model;
+        std::mt19937 g(77);
+        for (int i = 0; i < 400; i++) {
+            const size_t len = (g() % 4 == 0) ? (g() % 300000) : (g() % 9000);
+            const size_t off = (i % 50 == 49) ? (size_t)(g() % (14 * M)) : (g() % (7 * M));
+            Bytes d = rnd(len, (uint32_t)(1000 + i));
+            CHECK(sc.writeAt(d.data(), d.size(), (int64_t)off));
+            if (len > 0) {
+                if (model.size() < off + len) model.resize(off + len, 0);
+                std::memcpy(model.data() + off, d.data(), len);
+            }
+            if (i % 9 == 0 && !model.empty()) {
+                const size_t ro = g() % model.size(), rl = 1 + g() % 200000;
+                Bytes got(rl);
+                const int64_t r = sc.readAt(got.data(), rl, (int64_t)ro);
+                const size_t want = std::min(rl, model.size() - ro);
+                CHECK_EQ(r, (int64_t)want);
+                CHECK(r == (int64_t)want && std::memcmp(got.data(), model.data() + ro, want) == 0);
+            }
+        }
+        CHECK(sc.spilled());
+        CHECK_EQ(sc.size(), (int64_t)model.size());
+        Bytes all(model.size());
+        CHECK_EQ(sc.readAt(all.data(), all.size(), 0), (int64_t)model.size());
+        CHECK(all == model);
+    }
+
+    // a record that was altered, swapped or rolled back on disk is refused, never returned as data
+    {
+        TmpDir t;
+        Scratch sc(t.path);
+        Bytes d = rnd(12 * M, 41);
+        CHECK(sc.writeAt(d.data(), d.size(), 0));
+        CHECK(sc.spilled());
+        auto fds = openScratchFds(t.path);
+        CHECK_EQ(fds.size(), 1u);
+        if (fds.size() == 1) {
+            Bytes probe(16);
+            CHECK_EQ(sc.readAt(probe.data(), probe.size(), 11 * (int64_t)M), 16);   // moves the one-chunk cache away
+            std::fstream f(fds[0], std::ios::in | std::ios::out | std::ios::binary);
+            Bytes raw = slurpBytes(fds[0]);
+            CHECK(raw.size() > 3 * Scratch::kRecord);
+            // swap records 0 and 2: each is a valid sealed record, but not for that position
+            Bytes r0(raw.begin(), raw.begin() + Scratch::kRecord);
+            Bytes r2(raw.begin() + 2 * Scratch::kRecord, raw.begin() + 3 * Scratch::kRecord);
+            f.seekp(0); f.write((const char*)r2.data(), (std::streamsize)r2.size());
+            f.seekp((std::streamoff)(2 * Scratch::kRecord)); f.write((const char*)r0.data(), (std::streamsize)r0.size());
+            f.flush();
+            CHECK(sc.readAt(probe.data(), probe.size(), 0) < 0);
+            CHECK(sc.readAt(probe.data(), probe.size(), 2 * (int64_t)Scratch::kChunk) < 0);
+            // a flipped bit
+            f.seekg(5 * (std::streamoff)Scratch::kRecord + 100); char c; f.get(c); c ^= 1;
+            f.seekp(5 * (std::streamoff)Scratch::kRecord + 100); f.put(c); f.flush();
+            CHECK(sc.readAt(probe.data(), probe.size(), 5 * (int64_t)Scratch::kChunk) < 0);
+            // untouched records still read fine
+            CHECK_EQ(sc.readAt(probe.data(), probe.size(), 7 * (int64_t)Scratch::kChunk), 16);
+            CHECK(std::memcmp(probe.data(), d.data() + 7 * Scratch::kChunk, 16) == 0);
+        }
+    }
+
+    // through a real vault: a >8 MiB incremental write and an in-place edit of an existing big file
+    {
+        TmpDir t; std::string root = t.sub("v"); HostEnv env; env.cryfsLocalStateDir = t.sub("state"); env.tempDir = t.path;
+        auto st = std::make_shared<PosixStorage>(root);
+        CryfsCreateOptions o; o.cipher = "xchacha20-poly1305"; o.blocksizeBytes = 32768;
+        o.scryptLogN = 10; o.scryptR = 8; o.scryptP = 1;
+        const uint8_t pw[] = "secret";
+        CHECK(createCryfs(*st, pw, 6, o, env).status == OpenStatus::Ok);
+        auto r = openCryfs(st, pw, 6, false, env);
+        CHECK(r.status == OpenStatus::Ok);
+        if (!r.vault) return;
+        Vault& v = *r.vault;
+        Bytes marker(40);
+        for (size_t i = 0; i < marker.size(); i++) marker[i] = (uint8_t)(0xC1 + i % 5);
+        Bytes big;
+        while (big.size() < 9 * M + 12345) big.insert(big.end(), marker.begin(), marker.end());
+        size_t off = 0;
+        while (off < big.size()) {
+            size_t n = std::min<size_t>(262144, big.size() - off);
+            CHECK(v.writeFileChunk("big.bin", (int64_t)off, big.data() + off, n));
+            off += n;
+            if (off > 8 * M && off - n <= 8 * M) {   // just past the spill point, still uncommitted
+                auto fds = openScratchFds(t.path);
+                CHECK_EQ(fds.size(), 1u);
+                if (fds.size() == 1) CHECK(!contains(slurpBytes(fds[0]), marker));
+            }
+        }
+        // readable while still pending, and identical once committed
+        auto mid = v.readFileChunk("big.bin", 8 * (int64_t)M + 100, 5000);
+        CHECK(mid && mid->size() == 5000 && std::memcmp(mid->data(), big.data() + 8 * M + 100, 5000) == 0);
+        CHECK(v.finishWrite("big.bin"));
+        CHECK(openScratchFds(t.path).empty());
+        CHECK(get(v, "big.bin") == big);
+
+        // edit the middle of the committed file: its old content is copied into the scratch first
+        Bytes patch = rnd(70000, 51);
+        CHECK(v.writeFileChunk("big.bin", 4 * (int64_t)M + 777, patch.data(), patch.size()));
+        CHECK(v.finishWrite("big.bin"));
+        std::memcpy(big.data() + 4 * M + 777, patch.data(), patch.size());
+        CHECK(get(v, "big.bin") == big);
+        v.close();
+        CHECK(openScratchFds(t.path).empty());
+    }
 }
 
 static void testConcurrency(const char* fmt) {
@@ -3524,9 +3709,10 @@ int main(int argc, char** argv) {
         testGocryptfsUnusualNames();
     }
     if (want("cryptomator")) { testCryptomator(false); testCryptomator(true); testCryptomatorCompat(); testCryptomatorSymlinks(); testCryptomatorBackups(); testCryptomatorMigration(); }
-    if (want("cryfs")) { testCryfs("xchacha20-poly1305", 32768); testCryfs("aes-256-gcm", 4096); testCryfs("aes-256-cfb", 8192); testCryfsCompat(); testCryfsLegacyCiphers(); testCryfs("twofish-256-gcm", 4096); testCryfs("serpent-128-cfb", 8192); testCryfs("cast-256-gcm", 4096); testCryfs("mars-448-gcm", 4096); }
+    if (want("cryfs")) { testCryfs("xchacha20-poly1305", 32768); testCryfs("aes-256-gcm", 4096); testCryfs("aes-256-cfb", 8192); testCryfsCompat(); testCryfsLegacyCiphers(); testCryfs("twofish-256-gcm", 4096); testCryfs("serpent-128-cfb", 8192); testCryfs("cast-256-gcm", 4096); testCryfs("mars-448-gcm", 4096); testCryfsScratch(); }
     if (want("scrypt")) testScryptLowMem();
     if (only == "cryfs-vector") testCryfsCppVector();
+    if (only == "scratch") testCryfsScratch();
     if (want("check")) testCheckRepair();
     if (want("formats")) testFormatKnowledge();
     if (want("parity")) testRetiredKotlinCoverage();

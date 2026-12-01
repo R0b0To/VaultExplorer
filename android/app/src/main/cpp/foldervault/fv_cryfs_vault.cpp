@@ -11,6 +11,7 @@
 
 #include "fv_cryfs.h"
 #include "fv_os.h"
+#include "fv_scratch.h"
 #include "fv_util.h"
 
 namespace fv {
@@ -171,6 +172,17 @@ struct FdSource : ByteSource {
             if (r > 0) off += r;
             return r;
         }
+    }
+};
+
+// Reads a Scratch front to back for commitStream().
+struct ScratchSource : ByteSource {
+    Scratch& s; int64_t off = 0;
+    explicit ScratchSource(Scratch& sc) : s(sc) {}
+    int64_t read(uint8_t* buf, size_t n) override {
+        const int64_t r = s.readAt(buf, n, off);
+        if (r > 0) off += r;
+        return r;
     }
 };
 
@@ -459,7 +471,7 @@ public:
                 sc = it->second;
                 pending_.erase(it);
             }
-            FdSource src(sc->fd());
+            ScratchSource src(*sc);
             commitStream(n, src, nullptr);
             return true;
         } catch (const std::exception& e) {
@@ -576,55 +588,12 @@ public:
     }
 
 private:
-    // Scratch file for incremental writes: unlinked right after creation so the
-    // plaintext never has a name on disk.
-    class Scratch {
-    public:
-        explicit Scratch(FdFile f) : f_(std::move(f)) {}
-        bool writeAt(const uint8_t* d, size_t n, int64_t off) {
-            std::lock_guard<std::mutex> g(mu_);
-            size_t done = 0;
-            while (done < n) {
-                int64_t r = osPwrite(f_.fd(), d + done, n - done, off + (int64_t)done);
-                if (r < 0) { if (errno == EINTR) continue; return false; }
-                done += (size_t)r;
-            }
-            return true;
-        }
-        int64_t size() { std::lock_guard<std::mutex> g(mu_); return f_.size(); }
-        int fd() const { return f_.fd(); }
-        Bytes readAt(int64_t off, int len) {
-            std::lock_guard<std::mutex> g(mu_);
-            Bytes b((size_t)std::max(len, 0));
-            int64_t r = f_.readAt(b.data(), b.size(), off);
-            b.resize(r > 0 ? (size_t)r : 0);
-            return b;
-        }
-    private:
-        FdFile f_;
-        std::mutex mu_;
-    };
-
-    std::shared_ptr<Scratch> makeScratch() {
-#if defined(_WIN32)
-        int fd = osMakeScratch(tempDir_);   // delete-on-close temp file (the system temp dir when unset)
-        if (fd < 0) throw Error(Err::Io, "cannot create scratch file");
-        return std::make_shared<Scratch>(FdFile(fd));
-#else
-        std::string dir = tempDir_.empty() ? "/tmp" : tempDir_;
-        std::string tmpl = dir + "/cryfs_write_XXXXXX";
-        std::vector<char> buf(tmpl.begin(), tmpl.end());
-        buf.push_back(0);
-        int fd = ::mkstemp(buf.data());
-        if (fd < 0) throw Error(Err::Io, "cannot create scratch file");
-        ::unlink(buf.data());
-        return std::make_shared<Scratch>(FdFile(fd));
-#endif
-    }
+    // Incremental-write scratch: memory first, then a host file that only ever holds sealed records (fv_scratch.h).
+    std::shared_ptr<Scratch> makeScratch() { return std::make_shared<Scratch>(tempDir_); }
 
     static Bytes readScratch(Scratch& s, int64_t offset, int length) {
-        if (offset < 0 || offset >= s.size()) return Bytes();
-        return s.readAt(offset, (int)std::min<int64_t>(length, s.size() - offset));
+        if (offset < 0 || length < 0) return Bytes();
+        return s.readAt(offset, length);   // empty at / past the end; throws Error(Io) if a record fails to open
     }
 
     void dropPending(const std::string& n) {

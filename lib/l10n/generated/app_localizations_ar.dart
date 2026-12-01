@@ -826,6 +826,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get customDurationDialogTitle => 'مدة مخصصة';
 
   @override
+  String get sessionOnlyVaultsTitle => 'عدم حفظ قائمة الخزنات';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'الاحتفاظ بالخزنات التي تضيفها أو تفتحها حتى إغلاق التطبيق فقط؛ لا يُكتب أي شيء يعرّف بها على القرص';
+
+  @override
   String get blockScreenshotsTitle => 'حظر لقطات الشاشة';
 
   @override
@@ -3714,6 +3721,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'الخصوصية والأمان';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'لا وصول للشبكة، وفك التشفير يتم داخل الذاكرة';
 
@@ -3840,6 +3855,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يطلب VaultExplorer إذن android.permission.INTERNET، لذا لا يمكنه استخدام أي شبكة.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'لا يحتوي VaultExplorer على تحليلات أو قياس عن بُعد. يصل تشغيل الوسائط إلى المشغّل المدمج عبر اتصال محلي فقط على هذا الحاسوب محمي برمز عشوائي.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'يحدث فك التشفير وإعادة التشفير في الذاكرة. تضع إجراءات قليلة بيانات مقروءة على هذا الحاسوب: التصدير، وفتح ملف في تطبيق آخر، ومعاينة ملف من داخل أرشيف. تستخدم معاينات الأرشيف مجلدًا خاصًا لا يمكن فتحه إلا لحسابك؛ ويُفرَّغ عند قفل الخزنة أو إغلاق التطبيق. تُحفظ التعديلات الكبيرة على خزنات CryFS في الذاكرة أو في ملف مؤقت مشفّر.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => 'قائمة الخزنات المحفوظة';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'تُحفظ أسماء ومسارات وطرق فتح الخزنات التي تختار تذكّرها في ملف مشفّر داخل مجلد بيانات التطبيق المحلية الخاص بحسابك، وليس في المستندات أو أي مجلد متزامن. فعّل «عدم حفظ قائمة الخزنات» في الإعدادات لإبقائها في الذاكرة فقط. خزّنت الإصدارات الأقدم هذه القائمة دون تشفير في المستندات؛ وإذا كان ذلك المجلد متزامنًا مع السحابة، فاحذف ملف containers_v2.json القديم من هناك.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'ما الذي قد يظل النظام يحتفظ به';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'أي شيء تصدّره أو تفتحه في تطبيق آخر أو توصّله أو تنسخه إلى الخارج يخرج من حماية VaultExplorer: قد يحتفظ التطبيق المستقبِل بنسخة، وقد يحتفظ نظام التشغيل بقوائم الملفات الأخيرة وتفريغات الأعطال أو الذاكرة وآثار التثبيت. استخدم هذه الإجراءات لما تحتاج إليه فقط.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'فك التشفير داخل الذاكرة';
 
   @override
@@ -3852,6 +3890,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'لا يوجد أي تقرير أعطال أو تتبع للاستخدام أو SDK تابع لجهة خارجية يجمع بيانات عنك أو عن جهازك.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'تبقى الأسرار في مخزن بيانات اعتماد النظام';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'تُخزَّن كلمات المرور والمفاتيح المتذكَّرة باستخدام حماية بيانات الاعتماد في نظام التشغيل (Windows DPAPI أو حلقة مفاتيح Linux)، وليس في ملفات VaultExplorer الخاصة.';
 
   @override
   String get privacyPointKeystoreTitle => 'تبقى الأسرار داخل Android Keystore';

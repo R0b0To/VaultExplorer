@@ -787,6 +787,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customDurationDialogTitle => 'Custom Duration';
 
   @override
+  String get sessionOnlyVaultsTitle => 'Don\'t save vault list';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'Keep vaults you add or open only until you close the app; nothing that identifies them is written to disk';
+
+  @override
   String get blockScreenshotsTitle => 'Block Screenshots';
 
   @override
@@ -3609,6 +3616,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'Privacy & Security';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'No network access, decryption happens in memory';
 
@@ -3736,6 +3751,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'VaultExplorer doesn\'t request the android.permission.INTERNET permission, so it can\'t use any network.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer has no analytics or telemetry. Media playback reaches the built-in player over a local-only connection on this computer that is protected by a random token.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'Decryption and re-encryption happen in memory. A few actions put readable data on this computer: exporting, opening a file in another app, and previewing a file from inside an archive. Archive previews use a private folder that only your account can open; it is emptied when you lock the vault or close the app. Large edits to CryFS vaults are held in memory or in an encrypted scratch file.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => 'Saved vault list';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'The names, paths and unlock methods of vaults you choose to remember are kept in an encrypted file in your account\'s local application data folder, not in Documents or any synced folder. Turn on \"Don\'t save vault list\" in Settings to keep them in memory only. Older versions stored this list unencrypted in Documents; if that folder is synced to the cloud, delete the old containers_v2.json file there.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'What the system can still keep';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'Anything you export, open in another app, mount or copy out leaves VaultExplorer\'s protection: the receiving app can keep a copy, and your operating system may keep recent-file lists, crash or memory dumps and installation traces. Use those actions only for what you need.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'Decrypted in memory';
 
   @override
@@ -3748,6 +3786,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'No crash reporting, usage tracking or third-party SDK collects data about you or your device.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'Secrets stay in the system credential store';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'Remembered passwords and keys are stored with your operating system\'s credential protection (Windows DPAPI, or the Linux keyring), not in VaultExplorer\'s own files.';
 
   @override
   String get privacyPointKeystoreTitle => 'Secrets stay in Android Keystore';

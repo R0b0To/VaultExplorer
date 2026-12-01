@@ -95,9 +95,12 @@ Everything goes through the public `ve_*` stream/write calls, so folder vaults w
 for an in-vault archive** (Android's JNI path is block-volume only and stages folder-vault archives to cache files).
 `desktop_archive.dart` maps the eight `VaultArchiveApi` methods plus `pickArchiveFile` and `pickExtractFolder` (the generic
 folder picker the extract/export/tool screens share) onto those calls. Browse staging (`archiveStageBrowseEntry`) is the one
-place a plaintext file exists: a private, owner-only directory under `$XDG_RUNTIME_DIR` (else the system temp folder), only
-`archive_browse_*` files directly inside it can be discarded, removed when the vault locks and at shutdown, purged after a
-crash. Tested by `ve_archive_test` (CMake host test, real libarchive, fake vault: short stream reads, split sets,
+place a plaintext file exists: a directory from the app's staging area (`DesktopStagingManager`, the one drag-and-drop and
+the clipboard use: `%LOCALAPPDATA%\VaultExplorer\staging` on Windows, owner-only DACL and not content-indexed, `$XDG_RUNTIME_DIR` or the
+system temp folder on Linux, a lock file per batch so a second running instance never touches it). The file is named
+`archive_browse_<n>` plus the entry's extension only -- the entry's own name never reaches the disk. Only `archive_browse_*`
+files directly inside the directory can be discarded; they are removed when the vault locks and at shutdown, and a crashed
+run's directory is purged at the next start (`DesktopTransferService.purgeStaleAtStartup`). Tested by `ve_archive_test` (CMake host test, real libarchive, fake vault: short stream reads, split sets,
 folder-vault finish semantics, cancel and failure cleanup; also clean under ASan/UBSan) and
 `desktop_archive_test.dart`.
 
@@ -105,7 +108,7 @@ folder-vault finish semantics, cancel and failure cleanup; also clean under ASan
 (zip `name.z01 ... name.zip`, 7z `name.7z.001 ...`; a part never replaces an existing file, and a failed or cancelled
 run removes what it wrote). Sources are opened only while the archive is working on them. The 7z and ISO writers assemble
 their output in a temporary file found through `$TMPDIR` (`TMP`/`TEMP` on Windows), so the call takes a `temp_dir`:
-`DesktopArchive.createArchive` makes a private folder under the system temp directory for the duration of the call and
+`DesktopArchive.createArchive` takes a directory from the same staging area for the duration of the call and
 removes it afterwards (Android points the same variable at its app cache). Progress is in source bytes, as on Android.
 Known gaps: per-filesystem name sanitising when extracting to Windows (reserved names, `?*"<>|`) -- the engine rejects
 `..` and `:`, but a name the host file system cannot hold fails that extraction; and, observed with libarchive 3.7.2 under
@@ -339,6 +342,29 @@ app ends when the last one is gone.
   nothing is attempted and the call answers `false`. `setRecentsSnapshotBlocked` stays a no-op on desktop (there is no
   recents snapshot); whether the taskbar thumbnail or Alt+Tab preview of a protected window shows its content has not been checked.
 
+## Where the desktop app keeps its data
+
+- **Vault list and storage locations.** `containers_v2.json` and `external_storages.json` are no longer written to the
+  Documents folder (which OneDrive Known Folder Move and similar clients copy to the cloud). Each is one record in
+  `PrivateRecordFile`: `%LOCALAPPDATA%\VaultExplorer\data` (never the roaming profile) on Windows,
+  `$XDG_DATA_HOME/vaultexplorer/data` on Linux, sealed with AES-256-GCM under a random per-record key held in the OS key
+  store (DPAPI / libsecret). The key store answers `null` both for "missing" and for "unreadable", so a key is only created
+  when no sealed file exists, and a sealed file that cannot be opened is never overwritten (`PrivateRecordUnavailable`;
+  the in-memory list stays empty, saving is refused, and the next load retries). A record that does not open with the key
+  is moved aside as `<name>.json.unreadable`. With no usable key store (a Linux session without a keyring) a new record is
+  kept as plain JSON in the same private folder instead of being lost, and is sealed on the next save once a key can be
+  stored. There is no migration: an older version's `containers_v2.json` in Documents is not read and not deleted --
+  if that folder is synced, delete the file there.
+- **Remembering.** On desktop the create flow starts with "remember this container" off.
+- **Session only.** Settings > Security > "Don't save vault list" (desktop) turns on `SessionOnlyMode`: while it is on,
+  the vault list and storage locations stay in memory and nothing that identifies a vault is written. Saved records that
+  already exist are still read. It does not cover the per-vault open options and CryFS integrity state kept under the
+  application support folder.
+- **What the app does not control.** Exported, opened-externally, mounted or copied data is in the hands of the
+  receiving app and the operating system (recent-file lists, crash and memory dumps, installation traces). The About
+  screen says so; the previous wording was shared with Android and claimed more than the desktop apps can promise.
+- Not changed here: the pinned FFmpeg is `n6.0`; updating it needs playback and thumbnail testing on both platforms.
+
 ## Folder vaults (gocryptfs / Cryptomator / CryFS) -- Linux and Windows
 
 The bulk AEAD (AES-GCM, XChaCha20-Poly1305) runs through BoringSSL's EVP (`FV_AEAD_EVP`, as on Android), not mbedTLS:
@@ -382,6 +408,10 @@ a link to a folder is listed as `LD|0|mtime|name`.
   `<app support>/cryfs-state` (it must survive restarts). A wrong password surfaces as `AUTH_FAIL` /
   `INCORRECT_PASSWORD`, anything else as `INVALID_VAULT`.
 - The CryFS derived key (Android's "remember" fast path) is not surfaced: there is no keystore on desktop.
+- CryFS incremental writes (`writeFileChunk` ... `finishWrite`) are assembled in a `Scratch` (`fv_scratch.h`): memory up to
+  8 MiB, then a host file that only holds AES-256-GCM records under a random in-memory key (so no plaintext ever lands on
+  the disk, and a stale file is unreadable). On Windows that file is created with an owner-only DACL, share mode 0 and
+  `NOT_CONTENT_INDEXED`, and is deleted on close; on POSIX it is `mkstemp` + `unlink`.
 - The NFC filename normaliser hook (`fv::setNfcNormalizer`) is installed by `ffi/ve_nfc.cpp` (utf8proc, fetched in
   `CMakeLists.txt`, desktop only), so Cryptomator names written in decomposed form open by their composed form as
   on Android; `ve_smoke_test fv` checks it. A name that is not valid UTF-8 is left as it is (see `foldervault/README.md`).

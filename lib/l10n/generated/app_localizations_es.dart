@@ -792,6 +792,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get customDurationDialogTitle => 'Duración personalizada';
 
   @override
+  String get sessionOnlyVaultsTitle => 'No guardar la lista de bóvedas';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'Mantiene las bóvedas que añada o abra solo hasta que cierre la app; no se escribe en disco nada que las identifique';
+
+  @override
   String get blockScreenshotsTitle => 'Bloquear capturas de pantalla';
 
   @override
@@ -3675,6 +3682,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'Privacidad y seguridad';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'Sin acceso a la red, el descifrado ocurre en memoria';
 
@@ -3804,6 +3819,30 @@ class AppLocalizationsEs extends AppLocalizations {
       'VaultExplorer no solicita el permiso android.permission.INTERNET, así que no puede usar ninguna red.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer no tiene análisis ni telemetría. La reproducción multimedia llega al reproductor integrado mediante una conexión únicamente local en este equipo, protegida por un token aleatorio.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'El descifrado y el nuevo cifrado se realizan en memoria. Algunas acciones dejan datos legibles en este equipo: exportar, abrir un archivo en otra app y previsualizar un archivo desde dentro de un archivo comprimido. Las vistas previas de archivos comprimidos usan una carpeta privada que solo su cuenta puede abrir; se vacía al bloquear la bóveda o cerrar la app. Las ediciones grandes en bóvedas CryFS se mantienen en memoria o en un archivo temporal cifrado.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop =>
+      'Lista de bóvedas guardadas';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'Los nombres, las rutas y los métodos de desbloqueo de las bóvedas que decida recordar se guardan en un archivo cifrado dentro de la carpeta local de datos de aplicación de su cuenta, no en Documentos ni en ninguna carpeta sincronizada. Active «No guardar la lista de bóvedas» en Ajustes para mantenerlos solo en memoria. Versiones anteriores guardaban esta lista sin cifrar en Documentos; si esa carpeta se sincroniza con la nube, elimine allí el antiguo archivo containers_v2.json.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'Lo que el sistema aún puede conservar';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'Todo lo que exporte, abra en otra app, monte o copie fuera sale de la protección de VaultExplorer: la app receptora puede conservar una copia y su sistema operativo puede guardar listas de archivos recientes, volcados de fallos o de memoria y rastros de instalación. Use esas acciones solo para lo que necesite.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'Descifrado en memoria';
 
   @override
@@ -3816,6 +3855,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'Ningún informe de fallos, seguimiento de uso ni SDK de terceros recopila datos sobre ti o tu dispositivo.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'Los secretos permanecen en el almacén de credenciales del sistema';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'Las contraseñas y claves recordadas se guardan con la protección de credenciales de su sistema operativo (Windows DPAPI o el depósito de claves de Linux), no en los archivos propios de VaultExplorer.';
 
   @override
   String get privacyPointKeystoreTitle =>

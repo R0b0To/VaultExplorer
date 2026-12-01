@@ -3709,5 +3709,15 @@
   "quickCaptureDefaultTargetHint": "✓ ボタンを長押しすると、その1回だけ別の保存先を選べます。",
   "quickCaptureStashToggleTitle": "撮影のたびにすぐアプリ内ストレージへ保存",
   "quickCaptureStashToggleSubtitle": "プレビューも確認もなし：写真や撮り終えた動画は、その場で暗号化してアプリ内ストレージに保存されるので、続けて撮影できます。撮影直後なら元に戻せ、あとから「待機中のキャプチャ」で削除もできます。アプリ内ストレージが有効である必要があります。",
-  "quickCaptureStashSavedToast": "アプリ内ストレージに保存しました"
+  "quickCaptureStashSavedToast": "アプリ内ストレージに保存しました",
+  "privacyPointNoNetworkBodyDesktop": "VaultExplorer には分析機能もテレメトリもありません。メディア再生は、ランダムなトークンで保護されたこのコンピュータ上のローカル専用接続を通じて内蔵プレーヤーに届きます。",
+  "privacyPointNoDiskLeaksBodyDesktop": "復号と再暗号化はメモリ上で行われます。エクスポート、別のアプリでファイルを開く操作、アーカイブ内のファイルのプレビューといった一部の操作では、読み取り可能なデータがこのコンピュータ上に置かれます。アーカイブのプレビューには、お使いのアカウントのみが開けるプライベートフォルダが使用され、保管庫をロックするかアプリを閉じると空になります。CryFS 保管庫への大きな編集は、メモリ上または暗号化された一時ファイルに保持されます。",
+  "privacyPointSavedVaultsTitleDesktop": "保存済み保管庫リスト",
+  "privacyPointSavedVaultsBodyDesktop": "記憶することを選んだ保管庫の名前、パス、ロック解除方法は、ドキュメントや同期フォルダではなく、お使いのアカウントのローカルアプリケーションデータフォルダ内の暗号化ファイルに保存されます。メモリ上のみに保持するには、設定で「保管庫リストを保存しない」をオンにしてください。以前のバージョンではこのリストがドキュメント内に暗号化されずに保存されていました。そのフォルダがクラウドに同期されている場合は、そこにある古い containers_v2.json ファイルを削除してください。",
+  "privacyPointOsLimitsTitleDesktop": "システムが引き続き保持し得る情報",
+  "privacyPointOsLimitsBodyDesktop": "エクスポート、別のアプリで開く、マウント、または外部へコピーしたものはすべて VaultExplorer の保護下から離れます。受け取り側のアプリがコピーを保持することがあり、OS が最近使ったファイルの一覧、クラッシュダンプやメモリダンプ、インストールの痕跡を残す場合があります。これらの操作は必要なものにのみ使用してください。",
+  "privacyPointKeystoreTitleDesktop": "秘密情報はシステムの資格情報ストアに保管されます",
+  "privacyPointKeystoreBodyDesktop": "記憶したパスワードやキーは、VaultExplorer 独自のファイルではなく、OS の資格情報保護機能（Windows DPAPI または Linux キーリング）を使って保存されます。",
+  "sessionOnlyVaultsTitle": "保管庫リストを保存しない",
+  "sessionOnlyVaultsSubtitle": "追加または開いた保管庫をアプリを閉じるまでのみ保持し、それらを特定する情報は一切ディスクに書き込みません"
 }

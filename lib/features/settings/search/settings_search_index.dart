@@ -100,6 +100,15 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     available: () => PlatformFeatures.screenshotBlocking,
   ),
   _e(
+    'security.session_only_vaults',
+    SettingsDestination.security,
+    (l) => l.sessionOnlyVaultsTitle,
+    section: (l) => l.autoLockContainersTitle,
+    details: [(l) => l.sessionOnlyVaultsSubtitle],
+    keywords: ['session only', 'history', 'remember vaults', 'vault list', 'privacy', 'incognito'],
+    available: () => PlatformFeatures.isDesktop,
+  ),
+  _e(
     'security.cache_derived_keys',
     SettingsDestination.security,
     (l) => l.cacheDerivedKeysTitle,

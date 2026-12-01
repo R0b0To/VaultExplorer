@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'report_issue_sheet.dart';
 import '../../app/vault_explorer_app.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 
 const _kGithubUrl = 'https://github.com/R0b0To/VaultExplorer';
 const _kReleasesUrl = '$_kGithubUrl/releases';
@@ -210,7 +211,9 @@ class AboutScreen extends ConsumerWidget {
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(
-                        context.l10n.aboutPrivacySecuritySubtitle,
+                        PlatformFeatures.isDesktop
+                            ? context.l10n.aboutPrivacySecuritySubtitleDesktop
+                            : context.l10n.aboutPrivacySecuritySubtitle,
                         style: textTheme.bodySmall
                             ?.copyWith(color: cs.onSurfaceVariant),
                       ),
@@ -442,24 +445,41 @@ class _PrivacySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final desktop = PlatformFeatures.isDesktop;
     final points = <(String, String)>[
       (
         context.l10n.privacyPointNoNetworkTitle,
-        context.l10n.privacyPointNoNetworkBody,
+        desktop
+            ? context.l10n.privacyPointNoNetworkBodyDesktop
+            : context.l10n.privacyPointNoNetworkBody,
       ),
       (
         context.l10n.privacyPointNoDiskLeaksTitle,
-        context.l10n.privacyPointNoDiskLeaksBody,
+        desktop
+            ? context.l10n.privacyPointNoDiskLeaksBodyDesktop
+            : context.l10n.privacyPointNoDiskLeaksBody,
+      ),
+      if (desktop) (
+        context.l10n.privacyPointSavedVaultsTitleDesktop,
+        context.l10n.privacyPointSavedVaultsBodyDesktop,
+      ),
+      if (desktop) (
+        context.l10n.privacyPointOsLimitsTitleDesktop,
+        context.l10n.privacyPointOsLimitsBodyDesktop,
       ),
       (
         context.l10n.privacyPointNoAnalyticsTitle,
         context.l10n.privacyPointNoAnalyticsBody,
       ),
       (
-        context.l10n.privacyPointKeystoreTitle,
-        context.l10n.privacyPointKeystoreBody,
+        desktop
+            ? context.l10n.privacyPointKeystoreTitleDesktop
+            : context.l10n.privacyPointKeystoreTitle,
+        desktop
+            ? context.l10n.privacyPointKeystoreBodyDesktop
+            : context.l10n.privacyPointKeystoreBody,
       ),
-      (
+      if (!desktop) (
         context.l10n.privacyPointPosixTitle,
         context.l10n.privacyPointPosixBody,
       ),
@@ -467,7 +487,7 @@ class _PrivacySheet extends StatelessWidget {
         context.l10n.privacyPointScreenClipboardTitle,
         context.l10n.privacyPointScreenClipboardBody,
       ),
-      (
+      if (!desktop) (
         context.l10n.privacyPointMaskModeTitle,
         context.l10n.privacyPointMaskModeBody,
       ),
@@ -499,7 +519,9 @@ class _PrivacySheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    context.l10n.aboutPrivacySheetSubtitle,
+                    PlatformFeatures.isDesktop
+                        ? context.l10n.aboutPrivacySheetSubtitleDesktop
+                        : context.l10n.aboutPrivacySheetSubtitle,
                     style: textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),

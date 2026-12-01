@@ -767,6 +767,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get customDurationDialogTitle => '사용자 지정 시간';
 
   @override
+  String get sessionOnlyVaultsTitle => '볼트 목록 저장 안 함';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      '추가하거나 연 볼트를 앱을 닫을 때까지만 유지하며, 이를 식별할 수 있는 어떤 정보도 디스크에 쓰지 않습니다';
+
+  @override
   String get blockScreenshotsTitle => '스크린샷 차단';
 
   @override
@@ -3476,6 +3483,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutPrivacySecurityTitle => '개인정보 보호 및 보안';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle => '네트워크 접근 없음, 복호화는 메모리에서 이루어짐';
 
   @override
@@ -3594,6 +3609,28 @@ class AppLocalizationsKo extends AppLocalizations {
       'VaultExplorer는 android.permission.INTERNET 권한을 요청하지 않으므로 어떤 네트워크도 사용할 수 없습니다.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer에는 분석이나 텔레메트리가 없습니다. 미디어 재생은 무작위 토큰으로 보호되는 이 컴퓨터 내부의 로컬 전용 연결을 통해 내장 플레이어로 전달됩니다.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      '복호화와 재암호화는 메모리에서 이루어집니다. 내보내기, 다른 앱에서 파일 열기, 압축 파일 내부의 파일 미리 보기 같은 일부 작업은 이 컴퓨터에 읽을 수 있는 데이터를 남깁니다. 압축 파일 미리 보기는 본인 계정만 열 수 있는 비공개 폴더를 사용하며, 볼트를 잠그거나 앱을 닫으면 비워집니다. CryFS 볼트의 큰 편집 내용은 메모리나 암호화된 임시 파일에 보관됩니다.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => '저장된 볼트 목록';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      '기억하도록 선택한 볼트의 이름, 경로, 잠금 해제 방법은 문서 폴더나 동기화되는 폴더가 아니라 계정의 로컬 애플리케이션 데이터 폴더 내 암호화된 파일에 보관됩니다. 메모리에만 유지하려면 설정에서 \'볼트 목록 저장 안 함\'을 켜세요. 이전 버전에서는 이 목록을 문서 폴더에 암호화하지 않고 저장했으므로, 해당 폴더가 클라우드에 동기화된다면 그곳의 오래된 containers_v2.json 파일을 삭제하세요.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop => '시스템이 여전히 보관할 수 있는 정보';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      '내보내거나, 다른 앱에서 열거나, 마운트하거나, 바깥으로 복사한 모든 항목은 VaultExplorer의 보호 범위를 벗어납니다. 받는 앱이 사본을 보관할 수 있으며, 운영체제가 최근 파일 목록, 충돌 또는 메모리 덤프, 설치 흔적을 남길 수 있습니다. 이러한 작업은 꼭 필요한 경우에만 사용하세요.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => '메모리에서 복호화';
 
   @override
@@ -3606,6 +3643,13 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       '충돌 보고, 사용 추적, 서드파티 SDK가 사용자나 기기에 대한 데이터를 수집하지 않습니다.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop => '비밀 정보는 시스템 자격 증명 저장소에 보관됩니다';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      '기억한 비밀번호와 키는 VaultExplorer 자체 파일이 아니라 운영체제의 자격 증명 보호 기능(Windows DPAPI 또는 Linux 키링)으로 저장됩니다.';
 
   @override
   String get privacyPointKeystoreTitle => '비밀 정보는 Android 키스토어에 보관됨';

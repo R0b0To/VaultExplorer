@@ -40,7 +40,9 @@ int64_t osPwrite(int fd, const void* buf, size_t n, int64_t offset);
 int osFsync(int fd);
 int osFileno(std::FILE* f);
 // An anonymous read/write scratch file in [utf8Dir] (the system temp directory if empty): the descriptor is all
-// there is -- the file disappears when it is closed (POSIX: mkstemp + unlink; here: delete-on-close). -1 on error.
+// there is -- the file disappears when it is closed (POSIX: mkstemp + unlink; here: delete-on-close). It is created
+// with a DACL that grants access to the current user only (no inherited entries) and is excluded from content
+// indexing. Callers still only put sealed data in it (see fv_scratch.h). -1 on error.
 int osMakeScratch(const std::string& utf8Dir);
 
 #else
@@ -53,6 +55,9 @@ inline int64_t osPread(int fd, void* buf, size_t n, int64_t off) { return (int64
 inline int64_t osPwrite(int fd, const void* buf, size_t n, int64_t off) { return (int64_t)::pwrite(fd, buf, n, (off_t)off); }
 inline int osFsync(int fd) { return ::fsync(fd); }
 inline int osFileno(std::FILE* f) { return ::fileno(f); }
+// Same contract as the Windows overload above: an anonymous read/write file in [utf8Dir] (/tmp if empty), mkstemp +
+// unlink, created 0600. Defined in fv_storage.cpp. -1 on error.
+int osMakeScratch(const std::string& utf8Dir);
 
 #endif
 

@@ -1358,6 +1358,18 @@ abstract class AppLocalizations {
   /// **'Custom Duration'**
   String get customDurationDialogTitle;
 
+  /// Desktop security setting: keep the vault list and storage locations in memory only
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t save vault list'**
+  String get sessionOnlyVaultsTitle;
+
+  /// Subtitle of the session-only vault list switch
+  ///
+  /// In en, this message translates to:
+  /// **'Keep vaults you add or open only until you close the app; nothing that identifies them is written to disk'**
+  String get sessionOnlyVaultsSubtitle;
+
   /// Settings toggle title
   ///
   /// In en, this message translates to:
@@ -6152,6 +6164,18 @@ abstract class AppLocalizations {
   /// **'Privacy & Security'**
   String get aboutPrivacySecurityTitle;
 
+  /// About screen tile subtitle on desktop
+  ///
+  /// In en, this message translates to:
+  /// **'No telemetry, decryption happens in memory'**
+  String get aboutPrivacySecuritySubtitleDesktop;
+
+  /// Subtitle of the privacy details sheet on desktop
+  ///
+  /// In en, this message translates to:
+  /// **'No telemetry, in-memory decryption, and what the system can still keep'**
+  String get aboutPrivacySheetSubtitleDesktop;
+
   /// List tile subtitle on the about screen for the privacy & security entry
   ///
   /// In en, this message translates to:
@@ -6374,6 +6398,42 @@ abstract class AppLocalizations {
   /// **'VaultExplorer doesn\'t request the android.permission.INTERNET permission, so it can\'t use any network.'**
   String get privacyPointNoNetworkBody;
 
+  /// Privacy sheet point body on desktop: no network use of its own
+  ///
+  /// In en, this message translates to:
+  /// **'VaultExplorer has no analytics or telemetry. Media playback reaches the built-in player over a local-only connection on this computer that is protected by a random token.'**
+  String get privacyPointNoNetworkBodyDesktop;
+
+  /// Privacy sheet point body on desktop: where readable data can end up
+  ///
+  /// In en, this message translates to:
+  /// **'Decryption and re-encryption happen in memory. A few actions put readable data on this computer: exporting, opening a file in another app, and previewing a file from inside an archive. Archive previews use a private folder that only your account can open; it is emptied when you lock the vault or close the app. Large edits to CryFS vaults are held in memory or in an encrypted scratch file.'**
+  String get privacyPointNoDiskLeaksBodyDesktop;
+
+  /// Privacy sheet point title on desktop: where the list of saved vaults is kept
+  ///
+  /// In en, this message translates to:
+  /// **'Saved vault list'**
+  String get privacyPointSavedVaultsTitleDesktop;
+
+  /// Privacy sheet point body on desktop: encrypted private saved vault list
+  ///
+  /// In en, this message translates to:
+  /// **'The names, paths and unlock methods of vaults you choose to remember are kept in an encrypted file in your account\'s local application data folder, not in Documents or any synced folder. Turn on \"Don\'t save vault list\" in Settings to keep them in memory only. Older versions stored this list unencrypted in Documents; if that folder is synced to the cloud, delete the old containers_v2.json file there.'**
+  String get privacyPointSavedVaultsBodyDesktop;
+
+  /// Privacy sheet point title on desktop: limits of the app's protection
+  ///
+  /// In en, this message translates to:
+  /// **'What the system can still keep'**
+  String get privacyPointOsLimitsTitleDesktop;
+
+  /// Privacy sheet point body on desktop: what the OS and other apps may retain
+  ///
+  /// In en, this message translates to:
+  /// **'Anything you export, open in another app, mount or copy out leaves VaultExplorer\'s protection: the receiving app can keep a copy, and your operating system may keep recent-file lists, crash or memory dumps and installation traces. Use those actions only for what you need.'**
+  String get privacyPointOsLimitsBodyDesktop;
+
   /// Privacy sheet point title: no unencrypted disk leaks
   ///
   /// In en, this message translates to:
@@ -6397,6 +6457,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No crash reporting, usage tracking or third-party SDK collects data about you or your device.'**
   String get privacyPointNoAnalyticsBody;
+
+  /// Privacy sheet point title on desktop: secrets are kept in the OS credential store
+  ///
+  /// In en, this message translates to:
+  /// **'Secrets stay in the system credential store'**
+  String get privacyPointKeystoreTitleDesktop;
+
+  /// Privacy sheet point body on desktop: secrets are kept in the OS credential store
+  ///
+  /// In en, this message translates to:
+  /// **'Remembered passwords and keys are stored with your operating system\'s credential protection (Windows DPAPI, or the Linux keyring), not in VaultExplorer\'s own files.'**
+  String get privacyPointKeystoreBodyDesktop;
 
   /// Privacy sheet point title: secrets stay in Android Keystore
   ///

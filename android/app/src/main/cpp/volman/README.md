@@ -52,7 +52,7 @@ mgr.close(ia);                                           // slot is NotUnlocked 
   volume's streams, then lets the volume drain calls already running.
 - **No plaintext on disk.** `copyFile` reads a chunk from the source, hands it
   to the destination's `importStream` and wipes it. It is deliberately not a
-  `writeFileChunk` loop: CryFS's incremental writer stages data in a scratch file.
+  `writeFileChunk` loop: CryFS's incremental writer stages data in a `Scratch` (memory first, then a host file of sealed records).
 - **A copy is all or nothing.** A short read fails the copy instead of ending it;
   a failed or cancelled copy deletes what it created under the destination path;
   copying a file onto itself fails without touching it.

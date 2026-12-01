@@ -793,6 +793,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get customDurationDialogTitle => 'Benutzerdefinierte Dauer';
 
   @override
+  String get sessionOnlyVaultsTitle => 'Tresorliste nicht speichern';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'Hinzugefügte oder geöffnete Tresore nur bis zum Schließen der App behalten; nichts, was sie identifiziert, wird auf die Festplatte geschrieben';
+
+  @override
   String get blockScreenshotsTitle => 'Screenshots blockieren';
 
   @override
@@ -3672,6 +3679,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'Datenschutz & Sicherheit';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'Kein Netzwerkzugriff, Entschlüsselung erfolgt im Speicher';
 
@@ -3801,6 +3816,29 @@ class AppLocalizationsDe extends AppLocalizations {
       'VaultExplorer fordert die Berechtigung android.permission.INTERNET nicht an und kann daher kein Netzwerk nutzen.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer enthält weder Analysen noch Telemetrie. Die Medienwiedergabe erreicht den integrierten Player über eine rein lokale Verbindung auf diesem Computer, die durch ein zufälliges Token geschützt ist.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'Entschlüsselung und Neuverschlüsselung finden im Arbeitsspeicher statt. Einige wenige Aktionen legen lesbare Daten auf diesem Computer ab: das Exportieren, das Öffnen einer Datei in einer anderen App und die Vorschau einer Datei aus einem Archiv. Archivvorschauen nutzen einen privaten Ordner, den nur Ihr Konto öffnen kann; er wird geleert, wenn Sie den Tresor sperren oder die App schließen. Große Änderungen an CryFS-Tresoren werden im Arbeitsspeicher oder in einer verschlüsselten Auslagerungsdatei gehalten.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => 'Gespeicherte Tresorliste';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'Namen, Pfade und Entsperrmethoden der Tresore, die Sie sich merken möchten, werden in einer verschlüsselten Datei im lokalen Anwendungsdaten-Ordner Ihres Kontos gespeichert, nicht in „Dokumente“ oder einem synchronisierten Ordner. Aktivieren Sie in den Einstellungen „Tresorliste nicht speichern“, um sie nur im Arbeitsspeicher zu halten. Ältere Versionen haben diese Liste unverschlüsselt in „Dokumente“ gespeichert; falls dieser Ordner mit der Cloud synchronisiert wird, löschen Sie dort die alte Datei containers_v2.json.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'Was das System dennoch behalten kann';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'Alles, was Sie exportieren, in einer anderen App öffnen, einhängen oder herauskopieren, verlässt den Schutz von VaultExplorer: Die empfangende App kann eine Kopie behalten, und Ihr Betriebssystem speichert möglicherweise Listen zuletzt verwendeter Dateien, Absturz- oder Speicherabbilder sowie Installationsspuren. Nutzen Sie diese Aktionen nur für das, was Sie wirklich brauchen.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'Im Speicher entschlüsselt';
 
   @override
@@ -3813,6 +3851,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'Keine Absturzberichte, kein Nutzungs-Tracking und keine Drittanbieter-SDKs, die Daten über dich oder dein Gerät erfassen.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'Geheimnisse bleiben im Anmeldeinformationsspeicher des Systems';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'Gemerkte Passwörter und Schlüssel werden mit dem Anmeldeinformationsschutz Ihres Betriebssystems (Windows DPAPI oder der Linux-Schlüsselbund) gespeichert, nicht in eigenen Dateien von VaultExplorer.';
 
   @override
   String get privacyPointKeystoreTitle =>

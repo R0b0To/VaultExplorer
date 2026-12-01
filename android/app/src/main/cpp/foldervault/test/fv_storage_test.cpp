@@ -21,6 +21,15 @@
 #include <thread>
 #include <vector>
 
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <aclapi.h>
+#include <io.h>
+#include <sddl.h>
+#endif
 #include "../fv_formats.h"
 #include "../fv_os.h"
 #include "../fv_storage.h"
@@ -346,6 +355,40 @@ static void testHostFiles(const fs::path& base) {
         uint8_t buf[10];
         CHECK(osPread(sfd, buf, 10, 500) == 10);
         CHECK(std::memcmp(buf, data.data() + 500, 10) == 0);
+        // the scratch handle is locked down: a protected DACL (nothing inherited from the temp directory) with exactly
+        // one grant, to the user running the test, and the file is kept out of content indexing
+        HANDLE sh = (HANDLE)_get_osfhandle(sfd);
+        PSECURITY_DESCRIPTOR sd = nullptr;
+        PACL dacl = nullptr;
+        CHECK(GetSecurityInfo(sh, SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, nullptr, nullptr, &dacl, nullptr, &sd) == ERROR_SUCCESS);
+        if (sd) {
+            SECURITY_DESCRIPTOR_CONTROL ctl = 0;
+            DWORD rev = 0;
+            CHECK(GetSecurityDescriptorControl(sd, &ctl, &rev));
+            CHECK((ctl & SE_DACL_PROTECTED) != 0);
+            CHECK(dacl != nullptr && dacl->AceCount == 1);
+            HANDLE tok = nullptr;
+            CHECK(OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &tok));
+            DWORD need = 0;
+            GetTokenInformation(tok, TokenUser, nullptr, 0, &need);
+            std::vector<uint8_t> tu(need);
+            CHECK(GetTokenInformation(tok, TokenUser, tu.data(), need, &need));
+            ACCESS_ALLOWED_ACE* ace = nullptr;
+            if (dacl && dacl->AceCount == 1 && GetAce(dacl, 0, (LPVOID*)&ace) && ace)
+                CHECK(EqualSid((PSID)&ace->SidStart, reinterpret_cast<TOKEN_USER*>(tu.data())->User.Sid));
+            CloseHandle(tok);
+            LocalFree(sd);
+        }
+        // nobody else can open it while it is in use (share mode 0) and it is not content indexed
+        for (auto& e : fs::directory_iterator(d)) {
+            if (e.path().filename().string().rfind("cryfs_write_", 0) != 0) continue;
+            HANDLE other = CreateFileW(e.path().wstring().c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                       nullptr, OPEN_EXISTING, 0, nullptr);
+            CHECK(other == INVALID_HANDLE_VALUE);
+            if (other != INVALID_HANDLE_VALUE) CloseHandle(other);
+            const DWORD attr = GetFileAttributesW(e.path().wstring().c_str());
+            CHECK(attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_NOT_CONTENT_INDEXED) != 0);
+        }
         FdFile closer(sfd);
     }
     size_t leftovers = 0;

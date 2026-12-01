@@ -83,7 +83,7 @@ handed to the destination's `importStream` and wiped, a short read fails the cop
 instead of ending it, and a failed or cancelled copy removes what it created. No
 plaintext is staged on disk for any pair of families -- which is also why the copy
 cannot be written as a `writeFileChunk` loop: CryFS's incremental writer keeps its
-data in a scratch file.
+data in a scratch buffer (memory first, then a host file that holds only sealed records).
 
 Two adapters sit under the interface. `vm_foldervault` adapts an `fv::Vault`
 (shared, so the manager and a host that keeps its own handle see one session;

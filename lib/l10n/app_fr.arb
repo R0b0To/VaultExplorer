@@ -3709,5 +3709,15 @@
   "quickCaptureDefaultTargetHint": "Maintenez le bouton ✓ pour choisir un autre emplacement pour une seule capture.",
   "quickCaptureStashToggleTitle": "Enregistrer dans le stockage de l'application juste après chaque prise",
   "quickCaptureStashToggleSubtitle": "Sans aperçu ni question : chaque photo ou vidéo terminée est chiffrée et placée aussitôt dans le stockage de l'application, ce qui vous permet de continuer à filmer. Annulez juste après la prise, ou supprimez-la plus tard dans Captures en attente. Nécessite le stockage de l'application.",
-  "quickCaptureStashSavedToast": "Enregistré dans le stockage de l'application"
+  "quickCaptureStashSavedToast": "Enregistré dans le stockage de l'application",
+  "privacyPointNoNetworkBodyDesktop": "VaultExplorer ne contient ni analyse ni télémétrie. La lecture multimédia parvient au lecteur intégré via une connexion strictement locale sur cet ordinateur, protégée par un jeton aléatoire.",
+  "privacyPointNoDiskLeaksBodyDesktop": "Le déchiffrement et le rechiffrement s'effectuent en mémoire. Quelques actions placent des données lisibles sur cet ordinateur : l'exportation, l'ouverture d'un fichier dans une autre application et l'aperçu d'un fichier contenu dans une archive. Les aperçus d'archive utilisent un dossier privé que seul votre compte peut ouvrir ; il est vidé lorsque vous verrouillez le coffre ou fermez l'application. Les modifications volumineuses des coffres CryFS sont conservées en mémoire ou dans un fichier temporaire chiffré.",
+  "privacyPointSavedVaultsTitleDesktop": "Liste des coffres enregistrés",
+  "privacyPointSavedVaultsBodyDesktop": "Les noms, chemins et méthodes de déverrouillage des coffres que vous choisissez de mémoriser sont conservés dans un fichier chiffré situé dans le dossier local des données d'application de votre compte, et non dans Documents ni dans un dossier synchronisé. Activez « Ne pas enregistrer la liste des coffres » dans les réglages pour les conserver uniquement en mémoire. D'anciennes versions enregistraient cette liste sans chiffrement dans Documents ; si ce dossier est synchronisé dans le cloud, supprimez-y l'ancien fichier containers_v2.json.",
+  "privacyPointOsLimitsTitleDesktop": "Ce que le système peut encore conserver",
+  "privacyPointOsLimitsBodyDesktop": "Tout ce que vous exportez, ouvrez dans une autre application, montez ou copiez à l'extérieur quitte la protection de VaultExplorer : l'application destinataire peut en garder une copie, et votre système d'exploitation peut conserver des listes de fichiers récents, des vidages mémoire ou de plantage ainsi que des traces d'installation. N'utilisez ces actions que pour ce dont vous avez besoin.",
+  "privacyPointKeystoreTitleDesktop": "Les secrets restent dans le gestionnaire d'identifiants du système",
+  "privacyPointKeystoreBodyDesktop": "Les mots de passe et clés mémorisés sont enregistrés avec la protection des identifiants de votre système d'exploitation (Windows DPAPI ou le trousseau Linux), et non dans les fichiers propres de VaultExplorer.",
+  "sessionOnlyVaultsTitle": "Ne pas enregistrer la liste des coffres",
+  "sessionOnlyVaultsSubtitle": "Conserve les coffres ajoutés ou ouverts uniquement jusqu'à la fermeture de l'application ; rien qui permette de les identifier n'est écrit sur le disque"
 }

@@ -9,6 +9,7 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_appearance_provider.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
+import 'package:vaultexplorer/data/services/private_record_file.dart';
 
 /// Pushes settings that an import has just persisted into everything that is
 /// already on screen.
@@ -40,6 +41,7 @@ Future<void> refreshLiveSettings(
   appThemeModeNotifier.value = settings.themeMode;
   appUseDynamicColorNotifier.value = settings.useDynamicColor;
   appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
+  SessionOnlyMode.enabled = settings.sessionOnlyVaults;
   appLocaleNotifier.value = settings.languageCode != null
       ? Locale(settings.languageCode!)
       : null;

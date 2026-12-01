@@ -8,16 +8,18 @@
 //   * An archive INSIDE a vault is read straight from the vault's stream -- no copy, folder vaults included
 //     (Android stages those to cache files; here nothing plaintext touches the disk).
 //   * "Browse staging" (an entry opened in a viewer, or a large entry queued for transfer) streams the entry into
-//     one private file. That file lives in a fresh owner-only directory under $XDG_RUNTIME_DIR (a memory-backed
-//     tmpfs on Linux) or the system temp directory, only files named `archive_browse_*` in it can be discarded
-//     through the API, everything is removed when the vault it came from is locked and at shutdown, and a crashed
-//     run's directory is purged the next time the app starts.
+//     one private file. That file lives in a directory handed out by the app's staging area
+//     (DesktopStagingManager: owner-only, hardened by the platform plugin, excluded from content indexing, guarded
+//     by a lock file so a second running instance never touches it), under an opaque name -- `archive_browse_<n>`
+//     plus the entry's extension, never the entry's own name. Only files named `archive_browse_*` in it can be
+//     discarded through the API, everything is removed when the vault it came from is locked and at shutdown, and
+//     a crashed run's directory is purged the next time the app starts (DesktopTransferService.purgeStaleAtStartup).
 //   * Extracting into a vault goes through the vault's own write path (and the folder-vault write batch).
 //
 //   * Creating an archive (`archiveCreate`) reads its sources and writes its result the same way, so a folder
 //     vault source or destination needs no staging either. The one exception is the temporary file the 7z and ISO
 //     writers assemble their output in: it goes to a private folder under the system temp directory that exists
-//     only for the duration of the call.
+//     only for the duration of the call, and it is handed out by the same staging area.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -26,6 +28,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+import 'package:vaultexplorer/core/engine/desktop/desktop_staging_manager.dart';
 import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
 
 import 've_native.dart' show veErrNotUnlocked, veOk;
@@ -121,6 +124,50 @@ class ArchiveRecord {
   }
 }
 
+/// Where the archive code puts the host files it cannot avoid (browse staging, the 7z / ISO output spool).
+///
+/// [acquire] returns a fresh private directory, [release] wipes and deletes it. The production implementation is
+/// [ManagedArchiveStaging]; tests can pass their own.
+abstract interface class ArchiveStaging {
+  Future<Directory> acquire();
+  Future<void> release(Directory dir);
+}
+
+/// [ArchiveStaging] on top of [DesktopStagingManager]: every directory is a lock-protected, hardened batch, so a
+/// second VaultExplorer process can never delete it and a crash leaves nothing that the next start cannot purge.
+class ManagedArchiveStaging implements ArchiveStaging {
+  ManagedArchiveStaging([DesktopStagingManager? manager, Future<void> Function()? prepare])
+      : _manager = manager ?? DesktopStagingManager(),
+        _prepare = prepare;
+
+  final DesktopStagingManager _manager;
+
+  /// Runs before a directory is created (the app binds the manager's platform hooks, i.e. the permission
+  /// hardening, here).
+  final Future<void> Function()? _prepare;
+  final Map<String, String> _batchByDir = {};
+
+  @override
+  Future<Directory> acquire() async {
+    try {
+      await _prepare?.call();
+    } catch (e) {
+      debugPrint('[desktop-archive] staging preparation failed: $e');
+    }
+    final batch = await _manager.createBatch(volId: null, isClipboard: false);
+    _batchByDir[batch.dirPath] = batch.batchId;
+    return batch.directory;
+  }
+
+  @override
+  Future<void> release(Directory dir) async {
+    final id = _batchByDir.remove(dir.path);
+    if (id != null) await _manager.cleanupBatch(id);
+    // Whatever is left (the batch was already cleaned up elsewhere, or the directory was not ours).
+    if (dir.existsSync()) await SecureTempFile.wipeAndDeleteDir(dir);
+  }
+}
+
 class DesktopArchive {
   DesktopArchive({
     required this.call,
@@ -130,7 +177,8 @@ class DesktopArchive {
     required this.registerOp,
     required this.unregisterOp,
     required this.withActivity,
-  });
+    ArchiveStaging? staging,
+  }) : _staging = staging ?? ManagedArchiveStaging();
 
   final EngineCall call;
 
@@ -148,11 +196,10 @@ class DesktopArchive {
   /// Keeps the host's event pump (progress) running while [body] is in flight.
   final Future<Object?> Function(Future<Object?> Function() body) withActivity;
 
-  static const String _stagingPrefix = 'vaultexplorer-archive-';
   static const String _browsePrefix = 'archive_browse_';
 
+  final ArchiveStaging _staging;
   Directory? _stagingDir;
-  bool _purgedStale = false;
   int _nextStaged = 1;
   final Map<int, Set<String>> _stagedByVolume = {}; // -1: staged from a host archive
 
@@ -242,40 +289,23 @@ class DesktopArchive {
   Future<Directory> _stagingDirectory() async {
     final existing = _stagingDir;
     if (existing != null && existing.existsSync()) return existing;
-    if (!_purgedStale) {
-      _purgedStale = true;
-      await _purgeStale();
-    }
-    final runtime = Platform.environment['XDG_RUNTIME_DIR'];
-    final base = (runtime != null && runtime.isNotEmpty && Directory(runtime).existsSync())
-        ? Directory(runtime)
-        : Directory.systemTemp;
-    return _stagingDir = await base.createTemp(_stagingPrefix); // mkdtemp: created 0700 on POSIX
+    return _stagingDir = await _staging.acquire();
   }
 
-  Future<void> _purgeStale() async {
-    final bases = <Directory>{Directory.systemTemp};
-    final runtime = Platform.environment['XDG_RUNTIME_DIR'];
-    if (runtime != null && runtime.isNotEmpty) bases.add(Directory(runtime));
-    for (final base in bases) {
-      try {
-        await for (final e in base.list(followLinks: false)) {
-          if (e is Directory && p.basename(e.path).startsWith(_stagingPrefix)) {
-            await SecureTempFile.wipeAndDeleteDir(e);
-          }
-        }
-      } on FileSystemException {
-        // base not listable
-      }
-    }
-  }
+  /// Compound suffixes that name an archive format and so must survive intact on a staged nested archive.
+  static const List<String> _compoundExtensions = ['.tar.gz', '.tar.bz2', '.tar.xz', '.tar.zst', '.tar.lzma', '.tar.lz', '.tar.z'];
 
-  /// The staged file's name: the entry's own file name, with anything a file system dislikes replaced.
-  static String _safeName(String entryName) {
-    var name = p.posix.basename(entryName.replaceAll('\\', '/'));
-    name = name.replaceAll(RegExp(r'[\x00-\x1f<>:"/\\|?*]'), '_');
-    if (name.isEmpty || name == '.' || name == '..') name = 'entry';
-    return name.length > 120 ? name.substring(name.length - 120) : name;
+  /// The only part of an entry's name that reaches the disk: its extension (lower-cased), which the viewers need
+  /// to pick a decoder. Empty when there is none or it is not a plain short extension.
+  static String _safeExtension(String entryName) {
+    final base = p.posix.basename(entryName.replaceAll('\\', '/')).toLowerCase();
+    for (final compound in _compoundExtensions) {
+      if (base.length > compound.length && base.endsWith(compound)) return compound;
+    }
+    final dot = base.lastIndexOf('.');
+    if (dot <= 0 || dot == base.length - 1) return ''; // no extension, or a dot-file
+    final ext = base.substring(dot);
+    return RegExp(r'^\.[a-z0-9_+-]{1,12}$').hasMatch(ext) ? ext : '';
   }
 
   Future<Map<String, Object?>> stageBrowseEntry(Map<Object?, Object?> args) async {
@@ -285,7 +315,7 @@ class DesktopArchive {
     final (vol, path) = _source(args);
 
     final dir = await _stagingDirectory();
-    final dest = p.join(dir.path, '$_browsePrefix${_nextStaged++}_${_safeName(entryName)}');
+    final dest = p.join(dir.path, '$_browsePrefix${_nextStaged++}${_safeExtension(entryName)}');
     final r = await call('archiveExtractEntry', [vol, path, index, _nonEmpty(args['passphrase']), -1, dest])
         as List<Object?>;
     final rec = _record([r[0], r[1]]);
@@ -333,7 +363,7 @@ class DesktopArchive {
     final dir = _stagingDir;
     _stagingDir = null;
     if (dir == null) return;
-    await SecureTempFile.wipeAndDeleteDir(dir);
+    await _staging.release(dir);
   }
 
   // ── extract everything ─────────────────────────────────────────────────────
@@ -430,7 +460,7 @@ class DesktopArchive {
     Directory? spool;
     if (opId > 0) registerOp(opId);
     try {
-      if (_spooledFormats.contains(format)) spool = await Directory.systemTemp.createTemp('${_stagingPrefix}spool-');
+      if (_spooledFormats.contains(format)) spool = await _staging.acquire();
       final raw = await withActivity(
         () => call('archiveCreate', [
           srcVol ?? -1,
@@ -455,7 +485,7 @@ class DesktopArchive {
     } finally {
       if (opId > 0) unregisterOp(opId);
       if (spool != null) {
-        await SecureTempFile.wipeAndDeleteDir(spool);
+        await _staging.release(spool);
       }
     }
   }

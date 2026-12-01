@@ -3709,5 +3709,15 @@
   "quickCaptureDefaultTargetHint": "✓ 버튼을 길게 누르면 해당 캡처 하나만 다른 위치를 선택할 수 있습니다.",
   "quickCaptureStashToggleTitle": "촬영 직후 앱 저장소에 바로 저장",
   "quickCaptureStashToggleSubtitle": "미리보기도 질문도 없이: 사진이나 촬영을 마친 동영상이 즉시 암호화되어 앱 저장소에 저장되므로 계속 촬영할 수 있습니다. 촬영 직후 실행 취소하거나 나중에 대기 중인 캡처에서 삭제할 수 있습니다. 앱 저장소가 켜져 있어야 합니다.",
-  "quickCaptureStashSavedToast": "앱 저장소에 저장했습니다"
+  "quickCaptureStashSavedToast": "앱 저장소에 저장했습니다",
+  "privacyPointNoNetworkBodyDesktop": "VaultExplorer에는 분석이나 텔레메트리가 없습니다. 미디어 재생은 무작위 토큰으로 보호되는 이 컴퓨터 내부의 로컬 전용 연결을 통해 내장 플레이어로 전달됩니다.",
+  "privacyPointNoDiskLeaksBodyDesktop": "복호화와 재암호화는 메모리에서 이루어집니다. 내보내기, 다른 앱에서 파일 열기, 압축 파일 내부의 파일 미리 보기 같은 일부 작업은 이 컴퓨터에 읽을 수 있는 데이터를 남깁니다. 압축 파일 미리 보기는 본인 계정만 열 수 있는 비공개 폴더를 사용하며, 볼트를 잠그거나 앱을 닫으면 비워집니다. CryFS 볼트의 큰 편집 내용은 메모리나 암호화된 임시 파일에 보관됩니다.",
+  "privacyPointSavedVaultsTitleDesktop": "저장된 볼트 목록",
+  "privacyPointSavedVaultsBodyDesktop": "기억하도록 선택한 볼트의 이름, 경로, 잠금 해제 방법은 문서 폴더나 동기화되는 폴더가 아니라 계정의 로컬 애플리케이션 데이터 폴더 내 암호화된 파일에 보관됩니다. 메모리에만 유지하려면 설정에서 '볼트 목록 저장 안 함'을 켜세요. 이전 버전에서는 이 목록을 문서 폴더에 암호화하지 않고 저장했으므로, 해당 폴더가 클라우드에 동기화된다면 그곳의 오래된 containers_v2.json 파일을 삭제하세요.",
+  "privacyPointOsLimitsTitleDesktop": "시스템이 여전히 보관할 수 있는 정보",
+  "privacyPointOsLimitsBodyDesktop": "내보내거나, 다른 앱에서 열거나, 마운트하거나, 바깥으로 복사한 모든 항목은 VaultExplorer의 보호 범위를 벗어납니다. 받는 앱이 사본을 보관할 수 있으며, 운영체제가 최근 파일 목록, 충돌 또는 메모리 덤프, 설치 흔적을 남길 수 있습니다. 이러한 작업은 꼭 필요한 경우에만 사용하세요.",
+  "privacyPointKeystoreTitleDesktop": "비밀 정보는 시스템 자격 증명 저장소에 보관됩니다",
+  "privacyPointKeystoreBodyDesktop": "기억한 비밀번호와 키는 VaultExplorer 자체 파일이 아니라 운영체제의 자격 증명 보호 기능(Windows DPAPI 또는 Linux 키링)으로 저장됩니다.",
+  "sessionOnlyVaultsTitle": "볼트 목록 저장 안 함",
+  "sessionOnlyVaultsSubtitle": "추가하거나 연 볼트를 앱을 닫을 때까지만 유지하며, 이를 식별할 수 있는 어떤 정보도 디스크에 쓰지 않습니다"
 }

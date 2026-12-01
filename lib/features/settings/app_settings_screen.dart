@@ -57,6 +57,7 @@ import 'package:vaultexplorer/features/settings/widgets/settings_page_body.dart'
 import '../../app/vault_explorer_app.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/data/services/private_record_file.dart';
 
 class AppSettingsScreen extends ConsumerStatefulWidget {
   const AppSettingsScreen({super.key});
@@ -1813,6 +1814,31 @@ class _SecuritySettingsScreenState
                       .read(appSettingsControllerProvider.notifier)
                       .updateSettings(
                         (s) => s.copyWith(blockScreenshots: v),
+                      );
+                },
+              ),
+              if (PlatformFeatures.isDesktop)
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.sessionOnlyVaultsTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.sessionOnlyVaultsSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.sessionOnlyVaults,
+                onChanged: (v) async {
+                  SessionOnlyMode.enabled = v;
+                  await ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWith(sessionOnlyVaults: v),
                       );
                 },
               ),

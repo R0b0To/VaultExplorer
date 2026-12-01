@@ -794,6 +794,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customDurationDialogTitle => 'Durée personnalisée';
 
   @override
+  String get sessionOnlyVaultsTitle =>
+      'Ne pas enregistrer la liste des coffres';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      'Conserve les coffres ajoutés ou ouverts uniquement jusqu\'à la fermeture de l\'application ; rien qui permette de les identifier n\'est écrit sur le disque';
+
+  @override
   String get blockScreenshotsTitle => 'Bloquer les captures d\'écran';
 
   @override
@@ -3698,6 +3706,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'Confidentialité et sécurité';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle =>
       'Aucun accès réseau, le déchiffrement se fait en mémoire';
 
@@ -3829,6 +3845,30 @@ class AppLocalizationsFr extends AppLocalizations {
       'VaultExplorer ne demande pas l\'autorisation android.permission.INTERNET et ne peut donc utiliser aucun réseau.';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer ne contient ni analyse ni télémétrie. La lecture multimédia parvient au lecteur intégré via une connexion strictement locale sur cet ordinateur, protégée par un jeton aléatoire.';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      'Le déchiffrement et le rechiffrement s\'effectuent en mémoire. Quelques actions placent des données lisibles sur cet ordinateur : l\'exportation, l\'ouverture d\'un fichier dans une autre application et l\'aperçu d\'un fichier contenu dans une archive. Les aperçus d\'archive utilisent un dossier privé que seul votre compte peut ouvrir ; il est vidé lorsque vous verrouillez le coffre ou fermez l\'application. Les modifications volumineuses des coffres CryFS sont conservées en mémoire ou dans un fichier temporaire chiffré.';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop =>
+      'Liste des coffres enregistrés';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      'Les noms, chemins et méthodes de déverrouillage des coffres que vous choisissez de mémoriser sont conservés dans un fichier chiffré situé dans le dossier local des données d\'application de votre compte, et non dans Documents ni dans un dossier synchronisé. Activez « Ne pas enregistrer la liste des coffres » dans les réglages pour les conserver uniquement en mémoire. D\'anciennes versions enregistraient cette liste sans chiffrement dans Documents ; si ce dossier est synchronisé dans le cloud, supprimez-y l\'ancien fichier containers_v2.json.';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop =>
+      'Ce que le système peut encore conserver';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'Tout ce que vous exportez, ouvrez dans une autre application, montez ou copiez à l\'extérieur quitte la protection de VaultExplorer : l\'application destinataire peut en garder une copie, et votre système d\'exploitation peut conserver des listes de fichiers récents, des vidages mémoire ou de plantage ainsi que des traces d\'installation. N\'utilisez ces actions que pour ce dont vous avez besoin.';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'Déchiffré en mémoire';
 
   @override
@@ -3842,6 +3882,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'Aucun rapport de plantage, suivi d\'utilisation ou SDK tiers ne collecte de données sur vous ou votre appareil.';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop =>
+      'Les secrets restent dans le gestionnaire d\'identifiants du système';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      'Les mots de passe et clés mémorisés sont enregistrés avec la protection des identifiants de votre système d\'exploitation (Windows DPAPI ou le trousseau Linux), et non dans les fichiers propres de VaultExplorer.';
 
   @override
   String get privacyPointKeystoreTitle =>

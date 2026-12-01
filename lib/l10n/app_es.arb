@@ -3709,5 +3709,15 @@
   "quickCaptureDefaultTargetHint": "Mantenga pulsado el botón ✓ para elegir otro lugar solo para una captura.",
   "quickCaptureStashToggleTitle": "Guardar en el almacenamiento de la app justo después de cada toma",
   "quickCaptureStashToggleSubtitle": "Sin revisión y sin preguntas: cada foto o vídeo terminado se guarda cifrado en el almacenamiento de la app al instante, para que pueda seguir disparando. Deshaga justo después de la toma o elimínela más tarde en Capturas en espera. Requiere el almacenamiento de la app.",
-  "quickCaptureStashSavedToast": "Guardado en el almacenamiento de la app"
+  "quickCaptureStashSavedToast": "Guardado en el almacenamiento de la app",
+  "privacyPointNoNetworkBodyDesktop": "VaultExplorer no tiene análisis ni telemetría. La reproducción multimedia llega al reproductor integrado mediante una conexión únicamente local en este equipo, protegida por un token aleatorio.",
+  "privacyPointNoDiskLeaksBodyDesktop": "El descifrado y el nuevo cifrado se realizan en memoria. Algunas acciones dejan datos legibles en este equipo: exportar, abrir un archivo en otra app y previsualizar un archivo desde dentro de un archivo comprimido. Las vistas previas de archivos comprimidos usan una carpeta privada que solo su cuenta puede abrir; se vacía al bloquear la bóveda o cerrar la app. Las ediciones grandes en bóvedas CryFS se mantienen en memoria o en un archivo temporal cifrado.",
+  "privacyPointSavedVaultsTitleDesktop": "Lista de bóvedas guardadas",
+  "privacyPointSavedVaultsBodyDesktop": "Los nombres, las rutas y los métodos de desbloqueo de las bóvedas que decida recordar se guardan en un archivo cifrado dentro de la carpeta local de datos de aplicación de su cuenta, no en Documentos ni en ninguna carpeta sincronizada. Active «No guardar la lista de bóvedas» en Ajustes para mantenerlos solo en memoria. Versiones anteriores guardaban esta lista sin cifrar en Documentos; si esa carpeta se sincroniza con la nube, elimine allí el antiguo archivo containers_v2.json.",
+  "privacyPointOsLimitsTitleDesktop": "Lo que el sistema aún puede conservar",
+  "privacyPointOsLimitsBodyDesktop": "Todo lo que exporte, abra en otra app, monte o copie fuera sale de la protección de VaultExplorer: la app receptora puede conservar una copia y su sistema operativo puede guardar listas de archivos recientes, volcados de fallos o de memoria y rastros de instalación. Use esas acciones solo para lo que necesite.",
+  "privacyPointKeystoreTitleDesktop": "Los secretos permanecen en el almacén de credenciales del sistema",
+  "privacyPointKeystoreBodyDesktop": "Las contraseñas y claves recordadas se guardan con la protección de credenciales de su sistema operativo (Windows DPAPI o el depósito de claves de Linux), no en los archivos propios de VaultExplorer.",
+  "sessionOnlyVaultsTitle": "No guardar la lista de bóvedas",
+  "sessionOnlyVaultsSubtitle": "Mantiene las bóvedas que añada o abra solo hasta que cierre la app; no se escribe en disco nada que las identifique"
 }

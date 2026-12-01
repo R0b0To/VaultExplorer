@@ -241,7 +241,11 @@ Deliberate, each one verified against the real client where one exists:
   non-ASCII names).
 * **CryFS**: new blocks no longer fsync the integrity log (overwrites still do; the official CryFS
   does not either), leaf blocks are deleted without being decrypted, large reads decrypt in
-  parallel, scratch files for incremental writes are unlinked immediately.
+  parallel. The incremental writer (`writeFileChunk` ... `finishWrite`) assembles a file in a `Scratch`
+  (`fv_scratch.h`): up to 8 MiB stays in memory (wiped on release); beyond that it spills into a host file
+  that holds only AES-256-GCM records sealed under a random key that never leaves the object, so the file
+  never contains plaintext. On Windows the spill file is created with an owner-only DACL, no sharing and
+  `NOT_CONTENT_INDEXED`; on POSIX it is `mkstemp` + `unlink`.
 * gocryptfs: the scrypt `P` comes from the config; the all-zero "hole" shortcut also applies on the bulk path.
 * `crypto/siv.cpp`: one `memcpy(…, nullptr, 0)` guarded (found by UBSan; the old Kotlin hit it too).
 

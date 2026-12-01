@@ -1086,6 +1086,14 @@
   "@customDurationDialogTitle": {
     "description": "Title of the dialog for picking a custom auto-lock duration"
   },
+  "sessionOnlyVaultsTitle": "Don't save vault list",
+  "@sessionOnlyVaultsTitle": {
+    "description": "Desktop security setting: keep the vault list and storage locations in memory only"
+  },
+  "sessionOnlyVaultsSubtitle": "Keep vaults you add or open only until you close the app; nothing that identifies them is written to disk",
+  "@sessionOnlyVaultsSubtitle": {
+    "description": "Subtitle of the session-only vault list switch"
+  },
   "blockScreenshotsTitle": "Block Screenshots",
   "@blockScreenshotsTitle": {
     "description": "Settings toggle title"
@@ -4687,6 +4695,14 @@
   "@aboutPrivacySecurityTitle": {
     "description": "List tile title on the about screen opening the privacy details sheet"
   },
+  "aboutPrivacySecuritySubtitleDesktop": "No telemetry, decryption happens in memory",
+  "@aboutPrivacySecuritySubtitleDesktop": {
+    "description": "About screen tile subtitle on desktop"
+  },
+  "aboutPrivacySheetSubtitleDesktop": "No telemetry, in-memory decryption, and what the system can still keep",
+  "@aboutPrivacySheetSubtitleDesktop": {
+    "description": "Subtitle of the privacy details sheet on desktop"
+  },
   "aboutPrivacySecuritySubtitle": "No network access, decryption happens in memory",
   "@aboutPrivacySecuritySubtitle": {
     "description": "List tile subtitle on the about screen for the privacy & security entry"
@@ -4840,6 +4856,30 @@
   "@privacyPointNoNetworkBody": {
     "description": "Privacy sheet point body: no network access"
   },
+  "privacyPointNoNetworkBodyDesktop": "VaultExplorer has no analytics or telemetry. Media playback reaches the built-in player over a local-only connection on this computer that is protected by a random token.",
+  "@privacyPointNoNetworkBodyDesktop": {
+    "description": "Privacy sheet point body on desktop: no network use of its own"
+  },
+  "privacyPointNoDiskLeaksBodyDesktop": "Decryption and re-encryption happen in memory. A few actions put readable data on this computer: exporting, opening a file in another app, and previewing a file from inside an archive. Archive previews use a private folder that only your account can open; it is emptied when you lock the vault or close the app. Large edits to CryFS vaults are held in memory or in an encrypted scratch file.",
+  "@privacyPointNoDiskLeaksBodyDesktop": {
+    "description": "Privacy sheet point body on desktop: where readable data can end up"
+  },
+  "privacyPointSavedVaultsTitleDesktop": "Saved vault list",
+  "@privacyPointSavedVaultsTitleDesktop": {
+    "description": "Privacy sheet point title on desktop: where the list of saved vaults is kept"
+  },
+  "privacyPointSavedVaultsBodyDesktop": "The names, paths and unlock methods of vaults you choose to remember are kept in an encrypted file in your account's local application data folder, not in Documents or any synced folder. Turn on \"Don't save vault list\" in Settings to keep them in memory only. Older versions stored this list unencrypted in Documents; if that folder is synced to the cloud, delete the old containers_v2.json file there.",
+  "@privacyPointSavedVaultsBodyDesktop": {
+    "description": "Privacy sheet point body on desktop: encrypted private saved vault list"
+  },
+  "privacyPointOsLimitsTitleDesktop": "What the system can still keep",
+  "@privacyPointOsLimitsTitleDesktop": {
+    "description": "Privacy sheet point title on desktop: limits of the app's protection"
+  },
+  "privacyPointOsLimitsBodyDesktop": "Anything you export, open in another app, mount or copy out leaves VaultExplorer's protection: the receiving app can keep a copy, and your operating system may keep recent-file lists, crash or memory dumps and installation traces. Use those actions only for what you need.",
+  "@privacyPointOsLimitsBodyDesktop": {
+    "description": "Privacy sheet point body on desktop: what the OS and other apps may retain"
+  },
   "privacyPointNoDiskLeaksTitle": "Decrypted in memory",
   "@privacyPointNoDiskLeaksTitle": {
     "description": "Privacy sheet point title: no unencrypted disk leaks"
@@ -4855,6 +4895,14 @@
   "privacyPointNoAnalyticsBody": "No crash reporting, usage tracking or third-party SDK collects data about you or your device.",
   "@privacyPointNoAnalyticsBody": {
     "description": "Privacy sheet point body: no analytics or telemetry"
+  },
+  "privacyPointKeystoreTitleDesktop": "Secrets stay in the system credential store",
+  "@privacyPointKeystoreTitleDesktop": {
+    "description": "Privacy sheet point title on desktop: secrets are kept in the OS credential store"
+  },
+  "privacyPointKeystoreBodyDesktop": "Remembered passwords and keys are stored with your operating system's credential protection (Windows DPAPI, or the Linux keyring), not in VaultExplorer's own files.",
+  "@privacyPointKeystoreBodyDesktop": {
+    "description": "Privacy sheet point body on desktop: secrets are kept in the OS credential store"
   },
   "privacyPointKeystoreTitle": "Secrets stay in Android Keystore",
   "@privacyPointKeystoreTitle": {

@@ -764,6 +764,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customDurationDialogTitle => '自定义时长';
 
   @override
+  String get sessionOnlyVaultsTitle => '不保存保险库列表';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      '仅在关闭应用前保留您添加或打开的保险库；不会将任何可识别它们的信息写入磁盘';
+
+  @override
   String get blockScreenshotsTitle => '阻止截屏';
 
   @override
@@ -3420,6 +3427,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPrivacySecurityTitle => '隐私与安全';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle => '无网络访问，解密在内存中进行';
 
   @override
@@ -3537,6 +3552,28 @@ class AppLocalizationsZh extends AppLocalizations {
       'VaultExplorer不会请求android.permission.INTERNET权限，因此无法使用任何网络。';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer 没有分析或遥测功能。媒体播放通过此计算机上的仅本地连接传输到内置播放器，并由随机令牌保护。';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      '解密和重新加密都在内存中进行。只有少数操作会在此计算机上留下可读数据：导出、在其他应用中打开文件，以及从压缩包内预览文件。压缩包预览使用只有您的账户才能打开的私有文件夹；当您锁定保险库或关闭应用时，该文件夹会被清空。对 CryFS 保险库的大规模编辑会保存在内存中或加密的临时文件中。';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => '已保存的保险库列表';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      '您选择记住的保险库名称、路径和解锁方式保存在您账户本地应用数据文件夹中的加密文件里，而不是在“文档”或任何同步文件夹中。在设置中开启“不保存保险库列表”即可仅在内存中保留它们。旧版本曾将该列表未加密地存储在“文档”中；如果该文件夹会同步到云端，请删除其中的旧 containers_v2.json 文件。';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop => '系统仍可能保留的内容';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      '您导出、在其他应用中打开、挂载或复制到外部的任何内容都会脱离 VaultExplorer 的保护：接收应用可能会保留副本，您的操作系统也可能会保留最近文件列表、崩溃或内存转储以及安装痕迹。仅在确实需要时使用这些操作。';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => '在内存中解密';
 
   @override
@@ -3548,6 +3585,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyPointNoAnalyticsBody => '没有崩溃报告、使用情况跟踪或第三方SDK收集您或您设备的数据。';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop => '密钥和凭据保留在系统凭据存储中';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      '记住的密码和密钥通过操作系统的凭据保护机制（Windows DPAPI 或 Linux 密钥环）存储，而不是保存在 VaultExplorer 自己的文件中。';
 
   @override
   String get privacyPointKeystoreTitle => '密钥保留在Android Keystore中';

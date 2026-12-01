@@ -562,7 +562,7 @@ if(WIN32)
     # windows.h must not define min()/max() (the code uses std::min/std::max); fv_crypto.cpp draws its random
     # bytes from BCryptGenRandom.
     target_compile_definitions(foldervault_core PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(foldervault_core PUBLIC bcrypt)
+    target_link_libraries(foldervault_core PUBLIC bcrypt advapi32)
 endif()
 target_include_directories(foldervault_core PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}

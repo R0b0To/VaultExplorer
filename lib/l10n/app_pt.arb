@@ -3709,5 +3709,15 @@
   "quickCaptureDefaultTargetHint": "Mantenha o botão ✓ pressionado para escolher outro lugar só para uma captura.",
   "quickCaptureStashToggleTitle": "Salvar no armazenamento do app logo após cada foto",
   "quickCaptureStashToggleSubtitle": "Sem revisão e sem perguntas: cada foto ou vídeo concluído é criptografado e guardado no armazenamento do app na hora, para você continuar fotografando. Desfaça logo depois ou exclua depois em Capturas em espera. Requer o armazenamento do app.",
-  "quickCaptureStashSavedToast": "Salvo no armazenamento do app"
+  "quickCaptureStashSavedToast": "Salvo no armazenamento do app",
+  "privacyPointNoNetworkBodyDesktop": "O VaultExplorer não possui análise nem telemetria. A reprodução de mídia chega ao reprodutor integrado por uma conexão exclusivamente local neste computador, protegida por um token aleatório.",
+  "privacyPointNoDiskLeaksBodyDesktop": "A descriptografia e a recriptografia acontecem na memória. Algumas ações colocam dados legíveis neste computador: exportar, abrir um arquivo em outro app e pré-visualizar um arquivo de dentro de um pacote compactado. As pré-visualizações de arquivos compactados usam uma pasta privada que só a sua conta pode abrir; ela é esvaziada quando você bloqueia o cofre ou fecha o app. Edições grandes em cofres CryFS ficam na memória ou em um arquivo temporário criptografado.",
+  "privacyPointSavedVaultsTitleDesktop": "Lista de cofres salvos",
+  "privacyPointSavedVaultsBodyDesktop": "Os nomes, caminhos e métodos de desbloqueio dos cofres que você escolhe lembrar ficam em um arquivo criptografado na pasta local de dados de aplicativos da sua conta, e não em Documentos nem em qualquer pasta sincronizada. Ative \"Não salvar a lista de cofres\" nas Configurações para mantê-los apenas na memória. Versões anteriores salvavam essa lista sem criptografia em Documentos; se essa pasta estiver sincronizada na nuvem, exclua o antigo arquivo containers_v2.json de lá.",
+  "privacyPointOsLimitsTitleDesktop": "O que o sistema ainda pode manter",
+  "privacyPointOsLimitsBodyDesktop": "Tudo o que você exportar, abrir em outro app, montar ou copiar para fora sai da proteção do VaultExplorer: o app de destino pode manter uma cópia, e o sistema operacional pode guardar listas de arquivos recentes, despejos de falha ou de memória e rastros de instalação. Use essas ações apenas para o que precisar.",
+  "privacyPointKeystoreTitleDesktop": "Os segredos ficam no armazenamento de credenciais do sistema",
+  "privacyPointKeystoreBodyDesktop": "Senhas e chaves memorizadas são armazenadas com a proteção de credenciais do seu sistema operacional (Windows DPAPI ou o chaveiro do Linux), e não nos próprios arquivos do VaultExplorer.",
+  "sessionOnlyVaultsTitle": "Não salvar a lista de cofres",
+  "sessionOnlyVaultsSubtitle": "Mantém os cofres adicionados ou abertos apenas até você fechar o app; nada que os identifique é gravado em disco"
 }

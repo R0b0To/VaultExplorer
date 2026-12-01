@@ -28,6 +28,7 @@ import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart
 import 'package:vaultexplorer/features/decoy/decoy_archive_explorer_screen.dart';
 import 'package:vaultexplorer/app/main_shell.dart';
 import 'package:vaultexplorer/features/lock/lock_gate_screen.dart';
+import 'package:vaultexplorer/data/services/private_record_file.dart';
 
 String appVersion = '0.0.0';
 final ValueNotifier<ThemeMode> appThemeModeNotifier = ValueNotifier(
@@ -226,6 +227,7 @@ class _DisguiseModeGateState extends ConsumerState<_DisguiseModeGate> {
     appThemeModeNotifier.value = settings.themeMode;
     appUseDynamicColorNotifier.value = settings.useDynamicColor;
     appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
+    SessionOnlyMode.enabled = settings.sessionOnlyVaults;
 
     await ref
         .read(appSkinSettingsProvider.notifier)

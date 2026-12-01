@@ -768,6 +768,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get customDurationDialogTitle => 'カスタム時間';
 
   @override
+  String get sessionOnlyVaultsTitle => '保管庫リストを保存しない';
+
+  @override
+  String get sessionOnlyVaultsSubtitle =>
+      '追加または開いた保管庫をアプリを閉じるまでのみ保持し、それらを特定する情報は一切ディスクに書き込みません';
+
+  @override
   String get blockScreenshotsTitle => 'スクリーンショットをブロック';
 
   @override
@@ -3480,6 +3487,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'プライバシーとセキュリティ';
 
   @override
+  String get aboutPrivacySecuritySubtitleDesktop =>
+      'No telemetry, decryption happens in memory';
+
+  @override
+  String get aboutPrivacySheetSubtitleDesktop =>
+      'No telemetry, in-memory decryption, and what the system can still keep';
+
+  @override
   String get aboutPrivacySecuritySubtitle => 'ネットワークアクセスなし、復号はメモリ内で行われます';
 
   @override
@@ -3597,6 +3612,28 @@ class AppLocalizationsJa extends AppLocalizations {
       'VaultExplorerはandroid.permission.INTERNET権限を要求しないため、ネットワークを一切使用できません。';
 
   @override
+  String get privacyPointNoNetworkBodyDesktop =>
+      'VaultExplorer には分析機能もテレメトリもありません。メディア再生は、ランダムなトークンで保護されたこのコンピュータ上のローカル専用接続を通じて内蔵プレーヤーに届きます。';
+
+  @override
+  String get privacyPointNoDiskLeaksBodyDesktop =>
+      '復号と再暗号化はメモリ上で行われます。エクスポート、別のアプリでファイルを開く操作、アーカイブ内のファイルのプレビューといった一部の操作では、読み取り可能なデータがこのコンピュータ上に置かれます。アーカイブのプレビューには、お使いのアカウントのみが開けるプライベートフォルダが使用され、保管庫をロックするかアプリを閉じると空になります。CryFS 保管庫への大きな編集は、メモリ上または暗号化された一時ファイルに保持されます。';
+
+  @override
+  String get privacyPointSavedVaultsTitleDesktop => '保存済み保管庫リスト';
+
+  @override
+  String get privacyPointSavedVaultsBodyDesktop =>
+      '記憶することを選んだ保管庫の名前、パス、ロック解除方法は、ドキュメントや同期フォルダではなく、お使いのアカウントのローカルアプリケーションデータフォルダ内の暗号化ファイルに保存されます。メモリ上のみに保持するには、設定で「保管庫リストを保存しない」をオンにしてください。以前のバージョンではこのリストがドキュメント内に暗号化されずに保存されていました。そのフォルダがクラウドに同期されている場合は、そこにある古い containers_v2.json ファイルを削除してください。';
+
+  @override
+  String get privacyPointOsLimitsTitleDesktop => 'システムが引き続き保持し得る情報';
+
+  @override
+  String get privacyPointOsLimitsBodyDesktop =>
+      'エクスポート、別のアプリで開く、マウント、または外部へコピーしたものはすべて VaultExplorer の保護下から離れます。受け取り側のアプリがコピーを保持することがあり、OS が最近使ったファイルの一覧、クラッシュダンプやメモリダンプ、インストールの痕跡を残す場合があります。これらの操作は必要なものにのみ使用してください。';
+
+  @override
   String get privacyPointNoDiskLeaksTitle => 'メモリ内で復号';
 
   @override
@@ -3609,6 +3646,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get privacyPointNoAnalyticsBody =>
       'クラッシュレポート、利用状況の追跡、サードパーティSDKによるユーザーやデバイスの情報収集は一切ありません。';
+
+  @override
+  String get privacyPointKeystoreTitleDesktop => '秘密情報はシステムの資格情報ストアに保管されます';
+
+  @override
+  String get privacyPointKeystoreBodyDesktop =>
+      '記憶したパスワードやキーは、VaultExplorer 独自のファイルではなく、OS の資格情報保護機能（Windows DPAPI または Linux キーリング）を使って保存されます。';
 
   @override
   String get privacyPointKeystoreTitle => '秘密情報はAndroid Keystore内に保持';

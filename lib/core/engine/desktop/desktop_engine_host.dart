@@ -105,6 +105,11 @@ class DesktopEngineHost {
     registerOp: (opId) => _nativeLocal.opRegister(opId, veOpCopy),
     unregisterOp: (opId) => _nativeLocal.opUnregister(opId),
     withActivity: (body) => _withActivity<Object?>(body),
+    // Browse staging and the 7z / ISO spool live in the app's hardened staging area (owner-only, lock-protected,
+    // purged at startup), the same one drag-and-drop and the clipboard use.
+    staging: ManagedArchiveStaging(DesktopTransferService.instance.staging, () async {
+      await DesktopTransferService.instance.ensureInitialized();
+    }),
   );
 
   /// Check & Repair and the header backup tool (see desktop_repair.dart).

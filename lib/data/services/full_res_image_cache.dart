@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 import 'dart:typed_data';
 
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
@@ -49,6 +50,17 @@ class FullResImageCache {
   // is guarded by ImageDecodeGuard (refuses > 512 MP, serialises and
   // memory-checks heavy decodes). Mirrors ImageDecodeGuard.HEAVY_SOURCE_PIXELS.
   static const int _maxInlineImagePixels = 48 * 1000 * 1000;
+  // The sampled path above decodes ONE still frame (a bounded WebP), so any
+  // animated file routed through it stops animating. A GIF over
+  // [_maxInlineImageBytes] therefore stays inline -- as raw bytes Flutter's
+  // codec can play -- up to this size. Beyond it the viewer falls back to a
+  // still preview rather than risk the heap.
+  static const int _maxInlineGifBytes = 64 * 1024 * 1024;
+  // Big GIFs are pulled across the platform channel in pieces of this size
+  // instead of one giant call, so a 50 MB GIF never needs a 50 MB channel
+  // message (and a GIF larger than the native 64 MB single-read cap would not
+  // be refused outright).
+  static const int _gifReadChunkBytes = 8 * 1024 * 1024;
   static const int _largeImagePreviewSize = 2048;
   static const int _largeImagePreviewQuality = 95;
   static const int _largeImagePreviewBudget = 24 * 1024 * 1024;
@@ -98,6 +110,20 @@ class FullResImageCache {
     if (dims == null) return false;
     return dims.$1 * dims.$2 > _maxInlineImagePixels;
   }
+
+  static bool _isGifPath(String filePath) =>
+      filePath.toLowerCase().endsWith('.gif');
+
+  /// `GIF87a` / `GIF89a`: the extension alone is not trusted before spending
+  /// tens of megabytes of memory on a file that may not be a GIF at all.
+  static bool _hasGifSignature(Uint8List b) =>
+      b.length >= 6 &&
+      b[0] == 0x47 && // G
+      b[1] == 0x49 && // I
+      b[2] == 0x46 && // F
+      b[3] == 0x38 && // 8
+      (b[4] == 0x37 || b[4] == 0x39) && // 7 | 9
+      b[5] == 0x61; // a
 
   static bool contains(MountedContainer container, String filePath) =>
       _cache.containsKey(_key(container, filePath)) ||
@@ -313,6 +339,46 @@ class FullResImageCache {
         return preview;
       }
 
+      // Reads a large GIF whole, in [_gifReadChunkBytes] pieces. Returns null
+      // when the file turns out not to be a plain inline-able GIF (wrong
+      // signature, or a header declaring more pixels than the codec may be
+      // handed) so the caller can use the sampled preview instead.
+      Future<Uint8List?> readInlineGif(int size) async {
+        final firstLength = min(size, _gifReadChunkBytes);
+        final first = await fileIoApi.readMediaFileChunk(
+          container,
+          filePath,
+          0,
+          firstLength,
+        );
+        if (first == null || first.isEmpty) {
+          throw Exception('File returned no content bytes');
+        }
+        if (!_hasGifSignature(first) || _exceedsInlinePixelBudget(first)) {
+          return null;
+        }
+        if (first.length >= size) return first;
+
+        final out = Uint8List(size)..setRange(0, first.length, first);
+        var filled = first.length;
+        while (filled < size) {
+          if (!isStillWanted()) throw _StaleRequestException();
+          final piece = await fileIoApi.readMediaFileChunk(
+            container,
+            filePath,
+            filled,
+            min(_gifReadChunkBytes, size - filled),
+          );
+          if (piece == null || piece.isEmpty) {
+            throw Exception('File returned no content bytes');
+          }
+          final take = min(piece.length, size - filled);
+          out.setRange(filled, filled + take, piece);
+          filled += take;
+        }
+        return out;
+      }
+
       try {
         result = await retryWithBackoff<Uint8List>((attempt) async {
           if (!isStillWanted()) throw _StaleRequestException();
@@ -320,7 +386,21 @@ class FullResImageCache {
           if (size <= 0) throw Exception('File size is empty');
           if (!isStillWanted()) throw _StaleRequestException();
 
-          if (size >= _maxInlineImageBytes) return fetchSampledPreview();
+          if (size >= _maxInlineImageBytes) {
+            // An animated GIF must stay raw bytes or it turns into a still.
+            if (_isGifPath(filePath) && size <= _maxInlineGifBytes) {
+              // A neighbour prefetch is only a guess that the user will swipe
+              // there; do not pull tens of MB for it. The page loads the GIF
+              // itself (at visible priority) when the user arrives. Abandoning
+              // here is "not wanted", not an error.
+              if (priority == TaskPriority.adjacent) {
+                throw _StaleRequestException();
+              }
+              final gif = await readInlineGif(size);
+              if (gif != null) return gif;
+            }
+            return fetchSampledPreview();
+          }
 
           final data = await fileIoApi.readMediaFileChunk(
             container,

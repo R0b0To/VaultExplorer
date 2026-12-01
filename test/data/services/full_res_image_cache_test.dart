@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:async';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
@@ -134,6 +135,69 @@ class _GatedSizeApi extends _FakeFileIoApi {
     if (first) await firstSizeGate.future;
     return bytes.length;
   }
+}
+
+/// A file of [bytes] that honours offset/length the way the native read does,
+/// and records every raw read and every sampled-preview request.
+/// [declaredSize] reports a size without needing a buffer that big (for files
+/// that must be refused before a single byte is read).
+class _ChunkedFileApi extends VaultFileIoApi {
+  final Uint8List bytes;
+  final int? declaredSize;
+  final List<(int offset, int length)> reads = [];
+  int previewRequests = 0;
+
+  _ChunkedFileApi(this.bytes, {this.declaredSize})
+    : super(const MethodChannel('test'));
+
+  @override
+  Future<int> getMediaFileSize(MountedContainer container, String fileName) async =>
+      declaredSize ?? bytes.length;
+
+  @override
+  Future<Uint8List?> readMediaFileChunk(
+    MountedContainer container,
+    String fileName,
+    int offset,
+    int length,
+  ) async {
+    reads.add((offset, length));
+    final end = offset + length > bytes.length ? bytes.length : offset + length;
+    return Uint8List.sublistView(bytes, offset, end);
+  }
+
+  @override
+  Future<Uint8List?> getImageThumbnailOrThrow(
+    MountedContainer container,
+    String fileName, {
+    int targetSize = 180,
+    int quality = 70,
+    bool preserveAlpha = false,
+  }) async {
+    previewRequests++;
+    return Uint8List.fromList([9, 9, 9]);
+  }
+}
+
+/// [size] bytes that start with a GIF header ([magic], then the logical
+/// screen size [width] x [height]); the rest varies so that a chunk read at
+/// the wrong offset, or reassembled in the wrong order, is detectable.
+Uint8List _gifBytes(
+  int size, {
+  int width = 480,
+  int height = 270,
+  String magic = 'GIF89a',
+}) {
+  final b = Uint8List(size);
+  for (var i = 10; i < size; i++) {
+    b[i] = i % 251;
+  }
+  b.setRange(0, 6, magic.codeUnits);
+  b[6] = width & 0xFF;
+  b[7] = (width >> 8) & 0xFF;
+  b[8] = height & 0xFF;
+  b[9] = (height >> 8) & 0xFF;
+  return b;
 }
 
 final _container = MountedContainer(
@@ -374,4 +438,142 @@ void main() {
       }
     },
   );
+  group('animated GIFs larger than the inline limit', () {
+    const mb = 1024 * 1024;
+
+    Future<Uint8List?> fetch(
+      _ChunkedFileApi api,
+      String path, {
+      TaskPriority priority = TaskPriority.visible,
+    }) => FullResImageCache.fetch(
+      fileIoApi: api,
+      container: _container,
+      filePath: path,
+      completer: Completer<void>(),
+      isStillWanted: () => true,
+      priority: priority,
+    );
+
+    test(
+      'a 20 MB GIF stays raw bytes (so it can animate), read in bounded pieces',
+      () async {
+        // Not a multiple of the chunk size, so the last piece is short.
+        final gif = _gifBytes(20 * mb + 123);
+        final api = _ChunkedFileApi(gif);
+
+        final out = await fetch(api, 'big.gif');
+
+        expect(out, isNotNull);
+        expect(listEquals(out, gif), isTrue);
+        expect(api.previewRequests, 0, reason: 'a sampled preview is a still');
+        expect(FullResImageCache.isLargeImagePreview(_container, 'big.gif'), isFalse);
+        expect(FullResImageCache.get(_container, 'big.gif'), isNotNull);
+
+        // Never one giant platform-channel message, and the pieces tile the
+        // file exactly: contiguous, in order, no gaps or overlaps.
+        expect(api.reads.length, greaterThan(1));
+        expect(api.reads.every((r) => r.$2 <= 8 * mb), isTrue);
+        var expectedOffset = 0;
+        for (final r in api.reads) {
+          expect(r.$1, expectedOffset);
+          expectedOffset += r.$2;
+        }
+        expect(expectedOffset, gif.length);
+      },
+    );
+
+    test('a big GIF is matched by extension case-insensitively', () async {
+      final gif = _gifBytes(9 * mb);
+      final api = _ChunkedFileApi(gif);
+
+      final out = await fetch(api, 'LOUD.GIF');
+
+      expect(listEquals(out, gif), isTrue);
+      expect(api.previewRequests, 0);
+    });
+
+    test(
+      'a big file named .gif that is not a GIF falls back to the sampled preview '
+      'after reading only its first piece',
+      () async {
+        final api = _ChunkedFileApi(_gifBytes(20 * mb, magic: 'NOTGIF'));
+
+        final out = await fetch(api, 'liar.gif');
+
+        expect(out, Uint8List.fromList([9, 9, 9]));
+        expect(api.previewRequests, 1);
+        expect(api.reads.length, 1, reason: 'must not read 20 MB to find out');
+        expect(FullResImageCache.isLargeImagePreview(_container, 'liar.gif'), isTrue);
+      },
+    );
+
+    test('a big GIF declaring more than 48 MP is not handed to the codec', () async {
+      // 8000 x 8000 = 64 MP per frame.
+      final api = _ChunkedFileApi(_gifBytes(20 * mb, width: 8000, height: 8000));
+
+      final out = await fetch(api, 'huge-canvas.gif');
+
+      expect(out, Uint8List.fromList([9, 9, 9]));
+      expect(api.previewRequests, 1);
+      expect(api.reads.length, 1);
+      expect(FullResImageCache.get(_container, 'huge-canvas.gif'), isNull);
+    });
+
+    test('a GIF past the 64 MB ceiling gets the still preview without being read', () async {
+      final api = _ChunkedFileApi(Uint8List(0), declaredSize: 64 * mb + 1);
+
+      final out = await fetch(api, 'enormous.gif');
+
+      expect(out, Uint8List.fromList([9, 9, 9]));
+      expect(api.previewRequests, 1);
+      expect(api.reads, isEmpty);
+    });
+
+    test('a big non-GIF image still takes the sampled preview path', () async {
+      final api = _ChunkedFileApi(Uint8List(0), declaredSize: 20 * mb);
+
+      final out = await fetch(api, 'photo.jpg');
+
+      expect(out, Uint8List.fromList([9, 9, 9]));
+      expect(api.previewRequests, 1);
+      expect(api.reads, isEmpty);
+    });
+
+    test(
+      'a neighbour prefetch of a big GIF reads nothing; opening it later does',
+      () async {
+        final gif = _gifBytes(20 * mb);
+        final api = _ChunkedFileApi(gif);
+
+        final prefetched = await fetch(
+          api,
+          'next.gif',
+          priority: TaskPriority.adjacent,
+        );
+        expect(prefetched, isNull, reason: 'abandoned, not an error');
+        expect(api.reads, isEmpty);
+        expect(api.previewRequests, 0);
+        expect(FullResImageCache.contains(_container, 'next.gif'), isFalse);
+
+        final opened = await fetch(api, 'next.gif');
+        expect(listEquals(opened, gif), isTrue);
+      },
+    );
+
+    test('a big GIF whose request goes stale mid-read is abandoned, not failed', () async {
+      final api = _ChunkedFileApi(_gifBytes(20 * mb));
+      var reads = 0;
+      final out = await FullResImageCache.fetch(
+        fileIoApi: api,
+        container: _container,
+        filePath: 'swiped-past.gif',
+        completer: Completer<void>(),
+        // Wanted for the size probe and first piece, gone before the second.
+        isStillWanted: () => ++reads < 4,
+      );
+
+      expect(out, isNull);
+      expect(FullResImageCache.get(_container, 'swiped-past.gif'), isNull);
+    });
+  });
 }

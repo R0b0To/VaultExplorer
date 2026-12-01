@@ -12694,4 +12694,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get captureInboxMoveFailed => '일부 캡처를 이동하지 못했습니다. 남은 항목은 아직 여기에 있습니다.';
+
+  @override
+  String get animatedThumbnailsLabel => '움직이는 썸네일';
+
+  @override
+  String get animatedThumbnailsOffOption => '끄기';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIF';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIF 및 동영상';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => '저장할 때';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => '매번 묻기';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => '지난번과 동일';
+
+  @override
+  String get quickCaptureDefaultTargetHint =>
+      '✓ 버튼을 길게 누르면 해당 캡처 하나만 다른 위치를 선택할 수 있습니다.';
+
+  @override
+  String get quickCaptureStashToggleTitle => '촬영 직후 앱 저장소에 바로 저장';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      '미리보기도 질문도 없이: 사진이나 촬영을 마친 동영상이 즉시 암호화되어 앱 저장소에 저장되므로 계속 촬영할 수 있습니다. 촬영 직후 실행 취소하거나 나중에 대기 중인 캡처에서 삭제할 수 있습니다. 앱 저장소가 켜져 있어야 합니다.';
+
+  @override
+  String get quickCaptureStashSavedToast => '앱 저장소에 저장했습니다';
 }

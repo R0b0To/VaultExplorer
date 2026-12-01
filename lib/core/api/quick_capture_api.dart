@@ -12,12 +12,20 @@ typedef QuickCaptureSettingsSnapshot = ({bool tileEnabled});
 /// [deviceFolderUsable] is false when a folder was picked but can no longer be
 /// written to (deleted, or its grant revoked); the save sheet then says so up
 /// front instead of failing after the capture.
+///
+/// [defaultMode] is what Save does without asking: `ask` (the sheet), `last`
+/// (repeat [lastTarget]) or a target key (`vault`, `app`, `device`).
+/// [stashOnShutter] seals every capture into app storage at once, with no
+/// review (never true while [inboxEnabled] is false).
 typedef QuickCaptureSaveTargets = ({
   bool inboxEnabled,
   bool deviceSaveEnabled,
   String? deviceFolderName,
   String? deviceFolderUri,
   bool deviceFolderUsable,
+  String defaultMode,
+  String? lastTarget,
+  bool stashOnShutter,
 });
 
 /// What the inbox screen may know about a waiting capture. Never any key
@@ -188,6 +196,9 @@ class QuickCaptureApi {
       deviceFolderName: null,
       deviceFolderUri: null,
       deviceFolderUsable: false,
+      defaultMode: 'ask',
+      lastTarget: null,
+      stashOnShutter: false,
     );
     try {
       final result = await _channel.invokeMapMethod<String, dynamic>(
@@ -200,6 +211,9 @@ class QuickCaptureApi {
         deviceFolderName: result['deviceFolderName'] as String?,
         deviceFolderUri: result['deviceFolderUri'] as String?,
         deviceFolderUsable: result['deviceFolderUsable'] as bool? ?? false,
+        defaultMode: result['defaultMode'] as String? ?? 'ask',
+        lastTarget: result['lastTarget'] as String?,
+        stashOnShutter: result['stashOnShutter'] as bool? ?? false,
       );
     } catch (e) {
       logSwallowed('getQuickCaptureSaveTargets', e);
@@ -210,6 +224,8 @@ class QuickCaptureApi {
   Future<bool> setQuickCaptureSaveTargets({
     required bool inboxEnabled,
     required bool deviceSaveEnabled,
+    required String defaultMode,
+    required bool stashOnShutter,
     String? deviceFolderUri,
     String? deviceFolderName,
   }) async {
@@ -221,12 +237,27 @@ class QuickCaptureApi {
           'deviceSaveEnabled': deviceSaveEnabled,
           'deviceFolderUri': deviceFolderUri,
           'deviceFolderName': deviceFolderName,
+          'defaultMode': defaultMode,
+          'stashOnShutter': stashOnShutter,
         },
       );
       return success ?? false;
     } catch (e) {
       logSwallowed('setQuickCaptureSaveTargets', e);
       return false;
+    }
+  }
+
+  /// Remembers which target the person picked in the save sheet (`vault`,
+  /// `app` or `device`), for the "same as last time" default.
+  Future<void> setQuickCaptureLastSaveTarget(String target) async {
+    try {
+      await _channel.invokeMethod<bool>(
+        ChannelMethods.setQuickCaptureLastSaveTarget,
+        {'target': target},
+      );
+    } catch (e) {
+      logSwallowed('setQuickCaptureLastSaveTarget', e, expected: true);
     }
   }
 

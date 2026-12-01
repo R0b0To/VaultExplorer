@@ -3698,5 +3698,16 @@
   "captureInboxDeleteTitle": "¿Eliminar esta captura?",
   "captureInboxDeleteBody": "Se borrará de forma permanente. No se puede deshacer.",
   "captureInboxMovedToast": "Movido a {vault}",
-  "captureInboxMoveFailed": "No se pudieron mover todas las capturas. Las restantes siguen aquí."
+  "captureInboxMoveFailed": "No se pudieron mover todas las capturas. Las restantes siguen aquí.",
+  "animatedThumbnailsLabel": "Miniaturas animadas",
+  "animatedThumbnailsOffOption": "Desactivado",
+  "animatedThumbnailsGifsOption": "GIF",
+  "animatedThumbnailsGifsAndVideosOption": "GIF y videos",
+  "quickCaptureDefaultTargetTitle": "Al guardar",
+  "quickCaptureDefaultTargetAskTitle": "Preguntar cada vez",
+  "quickCaptureDefaultTargetLastTitle": "Igual que la última vez",
+  "quickCaptureDefaultTargetHint": "Mantenga pulsado el botón ✓ para elegir otro lugar solo para una captura.",
+  "quickCaptureStashToggleTitle": "Guardar en el almacenamiento de la app justo después de cada toma",
+  "quickCaptureStashToggleSubtitle": "Sin revisión y sin preguntas: cada foto o vídeo terminado se guarda cifrado en el almacenamiento de la app al instante, para que pueda seguir disparando. Deshaga justo después de la toma o elimínela más tarde en Capturas en espera. Requiere el almacenamiento de la app.",
+  "quickCaptureStashSavedToast": "Guardado en el almacenamiento de la app"
 }

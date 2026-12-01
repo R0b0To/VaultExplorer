@@ -15,6 +15,7 @@ import 'package:vaultexplorer/data/models/audio_equalizer_settings.dart';
 import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/models/playlist_transition_effect.dart';
 import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
+import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/video_aspect_ratio_mode.dart';
@@ -269,6 +270,9 @@ class FileManagerToolbarSettings extends _$FileManagerToolbarSettings {
   Future<void> setDefaultThumbnailQuality(ThumbnailQuality quality) =>
       _updateConfig(state.config.copyWith(defaultThumbnailQuality: quality));
 
+  Future<void> setAnimatedThumbnails(AnimatedThumbnailMode mode) =>
+      _updateConfig(state.config.copyWith(animatedThumbnails: mode));
+
   Future<void> setDefaultGalleryMetadataCacheMode(ThumbnailCacheMode mode) =>
       _updateConfig(
         state.config.copyWith(defaultGalleryMetadataCacheMode: mode),
@@ -495,6 +499,7 @@ class FileManagerToolbarSettings extends _$FileManagerToolbarSettings {
       musicModeStorageUris: cur.musicModeStorageUris,
       defaultThumbnailCacheMode: cur.defaultThumbnailCacheMode,
       defaultThumbnailQuality: cur.defaultThumbnailQuality,
+      animatedThumbnails: cur.animatedThumbnails,
       defaultGalleryMetadataCacheMode: cur.defaultGalleryMetadataCacheMode,
       defaultMusicIndexCacheMode: cur.defaultMusicIndexCacheMode,
     );

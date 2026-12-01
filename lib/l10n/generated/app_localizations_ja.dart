@@ -12698,4 +12698,38 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get captureInboxMoveFailed => '一部のキャプチャを移動できませんでした。残りはここに残っています。';
+
+  @override
+  String get animatedThumbnailsLabel => 'アニメーションサムネイル';
+
+  @override
+  String get animatedThumbnailsOffOption => 'オフ';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIF';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIFと動画';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => '保存するとき';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => '毎回確認する';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => '前回と同じ';
+
+  @override
+  String get quickCaptureDefaultTargetHint => '✓ ボタンを長押しすると、その1回だけ別の保存先を選べます。';
+
+  @override
+  String get quickCaptureStashToggleTitle => '撮影のたびにすぐアプリ内ストレージへ保存';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      'プレビューも確認もなし：写真や撮り終えた動画は、その場で暗号化してアプリ内ストレージに保存されるので、続けて撮影できます。撮影直後なら元に戻せ、あとから「待機中のキャプチャ」で削除もできます。アプリ内ストレージが有効である必要があります。';
+
+  @override
+  String get quickCaptureStashSavedToast => 'アプリ内ストレージに保存しました';
 }

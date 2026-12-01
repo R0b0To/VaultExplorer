@@ -26,6 +26,56 @@ enum QuickCaptureSaveTarget {
 bool quickCaptureOffersExtraTargets(QuickCaptureSaveTargets targets) =>
     targets.inboxEnabled || targets.deviceSaveEnabled;
 
+/// How a target is stored natively (the "last used" memory and the default
+/// mode): `vault`, `app` or `device`.
+String quickCaptureSaveTargetKey(QuickCaptureSaveTarget target) =>
+    switch (target) {
+      QuickCaptureSaveTarget.vault => 'vault',
+      QuickCaptureSaveTarget.appStorage => 'app',
+      QuickCaptureSaveTarget.deviceFolder => 'device',
+    };
+
+QuickCaptureSaveTarget? quickCaptureSaveTargetFromKey(String? key) =>
+    switch (key) {
+      'vault' => QuickCaptureSaveTarget.vault,
+      'app' => QuickCaptureSaveTarget.appStorage,
+      'device' => QuickCaptureSaveTarget.deviceFolder,
+      _ => null,
+    };
+
+/// Whether [target] can be used right now: the vault always can, app storage
+/// when it is switched on, the device folder when it is on *and* still writable.
+bool quickCaptureTargetAvailable(
+  QuickCaptureSaveTargets targets,
+  QuickCaptureSaveTarget target,
+) => switch (target) {
+  QuickCaptureSaveTarget.vault => true,
+  QuickCaptureSaveTarget.appStorage => targets.inboxEnabled,
+  QuickCaptureSaveTarget.deviceFolder =>
+    targets.deviceSaveEnabled && targets.deviceFolderUsable,
+};
+
+/// The target Save uses without asking, or null when the sheet must be shown.
+///
+/// With nothing but the vault on offer that is the vault, as it always was. A
+/// default that cannot be used right now (a device folder that vanished, a
+/// "last time" that was since switched off) yields null on purpose: the sheet
+/// then appears and says why, instead of the capture quietly going elsewhere.
+QuickCaptureSaveTarget? quickCaptureTargetWithoutAsking(
+  QuickCaptureSaveTargets targets,
+) {
+  if (!quickCaptureOffersExtraTargets(targets)) {
+    return QuickCaptureSaveTarget.vault;
+  }
+  final wanted = targets.defaultMode == 'last'
+      ? quickCaptureSaveTargetFromKey(targets.lastTarget)
+      : quickCaptureSaveTargetFromKey(targets.defaultMode);
+  if (wanted == null || !quickCaptureTargetAvailable(targets, wanted)) {
+    return null;
+  }
+  return wanted;
+}
+
 /// Asks where to save, for a person who may not have time to unlock a vault.
 /// Returns null when dismissed.
 ///

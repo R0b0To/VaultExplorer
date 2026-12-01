@@ -13544,4 +13544,41 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get captureInboxMoveFailed =>
       'Impossible de déplacer toutes les captures. Celles restantes sont toujours ici.';
+
+  @override
+  String get animatedThumbnailsLabel => 'Miniatures animées';
+
+  @override
+  String get animatedThumbnailsOffOption => 'Désactivé';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIF';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIF et vidéos';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => 'À l\'enregistrement';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => 'Demander à chaque fois';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => 'Comme la dernière fois';
+
+  @override
+  String get quickCaptureDefaultTargetHint =>
+      'Maintenez le bouton ✓ pour choisir un autre emplacement pour une seule capture.';
+
+  @override
+  String get quickCaptureStashToggleTitle =>
+      'Enregistrer dans le stockage de l\'application juste après chaque prise';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      'Sans aperçu ni question : chaque photo ou vidéo terminée est chiffrée et placée aussitôt dans le stockage de l\'application, ce qui vous permet de continuer à filmer. Annulez juste après la prise, ou supprimez-la plus tard dans Captures en attente. Nécessite le stockage de l\'application.';
+
+  @override
+  String get quickCaptureStashSavedToast =>
+      'Enregistré dans le stockage de l\'application';
 }

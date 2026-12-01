@@ -13468,4 +13468,41 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get captureInboxMoveFailed =>
       'No se pudieron mover todas las capturas. Las restantes siguen aquí.';
+
+  @override
+  String get animatedThumbnailsLabel => 'Miniaturas animadas';
+
+  @override
+  String get animatedThumbnailsOffOption => 'Desactivado';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIF';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIF y videos';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => 'Al guardar';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => 'Preguntar cada vez';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => 'Igual que la última vez';
+
+  @override
+  String get quickCaptureDefaultTargetHint =>
+      'Mantenga pulsado el botón ✓ para elegir otro lugar solo para una captura.';
+
+  @override
+  String get quickCaptureStashToggleTitle =>
+      'Guardar en el almacenamiento de la app justo después de cada toma';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      'Sin revisión y sin preguntas: cada foto o vídeo terminado se guarda cifrado en el almacenamiento de la app al instante, para que pueda seguir disparando. Deshaga justo después de la toma o elimínela más tarde en Capturas en espera. Requiere el almacenamiento de la app.';
+
+  @override
+  String get quickCaptureStashSavedToast =>
+      'Guardado en el almacenamiento de la app';
 }

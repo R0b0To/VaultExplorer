@@ -3698,5 +3698,16 @@
   "captureInboxDeleteTitle": "Supprimer cette capture ?",
   "captureInboxDeleteBody": "Elle sera effacée définitivement. Cette action est irréversible.",
   "captureInboxMovedToast": "Déplacé vers {vault}",
-  "captureInboxMoveFailed": "Impossible de déplacer toutes les captures. Celles restantes sont toujours ici."
+  "captureInboxMoveFailed": "Impossible de déplacer toutes les captures. Celles restantes sont toujours ici.",
+  "animatedThumbnailsLabel": "Miniatures animées",
+  "animatedThumbnailsOffOption": "Désactivé",
+  "animatedThumbnailsGifsOption": "GIF",
+  "animatedThumbnailsGifsAndVideosOption": "GIF et vidéos",
+  "quickCaptureDefaultTargetTitle": "À l'enregistrement",
+  "quickCaptureDefaultTargetAskTitle": "Demander à chaque fois",
+  "quickCaptureDefaultTargetLastTitle": "Comme la dernière fois",
+  "quickCaptureDefaultTargetHint": "Maintenez le bouton ✓ pour choisir un autre emplacement pour une seule capture.",
+  "quickCaptureStashToggleTitle": "Enregistrer dans le stockage de l'application juste après chaque prise",
+  "quickCaptureStashToggleSubtitle": "Sans aperçu ni question : chaque photo ou vidéo terminée est chiffrée et placée aussitôt dans le stockage de l'application, ce qui vous permet de continuer à filmer. Annulez juste après la prise, ou supprimez-la plus tard dans Captures en attente. Nécessite le stockage de l'application.",
+  "quickCaptureStashSavedToast": "Enregistré dans le stockage de l'application"
 }

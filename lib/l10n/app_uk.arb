@@ -3698,5 +3698,16 @@
   "captureInboxDeleteTitle": "Видалити це захоплення?",
   "captureInboxDeleteBody": "Воно буде стерте назавжди. Це неможливо скасувати.",
   "captureInboxMovedToast": "Перенесено до {vault}",
-  "captureInboxMoveFailed": "Не вдалося перенести всі захоплення. Решта досі тут."
+  "captureInboxMoveFailed": "Не вдалося перенести всі захоплення. Решта досі тут.",
+  "animatedThumbnailsLabel": "Анімовані мініатюри",
+  "animatedThumbnailsOffOption": "Вимкнено",
+  "animatedThumbnailsGifsOption": "GIF",
+  "animatedThumbnailsGifsAndVideosOption": "GIF і відео",
+  "quickCaptureDefaultTargetTitle": "Під час збереження",
+  "quickCaptureDefaultTargetAskTitle": "Запитувати щоразу",
+  "quickCaptureDefaultTargetLastTitle": "Як минулого разу",
+  "quickCaptureDefaultTargetHint": "Утримуйте кнопку ✓, щоб вибрати інше місце лише для одного захоплення.",
+  "quickCaptureStashToggleTitle": "Зберігати в пам'яті застосунку одразу після кожного знімка",
+  "quickCaptureStashToggleSubtitle": "Без перегляду й запитань: кожне фото чи завершене відео одразу шифрується й зберігається в пам'яті застосунку, тож можна знімати далі. Скасуйте одразу після знімка або видаліть пізніше в розділі Захоплення в очікуванні. Потрібна увімкнена пам'ять застосунку.",
+  "quickCaptureStashSavedToast": "Збережено в пам'яті застосунку"
 }

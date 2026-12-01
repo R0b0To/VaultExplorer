@@ -12485,4 +12485,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get captureInboxMoveFailed => '无法移动所有捕获。剩余的仍在此处。';
+
+  @override
+  String get animatedThumbnailsLabel => '动态缩略图';
+
+  @override
+  String get animatedThumbnailsOffOption => '关闭';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIF';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIF 和视频';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => '保存时';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => '每次询问';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => '与上次相同';
+
+  @override
+  String get quickCaptureDefaultTargetHint => '长按 ✓ 按钮，可为单次捕获选择其他位置。';
+
+  @override
+  String get quickCaptureStashToggleTitle => '每次拍摄后立即保存到应用存储空间';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      '无需预览，也不再询问：每张照片或拍完的视频都会立即加密保存到应用存储空间，您可以继续拍摄。拍摄后可立即撤销，也可稍后在待处理的捕获中删除。需要开启应用存储空间。';
+
+  @override
+  String get quickCaptureStashSavedToast => '已保存到应用存储空间';
 }

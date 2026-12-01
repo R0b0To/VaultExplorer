@@ -13327,4 +13327,40 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get captureInboxMoveFailed =>
       'Tüm yakalamalar taşınamadı. Kalanlar hâlâ burada.';
+
+  @override
+  String get animatedThumbnailsLabel => 'Hareketli küçük resimler';
+
+  @override
+  String get animatedThumbnailsOffOption => 'Kapalı';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIF';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIF ve videolar';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => 'Kaydederken';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => 'Her seferinde sor';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => 'Geçen seferki gibi';
+
+  @override
+  String get quickCaptureDefaultTargetHint =>
+      'Yalnızca bir yakalama için farklı bir yer seçmek üzere ✓ düğmesine basılı tutun.';
+
+  @override
+  String get quickCaptureStashToggleTitle =>
+      'Her çekimden hemen sonra uygulama depolamasına kaydet';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      'Önizleme ve soru yok: her fotoğraf ya da bitmiş video anında şifrelenip uygulama depolamasına kaydedilir, böylece çekmeye devam edebilirsiniz. Çekimden hemen sonra geri alabilir veya sonra Bekleyen yakalamalar içinden silebilirsiniz. Uygulama depolamasının açık olması gerekir.';
+
+  @override
+  String get quickCaptureStashSavedToast => 'Uygulama depolamasına kaydedildi';
 }

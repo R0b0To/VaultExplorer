@@ -7,6 +7,7 @@ import 'package:vaultexplorer/data/models/grid_aspect_ratio.dart';
 import 'package:vaultexplorer/data/models/grid_corner_style.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/data/models/playlist_transition_effect.dart';
+import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/thumbnail_settings.dart';
@@ -208,6 +209,12 @@ class FileManagerToolbarConfig {
   final ThumbnailCacheMode defaultThumbnailCacheMode;
   final ThumbnailQuality defaultThumbnailQuality;
 
+  /// Whether gallery thumbnails of GIFs (and optionally videos) animate.
+  /// One app-wide choice: it is a way of drawing the thumbnail, not a
+  /// storage setting, so vaults, Local Storage and the decoy file manager
+  /// all follow it.
+  final AnimatedThumbnailMode animatedThumbnails;
+
   /// Independent storage choice for the gallery metadata index in vaults.
   final ThumbnailCacheMode defaultGalleryMetadataCacheMode;
 
@@ -286,6 +293,7 @@ class FileManagerToolbarConfig {
     this.playlistTransitionEffect = PlaylistTransitionEffect.slide,
     this.defaultThumbnailCacheMode = ThumbnailCacheMode.disabled,
     this.defaultThumbnailQuality = ThumbnailQuality.defaultAutoQuality,
+    this.animatedThumbnails = AnimatedThumbnailMode.off,
     this.defaultGalleryMetadataCacheMode = ThumbnailCacheMode.inContainer,
     this.localStorageGalleryMetadataCacheMode = ThumbnailCacheMode.disabled,
     this.defaultMusicIndexCacheMode = ThumbnailCacheMode.inContainer,
@@ -352,6 +360,7 @@ class FileManagerToolbarConfig {
     playlistTransitionEffect: PlaylistTransitionEffect.slide,
     defaultThumbnailCacheMode: ThumbnailCacheMode.disabled,
     defaultThumbnailQuality: ThumbnailQuality.defaultAutoQuality,
+    animatedThumbnails: AnimatedThumbnailMode.off,
     defaultGalleryMetadataCacheMode: ThumbnailCacheMode.inContainer,
     localStorageGalleryMetadataCacheMode: ThumbnailCacheMode.disabled,
     defaultMusicIndexCacheMode: ThumbnailCacheMode.inContainer,
@@ -581,6 +590,7 @@ class FileManagerToolbarConfig {
     PlaylistTransitionEffect? playlistTransitionEffect,
     ThumbnailCacheMode? defaultThumbnailCacheMode,
     ThumbnailQuality? defaultThumbnailQuality,
+    AnimatedThumbnailMode? animatedThumbnails,
     ThumbnailCacheMode? defaultGalleryMetadataCacheMode,
     ThumbnailCacheMode? localStorageGalleryMetadataCacheMode,
     ThumbnailCacheMode? defaultMusicIndexCacheMode,
@@ -657,6 +667,7 @@ class FileManagerToolbarConfig {
         defaultThumbnailCacheMode ?? this.defaultThumbnailCacheMode,
     defaultThumbnailQuality:
         defaultThumbnailQuality ?? this.defaultThumbnailQuality,
+    animatedThumbnails: animatedThumbnails ?? this.animatedThumbnails,
     defaultGalleryMetadataCacheMode:
         defaultGalleryMetadataCacheMode ?? this.defaultGalleryMetadataCacheMode,
     localStorageGalleryMetadataCacheMode:
@@ -732,6 +743,7 @@ class FileManagerToolbarConfig {
     'resetSizeOnLayoutChange',
     'defaultThumbnailCacheMode',
     'defaultThumbnailQuality',
+    'animatedThumbnails',
     'defaultGalleryMetadataCacheMode',
     'localStorageGalleryMetadataCacheMode',
     'defaultMusicIndexCacheMode',
@@ -852,6 +864,7 @@ class FileManagerToolbarConfig {
     'playlistTransitionEffect': playlistTransitionEffect.toJson(),
     'defaultThumbnailCacheMode': defaultThumbnailCacheMode.toJson(),
     'defaultThumbnailQuality': defaultThumbnailQuality.toJson(),
+    'animatedThumbnails': animatedThumbnails.toJson(),
     'defaultGalleryMetadataCacheMode': defaultGalleryMetadataCacheMode.toJson(),
     'localStorageGalleryMetadataCacheMode': localStorageGalleryMetadataCacheMode
         .toJson(),
@@ -998,6 +1011,9 @@ class FileManagerToolbarConfig {
           j['defaultThumbnailCacheMode'] as String?,
         ) ??
         ThumbnailCacheMode.disabled;
+    final animatedThumbnails = AnimatedThumbnailMode.fromJson(
+      j['animatedThumbnails'],
+    );
     final defaultThumbnailQuality = j.containsKey('defaultThumbnailQuality')
         ? ThumbnailQuality.fromJson(j['defaultThumbnailQuality'])
         : ThumbnailQuality.defaultAutoQuality;
@@ -1122,6 +1138,7 @@ class FileManagerToolbarConfig {
       ),
       defaultThumbnailCacheMode: defaultThumbnailCacheMode,
       defaultThumbnailQuality: defaultThumbnailQuality,
+      animatedThumbnails: animatedThumbnails,
       defaultGalleryMetadataCacheMode: defaultGalleryMetadataCacheMode,
       localStorageGalleryMetadataCacheMode:
           localStorageGalleryMetadataCacheMode,

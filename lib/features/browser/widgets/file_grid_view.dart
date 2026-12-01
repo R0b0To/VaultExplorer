@@ -33,6 +33,7 @@ import 'package:vaultexplorer/features/browser/gallery/gallery_layout.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_sliver.dart';
 import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/features/browser/widgets/animated_thumbnail_overlay.dart';
 import 'package:vaultexplorer/features/browser/widgets/apk_icon_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/archive_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
@@ -1154,7 +1155,7 @@ class _EncryptedImageGridThumb extends ConsumerWidget {
     final hasDiskCache =
         archiveContext == null && cacheMode != ThumbnailCacheMode.disabled;
 
-    return AsyncThumbnail(
+    final still = AsyncThumbnail(
       key: ValueKey('img:$filePath'),
       container: container,
       filePath: filePath,
@@ -1195,6 +1196,14 @@ class _EncryptedImageGridThumb extends ConsumerWidget {
         child: const SizedBox.expand(),
         ),
       errorBuilder: (context) => _errorPlaceholder(cs),
+    );
+    return AnimatedThumbnailOverlay.wrap(
+      container: container,
+      filePath: filePath,
+      kind: AnimatedThumbnailKind.gif,
+      quality: quality,
+      insideArchive: archiveContext != null,
+      child: still,
     );
   }
 
@@ -1261,7 +1270,13 @@ class _VideoThumb extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        AsyncThumbnail(
+        AnimatedThumbnailOverlay.wrap(
+          container: container,
+          filePath: filePath,
+          kind: AnimatedThumbnailKind.video,
+          quality: quality,
+          insideArchive: archiveContext != null,
+          child: AsyncThumbnail(
           key: ValueKey('vid:$filePath'),
           container: container,
           filePath: filePath,
@@ -1303,6 +1318,7 @@ class _VideoThumb extends ConsumerWidget {
             child: const SizedBox.expand(),
             ),
           errorBuilder: (context) => _errorPlaceholder(cs),
+        ),
         ),
         Align(
           alignment: Alignment.bottomRight,

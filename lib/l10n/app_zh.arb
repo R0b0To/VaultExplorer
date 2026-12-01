@@ -3698,5 +3698,16 @@
   "captureInboxDeleteTitle": "删除此捕获？",
   "captureInboxDeleteBody": "将被永久清除，无法撤销。",
   "captureInboxMovedToast": "已移至 {vault}",
-  "captureInboxMoveFailed": "无法移动所有捕获。剩余的仍在此处。"
+  "captureInboxMoveFailed": "无法移动所有捕获。剩余的仍在此处。",
+  "animatedThumbnailsLabel": "动态缩略图",
+  "animatedThumbnailsOffOption": "关闭",
+  "animatedThumbnailsGifsOption": "GIF",
+  "animatedThumbnailsGifsAndVideosOption": "GIF 和视频",
+  "quickCaptureDefaultTargetTitle": "保存时",
+  "quickCaptureDefaultTargetAskTitle": "每次询问",
+  "quickCaptureDefaultTargetLastTitle": "与上次相同",
+  "quickCaptureDefaultTargetHint": "长按 ✓ 按钮，可为单次捕获选择其他位置。",
+  "quickCaptureStashToggleTitle": "每次拍摄后立即保存到应用存储空间",
+  "quickCaptureStashToggleSubtitle": "无需预览，也不再询问：每张照片或拍完的视频都会立即加密保存到应用存储空间，您可以继续拍摄。拍摄后可立即撤销，也可稍后在待处理的捕获中删除。需要开启应用存储空间。",
+  "quickCaptureStashSavedToast": "已保存到应用存储空间"
 }

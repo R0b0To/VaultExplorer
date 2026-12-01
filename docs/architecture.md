@@ -1150,7 +1150,7 @@ not every constant is spelled out by name.
 | Automation settings (per-vault, gates §5.4) | `get/regenerateAutomationToken`, `getAutomationVaultConfig`, `setAutomationTier`, `set/getAutomationPassword`/`Keyfiles`/`Pim`, `setAutomationCaptureEnabled` |
 | Share sheet (§1.4) | `setShareTargetEnabled`/`isShareTargetEnabled`, `checkPendingShareRequest`, `cancelPendingShareRequest`, `returnToSharingApp`, `prepareShareImport` |
 | Document providers & SAF storage | `safListDirectory`, `safCheckTreeAccess`, `safGetFileSize`, `safReadFileChunk`/`safWriteFileChunk`, `safCreateFile`/`safCreateDirectory`, `safRenameFile`, `safDeleteFile`, `safCopyFile`, `safGetSpaceInfo`, `safGetThumbnail`, `safOpenWithApp`, `safShareFiles`, `safGetDocumentUri`, `getStorageVolumes`, `getMirrorPushActivity` |
-| Panic & quick capture | `getPanicSettings`, `setPanicTier`, `setQuickTileEnabled`, `triggerPanic`, the `*PanicKit*` and `*PanicBootTrigger*` settings calls, `getQuickCaptureSettings`, `setQuickCaptureTileEnabled`, `getQuickCaptureSaveTargets`, `setQuickCaptureSaveTargets`, `checkPendingQuickCaptureRequest`, `requestPinQuickCaptureShortcut` |
+| Panic & quick capture | `getPanicSettings`, `setPanicTier`, `setQuickTileEnabled`, `triggerPanic`, the `*PanicKit*` and `*PanicBootTrigger*` settings calls, `getQuickCaptureSettings`, `setQuickCaptureTileEnabled`, `getQuickCaptureSaveTargets`, `setQuickCaptureSaveTargets`, `setQuickCaptureLastSaveTarget`, `checkPendingQuickCaptureRequest`, `requestPinQuickCaptureShortcut` |
 | Security | `setSecureScreen`, `setDebugLogging`, `setRecentsSnapshotBlocked`, `notifyResumedFramePainted`, `set/clearSensitiveClipboardText` |
 | Background service & camera | `syncBackgroundService`, `updateBackgroundServiceProgress`, `start/stopBackgroundRecording` |
 | Local/decoy file ops (plain device storage, no vault involved) | `getLocalFileUri`, `openLocalFileWithApp`, `shareLocalFile`, `queryCategoryIndex` (MediaStore candidate paths for the category views) |
@@ -1595,6 +1595,22 @@ than take this summary on faith:
   through a persisted SAF grant that is re-checked at save time (a folder that
   vanished or lost its grant fails the save up front instead of writing
   elsewhere), and never touches a scratchpad's key until the write succeeded.
+  *Fewer taps.* Two settings (Quick Capture, "Save without unlocking") cut the
+  Save step down. **When saving** picks what the review's Save button does
+  without asking: ask each time (default), the same as last time (remembered
+  only when picked in the sheet), or one fixed target. A default that cannot be
+  used right now (a vanished device folder, app storage switched off since)
+  deliberately falls back to the sheet, which says why, rather than redirecting
+  the capture; holding Save always shows the sheet for one capture.
+  **Save to app storage right after each shot** (capture-and-stash, needs the
+  inbox) skips the review altogether: `CaptureScreenStateMixin` hands each
+  finished photo or video to `stashCapturedItem`, the Quick Capture screen seals
+  it into the inbox and shows a snackbar with Undo (which deletes the entry),
+  and the camera stays ready for the next shot. Scanner pages and panoramas
+  keep their review. The item stays in the tray until the native save has
+  succeeded (a failure opens the review with the usual retry), and the
+  discard-on-back and dispose paths skip items whose save is in flight, since
+  discarding a video's scratchpad would destroy its key under the save.
   Known limits: inbox entries are AES-CTR (no per-block authentication, as for
   the scratchpad; the `.meta` that holds the key is authenticated); a video in
   the inbox has no in-place preview (photos have a full-screen one) and plays

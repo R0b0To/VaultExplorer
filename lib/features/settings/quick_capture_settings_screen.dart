@@ -58,14 +58,82 @@ class _QuickCaptureSettingsScreenState
     required bool deviceSaveEnabled,
     String? folderUri,
     String? folderName,
+    String? defaultMode,
+    bool? stashOnShutter,
   }) async {
+    final t = _targets;
     final ok = await _api.setQuickCaptureSaveTargets(
       inboxEnabled: inboxEnabled,
       deviceSaveEnabled: deviceSaveEnabled,
       deviceFolderUri: folderUri,
       deviceFolderName: folderName,
+      defaultMode: defaultMode ?? t?.defaultMode ?? 'ask',
+      stashOnShutter: stashOnShutter ?? t?.stashOnShutter ?? false,
     );
     if (ok && mounted) await _load();
+  }
+
+  Future<void> _setStashOnShutter(bool enabled) {
+    final t = _targets;
+    return _applyTargets(
+      inboxEnabled: t?.inboxEnabled ?? true,
+      deviceSaveEnabled: t?.deviceSaveEnabled ?? false,
+      folderUri: t?.deviceFolderUri,
+      folderName: t?.deviceFolderName,
+      stashOnShutter: enabled,
+    );
+  }
+
+  String _defaultModeLabel(String mode) {
+    final l10n = context.l10n;
+    return switch (mode) {
+      'last' => l10n.quickCaptureDefaultTargetLastTitle,
+      'vault' => l10n.quickCaptureSaveTargetVaultTitle,
+      'app' => l10n.quickCaptureSaveTargetAppStorageTitle,
+      'device' => l10n.quickCaptureSaveTargetDeviceTitle,
+      _ => l10n.quickCaptureDefaultTargetAskTitle,
+    };
+  }
+
+  /// Picks what Save does without asking. Only targets that are switched on are
+  /// offered; a stored default that was switched off since simply falls back to
+  /// the sheet at save time.
+  Future<void> _pickDefaultMode() async {
+    final t = _targets;
+    final modes = <String>[
+      'ask',
+      'last',
+      'vault',
+      if (t?.inboxEnabled ?? false) 'app',
+      if (t?.deviceSaveEnabled ?? false) 'device',
+    ];
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(context.l10n.quickCaptureDefaultTargetTitle),
+        children: [
+          for (final mode in modes)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, mode),
+              child: Row(
+                children: [
+                  Expanded(child: Text(_defaultModeLabel(mode))),
+                  if (mode == (t?.defaultMode ?? 'ask'))
+                    const Icon(Icons.check_rounded),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    await _applyTargets(
+      inboxEnabled: t?.inboxEnabled ?? true,
+      deviceSaveEnabled: t?.deviceSaveEnabled ?? false,
+      folderUri: t?.deviceFolderUri,
+      folderName: t?.deviceFolderName,
+      defaultMode: picked,
+    );
   }
 
   Future<void> _setInboxEnabled(bool enabled) {
@@ -258,6 +326,62 @@ class _QuickCaptureSettingsScreenState
                             ),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: _openInbox,
+                          ),
+                          SwitchListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                            ),
+                            title: Text(
+                              context.l10n.quickCaptureStashToggleTitle,
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              context.l10n.quickCaptureStashToggleSubtitle,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                            value: _targets?.stashOnShutter ?? false,
+                            // Needs app storage: there is nowhere to stash to otherwise.
+                            onChanged: (_targets?.inboxEnabled ?? false)
+                                ? _setStashOnShutter
+                                : null,
+                          ),
+                          ListTile(
+                            leading: Icon(
+                              Icons.touch_app_outlined,
+                              color: cs.primary,
+                            ),
+                            title: Text(
+                              context.l10n.quickCaptureDefaultTargetTitle,
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _defaultModeLabel(
+                                    _targets?.defaultMode ?? 'ask',
+                                  ),
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
+                                if ((_targets?.defaultMode ?? 'ask') != 'ask')
+                                  Text(
+                                    context.l10n.quickCaptureDefaultTargetHint,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: _pickDefaultMode,
                           ),
                           SwitchListTile(
                             contentPadding: const EdgeInsets.symmetric(

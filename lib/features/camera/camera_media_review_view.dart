@@ -75,6 +75,11 @@ class CameraMediaReviewView extends ConsumerStatefulWidget {
   final ValueChanged<List<CapturedMediaItem>>? onMediaChanged;
   final Future<void> Function(List<CapturedMediaItem> media)? onSaveMedia;
 
+  /// Same as [onSaveMedia] but always asks where to save. Reached by holding
+  /// the Save button, for the one capture that should not go to the default.
+  final Future<void> Function(List<CapturedMediaItem> media)?
+  onSaveMediaAskingWhere;
+
   const CameraMediaReviewView({
     super.key,
     this.initialMedia = const [],
@@ -84,6 +89,7 @@ class CameraMediaReviewView extends ConsumerStatefulWidget {
     required this.onTakeMoreMedia,
     this.onMediaChanged,
     this.onSaveMedia,
+    this.onSaveMediaAskingWhere,
   });
 
   @override
@@ -473,8 +479,10 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
     }
   }
 
-  Future<void> _saveMedia() async {
-    final onSaveMedia = widget.onSaveMedia;
+  Future<void> _saveMedia({bool askWhere = false}) async {
+    final onSaveMedia = askWhere && widget.onSaveMediaAskingWhere != null
+        ? widget.onSaveMediaAskingWhere
+        : widget.onSaveMedia;
     if (_isSaving || _media.isEmpty || onSaveMedia == null) return;
 
     final selectedBeforeSave = _currentMedia;
@@ -883,16 +891,25 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
                             const SizedBox(width: 14),
                           ],
                           // Confirm Save FAB
-                          FloatingActionButton(
-                            backgroundColor: Colors.amber,
-                            foregroundColor: Colors.black,
-                            onPressed: _isSaving
+                          GestureDetector(
+                            onLongPress:
+                                _isSaving || widget.onSaveMediaAskingWhere == null
                                 ? null
                                 : () {
-                                    HapticFeedback.mediumImpact();
-                                    unawaited(_saveMedia());
+                                    HapticFeedback.heavyImpact();
+                                    unawaited(_saveMedia(askWhere: true));
                                   },
-                            child: const Icon(Icons.check_rounded, size: 30),
+                            child: FloatingActionButton(
+                              backgroundColor: Colors.amber,
+                              foregroundColor: Colors.black,
+                              onPressed: _isSaving
+                                  ? null
+                                  : () {
+                                      HapticFeedback.mediumImpact();
+                                      unawaited(_saveMedia());
+                                    },
+                              child: const Icon(Icons.check_rounded, size: 30),
+                            ),
                           ),
                         ],
                       ),

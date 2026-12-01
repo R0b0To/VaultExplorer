@@ -3692,5 +3692,16 @@
   "captureInboxDeleteTitle": "Bu yakalama silinsin mi?",
   "captureInboxDeleteBody": "Kalıcı olarak silinecek. Bu işlem geri alınamaz.",
   "captureInboxMovedToast": "{vault} içine taşındı",
-  "captureInboxMoveFailed": "Tüm yakalamalar taşınamadı. Kalanlar hâlâ burada."
+  "captureInboxMoveFailed": "Tüm yakalamalar taşınamadı. Kalanlar hâlâ burada.",
+  "animatedThumbnailsLabel": "Hareketli küçük resimler",
+  "animatedThumbnailsOffOption": "Kapalı",
+  "animatedThumbnailsGifsOption": "GIF",
+  "animatedThumbnailsGifsAndVideosOption": "GIF ve videolar",
+  "quickCaptureDefaultTargetTitle": "Kaydederken",
+  "quickCaptureDefaultTargetAskTitle": "Her seferinde sor",
+  "quickCaptureDefaultTargetLastTitle": "Geçen seferki gibi",
+  "quickCaptureDefaultTargetHint": "Yalnızca bir yakalama için farklı bir yer seçmek üzere ✓ düğmesine basılı tutun.",
+  "quickCaptureStashToggleTitle": "Her çekimden hemen sonra uygulama depolamasına kaydet",
+  "quickCaptureStashToggleSubtitle": "Önizleme ve soru yok: her fotoğraf ya da bitmiş video anında şifrelenip uygulama depolamasına kaydedilir, böylece çekmeye devam edebilirsiniz. Çekimden hemen sonra geri alabilir veya sonra Bekleyen yakalamalar içinden silebilirsiniz. Uygulama depolamasının açık olması gerekir.",
+  "quickCaptureStashSavedToast": "Uygulama depolamasına kaydedildi"
 }

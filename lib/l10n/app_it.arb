@@ -3698,5 +3698,16 @@
   "captureInboxDeleteTitle": "Eliminare questa cattura?",
   "captureInboxDeleteBody": "Verrà cancellata definitivamente. L'operazione non può essere annullata.",
   "captureInboxMovedToast": "Spostato in {vault}",
-  "captureInboxMoveFailed": "Impossibile spostare tutte le catture. Quelle rimaste sono ancora qui."
+  "captureInboxMoveFailed": "Impossibile spostare tutte le catture. Quelle rimaste sono ancora qui.",
+  "animatedThumbnailsLabel": "Miniature animate",
+  "animatedThumbnailsOffOption": "Disattivato",
+  "animatedThumbnailsGifsOption": "GIF",
+  "animatedThumbnailsGifsAndVideosOption": "GIF e video",
+  "quickCaptureDefaultTargetTitle": "Al salvataggio",
+  "quickCaptureDefaultTargetAskTitle": "Chiedi ogni volta",
+  "quickCaptureDefaultTargetLastTitle": "Come l'ultima volta",
+  "quickCaptureDefaultTargetHint": "Tieni premuto il pulsante ✓ per scegliere un altro posto solo per una cattura.",
+  "quickCaptureStashToggleTitle": "Salva nell'archivio dell'app subito dopo ogni scatto",
+  "quickCaptureStashToggleSubtitle": "Senza anteprima e senza domande: ogni foto o video concluso viene subito cifrato e salvato nell'archivio dell'app, così puoi continuare a scattare. Annulla subito dopo lo scatto, oppure eliminalo più tardi da Catture in attesa. Richiede l'archivio dell'app.",
+  "quickCaptureStashSavedToast": "Salvato nell'archivio dell'app"
 }

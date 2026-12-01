@@ -42,6 +42,9 @@ class QuickCaptureSettingsHandlers(private val context: Context) {
                 "deviceSaveEnabled" to QuickCaptureSettings.isDeviceSaveEnabled(context),
                 "deviceFolderName" to QuickCaptureSettings.deviceFolderName(context),
                 "deviceFolderUri" to treeUri,
+                "defaultMode" to QuickCaptureSettings.defaultSaveMode(context),
+                "lastTarget" to QuickCaptureSettings.lastSaveTarget(context),
+                "stashOnShutter" to QuickCaptureSettings.isStashOnShutter(context),
                 // A folder that was deleted, or whose grant was revoked, is
                 // reported as unusable so the save sheet can say so up front
                 // instead of failing after the capture.
@@ -57,7 +60,19 @@ class QuickCaptureSettingsHandlers(private val context: Context) {
             deviceSaveEnabled = call.argument<Boolean>("deviceSaveEnabled") ?: false,
             deviceFolderTreeUri = call.argument<String>("deviceFolderUri"),
             deviceFolderName = call.argument<String>("deviceFolderName"),
+            defaultMode = call.argument<String>("defaultMode") ?: QuickCaptureSettings.MODE_ASK,
+            stashOnShutter = call.argument<Boolean>("stashOnShutter") ?: false,
         )
+        result.success(true)
+    }
+
+    fun handleSetQuickCaptureLastSaveTarget(call: MethodCall, result: MethodChannel.Result) {
+        val target = call.argument<String>("target")
+        if (target == null) {
+            result.error("bad_args", "target is required", null)
+            return
+        }
+        QuickCaptureSettings.setLastSaveTarget(context, target)
         result.success(true)
     }
 

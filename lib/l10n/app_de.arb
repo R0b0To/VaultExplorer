@@ -3698,5 +3698,16 @@
   "captureInboxDeleteTitle": "Diese Aufnahme löschen?",
   "captureInboxDeleteBody": "Sie wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
   "captureInboxMovedToast": "Verschoben nach {vault}",
-  "captureInboxMoveFailed": "Nicht alle Aufnahmen konnten verschoben werden. Die übrigen sind noch hier."
+  "captureInboxMoveFailed": "Nicht alle Aufnahmen konnten verschoben werden. Die übrigen sind noch hier.",
+  "animatedThumbnailsLabel": "Animierte Miniaturansichten",
+  "animatedThumbnailsOffOption": "Aus",
+  "animatedThumbnailsGifsOption": "GIFs",
+  "animatedThumbnailsGifsAndVideosOption": "GIFs und Videos",
+  "quickCaptureDefaultTargetTitle": "Beim Speichern",
+  "quickCaptureDefaultTargetAskTitle": "Jedes Mal fragen",
+  "quickCaptureDefaultTargetLastTitle": "Wie beim letzten Mal",
+  "quickCaptureDefaultTargetHint": "Halten Sie die ✓-Taste gedrückt, um nur für eine Aufnahme einen anderen Ort zu wählen.",
+  "quickCaptureStashToggleTitle": "Nach jeder Aufnahme sofort im App-Speicher sichern",
+  "quickCaptureStashToggleSubtitle": "Ohne Vorschau und ohne Rückfragen: Jedes Foto und jedes fertige Video wird sofort verschlüsselt im App-Speicher abgelegt, sodass Sie weiter aufnehmen können. Direkt danach rückgängig machen oder später unter Wartende Aufnahmen löschen. Erfordert den App-Speicher.",
+  "quickCaptureStashSavedToast": "Im App-Speicher gespeichert"
 }

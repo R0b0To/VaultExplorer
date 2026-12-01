@@ -3698,5 +3698,16 @@
   "captureInboxDeleteTitle": "حذف هذه اللقطة؟",
   "captureInboxDeleteBody": "ستُمحى نهائيًا. لا يمكن التراجع عن ذلك.",
   "captureInboxMovedToast": "تم النقل إلى {vault}",
-  "captureInboxMoveFailed": "تعذّر نقل كل اللقطات. ما تبقّى لا يزال هنا."
+  "captureInboxMoveFailed": "تعذّر نقل كل اللقطات. ما تبقّى لا يزال هنا.",
+  "animatedThumbnailsLabel": "صور مصغّرة متحركة",
+  "animatedThumbnailsOffOption": "إيقاف",
+  "animatedThumbnailsGifsOption": "GIF",
+  "animatedThumbnailsGifsAndVideosOption": "GIF والفيديو",
+  "quickCaptureDefaultTargetTitle": "عند الحفظ",
+  "quickCaptureDefaultTargetAskTitle": "اسأل في كل مرة",
+  "quickCaptureDefaultTargetLastTitle": "مثل المرة السابقة",
+  "quickCaptureDefaultTargetHint": "اضغط مطولًا على زر ✓ لاختيار مكان مختلف للقطة واحدة فقط.",
+  "quickCaptureStashToggleTitle": "الحفظ في مساحة التطبيق فور كل لقطة",
+  "quickCaptureStashToggleSubtitle": "بلا مراجعة وبلا أسئلة: تُحفظ كل صورة أو فيديو منتهٍ في مساحة التطبيق مشفّرةً فورًا، فيمكنك مواصلة التصوير. تراجع بعد اللقطة مباشرة، أو احذفها لاحقًا من اللقطات المنتظرة. يتطلب تفعيل مساحة التطبيق.",
+  "quickCaptureStashSavedToast": "تم الحفظ في مساحة التطبيق"
 }

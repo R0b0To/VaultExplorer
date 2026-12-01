@@ -13492,4 +13492,40 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get captureInboxMoveFailed =>
       'تعذّر نقل كل اللقطات. ما تبقّى لا يزال هنا.';
+
+  @override
+  String get animatedThumbnailsLabel => 'صور مصغّرة متحركة';
+
+  @override
+  String get animatedThumbnailsOffOption => 'إيقاف';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIF';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIF والفيديو';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => 'عند الحفظ';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => 'اسأل في كل مرة';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => 'مثل المرة السابقة';
+
+  @override
+  String get quickCaptureDefaultTargetHint =>
+      'اضغط مطولًا على زر ✓ لاختيار مكان مختلف للقطة واحدة فقط.';
+
+  @override
+  String get quickCaptureStashToggleTitle =>
+      'الحفظ في مساحة التطبيق فور كل لقطة';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      'بلا مراجعة وبلا أسئلة: تُحفظ كل صورة أو فيديو منتهٍ في مساحة التطبيق مشفّرةً فورًا، فيمكنك مواصلة التصوير. تراجع بعد اللقطة مباشرة، أو احذفها لاحقًا من اللقطات المنتظرة. يتطلب تفعيل مساحة التطبيق.';
+
+  @override
+  String get quickCaptureStashSavedToast => 'تم الحفظ في مساحة التطبيق';
 }

@@ -13246,4 +13246,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get captureInboxMoveFailed =>
       'Could not move every capture. The ones left are still here.';
+
+  @override
+  String get animatedThumbnailsLabel => 'Animated thumbnails';
+
+  @override
+  String get animatedThumbnailsOffOption => 'Off';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIFs';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIFs and videos';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => 'When saving';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => 'Ask each time';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => 'Same as last time';
+
+  @override
+  String get quickCaptureDefaultTargetHint =>
+      'Press and hold the ✓ button to choose a different place for just one capture.';
+
+  @override
+  String get quickCaptureStashToggleTitle =>
+      'Save to app storage right after each shot';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      'No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Undo right after a shot, or delete it later under Waiting captures. Needs app storage turned on.';
+
+  @override
+  String get quickCaptureStashSavedToast => 'Saved to app storage';
 }

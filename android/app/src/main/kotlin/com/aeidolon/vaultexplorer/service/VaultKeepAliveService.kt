@@ -36,8 +36,7 @@ private const val CONTAINER_DOCUMENTS_AUTHORITY = "com.aeidolon.vaultexplorer.do
 
 /**
  * Foreground service backing the "keep vaults running in background"
- * setting (AppSettingsScreen), mirroring DroidFS's "keep volumes open"
- * feature. While it's running, its ongoing notification is what stops
+ * setting (AppSettingsScreen). While it's running, its ongoing notification is what stops
  * Android from reclaiming the process just because [MainActivity] isn't
  * visible (or has been swiped from Recents) -- without it, the decrypted
  * vault key material and any active FUSE/DocumentsProvider sessions in

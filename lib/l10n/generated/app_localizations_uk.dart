@@ -13539,4 +13539,40 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get captureInboxMoveFailed =>
       'Не вдалося перенести всі захоплення. Решта досі тут.';
+
+  @override
+  String get animatedThumbnailsLabel => 'Анімовані мініатюри';
+
+  @override
+  String get animatedThumbnailsOffOption => 'Вимкнено';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIF';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIF і відео';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => 'Під час збереження';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => 'Запитувати щоразу';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => 'Як минулого разу';
+
+  @override
+  String get quickCaptureDefaultTargetHint =>
+      'Утримуйте кнопку ✓, щоб вибрати інше місце лише для одного захоплення.';
+
+  @override
+  String get quickCaptureStashToggleTitle =>
+      'Зберігати в пам\'яті застосунку одразу після кожного знімка';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      'Без перегляду й запитань: кожне фото чи завершене відео одразу шифрується й зберігається в пам\'яті застосунку, тож можна знімати далі. Скасуйте одразу після знімка або видаліть пізніше в розділі Захоплення в очікуванні. Потрібна увімкнена пам\'ять застосунку.';
+
+  @override
+  String get quickCaptureStashSavedToast => 'Збережено в пам\'яті застосунку';
 }

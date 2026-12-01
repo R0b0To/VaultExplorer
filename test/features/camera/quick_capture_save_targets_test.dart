@@ -14,12 +14,18 @@ QuickCaptureSaveTargets _targets({
   String? uri,
   String? name,
   bool usable = false,
+  String mode = 'ask',
+  String? last,
+  bool stash = false,
 }) => (
   inboxEnabled: inbox,
   deviceSaveEnabled: device,
   deviceFolderName: name,
   deviceFolderUri: uri,
   deviceFolderUsable: usable,
+  defaultMode: mode,
+  lastTarget: last,
+  stashOnShutter: stash,
 );
 
 void main() {
@@ -49,6 +55,96 @@ void main() {
     });
   });
 
+  group('quickCaptureTargetWithoutAsking', () {
+    QuickCaptureSaveTargets all({String mode = 'ask', String? last}) => _targets(
+      inbox: true,
+      device: true,
+      uri: 'content://tree/x',
+      name: 'Camera',
+      usable: true,
+      mode: mode,
+      last: last,
+    );
+
+    test('goes to the vault, as always, when nothing else is on offer', () {
+      expect(
+        quickCaptureTargetWithoutAsking(_targets(mode: 'app')),
+        QuickCaptureSaveTarget.vault,
+      );
+    });
+
+    test('asks (null) while the default is "ask"', () {
+      expect(quickCaptureTargetWithoutAsking(all()), isNull);
+    });
+
+    test('uses the named default without asking', () {
+      expect(
+        quickCaptureTargetWithoutAsking(all(mode: 'app')),
+        QuickCaptureSaveTarget.appStorage,
+      );
+      expect(
+        quickCaptureTargetWithoutAsking(all(mode: 'device')),
+        QuickCaptureSaveTarget.deviceFolder,
+      );
+      expect(
+        quickCaptureTargetWithoutAsking(all(mode: 'vault')),
+        QuickCaptureSaveTarget.vault,
+      );
+    });
+
+    test('"last" repeats the last pick, and asks when there is none', () {
+      expect(
+        quickCaptureTargetWithoutAsking(all(mode: 'last', last: 'device')),
+        QuickCaptureSaveTarget.deviceFolder,
+      );
+      expect(quickCaptureTargetWithoutAsking(all(mode: 'last')), isNull);
+      expect(
+        quickCaptureTargetWithoutAsking(all(mode: 'last', last: 'nonsense')),
+        isNull,
+      );
+    });
+
+    test('a default that cannot be used right now asks instead of redirecting', () {
+      // Device folder gone: the sheet must show up and say why.
+      expect(
+        quickCaptureTargetWithoutAsking(
+          _targets(
+            inbox: true,
+            device: true,
+            uri: 'content://tree/x',
+            usable: false,
+            mode: 'device',
+          ),
+        ),
+        isNull,
+      );
+      // App storage switched off since "last time" was recorded.
+      expect(
+        quickCaptureTargetWithoutAsking(
+          _targets(
+            device: true,
+            uri: 'content://tree/x',
+            usable: true,
+            mode: 'last',
+            last: 'app',
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('target keys round trip', () {
+      for (final t in QuickCaptureSaveTarget.values) {
+        expect(
+          quickCaptureSaveTargetFromKey(quickCaptureSaveTargetKey(t)),
+          t,
+        );
+      }
+      expect(quickCaptureSaveTargetFromKey(null), isNull);
+      expect(quickCaptureSaveTargetFromKey('ask'), isNull);
+    });
+  });
+
   group('getQuickCaptureSaveTargets', () {
     test('reads the native snapshot', () async {
       messenger.setMockMethodCallHandler(_engineChannel, (call) async {
@@ -59,6 +155,9 @@ void main() {
           'deviceFolderName': 'Camera',
           'deviceFolderUri': 'content://tree/camera',
           'deviceFolderUsable': false,
+          'defaultMode': 'last',
+          'lastTarget': 'app',
+          'stashOnShutter': true,
         };
       });
       final t = await const QuickCaptureApi(_engineChannel)
@@ -68,6 +167,9 @@ void main() {
       expect(t.deviceFolderName, 'Camera');
       expect(t.deviceFolderUri, 'content://tree/camera');
       expect(t.deviceFolderUsable, isFalse);
+      expect(t.defaultMode, 'last');
+      expect(t.lastTarget, 'app');
+      expect(t.stashOnShutter, isTrue);
     });
 
     test('a failed read offers nothing extra, never a plaintext save', () async {
@@ -79,6 +181,8 @@ void main() {
       expect(t.inboxEnabled, isFalse);
       expect(t.deviceSaveEnabled, isFalse);
       expect(t.deviceFolderUri, isNull);
+      expect(t.defaultMode, 'ask');
+      expect(t.stashOnShutter, isFalse);
       expect(quickCaptureOffersExtraTargets(t), isFalse);
     });
   });

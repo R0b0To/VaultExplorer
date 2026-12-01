@@ -22314,6 +22314,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not move every capture. The ones left are still here.'**
   String get captureInboxMoveFailed;
+
+  /// Setting title: whether gallery thumbnails of GIFs (and optionally videos) play on their own
+  ///
+  /// In en, this message translates to:
+  /// **'Animated thumbnails'**
+  String get animatedThumbnailsLabel;
+
+  /// Animated thumbnails choice: thumbnails stay still images
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get animatedThumbnailsOffOption;
+
+  /// Animated thumbnails choice: GIF thumbnails play on their own
+  ///
+  /// In en, this message translates to:
+  /// **'GIFs'**
+  String get animatedThumbnailsGifsOption;
+
+  /// Animated thumbnails choice: GIF thumbnails play and video thumbnails cycle through a few frames of the clip
+  ///
+  /// In en, this message translates to:
+  /// **'GIFs and videos'**
+  String get animatedThumbnailsGifsAndVideosOption;
+
+  /// Settings row title and dialog title: what the Save button of a Quick Capture does without asking
+  ///
+  /// In en, this message translates to:
+  /// **'When saving'**
+  String get quickCaptureDefaultTargetTitle;
+
+  /// Option: show the save-target sheet every time
+  ///
+  /// In en, this message translates to:
+  /// **'Ask each time'**
+  String get quickCaptureDefaultTargetAskTitle;
+
+  /// Option: reuse the save target picked the last time
+  ///
+  /// In en, this message translates to:
+  /// **'Same as last time'**
+  String get quickCaptureDefaultTargetLastTitle;
+
+  /// Hint under the default save-target setting; the button is the check-mark confirm button in the review screen
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold the ✓ button to choose a different place for just one capture.'**
+  String get quickCaptureDefaultTargetHint;
+
+  /// Switch title: seal every photo and finished video into app storage right after capture, skipping the review
+  ///
+  /// In en, this message translates to:
+  /// **'Save to app storage right after each shot'**
+  String get quickCaptureStashToggleTitle;
+
+  /// Switch subtitle explaining capture-and-stash, undo, and that it needs app storage enabled
+  ///
+  /// In en, this message translates to:
+  /// **'No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Undo right after a shot, or delete it later under Waiting captures. Needs app storage turned on.'**
+  String get quickCaptureStashToggleSubtitle;
+
+  /// Short confirmation after a capture was stashed in app storage right after the shot; shown with an Undo action
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to app storage'**
+  String get quickCaptureStashSavedToast;
 }
 
 class _AppLocalizationsDelegate

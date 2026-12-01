@@ -7,6 +7,8 @@ import 'package:vaultexplorer/core/api/quick_capture_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart' show logSwallowed;
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
@@ -54,6 +56,63 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
   @override
   void enterReviewing() {
     _phase = _Phase.reviewing;
+  }
+
+  // --- Capture and stash --------------------------------------------------------
+  // With "save to app storage right after each shot" on, a finished photo or
+  // video never waits for a review: it is sealed into the inbox at once and the
+  // camera stays ready for the next one. Read once when the screen opens; the
+  // setting lives behind the app lock, so it cannot change while this is open.
+
+  bool _stashOnShutter = false;
+
+  /// Items whose save is in flight. They stay in the tray until the native
+  /// save succeeded, so a failure loses nothing, and the clean-up that normally
+  /// discards the tray (back, dispose) must leave them alone meanwhile or it
+  /// would destroy a video's key under the save's feet.
+  final Set<CapturedMediaItem> _stashing = {};
+
+  Future<void> _loadStashSetting() async {
+    final targets = await _quickCaptureApi.getQuickCaptureSaveTargets();
+    if (mounted) _stashOnShutter = targets.stashOnShutter;
+  }
+
+  @override
+  bool get captureOpensReviewOnFirstMedia =>
+      !_stashOnShutter && !captureControls.continuousCapture;
+
+  @override
+  bool get captureStashesInstantly => _stashOnShutter;
+
+  @override
+  Future<void> stashCapturedItem(CapturedMediaItem item) async {
+    _stashing.add(item);
+    String? id;
+    try {
+      id = await _sealIntoInbox(item);
+    } catch (e) {
+      logSwallowed('QuickCapture.stashCapturedItem', e);
+    }
+    _stashing.remove(item);
+    if (!mounted) return;
+
+    if (id == null) {
+      // Not saved: it is still in the tray, so show it with the usual retry.
+      setState(() => _phase = _Phase.reviewing);
+      showErrorToast(context.l10n.cameraCouldNotSaveCaptureMessage);
+      return;
+    }
+    final sealedId = id;
+    setState(() => capturedMedia.remove(item));
+    showAppSnackBar(
+      context,
+      message: context.l10n.quickCaptureStashSavedToast,
+      tone: AppBannerTone.success,
+      action: SnackBarAction(
+        label: context.l10n.undo,
+        onPressed: () => unawaited(_quickCaptureApi.deleteInboxItem(sealedId)),
+      ),
+    );
   }
 
   late final QuickCaptureApi _quickCaptureApi;
@@ -135,6 +194,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     captureLifecycleApi = ref.read(vaultLifecycleApiProvider);
     engineEvents = ref.read(vaultEngineEventsProvider);
     _quickCaptureApi = ref.read(quickCaptureApiProvider);
+    unawaited(_loadStashSetting());
     _sessionLockController = ref.read(sessionLockControllerProvider);
     _dashboardController = ref.read(vaultDashboardControllerProvider.notifier);
     cameraController = VaultCameraController(engineEvents);
@@ -239,6 +299,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
       unawaited(_quickCaptureApi.discardSession(recording.sessionToken));
     }
     for (final item in capturedMedia) {
+      if (_stashing.contains(item)) continue;
       final path = item.videoPath;
       if (item.isVideo && path != null) _discardVideoPath(path);
     }
@@ -456,23 +517,37 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     await vaultService.deleteFile(stale.virtualPath);
   }
 
-  /// Entry point of the review's Save button. Before anything is unlocked the
-  /// person may pick a place that needs no unlock (the encrypted app-storage
-  /// inbox, or a plain device folder) for when there is no time to open a
-  /// vault; with neither enabled this goes straight to the vault, as before.
-  Future<void> _commitAllMediaToVault(List<CapturedMediaItem> mediaToSave) async {
+  /// Entry point of the review's Save button. Where the capture goes:
+  ///  - nothing but a vault on offer: the vault, as it always was;
+  ///  - a default target the person set (or "same as last time"): that one,
+  ///    without a question, unless it cannot be used right now;
+  ///  - otherwise (or when [chooseTarget], i.e. Save was held) the sheet, shown
+  ///    before anything is unlocked so the no-unlock options stay quick.
+  Future<void> _commitAllMediaToVault(
+    List<CapturedMediaItem> mediaToSave, {
+    bool chooseTarget = false,
+  }) async {
     if (mediaToSave.isEmpty) return;
 
     final targets = await _quickCaptureApi.getQuickCaptureSaveTargets();
     if (!mounted) return;
-    var target = QuickCaptureSaveTarget.vault;
-    if (quickCaptureOffersExtraTargets(targets)) {
-      final picked = await showQuickCaptureSaveTargetSheet(
+    final QuickCaptureSaveTarget? withoutAsking =
+        quickCaptureOffersExtraTargets(targets)
+        ? (chooseTarget ? null : quickCaptureTargetWithoutAsking(targets))
+        : QuickCaptureSaveTarget.vault;
+    var target = withoutAsking;
+    if (target == null) {
+      target = await showQuickCaptureSaveTargetSheet(
         context: context,
         targets: targets,
       );
-      if (picked == null || !mounted) return;
-      target = picked;
+      if (target == null || !mounted) return;
+      // Only a deliberate pick is remembered for "same as last time".
+      unawaited(
+        _quickCaptureApi.setQuickCaptureLastSaveTarget(
+          quickCaptureSaveTargetKey(target),
+        ),
+      );
     }
     switch (target) {
       case QuickCaptureSaveTarget.appStorage:
@@ -535,20 +610,21 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     return true;
   }
 
-  /// Seals one item into the encrypted app-storage inbox.
-  Future<bool> _sealIntoInbox(CapturedMediaItem item) async {
+  /// Seals one item into the encrypted app-storage inbox. Returns the entry's
+  /// id, or null when nothing was saved (the item is then still intact).
+  Future<String?> _sealIntoInbox(CapturedMediaItem item) async {
     if (item.isPhoto) {
       final bytes = item.fullPhotoBytes;
-      if (bytes == null) return false;
+      if (bytes == null) return null;
       final saved = await _quickCaptureApi.saveToInbox(
         isVideo: false,
         photoBytes: bytes,
         thumbnail: item.thumbnailBytes,
       );
-      return saved.success;
+      return saved.success ? saved.id : null;
     }
-    if (!item.isVideo || item.videoPath == null) return false;
-    if (!await _applyTrim(item)) return false;
+    if (!item.isVideo || item.videoPath == null) return null;
+    if (!await _applyTrim(item)) return null;
     final path = item.videoPath!;
     final token = ScratchpadHandle.tokenOf(path);
     // An encrypted video is adopted as it is (its session ends with the save);
@@ -560,7 +636,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
       thumbnail: item.thumbnailBytes,
       durationMs: item.videoDurationMs,
     );
-    return saved.success;
+    return saved.success ? saved.id : null;
   }
 
   Future<void> _saveToAppStorage(List<CapturedMediaItem> mediaToSave) async {
@@ -572,7 +648,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     var anyVideo = false;
     try {
       for (final item in List<CapturedMediaItem>.from(mediaToSave)) {
-        if (!await _sealIntoInbox(item)) {
+        if (await _sealIntoInbox(item) == null) {
           if (mounted) {
             _returnToReviewWithError(
               context.l10n.cameraCouldNotSaveCaptureMessage,
@@ -1106,18 +1182,18 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
         await _quickCaptureApi.discardSession(session.sessionToken);
       }
 
+      final recorded = CapturedMediaItem.video(
+        videoPath: result.videoPath!,
+        videoDurationMs: result.durationMs,
+        thumbnailBytes: result.thumbnail ?? Uint8List(0),
+      );
       setState(() {
-        capturedMedia.add(
-          CapturedMediaItem.video(
-            videoPath: result.videoPath!,
-            videoDurationMs: result.durationMs,
-            thumbnailBytes: result.thumbnail ?? Uint8List(0),
-          ),
-        );
+        capturedMedia.add(recorded);
         if (isFirstMedia && captureOpensReviewOnFirstMedia) {
           _phase = _Phase.reviewing;
         }
       });
+      if (captureStashesInstantly) unawaited(stashCapturedItem(recorded));
     } catch (e) {
       final session = _recordingScratchpad;
       if (session != null) {
@@ -1372,6 +1448,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
 
   void _discardAllMedia() {
     for (final item in capturedMedia) {
+      if (_stashing.contains(item)) continue;
       if (item.isVideo && item.videoPath != null) {
         _discardVideoPath(item.videoPath!);
       }
@@ -1383,7 +1460,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
       unawaited(_quickCaptureApi.discardSession(session.sessionToken));
     }
     setState(() {
-      capturedMedia.clear();
+      capturedMedia.removeWhere((item) => !_stashing.contains(item));
       _phase = _Phase.camera;
     });
   }
@@ -1434,6 +1511,8 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
                 setState(() => _phase = _Phase.camera);
               },
               onSaveMedia: _commitAllMediaToVault,
+              onSaveMediaAskingWhere: (media) =>
+                  _commitAllMediaToVault(media, chooseTarget: true),
             )
           : Scaffold(
               backgroundColor: Colors.black,

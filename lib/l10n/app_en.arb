@@ -15545,5 +15545,49 @@
   "captureInboxMoveFailed": "Could not move every capture. The ones left are still here.",
   "@captureInboxMoveFailed": {
     "description": "Error shown when some waiting captures could not be moved; those that failed are kept"
+  },
+  "animatedThumbnailsLabel": "Animated thumbnails",
+  "@animatedThumbnailsLabel": {
+    "description": "Setting title: whether gallery thumbnails of GIFs (and optionally videos) play on their own"
+  },
+  "animatedThumbnailsOffOption": "Off",
+  "@animatedThumbnailsOffOption": {
+    "description": "Animated thumbnails choice: thumbnails stay still images"
+  },
+  "animatedThumbnailsGifsOption": "GIFs",
+  "@animatedThumbnailsGifsOption": {
+    "description": "Animated thumbnails choice: GIF thumbnails play on their own"
+  },
+  "animatedThumbnailsGifsAndVideosOption": "GIFs and videos",
+  "@animatedThumbnailsGifsAndVideosOption": {
+    "description": "Animated thumbnails choice: GIF thumbnails play and video thumbnails cycle through a few frames of the clip"
+  },
+  "quickCaptureDefaultTargetTitle": "When saving",
+  "@quickCaptureDefaultTargetTitle": {
+    "description": "Settings row title and dialog title: what the Save button of a Quick Capture does without asking"
+  },
+  "quickCaptureDefaultTargetAskTitle": "Ask each time",
+  "@quickCaptureDefaultTargetAskTitle": {
+    "description": "Option: show the save-target sheet every time"
+  },
+  "quickCaptureDefaultTargetLastTitle": "Same as last time",
+  "@quickCaptureDefaultTargetLastTitle": {
+    "description": "Option: reuse the save target picked the last time"
+  },
+  "quickCaptureDefaultTargetHint": "Press and hold the ✓ button to choose a different place for just one capture.",
+  "@quickCaptureDefaultTargetHint": {
+    "description": "Hint under the default save-target setting; the button is the check-mark confirm button in the review screen"
+  },
+  "quickCaptureStashToggleTitle": "Save to app storage right after each shot",
+  "@quickCaptureStashToggleTitle": {
+    "description": "Switch title: seal every photo and finished video into app storage right after capture, skipping the review"
+  },
+  "quickCaptureStashToggleSubtitle": "No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Undo right after a shot, or delete it later under Waiting captures. Needs app storage turned on.",
+  "@quickCaptureStashToggleSubtitle": {
+    "description": "Switch subtitle explaining capture-and-stash, undo, and that it needs app storage enabled"
+  },
+  "quickCaptureStashSavedToast": "Saved to app storage",
+  "@quickCaptureStashSavedToast": {
+    "description": "Short confirmation after a capture was stashed in app storage right after the shot; shown with an Undo action"
   }
 }

@@ -3698,5 +3698,16 @@
   "captureInboxDeleteTitle": "このキャプチャを削除しますか？",
   "captureInboxDeleteBody": "完全に消去されます。この操作は元に戻せません。",
   "captureInboxMovedToast": "{vault} に移動しました",
-  "captureInboxMoveFailed": "一部のキャプチャを移動できませんでした。残りはここに残っています。"
+  "captureInboxMoveFailed": "一部のキャプチャを移動できませんでした。残りはここに残っています。",
+  "animatedThumbnailsLabel": "アニメーションサムネイル",
+  "animatedThumbnailsOffOption": "オフ",
+  "animatedThumbnailsGifsOption": "GIF",
+  "animatedThumbnailsGifsAndVideosOption": "GIFと動画",
+  "quickCaptureDefaultTargetTitle": "保存するとき",
+  "quickCaptureDefaultTargetAskTitle": "毎回確認する",
+  "quickCaptureDefaultTargetLastTitle": "前回と同じ",
+  "quickCaptureDefaultTargetHint": "✓ ボタンを長押しすると、その1回だけ別の保存先を選べます。",
+  "quickCaptureStashToggleTitle": "撮影のたびにすぐアプリ内ストレージへ保存",
+  "quickCaptureStashToggleSubtitle": "プレビューも確認もなし：写真や撮り終えた動画は、その場で暗号化してアプリ内ストレージに保存されるので、続けて撮影できます。撮影直後なら元に戻せ、あとから「待機中のキャプチャ」で削除もできます。アプリ内ストレージが有効である必要があります。",
+  "quickCaptureStashSavedToast": "アプリ内ストレージに保存しました"
 }

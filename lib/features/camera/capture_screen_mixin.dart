@@ -81,6 +81,16 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
   /// everything until the user opens it.
   bool get captureOpensReviewOnFirstMedia => !captureControls.continuousCapture;
 
+  /// Whether a finished photo or video is handed to [stashCapturedItem] the
+  /// moment it exists, instead of waiting in the tray for a review. Only the
+  /// Quick Capture screen turns this on ("capture and stash"); scanner pages
+  /// and panoramas always go through the review.
+  bool get captureStashesInstantly => false;
+
+  /// Saves [item] away at once and takes it out of [capturedMedia] when that
+  /// worked; must leave it in the tray (and say so) when it did not.
+  Future<void> stashCapturedItem(CapturedMediaItem item) async {}
+
   // --- Shared state ---------------------------------------------------------
   late final VaultFileIoApi captureFileIoApi;
 
@@ -830,18 +840,18 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
 
       if (result.success && result.bytes != null && mounted) {
         HapticFeedback.lightImpact();
+        final item = CapturedMediaItem.photo(
+          photoBytes: result.bytes!,
+          thumbnailBytes: result.thumbnail ?? result.bytes!,
+        );
         setState(() {
-          capturedMedia.add(
-            CapturedMediaItem.photo(
-              photoBytes: result.bytes!,
-              thumbnailBytes: result.thumbnail ?? result.bytes!,
-            ),
-          );
+          capturedMedia.add(item);
           if (isFirstMedia && captureOpensReviewOnFirstMedia) {
             enterReviewing();
           }
         });
         scrollToEndOfTray();
+        if (captureStashesInstantly) unawaited(stashCapturedItem(item));
       } else {
         if (mounted) {
           showErrorToast(

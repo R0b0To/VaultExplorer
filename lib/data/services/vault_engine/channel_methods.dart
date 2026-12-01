@@ -294,6 +294,7 @@ abstract final class ChannelMethods {
   static const setQuickCaptureTileEnabled = 'setQuickCaptureTileEnabled';
   static const getQuickCaptureSaveTargets = 'getQuickCaptureSaveTargets';
   static const setQuickCaptureSaveTargets = 'setQuickCaptureSaveTargets';
+  static const setQuickCaptureLastSaveTarget = 'setQuickCaptureLastSaveTarget';
   static const requestPinQuickCaptureShortcut =
       'requestPinQuickCaptureShortcut';
 

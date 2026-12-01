@@ -13442,4 +13442,40 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get captureInboxMoveFailed =>
       'Nicht alle Aufnahmen konnten verschoben werden. Die übrigen sind noch hier.';
+
+  @override
+  String get animatedThumbnailsLabel => 'Animierte Miniaturansichten';
+
+  @override
+  String get animatedThumbnailsOffOption => 'Aus';
+
+  @override
+  String get animatedThumbnailsGifsOption => 'GIFs';
+
+  @override
+  String get animatedThumbnailsGifsAndVideosOption => 'GIFs und Videos';
+
+  @override
+  String get quickCaptureDefaultTargetTitle => 'Beim Speichern';
+
+  @override
+  String get quickCaptureDefaultTargetAskTitle => 'Jedes Mal fragen';
+
+  @override
+  String get quickCaptureDefaultTargetLastTitle => 'Wie beim letzten Mal';
+
+  @override
+  String get quickCaptureDefaultTargetHint =>
+      'Halten Sie die ✓-Taste gedrückt, um nur für eine Aufnahme einen anderen Ort zu wählen.';
+
+  @override
+  String get quickCaptureStashToggleTitle =>
+      'Nach jeder Aufnahme sofort im App-Speicher sichern';
+
+  @override
+  String get quickCaptureStashToggleSubtitle =>
+      'Ohne Vorschau und ohne Rückfragen: Jedes Foto und jedes fertige Video wird sofort verschlüsselt im App-Speicher abgelegt, sodass Sie weiter aufnehmen können. Direkt danach rückgängig machen oder später unter Wartende Aufnahmen löschen. Erfordert den App-Speicher.';
+
+  @override
+  String get quickCaptureStashSavedToast => 'Im App-Speicher gespeichert';
 }

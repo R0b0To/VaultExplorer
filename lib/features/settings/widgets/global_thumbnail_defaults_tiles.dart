@@ -4,6 +4,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/inputs/thumbnail_settings_tiles.dart';
+import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
@@ -15,7 +16,8 @@ final vaultThumbnailOverrideCountProvider = FutureProvider.autoDispose<int>(
   (ref) => ref.read(containerRepositoryProvider).countThumbnailOverrides(),
 );
 
-/// The app-wide thumbnail, gallery-index and music-index defaults, plus the
+/// The app-wide thumbnail, animated-thumbnail, gallery-index and music-index
+/// defaults, plus the
 /// action that puts every vault's thumbnail settings back on their default.
 ///
 /// Only App settings shows this. Local Storage and the decoy file manager
@@ -69,6 +71,25 @@ class GlobalThumbnailDefaultsTiles extends ConsumerWidget {
           qualityLabel: context.l10n.thumbnailQualityDefaultLabel,
           onCacheModeChanged: notifier.setDefaultThumbnailCacheMode,
           onQualityChanged: notifier.setDefaultThumbnailQuality,
+        ),
+        OptionPickerTile<AnimatedThumbnailMode>(
+          label: context.l10n.animatedThumbnailsLabel,
+          value: config.animatedThumbnails,
+          options: [
+            SelectOption<AnimatedThumbnailMode>(
+              value: AnimatedThumbnailMode.off,
+              label: context.l10n.animatedThumbnailsOffOption,
+            ),
+            SelectOption<AnimatedThumbnailMode>(
+              value: AnimatedThumbnailMode.gifs,
+              label: context.l10n.animatedThumbnailsGifsOption,
+            ),
+            SelectOption<AnimatedThumbnailMode>(
+              value: AnimatedThumbnailMode.gifsAndVideos,
+              label: context.l10n.animatedThumbnailsGifsAndVideosOption,
+            ),
+          ],
+          onChanged: notifier.setAnimatedThumbnails,
         ),
         OptionPickerTile<ThumbnailCacheMode>(
           label: context.l10n.galleryMetadataIndexStorageLabel,

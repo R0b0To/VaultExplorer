@@ -747,6 +747,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
   Widget _buildSearchBar(BuildContext context) {
     final cs = context.colors;
     return TextField(
+      enableIMEPersonalizedLearning: false,
       controller: _searchController,
       decoration: InputDecoration(
         hintText: context.l10n.duplicateFinderSearchHint,

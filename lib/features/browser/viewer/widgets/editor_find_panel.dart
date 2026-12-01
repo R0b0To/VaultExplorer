@@ -64,6 +64,7 @@ class EditorFindPanel extends StatelessWidget implements PreferredSizeWidget {
                     ),
                   Expanded(
                     child: TextField(
+                      enableIMEPersonalizedLearning: false,
                       controller: controller.findInputController,
                       focusNode: controller.findInputFocusNode,
                       style: const TextStyle(fontSize: 14),
@@ -128,6 +129,7 @@ class EditorFindPanel extends StatelessWidget implements PreferredSizeWidget {
                     const SizedBox(width: 40),
                     Expanded(
                       child: TextField(
+                        enableIMEPersonalizedLearning: false,
                         controller: controller.replaceInputController,
                         focusNode: controller.replaceInputFocusNode,
                         style: const TextStyle(fontSize: 14),

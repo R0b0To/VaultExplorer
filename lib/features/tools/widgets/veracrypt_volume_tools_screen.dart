@@ -442,6 +442,7 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextField(
+        enableIMEPersonalizedLearning: false,
         controller: _sizeCtrl,
         enabled: !_busy,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -588,6 +589,7 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextField(
+        enableIMEPersonalizedLearning: false,
         controller: controller,
         enabled: !_busy,
         keyboardType: TextInputType.number,

@@ -181,6 +181,7 @@ class AppNavigationDrawer extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         title: Text(context.l10n.renameStorageLocationTitle),
         content: TextField(
+          enableIMEPersonalizedLearning: false,
           controller: ctrl,
           autofocus: true,
           decoration: InputDecoration(labelText: context.l10n.displayNameTitle),

@@ -212,6 +212,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     const noBorder = BorderSide.none;
 
     return TextField(
+      enableIMEPersonalizedLearning: false,
       controller: _searchController,
       focusNode: _searchFocus,
       textInputAction: TextInputAction.search,

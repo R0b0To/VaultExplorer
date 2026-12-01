@@ -1114,6 +1114,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                           child: TextField(
+                            enableIMEPersonalizedLearning: false,
                             controller: _ignore,
                             minLines: 2,
                             maxLines: 6,

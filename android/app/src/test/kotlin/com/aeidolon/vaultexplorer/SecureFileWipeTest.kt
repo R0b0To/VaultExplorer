@@ -155,4 +155,60 @@ class SecureFileWipeTest {
         assertTrue("A file a live operation owns must survive the sweep", inUse.exists())
         assertFalse("A true orphan must still be wiped", orphan.exists())
     }
+
+    @Test
+    fun testSweepStagingTree_wipesDirectoriesRecursivelyAndFilesByPrefix() {
+        // Directory-shaped staging, nested like the archive operations leave it after a SIGKILL.
+        val srcDir = File(testDir, "arch_src_1").apply { mkdirs() }
+        File(srcDir, "f_0_secret.pdf").writeBytes(ByteArray(4096) { 0x41 })
+        File(srcDir, "nested/deeper").mkdirs()
+        File(srcDir, "nested/deeper/f.bin").writeBytes(ByteArray(512) { 0x42 })
+        val outFile = File(testDir, "arch_out_2.tmp").apply { writeText("plaintext archive") }
+        val crop = File(testDir, "camera-crop-3.jpg").apply { writeText("captured photo") }
+        val keepDir = File(testDir, "image_cache").apply { mkdirs() }
+        val keepFile = File(testDir, "keep.tmp").apply { writeText("keep me") }
+
+        val wiped = SecureFileWipe.sweepStagingTree(testDir, listOf("arch_", "camera-crop-"))
+
+        assertEquals("Should wipe the directory, the archive file and the crop", 3, wiped)
+        assertFalse("Nested staging directory must be gone", srcDir.exists())
+        assertFalse(outFile.exists())
+        assertFalse(crop.exists())
+        assertTrue("Non-matching directory must remain", keepDir.exists())
+        assertTrue("Non-matching file must remain", keepFile.exists())
+    }
+
+    @Test
+    fun testSweepStagingTree_removesALinkWithoutTouchingItsTarget() {
+        val target = File(testDir, "target_dir").apply { mkdirs() }
+        val targetFile = File(target, "keep.txt").apply { writeText("not ours") }
+        val link = File(testDir, "arch_src_link")
+        try {
+            java.nio.file.Files.createSymbolicLink(link.toPath(), target.toPath())
+        } catch (_: Exception) {
+            org.junit.Assume.assumeTrue("host cannot create symbolic links", false)
+        }
+
+        SecureFileWipe.sweepStagingTree(testDir, listOf("arch_"))
+
+        assertFalse("The link itself is removed", java.nio.file.Files.isSymbolicLink(link.toPath()))
+        assertTrue("What it pointed at must not be wiped", targetFile.exists())
+        assertEquals("not ours", targetFile.readText())
+    }
+
+    @Test
+    fun testSweepStagingFromEarlierProcess_runsOncePerProcess() {
+        SecureFileWipe.resetEarlierProcessSweepForTest()
+        try {
+            File(testDir, "arch_out_a.tmp").writeText("left by a dead process")
+            assertEquals(1, SecureFileWipe.sweepStagingFromEarlierProcess(testDir, listOf("arch_")))
+
+            // From here on this process may own staging of its own: a later call must leave it alone.
+            val live = File(testDir, "arch_out_b.tmp").apply { writeText("owned by a running operation") }
+            assertEquals(0, SecureFileWipe.sweepStagingFromEarlierProcess(testDir, listOf("arch_")))
+            assertTrue(live.exists())
+        } finally {
+            SecureFileWipe.resetEarlierProcessSweepForTest()
+        }
+    }
 }

@@ -271,6 +271,7 @@ class _LogcatScreenState extends ConsumerState<LogcatScreen> {
       captionTitleInteractive: _isSearching,
       captionTitle: _isSearching
           ? TextField(
+              enableIMEPersonalizedLearning: false,
               controller: _searchCtrl,
               autofocus: true,
               style: TextStyle(color: cs.onSurface, fontSize: 14),
@@ -295,6 +296,7 @@ class _LogcatScreenState extends ConsumerState<LogcatScreen> {
         foregroundColor: cs.onSurface,
         title: _isSearching
             ? TextField(
+                enableIMEPersonalizedLearning: false,
                 controller: _searchCtrl,
                 autofocus: true,
                 style: TextStyle(color: cs.onSurface, fontSize: 14),

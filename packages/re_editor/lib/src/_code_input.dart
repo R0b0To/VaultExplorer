@@ -739,6 +739,10 @@ class _TextInputConfiguration extends TextInputConfiguration {
     required super.enableDeltaModel,
     required super.inputAction,
     super.autocorrect = false,
+    // What is typed into the editor is the content of a file that may be inside an encrypted
+    // vault. Keep the keyboard from learning it (IME_FLAG_NO_PERSONALIZED_LEARNING on Android):
+    // its dictionary lives outside the app. Suggestions stay on, so the layout is unchanged.
+    super.enableIMEPersonalizedLearning = false,
     super.smartDashesType = SmartDashesType.disabled,
     super.smartQuotesType = SmartQuotesType.disabled,
     super.textCapitalization = TextCapitalization.none,

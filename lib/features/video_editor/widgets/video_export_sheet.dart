@@ -181,6 +181,7 @@ class _VideoExportSheetState extends State<VideoExportSheet> {
                   children: [
                     Expanded(
                       child: TextField(
+                        enableIMEPersonalizedLearning: false,
                         controller: _nameController,
                         decoration: InputDecoration(
                           labelText: l10n.videoEditorCustomFileName,

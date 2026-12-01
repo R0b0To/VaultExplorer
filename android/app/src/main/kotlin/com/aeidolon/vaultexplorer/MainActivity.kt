@@ -530,6 +530,13 @@ open class MainActivity : FlutterFragmentActivity() {
                         com.aeidolon.vaultexplorer.handlers.ArchiveHandlers.isActiveScanTempFile(file)
                 },
             )
+            // Staging an earlier process left behind when it was killed mid-operation and that the
+            // sweep above cannot see: it only matches plain files, and the archive operations stage
+            // in directories (arch_src_*, arch_bulk_ext_*, arch_out_*) as well as in files
+            // (arch_ext_entry_*, arch_bulk_src_*) that have no entry in its list. camera-crop-* is
+            // the plaintext still captured for a preview-aspect crop. Runs once per process.
+            // Anything new that stages archive plaintext must use the "arch_" prefix.
+            SecureFileWipe.sweepStagingFromEarlierProcess(cacheDir, listOf("arch_", "camera-crop-"))
             com.aeidolon.vaultexplorer.saf.MirrorSyncCoordinator.sweepOrphanedMirrors(applicationContext)
             QuickCaptureShortcuts.refreshDynamicShortcut(applicationContext)
         }

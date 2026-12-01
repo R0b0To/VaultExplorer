@@ -168,6 +168,7 @@ class _ArchivePasteOptionsSheetState extends State<ArchivePasteOptionsSheet> {
         if (_splitCustom) ...[
           const SizedBox(height: 8),
           TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _splitCustomCtrl,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],

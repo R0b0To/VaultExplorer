@@ -369,6 +369,7 @@ class _DisplayNameDialogState extends State<_DisplayNameDialog> {
     return AlertDialog(
       title: Text(context.l10n.displayNameTitle),
       content: TextField(
+        enableIMEPersonalizedLearning: false,
         controller: _controller,
         autofocus: true,
         decoration: InputDecoration(hintText: context.l10n.containerNameHint),

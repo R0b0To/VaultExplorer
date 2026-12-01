@@ -204,6 +204,7 @@ class _SaveImageSheetState extends State<SaveImageSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(
+                enableIMEPersonalizedLearning: false,
                 controller: _nameController,
                 autofocus: true,
                 decoration: InputDecoration(

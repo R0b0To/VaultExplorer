@@ -934,6 +934,7 @@ class _MediaViewerInPlaceLayoutEditorState
                 SizedBox(
                   height: 34,
                   child: TextField(
+                    enableIMEPersonalizedLearning: false,
                     controller: _searchController,
                     style: const TextStyle(fontSize: 12, color: Colors.white),
                     decoration: InputDecoration(

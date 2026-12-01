@@ -1758,6 +1758,7 @@ class _TextAnnotationDialogState extends State<_TextAnnotationDialog> {
     return AlertDialog(
       title: Text(widget.title),
       content: TextField(
+        enableIMEPersonalizedLearning: false,
         controller: _controller,
         autofocus: true,
         maxLength: 80,

@@ -259,6 +259,7 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
       if (state.preset == ChunkSizePreset.custom) ...[
         const SizedBox(height: 8),
         TextField(
+          enableIMEPersonalizedLearning: false,
           controller: _customSizeCtrl,
           enabled: !state.busy,
           keyboardType: TextInputType.number,
@@ -303,6 +304,7 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
   List<Widget> _buildJoinRightColumn(ContainerSplitterState state, ColorScheme cs, TextTheme textTheme, {required bool isCompact}) {
     return [
       TextField(
+        enableIMEPersonalizedLearning: false,
         controller: _outputNameCtrl,
         enabled: !state.busy,
         decoration: InputDecoration(

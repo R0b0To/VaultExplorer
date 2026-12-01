@@ -976,6 +976,7 @@ class _EditorAppearanceScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
+              enableIMEPersonalizedLearning: false,
               controller: controller,
               decoration: InputDecoration(
                 hintText: ctx.l10n.textEditorCustomizeKeyBarHint,

@@ -439,6 +439,7 @@ class _CreateArchiveBottomSheetState
       children: [
         Expanded(
           child: TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _nameCtrl,
             decoration: InputDecoration(
               labelText: context.l10n.createArchiveNameLabel,

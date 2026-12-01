@@ -110,6 +110,14 @@ class _BottomSearchBarState extends State<BottomSearchBar> {
                   // little from suppressing suggestions, so it's left on;
                   // autocorrect alone is enough to stop it "correcting"
                   // a real filename mid-search.
+                  //
+                  // enableIMEPersonalizedLearning: false is the setting that does
+                  // keep the keyboard from learning what is typed here (it sets
+                  // IME_FLAG_NO_PERSONALIZED_LEARNING, "incognito" mode) without
+                  // that reduced password layout. File names and search terms
+                  // from inside a vault should not end up in the keyboard's own
+                  // dictionary, which lives outside the app.
+                  enableIMEPersonalizedLearning: false,
                   autocorrect: false,
                   onChanged: widget.onChanged,
                   textInputAction: TextInputAction.search,

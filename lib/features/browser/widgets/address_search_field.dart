@@ -102,6 +102,7 @@ class _AddressSearchFieldState extends State<AddressSearchField> {
           children: [
             Expanded(
               child: TextField(
+                enableIMEPersonalizedLearning: false,
                 controller: _controller,
                 focusNode: _focus,
                 autocorrect: false,

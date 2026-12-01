@@ -122,6 +122,7 @@ class _SkinInlineColorEditorState extends State<SkinInlineColorEditor> {
       children: [
         Expanded(
           child: TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _hex,
             maxLength: 8,
             textCapitalization: TextCapitalization.characters,

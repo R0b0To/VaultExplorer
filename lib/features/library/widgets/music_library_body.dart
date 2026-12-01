@@ -283,6 +283,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
             Expanded(
               child: searching
                   ? TextField(
+                      enableIMEPersonalizedLearning: false,
                       controller: _search,
                       focusNode: _searchFocus,
                       textInputAction: TextInputAction.search,

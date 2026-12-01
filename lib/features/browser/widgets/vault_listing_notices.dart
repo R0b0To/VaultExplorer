@@ -467,6 +467,7 @@ class _RenameSymlinkDialogState extends State<_RenameSymlinkDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _ctrl,
             autofocus: true,
             decoration: InputDecoration(hintText: l10n.symbolicLinkNameHint),

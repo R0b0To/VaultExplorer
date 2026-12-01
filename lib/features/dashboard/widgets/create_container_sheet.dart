@@ -692,6 +692,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: TextField(
+                  enableIMEPersonalizedLearning: false,
                   controller: _nameCtrl,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
@@ -736,6 +737,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
         Padding(
           padding: pad,
           child: TextField(
+            enableIMEPersonalizedLearning: false,
             controller: _nameCtrl,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
@@ -751,6 +753,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
               Expanded(
                 flex: 2,
                 child: TextField(
+                  enableIMEPersonalizedLearning: false,
                   controller: _sizeCtrl,
                   onChanged: (_) => setState(() {}),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -1339,6 +1342,7 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
                   Expanded(
                     flex: 2,
                     child: TextField(
+                      enableIMEPersonalizedLearning: false,
                       controller: _hiddenSizeCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       onChanged: (_) => setState(() {}),

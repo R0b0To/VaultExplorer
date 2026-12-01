@@ -576,6 +576,7 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
                   Expanded(
                     flex: 2,
                     child: TextField(
+                      enableIMEPersonalizedLearning: false,
                       controller: _sizeCtrl,
                       enabled: !busy,
                       onChanged: (_) => setState(() {}),
@@ -1043,6 +1044,7 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
                   Expanded(
                     flex: 2,
                     child: TextField(
+                      enableIMEPersonalizedLearning: false,
                       controller: _hiddenSizeCtrl,
                       enabled: !state.busy,
                       keyboardType: const TextInputType.numberWithOptions(

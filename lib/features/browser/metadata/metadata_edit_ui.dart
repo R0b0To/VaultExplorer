@@ -273,6 +273,7 @@ class _TagsDialogState extends State<_TagsDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(
+                enableIMEPersonalizedLearning: false,
                 controller: _input,
                 autofocus: true,
                 textInputAction: TextInputAction.done,
@@ -580,6 +581,7 @@ class _DateDialogState extends State<_DateDialog> {
                         child: Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: TextField(
+                            enableIMEPersonalizedLearning: false,
                             controller: f.$1,
                             keyboardType: TextInputType.number,
                             decoration: InputDecoration(labelText: f.$2),

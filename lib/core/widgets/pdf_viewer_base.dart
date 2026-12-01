@@ -956,6 +956,7 @@ class _GoToPageDialogState extends State<_GoToPageDialog> {
     return AlertDialog(
       title: Text(context.l10n.pdfViewerGoToPageTitle),
       content: TextField(
+        enableIMEPersonalizedLearning: false,
         controller: _controller,
         keyboardType: TextInputType.number,
         autofocus: true,

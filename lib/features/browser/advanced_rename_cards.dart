@@ -52,6 +52,7 @@ class _FindReplaceCard extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             TextField(
+              enableIMEPersonalizedLearning: false,
               controller: searchController,
               decoration: InputDecoration(
                 labelText: l10n.advancedRenameFindTextLabel,
@@ -88,6 +89,7 @@ class _FindReplaceCard extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             TextField(
+              enableIMEPersonalizedLearning: false,
               controller: replaceController,
               decoration: InputDecoration(
                 labelText: l10n.advancedRenameReplaceWithLabel,
@@ -697,6 +699,7 @@ class _CounterCard extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: TextField(
+                      enableIMEPersonalizedLearning: false,
                       controller: startNumberController,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
@@ -728,6 +731,7 @@ class _CounterCard extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
+                      enableIMEPersonalizedLearning: false,
                       controller: paddingController,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
@@ -760,6 +764,7 @@ class _CounterCard extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
+                      enableIMEPersonalizedLearning: false,
                       controller: separatorController,
                       decoration: InputDecoration(
                         labelText: l10n.advancedRenameSeparator,

@@ -28,6 +28,7 @@ class SettingsSearchField extends StatelessWidget {
     const noBorder = BorderSide.none;
 
     return TextField(
+      enableIMEPersonalizedLearning: false,
       controller: controller,
       focusNode: focusNode,
       style: compact ? Theme.of(context).textTheme.bodyMedium : null,

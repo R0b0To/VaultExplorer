@@ -2074,7 +2074,10 @@ class VaultCameraSession(
             return bytes
         } finally {
             if (cropped != null && !cropped.isRecycled) cropped.recycle()
-            temporaryFile?.delete()
+            // The crop is the captured photo itself (with its location EXIF), so zero-wipe it
+            // rather than just unlink it. A kill before this point is covered by the
+            // "camera-crop-" prefix in MainActivity's startup sweep.
+            temporaryFile?.let { com.aeidolon.vaultexplorer.SecureFileWipe.secureDeleteFile(it) }
         }
     }
 

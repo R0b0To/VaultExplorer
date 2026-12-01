@@ -257,6 +257,7 @@ class _SkinColorPickerSheetState extends State<_SkinColorPickerSheet> {
                             children: [
                               Expanded(
                                 child: TextField(
+                                  enableIMEPersonalizedLearning: false,
                                   controller: _hexController,
                                   maxLength: 8,
                                   textCapitalization:

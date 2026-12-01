@@ -510,6 +510,7 @@ class _CreateFolderDialogState extends ConsumerState<_CreateFolderDialog>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
+              enableIMEPersonalizedLearning: false,
               controller: _ctrl,
               decoration: InputDecoration(hintText: context.l10n.folderNameHint),
               autofocus: true,
@@ -730,6 +731,7 @@ class _CreateSymlinkDialogState extends ConsumerState<_CreateSymlinkDialog>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
+              enableIMEPersonalizedLearning: false,
               controller: _nameCtrl,
               decoration: InputDecoration(
                 hintText: context.l10n.symbolicLinkNameHint,
@@ -903,6 +905,7 @@ class _CreateFileDialogState extends ConsumerState<_CreateFileDialog>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
+              enableIMEPersonalizedLearning: false,
               controller: _ctrl,
               decoration: InputDecoration(hintText: context.l10n.filenameHint),
               autofocus: true,
@@ -1254,6 +1257,7 @@ class _RenameDialogState extends ConsumerState<_RenameDialog>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
+              enableIMEPersonalizedLearning: false,
               controller: _ctrl,
               autofocus: true,
               decoration: InputDecoration(

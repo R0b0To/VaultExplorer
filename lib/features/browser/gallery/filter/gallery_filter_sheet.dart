@@ -173,6 +173,7 @@ class _GalleryFilterSheetState extends State<GalleryFilterSheet> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: TextField(
+          enableIMEPersonalizedLearning: false,
           controller: _search,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(

@@ -992,6 +992,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
         content: Form(
           key: formKey,
           child: TextFormField(
+            enableIMEPersonalizedLearning: false,
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
@@ -1361,6 +1362,7 @@ class _RenameTabDialogState extends State<_RenameTabDialog> {
       content: Form(
         key: _formKey,
         child: TextFormField(
+          enableIMEPersonalizedLearning: false,
           controller: _controller,
           autofocus: true,
           decoration: InputDecoration(
@@ -1601,6 +1603,7 @@ Future<String?> _promptAndCreateEmptyFile({
       content: Form(
         key: formKey,
         child: TextFormField(
+          enableIMEPersonalizedLearning: false,
           controller: controller,
           autofocus: true,
           decoration: InputDecoration(
@@ -1981,6 +1984,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
         content: Form(
           key: formKey,
           child: TextFormField(
+            enableIMEPersonalizedLearning: false,
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
@@ -2160,6 +2164,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
         content: Form(
           key: formKey,
           child: TextFormField(
+            enableIMEPersonalizedLearning: false,
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
@@ -2329,6 +2334,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextField(
+                        enableIMEPersonalizedLearning: false,
                         controller: _drawerSearchController,
                         autofocus: true,
                         style: const TextStyle(fontSize: 13),

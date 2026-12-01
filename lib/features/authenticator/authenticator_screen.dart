@@ -351,6 +351,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
         children: [
           Expanded(
             child: TextField(
+              enableIMEPersonalizedLearning: false,
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: context.l10n.search,

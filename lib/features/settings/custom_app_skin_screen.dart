@@ -579,6 +579,7 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: TextFormField(
+              enableIMEPersonalizedLearning: false,
               key: ValueKey(skin.name),
               initialValue: skin.name,
               decoration: InputDecoration(labelText: context.l10n.skinSkinName),

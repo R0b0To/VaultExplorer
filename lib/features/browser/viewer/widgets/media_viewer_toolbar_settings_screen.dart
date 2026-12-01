@@ -330,6 +330,7 @@ class _MediaViewerToolbarSettingsScreenState
       captionTitleInteractive: _isSearching,
       captionTitle: _isSearching
           ? TextField(
+              enableIMEPersonalizedLearning: false,
               controller: _searchController,
               autofocus: true,
               style: textTheme.titleSmall,
@@ -358,6 +359,7 @@ class _MediaViewerToolbarSettingsScreenState
               ),
         title: _isSearching
             ? TextField(
+                enableIMEPersonalizedLearning: false,
                 controller: _searchController,
                 autofocus: true,
                 style: textTheme.titleMedium,

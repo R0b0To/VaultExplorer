@@ -205,6 +205,7 @@ class _InlineRenameFieldState extends State<InlineRenameField> {
       borderSide: BorderSide(color: invalid ? cs.error : cs.primary, width: 1.5),
     );
     final field = TextField(
+      enableIMEPersonalizedLearning: false,
       key: _fieldKey,
       controller: _text,
       focusNode: _focus,

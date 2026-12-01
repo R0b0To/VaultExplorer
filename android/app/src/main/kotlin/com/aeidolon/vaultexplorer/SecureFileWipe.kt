@@ -5,6 +5,8 @@ import androidx.documentfile.provider.DocumentFile
 import java.io.File
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
+import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Shared helper for removing plaintext content -- decrypted vault content
@@ -247,5 +249,52 @@ object SecureFileWipe {
             VeLog.i(TAG) { "sweepOrphanedFiles: wiped $wiped orphaned plaintext temp file(s)" }
         }
         return wiped
+    }
+
+    private val earlierProcessSweepDone = AtomicBoolean(false)
+
+    /**
+     * Wipes plaintext staging that an *earlier* process left in [cacheDir] when it was killed
+     * mid-operation: every top-level entry whose name starts with one of [prefixes], files and
+     * directories alike (directories are wiped file by file, recursively). [sweepOrphanedFiles]
+     * only matches plain files, so it can never clean up the directory-shaped staging the archive
+     * operations use.
+     *
+     * There is no per-entry [isInUse]-style test here. Instead it runs at most once per process,
+     * from the first Activity's onCreate, when nothing in this process can have created such
+     * staging yet (the operations that do are started from the UI, through handlers that only
+     * exist once an Activity does); later calls return 0. So the prefixes passed in must be ones
+     * used only for staging that a single operation owns for its duration.
+     *
+     * Returns how many entries were wiped.
+     */
+    fun sweepStagingFromEarlierProcess(cacheDir: File?, prefixes: List<String>): Int {
+        if (!earlierProcessSweepDone.compareAndSet(false, true)) return 0
+        return sweepStagingTree(cacheDir, prefixes)
+    }
+
+    /** The sweep itself, without the once-per-process gate of [sweepStagingFromEarlierProcess]. */
+    internal fun sweepStagingTree(cacheDir: File?, prefixes: List<String>): Int {
+        val dir = cacheDir ?: return 0
+        val orphans = dir.listFiles { f -> prefixes.any { prefix -> f.name.startsWith(prefix) } } ?: return 0
+        var wiped = 0
+        for (entry in orphans) {
+            // A link is removed, never followed: its target is not ours to wipe.
+            val ok = when {
+                Files.isSymbolicLink(entry.toPath()) -> entry.delete()
+                entry.isDirectory -> secureDeleteRawTree(entry)
+                else -> secureDeleteFile(entry)
+            }
+            if (ok) wiped++
+        }
+        if (wiped > 0) {
+            VeLog.i(TAG) { "sweepStagingTree: wiped $wiped orphaned plaintext staging entr${if (wiped == 1) "y" else "ies"}" }
+        }
+        return wiped
+    }
+
+    /** Re-arms the once-per-process gate so a unit test can call [sweepStagingFromEarlierProcess] again. */
+    internal fun resetEarlierProcessSweepForTest() {
+        earlierProcessSweepDone.set(false)
     }
 }

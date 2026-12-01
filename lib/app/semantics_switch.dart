@@ -4,7 +4,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 // Aids for the "Failed to update ui::AXTree ... will not be in the tree and is not the new root" lines the Flutter
-// engine prints on Windows / Linux (flutter/shell/platform/common/accessibility_bridge.cc).
+// engine prints on Windows (flutter/shell/platform/common/accessibility_bridge.cc, which the Linux embedder does not
+// use: it has its own ATK tree). VE_NO_SEMANTICS=1 below works on both.
 //
 // That message is the engine's accessibility bridge rejecting a semantics-tree update, and a semantics tree only exists
 // while an accessibility client is attached to the window (a screen reader, UI-automation tools, some overlay / capture

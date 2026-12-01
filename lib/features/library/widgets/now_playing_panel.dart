@@ -1239,6 +1239,8 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
                         groupKey: info.coverKey,
                         size: coverSize,
                         borderRadius: coverRadius / math.max(coverScale, 0.01),
+                        fallbackContainer: session.container,
+                        fallbackPath: info.path,
                       ),
                     ),
                   ),

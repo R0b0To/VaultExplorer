@@ -6,6 +6,7 @@ import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/library/data/library_index_store.dart';
 import 'package:vaultexplorer/features/library/models/library_track.dart';
+import 'package:vaultexplorer/features/library/tags/audio_tag_reader.dart';
 import 'package:vaultexplorer/features/library/widgets/library_cover.dart';
 
 /// Where every cover in the music views comes from, across all containers.
@@ -70,6 +71,24 @@ class MusicCovers {
   /// The picture embedded in [track]'s file, read on demand.
   Future<Uint8List?> embeddedFor(LibraryTrack track) async =>
       sourceFor(track.source)?.coverFor(track);
+
+  /// The picture embedded in the vault file [path] itself, for a track the
+  /// library does not know. Read on demand and held by nobody here: the caller
+  /// keeps it in memory for as long as it shows it. Null when there is none.
+  Future<Uint8List?> embeddedFromFile(MountedContainer container, String path) async {
+    try {
+      final size = await _fileIo.getFileSize(container, path);
+      if (size <= 0) return null;
+      final slash = path.lastIndexOf('/');
+      final art = await AudioTagReader.readCover(
+        VaultChunkByteSource(_fileIo, container, path, size),
+        fileName: slash < 0 ? path : path.substring(slash + 1),
+      );
+      return art?.bytes;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Sets [rawImage] (any format Flutter can decode) as the cover for
   /// [groupKey], saved with [home]. Returns false if the image could not be

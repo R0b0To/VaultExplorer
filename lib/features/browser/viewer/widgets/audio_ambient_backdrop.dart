@@ -156,10 +156,17 @@ class AudioAmbientBackdrop extends StatefulWidget {
   final List<Color> colors;
   final bool isPlaying;
 
+  /// Card mode, for a small themed surface (the mini player) rather than a
+  /// full dark page: the lights are laid over this colour, softer and without
+  /// the dark base and scrim, so text drawn in the theme's colours stays
+  /// readable in a light or a dark theme. Null is the full-page look.
+  final Color? surface;
+
   const AudioAmbientBackdrop({
     super.key,
     required this.colors,
     required this.isPlaying,
+    this.surface,
   });
 
   @override
@@ -170,7 +177,7 @@ class _AudioAmbientBackdropState extends State<AudioAmbientBackdrop>
     with SingleTickerProviderStateMixin {
   static const _frameInterval = 1 / 30;
 
-  late final _AmbientScene _scene = _AmbientScene(widget.colors);
+  late final _AmbientScene _scene = _AmbientScene(widget.colors, widget.surface);
   late final _AmbientPainter _painter = _AmbientPainter(_scene);
   late final Ticker _ticker = createTicker(_onTick);
   Duration _last = Duration.zero;
@@ -189,6 +196,9 @@ class _AudioAmbientBackdropState extends State<AudioAmbientBackdrop>
     super.didUpdateWidget(oldWidget);
     if (!listEquals(oldWidget.colors, widget.colors)) {
       _scene.setColors(widget.colors);
+    }
+    if (oldWidget.surface != widget.surface) {
+      _scene.setSurface(widget.surface);
     }
     _syncTicker();
   }
@@ -233,9 +243,15 @@ class _AudioAmbientBackdropState extends State<AudioAmbientBackdrop>
 
 class _AmbientScene extends ChangeNotifier {
   List<Color> colors;
+  Color? surface;
   double time = 0;
 
-  _AmbientScene(this.colors);
+  _AmbientScene(this.colors, this.surface);
+
+  void setSurface(Color? value) {
+    surface = value;
+    notifyListeners();
+  }
 
   void setColors(List<Color> value) {
     colors = value;
@@ -257,6 +273,8 @@ class _AmbientPainter extends CustomPainter {
     (x: 0.78, y: 0.76, sx: 0.18, sy: 0.22, px: 0.12, py: 0.09, phase: 4.6, radius: 0.65, alpha: 0.45),
   ];
   static const _breath = 0.12;
+  // Card mode: how strong the lights are over the surface colour.
+  static const _cardStrength = 0.55;
   // Keeps the white title and the visualizer readable over the brightest glow.
   static const _scrimAlpha = 0.28;
 
@@ -271,6 +289,7 @@ class _AmbientPainter extends CustomPainter {
   final _shaded = List<Color?>.filled(_lights.length, null);
   Size _size = Size.zero;
   Color? _base;
+  Color? _tone;
 
   static Color _baseTone(Color color) {
     final hsl = HSLColor.fromColor(color);
@@ -303,10 +322,13 @@ class _AmbientPainter extends CustomPainter {
     final resized = _size != size;
     _size = size;
 
+    final surface = scene.surface;
+    final card = surface != null;
     if (_base != colors.first) {
       _base = colors.first;
-      _basePaint.color = _baseTone(colors.first);
+      _tone = _baseTone(colors.first);
     }
+    _basePaint.color = surface ?? _tone!;
     canvas.drawRect(Offset.zero & size, _basePaint);
 
     final longest = size.longestSide;
@@ -320,7 +342,9 @@ class _AmbientPainter extends CustomPainter {
         paint.shader = _glow(color, radius);
       }
       final breath = math.sin(time * 0.2 + light.phase);
-      final alpha = (light.alpha + _breath * breath).clamp(0.0, 1.0).toDouble();
+      var alpha = (light.alpha + _breath * breath).clamp(0.0, 1.0).toDouble();
+      if (card) alpha *= _cardStrength;
+      paint.blendMode = card ? BlendMode.srcOver : BlendMode.screen;
       paint.color = Color.fromRGBO(255, 255, 255, alpha);
       final dx =
           size.width * (light.x + light.sx * math.sin(time * light.px + light.phase));
@@ -332,7 +356,7 @@ class _AmbientPainter extends CustomPainter {
       canvas.drawCircle(Offset.zero, radius, paint);
       canvas.restore();
     }
-    canvas.drawRect(Offset.zero & size, _scrimPaint);
+    if (!card) canvas.drawRect(Offset.zero & size, _scrimPaint);
   }
 
   @override

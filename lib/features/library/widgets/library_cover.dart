@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/utils/bounded_semaphore.dart';
@@ -35,7 +36,7 @@ class LibraryCoverSource {
       await _gate.acquire();
       try {
         final art = await AudioTagReader.readCover(
-          _ChunkSource(_fileIo, container, track.path, track.size),
+          VaultChunkByteSource(_fileIo, container, track.path, track.size),
           fileName: track.fileName,
         );
         return art?.bytes;
@@ -48,13 +49,14 @@ class LibraryCoverSource {
   void dispose() => cache.clear();
 }
 
-class _ChunkSource implements ByteSource {
+/// Feeds the tag reader byte ranges of one vault file through the engine.
+class VaultChunkByteSource implements ByteSource {
   final VaultFileIoApi _fileIo;
   final MountedContainer _container;
   final String _path;
   final int _size;
 
-  _ChunkSource(this._fileIo, this._container, this._path, this._size);
+  VaultChunkByteSource(this._fileIo, this._container, this._path, this._size);
 
   @override
   int get length => _size;
@@ -81,6 +83,18 @@ class LibraryCover extends StatefulWidget {
   final IconData placeholderIcon;
   final Color? placeholderColor;
 
+  /// For a track the library does not know (music mode is off, or the file
+  /// was played from the file manager): the vault file to read the embedded
+  /// picture from directly. Both are needed together; without them such a
+  /// track shows the placeholder.
+  final MountedContainer? fallbackContainer;
+  final String? fallbackPath;
+
+  /// Called, after the frame, with the picture that ended up on screen (null
+  /// for the placeholder), so something around the cover can follow it, such
+  /// as an ambient glow. Not called while the picture is still loading.
+  final ValueChanged<Uint8List?>? onBytes;
+
   const LibraryCover({
     super.key,
     required this.covers,
@@ -90,6 +104,9 @@ class LibraryCover extends StatefulWidget {
     this.borderRadius = 8,
     this.placeholderIcon = Icons.music_note_rounded,
     this.placeholderColor,
+    this.fallbackContainer,
+    this.fallbackPath,
+    this.onBytes,
   });
 
   @override
@@ -122,7 +139,10 @@ class _LibraryCoverState extends State<LibraryCover> {
     }
     final oldKey = old.track == null ? null : LibraryCoverSource.keyFor(old.track!);
     final newKey = widget.track == null ? null : LibraryCoverSource.keyFor(widget.track!);
-    if (oldKey != newKey || old.groupKey != widget.groupKey || old.covers != widget.covers) {
+    if (oldKey != newKey ||
+        old.groupKey != widget.groupKey ||
+        old.covers != widget.covers ||
+        old.fallbackPath != widget.fallbackPath) {
       _resolve();
     }
   }
@@ -132,29 +152,70 @@ class _LibraryCoverState extends State<LibraryCover> {
     setState(_resolve);
   }
 
+  /// Tells [LibraryCover.onBytes] what is on screen. It runs after the frame
+  /// because a cached cover resolves in [initState], while the parent is
+  /// still building and cannot be changed.
+  void _report() {
+    final callback = widget.onBytes;
+    if (callback == null) return;
+    final bytes = _bytes;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) callback(bytes);
+    });
+  }
+
+  /// The picture embedded in the file itself, for a track outside the library.
+  void _resolveFromFile() {
+    final container = widget.fallbackContainer;
+    final path = widget.fallbackPath;
+    if (container == null || path == null) {
+      _bytes = null;
+      _loadingKey = null;
+      _report();
+      return;
+    }
+    final key = 'file|${container.uri}|$path';
+    _bytes = null;
+    _loadingKey = key;
+    widget.covers.embeddedFromFile(container, path).then((bytes) {
+      if (!mounted || _loadingKey != key) return;
+      setState(() {
+        _bytes = bytes;
+        _loadingKey = null;
+      });
+      _report();
+    });
+  }
+
   void _resolve() {
     final custom = widget.covers.customFor(widget.groupKey);
     if (custom != null) {
       _bytes = custom;
       _loadingKey = null;
+      _report();
       return;
     }
     final track = widget.track;
-    if (track == null || !track.hasCover) {
+    if (track == null) {
+      _resolveFromFile();
+      return;
+    }
+    if (!track.hasCover) {
       _bytes = null;
       _loadingKey = null;
+      _report();
       return;
     }
     final source = widget.covers.sourceFor(track.source);
     if (source == null) {
-      _bytes = null;
-      _loadingKey = null;
+      _resolveFromFile();
       return;
     }
     final key = LibraryCoverSource.keyFor(track);
     if (source.cache.contains(key)) {
       _bytes = source.cache.peek(key);
       _loadingKey = null;
+      _report();
       return;
     }
     _bytes = null;
@@ -165,6 +226,7 @@ class _LibraryCoverState extends State<LibraryCover> {
         _bytes = bytes;
         _loadingKey = null;
       });
+      _report();
     });
   }
 

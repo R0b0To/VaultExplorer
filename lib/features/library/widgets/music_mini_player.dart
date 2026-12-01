@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
+import 'package:vaultexplorer/features/browser/viewer/widgets/audio_ambient_backdrop.dart';
 import 'package:vaultexplorer/core/diagnostics/stall_diagnostics.dart';
 import 'package:vaultexplorer/features/library/controllers/music_hub.dart';
 import 'package:vaultexplorer/features/library/widgets/library_cover.dart';
@@ -27,7 +29,9 @@ import 'package:vaultexplorer/features/library/widgets/smooth_playback_position.
 /// music player ([NowPlayingPanel]), which grows out of this bar and follows the
 /// finger; dragging it down stops playback, and a sideways swipe skips a track.
 /// It shows tags from the library when the file is in it and falls back to the
-/// file name.
+/// file name. The cover comes from the library, from one chosen by hand, or
+/// else straight from the file, and tints the bar with the same ambient light
+/// as the viewer's music player.
 class MusicMiniPlayer extends StatelessWidget {
   final MusicHub hub;
   final MusicCovers covers;
@@ -116,6 +120,13 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
   );
   NativeVideoController? _bound;
 
+  /// Colours of the ambient light, picked from the cover on screen, and a
+  /// counter that keys the backdrop so a new cover cross-fades in.
+  List<Color>? _ambient;
+  int _ambientGen = 0;
+  Uint8List? _coverBytes;
+  int _paletteToken = 0;
+
   double _dragDy = 0;
   NowPlayingHandle? _handle;
   double _trackSlide = 1;
@@ -179,6 +190,53 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
     _progress.value = total > 0
         ? (position.inMilliseconds / total).clamp(0.0, 1.0)
         : 0.0;
+  }
+
+  /// The cover on screen changed (or finished loading): follow it with the
+  /// ambient light. [path] is the track it belongs to; a cover that is
+  /// still fading out after a track change reports late and is ignored.
+  void _onCoverBytes(String path, Uint8List? bytes) {
+    if (!mounted || path != widget.path) return;
+    if (identical(bytes, _coverBytes)) return;
+    _coverBytes = bytes;
+    final token = ++_paletteToken;
+    if (bytes == null) {
+      if (_ambient != null) setState(() => _ambient = null);
+      return;
+    }
+    unawaited(
+      CoverPalette.extract(bytes).then(
+        (colors) {
+          if (!mounted || token != _paletteToken || colors.isEmpty) return;
+          setState(() {
+            _ambient = colors;
+            _ambientGen++;
+          });
+        },
+        // An undecodable picture: no glow, the bar looks as it did.
+        onError: (Object _) {},
+      ),
+    );
+  }
+
+  /// The light behind the bar's content, tinted by the cover. It only moves
+  /// while music plays, and fades in and out with the cover.
+  Widget _ambientBackdrop(Color surface) {
+    final colors = _ambient;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 700),
+      child: colors == null
+          ? const SizedBox.shrink(key: ValueKey<int>(-1))
+          : ValueListenableBuilder<bool>(
+              key: ValueKey<int>(_ambientGen),
+              valueListenable: widget.host.playing,
+              builder: (context, playing, _) => AudioAmbientBackdrop(
+                colors: colors,
+                isPlaying: playing,
+                surface: surface,
+              ),
+            ),
+    );
   }
 
   void _stepTrack(int direction) {
@@ -290,6 +348,7 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
       warnMs: 4,
     );
     final drawerScope = FullScreenDragDrawerScope.maybeOf(context);
+    final coverPath = widget.path;
 
     // A floating rounded card. The player grows out of the
     // Material below, whose rectangle is measured, so the margin stays outside
@@ -327,7 +386,20 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
               _stepTrack(-1);
             }
           },
-          child: InkWell(
+          // The ambient light sits under a transparent Material, so the
+          // ripple of the tap is drawn over it and not hidden by it.
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: _ambientBackdrop(cs.surfaceContainerHigh),
+                  ),
+                ),
+              ),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
             onTap: () => _open(expand: true),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -388,6 +460,10 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
                                   groupKey: info.coverKey,
                                   size: 44,
                                   borderRadius: 6,
+                                  fallbackContainer: session.container,
+                                  fallbackPath: widget.path,
+                                  onBytes: (bytes) =>
+                                      _onCoverBytes(coverPath, bytes),
                                 ),
                               ),
                             ),
@@ -518,6 +594,9 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
                 ),
               ],
             ),
+          ),
+              ),
+            ],
           ),
         ),
       ),

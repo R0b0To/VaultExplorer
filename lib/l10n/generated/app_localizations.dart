@@ -22405,7 +22405,7 @@ abstract class AppLocalizations {
   /// **'GIFs'**
   String get animatedThumbnailsGifsOption;
 
-  /// Animated thumbnails choice: GIF thumbnails play and video thumbnails cycle through a few frames of the clip
+  /// Animated thumbnails choice: GIF thumbnails play and one video thumbnail at a time plays a muted preview of the clip
   ///
   /// In en, this message translates to:
   /// **'GIFs and videos'**

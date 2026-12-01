@@ -4,7 +4,9 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart' show RenderAbstractViewport, RenderBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/api/tile_preview_api.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
+import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/playback_throttle_controller.dart';
 import 'package:vaultexplorer/core/utils/image_dimensions.dart';
@@ -12,7 +14,6 @@ import 'package:vaultexplorer/core/utils/lru_cache.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
 import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 
 /// What a gallery tile animates.
@@ -26,33 +27,26 @@ const int maxAnimatedGifBytes = 4 * 1024 * 1024;
 /// Most pixels (per frame) a GIF may have to be played in a tile.
 const int _maxAnimatedGifPixels = 16 * 1000 * 1000;
 
-/// Where in the clip a video's preview frames are taken, as a fraction of
-/// its length. The native extractor clamps this to 5%-90%.
-const List<double> _videoPreviewPositions = [0.10, 0.30, 0.50, 0.70, 0.90];
-
-const Duration _videoFrameInterval = Duration(milliseconds: 700);
-
-/// How many frames a video must have before its preview starts; the rest
-/// join the loop as they arrive.
-const int _videoFramesToStart = 2;
+/// How much of the start of a video its preview loops.
+const Duration _videoPreviewLength = Duration(seconds: 10);
 
 /// A tile that has been on screen this long (and not scrolling) may start
 /// animating, so a fling past hundreds of tiles starts nothing.
 const Duration _settleDelay = Duration(milliseconds: 600);
 const Duration _recheckEvery = Duration(milliseconds: 800);
 
-/// After this many full loops a video lets another waiting tile have its
-/// slot (there is only ever one video preview at a time).
-const int _videoLoopsBeforeRotating = 2;
-const Duration _videoRotationCooldown = Duration(seconds: 10);
+/// When other video tiles are waiting for the single preview slot, the
+/// playing one hands it over after this long and sits out [_rotationCooldown].
+/// With only one video on screen it simply keeps looping.
+const Duration _videoRotateAfter = Duration(seconds: 12);
+const Duration _rotationCooldown = Duration(seconds: 10);
 
 /// The process-wide pool of tiles allowed to animate at once.
 ///
-/// Every animating tile holds decoded frames and, for a video, a native
-/// extraction at a time, so the pool keeps a screen full of GIFs from
-/// turning into a screen full of decoders, and keeps video previews (which
-/// compete with the thumbnail extractor and ExoPlayer for hardware decoders)
-/// to a single tile.
+/// Every animating tile holds decoded frames or a hardware decoder, so the
+/// pool keeps a screen full of GIFs from turning into a screen full of
+/// decoders, and keeps video previews to a single tile -- the one nearest
+/// the middle of the screen -- like Google Photos.
 class AnimatedThumbnailSlots {
   AnimatedThumbnailSlots._();
 
@@ -66,18 +60,54 @@ class AnimatedThumbnailSlots {
   /// for a while gives its slot up when this is not empty.
   static final Set<Object> _waiting = <Object>{};
 
+  /// Video tiles that currently qualify to play, with how far each is from
+  /// the middle of the viewport. Only the nearest may take the slot.
+  static final Map<Object, double> _videoCandidates = <Object, double>{};
+
   static bool get hasWaiting => _waiting.isNotEmpty;
 
-  static bool tryAcquire(AnimatedThumbnailKind kind, Object owner) {
-    final ok = switch (kind) {
+  /// Asks for a slot. [distance] (video only) is how far the tile's centre
+  /// is from the viewport's centre: the nearest candidate wins the slot, and
+  /// a video tile's first ask only registers it (call again on the next
+  /// round).
+  static bool tryAcquire(
+    AnimatedThumbnailKind kind,
+    Object owner, {
+    double distance = 0,
+  }) {
+    if (kind == AnimatedThumbnailKind.video) {
+      // A tile first has to be seen once and wait a round, so that the tiles
+      // that appeared with it can bid too: otherwise whichever one's timer
+      // fires first would win over a tile nearer the middle.
+      final seenBefore = _videoCandidates.containsKey(owner);
+      _videoCandidates[owner] = distance;
+      if (!seenBefore) {
+        _waiting.add(owner);
+        return false;
+      }
+      Object? best;
+      var bestDistance = double.infinity;
+      _videoCandidates.forEach((candidate, d) {
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = candidate;
+        }
+      });
+      if (!identical(best, owner)) {
+        _waiting.add(owner);
+        return false;
+      }
+    }
+    final hasRoom = switch (kind) {
       AnimatedThumbnailKind.gif => _gifs < maxGifs,
       AnimatedThumbnailKind.video => _videos < maxVideos,
     };
-    if (!ok) {
+    if (!hasRoom) {
       _waiting.add(owner);
       return false;
     }
     _waiting.remove(owner);
+    _videoCandidates.remove(owner);
     switch (kind) {
       case AnimatedThumbnailKind.gif:
         _gifs++;
@@ -96,7 +126,11 @@ class AnimatedThumbnailSlots {
     }
   }
 
-  static void forget(Object owner) => _waiting.remove(owner);
+  /// [owner] no longer wants (or no longer qualifies for) a slot.
+  static void forget(Object owner) {
+    _waiting.remove(owner);
+    _videoCandidates.remove(owner);
+  }
 }
 
 /// Plays a gallery tile's file on top of its still thumbnail.
@@ -108,18 +142,19 @@ class AnimatedThumbnailSlots {
 ///
 /// * GIF: the file's own bytes are read (up to [maxAnimatedGifBytes]) and
 ///   handed to `Image.memory`, which plays it, decoded at tile size.
-/// * Video: a handful of frames across the clip are extracted at thumbnail
-///   size and cycled with a cross-fade -- a muted preview in the spirit of
-///   Google Photos, without opening a player per tile.
+/// * Video: the start of the video plays muted on a loop, in a native
+///   player of its own (see [TilePreviewApi]). Only one video plays at a
+///   time: the one nearest the middle of the screen, handing over to the
+///   next after a while when several are visible.
 ///
 /// A tile only starts once it has been on screen and still for a moment,
 /// holds a slot in [AnimatedThumbnailSlots] while it plays, and lets go of
-/// it when it scrolls away or is disposed.
+/// it when it scrolls away, is covered by another screen, the app leaves
+/// the foreground, or it is disposed.
 class AnimatedThumbnailOverlay extends ConsumerStatefulWidget {
   final MountedContainer container;
   final String filePath;
   final AnimatedThumbnailKind kind;
-  final ThumbnailQuality quality;
   final Widget child;
 
   const AnimatedThumbnailOverlay._({
@@ -127,7 +162,6 @@ class AnimatedThumbnailOverlay extends ConsumerStatefulWidget {
     required this.container,
     required this.filePath,
     required this.kind,
-    required this.quality,
     required this.child,
   });
 
@@ -138,7 +172,6 @@ class AnimatedThumbnailOverlay extends ConsumerStatefulWidget {
     required MountedContainer container,
     required String filePath,
     required AnimatedThumbnailKind kind,
-    required ThumbnailQuality quality,
     required Widget child,
     bool insideArchive = false,
   }) {
@@ -147,12 +180,14 @@ class AnimatedThumbnailOverlay extends ConsumerStatefulWidget {
         !filePath.toLowerCase().endsWith('.gif')) {
       return child;
     }
+    if (kind == AnimatedThumbnailKind.video && !TilePreviewApi.isSupported) {
+      return child;
+    }
     return AnimatedThumbnailOverlay._(
       key: ValueKey('anim:${container.volId}:$filePath'),
       container: container,
       filePath: filePath,
       kind: kind,
-      quality: quality,
       child: child,
     );
   }
@@ -162,38 +197,44 @@ class AnimatedThumbnailOverlay extends ConsumerStatefulWidget {
       _AnimatedThumbnailOverlayState();
 }
 
+typedef _ViewState = ({bool onScreen, bool scrolling, double distance});
+
 class _AnimatedThumbnailOverlayState
-    extends ConsumerState<AnimatedThumbnailOverlay> {
+    extends ConsumerState<AnimatedThumbnailOverlay>
+    with WidgetsBindingObserver {
   /// Bytes of recently played GIFs, so scrolling back to one does not read
   /// it again.
   static final LruCache<String, Uint8List> _gifBytes =
       LruCache<String, Uint8List>(24);
 
-  /// Preview frames of recently played videos.
-  static final LruCache<String, List<Uint8List>> _videoFrames =
-      LruCache<String, List<Uint8List>>(24);
-
-  /// Files known not to play (too large, undecodable, no frames), so a tile
+  /// Files known not to play (too large, undecodable, no decoder), so a tile
   /// does not retry them every time it scrolls back in.
   static final Set<String> _unplayable = <String>{};
 
   bool _enabled = false;
   Timer? _tickTimer;
-  Timer? _cycleTimer;
   bool _holdsSlot = false;
   int _generation = 0;
   DateTime _skipUntil = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime? _onScreenSince;
+  DateTime? _playingSince;
 
   Uint8List? _gif;
-  List<Uint8List> _frames = const [];
-  int _frame = 0;
-  int _loops = 0;
+  TilePreviewSession? _preview;
+  StreamSubscription<int>? _failureSubscription;
 
   String get _key =>
       '${widget.container.volId}:'
       '${widget.container.mountedAt.millisecondsSinceEpoch}:'
       '${widget.filePath}';
+
+  bool get _isVideo => widget.kind == AnimatedThumbnailKind.video;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isVideo) WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void didUpdateWidget(AnimatedThumbnailOverlay oldWidget) {
@@ -208,11 +249,21 @@ class _AnimatedThumbnailOverlayState
 
   @override
   void dispose() {
+    if (_isVideo) WidgetsBinding.instance.removeObserver(this);
     _enabled = false;
     _stop();
     _tickTimer?.cancel();
     AnimatedThumbnailSlots.forget(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // A video preview never plays while the app is not in front.
+    if (state != AppLifecycleState.resumed && _holdsSlot) {
+      _stop();
+      if (mounted) setState(() {});
+    }
   }
 
   // ── lifecycle of one animation ────────────────────────────────────────────
@@ -226,7 +277,7 @@ class _AnimatedThumbnailOverlayState
       _tickTimer?.cancel();
       _tickTimer = null;
       AnimatedThumbnailSlots.forget(this);
-      if (_holdsSlot || _gif != null || _frames.isNotEmpty) {
+      if (_holdsSlot || _gif != null || _preview != null) {
         _stop();
         if (mounted) setState(() {});
       }
@@ -243,47 +294,63 @@ class _AnimatedThumbnailOverlayState
     if (!mounted || !_enabled) return;
 
     final state = _viewState();
+    final now = DateTime.now();
     if (!state.onScreen) {
       _onScreenSince = null;
-      if (!_holdsSlot) AnimatedThumbnailSlots.forget(this);
+    } else {
+      _onScreenSince ??= now;
     }
-    if (state.onScreen) _onScreenSince ??= DateTime.now();
+
+    final playbackBusy =
+        _isVideo && PlaybackThrottleController.isPlaybackActive.value;
 
     if (_holdsSlot) {
-      if (!state.onScreen) {
+      final rotate =
+          _isVideo &&
+          _playingSince != null &&
+          now.difference(_playingSince!) >= _videoRotateAfter &&
+          AnimatedThumbnailSlots.hasWaiting;
+      if (!state.onScreen || playbackBusy) {
         _stop();
         if (mounted) setState(() {});
-      } else if (widget.kind == AnimatedThumbnailKind.video &&
-          _loops >= _videoLoopsBeforeRotating &&
-          AnimatedThumbnailSlots.hasWaiting) {
-        _skipUntil = DateTime.now().add(_videoRotationCooldown);
+      } else if (rotate) {
+        _skipUntil = now.add(_rotationCooldown);
         _stop();
         if (mounted) setState(() {});
       }
-    } else if (state.onScreen &&
-        !state.scrolling &&
-        _onScreenSince != null &&
-        DateTime.now().difference(_onScreenSince!) >= _settleDelay &&
-        DateTime.now().isAfter(_skipUntil) &&
-        !_unplayable.contains(_key) &&
-        !(widget.kind == AnimatedThumbnailKind.video &&
-            PlaybackThrottleController.isPlaybackActive.value) &&
-        AnimatedThumbnailSlots.tryAcquire(widget.kind, this)) {
-      _holdsSlot = true;
-      final generation = ++_generation;
-      if (widget.kind == AnimatedThumbnailKind.gif) {
-        unawaited(_startGif(generation));
-      } else {
-        unawaited(_startVideo(generation));
+    } else {
+      final eligible =
+          state.onScreen &&
+          !state.scrolling &&
+          _onScreenSince != null &&
+          now.difference(_onScreenSince!) >= _settleDelay &&
+          now.isAfter(_skipUntil) &&
+          !playbackBusy &&
+          !_unplayable.contains(_key);
+      if (!eligible) {
+        AnimatedThumbnailSlots.forget(this);
+      } else if (AnimatedThumbnailSlots.tryAcquire(
+        widget.kind,
+        this,
+        distance: state.distance,
+      )) {
+        _holdsSlot = true;
+        final generation = ++_generation;
+        if (_isVideo) {
+          unawaited(_startVideo(generation));
+        } else {
+          unawaited(_startGif(generation));
+        }
       }
     }
     _scheduleTick();
   }
 
   /// Whether this tile is on screen (no margin: only what the person can
-  /// see animates) and whether its scrollable is moving.
-  ({bool onScreen, bool scrolling}) _viewState() {
-    const hidden = (onScreen: false, scrolling: false);
+  /// see animates), whether its scrollable is moving, and how far the tile's
+  /// centre is from the viewport's centre.
+  _ViewState _viewState() {
+    const hidden = (onScreen: false, scrolling: false, distance: 0.0);
     try {
       final object = context.findRenderObject();
       if (object is! RenderBox || !object.attached || !object.hasSize) {
@@ -294,7 +361,7 @@ class _AnimatedThumbnailOverlayState
       final scrollable = Scrollable.maybeOf(context);
       if (viewport == null || scrollable == null) {
         // Not inside a scrollable (e.g. a folder preview): always visible.
-        return (onScreen: true, scrolling: false);
+        return (onScreen: true, scrolling: false, distance: 0.0);
       }
       final position = scrollable.position;
       if (!position.hasPixels || !position.hasViewportDimension) {
@@ -308,9 +375,12 @@ class _AnimatedThumbnailOverlayState
       final end = start + extent;
       final from = position.pixels;
       final to = position.pixels + position.viewportDimension;
+      final tileCentre = start + extent / 2;
+      final viewportCentre = from + position.viewportDimension / 2;
       return (
         onScreen: end > from && start < to,
         scrolling: position.isScrollingNotifier.value,
+        distance: (tileCentre - viewportCentre).abs(),
       );
     } catch (_) {
       return hidden;
@@ -320,16 +390,19 @@ class _AnimatedThumbnailOverlayState
   /// Ends the current animation (if any) and gives its slot back.
   void _stop() {
     _generation++;
-    _cycleTimer?.cancel();
-    _cycleTimer = null;
+    final preview = _preview;
     if (_holdsSlot) {
       AnimatedThumbnailSlots.release(widget.kind);
+      // A start still in flight has no token yet: -1 ends whatever is
+      // starting or playing, and any later start is sent after this stop.
+      if (_isVideo) unawaited(TilePreviewApi.stop(preview?.token ?? -1));
       _holdsSlot = false;
     }
+    _failureSubscription?.cancel();
+    _failureSubscription = null;
+    _preview = null;
+    _playingSince = null;
     _gif = null;
-    _frames = const [];
-    _frame = 0;
-    _loops = 0;
   }
 
   bool _stale(int generation) =>
@@ -387,75 +460,32 @@ class _AnimatedThumbnailOverlayState
   // ── video ─────────────────────────────────────────────────────────────────
 
   Future<void> _startVideo(int generation) async {
-    final cached = _videoFrames[_key];
-    if (cached != null && cached.length >= _videoFramesToStart) {
-      _beginCycling(generation, cached);
+    final session = await TilePreviewApi.start(
+      volId: widget.container.volId,
+      filePath: widget.filePath,
+      isLocalStorage: widget.container.isLocalStorage,
+      maxDuration: _videoPreviewLength,
+    );
+    if (_stale(generation)) {
+      // Let go of a preview that finished starting after this tile moved on.
+      if (session != null) unawaited(TilePreviewApi.stop(session.token));
       return;
     }
-
-    final fileIo = ref.read(vaultFileIoApiProvider);
-    final frames = <Uint8List>[];
-    final limiter = ThumbnailConcurrency.videoLimiter;
-    for (final position in _videoPreviewPositions) {
-      if (_stale(generation) ||
-          PlaybackThrottleController.isPlaybackActive.value) {
-        break;
-      }
-      final turn = Completer<void>();
-      try {
-        await limiter.acquire(turn, priority: TaskPriority.adjacent);
-      } catch (_) {
-        break;
-      }
-      Uint8List? frame;
-      try {
-        frame = await fileIo.getVideoThumbnail(
-          widget.container,
-          widget.filePath,
-          quality: widget.quality.jpegQuality,
-          targetSize: widget.quality.scaledSize(180),
-          strategy: 'frameAtPercentage',
-          framePosition: position,
-        );
-      } catch (_) {
-        frame = null;
-      } finally {
-        limiter.release(turn);
-      }
-      if (_stale(generation)) return;
-      if (frame != null && frame.isNotEmpty) {
-        frames.add(frame);
-        if (frames.length == _videoFramesToStart) {
-          _beginCycling(generation, frames);
-        } else if (frames.length > _videoFramesToStart) {
-          // The loop is already running on the same list.
-        }
-      }
-    }
-    if (_stale(generation)) return;
-    if (frames.length < _videoFramesToStart) {
+    if (session == null) {
       _unplayable.add(_key);
       _stop();
       if (mounted) setState(() {});
       return;
     }
-    _videoFrames[_key] = List<Uint8List>.unmodifiable(frames);
-  }
-
-  void _beginCycling(int generation, List<Uint8List> frames) {
-    if (_stale(generation)) return;
-    setState(() {
-      _frames = frames;
-      _frame = 0;
-      _loops = 0;
+    _failureSubscription = TilePreviewApi.failures.listen((token) {
+      if (_preview?.token != token || !mounted) return;
+      _unplayable.add(_key);
+      _stop();
+      setState(() {});
     });
-    _cycleTimer?.cancel();
-    _cycleTimer = Timer.periodic(_videoFrameInterval, (_) {
-      if (_stale(generation) || _frames.length < 2) return;
-      setState(() {
-        _frame = (_frame + 1) % _frames.length;
-        if (_frame == 0) _loops++;
-      });
+    setState(() {
+      _preview = session;
+      _playingSince = DateTime.now();
     });
   }
 
@@ -468,9 +498,7 @@ class _AnimatedThumbnailOverlayState
         null,
       ).select((s) => s.config.animatedThumbnails),
     );
-    final enabled = widget.kind == AnimatedThumbnailKind.gif
-        ? mode.animatesGifs
-        : mode.animatesVideos;
+    final enabled = _isVideo ? mode.animatesVideos : mode.animatesGifs;
     if (enabled != _enabled) {
       // Start/stop timers after this frame, not during build.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -519,21 +547,26 @@ class _AnimatedThumbnailOverlayState
           },
         );
       case AnimatedThumbnailKind.video:
-        if (_frames.isEmpty) return null;
-        final index = _frame % _frames.length;
-        return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          child: Image.memory(
-            _frames[index],
-            key: ValueKey<int>(index),
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-            filterQuality: FilterQuality.low,
-            gaplessPlayback: true,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
+        final preview = _preview;
+        if (preview == null) return null;
+        final size = preview.size;
+        final texture = Texture(textureId: preview.textureId);
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 250),
+          builder: (context, opacity, child) =>
+              Opacity(opacity: opacity, child: child),
+          child: size.width > 0 && size.height > 0
+              ? FittedBox(
+                  fit: BoxFit.cover,
+                  clipBehavior: Clip.hardEdge,
+                  child: SizedBox(
+                    width: size.width,
+                    height: size.height,
+                    child: texture,
+                  ),
+                )
+              : SizedBox.expand(child: texture),
         );
     }
   }

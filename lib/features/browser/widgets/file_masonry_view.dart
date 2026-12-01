@@ -2058,7 +2058,6 @@ class _EncryptedImageMasonryThumb extends ConsumerWidget {
       container: container,
       filePath: filePath,
       kind: AnimatedThumbnailKind.gif,
-      quality: quality,
       insideArchive: archiveContext != null,
       child: still,
     );
@@ -2185,7 +2184,6 @@ class _VideoMasonryThumb extends ConsumerWidget {
           container: container,
           filePath: filePath,
           kind: AnimatedThumbnailKind.video,
-          quality: quality,
           insideArchive: archiveContext != null,
           child: AsyncThumbnail(
           key: ValueKey('vid:$filePath'),

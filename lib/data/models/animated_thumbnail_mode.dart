@@ -11,7 +11,7 @@ enum AnimatedThumbnailMode {
   /// GIFs play in place.
   gifs,
 
-  /// GIFs play in place and videos cycle through a few frames of the clip.
+  /// GIFs play in place and videos play a muted preview, one at a time.
   gifsAndVideos;
 
   bool get animatesGifs => this != off;

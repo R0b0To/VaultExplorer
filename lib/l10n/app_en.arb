@@ -15608,7 +15608,7 @@
   },
   "animatedThumbnailsGifsAndVideosOption": "GIFs and videos",
   "@animatedThumbnailsGifsAndVideosOption": {
-    "description": "Animated thumbnails choice: GIF thumbnails play and video thumbnails cycle through a few frames of the clip"
+    "description": "Animated thumbnails choice: GIF thumbnails play and one video thumbnail at a time plays a muted preview of the clip"
   },
   "quickCaptureDefaultTargetTitle": "When saving",
   "@quickCaptureDefaultTargetTitle": {

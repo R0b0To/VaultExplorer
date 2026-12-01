@@ -11,6 +11,13 @@ void main() {
       return o;
     }
 
+    bool videoAsk(Object o, [double distance = 0]) =>
+        AnimatedThumbnailSlots.tryAcquire(
+          AnimatedThumbnailKind.video,
+          o,
+          distance: distance,
+        );
+
     tearDown(() {
       for (final kind in AnimatedThumbnailKind.values) {
         // Drain whatever a test left held.
@@ -24,28 +31,36 @@ void main() {
       owners.clear();
     });
 
-    test('only one video preview plays at a time', () {
-      final first = owner();
-      final second = owner();
-      expect(
-        AnimatedThumbnailSlots.tryAcquire(AnimatedThumbnailKind.video, first),
-        isTrue,
-      );
-      expect(
-        AnimatedThumbnailSlots.tryAcquire(AnimatedThumbnailKind.video, second),
-        isFalse,
-      );
+    test('a lone video tile starts on its second look', () {
+      final tile = owner();
+      expect(videoAsk(tile), isFalse);
+      expect(videoAsk(tile), isTrue);
+    });
+
+    test('the video tile nearest the middle gets the slot, not the first', () {
+      final far = owner();
+      final near = owner();
+      expect(videoAsk(far, 400), isFalse); // registers
+      expect(videoAsk(near, 20), isFalse); // registers
+      expect(videoAsk(far, 400), isFalse); // near is closer
+      expect(videoAsk(near, 20), isTrue);
+      expect(videoAsk(far, 400), isFalse); // the slot is taken
       expect(AnimatedThumbnailSlots.hasWaiting, isTrue);
 
       AnimatedThumbnailSlots.release(AnimatedThumbnailKind.video);
-      expect(
-        AnimatedThumbnailSlots.tryAcquire(AnimatedThumbnailKind.video, second),
-        isTrue,
-      );
-      expect(AnimatedThumbnailSlots.hasWaiting, isFalse);
+      expect(videoAsk(far, 400), isTrue);
     });
 
-    test('GIFs are capped at maxGifs and videos do not use their slots', () {
+    test('only one video preview plays at a time', () {
+      final first = owner();
+      final second = owner();
+      videoAsk(first);
+      videoAsk(second);
+      expect(videoAsk(first), isTrue);
+      expect(videoAsk(second), isFalse);
+    });
+
+    test('GIFs start at once and are capped at maxGifs', () {
       for (var i = 0; i < AnimatedThumbnailSlots.maxGifs; i++) {
         expect(
           AnimatedThumbnailSlots.tryAcquire(AnimatedThumbnailKind.gif, owner()),
@@ -56,20 +71,23 @@ void main() {
         AnimatedThumbnailSlots.tryAcquire(AnimatedThumbnailKind.gif, owner()),
         isFalse,
       );
-      expect(
-        AnimatedThumbnailSlots.tryAcquire(
-          AnimatedThumbnailKind.video,
-          owner(),
-        ),
-        isTrue,
-      );
+    });
+
+    test('GIFs do not use up the video slot', () {
+      for (var i = 0; i < AnimatedThumbnailSlots.maxGifs; i++) {
+        AnimatedThumbnailSlots.tryAcquire(AnimatedThumbnailKind.gif, owner());
+      }
+      final tile = owner();
+      videoAsk(tile);
+      expect(videoAsk(tile), isTrue);
     });
 
     test('a tile that stops waiting no longer counts as waiting', () {
       final holder = owner();
       final waiter = owner();
-      AnimatedThumbnailSlots.tryAcquire(AnimatedThumbnailKind.video, holder);
-      AnimatedThumbnailSlots.tryAcquire(AnimatedThumbnailKind.video, waiter);
+      videoAsk(holder);
+      videoAsk(holder); // takes the slot
+      videoAsk(waiter);
       expect(AnimatedThumbnailSlots.hasWaiting, isTrue);
       AnimatedThumbnailSlots.forget(waiter);
       expect(AnimatedThumbnailSlots.hasWaiting, isFalse);

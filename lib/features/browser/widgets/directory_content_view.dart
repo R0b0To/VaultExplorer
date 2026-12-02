@@ -99,6 +99,7 @@ import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 import 'package:vaultexplorer/features/browser/widgets/add_item_menu_button.dart';
 import 'package:vaultexplorer/features/browser/widgets/folder_background_context_menu.dart';
 import 'package:vaultexplorer/features/browser/widgets/vault_listing_notices.dart';
+import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_drag_session.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drag.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drop_target.dart';
@@ -2878,13 +2879,14 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   List<_SelectedBrowserEntry> get _selectedBrowserEntries {
     final selected = <_SelectedBrowserEntry>[];
     for (final tab in _workspaceTabs) {
-      if (tab.isDashboard) continue;
+      if (tab.isDashboard || tab.isTool) continue;
+      final container = tab.container;
+      if (container == null) continue;
       final items = ref.read(fileBrowserSelectionProvider(tab.tabId)).items;
       if (items.isEmpty) continue;
       // Per tab, not per entry: a large selection would otherwise look up the
       // same navigation state twice for every selected item, on every build.
       final nav = ref.read(fileBrowserNavigationProvider(tab.tabId));
-      final container = tab.container!;
       final currentDirPath = nav.currentDirPath;
       final insideArchive = nav.archiveContext != null;
       for (final entry in items) {
@@ -2913,7 +2915,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   int get _selectedBrowserEntryCount {
     var count = 0;
     for (final tab in _workspaceTabs) {
-      if (tab.isDashboard) continue;
+      if (tab.isDashboard || tab.isTool) continue;
       count += ref.read(fileBrowserSelectionProvider(tab.tabId)).items.length;
     }
     return count;
@@ -2921,7 +2923,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
 
   int get _allSelectedTotalBytes {
     final keys = _workspaceState.tabs
-        .where((tab) => !tab.isDashboard)
+        .where((tab) => !tab.isDashboard && !tab.isTool)
         .map((tab) => tab.tabId)
         .toList();
     return keys.fold<int>(
@@ -2934,7 +2936,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
 
   bool get _anySelectedFolderSizePending {
     final keys = _workspaceState.tabs
-        .where((tab) => !tab.isDashboard)
+        .where((tab) => !tab.isDashboard && !tab.isTool)
         .map((tab) => tab.tabId)
         .toList();
     return keys.any(
@@ -2969,7 +2971,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       return;
     }
     for (final tab in _workspaceState.tabs) {
-      if (tab.isDashboard) continue;
+      if (tab.isDashboard || tab.isTool) continue;
       ref
           .read(fileBrowserSelectionProvider(tab.tabId).notifier)
           .exitSelectionMode();
@@ -4135,7 +4137,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         >[];
 
     for (final tab in _workspaceTabs) {
-      if (tab.isDashboard) continue;
+      if (tab.isDashboard || tab.isTool) continue;
+      final container = tab.container;
+      if (container == null) continue;
       final items = aggregateSelection != null
           ? (aggregateSelection.itemsByTab[tab.tabId] ?? const <RawEntry>{})
           : ref.read(fileBrowserSelectionProvider(tab.tabId)).items;
@@ -4143,7 +4147,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       final nav = ref.read(fileBrowserNavigationProvider(tab.tabId));
       selectedTabs.add((
         tabId: tab.tabId,
-        container: tab.container!,
+        container: container,
         currentDirPath: nav.currentDirPath,
         insideArchive: nav.archiveContext != null,
         items: items,

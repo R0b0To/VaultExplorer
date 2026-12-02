@@ -90,14 +90,17 @@ class PasswordInterchangeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(passwordInterchangeProvider);
     final isLandscape = context.screen.useWideLayout;
+    final inToolTab = ToolTabScope.maybeOf(context) != null;
 
     return CaptionScaffold(
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+        leading: inToolTab
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
         title: Text(
           context.l10n.toolPasswordInterchangeTitle,
           style: const TextStyle(fontWeight: FontWeight.bold),

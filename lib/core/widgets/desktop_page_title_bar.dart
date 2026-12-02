@@ -3,6 +3,9 @@ import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
+import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
+
+export 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
 
 /// Height of the title bar that carries a page's title (and its controls).
 const double kDesktopPageTitleBarHeight = 40;
@@ -212,8 +215,9 @@ class CaptionScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inCaption = pageTitleBelongsInCaption(context);
+    final inToolTab = ToolTabScope.maybeOf(context) != null;
     final scaffold = Scaffold(
-      appBar: inCaption
+      appBar: (inCaption || inToolTab)
           ? null
           : appBar ??
                 AppBar(
@@ -232,6 +236,79 @@ class CaptionScaffold extends StatelessWidget {
       backgroundColor: backgroundColor,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
     );
+    if (inToolTab) {
+      final barLeading = appBar?.leading ?? leading;
+      final barActions = appBar?.actions ?? actions;
+      final barBottom = appBar?.bottom ?? bottom;
+      final hasActions = barActions != null && barActions.isNotEmpty;
+      final showHeader =
+          barLeading != null || captionTitle != null || hasActions;
+      final theme = Theme.of(context);
+      final titleChild = captionTitle ?? appBar?.title ?? title;
+      final compactTheme = theme.copyWith(
+        visualDensity: VisualDensity.compact,
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            minimumSize: const Size(32, 32),
+            maximumSize: const Size(36, 36),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+        ),
+      );
+      return Column(
+        children: [
+          if (showHeader)
+            Theme(
+              data: compactTheme,
+              child: Material(
+                color: theme.colorScheme.surfaceContainer,
+                child: SizedBox(
+                  height: kDesktopPageTitleBarHeight,
+                  child: Row(
+                    children: [
+                      if (barLeading != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: barLeading,
+                        )
+                      else
+                        const SizedBox(width: 12),
+                      if (titleChild != null)
+                        Expanded(
+                          child: DefaultTextStyle.merge(
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: titleChild,
+                            ),
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      if (hasActions) ...[
+                        const SizedBox(width: 8),
+                        Row(mainAxisSize: MainAxisSize.min, children: barActions),
+                      ],
+                      const SizedBox(width: 8),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (barBottom != null)
+            SizedBox(
+              height: barBottom.preferredSize.height,
+              child: barBottom,
+            ),
+          Expanded(child: scaffold),
+        ],
+      );
+    }
     if (!inCaption) return scaffold;
 
     final barLeading = appBar?.leading ?? leading;

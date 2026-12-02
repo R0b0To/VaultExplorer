@@ -6,16 +6,15 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/app_page_windows.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/quick_password_generator_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/container_repair_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/hash_verifier_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/header_backup_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/keyfile_passphrase_generator_screen.dart';
-import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/storage_analyzer_screen.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_sync_screen.dart';
+import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
+import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
+import 'package:vaultexplorer/features/tools/tools_screen.dart';
+import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
+import 'package:vaultexplorer/features/tools/widgets/workspace_tool_opener_scope.dart';
 
 /// Opens the password generator as a sheet. Nothing is returned to a caller:
 /// from the toolbar the generator is a standalone helper, the result is
@@ -50,37 +49,77 @@ void _openDashboardTool(
   WidgetRef ref,
   _DashboardTool tool,
 ) {
-    if (tool == _DashboardTool.allTools) {
-      openToolsWindow(context);
+  final opener = WorkspaceToolOpenerScope.maybeOf(context);
+  final platform = Theme.of(context).platform;
+  final isDesktop =
+      platform == TargetPlatform.windows ||
+      platform == TargetPlatform.linux ||
+      platform == TargetPlatform.macOS;
+  final tabsEnabled = ref.read(appSettingsControllerProvider).settings.useBrowserTabs;
+
+  if (tool == _DashboardTool.allTools) {
+    if (opener?.onOpenToolsCatalog != null) {
+      opener!.onOpenToolsCatalog!();
       return;
     }
-    final mounted = ValueNotifier(
-      ref.read(vaultDashboardControllerProvider).mounted,
-    );
-    final Widget screen = switch (tool) {
-      _DashboardTool.keyfileGenerator => KeyfilePassphraseGeneratorScreen(
-        mountedContainers: mounted,
-      ),
-      _DashboardTool.encryptFiles => SingleFileCryptoSheet(
-        mountedContainers: mounted,
-      ),
-      _DashboardTool.hashVerifier => HashVerifierSheet(
-        mountedContainers: mounted,
-      ),
-      _DashboardTool.headerBackup => const HeaderBackupSheet(),
-      _DashboardTool.repair => ContainerRepairSheet(mountedContainers: mounted),
-      _DashboardTool.storageAnalyzer => StorageAnalyzerScreen(
-        mountedContainers: mounted,
-      ),
-      _DashboardTool.vaultSync => VaultSyncScreen(mountedContainers: mounted),
-      _DashboardTool.allTools => const SizedBox.shrink(),
-    };
-   Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SkinAreaScope(area: SkinArea.tools, child: screen),
-      ),
-    );
+    if (opener != null && isDesktop && tabsEnabled) {
+      final mounted = ValueNotifier(
+        ref.read(vaultDashboardControllerProvider).mounted,
+      );
+      final local = ValueNotifier(
+        FileManagerEnvironment.instance.primaryLocalContainer(),
+      );
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (routeContext) => SkinAreaScope(
+            area: SkinArea.tools,
+            child: ToolsScreen(
+              mountedContainers: mounted,
+              localStorageContainer: local,
+              onOpenToolTab: (toolType, {args}) {
+                if (Navigator.of(routeContext).canPop()) {
+                  Navigator.of(routeContext).pop();
+                }
+                opener.onOpenToolTab(toolType, args: args);
+              },
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    openToolsWindow(context);
+    return;
   }
+
+  final ToolType toolType = switch (tool) {
+    _DashboardTool.keyfileGenerator => ToolType.keyfileGenerator,
+    _DashboardTool.encryptFiles => ToolType.fileEncrypt,
+    _DashboardTool.hashVerifier => ToolType.hashVerifier,
+    _DashboardTool.headerBackup => ToolType.headerBackup,
+    _DashboardTool.repair => ToolType.containerRepair,
+    _DashboardTool.storageAnalyzer => ToolType.storageAnalyzer,
+    _DashboardTool.vaultSync => ToolType.vaultSync,
+    _DashboardTool.allTools => throw StateError('unreachable'),
+  };
+
+  if (isDesktop && tabsEnabled && opener != null) {
+    opener.onOpenToolTab(toolType);
+    return;
+  }
+
+  final mounted = ValueNotifier(
+    ref.read(vaultDashboardControllerProvider).mounted,
+  );
+  pushToolRoute(
+    context,
+    toolType: toolType,
+    mountedContainers: mounted,
+    localStorageContainer: ValueNotifier(
+      FileManagerEnvironment.instance.primaryLocalContainer(),
+    ),
+  );
+}
 
 List<Widget> buildDashboardToolsMenuItems(
   BuildContext context,

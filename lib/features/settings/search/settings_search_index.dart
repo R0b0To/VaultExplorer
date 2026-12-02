@@ -89,13 +89,18 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     SettingsDestination.security,
     (l) => l.blockScreenshotsTitle,
     section: (l) => l.autoLockContainersTitle,
-    details: [(l) => l.blockScreenshotsSubtitle],
+    details: [
+      (l) => PlatformFeatures.isDesktop
+          ? l.blockScreenshotsSubtitleDesktop
+          : l.blockScreenshotsSubtitle,
+    ],
     keywords: [
       'screen capture',
       'screen recording',
       'recent apps',
       'secure screen',
       'screenshot',
+      'hide',
     ],
     available: () => PlatformFeatures.screenshotBlocking,
   ),

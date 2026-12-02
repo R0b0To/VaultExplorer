@@ -51,9 +51,11 @@ import 'package:vaultexplorer/features/dashboard/widgets/app_navigation_drawer.d
 import 'package:vaultexplorer/features/lock/lock_gate_screen.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
+import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
 import 'package:vaultexplorer/features/share_import/share_import_flow.dart';
 import 'package:vaultexplorer/features/camera/quick_capture_screen.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
+import 'package:vaultexplorer/features/tools/widgets/workspace_tool_opener_scope.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
 
 const _kLogTag = 'MainShell';
@@ -275,6 +277,10 @@ class _MainShellState extends ConsumerState<MainShell>
         : keyboard.isControlPressed;
     final key = event.logicalKey;
     if (primary && !keyboard.isAltPressed) {
+      if (key == LogicalKeyboardKey.comma && PlatformFeatures.isDesktop) {
+        unawaited(showDesktopSettingsModal(context));
+        return true;
+      }
       if (key == LogicalKeyboardKey.keyT) {
         _shortcutNewTab();
         return true;
@@ -781,7 +787,16 @@ class _MainShellState extends ConsumerState<MainShell>
           actions.setOrigin(existingBrowserTab.tabId, origin);
         }
       }
-    } else if (active.isDashboard || active.volId != container.volId) {
+    } else if (active.isTool && tabsEnabled) {
+      // Switching to a container from a tool tab opens a browser tab rather
+      // than tearing down a running utility.
+      if (actions.openTab(container, origin: origin) == null) {
+        _showBrowserTabLimit();
+        return;
+      }
+    } else if (active.isDashboard ||
+        active.isTool ||
+        active.volId != container.volId) {
       // Regular navigation from the sidebar or Dashboard stays in the current
       // tab. The drawer's explicit long-press action owns new-tab creation.
       actions.replaceActive(container, origin: origin);
@@ -978,8 +993,22 @@ class _MainShellState extends ConsumerState<MainShell>
     setState(() => _index = 0);
   }
 
+  void _openToolTab(ToolType toolType, {Map<String, dynamic>? args}) {
+    final actions = _browserWorkspaceActions;
+    if (actions == null) return;
+    if (actions.openToolTab(toolType, args: args) == null) {
+      _showBrowserTabLimit();
+      return;
+    }
+    setState(() {
+      _index = 0;
+      _builtTabs.add(0);
+    });
+  }
+
   void _duplicateBrowserTab(BrowserTabState tab) {
-    if (!ref.read(appSettingsControllerProvider).settings.useBrowserTabs) {
+    if (!ref.read(appSettingsControllerProvider).settings.useBrowserTabs ||
+        tab.isTool) {
       return;
     }
     final actions = _browserWorkspaceActions;
@@ -1123,6 +1152,7 @@ class _MainShellState extends ConsumerState<MainShell>
               mountedContainers: _mountedNotifier,
               localStorageContainer: _localStorageNotifier,
               onNavigateTab: _onTabTap,
+              onOpenToolTab: _openToolTab,
               onOpenInBrowser: _openBrowser,
             ),
           )
@@ -1189,6 +1219,7 @@ class _MainShellState extends ConsumerState<MainShell>
         ),
         onUnlockVault: _openVaultFromDrawer,
         onOpenCategory: _openCategoryTab,
+        onOpenToolTab: _openToolTab,
         onAddVault: () {
           _onTabTap(0);
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1260,7 +1291,10 @@ class _MainShellState extends ConsumerState<MainShell>
     // The sidebar/drawer highlights the vault whose tab is in front; Tools and
     // Settings, which live in the content area, highlight themselves.
     final activeMainTab = _index == 0 ? _browserWorkspaceState?.activeTab : null;
-    final activeVolId = (activeMainTab == null || activeMainTab.isDashboard)
+    final activeVolId =
+        (activeMainTab == null ||
+            activeMainTab.isDashboard ||
+            activeMainTab.isTool)
         ? null
         : activeMainTab.volId;
 
@@ -1403,7 +1437,10 @@ class _MainShellState extends ConsumerState<MainShell>
         _browserWorkspaceState?.activeTab?.isDashboard ?? false;
     final atHome =
         _index == 0 && (!browserContentVisible || dashboardLocationIsActive);
-    return PopScope(
+    return WorkspaceToolOpenerScope(
+      onOpenToolTab: _openToolTab,
+      onOpenToolsCatalog: () => _onTabTap(1),
+      child: PopScope(
       // Leaving the app from Home takes two backs: the first arms the exit and
       // says so, the second (within the window) lets the system leave. This
       // holds with or without other tabs open, because hidden tabs never veto.
@@ -1442,6 +1479,7 @@ class _MainShellState extends ConsumerState<MainShell>
         _onTabTap(0);
       },
       child: content,
+      ),
     );
   }
 }

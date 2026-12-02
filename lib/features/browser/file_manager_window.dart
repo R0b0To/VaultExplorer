@@ -19,7 +19,6 @@ import 'package:vaultexplorer/core/windowing/view_focus.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
-import 'package:vaultexplorer/features/browser/browser_tab_paths.dart';
 import 'package:vaultexplorer/features/browser/browser_tabs_host.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_navigation_controller.dart';
@@ -28,6 +27,8 @@ import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/file_category_presentation.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
+import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
+import 'package:vaultexplorer/features/tools/widgets/workspace_tool_opener_scope.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_new_tab_sheet.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_title_bar_tabs.dart';
@@ -75,15 +76,23 @@ bool openFileManagerWindow({
 /// native windows are not available, and then the tab should stay put.
 OpenedTabWindow? openFileManagerWindowForTab(TabWindowRequest request) {
   final tab = request.tab;
-  final container = tab.isDashboard || tab.isCategory ? null : tab.container;
-  if (!tab.isDashboard && !tab.isCategory && container == null) return null;
+  final toolTabJson = tab is ToolWorkspaceTab ? tab.toJson() : null;
+  final container = tab.isDashboard || tab.isCategory || tab.isTool
+      ? null
+      : tab.container;
+  if (!tab.isDashboard &&
+      !tab.isCategory &&
+      !tab.isTool &&
+      container == null) {
+    return null;
+  }
 
   OpenedTabWindow? opened;
   final size = request.windowSize;
   final ok = _openFileManagerWindow(
     // A category (or the Vaults page) has no name before the window can
     // localize it; the window titles itself from its tab once it is built.
-    title: container?.displayName ?? '',
+    title: container?.displayName ?? (tab is ToolWorkspaceTab ? tab.title : ''),
     size: size,
     content: () => FileManagerWindow(
       container: container,
@@ -91,6 +100,7 @@ OpenedTabWindow? openFileManagerWindowForTab(TabWindowRequest request) {
       category: tab.category,
       categoryContainer: tab.primaryLocalContainer,
       categoryIncludesVaults: tab.includeVaults,
+      initialToolTabJson: toolTabJson,
       onFirstFrame: (tabLeft) {
         opened?.tabLeft = tabLeft;
         request.onFirstFrame?.call();
@@ -167,6 +177,7 @@ class FileManagerWindow extends ConsumerStatefulWidget {
     this.category,
     this.categoryContainer,
     this.categoryIncludesVaults = true,
+    this.initialToolTabJson,
     this.onFirstFrame,
   });
 
@@ -180,6 +191,9 @@ class FileManagerWindow extends ConsumerStatefulWidget {
   final MountedContainer? categoryContainer;
   final bool categoryIncludesVaults;
 
+  /// Serialized [ToolWorkspaceTab] payload when detached into its own window.
+  final Map<String, dynamic>? initialToolTabJson;
+
   /// Called once the window has been built, with where its first tab starts
   /// (logical pixels from the left edge). A tab that was dragged out of another
   /// window uses it to put the mouse cursor on that tab.
@@ -192,16 +206,27 @@ class FileManagerWindow extends ConsumerStatefulWidget {
 class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
   /// A workspace of its own: tabs are keyed by this, so nothing here is shared
   /// with the main window's tabs even though the providers are.
-  late final BrowserTabsConfig _workspace = BrowserTabsConfig.create(
-    initialContainer: widget.container,
-    initialPath: widget.initialPath,
-    initialCategory: widget.container == null ? widget.category : null,
-    initialCategoryContainer: widget.categoryContainer,
-    initialCategoryIncludesVaults: widget.categoryIncludesVaults,
-    // A window opened on the Vaults page starts with a Vaults tab, and going
-    // back from a vault's root returns to it, as in the main window.
-    includeDashboardTab: widget.container == null && widget.category == null,
-  );
+  late final BrowserTabsConfig _workspace = () {
+    final toolTab = widget.initialToolTabJson != null
+        ? WorkspaceTab.fromJson(widget.initialToolTabJson!) as ToolWorkspaceTab
+        : null;
+    return BrowserTabsConfig.create(
+      initialContainer: widget.container,
+      initialPath: widget.initialPath,
+      initialCategory: widget.container == null ? widget.category : null,
+      initialCategoryContainer: widget.categoryContainer,
+      initialCategoryIncludesVaults: widget.categoryIncludesVaults,
+      initialTool:
+          widget.container == null && widget.category == null ? toolTab?.toolType : null,
+      initialToolArgs: toolTab?.initialArgs,
+      // A window opened on the Vaults page starts with a Vaults tab, and going
+      // back from a vault's root returns to it, as in the main window.
+      includeDashboardTab:
+          widget.container == null &&
+          widget.category == null &&
+          toolTab == null,
+    );
+  }();
 
   final FileManagerEnvironment _env = FileManagerEnvironment.instance;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -255,8 +280,16 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
     if (ModalRoute.of(context)?.isCurrent != true) return false;
     if (!keyboardFocusIsInViewOf(context)) return false;
     final keyboard = HardwareKeyboard.instance;
+    final useMeta = Theme.of(context).platform == TargetPlatform.macOS;
+    final primary = useMeta
+        ? keyboard.isMetaPressed
+        : keyboard.isControlPressed;
     final key = event.logicalKey;
-    if (keyboard.isControlPressed && !keyboard.isAltPressed) {
+    if (primary && !keyboard.isAltPressed) {
+      if (key == LogicalKeyboardKey.comma) {
+        unawaited(showDesktopSettingsModal(context));
+        return true;
+      }
       if (key == LogicalKeyboardKey.keyW) {
         _closeActiveTab();
         return true;
@@ -310,7 +343,9 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
     final active = _state.activeTab;
     if (active == null) {
       if (_actions.openTab(container, origin: origin) == null) _showTabLimit();
-    } else if (active.isDashboard || active.volId != container.volId) {
+    } else if (active.isTool && _tabsEnabled) {
+      if (_actions.openTab(container, origin: origin) == null) _showTabLimit();
+    } else if (active.isDashboard || active.isTool || active.volId != container.volId) {
       _actions.replaceActive(container, origin: origin);
     }
   }
@@ -443,7 +478,7 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
   }
 
   void _duplicateTab(BrowserTabState tab) {
-    if (!_tabsEnabled) return;
+    if (!_tabsEnabled || tab.isTool) return;
     if (tab.isDashboard) {
       if (_actions.openNewDashboardTab() == null) _showTabLimit();
       return;
@@ -469,6 +504,10 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
     if (tabId == null) _showTabLimit();
   }
 
+  void _openToolTab(ToolType toolType, {Map<String, dynamic>? args}) {
+    if (_actions.openToolTab(toolType, args: args) == null) _showTabLimit();
+  }
+
   /// The sidebar, the same menu as the main window's. [currentVolId] is the
   /// storage of the tab in front, which the menu highlights.
 Widget _buildSidebar({
@@ -491,6 +530,7 @@ Widget _buildSidebar({
       onUnlockVault: _unlockVault,
       onOpenCategory: _openCategory,
       onOpenVaults: _openVaults,
+      onOpenToolTab: _tabsEnabled ? _openToolTab : null,
     );
   }
 
@@ -518,6 +558,13 @@ Widget _buildSidebar({
       browserTabsProvider(_workspace).select((state) => state.activeTab),
     );
     if (active == null) return;
+    if (active is ToolWorkspaceTab) {
+      final title = active.toolType.localizedTitle(context.l10n);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) entry.setTitle(title);
+      });
+      return;
+    }
     if (active.isDashboard || active.isCategory) {
       final title = active.isCategory
           ? active.category!.label(context.l10n)
@@ -572,7 +619,7 @@ Widget _buildSidebar({
     final activeVolId = ref.watch(
       browserTabsProvider(_workspace).select((state) {
         final tab = state.activeTab;
-        return tab == null || tab.isDashboard ? null : tab.volId;
+        return tab == null || tab.isDashboard || tab.isTool ? null : tab.volId;
       }),
     );
 
@@ -705,14 +752,17 @@ Widget _buildSidebar({
       ),
     );
 
-    return Consumer(
-      // The layout is passed as the child so that a title change only reruns
-      // the builder below, not the whole file browser.
-      child: layout,
-      builder: (context, ref, child) {
-        _syncTitle(ref, entry);
-        return child!;
-      },
+    return WorkspaceToolOpenerScope(
+      onOpenToolTab: _openToolTab,
+      child: Consumer(
+        // The layout is passed as the child so that a title change only reruns
+        // the builder below, not the whole file browser.
+        child: layout,
+        builder: (context, ref, child) {
+          _syncTitle(ref, entry);
+          return child!;
+        },
+      ),
     );
   }
 }

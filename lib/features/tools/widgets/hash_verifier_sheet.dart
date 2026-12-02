@@ -27,14 +27,109 @@ part 'hash_verifier_sheet_cards.dart';
 
 class HashVerifierSheet extends ConsumerStatefulWidget {
   final ValueListenable<List<MountedContainer>>? mountedContainers;
+  final ValueListenable<MountedContainer?>? localStorageContainer;
+  final Map<String, dynamic>? initialArgs;
+  final int argsVersion;
 
-  const HashVerifierSheet({super.key, this.mountedContainers});
+  const HashVerifierSheet({
+    super.key,
+    this.mountedContainers,
+    this.localStorageContainer,
+    this.initialArgs,
+    this.argsVersion = 0,
+  });
 
   @override
   ConsumerState<HashVerifierSheet> createState() => _HashVerifierSheetState();
 }
 
 class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialArgs != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyInitialArgs();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant HashVerifierSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.argsVersion != oldWidget.argsVersion ||
+        widget.initialArgs != oldWidget.initialArgs) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyInitialArgs();
+      });
+    }
+  }
+
+  List<MountedContainer> _availableContainers() {
+    final local = widget.localStorageContainer?.value;
+    return [
+      ...(widget.mountedContainers?.value ?? const []),
+      ?local,
+    ];
+  }
+
+  void _applyInitialArgs() {
+    final args = widget.initialArgs;
+    if (args == null) return;
+    final path = args['path'] as String?;
+    final uri = args['uri'] as String?;
+    final volId = (args['volId'] as num?)?.toInt();
+    final displayName = args['displayName'] as String?;
+    final isLocal = args['isLocal'] as bool? ?? false;
+    final container = _availableContainers().where((c) {
+      if (volId != null && c.volId == volId) return true;
+      if (uri != null && uri.isNotEmpty && c.uri == uri) return true;
+      return false;
+    }).firstOrNull;
+
+    final CryptoSourceItem? source;
+    if (!isLocal && container != null && path != null && path.isNotEmpty) {
+      final name = (displayName != null && displayName.isNotEmpty)
+          ? displayName
+          : _basename(path);
+      source = CryptoSourceItem.vault(
+        displayName: name,
+        container: container,
+        relativePath: path,
+      );
+    } else if (uri != null && uri.isNotEmpty) {
+      final name = (displayName != null && displayName.isNotEmpty)
+          ? displayName
+          : _basename(path ?? uri);
+      source = CryptoSourceItem.external(
+        displayName: name,
+        externalUri: uri,
+      );
+    } else if (container != null && path != null && path.isNotEmpty) {
+      final name = (displayName != null && displayName.isNotEmpty)
+          ? displayName
+          : _basename(path);
+      source = CryptoSourceItem.vault(
+        displayName: name,
+        container: container,
+        relativePath: path,
+      );
+    } else {
+      source = null;
+    }
+    if (source == null) return;
+
+    final notifier = ref.read(hashVerifierProvider.notifier);
+    notifier.setVaultAction(null);
+    notifier.setMode(HashVerifierMode.compute);
+    notifier.addComputeSources([source]);
+  }
+
+  static String _basename(String path) {
+    final normalized = path.replaceAll('\\', '/');
+    final idx = normalized.lastIndexOf('/');
+    return idx < 0 ? normalized : normalized.substring(idx + 1);
+  }
   Future<T> _suppressLock<T>(Future<T> Function() action) =>
       ref.read(sessionLockControllerProvider).withLockSuppression(action);
 

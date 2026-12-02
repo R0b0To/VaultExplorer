@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "秘密情報はシステムの資格情報ストアに保管されます",
   "privacyPointKeystoreBodyDesktop": "記憶したパスワードやキーは、VaultExplorer 独自のファイルではなく、OS の資格情報保護機能（Windows DPAPI または Linux キーリング）を使って保存されます。",
   "sessionOnlyVaultsTitle": "保管庫リストを保存しない",
-  "sessionOnlyVaultsSubtitle": "追加または開いた保管庫をアプリを閉じるまでのみ保持し、それらを特定する情報は一切ディスクに書き込みません"
+  "sessionOnlyVaultsSubtitle": "追加または開いた保管庫をアプリを閉じるまでのみ保持し、それらを特定する情報は一切ディスクに書き込みません",
+  "aboutPrivacySecuritySubtitleDesktop": "テレメトリなし、復号はメモリ内で行われます",
+  "aboutPrivacySheetSubtitleDesktop": "テレメトリなし、メモリ内での復号、およびシステムが保持し得る情報",
+  "actionVerifyHash": "ハッシュを検証",
+  "actionAnalyzeDirectory": "フォルダーを分析",
+  "blockScreenshotsSubtitleDesktop": "スクリーンショットと画面録画を防止します"
 }

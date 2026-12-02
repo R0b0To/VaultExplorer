@@ -822,6 +822,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Забороняти створення скриншотів та приховувати програму в списку нещодавніх';
 
   @override
+  String get blockScreenshotsSubtitleDesktop =>
+      'Забороняти створення знімків і запис екрана';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Тримати сховища відкритими у фоні';
 
@@ -3721,11 +3725,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get aboutPrivacySecuritySubtitleDesktop =>
-      'No telemetry, decryption happens in memory';
+      'Без телеметрії, дешифрування відбувається в пам\'яті';
 
   @override
   String get aboutPrivacySheetSubtitleDesktop =>
-      'No telemetry, in-memory decryption, and what the system can still keep';
+      'Без телеметрії, дешифрування в пам\'яті та що система все ж може зберігати';
 
   @override
   String get aboutPrivacySecuritySubtitle =>
@@ -13640,4 +13644,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get quickCaptureStashSavedToast => 'Збережено в пам\'яті застосунку';
+
+  @override
+  String get actionVerifyHash => 'Перевірити хеш';
+
+  @override
+  String get actionAnalyzeDirectory => 'Аналізувати папку';
 }

@@ -1382,6 +1382,12 @@ abstract class AppLocalizations {
   /// **'Prevent screenshots and hide recent apps preview'**
   String get blockScreenshotsSubtitle;
 
+  /// Settings toggle subtitle on desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Prevent screenshots and screen recordings'**
+  String get blockScreenshotsSubtitleDesktop;
+
   /// Settings toggle title
   ///
   /// In en, this message translates to:
@@ -22482,6 +22488,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved to app storage'**
   String get quickCaptureStashSavedToast;
+
+  /// Context menu action to open a file in the Hash Verifier tool
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Hash'**
+  String get actionVerifyHash;
+
+  /// Context menu action to inspect a directory in the Storage Analyzer tool
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze Directory'**
+  String get actionAnalyzeDirectory;
 }
 
 class _AppLocalizationsDelegate

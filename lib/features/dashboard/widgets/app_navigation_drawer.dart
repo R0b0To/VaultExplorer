@@ -28,7 +28,6 @@ import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_name_label.dart';
 import 'package:vaultexplorer/features/browser/widgets/sidebar_drop_target.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
-import 'package:vaultexplorer/features/dashboard/widgets/app_page_windows.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/container_config_launcher.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_relocation_flow.dart';
 import 'package:vaultexplorer/features/browser/controllers/storage_root_request.dart';
@@ -40,6 +39,8 @@ import 'package:vaultexplorer/features/dashboard/widgets/home_arrange_sheet.dart
 import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
+import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
+import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/lock_all_vaults.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/lock_flush_prompt.dart';
 import 'package:vaultexplorer/features/settings/long_file_name_display_provider.dart';
@@ -108,6 +109,8 @@ class AppNavigationDrawer extends ConsumerWidget {
   /// of vaults and storages then offer "Open in new tab".
   final ValueChanged<MountedContainer>? onOpenInNewTab;
   final ValueChanged<FileCategory>? onOpenCategory;
+  final void Function(ToolType toolType, {Map<String, dynamic>? args})?
+  onOpenToolTab;
   final bool keepBrowserTabsOnNavigate;
 
   /// True when this menu is shown as a permanent sidebar beside the content
@@ -138,6 +141,7 @@ class AppNavigationDrawer extends ConsumerWidget {
     this.onOpenVaults,
     this.onOpenInNewTab,
     this.onOpenCategory,
+    this.onOpenToolTab,
     this.categoryTabActive = false,
     this.keepBrowserTabsOnNavigate = false,
     this.docked = false,
@@ -558,15 +562,10 @@ class AppNavigationDrawer extends ConsumerWidget {
     final isSettings = currentVolId == null && selectedTabIndex == 2;
 
     void openTools() {
-      // Desktop: Tools is a window of its own. Falls through to the page
-      // below when native windows are not available.
-      if (PlatformFeatures.isDesktop && openToolsWindow(context)) {
+      if ((docked || PlatformFeatures.isDesktop) && onSelectTab != null) {
+        // Inside MainShell, open the Tools catalog in-place so tool clicks
+        // create tabs directly in the workspace tab bar.
         _closeDrawer(context);
-        return;
-      }
-      if (docked && onSelectTab != null) {
-        // Docked: Tools opens in the content area, so the sidebar stays
-        // visible beside it.
         onSelectTab!(1);
         return;
       }
@@ -574,11 +573,19 @@ class AppNavigationDrawer extends ConsumerWidget {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => SkinAreaScope(
+          builder: (routeContext) => SkinAreaScope(
             area: SkinArea.tools,
             child: ToolsScreen(
               mountedContainers: ValueNotifier(dashboardState.mounted),
               localStorageContainer: localStorageNotifier,
+              onOpenToolTab: onOpenToolTab == null
+                  ? null
+                  : (toolType, {args}) {
+                      if (Navigator.of(routeContext).canPop()) {
+                        Navigator.of(routeContext).pop();
+                      }
+                      onOpenToolTab!(toolType, args: args);
+                    },
               onOpenInBrowser: onSelectContainer == null
                   ? null
                   : (container) {
@@ -592,10 +599,9 @@ class AppNavigationDrawer extends ConsumerWidget {
     }
 
     void openSettings() {
-      // Desktop: Settings is a window of its own. Falls through to the page
-      // below when native windows are not available.
-      if (PlatformFeatures.isDesktop && openSettingsWindow(context)) {
+      if (PlatformFeatures.isDesktop) {
         _closeDrawer(context);
+        unawaited(showDesktopSettingsModal(context));
         return;
       }
       if (docked && onSelectTab != null) {

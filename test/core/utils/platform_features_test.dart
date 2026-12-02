@@ -12,7 +12,8 @@ void main() {
     expect(PlatformFeatures.panicResponder, isFalse);
     expect(PlatformFeatures.quickCapture, isFalse);
     expect(PlatformFeatures.automation, isFalse);
-    expect(PlatformFeatures.screenshotBlocking, isFalse);
+    // Windows supports capture exclusion via SetWindowDisplayAffinity; Linux does not.
+    expect(PlatformFeatures.screenshotBlocking, PlatformFeatures.isWindows);
     expect(PlatformFeatures.lockOnScreenOff, isFalse);
     expect(PlatformFeatures.derivedKeyCache, isFalse);
     expect(PlatformFeatures.backgroundService, isFalse);
@@ -34,6 +35,7 @@ void main() {
     expect(PlatformFeatures.maskMode, isTrue);
     expect(PlatformFeatures.panicResponder, isTrue);
     expect(PlatformFeatures.automation, isTrue);
+    expect(PlatformFeatures.screenshotBlocking, isTrue);
     expect(PlatformFeatures.usbHost, isTrue);
     expect(PlatformFeatures.driveMount, isTrue);
     expect(PlatformFeatures.storageIntegrationSettings, isTrue);

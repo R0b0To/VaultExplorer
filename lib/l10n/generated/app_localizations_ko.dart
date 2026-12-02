@@ -780,6 +780,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get blockScreenshotsSubtitle => '스크린샷을 방지하고 최근 앱 미리보기를 숨깁니다';
 
   @override
+  String get blockScreenshotsSubtitleDesktop => '스크린샷 및 화면 녹화를 방지합니다';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle => '백그라운드에서 볼트 유지';
 
   @override
@@ -3500,12 +3503,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutPrivacySecurityTitle => '개인정보 보호 및 보안';
 
   @override
-  String get aboutPrivacySecuritySubtitleDesktop =>
-      'No telemetry, decryption happens in memory';
+  String get aboutPrivacySecuritySubtitleDesktop => '원격 분석 없음, 복호화는 메모리에서 이루어짐';
 
   @override
   String get aboutPrivacySheetSubtitleDesktop =>
-      'No telemetry, in-memory decryption, and what the system can still keep';
+      '원격 분석 없음, 메모리 내 복호화 및 시스템이 보관할 수 있는 정보';
 
   @override
   String get aboutPrivacySecuritySubtitle => '네트워크 접근 없음, 복호화는 메모리에서 이루어짐';
@@ -12790,4 +12792,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quickCaptureStashSavedToast => '앱 저장소에 저장했습니다';
+
+  @override
+  String get actionVerifyHash => '해시 검증';
+
+  @override
+  String get actionAnalyzeDirectory => '폴더 분석';
 }

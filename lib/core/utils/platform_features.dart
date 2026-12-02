@@ -67,9 +67,11 @@ abstract final class PlatformFeatures {
   /// tile or launcher shortcut without opening the app.
   static bool get quickCapture => isAndroid;
 
-  /// FLAG_SECURE / recents-snapshot blocking. There is no desktop equivalent,
-  /// so the toggle would do nothing.
-  static bool get screenshotBlocking => isAndroid;
+  /// Screenshot and screen-recording protection: `FLAG_SECURE` +
+  /// recents-snapshot blocking on Android, and `SetWindowDisplayAffinity`
+  /// (`WDA_EXCLUDEFROMCAPTURE` / `WDA_MONITOR`) on Windows. Linux X11/Wayland
+  /// offers no app-controlled capture exclusion API.
+  static bool get screenshotBlocking => isAndroid || isWindows;
 
   /// Locking when the device screen turns off (ACTION_SCREEN_OFF). Desktop
   /// sessions have no such event.

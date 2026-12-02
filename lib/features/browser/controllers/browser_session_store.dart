@@ -128,7 +128,7 @@ class BrowserSessionStore {
 
     final live = <TabId>{
       for (final tab in next.tabs)
-        if (!tab.isDashboard && !tab.isCategory) tab.tabId,
+        if (tab.isFolder) tab.tabId,
     };
 
     for (final id in _tabSubscriptions.keys

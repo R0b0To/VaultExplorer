@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "Секрети залишаються в системному сховищі облікових даних",
   "privacyPointKeystoreBodyDesktop": "Запам'ятані паролі й ключі зберігаються за допомогою засобів захисту облікових даних вашої операційної системи (Windows DPAPI або зв'язки ключів Linux), а не у власних файлах VaultExplorer.",
   "sessionOnlyVaultsTitle": "Не зберігати список сховищ",
-  "sessionOnlyVaultsSubtitle": "Зберігати додані або відкриті сховища лише до закриття застосунку; на диск не записується нічого, що могло б їх ідентифікувати"
+  "sessionOnlyVaultsSubtitle": "Зберігати додані або відкриті сховища лише до закриття застосунку; на диск не записується нічого, що могло б їх ідентифікувати",
+  "aboutPrivacySecuritySubtitleDesktop": "Без телеметрії, дешифрування відбувається в пам'яті",
+  "aboutPrivacySheetSubtitleDesktop": "Без телеметрії, дешифрування в пам'яті та що система все ж може зберігати",
+  "actionVerifyHash": "Перевірити хеш",
+  "actionAnalyzeDirectory": "Аналізувати папку",
+  "blockScreenshotsSubtitleDesktop": "Забороняти створення знімків і запис екрана"
 }

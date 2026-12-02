@@ -3718,5 +3718,10 @@
   "privacyPointKeystoreTitleDesktop": "Gizli veriler sistem kimlik bilgisi deposunda kalır",
   "privacyPointKeystoreBodyDesktop": "Hatırlanan parolalar ve anahtarlar, VaultExplorer'ın kendi dosyalarında değil, işletim sisteminizin kimlik bilgisi korumasıyla (Windows DPAPI veya Linux anahtarlığı) saklanır.",
   "sessionOnlyVaultsTitle": "Kasa listesini kaydetme",
-  "sessionOnlyVaultsSubtitle": "Eklediğiniz veya açtığınız kasaları yalnızca uygulamayı kapatana kadar tutar; onları tanımlayan hiçbir şey diske yazılmaz"
+  "sessionOnlyVaultsSubtitle": "Eklediğiniz veya açtığınız kasaları yalnızca uygulamayı kapatana kadar tutar; onları tanımlayan hiçbir şey diske yazılmaz",
+  "aboutPrivacySecuritySubtitleDesktop": "Telemetri yok, şifre çözme bellekte gerçekleşir",
+  "aboutPrivacySheetSubtitleDesktop": "Telemetri yok, bellekte şifre çözme ve sistemin yine de saklayabilecekleri",
+  "actionVerifyHash": "Özeti Doğrula",
+  "actionAnalyzeDirectory": "Klasörü Çözümle",
+  "blockScreenshotsSubtitleDesktop": "Ekran görüntülerini ve ekran kayıtlarını engelle"
 }

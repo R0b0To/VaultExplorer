@@ -6,6 +6,7 @@ import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/core/widgets/wizard/wizard_step_indicator.dart';
 import 'package:vaultexplorer/core/widgets/wizard/wizard_window_style.dart';
+import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 
 /// Full-screen chrome for a linear, multi-step creation wizard.
@@ -103,7 +104,8 @@ class WizardScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (SecondaryWindowScope.maybeOf(context) != null) {
+    if (SecondaryWindowScope.maybeOf(context) != null ||
+        ToolTabScope.maybeOf(context) != null) {
       return _buildWindowed(context);
     }
     final cs = context.colors;

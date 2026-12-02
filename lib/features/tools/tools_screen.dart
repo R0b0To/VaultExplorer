@@ -9,25 +9,17 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/layout/section_card.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
-import 'package:vaultexplorer/features/composite/presentation/composite_create_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/container_repair_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/container_splitter_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/duplicate_finder_screen.dart';
-import 'package:vaultexplorer/features/tools/widgets/hash_verifier_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/header_backup_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/keyfile_passphrase_generator_screen.dart';
-import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_screen.dart';
-import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/storage_analyzer_screen.dart';
-import 'package:vaultexplorer/features/tools/widgets/veracrypt_volume_tools_screen.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_sync_screen.dart';
-import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
-import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
+import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
 
 class ToolsScreen extends StatefulWidget {
   final ValueListenable<List<MountedContainer>> mountedContainers;
   final ValueListenable<MountedContainer?>? localStorageContainer;
   final ValueChanged<int>? onNavigateTab;
+
+  /// Opens [toolType] as a desktop workspace tab when available.
+  final void Function(ToolType toolType, {Map<String, dynamic>? args})?
+  onOpenToolTab;
 
   /// Opens a vault in the file browser. Lets tools such as the Storage
   /// Analyzer offer "show in file browser"; tools hide that action when this
@@ -39,6 +31,7 @@ class ToolsScreen extends StatefulWidget {
     required this.mountedContainers,
     this.localStorageContainer,
     this.onNavigateTab,
+    this.onOpenToolTab,
     this.onOpenInBrowser,
   });
 
@@ -455,19 +448,33 @@ class _ToolsScreenState extends State<ToolsScreen> {
 
   // ── TOOL BUILDERS ──────────────────────────────────────────────────────────
 
+  void _openTool(BuildContext context, ToolType toolType) {
+    final platform = Theme.of(context).platform;
+    final isDesktop =
+        platform == TargetPlatform.windows ||
+        platform == TargetPlatform.linux ||
+        platform == TargetPlatform.macOS;
+    if (isDesktop && widget.onOpenToolTab != null) {
+      widget.onOpenToolTab!(toolType);
+      return;
+    }
+    pushToolRoute(
+      context,
+      toolType: toolType,
+      mountedContainers: widget.mountedContainers,
+      localStorageContainer: widget.localStorageContainer,
+      onOpenInBrowser: widget.onOpenInBrowser,
+      onCompositeCreated: () => widget.onNavigateTab?.call(0),
+    );
+  }
+
   _ToolRow _buildKeyfileGeneratorRow(BuildContext context, ColorScheme cs) {
     return _ToolRow(
       icon: Icons.key_rounded,
       title: context.l10n.keyfilePassphraseGeneratorTitle,
       subtitle: context.l10n.keyfilePassphraseGeneratorSubtitle,
       iconColor: cs.primary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: KeyfilePassphraseGeneratorScreen(
-            mountedContainers: widget.mountedContainers,
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.keyfileGenerator),
     );
   }
 
@@ -477,13 +484,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolSingleFileCryptoTitle,
       subtitle: context.l10n.toolSingleFileCryptoSubtitle,
       iconColor: cs.secondary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: SingleFileCryptoSheet(
-            mountedContainers: widget.mountedContainers,
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.fileEncrypt),
     );
   }
 
@@ -493,13 +494,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolHashVerifierTitle,
       subtitle: context.l10n.toolHashVerifierSubtitle,
       iconColor: cs.secondary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: HashVerifierSheet(
-            mountedContainers: widget.mountedContainers,
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.hashVerifier),
     );
   }
 
@@ -509,13 +504,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolVaultSyncTitle,
       subtitle: context.l10n.toolVaultSyncSubtitle,
       iconColor: cs.tertiary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: VaultSyncScreen(
-            mountedContainers: widget.mountedContainers,
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.vaultSync),
     );
   }
 
@@ -525,13 +514,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolPasswordInterchangeTitle,
       subtitle: context.l10n.toolPasswordInterchangeSubtitle,
       iconColor: cs.tertiary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: PasswordInterchangeScreen(
-            mountedContainers: widget.mountedContainers,
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.passwordInterchange),
     );
   }
 
@@ -541,15 +524,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolStorageAnalyzerTitle,
       subtitle: context.l10n.toolStorageAnalyzerSubtitle,
       iconColor: cs.tertiary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: StorageAnalyzerScreen(
-            mountedContainers: widget.mountedContainers,
-            localStorageContainer: widget.localStorageContainer,
-            onOpenInBrowser: widget.onOpenInBrowser,
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.storageAnalyzer),
     );
   }
 
@@ -559,13 +534,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolDuplicateFinderTitle,
       subtitle: context.l10n.toolDuplicateFinderSubtitle,
       iconColor: cs.primary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: DuplicateFinderScreen(
-            mountedContainers: widget.mountedContainers,
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.duplicateFinder),
     );
   }
 
@@ -575,11 +544,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolContainerSplitterTitle,
       subtitle: context.l10n.toolContainerSplitterSubtitle,
       iconColor: cs.primary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: const ContainerSplitterSheet()),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.containerSplitter),
     );
   }
 
@@ -590,13 +555,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       subtitle: context.l10n.toolCompositeContainerSubtitle,
       badgeText: context.l10n.badgeExperimental,
       iconColor: cs.primary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: CompositeCreateSheet(
-            onCreated: () => widget.onNavigateTab?.call(0),
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.compositeContainer),
     );
   }
 
@@ -606,13 +565,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolContainerRepairTitle,
       subtitle: context.l10n.toolContainerRepairSubtitle,
       iconColor: cs.tertiary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: ContainerRepairSheet(
-            mountedContainers: widget.mountedContainers,
-          )),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.containerRepair),
     );
   }
 
@@ -622,14 +575,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.vcToolsExpandAction,
       subtitle: context.l10n.toolExpandVolumeSubtitle,
       iconColor: cs.secondary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(
-            area: SkinArea.tools,
-            child: const VeraCryptVolumeToolsScreen(tool: VeraCryptVolumeTool.expand),
-          ),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.expandVolume),
     );
   }
 
@@ -639,14 +585,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolHiddenInExistingTitle,
       subtitle: context.l10n.toolHiddenInExistingSubtitle,
       iconColor: cs.secondary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(
-            area: SkinArea.tools,
-            child: const VeraCryptVolumeToolsScreen(tool: VeraCryptVolumeTool.addHidden),
-          ),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.addHiddenVolume),
     );
   }
 
@@ -656,11 +595,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       title: context.l10n.toolHeaderBackupTitle,
       subtitle: context.l10n.toolHeaderBackupSubtitle,
       iconColor: cs.secondary,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: const HeaderBackupSheet()),
-        ),
-      ),
+      onTap: () => _openTool(context, ToolType.headerBackup),
     );
   }
 }

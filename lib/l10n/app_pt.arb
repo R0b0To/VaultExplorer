@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "Os segredos ficam no armazenamento de credenciais do sistema",
   "privacyPointKeystoreBodyDesktop": "Senhas e chaves memorizadas são armazenadas com a proteção de credenciais do seu sistema operacional (Windows DPAPI ou o chaveiro do Linux), e não nos próprios arquivos do VaultExplorer.",
   "sessionOnlyVaultsTitle": "Não salvar a lista de cofres",
-  "sessionOnlyVaultsSubtitle": "Mantém os cofres adicionados ou abertos apenas até você fechar o app; nada que os identifique é gravado em disco"
+  "sessionOnlyVaultsSubtitle": "Mantém os cofres adicionados ou abertos apenas até você fechar o app; nada que os identifique é gravado em disco",
+  "aboutPrivacySecuritySubtitleDesktop": "Sem telemetria, a descriptografia ocorre na memória",
+  "aboutPrivacySheetSubtitleDesktop": "Sem telemetria, descriptografia na memória e o que o sistema ainda pode manter",
+  "actionVerifyHash": "Verificar hash",
+  "actionAnalyzeDirectory": "Analisar pasta",
+  "blockScreenshotsSubtitleDesktop": "Impedir capturas e gravações de tela"
 }

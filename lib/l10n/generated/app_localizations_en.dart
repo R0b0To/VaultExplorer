@@ -801,6 +801,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prevent screenshots and hide recent apps preview';
 
   @override
+  String get blockScreenshotsSubtitleDesktop =>
+      'Prevent screenshots and screen recordings';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Keep Vaults Running in Background';
 
@@ -13347,4 +13351,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickCaptureStashSavedToast => 'Saved to app storage';
+
+  @override
+  String get actionVerifyHash => 'Verify Hash';
+
+  @override
+  String get actionAnalyzeDirectory => 'Analyze Directory';
 }

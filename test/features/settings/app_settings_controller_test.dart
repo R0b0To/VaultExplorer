@@ -271,5 +271,48 @@ void main() {
       expect(state.settings.masterUnlockMethod, MasterUnlockMethod.pattern);
       expect(state.settings.masterPatternHash, 'patternhash1');
     });
+
+    test(
+      'updateSettings syncs secureScreenPolicy when blockScreenshots changes',
+      () async {
+        const channel = MethodChannel('com.aeidolon.vaultexplorer/engine');
+        final recordedCalls = <(String, bool?)>[];
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'setSecureScreen') {
+            final args = call.arguments as Map<Object?, Object?>?;
+            recordedCalls.add((call.method, args?['enabled'] as bool?));
+          }
+          return true;
+        });
+        addTearDown(() {
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              .setMockMethodCallHandler(channel, null);
+        });
+
+        final subscription = container.listen(
+          appSettingsControllerProvider,
+          (_, _) {},
+        );
+        addTearDown(subscription.close);
+
+        final controller = container.read(
+          appSettingsControllerProvider.notifier,
+        );
+        await controller.load();
+        recordedCalls.clear();
+
+        await controller.updateSettings(
+          (s) => s.copyWith(blockScreenshots: false),
+        );
+        expect(recordedCalls, [('setSecureScreen', false)]);
+
+        recordedCalls.clear();
+        await controller.updateSettings(
+          (s) => s.copyWith(blockScreenshots: true),
+        );
+        expect(recordedCalls, [('setSecureScreen', true)]);
+      },
+    );
   });
 }

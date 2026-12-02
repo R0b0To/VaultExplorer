@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "تبقى الأسرار في مخزن بيانات اعتماد النظام",
   "privacyPointKeystoreBodyDesktop": "تُخزَّن كلمات المرور والمفاتيح المتذكَّرة باستخدام حماية بيانات الاعتماد في نظام التشغيل (Windows DPAPI أو حلقة مفاتيح Linux)، وليس في ملفات VaultExplorer الخاصة.",
   "sessionOnlyVaultsTitle": "عدم حفظ قائمة الخزنات",
-  "sessionOnlyVaultsSubtitle": "الاحتفاظ بالخزنات التي تضيفها أو تفتحها حتى إغلاق التطبيق فقط؛ لا يُكتب أي شيء يعرّف بها على القرص"
+  "sessionOnlyVaultsSubtitle": "الاحتفاظ بالخزنات التي تضيفها أو تفتحها حتى إغلاق التطبيق فقط؛ لا يُكتب أي شيء يعرّف بها على القرص",
+  "aboutPrivacySecuritySubtitleDesktop": "لا قياس عن بُعد، وفك التشفير يتم داخل الذاكرة",
+  "aboutPrivacySheetSubtitleDesktop": "لا قياس عن بُعد، وفك تشفير داخل الذاكرة، وما قد يظل النظام يحتفظ به",
+  "actionVerifyHash": "التحقق من التجزئة",
+  "actionAnalyzeDirectory": "تحليل المجلد",
+  "blockScreenshotsSubtitleDesktop": "منع لقطات الشاشة وتسجيلات الشاشة"
 }

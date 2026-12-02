@@ -233,9 +233,12 @@ class StorageAnalyzer extends _$StorageAnalyzer {
     }
   }
 
-  Future<void> selectTarget(MountedContainer container) async {
+  Future<void> selectTarget(
+    MountedContainer container, {
+    String initialPath = '',
+  }) async {
     state = StorageAnalyzerState(selected: container);
-    await load();
+    await load(restorePath: initialPath);
   }
 
   /// Scans the selected volume from scratch. [restorePath] is where to return

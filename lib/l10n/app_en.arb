@@ -1102,6 +1102,10 @@
   "@blockScreenshotsSubtitle": {
     "description": "Settings toggle subtitle"
   },
+  "blockScreenshotsSubtitleDesktop": "Prevent screenshots and screen recordings",
+  "@blockScreenshotsSubtitleDesktop": {
+    "description": "Settings toggle subtitle on desktop"
+  },
   "keepVaultsRunningInBackgroundTitle": "Keep Vaults Running in Background",
   "@keepVaultsRunningInBackgroundTitle": {
     "description": "Settings toggle title"
@@ -15657,5 +15661,13 @@
   "quickCaptureStashSavedToast": "Saved to app storage",
   "@quickCaptureStashSavedToast": {
     "description": "Short confirmation after a capture was stashed in app storage right after the shot; shown with an Undo action"
+  },
+  "actionVerifyHash": "Verify Hash",
+  "@actionVerifyHash": {
+    "description": "Context menu action to open a file in the Hash Verifier tool"
+  },
+  "actionAnalyzeDirectory": "Analyze Directory",
+  "@actionAnalyzeDirectory": {
+    "description": "Context menu action to inspect a directory in the Storage Analyzer tool"
   }
 }

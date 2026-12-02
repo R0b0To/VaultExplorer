@@ -198,7 +198,17 @@ class AppSettingsController extends _$AppSettingsController {
     final languageChanged = updated.languageCode != state.settings.languageCode;
     final debugLoggingChanged =
         updated.debugLoggingEnabled != state.settings.debugLoggingEnabled;
+    final blockScreenshotsChanged =
+        updated.blockScreenshots != state.settings.blockScreenshots;
     state = state._copy(settings: updated);
+    if (blockScreenshotsChanged) {
+      final policy = ref.read(secureScreenPolicyProvider);
+      if (state.disguiseMode == DisguiseMode.decoy) {
+        await policy.disableForDecoy();
+      } else {
+        await policy.apply(preference: updated.blockScreenshots);
+      }
+    }
     if (debugLoggingChanged) {
       VeLog.enabled = updated.debugLoggingEnabled;
       await ref

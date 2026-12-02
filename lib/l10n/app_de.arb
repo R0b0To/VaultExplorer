@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "Geheimnisse bleiben im Anmeldeinformationsspeicher des Systems",
   "privacyPointKeystoreBodyDesktop": "Gemerkte Passwörter und Schlüssel werden mit dem Anmeldeinformationsschutz Ihres Betriebssystems (Windows DPAPI oder der Linux-Schlüsselbund) gespeichert, nicht in eigenen Dateien von VaultExplorer.",
   "sessionOnlyVaultsTitle": "Tresorliste nicht speichern",
-  "sessionOnlyVaultsSubtitle": "Hinzugefügte oder geöffnete Tresore nur bis zum Schließen der App behalten; nichts, was sie identifiziert, wird auf die Festplatte geschrieben"
+  "sessionOnlyVaultsSubtitle": "Hinzugefügte oder geöffnete Tresore nur bis zum Schließen der App behalten; nichts, was sie identifiziert, wird auf die Festplatte geschrieben",
+  "aboutPrivacySecuritySubtitleDesktop": "Keine Telemetrie, Entschlüsselung erfolgt im Speicher",
+  "aboutPrivacySheetSubtitleDesktop": "Keine Telemetrie, Entschlüsselung im Arbeitsspeicher und was das System behalten kann",
+  "actionVerifyHash": "Hash überprüfen",
+  "actionAnalyzeDirectory": "Ordner analysieren",
+  "blockScreenshotsSubtitleDesktop": "Screenshots und Bildschirmaufnahmen verhindern"
 }

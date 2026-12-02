@@ -20,6 +20,8 @@ import 'package:vaultexplorer/features/tools/widgets/composite_container_control
 import 'package:vaultexplorer/features/unlock/unlock_sheet.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart'
+    show ToolTabScope;
 import 'package:vaultexplorer/core/widgets/layout/adaptive_page_route.dart';
 import 'package:vaultexplorer/core/widgets/inputs/utf8_byte_limit_formatter.dart';
 
@@ -159,8 +161,17 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
     await dashboard.loadAll();
     dashboard.refreshContainerSpace(unlocked.volId);
     if (!mounted) return;
-    Navigator.of(context).pop();
+    _closeHost();
     widget.onCreated?.call();
+  }
+
+  void _closeHost() {
+    final toolTab = ToolTabScope.maybeOf(context);
+    if (toolTab != null) {
+      toolTab.onCloseTab();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   bool _canProceedFor(_CompositeWizStep step, CompositeContainerState state) =>
@@ -201,7 +212,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
     if (_currentStep > 0) {
       setState(() => _currentStep--);
     } else {
-      Navigator.of(context).pop();
+      _closeHost();
     }
   }
 
@@ -224,7 +235,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
     if (ok && mounted) {
       await ref.read(vaultDashboardControllerProvider.notifier).loadAll();
       if (!mounted) return;
-      Navigator.of(context).pop();
+      _closeHost();
       widget.onCreated?.call();
       showAppSnackBar(
         context,

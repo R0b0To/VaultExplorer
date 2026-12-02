@@ -157,15 +157,24 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
 
     if (!mounted || result == null) return;
 
+    final toolTab = ToolTabScope.maybeOf(context);
     if (result.isFullSuccess) {
-      Navigator.of(context).pop();
+      if (toolTab != null) {
+        toolTab.onCloseTab();
+      } else {
+        Navigator.of(context).pop();
+      }
       showAppSnackBar(
         context,
         message: l10n.singleFileCryptoSuccessMessage(result.succeeded),
         tone: AppBannerTone.success,
       );
     } else {
-      Navigator.of(context).pop();
+      if (toolTab != null) {
+        toolTab.onCloseTab();
+      } else {
+        Navigator.of(context).pop();
+      }
       showAppSnackBar(
         context,
         message: l10n.singleFileCryptoPartialFailureMessage(

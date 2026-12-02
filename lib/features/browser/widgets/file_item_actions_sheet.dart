@@ -79,6 +79,10 @@ class FileItemActionsSheet extends ConsumerWidget {
   /// whose paths are not vault paths.
   final VoidCallback? onCopyPath;
 
+  /// Context tool shortcuts (Verify Hash for files, Analyze Directory for folders).
+  final VoidCallback? onVerifyHash;
+  final VoidCallback? onAnalyzeDirectory;
+
   /// The user's item-action configuration: hidden actions are not offered,
   /// and the quick row and the list follow this order.
   final List<FileItemAction> actionOrder;
@@ -125,6 +129,8 @@ class FileItemActionsSheet extends ConsumerWidget {
     this.onOpenInNewWindow,
     this.onGoToLocation,
     this.onCopyPath,
+    this.onVerifyHash,
+    this.onAnalyzeDirectory,
     this.actionOrder = FileItemAction.values,
     this.hiddenActions = const {},
     this.quickActions = FileItemAction.defaultQuickActions,
@@ -168,6 +174,8 @@ class FileItemActionsSheet extends ConsumerWidget {
     VoidCallback? onOpenInNewWindow,
     VoidCallback? onGoToLocation,
     VoidCallback? onCopyPath,
+    VoidCallback? onVerifyHash,
+    VoidCallback? onAnalyzeDirectory,
     List<FileItemAction> actionOrder = FileItemAction.values,
     Set<FileItemAction> hiddenActions = const {},
     Set<FileItemAction> quickActions = FileItemAction.defaultQuickActions,
@@ -209,6 +217,8 @@ class FileItemActionsSheet extends ConsumerWidget {
         onOpenInNewWindow: onOpenInNewWindow,
         onGoToLocation: onGoToLocation,
         onCopyPath: onCopyPath,
+        onVerifyHash: onVerifyHash,
+        onAnalyzeDirectory: onAnalyzeDirectory,
         actionOrder: actionOrder,
         hiddenActions: hiddenActions,
         quickActions: quickActions,
@@ -274,6 +284,51 @@ class FileItemActionsSheet extends ConsumerWidget {
           ),
         ),
       );
+    }
+    if (onVerifyHash != null || onAnalyzeDirectory != null) {
+      if (items.isNotEmpty && items.last is! PopupMenuDivider) {
+        items.add(const PopupMenuDivider(height: 8));
+      }
+      if (onVerifyHash != null) {
+        items.add(
+          PopupMenuItem<VoidCallback>(
+            value: onVerifyHash,
+            height: itemHeight,
+            child: Row(
+              children: [
+                Icon(Icons.verified_rounded, size: 18, color: cs.onSurface),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    context.l10n.actionVerifyHash,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      if (onAnalyzeDirectory != null) {
+        items.add(
+          PopupMenuItem<VoidCallback>(
+            value: onAnalyzeDirectory,
+            height: itemHeight,
+            child: Row(
+              children: [
+                Icon(Icons.pie_chart_rounded, size: 18, color: cs.onSurface),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    context.l10n.actionAnalyzeDirectory,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
     }
     if (quick.isNotEmpty) {
       items.insert(0, _QuickRowEntry(actions: quick));
@@ -598,6 +653,27 @@ class FileItemActionsSheet extends ConsumerWidget {
         ),
       );
       previousGroup = action.group;
+    }
+    if (onVerifyHash != null || onAnalyzeDirectory != null) {
+      if (listItems.isNotEmpty) listItems.add(const SizedBox(height: 8));
+      if (onVerifyHash != null) {
+        listItems.add(
+          _ActionTile(
+            icon: Icons.verified_rounded,
+            label: context.l10n.actionVerifyHash,
+            onTap: _closeThen(context, onVerifyHash!),
+          ),
+        );
+      }
+      if (onAnalyzeDirectory != null) {
+        listItems.add(
+          _ActionTile(
+            icon: Icons.pie_chart_rounded,
+            label: context.l10n.actionAnalyzeDirectory,
+            onTap: _closeThen(context, onAnalyzeDirectory!),
+          ),
+        );
+      }
     }
 
     final isDir = entry.isDir;

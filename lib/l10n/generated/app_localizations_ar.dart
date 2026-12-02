@@ -840,6 +840,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'منع لقطات الشاشة وإخفاء معاينة التطبيقات الأخيرة';
 
   @override
+  String get blockScreenshotsSubtitleDesktop =>
+      'منع لقطات الشاشة وتسجيلات الشاشة';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'إبقاء الخزنات نشطة في الخلفية';
 
@@ -3741,11 +3745,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutPrivacySecuritySubtitleDesktop =>
-      'No telemetry, decryption happens in memory';
+      'لا قياس عن بُعد، وفك التشفير يتم داخل الذاكرة';
 
   @override
   String get aboutPrivacySheetSubtitleDesktop =>
-      'No telemetry, in-memory decryption, and what the system can still keep';
+      'لا قياس عن بُعد، وفك تشفير داخل الذاكرة، وما قد يظل النظام يحتفظ به';
 
   @override
   String get aboutPrivacySecuritySubtitle =>
@@ -13593,4 +13597,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickCaptureStashSavedToast => 'تم الحفظ في مساحة التطبيق';
+
+  @override
+  String get actionVerifyHash => 'التحقق من التجزئة';
+
+  @override
+  String get actionAnalyzeDirectory => 'تحليل المجلد';
 }

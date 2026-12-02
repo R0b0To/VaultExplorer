@@ -53,13 +53,22 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
         () => ref.read(containerSplitterProvider.notifier).pickJoinDestination(),
       );
 
+  void _closeHost(BuildContext context) {
+    final toolTab = ToolTabScope.maybeOf(context);
+    if (toolTab != null) {
+      toolTab.onCloseTab();
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
   Future<void> _runSplit() async {
     final l10n = context.l10n;
     final ok = await ref
         .read(containerSplitterProvider.notifier)
         .runSplit(customSizeText: _customSizeCtrl.text, l10n: l10n);
     if (!mounted || !ok) return;
-    Navigator.of(context).pop();
+    _closeHost(context);
     showAppSnackBar(
       context,
       message: l10n.splitContainerSuccessMessage,
@@ -73,7 +82,7 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
         .read(containerSplitterProvider.notifier)
         .runJoin(outputNameText: _outputNameCtrl.text, l10n: l10n);
     if (!mounted || !ok) return;
-    Navigator.of(context).pop();
+    _closeHost(context);
     showAppSnackBar(
       context,
       message: l10n.joinContainerSuccessMessage,

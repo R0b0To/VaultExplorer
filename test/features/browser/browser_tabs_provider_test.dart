@@ -1311,4 +1311,161 @@ void main() {
       expect(w.active, id);
     });
   });
+
+  group('WorkspaceTab & ToolWorkspaceTab', () {
+    test('acceptsFileDrop is true only for FolderWorkspaceTab', () {
+      final c = _container(1, 'Vault');
+      final folder = FolderWorkspaceTab(
+        tabId: TabId.allocate(),
+        container: c,
+        path: '/docs',
+      );
+      final tool = ToolWorkspaceTab(
+        tabId: TabId.allocate(),
+        toolType: ToolType.hashVerifier,
+      );
+      final home = HomeWorkspaceTab(tabId: TabId.allocate());
+      final cat = CategoryWorkspaceTab(
+        tabId: TabId.allocate(),
+        category: FileCategory.documents,
+      );
+
+      expect(folder.acceptsFileDrop, isTrue);
+      expect(folder.isCloseable, isTrue);
+      expect(folder.path, '/docs');
+      expect(folder.vaultId, '1');
+      expect(tool.acceptsFileDrop, isFalse);
+      expect(tool.isCloseable, isTrue);
+      expect(home.acceptsFileDrop, isFalse);
+      expect(cat.acceptsFileDrop, isFalse);
+    });
+
+    test('toJson / fromJson round-trips folder and tool tabs cleanly', () {
+      final c = _container(9, 'ArchiveVault');
+      final folder = FolderWorkspaceTab(
+        tabId: TabId.allocate(),
+        id: 'folder-9',
+        title: 'ArchiveVault',
+        container: c,
+        initialPath: '/work',
+      );
+      final restoredFolder = WorkspaceTab.fromJson(folder.toJson());
+      expect(restoredFolder, isA<FolderWorkspaceTab>());
+      final rf = restoredFolder as FolderWorkspaceTab;
+      expect(rf.id, 'folder-9');
+      expect(rf.path, '/work');
+      expect(rf.container?.volId, 9);
+      expect(rf.container?.displayName, 'ArchiveVault');
+
+      final tool = ToolWorkspaceTab(
+        tabId: TabId.allocate(),
+        id: 'tool-hash-42',
+        toolType: ToolType.hashVerifier,
+        initialArgs: const {'path': 'secret.zip', 'volId': 9},
+      );
+      final restoredTool = WorkspaceTab.fromJson(tool.toJson());
+      expect(restoredTool, isA<ToolWorkspaceTab>());
+      final rt = restoredTool as ToolWorkspaceTab;
+      expect(rt.id, 'tool-hash-42');
+      expect(rt.toolType, ToolType.hashVerifier);
+      expect(rt.initialArgs, {'path': 'secret.zip', 'volId': 9});
+      expect(rt.acceptsFileDrop, isFalse);
+      // Fresh session-local TabId allocated to avoid collisions across windows.
+      expect(rt.tabId, isNot(tool.tabId));
+    });
+
+    test('openToolTab opens, focuses single instance, and updates args', () {
+      final w = workspace(1);
+      final folderId = w.active;
+      final firstId = w.tabs.openToolTab(ToolType.hashVerifier)!;
+
+      expect(w.state.tabs, hasLength(2));
+      expect(w.active, firstId);
+      final tab1 = w.tabs.tabForKey(firstId) as ToolWorkspaceTab;
+      expect(tab1.toolType, ToolType.hashVerifier);
+      expect(tab1.id, startsWith('tool-hashVerifier-'));
+      expect(tab1.argsVersion, 0);
+
+      // Switch back to folder, then re-open same tool -> focuses existing tab.
+      w.tabs.activate(folderId);
+      expect(w.active, folderId);
+
+      final secondId = w.tabs.openToolTab(ToolType.hashVerifier);
+      expect(secondId, firstId);
+      expect(w.state.tabs, hasLength(2));
+      expect(w.active, firstId);
+
+      // Opening with initialArgs updates the existing tool tab and bumps argsVersion.
+      final updatedId = w.tabs.openToolTab(
+        ToolType.hashVerifier,
+        args: const {'path': 'a.bin', 'displayName': 'a.bin'},
+      );
+      expect(updatedId, firstId);
+      final updatedTab = w.tabs.tabForKey(firstId) as ToolWorkspaceTab;
+      expect(updatedTab.initialArgs?['path'], 'a.bin');
+      expect(updatedTab.argsVersion, 1);
+
+      // Different tool opens its own tab.
+      final analyzerId = w.tabs.openToolTab(ToolType.storageAnalyzer)!;
+      expect(analyzerId, isNot(firstId));
+      expect(w.state.tabs, hasLength(3));
+      expect(w.active, analyzerId);
+
+      // Closing by string id focuses previous/adjacent tab.
+      w.tabs.closeTabById(updatedTab.id);
+      expect(w.state.tabs, hasLength(2));
+      w.tabs.closeTabAt(1);
+      expect(w.state.tabs, hasLength(1));
+      expect(w.active, folderId);
+    });
+
+    test('closeByVolId and aggregatedTabsSelectionProvider skip tool tabs', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final config = BrowserTabsConfig.create(initialContainer: _container(3));
+      final sub = container.listen(browserTabsProvider(config), (_, _) {});
+      addTearDown(sub.close);
+      final selSub = container.listen(
+        aggregatedTabsSelectionProvider(config),
+        (_, _) {},
+      );
+      addTearDown(selSub.close);
+
+      final notifier = container.read(browserTabsProvider(config).notifier);
+      final toolId = notifier.openToolTab(ToolType.vaultSync)!;
+
+      expect(container.read(aggregatedTabsSelectionProvider(config)).hasSelection, isFalse);
+      notifier.closeByVolId(3);
+      expect(container.read(browserTabsProvider(config)).tabs.map((t) => t.tabId), [toolId]);
+    });
+
+    test('BrowserTabsConfig starts with initialTool and adoptTab handles tools', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final detachedConfig = BrowserTabsConfig.create(
+        initialTool: ToolType.storageAnalyzer,
+        initialToolArgs: const {'path': 'Photos', 'volId': 5},
+      );
+      final detachedSub = container.listen(
+        browserTabsProvider(detachedConfig),
+        (_, _) {},
+      );
+      addTearDown(detachedSub.close);
+
+      final state = container.read(browserTabsProvider(detachedConfig));
+      expect(state.tabs, hasLength(1));
+      final detachedTab = state.activeTab as ToolWorkspaceTab;
+      expect(detachedTab.toolType, ToolType.storageAnalyzer);
+      expect(detachedTab.initialArgs, {'path': 'Photos', 'volId': 5});
+
+      // Adopt into another workspace at slot 0.
+      final target = workspace(1);
+      target.tabs.openTab(_container(2));
+      final adoptedId = target.tabs.adoptTab(detachedTab, slot: 0)!;
+      expect(target.state.tabs.first.tabId, adoptedId);
+      final adopted = target.tabs.tabForKey(adoptedId) as ToolWorkspaceTab;
+      expect(adopted.toolType, ToolType.storageAnalyzer);
+      expect(adopted.initialArgs, {'path': 'Photos', 'volId': 5});
+    });
+  });
 }

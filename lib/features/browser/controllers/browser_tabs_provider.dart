@@ -8,6 +8,9 @@ import 'package:vaultexplorer/features/browser/controllers/file_browser_selectio
 import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
+import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
+
+export 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
 
 part 'browser_tabs_provider.g.dart';
 
@@ -23,145 +26,12 @@ const int kMaxBrowserTabs = 6;
 /// has the memory and the screen room for as many tabs as the user opens.
 int? get maxBrowserTabs => PlatformFeatures.isDesktop ? null : kMaxBrowserTabs;
 
-/// One of the two tab groups of a workspace. In the landscape dual-pane layout
-/// each group owns a pane; everywhere else all groups share one strip, with
-/// [primary] first. The panes follow the layout direction, so [primary] is the
-/// start side (left in left-to-right locales).
-enum TabPane {
-  primary,
-  secondary;
-
-  TabPane get other => this == TabPane.primary ? secondary : primary;
-}
-
-sealed class BrowserTabKind {
-  const BrowserTabKind();
-}
-
-/// A Vaults page (the Dashboard). A workspace may hold several of them: the
-/// vault list itself is shared, while each tab keeps its own search text and
-/// scroll position. A Vaults tab can be closed and reopened like any other.
-final class HomeTab extends BrowserTabKind {
-  const HomeTab();
-}
-
-/// A folder location in a mounted vault or storage container.
-@immutable
-final class FolderTab extends BrowserTabKind {
-  const FolderTab({
-    required this.container,
-    this.initialPath,
-    this.origin = BrowserTabOrigin.other,
-  });
-
-  final MountedContainer container;
-  final String? initialPath;
-  final BrowserTabOrigin origin;
-}
-
-/// A category shortcut view (Images, Videos, Audio, Documents) gathering files
-/// from every storage.
-@immutable
-final class CategoryTab extends BrowserTabKind {
-  const CategoryTab({
-    required this.category,
-    this.primaryLocalContainer,
-    this.includeVaults = true,
-    this.origin = BrowserTabOrigin.other,
-  });
-
-  final FileCategory category;
-  final MountedContainer? primaryLocalContainer;
-  final bool includeVaults;
-  final BrowserTabOrigin origin;
-}
-
-/// A single location in a browser workspace.
-@immutable
-class BrowserTabState {
-  final TabId tabId;
-  final BrowserTabKind kind;
-
-  /// The group this tab belongs to.
-  final TabPane pane;
-
-  const BrowserTabState.home({required this.tabId, this.pane = TabPane.primary})
-    : kind = const HomeTab();
-
-  BrowserTabState.folder({
-    required this.tabId,
-    required MountedContainer container,
-    String? initialPath,
-    BrowserTabOrigin origin = BrowserTabOrigin.other,
-    this.pane = TabPane.primary,
-  }) : kind = FolderTab(
-         container: container,
-         initialPath: initialPath,
-         origin: origin,
-       );
-
-  BrowserTabState.category({
-    required this.tabId,
-    required FileCategory category,
-    MountedContainer? primaryLocalContainer,
-    bool includeVaults = true,
-    BrowserTabOrigin origin = BrowserTabOrigin.other,
-    this.pane = TabPane.primary,
-  }) : kind = CategoryTab(
-         category: category,
-         primaryLocalContainer: primaryLocalContainer,
-         includeVaults: includeVaults,
-         origin: origin,
-       );
-
-  const BrowserTabState._({
-    required this.tabId,
-    required this.kind,
-    required this.pane,
-  });
-
-  /// The same tab (same id, same location) in [pane].
-  BrowserTabState inPane(TabPane pane) => this.pane == pane
-      ? this
-      : BrowserTabState._(tabId: tabId, kind: kind, pane: pane);
-
-  bool get isDashboard => kind is HomeTab;
-  bool get isCategory => kind is CategoryTab;
-  FileCategory? get category => switch (kind) {
-    CategoryTab(:final category) => category,
-    _ => null,
-  };
-  bool get includeVaults => switch (kind) {
-    CategoryTab(:final includeVaults) => includeVaults,
-    _ => true,
-  };
-  MountedContainer? get primaryLocalContainer => switch (kind) {
-    CategoryTab(:final primaryLocalContainer) => primaryLocalContainer,
-    _ => null,
-  };
-  MountedContainer? get container => switch (kind) {
-    HomeTab() => null,
-    FolderTab(:final container) => container,
-    CategoryTab(:final primaryLocalContainer) => primaryLocalContainer,
-  };
-  String? get initialPath => switch (kind) {
-    HomeTab() => null,
-    FolderTab(:final initialPath) => initialPath,
-    CategoryTab() => null,
-  };
-  int? get volId => switch (kind) {
-    HomeTab() => null,
-    FolderTab(:final container) => container.volId,
-    CategoryTab() => null,
-  };
-
-  /// Where this tab was opened from. Home tabs have no origin of their own.
-  BrowserTabOrigin get origin => switch (kind) {
-    HomeTab() => BrowserTabOrigin.other,
-    FolderTab(:final origin) => origin,
-    CategoryTab(:final origin) => origin,
-  };
-}
+typedef BrowserTabState = WorkspaceTab;
+typedef BrowserTabKind = WorkspaceTab;
+typedef HomeTab = HomeWorkspaceTab;
+typedef FolderTab = FolderWorkspaceTab;
+typedef CategoryTab = CategoryWorkspaceTab;
+typedef ToolTab = ToolWorkspaceTab;
 
 /// Identifies one workspace: each hosted browser route (or the decoy root)
 /// owns an auto-disposed [BrowserTabs] engine keyed by this value, which also
@@ -184,6 +54,11 @@ class BrowserTabsConfig {
   final MountedContainer? initialCategoryContainer;
   final bool initialCategoryIncludesVaults;
 
+  /// A utility tool to start on when detaching a [ToolWorkspaceTab] into its
+  /// own desktop window.
+  final ToolType? initialTool;
+  final Map<String, dynamic>? initialToolArgs;
+
   /// True when this workspace is the app's root surface (decoy mode): no route
   /// lies beneath it. Closing the last tab reopens the primary location instead
   /// of leaving, and back at the root of the visible tab leaves the app.
@@ -198,6 +73,8 @@ class BrowserTabsConfig {
     this.initialCategory,
     this.initialCategoryContainer,
     this.initialCategoryIncludesVaults = true,
+    this.initialTool,
+    this.initialToolArgs,
   });
 
   factory BrowserTabsConfig.create({
@@ -208,6 +85,8 @@ class BrowserTabsConfig {
     FileCategory? initialCategory,
     MountedContainer? initialCategoryContainer,
     bool initialCategoryIncludesVaults = true,
+    ToolType? initialTool,
+    Map<String, dynamic>? initialToolArgs,
   }) => BrowserTabsConfig._(
     sessionId: _nextSessionId++,
     initialContainer: initialContainer,
@@ -217,6 +96,8 @@ class BrowserTabsConfig {
     initialCategory: initialCategory,
     initialCategoryContainer: initialCategoryContainer,
     initialCategoryIncludesVaults: initialCategoryIncludesVaults,
+    initialTool: initialTool,
+    initialToolArgs: initialToolArgs,
   );
 
   @override
@@ -340,15 +221,17 @@ class BrowserTabs extends _$BrowserTabs {
       tabs.add(dashboard);
     }
     final initialCategory = config.initialCategory;
+    final initialTool = config.initialTool;
     if (config.initialContainer == null &&
         initialCategory == null &&
+        initialTool == null &&
         dashboard == null) {
       throw ArgumentError(
-        'A browser tab engine needs an initial location or Dashboard tab.',
+        'A browser tab engine needs an initial location, tool, or Dashboard tab.',
       );
     }
     final initialContainer = config.initialContainer;
-    final BrowserTabState? firstFileTab = initialContainer != null
+    final BrowserTabState? firstTab = initialContainer != null
         ? BrowserTabState.folder(
             tabId: TabId.allocate(),
             container: initialContainer,
@@ -361,12 +244,18 @@ class BrowserTabs extends _$BrowserTabs {
             primaryLocalContainer: config.initialCategoryContainer,
             includeVaults: config.initialCategoryIncludesVaults,
           )
+        : initialTool != null
+        ? BrowserTabState.tool(
+            tabId: TabId.allocate(),
+            toolType: initialTool,
+            initialArgs: config.initialToolArgs,
+          )
         : null;
-    if (firstFileTab != null) {
-      tabs.add(firstFileTab);
+    if (firstTab != null) {
+      tabs.add(firstTab);
       return BrowserTabsState(
         tabs: List.unmodifiable(tabs),
-        activeTabId: firstFileTab.tabId,
+        activeTabId: firstTab.tabId,
         previousTabId: dashboard?.tabId,
       );
     }
@@ -606,22 +495,11 @@ class BrowserTabs extends _$BrowserTabs {
     return focused;
   }
 
-  TabId? openTab(
-    MountedContainer container, {
-    String? initialPath,
-    bool activate = true,
-    BrowserTabOrigin origin = BrowserTabOrigin.other,
-    TabPane? pane,
+  void _insertTab(
+    WorkspaceTab tab, {
+    required TabPane target,
+    required bool activate,
   }) {
-    if (state.atLimit) return null;
-    final target = pane ?? _paneForNewTab();
-    final tab = BrowserTabState.folder(
-      tabId: TabId.allocate(),
-      container: container,
-      initialPath: initialPath,
-      origin: origin,
-      pane: target,
-    );
     final tabs = [...state.tabs];
     tabs.insert(
       tabs.isEmpty
@@ -642,6 +520,25 @@ class BrowserTabs extends _$BrowserTabs {
         unfocusedPaneTabId: leftBehind,
       ),
     );
+  }
+
+  TabId? openTab(
+    MountedContainer container, {
+    String? initialPath,
+    bool activate = true,
+    BrowserTabOrigin origin = BrowserTabOrigin.other,
+    TabPane? pane,
+  }) {
+    if (state.atLimit) return null;
+    final target = pane ?? _paneForNewTab();
+    final tab = BrowserTabState.folder(
+      tabId: TabId.allocate(),
+      container: container,
+      initialPath: initialPath,
+      origin: origin,
+      pane: target,
+    );
+    _insertTab(tab, target: target, activate: activate);
     return tab.tabId;
   }
 
@@ -654,11 +551,8 @@ class BrowserTabs extends _$BrowserTabs {
     TabPane? pane,
   }) {
     final existing = state.tabs
-        .where(
-          (tab) =>
-              tab.kind is CategoryTab &&
-              (tab.kind as CategoryTab).category == category,
-        )
+        .whereType<CategoryWorkspaceTab>()
+        .where((tab) => tab.category == category)
         .firstOrNull;
     if (existing != null) {
       if (activate) this.activate(existing.tabId);
@@ -674,25 +568,57 @@ class BrowserTabs extends _$BrowserTabs {
       origin: origin,
       pane: target,
     );
-    final tabs = [...state.tabs];
-    tabs.insert(
-      tabs.isEmpty
-          ? 0
-          : _insertionIndex(tabs, target, state.activeTabIdOfPane(target)),
-      tab,
+    _insertTab(tab, target: target, activate: activate);
+    return tab.tabId;
+  }
+
+  /// Opens or focuses the single workspace instance of [toolType].
+  ///
+  /// When [args] is provided and a tab for [toolType] already exists, its
+  /// arguments are updated so the mounted tool view can apply the new target.
+  TabId? openToolTab(
+    ToolType toolType, {
+    Map<String, dynamic>? args,
+    bool activate = true,
+    TabPane? pane,
+  }) {
+    final existingIndex = state.tabs.indexWhere(
+      (tab) => tab is ToolWorkspaceTab && tab.toolType == toolType,
     );
-    final current = state.activeTab;
-    final leftBehind = activate && current != null && current.pane != target
-        ? current.tabId
-        : null;
-    _commit(
-      state.copyWith(
-        tabs: List.unmodifiable(tabs),
-        previousTabId: activate ? state.activeTabId : state.previousTabId,
-        activeTabId: activate ? tab.tabId : state.activeTabId,
-        unfocusedPaneTabId: leftBehind,
-      ),
+    if (existingIndex >= 0) {
+      final existing = state.tabs[existingIndex] as ToolWorkspaceTab;
+      if (args != null) {
+        final tabs = [...state.tabs];
+        tabs[existingIndex] = existing.withArgs(args);
+        final current = state.activeTab;
+        final leftBehind =
+            activate && current != null && current.pane != existing.pane
+            ? current.tabId
+            : null;
+        _commit(
+          state.copyWith(
+            tabs: List.unmodifiable(tabs),
+            previousTabId: activate && state.activeTabId != existing.tabId
+                ? state.activeTabId
+                : state.previousTabId,
+            activeTabId: activate ? existing.tabId : state.activeTabId,
+            unfocusedPaneTabId: leftBehind,
+          ),
+        );
+      } else if (activate) {
+        this.activate(existing.tabId);
+      }
+      return existing.tabId;
+    }
+    if (state.atLimit) return null;
+    final target = pane ?? _paneForNewTab();
+    final tab = BrowserTabState.tool(
+      tabId: TabId.allocate(),
+      toolType: toolType,
+      initialArgs: args,
+      pane: target,
     );
+    _insertTab(tab, target: target, activate: activate);
     return tab.tabId;
   }
 
@@ -729,26 +655,7 @@ class BrowserTabs extends _$BrowserTabs {
     if (state.atLimit) return null;
     final target = pane ?? _paneForNewTab();
     final tab = BrowserTabState.home(tabId: TabId.allocate(), pane: target);
-    final tabs = [...state.tabs];
-    tabs.insert(
-      tabs.isEmpty
-          ? 0
-          : _insertionIndex(tabs, target, state.activeTabIdOfPane(target)),
-      tab,
-    );
-    final current = state.activeTab;
-    // The pane being left keeps showing the tab that was active in it.
-    final leftBehind = current != null && current.pane != target
-        ? current.tabId
-        : null;
-    _commit(
-      state.copyWith(
-        tabs: List.unmodifiable(tabs),
-        previousTabId: state.activeTabId,
-        activeTabId: tab.tabId,
-        unfocusedPaneTabId: leftBehind,
-      ),
-    );
+    _insertTab(tab, target: target, activate: true);
     return tab.tabId;
   }
 
@@ -759,8 +666,8 @@ class BrowserTabs extends _$BrowserTabs {
   /// comes from only the place carries over ([initialPath] is where in its
   /// container a folder tab was).
   ///
-  /// Null at the tab limit. A category that is already open here is shown
-  /// instead of opening it twice, and is where it was.
+  /// Null at the tab limit. A category or tool that is already open here is
+  /// shown instead of opening it twice, and is where it was.
   TabId? adoptTab(
     BrowserTabState from, {
     String? initialPath,
@@ -769,13 +676,12 @@ class BrowserTabs extends _$BrowserTabs {
   }) {
     final target = pane ?? _paneForNewTab();
     final before = state.tabs.length;
-    final TabId? id = switch (from.kind) {
-      FolderTab(:final container) => openTab(
-        container,
-        initialPath: initialPath,
-        pane: target,
-      ),
-      CategoryTab(
+    final TabId? id = switch (from) {
+      FolderWorkspaceTab(:final container) =>
+        container != null
+            ? openTab(container, initialPath: initialPath, pane: target)
+            : _adoptRawFolderTab(from, initialPath: initialPath, target: target),
+      CategoryWorkspaceTab(
         :final category,
         :final primaryLocalContainer,
         :final includeVaults,
@@ -786,7 +692,12 @@ class BrowserTabs extends _$BrowserTabs {
           includeVaults: includeVaults,
           pane: target,
         ),
-      HomeTab() => openNewDashboardTab(pane: target),
+      HomeWorkspaceTab() => openNewDashboardTab(pane: target),
+      ToolWorkspaceTab(:final toolType, :final initialArgs) => openToolTab(
+        toolType,
+        args: initialArgs,
+        pane: target,
+      ),
     };
     if (id == null || state.tabs.length == before) return id;
     final group = state.tabsInPane(target);
@@ -795,6 +706,25 @@ class BrowserTabs extends _$BrowserTabs {
       reorderTabsInPane(target, index, slot.clamp(0, group.length - 1));
     }
     return id;
+  }
+
+  TabId? _adoptRawFolderTab(
+    FolderWorkspaceTab from, {
+    String? initialPath,
+    required TabPane target,
+  }) {
+    if (state.atLimit) return null;
+    final tab = FolderWorkspaceTab(
+      tabId: TabId.allocate(),
+      title: from.title,
+      path: initialPath ?? from.path,
+      vaultId: from.vaultId,
+      initialPath: initialPath ?? from.initialPath,
+      origin: from.origin,
+      pane: target,
+    );
+    _insertTab(tab, target: target, activate: true);
+    return tab.tabId;
   }
 
   /// The Vaults tab closest to the active tab, preferring the active tab's own
@@ -983,6 +913,16 @@ class BrowserTabs extends _$BrowserTabs {
     final index = state.tabs.indexWhere((tab) => tab.tabId == tabId);
     if (index < 0) return;
     _removeAt(index);
+  }
+
+  void closeTabAt(int index) {
+    if (index < 0 || index >= state.tabs.length) return;
+    _removeAt(index);
+  }
+
+  void closeTabById(String id) {
+    final index = state.tabs.indexWhere((tab) => tab.id == id);
+    closeTabAt(index);
   }
 
   /// Closes every other tab of [tabId]'s pane; the other pane is untouched.
@@ -1235,7 +1175,7 @@ final aggregatedTabsSelectionProvider =
       var bytes = 0;
       var pending = false;
       for (final tab in tabs) {
-        if (tab.isDashboard) continue;
+        if (tab.isDashboard || tab.isTool) continue;
         final selection = ref.watch(fileBrowserSelectionProvider(tab.tabId));
         final items = selection.items;
         count += items.length;

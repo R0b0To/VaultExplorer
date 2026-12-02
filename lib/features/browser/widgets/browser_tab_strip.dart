@@ -77,6 +77,7 @@ enum _TabMenuAction {
   closeToRight,
   duplicate,
   moveToOtherPane,
+  openInNewWindow,
 }
 
 /// Height of the strip; matches the text editor's tab strip.
@@ -260,7 +261,7 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
     BrowserTabState tab,
     BrowserTabs actions,
   ) {
-    if (tab.isDashboard || _fileDropHoverTabId == tab.tabId) return;
+    if (!tab.acceptsFileDrop || _fileDropHoverTabId == tab.tabId) return;
     _fileDropHoverTimer?.cancel();
     _fileDropHoverTabId = tab.tabId;
     _fileDropHoverTimer = Timer(const Duration(milliseconds: 450), () {
@@ -505,7 +506,7 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
   /// Where in its container a folder tab is (null for the root, and for tabs
   /// that are not folders).
   String? _pathOf(BrowserTabState tab) {
-    if (tab.isDashboard || tab.isCategory) return null;
+    if (!tab.isFolder) return null;
     final current = browserTabDuplicatePath(
       ref.read(fileBrowserNavigationProvider(tab.tabId)),
     );
@@ -928,7 +929,9 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
           children: [
             Icon(icon, size: 20),
             const SizedBox(width: 12),
-            Text(label),
+            Flexible(
+              child: Text(label, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
       );
@@ -982,8 +985,16 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
           _TabMenuAction.duplicate,
           Icons.copy_all_rounded,
           l10n.browserTabDuplicate,
-          enabled: !state.atLimit,
+          enabled: !tab.isTool && !state.atLimit,
         ),
+        if (PlatformFeatures.isDesktop &&
+            FileManagerEnvironment.instance.canOpenTabWindow &&
+            state.tabs.length > 1)
+          item(
+            _TabMenuAction.openInNewWindow,
+            Icons.open_in_new_rounded,
+            l10n.browserTabOpenInNewWindow,
+          ),
       ],
     );
     if (!mounted ||
@@ -1008,6 +1019,8 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
         widget.onDuplicate(tab);
       case _TabMenuAction.moveToOtherPane:
         actions.moveToPane(tab.tabId, tab.pane.other);
+      case _TabMenuAction.openInNewWindow:
+        _tearOffTab(tab.tabId);
     }
   }
 
@@ -1258,9 +1271,8 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
                                         child: BrowserItemDropTarget(
                                           onWillAcceptWithDetails: (details) {
                                             final destination = tab.container;
-                                            if (destination == null ||
-                                                tab.isDashboard ||
-                                                tab.isCategory) {
+                                            if (!tab.acceptsFileDrop ||
+                                                destination == null) {
                                               return false;
                                             }
                                             final navigation = ref.read(
@@ -1286,11 +1298,13 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
                                             );
                                             return true;
                                           },
-                                          onMove: (_) =>
-                                              _scheduleFileDropTabActivation(
-                                                tab,
-                                                actions,
-                                              ),
+                                          onMove: (_) {
+                                            if (!tab.acceptsFileDrop) return;
+                                            _scheduleFileDropTabActivation(
+                                              tab,
+                                              actions,
+                                            );
+                                          },
                                           onLeave: (_) =>
                                               _cancelFileDropTabActivation(
                                                 tab.tabId,
@@ -1300,9 +1314,8 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
                                               tab.tabId,
                                             );
                                             final destination = tab.container;
-                                            if (destination == null ||
-                                                tab.isDashboard ||
-                                                tab.isCategory) {
+                                            if (!tab.acceptsFileDrop ||
+                                                destination == null) {
                                               return;
                                             }
                                             actions.activate(tab.tabId);
@@ -1327,7 +1340,9 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
                                             );
                                           },
                                           builder: (context, candidates, rejected) => DecoratedBox(
-                                            decoration: candidates.isEmpty
+                                            decoration:
+                                                candidates.isEmpty ||
+                                                    !tab.acceptsFileDrop
                                                 ? const BoxDecoration()
                                                 : BoxDecoration(
                                                     border: Border.all(
@@ -1607,30 +1622,45 @@ class _TabItemState extends ConsumerState<_TabItem> {
         : BorderRadius.circular(8);
 
     // Folder name once the tab has navigated into a directory, otherwise the
-    // vault / storage name. Watching only this derived string keeps the tab
-    // from rebuilding on every directory-listing or selection change.
-    final folderLabel = tab.isDashboard
-        ? null
-        : tab.isCategory
-        ? tab.category!.label(context.l10n)
-        : ref.watch(
-            fileBrowserNavigationProvider(tab.tabId).select(
-              (s) => s.pathStack.length <= 1 ? null : s.pathStack.last.label,
-            ),
-          );
-    final name = tab.isCategory
-        ? tab.category!.label(context.l10n)
-        : tab.container?.displayName ?? context.l10n.homeTitle;
-    final label = folderLabel ?? name;
+    // vault / storage name, tool title, category label, or Home title.
+    final (String label, String tooltipMessage, IconData? leadingIcon) =
+        switch (tab) {
+          HomeWorkspaceTab() => (
+            context.l10n.homeTitle,
+            context.l10n.homeTitle,
+            null,
+          ),
+          CategoryWorkspaceTab(:final category) => (
+            category.label(context.l10n),
+            category.label(context.l10n),
+            category.icon,
+          ),
+          ToolWorkspaceTab(:final toolType, :final icon) => (
+            toolType.localizedTitle(context.l10n),
+            toolType.localizedTitle(context.l10n),
+            icon,
+          ),
+          FolderWorkspaceTab(:final container, :final title) => () {
+            final folderLabel = ref.watch(
+              fileBrowserNavigationProvider(tab.tabId).select(
+                (s) => s.pathStack.length <= 1 ? null : s.pathStack.last.label,
+              ),
+            );
+            final name = container?.displayName ?? title;
+            return (
+              folderLabel ?? name,
+              folderLabel == null ? name : '$name / $folderLabel',
+              null,
+            );
+          }(),
+        };
     // Background tabs are dimmed so the selected one stands out clearly.
     final fg = active
         ? cs.onSurface
         : cs.onSurfaceVariant.withValues(alpha: 0.7);
 
     return Tooltip(
-      message: tab.isCategory
-          ? tab.category!.label(context.l10n)
-          : (folderLabel == null ? name : '$name / $folderLabel'),
+      message: tooltipMessage,
       // Long-press belongs to the drag start listener above this tab (phones
       // and tablets pick a tab up that way). Letting Tooltip use its default
       // long-press trigger consumes the gesture and shows the label instead of
@@ -1675,9 +1705,9 @@ class _TabItemState extends ConsumerState<_TabItem> {
                     alignment: Alignment.center,
                     child: Row(
                       children: [
-                        if (tab.isCategory) ...[
+                        if (leadingIcon != null) ...[
                           Icon(
-                            tab.category!.icon,
+                            leadingIcon,
                             size: 15,
                             color: active ? cs.primary : fg,
                           ),

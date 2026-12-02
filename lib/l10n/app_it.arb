@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "I segreti restano nell'archivio credenziali del sistema",
   "privacyPointKeystoreBodyDesktop": "Le password e le chiavi memorizzate vengono salvate con la protezione delle credenziali del sistema operativo (Windows DPAPI o il portachiavi Linux), non nei file di VaultExplorer.",
   "sessionOnlyVaultsTitle": "Non salvare l'elenco dei vault",
-  "sessionOnlyVaultsSubtitle": "Mantiene i vault aggiunti o aperti solo finché non chiudi l'app; nulla che li identifichi viene scritto su disco"
+  "sessionOnlyVaultsSubtitle": "Mantiene i vault aggiunti o aperti solo finché non chiudi l'app; nulla che li identifichi viene scritto su disco",
+  "aboutPrivacySecuritySubtitleDesktop": "Nessuna telemetria, la decifratura avviene in memoria",
+  "aboutPrivacySheetSubtitleDesktop": "Nessuna telemetria, decifratura in memoria e cosa può comunque conservare il sistema",
+  "actionVerifyHash": "Verifica hash",
+  "actionAnalyzeDirectory": "Analizza cartella",
+  "blockScreenshotsSubtitleDesktop": "Impedisce screenshot e registrazioni dello schermo"
 }

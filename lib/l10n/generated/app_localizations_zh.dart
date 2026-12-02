@@ -777,6 +777,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get blockScreenshotsSubtitle => '阻止截屏并在最近任务中隐藏预览';
 
   @override
+  String get blockScreenshotsSubtitleDesktop => '阻止截屏和屏幕录制';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle => '在后台保持保险库运行';
 
   @override
@@ -3444,12 +3447,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPrivacySecurityTitle => '隐私与安全';
 
   @override
-  String get aboutPrivacySecuritySubtitleDesktop =>
-      'No telemetry, decryption happens in memory';
+  String get aboutPrivacySecuritySubtitleDesktop => '无遥测，解密在内存中进行';
 
   @override
-  String get aboutPrivacySheetSubtitleDesktop =>
-      'No telemetry, in-memory decryption, and what the system can still keep';
+  String get aboutPrivacySheetSubtitleDesktop => '无遥测、内存解密以及系统仍可能保留的内容';
 
   @override
   String get aboutPrivacySecuritySubtitle => '无网络访问，解密在内存中进行';
@@ -12580,4 +12581,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quickCaptureStashSavedToast => '已保存到应用存储空间';
+
+  @override
+  String get actionVerifyHash => '验证哈希';
+
+  @override
+  String get actionAnalyzeDirectory => '分析文件夹';
 }

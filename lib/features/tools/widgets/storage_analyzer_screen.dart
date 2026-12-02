@@ -62,12 +62,16 @@ class StorageAnalyzerScreen extends ConsumerStatefulWidget {
   /// opened somewhere with no browser to go to) the "show in file browser"
   /// action is hidden.
   final ValueChanged<MountedContainer>? onOpenInBrowser;
+  final Map<String, dynamic>? initialArgs;
+  final int argsVersion;
 
   const StorageAnalyzerScreen({
     super.key,
     required this.mountedContainers,
     this.localStorageContainer,
     this.onOpenInBrowser,
+    this.initialArgs,
+    this.argsVersion = 0,
   });
 
   @override
@@ -89,10 +93,64 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
       if (!mounted) return;
       final notifier = ref.read(storageAnalyzerProvider.notifier);
       notifier.watchContentChanges();
-      notifier.onTargetsChanged(_availableTargets());
+      if (!_applyInitialArgs()) {
+        notifier.onTargetsChanged(_availableTargets());
+      }
     });
     widget.mountedContainers.addListener(_onMountedChanged);
     widget.localStorageContainer?.addListener(_onMountedChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant StorageAnalyzerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.argsVersion != oldWidget.argsVersion ||
+        widget.initialArgs != oldWidget.initialArgs) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyInitialArgs();
+      });
+    }
+  }
+
+  String _normalizePath(String raw) {
+    var s = raw.trim().replaceAll('\\', '/');
+    while (s.startsWith('/')) {
+      s = s.substring(1);
+    }
+    while (s.endsWith('/')) {
+      s = s.substring(0, s.length - 1);
+    }
+    return s;
+  }
+
+  bool _applyInitialArgs() {
+    final args = widget.initialArgs;
+    if (args == null) return false;
+    final volId = (args['volId'] as num?)?.toInt();
+    final uri = args['uri'] as String?;
+    final rawPath = args['path'] as String? ?? '';
+    final targetPath = _normalizePath(rawPath);
+    final targets = _availableTargets();
+    if (targets.isEmpty) return false;
+
+    final target = targets.where((c) {
+      if (volId != null && c.volId == volId) return true;
+      if (uri != null && uri.isNotEmpty && c.uri == uri) return true;
+      return false;
+    }).firstOrNull;
+    if (target == null) return false;
+
+    final st = ref.read(storageAnalyzerProvider);
+    final notifier = ref.read(storageAnalyzerProvider.notifier);
+    if (st.selected?.volId == target.volId &&
+        st.selected?.uri == target.uri &&
+        st.tree != null &&
+        !st.loading) {
+      notifier.openFolder(targetPath);
+    } else {
+      unawaited(notifier.selectTarget(target, initialPath: targetPath));
+    }
+    return true;
   }
 
   @override
@@ -341,9 +399,12 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
     if (open == null || container == null) return;
     final requests = ref.read(bookmarkNavigationRequestsProvider.notifier);
     final navigator = Navigator.of(context);
+    final toolTab = ToolTabScope.maybeOf(context);
     final dir = node.isDir ? node.path : node.parentPath;
     final bookmark = VaultBookmark(dir, isDir: true);
-    navigator.pop();
+    if (toolTab == null) {
+      navigator.pop();
+    }
     open(container);
     requests.request(container.volId, bookmark);
   }

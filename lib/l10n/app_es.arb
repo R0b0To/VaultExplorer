@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "Los secretos permanecen en el almacén de credenciales del sistema",
   "privacyPointKeystoreBodyDesktop": "Las contraseñas y claves recordadas se guardan con la protección de credenciales de su sistema operativo (Windows DPAPI o el depósito de claves de Linux), no en los archivos propios de VaultExplorer.",
   "sessionOnlyVaultsTitle": "No guardar la lista de bóvedas",
-  "sessionOnlyVaultsSubtitle": "Mantiene las bóvedas que añada o abra solo hasta que cierre la app; no se escribe en disco nada que las identifique"
+  "sessionOnlyVaultsSubtitle": "Mantiene las bóvedas que añada o abra solo hasta que cierre la app; no se escribe en disco nada que las identifique",
+  "aboutPrivacySecuritySubtitleDesktop": "Sin telemetría, el descifrado ocurre en memoria",
+  "aboutPrivacySheetSubtitleDesktop": "Sin telemetría, descifrado en memoria y lo que el sistema aún puede conservar",
+  "actionVerifyHash": "Verificar hash",
+  "actionAnalyzeDirectory": "Analizar carpeta",
+  "blockScreenshotsSubtitleDesktop": "Evitar capturas y grabaciones de pantalla"
 }

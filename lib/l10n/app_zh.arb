@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "密钥和凭据保留在系统凭据存储中",
   "privacyPointKeystoreBodyDesktop": "记住的密码和密钥通过操作系统的凭据保护机制（Windows DPAPI 或 Linux 密钥环）存储，而不是保存在 VaultExplorer 自己的文件中。",
   "sessionOnlyVaultsTitle": "不保存保险库列表",
-  "sessionOnlyVaultsSubtitle": "仅在关闭应用前保留您添加或打开的保险库；不会将任何可识别它们的信息写入磁盘"
+  "sessionOnlyVaultsSubtitle": "仅在关闭应用前保留您添加或打开的保险库；不会将任何可识别它们的信息写入磁盘",
+  "aboutPrivacySecuritySubtitleDesktop": "无遥测，解密在内存中进行",
+  "aboutPrivacySheetSubtitleDesktop": "无遥测、内存解密以及系统仍可能保留的内容",
+  "actionVerifyHash": "验证哈希",
+  "actionAnalyzeDirectory": "分析文件夹",
+  "blockScreenshotsSubtitleDesktop": "阻止截屏和屏幕录制"
 }

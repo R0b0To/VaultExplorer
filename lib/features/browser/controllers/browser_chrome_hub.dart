@@ -132,7 +132,7 @@ class BrowserChromeHub {
     if (_activeTabId == activeTabId) return;
     _activeTabId = activeTabId;
 
-    if (activeTabId == null) {
+    if (activeTabId == null || next.activeTab?.isTool == true) {
       _appBar.value = null;
     } else if (next.activeTab?.isDashboard == true) {
       _appBar.value = _homeAppBar;
@@ -142,8 +142,9 @@ class BrowserChromeHub {
       final nextAppBar = _appBars[activeTabId];
       if (nextAppBar != null) _appBar.value = nextAppBar;
     }
-    _selectionAppBar.value = _selectionAppBarFor(activeTabId);
-    if (activeTabId == null) {
+    _selectionAppBar.value =
+        next.activeTab?.isTool == true ? null : _selectionAppBarFor(activeTabId);
+    if (activeTabId == null || next.activeTab?.isTool == true) {
       _floatingAction.value = null;
     } else if (_floatingActions.containsKey(activeTabId)) {
       // An unvisited tab has not published a FAB yet. Keep the current one
@@ -151,7 +152,9 @@ class BrowserChromeHub {
       // back in.
       _floatingAction.value = _floatingActions[activeTabId];
     }
-    _bottomBar.value = activeTabId == null ? null : _bottomBars[activeTabId];
+    _bottomBar.value = (activeTabId == null || next.activeTab?.isTool == true)
+        ? null
+        : _bottomBars[activeTabId];
   }
 
   BrowserAppBarFactory? _selectionAppBarFor(TabId? activeTabId) {

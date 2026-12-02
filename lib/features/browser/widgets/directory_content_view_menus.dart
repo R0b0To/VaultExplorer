@@ -114,7 +114,49 @@ extension _DirectoryMenus on _DirectoryContentViewState {
         onPressed: _refreshListing,
         child: Text(l10n.refreshListButton),
       ),
+      if (!inArchive) ...[
+        const PopupMenuDivider(),
+        MenuItemButton(
+          leadingIcon: Icon(Icons.pie_chart_rounded, color: cs.onSurfaceVariant),
+          onPressed: () => _openToolContextAction(
+            ToolType.storageAnalyzer,
+            {
+              'path': _currentDirPath,
+              'volId': widget.container.volId,
+              'uri': widget.container.uri,
+              'isLocal': widget.container.isLocalStorage,
+            },
+          ),
+          child: Text(l10n.actionAnalyzeDirectory),
+        ),
+      ],
     ];
+  }
+
+  void _openToolContextAction(ToolType toolType, Map<String, dynamic> args) {
+    final tabsEnabled =
+        ref.read(appSettingsControllerProvider).settings.useBrowserTabs;
+    if (PlatformFeatures.isDesktop && tabsEnabled) {
+      ref
+          .read(browserTabsProvider(widget.workspaceConfig).notifier)
+          .openToolTab(toolType, args: args);
+      return;
+    }
+    final mountedListenable = ValueNotifier<List<MountedContainer>>(
+      FileManagerEnvironment.instance.mountedContainers(),
+    );
+    final localListenable = ValueNotifier<MountedContainer?>(
+      FileManagerEnvironment.instance.primaryLocalContainer(),
+    );
+    unawaited(
+      pushToolRoute(
+        context,
+        toolType: toolType,
+        mountedContainers: mountedListenable,
+        localStorageContainer: localListenable,
+        initialArgs: args,
+      ),
+    );
   }
 
   /// Covers the body of the directory view: hands tiles the drag lock and the
@@ -455,6 +497,33 @@ extension _DirectoryMenus on _DirectoryContentViewState {
           ? () async {
               _selectOnly(entry);
               await _decryptSelected();
+            }
+          : null,
+      onVerifyHash: _archiveContext == null && !entry.isDir
+          ? () {
+              final relPath = _fullPathOf(entry);
+              final uri = widget.container.isLocalStorage
+                  ? Uri.file(p.join(widget.container.uri, relPath)).toString()
+                  : widget.container.uri;
+              _openToolContextAction(ToolType.hashVerifier, {
+                'path': relPath,
+                'volId': widget.container.volId,
+                'uri': uri,
+                'displayName': entry.name,
+                'isLocal': widget.container.isLocalStorage,
+              });
+            }
+          : null,
+      onAnalyzeDirectory: _archiveContext == null && entry.isDir
+          ? () {
+              final relPath = _fullPathOf(entry);
+              _openToolContextAction(ToolType.storageAnalyzer, {
+                'path': relPath,
+                'volId': widget.container.volId,
+                'uri': widget.container.uri,
+                'displayName': entry.name,
+                'isLocal': widget.container.isLocalStorage,
+              });
             }
           : null,
       // The user's choice of which actions to show, and in what order.

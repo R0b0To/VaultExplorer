@@ -60,8 +60,29 @@ import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/data/services/private_record_file.dart';
 
+class SettingsModalController {
+  bool Function()? _onMaybePopDetail;
+
+  /// Pops the active sub-screen inside [AppSettingsScreen]'s detail pane if
+  /// one is stacked above its hub root. Returns `true` when a route was popped.
+  bool maybePopDetail() => _onMaybePopDetail?.call() ?? false;
+}
+
 class AppSettingsScreen extends ConsumerStatefulWidget {
-  const AppSettingsScreen({super.key});
+  /// When true, omits the outer AppBar so the screen embeds cleanly inside
+  /// [showDesktopSettingsModal] while preserving the wide sidebar + detail
+  /// navigator layout.
+  final bool embeddedInModal;
+
+  /// Optional controller allowing a hosting modal dialog to pop stacked detail
+  /// sub-screens before dismissing the modal itself.
+  final SettingsModalController? modalController;
+
+  const AppSettingsScreen({
+    super.key,
+    this.embeddedInModal = false,
+    this.modalController,
+  });
 
   @override
   ConsumerState<AppSettingsScreen> createState() => _AppSettingsScreenState();
@@ -116,10 +137,12 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _attachModalController();
   }
 
   @override
   void dispose() {
+    widget.modalController?._onMaybePopDetail = null;
     WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     _searchFocus.dispose();
@@ -430,9 +453,38 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
     return CaptionTitleHostedScope(child: _buildDetailNavigator());
   }
 
+  GlobalKey<NavigatorState> _detailNavKey = GlobalKey<NavigatorState>();
+  _SettingsSection _lastNavSection = _SettingsSection.security;
+  int _lastNavNonce = 0;
+
+  @override
+  void didUpdateWidget(covariant AppSettingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.modalController != widget.modalController) {
+      oldWidget.modalController?._onMaybePopDetail = null;
+      _attachModalController();
+    }
+  }
+
+  void _attachModalController() {
+    widget.modalController?._onMaybePopDetail = () {
+      final nav = _detailNavKey.currentState;
+      if (nav != null && nav.canPop()) {
+        nav.maybePop();
+        return true;
+      }
+      return false;
+    };
+  }
+
   Widget _buildDetailNavigator() {
+    if (_lastNavSection != _selectedSection || _lastNavNonce != _detailNonce) {
+      _lastNavSection = _selectedSection;
+      _lastNavNonce = _detailNonce;
+      _detailNavKey = GlobalKey<NavigatorState>();
+    }
     return Navigator(
-      key: ValueKey((_selectedSection, _detailNonce)),
+      key: _detailNavKey,
       onGenerateInitialRoutes: (navigator, initialRoute) {
         // A search result opened on this layout leaves its destination and
         // row here; take them once so later rebuilds don't replay them.
@@ -499,8 +551,10 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
     // title bar and has no app bar; a page pushed over another one keeps a back
     // arrow there, a window of its own is closed with the window.
     final titleInCaption = pageTitleBelongsInCaption(context);
+    final hideAppBar = titleInCaption || widget.embeddedInModal;
+    final useWide = widget.embeddedInModal || context.screen.useWideLayout;
     final scaffold = Scaffold(
-      appBar: titleInCaption ? null : AppBar(
+      appBar: hideAppBar ? null : AppBar(
         automaticallyImplyLeading: false,
         leading: docked || titleBarMenu
             ? null
@@ -531,13 +585,13 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
       body: state.loading
           ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
           : SafeArea(
-              child: context.screen.useWideLayout
+              child: useWide
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Container(
                           width: (context.screen.width * 0.24).clamp(
-                            220.0,
+                            210.0,
                             248.0,
                           ),
                           color: cs.surfaceContainerLow,
@@ -555,7 +609,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                   : _buildNarrowHubList(cs, textTheme),
             ),
     );
-    if (!titleInCaption) return scaffold;
+    if (!titleInCaption || widget.embeddedInModal) return scaffold;
     return Column(
       children: [
         DesktopPageTitleBar(
@@ -1801,7 +1855,9 @@ class _SecuritySettingsScreenState
                   ),
                 ),
                 subtitle: Text(
-                  context.l10n.blockScreenshotsSubtitle,
+                  PlatformFeatures.isDesktop
+                      ? context.l10n.blockScreenshotsSubtitleDesktop
+                      : context.l10n.blockScreenshotsSubtitle,
                   style: textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),

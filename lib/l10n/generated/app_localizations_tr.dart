@@ -804,6 +804,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ekran görüntülerini engelle ve son uygulamalar önizlemesini gizle';
 
   @override
+  String get blockScreenshotsSubtitleDesktop =>
+      'Ekran görüntülerini ve ekran kayıtlarını engelle';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Kasaları arka planda açık tut';
 
@@ -3666,11 +3670,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aboutPrivacySecuritySubtitleDesktop =>
-      'No telemetry, decryption happens in memory';
+      'Telemetri yok, şifre çözme bellekte gerçekleşir';
 
   @override
   String get aboutPrivacySheetSubtitleDesktop =>
-      'No telemetry, in-memory decryption, and what the system can still keep';
+      'Telemetri yok, bellekte şifre çözme ve sistemin yine de saklayabilecekleri';
 
   @override
   String get aboutPrivacySecuritySubtitle =>
@@ -13429,4 +13433,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quickCaptureStashSavedToast => 'Uygulama depolamasına kaydedildi';
+
+  @override
+  String get actionVerifyHash => 'Özeti Doğrula';
+
+  @override
+  String get actionAnalyzeDirectory => 'Klasörü Çözümle';
 }

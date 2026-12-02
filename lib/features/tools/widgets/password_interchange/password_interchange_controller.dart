@@ -353,6 +353,6 @@ class PasswordInterchange extends Notifier<PasswordInterchangeState> {
   void reset() => state = PasswordInterchangeState(mode: state.mode);
 }
 
-final passwordInterchangeProvider = NotifierProvider<PasswordInterchange, PasswordInterchangeState>(
+final passwordInterchangeProvider = NotifierProvider.autoDispose<PasswordInterchange, PasswordInterchangeState>(
   PasswordInterchange.new,
 );

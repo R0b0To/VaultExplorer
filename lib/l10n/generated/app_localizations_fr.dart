@@ -809,6 +809,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Empêcher les captures d\'écran et masquer l\'aperçu dans les applications récentes';
 
   @override
+  String get blockScreenshotsSubtitleDesktop =>
+      'Empêcher les captures et enregistrements d\'écran';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Garder les coffres actifs en arrière-plan';
 
@@ -3726,11 +3730,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutPrivacySecuritySubtitleDesktop =>
-      'No telemetry, decryption happens in memory';
+      'Aucune télémétrie, le déchiffrement se fait en mémoire';
 
   @override
   String get aboutPrivacySheetSubtitleDesktop =>
-      'No telemetry, in-memory decryption, and what the system can still keep';
+      'Aucune télémétrie, déchiffrement en mémoire et ce que le système peut encore conserver';
 
   @override
   String get aboutPrivacySecuritySubtitle =>
@@ -13648,4 +13652,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get quickCaptureStashSavedToast =>
       'Enregistré dans le stockage de l\'application';
+
+  @override
+  String get actionVerifyHash => 'Vérifier le hachage';
+
+  @override
+  String get actionAnalyzeDirectory => 'Analyser le dossier';
 }

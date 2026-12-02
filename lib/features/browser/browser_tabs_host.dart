@@ -21,6 +21,7 @@ import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/core/widgets/layout/resizable_split_pane.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart' show NativeWindowChrome;
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
+import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
 import 'package:vaultexplorer/core/widgets/activity/app_bar_authenticator_button.dart';
 import 'package:vaultexplorer/data/models/container_sort_mode.dart';
 import 'package:vaultexplorer/features/browser/widgets/address_search_field.dart';
@@ -55,6 +56,7 @@ import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
 import 'package:vaultexplorer/features/browser/widgets/gated_page_scroll_physics.dart';
 import 'package:vaultexplorer/features/browser/widgets/settle_touch_page_controller.dart';
 import 'package:vaultexplorer/features/library/widgets/music_mode_host.dart';
+import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/features/browser/browser_tab_paths.dart';
@@ -226,6 +228,9 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
   final Map<TabId, GlobalKey> _musicHostKeys = {};
   final Map<TabId, GlobalKey> _categoryViewKeys = {};
   final Map<TabId, GlobalKey> _dashboardViewKeys = {};
+  final Map<TabId, GlobalKey> _toolViewKeys = {};
+  late final ValueNotifier<List<MountedContainer>> _toolMountedNotifier;
+  late final ValueNotifier<MountedContainer?> _toolLocalStorageNotifier;
   bool _popScheduled = false;
   bool _drawerOpenOrDragging = false;
   bool _edgeDrawerGestureActive = false;
@@ -379,7 +384,35 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     _vaultEvents = ref.read(vaultEngineEventsProvider);
     _vaultEvents.addContainerLockedListener(_onVolumeGone);
     _vaultEvents.addUsbContainerDetachedListener(_onVolumeGone);
+    _toolMountedNotifier = ValueNotifier(
+      List.unmodifiable(widget.mountedContainers()),
+    );
+    _toolLocalStorageNotifier = ValueNotifier(widget.primaryLocalContainer());
     widget.onWorkspaceChanged?.call(_workspace);
+  }
+
+  void _syncToolContainerListenables() {
+    final nextMounted = widget.mountedContainers();
+    final prevMounted = _toolMountedNotifier.value;
+    var mountedChanged = nextMounted.length != prevMounted.length;
+    if (!mountedChanged) {
+      for (var i = 0; i < nextMounted.length; i++) {
+        if (nextMounted[i].volId != prevMounted[i].volId ||
+            nextMounted[i].uri != prevMounted[i].uri) {
+          mountedChanged = true;
+          break;
+        }
+      }
+    }
+    if (mountedChanged) {
+      _toolMountedNotifier.value = List.unmodifiable(nextMounted);
+    }
+    final nextLocal = widget.primaryLocalContainer();
+    final prevLocal = _toolLocalStorageNotifier.value;
+    if (nextLocal?.volId != prevLocal?.volId ||
+        nextLocal?.uri != prevLocal?.uri) {
+      _toolLocalStorageNotifier.value = nextLocal;
+    }
   }
 
   @override
@@ -387,6 +420,8 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     widget.onWorkspaceChanged?.call(null);
     _vaultEvents.removeContainerLockedListener(_onVolumeGone);
     _vaultEvents.removeUsbContainerDetachedListener(_onVolumeGone);
+    _toolMountedNotifier.dispose();
+    _toolLocalStorageNotifier.dispose();
     _workspaceSubscription.close();
     _pageController.dispose();
     _chromeSubscription.close();
@@ -451,6 +486,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     _directoryViewKeys.removeWhere((id, _) => !liveTabIds.contains(id));
     _musicHostKeys.removeWhere((id, _) => !liveTabIds.contains(id));
     _categoryViewKeys.removeWhere((id, _) => !liveTabIds.contains(id));
+    _toolViewKeys.removeWhere((id, _) => !liveTabIds.contains(id));
     // The toolbar registry is shared by every window, so this workspace only
     // lets go of the Vaults tabs it has itself shown, never of another
     // window's.
@@ -798,12 +834,48 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     );
   }
 
+  void _openContainerFromTool(MountedContainer container) {
+    final existingTab = _workspaceState.tabs
+        .where((t) => t.isFolder && t.volId == container.volId)
+        .firstOrNull;
+    if (existingTab != null) {
+      _workspaceActions.activate(existingTab.tabId);
+    } else {
+      final tabId = _workspaceActions.openTab(container);
+      if (tabId == null) _showLimitReached();
+    }
+  }
+
+  Widget _buildToolView(ToolWorkspaceTab tab) {
+    return buildToolView(
+      toolType: tab.toolType,
+      mountedContainers: _toolMountedNotifier,
+      localStorageContainer: _toolLocalStorageNotifier,
+      onOpenInBrowser: _openContainerFromTool,
+      onCompositeCreated: () => _workspaceActions.openDashboardTab(),
+      initialArgs: tab.initialArgs,
+      argsVersion: tab.argsVersion,
+    );
+  }
+
   Widget _buildTabContent(
     BrowserTabState tab, {
     required bool isActive,
     bool isDualPane = false,
     bool isSecondaryPane = false,
   }) {
+    if (tab is ToolWorkspaceTab) {
+      return KeyedSubtree(
+        key: _toolViewKeys.putIfAbsent(tab.tabId, GlobalKey.new),
+        child: SkinAreaScope(
+          area: SkinArea.tools,
+          child: ToolTabScope(
+            onCloseTab: () => _workspaceActions.closeTab(tab.tabId),
+            child: _buildToolView(tab),
+          ),
+        ),
+      );
+    }
     if (tab.isDashboard) {
       final dashboard =
           widget.homeBuilder?.call(
@@ -855,6 +927,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                   (t) =>
                       !t.isCategory &&
                       !t.isDashboard &&
+                      !t.isTool &&
                       t.volId == container.volId,
                 )
                 .firstOrNull;
@@ -1080,8 +1153,8 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     final state = _workspaceState;
     if (state.tabs.length != 1 || state.atLimit) return;
     final tab = state.tabs.first;
-    // A category tab exists once; the copy would only focus the same tab.
-    if (tab.isCategory) return;
+    // A category or tool tab exists once; the copy would only focus the same tab.
+    if (tab.isCategory || tab.isTool) return;
     _duplicate(tab);
   }
 
@@ -1654,6 +1727,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     if (!ref.read(appSettingsControllerProvider).settings.useBrowserTabs) {
       return;
     }
+    if (tab.isTool) return;
     final container = tab.container;
     if (tab.isDashboard) {
       if (_workspaceActions.openNewDashboardTab() == null) _showLimitReached();
@@ -1680,6 +1754,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
 
   @override
   Widget build(BuildContext context) {
+    _syncToolContainerListenables();
     ref.listen<bool>(
       appSettingsControllerProvider.select(
         (s) => s.settings.useDualPaneBrowsing,
@@ -1721,6 +1796,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     final searchActive =
         activeTabId != null &&
         activeTab?.isDashboard != true &&
+        activeTab?.isTool != true &&
         ref.watch(
           fileBrowserSearchProvider(
             activeTabId,
@@ -1878,7 +1954,9 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
         ? null
         : widget.drawerBuilder?.call(
             _workspace,
-            activeTab.isDashboard ? null : activeTab.volId,
+            (activeTab.isDashboard || activeTab.isTool)
+                ? null
+                : activeTab.volId,
           );
     double visibleAppBarHeight() =>
         (autoHideAppBar && !searchActive
@@ -1915,7 +1993,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
           : regularChromeHeight;
       final desktopSubChromeHeight = desktopDashboardChrome
           ? 40.0
-          : (desktopFileManagerChrome ? 80.0 : 0.0);
+          : (desktopFileManagerChrome && activeTab.isFolder ? 80.0 : 0.0);
       final totalTopChromeHeight = topChromeHeight + desktopSubChromeHeight;
       return MediaQuery.paddingOf(context).top +
           (appBarAtBottom && !desktopFileManagerChrome
@@ -2042,7 +2120,9 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
             child: Column(
               children: [
                 ?windowsTitleBar,
-                if (!appBarAtBottom && !desktopFileManagerChrome)
+                if (!appBarAtBottom &&
+                    !desktopFileManagerChrome &&
+                    !(activeTab?.isTool ?? false))
                   appBarSlot,
                 // Side by side, each pane carries its own strip instead.
                 if (tabsEnabled &&
@@ -2247,7 +2327,9 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
               ],
             ),
           ),
-          if (!appBarAtBottom && !desktopFileManagerChrome)
+          if (!appBarAtBottom &&
+              !desktopFileManagerChrome &&
+              !(activeTab?.isTool ?? false))
             Positioned(
               top: 0,
               left: 0,
@@ -2287,7 +2369,9 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
         valueListenable: _chrome.floatingAction,
         builder: (context, action, _) => action ?? const SizedBox.shrink(),
       ),
-       bottomNavigationBar: appBarAtBottom && !desktopFileManagerChrome
+       bottomNavigationBar: appBarAtBottom &&
+              !desktopFileManagerChrome &&
+              !(activeTab?.isTool ?? false)
           ? Builder(
               builder: (bottomContext) => Padding(
                 // Scaffold lets the keyboard cover its bottom bar, and the app
@@ -2319,7 +2403,9 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                     selectionAppBarListenable: _chrome.selectionAppBar,
                   ),
                   _AppBarInsetFill(
-                    area: activeTab?.isDashboard == true
+                    area: activeTab?.isTool == true
+                        ? SkinArea.tools
+                        : activeTab?.isDashboard == true
                         ? SkinArea.dashboard
                         : SkinArea.files,
                   ),

@@ -781,6 +781,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get blockScreenshotsSubtitle => 'スクリーンショットを防止し、最近使ったアプリのプレビューを非表示にします';
 
   @override
+  String get blockScreenshotsSubtitleDesktop => 'スクリーンショットと画面録画を防止します';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle => '保管庫をバックグラウンドで維持';
 
   @override
@@ -3504,12 +3507,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutPrivacySecurityTitle => 'プライバシーとセキュリティ';
 
   @override
-  String get aboutPrivacySecuritySubtitleDesktop =>
-      'No telemetry, decryption happens in memory';
+  String get aboutPrivacySecuritySubtitleDesktop => 'テレメトリなし、復号はメモリ内で行われます';
 
   @override
   String get aboutPrivacySheetSubtitleDesktop =>
-      'No telemetry, in-memory decryption, and what the system can still keep';
+      'テレメトリなし、メモリ内での復号、およびシステムが保持し得る情報';
 
   @override
   String get aboutPrivacySecuritySubtitle => 'ネットワークアクセスなし、復号はメモリ内で行われます';
@@ -12793,4 +12795,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quickCaptureStashSavedToast => 'アプリ内ストレージに保存しました';
+
+  @override
+  String get actionVerifyHash => 'ハッシュを検証';
+
+  @override
+  String get actionAnalyzeDirectory => 'フォルダーを分析';
 }

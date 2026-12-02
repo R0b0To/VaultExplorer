@@ -3724,5 +3724,10 @@
   "privacyPointKeystoreTitleDesktop": "Les secrets restent dans le gestionnaire d'identifiants du système",
   "privacyPointKeystoreBodyDesktop": "Les mots de passe et clés mémorisés sont enregistrés avec la protection des identifiants de votre système d'exploitation (Windows DPAPI ou le trousseau Linux), et non dans les fichiers propres de VaultExplorer.",
   "sessionOnlyVaultsTitle": "Ne pas enregistrer la liste des coffres",
-  "sessionOnlyVaultsSubtitle": "Conserve les coffres ajoutés ou ouverts uniquement jusqu'à la fermeture de l'application ; rien qui permette de les identifier n'est écrit sur le disque"
+  "sessionOnlyVaultsSubtitle": "Conserve les coffres ajoutés ou ouverts uniquement jusqu'à la fermeture de l'application ; rien qui permette de les identifier n'est écrit sur le disque",
+  "aboutPrivacySecuritySubtitleDesktop": "Aucune télémétrie, le déchiffrement se fait en mémoire",
+  "aboutPrivacySheetSubtitleDesktop": "Aucune télémétrie, déchiffrement en mémoire et ce que le système peut encore conserver",
+  "actionVerifyHash": "Vérifier le hachage",
+  "actionAnalyzeDirectory": "Analyser le dossier",
+  "blockScreenshotsSubtitleDesktop": "Empêcher les captures et enregistrements d'écran"
 }

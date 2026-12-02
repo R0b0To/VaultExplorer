@@ -2351,9 +2351,8 @@ class FileOperationService extends ChangeNotifier {
   ) async {
     if (modified == null) return;
     try {
-      // FileSystemEntity has no timestamp setter on Directory; File's setter
-      // operates on the path and works for directories on supported platforms.
-      await File(path).setLastModified(modified);
+      // POSIX requires utimensat to update a directory's modified time.
+      await setLocalPathLastModified(path, modified);
     } on FileSystemException {
       // The copy or move itself is fine; only its timestamp is not carried over.
     }

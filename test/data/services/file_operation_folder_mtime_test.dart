@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:vaultexplorer/core/filesystem/local_path_metadata.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/data/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
@@ -71,8 +72,8 @@ void main() {
         File(p.join(proj.path, 'a.txt')).writeAsStringSync('a');
         File(p.join(sub.path, 'b.txt')).writeAsStringSync('b');
         // Stamped last: creating the files above moved both folders' times.
-        await File(sub.path).setLastModified(subFolderTime);
-        await File(proj.path).setLastModified(folderTime);
+        await setLocalPathLastModified(sub.path, subFolderTime);
+        await setLocalPathLastModified(proj.path, folderTime);
 
         final op = await runLocal(isCut: false);
 
@@ -88,7 +89,7 @@ void main() {
 
       test('an empty copied folder keeps its time too', () async {
         final proj = Directory(p.join(srcDir.path, 'proj'))..createSync();
-        await File(proj.path).setLastModified(folderTime);
+        await setLocalPathLastModified(proj.path, folderTime);
 
         final op = await runLocal(isCut: false);
 
@@ -100,7 +101,7 @@ void main() {
       test('a moved folder keeps its time', () async {
         final proj = Directory(p.join(srcDir.path, 'proj'))..createSync();
         File(p.join(proj.path, 'a.txt')).writeAsStringSync('a');
-        await File(proj.path).setLastModified(folderTime);
+        await setLocalPathLastModified(proj.path, folderTime);
 
         final op = await runLocal(isCut: true);
 
@@ -110,7 +111,7 @@ void main() {
         expect(secs(moved.statSync().modified), secs(folderTime));
       });
     },
-    // Dart's File.setLastModified cannot set directory timestamps on Windows.
+    // Windows directory timestamp updates are not supported by dart:io.
     skip: Platform.isWindows
         ? 'Windows does not support setting directory timestamps through dart:io.'
         : false,

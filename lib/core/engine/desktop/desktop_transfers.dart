@@ -28,6 +28,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/filesystem/filesystem_type.dart';
+import 'package:vaultexplorer/core/filesystem/local_path_metadata.dart';
 
 import 'desktop_import_policy.dart';
 import 'dropped_paths.dart';
@@ -227,8 +228,10 @@ class DesktopTransfers {
   Future<void> _stampHost(String path, int secs) async {
     if (secs <= 0) return;
     try {
-      // `setLastModified` takes a folder's path as well as a file's.
-      await File(path).setLastModified(DateTime.fromMillisecondsSinceEpoch(secs * 1000));
+      await setLocalPathLastModified(
+        path,
+        DateTime.fromMillisecondsSinceEpoch(secs * 1000),
+      );
     } on FileSystemException {
       // See above.
     }

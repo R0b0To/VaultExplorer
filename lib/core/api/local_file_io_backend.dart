@@ -17,6 +17,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
+import 'package:vaultexplorer/core/filesystem/local_path_metadata.dart';
 import 'package:vaultexplorer/core/utils/listing_job.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/features/decoy/local/decoy_local_repository.dart';
@@ -265,7 +266,8 @@ class LocalFileIoBackend {
     int epochSeconds,
   ) async {
     try {
-      await File(_resolve(rootPath, fileName)).setLastModified(
+      await setLocalPathLastModified(
+        _resolve(rootPath, fileName),
         DateTime.fromMillisecondsSinceEpoch(epochSeconds * 1000),
       );
       return true;

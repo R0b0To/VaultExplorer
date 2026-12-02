@@ -325,28 +325,44 @@ bool g_capture_protected = false;
 // takes the protection off again. The newer mode is tried first: on a build that does not know it the call fails
 // and the older one is used.
 bool SetCaptureProtection(HWND hwnd, bool on) {
-  if (!on) return SetWindowDisplayAffinity(hwnd, WDA_NONE) != FALSE;
+  if (!on) {
+    // A window that has no protection needs no call. The window the runner keeps hidden (it shows nothing, see
+    // "implicitWindowUnused") never gets one: on some machines DWM draws a picture of such a window, a white
+    // rectangle that stays on screen for the life of the process, as soon as its display affinity is set to
+    // WDA_NONE, and only with the protection on is it gone.
+    DWORD affinity = WDA_NONE;
+    if (GetWindowDisplayAffinity(hwnd, &affinity) && affinity == WDA_NONE) return true;
+    return SetWindowDisplayAffinity(hwnd, WDA_NONE) != FALSE;
+  }
   return SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE) != FALSE ||
          SetWindowDisplayAffinity(hwnd, WDA_MONITOR) != FALSE;
 }
 
 // Protects [hwnd] if it is not protected yet. Cheap enough for the calls that arrive continuously (a tab being
-// dragged polls the runner every few milliseconds): a window that already has an affinity is left alone.
-void EnsureCaptureProtection(HWND hwnd) {
+// dragged polls the runner every few milliseconds): a window that already has an affinity is left alone. True when
+// the window is protected afterwards.
+bool EnsureCaptureProtection(HWND hwnd) {
   DWORD affinity = WDA_NONE;
-  if (GetWindowDisplayAffinity(hwnd, &affinity) && affinity != WDA_NONE) return;
-  SetCaptureProtection(hwnd, true);
+  if (GetWindowDisplayAffinity(hwnd, &affinity) && affinity != WDA_NONE) return true;
+  return SetCaptureProtection(hwnd, true);
 }
 
 struct CaptureProtectionRun {
   bool on;
   int applied;
   int failed;
+  // The runner's own window while the app draws nothing in it (null otherwise). It shows nothing, so protecting it
+  // costs nothing, and it stays protected whatever the setting is: taking the protection off again is what makes
+  // its picture appear.
+  HWND hidden_runner_window;
 };
 
 BOOL CALLBACK ProtectThreadWindow(HWND hwnd, LPARAM lparam) {
   auto* run = reinterpret_cast<CaptureProtectionRun*>(lparam);
-  if (SetCaptureProtection(hwnd, run->on)) {
+  const bool took = hwnd == run->hidden_runner_window
+                        ? EnsureCaptureProtection(hwnd)
+                        : SetCaptureProtection(hwnd, run->on);
+  if (took) {
     run->applied++;
   } else {
     run->failed++;
@@ -356,9 +372,10 @@ BOOL CALLBACK ProtectThreadWindow(HWND hwnd, LPARAM lparam) {
 
 // Applies [on] to every top-level window of the UI thread (the main window, the secondary windows, a native dialog)
 // and remembers it for the windows that come later. True when at least one window took it and none refused.
-bool SetCaptureProtectionForAllWindows(bool on) {
+// [hidden_runner_window] is the runner's own window while nothing is drawn in it (see CaptureProtectionRun).
+bool SetCaptureProtectionForAllWindows(bool on, HWND hidden_runner_window) {
   g_capture_protected = on;
-  CaptureProtectionRun run = {on, 0, 0};
+  CaptureProtectionRun run = {on, 0, 0, hidden_runner_window};
   EnumThreadWindows(GetCurrentThreadId(), ProtectThreadWindow,
                     reinterpret_cast<LPARAM>(&run));
   return run.applied > 0 && run.failed == 0;
@@ -416,7 +433,8 @@ bool FlutterWindow::OnCreate() {
           // Keeps every window of the app out of screenshots and screen recordings while the person has asked
           // for protected screens. Answers whether the windows took it.
           result->Success(flutter::EncodableValue(SetCaptureProtectionForAllWindows(
-              ReadBool(call.arguments(), "enabled", false))));
+              ReadBool(call.arguments(), "enabled", false),
+              implicit_window_unused_ ? GetHandle() : nullptr)));
         } else if (method == "useCustomCaption") {
           // The Flutter title bar replaces the OS caption of a secondary
           // window. The main window already runs without one.
@@ -662,6 +680,9 @@ bool FlutterWindow::OnCreate() {
           // it was already shown by a first frame that came first, hide it.
           implicit_window_unused_ = true;
           ShowWindow(hwnd, SW_HIDE);
+          // Nothing is ever seen in this window, so it is protected whatever the "secure screen" setting says (see
+          // CaptureProtectionRun).
+          EnsureCaptureProtection(hwnd);
           result->Success(flutter::EncodableValue());
         } else {
           result->NotImplemented();

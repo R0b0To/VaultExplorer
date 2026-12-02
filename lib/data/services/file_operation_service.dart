@@ -2337,6 +2337,28 @@ class FileOperationService extends ChangeNotifier {
     }
   }
 
+  Future<DateTime?> _localDirectoryModifiedAt(String path) async {
+    try {
+      return (await Directory(path).stat()).modified;
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  Future<void> _restoreLocalDirectoryModifiedAt(
+    String path,
+    DateTime? modified,
+  ) async {
+    if (modified == null) return;
+    try {
+      // FileSystemEntity has no timestamp setter on Directory; File's setter
+      // operates on the path and works for directories on supported platforms.
+      await File(path).setLastModified(modified);
+    } on FileSystemException {
+      // The copy or move itself is fine; only its timestamp is not carried over.
+    }
+  }
+
   Future<void> _copyLocalEntry(
     String sourcePath,
     String destPath,
@@ -2347,7 +2369,7 @@ class FileOperationService extends ChangeNotifier {
     if (isDir) {
       // Read before anything is copied; stamped after everything is, since
       // writing into the new folder moves its own time.
-      final sourceStat = await FileStat.stat(sourcePath);
+      final sourceModified = await _localDirectoryModifiedAt(sourcePath);
       await Directory(destPath).create(recursive: true);
       await for (final entity in Directory(
         sourcePath,
@@ -2359,14 +2381,7 @@ class FileOperationService extends ChangeNotifier {
           await _copyLocalFile(entity.path, childDest, op);
         }
       }
-      if (sourceStat.type == FileSystemEntityType.directory) {
-        try {
-          // setLastModified takes no type check: it stamps a folder too.
-          await File(destPath).setLastModified(sourceStat.modified);
-        } on FileSystemException {
-          // The copy itself is fine; only its timestamp is not carried over.
-        }
-      }
+      await _restoreLocalDirectoryModifiedAt(destPath, sourceModified);
     } else {
       await Directory(p.dirname(destPath)).create(recursive: true);
       await _copyLocalFile(sourcePath, destPath, op);
@@ -2436,6 +2451,9 @@ class FileOperationService extends ChangeNotifier {
     bool isDir,
     FileOperation op,
   ) async {
+    final sourceModified = isDir
+        ? await _localDirectoryModifiedAt(sourcePath)
+        : null;
     try {
       await Directory(p.dirname(destPath)).create(recursive: true);
       final entity = isDir ? Directory(sourcePath) : File(sourcePath);
@@ -2444,7 +2462,11 @@ class FileOperationService extends ChangeNotifier {
       // Another drive: copy, then remove the original.
       await _copyLocalEntry(sourcePath, destPath, isDir, op);
       await _deleteLocalRecursive(sourcePath);
+      return;
     }
+    // Reapply after rename too, so the destination keeps its timestamp even
+    // on filesystems that update a moved directory's metadata.
+    await _restoreLocalDirectoryModifiedAt(destPath, sourceModified);
   }
 
   Future<void> _deleteLocalRecursive(String path) async {

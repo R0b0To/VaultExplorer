@@ -626,13 +626,21 @@ class VaultLifecycleApi {
   /// [allowMultiple] is true by default. Pass false for a plain single-document
   /// pick (the unlock sheet does: a composite set is then built by adding
   /// carriers one pick at a time, see `addCompositeCarriers`).
+  ///
+  /// Set [needsWrite] when what is picked will be mounted read-write (composite
+  /// carriers). Native then asks the system picker for a write grant and, on
+  /// devices whose OEM picker only hands out read access (HyperOS 3), uses the
+  /// AOSP picker instead. [requestSplitFolderAccess] implies it. Leave it off
+  /// for pure sources (crypto tool, hash verifier).
   Future<List<KeyfileRef>> pickCryptoFiles({
     bool requestSplitFolderAccess = false,
     bool allowMultiple = true,
+    bool needsWrite = false,
   }) async {
     final args = <String, Object?>{
       if (requestSplitFolderAccess) 'requestSplitFolderAccess': true,
       if (!allowMultiple) 'allowMultiple': false,
+      if (needsWrite) 'needsWrite': true,
     };
     final raw = await _channel.invokeMethod<List<Object?>>(
       ChannelMethods.pickCryptoFiles,

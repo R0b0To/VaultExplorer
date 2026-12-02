@@ -625,7 +625,7 @@ class UnlockController extends _$UnlockController {
   /// the selection are skipped (merged by URI).
   Future<void> addCompositeCarriers() async {
     final lifecycle = ref.read(vaultLifecycleApiProvider);
-    final picked = await lifecycle.pickCryptoFiles();
+    final picked = await lifecycle.pickCryptoFiles(needsWrite: true);
     if (picked.isEmpty || !ref.mounted) return;
 
     final existing = state.compositeCarriers;
@@ -960,7 +960,7 @@ class UnlockController extends _$UnlockController {
       List<KeyfileRef> pickedCompositeCarriers = const [];
 
       if (state.isComposite) {
-        final picked = await lifecycle.pickCryptoFiles();
+        final picked = await lifecycle.pickCryptoFiles(needsWrite: true);
         if (picked.isEmpty || !ref.mounted) return;
         pickedCompositeCarriers = picked;
         final newCarrierUris = picked.map((c) => c.uri).toList();

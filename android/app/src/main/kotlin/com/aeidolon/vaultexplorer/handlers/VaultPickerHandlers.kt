@@ -3,9 +3,11 @@ package com.aeidolon.vaultexplorer.handlers
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.Process
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,6 +44,10 @@ class VaultPickerHandlers(
     private val pendingResult: PendingActivityResult,
     private val ioExecutor: ExecutorService,
 ) {
+    // Decides which system picker write-needing picks go to; see its doc
+    // comment for why HyperOS 3 needs the AOSP picker.
+    private val router = SystemPickerRouter(activity)
+
     private fun detectVaultFormatInFolder(uri: Uri): String? {
         if (com.aeidolon.vaultexplorer.cryfs.CryfsVault.looksLikeVault(activity, uri)) return "cryfs"
         if (com.aeidolon.vaultexplorer.cryptomator.CryptomatorVault.looksLikeVault(activity, uri)) return "cryptomator"
@@ -133,13 +139,18 @@ class VaultPickerHandlers(
      * actually offered, fall back to READ, and log the outcome so a
      * "container opens read-only on device X" report can be diagnosed from the
      * exported log (same fields as pickExtractFolder).
+     *
+     * Returns whether the app can actually write through [uri] after this:
+     * a persisted write grant, or a temporary one the picker handed out that
+     * could not be persisted. It feeds [tryRetryThroughAospOnUi]. Raw-path
+     * access via All Files Access is checked by the callers, not here.
      */
     private fun persistPickedContainerGrant(
         uri: Uri,
         resultFlags: Int,
         source: String = "pickContainer",
         resultShape: String = "data",
-    ) {
+    ): Boolean {
         val readFlag = Intent.FLAG_GRANT_READ_URI_PERMISSION
         val offeredFlags = resultFlags and (readFlag or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         // What the picker offered; if its result intent carries no grant flags
@@ -158,8 +169,10 @@ class VaultPickerHandlers(
         }
         val persisted = activity.contentResolver.persistedUriPermissions
             .firstOrNull { it.uri == uri || it.uri.toString() == uri.toString() }
+        val writeGranted = persisted?.isWritePermission == true || hasTemporaryWriteGrant(uri)
         VeLog.w("VaultPickerHandlers") {
             "$source grant: authority=${uri.authority}, resultShape=$resultShape, " +
+                "pickerRoute=${router.currentRoute()}, writeUsable=$writeGranted, " +
                 "persistableFlagOffered=${(resultFlags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0}, " +
                 "offeredRead=${(offeredFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0}, " +
                 "offeredWrite=${(offeredFlags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0}, " +
@@ -167,6 +180,38 @@ class VaultPickerHandlers(
                 "persistedWrite=${persisted?.isWritePermission == true}, " +
                 "takeError=${takeError ?: "none"}"
         }
+        return writeGranted
+    }
+
+    /**
+     * True when the system currently lets this process write through [uri],
+     * whether or not the grant could be made persistable.
+     */
+    private fun hasTemporaryWriteGrant(uri: Uri): Boolean = try {
+        activity.checkUriPermission(
+            uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+        ) == PackageManager.PERMISSION_GRANTED
+    } catch (_: Exception) {
+        false
+    }
+
+    /**
+     * UI thread only. When the pick that just finished gave no usable write
+     * access (and the router wants a retry), parks [res] again and relaunches
+     * the pick through the AOSP picker; returns true if that happened, in
+     * which case the caller must stop and not reply. Returns false when the
+     * pick should be delivered as is.
+     *
+     * [writeUsable] must already include the All Files Access raw-path case,
+     * since a raw-writable file needs no SAF write grant at all.
+     */
+    private fun tryRetryThroughAospOnUi(res: MethodChannel.Result, uri: Uri, writeUsable: Boolean): Boolean {
+        if (!router.shouldRetryThroughAosp(uri, writeUsable)) return false
+        pendingResult.stash(res)
+        if (router.relaunchThroughAosp()) return true
+        // The AOSP picker could not be started: un-park and deliver the pick we have.
+        pendingResult.take()
+        return false
     }
 
     private val pickContainerLauncher = activity.registerForActivityResult(
@@ -177,17 +222,27 @@ class VaultPickerHandlers(
         if (activityResult.resultCode == Activity.RESULT_OK && data?.data != null) {
             val uri = data.data!!
             ioExecutor.execute {
-                persistPickedContainerGrant(uri, data.flags)
-                val name = UriNameResolver.resolve(activity.contentResolver, uri)
-                val payload = mapOf(
-                    "uri" to uri.toString(),
-                    "displayName" to name
-                )
+                val writeGranted = persistPickedContainerGrant(uri, data.flags)
+                // A container on a raw-writable path needs no SAF write grant.
+                val writeUsable = writeGranted || UriToPath.getRawFile(activity, uri) != null
+                activity.runOnUiThread {
+                    // The OEM picker (HyperOS 3) hands out read-only grants: if
+                    // this one did, ask the AOSP picker instead. This callback
+                    // then runs again for that second pick.
+                    if (tryRetryThroughAospOnUi(res, uri, writeUsable)) return@runOnUiThread
+                    ioExecutor.execute {
+                        val name = UriNameResolver.resolve(activity.contentResolver, uri)
+                        val payload = mapOf(
+                            "uri" to uri.toString(),
+                            "displayName" to name
+                        )
 
-                if (needsSplitParentFolder(uri, name)) {
-                    requestSplitParentFolder(res, uri, payload)
-                } else {
-                    activity.runOnUiThread { res.success(payload) }
+                        if (needsSplitParentFolder(uri, name)) {
+                            requestSplitParentFolder(res, uri, payload)
+                        } else {
+                            activity.runOnUiThread { res.success(payload) }
+                        }
+                    }
                 }
             }
         } else {
@@ -266,21 +321,28 @@ class VaultPickerHandlers(
         if (activityResult.resultCode == Activity.RESULT_OK && data?.data != null) {
             val uri = data.data!!
             ioExecutor.execute {
-                try {
-                    activity.contentResolver.takePersistableUriPermission(
-                        uri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    )
-                } catch (_: SecurityException) {}
-                val format = detectVaultFormatInFolder(uri)
-                val name = UriNameResolver.resolve(activity.contentResolver, uri)
+                // Take what the picker actually offered. The old blanket
+                // READ|WRITE request threw when only READ was offered and
+                // persisted nothing at all, so a folder vault picked through
+                // a read-only picker lost even its read access after a restart.
+                val writeGranted = persistPickedContainerGrant(
+                    uri, data.flags, source = "pickFolderVault", resultShape = "tree",
+                )
+                val writeUsable = writeGranted || UriToPath.getRawFile(activity, uri) != null
                 activity.runOnUiThread {
-                    res.success(mapOf(
-                        "uri" to uri.toString(),
-                        "displayName" to name,
-                        "looksLikeVault" to (format != null),
-                        "format" to format,
-                    ))
+                    if (tryRetryThroughAospOnUi(res, uri, writeUsable)) return@runOnUiThread
+                    ioExecutor.execute {
+                        val format = detectVaultFormatInFolder(uri)
+                        val name = UriNameResolver.resolve(activity.contentResolver, uri)
+                        activity.runOnUiThread {
+                            res.success(mapOf(
+                                "uri" to uri.toString(),
+                                "displayName" to name,
+                                "looksLikeVault" to (format != null),
+                                "format" to format,
+                            ))
+                        }
+                    }
                 }
             }
         } else {
@@ -371,14 +433,22 @@ class VaultPickerHandlers(
             val persistedPermissions = activity.contentResolver.persistedUriPermissions
             val exactPersistedGrant = persistedPermissions
                 .firstOrNull { it.uri == uri || it.uri.toString() == uri.toString() }
+            val folderWriteGranted =
+                exactPersistedGrant?.isWritePermission == true || hasTemporaryWriteGrant(uri)
             VeLog.w("VaultPickerHandlers") {
-                "pickExtractFolder grant: authority=${uri.authority}, persistableFlagOffered=$persistableFlagOffered, " +
+                "pickExtractFolder grant: authority=${uri.authority}, pickerRoute=${router.currentRoute()}, " +
+                    "writeUsable=$folderWriteGranted, persistableFlagOffered=$persistableFlagOffered, " +
                     "offeredRead=${(takeFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0}, " +
                     "offeredWrite=${(takeFlags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0}, " +
                     "exactPersistedRead=${exactPersistedGrant?.isReadPermission == true}, " +
                     "exactPersistedWrite=${exactPersistedGrant?.isWritePermission == true}, " +
                     "sameAuthorityGrantCount=${persistedPermissions.count { it.uri.authority == uri.authority }}, " +
                     "takeError=${takeError ?: "none"}"
+            }
+            // Same OEM-picker retry as the vault pickers: an export / storage
+            // folder that cannot be written is useless, so offer the AOSP picker.
+            if (tryRetryThroughAospOnUi(res, uri, folderWriteGranted || UriToPath.getRawFile(activity, uri) != null)) {
+                return@registerForActivityResult
             }
             ioExecutor.execute {
                 var path = UriToPath.getRawPath(activity, uri)
@@ -532,14 +602,28 @@ class VaultPickerHandlers(
         // offered and log it (read-only grants from vendor pickers otherwise
         // only show up later as a container that cannot be written).
         val resultShape = if (data.clipData != null) "clip(${uris.size})" else "data"
+        var allWriteUsable = true
         val picked = uris.mapNotNull { uri ->
-            persistPickedContainerGrant(uri, data.flags, source = "pickCryptoFiles", resultShape = resultShape)
+            val writeGranted = persistPickedContainerGrant(
+                uri, data.flags, source = "pickCryptoFiles", resultShape = resultShape,
+            )
+            if (!writeGranted && UriToPath.getRawFile(activity, uri) == null) allWriteUsable = false
             try {
                 mapOf(
                     "uri" to uri.toString(),
                     "displayName" to UriNameResolver.resolve(activity.contentResolver, uri)
                 )
             } catch (_: Exception) { null }
+        }
+
+        // Only picks that will be mounted need write access (see
+        // handlePickCryptoFiles); the router ignores the rest. The retry
+        // decision looks at the first pick's provider, which is the same
+        // provider for the whole multi-selection in practice.
+        if (uris.isNotEmpty() && tryRetryThroughAospOnUi(res, uris.first(), allWriteUsable)) {
+            // Re-arm the opt-in for the second pick's callback.
+            cryptoPickWantsSplitFolderAccess = wantsSplitFolderAccess
+            return@registerForActivityResult
         }
 
         if (wantsSplitFolderAccess && picked.size == 1) {
@@ -565,40 +649,36 @@ class VaultPickerHandlers(
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
+            // Same single-document shape the HyperOS 3 / Android 16 picker
+            // documentation uses (type plus EXTRA_MIME_TYPES).
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("*/*"))
             // Ask for write access explicitly. The AOSP picker grants it
             // regardless, but OEM pickers may key off the request flags, and a
             // read-only grant leaves the container unable to write.
-            addFlags(
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
-            )
+            addFlags(WRITE_PICK_FLAGS)
         }
-        pickContainerLauncher.launch(intent)
+        // A container is mounted read-write, so it needs a write grant.
+        router.launch(pickContainerLauncher, intent, needsWrite = true)
     }
 
     fun handlePickCryptomatorVault(call: MethodCall, result: MethodChannel.Result) {
         pendingResult.stash(result)
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-        pickCryptomatorVaultLauncher.launch(intent)
+        router.launch(pickCryptomatorVaultLauncher, treeIntent(), needsWrite = true)
     }
 
     fun handlePickGocryptfsVault(call: MethodCall, result: MethodChannel.Result) {
         pendingResult.stash(result)
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-        pickGocryptfsVaultLauncher.launch(intent)
+        router.launch(pickGocryptfsVaultLauncher, treeIntent(), needsWrite = true)
     }
 
     fun handlePickCryfsVault(call: MethodCall, result: MethodChannel.Result) {
         pendingResult.stash(result)
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-        pickCryfsVaultLauncher.launch(intent)
+        router.launch(pickCryfsVaultLauncher, treeIntent(), needsWrite = true)
     }
 
     fun handlePickFolderVaultForRepair(call: MethodCall, result: MethodChannel.Result) {
         pendingResult.stash(result)
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-        pickFolderVaultForRepairLauncher.launch(intent)
+        router.launch(pickFolderVaultForRepairLauncher, treeIntent(), needsWrite = true)
     }
 
     fun handlePickArchiveFile(call: MethodCall, result: MethodChannel.Result) {
@@ -613,8 +693,7 @@ class VaultPickerHandlers(
 
     fun handlePickExtractFolder(call: MethodCall, result: MethodChannel.Result) {
         pendingResult.stash(result)
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-        pickExtractFolderLauncher.launch(intent)
+        router.launch(pickExtractFolderLauncher, treeIntent(), needsWrite = true)
     }
 
     fun handlePickKeyfiles(call: MethodCall, result: MethodChannel.Result) {
@@ -636,6 +715,10 @@ class VaultPickerHandlers(
         // HyperOS 3 / Android 16 picker documentation uses, and it is the
         // shape VaultPony's picker has.
         val allowMultiple = call.argument<Boolean>("allowMultiple") != false
+        // The unlock sheet (requestSplitFolderAccess) and the composite
+        // carrier pickers (needsWrite) mount what they pick read-write, so
+        // they need a write grant; the crypto tool and hash verifier only read.
+        val needsWrite = cryptoPickWantsSplitFolderAccess || call.argument<Boolean>("needsWrite") == true
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
@@ -645,6 +728,19 @@ class VaultPickerHandlers(
                 putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("*/*"))
             }
         }
-        pickCryptoFilesLauncher.launch(intent)
+        if (needsWrite) intent.addFlags(WRITE_PICK_FLAGS)
+        router.launch(pickCryptoFilesLauncher, intent, needsWrite)
+    }
+
+    /** ACTION_OPEN_DOCUMENT_TREE asking for a persistable read+write grant on the whole subtree. */
+    private fun treeIntent(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+        addFlags(WRITE_PICK_FLAGS or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION)
+    }
+
+    private companion object {
+        const val WRITE_PICK_FLAGS =
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
     }
 }

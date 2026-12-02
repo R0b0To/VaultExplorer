@@ -131,7 +131,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
   /// already chosen for creating a new container).
   Future<void> _openUnlockShortcut() async {
     final picked = await _suppressLock(
-      () => ref.read(vaultLifecycleApiProvider).pickCryptoFiles(),
+      () => ref.read(vaultLifecycleApiProvider).pickCryptoFiles(needsWrite: true),
     );
     if (!mounted || picked.isEmpty) return;
 

@@ -396,5 +396,28 @@
         <intent>
             <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
         </intent>
+        <!-- The system document pickers this app launches. Since Android 11 a
+             resolveActivity()/queryIntentActivities() check only sees packages
+             the app may see, and HyperOS hides the system picker from it unless
+             the intent is declared (flutter_file_picker #2282). Starting the
+             picker does not depend on this, SystemPickerRouter relies on
+             ActivityNotFoundException instead; this is a second safeguard. -->
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.CREATE_DOCUMENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <package android:name="com.google.android.documentsui" />
+        <package android:name="com.android.documentsui" />
     </queries>
 </manifest>

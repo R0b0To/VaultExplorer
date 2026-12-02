@@ -318,6 +318,9 @@ void main() {
       expect(pickCalls, 1);
       expect(pickArgs, isA<Map>());
       expect((pickArgs as Map)['requestSplitFolderAccess'], isTrue);
+      // The sheet picks a single document (composite sets are built by adding
+      // carriers), so native must not ask for a multi-select picker.
+      expect((pickArgs as Map)['allowMultiple'], isFalse);
 
       // The result is still just the one picked file, untouched by the
       // (native-only) follow-up prompt.
@@ -343,6 +346,24 @@ void main() {
       // with no arguments and must never get a surprise folder prompt.
       await container.read(vaultLifecycleApiProvider).pickCryptoFiles();
       expect(pickArgs, isNull);
+    });
+
+    test('pickCryptoFiles only sends allowMultiple when it is turned off', () async {
+      Object? pickArgs = 'unset';
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'pickCryptoFiles') {
+          pickArgs = call.arguments;
+          return <Object?>[];
+        }
+        return null;
+      });
+
+      await container
+          .read(vaultLifecycleApiProvider)
+          .pickCryptoFiles(allowMultiple: false);
+      expect((pickArgs as Map)['allowMultiple'], isFalse);
+      expect((pickArgs as Map).containsKey('requestSplitFolderAccess'), isFalse);
     });
   });
 }

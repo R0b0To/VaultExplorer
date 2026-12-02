@@ -134,7 +134,12 @@ class VaultPickerHandlers(
      * "container opens read-only on device X" report can be diagnosed from the
      * exported log (same fields as pickExtractFolder).
      */
-    private fun persistPickedContainerGrant(uri: Uri, resultFlags: Int) {
+    private fun persistPickedContainerGrant(
+        uri: Uri,
+        resultFlags: Int,
+        source: String = "pickContainer",
+        resultShape: String = "data",
+    ) {
         val readFlag = Intent.FLAG_GRANT_READ_URI_PERMISSION
         val offeredFlags = resultFlags and (readFlag or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         // What the picker offered; if its result intent carries no grant flags
@@ -154,7 +159,7 @@ class VaultPickerHandlers(
         val persisted = activity.contentResolver.persistedUriPermissions
             .firstOrNull { it.uri == uri || it.uri.toString() == uri.toString() }
         VeLog.w("VaultPickerHandlers") {
-            "pickContainer grant: authority=${uri.authority}, " +
+            "$source grant: authority=${uri.authority}, resultShape=$resultShape, " +
                 "persistableFlagOffered=${(resultFlags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0}, " +
                 "offeredRead=${(offeredFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0}, " +
                 "offeredWrite=${(offeredFlags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0}, " +
@@ -522,17 +527,13 @@ class VaultPickerHandlers(
             for (i in 0 until clip.itemCount) uris.add(clip.getItemAt(i).uri)
         }
         if (uris.isEmpty()) data.data?.let { uris.add(it) }
+        // This is the unlock sheet's container picker, so it is the grant the
+        // mounted container will live on. Persist what the picker actually
+        // offered and log it (read-only grants from vendor pickers otherwise
+        // only show up later as a container that cannot be written).
+        val resultShape = if (data.clipData != null) "clip(${uris.size})" else "data"
         val picked = uris.mapNotNull { uri ->
-            try {
-                activity.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                )
-            } catch (_: SecurityException) {
-                try {
-                    activity.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                } catch (_: SecurityException) {}
-            }
+            persistPickedContainerGrant(uri, data.flags, source = "pickCryptoFiles", resultShape = resultShape)
             try {
                 mapOf(
                     "uri" to uri.toString(),
@@ -629,10 +630,20 @@ class VaultPickerHandlers(
     fun handlePickCryptoFiles(call: MethodCall, result: MethodChannel.Result) {
         pendingResult.stash(result)
         cryptoPickWantsSplitFolderAccess = call.argument<Boolean>("requestSplitFolderAccess") == true
+        // Multi-select by default (crypto tool, hash verifier, composite
+        // builder). The unlock sheet asks for a single document instead: that
+        // is the plain "pick one file" request, with the MIME-type extra the
+        // HyperOS 3 / Android 16 picker documentation uses, and it is the
+        // shape VaultPony's picker has.
+        val allowMultiple = call.argument<Boolean>("allowMultiple") != false
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
-            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            if (allowMultiple) {
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            } else {
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("*/*"))
+            }
         }
         pickCryptoFilesLauncher.launch(intent)
     }

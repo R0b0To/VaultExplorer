@@ -622,14 +622,21 @@ class VaultLifecycleApi {
   /// Dart (this future still completes once, with the original pick), and is
   /// off by default so the crypto tool, hash verifier and composite builder
   /// never ask for a folder they have no use for.
+  ///
+  /// [allowMultiple] is true by default. Pass false for a plain single-document
+  /// pick (the unlock sheet does: a composite set is then built by adding
+  /// carriers one pick at a time, see `addCompositeCarriers`).
   Future<List<KeyfileRef>> pickCryptoFiles({
     bool requestSplitFolderAccess = false,
+    bool allowMultiple = true,
   }) async {
+    final args = <String, Object?>{
+      if (requestSplitFolderAccess) 'requestSplitFolderAccess': true,
+      if (!allowMultiple) 'allowMultiple': false,
+    };
     final raw = await _channel.invokeMethod<List<Object?>>(
       ChannelMethods.pickCryptoFiles,
-      requestSplitFolderAccess
-          ? <String, Object?>{'requestSplitFolderAccess': true}
-          : null,
+      args.isEmpty ? null : args,
     );
     if (raw == null) return [];
     return raw

@@ -759,8 +759,14 @@ class UnlockController extends _$UnlockController {
       // requestSplitFolderAccess: if the user picks a split part (.001 /
       // .part1) native re-opens the picker as a folder picker so the other
       // parts become reachable -- see pickCryptoFiles's doc comment.
-      final picked =
-          await lifecycle.pickCryptoFiles(requestSplitFolderAccess: true);
+      //
+      // allowMultiple: false -- one document at a time. A composite set is
+      // still reachable: a lone carrier is detected below and the rest are
+      // added with addCompositeCarriers().
+      final picked = await lifecycle.pickCryptoFiles(
+        requestSplitFolderAccess: true,
+        allowMultiple: false,
+      );
       if (picked.isEmpty) return;
       await _selectPickedFiles(picked, l10n);
     } catch (e) {

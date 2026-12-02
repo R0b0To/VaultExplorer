@@ -818,10 +818,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'Cierra la interfaz de la app tras el tiempo elegido en segundo plano para liberar memoria. Las bóvedas desbloqueadas siguen disponibles para otras apps. Se pierden los cambios sin guardar. Solo funciona mientras las bóvedas se mantienen abiertas o compartidas con otras apps, no con el bloqueo automático al bloquear la pantalla ni con una operación en curso.';
+      'Libera memoria cerrando la interfaz de la app cuando lleva en segundo plano el tiempo elegido. Volver a abrir tarda un momento y se pierden los cambios sin guardar. Las bóvedas desbloqueadas siguen disponibles para otras apps mientras se mantengan abiertas en segundo plano; el estado de abajo indica cuándo no puede aplicarse.';
 
   @override
   String get lightModeDelayLabel => 'Cerrar la interfaz después de';
+
+  @override
+  String get lightModeStatusReady =>
+      'Listo: la interfaz se cerrará tras el tiempo elegido en segundo plano.';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      'Inactivo: una bóveda desbloqueada se bloquea tras un periodo de inactividad, lo que necesita la interfaz. Configura su cierre automático en «Nunca» o «Solo bloqueo de pantalla», o el bloqueo automático general en «Solo bloqueo de pantalla» o «Inmediatamente».';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      'Inactivo: activa «Mantener contenedores abiertos en segundo plano» (o comparte una bóveda con otras apps) para que las bóvedas desbloqueadas sigan disponibles.';
+
+  @override
+  String get lightModeStatusUsb => 'Inactivo: hay una bóveda USB desbloqueada.';
+
+  @override
+  String get lightModeStatusBusy =>
+      'Inactivo por ahora: hay una operación de archivos, reproducción multimedia o grabación en curso.';
 
   @override
   String get memoryProfileTitle => 'Uso de memoria';

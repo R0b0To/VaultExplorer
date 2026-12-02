@@ -1,0 +1,53 @@
+import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/data/services/container_repository.dart';
+
+/// Whether the app-wide vault lock fires *immediately* on a genuine screen-off,
+/// exactly as `SessionLockController.handleScreenOff` decides: the lock is on and
+/// is either "Screen Lock Only" or has a zero timer. (With a timer it arms a
+/// countdown on the live engine instead, which is the one thing native cannot
+/// replace.)
+bool appWideLockIsImmediateOnScreenOff(AppSettings settings) =>
+    settings.lockContainersOnScreenLock &&
+    (settings.autoLockScreenLockOnly || settings.autoLockMins <= 0);
+
+/// Whether Dart locks this container on a genuine screen-off *immediately*:
+/// the same three sets `handleScreenOff` unmounts (containers set to
+/// "Immediately", containers set to "Screen Lock Only", and every container
+/// that follows an app-wide policy that is immediate). A container with no
+/// known record follows the app-wide policy, as `performVaultLock` treats it.
+///
+/// Native locks exactly these when the screen turns off while no UI exists
+/// (ScreenOffLockPolicy.kt), so the list is pushed with every
+/// `syncBackgroundService`.
+bool locksImmediatelyOnScreenOff(ContainerRecord? record, AppSettings settings) {
+  if (record?.autoCloseImmediately == true) return true;
+  if (record?.autoCloseScreenLockOnly == true) return true;
+  return appWideLockIsImmediateOnScreenOff(settings) &&
+      record?.isExemptFromGlobalLock != true;
+}
+
+/// Whether this container will still be locked according to its policy if the
+/// Flutter engine is released (Light mode), because something native keeps
+/// running does it:
+///  - "Never": nothing to do.
+///  - a per-container timer: a native alarm (`scheduleContainerAutoClose`).
+///  - "Immediately": locked on backgrounding and on screen-off natively.
+///  - "Screen Lock Only", or an immediate app-wide policy: the keep-alive
+///    service's own screen-off receiver (see [locksImmediatelyOnScreenOff]).
+///  - an app-wide lock that is off.
+///
+/// The only thing left that needs the engine is the app-wide *timed*
+/// inactivity lock, which is a Dart timer; a container governed by it is not
+/// covered. A container with no known record is conservatively not covered.
+bool lockedWithoutEngine(ContainerRecord? record, AppSettings settings) {
+  if (record == null) return false;
+  if (record.autoCloseNever ||
+      record.autoCloseMins > 0 ||
+      record.autoCloseImmediately ||
+      record.autoCloseScreenLockOnly) {
+    return true;
+  }
+  // Follows the app-wide policy.
+  return !settings.lockContainersOnScreenLock ||
+      appWideLockIsImmediateOnScreenOff(settings);
+}

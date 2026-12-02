@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer
 
+import com.aeidolon.vaultexplorer.HeadlessUiPolicy.Blocker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -7,18 +8,32 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The policy decides when the Flutter UI may be torn down while vaults stay
- * mounted. Releasing it too eagerly silently disables auto-lock paths that
- * only the live Dart engine / Activity receivers drive, so every veto is
- * pinned here individually.
+ * The policy decides when the Flutter UI may be torn down. Releasing it too
+ * eagerly silently disables auto-lock paths that only the live Dart engine /
+ * Activity receivers drive; refusing too eagerly makes Light mode a silent
+ * no-op. Both directions are pinned here.
  */
 class HeadlessUiPolicyTest {
 
-    /** Everything that would allow release. Each test flips exactly one field. */
-    private val allClear = HeadlessUiPolicy.State(
+    /** A vault is unlocked and everything that would allow release holds. */
+    private val vaultOk = HeadlessUiPolicy.State(
         dartAllows = true,
         keepAliveServiceRunning = true,
         hasActiveSession = true,
+        hasUsbSession = false,
+        hasActiveOperations = false,
+        mediaSessionPresent = false,
+        recordingActive = false,
+        mirrorPushActive = false,
+        activityResultPending = false,
+        inPictureInPicture = false,
+    )
+
+    /** Nothing unlocked, nothing running, no service: the plain "app in background" case. */
+    private val idleNoVault = HeadlessUiPolicy.State(
+        dartAllows = false,
+        keepAliveServiceRunning = false,
+        hasActiveSession = false,
         hasUsbSession = false,
         hasActiveOperations = false,
         mediaSessionPresent = false,
@@ -32,6 +47,103 @@ class HeadlessUiPolicyTest {
     fun resetPolicy() {
         HeadlessUiPolicy.updateDartAllows(false)
         HeadlessUiPolicy.updateReleaseDelayMs(0L)
+    }
+
+    // ---- the cases Light mode must handle -------------------------------
+
+    @Test
+    fun `with no vault unlocked the UI is released even without the service or Dart's verdict`() {
+        // Regression: Light mode did nothing when the app was simply backgrounded, because it
+        // demanded an unlocked vault, a running service and Dart's blessing. With nothing
+        // unlocked there is no lock to preserve and no process to protect.
+        assertTrue(HeadlessUiPolicy.blockers(idleNoVault).isEmpty())
+    }
+
+    @Test
+    fun `an unlocked vault with everything in order releases`() {
+        assertTrue(HeadlessUiPolicy.blockers(vaultOk).isEmpty())
+    }
+
+    // ---- vault-related vetoes apply only while a vault is unlocked ------
+
+    @Test
+    fun `each vault-related precondition vetoes on its own`() {
+        assertEquals(
+            listOf(Blocker.SCREEN_LOCK_POLICY),
+            HeadlessUiPolicy.blockers(vaultOk.copy(dartAllows = false)),
+        )
+        assertEquals(
+            listOf(Blocker.KEEP_RUNNING_OFF),
+            HeadlessUiPolicy.blockers(vaultOk.copy(keepAliveServiceRunning = false)),
+        )
+        assertEquals(
+            listOf(Blocker.USB_VAULT),
+            HeadlessUiPolicy.blockers(vaultOk.copy(hasUsbSession = true)),
+        )
+    }
+
+    @Test
+    fun `vault-related vetoes are ignored when no vault is unlocked`() {
+        // Stale verdicts must not matter without a session.
+        assertTrue(HeadlessUiPolicy.blockers(idleNoVault.copy(dartAllows = false, keepAliveServiceRunning = false)).isEmpty())
+        assertTrue(HeadlessUiPolicy.blockers(idleNoVault.copy(hasUsbSession = true)).isEmpty())
+    }
+
+    // ---- "something is running" vetoes always apply ---------------------
+
+    @Test
+    fun `each busy condition vetoes with and without a vault`() {
+        val busy = mapOf(
+            Blocker.OPERATION to { s: HeadlessUiPolicy.State -> s.copy(hasActiveOperations = true) },
+            Blocker.MEDIA to { s: HeadlessUiPolicy.State -> s.copy(mediaSessionPresent = true) },
+            Blocker.RECORDING to { s: HeadlessUiPolicy.State -> s.copy(recordingActive = true) },
+            Blocker.MIRROR_PUSH to { s: HeadlessUiPolicy.State -> s.copy(mirrorPushActive = true) },
+            Blocker.PICKER to { s: HeadlessUiPolicy.State -> s.copy(activityResultPending = true) },
+            Blocker.PIP to { s: HeadlessUiPolicy.State -> s.copy(inPictureInPicture = true) },
+        )
+        for ((blocker, apply) in busy) {
+            assertEquals("with a vault: $blocker", listOf(blocker), HeadlessUiPolicy.blockers(apply(vaultOk)))
+            assertEquals("without a vault: $blocker", listOf(blocker), HeadlessUiPolicy.blockers(apply(idleNoVault)))
+        }
+    }
+
+    // ---- ordering and codes ---------------------------------------------
+
+    @Test
+    fun `the lock-policy veto is reported first`() {
+        val state = vaultOk.copy(dartAllows = false, keepAliveServiceRunning = false, hasActiveOperations = true)
+        val blockers = HeadlessUiPolicy.blockers(state)
+        assertEquals(listOf(Blocker.SCREEN_LOCK_POLICY, Blocker.KEEP_RUNNING_OFF, Blocker.OPERATION), blockers)
+        assertTrue(blockers.first().message.contains("auto-lock"))
+    }
+
+    @Test
+    fun `codes are stable, distinct and collapse the busy causes`() {
+        assertEquals(
+            listOf("screen_lock_policy", "keep_running_off", "busy"),
+            HeadlessUiPolicy.codes(
+                listOf(Blocker.SCREEN_LOCK_POLICY, Blocker.KEEP_RUNNING_OFF, Blocker.OPERATION, Blocker.MEDIA, Blocker.PIP),
+            ),
+        )
+        assertEquals(listOf("usb_vault"), HeadlessUiPolicy.codes(listOf(Blocker.USB_VAULT)))
+        assertTrue(HeadlessUiPolicy.codes(emptyList()).isEmpty())
+        // Every message is non-blank; they feed the always-on log line.
+        assertTrue(Blocker.entries.none { it.message.isBlank() })
+    }
+
+    // ---- Dart's verdict and the delay -----------------------------------
+
+    @Test
+    fun `absent dart argument keeps the previous verdict`() {
+        HeadlessUiPolicy.updateDartAllows(true)
+        assertTrue(HeadlessUiPolicy.dartAllowsRelease)
+        // The settings-screen toggle calls syncBackgroundService without the argument.
+        HeadlessUiPolicy.updateDartAllows(null)
+        assertTrue(HeadlessUiPolicy.dartAllowsRelease)
+        HeadlessUiPolicy.updateDartAllows(false)
+        assertFalse(HeadlessUiPolicy.dartAllowsRelease)
+        HeadlessUiPolicy.updateDartAllows(null)
+        assertFalse(HeadlessUiPolicy.dartAllowsRelease)
     }
 
     @Test
@@ -90,54 +202,5 @@ class HeadlessUiPolicyTest {
         assertEquals(60_000L, HeadlessUiPolicy.releaseAfterMs)
         HeadlessUiPolicy.updateReleaseDelayMs(24L * 60L * 60_000L)
         assertEquals(24L * 60L * 60_000L, HeadlessUiPolicy.releaseAfterMs)
-    }
-
-    @Test
-    fun `all conditions satisfied means no blockers`() {
-        assertTrue(HeadlessUiPolicy.blockers(allClear).isEmpty())
-    }
-
-    @Test
-    fun `each precondition vetoes on its own`() {
-        val vetoes = mapOf(
-            "dart" to allClear.copy(dartAllows = false),
-            "service" to allClear.copy(keepAliveServiceRunning = false),
-            "no session" to allClear.copy(hasActiveSession = false),
-            "usb" to allClear.copy(hasUsbSession = true),
-            "operation" to allClear.copy(hasActiveOperations = true),
-            "media" to allClear.copy(mediaSessionPresent = true),
-            "recording" to allClear.copy(recordingActive = true),
-            "mirror" to allClear.copy(mirrorPushActive = true),
-            "picker" to allClear.copy(activityResultPending = true),
-            "pip" to allClear.copy(inPictureInPicture = true),
-        )
-        for ((name, state) in vetoes) {
-            assertEquals("expected exactly one blocker for '$name'", 1, HeadlessUiPolicy.blockers(state).size)
-        }
-        // And every veto has a distinct, non-blank explanation to log.
-        val reasons = vetoes.values.map { HeadlessUiPolicy.blockers(it).single() }
-        assertEquals(vetoes.size, reasons.toSet().size)
-        assertTrue(reasons.none { it.isBlank() })
-    }
-
-    @Test
-    fun `dart veto is reported first`() {
-        val state = allClear.copy(dartAllows = false, hasUsbSession = true, hasActiveOperations = true)
-        val blockers = HeadlessUiPolicy.blockers(state)
-        assertEquals(3, blockers.size)
-        assertTrue(blockers.first().contains("auto-lock"))
-    }
-
-    @Test
-    fun `absent dart argument keeps the previous verdict`() {
-        HeadlessUiPolicy.updateDartAllows(true)
-        assertTrue(HeadlessUiPolicy.dartAllowsRelease)
-        // The settings-screen toggle calls syncBackgroundService without the argument.
-        HeadlessUiPolicy.updateDartAllows(null)
-        assertTrue(HeadlessUiPolicy.dartAllowsRelease)
-        HeadlessUiPolicy.updateDartAllows(false)
-        assertFalse(HeadlessUiPolicy.dartAllowsRelease)
-        HeadlessUiPolicy.updateDartAllows(null)
-        assertFalse(HeadlessUiPolicy.dartAllowsRelease)
     }
 }

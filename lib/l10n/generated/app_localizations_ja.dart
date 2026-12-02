@@ -792,10 +792,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      '選択した時間バックグラウンドにあるとアプリの画面を閉じ、メモリを解放します。ロック解除済みの保管庫は他のアプリから引き続き利用できます。未保存の編集内容は失われます。保管庫をバックグラウンドで維持中、または他のアプリと共有中にのみ動作し、画面ロック時の自動ロックを使う場合や処理の実行中は動作しません。';
+      'アプリが選択した時間バックグラウンドにあると、アプリの画面を閉じてメモリを解放します。再度開くには少し時間がかかり、未保存の編集内容は失われます。ロック解除済みの保管庫は、バックグラウンドで維持されている間は他のアプリから引き続き利用できます。適用できない場合は、下のステータスに理由が表示されます。';
 
   @override
   String get lightModeDelayLabel => 'インターフェースを閉じるまでの時間';
+
+  @override
+  String get lightModeStatusReady => '準備完了：選択した時間バックグラウンドにあると、画面が閉じられます。';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      '無効：ロック解除済みの保管庫が一定時間操作がないと自動でロックされる設定で、画面（インターフェース）が必要です。保管庫の自動クローズを「しない」または「画面ロック時のみ」に、またはアプリ全体の自動ロックを「画面ロック時のみ」または「すぐに」にしてください。';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      '無効：ロック解除済みの保管庫を利用可能に保つため、「保管庫をバックグラウンドで維持」を有効にしてください（または保管庫を他のアプリと共有してください）。';
+
+  @override
+  String get lightModeStatusUsb => '無効：USB の保管庫がロック解除されています。';
+
+  @override
+  String get lightModeStatusBusy => '現在は無効：ファイル操作、メディア再生、または録画が進行中です。';
 
   @override
   String get memoryProfileTitle => 'メモリ使用量';

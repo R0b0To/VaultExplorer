@@ -822,10 +822,29 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'Chiude l\'interfaccia dell\'app dopo il tempo scelto in background per liberare memoria. I vault sbloccati restano disponibili alle altre app. Le modifiche non salvate vanno perse. Funziona solo finché i vault restano attivi o condivisi con altre app, non con il blocco automatico al blocco dello schermo né durante un\'operazione.';
+      'Libera memoria chiudendo l\'interfaccia dell\'app dopo il tempo scelto trascorso in background. La riapertura richiede un istante e le modifiche non salvate vanno perse. I vault sbloccati restano disponibili alle altre app finché sono mantenuti attivi in background; lo stato qui sotto indica quando non può applicarsi.';
 
   @override
   String get lightModeDelayLabel => 'Chiudi l\'interfaccia dopo';
+
+  @override
+  String get lightModeStatusReady =>
+      'Pronto: l\'interfaccia si chiuderà dopo il tempo scelto in background.';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      'Non attivo: un vault sbloccato si blocca dopo un periodo di inattività, cosa che richiede l\'interfaccia. Imposta la sua chiusura automatica su “Mai” o “Solo blocco schermo”, oppure il blocco automatico globale su “Solo blocco schermo” o “Immediatamente”.';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      'Non attivo: attiva “Mantieni i contenitori aperti in background” (o condividi un vault con altre app) affinché i vault sbloccati restino disponibili.';
+
+  @override
+  String get lightModeStatusUsb => 'Non attivo: un vault USB è sbloccato.';
+
+  @override
+  String get lightModeStatusBusy =>
+      'Non attivo al momento: è in corso un\'operazione sui file, una riproduzione multimediale o una registrazione.';
 
   @override
   String get memoryProfileTitle => 'Uso della memoria';

@@ -791,10 +791,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      '선택한 시간 동안 백그라운드에 있으면 앱 인터페이스를 닫아 메모리를 확보합니다. 잠금 해제된 볼트는 다른 앱에서 계속 사용할 수 있습니다. 저장하지 않은 편집 내용은 사라집니다. 볼트를 백그라운드에서 유지하거나 다른 앱과 공유하는 동안에만 작동하며, 화면 잠금 시 자동 잠금을 쓰거나 작업이 진행 중이면 작동하지 않습니다.';
+      '앱이 선택한 시간 동안 백그라운드에 있으면 앱의 인터페이스를 닫아 메모리를 확보합니다. 다시 열 때 잠시 걸리며 저장하지 않은 편집 내용은 사라집니다. 잠금 해제된 볼트는 백그라운드에서 유지되는 동안 다른 앱에서 계속 사용할 수 있으며, 적용되지 않을 때는 아래 상태에 이유가 표시됩니다.';
 
   @override
   String get lightModeDelayLabel => '인터페이스를 닫을 때까지의 시간';
+
+  @override
+  String get lightModeStatusReady => '준비됨: 선택한 시간 동안 백그라운드에 있으면 인터페이스가 닫힙니다.';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      '비활성: 잠금 해제된 볼트가 일정 시간 동안 사용하지 않으면 잠기도록 설정되어 있어 인터페이스가 필요합니다. 해당 볼트의 자동 닫기를 \'안 함\' 또는 \'화면 잠금만\'로, 또는 앱 전체 자동 잠금을 \'화면 잠금만\' 또는 \'즉시\'으로 설정하세요.';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      '비활성: 잠금 해제된 볼트를 계속 사용할 수 있도록 \'백그라운드에서 볼트 유지\'을(를) 켜세요(또는 볼트를 다른 앱과 공유하세요).';
+
+  @override
+  String get lightModeStatusUsb => '비활성: USB 볼트가 잠금 해제되어 있습니다.';
+
+  @override
+  String get lightModeStatusBusy => '현재 비활성: 파일 작업, 미디어 재생 또는 녹화가 진행 중입니다.';
 
   @override
   String get memoryProfileTitle => '메모리 사용량';

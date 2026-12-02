@@ -822,10 +822,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'Ferme l\'interface de l\'app après la durée choisie en arrière-plan pour libérer de la mémoire. Les coffres déverrouillés restent disponibles pour les autres apps. Les modifications non enregistrées sont perdues. Ne fonctionne que tant que les coffres restent actifs ou partagés avec d\'autres apps, pas avec le verrouillage automatique à l\'écran verrouillé ni pendant une opération.';
+      'Libère de la mémoire en fermant l\'interface de l\'application une fois qu\'elle est restée en arrière-plan pendant la durée choisie. La réouverture prend un instant et les modifications non enregistrées sont perdues. Les coffres déverrouillés restent disponibles pour les autres applications tant qu\'ils sont maintenus actifs en arrière-plan ; l\'état ci-dessous indique quand cela ne peut pas s\'appliquer.';
 
   @override
   String get lightModeDelayLabel => 'Fermer l\'interface après';
+
+  @override
+  String get lightModeStatusReady =>
+      'Prêt : l\'interface se fermera après la durée choisie en arrière-plan.';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      'Inactif : un coffre déverrouillé se verrouille après une période d\'inactivité, ce qui nécessite l\'interface. Réglez sa fermeture automatique sur « Jamais » ou « Verrouillage de l\'écran uniquement », ou le verrouillage automatique global sur « Verrouillage de l\'écran uniquement » ou « Immédiatement ».';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      'Inactif : activez « Garder les coffres actifs en arrière-plan » (ou partagez un coffre avec d\'autres applications) pour que les coffres déverrouillés restent disponibles.';
+
+  @override
+  String get lightModeStatusUsb => 'Inactif : un coffre USB est déverrouillé.';
+
+  @override
+  String get lightModeStatusBusy =>
+      'Inactif pour le moment : une opération sur des fichiers, une lecture multimédia ou un enregistrement est en cours.';
 
   @override
   String get memoryProfileTitle => 'Utilisation de la mémoire';

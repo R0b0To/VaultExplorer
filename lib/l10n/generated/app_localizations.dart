@@ -1403,7 +1403,7 @@ abstract class AppLocalizations {
   /// Settings toggle subtitle
   ///
   /// In en, this message translates to:
-  /// **'Closes the app\'s interface after the chosen time in the background to free memory. Unlocked vaults stay available to other apps. Unsaved edits are lost. Works only while vaults are kept running or shared with other apps, not with screen-lock auto-lock or an operation in progress.'**
+  /// **'Frees memory by closing the app\'s interface once it has been in the background for the chosen time. Reopening takes a moment and unsaved edits are lost. Unlocked vaults stay available to other apps while they are kept running in the background; the status below shows when it can\'t apply.'**
   String get lightModeSubtitle;
 
   /// Settings picker label: how long the app stays in the background before Light mode closes its interface
@@ -1411,6 +1411,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close interface after'**
   String get lightModeDelayLabel;
+
+  /// Light mode status shown under the toggle when it can apply
+  ///
+  /// In en, this message translates to:
+  /// **'Ready: the interface will close after the chosen time in the background.'**
+  String get lightModeStatusReady;
+
+  /// Light mode status: blocked because an unlocked vault is governed by the app-wide timed inactivity lock, which needs the interface; Never, Screen Lock Only and Immediately are the names of the auto-lock options
+  ///
+  /// In en, this message translates to:
+  /// **'Not active: an unlocked vault locks itself after a period of inactivity, which needs the interface. Set its auto-close to “Never” or “Screen Lock Only”, or the app-wide auto-lock to “Screen Lock Only” or “Immediately”.'**
+  String get lightModeStatusScreenLock;
+
+  /// Light mode status: blocked until vaults are kept running in the background; the keep-running setting is replaced by the name of that setting
+  ///
+  /// In en, this message translates to:
+  /// **'Not active: turn on “Keep Vaults Running in Background” (or share a vault with other apps) so unlocked vaults stay available.'**
+  String get lightModeStatusKeepRunning;
+
+  /// Light mode status: blocked because a USB vault is unlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Not active: a USB vault is unlocked.'**
+  String get lightModeStatusUsb;
+
+  /// Light mode status: blocked because a file operation, media playback or recording is running
+  ///
+  /// In en, this message translates to:
+  /// **'Not active right now: a file operation, media playback or recording is in progress.'**
+  String get lightModeStatusBusy;
 
   /// Settings picker title: how much memory the image/thumbnail caches may use
   ///

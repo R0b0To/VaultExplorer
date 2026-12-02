@@ -819,10 +819,29 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'Fecha a interface do app após o tempo escolhido em segundo plano para liberar memória. Cofres desbloqueados continuam disponíveis para outros apps. Alterações não salvas são perdidas. Só funciona enquanto os cofres são mantidos ativos ou compartilhados com outros apps, não com bloqueio automático ao bloquear a tela nem durante uma operação.';
+      'Libera memória fechando a interface do app depois que ele permanece em segundo plano pelo tempo escolhido. Reabrir leva um instante e as alterações não salvas são perdidas. Os cofres desbloqueados continuam disponíveis para outros apps enquanto forem mantidos ativos em segundo plano; o status abaixo mostra quando isso não pode ser aplicado.';
 
   @override
   String get lightModeDelayLabel => 'Fechar a interface após';
+
+  @override
+  String get lightModeStatusReady =>
+      'Pronto: a interface será fechada após o tempo escolhido em segundo plano.';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      'Inativo: um cofre desbloqueado se bloqueia após um período de inatividade, o que exige a interface. Defina o fechamento automático dele como “Nunca” ou “Apenas bloqueio de tela”, ou o bloqueio automático geral como “Apenas bloqueio de tela” ou “Imediatamente”.';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      'Inativo: ative “Manter Cofres Ativos em Segundo Plano” (ou compartilhe um cofre com outros apps) para que os cofres desbloqueados continuem disponíveis.';
+
+  @override
+  String get lightModeStatusUsb => 'Inativo: um cofre USB está desbloqueado.';
+
+  @override
+  String get lightModeStatusBusy =>
+      'Inativo no momento: há uma operação de arquivos, reprodução de mídia ou gravação em andamento.';
 
   @override
   String get memoryProfileTitle => 'Uso de memória';

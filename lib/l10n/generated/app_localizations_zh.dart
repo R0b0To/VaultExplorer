@@ -788,10 +788,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      '应用在后台停留达到所选时间后，会关闭界面以释放内存。已解锁的保险库仍可供其他应用使用。未保存的编辑内容将丢失。仅在保险库于后台保持运行或与其他应用共享时有效；若有保险库使用锁屏自动锁定，或有操作正在进行，则不会生效。';
+      '应用在后台停留达到所选时间后，关闭应用界面以释放内存。重新打开需要片刻，未保存的编辑内容将丢失。已解锁的保险库只要在后台保持运行，仍可供其他应用使用；无法生效时，下方状态会显示原因。';
 
   @override
   String get lightModeDelayLabel => '在此时间后关闭界面';
+
+  @override
+  String get lightModeStatusReady => '就绪：应用在后台停留达到所选时间后将关闭界面。';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      '未生效：有已解锁的保险库会在一段时间无操作后自动锁定，这需要界面。请将其自动关闭设置为“从不”或“仅屏幕锁定”，或将应用全局自动锁定设置为“仅屏幕锁定”或“立即”。';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      '未生效：请开启“在后台保持保险库运行”（或将保险库与其他应用共享），以便已解锁的保险库保持可用。';
+
+  @override
+  String get lightModeStatusUsb => '未生效：有 USB 保险库处于解锁状态。';
+
+  @override
+  String get lightModeStatusBusy => '当前未生效：正在进行文件操作、媒体播放或录制。';
 
   @override
   String get memoryProfileTitle => '内存使用';

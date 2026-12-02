@@ -4,8 +4,10 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -15,6 +17,7 @@ import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.MemoryTrimmer
 import com.aeidolon.vaultexplorer.R
+import com.aeidolon.vaultexplorer.ScreenOffLockPolicy
 import com.aeidolon.vaultexplorer.bridge.UsbBlockBridge
 import com.aeidolon.vaultexplorer.bridge.VaultForceLockedBridge
 import com.aeidolon.vaultexplorer.container.ContainerEngine
@@ -73,6 +76,13 @@ class VaultKeepAliveService : Service() {
 
         @Volatile
         private var lockOnAppBackgroundUris: Set<String> = emptySet()
+
+        /**
+         * Containers Dart would lock immediately on a genuine screen-off ("Screen Lock
+         * Only", "Immediately", or the app-wide policy when it is immediate). Used by
+         * [screenOffReceiver] when no UI is alive to receive the signal itself.
+         */
+        private var lockOnScreenOffUris: Set<String> = emptySet()
 
         @Volatile
         var isRunning: Boolean = false
@@ -152,6 +162,11 @@ class VaultKeepAliveService : Service() {
             if (uris != null) lockOnAppBackgroundUris = uris.filter(String::isNotBlank).toSet()
         }
 
+        /** `null` (argument absent) keeps the current list, like the background one. */
+        fun updateLockOnScreenOffUris(uris: List<String>?) {
+            if (uris != null) lockOnScreenOffUris = uris.filter(String::isNotBlank).toSet()
+        }
+
         fun onAutoCloseAlarm(context: Context, uri: String, deadlineMillis: Long) {
             val intent = Intent(context, VaultKeepAliveService::class.java)
                 .setAction(ContainerAutoCloseAlarm.ACTION)
@@ -199,11 +214,39 @@ class VaultKeepAliveService : Service() {
     private var cachedContentIntent: PendingIntent? = null
     private var cachedLockAllIntent: PendingIntent? = null
 
+    /**
+     * Applies the "Screen Lock Only" family of policies while no UI exists. With the
+     * UI alive, MainActivity's own receiver hands the signal to Dart (which also
+     * knows about system pickers etc.), so this stays out of the way then.
+     */
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intent.ACTION_SCREEN_OFF) return
+            val targets = ScreenOffLockPolicy.targets(
+                configured = lockOnScreenOffUris,
+                mounted = ContainerSessionRegistry.activeSessions.values.map { it.uri }.toSet(),
+                uiAlive = MemoryTrimmer.uiAlive(),
+                recordingActive = VaultCameraRecordingService.isRunning ||
+                    VaultAutomationRecordingService.isRecording,
+            )
+            if (targets.isEmpty()) return
+            // Always-on: this is a lock the user did not see happen. No URIs or names.
+            VeLog.diag(TAG) { "screen off with no UI: locking ${targets.size} container(s) per their screen-lock policy" }
+            lockContainersNow(targets)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         instance = this
         isRunning = true
         executor = Executors.newSingleThreadExecutor()
+        ContextCompat.registerReceiver(
+            this,
+            screenOffReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_OFF),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         ContainerSessionRegistry.addSessionRemovedListener(sessionRemovedListener)
         pendingAutoCloseDeadlines.forEach { (uri, deadlineMillis) ->
             scheduleAutoClose(uri, deadlineMillis)
@@ -244,7 +287,7 @@ class VaultKeepAliveService : Service() {
         super.onTaskRemoved(rootIntent)
         val targets = lockOnAppBackgroundUris
         if (targets.isNotEmpty()) {
-            lockContainersAfterTaskRemoval(targets)
+            lockContainersNow(targets)
         } else {
             refreshNotificationNow()
         }
@@ -265,6 +308,7 @@ class VaultKeepAliveService : Service() {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(screenOffReceiver) }
         autoCloseCallbacks.values.forEach(mainHandler::removeCallbacks)
         autoCloseCallbacks.clear()
         ContainerSessionRegistry.removeSessionRemovedListener(sessionRemovedListener)
@@ -332,7 +376,8 @@ class VaultKeepAliveService : Service() {
         attemptAutoClose(uri, deadlineMillis)
     }
 
-    private fun lockContainersAfterTaskRemoval(uris: Set<String>) {
+    /** Locks [uris] right away (task removal, or a screen-off with no UI), retrying any that fail. */
+    private fun lockContainersNow(uris: Set<String>) {
         for (uri in uris) {
             pendingAutoCloseDeadlines.remove(uri)
             ContainerAutoCloseAlarm.cancel(applicationContext, uri)

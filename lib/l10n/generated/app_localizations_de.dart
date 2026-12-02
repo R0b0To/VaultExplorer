@@ -820,10 +820,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'Schließt die Oberfläche der App nach der gewählten Zeit im Hintergrund, um Speicher freizugeben. Entsperrte Tresore bleiben für andere Apps verfügbar. Nicht gespeicherte Änderungen gehen verloren. Funktioniert nur, solange Tresore im Hintergrund geöffnet bleiben oder mit anderen Apps geteilt werden, nicht bei Auto-Sperre per Bildschirmsperre oder laufendem Vorgang.';
+      'Gibt Speicher frei, indem die Oberfläche der App geschlossen wird, sobald sie die gewählte Zeit im Hintergrund war. Das erneute Öffnen dauert einen Moment, und nicht gespeicherte Änderungen gehen verloren. Entsperrte Tresore bleiben für andere Apps verfügbar, solange sie im Hintergrund geöffnet gehalten werden; der Status unten zeigt, wann dies nicht greift.';
 
   @override
   String get lightModeDelayLabel => 'Oberfläche schließen nach';
+
+  @override
+  String get lightModeStatusReady =>
+      'Bereit: Die Oberfläche wird nach der gewählten Zeit im Hintergrund geschlossen.';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      'Nicht aktiv: Ein entsperrter Tresor sperrt sich nach einer Zeit ohne Aktivität selbst, wofür die Oberfläche nötig ist. Sein automatisches Schließen muss auf „Nie“ oder „Nur Bildschirmsperre“ stehen, oder die allgemeine automatische Sperre auf „Nur Bildschirmsperre“ oder „Sofort“.';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      'Nicht aktiv: „Container im Hintergrund geöffnet halten“ aktivieren (oder einen Tresor mit anderen Apps teilen), damit entsperrte Tresore verfügbar bleiben.';
+
+  @override
+  String get lightModeStatusUsb => 'Nicht aktiv: Ein USB-Tresor ist entsperrt.';
+
+  @override
+  String get lightModeStatusBusy =>
+      'Gerade nicht aktiv: Ein Dateivorgang, eine Medienwiedergabe oder eine Aufnahme läuft.';
 
   @override
   String get memoryProfileTitle => 'Speichernutzung';

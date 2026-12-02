@@ -32,9 +32,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  *     app is followed by the same reclaim once things go quiet.
  *
  * The headless reclaim deliberately refuses to run while any UI instance is
- * alive (it would hitch the UI and the pages would fault straight back), while
- * the keep-alive service isn't running (the process is unprotected anyway), or
- * while another app has files open.
+ * alive (it would hitch the UI and the pages would fault straight back) or
+ * while another app has files open. The GC and allocator purge always run once
+ * the UI is gone; the kernel page-out only while the keep-alive service is
+ * protecting the process (a plain cached process is compacted by Android).
  *
  * Everything here is best-effort and must never throw: it runs from system
  * callbacks, and it is inert (no-ops) on a plain JVM / when the native
@@ -140,7 +141,6 @@ internal object MemoryTrimmer {
      */
     private fun reclaimHeadless(reason: String) {
         if (uiAlive()) return
-        if (!VaultKeepAliveService.hasRunningInstance()) return
         if (ContainerDocumentIoRegistry.hasActiveHandles()) {
             // Someone is reading or writing right now; try again once it's quiet.
             scheduleIdlePurge()
@@ -157,7 +157,12 @@ internal object MemoryTrimmer {
                 Runtime.getRuntime().gc()
                 NativeEngine.purgeAllocatorNative()
                 // Re-check: a provider call or the UI may have arrived while we collected.
-                val advisedBytes = if (uiAlive() || ContainerDocumentIoRegistry.hasActiveHandles()) {
+                // Page-out only while the service is protecting the process.
+                val advisedBytes = if (
+                    uiAlive() ||
+                    ContainerDocumentIoRegistry.hasActiveHandles() ||
+                    !VaultKeepAliveService.hasRunningInstance()
+                ) {
                     0L
                 } else {
                     NativeEngine.compactProcessNative()

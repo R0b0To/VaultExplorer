@@ -27,6 +27,10 @@ class BackgroundServiceHandlers(private val activity: MainActivity) {
         VaultKeepAliveService.updateLockOnAppBackgroundUris(
             call.argument<List<String>>("lockOnAppBackgroundUris"),
         )
+        // Containers to lock on a genuine screen-off while no UI exists (absent keeps the last list).
+        VaultKeepAliveService.updateLockOnScreenOffUris(
+            call.argument<List<String>>("lockOnScreenOffUris"),
+        )
         // Dart's verdict on whether releasing the UI is safe for the mounted vaults
         // (absent when the settings-screen toggle calls this: keeps the last one).
         HeadlessUiPolicy.updateDartAllows(call.argument<Boolean>("allowHeadlessUi"))

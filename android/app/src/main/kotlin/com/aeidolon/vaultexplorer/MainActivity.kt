@@ -94,6 +94,7 @@ private object ChannelMethods {
     const val PROBE_CONTAINER_FORMAT    = "probeContainerFormat"
     const val LOCK_CONTAINER            = "lockContainer"
     const val SYNC_BACKGROUND_SERVICE   = "syncBackgroundService"
+    const val GET_LIGHT_MODE_STATUS     = "getLightModeStatus"
     const val SCHEDULE_CONTAINER_AUTO_CLOSE = "scheduleContainerAutoClose"
     const val SCHEDULE_VAULT_SYNC       = "scheduleVaultSync"
     const val CAN_SCHEDULE_EXACT_ALARMS = "canScheduleExactAlarms"
@@ -606,18 +607,40 @@ open class MainActivity : FlutterFragmentActivity() {
         if (isFinishing || isDestroyed || !HeadlessUiPolicy.isEnabled) return
         val blockers = HeadlessUiPolicy.blockers(currentHeadlessState())
         if (blockers.isNotEmpty()) {
-            VeLog.d("MainActivity") { "headless: keeping the UI, ${blockers.first()}" }
+            val reason = blockers.first()
+            // Always-on (diag) but only when the reason changes: "Light mode did nothing"
+            // is otherwise impossible to explain, and one line per change is not noise.
+            if (reason != lastKeptUiReason) {
+                lastKeptUiReason = reason
+                VeLog.diag("HeadlessUi") {
+                    "UI kept after ${HeadlessUiPolicy.releaseAfterMs / 1000}s in background: ${reason.message}"
+                }
+            }
             // The blocker may be transient (operation finished, playback ended) or
             // Dart's verdict may change while we're hidden; look again later.
             headlessHandler.postDelayed(releaseUiRunnable, HeadlessUiPolicy.releaseAfterMs)
             return
         }
-        VeLog.i("MainActivity") { "headless: releasing the UI; vaults stay up behind the keep-alive service" }
+        lastKeptUiReason = null
+        VeLog.diag("HeadlessUi") { "releasing the UI after ${HeadlessUiPolicy.releaseAfterMs / 1000}s in background" }
         // No cached engine: finishing the Activity destroys the Flutter engine and
         // its Dart heap. The task stays in Recents and re-adopts the unlocked
         // sessions (getActiveContainerSessions) when the user opens it again.
         finish()
     }
+
+    /** The reason the previous check kept the UI; lets [releaseUiIfSafe] log only changes. */
+    private var lastKeptUiReason: HeadlessUiPolicy.Blocker? = null
+
+    /**
+     * Live answer for the Settings status line: what, right now, would stop
+     * Light mode from releasing the UI. Dart merges in its own (always current)
+     * verdict on the lock-policy blocker.
+     */
+    private fun lightModeStatus(): Map<String, Any> = mapOf(
+        "enabled" to HeadlessUiPolicy.isEnabled,
+        "blockers" to HeadlessUiPolicy.codes(HeadlessUiPolicy.blockers(currentHeadlessState())),
+    )
 
     private fun currentHeadlessState() = HeadlessUiPolicy.State(
         dartAllows = HeadlessUiPolicy.dartAllowsRelease,
@@ -1334,6 +1357,7 @@ open class MainActivity : FlutterFragmentActivity() {
                 ChannelMethods.SET_PLAYBACK_ACTIVE -> thumbnailHandlers.handleSetPlaybackActive(call, result)
                 ChannelMethods.LOCK_CONTAINER -> vaultUnlockHandlers.handleLockContainer(call, result)
                 ChannelMethods.SYNC_BACKGROUND_SERVICE -> backgroundServiceHandlers.handleSyncBackgroundService(call, result)
+                ChannelMethods.GET_LIGHT_MODE_STATUS -> result.success(lightModeStatus())
                 ChannelMethods.SCHEDULE_CONTAINER_AUTO_CLOSE ->
                     backgroundServiceHandlers.handleScheduleContainerAutoClose(call, result)
                 ChannelMethods.SCHEDULE_VAULT_SYNC -> scheduledSyncHandlers.handleSchedule(call, result)

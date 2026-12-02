@@ -12,6 +12,7 @@ import 'package:vaultexplorer/data/models/vault_list_item.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/core/services/device_capability_service.dart';
+import 'package:vaultexplorer/features/dashboard/auto_lock_coverage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
@@ -168,6 +169,9 @@ class VaultDashboardController extends _$VaultDashboardController {
         final headlessInputsChanged = previous != null &&
             (previous.settings.lockContainersOnScreenLock !=
                     next.settings.lockContainersOnScreenLock ||
+                previous.settings.autoLockScreenLockOnly !=
+                    next.settings.autoLockScreenLockOnly ||
+                previous.settings.autoLockMins != next.settings.autoLockMins ||
                 previous.settings.lightModeEnabled !=
                     next.settings.lightModeEnabled ||
                 previous.settings.lightModeDelayMins !=
@@ -446,7 +450,8 @@ class VaultDashboardController extends _$VaultDashboardController {
                 })
                 .map((container) => container.uri)
                 .toList(growable: false),
-            allowHeadlessUi: _allowHeadlessUi(),
+            allowHeadlessUi: allowsHeadlessUi(),
+            lockOnScreenOffUris: lockOnScreenOffUris(),
             headlessReleaseDelayMs: _headlessReleaseDelayMs(),
           ),
     );
@@ -465,22 +470,29 @@ class VaultDashboardController extends _$VaultDashboardController {
 
   /// Whether native may release the Flutter UI while these vaults stay
   /// mounted (HeadlessUiPolicy.kt). Destroying the engine also destroys
-  /// everything that only this engine drives: the screen-off lock, the
-  /// app-wide inactivity timer, and per-container "screen lock only". So the
-  /// answer is true only if every mounted vault is covered by something
-  /// native keeps running (never, a timed or "immediately" per-container
-  /// setting, all backed by native alarms) or by an app-wide policy that is
-  /// off. A vault whose record is unknown counts as not covered.
-  bool _allowHeadlessUi() {
-    if (state.mounted.isEmpty) return false;
-    return state.mounted.every((container) {
-      final record = state.records[container.uri];
-      if (record == null) return false;
-      if (record.autoCloseScreenLockOnly) return false;
-      if (record.isExemptFromGlobalLock) return true;
-      return !state.appSettings.lockContainersOnScreenLock;
-    });
-  }
+  /// everything that only this engine drives, so with vaults mounted the answer
+  /// is true only if every one of them will still be locked per its policy by
+  /// something native keeps running: see [lockedWithoutEngine] for the exact
+  /// rules (in short: everything except the app-wide *timed* inactivity lock).
+  /// With nothing mounted there is no lock to preserve, so the answer is true.
+  ///
+  /// Public because Settings reads it live for the Light mode status line.
+  bool allowsHeadlessUi() => state.mounted.every(
+    (container) =>
+        lockedWithoutEngine(state.records[container.uri], state.appSettings),
+  );
+
+  /// The mounted containers Dart would lock immediately on a genuine
+  /// screen-off ([locksImmediatelyOnScreenOff]). Native locks exactly these if
+  /// the screen turns off while no UI exists.
+  List<String> lockOnScreenOffUris() => [
+    for (final container in state.mounted)
+      if (locksImmediatelyOnScreenOff(
+        state.records[container.uri],
+        state.appSettings,
+      ))
+        container.uri,
+  ];
 
   void scheduleAutoClose(MountedContainer container) {
     if (_isAutoClosePaused(container.volId)) return;

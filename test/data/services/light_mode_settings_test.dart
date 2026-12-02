@@ -149,6 +149,26 @@ void main() {
       });
     });
 
+    test('sends the screen-off list, including an empty one', () async {
+      await api().syncBackgroundService(
+        enabled: false,
+        lockOnScreenOffUris: ['file:///a.hc', 'file:///b.hc'],
+      );
+      expect(log.single.arguments, {
+        'enabled': false,
+        'lockOnScreenOffUris': ['file:///a.hc', 'file:///b.hc'],
+      });
+
+      // An empty list means "lock nothing on screen-off" and must replace the old
+      // list on the native side, so it has to be sent rather than dropped.
+      log.clear();
+      await api().syncBackgroundService(enabled: false, lockOnScreenOffUris: []);
+      expect(log.single.arguments, {
+        'enabled': false,
+        'lockOnScreenOffUris': <String>[],
+      });
+    });
+
     test('omits both when absent so native keeps its last values', () async {
       await api().syncBackgroundService(enabled: true);
       expect(log.single.arguments, {'enabled': true});

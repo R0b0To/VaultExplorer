@@ -816,10 +816,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'Seçilen süre boyunca arka planda kalınca belleği boşaltmak için uygulamanın arayüzünü kapatır. Kilidi açık kasalar diğer uygulamalar için kullanılabilir kalır. Kaydedilmemiş düzenlemeler kaybolur. Yalnızca kasalar arka planda açık tutulurken veya diğer uygulamalarla paylaşılırken çalışır; ekran kilidinde otomatik kilitleme veya devam eden bir işlem varsa çalışmaz.';
+      'Uygulama seçilen süre boyunca arka planda kaldığında arayüzünü kapatarak bellek boşaltır. Yeniden açmak biraz zaman alır ve kaydedilmemiş düzenlemeler kaybolur. Kilidi açılmış kasalar arka planda açık tutulduğu sürece diğer uygulamalar için kullanılabilir kalır; uygulanamadığında nedenini aşağıdaki durum gösterir.';
 
   @override
   String get lightModeDelayLabel => 'Arayüzü şu süre sonra kapat';
+
+  @override
+  String get lightModeStatusReady =>
+      'Hazır: arayüz, arka planda seçilen süre sonunda kapatılacak.';
+
+  @override
+  String get lightModeStatusScreenLock =>
+      'Etkin değil: kilidi açılmış bir kasa belirli bir süre işlem yapılmayınca kendini kilitliyor ve bu arayüz gerektiriyor. Kasanın otomatik kapanmasını “Asla” veya “Yalnızca ekran kilidi” olarak, ya da uygulama genelindeki otomatik kilidi “Yalnızca ekran kilidi” veya “Hemen” olarak ayarlayın.';
+
+  @override
+  String get lightModeStatusKeepRunning =>
+      'Etkin değil: kilidi açılmış kasaların kullanılabilir kalması için “Kasaları arka planda açık tut” seçeneğini açın (veya bir kasayı diğer uygulamalarla paylaşın).';
+
+  @override
+  String get lightModeStatusUsb =>
+      'Etkin değil: bir USB kasasının kilidi açık.';
+
+  @override
+  String get lightModeStatusBusy =>
+      'Şu anda etkin değil: bir dosya işlemi, medya oynatma veya kayıt sürüyor.';
 
   @override
   String get memoryProfileTitle => 'Bellek kullanımı';

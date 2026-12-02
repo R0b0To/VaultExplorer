@@ -52,6 +52,7 @@ import 'package:vaultexplorer/features/settings/search/settings_search_target.da
 import 'package:vaultexplorer/features/settings/search/settings_search_widgets.dart';
 import 'package:vaultexplorer/features/settings/settings_live_refresh.dart';
 import 'package:vaultexplorer/features/settings/widgets/global_thumbnail_defaults_tiles.dart';
+import 'package:vaultexplorer/features/settings/widgets/light_mode_status_line.dart';
 import 'package:vaultexplorer/features/settings/widgets/settings_detail_frame.dart';
 import 'package:vaultexplorer/features/settings/widgets/settings_page_body.dart';
 import '../../app/vault_explorer_app.dart';
@@ -2186,6 +2187,7 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                         (s) => s.copyWith(lightModeEnabled: v),
                       ),
                 ),
+                if (state.settings.lightModeEnabled) const LightModeStatusLine(),
                 if (state.settings.lightModeEnabled)
                   OptionPickerTile<int>(
                     label: context.l10n.lightModeDelayLabel,

@@ -13,17 +13,21 @@ package com.aeidolon.vaultexplorer
  * Releasing the UI is not free, which is why it is opt-in: the user enables
  * "Light mode" in Settings, which pushes a delay via `syncBackgroundService`
  * ([updateReleaseDelayMs]; 0 = off, the default until Dart says otherwise).
- * Every precondition below must also hold:
+ * With no vault unlocked it simply applies after the delay. While vaults are
+ * unlocked it has more to protect, so these preconditions must also hold
+ * (Settings shows which one is currently blocking, see [blockers]):
  *
  *  - The user comes back to a cold-started UI (Dart navigation state is not
  *    restored), and unsaved Dart-side editor state is gone.
- *  - Several auto-lock paths are driven by the live Dart engine / the
- *    Activity's receivers, not by native alarms: the screen-off lock and the
- *    global inactivity timer for containers that follow the app-wide policy,
- *    per-container "Screen lock only", and USB-detach handling. Releasing the
- *    UI would silently disable them, so Dart vetoes via [updateDartAllows]
- *    (see VaultDashboardController._syncSecureScreen) unless every mounted
- *    vault is covered by native alarms, and USB-backed vaults veto natively.
+ *  - Most auto-lock paths do not need the engine once it is gone: per-container
+ *    timers are native alarms, "Immediately" is applied natively on backgrounding,
+ *    and the immediate screen-off policies ("Screen Lock Only", or an app-wide
+ *    lock that is "Screen Lock Only"/zero timer) are applied by
+ *    VaultKeepAliveService's own screen-off receiver (see [ScreenOffLockPolicy]).
+ *    What is left is the app-wide *timed* inactivity lock, a Dart timer, so
+ *    Dart vetoes via [updateDartAllows] while a vault is governed by it (see
+ *    auto_lock_coverage.dart); USB-backed vaults veto natively because the
+ *    detach receiver belongs to the Activity.
  *
  * Pure on purpose: [blockers] takes a plain [State] so it can be unit-tested
  * without Android; MainActivity gathers the live values.
@@ -90,20 +94,52 @@ internal object HeadlessUiPolicy {
     )
 
     /**
-     * Reasons the UI must be kept, in priority order. Empty means it is safe
-     * to release. Callers log the first one so "why didn't it go headless"
-     * is answerable from a log line.
+     * Why the UI has to be kept. [message] is for logs; [code] is the stable
+     * identifier Dart maps to a localized explanation in Settings (several
+     * transient "something is running" causes share the code `busy`).
      */
-    fun blockers(s: State): List<String> = buildList {
-        if (!s.dartAllows) add("a mounted vault relies on the live UI for auto-lock (screen-off / inactivity timer)")
-        if (!s.keepAliveServiceRunning) add("keep-alive service is not running, so the process is unprotected anyway")
-        if (!s.hasActiveSession) add("no unlocked vault")
-        if (s.hasUsbSession) add("USB-backed vault: the detach receiver belongs to the Activity")
-        if (s.hasActiveOperations) add("a file operation is in progress")
-        if (s.mediaSessionPresent) add("a media session exists")
-        if (s.recordingActive) add("a recording is in progress")
-        if (s.mirrorPushActive) add("a mirror push is in flight")
-        if (s.activityResultPending) add("a system picker is awaiting its result")
-        if (s.inPictureInPicture) add("in picture-in-picture")
+    enum class Blocker(val code: String, val message: String) {
+        SCREEN_LOCK_POLICY(
+            "screen_lock_policy",
+            "an unlocked vault is governed by the app-wide timed inactivity auto-lock, which only the live UI can run",
+        ),
+        KEEP_RUNNING_OFF(
+            "keep_running_off",
+            "vaults are unlocked but the keep-alive service is not running, so the process would be unprotected",
+        ),
+        USB_VAULT("usb_vault", "USB-backed vault: the detach receiver belongs to the Activity"),
+        OPERATION("busy", "a file operation is in progress"),
+        MEDIA("busy", "a media session exists"),
+        RECORDING("busy", "a recording is in progress"),
+        MIRROR_PUSH("busy", "a mirror push is in flight"),
+        PICKER("busy", "a system picker is awaiting its result"),
+        PIP("busy", "in picture-in-picture"),
     }
+
+    /**
+     * What currently prevents the UI from being released, most important first.
+     * Empty means it is safe to release. Callers log the first one so "why
+     * didn't it go headless" is answerable.
+     *
+     * Only *unlocked vaults* put anything at risk, so the vault-related rules
+     * apply only while at least one is unlocked. With none, there is no lock
+     * to preserve and no process to protect, and releasing the UI simply frees
+     * the engine's memory. The "something is running" rules always apply.
+     */
+    fun blockers(s: State): List<Blocker> = buildList {
+        if (s.hasActiveSession) {
+            if (!s.dartAllows) add(Blocker.SCREEN_LOCK_POLICY)
+            if (!s.keepAliveServiceRunning) add(Blocker.KEEP_RUNNING_OFF)
+            if (s.hasUsbSession) add(Blocker.USB_VAULT)
+        }
+        if (s.hasActiveOperations) add(Blocker.OPERATION)
+        if (s.mediaSessionPresent) add(Blocker.MEDIA)
+        if (s.recordingActive) add(Blocker.RECORDING)
+        if (s.mirrorPushActive) add(Blocker.MIRROR_PUSH)
+        if (s.activityResultPending) add(Blocker.PICKER)
+        if (s.inPictureInPicture) add(Blocker.PIP)
+    }
+
+    /** Distinct codes in order, for the Settings status line. */
+    fun codes(blockers: List<Blocker>): List<String> = blockers.map { it.code }.distinct()
 }

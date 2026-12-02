@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/data/models/light_mode_status.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/usb_device_info.dart';
 import 'package:vaultexplorer/data/services/media_index/media_index_service.dart';
@@ -1535,11 +1536,16 @@ class VaultLifecycleApi {
   /// [headlessReleaseDelayMs] is the user's Light-mode delay in milliseconds:
   /// how long the app must stay in the background before native closes the
   /// Flutter UI. 0 turns Light mode off; omit it to keep native's last value.
+  ///
+  /// [lockOnScreenOffUris] are the containers Dart would lock immediately on a
+  /// genuine screen-off; native locks them itself if that happens while no UI
+  /// exists (ScreenOffLockPolicy.kt). Omit to keep native's last list.
   Future<void> syncBackgroundService({
     required bool enabled,
     List<String>? lockOnAppBackgroundUris,
     bool? allowHeadlessUi,
     int? headlessReleaseDelayMs,
+    List<String>? lockOnScreenOffUris,
   }) async {
     try {
       final arguments = <String, Object?>{
@@ -1554,9 +1560,28 @@ class VaultLifecycleApi {
       if (headlessReleaseDelayMs != null) {
         arguments['headlessReleaseDelayMs'] = headlessReleaseDelayMs;
       }
+      if (lockOnScreenOffUris != null) {
+        arguments['lockOnScreenOffUris'] = lockOnScreenOffUris;
+      }
       await _channel.invokeMethod(ChannelMethods.syncBackgroundService, arguments);
     } catch (e) {
       logSwallowed('syncBackgroundService', e);
+    }
+  }
+
+  /// What currently stops Light mode from closing the interface (Android only;
+  /// anywhere else, or on failure, it reports "not enabled"). Native evaluates
+  /// the same rules it applies when the app goes to the background, so this is
+  /// "what would happen if you left the app now". See HeadlessUiPolicy.kt.
+  Future<LightModeStatus> getLightModeStatus() async {
+    try {
+      final result = await _channel.invokeMapMethod<String, Object?>(
+        ChannelMethods.getLightModeStatus,
+      );
+      return LightModeStatus.fromMap(result);
+    } catch (e) {
+      logSwallowed('getLightModeStatus', e);
+      return const LightModeStatus(enabled: false);
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/tile_preview_api.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_engine_binding.dart'
     show isDesktopEngineTarget;
+import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// Why a file could not be played natively.
 enum TileAnimationFailure {
@@ -132,13 +133,16 @@ abstract final class TileAnimationApi {
     }
     _installHandler();
     try {
-      final reply = await _channel.invokeMethod<Object?>('start', {
-        'token': token,
-        'volId': volId,
-        'filePath': filePath,
-        'isLocalStorage': isLocalStorage,
-        'targetWidth': targetWidth,
-      });
+      final reply = await _channel.invokeMethod<Object?>(
+        ChannelMethods.startTileAnimation,
+        {
+          'token': token,
+          'volId': volId,
+          'filePath': filePath,
+          'isLocalStorage': isLocalStorage,
+          'targetWidth': targetWidth,
+        },
+      );
       return TileAnimationResult.parse(reply);
     } on PlatformException {
       return const TileAnimationResult.failed(TileAnimationFailure.undecodable);
@@ -151,7 +155,10 @@ abstract final class TileAnimationApi {
   static Future<void> stop(int token) async {
     if (!isSupported) return;
     try {
-      await _channel.invokeMethod<void>('stop', {'token': token});
+      await _channel.invokeMethod<void>(
+        ChannelMethods.stopTileAnimation,
+        {'token': token},
+      );
     } on PlatformException {
       // Nothing left to stop.
     } on MissingPluginException {

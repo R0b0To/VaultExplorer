@@ -11,9 +11,12 @@ abstract final class ChannelMethods {
   static const lockContainer = 'lockContainer';
   static const syncBackgroundService = 'syncBackgroundService';
   static const getLightModeStatus = 'getLightModeStatus';
-  // Android-only video tile texture channel.
+  // Android-only video tile preview channel.
   static const startTilePreview = 'start';
   static const stopTilePreview = 'stop';
+  // Android-only animated image tile texture channel.
+  static const startTileAnimation = 'start';
+  static const stopTileAnimation = 'stop';
   static const scheduleContainerAutoClose = 'scheduleContainerAutoClose';
   static const scheduleVaultSync = 'scheduleVaultSync';
   static const canScheduleExactAlarms = 'canScheduleExactAlarms';

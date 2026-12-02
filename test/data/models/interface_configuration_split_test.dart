@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
 import 'package:vaultexplorer/data/models/dashboard_layout_mode.dart';
 import 'package:vaultexplorer/data/models/tab_swipe_gestures.dart';
@@ -67,6 +68,7 @@ AppSettings _customSettings() => AppSettings(
   videoAutoPlay: false,
   blockScreenshots: false,
   keepVaultsRunningInBackground: true,
+  sessionOnlyVaults: true,
   lightModeEnabled: true,
   lightModeDelayMins: 15,
   memoryProfile: kMemoryProfileLow,
@@ -190,6 +192,7 @@ FileManagerToolbarConfig _customToolbar() {
     gridCornerStyle: _other(GridCornerStyle.values, d.gridCornerStyle),
     gridSpacing: d.gridSpacing + 4,
     showListThumbnails: !d.showListThumbnails,
+    animatedThumbnails: AnimatedThumbnailMode.gifsAndVideos,
     showItemActionsMenu: !d.showItemActionsMenu,
     longFileNameDisplayMode: _other(
       LongFileNameDisplayMode.values,

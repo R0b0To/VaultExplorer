@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/data/models/crypto_algorithms.dart';
@@ -24,9 +26,8 @@ void main() {
       expect(state.quickFormat, isTrue);
       expect(state.isFolderVault, isFalse);
       expect(state.enableHiddenVolume, isFalse);
-      // Unlike UnlockState.remember (defaults false for an arbitrary picked
-      // file), a freshly created container defaults to being remembered.
-      expect(state.remember, isTrue);
+      // Remembering is opt-in on desktop because it persists the selected path.
+      expect(state.remember, !(Platform.isWindows || Platform.isLinux));
     });
 
     test('setRemember toggles whether the new container is pinned on the dashboard', () {

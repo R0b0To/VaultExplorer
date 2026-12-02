@@ -100,6 +100,8 @@ const Set<String> desktopAndroidOnlyMethods = {
   'relocateToAppStorage',
 
   // Android system integration.
+  // Light-mode status reads Android's headless UI policy; elsewhere the API reports disabled.
+  'getLightModeStatus',
   'exportLogFile', // the in-app Logcat viewer's export
   'getApkIcon',
   'installApk',

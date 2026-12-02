@@ -6,7 +6,12 @@ import 'package:vaultexplorer/data/models/dashboard_layout_mode.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/container_card.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/dashboard_app_bar.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/dashboard_layout_button.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_card_row.dart';
+import 'package:vaultexplorer/features/dashboard/widgets/vault_dashboard_content_view.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_layout_views.dart';
 
 MountedVaultItem _mounted({String name = 'Work vault', bool withSpace = true}) {
@@ -218,4 +223,52 @@ void main() {
     expect(find.text('40%'), findsNothing);
     expect(find.text('60%'), findsOneWidget);
   });
+
+  testWidgets(
+    'DashboardAppBar omits layout switcher and Home vaults stay horizontal cards',
+    (tester) async {
+      final settings = AppSettings()
+        ..dashboardLayoutMode = DashboardLayoutMode.grid;
+      final items = [_mounted(), _locked()];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              appBar: const DashboardAppBar(),
+              body: SizedBox(
+                width: 900,
+                child: VaultDashboardContentView(
+                  items: items,
+                  state: VaultDashboardViewState(
+                    appSettings: settings,
+                    isLoading: false,
+                  ),
+                  settings: settings,
+                  onAdd: () {},
+                  onOpen: (_) {},
+                  onEdit: (_) {},
+                  onDelete: (_) {},
+                  shrinkWrap: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(DashboardLayoutButton), findsNothing);
+      expect(find.byType(ContainerCard), findsOneWidget);
+      expect(find.byType(SavedContainerCard), findsOneWidget);
+      expect(find.byType(VaultGridTile), findsNothing);
+      expect(find.byType(VaultListTile), findsNothing);
+      expect(find.byType(VaultDetailsRow), findsNothing);
+    },
+  );
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -11,7 +10,6 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/dashboard_empty_state.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_card_row.dart';
-import 'package:vaultexplorer/features/dashboard/widgets/vault_layout_views.dart';
 
 /// Dashboard viewport content. The shell or standalone route owns all chrome.
 class VaultDashboardContentView extends ConsumerWidget {
@@ -72,52 +70,34 @@ class VaultDashboardContentView extends ConsumerWidget {
       return shrinkWrap ? const SizedBox.shrink() : EmptyState(onAdd: onAdd);
     }
 
-    final layout = defaultTargetPlatform == TargetPlatform.android
-        ? DashboardLayoutMode.cards
-        : settings.dashboardLayoutMode;
     return LayoutBuilder(
       builder: (context, constraints) {
         final usable = constraints.maxWidth;
         final available = usable - _kGridSidePadding * 2;
-        switch (layout) {
-          case DashboardLayoutMode.cards:
-            // Tablets and desktop windows lay the vaults out as a grid of
-            // cards; a phone-sized viewport keeps the single reorderable
-            // column.
-            final columns = ScreenInfo.cardColumnsFor(
-              available,
-              maxColumns: null,
-            );
-            if (columns < 2) return _buildSingleColumn(context, ref, layout);
-            return _buildGrid(context, ref, usable, columns, layout);
-          case DashboardLayoutMode.grid:
-            // Always at least two tiles per row, even on a phone.
-            final fit = ScreenInfo.cardColumnsFor(
-              available,
-              minTileWidth: _kGridTileMinWidth,
-              maxColumns: null,
-            );
-            return _buildGrid(context, ref, usable, fit < 2 ? 2 : fit, layout);
-          case DashboardLayoutMode.list:
-            // Rows flow into columns once a window is wide enough for two.
-            final columns = ScreenInfo.cardColumnsFor(
-              available,
-              minTileWidth: _kListTileMinWidth,
-              maxColumns: null,
-            );
-            if (columns < 2) return _buildSingleColumn(context, ref, layout);
-            return _buildGrid(context, ref, usable, columns, layout);
-          case DashboardLayoutMode.details:
-            return _buildDetails(context, ref, usable);
+        // Home always uses horizontal Vault cards so long vault names stay
+        // readable and align with Storage and Bookmarks cards.
+        final columns = ScreenInfo.cardColumnsFor(
+          available,
+          minTileWidth: _kCardMinWidth,
+          maxColumns: null,
+        );
+        if (columns < 2) {
+          return _buildSingleColumn(context, ref, DashboardLayoutMode.cards);
         }
+        return _buildGrid(
+          context,
+          ref,
+          usable,
+          columns,
+          DashboardLayoutMode.cards,
+        );
       },
     );
   }
 
   static const double _kGridSidePadding = 16;
   static const double _kGridGap = 14;
-  static const double _kGridTileMinWidth = 150;
-  static const double _kListTileMinWidth = 300;
+  static const double _kCardMinWidth = 360;
 
   VaultCardRow _buildCardRow(
     WidgetRef ref,
@@ -311,51 +291,6 @@ class VaultDashboardContentView extends ConsumerWidget {
         constraints: const BoxConstraints(maxWidth: 640),
         child: vaultList,
       ),
-    );
-  }
-
-  /// The table layout: a header row over full-width rows. Columns that do not
-  /// fit drop out; on a phone the rows become two-line list rows.
-  Widget _buildDetails(BuildContext context, WidgetRef ref, double usable) {
-    final rowWidth = usable - _kGridSidePadding * 2;
-    final rows = ReorderableListView.builder(
-      buildDefaultDragHandles: false,
-      shrinkWrap: shrinkWrap,
-      primary: shrinkWrap ? false : null,
-      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
-      padding: EdgeInsets.fromLTRB(
-        _kGridSidePadding,
-        0,
-        _kGridSidePadding,
-        shrinkWrap ? 4 : 120,
-      ),
-      itemCount: items.length,
-      onReorderItem: (oldIndex, newIndex) => ref
-          .read(vaultDashboardControllerProvider.notifier)
-          .handleReorder(oldIndex, newIndex),
-      proxyDecorator: _dragProxy,
-      itemBuilder: (context, index) => _buildCardRow(
-        ref,
-        index,
-        dragEnabled: _dragAllowed,
-        layout: DashboardLayoutMode.details,
-        rowWidth: rowWidth,
-      ),
-    );
-    return Column(
-      mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            _kGridSidePadding,
-            shrinkWrap ? 4 : 12,
-            _kGridSidePadding,
-            0,
-          ),
-          child: VaultDetailsHeader(width: rowWidth),
-        ),
-        if (shrinkWrap) rows else Expanded(child: rows),
-      ],
     );
   }
 }

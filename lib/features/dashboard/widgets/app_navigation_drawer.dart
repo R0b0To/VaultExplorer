@@ -1373,7 +1373,7 @@ class DrawerFooterStrip extends StatelessWidget {
                 children: [
                   if (onTools != null) ...[
                     button(
-                      Icons.build_rounded,
+                      Icons.apps_rounded,
                       context.l10n.navBarToolsLabel,
                       toolsSelected,
                       onTools!,

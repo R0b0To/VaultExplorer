@@ -207,10 +207,12 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
                   _HomeTileGrid(
                     children: [
                       _HomeTile(
+                        key: const ValueKey('home_storage_local'),
                         icon: PlatformFeatures.localStorageIcon,
                         title: localStorageDisplayName(
                           l10n.localStorageCardTitle,
                         ),
+                        subtitle: localStorageHomePath(),
                         onTap: widget.onOpenLocalStorage,
                       ),
                       for (final loc in externalStorages)
@@ -548,146 +550,139 @@ class _HomeBookmarksGroup extends ConsumerWidget {
 
     return Padding(
       key: ValueKey('home_bookmarks_${container.volId}'),
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-      child: Material(
-        color: cs.onSurface.withValues(alpha: 0.035),
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(10, 6, 10, collapsed ? 6 : 10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ContextMenuRegion(
-                onOpen: onManage == null ? null : (_) => onManage!(),
-                child: Material(
-                  type: MaterialType.transparency,
-                  borderRadius: BorderRadius.circular(10),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: onToggleCollapsed,
-                    onLongPress: touchOnlyLongPress(onManage),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 6,
+      padding: EdgeInsets.fromLTRB(16, 4, 16, collapsed ? 8 : 14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ContextMenuRegion(
+            onOpen: onManage == null ? null : (_) => onManage!(),
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(10),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: onToggleCollapsed,
+                onLongPress: touchOnlyLongPress(onManage),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        collapsed
+                            ? Icons.chevron_right_rounded
+                            : Icons.expand_more_rounded,
+                        size: 20,
+                        color: cs.onSurfaceVariant,
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            collapsed
-                                ? Icons.chevron_right_rounded
-                                : Icons.expand_more_rounded,
-                            size: 20,
-                            color: cs.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 6),
-                          BrowserLocationIcon(
-                            container: container,
-                            color: cs.onSurfaceVariant,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              container.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.labelLarge?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
+                      const SizedBox(width: 6),
+                      BrowserLocationIcon(
+                        container: container,
+                        color: cs.onSurfaceVariant,
+                        size: 16,
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          container.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              if (!collapsed) ...[
-                const SizedBox(height: 6),
-                _HomeTileGrid(
-                  minTileWidth: 155,
-                  sidePadding: 0,
-                  gap: 10,
-                  children: [
-                    for (final bookmark in bookmarks)
-                      Builder(
-                        builder: (tileContext) {
-                          final isDir = bookmark.isDir;
-                          final name = bookmark.name;
-                          final iconColor = isDir
-                              ? skin.folderIconColor(cs)
-                              : skin.fileIconColor(cs, name);
-                          final rawIcon = Icon(
-                            isDir ? skin.folderIcon : skin.fileIcon(name),
-                            size: 19,
-                            color: iconColor,
-                          );
-                          final badgeIcon = DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: iconColor.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: SizedBox(
-                              width: 32,
-                              height: 32,
-                              child: Center(child: rawIcon),
-                            ),
-                          );
-                          final leading =
-                              coverSettings != null && _showsCover(bookmark)
-                              ? _HomeBookCover(
-                                  container: container,
-                                  filePath: bookmark.path,
-                                  settings: coverSettings,
-                                  fallback: badgeIcon,
-                                )
-                              : badgeIcon;
-                          return _HomeTile(
-                            key: ValueKey(
-                              'home_bookmark_${container.volId}_${bookmark.path}',
-                            ),
-                            leading: leading,
-                            title: name,
-                            subtitle: bookmark.parentPath.isEmpty
-                                ? null
-                                : bookmark.parentPath,
-                            backgroundColor: cs.onSurface.withValues(
-                              alpha: 0.055,
-                            ),
-                            borderRadius: 12,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 10,
-                            ),
-                            minHeight: 54,
-                            onTap: () =>
-                                onOpenBookmark(bookmark, inNewTab: false),
-                            onLongPress: touchOnlyLongPress(
-                              () => _showBookmarkMenu(
-                                tileContext,
-                                ref,
-                                bookmark,
-                              ),
-                            ),
-                            onSecondaryTap: (pos) => _showBookmarkMenu(
-                              tileContext,
-                              ref,
-                              bookmark,
-                              at: pos,
-                            ),
-                          );
-                        },
-                      ),
-                  ],
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: cs.outlineVariant.withValues(alpha: 0.3),
+          ),
+          if (!collapsed) ...[
+            const SizedBox(height: 10),
+            _HomeTileGrid(
+              minTileWidth: 155,
+              sidePadding: 0,
+              gap: 12,
+              children: [
+                for (final bookmark in bookmarks)
+                  Builder(
+                    builder: (tileContext) {
+                      final isDir = bookmark.isDir;
+                      final name = bookmark.name;
+                      final iconColor = isDir
+                          ? skin.folderIconColor(cs)
+                          : skin.fileIconColor(cs, name);
+                      final rawIcon = Icon(
+                        isDir ? skin.folderIcon : skin.fileIcon(name),
+                        size: 19,
+                        color: iconColor,
+                      );
+                      final badgeIcon = DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: iconColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: SizedBox(
+                          width: 32,
+                          height: 32,
+                          child: Center(child: rawIcon),
+                        ),
+                      );
+                      final leading =
+                          coverSettings != null && _showsCover(bookmark)
+                          ? _HomeBookCover(
+                              container: container,
+                              filePath: bookmark.path,
+                              settings: coverSettings,
+                              fallback: badgeIcon,
+                            )
+                          : badgeIcon;
+                      return _HomeTile(
+                        key: ValueKey(
+                          'home_bookmark_${container.volId}_${bookmark.path}',
+                        ),
+                        leading: leading,
+                        title: name,
+                        subtitle: bookmark.parentPath.isEmpty
+                            ? null
+                            : bookmark.parentPath,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        minHeight: 54,
+                        onTap: () =>
+                            onOpenBookmark(bookmark, inNewTab: false),
+                        onLongPress: touchOnlyLongPress(
+                          () => _showBookmarkMenu(
+                            tileContext,
+                            ref,
+                            bookmark,
+                          ),
+                        ),
+                        onSecondaryTap: (pos) => _showBookmarkMenu(
+                          tileContext,
+                          ref,
+                          bookmark,
+                          at: pos,
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -796,7 +791,8 @@ class _HomeSectionHeader extends StatelessWidget {
   }
 }
 
-/// Lays tiles out in as many equal columns as fit [minTileWidth].
+/// Lays tiles out in equal-width columns, stretching every card in a row to
+/// match the tallest card in that row.
 class _HomeTileGrid extends StatelessWidget {
   const _HomeTileGrid({
     required this.children,
@@ -812,6 +808,7 @@ class _HomeTileGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: sidePadding),
       child: LayoutBuilder(
@@ -821,13 +818,41 @@ class _HomeTileGrid extends StatelessWidget {
           final columns = math.max(1, math.min(6, fit));
           final tileWidth =
               (constraints.maxWidth - gap * (columns - 1)) / columns;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final child in children)
-                SizedBox(width: tileWidth, child: child),
-            ],
+          if (columns == 1) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) SizedBox(height: gap),
+                  children[i],
+                ],
+              ],
+            );
+          }
+
+          final rows = <Widget>[];
+          for (var start = 0; start < children.length; start += columns) {
+            if (start > 0) rows.add(SizedBox(height: gap));
+            final end = math.min(start + columns, children.length);
+            final rowChildren = <Widget>[];
+            for (var i = start; i < end; i++) {
+              if (i > start) rowChildren.add(SizedBox(width: gap));
+              rowChildren.add(SizedBox(width: tileWidth, child: children[i]));
+            }
+            rows.add(
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: rowChildren,
+                ),
+              ),
+            );
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
           );
         },
       ),
@@ -848,8 +873,6 @@ class _HomeTile extends StatelessWidget {
     this.onSecondaryTap,
     this.subtitle,
     this.usedFraction,
-    this.backgroundColor,
-    this.borderRadius = 16,
     this.contentPadding = const EdgeInsets.symmetric(
       horizontal: 14,
       vertical: 12,
@@ -865,8 +888,6 @@ class _HomeTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final void Function(Offset globalPosition)? onSecondaryTap;
-  final Color? backgroundColor;
-  final double borderRadius;
   final EdgeInsetsGeometry contentPadding;
   final double? minHeight;
 
@@ -877,8 +898,8 @@ class _HomeTile extends StatelessWidget {
     return ContextMenuRegion(
       onOpen: onSecondaryTap,
       child: Material(
-        color: backgroundColor ?? cs.onSurface.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(borderRadius),
+        color: cs.onSurface.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

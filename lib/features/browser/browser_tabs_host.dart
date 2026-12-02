@@ -27,7 +27,6 @@ import 'package:vaultexplorer/data/models/container_sort_mode.dart';
 import 'package:vaultexplorer/features/browser/widgets/address_search_field.dart';
 import 'package:vaultexplorer/features/dashboard/dashboard_toolbar_actions.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
-import 'package:vaultexplorer/features/dashboard/widgets/dashboard_layout_button.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/lock_all_vaults.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/dashboard_tools_menu.dart';
 import 'package:vaultexplorer/core/widgets/adaptive_action_strip.dart';
@@ -618,11 +617,6 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
         (s) => s.settings.containerSortMode,
       ),
     );
-    final layoutMode = ref.watch(
-      appSettingsControllerProvider.select(
-        (s) => s.settings.dashboardLayoutMode,
-      ),
-    );
     return IconButtonTheme(
       data: const IconButtonThemeData(
         style: ButtonStyle(
@@ -789,19 +783,6 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                                   ),
                               ],
                               child: Text(ctx.l10n.sortContainersByLabel),
-                            ),
-                          ),
-                          AdaptiveActionItem(
-                            id: 'layout',
-                            priority: 2,
-                            builder: (_) => const DashboardLayoutButton(),
-                            menuBuilder: (ctx) => SubmenuButton(
-                              leadingIcon: Icon(layoutMode.icon),
-                              menuChildren: buildDashboardLayoutMenuItems(
-                                ctx,
-                                ref,
-                              ),
-                              child: Text(ctx.l10n.dashboardLayoutLabel),
                             ),
                           ),
                         ],

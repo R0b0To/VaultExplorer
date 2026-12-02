@@ -22,7 +22,8 @@ void main() {
       );
 
       expect(find.byTooltip('Hide side menu'), findsNothing);
-      expect(find.byIcon(Icons.build_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.apps_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.build_rounded), findsNothing);
       expect(find.byIcon(Icons.settings), findsOneWidget);
     });
   });

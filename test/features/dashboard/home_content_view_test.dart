@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/utils/local_storage_name.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
 import 'package:vaultexplorer/data/models/home_section.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -307,4 +308,115 @@ void main() {
     expect(find.text('SD card'), findsNothing);
     expect(find.text(l10n.categoriesSectionTitle.toUpperCase()), findsNothing);
   });
+
+  testWidgets(
+    'storage cards in the same row stretch to equal height and desktop shows home path subtitle',
+    (tester) async {
+      PlatformFeatures.debugIsDesktopOverride = true;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+
+      const driveWithUsage = ExternalStorageLocation(
+        id: 'sysvol_c',
+        path: 'C:\\',
+        displayName: 'C:',
+        volId: -1001,
+        totalBytes: 1000 * 1024 * 1024 * 1024,
+        freeBytes: 250 * 1024 * 1024 * 1024,
+      );
+
+      tester.view.physicalSize = const Size(1000, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appSettingsControllerProvider.overrideWithValue(
+              AppSettingsViewState(settings: AppSettings(), loading: false),
+            ),
+            externalStorageLocationsProvider.overrideWith(
+              () => _FakeStorageLocations(const [driveWithUsage]),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: HomeContentView(
+                vaults: const SizedBox(key: vaultsKey, height: 40),
+                onOpenLocalStorage: () {},
+                onOpenStorageLocation: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final localTile = find.byKey(const ValueKey('home_storage_local'));
+      final driveTile = find.byKey(
+        ValueKey('home_storage_${driveWithUsage.volId}'),
+      );
+      expect(localTile, findsOneWidget);
+      expect(driveTile, findsOneWidget);
+      expect(
+        tester.getSize(localTile).height,
+        equals(tester.getSize(driveTile).height),
+      );
+
+      final homePath = localStorageHomePath();
+      if (homePath != null) {
+        expect(find.text(homePath), findsOneWidget);
+      }
+    },
+  );
+
+  testWidgets(
+    'bookmark groups render without outer container box and match row heights',
+    (tester) async {
+      const rootBookmark = VaultBookmark('Downloads', isDir: true);
+      await pumpHome(
+        tester,
+        bookmarkContainers: [_vault],
+        marksByVolId: {
+          _vault.volId: VaultMarks(
+            bookmarks: const [rootBookmark, _photosBookmark],
+          ),
+        },
+      );
+
+      final groupFinder = find.byKey(
+        ValueKey('home_bookmarks_${_vault.volId}'),
+      );
+      expect(groupFinder, findsOneWidget);
+      expect(
+        find.descendant(of: groupFinder, matching: find.byType(Divider)),
+        findsOneWidget,
+      );
+
+      // No translucent outer group Material box wraps the group header + grid;
+      // only the individual bookmark tiles have a Material surface.
+      final groupMaterials = tester.widgetList<Material>(
+        find.descendant(of: groupFinder, matching: find.byType(Material)),
+      );
+      expect(
+        groupMaterials.where((m) => m.type != MaterialType.transparency).length,
+        equals(2),
+      );
+
+      final rootTile = find.byKey(
+        ValueKey('home_bookmark_${_vault.volId}_${rootBookmark.path}'),
+      );
+      final nestedTile = find.byKey(
+        ValueKey('home_bookmark_${_vault.volId}_${_photosBookmark.path}'),
+      );
+      expect(
+        tester.getSize(rootTile).height,
+        equals(tester.getSize(nestedTile).height),
+      );
+    },
+  );
 }

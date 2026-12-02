@@ -21,7 +21,12 @@ class SelfReferentialStorageException implements Exception {
 /// Overridable so tests can run the notifier without touching disk.
 final externalStorageRepositoryProvider = Provider<ExternalStorageRepository>(
   (ref) => ExternalStorageRepository(
-    records: (Platform.isWindows || Platform.isLinux) ? PrivateRecordFile('external_storages') : null,
+    records: (Platform.isWindows || Platform.isLinux)
+        ? PrivateRecordFile(
+            'external_storages',
+            cryptoApi: ref.watch(vaultCryptoApiProvider),
+          )
+        : null,
   ),
 );
 

@@ -102,6 +102,9 @@ const Set<String> desktopAndroidOnlyMethods = {
   // Android system integration.
   // Light-mode status reads Android's headless UI policy; elsewhere the API reports disabled.
   'getLightModeStatus',
+  // Tile video previews use an Android-only texture player.
+  'start',
+  'stop',
   'exportLogFile', // the in-app Logcat viewer's export
   'getApkIcon',
   'installApk',

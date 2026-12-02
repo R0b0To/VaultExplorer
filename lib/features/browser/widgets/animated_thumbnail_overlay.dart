@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/rendering.dart' show RenderAbstractViewport, RenderBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/api/tile_animation_api.dart';
 import 'package:vaultexplorer/core/api/tile_preview_api.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
@@ -166,8 +167,11 @@ class AnimatedThumbnailSlots {
 /// looks exactly as it did before. With the setting off this widget is its
 /// child and nothing else.
 ///
-/// * GIF: the file's own bytes are read (up to [maxAnimatedGifBytes]) and
-///   handed to Flutter's image codec, which plays it, decoded at tile size.
+/// * GIF and animated WebP: played by the platform's own decoder into a
+///   texture, scaled to the tile (see [TileAnimationApi]); the file is read
+///   natively, so big files play. Where that is not available (before
+///   Android 9, other platforms) a GIF's bytes are read (up to
+///   [maxAnimatedGifBytes]) and played by Flutter's image codec instead.
 /// * Video: the start of the video plays muted on a loop, in a native
 ///   player of its own (see [TilePreviewApi]). Only one video plays at a
 ///   time: the one nearest the middle of the screen, handing over to the
@@ -202,9 +206,13 @@ class AnimatedThumbnailOverlay extends ConsumerStatefulWidget {
     bool insideArchive = false,
   }) {
     if (insideArchive) return child;
-    if (kind == AnimatedThumbnailKind.gif &&
-        !filePath.toLowerCase().endsWith('.gif')) {
-      return child;
+    if (kind == AnimatedThumbnailKind.gif) {
+      final lower = filePath.toLowerCase();
+      // Animated WebP is only played by the native decoder.
+      final playable =
+          lower.endsWith('.gif') ||
+          (lower.endsWith('.webp') && TileAnimationApi.isSupported);
+      if (!playable) return child;
     }
     if (kind == AnimatedThumbnailKind.video && !TilePreviewApi.isSupported) {
       return child;
@@ -248,6 +256,11 @@ class _AnimatedThumbnailOverlayState
 
   ImageProvider? _gifImage;
   int _reservedGifBytes = 0;
+
+  /// A GIF or WebP playing in the native decoder, and the token it was
+  /// started with (known from the start, so a start in flight can be stopped).
+  TilePreviewSession? _nativeGif;
+  int? _nativeGifToken;
   TilePreviewSession? _preview;
   StreamSubscription<int>? _failureSubscription;
 
@@ -258,10 +271,14 @@ class _AnimatedThumbnailOverlayState
 
   bool get _isVideo => widget.kind == AnimatedThumbnailKind.video;
 
+  /// Native animations (video previews, GIFs and WebPs) must not keep
+  /// running while the app is in the background.
+  bool get _isNative => _isVideo || TileAnimationApi.isSupported;
+
   @override
   void initState() {
     super.initState();
-    if (_isVideo) WidgetsBinding.instance.addObserver(this);
+    if (_isNative) WidgetsBinding.instance.addObserver(this);
   }
 
   @override
@@ -277,7 +294,7 @@ class _AnimatedThumbnailOverlayState
 
   @override
   void dispose() {
-    if (_isVideo) WidgetsBinding.instance.removeObserver(this);
+    if (_isNative) WidgetsBinding.instance.removeObserver(this);
     _enabled = false;
     _stop();
     _tickTimer?.cancel();
@@ -287,7 +304,7 @@ class _AnimatedThumbnailOverlayState
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // A video preview never plays while the app is not in front.
+    // A native animation never plays while the app is not in front.
     if (state != AppLifecycleState.resumed && _holdsSlot) {
       _stop();
       if (mounted) setState(() {});
@@ -305,7 +322,10 @@ class _AnimatedThumbnailOverlayState
       _tickTimer?.cancel();
       _tickTimer = null;
       AnimatedThumbnailSlots.forget(this);
-      if (_holdsSlot || _gifImage != null || _preview != null) {
+      if (_holdsSlot ||
+          _gifImage != null ||
+          _nativeGif != null ||
+          _preview != null) {
         _stop();
         if (mounted) setState(() {});
       }
@@ -432,6 +452,10 @@ class _AnimatedThumbnailOverlayState
     _playingSince = null;
     // Flutter's image cache would otherwise keep the codec (and with it the
     // whole encoded GIF) alive long after the tile stopped playing.
+    final nativeToken = _nativeGifToken;
+    _nativeGifToken = null;
+    _nativeGif = null;
+    if (nativeToken != null) unawaited(TileAnimationApi.stop(nativeToken));
     final image = _gifImage;
     _gifImage = null;
     if (image != null) unawaited(image.evict());
@@ -446,7 +470,67 @@ class _AnimatedThumbnailOverlayState
 
   // ── GIF ───────────────────────────────────────────────────────────────────
 
+  /// The tile's width in physical pixels: what animations are decoded at.
+  int _targetWidthPx() {
+    final object = context.findRenderObject();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return object is RenderBox && object.hasSize
+        ? (object.size.width * dpr).round().clamp(96, 512).toInt()
+        : 320;
+  }
+
   Future<void> _startGif(int generation) async {
+    if (TileAnimationApi.isSupported) {
+      final token = TileAnimationApi.newToken();
+      _nativeGifToken = token;
+      final result = await TileAnimationApi.start(
+        token: token,
+        volId: widget.container.volId,
+        filePath: widget.filePath,
+        isLocalStorage: widget.container.isLocalStorage,
+        targetWidth: _targetWidthPx(),
+      );
+      // _stop() has already told the native side to end `token`.
+      if (_stale(generation)) return;
+      final session = result.session;
+      if (session != null) {
+        _failureSubscription = TileAnimationApi.failures.listen((failed) {
+          if (_nativeGifToken != failed || !mounted) return;
+          _unplayable.add(_key);
+          _stop();
+          setState(() {});
+        });
+        setState(() => _nativeGif = session);
+        return;
+      }
+      _nativeGifToken = null;
+      final failure = result.failure ?? TileAnimationFailure.undecodable;
+      if (failure != TileAnimationFailure.unsupported) {
+        _giveUpOnGif(_outcomeFor(failure));
+        return;
+      }
+      // No native decoder on this device. Only GIFs can be played in Dart.
+      if (!widget.filePath.toLowerCase().endsWith('.gif')) {
+        _giveUpOnGif(_GifOutcome.undecodable);
+        return;
+      }
+    }
+    await _startGifInDart(generation);
+  }
+
+  _GifOutcome _outcomeFor(TileAnimationFailure failure) => switch (failure) {
+    TileAnimationFailure.tooLarge => _GifOutcome.tooLarge,
+    TileAnimationFailure.budget => _GifOutcome.noBudget,
+    TileAnimationFailure.unreadable => _GifOutcome.unreadable,
+    TileAnimationFailure.cancelled => _GifOutcome.cancelled,
+    TileAnimationFailure.unsupported ||
+    TileAnimationFailure.notAnimated ||
+    TileAnimationFailure.undecodable => _GifOutcome.undecodable,
+  };
+
+  /// Plays the GIF with Flutter's own codec: its bytes are read into Dart
+  /// memory first, hence the size limits.
+  Future<void> _startGifInDart(int generation) async {
     final fileIo = ref.read(vaultFileIoApiProvider);
     final (bytes, outcome) = await _readGif(fileIo, generation);
     if (_stale(generation)) return;
@@ -454,11 +538,7 @@ class _AnimatedThumbnailOverlayState
       _giveUpOnGif(outcome);
       return;
     }
-    final object = context.findRenderObject();
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    final width = object is RenderBox && object.hasSize
-        ? (object.size.width * dpr).round().clamp(96, 480).toInt()
-        : 320;
+    final width = _targetWidthPx();
     setState(() => _gifImage = ResizeImage(MemoryImage(bytes), width: width));
   }
 
@@ -626,9 +706,34 @@ class _AnimatedThumbnailOverlayState
     );
   }
 
+  /// A native texture (video preview, GIF, WebP) fitted to cover the tile.
+  Widget _textureLayer(TilePreviewSession session) {
+    final size = session.size;
+    final texture = Texture(textureId: session.textureId);
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 250),
+      builder: (context, opacity, child) =>
+          Opacity(opacity: opacity, child: child),
+      child: size.width > 0 && size.height > 0
+          ? FittedBox(
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: size.width,
+                height: size.height,
+                child: texture,
+              ),
+            )
+          : SizedBox.expand(child: texture),
+    );
+  }
+
   Widget? _buildLayer(BuildContext context) {
     switch (widget.kind) {
       case AnimatedThumbnailKind.gif:
+        final native = _nativeGif;
+        if (native != null) return _textureLayer(native);
         final image = _gifImage;
         if (image == null) return null;
         return Image(
@@ -652,25 +757,7 @@ class _AnimatedThumbnailOverlayState
       case AnimatedThumbnailKind.video:
         final preview = _preview;
         if (preview == null) return null;
-        final size = preview.size;
-        final texture = Texture(textureId: preview.textureId);
-        return TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 250),
-          builder: (context, opacity, child) =>
-              Opacity(opacity: opacity, child: child),
-          child: size.width > 0 && size.height > 0
-              ? FittedBox(
-                  fit: BoxFit.cover,
-                  clipBehavior: Clip.hardEdge,
-                  child: SizedBox(
-                    width: size.width,
-                    height: size.height,
-                    child: texture,
-                  ),
-                )
-              : SizedBox.expand(child: texture),
-        );
+        return _textureLayer(preview);
     }
   }
 }

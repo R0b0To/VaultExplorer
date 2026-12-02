@@ -430,6 +430,7 @@ open class MainActivity : FlutterFragmentActivity() {
     private var viewerOrientationPlugin: com.aeidolon.vaultexplorer.viewer.ViewerOrientationPlugin? = null
     private var panoramaPlugin: com.aeidolon.vaultexplorer.panorama.PanoramaPlugin? = null
     private var tilePreviewPlugin: com.aeidolon.vaultexplorer.engine.TilePreviewPlugin? = null
+    private var tileAnimationPlugin: com.aeidolon.vaultexplorer.engine.TileAnimationPlugin? = null
     private var vaultAudioCapturePlugin: com.aeidolon.vaultexplorer.audiocapture.VaultAudioCapturePlugin? = null
     private var quickCaptureScratchpadPlugin: com.aeidolon.vaultexplorer.camera.QuickCaptureScratchpadPlugin? = null
     private val privacyCurtain = PrivacyCurtain(this)
@@ -585,6 +586,7 @@ open class MainActivity : FlutterFragmentActivity() {
         if (nativePlayerManagerLazy.isInitialized()) nativePlayerManager.setAppInBackground(true)
         // A gallery video preview is only ever for a visible tile.
         tilePreviewPlugin?.stopAll()
+        tileAnimationPlugin?.stopAll()
         // Stopped from the PiP window: the person closed it.
         pipController.onStop()
         scheduleUiRelease()
@@ -761,6 +763,8 @@ open class MainActivity : FlutterFragmentActivity() {
         panoramaPlugin = null
         tilePreviewPlugin?.dispose()
         tilePreviewPlugin = null
+        tileAnimationPlugin?.dispose()
+        tileAnimationPlugin = null
         vaultAudioCapturePlugin?.dispose()
         vaultAudioCapturePlugin = null
         // Any recording those plugins owned has just ended. Dart can no longer
@@ -868,6 +872,7 @@ open class MainActivity : FlutterFragmentActivity() {
         viewerOrientationPlugin = com.aeidolon.vaultexplorer.viewer.ViewerOrientationPlugin(this, flutterEngine.dartExecutor.binaryMessenger)
         panoramaPlugin = com.aeidolon.vaultexplorer.panorama.PanoramaPlugin(flutterEngine.dartExecutor.binaryMessenger)
         tilePreviewPlugin = com.aeidolon.vaultexplorer.engine.TilePreviewPlugin(this, flutterEngine.dartExecutor.binaryMessenger, flutterEngine.renderer)
+        tileAnimationPlugin = com.aeidolon.vaultexplorer.engine.TileAnimationPlugin(this, flutterEngine.dartExecutor.binaryMessenger, flutterEngine.renderer)
         vaultAudioCapturePlugin = com.aeidolon.vaultexplorer.audiocapture.VaultAudioCapturePlugin(this, flutterEngine.dartExecutor.binaryMessenger)
         quickCaptureScratchpadPlugin = com.aeidolon.vaultexplorer.camera.QuickCaptureScratchpadPlugin(this, flutterEngine.dartExecutor.binaryMessenger)
 

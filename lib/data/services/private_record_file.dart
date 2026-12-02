@@ -8,11 +8,11 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
-import 'package:vaultexplorer/core/api/vault_engine_channel.dart';
+import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 
-/// The record exists but cannot be opened right now (the OS key store did not hand out its key). Callers must
-/// not treat this as "nothing stored": a later save would write over the real data.
+/// A sealed record cannot be read or safely replaced because the OS key store is unavailable or the unreadable file
+/// could not be quarantined. Callers must not treat this as "nothing stored": a later save could overwrite real data.
 class PrivateRecordUnavailable implements Exception {
   const PrivateRecordUnavailable(this.name);
   final String name;
@@ -44,6 +44,7 @@ class SessionOnlyMode {
 class PrivateRecordFile {
   PrivateRecordFile(
     this.name, {
+    required VaultCryptoApi cryptoApi,
     Future<Directory> Function()? directory,
     Future<Uint8List?> Function({required bool create})? keyProvider,
     Future<Uint8List?> Function({required Uint8List key, required Uint8List iv, required Uint8List plaintext})? encrypt,
@@ -51,8 +52,8 @@ class PrivateRecordFile {
     decrypt,
   }) : _directory = directory ?? defaultDirectory,
        _keyProvider = keyProvider ?? _secureStoreKey(name),
-       _encrypt = encrypt ?? const VaultCryptoApi(kVaultEngineChannel).aesGcmEncrypt,
-       _decrypt = decrypt ?? const VaultCryptoApi(kVaultEngineChannel).aesGcmDecrypt;
+       _encrypt = encrypt ?? cryptoApi.aesGcmEncrypt,
+       _decrypt = decrypt ?? cryptoApi.aesGcmDecrypt;
 
   /// File stem: `<name>.json` in the private folder.
   final String name;
@@ -166,7 +167,14 @@ class PrivateRecordFile {
       debugPrint('$_logTag $name: sealed record does not open with the stored key, moving it aside');
       try {
         await file.rename('${file.path}.unreadable');
-      } catch (_) {}
+      } on FileSystemException catch (error) {
+        VeLog.w(
+          'PrivateRecordFile',
+          '$name: could not quarantine the unreadable record; refusing to overwrite it',
+          error,
+        );
+        throw PrivateRecordUnavailable(name);
+      }
       return null;
     }
     return utf8.decode(plain);

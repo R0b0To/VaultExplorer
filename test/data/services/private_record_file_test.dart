@@ -49,6 +49,7 @@ class _KeyStore {
 
 PrivateRecordFile _record(String name, Directory dir, _KeyStore store) => PrivateRecordFile(
   name,
+  cryptoApi: _FakeCryptoApi(),
   directory: () async => dir,
   keyProvider: ({required bool create}) => store.provide(name, create: create),
   encrypt: ({required Uint8List key, required Uint8List iv, required Uint8List plaintext}) async => _seal(key, plaintext),

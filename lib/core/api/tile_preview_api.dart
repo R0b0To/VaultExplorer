@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_engine_binding.dart'
     show isDesktopEngineTarget;
+import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// A video preview that is on screen: a Flutter texture the native side is
 /// drawing the (muted, looping) video into.
@@ -77,7 +79,7 @@ abstract final class TilePreviewApi {
     _installHandler();
     try {
       final result = await _channel.invokeMethod<Map<Object?, Object?>>(
-        'start',
+        ChannelMethods.startTilePreview,
         {
           'volId': volId,
           'filePath': filePath,
@@ -108,7 +110,9 @@ abstract final class TilePreviewApi {
   static Future<void> stop([int token = -1]) async {
     if (!isSupported) return;
     try {
-      await _channel.invokeMethod<void>('stop', {'token': token});
+      await _channel.invokeMethod<void>(ChannelMethods.stopTilePreview, {
+        'token': token,
+      });
     } on PlatformException {
       // Nothing left to stop.
     } on MissingPluginException {

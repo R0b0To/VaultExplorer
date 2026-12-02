@@ -108,20 +108,23 @@ enum ContainerUnlockMethod {
 }
 
 @Riverpod(keepAlive: true)
-ContainerRepository containerRepository(
-  Ref ref,
-) => ContainerRepository.withCryptoApi(
-  ref.watch(vaultCryptoApiProvider),
-  null,
-  // The desktop vault list is kept in a private, encrypted, non-roaming file instead of the Documents folder
-  // (which cloud-sync clients such as OneDrive Known Folder Move copy elsewhere). Android keeps its app-private
-  // file.
-  (Platform.isWindows || Platform.isLinux) ? PrivateRecordFile('containers_v2') : null,
-)
-  // Read lazily: only needed when a vault is removed, and it keeps this provider
-  // independent of the lifecycle API's own dependencies.
-  ..clearVaultOpenPreferences = (uri) =>
-      ref.read(vaultLifecycleApiProvider).clearVaultOpenPreferences(uri);
+ContainerRepository containerRepository(Ref ref) {
+  final cryptoApi = ref.watch(vaultCryptoApiProvider);
+  return ContainerRepository.withCryptoApi(
+    cryptoApi,
+    null,
+    // The desktop vault list is kept in a private, encrypted, non-roaming file instead of the Documents folder
+    // (which cloud-sync clients such as OneDrive Known Folder Move copy elsewhere). Android keeps its app-private
+    // file.
+    (Platform.isWindows || Platform.isLinux)
+        ? PrivateRecordFile('containers_v2', cryptoApi: cryptoApi)
+        : null,
+  )
+    // Read lazily: only needed when a vault is removed, and it keeps this provider
+    // independent of the lifecycle API's own dependencies.
+    ..clearVaultOpenPreferences = (uri) =>
+        ref.read(vaultLifecycleApiProvider).clearVaultOpenPreferences(uri);
+}
 
 /// The string the platform layer uses to key a container's cached derived key.
 ///
@@ -183,8 +186,8 @@ class ContainerRepository {
   final PrivateRecordFile? _records;
   Map<String, ContainerRecord>? _cache;
 
-  /// Set when the saved list exists but could not be opened (the OS key store did not answer). The in-memory list
-  /// is then empty and must not be saved over the real one; the next load tries again.
+  /// Set when the saved list exists but could not be read safely. The in-memory list is then empty and must not be
+  /// saved over the real one; the next load tries again.
   bool _storeLocked = false;
 
   static Future<File> get _dataFile async {

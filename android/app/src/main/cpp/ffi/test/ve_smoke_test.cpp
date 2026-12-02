@@ -11,19 +11,21 @@
 //
 // Usage: ve_smoke_test [filesystem ...]     (default: fat)
 //        e.g. ve_smoke_test fat exfat ntfs ext4
-//        ve_smoke_test tools | crypto | fv | chpw | device     (one section only)
+//        ve_smoke_test tools | crypto | fv | chpw | device | avif     (one section only)
 // Exit code 0 = every check passed.
 
 #include "ve_crypto_vectors.inc"
 #include "ve_engine.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <thread>
 #include <vector>
 
 #if defined(_WIN32)
@@ -650,6 +652,152 @@ static int32_t singleFile(bool encrypt, int cipher, const std::string& src, cons
     p.keyfile_count = (int32_t)kf.size();
     p.op_id = opId;
     return ve_single_file_crypt(&p);
+}
+
+// AVIF decoding through the C ABI (ve_avif_*): the handle API, frames compared with the pixel formula the lossless
+// fixtures were made from (imaging/test/fixtures/make_avif_fixtures.sh; the decoder itself is tested pixel for pixel
+// in imaging/test/avif_test.cpp), the handle table's limits and one handle used from several threads.
+static std::vector<uint8_t> avifFixture(const char* name) {
+#ifdef VE_FIXTURE_DIR
+    std::ifstream f(std::string(VE_FIXTURE_DIR) + "/" + name, std::ios::binary);
+    return std::vector<uint8_t>(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+#else
+    (void)name;
+    return {};
+#endif
+}
+
+static std::vector<uint8_t> avifExpected(int w, int h, int f) {
+    std::vector<uint8_t> v(static_cast<size_t>(w) * h * 4);
+    for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            uint8_t* p = &v[(static_cast<size_t>(y) * w + x) * 4];
+            p[0] = static_cast<uint8_t>((x * 10 + f * 50) % 256);
+            p[1] = static_cast<uint8_t>((y * 15 + f * 20) % 256);
+            p[2] = static_cast<uint8_t>(((x + y) * 7 + f * 90) % 256);
+            p[3] = 255;
+        }
+    }
+    return v;
+}
+
+static void runAvif() {
+    std::printf("== AVIF decoding (ve_avif_*) ==\n");
+    const std::vector<uint8_t> anim = avifFixture("avif_anim.avif");
+    if (!ve_avif_available() || anim.empty()) {
+        std::printf("  skipped: %s\n", anim.empty() ? "fixtures not found" : "this engine was built without AVIF");
+        int32_t handle = -1;
+        int32_t info[VE_AVIF_INFO_COUNT];
+        const uint8_t one = 1;
+        if (!ve_avif_available()) CHECK_RC(ve_avif_open(&one, 1, &handle, info), VE_ERR_UNSUPPORTED);
+        return;
+    }
+
+    int32_t handle = -1;
+    int32_t info[VE_AVIF_INFO_COUNT] = {-1, -1, -1, -1};
+    CHECK_RC(ve_avif_open(anim.data(), anim.size(), &handle, info), VE_OK);
+    CHECK(handle > 0);
+    CHECK(info[0] == 16 && info[1] == 16 && info[2] == 3 && info[3] == 300);
+
+    // Frames in a scrambled order, every one exact; the buffer is the caller's to free.
+    for (int f : {0, 1, 2, 1, 0, 2}) {
+        ve_buffer rgba{};
+        int32_t ms = -1;
+        CHECK_RC(ve_avif_frame(handle, f, &rgba, &ms), VE_OK);
+        CHECK(ms == 100);
+        CHECK(rgba.len == 16u * 16 * 4);
+        CHECK(rgba.data && std::vector<uint8_t>(rgba.data, rgba.data + rgba.len) == avifExpected(16, 16, f));
+        ve_buffer_free(&rgba);
+        CHECK(rgba.data == nullptr && rgba.len == 0);
+    }
+
+    // Refusals leave the outputs cleared.
+    {
+        ve_buffer rgba{};
+        int32_t ms = 7;
+        CHECK_RC(ve_avif_frame(handle, 3, &rgba, &ms), VE_ERR_INVALID_ARG);
+        CHECK(rgba.data == nullptr && rgba.len == 0 && ms == 0);
+        CHECK_RC(ve_avif_frame(handle, -1, &rgba, &ms), VE_ERR_INVALID_ARG);
+        CHECK_RC(ve_avif_frame(handle + 1000, 0, &rgba, &ms), VE_ERR_INVALID_ARG);
+        CHECK_RC(ve_avif_frame(handle, 0, nullptr, &ms), VE_ERR_INVALID_ARG);
+        CHECK_RC(ve_avif_frame(handle, 0, &rgba, nullptr), VE_ERR_INVALID_ARG);
+    }
+
+    // One handle, four threads at once: the per-handle lock keeps the decoder single-threaded and every frame exact.
+    {
+        std::atomic<int> bad{0};
+        std::vector<std::thread> threads;
+        for (int t = 0; t < 4; ++t) {
+            threads.emplace_back([&, t] {
+                for (int round = 0; round < 30; ++round) {
+                    const int f = (round + t) % 3;
+                    ve_buffer rgba{};
+                    int32_t ms = 0;
+                    if (ve_avif_frame(handle, f, &rgba, &ms) != VE_OK || !rgba.data ||
+                        std::vector<uint8_t>(rgba.data, rgba.data + rgba.len) != avifExpected(16, 16, f)) {
+                        ++bad;
+                    }
+                    ve_buffer_free(&rgba);
+                }
+            });
+        }
+        for (auto& th : threads) th.join();
+        CHECK(bad == 0);
+    }
+
+    CHECK_RC(ve_avif_close(handle), VE_OK);
+    {
+        ve_buffer rgba{};
+        int32_t ms = 0;
+        CHECK_RC(ve_avif_frame(handle, 0, &rgba, &ms), VE_ERR_INVALID_ARG);  // closed
+        CHECK_RC(ve_avif_close(handle), VE_OK);                              // closing twice is harmless
+    }
+
+    // The input is copied: the buffer can be overwritten right after open.
+    {
+        std::vector<uint8_t> copy = anim;
+        int32_t h2 = 0;
+        CHECK_RC(ve_avif_open(copy.data(), copy.size(), &h2, info), VE_OK);
+        std::fill(copy.begin(), copy.end(), 0xEE);
+        ve_buffer rgba{};
+        int32_t ms = 0;
+        CHECK_RC(ve_avif_frame(h2, 2, &rgba, &ms), VE_OK);
+        CHECK(rgba.data && std::vector<uint8_t>(rgba.data, rgba.data + rgba.len) == avifExpected(16, 16, 2));
+        ve_buffer_free(&rgba);
+        CHECK_RC(ve_avif_close(h2), VE_OK);
+    }
+
+    // Not an AVIF, nothing, no output slots.
+    {
+        std::vector<uint8_t> junk(2000);
+        for (size_t i = 0; i < junk.size(); ++i) junk[i] = static_cast<uint8_t>(i * 29 + 3);
+        int32_t h = 99;
+        CHECK_RC(ve_avif_open(junk.data(), junk.size(), &h, info), VE_ERR_FAILED);
+        CHECK(h == 0 && info[0] == 0 && info[2] == 0);
+        CHECK_RC(ve_avif_open(nullptr, 10, &h, info), VE_ERR_INVALID_ARG);
+        CHECK_RC(ve_avif_open(junk.data(), 0, &h, info), VE_ERR_INVALID_ARG);
+        CHECK_RC(ve_avif_open(junk.data(), junk.size(), nullptr, info), VE_ERR_INVALID_ARG);
+        CHECK_RC(ve_avif_open(junk.data(), junk.size(), &h, nullptr), VE_ERR_INVALID_ARG);
+        std::vector<uint8_t> cut(anim.begin(), anim.begin() + anim.size() / 2);
+        CHECK_RC(ve_avif_open(cut.data(), cut.size(), &h, info), VE_ERR_FAILED);  // truncated
+    }
+
+    // At most 16 handles are open at once.
+    {
+        std::vector<int32_t> handles;
+        int32_t h = 0;
+        int rc = VE_OK;
+        for (int i = 0; i < 16; ++i) {
+            rc = ve_avif_open(anim.data(), anim.size(), &h, info);
+            CHECK(rc == VE_OK);
+            if (rc == VE_OK) handles.push_back(h);
+        }
+        CHECK_RC(ve_avif_open(anim.data(), anim.size(), &h, info), VE_ERR_BUSY);
+        CHECK(h == 0);
+        for (int32_t id : handles) CHECK_RC(ve_avif_close(id), VE_OK);
+        CHECK_RC(ve_avif_open(anim.data(), anim.size(), &h, info), VE_OK);  // room again
+        CHECK_RC(ve_avif_close(h), VE_OK);
+    }
 }
 
 static void runSingleFile() {
@@ -2219,6 +2367,12 @@ int main(int argc, char** argv) {
         return g_failures == 0 ? 0 : 1;
     }
 
+    if (argc == 2 && std::strcmp(argv[1], "avif") == 0) {  // fast path: AVIF decoding only
+        runAvif();
+        std::printf("\n%d checks, %d failed\n", g_checks, g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
+
     if (argc == 2 && std::strcmp(argv[1], "chpw") == 0) {  // fast path: password change only
         runChangePassword(0, "fat", 8ll << 20);
         runChangePassword(1, "ext4", 16ll << 20);
@@ -2253,6 +2407,7 @@ int main(int argc, char** argv) {
     runCrypto();
     runHashes();
     runSingleFile();
+    runAvif();
 
     std::printf("\n%d checks, %d failed\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

@@ -57,9 +57,15 @@ endif()
 FetchContent_MakeAvailable(boringssl)
 
 
-# AVIF decoding is only reachable through jni/avif_bridge.cpp today, so the desktop
-# build skips libgav1 + libavif entirely.
-if(NOT VAULTEXPLORER_DESKTOP)
+# AVIF decoding. Android bundles libgav1 + libavif for jni/avif_bridge.cpp. The desktop engine decodes AVIF too
+# (imaging/avif_decode.cpp, ffi/ve_image.cpp: ve_avif_*) with the same two libraries, built from the same pins, unless
+# told otherwise: -DVE_WITH_AVIF=OFF builds the desktop engine without AVIF (every ve_avif_* call then answers
+# VE_ERR_UNSUPPORTED), and -DVE_AVIF_USE_SYSTEM=ON uses the machine's libavif (pkg-config; Debian/Ubuntu:
+# libavif-dev) instead of fetching them, for a build machine that cannot reach chromium.googlesource.com, where
+# libgav1 comes from. Release builds bundle.
+option(VE_WITH_AVIF "Desktop engine: decode AVIF (libavif)" ON)
+option(VE_AVIF_USE_SYSTEM "Desktop engine: use the system libavif instead of building libgav1 + libavif" OFF)
+if(NOT VAULTEXPLORER_DESKTOP OR (VE_WITH_AVIF AND NOT VE_AVIF_USE_SYSTEM))
     # ── AVIF Decoder (libgav1 + libavif) ──
     FetchContent_Declare(
         libgav1
@@ -761,7 +767,23 @@ if(VAULTEXPLORER_DESKTOP)
     # Video thumbnails (imaging/video_thumb.cpp) additionally need FFmpeg; without it (ffmpeg_deps.cmake could not
     # build it) that file compiles to a stub that answers "unsupported" and the desktop code uses libmpv instead.
     include(${CMAKE_CURRENT_SOURCE_DIR}/ffmpeg_deps.cmake)
-    add_library(ve_imaging STATIC imaging/thumb.cpp imaging/video_thumb.cpp)
+    # AVIF decoding (imaging/avif_decode.cpp) needs libavif; without it that file compiles to a stub that answers
+    # "unsupported". VE_HAVE_AVIF / VE_AVIF_LIBS say which.
+    set(VE_HAVE_AVIF OFF)
+    set(VE_AVIF_DESKTOP_LIBS "")
+    if(VE_WITH_AVIF)
+        if(VE_AVIF_USE_SYSTEM)
+            find_package(PkgConfig REQUIRED)
+            pkg_check_modules(VE_LIBAVIF REQUIRED IMPORTED_TARGET libavif)
+            set(VE_AVIF_DESKTOP_LIBS PkgConfig::VE_LIBAVIF)
+        else()
+            set(VE_AVIF_DESKTOP_LIBS avif libgav1_static)
+        endif()
+        set(VE_HAVE_AVIF ON)
+    else()
+        message(WARNING "VE_WITH_AVIF=OFF: building the desktop engine WITHOUT AVIF decoding.")
+    endif()
+    add_library(ve_imaging STATIC imaging/thumb.cpp imaging/video_thumb.cpp imaging/avif_decode.cpp)
     target_include_directories(ve_imaging PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${VE_IMAGING_INCLUDE_DIRS})
     if(VE_HAVE_FFMPEG)
         target_compile_definitions(ve_imaging PRIVATE VE_HAVE_FFMPEG)
@@ -775,6 +797,10 @@ if(VAULTEXPLORER_DESKTOP)
             C_VISIBILITY_PRESET hidden
             CXX_VISIBILITY_PRESET hidden)
     target_link_libraries(ve_imaging PUBLIC ${VE_JPEG_LIB} ${VE_PNG_LIB} ${VE_WEBP_DECODER_LIB})
+    if(VE_HAVE_AVIF)
+        target_compile_definitions(ve_imaging PRIVATE VE_HAVE_AVIF)
+        target_link_libraries(ve_imaging PUBLIC ${VE_AVIF_DESKTOP_LIBS})
+    endif()
     add_dependencies(ve_imaging libjpeg_turbo_ep)  # its headers must be installed before thumb.cpp compiles
 endif()
 
@@ -978,7 +1004,8 @@ if(VAULTEXPLORER_DESKTOP)
     # Black-box smoke test: only touches the exported ve_* C ABI, like a dart:ffi host.
     add_executable(ve_smoke_test ffi/test/ve_smoke_test.cpp)
     target_include_directories(ve_smoke_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ffi)
-    target_link_libraries(ve_smoke_test vaultexplorer)
+    target_compile_definitions(ve_smoke_test PRIVATE VE_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/imaging/test/fixtures")
+    target_link_libraries(ve_smoke_test vaultexplorer Threads::Threads)
     if(WIN32)
         target_link_options(ve_smoke_test PRIVATE -static)
     endif()
@@ -1223,6 +1250,16 @@ if(NOT ANDROID)
         list(APPEND VAULTEXPLORER_HOST_TESTS video_thumb_test)
     endif()
 
+    # Native AVIF decoding (imaging/avif_decode.cpp): lossless files compared pixel for pixel, an animation in any frame
+    # order, the size limits, damaged and truncated files, many threads. Needs libavif (see VE_WITH_AVIF above).
+    if(VAULTEXPLORER_DESKTOP AND VE_HAVE_AVIF)
+        add_executable(avif_test imaging/test/avif_test.cpp imaging/avif_decode.cpp)
+        target_include_directories(avif_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+        target_compile_definitions(avif_test PRIVATE VE_HAVE_AVIF)
+        target_link_libraries(avif_test ${VE_AVIF_DESKTOP_LIBS} Threads::Threads)
+        list(APPEND VAULTEXPLORER_HOST_TESTS avif_test)
+    endif()
+
     # Folder-vault core: known-answer vectors, per-format scenarios, tamper /
     # rollback / legacy-name handling and thread stress. The interop scripts in
     # foldervault/test/interop additionally drive `fvcli` against the real
@@ -1410,5 +1447,8 @@ if(NOT ANDROID)
     endif()
     if(TARGET video_thumb_test)
         add_test(NAME video_thumb_test COMMAND video_thumb_test ${CMAKE_CURRENT_SOURCE_DIR}/imaging/test/fixtures)
+    endif()
+    if(TARGET avif_test)
+        add_test(NAME avif_test COMMAND avif_test ${CMAKE_CURRENT_SOURCE_DIR}/imaging/test/fixtures)
     endif()
 endif()

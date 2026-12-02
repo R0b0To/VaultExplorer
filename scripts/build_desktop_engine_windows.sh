@@ -12,12 +12,15 @@
 #         <output-dir>/ve_smoke_test.exe
 # Building ON Windows instead? Use the MSYS2 UCRT64 shell (pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja}
 # git) and run the same two cmake commands below without the toolchain file.
+# Extra CMake options go in VE_CMAKE_ARGS, e.g. VE_CMAKE_ARGS="-DVE_AVIF_USE_SYSTEM=ON" to use the machine's libavif
+# (Debian/Ubuntu: libavif-dev) instead of building libgav1 + libavif, which needs chromium.googlesource.com, or
+# VE_CMAKE_ARGS="-DVE_WITH_AVIF=OFF" to build the engine without AVIF decoding.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$ROOT/build/desktop-engine-win}"
 cmake -S "$ROOT/android/app/src/main/cpp" -B "$OUT" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$ROOT/scripts/toolchains/mingw-w64-x86_64.cmake" \
-  -DVAULTEXPLORER_DESKTOP=ON -DCMAKE_BUILD_TYPE=Release
+  -DVAULTEXPLORER_DESKTOP=ON -DCMAKE_BUILD_TYPE=Release ${VE_CMAKE_ARGS:-}
 cmake --build "$OUT" --target vaultexplorer ve_smoke_test
 echo
 echo "engine DLL : $OUT/vaultexplorer_engine.dll"

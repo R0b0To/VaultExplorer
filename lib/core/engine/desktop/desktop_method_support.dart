@@ -131,11 +131,6 @@ const Set<String> desktopPendingMethods = {
   // source feeding the normal unlock; see docs/desktop-port.md.
   'unlockSplitContainer',
 
-  // Phase 4.4 -- AVIF (libavif / libgav1 are gated off for desktop builds).
-  'decodeAvif',
-  'decodeAvifFrame',
-  'getAvifInfo',
-
   // Phase 6.1 -- PDF viewer.
   'closePdf',
   'getPdfPageSize',

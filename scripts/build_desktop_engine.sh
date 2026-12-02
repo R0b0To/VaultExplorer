@@ -9,11 +9,14 @@
 # without it JPEG thumbnails still work but decode more slowly (CMake warns).
 # Output: <output-dir>/libvaultexplorer_engine.so and <output-dir>/ve_smoke_test.
 # Windows: see docs/desktop-port.md (MSYS2 UCRT64 toolchain; not yet validated).
+# Extra CMake options go in VE_CMAKE_ARGS, e.g. VE_CMAKE_ARGS="-DVE_AVIF_USE_SYSTEM=ON" to use the machine's libavif
+# (Debian/Ubuntu: libavif-dev) instead of building libgav1 + libavif, which needs chromium.googlesource.com, or
+# VE_CMAKE_ARGS="-DVE_WITH_AVIF=OFF" to build the engine without AVIF decoding.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$ROOT/build/desktop-engine}"
 cmake -S "$ROOT/android/app/src/main/cpp" -B "$OUT" -G Ninja \
-  -DVAULTEXPLORER_DESKTOP=ON -DCMAKE_BUILD_TYPE=Release
+  -DVAULTEXPLORER_DESKTOP=ON -DCMAKE_BUILD_TYPE=Release ${VE_CMAKE_ARGS:-}
 cmake --build "$OUT" --target vaultexplorer ve_smoke_test
 echo
 if [[ "$(uname -s)" == "Linux" ]]; then

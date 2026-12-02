@@ -14,7 +14,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 17;
+const int kVeAbiVersion = 18;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -519,6 +519,25 @@ class VeNativeEvent {
   final String text;
 }
 
+/// The answer of [VeNative.avifDecode]: the size of the picture, its frame count, and the decoded frames.
+class AvifDecodeResult {
+  const AvifDecodeResult({
+    required this.rc,
+    required this.width,
+    required this.height,
+    required this.frameCount,
+    required this.totalDurationMs,
+    required this.frames,
+  });
+
+  final int rc;
+  final int width;
+  final int height;
+  final int frameCount;
+  final int totalDurationMs;
+  final List<({Uint8List rgba, int durationMs})> frames;
+}
+
 class VeNative {
   VeNative._(this._lib, this.libraryPath) {
     _openFile = _lib.lookupFunction<Int32 Function(Pointer<Utf8>, Int32), int Function(Pointer<Utf8>, int)>('ve_open_file');
@@ -664,6 +683,17 @@ class VeNative {
       _lib.lookupFunction<
           Int32 Function(Pointer<Uint8>, Size, Int32, Int32, Int32, Pointer<VeBuffer>, Pointer<Int32>),
           int Function(Pointer<Uint8>, int, int, int, int, Pointer<VeBuffer>, Pointer<Int32>)>('ve_image_thumbnail_mem');
+
+  // AVIF decoding (ABI 18): ve_avif_available / ve_avif_open / ve_avif_frame / ve_avif_close (ve_engine.h).
+  late final int Function() _avifAvailable =
+      _lib.lookupFunction<Int32 Function(), int Function()>('ve_avif_available');
+  late final int Function(Pointer<Uint8>, int, Pointer<Int32>, Pointer<Int32>) _avifOpen = _lib.lookupFunction<
+      Int32 Function(Pointer<Uint8>, Size, Pointer<Int32>, Pointer<Int32>),
+      int Function(Pointer<Uint8>, int, Pointer<Int32>, Pointer<Int32>)>('ve_avif_open');
+  late final int Function(int, int, Pointer<VeBuffer>, Pointer<Int32>) _avifFrame = _lib.lookupFunction<
+      Int32 Function(Int32, Int32, Pointer<VeBuffer>, Pointer<Int32>),
+      int Function(int, int, Pointer<VeBuffer>, Pointer<Int32>)>('ve_avif_frame');
+  late final int Function(int) _avifClose = _lib.lookupFunction<Int32 Function(Int32), int Function(int)>('ve_avif_close');
 
   // Archives (ABI 10): ve_archive_scan / ve_archive_extract_entry / ve_archive_extract_all (ve_engine.h).
   late final int Function(int, Pointer<Utf8>, Pointer<Utf8>, Pointer<VeBuffer>) _archiveScan = _lib.lookupFunction<
@@ -2155,6 +2185,72 @@ class VeNative {
         (ptr, len) => _imageCall((b, info) =>
             _imageThumbnailMem(ptr, len, targetSize, quality, preserveAlpha ? 1 : 0, b, info)),
       );
+
+  // ── AVIF decoding (ABI 18) ──────────────────────────────────────────────
+  // rc: veOk; veErrUnsupported when this engine was built without libavif; veErrInvalidArg (no bytes, an unknown
+  // handle, a frame index out of range); veErrTooLarge; veErrNoMemory; veErrBusy (16 handles open); otherwise veErrFailed.
+
+  static const int _avifInfoCount = 4;
+
+  /// Whether this engine can decode AVIF at all.
+  bool get avifAvailable => _avifAvailable() != 0;
+
+  /// Parses [data] and answers (rc, handle, [width, height, frameCount, totalDurationMs]). Close the handle.
+  (int, int, List<int>) avifOpen(Uint8List data) => _withBytes(data, (ptr, len) {
+        final handle = calloc<Int32>();
+        final info = calloc<Int32>(_avifInfoCount);
+        try {
+          final rc = _avifOpen(ptr, len, handle, info);
+          return (
+            rc,
+            rc == veOk ? handle.value : 0,
+            rc == veOk ? List<int>.generate(_avifInfoCount, (i) => info[i]) : const <int>[],
+          );
+        } finally {
+          calloc.free(handle);
+          calloc.free(info);
+        }
+      });
+
+  /// Frame [index] of an open handle as 8-bit RGBA: (rc, bytes, durationMs).
+  (int, Uint8List?, int) avifFrame(int handle, int index) {
+    final ms = calloc<Int32>();
+    try {
+      final (rc, bytes) = _withBuffer((b) => _avifFrame(handle, index, b, ms));
+      return (rc, bytes, rc == veOk ? ms.value : 0);
+    } finally {
+      calloc.free(ms);
+    }
+  }
+
+  int avifClose(int handle) => _avifClose(handle);
+
+  /// What an AVIF decode answers: [rc] is [veOk] or the engine's error (then the rest is empty).
+  ///
+  /// Parses, decodes and closes in one call ([frameIndex] < 0 decodes every frame, otherwise just that one), so no
+  /// handle outlives it. All the frames of an animation together must fit [maxTotalBytes], or the answer is
+  /// [veErrTooLarge] before any frame is decoded.
+  AvifDecodeResult avifDecode(Uint8List data, {int frameIndex = -1, int maxTotalBytes = 1 << 30}) {
+    const none = AvifDecodeResult(rc: veErrFailed, width: 0, height: 0, frameCount: 0, totalDurationMs: 0, frames: []);
+    final (openRc, handle, info) = avifOpen(data);
+    if (openRc != veOk) return AvifDecodeResult(rc: openRc, width: 0, height: 0, frameCount: 0, totalDurationMs: 0, frames: const []);
+    try {
+      final width = info[0], height = info[1], count = info[2], totalMs = info[3];
+      final wanted = frameIndex >= 0 ? <int>[frameIndex] : List<int>.generate(count, (i) => i);
+      if (frameIndex < 0 && width * height * 4 * count > maxTotalBytes) {
+        return AvifDecodeResult(rc: veErrTooLarge, width: width, height: height, frameCount: count, totalDurationMs: totalMs, frames: const []);
+      }
+      final frames = <({Uint8List rgba, int durationMs})>[];
+      for (final i in wanted) {
+        final (rc, bytes, ms) = avifFrame(handle, i);
+        if (rc != veOk || bytes == null) return AvifDecodeResult(rc: rc == veOk ? none.rc : rc, width: width, height: height, frameCount: count, totalDurationMs: totalMs, frames: const []);
+        frames.add((rgba: bytes, durationMs: ms));
+      }
+      return AvifDecodeResult(rc: veOk, width: width, height: height, frameCount: count, totalDurationMs: totalMs, frames: frames);
+    } finally {
+      avifClose(handle);
+    }
+  }
 
   // ── archives (ABI 10) ───────────────────────────────────────────────────
   // Each call answers VE_OK with a result record (layout in ve_engine.h, decoded by ArchiveRecord in

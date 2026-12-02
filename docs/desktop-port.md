@@ -166,7 +166,7 @@ through libmpv. The native thumbnailers have host tests:
     build/desktop-engine/thumb_test                                                              # images
     build/desktop-engine/video_thumb_test android/app/src/main/cpp/imaging/test/fixtures         # videos
 
-All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 35 `ctest` entries) build and run in
+All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 36 `ctest` entries, `avif_test` among them when the engine has AVIF) build and run in
 the desktop configuration too:
 
     cmake --build build/desktop-engine --target host_tests
@@ -523,6 +523,21 @@ host -> DesktopImages (desktop_images.dart)
   colour profile) is read in growing steps up to 1 MiB, the limit Android's probe uses. Anything else, an unreadable
   file or a damaged one answers 0, 0. The EXIF orientation of a WebP or HEIC is not read (only the HEIC rotation
   property is), and nothing is decoded, so this works for the formats thumbnails cannot show.
+- AVIF pictures (`getAvifInfo`, `decodeAvifFrame`, `decodeAvif`) are decoded by the engine itself (ABI 18: `ve_avif_open` /
+  `ve_avif_frame` / `ve_avif_close`; `imaging/avif_decode.cpp` over libavif), in the media pool, with the return shapes
+  Android's bridge gives (`width`, `height`, `totalDurationMs`, `frames[{rgbaBytes, durationMs}]`). An opaque handle keeps
+  the parsed file and the decoder position, so an animation is walked once instead of being re-decoded from its start
+  for every frame. Limits Android's `avif_bridge.cpp` does not have: a frame is at most 1 GiB (2^28 pixels), a file at most
+  3600 frames, all the frames of an animation together at most 1 GiB, and at most 16 handles are open at once; a file
+  over a limit is refused from its container before a pixel is decoded. Rotation, mirror and crop properties are not
+  applied (as on Android), and a still picture has libavif's nominal duration of 1000 ms (also as on Android).
+  The desktop engine now builds libgav1 + libavif like Android does (the same pins; `NOTICE.md` already covers them).
+  `-DVE_WITH_AVIF=OFF` builds without AVIF (every `ve_avif_*` call answers unsupported, the channel answers null), and
+  `-DVE_AVIF_USE_SYSTEM=ON` uses the machine's libavif (Debian / Ubuntu: `libavif-dev`) instead, for a build machine that
+  cannot reach `chromium.googlesource.com`, where libgav1 comes from: pass either through `VE_CMAKE_ARGS` to
+  `scripts/build_desktop_engine.sh`. `imaging/test/avif_test.cpp` and the `avif` section of `ve_smoke_test` compare
+  lossless files (made by `make_avif_fixtures.sh`) pixel for pixel. Not done: AVIF thumbnails in the file manager (the
+  thumbnailer does not know the format).
 
 ### Video thumbnails
 
@@ -640,11 +655,11 @@ failure).
 
 ## Not yet
 
-- Engine-channel coverage: `ChannelMethods` has 291 methods. The desktop host answers 166 of them (including the
+- Engine-channel coverage: `ChannelMethods` has 291 methods. The desktop host answers 169 of them (including the
   crypto primitives), gives 44 more an Android-only default (`_androidOnlyDefaults`), lists 71 as Android-only
   (`desktopAndroidOnlyMethods`: automation, panic, quick capture, share sheet, formatting a USB drive, SAF, APK install, Jetpack PDF, ...)
-  and 15 as pending (`desktopPendingMethods`, grouped by the plan phase that delivers them:
-  split containers, AVIF, PDF, audio/video editing). The coverage test fails when a method is in none of these places or is in two of them, so the split above
+  and 12 as pending (`desktopPendingMethods`, grouped by the plan phase that delivers them:
+  split containers, PDF, audio/video editing). The coverage test fails when a method is in none of these places or is in two of them, so the split above
   stays true; run it to see the current numbers. These counts cover the one engine channel only. Camera, Media3,
   picture-in-picture, brightness, panorama, disguise mode and the platform views use their own channels, which the
   desktop binding passes to Flutter (they throw `MissingPluginException` on desktop unless the Dart caller is guarded).

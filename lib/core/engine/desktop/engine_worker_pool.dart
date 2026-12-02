@@ -1058,6 +1058,27 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
         );
         return [rc, bytes, info];
       }
+    // AVIF decoding (ABI 18). 'avifInfo' -> [rc, [width, height, frameCount, totalDurationMs]];
+    // 'avifDecode' (bytes, frameIndex: -1 = every frame) -> [rc, width, height, frameCount, totalDurationMs,
+    // [[rgba bytes, durationMs], ...]]. Same pool as the image thumbnails (a decode can take a while).
+    case 'avifInfo':
+      {
+        final (rc, handle, info) = n.avifOpen(a[0] as Uint8List);
+        if (rc == veOk) n.avifClose(handle);
+        return [rc, info];
+      }
+    case 'avifDecode':
+      {
+        final r = n.avifDecode(a[0] as Uint8List, frameIndex: a[1] as int);
+        return [
+          r.rc,
+          r.width,
+          r.height,
+          r.frameCount,
+          r.totalDurationMs,
+          [for (final f in r.frames) [f.rgba, f.durationMs]],
+        ];
+      }
     // Video thumbnails (ABI 16) -> [resultCode, thumbnail bytes?, info ints]. Same pool as the image thumbnails.
     case 'videoThumbnail':
       {

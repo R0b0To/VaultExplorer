@@ -15,10 +15,13 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <map>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <string>
 
+#include "../imaging/avif_decode.h"
 #include "../imaging/thumb.h"
 #include "../imaging/video_thumb.h"
 
@@ -326,3 +329,121 @@ extern "C" VE_API int32_t ve_video_thumbnail_file(const char* host_path_utf8, in
 }
 
 extern "C" VE_API int32_t ve_video_thumbnails_available(void) { return veimg::videoThumbnailsAvailable() ? 1 : 0; }
+
+// ---- AVIF decoding (ABI 18) ------------------------------------------------------------------------------------
+// The decoding is imaging/avif_decode.* (libavif behind it). This is the handle table: an id for each parsed file, a
+// lock per handle (a libavif decoder is used by one thread at a time) and one for the table.
+
+namespace {
+
+struct AvifSlot {
+    std::mutex use;
+    std::unique_ptr<veimg::AvifDecoder> decoder;
+};
+
+std::mutex g_avifTable;
+std::map<int32_t, std::shared_ptr<AvifSlot>> g_avifSlots;
+int32_t g_avifNextHandle = 1;
+constexpr size_t kMaxAvifHandles = 16;
+
+int32_t avifResult(veimg::AvifStatus s) {
+    switch (s) {
+        case veimg::AvifStatus::Ok: return VE_OK;
+        case veimg::AvifStatus::Unsupported: return VE_ERR_UNSUPPORTED;
+        case veimg::AvifStatus::Invalid: return VE_ERR_INVALID_ARG;
+        case veimg::AvifStatus::TooLarge: return VE_ERR_TOO_LARGE;
+        case veimg::AvifStatus::NoMemory: return VE_ERR_NO_MEMORY;
+        case veimg::AvifStatus::Failed: break;
+    }
+    return VE_ERR_FAILED;
+}
+
+}  // namespace
+
+extern "C" VE_API int32_t ve_avif_available(void) { return veimg::avifAvailable() ? 1 : 0; }
+
+extern "C" VE_API int32_t ve_avif_open(const uint8_t* data, size_t len, int32_t* handle, int32_t* info) {
+    if (!handle || !info) return VE_ERR_INVALID_ARG;
+    *handle = 0;
+    for (int i = 0; i < VE_AVIF_INFO_COUNT; ++i) info[i] = 0;
+    if (!data || len == 0) return VE_ERR_INVALID_ARG;
+    try {
+        {
+            std::lock_guard<std::mutex> lock(g_avifTable);
+            if (g_avifSlots.size() >= kMaxAvifHandles) return VE_ERR_BUSY;
+        }
+        auto slot = std::make_shared<AvifSlot>();
+        veimg::AvifInfo parsed;
+        const veimg::AvifStatus status = veimg::AvifDecoder::open(data, len, slot->decoder, parsed);
+        if (status != veimg::AvifStatus::Ok) return avifResult(status);
+
+        std::lock_guard<std::mutex> lock(g_avifTable);
+        if (g_avifSlots.size() >= kMaxAvifHandles) return VE_ERR_BUSY;  // others opened meanwhile
+        const int32_t id = g_avifNextHandle++;
+        if (g_avifNextHandle <= 0) g_avifNextHandle = 1;
+        g_avifSlots[id] = std::move(slot);
+        *handle = id;
+        info[0] = parsed.width;
+        info[1] = parsed.height;
+        info[2] = parsed.frameCount;
+        info[3] = parsed.totalDurationMs;
+        return VE_OK;
+    } catch (const std::bad_alloc&) {
+        return VE_ERR_NO_MEMORY;
+    } catch (...) {
+        return VE_ERR_EXCEPTION;
+    }
+}
+
+extern "C" VE_API int32_t ve_avif_frame(int32_t handle, int32_t frame_index, ve_buffer* rgba, int32_t* duration_ms) {
+    if (!rgba || !duration_ms) return VE_ERR_INVALID_ARG;
+    rgba->data = nullptr;
+    rgba->len = 0;
+    *duration_ms = 0;
+    try {
+        std::shared_ptr<AvifSlot> slot;
+        {
+            std::lock_guard<std::mutex> lock(g_avifTable);
+            const auto it = g_avifSlots.find(handle);
+            if (it == g_avifSlots.end()) return VE_ERR_INVALID_ARG;
+            slot = it->second;
+        }
+        std::lock_guard<std::mutex> use(slot->use);
+        const veimg::AvifInfo& i = slot->decoder->info();
+        if (frame_index < 0 || frame_index >= i.frameCount) return VE_ERR_INVALID_ARG;
+        const size_t bytes = static_cast<size_t>(i.width) * static_cast<size_t>(i.height) * 4;
+        auto* mem = static_cast<uint8_t*>(std::malloc(bytes));
+        if (!mem) return VE_ERR_NO_MEMORY;
+        int32_t ms = 0;
+        const veimg::AvifStatus status = slot->decoder->frameInto(frame_index, mem, bytes, ms);
+        if (status != veimg::AvifStatus::Ok) {
+            std::free(mem);
+            return avifResult(status);
+        }
+        rgba->data = mem;
+        rgba->len = bytes;
+        *duration_ms = ms;
+        return VE_OK;
+    } catch (const std::bad_alloc&) {
+        return VE_ERR_NO_MEMORY;
+    } catch (...) {
+        return VE_ERR_EXCEPTION;
+    }
+}
+
+extern "C" VE_API int32_t ve_avif_close(int32_t handle) {
+    try {
+        std::shared_ptr<AvifSlot> slot;
+        {
+            std::lock_guard<std::mutex> lock(g_avifTable);
+            const auto it = g_avifSlots.find(handle);
+            if (it == g_avifSlots.end()) return VE_OK;  // closing twice is harmless
+            slot = std::move(it->second);
+            g_avifSlots.erase(it);
+        }
+        // The decoder is destroyed with the last user (a frame call in flight keeps its own reference).
+        return VE_OK;
+    } catch (...) {
+        return VE_ERR_EXCEPTION;
+    }
+}

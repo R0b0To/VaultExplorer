@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 17 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 18 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -814,6 +814,31 @@ VE_API int32_t ve_image_thumbnail_file(const char* host_path_utf8, int32_t targe
                                        int32_t preserve_alpha, int64_t max_source_bytes, ve_buffer* out, int32_t* info);
 VE_API int32_t ve_image_thumbnail_mem(const uint8_t* data, size_t len, int32_t target_size, int32_t quality,
                                       int32_t preserve_alpha, ve_buffer* out, int32_t* info);
+
+/* ---- AVIF decoding (ABI 18) ---------------------------------------------------------------------------
+ * Decodes an AVIF picture or animation (libavif; the same container and codecs as Android's bridge) to 8-bit RGBA
+ * with straight (not premultiplied) alpha, rows of width * 4 bytes, no padding. Rotation / mirror / crop properties
+ * of the file are not applied (Android does not either). The handle keeps the parsed file and the decoder position,
+ * so an animation is walked once instead of being re-parsed and re-decoded from its start for every frame. Thread-safe;
+ * run it in a worker isolate (a handle is used by one call at a time).
+ *   ve_avif_available  1 when this build can decode AVIF (libavif was built in), else 0
+ *   ve_avif_open       parses `data` (COPIED: the caller's buffer may go as soon as this returns) and answers a handle
+ *                      (> 0) and `info` (VE_AVIF_INFO_COUNT int32): [0] width [1] height [2] frame count (1 for a still)
+ *                      [3] total duration in ms (libavif gives a still a nominal 1000)
+ *   ve_avif_frame      decodes frame `frame_index` into *rgba (width * height * 4 bytes, ve_buffer_free) and its display
+ *                      time in *duration_ms (libavif's, 100 when that is not positive; the same as Android)
+ *   ve_avif_close      releases the handle (an unknown or already closed handle is fine)
+ * Limits Android's bridge does not have: one frame is at most 1 GiB (width * height <= 2^28 pixels), a file has at most
+ * 3600 frames, and at most 16 handles are open at once (VE_ERR_BUSY). A picture over a limit is refused from the
+ * container, before a pixel is decoded.
+ * Results: VE_OK; VE_ERR_UNSUPPORTED (no libavif in this build); VE_ERR_INVALID_ARG (no bytes, an unknown handle, a frame
+ * index out of range); VE_ERR_TOO_LARGE; VE_ERR_NO_MEMORY; VE_ERR_BUSY; VE_ERR_FAILED (not an AVIF, damaged, truncated).
+ * *handle / *rgba / *duration_ms are cleared on every failure. */
+#define VE_AVIF_INFO_COUNT 4
+VE_API int32_t ve_avif_available(void);
+VE_API int32_t ve_avif_open(const uint8_t* data, size_t len, int32_t* handle, int32_t* info);
+VE_API int32_t ve_avif_frame(int32_t handle, int32_t frame_index, ve_buffer* rgba, int32_t* duration_ms);
+VE_API int32_t ve_avif_close(int32_t handle);
 
 /* ---- video thumbnails (ABI 16) ---------------------------------------------------------------------
  * One picture of a video, decoded by the engine itself (FFmpeg: software, no player, no loopback server) in ONE

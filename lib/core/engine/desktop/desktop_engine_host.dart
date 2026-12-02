@@ -577,6 +577,14 @@ class DesktopEngineHost {
         );
         return null;
 
+      // ── AVIF pictures ──
+      case ChannelMethods.getAvifInfo:
+        return _avifInfo(args);
+      case ChannelMethods.decodeAvifFrame:
+        return _avifFrame(args);
+      case ChannelMethods.decodeAvif:
+        return _avifAll(args);
+
       // ── comic reader (.cbz) ──
       case ChannelMethods.bookOpen:
         return _book(() => _books.open(args));
@@ -1866,6 +1874,45 @@ class DesktopEngineHost {
       throw PlatformException(code: 'NOT_MOUNTED', message: 'Container not mounted');
     }
     return vol;
+  }
+
+  // The three AVIF calls answer what Android's bridge answers (vault_crypto_api.dart reads them): null when the
+  // picture cannot be decoded. The decoding runs in the media pool (a decode can take a while), never in the vault
+  // pool. An engine built without libavif answers null as well.
+
+  Uint8List? _avifBytes(Map<Object?, Object?> args) {
+    final bytes = args['avifBytes'];
+    return bytes is Uint8List && bytes.isNotEmpty ? bytes : null;
+  }
+
+  Future<List<int>?> _avifInfo(Map<Object?, Object?> args) async {
+    final bytes = _avifBytes(args);
+    return bytes == null ? null : _nativeThumbs.avifInfo(bytes);
+  }
+
+  Future<Map<String, Object?>?> _avifFrame(Map<Object?, Object?> args) async {
+    final bytes = _avifBytes(args);
+    final index = args['frameIndex'];
+    if (bytes == null || index is! num || index < 0) return null;
+    final decoded = await _nativeThumbs.avifDecode(bytes, frameIndex: index.toInt());
+    if (decoded == null || decoded.frames.isEmpty) return null;
+    final frame = decoded.frames.single;
+    return {'rgbaBytes': frame.rgba, 'durationMs': frame.durationMs};
+  }
+
+  Future<Map<String, Object?>?> _avifAll(Map<Object?, Object?> args) async {
+    final bytes = _avifBytes(args);
+    if (bytes == null) return null;
+    final decoded = await _nativeThumbs.avifDecode(bytes);
+    if (decoded == null) return null;
+    return {
+      'width': decoded.width,
+      'height': decoded.height,
+      'totalDurationMs': decoded.totalDurationMs,
+      'frames': [
+        for (final f in decoded.frames) {'rgbaBytes': f.rgba, 'durationMs': f.durationMs},
+      ],
+    };
   }
 
   /// Runs a reader call and turns its errors into the PlatformExceptions the reader screens expect.

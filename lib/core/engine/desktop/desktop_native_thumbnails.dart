@@ -170,6 +170,41 @@ class DesktopNativeThumbnails {
       _run('videoThumbnailFile',
           [path, targetSize, quality, strategy, framePosition, explicitTimeUs ?? -1, timeout.inMilliseconds]);
 
+  /// The size and frame count of an AVIF picture ([width, height, frameCount, totalDurationMs]), or null when it
+  /// cannot be read (not an AVIF, damaged, over a size limit, or this engine has no AVIF decoder).
+  Future<List<int>?> avifInfo(Uint8List data) async {
+    final r = await _callOrNull('avifInfo', [data]);
+    if (r == null || r[0] != veOk) return null;
+    return (r[1] as List<Object?>).cast<int>();
+  }
+
+  /// An AVIF picture decoded to 8-bit RGBA, every frame ([frameIndex] < 0) or just that one; null when it cannot be
+  /// decoded (see [avifInfo]; an animation whose frames together exceed 1 GiB is refused too).
+  Future<AvifDecoded?> avifDecode(Uint8List data, {int frameIndex = -1}) async {
+    final r = await _callOrNull('avifDecode', [data, frameIndex]);
+    if (r == null || r[0] != veOk) return null;
+    return AvifDecoded(
+      width: r[1] as int,
+      height: r[2] as int,
+      frameCount: r[3] as int,
+      totalDurationMs: r[4] as int,
+      frames: [
+        for (final f in (r[5] as List<Object?>)) (rgba: (f as List<Object?>)[0] as Uint8List, durationMs: f[1] as int),
+      ],
+    );
+  }
+
+  Future<List<Object?>?> _callOrNull(String op, List<Object?> args) async {
+    try {
+      return await call(op, args) as List<Object?>;
+    } on Object catch (e) {
+      if (_reportedBroken.add('$op: $e')) {
+        stderr.writeln('[avif] the engine could not decode an AVIF ($op: $e)');
+      }
+      return null;
+    }
+  }
+
   /// What has already been reported as broken (printed once each, so a broken route does not flood the console).
   static final Set<String> _reportedBroken = {};
 
@@ -193,6 +228,23 @@ class DesktopNativeThumbnails {
     }
     return outcome;
   }
+}
+
+/// An AVIF picture decoded by [DesktopNativeThumbnails.avifDecode].
+class AvifDecoded {
+  const AvifDecoded({
+    required this.width,
+    required this.height,
+    required this.frameCount,
+    required this.totalDurationMs,
+    required this.frames,
+  });
+
+  final int width;
+  final int height;
+  final int frameCount;
+  final int totalDurationMs;
+  final List<({Uint8List rgba, int durationMs})> frames;
 }
 
 /// Turns the worker's `[resultCode, bytes?, info]` into an outcome. Public so a test can feed it replies.

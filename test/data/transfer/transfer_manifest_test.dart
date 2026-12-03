@@ -417,6 +417,88 @@ void main() {
     });
   });
 
+  group('folder times to stamp at the destination', () {
+    TransferManifest planned() {
+      final item = folderItem();
+      final m = newManifest([item]);
+      m.setPlan(item, [
+        TransferEntry(
+          relPath: '',
+          kind: TransferEntryKind.directory,
+          modifiedSecs: 100,
+        ),
+        TransferEntry(
+          relPath: 'trip',
+          kind: TransferEntryKind.directory,
+          modifiedSecs: 200,
+        ),
+        TransferEntry(
+          relPath: 'other',
+          kind: TransferEntryKind.directory,
+          modifiedSecs: 0,
+        ),
+        TransferEntry(
+          relPath: 'trip/a.jpg',
+          kind: TransferEntryKind.file,
+          sizeBytes: 10,
+          modifiedSecs: 300,
+        ),
+      ]);
+      return m;
+    }
+
+    test('only folders that were created are listed', () {
+      final m = planned();
+      expect(m.createdFolderTimes(), isEmpty);
+
+      final item = m.item(0);
+      for (final e in item.entries.where((e) => e.isDirectory)) {
+        m.beginEntry(item, e);
+        m.completeEntry(item, e);
+      }
+      final times = m.createdFolderTimes();
+      // The one with no known time, and the file, are left out.
+      expect(times.map((t) => t.path).toSet(), {
+        '/Backup/Photos',
+        '/Backup/Photos/trip',
+      });
+      expect(times.firstWhere((t) => t.path == '/Backup/Photos/trip').secs, 200);
+    });
+
+    test('a transfer restored after a restart still knows them', () {
+      final m = planned();
+      final item = m.item(0);
+      for (final e in item.entries.where((e) => e.isDirectory)) {
+        m.beginEntry(item, e);
+        m.completeEntry(item, e);
+      }
+      final copy = TransferManifest.fromSnapshotJson(
+        jsonDecode(jsonEncode(m.toSnapshotJson())),
+      );
+      expect(copy.createdFolderTimes(), hasLength(2));
+    });
+
+    test('a folder that was renamed into place is left out', () {
+      final item = TransferItem(
+        index: 0,
+        sourcePath: '/Photos',
+        destPath: '/Backup/Photos',
+        isDirectory: true,
+        strategy: TransferStrategy.atomic,
+      );
+      final m = newManifest([item]);
+      final e = TransferEntry(
+        relPath: '',
+        kind: TransferEntryKind.directory,
+        modifiedSecs: 100,
+      );
+      m.setPlan(item, [e]);
+      m.beginEntry(item, e);
+      m.completeEntry(item, e);
+      expect(m.createdFolderTimes(), isEmpty);
+    });
+  });
+
   group('partial destination files', () {
     test('the manifest says whether any may be left at the destination',
         () async {

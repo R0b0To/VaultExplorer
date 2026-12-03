@@ -488,6 +488,35 @@ class TransferManifest {
     (i) => !i.skipped && i._entries.any((e) => e._destinationDirty),
   );
 
+  /// The folders this transfer has created at the destination, with the time
+  /// each had at the source, for stamping once nothing more is written into
+  /// them (files written into a folder move its own time).
+  ///
+  /// Read from the manifest, not from what one run did, so a run that resumes
+  /// an interrupted transfer, or one restored after a restart, stamps the
+  /// folders an earlier run created as well. A folder that was renamed into
+  /// place kept its own time and is left out, as is one with no known time.
+  List<({String path, int secs})> createdFolderTimes() {
+    final out = <({String path, int secs})>[];
+    for (final item in _items) {
+      if (item.skipped || item.strategy != TransferStrategy.tree) continue;
+      for (final e in item._entries) {
+        if (!e.isDirectory ||
+            e._state != TransferEntryState.completed ||
+            e.modifiedSecs <= 0) {
+          continue;
+        }
+        out.add((
+          path: e.destRelPath.isEmpty
+              ? item.destPath
+              : '${item.destPath}/${e.destRelPath}',
+          secs: e.modifiedSecs,
+        ));
+      }
+    }
+    return out;
+  }
+
   /// Something has yet to be *attempted*: an entry not started, an item that
   /// was never planned, or a move whose originals are still in place after
   /// everything was copied. Failed entries do not count: they were tried.

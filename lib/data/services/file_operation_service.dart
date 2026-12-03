@@ -160,16 +160,6 @@ class FileOperationService extends ChangeNotifier {
   /// Transfers on plain device storage, run through dart:io (see [_runLocal]).
   final Set<int> _rawLocalOps = <int>{};
 
-  /// Folders written by a running transfer, with the time each had at the
-  /// source. They are stamped once the run is over: files written into a folder
-  /// (and the native batch closing) move its own time.
-  final Map<int, List<({String path, int secs})>> _dirTimes = {};
-
-  void _noteDirTime(int opId, String destPath, int secs) {
-    if (secs <= 0) return;
-    (_dirTimes[opId] ??= []).add((path: destPath, secs: secs));
-  }
-
   /// Journals older than this are discarded without being offered.
   static const Duration _journalMaxAge = Duration(days: 30);
 
@@ -2660,17 +2650,18 @@ class FileOperationService extends ChangeNotifier {
     return 0;
   }
 
-  /// Stamps the folders [op] wrote, deepest first, with the time each had at
-  /// the source. Best effort: a backend that cannot set a folder's time (a
-  /// storage-access-framework tree, for one) leaves it as it was written, and
-  /// never fails the transfer. A folder a resumed run does not write again
-  /// keeps the time it was given when it was first created.
+  /// Stamps the folders [op] has created, deepest first, with the time each had
+  /// at the source. They come from the manifest, so a resumed run (or one
+  /// restored after a restart) stamps the folders an earlier run created too,
+  /// after the files it added to them. Best effort: a backend that cannot set a
+  /// folder's time (a storage-access-framework tree, for one) leaves it as it
+  /// was written, and never fails the transfer.
   Future<void> _applyDirTimes(
     FileOperation op,
     MountedContainer dest, {
     required bool rawLocal,
   }) async {
-    final dirTimes = _dirTimes.remove(op.id);
+    final dirTimes = op.manifest?.createdFolderTimes();
     if (dirTimes == null || dirTimes.isEmpty) return;
     int depth(String path) => '/'.allMatches(path).length;
     final ordered = [...dirTimes]
@@ -2710,7 +2701,6 @@ class FileOperationService extends ChangeNotifier {
     resolveDest: (rel) => _resolveLocal(dest.uri, rel),
     control: _OperationRunControl(op),
     onBytes: op._addTransferredBytes,
-    onDirectory: (path, secs) => _noteDirTime(op.id, path, secs),
   );
 
   /// Renames [item] into place. False when that is not possible (another
@@ -2809,7 +2799,6 @@ class FileOperationService extends ChangeNotifier {
     _dismissWhenRefreshed.remove(op.id);
     _destRefreshSettled.remove(op.id);
     _rawLocalOps.remove(op.id);
-    _dirTimes.remove(op.id);
     _writeFailureStreak.remove(op.id);
     _discardJournal(op);
   }
@@ -3586,9 +3575,8 @@ class _VaultTransferBackend implements TransferBackend {
         );
       }
     }
-    // Stamped when the run is over (see [_applyDirTimes]): the files written
-    // into the folder would move its time again.
-    _service._noteDirTime(_op.id, destPath, modifiedSecs);
+    // Its time is stamped when the run is over (see [_applyDirTimes]): the
+    // files written into the folder would move it again.
   }
 
   @override

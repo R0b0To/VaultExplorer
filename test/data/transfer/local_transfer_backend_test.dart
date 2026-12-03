@@ -37,14 +37,12 @@ void main() {
   LocalTransferBackend backend({
     TestControl? control,
     void Function(int)? onBytes,
-    void Function(String, int)? onDirectory,
     int chunk = 64,
   }) => LocalTransferBackend(
     resolveSource: (p) => '${srcRoot.path}/$p',
     resolveDest: (p) => '${dstRoot.path}/$p',
     control: control ?? TestControl(),
     onBytes: onBytes,
-    onDirectory: onDirectory,
     chunkBytes: chunk,
   );
 
@@ -107,20 +105,6 @@ void main() {
         isTrue,
       );
       expect(File('${srcRoot.path}/Photos/a.jpg').existsSync(), isTrue);
-    });
-
-    test('every folder created is reported, with its source time', () async {
-      write('Photos/a.jpg', 10);
-      write('Photos/trip/b.jpg', 10);
-      final seen = <String, int>{};
-      final b = backend(onDirectory: (path, secs) => seen[path] = secs);
-      final m = await plan(b);
-      await run(m, b, TestControl());
-
-      expect(seen.keys.toSet(), {'Backup/Photos', 'Backup/Photos/trip'});
-      // A nested folder's time comes from the listing of its parent; the top
-      // one is given by the caller when the item is planned.
-      expect(seen['Backup/Photos/trip'], greaterThan(0));
     });
 
     test(

@@ -18,7 +18,6 @@ class LocalTransferBackend implements TransferBackend {
     required this.resolveDest,
     this.control = const NoStopControl(),
     this.onBytes,
-    this.onDirectory,
     this.chunkBytes = 4 * 1024 * 1024,
   });
 
@@ -32,10 +31,6 @@ class LocalTransferBackend implements TransferBackend {
 
   /// Told how many bytes each chunk wrote, for progress.
   final void Function(int bytes)? onBytes;
-
-  /// Told about each folder created, with the time it had at the source, so the
-  /// caller can stamp it once everything is written into it.
-  final void Function(String destPath, int modifiedSecs)? onDirectory;
 
   final int chunkBytes;
 
@@ -117,7 +112,6 @@ class LocalTransferBackend implements TransferBackend {
   }) async {
     try {
       await Directory(resolveDest(destPath)).create(recursive: true);
-      onDirectory?.call(destPath, modifiedSecs);
     } on FileSystemException catch (e) {
       throw isDiskFullError(e)
           ? const TransferDiskFullException()

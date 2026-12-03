@@ -388,6 +388,7 @@ extension _MediaViewerHandoff on _MediaViewerScreenState {
     libraryPlayback: widget.isLibraryPlayback,
     pipWindow: pipWindow,
     floatingPlayer: floatingPlayer,
+    originTabId: widget.originTabId,
   );
 
   /// The viewer's picture-in-picture button on desktop, where there is no

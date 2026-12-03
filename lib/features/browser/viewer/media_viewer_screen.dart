@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
@@ -129,6 +130,11 @@ class MediaViewerScreen extends ConsumerStatefulWidget {
   /// Marks sessions created by the music library so its mini player can
   /// change tracks without creating a second player session.
   final bool isLibraryPlayback;
+
+  /// The workspace tab this viewer was opened from. The tab shows a "playing"
+  /// indicator while this viewer, or the background session it hands its player
+  /// to, makes sound.
+  final TabId? originTabId;
   final ValueChanged<String>? onCurrentFileChanged;
   final ValueChanged<String>? onFileDeleted;
 
@@ -151,6 +157,7 @@ class MediaViewerScreen extends ConsumerStatefulWidget {
     this.keepAudioPlayingOnClose,
     this.startInMiniPlayer = false,
     this.isLibraryPlayback = false,
+    this.originTabId,
     this.onCurrentFileChanged,
     this.onFileDeleted,
     this.isArchivePreview = false,
@@ -1094,6 +1101,12 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     if (!widget.startInMiniPlayer) {
       _updateWakelock(controller.value.isPlaying);
     }
+    BackgroundPlaybackHost.instance.setViewerAudible(
+      this,
+      widget.originTabId,
+      audible:
+          controller.value.isPlaying && !_isMuted && !widget._isPreviewOnly,
+    );
 
     final isInitialized = controller.value.isInitialized;
     if (!isInitialized) return;
@@ -2099,6 +2112,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       PlaybackThrottleController.setActive(false);
       _playbackManager.dispose();
     }
+    BackgroundPlaybackHost.instance.setViewerAudible(
+      this,
+      null,
+      audible: false,
+    );
     BackgroundPlaybackHost.instance.unregisterViewer();
     _swipePhysicsNotifier.dispose();
     _swipeDismissProgress.dispose();

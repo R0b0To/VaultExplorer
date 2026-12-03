@@ -1042,6 +1042,7 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
               settings?.cacheMode ?? ThumbnailCacheMode.appCache,
           sortBy: _sortBy,
           sortAscending: _sortAscending,
+          originTabId: widget.tabId,
           onCurrentFileChanged: (newFile) {
             lastViewedFile = newFile;
           },

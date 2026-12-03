@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
@@ -114,6 +115,7 @@ void playLibraryTracks(
   required List<LibraryTrack> tracks,
   int startIndex = 0,
   bool shuffle = false,
+  TabId? tabId,
 }) {
   if (tracks.isEmpty) return;
   final first = shuffle
@@ -143,6 +145,7 @@ void playLibraryTracks(
     container: container,
     paths: paths,
     index: index,
+    originTabId: tabId,
   )) {
     return;
   }
@@ -163,6 +166,7 @@ void playLibraryTracks(
         keepAudioPlayingOnClose: true,
         startInMiniPlayer: true,
         isLibraryPlayback: true,
+        originTabId: tabId,
       ),
       transitionsBuilder: (_, _, _, child) => child,
     ),

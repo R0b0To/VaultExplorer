@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
@@ -55,8 +56,12 @@ class LibraryDetailScreen extends StatelessWidget {
   /// away while a folder, album, artist or genre is open.
   final Widget? modeBar;
 
+  /// The tab the library is shown in; see [MusicLibraryBody.tabId].
+  final TabId? tabId;
+
   const LibraryDetailScreen({
     super.key,
+    this.tabId,
     required this.hub,
     required this.covers,
     required this.title,
@@ -200,6 +205,7 @@ class LibraryDetailScreen extends StatelessWidget {
                               ? null
                               : () => playLibraryTracks(
                                   context,
+ tabId: tabId,
                                   hub: hub,
                                   tracks: tracks,
                                 ),
@@ -214,6 +220,7 @@ class LibraryDetailScreen extends StatelessWidget {
                               ? null
                               : () => playLibraryTracks(
                                   context,
+ tabId: tabId,
                                   hub: hub,
                                   tracks: tracks,
                                   shuffle: true,
@@ -300,6 +307,7 @@ class LibraryDetailScreen extends StatelessWidget {
                     : null,
                 onTap: () => playLibraryTracks(
                   context,
+ tabId: tabId,
                   hub: hub,
                   tracks: tracks,
                   startIndex: i,

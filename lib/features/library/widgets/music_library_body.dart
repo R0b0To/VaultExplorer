@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
@@ -97,11 +98,16 @@ class MusicLibraryBody extends ConsumerStatefulWidget {
   final MusicLibrary library;
   final MusicModeEntry entry;
 
+  /// The tab this library is shown in: it shows the "playing" indicator while
+  /// music started here plays.
+  final TabId? tabId;
+
   const MusicLibraryBody({
     super.key,
     required this.container,
     required this.library,
     required this.entry,
+    this.tabId,
   });
 
   @override
@@ -356,6 +362,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
   void _playShown(_View view, {bool shuffle = false}) {
     playLibraryTracks(
       context,
+ tabId: widget.tabId,
       hub: _hub,
       tracks: view.playTracks(),
       shuffle: shuffle,
@@ -634,6 +641,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
                   onTap: () => _openAlbum(albums[i]),
                   onPlay: () => playLibraryTracks(
                     context,
+ tabId: widget.tabId,
                     hub: _hub,
                     tracks: albums[i].tracks,
                   ),
@@ -756,7 +764,8 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
           tooltip: l10n.libraryPlayAll,
           icon: const Icon(Icons.play_arrow_rounded),
           onPressed: () =>
-              playLibraryTracks(context, hub: _hub, tracks: tracks),
+              playLibraryTracks(context,
+ tabId: widget.tabId, hub: _hub, tracks: tracks),
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
@@ -764,6 +773,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
           icon: const Icon(Icons.shuffle_rounded, size: 20),
           onPressed: () => playLibraryTracks(
             context,
+ tabId: widget.tabId,
             hub: _hub,
             tracks: tracks,
             shuffle: true,
@@ -897,6 +907,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
                     sourceLabel: _sourceLabel(t),
                     onTap: () => playLibraryTracks(
                       context,
+ tabId: widget.tabId,
                       hub: _hub,
                       tracks: tracks,
                       startIndex: i,
@@ -945,6 +956,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
     _push(
       LibraryDetailScreen(
         hub: _hub,
+ tabId: widget.tabId,
         modeBar: _detailBar(),
         covers: widget.library.covers,
         title: libraryAlbumTitle(context, a),
@@ -967,6 +979,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
     _push(
       LibraryDetailScreen(
         hub: _hub,
+ tabId: widget.tabId,
         modeBar: _detailBar(),
         covers: widget.library.covers,
         title: libraryArtistLabel(context, a.name),
@@ -990,6 +1003,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
     _push(
       LibraryDetailScreen(
         hub: _hub,
+ tabId: widget.tabId,
         modeBar: _detailBar(),
         covers: widget.library.covers,
         title: _folderLabel(f),
@@ -1013,6 +1027,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
     _push(
       LibraryDetailScreen(
         hub: _hub,
+ tabId: widget.tabId,
         modeBar: _detailBar(),
         covers: widget.library.covers,
         title: libraryGenreLabel(context, g.name),

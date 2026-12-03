@@ -121,6 +121,7 @@ class _PictureInPictureLayerState extends State<PictureInPictureLayer> {
               pinnedPaths: session.pinnedPaths,
               keepAudioPlayingOnClose: session.libraryPlayback ? true : null,
               isLibraryPlayback: session.libraryPlayback,
+              originTabId: session.originTabId,
             ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(

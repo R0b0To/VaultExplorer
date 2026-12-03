@@ -464,6 +464,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
         sortBy: sortBy,
         sortAscending: sortAscending,
         pinnedPaths: _pinnedPaths,
+        originTabId: isArchivePreview ? null : _tabId,
         onCurrentFileChanged: isArchivePreview
             ? null
             : (newFile) {
@@ -607,6 +608,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
               sortBy: sortBy,
               sortAscending: sortAscending,
               pinnedPaths: _pinnedPaths,
+              originTabId: _tabId,
               onCurrentFileChanged: (newFile) {
                 lastViewedFile = newFile;
               },

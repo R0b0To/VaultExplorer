@@ -138,6 +138,7 @@ class _MusicModeHostState extends ConsumerState<MusicModeHost> {
                     container: widget.container,
                     library: _library,
                     entry: _entry,
+                    tabId: widget.tabId,
                   ),
                 ),
             ],

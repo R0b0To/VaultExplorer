@@ -381,6 +381,73 @@ bool SetCaptureProtectionForAllWindows(bool on, HWND hidden_runner_window) {
   return run.applied > 0 && run.failed == 0;
 }
 
+// The engine shows a window it created as soon as it has a frame, and that frame can be on screen well before the
+// window's page is painted: what the person sees in between is a blank white window. So a new window is held back.
+// While it is held nothing can show it, and the app lets it out ("releaseWindow") once its page has been drawn. The
+// hold also ends by itself after kHoldLimitMs, in case the release never comes: a window must never stay hidden.
+constexpr UINT_PTR kHoldSubclassId = 2;
+constexpr ULONGLONG kHoldLimitMs = 1500;
+
+// The windows that are held, and when each was (GetTickCount64).
+std::map<HWND, ULONGLONG> g_held_windows;
+UINT_PTR g_hold_timer = 0;
+
+LRESULT CALLBACK HoldProc(HWND hwnd,
+                          UINT message,
+                          WPARAM wparam,
+                          LPARAM lparam,
+                          UINT_PTR subclass_id,
+                          DWORD_PTR /*ref_data*/) {
+  switch (message) {
+    case WM_WINDOWPOSCHANGING:
+      // Whoever asks to show the window (the engine, after its first frame), it stays hidden.
+      reinterpret_cast<WINDOWPOS*>(lparam)->flags &= ~SWP_SHOWWINDOW;
+      break;
+    case WM_NCDESTROY:
+      g_held_windows.erase(hwnd);
+      RemoveWindowSubclass(hwnd, HoldProc, subclass_id);
+      break;
+  }
+  return DefSubclassProc(hwnd, message, wparam, lparam);
+}
+
+// Lets [hwnd] out if it is held: it is shown, as the engine would have shown it.
+void ReleaseHeldWindow(HWND hwnd) {
+  if (g_held_windows.erase(hwnd) == 0) return;
+  if (IsWindow(hwnd)) {
+    RemoveWindowSubclass(hwnd, HoldProc, kHoldSubclassId);
+    if (!IsWindowVisible(hwnd)) ShowWindow(hwnd, SW_SHOWNORMAL);
+  }
+  if (g_held_windows.empty() && g_hold_timer != 0) {
+    KillTimer(nullptr, g_hold_timer);
+    g_hold_timer = 0;
+  }
+}
+
+// Lets out the windows that were held for too long, and forgets those that are gone.
+void CALLBACK ReleaseStaleHeldWindows(HWND, UINT, UINT_PTR, DWORD) {
+  const ULONGLONG now = GetTickCount64();
+  std::vector<HWND> stale;
+  for (const auto& held : g_held_windows) {
+    if (!IsWindow(held.first) || now - held.second >= kHoldLimitMs) {
+      stale.push_back(held.first);
+    }
+  }
+  for (const HWND hwnd : stale) ReleaseHeldWindow(hwnd);
+}
+
+// Keeps [hwnd] out of sight until ReleaseHeldWindow. A window the engine was quicker to show goes out of sight again.
+bool HoldWindow(HWND hwnd) {
+  if (g_held_windows.count(hwnd) != 0) return true;
+  if (!SetWindowSubclass(hwnd, HoldProc, kHoldSubclassId, 0)) return false;
+  g_held_windows[hwnd] = GetTickCount64();
+  if (IsWindowVisible(hwnd)) ShowWindow(hwnd, SW_HIDE);
+  if (g_hold_timer == 0) {
+    g_hold_timer = SetTimer(nullptr, 0, 100, ReleaseStaleHeldWindows);
+  }
+  return true;
+}
+
 }  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -673,6 +740,17 @@ bool FlutterWindow::OnCreate() {
         } else if (method == "placeAtCursor") {
           PlaceAtCursor(hwnd, ReadNumber(call.arguments(), "anchorX", 0),
                         ReadNumber(call.arguments(), "anchorY", 0));
+          result->Success(flutter::EncodableValue());
+        } else if (method == "holdWindow") {
+          // A window that was just created stays out of sight until its page
+          // has painted (see HoldWindow). Never the runner's own window.
+          if (hwnd == GetHandle() || !HoldWindow(hwnd)) {
+            result->Error("hold_failed", "The window could not be held back.");
+            return;
+          }
+          result->Success(flutter::EncodableValue());
+        } else if (method == "releaseWindow") {
+          if (hwnd != GetHandle()) ReleaseHeldWindow(hwnd);
           result->Success(flutter::EncodableValue());
         } else if (method == "implicitWindowUnused") {
           // The app draws its windows (the main one included) as views of

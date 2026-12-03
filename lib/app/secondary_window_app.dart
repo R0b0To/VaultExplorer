@@ -91,6 +91,10 @@ class _SecondaryWindowAppState extends ConsumerState<SecondaryWindowApp> {
         widget.entry.navigatorKey,
       );
       unawaited(VeDesktopTransfer.instance.retainView(viewId));
+      // The platform shows a new window before its page is painted; this one
+      // stays out of sight until the page has been drawn (see
+      // _SecondaryWindowRootState).
+      unawaited(holdWindowUntilPainted(viewId));
       unawaited(_replaceNativeCaption(viewId));
     }
   }
@@ -207,6 +211,7 @@ class _SecondaryWindowRootState extends State<_SecondaryWindowRoot> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final viewId = View.maybeOf(context)?.viewId;
       Navigator.of(context).push<void>(
         PageRouteBuilder<void>(
           opaque: true,
@@ -219,12 +224,29 @@ class _SecondaryWindowRootState extends State<_SecondaryWindowRoot> {
               DesktopCaptionFrame(child: widget.entry.contentBuilder(context)),
         ),
       );
+      // The frame after this one builds the page and the one after that has
+      // drawn it: only then is the window shown to the person.
+      if (viewId != null) _releaseWindowAfterFrames(viewId, 2);
     });
   }
 
   @override
   Widget build(BuildContext context) =>
       ColoredBox(color: Theme.of(context).colorScheme.surface);
+}
+
+/// Lets out the window of [viewId] (see `holdWindowUntilPainted`) after
+/// [frames] more frames.
+void _releaseWindowAfterFrames(int viewId, int frames) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (frames > 1) {
+      _releaseWindowAfterFrames(viewId, frames - 1);
+      return;
+    }
+    unawaited(releaseHeldWindow(viewId));
+  });
+  // addPostFrameCallback does not schedule a frame by itself.
+  WidgetsBinding.instance.scheduleFrame();
 }
 
 /// Closes the window once the page on top of the blank root route is gone.

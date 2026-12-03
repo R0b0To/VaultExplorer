@@ -241,3 +241,37 @@ Future<bool> setWindowFullscreen(
     return false;
   }
 }
+
+/// Keeps the window that shows [viewId] out of sight until
+/// [releaseHeldWindow], or for a second and a half at most.
+///
+/// The platform shows a new window as soon as it has a first frame, which can
+/// be well before its page is painted; what the person sees in between is a
+/// blank white window. A new window is held back and let out once its page
+/// has been drawn.
+///
+/// Windows only. Never throws; a runner that does not know the call leaves
+/// the window to be shown the way the platform shows it.
+Future<void> holdWindowUntilPainted(int viewId) async {
+  if (!PlatformFeatures.isWindows) return;
+  try {
+    await kWindowChannel.invokeMethod<void>('holdWindow', <String, Object?>{
+      'viewId': viewId,
+    });
+  } catch (error) {
+    VeLog.w('WindowCaption', 'Could not hold the window back', error);
+  }
+}
+
+/// Lets out the window that [holdWindowUntilPainted] kept out of sight. Does
+/// nothing for a window that is not held. Never throws.
+Future<void> releaseHeldWindow(int viewId) async {
+  if (!PlatformFeatures.isWindows) return;
+  try {
+    await kWindowChannel.invokeMethod<void>('releaseWindow', <String, Object?>{
+      'viewId': viewId,
+    });
+  } catch (error) {
+    VeLog.w('WindowCaption', 'Could not let the window out', error);
+  }
+}

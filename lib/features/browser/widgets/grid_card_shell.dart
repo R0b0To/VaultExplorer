@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
 import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
@@ -218,7 +219,10 @@ class GridCardShell extends StatelessWidget {
               ),
             ),
           ),
-        if (isSelected)
+        // Desktop selects with click / ctrl / shift / marquee, so the checkmark
+        // is noise there; the border, card tint and preview overlay already
+        // highlight the card. Touch keeps the badge as its selection cue.
+        if (isSelected && !PlatformFeatures.isDesktop)
           Align(
             alignment: Alignment.topRight,
             child: Padding(

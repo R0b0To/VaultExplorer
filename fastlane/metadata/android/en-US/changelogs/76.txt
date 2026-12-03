@@ -1,6 +1,15 @@
-## New & Improved
+### Quick Capture
+- Choose where Quick Capture saves: a vault, encrypted app inbox, or configured device folder. Save behavior can ask each time, repeat the last destination, or use a default; capture-and-stash can write directly to the encrypted inbox.
+- Inbox captures stay encrypted in app storage and can be listed, photo-previewed, deleted, or moved into a vault later. If a move fails, the capture stays in the inbox for another attempt.
 
-- **Quick Capture:** Save to a vault, encrypted inbox, or device folder; move inbox captures into a vault later.
-- **Transfers:** Per-file results; resume or retry. Moves keep originals until copies are verified.
-- **Previews:** Gallery tiles play animated GIF/WebP and muted video; desktop adds AVIF/CBZ support.
-- Orphaned plaintext staging is wiped at startup. Some HyperOS versions return vault picks without write access; the app retries through a writable system picker.
+### Resumable transfers
+- Copy and move jobs now record each file and directory separately. The transfer view shows failed, active, pending, and completed entries, so retries make clear what remains.
+- Transfers involving vaults save progress in an encrypted journal and can resume after an interruption or app restart. Completed files are skipped; partial destination files are cleaned up or marked for retry. Move originals are removed only after destination files are rechecked.
+
+### Gallery previews
+- Gallery tiles can play animated GIFs and WebP, plus short muted video previews. Playback waits until a tile stays visible, limits GIF decoding, and uses one video-preview slot so scrolling a large folder does not start many players.
+
+### Android reliability and privacy
+- Some HyperOS versions return vault picks without write permission. Write-required picks now retry through a writable system picker; once the fallback works, later picks use it first.
+- Startup cleanup sweeps and wipes named plaintext staging left by interrupted capture and file operations.
+- Configured screen-off vault-lock rules still apply when the Flutter UI is absent. Settings now show whether Light mode can release the UI and which condition is blocking it.

@@ -1,6 +1,4 @@
-## New & Improved
-
-- **Quick Capture:** Save to a vault, encrypted inbox, or device folder; move inbox captures into a vault later.
-- **Transfers:** Per-file results; resume or retry. Moves keep originals until copies are verified.
-- **Previews:** Gallery tiles play animated GIF/WebP and muted video; desktop adds AVIF/CBZ support.
-- Orphaned plaintext staging is wiped at startup. Some HyperOS versions return vault picks without write access; the app retries through a writable system picker.
+Quick Capture: Save to a vault, encrypted inbox, or device folder; move inbox captures to a vault later.
+Transfers: Per-file results, resume/retry; moves keep originals until copies are rechecked.
+Gallery: Animated GIF/WebP and muted video previews in tiles.
+HyperOS: Some versions return vault picks without write access; the app retries through a writable system picker.

@@ -10,6 +10,12 @@
 // That route reads the whole file into Dart first and answers PNG (dart:ui cannot encode JPEG / WebP), so `quality`
 // has no effect there.
 //
+// AVIF is neither: Flutter's desktop codecs cannot decode it, and the thumbnailer above does not read it. It has a
+// route of its own: the whole file is read into Dart, and the engine's AVIF decoder (libavif, the one the viewer
+// uses) decodes the first frame AND scales it down on a worker isolate, so only the small thumbnail comes back
+// (see rgba_downscale.dart); dart:ui then just encodes it as PNG. An engine built without libavif gives no AVIF
+// thumbnails, as before.
+//
 // Guards, mirroring the Android contract the Dart layer already understands (both routes):
 //   * a source file above [maxSourceBytes] is refused with IMAGE_TOO_LARGE,
 //   * so is an image the native decoder judges too large to decode (a progressive JPEG or interlaced PNG whose
@@ -17,7 +23,7 @@
 //     [maxDecodeBytes] (width*height*4); a machine that runs out of memory answers OUT_OF_MEMORY,
 //   * the Flutter route runs at most [maxConcurrent] decodes at once, so a screen full of thumbnails cannot spike
 //     memory (the native pool has its own, per-core limit).
-// Formats neither route can decode (HEIC, AVIF, ...) give null, which callers treat as "no thumbnail".
+// Formats no route can decode (HEIC, ...) give null, which callers treat as "no thumbnail".
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -129,10 +135,11 @@ class DesktopImages {
           break; // not one of the formats the engine handles: Flutter's codecs below
       }
     }
-    return _flutterThumbnailFromData(data, targetSize: targetSize);
+    return _decodeWhole(data, targetSize: targetSize);
   }
 
-  /// Flutter's codecs: the whole file is read into Dart, decoded by dart:ui with scaling, answered as PNG.
+  /// Flutter's codecs (or, for an AVIF, the engine's decoder): the whole file is read into Dart, decoded and scaled,
+  /// answered as PNG.
   Future<ThumbnailResult?> _flutterThumbnail(
     int? vol,
     String path, {
@@ -146,10 +153,64 @@ class DesktopImages {
       data = await readWhole(vol!, path, maxSourceBytes);
     }
     if (data == null || data.isEmpty) return null;
-    return _flutterThumbnailFromData(data, targetSize: targetSize);
+    return _decodeWhole(data, targetSize: targetSize);
   }
 
-  /// The decoding half of [_flutterThumbnail]: [data] is the whole picture.
+  /// The decoding half of [_flutterThumbnail]: [data] is the whole picture. An AVIF goes to the engine's decoder,
+  /// everything else to Flutter's codecs.
+  Future<ThumbnailResult?> _decodeWhole(Uint8List data, {required int targetSize}) =>
+      looksLikeAvif(data) ? _avifThumbnail(data, targetSize: targetSize) : _flutterThumbnailFromData(data, targetSize: targetSize);
+
+  /// An AVIF picture's thumbnail: the engine decodes the first frame and scales it on its worker isolate; this only
+  /// encodes the small result as PNG. Null when this engine cannot decode AVIF (no native pool, built without libavif)
+  /// or the picture is damaged or over the decoder's size limits.
+  Future<ThumbnailResult?> _avifThumbnail(Uint8List data, {required int targetSize}) async {
+    final engine = native;
+    if (engine == null) return null;
+    final thumb = await engine.avifThumbnail(data, targetSize: targetSize);
+    if (thumb == null || thumb.width <= 0 || thumb.height <= 0 || thumb.rgba.length < thumb.width * thumb.height * 4) {
+      return null;
+    }
+    await _acquire();
+    try {
+      ui.ImmutableBuffer? buffer;
+      ui.ImageDescriptor? descriptor;
+      try {
+        buffer = await ui.ImmutableBuffer.fromUint8List(thumb.rgba);
+        descriptor = ui.ImageDescriptor.raw(
+          buffer,
+          width: thumb.width,
+          height: thumb.height,
+          pixelFormat: ui.PixelFormat.rgba8888,
+        );
+        final codec = await descriptor.instantiateCodec();
+        try {
+          final frame = await codec.getNextFrame();
+          try {
+            final png = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+            if (png == null) return null;
+            return (
+              bytes: png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
+              width: thumb.sourceWidth,
+              height: thumb.sourceHeight,
+            );
+          } finally {
+            frame.image.dispose();
+          }
+        } finally {
+          codec.dispose();
+        }
+      } on Object {
+        return null; // "no thumbnail"
+      } finally {
+        descriptor?.dispose();
+        buffer?.dispose();
+      }
+    } finally {
+      _release();
+    }
+  }
+
   Future<ThumbnailResult?> _flutterThumbnailFromData(Uint8List data, {required int targetSize}) async {
     await _acquire();
     try {
@@ -248,4 +309,23 @@ class DesktopImages {
       buffer?.dispose();
     }
   }
+}
+
+/// Whether [data] is an AVIF file: an ISO base media file whose `ftyp` box names the brand `avif` or `avis` (as the
+/// major brand or among the compatible ones; a `mif1` still picture that lists `avif` is one too). Looks at the first
+/// bytes only; a HEIC lists `heic` / `mif1` and no `avif`, so it is not mistaken for one.
+bool looksLikeAvif(Uint8List data) {
+  if (data.length < 16) return false;
+  // size (4 bytes), 'ftyp', major brand, minor version, compatible brands...
+  if (data[4] != 0x66 || data[5] != 0x74 || data[6] != 0x79 || data[7] != 0x70) return false;
+  final declared = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+  // A size of 0 / 1 (to the end of the file / 64-bit size) or one that is nonsense: look at a bounded stretch.
+  final end = (declared >= 16 && declared <= data.length) ? declared : math.min(data.length, 64);
+  bool isAvifBrand(int o) =>
+      data[o] == 0x61 && data[o + 1] == 0x76 && data[o + 2] == 0x69 && (data[o + 3] == 0x66 || data[o + 3] == 0x73);
+  if (isAvifBrand(8)) return true;
+  for (var o = 16; o + 4 <= end; o += 4) {
+    if (isAvifBrand(o)) return true;
+  }
+  return false;
 }

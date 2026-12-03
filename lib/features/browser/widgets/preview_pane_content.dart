@@ -17,6 +17,7 @@ import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
+import 'package:vaultexplorer/features/browser/viewer/background_playback/preview_playback_registry.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_playback_paths.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
@@ -469,6 +470,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
 
   @override
   void dispose() {
+    PreviewPlaybackRegistry.instance.unregister(this);
     if (!_handedOff) {
       _controller?.removeListener(_onTick);
       final manager = _manager;
@@ -529,6 +531,9 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
     final manager = VideoPlaybackManager();
     _handedOff = false;
     _manager = manager;
+    // From here on this pane holds the native player: anything else that
+    // starts playing (the viewer, music mode, an editor) stops it first.
+    PreviewPlaybackRegistry.instance.register(this, _stopForOtherPlayback);
     final container = widget.container;
     final activation = manager.activate(
       fileName: widget.filePath,
@@ -542,6 +547,9 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
     try {
       await activation;
     } catch (_) {
+      // Stopped for another playback meanwhile: that already took the player.
+      if (!identical(_manager, manager)) return;
+      PreviewPlaybackRegistry.instance.unregister(this);
       if (mounted) {
         setState(() {
           _manager = null;
@@ -552,7 +560,8 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
       return;
     }
     // Disposed while the player was being created: dispose() took care of it.
-    if (!mounted) return;
+    // Stopped for another playback: _stopForOtherPlayback did.
+    if (!mounted || !identical(_manager, manager)) return;
     final controller = manager.activeController;
     if (controller == null || controller.isDisposed) {
       setState(() => _starting = false);
@@ -583,12 +592,41 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
       floating: false,
     );
     if (!handedOff) return;
+    // The player belongs to the background host now, which steers it.
+    PreviewPlaybackRegistry.instance.unregister(this);
     controller.removeListener(_onTick);
     setState(() {
       _handedOff = true;
       _manager = null;
       _controller = null;
     });
+  }
+
+  /// Registered with [PreviewPlaybackRegistry] while this pane holds the
+  /// native player: something else is about to play, so the player is stopped
+  /// and released, and the pane goes back to its cover.
+  Future<void> _stopForOtherPlayback() async {
+    final manager = _manager;
+    if (_handedOff || manager == null) return;
+    final started = _controller != null;
+    final pending = _activation;
+    _controller?.removeListener(_onTick);
+    _manager = null;
+    _controller = null;
+    _activation = null;
+    _dragMs = null;
+    if (mounted) setState(() => _starting = false);
+    // A manager must not be disposed under a player that is still being
+    // created, so that is waited for first (as dispose() does).
+    if (!started && pending != null) {
+      await pending.then<void>((_) {}, onError: (_) {});
+    }
+    try {
+      manager.pauseActive();
+      await manager.invalidateActive();
+    } finally {
+      manager.dispose();
+    }
   }
 
   Future<void> _togglePlay(NativeVideoController controller) async {

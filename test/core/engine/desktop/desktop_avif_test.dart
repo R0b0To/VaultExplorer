@@ -140,6 +140,37 @@ void main() {
       expect(one!.frames.single.rgba, avifExpected(16, 16, 1));
     });
 
+    test('avifThumbnail decodes and scales on the worker; the answer is premultiplied RGBA', () async {
+      // A picture that already fits is only premultiplied: exact.
+      final whole = await thumbs.avifThumbnail(fixture('avif_still_alpha.avif'), targetSize: 180);
+      expect(whole, isNotNull);
+      expect([whole!.sourceWidth, whole.sourceHeight, whole.width, whole.height], [24, 16, 24, 16]);
+      final straight = avifExpected(24, 16, 0, alpha: true);
+      final expected = Uint8List(straight.length);
+      for (var i = 0; i < straight.length; i += 4) {
+        final a = straight[i + 3];
+        for (var c = 0; c < 3; c++) {
+          expected[i + c] = (straight[i + c] * a + 127) ~/ 255;
+        }
+        expected[i + 3] = a;
+      }
+      expect(whole.rgba, expected);
+
+      // A smaller target scales it (longest side exactly the target); the source size is still the picture's own.
+      final small = await thumbs.avifThumbnail(fixture('avif_still_alpha.avif'), targetSize: 8);
+      expect([small!.sourceWidth, small.sourceHeight, small.width, small.height], [24, 16, 8, 5]);
+      expect(small.rgba, hasLength(8 * 5 * 4));
+
+      // An animation gives its first frame.
+      final anim = await thumbs.avifThumbnail(fixture('avif_anim.avif'), targetSize: 180);
+      expect([anim!.width, anim.height], [16, 16]);
+      expect(anim.rgba, avifExpected(16, 16, 0));
+    });
+
+    test('avifThumbnail of anything that is not an AVIF is null', () async {
+      expect(await thumbs.avifThumbnail(Uint8List.fromList('not a picture'.codeUnits), targetSize: 180), isNull);
+    });
+
     test('anything that cannot be decoded is null', () async {
       expect(await thumbs.avifInfo(Uint8List.fromList('not a picture'.codeUnits)), isNull);
       expect(await thumbs.avifDecode(Uint8List.fromList('not a picture'.codeUnits)), isNull);

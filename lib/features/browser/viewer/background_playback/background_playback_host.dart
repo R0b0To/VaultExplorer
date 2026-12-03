@@ -15,6 +15,7 @@ import 'package:vaultexplorer/data/models/video_playback_mode.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/features/browser/viewer/background_playback/preview_playback_registry.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_playback_paths.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_session_bridge.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
@@ -238,8 +239,13 @@ class BackgroundPlaybackHost {
   Duration _lastSavedPosition = Duration.zero;
 
   /// True while a session exists or is still being torn down, i.e. whenever
-  /// the native player may not be free yet.
-  bool get needsRelease => _session != null || _closing != null;
+  /// the native player may not be free yet. That includes an inline player of
+  /// the desktop preview pane (see [PreviewPlaybackRegistry]): it holds the
+  /// native player like a session does, only without being one.
+  bool get needsRelease =>
+      _session != null ||
+      _closing != null ||
+      PreviewPlaybackRegistry.instance.hasActive;
 
   /// The running session, if any.
   BackgroundPlaybackSession? get session => _session;
@@ -602,7 +608,20 @@ class BackgroundPlaybackHost {
   /// Stops playback, releases the native player and the notification. The
   /// returned future completes once the native release has finished, so the
   /// caller can safely start another player. Safe to call repeatedly.
+  ///
+  /// Also stops the inline player of the desktop preview pane, if one is
+  /// playing: whoever wants the native player gets it, whichever of the two
+  /// held it.
   Future<void> closeAndWait() {
+    final previews = PreviewPlaybackRegistry.instance.stopAll();
+    final session = _closeSession();
+    return Future.wait<void>(<Future<void>>[
+      previews,
+      session,
+    ]).then<void>((_) {});
+  }
+
+  Future<void> _closeSession() {
     final pending = _closing;
     if (pending != null) return pending;
     final session = _session;

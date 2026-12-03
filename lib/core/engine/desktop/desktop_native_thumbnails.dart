@@ -194,6 +194,22 @@ class DesktopNativeThumbnails {
     );
   }
 
+  /// The first frame of an AVIF picture, decoded and scaled to fit [targetSize] x [targetSize] on a worker isolate:
+  /// only the small result comes back, never the full-size frame. Null when it cannot be done (see [avifInfo]).
+  Future<AvifThumbnail?> avifThumbnail(Uint8List data, {required int targetSize}) async {
+    final r = await _callOrNull('avifThumbnail', [data, targetSize]);
+    if (r == null || r[0] != veOk) return null;
+    final rgba = r[5] as Uint8List?;
+    if (rgba == null) return null;
+    return AvifThumbnail(
+      sourceWidth: r[1] as int,
+      sourceHeight: r[2] as int,
+      width: r[3] as int,
+      height: r[4] as int,
+      rgba: rgba,
+    );
+  }
+
   Future<List<Object?>?> _callOrNull(String op, List<Object?> args) async {
     try {
       return await call(op, args) as List<Object?>;
@@ -228,6 +244,28 @@ class DesktopNativeThumbnails {
     }
     return outcome;
   }
+}
+
+/// An AVIF thumbnail made by [DesktopNativeThumbnails.avifThumbnail].
+class AvifThumbnail {
+  const AvifThumbnail({
+    required this.sourceWidth,
+    required this.sourceHeight,
+    required this.width,
+    required this.height,
+    required this.rgba,
+  });
+
+  /// The picture's own size.
+  final int sourceWidth;
+  final int sourceHeight;
+
+  /// The thumbnail's size.
+  final int width;
+  final int height;
+
+  /// The thumbnail as 8-bit RGBA with premultiplied alpha, `width * height * 4` bytes.
+  final Uint8List rgba;
 }
 
 /// An AVIF picture decoded by [DesktopNativeThumbnails.avifDecode].

@@ -11,6 +11,7 @@ import 'dart:typed_data';
 
 import 'package:vaultexplorer/core/diagnostics/stall_diagnostics.dart';
 
+import 'rgba_downscale.dart';
 import 've_native.dart';
 
 /// Engine calls that return in moments and that a person is waiting on: a
@@ -1078,6 +1079,16 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
           r.totalDurationMs,
           [for (final f in r.frames) [f.rgba, f.durationMs]],
         ];
+      }
+    // An AVIF thumbnail: the first frame is decoded AND scaled down here, in the worker, so the full-size RGBA never
+    // crosses to the UI isolate. (bytes, targetSize) -> [rc, sourceWidth, sourceHeight, thumbWidth, thumbHeight,
+    // premultiplied RGBA bytes?]. Same pool as the image thumbnails.
+    case 'avifThumbnail':
+      {
+        final r = n.avifDecode(a[0] as Uint8List, frameIndex: 0);
+        if (r.rc != veOk || r.frames.isEmpty) return [r.rc == veOk ? veErrFailed : r.rc, 0, 0, 0, 0, null];
+        final scaled = downscaleRgbaToPremultiplied(r.frames.first.rgba, r.width, r.height, a[1] as int);
+        return [veOk, r.width, r.height, scaled.width, scaled.height, scaled.rgba];
       }
     // Video thumbnails (ABI 16) -> [resultCode, thumbnail bytes?, info ints]. Same pool as the image thumbnails.
     case 'videoThumbnail':

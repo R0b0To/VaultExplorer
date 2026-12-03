@@ -13439,4 +13439,112 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => 'Klasörü Çözümle';
+
+  @override
+  String get fileOpDiskFullKept =>
+      'Disk dolu — zaten kopyalanan dosyalar korundu. Yer açın, ardından devam edin.';
+
+  @override
+  String get fileOpDestinationFailing =>
+      'Hedef yazma işlemlerini reddetmeye devam ettiği için aktarım durduruldu. Zaten kopyalanan dosyalar korundu.';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — tamamlanmadı';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return '$done / $total dosya tamamlandı';
+  }
+
+  @override
+  String get transferStopLock => 'Kasa kilitlendiğinde duraklatıldı';
+
+  @override
+  String get transferStopProcessEnded =>
+      'Uygulama kapatıldığında kesintiye uğradı';
+
+  @override
+  String get transferResumeButton => 'Devam et';
+
+  @override
+  String get transferRetryFailedButton => 'Başarısız dosyaları yeniden dene';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return 'Devam etmek için $name kilidini açın';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return '$name kilidi açılana kadar dosya adları gizlenir';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return '$done tamamlandı · $failed başarısız · $pending bekliyor';
+  }
+
+  @override
+  String get transferFileDone => 'Tamamlandı';
+
+  @override
+  String get transferFileFailed => 'Başarısız';
+
+  @override
+  String get transferFilePending => 'Bekliyor';
+
+  @override
+  String get transferFileRunning => 'Kopyalanıyor';
+
+  @override
+  String get transferReasonSourceMissing => 'Orijinal bulunamadı';
+
+  @override
+  String get transferReasonUnreadableSource => 'Orijinal okunamadı';
+
+  @override
+  String get transferReasonCopyFailed => 'Kopyalanamadı';
+
+  @override
+  String get transferReasonDestinationWrite => 'Hedefe yazılamadı';
+
+  @override
+  String get transferReasonDiskFull => 'Yeterli alan yok';
+
+  @override
+  String get transferReasonParentFolder => 'Klasörü oluşturulamadı';
+
+  @override
+  String get transferReasonUnexpected => 'Beklenmeyen hata';
+
+  @override
+  String get transferReasonMoveFailed => 'Taşınamadı';
+
+  @override
+  String get transferOriginalNotRemoved =>
+      'Kopyalandı, ancak orijinali kaldırılamadı';
+
+  @override
+  String get transferOriginalsKept =>
+      'Her dosya kopyalanana kadar orijinaller korunur';
+
+  @override
+  String get transferFileIncomplete =>
+      'Hedefte eksik dosya var, devam ettiğinizde değiştirilir';
+
+  @override
+  String get transferDiscardTitle => 'Bu aktarımdan vazgeçilsin mi?';
+
+  @override
+  String get transferDiscardBody =>
+      'Zaten kopyalanan dosyalar oldukları yerde kalır. Başka hiçbir şey kopyalanmaz veya kaldırılmaz.';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      'Zaten kopyalanan dosyalar oldukları yerde kalır. Hedefteki bazı dosyalar eksiktir ve bundan vazgeçtiğinizde temizlenmez. Başka hiçbir şey kopyalanmaz veya kaldırılmaz.';
+
+  @override
+  String get transferDiscardConfirm => 'Vazgeç';
 }

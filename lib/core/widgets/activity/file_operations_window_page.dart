@@ -381,20 +381,26 @@ class _OperationCardState extends State<_OperationCard> {
     final failed = _op.itemStatuses
         .where((s) => s.result == FileItemResult.failed)
         .toList();
+    final stopped = _op.status == FileOperationStatus.interrupted;
     final headline =
         (_op.status == FileOperationStatus.failed ||
-            _op.status == FileOperationStatus.diskFull)
-        ? (_op.errorSummary ?? _op.completionSummary)
+            _op.status == FileOperationStatus.diskFull ||
+            stopped)
+        // A paused transfer says why (the lock, the app closing) first.
+        ? (_op.errorSummary ?? _op.stopReasonText ?? _op.completionSummary)
         : _op.completionSummary;
-    // Hovering the count lists what failed.
-    final details = failed
-        .take(8)
-        .map(
-          (s) => s.errorMessage == null
-              ? s.item.name
-              : '${s.item.name}: ${s.errorMessage}',
-        )
-        .join('\n');
+    // Hovering the count lists what failed. File names from a vault that is
+    // locked are not shown.
+    final details = _op.namesHidden
+        ? ''
+        : failed
+              .take(8)
+              .map(
+                (s) => s.errorMessage == null
+                    ? s.item.name
+                    : '${s.item.name}: ${s.errorMessage}',
+              )
+              .join('\n');
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 6, 8),
@@ -413,7 +419,18 @@ class _OperationCardState extends State<_OperationCard> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (failed.isNotEmpty)
+                // How far a stopped transfer got; resuming it is done from
+                // the transfers list in the main window.
+                if (stopped && _op.manifest != null)
+                  Text(
+                    _op.completionSummary,
+                    style: text.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                else if (failed.isNotEmpty)
                   Tooltip(
                     message: details,
                     child: Text(

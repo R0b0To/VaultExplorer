@@ -7,6 +7,7 @@ import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/data/transfer/transfer_lock_barrier.dart';
 import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
 
 MountedContainer _container() => MountedContainer(
@@ -29,6 +30,8 @@ void main() {
   final calls = <MethodCall>[];
   Object? nextResult;
   Object? nextError;
+  // Runs when the mock receives the native lock call (see the lock-gate test).
+  void Function()? onNativeLock;
   // Only consulted when non-empty; lets a single test stub different
   // return values per channel method (needed for methods like
   // requestAllFilesAccess that make more than one channel call).
@@ -38,10 +41,12 @@ void main() {
     calls.clear();
     nextResult = null;
     nextError = null;
+    onNativeLock = null;
     resultsByMethod.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           calls.add(call);
+          if (call.method == 'lockContainer') onNativeLock?.call();
           if (nextError != null) throw nextError!;
           if (resultsByMethod.containsKey(call.method)) {
             return resultsByMethod[call.method];
@@ -526,6 +531,75 @@ void main() {
       final localApi = VaultLifecycleApi(channel, events, registry);
       nextResult = null;
       expect(await localApi.lockContainer('content://c'), isFalse);
+    });
+
+    test('asks running transfers to reach a safe boundary before unmounting', () async {
+      final barrier = TransferLockBarrier();
+      final order = <String>[];
+      barrier.setHandler((uri) async {
+        order.add('quiesce:$uri');
+        return true;
+      });
+      final localApi = VaultLifecycleApi(
+        channel,
+        events,
+        ActiveRecordingRegistry(),
+        null,
+        barrier,
+      );
+
+      nextResult = true;
+      final result = await localApi.lockContainerDetailed('content://c');
+
+      expect(result, LockResult.locked);
+      expect(order, ['quiesce:content://c']);
+      expect(calls.single.method, 'lockContainer');
+    });
+
+    test('keeps new transfers out while it locks, and lets them back after', () async {
+      final barrier = TransferLockBarrier();
+      var gateDuringNativeLock = false;
+      barrier.setHandler((_) async => true);
+      final localApi = VaultLifecycleApi(
+        channel,
+        events,
+        ActiveRecordingRegistry(),
+        null,
+        barrier,
+      );
+      // The native lock call is where a transfer starting late would be
+      // caught by the unmount: the gate must still be closed there.
+      onNativeLock = () => gateDuringNativeLock = barrier.isLocking('content://c');
+
+      nextResult = true;
+      expect(await localApi.lockContainerDetailed('content://c'), LockResult.locked);
+      expect(gateDuringNativeLock, isTrue);
+      expect(barrier.isLocking('content://c'), isFalse);
+
+      // A refused lock opens the gate again as well.
+      barrier.setHandler((_) async => false);
+      expect(await localApi.lockContainerDetailed('content://c'), LockResult.failed);
+      expect(barrier.isLocking('content://c'), isFalse);
+    });
+
+    test('does not unmount while a transfer is still writing', () async {
+      final barrier = TransferLockBarrier()..setHandler((_) async => false);
+      final localApi = VaultLifecycleApi(
+        channel,
+        events,
+        ActiveRecordingRegistry(),
+        null,
+        barrier,
+      );
+
+      nextResult = true;
+      expect(await localApi.lockContainerDetailed('content://c'), LockResult.failed);
+      expect(
+        await localApi.lockContainerDetailed('content://c', force: true),
+        LockResult.failed,
+      );
+      // The native lock was never even attempted.
+      expect(calls.where((c) => c.method == 'lockContainer'), isEmpty);
     });
 
     test('lockContainerDetailed maps the native result to locked / failed', () async {

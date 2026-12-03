@@ -160,9 +160,13 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   group('shareImportNeedsAttention', () {
-    test('flags failed, diskFull, and completedWithErrors', () {
+    test('flags failed, diskFull, interrupted, and completedWithErrors', () {
       expect(shareImportNeedsAttention(FileOperationStatus.failed), isTrue);
       expect(shareImportNeedsAttention(FileOperationStatus.diskFull), isTrue);
+      expect(
+        shareImportNeedsAttention(FileOperationStatus.interrupted),
+        isTrue,
+      );
       expect(
         shareImportNeedsAttention(FileOperationStatus.completedWithErrors),
         isTrue,

@@ -13650,4 +13650,113 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => 'Аналізувати папку';
+
+  @override
+  String get fileOpDiskFullKept =>
+      'Диск заповнено — уже скопійовані файли збережено. Звільніть місце, а потім продовжте.';
+
+  @override
+  String get fileOpDestinationFailing =>
+      'Призначення постійно відхиляє запис, тому передавання зупинено. Уже скопійовані файли збережено.';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — не завершено';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return 'Виконано файлів: $done з $total';
+  }
+
+  @override
+  String get transferStopLock => 'Призупинено під час блокування сховища';
+
+  @override
+  String get transferStopProcessEnded =>
+      'Перервано під час закриття застосунку';
+
+  @override
+  String get transferResumeButton => 'Продовжити';
+
+  @override
+  String get transferRetryFailedButton => 'Повторити невдалі файли';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return 'Розблокуйте $name, щоб продовжити';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return 'Імена файлів приховано, доки $name не розблоковано';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return 'Виконано: $done · Не вдалося: $failed · Очікує: $pending';
+  }
+
+  @override
+  String get transferFileDone => 'Виконано';
+
+  @override
+  String get transferFileFailed => 'Не вдалося';
+
+  @override
+  String get transferFilePending => 'Очікує';
+
+  @override
+  String get transferFileRunning => 'Копіюється';
+
+  @override
+  String get transferReasonSourceMissing => 'Оригінал не знайдено';
+
+  @override
+  String get transferReasonUnreadableSource => 'Не вдалося прочитати оригінал';
+
+  @override
+  String get transferReasonCopyFailed => 'Не вдалося скопіювати';
+
+  @override
+  String get transferReasonDestinationWrite =>
+      'Не вдалося записати в місце призначення';
+
+  @override
+  String get transferReasonDiskFull => 'Недостатньо місця';
+
+  @override
+  String get transferReasonParentFolder => 'Не вдалося створити його папку';
+
+  @override
+  String get transferReasonUnexpected => 'Неочікувана помилка';
+
+  @override
+  String get transferReasonMoveFailed => 'Не вдалося перемістити';
+
+  @override
+  String get transferOriginalNotRemoved =>
+      'Скопійовано, але не вдалося видалити оригінал';
+
+  @override
+  String get transferOriginalsKept =>
+      'Оригінали зберігаються, доки не буде скопійовано кожен файл';
+
+  @override
+  String get transferFileIncomplete =>
+      'Неповний файл у місці призначення; його буде замінено, коли ви продовжите';
+
+  @override
+  String get transferDiscardTitle => 'Прибрати це передавання?';
+
+  @override
+  String get transferDiscardBody =>
+      'Уже скопійовані файли залишаться на місці. Більше нічого не копіюватиметься й не видалятиметься.';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      'Уже скопійовані файли залишаться на місці. Деякі файли в місці призначення є неповними та не будуть очищені після того, як ви приберете це передавання. Більше нічого не копіюватиметься й не видалятиметься.';
+
+  @override
+  String get transferDiscardConfirm => 'Прибрати';
 }

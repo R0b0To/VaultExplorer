@@ -31,6 +31,7 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
+import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/browser_tabs_host.dart';
@@ -380,6 +381,12 @@ class _MainShellState extends ConsumerState<MainShell>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // Switches transfer recovery on and lists the copies and moves the
+      // previous run of the app left unfinished (from their encrypted
+      // journal). Only here, in the real app: the decoy never reads it.
+      unawaited(
+        ref.read(fileOperationServiceProvider).restoreInterrupted(context.l10n),
+      );
       if (_quickCaptureColdStart) {
         _onQuickCaptureRequested();
         return;

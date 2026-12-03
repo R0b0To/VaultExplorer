@@ -13568,4 +13568,113 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => 'Analizza cartella';
+
+  @override
+  String get fileOpDiskFullKept =>
+      'Disco pieno — i file già copiati sono stati mantenuti. Libera spazio, poi riprendi.';
+
+  @override
+  String get fileOpDestinationFailing =>
+      'La destinazione continua a rifiutare le scritture, quindi il trasferimento è stato interrotto. I file già copiati sono stati mantenuti.';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — non completato';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return '$done di $total file completati';
+  }
+
+  @override
+  String get transferStopLock => 'In pausa al blocco del vault';
+
+  @override
+  String get transferStopProcessEnded => 'Interrotto alla chiusura dell\'app';
+
+  @override
+  String get transferResumeButton => 'Riprendi';
+
+  @override
+  String get transferRetryFailedButton => 'Riprova i file non riusciti';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return 'Sblocca $name per riprendere';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return 'I nomi dei file sono nascosti finché $name non viene sbloccato';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return '$done completati · $failed non riusciti · $pending in attesa';
+  }
+
+  @override
+  String get transferFileDone => 'Completato';
+
+  @override
+  String get transferFileFailed => 'Non riuscito';
+
+  @override
+  String get transferFilePending => 'In attesa';
+
+  @override
+  String get transferFileRunning => 'Copia in corso';
+
+  @override
+  String get transferReasonSourceMissing => 'Originale non trovato';
+
+  @override
+  String get transferReasonUnreadableSource =>
+      'Impossibile leggere l\'originale';
+
+  @override
+  String get transferReasonCopyFailed => 'Impossibile copiare';
+
+  @override
+  String get transferReasonDestinationWrite =>
+      'Impossibile scrivere nella destinazione';
+
+  @override
+  String get transferReasonDiskFull => 'Spazio insufficiente';
+
+  @override
+  String get transferReasonParentFolder => 'Impossibile creare la sua cartella';
+
+  @override
+  String get transferReasonUnexpected => 'Errore imprevisto';
+
+  @override
+  String get transferReasonMoveFailed => 'Impossibile spostare';
+
+  @override
+  String get transferOriginalNotRemoved =>
+      'Copiato, ma non è stato possibile rimuovere l\'originale';
+
+  @override
+  String get transferOriginalsKept =>
+      'Gli originali vengono mantenuti finché non è stato copiato ogni file';
+
+  @override
+  String get transferFileIncomplete =>
+      'File incompleto nella destinazione, sostituito quando riprendi';
+
+  @override
+  String get transferDiscardTitle => 'Scartare questo trasferimento?';
+
+  @override
+  String get transferDiscardBody =>
+      'I file già copiati restano dove sono. Non verrà copiato né rimosso altro.';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      'I file già copiati restano dove sono. Alcuni file nella destinazione sono incompleti e non verranno ripuliti una volta scartato questo trasferimento. Non verrà copiato né rimosso altro.';
+
+  @override
+  String get transferDiscardConfirm => 'Scarta';
 }

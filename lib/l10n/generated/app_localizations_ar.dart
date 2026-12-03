@@ -13603,4 +13603,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => 'تحليل المجلد';
+
+  @override
+  String get fileOpDiskFullKept =>
+      'القرص ممتلئ — تم الاحتفاظ بالملفات التي نُسخت بالفعل. أفرغ مساحة، ثم استأنف.';
+
+  @override
+  String get fileOpDestinationFailing =>
+      'تستمر الوجهة في رفض عمليات الكتابة، لذا توقّف النقل. تم الاحتفاظ بالملفات التي نُسخت بالفعل.';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — غير مكتمل';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return 'اكتمل $done من $total من الملفات';
+  }
+
+  @override
+  String get transferStopLock => 'توقّف مؤقتًا عند قفل الخزنة';
+
+  @override
+  String get transferStopProcessEnded => 'انقطع عند إغلاق التطبيق';
+
+  @override
+  String get transferResumeButton => 'استئناف';
+
+  @override
+  String get transferRetryFailedButton => 'إعادة محاولة الملفات الفاشلة';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return 'افتح قفل $name للاستئناف';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return 'أسماء الملفات مخفية حتى يتم فتح قفل $name';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return '$done مكتمل · $failed فشل · $pending قيد الانتظار';
+  }
+
+  @override
+  String get transferFileDone => 'مكتمل';
+
+  @override
+  String get transferFileFailed => 'فشل';
+
+  @override
+  String get transferFilePending => 'قيد الانتظار';
+
+  @override
+  String get transferFileRunning => 'جارٍ النسخ';
+
+  @override
+  String get transferReasonSourceMissing => 'لم يُعثر على الملف الأصلي';
+
+  @override
+  String get transferReasonUnreadableSource => 'تعذّرت قراءة الملف الأصلي';
+
+  @override
+  String get transferReasonCopyFailed => 'تعذّر النسخ';
+
+  @override
+  String get transferReasonDestinationWrite => 'تعذّرت الكتابة في الوجهة';
+
+  @override
+  String get transferReasonDiskFull => 'لا توجد مساحة كافية';
+
+  @override
+  String get transferReasonParentFolder => 'تعذّر إنشاء المجلد الخاص به';
+
+  @override
+  String get transferReasonUnexpected => 'خطأ غير متوقّع';
+
+  @override
+  String get transferReasonMoveFailed => 'تعذّر النقل';
+
+  @override
+  String get transferOriginalNotRemoved => 'تم النسخ، ولكن تعذّرت إزالة الأصل';
+
+  @override
+  String get transferOriginalsKept =>
+      'تُحفظ الملفات الأصلية حتى يتم نسخ كل ملف';
+
+  @override
+  String get transferFileIncomplete =>
+      'ملف غير مكتمل في الوجهة، يُستبدل عند الاستئناف';
+
+  @override
+  String get transferDiscardTitle => 'تجاهل هذا النقل؟';
+
+  @override
+  String get transferDiscardBody =>
+      'تبقى الملفات التي نُسخت بالفعل في مكانها. ولن يُنسخ أو يُزال أي شيء آخر.';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      'تبقى الملفات التي نُسخت بالفعل في مكانها. بعض الملفات في الوجهة غير مكتملة ولن يتم تنظيفها بمجرد تجاهل هذا النقل. ولن يُنسخ أو يُزال أي شيء آخر.';
+
+  @override
+  String get transferDiscardConfirm => 'تجاهل';
 }

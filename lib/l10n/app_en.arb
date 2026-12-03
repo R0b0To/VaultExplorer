@@ -15669,5 +15669,159 @@
   "actionAnalyzeDirectory": "Analyze Directory",
   "@actionAnalyzeDirectory": {
     "description": "Context menu action to inspect a directory in the Storage Analyzer tool"
+  },
+  "fileOpDiskFullKept": "Disk full — the files already copied were kept. Free up space, then resume.",
+  "@fileOpDiskFullKept": {
+    "description": "Error shown when a copy or move stopped because the destination ran out of space; copied files are kept and the transfer can be resumed"
+  },
+  "fileOpDestinationFailing": "The destination keeps rejecting writes, so the transfer was stopped. Files already copied were kept.",
+  "@fileOpDestinationFailing": {
+    "description": "Error shown when several writes in a row failed although the destination still has free space"
+  },
+  "fileOpUnfinishedName": "{name} — not finished",
+  "@fileOpUnfinishedName": {
+    "description": "Title of a transfer that stopped before every file was copied; name is the item or item count",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileOpFilesDoneOfTotal": "{done} of {total} files done",
+  "@fileOpFilesDoneOfTotal": {
+    "description": "Progress summary of a transfer that did not finish",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "transferStopLock": "Paused when the vault was locked",
+  "@transferStopLock": {
+    "description": "Why a transfer stopped: the person locked a vault it was using"
+  },
+  "transferStopProcessEnded": "Interrupted when the app was closed",
+  "@transferStopProcessEnded": {
+    "description": "Why a transfer stopped: the app was closed or stopped while it was running"
+  },
+  "transferResumeButton": "Resume",
+  "@transferResumeButton": {
+    "description": "Button that continues an interrupted transfer; files already copied are not copied again"
+  },
+  "transferRetryFailedButton": "Retry failed files",
+  "@transferRetryFailedButton": {
+    "description": "Button that tries the files that failed in a transfer again, from the beginning of each file"
+  },
+  "transferUnlockToResume": "Unlock {name} to resume",
+  "@transferUnlockToResume": {
+    "description": "Hint shown instead of the resume button while a vault the transfer needs is locked",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferNamesHidden": "File names are hidden until {name} is unlocked",
+  "@transferNamesHidden": {
+    "description": "Shown in place of the file list of an interrupted transfer while its vault is locked, so names do not show outside the vault",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFilesSummary": "{done} done · {failed} failed · {pending} waiting",
+  "@transferFilesSummary": {
+    "description": "Counts of files per state in a copy or move",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "transferFileDone": "Done",
+  "@transferFileDone": {
+    "description": "State of a file in a transfer: copied completely"
+  },
+  "transferFileFailed": "Failed",
+  "@transferFileFailed": {
+    "description": "State of a file in a transfer: could not be copied"
+  },
+  "transferFilePending": "Waiting",
+  "@transferFilePending": {
+    "description": "State of a file in a transfer: not copied yet"
+  },
+  "transferFileRunning": "Copying",
+  "@transferFileRunning": {
+    "description": "State of a file in a transfer: being copied now"
+  },
+  "transferReasonSourceMissing": "Original not found",
+  "@transferReasonSourceMissing": {
+    "description": "Why a file failed to copy: the original no longer exists"
+  },
+  "transferReasonUnreadableSource": "Original could not be read",
+  "@transferReasonUnreadableSource": {
+    "description": "Why a file failed to copy: the original cannot be read"
+  },
+  "transferReasonCopyFailed": "Could not copy",
+  "@transferReasonCopyFailed": {
+    "description": "Why a file failed to copy: generic copy error"
+  },
+  "transferReasonDestinationWrite": "Could not write to the destination",
+  "@transferReasonDestinationWrite": {
+    "description": "Why a file failed to copy: writing at the destination failed"
+  },
+  "transferReasonDiskFull": "Not enough space",
+  "@transferReasonDiskFull": {
+    "description": "Why a file failed to copy: the destination is full"
+  },
+  "transferReasonParentFolder": "Its folder could not be created",
+  "@transferReasonParentFolder": {
+    "description": "Why a file failed to copy: the folder it belongs to could not be created at the destination"
+  },
+  "transferReasonUnexpected": "Unexpected error",
+  "@transferReasonUnexpected": {
+    "description": "Why a file failed to copy: unknown error"
+  },
+  "transferReasonMoveFailed": "Could not move",
+  "@transferReasonMoveFailed": {
+    "description": "Why a file failed to move"
+  },
+  "transferOriginalNotRemoved": "Copied, but the original could not be removed",
+  "@transferOriginalNotRemoved": {
+    "description": "A file or folder was copied to the destination but the original could not be deleted after a move"
+  },
+  "transferOriginalsKept": "Originals are kept until every file has been copied",
+  "@transferOriginalsKept": {
+    "description": "Reassurance shown on a move that did not finish: nothing was deleted from the source that has not been copied"
+  },
+  "transferFileIncomplete": "Incomplete file at the destination, replaced when you resume",
+  "@transferFileIncomplete": {
+    "description": "Shown next to a file whose copy was cut short: a partly written file may still be at the destination and is replaced when the transfer is resumed"
+  },
+  "transferDiscardTitle": "Discard this transfer?",
+  "@transferDiscardTitle": {
+    "description": "Title of the confirmation shown before an unfinished transfer is removed from the list"
+  },
+  "transferDiscardBody": "Files already copied stay where they are. Nothing more will be copied or removed.",
+  "@transferDiscardBody": {
+    "description": "Explains what discarding an unfinished copy or move does"
+  },
+  "transferDiscardIncompleteBody": "Files already copied stay where they are. Some files at the destination are incomplete and are not cleaned up once you discard this. Nothing more will be copied or removed.",
+  "@transferDiscardIncompleteBody": {
+    "description": "Explains what discarding an unfinished copy or move does when partly written files may remain at the destination"
+  },
+  "transferDiscardConfirm": "Discard",
+  "@transferDiscardConfirm": {
+    "description": "Button that confirms removing an unfinished transfer from the list"
   }
 }

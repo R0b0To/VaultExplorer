@@ -1,6 +1,6 @@
 # Privacy Policy for Vault Explorer
 
-**Last updated: September 2026**
+**Last updated: December 2026**
 
 Vault Explorer ("the app") is developed and maintained by the project
 contributors listed at https://github.com/R0b0To/VaultExplorer. This policy
@@ -65,6 +65,20 @@ private storage:
 - **Auto-sync rules**: kept inside the vault they belong to, encrypted like
   any other file in it. Only the local folder you chose as the sync target
   is remembered on the device.
+- **Unfinished copy and move records**: while you copy or move files into or
+  out of a vault, the app keeps a record of the transfer in its private
+  storage so that, if the app is closed or the vault is locked part-way, you
+  can see what was and was not copied and finish the rest. The record lists
+  the two locations involved (their address and display name), the paths of the
+  files and folders inside the selection, their sizes and modification times,
+  and whether each one is pending, done or failed (with a short error code). It
+  never contains file contents, passwords or keys, or the detailed error text
+  that a storage provider reports. It is encrypted with AES-GCM using the same
+  Keystore-held key as the thumbnail cache; if that key is not available, no
+  record is written. A record is deleted when the transfer finishes or you
+  dismiss it, and any that is still left after 30 days is deleted. While a
+  vault is locked, the app does not show the names of the files in an
+  unfinished transfer from it.
 
 Android's backup is turned off for the app (`allowBackup` is `false`), so
 none of this is copied to Google's backup service.

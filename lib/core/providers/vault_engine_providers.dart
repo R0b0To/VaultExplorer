@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaultexplorer/core/providers/transfer_lock_barrier_provider.dart';
 import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
 import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
 
@@ -61,6 +62,7 @@ VaultLifecycleApi vaultLifecycleApi(Ref ref) => VaultLifecycleApi(
   ref.watch(vaultEngineEventsProvider),
   ref.watch(activeRecordingRegistryProvider),
   ref.watch(syncLockBarrierProvider),
+  ref.watch(transferLockBarrierProvider),
 );
 
 @Riverpod(keepAlive: true)

@@ -12798,4 +12798,108 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => '폴더 분석';
+
+  @override
+  String get fileOpDiskFullKept =>
+      '디스크 공간이 부족합니다 — 이미 복사된 파일은 유지되었습니다. 공간을 확보한 다음 재개하세요.';
+
+  @override
+  String get fileOpDestinationFailing =>
+      '대상이 쓰기를 계속 거부하여 전송이 중지되었습니다. 이미 복사된 파일은 유지되었습니다.';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — 완료되지 않음';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return '파일 $total개 중 $done개 완료';
+  }
+
+  @override
+  String get transferStopLock => '볼트가 잠겨 일시 중지됨';
+
+  @override
+  String get transferStopProcessEnded => '앱이 닫혀 중단됨';
+
+  @override
+  String get transferResumeButton => '재개';
+
+  @override
+  String get transferRetryFailedButton => '실패한 파일 다시 시도';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return '재개하려면 $name의 잠금을 해제하세요';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return '$name의 잠금이 해제될 때까지 파일 이름이 숨겨집니다';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return '완료 $done · 실패 $failed · 대기 $pending';
+  }
+
+  @override
+  String get transferFileDone => '완료';
+
+  @override
+  String get transferFileFailed => '실패';
+
+  @override
+  String get transferFilePending => '대기 중';
+
+  @override
+  String get transferFileRunning => '복사 중';
+
+  @override
+  String get transferReasonSourceMissing => '원본을 찾을 수 없음';
+
+  @override
+  String get transferReasonUnreadableSource => '원본을 읽을 수 없음';
+
+  @override
+  String get transferReasonCopyFailed => '복사할 수 없음';
+
+  @override
+  String get transferReasonDestinationWrite => '대상에 쓸 수 없음';
+
+  @override
+  String get transferReasonDiskFull => '공간이 부족함';
+
+  @override
+  String get transferReasonParentFolder => '해당 폴더를 만들 수 없음';
+
+  @override
+  String get transferReasonUnexpected => '예기치 않은 오류';
+
+  @override
+  String get transferReasonMoveFailed => '이동할 수 없음';
+
+  @override
+  String get transferOriginalNotRemoved => '복사되었으나 원본을 제거할 수 없음';
+
+  @override
+  String get transferOriginalsKept => '모든 파일이 복사될 때까지 원본이 유지됩니다';
+
+  @override
+  String get transferFileIncomplete => '대상에 불완전한 파일이 있으며 재개 시 교체됩니다';
+
+  @override
+  String get transferDiscardTitle => '이 전송을 버리시겠습니까?';
+
+  @override
+  String get transferDiscardBody =>
+      '이미 복사된 파일은 그대로 유지됩니다. 더 이상 복사하거나 제거하지 않습니다.';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      '이미 복사된 파일은 그대로 유지됩니다. 대상의 일부 파일은 불완전한 상태이며, 이를 버리면 자동으로 정리되지 않습니다. 더 이상 복사하거나 제거하지 않습니다.';
+
+  @override
+  String get transferDiscardConfirm => '버리기';
 }

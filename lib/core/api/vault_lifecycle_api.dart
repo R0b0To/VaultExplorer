@@ -8,6 +8,7 @@ import 'package:vaultexplorer/data/models/usb_device_info.dart';
 import 'package:vaultexplorer/data/services/media_index/media_index_service.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
+import 'package:vaultexplorer/data/transfer/transfer_lock_barrier.dart';
 import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
 import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
 
@@ -20,12 +21,14 @@ class VaultLifecycleApi {
   final VaultEngineEvents _events;
   final ActiveRecordingRegistry? _activeRecordings;
   final SyncLockBarrier? _syncLockBarrier;
+  final TransferLockBarrier? _transferLockBarrier;
 
   const VaultLifecycleApi(
     this._channel,
     this._events, [
     this._activeRecordings,
     this._syncLockBarrier,
+    this._transferLockBarrier,
   ]);
 
   /// Returns the operation's success flag together with the SAF `content://`
@@ -1501,38 +1504,50 @@ class VaultLifecycleApi {
     // and commit its ledger while the container is still mounted. Never
     // throws and is bounded in time, so it can't block a lock.
     await _syncLockBarrier?.cancelAndWait(filePath);
-    // Thumbnails are buffered for a couple of seconds before being written
-    // into the container's pack files. Write them out while the container is
-    // still mounted: the container-locked event that normally triggers the
-    // cache cleanup fires after the unmount, when every write would fail.
-    // Never throws and is bounded in time, so it can't hold a lock up.
+    // A file transfer into or out of this vault: let it finish the file it is
+    // on and start no other. If a write is still in flight afterwards, do NOT
+    // unmount -- the container would be torn down in the middle of a protected
+    // write. The transfer keeps its manifest and can be resumed after the next
+    // unlock; the lock simply reports that it could not happen yet.
+    final transfersQuiesced = await _transferLockBarrier?.quiesce(filePath);
     try {
-      await ThumbnailCacheService.flushInContainerCacheForUri(
-        filePath,
-      ).timeout(const Duration(seconds: 3));
-    } catch (e) {
-      logSwallowed('lockContainer/flushThumbnailCache', e, expected: true);
-    }
-    // Same for the media index: its last measurements are only buffered for a
-    // few seconds before they are written into the vault.
-    try {
-      await MediaIndexService.flushForUri(
-        filePath,
-      ).timeout(const Duration(seconds: 3));
-    } catch (e) {
-      logSwallowed('lockContainer/flushMediaIndex', e, expected: true);
-    }
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        ChannelMethods.lockContainer,
-        {'filePath': filePath, if (force) 'force': true},
-      );
-      return result == true ? LockResult.locked : LockResult.failed;
-    } on PlatformException catch (e) {
-      // Native reports a device that refused the final flush under its own code;
-      // anything else keeps propagating exactly as before.
-      if (e.code == 'LOCK_FLUSH_REFUSED') return LockResult.flushRefused;
-      rethrow;
+      if (transfersQuiesced == false) return LockResult.failed;
+      // Thumbnails are buffered for a couple of seconds before being written
+      // into the container's pack files. Write them out while the container is
+      // still mounted: the container-locked event that normally triggers the
+      // cache cleanup fires after the unmount, when every write would fail.
+      // Never throws and is bounded in time, so it can't hold a lock up.
+      try {
+        await ThumbnailCacheService.flushInContainerCacheForUri(
+          filePath,
+        ).timeout(const Duration(seconds: 3));
+      } catch (e) {
+        logSwallowed('lockContainer/flushThumbnailCache', e, expected: true);
+      }
+      // Same for the media index: its last measurements are only buffered for a
+      // few seconds before they are written into the vault.
+      try {
+        await MediaIndexService.flushForUri(
+          filePath,
+        ).timeout(const Duration(seconds: 3));
+      } catch (e) {
+        logSwallowed('lockContainer/flushMediaIndex', e, expected: true);
+      }
+      try {
+        final result = await _channel.invokeMethod<bool>(
+          ChannelMethods.lockContainer,
+          {'filePath': filePath, if (force) 'force': true},
+        );
+        return result == true ? LockResult.locked : LockResult.failed;
+      } on PlatformException catch (e) {
+        // Native reports a device that refused the final flush under its own code;
+        // anything else keeps propagating exactly as before.
+        if (e.code == 'LOCK_FLUSH_REFUSED') return LockResult.flushRefused;
+        rethrow;
+      }
+    } finally {
+      // The lock happened or was given up on: transfers may start again.
+      _transferLockBarrier?.release(filePath);
     }
   }
 

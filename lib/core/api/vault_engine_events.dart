@@ -347,26 +347,57 @@ class VaultEngineEvents {
   ) => _incomingShareRequestRegistry.remove(listener);
 
   final Map<int, int> _activeBatchCounts = {};
+  final Map<int, int> _interruptibleBatchCounts = {};
   final Set<int> _lockPending = {};
 
-  void beginBatch(int volId) {
+  /// Marks a long-running operation on [volId]. While one is active, the lock
+  /// guard refuses a lock request ([acquireLockGuard]) so a vault is not
+  /// unmounted under a write.
+  ///
+  /// An [interruptible] batch is one that can stop at a safe boundary when
+  /// asked (a file transfer: it finishes the file it is on and starts no
+  /// other). It does not block a lock; the lock path asks it to stop first
+  /// through `TransferLockBarrier` and only unmounts once it has. Every
+  /// [beginBatch] must be paired with an [endBatch] using the same flag.
+  void beginBatch(int volId, {bool interruptible = false}) {
     _activeBatchCounts.update(volId, (count) => count + 1, ifAbsent: () => 1);
-  }
-
-  void endBatch(int volId) {
-    final count = _activeBatchCounts[volId];
-    if (count == null) return;
-    if (count <= 1) {
-      _activeBatchCounts.remove(volId);
-    } else {
-      _activeBatchCounts[volId] = count - 1;
+    if (interruptible) {
+      _interruptibleBatchCounts.update(
+        volId,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
     }
   }
 
+  void endBatch(int volId, {bool interruptible = false}) {
+    _decrement(_activeBatchCounts, volId);
+    if (interruptible) _decrement(_interruptibleBatchCounts, volId);
+  }
+
+  static void _decrement(Map<int, int> counts, int volId) {
+    final count = counts[volId];
+    if (count == null) return;
+    if (count <= 1) {
+      counts.remove(volId);
+    } else {
+      counts[volId] = count - 1;
+    }
+  }
+
+  /// Any operation at all is running on [volId].
   bool hasActiveBatch(int volId) => _activeBatchCounts.containsKey(volId);
 
+  /// An operation that cannot be asked to stop is running on [volId]: a lock
+  /// must wait for it.
+  bool hasBlockingBatch(int volId) {
+    final total = _activeBatchCounts[volId] ?? 0;
+    final interruptible = _interruptibleBatchCounts[volId] ?? 0;
+    return total > interruptible;
+  }
+
   bool acquireLockGuard(int volId) {
-    if (hasActiveBatch(volId) || _lockPending.contains(volId)) {
+    if (hasBlockingBatch(volId) || _lockPending.contains(volId)) {
       return false;
     }
     _lockPending.add(volId);

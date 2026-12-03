@@ -117,11 +117,12 @@ class FileOperationWindows extends ChangeNotifier {
           changed |= _finish(op);
         case FileOperationStatus.completedWithErrors:
         case FileOperationStatus.diskFull:
+        case FileOperationStatus.interrupted:
         case FileOperationStatus.failed:
           if (op.cancelRequested || _declined.contains(op.id)) {
             // The person cancelled it or closed its card: nothing to say.
             if (_shown.remove(op)) changed = true;
-            _dismissLater(op);
+            if (!_isResumableStop(op)) _dismissLater(op);
           } else if (_show(op)) {
             changed = true;
           }
@@ -162,6 +163,14 @@ class FileOperationWindows extends ChangeNotifier {
     return removed;
   }
 
+  /// A copy or move that stopped part-way and can be resumed. Closing its
+  /// card only hides the card: the transfer (and its recovery journal) stays
+  /// in the transfers list until the person dismisses it there.
+  static bool _isResumableStop(FileOperation op) =>
+      op.canResume &&
+      (op.status == FileOperationStatus.interrupted ||
+          op.status == FileOperationStatus.diskFull);
+
   void _dismissLater(FileOperation op) {
     _dismissTimers.putIfAbsent(
       op.id,
@@ -179,7 +188,7 @@ class FileOperationWindows extends ChangeNotifier {
     if (_disposed) return;
     _declined.add(op.id);
     final removed = _shown.remove(op);
-    _service.dismiss(op.id);
+    if (!_isResumableStop(op)) _service.dismiss(op.id);
     if (removed) _afterShownChanged();
   }
 
@@ -267,7 +276,7 @@ class FileOperationWindows extends ChangeNotifier {
           op.status == FileOperationStatus.running;
       if (running) {
         op.requestCancel();
-      } else {
+      } else if (!_isResumableStop(op)) {
         _service.dismiss(op.id);
       }
     }

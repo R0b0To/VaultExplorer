@@ -6,21 +6,29 @@ part of '../models/file_operation.dart';
 
 // ── Internal exceptions ───────────────────────────────────────────────────────
 
-class _DiskFullException implements Exception {
-  const _DiskFullException();
-}
-
 class _CancelledException implements Exception {
   const _CancelledException();
 }
 
-/// Writes to the destination keep failing although it still has free space,
-/// so continuing the batch would only create more failed/partial entries.
-/// Distinct from [_DiskFullException], which means the space really ran out
-/// and triggers the full rollback.
-class _DestinationWriteFailedException implements Exception {
-  const _DestinationWriteFailedException();
-}
+/// The id a transfer's source/destination volume has while its vault is not
+/// mounted (locked, or the app was restarted): it matches no real volume, so
+/// nothing shows the transfer as belonging to a mounted one. Which vault it is
+/// is kept in [FileOperation.sourceUri] / [FileOperation.destUri].
+const int _detachedVolId = -0x40000000;
+
+/// Opens the transfer journal (see [FileOperationService.restoreInterrupted]).
+typedef TransferJournalStoreOpener = Future<TransferJournalStore?> Function();
+
+/// One selected item after name conflicts are settled. [destPath] is relative
+/// to the destination container, like every path in the transfer manifest.
+typedef _ResolvedItem = ({
+  ClipboardItem item,
+  String destPath,
+  bool skip,
+  bool mergeOverwrite,
+  bool overwrite,
+  bool destIsDir,
+});
 
 // ── FileOperationService ──────────────────────────────────────────────────────
 
@@ -53,8 +61,16 @@ class FileOperationService extends ChangeNotifier {
   FileOperationService._(
     this._engineEvents,
     this._fileIoApi,
-    this._lifecycleApi,
-  ) {
+    this._lifecycleApi, {
+    TransferLockBarrier? lockBarrier,
+    TransferJournalStoreOpener? journalStoreOpener,
+    Duration lockGrace = const Duration(seconds: 15),
+    Duration lockAbortWait = const Duration(seconds: 10),
+  }) : _journalStoreOpener = journalStoreOpener,
+       _lockGrace = lockGrace,
+       _lockAbortWait = lockAbortWait,
+       _lockBarrier = lockBarrier {
+    lockBarrier?.setHandler(_quiesceForLock);
     _mirrorPushActiveCount = _engineEvents.mirrorPushActiveCount;
     _engineEvents.addMirrorPushActivityListener(_onMirrorPushActivityChanged);
     _engineEvents.addImportItemFinishedListener((event) {
@@ -87,22 +103,75 @@ class FileOperationService extends ChangeNotifier {
     });
   }
 
-  FileOperationService.withEngineEvents(VaultEngineEvents engineEvents)
-    : this._(
-        engineEvents,
-        VaultFileIoApi(kVaultEngineChannel),
-        VaultLifecycleApi(kVaultEngineChannel, engineEvents),
-      );
+  FileOperationService.withEngineEvents(
+    VaultEngineEvents engineEvents, {
+    TransferLockBarrier? lockBarrier,
+    TransferJournalStoreOpener? journalStoreOpener,
+  }) : this._(
+         engineEvents,
+         VaultFileIoApi(kVaultEngineChannel),
+         VaultLifecycleApi(kVaultEngineChannel, engineEvents),
+         lockBarrier: lockBarrier,
+         journalStoreOpener: journalStoreOpener,
+       );
 
   FileOperationService.withEngineApis({
     required VaultEngineEvents engineEvents,
     required VaultFileIoApi fileIoApi,
     required VaultLifecycleApi lifecycleApi,
-  }) : this._(engineEvents, fileIoApi, lifecycleApi);
+    TransferLockBarrier? lockBarrier,
+    TransferJournalStoreOpener? journalStoreOpener,
+    Duration lockGrace = const Duration(seconds: 15),
+    Duration lockAbortWait = const Duration(seconds: 10),
+  }) : this._(
+         engineEvents,
+         fileIoApi,
+         lifecycleApi,
+         lockBarrier: lockBarrier,
+         journalStoreOpener: journalStoreOpener,
+         lockGrace: lockGrace,
+         lockAbortWait: lockAbortWait,
+       );
 
   final VaultEngineEvents _engineEvents;
   final VaultFileIoApi _fileIoApi;
   final VaultLifecycleApi _lifecycleApi;
+
+  /// Opens the encrypted journal that lets a transfer be resumed after the app
+  /// was closed. Null in tests and wherever recovery is not wanted.
+  final TransferJournalStoreOpener? _journalStoreOpener;
+  TransferJournalStore? _journalStore;
+
+  /// Journal writers of the transfers running now, by operation id.
+  final Map<int, TransferJournalWriter> _writers = {};
+  final TransferLockBarrier? _lockBarrier;
+
+  /// Whether transfers are journaled and kept across a lock. Switched on by
+  /// [restoreInterrupted], which only the real app shell calls: the decoy
+  /// shell must not remember, or show, anything about a real vault.
+  bool _recoveryEnabled = false;
+  bool get recoveryEnabled => _recoveryEnabled;
+
+  /// How long a lock request lets the file being copied finish before it is
+  /// abandoned, and how long it then waits for that to take effect.
+  final Duration _lockGrace;
+  final Duration _lockAbortWait;
+
+  /// Transfers on plain device storage, run through dart:io (see [_runLocal]).
+  final Set<int> _rawLocalOps = <int>{};
+
+  /// Folders written by a running transfer, with the time each had at the
+  /// source. They are stamped once the run is over: files written into a folder
+  /// (and the native batch closing) move its own time.
+  final Map<int, List<({String path, int secs})>> _dirTimes = {};
+
+  void _noteDirTime(int opId, String destPath, int secs) {
+    if (secs <= 0) return;
+    (_dirTimes[opId] ??= []).add((path: destPath, secs: secs));
+  }
+
+  /// Journals older than this are discarded without being offered.
+  static const Duration _journalMaxAge = Duration(days: 30);
 
   final ListenerRegistry<VolumeContentChange> _volumeContentChanged =
       ListenerRegistry<VolumeContentChange>();
@@ -197,15 +266,18 @@ class FileOperationService extends ChangeNotifier {
     }
   }
 
-  void _beginBatches(Iterable<int> volIds) {
+  /// [interruptible] batches (copy / move) do not make a lock request wait or
+  /// fail: the lock stops the transfer at a safe boundary instead (see
+  /// [_quiesceForLock]). Every other kind of batch still blocks locking.
+  void _beginBatches(Iterable<int> volIds, {bool interruptible = false}) {
     for (final volId in volIds.toSet()) {
-      _engineEvents.beginBatch(volId);
+      _engineEvents.beginBatch(volId, interruptible: interruptible);
     }
   }
 
-  void _endBatches(Iterable<int> volIds) {
+  void _endBatches(Iterable<int> volIds, {bool interruptible = false}) {
     for (final volId in volIds.toSet()) {
-      _engineEvents.endBatch(volId);
+      _engineEvents.endBatch(volId, interruptible: interruptible);
     }
   }
 
@@ -271,7 +343,11 @@ class FileOperationService extends ChangeNotifier {
           op.destVolId == volId &&
           op.destDirPath == dirPath &&
           op.status != FileOperationStatus.cancelled &&
-          op.status != FileOperationStatus.failed,
+          op.status != FileOperationStatus.failed &&
+          // Stopped transfers have nothing arriving: their pending files
+          // would show as entries that do not exist.
+          op.status != FileOperationStatus.interrupted &&
+          op.status != FileOperationStatus.diskFull,
     );
     for (final op in active) {
       // Archive-create: the items list holds *source* files, but the only
@@ -378,6 +454,8 @@ class FileOperationService extends ChangeNotifier {
       destDisplayName: dest.displayName,
       destDirPath: destDirPath,
       items: items,
+      sourceUri: source.uri,
+      destUri: dest.uri,
       l10n: l10n,
       cancelNativeOperation: _cancelNativeOperation,
     );
@@ -407,10 +485,13 @@ class FileOperationService extends ChangeNotifier {
       destDisplayName: dest.displayName,
       destDirPath: destDirPath,
       items: items,
+      sourceUri: source.uri,
+      destUri: dest.uri,
       l10n: l10n,
       cancelNativeOperation: _cancelNativeOperation,
     );
     _operations.add(op);
+    _rawLocalOps.add(op.id);
     _bindOperationListener(op);
     notifyListeners();
     _syncNotificationProgress();
@@ -613,39 +694,55 @@ class FileOperationService extends ChangeNotifier {
   }
 
   void clearForVolume(int volId) {
-    final toRemove = _operations
+    final affected = _operations
         .where((op) => op.sourceVolId == volId || op.destVolId == volId)
         .toList();
-    for (final op in toRemove) {
-      _unbindOperationListener(op);
-      _dismissWhenRefreshed.remove(op.id);
-      _destRefreshSettled.remove(op.id);
+    for (final op in affected) {
+      // A transfer with work left outlives the lock: it stays in the list, no
+      // longer attached to the (now unmounted) volume, so the person can see
+      // what was done and resume it after unlocking. Only where recovery is
+      // on (not in the decoy shell).
+      if (op.isRunning) {
+        // The vault is already gone (the lock barrier did not stop it, or the
+        // run was still resolving names): make it stop at once instead of
+        // failing against an unmounted volume, whether or not it is kept.
+        op._requestStop(TransferStopReason.lock);
+        op._requestAbortInFlight();
+        unawaited(
+          _cancelNativeOperation(op.id, false, false).catchError((_) {}),
+        );
+      }
+      final keep =
+          _recoveryEnabled &&
+          (op.isRunning || (op.manifest != null && op.canResume));
+      if (!keep) {
+        _forget(op);
+        _operations.remove(op);
+        continue;
+      }
+      op._detachVolume(volId, _detachedVolId);
     }
-    _operations.removeWhere(
-      (op) => op.sourceVolId == volId || op.destVolId == volId,
-    );
     notifyListeners();
     _syncNotificationProgress();
   }
 
   void clearFinished() {
-    final toRemove = _operations
-        .where(
-          (op) =>
-              op.status != FileOperationStatus.pending &&
-              op.status != FileOperationStatus.running,
-        )
-        .toList();
+    final toRemove = _operations.where((op) {
+      if (op.status == FileOperationStatus.pending ||
+          op.status == FileOperationStatus.running) {
+        return false;
+      }
+      // Not finished for good: it can still be resumed, and clearing the
+      // list must not throw that away.
+      final stopped =
+          op.status == FileOperationStatus.interrupted ||
+          op.status == FileOperationStatus.diskFull;
+      return !(stopped && op.canResume);
+    }).toSet();
     for (final op in toRemove) {
-      _unbindOperationListener(op);
-      _dismissWhenRefreshed.remove(op.id);
-      _destRefreshSettled.remove(op.id);
+      _forget(op);
     }
-    _operations.removeWhere(
-      (op) =>
-          op.status != FileOperationStatus.pending &&
-          op.status != FileOperationStatus.running,
-    );
+    _operations.removeWhere(toRemove.contains);
     notifyListeners();
     _syncNotificationProgress();
   }
@@ -660,10 +757,8 @@ class FileOperationService extends ChangeNotifier {
         op.status == FileOperationStatus.running) {
       return;
     }
-    _unbindOperationListener(op);
+    _forget(op);
     _operations.remove(op);
-    _dismissWhenRefreshed.remove(id);
-    _destRefreshSettled.remove(id);
     notifyListeners();
     _syncNotificationProgress();
   }
@@ -1460,29 +1555,7 @@ class FileOperationService extends ChangeNotifier {
       PerfTrace.end('transfer.time_to_first_write', runnerT0, slowMs: 500);
     }
 
-    op._setStatus(FileOperationStatus.running);
-
-    void onCopyProgress(CopyProgress p) {
-      if (p.opId != op.id) return;
-      op._addTransferredBytes(p.bytesDelta);
-    }
-
-    _engineEvents.addCopyProgressListener(onCopyProgress);
-    final guardedVolIds = <int>{
-      if (!src.isLocalStorage) src.volId,
-      if (!dest.isLocalStorage) dest.volId,
-    };
-    _beginBatches(guardedVolIds);
-    var nativeBatchStarted = false;
-    // Folders copied by this run, with the time each one had at the source.
-    // They are stamped once everything is written and the native batch has
-    // closed: adding entries to a folder moves its own time.
-    final dirTimes = <({String path, int secs})>[];
-    try {
-      final batchWriteT0 = PerfTrace.begin();
-      await _fileIoApi.beginBatchWrite(dest);
-      PerfTrace.end('transfer.begin_batch_write', batchWriteT0, slowMs: 250);
-      nativeBatchStarted = true;
+    await _runTransferSession(op, src, dest, () async {
       op._setActivity(op.l10n.fileOpResolvingConflicts);
       final destListT0 = PerfTrace.begin();
       final existingRaw =
@@ -1505,67 +1578,7 @@ class FileOperationService extends ChangeNotifier {
         if (e.isDir) existingDirs.add(fold(e.name));
       }
 
-      bool needsRealCopy(ClipboardItem item) {
-        if (!(op.isCut && src.volId == dest.volId)) return true;
-        final targetPath = op.destDirPath.isEmpty
-            ? item.name
-            : op.destDirPath + '/' + item.name;
-        if (_requiresSafMove(src, item.path, dest, targetPath)) {
-          final name = fold(item.name);
-          return item.isDir &&
-              existingNames.contains(name) &&
-              existingDirs.contains(name) &&
-              conflictPlan[name] == ConflictResolution.overwrite;
-        }
-        if (!item.isDir) return false;
-        if (!existingNames.contains(fold(item.name))) return false;
-        if (!existingDirs.contains(fold(item.name))) return false;
-        final resolution =
-            conflictPlan[fold(item.name)] ?? ConflictResolution.keepBoth;
-        return resolution == ConflictResolution.overwrite;
-      }
-
-      op._setActivity(op.l10n.fileOpCheckingSpace);
-      int requiredBytes = 0;
-      final measureSizeT0 = PerfTrace.begin();
-      for (final item in op.items) {
-        if (!needsRealCopy(item)) continue;
-        requiredBytes += await measureItemBytes(src, item);
-        if (op.cancelRequested) throw const _CancelledException();
-      }
-      PerfTrace.end('transfer.measure_source_size', measureSizeT0, slowMs: 500);
-      op._setTotalBytes(requiredBytes);
-      final freeSpaceT0 = PerfTrace.begin();
-      final spaceInfo = await _fileIoApi.getSpaceInfo(dest);
-      PerfTrace.end('transfer.free_space_check', freeSpaceT0, slowMs: 250);
-      final freeBytes =
-          (spaceInfo != null && spaceInfo.length > 1 && spaceInfo[1] >= 0)
-          ? spaceInfo[1]
-          : null;
-      if (freeBytes != null &&
-          !fitsWithinSpaceSafetyMargin(requiredBytes, freeBytes)) {
-        op._setError(
-          op.l10n.fileOpNotEnoughSpace(
-            formatBytes(requiredBytes),
-            formatBytes(freeBytes),
-          ),
-        );
-        op._setStatus(FileOperationStatus.failed);
-        notifyListeners();
-        return;
-      }
-
-      final resolved =
-          <
-            ({
-              ClipboardItem item,
-              String destPath,
-              bool skip,
-              bool mergeOverwrite,
-              bool overwrite,
-              bool destIsDir,
-            })
-          >[];
+      final resolved = <_ResolvedItem>[];
 
       // On a destination that treats "Notes" and "notes" as one name, two
       // selected items that differ only by case would land on the same
@@ -1758,221 +1771,86 @@ class FileOperationService extends ChangeNotifier {
             sourceChecks[checkIndex];
       }
       PerfTrace.end('transfer.source_exists', sourceCheckT0, slowMs: 250);
-
-      final semaphore = BoundedSemaphore(_maxConcurrentItems);
-      final createdDestPaths = <String>[];
-
-      try {
-        await Future.wait(
-          resolved.asMap().entries.map((entry) async {
-            final idx = entry.key;
-            final r = entry.value;
-
-            await semaphore.acquire();
-            try {
-              if (op.cancelRequested) throw const _CancelledException();
-              if ((_writeFailureStreak[op.id] ?? 0) >= _maxWriteFailureStreak) {
-                throw const _DestinationWriteFailedException();
-              }
-
-              if (r.skip) {
-                op._recordItemResult(idx, FileItemResult.skipped);
-                return;
-              }
-
-              if (!sourceExistsByIndex[idx]) {
-                op._recordItemResult(
-                  idx,
-                  FileItemResult.failed,
-                  errorMessage:
-                      sourceCheckErrors[idx]?.toString() ??
-                      op.l10n.bookmarkTargetMissing,
-                );
-                return;
-              }
-
-              markFirstWrite();
-              if (r.overwrite &&
-                  op.isCut &&
-                  src.volId == dest.volId &&
-                  !r.mergeOverwrite) {
-                await _deleteEntryRecursive(dest, r.destPath, r.destIsDir);
-              }
-
-              op._setActivity(
-                op.isCut
-                    ? op.l10n.fileOpMovingName(r.item.name)
-                    : op.l10n.fileOpCopyingName(r.item.name),
-              );
-              bool ok = false;
-              final safMoveAcrossFolders =
-                  op.isCut &&
-                  src.volId == dest.volId &&
-                  !r.mergeOverwrite &&
-                  _requiresSafMove(src, r.item.path, dest, r.destPath);
-              if (op.isCut &&
-                  src.volId == dest.volId &&
-                  !r.mergeOverwrite &&
-                  !safMoveAcrossFolders) {
-                ok = await _fileIoApi.renameFile(src, r.item.path, r.destPath);
-                if (!ok) {
-                  op._recordItemResult(
-                    idx,
-                    FileItemResult.failed,
-                    errorMessage: op.l10n.fileOpMoveFailed,
-                  );
-                } else {
-                  op._recordItemResult(idx, FileItemResult.success);
-                }
-              } else if (safMoveAcrossFolders) {
-                ok = await _fileIoApi.moveSafEntry(
-                  src,
-                  r.item.path,
-                  r.destPath,
-                );
-                if (!ok) {
-                  ok = await _copyEntry(
-                    src,
-                    dest,
-                    r.item.path,
-                    r.destPath,
-                    r.item.isDir,
-                    createdDestPaths,
-                    op,
-                    await _topLevelModifiedSecs(src, r.item),
-                    dirTimes: dirTimes,
-                  );
-                  if (ok) {
-                    ok = await _deleteEntryRecursive(
-                      src,
-                      r.item.path,
-                      r.item.isDir,
-                    );
-                  }
-                }
-                if (!ok) {
-                  op._recordItemResult(
-                    idx,
-                    FileItemResult.failed,
-                    errorMessage: op.l10n.fileOpMoveFailed,
-                  );
-                } else {
-                  op._recordItemResult(idx, FileItemResult.success);
-                }
-              } else {
-                ok = await _copyEntry(
-                  src,
-                  dest,
-                  r.item.path,
-                  r.destPath,
-                  r.item.isDir,
-                  createdDestPaths,
-                  op,
-                  await _topLevelModifiedSecs(src, r.item),
-                  dirTimes: dirTimes,
-                );
-                if (!ok) {
-                  op._recordItemResult(
-                    idx,
-                    FileItemResult.failed,
-                    errorMessage: op.l10n.fileOpCopyFailed,
-                  );
-                } else if (op.isCut) {
-                  await _deleteEntryRecursive(src, r.item.path, r.item.isDir);
-                  op._recordItemResult(idx, FileItemResult.success);
-                } else {
-                  op._recordItemResult(idx, FileItemResult.success);
-                }
-              }
-            } on _DiskFullException {
-              op._recordItemResult(
-                idx,
-                FileItemResult.failed,
-                errorMessage: op.l10n.fileOpDiskFull,
-              );
-              rethrow;
-            } on _DestinationWriteFailedException {
-              op._recordItemResult(
-                idx,
-                FileItemResult.failed,
-                errorMessage: op.l10n.fileOpCopyFailed,
-              );
-              rethrow;
-            } on _CancelledException {
-              op._recordItemResult(
-                idx,
-                FileItemResult.skipped,
-                errorMessage: op.l10n.statusCancelled,
-              );
-              rethrow;
-            } catch (e) {
-              op._recordItemResult(
-                idx,
-                FileItemResult.failed,
-                errorMessage: e.toString(),
-              );
-            } finally {
-              semaphore.release();
-            }
-          }),
-        );
-      } catch (e) {
-        if (e is! _DiskFullException &&
-            e is! _CancelledException &&
-            e is! _DestinationWriteFailedException) {
-          VeLog.e(
-            'FileOperationService',
-            'Unexpected exception escaped batch item handling',
-            e,
-          );
-        }
-      }
-      final diskFull = op.itemStatuses.any(
-        (s) =>
-            s.errorMessage == 'Disk full' ||
-            s.errorMessage == op.l10n.fileOpDiskFull,
+      final built = _buildManifest(
+        op,
+        src,
+        dest,
+        resolved,
+        sourceExistsByIndex,
+        sourceCheckErrors,
       );
-      if (diskFull) {
-        for (final path in createdDestPaths.reversed) {
-          try {
-            await _deleteEntryRecursive(dest, path, false);
-          } catch (e) {
-            VeLog.e(
-              'FileOperationService',
-              'Disk-full rollback: failed to remove partial entry ${VeLog.censorUri(path)}',
-              e,
-            );
-          }
-        }
-        op._setError(op.l10n.fileOpDiskFullPartialRemoved);
-        op._setStatus(FileOperationStatus.diskFull);
-      } else if (op.cancelRequested) {
-        op._setStatus(FileOperationStatus.cancelled);
-      } else if (op.failCount > 0) {
-        op._setStatus(FileOperationStatus.completedWithErrors);
-      } else {
-        op._setStatus(FileOperationStatus.completed);
+      await _transferManifest(
+        op,
+        src,
+        dest,
+        built.manifest,
+        markFirstWrite: markFirstWrite,
+        overwriteFirst: built.overwriteFirst,
+        safMoveFirst: built.safMoveFirst,
+      );
+    });
+  }
+
+  /// The shared frame of a copy/move run, fresh or resumed: batch guards (so
+  /// a lock waits for, or stops, the transfer), native batch write, progress
+  /// events, and tidy-up. [body] does the actual work.
+  Future<void> _runTransferSession(
+    FileOperation op,
+    MountedContainer src,
+    MountedContainer dest,
+    Future<void> Function() body, {
+    bool nativeIo = true,
+  }) async {
+    op._runDone = Completer<void>();
+    op._setStatus(FileOperationStatus.running);
+    // A lock of one of these vaults is under way (it has already asked the
+    // running transfers to stop, so this one was not among them). Writing into
+    // it now would be caught by the unmount: start nothing; the transfer stays
+    // resumable, exactly as if the lock had arrived a moment later.
+    final barrier = _lockBarrier;
+    if (barrier != null &&
+        (barrier.isLocking(src.uri) || barrier.isLocking(dest.uri))) {
+      op._requestStop(TransferStopReason.lock);
+    }
+
+    void onCopyProgress(CopyProgress p) {
+      if (p.opId != op.id) return;
+      op._addTransferredBytes(p.bytesDelta);
+    }
+
+    if (nativeIo) _engineEvents.addCopyProgressListener(onCopyProgress);
+    final guardedVolIds = <int>{
+      if (!src.isLocalStorage) src.volId,
+      if (!dest.isLocalStorage) dest.volId,
+    };
+    // Interruptible: a lock request is answered by stopping this transfer at
+    // a safe boundary (see _quiesceForLock), not by refusing the lock.
+    _beginBatches(guardedVolIds, interruptible: true);
+    var nativeBatchStarted = false;
+    try {
+      if (nativeIo) {
+        final batchWriteT0 = PerfTrace.begin();
+        await _fileIoApi.beginBatchWrite(dest);
+        PerfTrace.end('transfer.begin_batch_write', batchWriteT0, slowMs: 250);
+        nativeBatchStarted = true;
       }
+      await body();
     } on _CancelledException {
       op._setStatus(FileOperationStatus.cancelled);
-    } on _DiskFullException {
-      if (op.status != FileOperationStatus.diskFull) {
-        op._setStatus(FileOperationStatus.diskFull);
-      }
     } catch (e) {
       op._setError(e.toString());
       op._setStatus(FileOperationStatus.failed);
     } finally {
       _writeFailureStreak.remove(op.id);
-      _engineEvents.removeCopyProgressListener(onCopyProgress);
+      if (nativeIo) _engineEvents.removeCopyProgressListener(onCopyProgress);
       try {
-        await _fileIoApi.clearCopyState(op.id);
+        if (nativeIo) await _fileIoApi.clearCopyState(op.id);
       } finally {
         try {
           if (nativeBatchStarted) await _fileIoApi.endBatchWrite(dest);
-          await _applyDirTimes(dest, dirTimes);
+          await _applyDirTimes(op, dest, rawLocal: !nativeIo);
         } finally {
-          _endBatches(guardedVolIds);
+          _endBatches(guardedVolIds, interruptible: true);
           _unbindOperationListener(op);
           notifyListeners();
           _syncNotificationProgress();
@@ -1982,9 +1860,542 @@ class FileOperationService extends ChangeNotifier {
             sourceVolId: src.volId,
             destVolId: dest.volId,
           );
+          // Last: only now has the run fully stopped (journal written, native
+          // batch closed), which is what a waiting lock request needs to know.
+          final done = op._runDone;
+          if (done != null && !done.isCompleted) done.complete();
         }
       }
     }
+  }
+
+  static TransferEndpoint _endpointOf(MountedContainer c) => TransferEndpoint(
+    uri: c.uri,
+    displayName: c.displayName,
+    isVault: !c.isLocalStorage,
+  );
+
+  /// Turns the resolved selection into the manifest: one item per selected
+  /// file or folder. Which files are inside a folder is only known once it is
+  /// planned (walked); this records what is already certain.
+  ({
+    TransferManifest manifest,
+    Map<int, bool> overwriteFirst,
+    Set<int> safMoveFirst,
+  })
+  _buildManifest(
+    FileOperation op,
+    MountedContainer src,
+    MountedContainer dest,
+    List<_ResolvedItem> resolved,
+    List<bool> sourceExistsByIndex,
+    Map<int, Object> sourceCheckErrors, {
+    bool local = false,
+  }) {
+    final overwriteFirst = <int, bool>{}; // item index -> destination is a folder
+    final safMoveFirst = <int>{};
+    final items = <TransferItem>[];
+    for (var idx = 0; idx < resolved.length; idx++) {
+      final r = resolved[idx];
+      final sameVolumeMove =
+          op.isCut && src.volId == dest.volId && !r.mergeOverwrite;
+      final safMove =
+          sameVolumeMove &&
+          _requiresSafMove(src, r.item.path, dest, r.destPath);
+      // Plain device storage always tries a rename first and falls back to
+      // copy-and-delete (another drive), so no item is rename-only there.
+      final plainRename = !local && sameVolumeMove && !safMove;
+      final live = !r.skip && sourceExistsByIndex[idx];
+      // The old destination goes only when the item is reached, never up
+      // front: a transfer that is cancelled or fails first must not have
+      // deleted what it was going to replace.
+      if (live && r.overwrite && (sameVolumeMove || local)) {
+        overwriteFirst[idx] = r.destIsDir;
+      }
+      if (live && safMove) safMoveFirst.add(idx);
+      items.add(
+        TransferItem(
+          index: idx,
+          sourcePath: r.item.path,
+          destPath: r.destPath,
+          isDirectory: r.item.isDir,
+          strategy: plainRename
+              ? TransferStrategy.atomic
+              : TransferStrategy.tree,
+          removeSource: op.isCut,
+          skipped: r.skip,
+        ),
+      );
+    }
+    final manifest = TransferManifest.create(
+      source: _endpointOf(src),
+      destination: _endpointOf(dest),
+      destinationDir: op.destDirPath,
+      isMove: op.isCut,
+      items: items,
+      // Only transfers that involve a vault are journaled, and only where
+      // recovery has been switched on (never in the decoy shell).
+      trackChanges: _recoveryEnabled && (!src.isLocalStorage || !dest.isLocalStorage),
+    );
+    for (var idx = 0; idx < resolved.length; idx++) {
+      final r = resolved[idx];
+      final item = manifest.item(idx);
+      final kind = r.item.isDir
+          ? TransferEntryKind.directory
+          : TransferEntryKind.file;
+      if (r.skip) {
+        op._recordItemResult(idx, FileItemResult.skipped);
+        continue;
+      }
+      if (!sourceExistsByIndex[idx]) {
+        manifest.setPlan(item, [
+          TransferEntry.failedAtPlanning(
+            relPath: '',
+            kind: kind,
+            reason: TransferFailureReason.sourceMissing,
+          ),
+        ]);
+        op._recordItemResult(
+          idx,
+          FileItemResult.failed,
+          errorMessage:
+              sourceCheckErrors[idx]?.toString() ??
+              op.l10n.bookmarkTargetMissing,
+        );
+        continue;
+      }
+      if (item.strategy == TransferStrategy.atomic) {
+        manifest.setPlan(item, [
+          TransferEntry(
+            relPath: '',
+            kind: kind,
+            modifiedSecs: r.item.modifiedSecs,
+          ),
+        ]);
+      }
+    }
+    op._manifest = manifest;
+    return (
+      manifest: manifest,
+      overwriteFirst: overwriteFirst,
+      safMoveFirst: safMoveFirst,
+    );
+  }
+
+  /// Walks every item that is not planned yet and records each file in it.
+  /// False when a lock request stopped the walk: nothing is lost, the items
+  /// left are planned when the transfer is resumed.
+  Future<bool> _planManifest(
+    FileOperation op,
+    MountedContainer src,
+    MountedContainer dest,
+    TransferManifest manifest,
+    TransferBackend backend,
+    Set<int> deferred,
+  ) async {
+    final planner = _plannerFor(op, dest, backend);
+    try {
+      for (final item in manifest.items) {
+        if (item.skipped || item.isPlanned || deferred.contains(item.index)) {
+          continue;
+        }
+        final selected = op.items[item.index];
+        await planner.planItem(
+          manifest,
+          item,
+          knownSize: selected.sizeBytes,
+          modifiedSecs: await _topLevelModifiedSecs(src, selected),
+        );
+      }
+    } on TransferAbortedException {
+      if (op.cancelRequested) throw const _CancelledException();
+      return false;
+    }
+    return true;
+  }
+
+  TransferPlanner _plannerFor(
+    FileOperation op,
+    MountedContainer dest,
+    TransferBackend backend,
+  ) => TransferPlanner(
+    reader: backend,
+    names: _VaultNamePolicy(_fileIoApi, dest),
+    shouldStop: () =>
+        op.cancelRequested || op.stopRequest != null || op._abortInFlight,
+  );
+
+  /// Plans (if needed) and runs [manifest], then settles the operation's
+  /// status from what the manifest says happened.
+  Future<void> _transferManifest(
+    FileOperation op,
+    MountedContainer src,
+    MountedContainer dest,
+    TransferManifest manifest, {
+    void Function()? markFirstWrite,
+    Map<int, bool> overwriteFirst = const {},
+    Set<int> safMoveFirst = const {},
+  }) async {
+    op._manifest = manifest;
+    final backend = _backendFor(op, src, dest);
+    final control = _OperationRunControl(op);
+    // Consumed as items are reached; a resumed run never deletes again.
+    final replaceFirst = Map<int, bool>.of(overwriteFirst);
+    final forwarder = _ManifestForwarder(op, manifest)..attach();
+    TransferJournalWriter? writer;
+    try {
+      final planned = await _planManifest(
+        op,
+        src,
+        dest,
+        manifest,
+        backend,
+        safMoveFirst,
+      );
+      op._setTotalBytes(manifest.totalBytes);
+
+      // Plain device storage never had a pre-check; running out of space is
+      // still caught as it happens (see LocalTransferBackend.isDiskFullError).
+      if (planned && !_rawLocalOps.contains(op.id)) {
+        // The space check now comes from the plan, which is exact: the same
+        // walk that lists the files measured them. On a resume only what is
+        // left has to fit.
+        op._setActivity(op.l10n.fileOpCheckingSpace);
+        final requiredBytes = max(0, manifest.remainingBytes);
+        final freeSpaceT0 = PerfTrace.begin();
+        final spaceInfo = await _fileIoApi.getSpaceInfo(dest);
+        PerfTrace.end('transfer.free_space_check', freeSpaceT0, slowMs: 250);
+        final freeBytes =
+            (spaceInfo != null && spaceInfo.length > 1 && spaceInfo[1] >= 0)
+            ? spaceInfo[1]
+            : null;
+        if (freeBytes != null &&
+            !fitsWithinSpaceSafetyMargin(requiredBytes, freeBytes)) {
+          op._setError(
+            op.l10n.fileOpNotEnoughSpace(
+              formatBytes(requiredBytes),
+              formatBytes(freeBytes),
+            ),
+          );
+          op._setStatus(FileOperationStatus.failed);
+          notifyListeners();
+          return;
+        }
+      }
+
+      writer = await _startJournal(op, manifest);
+
+      if (planned) {
+        final journal = writer;
+        final executor = TransferExecutor(
+          manifest: manifest,
+          backend: backend,
+          control: control,
+          // Before the originals of a move go, what has been copied is
+          // written to the journal, so a crash right after cannot leave a
+          // record that still says the copy was running.
+          checkpoint: journal == null ? null : () => journal.flush(),
+        );
+        final planner = _plannerFor(op, dest, backend);
+        try {
+          await executor.runAll(
+            manifest.items,
+            concurrency: _maxConcurrentItems,
+            handleItem: (item) => _handleSpecialItem(
+              op,
+              src,
+              dest,
+              manifest,
+              planner,
+              item,
+              overwriteFirst: replaceFirst,
+              safMoveFirst: safMoveFirst,
+              markFirstWrite: markFirstWrite,
+            ),
+            onItemDone: (item, outcome) {
+              op._syncItem(item);
+              if (outcome == TransferItemOutcome.cancelled) {
+                op._recordItemResult(
+                  item.index,
+                  FileItemResult.skipped,
+                  errorMessage: op.l10n.statusCancelled,
+                );
+              }
+            },
+          );
+        } catch (e) {
+          // One item blowing up must not hide what the others did: the
+          // manifest is settled, so the status below is still accurate.
+          VeLog.e(
+            'FileOperationService',
+            'Unexpected exception escaped batch item handling: '
+                '${e.runtimeType}',
+          );
+        }
+      } else {
+        manifest.setPhase(
+          TransferPhase.stopped,
+          stopReason: TransferStopReason.lock,
+        );
+      }
+
+      op._syncItemsFromManifest();
+      _applyFinalStatus(op, manifest);
+    } finally {
+      forwarder.detach();
+      if (writer != null) {
+        // Keep what a later session could still finish; drop the rest. A
+        // cancelled transfer is abandoned on purpose.
+        // An operation the person (or a lock) already removed from the list
+        // must not leave a journal behind that nothing would ever delete.
+        final keep =
+            !op.cancelRequested &&
+            manifest.hasUnfinishedWork &&
+            _operations.contains(op);
+        try {
+          await writer.finish(keep: keep);
+        } catch (e) {
+          VeLog.w('FileOperationService', 'journal finish failed: ${e.runtimeType}');
+        }
+        _writers.remove(op.id);
+      }
+    }
+  }
+
+  /// Items that are not copied file by file: a rename (atomic), a native SAF
+  /// move, and the delete-first step of an overwriting rename. Returns null
+  /// when the item should go through the normal copy.
+  Future<TransferItemOutcome?> _handleSpecialItem(
+    FileOperation op,
+    MountedContainer src,
+    MountedContainer dest,
+    TransferManifest manifest,
+    TransferPlanner planner,
+    TransferItem item, {
+    required Map<int, bool> overwriteFirst,
+    required Set<int> safMoveFirst,
+    void Function()? markFirstWrite,
+  }) async {
+    markFirstWrite?.call();
+    final selected = op.items[item.index];
+    final kind = item.isDirectory
+        ? TransferEntryKind.directory
+        : TransferEntryKind.file;
+    final local = _rawLocalOps.contains(op.id);
+
+    // An overwrite replaces the old destination, but only now that the item
+    // is actually reached (see _buildManifest). Done once: a map entry is
+    // consumed, so a retried item never deletes a second time.
+    final destIsDir = overwriteFirst.containsKey(item.index)
+        ? overwriteFirst.remove(item.index)
+        : null;
+    if (destIsDir != null) {
+      if (local) {
+        await _deleteLocalRecursive(_resolveLocal(dest.uri, item.destPath));
+      } else {
+        await _deleteEntryRecursive(dest, item.destPath, destIsDir);
+      }
+    }
+
+    if (item.strategy == TransferStrategy.atomic) {
+      final entry = item.entryAt(0);
+      op._setActivity(op.l10n.fileOpMovingName(selected.name));
+      manifest.beginEntry(item, entry);
+      var ok = false;
+      try {
+        ok = await _fileIoApi.renameFile(src, item.sourcePath, item.destPath);
+      } catch (_) {
+        ok = false;
+      }
+      if (ok) {
+        manifest.completeEntry(item, entry);
+        return TransferItemOutcome.completed;
+      }
+      manifest.failEntry(item, entry, TransferFailureReason.moveFailed);
+      return TransferItemOutcome.failed;
+    }
+
+    if (item.isPlanned) {
+      // Plain device storage: a move on one drive is a rename (instant, no
+      // bytes copied). Only for an item nothing has been done to yet.
+      if (local &&
+          item.removeSource &&
+          item.entries.every((e) => e.state == TransferEntryState.pending) &&
+          await _tryLocalRename(src, dest, item)) {
+        var moved = 0;
+        for (final e in item.entries) {
+          manifest.completeEntry(item, e, bytes: e.isFile ? e.sizeBytes : null);
+          if (e.isFile) moved += e.sizeBytes;
+        }
+        manifest.markSourceRemoved(item);
+        if (moved > 0) op._addTransferredBytes(moved);
+        return TransferItemOutcome.completed;
+      }
+      return null;
+    }
+
+    if (item.removeSource && safMoveFirst.contains(item.index)) {
+      op._setActivity(op.l10n.fileOpMovingName(selected.name));
+      var ok = false;
+      try {
+        ok = await _fileIoApi.moveSafEntry(src, item.sourcePath, item.destPath);
+      } catch (_) {
+        ok = false;
+      }
+      if (ok) {
+        final entry = TransferEntry(
+          relPath: '',
+          kind: kind,
+          modifiedSecs: selected.modifiedSecs,
+        );
+        manifest.setPlan(item, [entry]);
+        manifest.beginEntry(item, entry);
+        manifest.completeEntry(item, entry);
+        manifest.markSourceRemoved(item);
+        return TransferItemOutcome.completed;
+      }
+    }
+
+    // Not a rename or native move (or that did not work): copy it, which first
+    // needs its files listed.
+    try {
+      await planner.planItem(
+        manifest,
+        item,
+        knownSize: selected.sizeBytes,
+        modifiedSecs: await _topLevelModifiedSecs(src, selected),
+      );
+    } on TransferAbortedException {
+      return op.cancelRequested
+          ? TransferItemOutcome.cancelled
+          : TransferItemOutcome.interrupted;
+    }
+    op._setTotalBytes(manifest.totalBytes);
+    return null;
+  }
+
+  /// Settles the operation's status from what the manifest recorded.
+  void _applyFinalStatus(FileOperation op, TransferManifest manifest) {
+    if (op.cancelRequested ||
+        manifest.stopReason == TransferStopReason.cancelled) {
+      op._setStatus(FileOperationStatus.cancelled);
+      return;
+    }
+    if (manifest.phase == TransferPhase.stopped) {
+      switch (manifest.stopReason) {
+        case TransferStopReason.diskFull:
+          op._setError(op.l10n.fileOpDiskFullKept);
+          op._setStatus(FileOperationStatus.diskFull);
+        case TransferStopReason.destinationFailing:
+          op._setError(op.l10n.fileOpDestinationFailing);
+          op._setStatus(FileOperationStatus.interrupted);
+        case TransferStopReason.lock:
+        case TransferStopReason.processEnded:
+        case TransferStopReason.cancelled:
+        case null:
+          op._setStatus(FileOperationStatus.interrupted);
+      }
+      return;
+    }
+    if (op.failCount > 0 || manifest.failedFiles > 0) {
+      op._setStatus(FileOperationStatus.completedWithErrors);
+    } else {
+      op._setStatus(FileOperationStatus.completed);
+    }
+  }
+
+  // ── Resuming ──────────────────────────────────────────────────────────────
+
+  /// Runs what is left of a stopped or partly failed copy or move again.
+  ///
+  /// Files already copied are not copied again; a half-written destination
+  /// file is removed first; failed files are retried from the beginning. For a
+  /// move the originals stay until every file is verified across.
+  ///
+  /// [source] and [dest] are the containers the operation's ends are mounted
+  /// as *now* (their native ids change with every unlock); they must be the
+  /// same containers the operation used. Returns false when it cannot run.
+  bool resume(
+    FileOperation op, {
+    required MountedContainer source,
+    required MountedContainer dest,
+  }) {
+    if (!_operations.contains(op) || !op.canResume || op.isRunning) {
+      return false;
+    }
+    if (op.sourceUri != source.uri || op.destUri != dest.uri) return false;
+    final verify =
+        op.isRestored ||
+        op.manifest?.stopReason == TransferStopReason.processEnded;
+    op._rebind(sourceVolId: source.volId, destVolId: dest.volId);
+    _bindOperationListener(op);
+    notifyListeners();
+    _syncNotificationProgress();
+    unawaited(_resumeRun(op, source, dest, verifyCompleted: verify));
+    return true;
+  }
+
+  Future<void> _resumeRun(
+    FileOperation op,
+    MountedContainer src,
+    MountedContainer dest, {
+    required bool verifyCompleted,
+  }) => _runTransferSession(op, src, dest, () async {
+    final manifest = op.manifest!;
+    op._setActivity(op.l10n.fileOpCheckingSpace);
+    final backend = _backendFor(op, src, dest);
+    try {
+      await TransferResumePreparer.prepare(
+        manifest,
+        backend,
+        names: _VaultNamePolicy(_fileIoApi, dest),
+        verifyCompleted: verifyCompleted,
+        shouldStop: () =>
+            op.cancelRequested || op.stopRequest != null || op._abortInFlight,
+      );
+    } on TransferAbortedException {
+      if (op.cancelRequested) throw const _CancelledException();
+      manifest.setPhase(
+        TransferPhase.stopped,
+        stopReason: TransferStopReason.lock,
+      );
+      op._syncItemsFromManifest();
+      _applyFinalStatus(op, manifest);
+      return;
+    }
+    op._syncItemsFromManifest();
+    await _transferManifest(op, src, dest, manifest);
+  });
+
+  // ── Journal ───────────────────────────────────────────────────────────────
+
+  Future<TransferJournalStore?> _openJournalStore() async {
+    if (!_recoveryEnabled) return null;
+    final opener = _journalStoreOpener;
+    if (opener == null) return null;
+    return _journalStore ??= await opener();
+  }
+
+  Future<TransferJournalWriter?> _startJournal(
+    FileOperation op,
+    TransferManifest manifest,
+  ) async {
+    if (!_recoveryEnabled || !manifest.trackChanges || !manifest.involvesVault) {
+      return null;
+    }
+    final store = await _openJournalStore();
+    if (store == null) return null;
+    final writer = TransferJournalWriter(store: store, manifest: manifest);
+    final ok = await writer.start();
+    if (!ok) {
+      VeLog.w(
+        'FileOperationService',
+        'transfer journal unavailable; this transfer cannot be resumed '
+            'after the app is closed',
+      );
+    }
+    _writers[op.id] = writer;
+    return writer;
   }
 
   // ── Operation runner: Local Transfer ──────────────────────────────────────
@@ -1998,6 +2409,7 @@ class FileOperationService extends ChangeNotifier {
     final runnerT0 = PerfTrace.begin();
     PerfTrace.count('transfer.backend.local');
     PerfTrace.count('transfer.items', op.items.length);
+    _rawLocalOps.add(op.id);
     var firstWritePending = true;
     void markFirstWrite() {
       if (!firstWritePending) return;
@@ -2005,13 +2417,7 @@ class FileOperationService extends ChangeNotifier {
       PerfTrace.end('transfer.time_to_first_write', runnerT0, slowMs: 500);
     }
 
-    op._setStatus(FileOperationStatus.running);
-    final guardedVolIds = <int>{
-      if (!source.isLocalStorage) source.volId,
-      if (!dest.isLocalStorage) dest.volId,
-    };
-    _beginBatches(guardedVolIds);
-    try {
+    await _runTransferSession(op, source, dest, nativeIo: false, () async {
       op._setActivity(op.l10n.fileOpResolvingConflicts);
       final destListT0 = PerfTrace.begin();
       final destDirAbs = _resolveLocal(dest.uri, op.destDirPath);
@@ -2028,203 +2434,117 @@ class FileOperationService extends ChangeNotifier {
         if (entity is Directory) existingDirs.add(name);
       }
 
-      final resolved =
-          <
-            ({
-              ClipboardItem item,
-              String srcPath,
-              String destPath,
-              bool skip,
-              bool overwrite,
-            })
-          >[];
+      // Destination paths are relative to the destination root, like every
+      // path in the manifest; absolute ones are only used for comparisons.
+      String relative(String name) =>
+          op.destDirPath.isEmpty ? name : '${op.destDirPath}/$name';
+
+      final resolved = <_ResolvedItem>[];
       for (final item in op.items) {
         final fileName = item.name;
-        final srcPath = _resolveLocal(source.uri, item.path);
-        String destPath = p.join(destDirAbs, fileName);
+        final srcAbs = _resolveLocal(source.uri, item.path);
+        String destName = fileName;
+        String destAbs = p.join(destDirAbs, fileName);
         // See the matching comment in _run: same-path is only a no-op for
         // a *cut*. A same-path *copy* still needs the normal conflict
         // handling below (and its own care in the overwrite case).
-        final isSelfPath = srcPath == destPath;
+        final isSelfPath = srcAbs == destAbs;
+
+        _ResolvedItem skipped() => (
+          item: item,
+          destPath: relative(destName),
+          skip: true,
+          mergeOverwrite: false,
+          overwrite: false,
+          destIsDir: false,
+        );
 
         if (op.isCut && isSelfPath) {
-          resolved.add((
-            item: item,
-            srcPath: srcPath,
-            destPath: destPath,
-            skip: true,
-            overwrite: false,
-          ));
+          resolved.add(skipped());
           continue;
         }
-        if (item.isDir && p.isWithin(srcPath, destPath)) {
-          resolved.add((
-            item: item,
-            srcPath: srcPath,
-            destPath: destPath,
-            skip: true,
-            overwrite: false,
-          ));
+        if (item.isDir && p.isWithin(srcAbs, destAbs)) {
+          resolved.add(skipped());
           continue;
         }
 
         var overwrite = false;
+        var destIsDir = false;
         if (existingNames.contains(fileName.toLowerCase())) {
           final resolution =
               conflictPlan[fileName.toLowerCase()] ??
               ConflictResolution.keepBoth;
           switch (resolution) {
             case ConflictResolution.skip:
-              resolved.add((
-                item: item,
-                srcPath: srcPath,
-                destPath: destPath,
-                skip: true,
-                overwrite: false,
-              ));
+              resolved.add(skipped());
               continue;
             case ConflictResolution.overwrite:
               if (isSelfPath) {
-                // Same self-overwrite hazard as _run: destPath is the
-                // source file itself here, so deleting it before the
+                // Same self-overwrite hazard as _run: the destination is
+                // the source file itself here, so deleting it before the
                 // copy step would destroy the only copy before it's
                 // ever read. No-op instead.
-                resolved.add((
-                  item: item,
-                  srcPath: srcPath,
-                  destPath: destPath,
-                  skip: true,
-                  overwrite: false,
-                ));
+                resolved.add(skipped());
                 continue;
               }
               overwrite = true;
+              destIsDir = existingDirs.contains(fileName.toLowerCase());
             case ConflictResolution.keepBoth:
               final unique = makeUniqueName(fileName, existingNames);
               existingNames.add(unique.toLowerCase());
-              destPath = p.join(destDirAbs, unique);
+              destName = unique;
+              destAbs = p.join(destDirAbs, unique);
           }
         }
         resolved.add((
           item: item,
-          srcPath: srcPath,
-          destPath: destPath,
+          destPath: relative(destName),
           skip: false,
+          mergeOverwrite: false,
           overwrite: overwrite,
+          destIsDir: destIsDir,
         ));
       }
 
       for (int i = 0; i < resolved.length; i++) {
-        op._setResolvedDestName(i, p.basename(resolved[i].destPath));
+        op._setResolvedDestName(i, resolved[i].destPath.split('/').last);
       }
       notifyListeners();
+      if (op.cancelRequested) throw const _CancelledException();
 
-      // What each item will move, so the percentage has a denominator that
-      // includes the contents of folders (a folder item itself reports no
-      // size). Items that are skipped do not count.
-      final expectedBytes = List<int>.filled(resolved.length, 0);
-      var totalToCopy = 0;
-      for (int i = 0; i < resolved.length; i++) {
-        final r = resolved[i];
-        if (r.skip) continue;
-        if (op.cancelRequested) break;
-        expectedBytes[i] = await _localEntryBytes(
-          r.srcPath,
-          r.item.isDir,
-          r.item.sizeBytes,
-        );
-        totalToCopy += expectedBytes[i];
-      }
-      op._setTotalBytes(totalToCopy);
-
-      for (int i = 0; i < resolved.length; i++) {
-        if (op.cancelRequested) {
-          op._recordItemResult(
-            i,
-            FileItemResult.skipped,
-            errorMessage: op.l10n.statusCancelled,
-          );
-          continue;
-        }
-        final r = resolved[i];
+      // Verify source existence before modifying destination!
+      final sourceExists = <bool>[];
+      for (final r in resolved) {
         if (r.skip) {
-          op._recordItemResult(i, FileItemResult.skipped);
+          sourceExists.add(false);
           continue;
         }
-
-        // Verify source existence before modifying destination!
-        final srcExists = r.item.isDir
-            ? await Directory(r.srcPath).exists()
-            : await File(r.srcPath).exists();
-        if (!srcExists) {
-          op._recordItemResult(
-            i,
-            FileItemResult.failed,
-            errorMessage: op.l10n.bookmarkTargetMissing,
-          );
-          continue;
-        }
-
-        markFirstWrite();
-        if (r.overwrite) {
-          await _deleteLocalRecursive(r.destPath);
-        }
-
-        op._setActivity(
-          op.isCut
-              ? op.l10n.fileOpMovingName(r.item.name)
-              : op.l10n.fileOpCopyingName(r.item.name),
+        final srcAbs = _resolveLocal(source.uri, r.item.path);
+        sourceExists.add(
+          r.item.isDir
+              ? await Directory(srcAbs).exists()
+              : await File(srcAbs).exists(),
         );
-        final creditedBefore = op.transferredBytes;
-        try {
-          if (op.isCut) {
-            await _moveLocalEntry(r.srcPath, r.destPath, r.item.isDir, op);
-          } else {
-            await _copyLocalEntry(r.srcPath, r.destPath, r.item.isDir, op);
-          }
-          // Copying reports its bytes as it goes. A move on one drive is a
-          // rename and moves none, so whatever was not reported is credited
-          // now: the item is done either way.
-          final shortfall =
-              expectedBytes[i] - (op.transferredBytes - creditedBefore);
-          if (shortfall > 0) op._addTransferredBytes(shortfall);
-          op._recordItemResult(i, FileItemResult.success);
-        } on _CancelledException {
-          op._recordItemResult(
-            i,
-            FileItemResult.skipped,
-            errorMessage: op.l10n.statusCancelled,
-          );
-        } catch (e) {
-          op._recordItemResult(
-            i,
-            FileItemResult.failed,
-            errorMessage: e.toString(),
-          );
-        }
       }
 
-      if (op.cancelRequested) {
-        op._setStatus(FileOperationStatus.cancelled);
-      } else if (op.failCount > 0) {
-        op._setStatus(FileOperationStatus.completedWithErrors);
-      } else {
-        op._setStatus(FileOperationStatus.completed);
-      }
-    } catch (e) {
-      op._setError(e.toString());
-      op._setStatus(FileOperationStatus.failed);
-    } finally {
-      _endBatches(guardedVolIds);
-      _unbindOperationListener(op);
-      notifyListeners();
-      _syncNotificationProgress();
-      _publishTransferContentChanged(
+      final built = _buildManifest(
         op,
-        sourceVolId: source.volId,
-        destVolId: dest.volId,
+        source,
+        dest,
+        resolved,
+        sourceExists,
+        const {},
+        local: true,
       );
-    }
+      await _transferManifest(
+        op,
+        source,
+        dest,
+        built.manifest,
+        markFirstWrite: markFirstWrite,
+        overwriteFirst: built.overwriteFirst,
+      );
+    });
   }
 
   String _resolveLocal(String rootPath, String relativePath) =>
@@ -2314,158 +2634,264 @@ class FileOperationService extends ChangeNotifier {
     return a.volId == b.volId && bPath.startsWith('$aPath/');
   }
 
-  /// How many bytes copying the local entry at [path] moves: the file's size,
-  /// or everything under the folder. [knownSize] is what the listing said.
-  Future<int> _localEntryBytes(String path, bool isDir, int knownSize) async {
-    try {
-      if (!isDir) return knownSize > 0 ? knownSize : await File(path).length();
-      var total = 0;
-      await for (final entity in Directory(
-        path,
-      ).list(recursive: true, followLinks: false)) {
-        if (entity is File) {
-          try {
-            total += await entity.length();
-          } on FileSystemException {
-            // Gone or unreadable: the copy reports it for that file.
-          }
-        }
-      }
-      return total;
-    } on FileSystemException {
-      return knownSize;
-    }
-  }
-
-  Future<DateTime?> _localDirectoryModifiedAt(String path) async {
-    try {
-      return (await Directory(path).stat()).modified;
-    } on FileSystemException {
-      return null;
-    }
-  }
-
-  Future<void> _restoreLocalDirectoryModifiedAt(
-    String path,
-    DateTime? modified,
+  /// The source time of a top-level item. Files and folders that arrive with
+  /// one use it as is; a folder that arrived without one (some entry points
+  /// build their clipboard items from a path only) is looked up in its
+  /// parent's listing. Only top-level folders are looked up: everything
+  /// below them comes with its time from the listing already being read.
+  Future<int> _topLevelModifiedSecs(
+    MountedContainer src,
+    ClipboardItem item,
   ) async {
-    if (modified == null) return;
+    if (!item.isDir || item.modifiedSecs > 0) return item.modifiedSecs;
     try {
-      // POSIX requires utimensat to update a directory's modified time.
-      await setLocalPathLastModified(path, modified);
-    } on FileSystemException {
-      // The copy or move itself is fine; only its timestamp is not carried over.
+      final cut = item.path.lastIndexOf('/');
+      final parent = cut < 0 ? '' : item.path.substring(0, cut);
+      final name = cut < 0 ? item.path : item.path.substring(cut + 1);
+      final raw = await _fileIoApi.listDirectory(src, parent);
+      for (final line in raw ?? const <String>[]) {
+        if (line.startsWith('System:')) continue;
+        final entry = RawEntry.parse(line);
+        if (entry.name == name) return entry.modifiedSecs;
+      }
+    } catch (_) {
+      // No time to carry over; the folder is still copied.
     }
+    return 0;
   }
 
-  Future<void> _copyLocalEntry(
-    String sourcePath,
-    String destPath,
-    bool isDir,
+  /// Stamps the folders [op] wrote, deepest first, with the time each had at
+  /// the source. Best effort: a backend that cannot set a folder's time (a
+  /// storage-access-framework tree, for one) leaves it as it was written, and
+  /// never fails the transfer. A folder a resumed run does not write again
+  /// keeps the time it was given when it was first created.
+  Future<void> _applyDirTimes(
     FileOperation op,
-  ) async {
-    if (op.cancelRequested) throw const _CancelledException();
-    if (isDir) {
-      // Read before anything is copied; stamped after everything is, since
-      // writing into the new folder moves its own time.
-      final sourceModified = await _localDirectoryModifiedAt(sourcePath);
-      await Directory(destPath).create(recursive: true);
-      await for (final entity in Directory(
-        sourcePath,
-      ).list(followLinks: false)) {
-        final childDest = p.join(destPath, p.basename(entity.path));
-        if (entity is Directory) {
-          await _copyLocalEntry(entity.path, childDest, true, op);
-        } else if (entity is File) {
-          await _copyLocalFile(entity.path, childDest, op);
+    MountedContainer dest, {
+    required bool rawLocal,
+  }) async {
+    final dirTimes = _dirTimes.remove(op.id);
+    if (dirTimes == null || dirTimes.isEmpty) return;
+    int depth(String path) => '/'.allMatches(path).length;
+    final ordered = [...dirTimes]
+      ..sort((a, b) => depth(b.path).compareTo(depth(a.path)));
+    for (final d in ordered) {
+      try {
+        if (rawLocal) {
+          await setLocalPathLastModified(
+            _resolveLocal(dest.uri, d.path),
+            DateTime.fromMillisecondsSinceEpoch(d.secs * 1000),
+          );
+        } else {
+          await _fileIoApi.setLastModifiedTime(dest, d.path, d.secs);
         }
+      } catch (_) {
+        // See above.
       }
-      await _restoreLocalDirectoryModifiedAt(destPath, sourceModified);
-    } else {
-      await Directory(p.dirname(destPath)).create(recursive: true);
-      await _copyLocalFile(sourcePath, destPath, op);
     }
   }
 
-  static const int _localCopyChunkBytes = 4 * 1024 * 1024;
+  // ── Backends ──────────────────────────────────────────────────────────────
 
-  /// Copies one file in pieces so the operation can report how much has been
-  /// written (the percentage and the speed) and stop between pieces. A single
-  /// `File.copy` call reports nothing until the whole file is done and cannot
-  /// be cancelled.
-  ///
-  /// The next piece is read while the last one is being written. A copy that
-  /// fails or is cancelled does not leave a partial file behind.
-  Future<void> _copyLocalFile(
-    String sourcePath,
-    String destPath,
+  TransferBackend _backendFor(
     FileOperation op,
+    MountedContainer src,
+    MountedContainer dest,
+  ) => _rawLocalOps.contains(op.id)
+      ? _localBackendFor(op, src, dest)
+      : _VaultTransferBackend(this, op, src, dest);
+
+  LocalTransferBackend _localBackendFor(
+    FileOperation op,
+    MountedContainer src,
+    MountedContainer dest,
+  ) => LocalTransferBackend(
+    resolveSource: (rel) => _resolveLocal(src.uri, rel),
+    resolveDest: (rel) => _resolveLocal(dest.uri, rel),
+    control: _OperationRunControl(op),
+    onBytes: op._addTransferredBytes,
+    onDirectory: (path, secs) => _noteDirTime(op.id, path, secs),
+  );
+
+  /// Renames [item] into place. False when that is not possible (another
+  /// drive, a non-empty folder in the way, ...): the caller copies instead.
+  Future<bool> _tryLocalRename(
+    MountedContainer src,
+    MountedContainer dest,
+    TransferItem item,
   ) async {
-    // Writing opens the destination empty: never let that be the source.
-    if (p.equals(sourcePath, destPath)) return;
-    final source = File(sourcePath);
-    RandomAccessFile? input;
-    RandomAccessFile? output;
-    var finished = false;
     try {
-      input = await source.open();
-      output = await File(destPath).open(mode: FileMode.write);
-      var current = await input.read(_localCopyChunkBytes);
-      while (current.isNotEmpty) {
-        if (op.cancelRequested) throw const _CancelledException();
-        final next = input.read(_localCopyChunkBytes);
+      final from = _resolveLocal(src.uri, item.sourcePath);
+      final to = _resolveLocal(dest.uri, item.destPath);
+      await Directory(p.dirname(to)).create(recursive: true);
+      DateTime? folderModified;
+      if (item.isDirectory) {
         try {
-          await output.writeFrom(current);
-        } catch (_) {
-          // The read in flight must finish before the file is closed.
-          await next.then<void>((_) {}, onError: (_) {});
-          rethrow;
-        }
-        op._addTransferredBytes(current.length);
-        current = await next;
-      }
-      await output.flush();
-      finished = true;
-    } finally {
-      await input?.close();
-      await output?.close();
-      if (!finished) {
-        try {
-          await File(destPath).delete();
+          folderModified = (await Directory(from).stat()).modified;
         } on FileSystemException {
-          // Nothing was created.
+          folderModified = null;
+        }
+        await Directory(from).rename(to);
+      } else {
+        await File(from).rename(to);
+      }
+      // Reapply after the rename, so the folder keeps its time even on
+      // filesystems that update a moved directory's metadata.
+      if (folderModified != null) {
+        try {
+          await setLocalPathLastModified(to, folderModified);
+        } on FileSystemException {
+          // The move itself is fine; only its timestamp is not carried over.
         }
       }
-    }
-    try {
-      await File(destPath).setLastModified(await source.lastModified());
+      return true;
     } on FileSystemException {
-      // The copy itself is fine; only its timestamp is not carried over.
+      return false;
     }
   }
 
-  Future<void> _moveLocalEntry(
-    String sourcePath,
-    String destPath,
-    bool isDir,
-    FileOperation op,
-  ) async {
-    final sourceModified = isDir
-        ? await _localDirectoryModifiedAt(sourcePath)
-        : null;
-    try {
-      await Directory(p.dirname(destPath)).create(recursive: true);
-      final entity = isDir ? Directory(sourcePath) : File(sourcePath);
-      await entity.rename(destPath);
-    } on FileSystemException {
-      // Another drive: copy, then remove the original.
-      await _copyLocalEntry(sourcePath, destPath, isDir, op);
-      await _deleteLocalRecursive(sourcePath);
-      return;
+  // ── Lock barrier ──────────────────────────────────────────────────────────
+
+  /// Asked by the lock path (through [TransferLockBarrier]) before it
+  /// unmounts the container at [uri]. Transfers using it finish the file they
+  /// are on, start no other, and stop, so the vault is never unmounted in the
+  /// middle of a protected write.
+  ///
+  /// True when nothing of theirs is writing any more. False when a file is
+  /// still being written after the grace period AND the forced stop that
+  /// followed: the lock must then not go ahead.
+  Future<bool> _quiesceForLock(String uri) async {
+    // Every run in progress, including one that is still resolving name
+    // conflicts and has no manifest yet: it is told to stop too, and starts
+    // nothing once it gets to the files.
+    final running = _operations
+        .where(
+          (op) =>
+              op.isRunning && (op.sourceUri == uri || op.destUri == uri),
+        )
+        .toList();
+    if (running.isEmpty) return true;
+
+    for (final op in running) {
+      op._requestStop(TransferStopReason.lock);
     }
-    // Reapply after rename too, so the destination keeps its timestamp even
-    // on filesystems that update a moved directory's metadata.
-    await _restoreLocalDirectoryModifiedAt(destPath, sourceModified);
+    if (await _allStopped(running, _lockGrace)) return true;
+
+    // Too slow: give up on the file in flight. It is removed and goes back to
+    // pending, to be copied from the beginning when the transfer is resumed.
+    for (final op in running) {
+      op._requestAbortInFlight();
+      unawaited(_cancelNativeOperation(op.id, false, false).catchError((_) {}));
+    }
+    return _allStopped(running, _lockAbortWait);
+  }
+
+  Future<bool> _allStopped(List<FileOperation> ops, Duration timeout) async {
+    final pending = <Future<void>>[
+      for (final op in ops)
+        if (op._runDone != null && !op._runDone!.isCompleted)
+          op._runDone!.future,
+    ];
+    if (pending.isEmpty) return true;
+    try {
+      await Future.wait(pending).timeout(timeout);
+      return true;
+    } on TimeoutException {
+      return false;
+    }
+  }
+
+  // ── Journal ───────────────────────────────────────────────────────────────
+
+  /// Forgets everything kept about [op]: listener, bookkeeping and journal.
+  void _forget(FileOperation op) {
+    _unbindOperationListener(op);
+    _dismissWhenRefreshed.remove(op.id);
+    _destRefreshSettled.remove(op.id);
+    _rawLocalOps.remove(op.id);
+    _dirTimes.remove(op.id);
+    _writeFailureStreak.remove(op.id);
+    _discardJournal(op);
+  }
+
+  void _discardJournal(FileOperation op) {
+    final id = op.manifest?.id;
+    final store = _journalStore;
+    if (id == null || store == null) return;
+    unawaited(store.delete(id).catchError((_) {}));
+  }
+
+  /// Switches recovery on and lists the transfers an earlier run of the app
+  /// left unfinished (from the encrypted journal), as `interrupted` operations
+  /// the person can inspect and resume once the vaults are unlocked again.
+  ///
+  /// Called once by the real app shell, never by the decoy one.
+  Future<void> restoreInterrupted(AppLocalizations l10n) async {
+    _recoveryEnabled = true;
+    final store = await _openJournalStore();
+    if (store == null) return;
+    try {
+      await store.purgeOlderThan(_journalMaxAge);
+      for (final id in await store.listIds()) {
+        if (_operations.any((o) => o.manifest?.id == id)) continue;
+        // Null: unreadable (damaged, other key). Left for the age purge rather
+        // than deleted: the key may only be briefly unavailable.
+        final manifest = await store.load(id);
+        if (manifest == null) continue;
+        manifest.recoverAfterProcessEnd();
+        if (!manifest.hasUnfinishedWork) {
+          await store.delete(id);
+          continue;
+        }
+        _addRestored(manifest, l10n);
+      }
+    } catch (e) {
+      VeLog.w(
+        'FileOperationService',
+        'restoring transfers failed: ${e.runtimeType}',
+      );
+    }
+    notifyListeners();
+  }
+
+  void _addRestored(TransferManifest manifest, AppLocalizations l10n) {
+    final op = FileOperation._internal(
+      id: _nextId++,
+      isCut: manifest.isMove,
+      sourceVolId: _detachedVolId,
+      sourceDisplayName: manifest.source.displayName,
+      destVolId: _detachedVolId,
+      destDisplayName: manifest.destination.displayName,
+      destDirPath: manifest.destinationDir,
+      items: [
+        for (final item in manifest.items)
+          ClipboardItem(
+            path: item.sourcePath,
+            isDir: item.isDirectory,
+            sizeBytes: item.entries
+                .where((e) => e.isFile)
+                .fold<int>(0, (sum, e) => sum + e.sizeBytes),
+          ),
+      ],
+      sourceUri: manifest.source.uri,
+      destUri: manifest.destination.uri,
+      manifest: manifest,
+      l10n: l10n,
+      cancelNativeOperation: _cancelNativeOperation,
+      createdAt: manifest.createdAt,
+    );
+    op._restored = true;
+    for (final item in manifest.items) {
+      op._setResolvedDestName(item.index, item.destPath.split('/').last);
+      if (item.skipped) {
+        op._recordItemResult(item.index, FileItemResult.skipped);
+      }
+    }
+    op._syncItemsFromManifest();
+    op._setTotalBytes(manifest.totalBytes);
+    op._addTransferredBytes(manifest.completedBytes);
+    op._setStatus(FileOperationStatus.interrupted);
+    _operations.add(op);
   }
 
   Future<void> _deleteLocalRecursive(String path) async {
@@ -2592,153 +3018,6 @@ class FileOperationService extends ChangeNotifier {
     }
   }
 
-  // ── Recursive copy ────────────────────────────────────────────────────────
-
-  Future<bool> _copyEntry(
-    MountedContainer src,
-    MountedContainer dest,
-    String srcPath,
-    String destPath,
-    bool isDir,
-    List<String> createdDestPaths,
-    FileOperation op,
-    int modifiedSecs, {
-    required List<({String path, int secs})> dirTimes,
-  }) async {
-    if (op.cancelRequested) throw const _CancelledException();
-
-    if (!isDir) {
-      return _copyFile(
-        src,
-        dest,
-        srcPath,
-        destPath,
-        createdDestPaths,
-        op,
-        modifiedSecs,
-      );
-    }
-
-    final children = await _fileIoApi.listDirectory(src, srcPath);
-    if (children == null) return false;
-    await _fileIoApi.createDirectory(dest, destPath);
-    createdDestPaths.add(destPath);
-
-    // Same handling as the top-level one in `_run`: siblings that differ only
-    // by case would land on one entry of a case-insensitive destination, and
-    // `_copyFile` deletes its destination before writing. The later sibling
-    // is copied under a unique name ("notes (1)") instead of replacing the
-    // earlier one.
-    final destCaseSensitive = isDestinationCaseSensitive(dest);
-    final claimedChildNames = <String>{};
-    Set<String>? takenNames; // built lazily, only if a collision happens
-
-    bool allOk = true;
-    for (final entry in children) {
-      if (entry.startsWith('System:')) continue;
-      final e = RawEntry.parse(entry);
-      var destName = e.name;
-      if (!destCaseSensitive && !claimedChildNames.add(e.name.toLowerCase())) {
-        takenNames ??= await _takenChildNames(dest, destPath, children);
-        destName = makeUniqueName(e.name, takenNames, caseSensitive: false);
-        takenNames.add(destName.toLowerCase());
-        claimedChildNames.add(destName.toLowerCase());
-        VeLog.d(
-          'FileOperationService',
-          'CASE_COLLISION child ${VeLog.censorName(e.name)} differs only by '
-              'case from an earlier sibling on a case-insensitive '
-              'destination; copied under a unique name',
-        );
-      }
-      final ok = await _copyEntry(
-        src,
-        dest,
-        '$srcPath/${e.name}',
-        '$destPath/$destName',
-        e.isDir,
-        createdDestPaths,
-        op,
-        e.modifiedSecs,
-        dirTimes: dirTimes,
-      );
-      if (!ok) allOk = false;
-    }
-    // The folder keeps the time it had at the source. Only noted here: it is
-    // stamped by [_applyDirTimes] once the whole run is done, because the
-    // files written into it (and the native batch closing) move its time.
-    if (allOk && modifiedSecs > 0) {
-      dirTimes.add((path: destPath, secs: modifiedSecs));
-    }
-    return allOk;
-  }
-
-  /// The source time of a top-level item. Files and folders that arrive with
-  /// one use it as is; a folder that arrived without one (some entry points
-  /// build their clipboard items from a path only) is looked up in its
-  /// parent's listing. Only top-level folders are looked up: everything
-  /// below them comes with its time from the listing already being read.
-  Future<int> _topLevelModifiedSecs(
-    MountedContainer src,
-    ClipboardItem item,
-  ) async {
-    if (!item.isDir || item.modifiedSecs > 0) return item.modifiedSecs;
-    try {
-      final cut = item.path.lastIndexOf('/');
-      final parent = cut < 0 ? '' : item.path.substring(0, cut);
-      final name = cut < 0 ? item.path : item.path.substring(cut + 1);
-      final raw = await _fileIoApi.listDirectory(src, parent);
-      for (final line in raw ?? const <String>[]) {
-        if (line.startsWith('System:')) continue;
-        final entry = RawEntry.parse(line);
-        if (entry.name == name) return entry.modifiedSecs;
-      }
-    } catch (_) {
-      // No time to carry over; the folder is still copied.
-    }
-    return 0;
-  }
-
-  /// Stamps the copied folders, deepest first. Best effort: a backend that
-  /// cannot set a folder's time (a storage-access-framework tree, for one)
-  /// leaves it as it was written, and never fails the copy.
-  Future<void> _applyDirTimes(
-    MountedContainer dest,
-    List<({String path, int secs})> dirTimes,
-  ) async {
-    if (dirTimes.isEmpty) return;
-    int depth(String path) => '/'.allMatches(path).length;
-    final ordered = [...dirTimes]
-      ..sort((a, b) => depth(b.path).compareTo(depth(a.path)));
-    for (final d in ordered) {
-      try {
-        await _fileIoApi.setLastModifiedTime(dest, d.path, d.secs);
-      } catch (_) {
-        // See above.
-      }
-    }
-  }
-
-  /// Lowercased names a case-colliding child must not be renamed to: every
-  /// name among the source folder's own children (they will all be written
-  /// here) plus whatever the destination folder already holds.
-  Future<Set<String>> _takenChildNames(
-    MountedContainer dest,
-    String destPath,
-    List<String> srcChildren,
-  ) async {
-    final taken = <String>{};
-    for (final raw in srcChildren) {
-      if (raw.startsWith('System:')) continue;
-      taken.add(RawEntry.parse(raw).name.toLowerCase());
-    }
-    final existing = await _fileIoApi.listDirectory(dest, destPath) ?? const [];
-    for (final raw in existing) {
-      if (raw.startsWith('System:')) continue;
-      taken.add(RawEntry.parse(raw).name.toLowerCase());
-    }
-    return taken;
-  }
-
   /// Whether [dest] genuinely cannot take [neededBytes] more.
   ///
   /// With readable free space this is a plain comparison. When free space
@@ -2761,34 +3040,63 @@ class FileOperationService extends ChangeNotifier {
     }
   }
 
-  Future<bool> _copyFile(
+  /// Copies one file between containers and returns the number of bytes now
+  /// at the destination. Returns only once the file is complete and, for a
+  /// vault, committed: nothing here is "done" while still buffered.
+  ///
+  /// Failures are thrown as [TransferException]s (with a stable reason), a
+  /// cancel or forced stop as [TransferAbortedException]. A partial
+  /// destination file is left for the executor to remove (it knows whether
+  /// that worked), but never reported as copied.
+  Future<int> _transferFile(
+    FileOperation op,
     MountedContainer src,
     MountedContainer dest,
-    String srcPath,
-    String destPath,
-    List<String> createdDestPaths,
-    FileOperation op,
-    int modifiedSecs,
+    TransferFileJob job,
+    Map<String, int> written,
   ) async {
+    final srcPath = job.sourcePath;
+    final destPath = job.destPath;
+    final modifiedSecs = job.modifiedSecs;
+    bool stopping() => op.cancelRequested || op._abortInFlight;
+
+    final leaf = destPath.split('/').last;
     op._setActivity(
       op.isCut
-          ? op.l10n.fileOpMovingName(destPath.split('/').last)
-          : op.l10n.fileOpCopyingName(destPath.split('/').last),
+          ? op.l10n.fileOpMovingName(leaf)
+          : op.l10n.fileOpCopyingName(leaf),
     );
     final copyStopwatch = Stopwatch()..start();
     var readMicros = 0;
     var writeMicros = 0;
     var chunkCount = 0;
+    // Until the destination is about to be replaced, a failure leaves whatever
+    // is at that path as it was; it is then reported as such, so the executor
+    // does not "clean up" a file this attempt never wrote (the person's own
+    // file, or the source itself).
+    var touchedDestination = false;
     try {
       final size = await _fileIoApi.getFileSize(src, srcPath);
-      if (size < 0) return false;
+      if (size < 0) throw await _sourceUnavailable(src, srcPath);
       if (size == 0) {
-        final srcExists = await _fileIoApi.entryExists(
-          src,
-          srcPath,
-          isDir: false,
-        );
-        if (!srcExists) return false;
+        if (!await _fileIoApi.entryExists(src, srcPath, isDir: false)) {
+          throw const TransferSourceMissingException();
+        }
+        // A storage-access provider reports 0 for an empty file and also when
+        // it gives no size at all. Treating the second as "empty" would write
+        // an empty copy and, for a move, delete the original. Such a file is
+        // failed here, before anything at the destination is touched.
+        if (src.isSafStorage) {
+          final content = await probeSourceContent(
+            (offset, length) =>
+                _fileIoApi.readFileChunk(src, srcPath, offset, length),
+          );
+          if (content != SourceContent.empty) {
+            throw const TransferException(
+              TransferFailureReason.unreadableSource,
+            );
+          }
+        }
       }
 
       // Last line of defence, right in front of the delete below: if the
@@ -2802,11 +3110,19 @@ class FileOperationService extends ChangeNotifier {
           'SELF_COPY source and destination are the same file '
               '${VeLog.censorName(srcPath.split('/').last)}; left untouched',
         );
-        if (op.isCut) return false; // a "move" would delete the source next
+        // A "move" would delete the source next, and it is the only copy.
+        if (op.isCut) {
+          throw const TransferException(
+            TransferFailureReason.copyFailed,
+            null,
+            true,
+          );
+        }
         op._addTransferredBytes(size);
-        return true;
+        return size;
       }
 
+      touchedDestination = true;
       await _fileIoApi.deleteFile(dest, destPath);
 
       if (size == 0) {
@@ -2816,14 +3132,11 @@ class FileOperationService extends ChangeNotifier {
           0,
           Uint8List(0),
         );
-        if (ok) {
-          await _lifecycleApi.finishWrite(dest, destPath);
-          createdDestPaths.add(destPath);
-          if (modifiedSecs > 0) {
-            await _fileIoApi.setLastModifiedTime(dest, destPath, modifiedSecs);
-          }
-        }
-        return ok;
+        if (!ok) throw await _destinationRefused(op, dest, 0);
+        await _finalizeWrite(dest, destPath);
+        await _stampModified(dest, destPath, modifiedSecs);
+        written[destPath] = 0;
+        return 0;
       }
 
       final beforeCredited = op.transferredBytes;
@@ -2835,10 +3148,7 @@ class FileOperationService extends ChangeNotifier {
         opId: op.id,
       );
       if (directCopied) {
-        createdDestPaths.add(destPath);
-        if (modifiedSecs > 0) {
-          await _fileIoApi.setLastModifiedTime(dest, destPath, modifiedSecs);
-        }
+        await _stampModified(dest, destPath, modifiedSecs);
         if (src.isLocalStorage || dest.isLocalStorage) {
           // The Local Storage fast path VaultFileIoApi.copyFile takes here
           // (writeBackFile/decryptFile's single raw-path native call) is
@@ -2854,42 +3164,37 @@ class FileOperationService extends ChangeNotifier {
           // silently goes stale if a format's progress support changes),
           // and getting it wrong in the "assumed streamed" direction
           // means transferredBytes permanently undershoots totalBytes:
-          // the progress bar stalls on this file and never recovers,
-          // which is indistinguishable from what the user reported.
+          // the progress bar stalls on this file and never recovers.
           //
           // Measuring instead of guessing sidesteps that entirely: check
           // how much onCopyProgress actually credited *for this specific
           // file* (transferredBytes before vs. after the native call),
           // and top up whatever's still missing against this file's
-          // known size. If it streamed fully, the top-up is zero --
-          // identical to the old "assumed streamed" branch. If it
-          // streamed nothing (or only partially), the rest is credited
-          // in one shot right here instead of being silently lost.
+          // known size.
           final streamedForThisFile = op.transferredBytes - beforeCredited;
           final remaining = size - streamedForThisFile;
           if (remaining > 0) {
             op._addTransferredBytes(remaining);
           }
         }
-        return true;
+        return await _confirmWritten(op, dest, destPath, size, written);
       }
+
+      // A native copy that returns false because the person cancelled, or a
+      // lock is forcing the transfer to stop, is that stop and not a failure.
+      if (stopping()) throw const TransferAbortedException();
 
       // The native vault-to-SAF path already attempted a sequential stream.
       // Retrying it through offset-based SAF chunks is unsupported by some
       // cloud providers and can turn their generic write failure into a false
       // "disk full" result.
       if (dest.isSafStorage && !src.isLocalStorage) {
-        try {
-          await _fileIoApi.deleteFile(dest, destPath);
-        } catch (_) {
-          // Best effort: the provider may have left a partial document.
-        }
-        return false;
+        throw const TransferException(TransferFailureReason.copyFailed);
       }
 
       int offset = 0;
       while (offset < size) {
-        if (op.cancelRequested) throw const _CancelledException();
+        if (stopping()) throw const TransferAbortedException();
         final chunkLen = min(size - offset, _chunkSize);
         final readSw = Stopwatch()..start();
         final chunk = await _fileIoApi.readFileChunk(
@@ -2899,7 +3204,9 @@ class FileOperationService extends ChangeNotifier {
           chunkLen,
         );
         readMicros += readSw.elapsedMicroseconds;
-        if (chunk == null || chunk.isEmpty) return false;
+        if (chunk == null || chunk.isEmpty) {
+          throw const TransferException(TransferFailureReason.unreadableSource);
+        }
         final writeSw = Stopwatch()..start();
         final ok = await _fileIoApi.writeFileChunk(
           dest,
@@ -2909,58 +3216,40 @@ class FileOperationService extends ChangeNotifier {
         );
         writeMicros += writeSw.elapsedMicroseconds;
         if (!ok) {
-          // A failed write is not necessarily a full destination: the
-          // native layer only reports success/failure, so an I/O error, a
-          // failed close or a volume in a bad state all arrive here too.
-          // Only call it "disk full" (which rolls back the whole batch)
-          // when the destination really lacks the space.
-          if (await _destinationLacksSpace(dest, chunk.length)) {
-            throw const _DiskFullException();
-          }
-          VeLog.w(
-            'FileOperationService',
-            'DEST_WRITE_FAILED with free space available '
-                'dest=${VeLog.censorName(destPath.split('/').last)} '
-                'offset=$offset chunk=${chunk.length}',
-          );
-          // Don't leave a zero-byte/partial entry behind.
-          try {
-            await _fileIoApi.deleteFile(dest, destPath);
-          } catch (_) {
-            // Best effort: the volume is already misbehaving.
-          }
-          final streak = (_writeFailureStreak[op.id] ?? 0) + 1;
-          _writeFailureStreak[op.id] = streak;
-          if (streak >= _maxWriteFailureStreak) {
-            throw const _DestinationWriteFailedException();
-          }
-          return false;
+          if (stopping()) throw const TransferAbortedException();
+          throw await _destinationRefused(op, dest, chunk.length, offset);
         }
         offset += chunk.length;
         chunkCount++;
         op._addTransferredBytes(chunk.length);
       }
-      await _lifecycleApi.finishWrite(dest, destPath);
-      createdDestPaths.add(destPath);
-      if (modifiedSecs > 0) {
-        await _fileIoApi.setLastModifiedTime(dest, destPath, modifiedSecs);
-      }
+      await _finalizeWrite(dest, destPath);
+      await _stampModified(dest, destPath, modifiedSecs);
       _writeFailureStreak.remove(op.id);
-      return true;
-    } catch (e) {
-      if (e is _DiskFullException ||
-          e is _CancelledException ||
-          e is _DestinationWriteFailedException) {
-        rethrow;
+      return await _confirmWritten(op, dest, destPath, size, written);
+    } on TransferAbortedException {
+      if (touchedDestination) rethrow;
+      throw const TransferAbortedException(destinationUntouched: true);
+    } on TransferException catch (e) {
+      // A plain failure before the destination was touched is flagged so; the
+      // specific kinds (source missing, disk full) say what they mean already.
+      if (!touchedDestination && e.runtimeType == TransferException) {
+        throw TransferException(e.reason, e.detail, true);
       }
-      return false;
+      rethrow;
+    } catch (e) {
+      throw TransferException(
+        TransferFailureReason.copyFailed,
+        e.runtimeType.toString(),
+        !touchedDestination,
+      );
     } finally {
       copyStopwatch.stop();
       if (chunkCount > 0) {
         final totalMs = copyStopwatch.elapsedMilliseconds;
         final readMs = readMicros / 1000;
         final writeMs = writeMicros / 1000;
-      VeLog.d(
+        VeLog.d(
           'FileOperationService',
           'INTRA_VAULT_COPY dest=${VeLog.censorName(destPath.split('/').last)} '
               'chunks=$chunkCount chunkSize=$_chunkSize totalMs=$totalMs '
@@ -2969,6 +3258,117 @@ class FileOperationService extends ChangeNotifier {
         );
       }
     }
+  }
+
+  /// Why a source file could not be read: gone, or present but unreadable.
+  Future<TransferException> _sourceUnavailable(
+    MountedContainer src,
+    String srcPath,
+  ) async {
+    var exists = false;
+    try {
+      exists = await _fileIoApi.entryExists(src, srcPath, isDir: false);
+    } catch (_) {
+      exists = false;
+    }
+    return exists
+        ? const TransferException(TransferFailureReason.unreadableSource)
+        : const TransferSourceMissingException();
+  }
+
+  /// A failed write is not necessarily a full destination: the native layer
+  /// only reports success/failure, so an I/O error, a failed close or a volume
+  /// in a bad state all arrive here too. Only call it "disk full" (which
+  /// stops the whole transfer) when the destination really lacks the space.
+  /// Several failures in a row stop the transfer too: continuing would only
+  /// create more failed entries.
+  Future<TransferException> _destinationRefused(
+    FileOperation op,
+    MountedContainer dest,
+    int chunkLength, [
+    int offset = 0,
+  ]) async {
+    if (await _destinationLacksSpace(dest, chunkLength)) {
+      return const TransferDiskFullException();
+    }
+    VeLog.w(
+      'FileOperationService',
+      'DEST_WRITE_FAILED with free space available '
+          'offset=$offset chunk=$chunkLength',
+    );
+    final streak = (_writeFailureStreak[op.id] ?? 0) + 1;
+    _writeFailureStreak[op.id] = streak;
+    if (streak >= _maxWriteFailureStreak) {
+      return const TransferDestinationFailingException();
+    }
+    return const TransferException(TransferFailureReason.destinationWriteFailed);
+  }
+
+  /// Commits a buffered write. A vault keeps what it was given in memory until
+  /// this succeeds, so a false answer means the file is NOT safely written and
+  /// must not count as copied (a move would then delete the only good copy).
+  /// Plain device storage writes straight through: nothing to commit.
+  Future<void> _finalizeWrite(MountedContainer dest, String destPath) async {
+    if (dest.isLocalStorage) return;
+    final ok = await _lifecycleApi.finishWrite(dest, destPath);
+    if (!ok) {
+      throw const TransferException(TransferFailureReason.destinationWriteFailed);
+    }
+  }
+
+  Future<void> _stampModified(
+    MountedContainer dest,
+    String destPath,
+    int modifiedSecs,
+  ) async {
+    if (modifiedSecs <= 0) return;
+    try {
+      await _fileIoApi.setLastModifiedTime(dest, destPath, modifiedSecs);
+    } catch (_) {
+      // The copy is fine; only its timestamp is not carried over.
+    }
+  }
+
+  /// The size the destination reports for the finished file (what a later
+  /// check compares against), falling back to what was sent where it cannot
+  /// say. For a MOVE a file whose size is not the source's is not trusted: the
+  /// original is only removed once it is certain the copy is whole, so a short
+  /// copy fails the file and the original stays.
+  Future<int> _confirmWritten(
+    FileOperation op,
+    MountedContainer dest,
+    String destPath,
+    int sourceSize,
+    Map<String, int> written,
+  ) async {
+    var reported = -1;
+    try {
+      reported = await _fileIoApi.getFileSize(dest, destPath);
+    } catch (_) {
+      reported = -1;
+    }
+    // A storage-access provider can report 0 for a file it was just given, with
+    // no size recorded yet. Reading the file settles it, so a move is not
+    // refused for a copy that is whole.
+    if (reported == 0 && sourceSize > 0 && dest.isSafStorage) {
+      final whole = await hasExactlyBytes(
+        (offset, length) =>
+            _fileIoApi.readFileChunk(dest, destPath, offset, length),
+        sourceSize,
+      );
+      if (whole) reported = sourceSize;
+    }
+    if (op.isCut && reported >= 0 && reported != sourceSize) {
+      VeLog.w(
+        'FileOperationService',
+        'MOVE_SIZE_MISMATCH source=$sourceSize destination=$reported; '
+            'the original is kept',
+      );
+      throw const TransferException(TransferFailureReason.copyFailed);
+    }
+    final bytes = reported >= 0 ? reported : sourceSize;
+    written[destPath] = bytes;
+    return bytes;
   }
 
   // ── Recursive delete ──────────────────────────────────────────────────────
@@ -3022,6 +3422,263 @@ class FileOperationService extends ChangeNotifier {
       return deletedSelf && allOk;
     } catch (_) {
       return false;
+    }
+  }
+}
+
+// ── Transfer adapters ───────────────────────────────────────────────────────
+//
+// The transfer logic itself (planning, running, retrying, journaling) lives in
+// lib/data/transfer and knows nothing of Flutter or the native layer. These
+// classes are the thin glue that lets it work on a mounted container.
+
+/// Reads the operation's cancel / stop / forced-stop flags as the transfer
+/// code polls them.
+class _OperationRunControl implements TransferRunControl {
+  _OperationRunControl(this._op);
+
+  final FileOperation _op;
+
+  @override
+  bool get cancelRequested => _op.cancelRequested;
+
+  @override
+  TransferStopReason? get stopReason => _op.stopRequest;
+
+  @override
+  bool get abortInFlight => _op._abortInFlight;
+}
+
+/// Name clashes at the destination, using the destination's own rules (some
+/// file systems ignore case, vault formats differ).
+class _VaultNamePolicy implements TransferNamePolicy {
+  _VaultNamePolicy(this._io, this._dest);
+
+  final VaultFileIoApi _io;
+  final MountedContainer _dest;
+
+  @override
+  bool get destinationCaseSensitive => isDestinationCaseSensitive(_dest);
+
+  @override
+  Future<Set<String>> takenNames(
+    String destFolderPath,
+    List<String> sourceChildNames,
+  ) async {
+    // Every name a renamed child must avoid: its siblings in the source
+    // (they are about to be written too) and what is already there.
+    final caseSensitive = destinationCaseSensitive;
+    String fold(String n) => foldEntryName(n, caseSensitive: caseSensitive);
+    final taken = <String>{for (final n in sourceChildNames) fold(n)};
+    final existing = await _io.listDirectory(_dest, destFolderPath);
+    for (final line in existing ?? const <String>[]) {
+      if (line.startsWith('System:')) continue;
+      taken.add(fold(RawEntry.parse(line).name));
+    }
+    return taken;
+  }
+
+  @override
+  String uniqueName(String name, Set<String> takenFolded) =>
+      FileOperationService.makeUniqueName(
+        name,
+        takenFolded,
+        caseSensitive: destinationCaseSensitive,
+      );
+}
+
+/// Hands changes of the manifest on to the operation's listeners, so the
+/// progress UI follows every file, at most ten times a second.
+class _ManifestForwarder {
+  _ManifestForwarder(this._op, this._manifest);
+
+  final FileOperation _op;
+  final TransferManifest _manifest;
+  static const Duration _minGap = Duration(milliseconds: 100);
+  DateTime? _last;
+  bool _attached = false;
+
+  void attach() {
+    if (_attached) return;
+    _attached = true;
+    _manifest.addListener(_onChanged);
+  }
+
+  void detach() {
+    if (!_attached) return;
+    _attached = false;
+    _manifest.removeListener(_onChanged);
+    _op._touch(); // whatever the throttle swallowed last
+  }
+
+  void _onChanged() {
+    final now = DateTime.now();
+    final last = _last;
+    if (last != null && now.difference(last) < _minGap) return;
+    _last = now;
+    _op._touch();
+  }
+}
+
+/// A transfer between mounted containers (vaults, SAF, device storage)
+/// through the native file API.
+class _VaultTransferBackend implements TransferBackend {
+  _VaultTransferBackend(this._service, this._op, this._src, this._dest);
+
+  final FileOperationService _service;
+  final FileOperation _op;
+  final MountedContainer _src;
+  final MountedContainer _dest;
+
+  VaultFileIoApi get _io => _service._fileIoApi;
+
+  /// Bytes written per destination file in this run, for destinations that
+  /// cannot report a size afterwards (some SAF providers).
+  final Map<String, int> _written = {};
+
+  @override
+  Future<List<TransferSourceEntry>?> listSource(String path) async {
+    try {
+      final raw = await _io.listDirectory(_src, path);
+      if (raw == null) return null;
+      final out = <TransferSourceEntry>[];
+      for (final line in raw) {
+        if (line.startsWith('System:')) continue;
+        final e = RawEntry.parse(line);
+        out.add(
+          TransferSourceEntry(
+            name: e.name,
+            isDirectory: e.isDir,
+            sizeBytes: e.sizeBytes,
+            modifiedSecs: e.modifiedSecs,
+          ),
+        );
+      }
+      return out;
+    } catch (_) {
+      return null; // reported as an unreadable folder, not a failed transfer
+    }
+  }
+
+  @override
+  Future<void> createDirectory(
+    String destPath, {
+    required int modifiedSecs,
+  }) async {
+    var ok = false;
+    try {
+      ok = await _io.createDirectory(_dest, destPath);
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok) {
+      // Also false when the folder already exists (merging into it): only a
+      // folder that is still not there is a failure.
+      var exists = false;
+      try {
+        exists = await _io.entryExists(_dest, destPath, isDir: true);
+      } catch (_) {
+        exists = false;
+      }
+      if (!exists) {
+        throw const TransferException(
+          TransferFailureReason.destinationWriteFailed,
+        );
+      }
+    }
+    // Stamped when the run is over (see [_applyDirTimes]): the files written
+    // into the folder would move its time again.
+    _service._noteDirTime(_op.id, destPath, modifiedSecs);
+  }
+
+  @override
+  Future<int> copyFile(TransferFileJob job) =>
+      _service._transferFile(_op, _src, _dest, job, _written);
+
+  @override
+  Future<bool> removeDestination(
+    String destPath, {
+    required bool isDirectory,
+  }) async {
+    if (isDirectory) {
+      // Never delete a folder at the destination: a backend may remove it
+      // with everything inside. Only report whether it is gone already.
+      return !await _entryPresent(_dest, destPath, isDir: true);
+    }
+    try {
+      if (await _io.deleteFile(_dest, destPath)) {
+        _written.remove(destPath);
+        return true;
+      }
+    } catch (_) {
+      // Fall through to the check below.
+    }
+    return !await _entryPresent(_dest, destPath, isDir: false);
+  }
+
+  @override
+  Future<int?> destinationSize(String destPath) async {
+    try {
+      final size = await _io.getFileSize(_dest, destPath);
+      // A storage-access provider can report 0 for a file it holds in full,
+      // with no size recorded. Where the file is known to have been written at
+      // a size, reading it settles which it is, so the size that was confirmed
+      // when it was written is the size seen now.
+      if (size == 0 && _dest.isSafStorage) {
+        final known = _written[destPath];
+        if (known != null &&
+            known > 0 &&
+            await hasExactlyBytes(
+              (offset, length) =>
+                  _io.readFileChunk(_dest, destPath, offset, length),
+              known,
+            )) {
+          return known;
+        }
+      }
+      if (size >= 0) return size;
+      // Some providers cannot report a size. The file counts as there, at the
+      // size it was written, if it is listed.
+      final known = _written[destPath];
+      if (known != null &&
+          await _io.entryExists(_dest, destPath, isDir: false)) {
+        return known;
+      }
+    } catch (_) {
+      // Unknown: the caller treats the file as not (properly) there.
+    }
+    return null;
+  }
+
+  @override
+  Future<bool> sourceExists(String path, {required bool isDirectory}) async {
+    // Unknown (an error) counts as "still there": the safe direction, since
+    // "gone" lets the caller skip removing something.
+    return _entryPresent(_src, path, isDir: isDirectory);
+  }
+
+  @override
+  Future<bool> deleteSource(
+    String sourcePath, {
+    required bool isDirectory,
+  }) async {
+    try {
+      if (await _io.deleteFile(_src, sourcePath)) return true;
+    } catch (_) {
+      // Fall through to the check below.
+    }
+    return !await _entryPresent(_src, sourcePath, isDir: isDirectory);
+  }
+
+  Future<bool> _entryPresent(
+    MountedContainer container,
+    String path, {
+    required bool isDir,
+  }) async {
+    try {
+      return await _io.entryExists(container, path, isDir: isDir);
+    } catch (_) {
+      return true;
     }
   }
 }

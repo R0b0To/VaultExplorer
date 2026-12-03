@@ -12587,4 +12587,105 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => '分析文件夹';
+
+  @override
+  String get fileOpDiskFullKept => '磁盘已满 — 已复制的文件已保留。请释放空间，然后继续。';
+
+  @override
+  String get fileOpDestinationFailing => '目标位置持续拒绝写入，因此传输已停止。已复制的文件已保留。';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — 未完成';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return '已完成 $done / $total 个文件';
+  }
+
+  @override
+  String get transferStopLock => '锁定保险库时已暂停';
+
+  @override
+  String get transferStopProcessEnded => '关闭应用时已中断';
+
+  @override
+  String get transferResumeButton => '继续';
+
+  @override
+  String get transferRetryFailedButton => '重试失败的文件';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return '解锁 $name 以继续';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return '解锁 $name 前将隐藏文件名';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return '$done 已完成 · $failed 失败 · $pending 等待中';
+  }
+
+  @override
+  String get transferFileDone => '已完成';
+
+  @override
+  String get transferFileFailed => '失败';
+
+  @override
+  String get transferFilePending => '等待中';
+
+  @override
+  String get transferFileRunning => '正在复制';
+
+  @override
+  String get transferReasonSourceMissing => '找不到原始文件';
+
+  @override
+  String get transferReasonUnreadableSource => '无法读取原始文件';
+
+  @override
+  String get transferReasonCopyFailed => '无法复制';
+
+  @override
+  String get transferReasonDestinationWrite => '无法写入目标位置';
+
+  @override
+  String get transferReasonDiskFull => '空间不足';
+
+  @override
+  String get transferReasonParentFolder => '无法创建其所在文件夹';
+
+  @override
+  String get transferReasonUnexpected => '意外错误';
+
+  @override
+  String get transferReasonMoveFailed => '无法移动';
+
+  @override
+  String get transferOriginalNotRemoved => '已复制，但无法移除原始项目';
+
+  @override
+  String get transferOriginalsKept => '在所有文件都复制完成前，原始文件都会保留';
+
+  @override
+  String get transferFileIncomplete => '目标位置存在不完整的文件，继续时将被替换';
+
+  @override
+  String get transferDiscardTitle => '放弃此传输？';
+
+  @override
+  String get transferDiscardBody => '已复制的文件将保留在原位。不会再复制或移除任何内容。';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      '已复制的文件将保留在原位。目标位置中的部分文件不完整，放弃此传输后也不会被清理。不会再复制或移除任何内容。';
+
+  @override
+  String get transferDiscardConfirm => '放弃';
 }

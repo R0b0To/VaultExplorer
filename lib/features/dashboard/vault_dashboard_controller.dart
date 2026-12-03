@@ -30,6 +30,13 @@ import 'package:vaultexplorer/features/sync/services/sync_providers.dart';
 part 'vault_dashboard_controller.g.dart';
 
 const _kLogTag = 'VaultDashboardController';
+
+/// A lock the policy asks for (app-wide timer, background, screen off) can be
+/// refused for a moment while a file transfer finishes the write it is in the
+/// middle of. The lock is then asked again a few times, rather than leaving the
+/// vault open until the next event.
+const int _kPolicyLockRetries = 3;
+const Duration _kPolicyLockRetryDelay = Duration(seconds: 10);
 const _kAutoCloseStartedAtPrefix = 'container_auto_close_started_at_v1_';
 
 class VaultDashboardViewState {
@@ -762,7 +769,6 @@ class VaultDashboardController extends _$VaultDashboardController {
   /// the same configured behavior.
   Future<void> lockAllMountedContainersForAutoLock() async {
     final snapshot = state;
-    final lifecycle = ref.read(vaultLifecycleApiProvider);
     final mounted = List<MountedContainer>.from(snapshot.mounted);
     VeLog.i(
       _kLogTag,
@@ -770,6 +776,7 @@ class VaultDashboardController extends _$VaultDashboardController {
       '${mounted.map((c) => c.volId).toList()}',
     );
 
+    final targets = <MountedContainer>[];
     for (final container in mounted) {
       if (snapshot.records[container.uri]?.isExemptFromGlobalLock == true) {
         VeLog.d(
@@ -778,13 +785,56 @@ class VaultDashboardController extends _$VaultDashboardController {
         );
         continue;
       }
-      if (!acquireLockGuard(container.volId)) continue;
-      try {
-        final locked = await lifecycle.lockContainer(container.uri);
-        if (locked && ref.mounted) onContainerLocked(container.volId);
-      } finally {
-        releaseLockGuard(container.volId);
+      targets.add(container);
+    }
+    await _lockContainersForPolicy(targets);
+  }
+
+  /// Locks each of [targets], and asks again (a few times, [_kPolicyLockRetryDelay]
+  /// apart) for the ones that could not be locked yet: a refusal, an error, or a
+  /// vault whose lock is in the hands of something else at that moment. A vault
+  /// is only left mounted by a problem that lasts.
+  ///
+  /// A retry only goes to the very mount the sweep set out to lock (same volume
+  /// id and URI, since ids are recycled). One that was locked, or locked and
+  /// opened again, in the meantime is left alone. The pause that running
+  /// activities put on the timed auto-close is not consulted, as in the first
+  /// pass: a background or screen-off lock does not wait for a transfer, it
+  /// waits for the transfer to reach a safe point.
+  Future<void> _lockContainersForPolicy(Iterable<MountedContainer> targets) async {
+    final lifecycle = ref.read(vaultLifecycleApiProvider);
+    var pending = List<MountedContainer>.from(targets);
+    for (var round = 0; pending.isNotEmpty && round <= _kPolicyLockRetries; round++) {
+      if (round > 0) {
+        await Future<void>.delayed(_kPolicyLockRetryDelay);
+        if (!ref.mounted) return;
+        final current = state.mounted;
+        pending = pending
+            .where((c) => current.any((m) => m.volId == c.volId && m.uri == c.uri))
+            .toList();
       }
+      final refused = <MountedContainer>[];
+      for (final container in pending) {
+        if (!acquireLockGuard(container.volId)) {
+          refused.add(container);
+          continue;
+        }
+        try {
+          final locked = await lifecycle.lockContainer(container.uri);
+          if (locked) {
+            if (ref.mounted) onContainerLocked(container.volId);
+          } else {
+            refused.add(container);
+          }
+        } catch (e) {
+          // One vault that cannot be locked must not leave the others open.
+          VeLog.e(_kLogTag, 'Policy lock failed for volId=${container.volId}', e);
+          refused.add(container);
+        } finally {
+          releaseLockGuard(container.volId);
+        }
+      }
+      pending = refused;
     }
   }
 
@@ -792,38 +842,20 @@ class VaultDashboardController extends _$VaultDashboardController {
   /// event or screen-off signal.
   Future<void> lockImmediatelyConfiguredContainers() async {
     final snapshot = state;
-    final lifecycle = ref.read(vaultLifecycleApiProvider);
     final targets = List<MountedContainer>.from(snapshot.mounted).where(
       (container) => snapshot.records[container.uri]?.autoCloseImmediately == true,
     );
-    for (final container in targets) {
-      if (!acquireLockGuard(container.volId)) continue;
-      try {
-        final locked = await lifecycle.lockContainer(container.uri);
-        if (locked && ref.mounted) onContainerLocked(container.volId);
-      } finally {
-        releaseLockGuard(container.volId);
-      }
-    }
+    await _lockContainersForPolicy(targets);
   }
 
   /// Applies per-container "Screen Lock Only" overrides on a genuine
   /// screen-off event, never on ordinary backgrounding.
   Future<void> lockScreenLockOnlyConfiguredContainers() async {
     final snapshot = state;
-    final lifecycle = ref.read(vaultLifecycleApiProvider);
     final targets = List<MountedContainer>.from(snapshot.mounted).where(
       (container) => snapshot.records[container.uri]?.autoCloseScreenLockOnly == true,
     );
-    for (final container in targets) {
-      if (!acquireLockGuard(container.volId)) continue;
-      try {
-        final locked = await lifecycle.lockContainer(container.uri);
-        if (locked && ref.mounted) onContainerLocked(container.volId);
-      } finally {
-        releaseLockGuard(container.volId);
-      }
-    }
+    await _lockContainersForPolicy(targets);
   }
 
   void onContainerMounted(

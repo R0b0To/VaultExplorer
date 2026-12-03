@@ -12801,4 +12801,107 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => 'フォルダーを分析';
+
+  @override
+  String get fileOpDiskFullKept =>
+      'ディスクの空き容量が不足しています — すでにコピーされたファイルは保持されています。空き容量を増やしてから再開してください。';
+
+  @override
+  String get fileOpDestinationFailing =>
+      '保存先への書き込みが繰り返し拒否されたため、転送を停止しました。すでにコピーされたファイルは保持されています。';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — 未完了';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return '$total 件中 $done 件のファイルが完了';
+  }
+
+  @override
+  String get transferStopLock => '保管庫のロック時に一時停止しました';
+
+  @override
+  String get transferStopProcessEnded => 'アプリを閉じたため中断されました';
+
+  @override
+  String get transferResumeButton => '再開';
+
+  @override
+  String get transferRetryFailedButton => '失敗したファイルを再試行';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return '再開するには $name のロックを解除してください';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return '$name のロックを解除するまでファイル名は非表示になります';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return '$done 件完了 · $failed 件失敗 · $pending 件待機中';
+  }
+
+  @override
+  String get transferFileDone => '完了';
+
+  @override
+  String get transferFileFailed => '失敗';
+
+  @override
+  String get transferFilePending => '待機中';
+
+  @override
+  String get transferFileRunning => 'コピー中';
+
+  @override
+  String get transferReasonSourceMissing => '元のファイルが見つかりません';
+
+  @override
+  String get transferReasonUnreadableSource => '元のファイルを読み取れませんでした';
+
+  @override
+  String get transferReasonCopyFailed => 'コピーできませんでした';
+
+  @override
+  String get transferReasonDestinationWrite => '保存先に書き込めませんでした';
+
+  @override
+  String get transferReasonDiskFull => '空き容量が不足しています';
+
+  @override
+  String get transferReasonParentFolder => '所属するフォルダを作成できませんでした';
+
+  @override
+  String get transferReasonUnexpected => '予期しないエラー';
+
+  @override
+  String get transferReasonMoveFailed => '移動できませんでした';
+
+  @override
+  String get transferOriginalNotRemoved => 'コピーされましたが、元の項目を削除できませんでした';
+
+  @override
+  String get transferOriginalsKept => 'すべてのファイルがコピーされるまで元のファイルは保持されます';
+
+  @override
+  String get transferFileIncomplete => '保存先に不完全なファイルがあり、再開時に置き換えられます';
+
+  @override
+  String get transferDiscardTitle => 'この転送を破棄しますか？';
+
+  @override
+  String get transferDiscardBody => 'すでにコピーされたファイルはそのまま残ります。これ以上コピーや削除は行われません。';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      'すでにコピーされたファイルはそのまま残ります。保存先の一部のファイルは不完全であり、これを破棄すると自動的には整理されません。これ以上コピーや削除は行われません。';
+
+  @override
+  String get transferDiscardConfirm => '破棄';
 }

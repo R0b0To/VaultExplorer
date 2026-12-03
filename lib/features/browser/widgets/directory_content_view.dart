@@ -1782,6 +1782,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   bool _opNeedsAttention(FileOperation op) =>
       op.status == FileOperationStatus.failed ||
       op.status == FileOperationStatus.diskFull ||
+      op.status == FileOperationStatus.interrupted ||
       op.status == FileOperationStatus.completedWithErrors;
 
   void _setStatus(String msg, {bool error = false, Duration? autoClear}) {

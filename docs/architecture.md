@@ -777,6 +777,25 @@ new code must not violate. Each is traceable to specific enforcement code.
     releases saved credentials after a biometric prompt must go through the
     guard.
 
+14. **A copy or move is only as done as its manifest says, and a move never
+    takes an original away before its copy is whole.** Every file and folder
+    of a transfer is a `TransferEntry` in the operation's `TransferManifest`
+    (`lib/data/transfer/`), and the manifest is the single source of truth for
+    the UI, for retrying and for the recovery journal. An entry is
+    `completed` only after the destination write *and*, for a vault, its
+    finalisation (`finishWrite`, whose result is checked) have succeeded. A
+    half-written destination file is removed when its copy fails or is
+    abandoned; when even that cannot be confirmed (the app died, the vault
+    vanished) the entry is flagged `destinationDirty` and the file is removed
+    before it is copied again. A move deletes only files that are in the
+    manifest and only after each has been verified at the destination (for a
+    move, a destination whose size differs from the source fails that file and
+    keeps the original), then folders that are empty; a folder is never
+    deleted recursively on the backend's say-so. Running out of space does not
+    roll the transfer back: files already copied are kept and the transfer is
+    resumable. A vault is never unmounted in the middle of a protected write
+    (§7, *Transfer recovery*).
+
 ---
 
 ## 3. Concurrency & threading model
@@ -1517,6 +1536,63 @@ than take this summary on faith:
   (`sync_rule_editor_sheet.dart`); a run is only shown in the dashboard banner and
   the keep-alive notification once it has files to transfer, and the notification
   text is counts-only because Mask Mode shows it under the disguised identity.
+- **Transfer recovery: copies and moves are driven by a per-file manifest,
+  stop only at file boundaries, and can be resumed.** The logic is pure Dart in
+  `lib/data/transfer/` (no Flutter, tested without a device in
+  `test/data/transfer/`) behind a small `TransferBackend` interface;
+  `FileOperationService` supplies the adapters (`_VaultTransferBackend` over
+  `VaultFileIoApi`, `LocalTransferBackend` for device storage) and the UI reads
+  the same manifest (`FileOperation.manifest`, `transfer_files_view.dart`).
+  `TransferPlanner` walks each selected item *once*, before any byte moves, and
+  records every file and folder with its source and destination relative
+  paths, size and state (`pending` / `running` / `completed` / `failed`, with a
+  `TransferFailureReason` code); that one walk also yields the total for the
+  space check. `TransferExecutor` copies entry by entry and checks its run
+  control between files. A **retry or resume** (`TransferResumePreparer`) puts
+  failed and half-done files back to the start (there is no byte-level
+  resume), never copies a `completed` file again, re-walks folders that could
+  not be listed when planned (otherwise they would "complete" as empty), and
+  after an app restart verifies completed files by their size at the
+  destination (a provider that cannot report a size gets that file copied
+  again rather than trusted). A storage-access (SAF) provider reports a size
+  of 0 for an empty file *and* when it gives no size, so a SAF source that
+  reports 0 is probed with a one-byte read (`transfer_size_probe.dart`): an
+  empty file is copied as empty, anything else fails as `unreadableSource`
+  before the destination is touched, because an "empty" copy of a non-empty
+  file would otherwise let a move delete the original. A SAF destination that
+  reports 0 is measured by reading its last byte instead of being refused.
+  **Locks:** `VaultLifecycleApi.lockContainerDetailed`
+  asks `TransferLockBarrier` (next to `SyncLockBarrier` and
+  `ActiveRecordingRegistry`) to quiesce transfers using that vault: the file in
+  flight is finished, no further file is started, and the lock happens at that
+  boundary. If the file is still running after a grace period (15 s) it is
+  aborted and returned to `pending`; if the transfer still has not stopped the
+  lock reports `LockResult.failed` and the vault stays mounted rather than
+  being torn down mid-write. A lock the *policy* asks for (background, screen
+  off, "Immediately") that is refused this way, or fails, is asked again up to
+  three times, 10 s apart (`VaultDashboardController._lockContainersForPolicy`);
+  the timed auto-close already retried. Transfer batches are registered as
+  *interruptible* with `VaultEngineEvents`, so they do not by themselves make
+  the batch guard refuse a lock. Locks that bypass `lockContainerDetailed`
+  (panic, USB unplug) cannot wait; the executor then sees writes fail, leaves
+  the entry dirty-flagged and the transfer stopped, and the original of a move
+  is untouched. **Persistence:** only transfers that involve a vault are
+  journaled (`TransferJournalStore`, one sealed file per transfer in
+  `<app support>/transfer_journal`, AES-256-GCM under the Keystore-backed
+  cache key, `transfer_journal_app.dart`). It holds the two endpoints'
+  URI/display name, the relative paths, sizes, modification times, states and
+  failure *codes* -- never file contents, keys, or a provider's free-text error
+  (that stays in memory). If the key is unavailable nothing is written; there is
+  no plaintext fallback. The journal is deleted when the transfer completes or
+  is dismissed, and anything older than 30 days is purged. It is read by
+  `FileOperationService.restoreInterrupted`, called from the real `MainShell`
+  only, never by the decoy shell; restored transfers are `interrupted`
+  operations that can be resumed once their vaults are unlocked again (they
+  are matched by container `uri`, since volIds are recycled per mount), and
+  their file names are not shown while a vault they use is locked
+  (`FileOperation.namesHidden`). Local-to-local transfers are tracked in memory
+  only. Imports, exports, archive operations and deletes do not have a manifest
+  and are not checkpointed.
 
 - **Capture-First + Encrypted Scratchpad (Quick Capture)**
   (`android/.../camera/Scratchpad*.kt`, `lib/features/camera/quick_capture_screen.dart`,

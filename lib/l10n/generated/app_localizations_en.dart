@@ -13357,4 +13357,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => 'Analyze Directory';
+
+  @override
+  String get fileOpDiskFullKept =>
+      'Disk full — the files already copied were kept. Free up space, then resume.';
+
+  @override
+  String get fileOpDestinationFailing =>
+      'The destination keeps rejecting writes, so the transfer was stopped. Files already copied were kept.';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — not finished';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return '$done of $total files done';
+  }
+
+  @override
+  String get transferStopLock => 'Paused when the vault was locked';
+
+  @override
+  String get transferStopProcessEnded => 'Interrupted when the app was closed';
+
+  @override
+  String get transferResumeButton => 'Resume';
+
+  @override
+  String get transferRetryFailedButton => 'Retry failed files';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return 'Unlock $name to resume';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return 'File names are hidden until $name is unlocked';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return '$done done · $failed failed · $pending waiting';
+  }
+
+  @override
+  String get transferFileDone => 'Done';
+
+  @override
+  String get transferFileFailed => 'Failed';
+
+  @override
+  String get transferFilePending => 'Waiting';
+
+  @override
+  String get transferFileRunning => 'Copying';
+
+  @override
+  String get transferReasonSourceMissing => 'Original not found';
+
+  @override
+  String get transferReasonUnreadableSource => 'Original could not be read';
+
+  @override
+  String get transferReasonCopyFailed => 'Could not copy';
+
+  @override
+  String get transferReasonDestinationWrite =>
+      'Could not write to the destination';
+
+  @override
+  String get transferReasonDiskFull => 'Not enough space';
+
+  @override
+  String get transferReasonParentFolder => 'Its folder could not be created';
+
+  @override
+  String get transferReasonUnexpected => 'Unexpected error';
+
+  @override
+  String get transferReasonMoveFailed => 'Could not move';
+
+  @override
+  String get transferOriginalNotRemoved =>
+      'Copied, but the original could not be removed';
+
+  @override
+  String get transferOriginalsKept =>
+      'Originals are kept until every file has been copied';
+
+  @override
+  String get transferFileIncomplete =>
+      'Incomplete file at the destination, replaced when you resume';
+
+  @override
+  String get transferDiscardTitle => 'Discard this transfer?';
+
+  @override
+  String get transferDiscardBody =>
+      'Files already copied stay where they are. Nothing more will be copied or removed.';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      'Files already copied stay where they are. Some files at the destination are incomplete and are not cleaned up once you discard this. Nothing more will be copied or removed.';
+
+  @override
+  String get transferDiscardConfirm => 'Discard';
 }

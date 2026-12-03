@@ -206,6 +206,7 @@ class BackgroundCaptureHost {
           case FileOperationStatus.running:
           case FileOperationStatus.completedWithErrors:
           case FileOperationStatus.diskFull:
+          case FileOperationStatus.interrupted:
           case FileOperationStatus.failed:
             // Stays listed, so the error remains readable.
             break;

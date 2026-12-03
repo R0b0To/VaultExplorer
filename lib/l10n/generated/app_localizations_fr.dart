@@ -13658,4 +13658,113 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get actionAnalyzeDirectory => 'Analyser le dossier';
+
+  @override
+  String get fileOpDiskFullKept =>
+      'Disque plein — les fichiers déjà copiés ont été conservés. Libérez de l\'espace, puis reprenez.';
+
+  @override
+  String get fileOpDestinationFailing =>
+      'La destination continue de refuser les écritures ; le transfert a donc été arrêté. Les fichiers déjà copiés ont été conservés.';
+
+  @override
+  String fileOpUnfinishedName(String name) {
+    return '$name — non terminé';
+  }
+
+  @override
+  String fileOpFilesDoneOfTotal(int done, int total) {
+    return '$done fichiers sur $total terminés';
+  }
+
+  @override
+  String get transferStopLock => 'Mis en pause lors du verrouillage du coffre';
+
+  @override
+  String get transferStopProcessEnded =>
+      'Interrompu lors de la fermeture de l\'application';
+
+  @override
+  String get transferResumeButton => 'Reprendre';
+
+  @override
+  String get transferRetryFailedButton => 'Réessayer les fichiers en échec';
+
+  @override
+  String transferUnlockToResume(String name) {
+    return 'Déverrouillez $name pour reprendre';
+  }
+
+  @override
+  String transferNamesHidden(String name) {
+    return 'Les noms de fichiers sont masqués jusqu\'au déverrouillage de $name';
+  }
+
+  @override
+  String transferFilesSummary(int done, int failed, int pending) {
+    return '$done terminés · $failed en échec · $pending en attente';
+  }
+
+  @override
+  String get transferFileDone => 'Terminé';
+
+  @override
+  String get transferFileFailed => 'Échec';
+
+  @override
+  String get transferFilePending => 'En attente';
+
+  @override
+  String get transferFileRunning => 'Copie en cours';
+
+  @override
+  String get transferReasonSourceMissing => 'Original introuvable';
+
+  @override
+  String get transferReasonUnreadableSource => 'Impossible de lire l\'original';
+
+  @override
+  String get transferReasonCopyFailed => 'Impossible de copier';
+
+  @override
+  String get transferReasonDestinationWrite =>
+      'Impossible d\'écrire dans la destination';
+
+  @override
+  String get transferReasonDiskFull => 'Espace insuffisant';
+
+  @override
+  String get transferReasonParentFolder => 'Impossible de créer son dossier';
+
+  @override
+  String get transferReasonUnexpected => 'Erreur inattendue';
+
+  @override
+  String get transferReasonMoveFailed => 'Impossible de déplacer';
+
+  @override
+  String get transferOriginalNotRemoved =>
+      'Copié, mais l\'original n\'a pas pu être supprimé';
+
+  @override
+  String get transferOriginalsKept =>
+      'Les originaux sont conservés jusqu\'à ce que chaque fichier ait été copié';
+
+  @override
+  String get transferFileIncomplete =>
+      'Fichier incomplet dans la destination, remplacé à la reprise';
+
+  @override
+  String get transferDiscardTitle => 'Abandonner ce transfert ?';
+
+  @override
+  String get transferDiscardBody =>
+      'Les fichiers déjà copiés restent là où ils se trouvent. Rien de plus ne sera copié ni supprimé.';
+
+  @override
+  String get transferDiscardIncompleteBody =>
+      'Les fichiers déjà copiés restent là où ils se trouvent. Certains fichiers dans la destination sont incomplets et ne seront pas nettoyés une fois le transfert abandonné. Rien de plus ne sera copié ni supprimé.';
+
+  @override
+  String get transferDiscardConfirm => 'Abandonner';
 }

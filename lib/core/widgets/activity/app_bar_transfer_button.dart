@@ -138,6 +138,7 @@ class _AppBarTransferButtonState extends ConsumerState<AppBarTransferButton> {
       (op) =>
           op.status == FileOperationStatus.failed ||
           op.status == FileOperationStatus.diskFull ||
+          op.status == FileOperationStatus.interrupted ||
           op.status == FileOperationStatus.completedWithErrors,
     );
 
@@ -305,7 +306,11 @@ class _AppBarTransferButtonState extends ConsumerState<AppBarTransferButton> {
     );
     final isWarning =
         !isError &&
-        ops.any((op) => op.status == FileOperationStatus.completedWithErrors);
+        ops.any(
+          (op) =>
+              op.status == FileOperationStatus.completedWithErrors ||
+              op.status == FileOperationStatus.interrupted,
+        );
 
     final Color statusColor = isError
         ? cs.error

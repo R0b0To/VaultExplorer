@@ -5,6 +5,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_empty_state.dart';
+import 'package:vaultexplorer/core/widgets/activity/transfer_files_view.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 
 class FileOperationsSheet extends ConsumerWidget {
@@ -211,10 +212,11 @@ class _OperationRow extends ConsumerWidget {
         final isWarning = op.status == FileOperationStatus.completedWithErrors;
         final isDone = op.status == FileOperationStatus.completed;
         final isCancelled = op.status == FileOperationStatus.cancelled;
+        final isInterrupted = op.status == FileOperationStatus.interrupted;
 
         final statusColor = isError
             ? cs.error
-            : isWarning
+            : (isWarning || isInterrupted)
             ? semantic.warning
             : isDone
             ? cs.primary
@@ -288,8 +290,13 @@ class _OperationRow extends ConsumerWidget {
                         color: cs.onSurfaceVariant,
                       ),
                       tooltip: context.l10n.fileOpsDismissTooltip,
-                      onPressed: () =>
-                          svc.dismiss(op.id),
+                      onPressed: () async {
+                        // A transfer that can still be resumed is only given
+                        // up on purpose: dismissing it deletes its record.
+                        if (!await confirmDiscardTransfer(context, op)) return;
+                        if (!context.mounted) return;
+                        svc.dismiss(op.id);
+                      },
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
@@ -383,7 +390,9 @@ class _OperationRow extends ConsumerWidget {
                       ),
                     ],
                   ),
-                ] else if (op.skipCount > 0 || op.failCount > 0) ...[
+                ] else if (isInterrupted ||
+                    op.skipCount > 0 ||
+                    op.failCount > 0) ...[
                   const SizedBox(height: 4),
                   Text(
                     op.completionSummary,
@@ -405,8 +414,15 @@ class _OperationRow extends ConsumerWidget {
                 ),
               ],
 
-              // ── Per-item detail (expandable) ────────
-              if (!isActive && (op.items.length > 1 || op.failCount > 0))
+              // ── Why it stopped, and the Resume / Retry button ─────────────
+              if (!isActive) TransferRecoveryBar(op: op),
+
+              // ── Per-file detail (expandable) ────────
+              // A copy or move has a manifest with every file in it; the
+              // other operations only have their selected items.
+              if (op.manifest != null)
+                TransferFilesDetail(op: op)
+              else if (!isActive && (op.items.length > 1 || op.failCount > 0))
                 _BatchItemsDetail(op: op, cs: cs, textTheme: textTheme),
             ],
           ),
@@ -419,6 +435,13 @@ class _OperationRow extends ConsumerWidget {
   /// with several vaults mountable at once, "Root" or a bare subfolder path
   /// on its own doesn't say which one the files actually landed in.
   String _routeLabel(BuildContext context, FileOperation op) {
+    // The folder inside a locked vault is a name from inside it: only the
+    // vaults are named until it is unlocked again.
+    if (op.namesHidden) {
+      return op.sourceDisplayName != op.destDisplayName
+          ? '${op.sourceDisplayName} → ${op.destDisplayName}'
+          : '→ ${op.destDisplayName}';
+    }
     if (op.isDelete) {
       return op.destDirPath.isEmpty
           ? op.destDisplayName
@@ -481,6 +504,8 @@ class _StatusIcon extends StatelessWidget {
         return Icon(Icons.check_circle_rounded, size: AppIconSize.small, color: cs.primary);
       case FileOperationStatus.completedWithErrors:
         return Icon(Icons.warning_amber_rounded, size: AppIconSize.small, color: semantic.warning);
+      case FileOperationStatus.interrupted:
+        return Icon(Icons.pause_circle_outline_rounded, size: AppIconSize.small, color: semantic.warning);
       case FileOperationStatus.failed:
       case FileOperationStatus.diskFull:
         return Icon(Icons.error_outline_rounded, size: AppIconSize.small, color: cs.error);

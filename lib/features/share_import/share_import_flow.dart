@@ -225,4 +225,5 @@ void _attachCompletionListener({
 bool shareImportNeedsAttention(FileOperationStatus status) =>
     status == FileOperationStatus.failed ||
     status == FileOperationStatus.diskFull ||
+    status == FileOperationStatus.interrupted ||
     status == FileOperationStatus.completedWithErrors;

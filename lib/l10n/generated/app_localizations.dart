@@ -22500,6 +22500,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Analyze Directory'**
   String get actionAnalyzeDirectory;
+
+  /// Error shown when a copy or move stopped because the destination ran out of space; copied files are kept and the transfer can be resumed
+  ///
+  /// In en, this message translates to:
+  /// **'Disk full — the files already copied were kept. Free up space, then resume.'**
+  String get fileOpDiskFullKept;
+
+  /// Error shown when several writes in a row failed although the destination still has free space
+  ///
+  /// In en, this message translates to:
+  /// **'The destination keeps rejecting writes, so the transfer was stopped. Files already copied were kept.'**
+  String get fileOpDestinationFailing;
+
+  /// Title of a transfer that stopped before every file was copied; name is the item or item count
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — not finished'**
+  String fileOpUnfinishedName(String name);
+
+  /// Progress summary of a transfer that did not finish
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} files done'**
+  String fileOpFilesDoneOfTotal(int done, int total);
+
+  /// Why a transfer stopped: the person locked a vault it was using
+  ///
+  /// In en, this message translates to:
+  /// **'Paused when the vault was locked'**
+  String get transferStopLock;
+
+  /// Why a transfer stopped: the app was closed or stopped while it was running
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted when the app was closed'**
+  String get transferStopProcessEnded;
+
+  /// Button that continues an interrupted transfer; files already copied are not copied again
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get transferResumeButton;
+
+  /// Button that tries the files that failed in a transfer again, from the beginning of each file
+  ///
+  /// In en, this message translates to:
+  /// **'Retry failed files'**
+  String get transferRetryFailedButton;
+
+  /// Hint shown instead of the resume button while a vault the transfer needs is locked
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {name} to resume'**
+  String transferUnlockToResume(String name);
+
+  /// Shown in place of the file list of an interrupted transfer while its vault is locked, so names do not show outside the vault
+  ///
+  /// In en, this message translates to:
+  /// **'File names are hidden until {name} is unlocked'**
+  String transferNamesHidden(String name);
+
+  /// Counts of files per state in a copy or move
+  ///
+  /// In en, this message translates to:
+  /// **'{done} done · {failed} failed · {pending} waiting'**
+  String transferFilesSummary(int done, int failed, int pending);
+
+  /// State of a file in a transfer: copied completely
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get transferFileDone;
+
+  /// State of a file in a transfer: could not be copied
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get transferFileFailed;
+
+  /// State of a file in a transfer: not copied yet
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get transferFilePending;
+
+  /// State of a file in a transfer: being copied now
+  ///
+  /// In en, this message translates to:
+  /// **'Copying'**
+  String get transferFileRunning;
+
+  /// Why a file failed to copy: the original no longer exists
+  ///
+  /// In en, this message translates to:
+  /// **'Original not found'**
+  String get transferReasonSourceMissing;
+
+  /// Why a file failed to copy: the original cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'Original could not be read'**
+  String get transferReasonUnreadableSource;
+
+  /// Why a file failed to copy: generic copy error
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy'**
+  String get transferReasonCopyFailed;
+
+  /// Why a file failed to copy: writing at the destination failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not write to the destination'**
+  String get transferReasonDestinationWrite;
+
+  /// Why a file failed to copy: the destination is full
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space'**
+  String get transferReasonDiskFull;
+
+  /// Why a file failed to copy: the folder it belongs to could not be created at the destination
+  ///
+  /// In en, this message translates to:
+  /// **'Its folder could not be created'**
+  String get transferReasonParentFolder;
+
+  /// Why a file failed to copy: unknown error
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected error'**
+  String get transferReasonUnexpected;
+
+  /// Why a file failed to move
+  ///
+  /// In en, this message translates to:
+  /// **'Could not move'**
+  String get transferReasonMoveFailed;
+
+  /// A file or folder was copied to the destination but the original could not be deleted after a move
+  ///
+  /// In en, this message translates to:
+  /// **'Copied, but the original could not be removed'**
+  String get transferOriginalNotRemoved;
+
+  /// Reassurance shown on a move that did not finish: nothing was deleted from the source that has not been copied
+  ///
+  /// In en, this message translates to:
+  /// **'Originals are kept until every file has been copied'**
+  String get transferOriginalsKept;
+
+  /// Shown next to a file whose copy was cut short: a partly written file may still be at the destination and is replaced when the transfer is resumed
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete file at the destination, replaced when you resume'**
+  String get transferFileIncomplete;
+
+  /// Title of the confirmation shown before an unfinished transfer is removed from the list
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this transfer?'**
+  String get transferDiscardTitle;
+
+  /// Explains what discarding an unfinished copy or move does
+  ///
+  /// In en, this message translates to:
+  /// **'Files already copied stay where they are. Nothing more will be copied or removed.'**
+  String get transferDiscardBody;
+
+  /// Explains what discarding an unfinished copy or move does when partly written files may remain at the destination
+  ///
+  /// In en, this message translates to:
+  /// **'Files already copied stay where they are. Some files at the destination are incomplete and are not cleaned up once you discard this. Nothing more will be copied or removed.'**
+  String get transferDiscardIncompleteBody;
+
+  /// Button that confirms removing an unfinished transfer from the list
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get transferDiscardConfirm;
 }
 
 class _AppLocalizationsDelegate

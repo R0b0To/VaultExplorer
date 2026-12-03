@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
@@ -431,6 +432,10 @@ class PreviewPaneAudio extends ConsumerStatefulWidget {
   final ThumbnailQuality quality;
   final ThumbnailCacheMode cacheMode;
 
+  /// The workspace tab this pane is in: it shows the "playing" indicator while
+  /// the preview plays, and after the track is popped out to the background.
+  final TabId? tabId;
+
   const PreviewPaneAudio({
     super.key,
     required this.container,
@@ -440,6 +445,7 @@ class PreviewPaneAudio extends ConsumerStatefulWidget {
     required this.quality,
     required this.cacheMode,
     this.startingFolder,
+    this.tabId,
   });
 
   @override
@@ -471,6 +477,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
   @override
   void dispose() {
     PreviewPlaybackRegistry.instance.unregister(this);
+    _clearAudible();
     if (!_handedOff) {
       _controller?.removeListener(_onTick);
       final manager = _manager;
@@ -491,8 +498,30 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
   }
 
   void _onTick() {
+    _reportAudible();
     if (mounted) setState(() {});
   }
+
+  /// Tells the host whether this pane is making sound, so the tab it is in can
+  /// show its "playing" indicator while the preview plays.
+  void _reportAudible() {
+    final controller = _controller;
+    BackgroundPlaybackHost.instance.setViewerAudible(
+      this,
+      widget.tabId,
+      audible:
+          !_handedOff &&
+          controller != null &&
+          !controller.isDisposed &&
+          controller.value.isPlaying,
+    );
+  }
+
+  void _clearAudible() => BackgroundPlaybackHost.instance.setViewerAudible(
+    this,
+    null,
+    audible: false,
+  );
 
   Future<void> _loadTags() async {
     if (widget.sizeBytes <= 0) return;
@@ -572,6 +601,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
       _controller = controller;
       _starting = false;
     });
+    _reportAudible();
   }
 
   /// The pop-out button: the playing track moves to the background and carries
@@ -589,12 +619,15 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
       quality: widget.quality,
       cacheMode: widget.cacheMode,
       startingFolder: widget.startingFolder,
+      originTabId: widget.tabId,
       floating: false,
     );
     if (!handedOff) return;
-    // The player belongs to the background host now, which steers it.
+    // The player belongs to the background host now, which steers it, and the
+    // sound is reported through its session (which carries the tab).
     PreviewPlaybackRegistry.instance.unregister(this);
     controller.removeListener(_onTick);
+    _clearAudible();
     setState(() {
       _handedOff = true;
       _manager = null;
@@ -615,6 +648,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
     _controller = null;
     _activation = null;
     _dragMs = null;
+    _clearAudible();
     if (mounted) setState(() => _starting = false);
     // A manager must not be disposed under a player that is still being
     // created, so that is waited for first (as dispose() does).

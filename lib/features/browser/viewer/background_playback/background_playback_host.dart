@@ -225,14 +225,17 @@ class BackgroundPlaybackHost {
   /// background session. Published from a microtask, like [activeSession].
   final ValueNotifier<TabId?> audibleTabId = ValueNotifier<TabId?>(null);
 
-  /// What an open viewer says about its own sound: the tab it was started from
-  /// while it is playing something audible, set by [setViewerAudible].
+  /// What an open player says about its own sound (a viewer, or the desktop
+  /// preview pane playing inline): the tab it was started from while it is
+  /// playing something audible, set by [setViewerAudible].
   Object? _viewerAudibleOwner;
   TabId? _viewerAudibleTab;
 
-  /// An open viewer tells the host whether it is making sound. [tab] is the tab
-  /// it was opened from. A viewer that stops, is muted or goes away passes
-  /// `audible: false`.
+  /// An open player (a viewer or a preview pane) tells the host whether it is
+  /// making sound. [tab] is the tab it was opened from. One that stops, is muted
+  /// or goes away passes `audible: false`. Only one player holds the native
+  /// player at a time, so a single owner is enough; a report from anyone but the
+  /// current owner can only take the slot when it is audible.
   void setViewerAudible(Object owner, TabId? tab, {required bool audible}) {
     if (audible && tab != null) {
       if (identical(_viewerAudibleOwner, owner) && _viewerAudibleTab == tab) {

@@ -5613,6 +5613,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                                                       _archiveContext,
                                                   archiveRootPath:
                                                       _archiveRootPathForSearch,
+                                                  tabId: _tabId,
                                                 )
                                               : null,
                                         ),

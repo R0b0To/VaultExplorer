@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
@@ -30,6 +31,10 @@ class BrowserPreviewPane extends StatelessWidget {
   final ArchiveContext? archiveContext;
   final String? archiveRootPath;
 
+  /// The workspace tab this pane belongs to; a preview that is playing marks
+  /// it with the "playing" indicator.
+  final TabId? tabId;
+
   const BrowserPreviewPane({
     super.key,
     required this.container,
@@ -44,6 +49,7 @@ class BrowserPreviewPane extends StatelessWidget {
     this.isBottom = false,
     this.archiveContext,
     this.archiveRootPath,
+    this.tabId,
   });
 
   @override
@@ -183,6 +189,7 @@ class BrowserPreviewPane extends StatelessWidget {
                             : currentDirPath,
                         quality: quality,
                         cacheMode: cacheMode,
+                        tabId: tabId,
                       ),
                       PreviewPaneKind.image => PreviewPaneImage(
                         container: container,
@@ -201,6 +208,7 @@ class BrowserPreviewPane extends StatelessWidget {
                             : currentDirPath,
                         quality: quality,
                         cacheMode: cacheMode,
+                        tabId: tabId,
                       ),
                       PreviewPaneKind.text ||
                       PreviewPaneKind.unknownText => PreviewPaneText(

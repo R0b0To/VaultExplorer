@@ -2414,7 +2414,13 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (!PlatformFeatures.isDesktop) {
+    // The hidden bootstrap behind library playback (see playLibraryTracks)
+    // must draw nothing at all, so it skips the desktop window chrome too: the
+    // viewer's title bar (opaque black, with its top bar) and the caption
+    // frame would otherwise flash on screen until playback starts and the
+    // route hands over to the mini player. [_buildViewer] already returns an
+    // empty box in this mode.
+    if (!PlatformFeatures.isDesktop || widget.startInMiniPlayer) {
       _topBarInTitleBar = false;
       return _buildViewer(context);
     }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
@@ -64,6 +65,11 @@ class PreviewPaneVideo extends StatefulWidget {
   final ThumbnailQuality quality;
   final ThumbnailCacheMode cacheMode;
 
+  /// The workspace tab this pane is in: it shows the "playing" indicator while
+  /// the preview plays, and after the video is popped out to the floating
+  /// player.
+  final TabId? tabId;
+
   const PreviewPaneVideo({
     super.key,
     required this.container,
@@ -72,6 +78,7 @@ class PreviewPaneVideo extends StatefulWidget {
     required this.quality,
     required this.cacheMode,
     this.startingFolder,
+    this.tabId,
   });
 
   @override
@@ -95,6 +102,7 @@ class _PreviewPaneVideoState extends State<PreviewPaneVideo> {
   @override
   void dispose() {
     PreviewPlaybackRegistry.instance.unregister(this);
+    _clearAudible();
     if (!_handedOff) {
       _controller?.removeListener(_onTick);
       final manager = _manager;
@@ -115,8 +123,30 @@ class _PreviewPaneVideoState extends State<PreviewPaneVideo> {
   }
 
   void _onTick() {
+    _reportAudible();
     if (mounted) setState(() {});
   }
+
+  /// Tells the host whether this pane is making sound, so the tab it is in can
+  /// show its "playing" indicator while the preview plays.
+  void _reportAudible() {
+    final controller = _controller;
+    BackgroundPlaybackHost.instance.setViewerAudible(
+      this,
+      widget.tabId,
+      audible:
+          !_handedOff &&
+          controller != null &&
+          !controller.isDisposed &&
+          controller.value.isPlaying,
+    );
+  }
+
+  void _clearAudible() => BackgroundPlaybackHost.instance.setViewerAudible(
+    this,
+    null,
+    audible: false,
+  );
 
   Future<void> _start() async {
     if (_starting || _manager != null) return;
@@ -171,6 +201,7 @@ class _PreviewPaneVideoState extends State<PreviewPaneVideo> {
       _controller = controller;
       _starting = false;
     });
+    _reportAudible();
   }
 
   /// The pop-out button: the playing video moves to the in-app floating player
@@ -188,12 +219,15 @@ class _PreviewPaneVideoState extends State<PreviewPaneVideo> {
       quality: widget.quality,
       cacheMode: widget.cacheMode,
       startingFolder: widget.startingFolder,
+      originTabId: widget.tabId,
       floating: true,
     );
     if (!handedOff) return;
-    // The player belongs to the background host now, which steers it.
+    // The player belongs to the background host now, which steers it, and the
+    // sound is reported through its session (which carries the tab).
     PreviewPlaybackRegistry.instance.unregister(this);
     controller.removeListener(_onTick);
+    _clearAudible();
     setState(() {
       _handedOff = true;
       _manager = null;
@@ -214,6 +248,7 @@ class _PreviewPaneVideoState extends State<PreviewPaneVideo> {
     _controller = null;
     _activation = null;
     _dragMs = null;
+    _clearAudible();
     if (mounted) setState(() => _starting = false);
     // A manager must not be disposed under a player that is still being
     // created, so that is waited for first (as dispose() does).

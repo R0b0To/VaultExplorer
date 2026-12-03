@@ -1,6 +1,7 @@
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
@@ -34,6 +35,7 @@ bool handOffPreviewPlayback({
   required ThumbnailCacheMode cacheMode,
   required bool floating,
   String? startingFolder,
+  TabId? originTabId,
 }) {
   if (controller.isDisposed || controller.value.hasError) return false;
   final host = BackgroundPlaybackHost.instance;
@@ -80,6 +82,7 @@ bool handOffPreviewPlayback({
     sortAscending: true,
     pinnedPaths: null,
     floatingPlayer: floating,
+    originTabId: originTabId,
   );
 
   if (from != null && !from.isEmpty) {

@@ -77,9 +77,15 @@ class StorageScanner {
   /// it had so far, flagged as truncated.
   final bool Function()? isCancelled;
 
-  /// Scans the whole volume.
-  Future<StorageTree> scan() async {
-    final outcome = await scanFolder(name: '', path: '');
+  /// Scans the whole volume, or only the folder at [rootPath] (volume-relative,
+  /// `/`-separated, no leading or trailing slash) and everything beneath it.
+  /// A folder scan lists nothing outside that folder, and the nodes keep their
+  /// volume-relative paths.
+  Future<StorageTree> scan({String rootPath = ''}) async {
+    final outcome = await scanFolder(
+      name: rootPath.substring(rootPath.lastIndexOf('/') + 1),
+      path: rootPath,
+    );
     return StorageTree(
       root: outcome.node,
       truncated: outcome.truncated,

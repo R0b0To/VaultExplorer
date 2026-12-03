@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
+import 'package:vaultexplorer/core/api/veracrypt_tool_outcomes.dart';
 import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// A failure of a VeraCrypt volume tool; [message] is already user-readable (it comes from the native layer).
@@ -19,7 +20,7 @@ typedef HiddenHostInfo = ({int fsKind, int clusterSize, int maxHiddenBytes});
 /// Size of a container file and free space on the storage that holds it ([freeBytes] is null when unknown).
 typedef ContainerSizeInfo = ({int sizeBytes, int? freeBytes});
 
-/// What happened to the file system inside a volume after an expand / grow request (Kotlin: fsStatusName).
+/// What happened to the file system inside a volume after an expand / grow request.
 enum FileSystemGrowResult {
   grown,
   alreadyFills,
@@ -29,24 +30,34 @@ enum FileSystemGrowResult {
   failed,
   notRun;
 
-  static FileSystemGrowResult parse(String? name) => switch (name) {
-        'grown' => grown,
-        'already_fills' => alreadyFills,
-        'unsupported' => unsupported,
-        'needs_check' => needsCheck,
-        'busy' => busy,
-        'not_run' => notRun,
-        _ => failed, // 'failed' and anything unknown
+  /// The engine's `FsGrowStatus` (fs_grow.h); -1, or a code this build does not know, means the step was not run.
+  static FileSystemGrowResult fromCode(int code) => switch (code) {
+        0 => grown,
+        1 => alreadyFills,
+        2 => unsupported,
+        3 => needsCheck,
+        4 => busy,
+        5 => failed,
+        _ => notRun,
       };
 }
 
 class FileSystemGrowInfo {
   const FileSystemGrowInfo(this.result, this.fileSystemName);
 
-  factory FileSystemGrowInfo.fromMap(Map<Object?, Object?>? raw) => FileSystemGrowInfo(
-        FileSystemGrowResult.parse(raw?['fsStatus'] as String?),
-        (raw?['fsName'] as String?) ?? '',
-      );
+  /// The success map of an expand / grow call: `{outcome, fsStatus, fsKind}` (see veracrypt_tool_outcomes.dart).
+  /// A non-zero outcome is the engine refusing the call and is thrown as the error the screen shows.
+  factory FileSystemGrowInfo.fromChannel(VolumeToolKind kind, Map<Object?, Object?>? raw) {
+    final outcome = (raw?['outcome'] as num?)?.toInt() ?? volumeToolIoOutcome;
+    if (outcome != 0) {
+      final failure = expandFailure(kind, outcome);
+      throw VeraCryptToolsException(failure.code, failure.message);
+    }
+    return FileSystemGrowInfo(
+      FileSystemGrowResult.fromCode((raw?['fsStatus'] as num?)?.toInt() ?? -1),
+      fileSystemKindName((raw?['fsKind'] as num?)?.toInt() ?? 0),
+    );
+  }
 
   final FileSystemGrowResult result;
 
@@ -115,7 +126,7 @@ class VeraCryptToolsApi {
         'initFreeSpace': initFreeSpace,
         'growFileSystem': growFileSystem,
       });
-      return FileSystemGrowInfo.fromMap(raw);
+      return FileSystemGrowInfo.fromChannel(VolumeToolKind.veracrypt, raw);
     } on PlatformException catch (e) {
       throw VeraCryptToolsException(e.code, e.message ?? e.code);
     }
@@ -140,7 +151,7 @@ class VeraCryptToolsApi {
         'initFreeSpace': initFreeSpace,
         'growFileSystem': growFileSystem,
       });
-      return FileSystemGrowInfo.fromMap(raw);
+      return FileSystemGrowInfo.fromChannel(VolumeToolKind.luks, raw);
     } on PlatformException catch (e) {
       throw VeraCryptToolsException(e.code, e.message ?? e.code);
     }
@@ -164,7 +175,7 @@ class VeraCryptToolsApi {
         'hashId': hashId,
         'keyfilePaths': keyfilePaths,
       });
-      return FileSystemGrowInfo.fromMap(raw);
+      return FileSystemGrowInfo.fromChannel(VolumeToolKind.veracrypt, raw);
     } on PlatformException catch (e) {
       throw VeraCryptToolsException(e.code, e.message ?? e.code);
     }
@@ -182,7 +193,7 @@ class VeraCryptToolsApi {
         'password': password,
         'keyfilePaths': keyfilePaths,
       });
-      return FileSystemGrowInfo.fromMap(raw);
+      return FileSystemGrowInfo.fromChannel(VolumeToolKind.luks, raw);
     } on PlatformException catch (e) {
       throw VeraCryptToolsException(e.code, e.message ?? e.code);
     }
@@ -207,7 +218,7 @@ class VeraCryptToolsApi {
         'initFreeSpace': initFreeSpace,
         'growFileSystem': growFileSystem,
       });
-      return FileSystemGrowInfo.fromMap(raw);
+      return FileSystemGrowInfo.fromChannel(VolumeToolKind.bitlocker, raw);
     } on PlatformException catch (e) {
       throw VeraCryptToolsException(e.code, e.message ?? e.code);
     }
@@ -223,7 +234,7 @@ class VeraCryptToolsApi {
         'uri': uri,
         'password': password,
       });
-      return FileSystemGrowInfo.fromMap(raw);
+      return FileSystemGrowInfo.fromChannel(VolumeToolKind.bitlocker, raw);
     } on PlatformException catch (e) {
       throw VeraCryptToolsException(e.code, e.message ?? e.code);
     }
@@ -247,6 +258,7 @@ class VeraCryptToolsApi {
         'hashId': hashId,
         'keyfilePaths': keyfilePaths,
       });
+      _throwIfRefused(raw, hiddenFailure);
       return (
         fsKind: (raw?['fsKind'] as num?)?.toInt() ?? 0,
         clusterSize: (raw?['clusterSize'] as num?)?.toInt() ?? 0,
@@ -275,7 +287,7 @@ class VeraCryptToolsApi {
     bool quickFormat = false,
   }) async {
     try {
-      await _channel.invokeMethod<bool>(ChannelMethods.createHiddenVolumeInExisting, {
+      final raw = await _channel.invokeMapMethod<String, Object?>(ChannelMethods.createHiddenVolumeInExisting, {
         'uri': uri,
         'outerPassword': outerPassword,
         'outerPim': outerPim,
@@ -291,8 +303,18 @@ class VeraCryptToolsApi {
         'hiddenKeyfilePaths': hiddenKeyfilePaths,
         'quickFormat': quickFormat,
       });
+      _throwIfRefused(raw, hiddenFailure);
     } on PlatformException catch (e) {
       throw VeraCryptToolsException(e.code, e.message ?? e.code);
     }
+  }
+
+  /// Throws the error for a non-zero `outcome` in a hidden-volume call's success map; a missing map or outcome counts
+  /// as an I/O error, so an answer that never came from the engine is never read as success.
+  static void _throwIfRefused(Map<Object?, Object?>? raw, VolumeToolFailure Function(int outcome) failureFor) {
+    final outcome = (raw?['outcome'] as num?)?.toInt() ?? volumeToolIoOutcome;
+    if (outcome == 0) return;
+    final failure = failureFor(outcome);
+    throw VeraCryptToolsException(failure.code, failure.message);
   }
 }

@@ -37,6 +37,7 @@ List<Widget> buildStorageMapSlivers(
     SliverToBoxAdapter(
       child: StorageBreadcrumb(
         rootLabel: rootLabel,
+        rootPath: state.rootPath,
         path: node.path,
         onNavigate: actions.onNavigate,
       ),
@@ -143,6 +144,7 @@ List<Widget> buildStorageFoldersSlivers(
     SliverToBoxAdapter(
       child: StorageBreadcrumb(
         rootLabel: rootLabel,
+        rootPath: state.rootPath,
         path: node.path,
         onNavigate: actions.onNavigate,
         trailing: Row(

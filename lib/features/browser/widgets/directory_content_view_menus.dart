@@ -16,6 +16,7 @@ extension _DirectoryMenus on _DirectoryContentViewState {
     final l10n = menuContext.l10n;
     final inArchive = _archiveContext != null;
     final readOnly = _isReadOnly;
+    final canAnalyze = _canAnalyzeStorage;
     final hasClipboard =
         ref.read(crossContainerClipboardProvider).hasItems ||
         _hasOsClipboardContent;
@@ -114,7 +115,7 @@ extension _DirectoryMenus on _DirectoryContentViewState {
         onPressed: _refreshListing,
         child: Text(l10n.refreshListButton),
       ),
-      if (!inArchive) ...[
+      if (canAnalyze) ...[
         const PopupMenuDivider(),
         MenuItemButton(
           leadingIcon: Icon(Icons.pie_chart_rounded, color: cs.onSurfaceVariant),
@@ -132,6 +133,12 @@ extension _DirectoryMenus on _DirectoryContentViewState {
       ],
     ];
   }
+
+  /// Whether the "Analyze Directory" entries are offered. Never inside an
+  /// archive, and never in Mask Mode: the decoy is meant to pass for an
+  /// ordinary file manager, and a storage-analysis tool is not part of that.
+  bool get _canAnalyzeStorage =>
+      _archiveContext == null && !widget.workspaceConfig.appRoot;
 
   void _openToolContextAction(ToolType toolType, Map<String, dynamic> args) {
     final tabsEnabled =
@@ -514,7 +521,7 @@ extension _DirectoryMenus on _DirectoryContentViewState {
               });
             }
           : null,
-      onAnalyzeDirectory: _archiveContext == null && entry.isDir
+      onAnalyzeDirectory: _canAnalyzeStorage && entry.isDir
           ? () {
               final relPath = _fullPathOf(entry);
               _openToolContextAction(ToolType.storageAnalyzer, {

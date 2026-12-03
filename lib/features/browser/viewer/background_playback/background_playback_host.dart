@@ -3,6 +3,7 @@ import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/playback_throttle_controller.dart';
@@ -53,6 +54,7 @@ class BackgroundPlaybackSession {
     this.libraryPlayback = false,
     this.pipWindow = false,
     this.floatingPlayer = false,
+    this.originTabId,
   });
 
   /// The app's provider container. The viewer's own `ref` is gone once it is
@@ -87,6 +89,13 @@ class BackgroundPlaybackSession {
   /// True when this session was started from the music library. The library
   /// can then switch tracks in place without replacing its mini player.
   final bool libraryPlayback;
+
+  /// The workspace tab this playback was started from, or null when it did not
+  /// come from one. That tab shows the "playing" indicator while the sound runs
+  /// (see [BackgroundPlaybackHost.audibleTabId]). Not final: choosing a track
+  /// of the library in another tab switches the running session over to it
+  /// (see [BackgroundPlaybackHost.playLibrarySelection]).
+  TabId? originTabId;
 }
 
 /// A video taking off for the floating player: the viewer announces it as a
@@ -153,7 +162,11 @@ enum PlaybackRepeat { off, all, one }
 /// Plain Dart singleton rather than a provider on purpose: it is touched from
 /// `State.dispose`, where provider state must not be modified.
 class BackgroundPlaybackHost {
-  BackgroundPlaybackHost._();
+  BackgroundPlaybackHost._() {
+    // The tab's indicator follows play / pause as well as the session coming
+    // and going.
+    playing.addListener(_publishAudibleTab);
+  }
 
   static final BackgroundPlaybackHost instance = BackgroundPlaybackHost._();
 
@@ -204,6 +217,47 @@ class BackgroundPlaybackHost {
   /// follow this. Published from a microtask, like [floatingSession].
   final ValueNotifier<BackgroundPlaybackSession?> activeSession =
       ValueNotifier<BackgroundPlaybackSession?>(null);
+
+  /// The workspace tab whose media is making sound right now, or null. The tab
+  /// strip draws its "playing" indicator on that tab, as a browser does. It is
+  /// the tab that started the playback (see [BackgroundPlaybackSession.originTabId]),
+  /// whether a viewer is still open on it or the sound has been handed to the
+  /// background session. Published from a microtask, like [activeSession].
+  final ValueNotifier<TabId?> audibleTabId = ValueNotifier<TabId?>(null);
+
+  /// What an open viewer says about its own sound: the tab it was started from
+  /// while it is playing something audible, set by [setViewerAudible].
+  Object? _viewerAudibleOwner;
+  TabId? _viewerAudibleTab;
+
+  /// An open viewer tells the host whether it is making sound. [tab] is the tab
+  /// it was opened from. A viewer that stops, is muted or goes away passes
+  /// `audible: false`.
+  void setViewerAudible(Object owner, TabId? tab, {required bool audible}) {
+    if (audible && tab != null) {
+      if (identical(_viewerAudibleOwner, owner) && _viewerAudibleTab == tab) {
+        return;
+      }
+      _viewerAudibleOwner = owner;
+      _viewerAudibleTab = tab;
+    } else if (identical(_viewerAudibleOwner, owner)) {
+      _viewerAudibleOwner = null;
+      _viewerAudibleTab = null;
+    } else {
+      return;
+    }
+    _publishAudibleTab();
+  }
+
+  void _publishAudibleTab() => scheduleMicrotask(_updateAudibleTab);
+
+  void _updateAudibleTab() {
+    final session = _session;
+    final next =
+        _viewerAudibleTab ??
+        (session != null && playing.value ? session.originTabId : null);
+    if (audibleTabId.value != next) audibleTabId.value = next;
+  }
 
   /// Repeat mode of the music controls (see [PlaybackRepeat]). Kept between
   /// sessions, like the shuffle and repeat buttons of any music player.
@@ -274,6 +328,7 @@ class BackgroundPlaybackHost {
     required MountedContainer container,
     required List<String> paths,
     required int index,
+    TabId? originTabId,
   }) {
     final session = _session;
     if (session == null ||
@@ -288,6 +343,11 @@ class BackgroundPlaybackHost {
 
     final targetIndex = index.clamp(0, paths.length - 1).toInt();
     final targetPath = paths[targetIndex];
+    // The sound now belongs to the tab the track was chosen in.
+    if (originTabId != null && session.originTabId != originTabId) {
+      session.originTabId = originTabId;
+      _publishAudibleTab();
+    }
     // Selecting the current row should not restart playback, even if the
     // player is still preparing or currently paused.
     if (session.playlist.currentFile == targetPath) return true;
@@ -496,6 +556,7 @@ class BackgroundPlaybackHost {
       _activeSessionTransitionTimer = null;
       final active = retainedMiniPlayer ?? current;
       if (!identical(activeSession.value, active)) activeSession.value = active;
+      _updateAudibleTab();
       if (retainedMiniPlayer != null && retainMiniPlayerFor > Duration.zero) {
         _activeSessionTransitionTimer = Timer(retainMiniPlayerFor, () {
           _activeSessionTransitionTimer = null;

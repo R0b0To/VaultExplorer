@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart'
     show
@@ -28,6 +29,7 @@ import 'package:vaultexplorer/features/browser/controllers/file_browser_navigati
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/browser/models/file_category_presentation.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
+import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drag.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drop_target.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_tab_drag.dart';
@@ -1727,6 +1729,12 @@ class _TabItemState extends ConsumerState<_TabItem> {
                             ),
                           ),
                         ),
+                        // Like a browser's speaker icon: the tab the sound
+                        // comes from says so, wherever the user is looking.
+                        _TabAudioBadge(
+                          tabId: tab.tabId,
+                          color: active ? cs.primary : fg,
+                        ),
                         // Pinned to the tab's right edge.
                         if (onClose != null)
                           SizedBox(
@@ -1800,6 +1808,108 @@ class _TabItemState extends ConsumerState<_TabItem> {
       ),
     );
   }
+}
+
+/// The "playing" indicator of a tab: three small bars that move while media
+/// started from this tab makes sound (see
+/// [BackgroundPlaybackHost.audibleTabId]), nothing otherwise. Only this badge
+/// rebuilds when the sound starts or stops, not the whole strip.
+class _TabAudioBadge extends StatelessWidget {
+  const _TabAudioBadge({required this.tabId, required this.color});
+
+  final TabId tabId;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<TabId?>(
+    valueListenable: BackgroundPlaybackHost.instance.audibleTabId,
+    builder: (context, audible, _) => audible == tabId
+        ? Padding(
+            padding: const EdgeInsets.only(left: 4, right: 2),
+            child: _EqualizerBars(color: color),
+          )
+        : const SizedBox.shrink(),
+  );
+}
+
+class _EqualizerBars extends StatefulWidget {
+  const _EqualizerBars({required this.color});
+
+  final Color color;
+
+  @override
+  State<_EqualizerBars> createState() => _EqualizerBarsState();
+}
+
+class _EqualizerBarsState extends State<_EqualizerBars>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // With animations turned off the bars stand still.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: RepaintBoundary(
+      child: SizedBox(
+        width: 12,
+        height: 12,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) => CustomPaint(
+            painter: _EqualizerPainter(_controller.value, widget.color),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _EqualizerPainter extends CustomPainter {
+  const _EqualizerPainter(this.t, this.color);
+
+  final double t;
+  final Color color;
+
+  static const double _barWidth = 2.5;
+  static const double _gap = 2.25;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var i = 0; i < 3; i++) {
+      final wave = 0.5 + 0.5 * math.sin(t * 2 * math.pi + i * 2.1);
+      final height = size.height * (0.3 + 0.7 * wave);
+      final left = i * (_barWidth + _gap);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(left, size.height - height, _barWidth, height),
+          const Radius.circular(1),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_EqualizerPainter old) => old.t != t || old.color != color;
 }
 
 /// Radius of the concave feet of the selected desktop tab.

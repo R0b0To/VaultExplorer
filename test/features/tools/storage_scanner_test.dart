@@ -144,6 +144,37 @@ void main() {
     expect(seen.last.dirs, 2);
   });
 
+  test('scan(rootPath) walks only that folder and keeps volume paths', () async {
+    final vol = _FakeVolume({
+      '': ['D|0|0|docs', 'D|0|0|media', 'F|10|0|readme'],
+      'docs': ['F|300|0|a.pdf'],
+      'media': ['F|5000|0|clip.mp4', 'D|0|0|photos'],
+      'media/photos': ['F|700|0|a.jpg'],
+    });
+    final tree = await StorageScanner(listDirectory: vol.list)
+        .scan(rootPath: 'media');
+
+    expect(vol.listed, ['media', 'media/photos']);
+    expect(tree.rootPath, 'media');
+    expect(tree.root.name, 'media');
+    expect(tree.totalBytes, 5700);
+    expect(tree.fileCount, 2);
+    expect(tree.find('media/photos/a.jpg')!.sizeBytes, 700);
+    expect(tree.find('docs'), isNull);
+  });
+
+  test('scan(rootPath) names a nested root after its last segment', () async {
+    final vol = _FakeVolume({
+      'media/photos': ['F|700|0|a.jpg'],
+    });
+    final tree = await StorageScanner(listDirectory: vol.list)
+        .scan(rootPath: 'media/photos');
+
+    expect(tree.root.name, 'photos');
+    expect(tree.root.path, 'media/photos');
+    expect(tree.find('media/photos/a.jpg')!.sizeBytes, 700);
+  });
+
   test('scanFolder rescans one subtree into a detached node', () async {
     final vol = _FakeVolume({
       'docs': ['F|50|0|n.txt', 'D|0|0|s'],

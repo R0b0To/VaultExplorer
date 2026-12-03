@@ -100,6 +100,29 @@ void main() {
       expect(t.find('media/nope'), isNull);
       expect(t.find('readme/child'), isNull);
     });
+
+    test('a tree rooted at a folder resolves volume-relative paths', () {
+      final media = _sample().find('media')!;
+      media.parent = null;
+      final t = StorageTree(root: media);
+
+      expect(t.rootPath, 'media');
+      expect(t.find('media'), same(media));
+      expect(t.find('media/photos/a.jpg')!.sizeBytes, 700);
+      expect(t.find('media/photos')!.sizeBytes, 900);
+    });
+
+    test('a tree rooted at a folder finds nothing outside it', () {
+      final media = _sample().find('media')!;
+      media.parent = null;
+      final t = StorageTree(root: media);
+
+      expect(t.find(''), isNull); // the volume root is not in this tree
+      expect(t.find('docs'), isNull);
+      expect(t.find('docs/report.pdf'), isNull);
+      expect(t.find('mediaX'), isNull); // a sibling sharing the prefix
+      expect(t.find('media/nope'), isNull);
+    });
   });
 
   group('largestFiles', () {

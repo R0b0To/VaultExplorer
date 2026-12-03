@@ -303,16 +303,24 @@ class StorageNodeTile extends StatelessWidget {
 
 /// `Vault › Photos › 2023`, scrolling sideways when long and always showing the
 /// deepest folder. Every segment but the last navigates to that folder.
+///
+/// When the scan started from a folder ([rootPath]), that folder is the first
+/// crumb (named [rootLabel]) and nothing above it is offered.
 class StorageBreadcrumb extends StatelessWidget {
   const StorageBreadcrumb({
     super.key,
     required this.rootLabel,
     required this.path,
     required this.onNavigate,
+    this.rootPath = '',
     this.trailing,
   });
 
   final String rootLabel;
+
+  /// Volume-relative path of the folder the scan started from ('' for the
+  /// whole volume).
+  final String rootPath;
   final String path;
   final void Function(String path) onNavigate;
   final Widget? trailing;
@@ -321,15 +329,21 @@ class StorageBreadcrumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.colors;
     final l10n = context.l10n;
-    final segments = path.isEmpty ? const <String>[] : path.split('/');
+    final atRoot = path == rootPath;
+    final relative = atRoot
+        ? ''
+        : rootPath.isEmpty
+        ? path
+        : path.substring(rootPath.length + 1);
+    final segments = relative.isEmpty ? const <String>[] : relative.split('/');
 
     final crumbs = <Widget>[
       _Crumb(
         label: rootLabel,
-        onTap: path.isEmpty ? null : () => onNavigate(''),
+        onTap: atRoot ? null : () => onNavigate(rootPath),
       ),
     ];
-    var acc = '';
+    var acc = rootPath;
     for (var i = 0; i < segments.length; i++) {
       acc = acc.isEmpty ? segments[i] : '$acc/${segments[i]}';
       final target = acc;
@@ -369,7 +383,7 @@ class StorageBreadcrumb extends StatelessWidget {
             icon: const Icon(Icons.arrow_upward_rounded),
             tooltip: l10n.storageAnalyzerUpOneLevel,
             visualDensity: VisualDensity.compact,
-            onPressed: path.isEmpty ? null : () => onNavigate(parentOf(path)),
+            onPressed: atRoot ? null : () => onNavigate(parentOf(path)),
           ),
           Expanded(
             child: SingleChildScrollView(

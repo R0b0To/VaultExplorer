@@ -73,6 +73,11 @@ class StorageDeleteResult {
 
 class StorageAnalyzerState {
   final MountedContainer? selected;
+
+  /// The folder the scan starts from, relative to the volume root; '' scans the
+  /// whole volume. Kept across rescans so "rescan" stays inside the folder the
+  /// analyzer was opened on.
+  final String rootPath;
   final bool loading;
   final int? totalBytes;
   final int? freeBytes;
@@ -86,7 +91,8 @@ class StorageAnalyzerState {
   final StorageTree? tree;
   final int treeVersion;
 
-  /// The folder being viewed ('' is the volume root).
+  /// The folder being viewed, relative to the volume root ('' is the volume
+  /// root). Never above [rootPath].
   final String currentPath;
 
   /// Paths the person has ticked. Paths, not nodes, so the selection survives
@@ -109,6 +115,7 @@ class StorageAnalyzerState {
 
   const StorageAnalyzerState({
     this.selected,
+    this.rootPath = '',
     this.loading = false,
     this.totalBytes,
     this.freeBytes,
@@ -165,6 +172,7 @@ class StorageAnalyzerState {
   }) {
     return StorageAnalyzerState(
       selected: selected,
+      rootPath: rootPath,
       loading: loading ?? this.loading,
       totalBytes: totalBytes ?? this.totalBytes,
       freeBytes: freeBytes ?? this.freeBytes,
@@ -233,25 +241,40 @@ class StorageAnalyzer extends _$StorageAnalyzer {
     }
   }
 
+  /// Analyzes [container]: the whole volume, or -- when [rootPath] names a
+  /// folder -- only that folder and what is inside it. A folder scan lists
+  /// nothing outside the folder, so opening the analyzer on a folder of a big
+  /// volume does not walk the rest of the volume.
   Future<void> selectTarget(
     MountedContainer container, {
-    String initialPath = '',
+    String rootPath = '',
   }) async {
-    state = StorageAnalyzerState(selected: container);
-    await load(restorePath: initialPath);
+    state = StorageAnalyzerState(
+      selected: container,
+      rootPath: rootPath,
+      currentPath: rootPath,
+    );
+    await load(restorePath: rootPath);
   }
 
-  /// Scans the selected volume from scratch. [restorePath] is where to return
-  /// to afterwards if it still exists (used by "rescan"). [refresh] bypasses
-  /// the engine's directory-listing cache (SAF volumes keep one), so a rescan
-  /// sees what is really on disk.
-  Future<void> load({String restorePath = '', bool refresh = false}) async {
+  /// Scans the selected volume (or its [StorageAnalyzerState.rootPath] folder)
+  /// from scratch. [restorePath] is where to return to afterwards if it still
+  /// exists (used by "rescan"). [refresh] bypasses the engine's
+  /// directory-listing cache (SAF volumes keep one), so a rescan sees what is
+  /// really on disk.
+  Future<void> load({String? restorePath, bool refresh = false}) async {
     final target = state.selected;
     if (target == null) return;
+    final root = state.rootPath;
     final fileIoApi = ref.read(vaultFileIoApiProvider);
     final gen = ++_generation;
 
-    state = StorageAnalyzerState(selected: target, loading: true);
+    state = StorageAnalyzerState(
+      selected: target,
+      rootPath: root,
+      currentPath: root,
+      loading: true,
+    );
 
     var total = target.totalSpace;
     var free = target.freeSpace;
@@ -279,7 +302,7 @@ class StorageAnalyzer extends _$StorageAnalyzer {
         _lastProgressAt = now;
         state = state.copyWith(progress: p);
       },
-    ).scan();
+    ).scan(rootPath: root);
 
     // A newer scan, a different target or a disposed screen supersedes this
     // walk; drop its results rather than let a stale one clobber a newer one.
@@ -288,7 +311,7 @@ class StorageAnalyzer extends _$StorageAnalyzer {
     state = state.copyWith(totalBytes: total, freeBytes: free);
     _publish(
       tree,
-      currentPath: _nearestExisting(tree, restorePath),
+      currentPath: _nearestExisting(tree, restorePath ?? root),
       clearProgress: true,
     );
   }
@@ -350,7 +373,8 @@ class StorageAnalyzer extends _$StorageAnalyzer {
     );
   }
 
-  /// The deepest existing folder along [path] (the root if none).
+  /// The deepest existing folder along [path] (the tree's root if none, which
+  /// is the folder the scan started from -- never anything above it).
   static String _nearestExisting(StorageTree tree, String path) {
     var p = path;
     while (p.isNotEmpty) {
@@ -359,7 +383,7 @@ class StorageAnalyzer extends _$StorageAnalyzer {
       final slash = p.lastIndexOf('/');
       p = slash < 0 ? '' : p.substring(0, slash);
     }
-    return '';
+    return tree.rootPath;
   }
 
   void _resetCaches() {
@@ -502,7 +526,7 @@ class StorageAnalyzer extends _$StorageAnalyzer {
   Future<void> refreshFolder(String path) async {
     final tree = state.tree;
     if (tree == null || state.busy || state.loading) return;
-    if (path.isEmpty) return rescan();
+    if (path == tree.rootPath) return rescan();
     final gen = _generation;
     state = state.copyWith(busy: true);
     try {

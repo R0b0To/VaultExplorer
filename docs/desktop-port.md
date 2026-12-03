@@ -21,10 +21,12 @@ runs `ve_smoke_test` and `ve_mount_test`, and builds the Linux app.
 calls close every descriptor they are given on every path, invalid-argument paths included (checked in the smoke test with
 `fcntl`); the worker isolate opens the container and the keyfiles itself, keyfiles first. Passwords cross as raw UTF-8 bytes and
 are wiped on every side. `DesktopVolumeTools` (`desktop_volume_tools.dart`) is what `VeraCryptToolsHandlers.kt` does around the
-native calls: argument validation, the outcome-to-error-code mapping with Android's messages (`PASSWORD_INCORRECT`,
-`NOT_EXPANDABLE`, `NOT_LARGER`, `KEYFILE_ERROR`, `NOT_LUKS`, `INVALID_HEADER`, `CONTAINER_IN_USE`, `NOT_BITLOCKER`,
-`DISK_UNSUPPORTED`, `PARTITION_UNSUPPORTED`, `UNSUPPORTED_FS`, `NO_SPACE`, `INVALID_VOLUME`, `IO_ERROR`) and the
-`fsStatus` / `fsName` result map. An unlocked container file is refused (`CONTAINER_IN_USE`) by file identity, not by path
+native calls: argument validation and the success map. Both answer with the engine's own numbers (`outcome`, `fsStatus`,
+`fsKind`); what an outcome means (`PASSWORD_INCORRECT`, `NOT_EXPANDABLE`, `NOT_LARGER`, `KEYFILE_ERROR`, `NOT_LUKS`,
+`INVALID_HEADER`, `CONTAINER_IN_USE`, `NOT_BITLOCKER`, `DISK_UNSUPPORTED`, `PARTITION_UNSUPPORTED`, `UNSUPPORTED_FS`,
+`NO_SPACE`, `INVALID_VOLUME`, `IO_ERROR`, and their messages) is decided once, for both platforms, in
+`lib/core/api/veracrypt_tool_outcomes.dart` and applied by `VeraCryptToolsApi` (tested in
+`test/core/api/veracrypt_tool_outcomes_test.dart`). Before this the table was written out in Kotlin and again in Dart. An unlocked container file is refused (`CONTAINER_IN_USE`) by file identity, not by path
 (`platform/file_identity.h`). Nothing here depends on mounting.
 Windows note: the CRT reports `st_ino` as 0, so the old `(st_dev, st_ino)` comparison would have called every file on one drive
 "the same file" and refused every expansion while any vault on that drive was unlocked; the Windows branch now asks the OS

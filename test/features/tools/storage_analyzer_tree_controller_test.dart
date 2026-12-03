@@ -126,6 +126,111 @@ void main() {
     });
   });
 
+  group('scan from a folder', () {
+    // Which folders the engine was asked to list, in order.
+    late List<String> listed;
+
+    setUp(() {
+      listed = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'getSpaceInfo') return [1000000, 500000];
+            if (call.method == 'listDirectory') {
+              final args = call.arguments as Map<Object?, Object?>;
+              final dir = args['dirPath'] as String;
+              listed.add(dir);
+              return volume[dir] ?? <String>[];
+            }
+            return null;
+          });
+    });
+
+    Future<void> scannedFromMedia() => controller().selectTarget(
+      _vault(volId: 1, name: 'Vault 1'),
+      rootPath: 'media',
+    );
+
+    test('lists only the folder and what is inside it', () async {
+      await scannedFromMedia();
+
+      expect(listed, ['media', 'media/photos']);
+      expect(state().rootPath, 'media');
+      expect(state().tree!.rootPath, 'media');
+      expect(state().tree!.totalBytes, 5900);
+      expect(state().scannedCount, 3);
+      expect(state().currentPath, 'media');
+      expect(state().loading, isFalse);
+    });
+
+    test('summaries cover the folder only', () async {
+      await scannedFromMedia();
+
+      final names = state().heaviest.map((e) => e.name).toList();
+      expect(names, ['clip.mp4', 'a.jpg', 'b.png']);
+      expect(state().tree!.find('docs'), isNull);
+    });
+
+    test('cannot navigate above the folder it started from', () async {
+      await scannedFromMedia();
+
+      controller().openFolder('media/photos');
+      expect(state().currentPath, 'media/photos');
+      controller().goUp();
+      expect(state().currentPath, 'media');
+      controller().goUp();
+      expect(state().currentPath, 'media');
+
+      controller().openFolder('docs'); // outside the scan: ignored
+      expect(state().currentPath, 'media');
+      controller().openFolder(''); // the volume root: ignored
+      expect(state().currentPath, 'media');
+    });
+
+    test('rescan stays inside the folder and keeps the position', () async {
+      await scannedFromMedia();
+      controller().openFolder('media/photos');
+      listed.clear();
+
+      await controller().rescan();
+
+      expect(listed, ['media', 'media/photos']);
+      expect(state().rootPath, 'media');
+      expect(state().currentPath, 'media/photos');
+    });
+
+    test('refreshing the starting folder rescans just that folder', () async {
+      await scannedFromMedia();
+      volume['media'] = ['F|5000|0|clip.mp4'];
+      listed.clear();
+
+      await controller().refreshFolder('media');
+
+      expect(listed, ['media']);
+      expect(state().tree!.totalBytes, 5000);
+    });
+
+    test('a folder that has since disappeared falls back to its root', () async {
+      await scannedFromMedia();
+      controller().openFolder('media/photos');
+      volume['media'] = ['F|5000|0|clip.mp4']; // photos/ is gone
+
+      await controller().rescan();
+
+      expect(state().currentPath, 'media');
+    });
+
+    test('choosing a storage afterwards scans the whole volume again', () async {
+      await scannedFromMedia();
+      listed.clear();
+
+      await controller().selectTarget(_vault(volId: 2, name: 'Vault 2'));
+
+      expect(state().rootPath, '');
+      expect(listed.first, '');
+      expect(state().tree!.totalBytes, 6267);
+    });
+  });
+
   group('navigation', () {
     test('openFolder and goUp move through the tree', () async {
       await scanned();

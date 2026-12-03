@@ -290,7 +290,12 @@ class StorageSelection {
   bool get hasFolder => folders > 0;
 }
 
-/// A scanned volume.
+/// A scanned volume, or one folder of it.
+///
+/// The root is the folder the scan started from: the volume root (path `''`)
+/// for a full scan, or a deeper folder when the analyzer was opened on one.
+/// Node paths are always relative to the *volume* root, whichever folder the
+/// tree starts at, so they can be handed straight to the file-I/O APIs.
 class StorageTree {
   StorageTree({
     required this.root,
@@ -317,11 +322,22 @@ class StorageTree {
   bool get isComplete =>
       !truncated && unreadableDirs == 0 && incompleteDirs == 0;
 
-  /// The node at [path] ('' is the root), or null if there is none.
+  /// The volume-relative path of the folder this tree starts at ('' for a scan
+  /// of the whole volume).
+  String get rootPath => root.path;
+
+  /// The node at the volume-relative [path], or null if there is none --
+  /// including any path outside the folder the tree starts at.
   StorageNode? find(String path) {
-    if (path.isEmpty) return root;
+    final base = root.path;
+    if (path == base) return root;
+    var relative = path;
+    if (base.isNotEmpty) {
+      if (!path.startsWith('$base/')) return null;
+      relative = path.substring(base.length + 1);
+    }
     var node = root;
-    for (final segment in path.split('/')) {
+    for (final segment in relative.split('/')) {
       StorageNode? next;
       for (final c in node.children) {
         if (c.name == segment) {

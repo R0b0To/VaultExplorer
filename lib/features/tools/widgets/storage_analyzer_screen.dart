@@ -142,13 +142,17 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
 
     final st = ref.read(storageAnalyzerProvider);
     final notifier = ref.read(storageAnalyzerProvider.notifier);
+    // The scan starts from the requested folder (the volume root when none was
+    // given), so a folder of a large volume is not walked as a whole. A scan
+    // that already starts there is reused instead of being repeated.
     if (st.selected?.volId == target.volId &&
         st.selected?.uri == target.uri &&
+        st.rootPath == targetPath &&
         st.tree != null &&
         !st.loading) {
       notifier.openFolder(targetPath);
     } else {
-      unawaited(notifier.selectTarget(target, initialPath: targetPath));
+      unawaited(notifier.selectTarget(target, rootPath: targetPath));
     }
     return true;
   }
@@ -900,7 +904,11 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
     final l10n = context.l10n;
     final selected = st.selected;
     final actions = _actions(notifier);
-    final rootLabel = selected?.displayName ?? '';
+    // A scan of one folder is labelled with that folder; a whole-volume scan
+    // with the volume's name.
+    final rootLabel = st.rootPath.isNotEmpty
+        ? st.rootPath.substring(st.rootPath.lastIndexOf('/') + 1)
+        : selected?.displayName ?? '';
 
     final slivers = <Widget>[];
 
@@ -1093,7 +1101,10 @@ class _UsageSummary extends StatelessWidget {
     final free = state.freeBytes ?? -1;
     final scanned = state.tree?.totalBytes ?? 0;
     final files = state.tree?.fileCount ?? 0;
-    final hasCapacity = total > 0 && free >= 0;
+    // The volume's used/free figures describe the whole volume, not the folder
+    // a scan started from, so a folder scan reports what it measured instead.
+    final folderScan = state.rootPath.isNotEmpty;
+    final hasCapacity = !folderScan && total > 0 && free >= 0;
     final used = hasCapacity ? (total - free).clamp(0, total) : 0;
     final double fraction = hasCapacity
         ? (used / total).clamp(0.0, 1.0).toDouble()
@@ -1129,7 +1140,12 @@ class _UsageSummary extends StatelessWidget {
                     ),
                   )
                 else
-                  Icon(Icons.folder_shared_rounded, color: cs.primary),
+                  Icon(
+                    folderScan
+                        ? Icons.folder_rounded
+                        : Icons.folder_shared_rounded,
+                    color: cs.primary,
+                  ),
               ],
             ),
           ),

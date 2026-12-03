@@ -700,6 +700,7 @@ failure).
   become `_`), using the shared `FilesystemRules` of the name validator, not a copy. A destination folder is always
   treated as case-insensitive (it can be a USB stick on Linux), so on Linux a case-only collision is renamed too.
   Names over the host limit are not shortened. The single-file "save as" export is unchanged (the dialog owns the name).
+  The same repair is applied by the Windows shell code (drag-out, clipboard paste) through the C++ twin `packages/ve_desktop_transfer/windows/ve_host_safe_name.h`; both are checked against `test/fixtures/host_safe_name_golden.tsv` (Dart: `desktop_import_policy_test.dart`; C++: `windows/test/ve_host_safe_name_test.cpp`, buildable with plain `g++`, see its header). Before this the C++ code had its own, different copy (it stripped trailing dots instead of replacing them, answered `item` for an empty name, let DEL through and did not know `COM0` / `LPT0`), so a name could come out differently when dragged out than when exported.
 - Share sheet; JPEG/WebP encoding for the image editor (PNG only for now).
 - Pre-flight free-space check on create (Android reports `INSUFFICIENT_SPACE`; desktop just fails).
 - Windows: the engine was validated under Wine on v1.39 (see "Windows" above; re-run it after the rebase); the

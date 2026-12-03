@@ -66,6 +66,10 @@ List<String> resolveCaseCollisions(List<String> names) {
 /// `FilesystemRules` / `isReservedDeviceName` (name_validation.dart checks the same table), not a copy. A name that
 /// needs no repair is returned unchanged. Names over the length limit are left alone (a vault name of at most 255
 /// UTF-8 bytes is never over 255 UTF-16 units).
+///
+/// The Windows shell code (drag-out, clipboard paste) needs the same repair without a round trip to Dart, so it has a
+/// C++ twin: `packages/ve_desktop_transfer/windows/ve_host_safe_name.h`. Both are checked against the known-answer
+/// table test/fixtures/host_safe_name_golden.tsv; change a rule here and in the header, and add a row.
 String hostSafeExportName(String name) {
   final rules = FilesystemRules.of(FilesystemType.ntfs);
   final out = StringBuffer();

@@ -47,6 +47,56 @@ void main() {
     });
   });
 
+  group('host-safe name golden table', () {
+    // Shared with the C++ twin (packages/ve_desktop_transfer/windows/test/ve_host_safe_name_test.cpp). Escapes in a
+    // field: \t, \\ and \uXXXX (one UTF-16 code unit); an empty field is an empty name.
+    String unescape(String field) {
+      final out = StringBuffer();
+      for (var i = 0; i < field.length; i++) {
+        final c = field[i];
+        if (c != r'\') {
+          out.write(c);
+          continue;
+        }
+        final e = field[++i];
+        if (e == 't') {
+          out.write('\t');
+        } else if (e == r'\') {
+          out.write(r'\');
+        } else if (e == 'u') {
+          out.writeCharCode(int.parse(field.substring(i + 1, i + 5), radix: 16));
+          i += 4;
+        } else {
+          throw FormatException('bad escape \\$e in "$field"');
+        }
+      }
+      return out.toString();
+    }
+
+    final file = File('test/fixtures/host_safe_name_golden.tsv');
+
+    test('the fixture is readable', () {
+      expect(file.existsSync(), isTrue, reason: 'expected ${file.path} (resolved from ${file.absolute.path})');
+    });
+
+    test('every row agrees with hostSafeExportName', () {
+      final failures = <String>[];
+      var rows = 0;
+      for (final line in file.readAsLinesSync()) {
+        if (line.isEmpty || line.startsWith('#')) continue;
+        final tab = line.indexOf('\t');
+        expect(tab, isNonNegative, reason: 'malformed row: $line');
+        final input = unescape(line.substring(0, tab));
+        final expected = unescape(line.substring(tab + 1));
+        rows++;
+        final got = hostSafeExportName(input);
+        if (got != expected) failures.add('"$input": expected "$expected", got "$got"');
+      }
+      expect(rows, greaterThan(0));
+      expect(failures, isEmpty);
+    });
+  });
+
   group('export names', () {
     test('resolveCaseCollisions: empty and distinct lists are returned as they are', () {
       expect(resolveCaseCollisions(<String>[]), isEmpty);

@@ -11,6 +11,7 @@ add_library(${PLUGIN_NAME} SHARED
   "ve_data_object.cpp"
   "ve_drop_target.cpp"
   "ve_clipboard_win.cpp"
+  "ve_host_safe_name.h"
 )
 
 apply_standard_settings(${PLUGIN_NAME})

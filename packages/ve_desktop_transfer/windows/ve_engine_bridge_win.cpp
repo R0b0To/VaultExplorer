@@ -1,5 +1,7 @@
 #include "ve_engine_bridge_win.h"
 
+#include "ve_host_safe_name.h"
+
 #include <aclapi.h>
 #include <sddl.h>
 
@@ -49,18 +51,6 @@ std::string JoinVaultPath(const std::string& parent, const std::string& child) {
   if (parent.empty()) return child;
   if (parent.back() == '/') return parent + child;
   return parent + "/" + child;
-}
-
-bool IsReservedDeviceName(const std::wstring& stem_upper) {
-  static const wchar_t* const kReserved[] = {
-      L"CON", L"PRN", L"AUX", L"NUL",
-      L"COM1", L"COM2", L"COM3", L"COM4", L"COM5", L"COM6", L"COM7", L"COM8", L"COM9",
-      L"LPT1", L"LPT2", L"LPT3", L"LPT4", L"LPT5", L"LPT6", L"LPT7", L"LPT8", L"LPT9",
-  };
-  for (const wchar_t* name : kReserved) {
-    if (stem_upper == name) return true;
-  }
-  return false;
 }
 
 void ApplyNoIndexAttributes(const std::wstring& path) {
@@ -173,28 +163,9 @@ std::string WideToUtf8(const std::wstring& wide) {
 }
 
 std::wstring SanitizeWindowsFileName(const std::string& name_utf8) {
-  std::wstring w = Utf8ToWide(name_utf8);
-  for (wchar_t& ch : w) {
-    if (ch < 32 || ch == L'<' || ch == L'>' || ch == L':' || ch == L'"' ||
-        ch == L'/' || ch == L'\\' || ch == L'|' || ch == L'?' || ch == L'*') {
-      ch = L'_';
-    }
-  }
-  while (!w.empty() && (w.back() == L' ' || w.back() == L'.')) {
-    w.pop_back();
-  }
-  if (w.empty() || w == L"." || w == L"..") {
-    w = L"item";
-  }
-  const size_t dot = w.find(L'.');
-  std::wstring stem = (dot == std::wstring::npos) ? w : w.substr(0, dot);
-  std::transform(stem.begin(), stem.end(), stem.begin(), [](wchar_t c) {
-    return static_cast<wchar_t>(towupper(c));
-  });
-  if (IsReservedDeviceName(stem)) {
-    w = L"_" + w;
-  }
-  return w;
+  // One implementation for the whole app: ve_host_safe_name.h, checked against the same known-answer table as the
+  // Dart `hostSafeExportName` that the export-to-folder path uses.
+  return HostSafeName(Utf8ToWide(name_utf8));
 }
 
 bool HardenStagingDirectoryWin(const std::wstring& dir_path) {

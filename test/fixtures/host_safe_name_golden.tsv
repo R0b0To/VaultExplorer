@@ -1,0 +1,48 @@
+# Known-answer table for the host-safe name of a vault entry written to a Windows folder (export to a folder, drag-out,
+# clipboard paste). Read by test/core/engine/desktop/desktop_import_policy_test.dart (Dart: hostSafeExportName in
+# lib/core/engine/desktop/desktop_import_policy.dart) and by
+# packages/ve_desktop_transfer/windows/test/ve_host_safe_name_test.cpp (C++: ve_host_safe_name.h, used by the Windows
+# shell code), so the two implementations cannot drift apart unnoticed. Add a row and both pick it up.
+#
+# Fields are TAB separated: <input name> <expected name>. Blank lines and lines starting with # are ignored. A field
+# is taken literally except for these escapes: \t (tab), \\ (backslash) and \uXXXX (one UTF-16 code unit, four hex
+# digits; a character outside the BMP is written as its two surrogates). An empty field is an empty name, so a
+# line may start with a tab. Do not trim lines: a name may begin or end with a space.
+a:b	a_b
+what?*"<>|	what______
+a\\b	a_b
+tab\there	tab_here
+CON	_CON
+nul.txt	_nul.txt
+LPT9	_LPT9
+notes.	notes_
+notes  	notes__
+CON.	_CON_
+	_
+Notes.txt	Notes.txt
+a b	a b
+report (1).pdf	report (1).pdf
+ünï.txt	ünï.txt
+.hidden	.hidden
+.gitignore	.gitignore
+CONSOLE	CONSOLE
+COM10	COM10
+com.txt	com.txt
+LPT	LPT
+日本語.md	日本語.md
+x\uD83D\uDE00y	x\uD83D\uDE00y
+COM0	_COM0
+lpt0.log	_lpt0.log
+con.tar.gz	_con.tar.gz
+CoN	_CoN
+x\u007Fy	x_y
+a\u0001b	a_b
+a/b	a_b
+.	_
+..	__
+a. .	a___
+x.y.	x.y_
+AUX 	AUX_
+\uD83D\uDE00.	\uD83D\uDE00_
+.\u007F.	.__
+C:\\dir\\f.txt	C__dir_f.txt

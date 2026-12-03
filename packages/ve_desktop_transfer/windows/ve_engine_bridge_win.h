@@ -123,7 +123,8 @@ class EngineBridgeWin {
 std::wstring Utf8ToWide(const std::string& utf8);
 std::string WideToUtf8(const std::wstring& wide);
 
-// Sanitizes a single path segment for Windows NTFS/FAT filesystems.
+// The name a vault entry gets as a single path segment on a Windows NTFS/FAT host (see ve_host_safe_name.h for the
+// rules; the Dart twin is hostSafeExportName, and both are checked against test/fixtures/host_safe_name_golden.tsv).
 std::wstring SanitizeWindowsFileName(const std::string& name_utf8);
 
 // Applies owner-only DACL and FILE_ATTRIBUTE_NOT_CONTENT_INDEXED | FILE_ATTRIBUTE_TEMPORARY.

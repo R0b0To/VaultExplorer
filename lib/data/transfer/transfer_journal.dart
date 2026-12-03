@@ -242,7 +242,9 @@ class TransferJournalStore {
           await delete(id);
           removed++;
         }
-      } catch (_) {}
+      } catch (_) {
+        // One missing or unreadable journal should not stop the remaining ids.
+      }
     }
     return removed;
   }
@@ -261,9 +263,14 @@ class TransferJournalStore {
           if ((await entity.lastModified()).isBefore(cutoff)) {
             await entity.delete();
           }
-        } catch (_) {}
+        } catch (_) {
+          // A failed cleanup leaves only an orphan temp; a later purge can
+          // retry. The committed journal remains usable.
+        }
       }
-    } catch (_) {}
+    } catch (_) {
+      // A failed scan leaves orphan temps for a later purge to clean up.
+    }
   }
 
   Future<Uint8List?> _frameOf(Object json) async {

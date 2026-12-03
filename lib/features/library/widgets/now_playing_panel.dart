@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,7 @@ import 'package:vaultexplorer/features/browser/viewer/background_playback/backgr
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/models/ab_loop_state.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
+import 'package:vaultexplorer/features/browser/viewer/widgets/audio_ambient_backdrop.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_player_widget.dart'
     show VideoPlaybackProgress;
 import 'package:vaultexplorer/features/library/controllers/music_hub.dart';
@@ -66,7 +69,18 @@ class NowPlayingHandle {
     required this.covers,
     required this.miniRect,
     required this.navigator,
+    this.ambient,
+    this.ambientGen = 0,
+    this.coverBytes,
   });
+
+  /// The ambient light's colours and the cover they came from. They live on
+  /// the handle, not on a page, so the light carries over when the overlay copy
+  /// hands off to a route, and they start out as the mini bar's, so the glow
+  /// does not blink out and fade back in as the bar grows into the player.
+  List<Color>? ambient;
+  int ambientGen;
+  Uint8List? coverBytes;
 
   /// Open all the way by itself (a tap, or a drag that was let go of upwards)
   /// instead of following a drag.
@@ -146,6 +160,8 @@ class NowPlayingPanel {
     required MusicCovers covers,
     required Rect miniRect,
     bool expand = false,
+    List<Color>? ambient,
+    Uint8List? coverBytes,
   }) {
     final existing = _current;
     if (existing != null) return existing;
@@ -157,6 +173,8 @@ class NowPlayingPanel {
       covers: covers,
       miniRect: miniRect,
       navigator: navigator,
+      ambient: ambient,
+      coverBytes: coverBytes,
     );
     if (expand) {
       _current = handle;
@@ -289,6 +307,10 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
   bool _dragActive = false;
   int _dragDirection = 0;
 
+  /// Guards the palette extraction against a newer cover. The colours
+  /// themselves are kept on the handle (see [NowPlayingHandle.ambient]).
+  int _paletteToken = 0;
+
   /// The queue: a sheet that rises from the bottom of the full player, dragged
   /// up from anywhere on it (see [_dragBy]) or from its own handle.
   final DraggableScrollableController _sheet = DraggableScrollableController();
@@ -347,6 +369,58 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
   }
 
   // ── Session ──────────────────────────────────────────────────────────────
+
+  /// The cover on screen changed (or finished loading): follow it with the
+  /// ambient light. [path] is the track it belongs to; a cover that is still
+  /// fading out after a track change reports late and is ignored.
+  void _onCoverBytes(String path, Uint8List? bytes) {
+    if (!mounted || _removed || path != _lastTrackPath) return;
+    final handle = widget.handle;
+    if (identical(bytes, handle.coverBytes)) return;
+    handle.coverBytes = bytes;
+    final token = ++_paletteToken;
+    if (bytes == null) {
+      if (handle.ambient != null) setState(() => handle.ambient = null);
+      return;
+    }
+    unawaited(
+      CoverPalette.extract(bytes).then(
+        (colors) {
+          if (!mounted || token != _paletteToken || colors.isEmpty) return;
+          // The same picture as the bar's, held as another copy: same light,
+          // so keep the one that is already glowing.
+          if (listEquals(colors, handle.ambient)) return;
+          setState(() {
+            handle.ambient = colors;
+            handle.ambientGen++;
+          });
+        },
+        // An undecodable picture: no glow, the panel looks as it did.
+        onError: (Object _) {},
+      ),
+    );
+  }
+
+  /// The light behind the whole player, tinted by the cover. Laid over
+  /// [surface] (the panel's own colour as it grows from the bar), so the text
+  /// drawn in the theme's colours stays readable in a light or a dark theme.
+  Widget _ambientBackdrop(Color surface) {
+    final colors = widget.handle.ambient;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 700),
+      child: colors == null
+          ? const SizedBox.shrink(key: ValueKey<int>(-1))
+          : ValueListenableBuilder<bool>(
+              key: ValueKey<int>(widget.handle.ambientGen),
+              valueListenable: _host.playing,
+              builder: (context, playing, _) => AudioAmbientBackdrop(
+                colors: colors,
+                isPlaying: playing,
+                surface: surface,
+              ),
+            ),
+    );
+  }
 
   void _syncSession() {
     final next = _host.activeSession.value;
@@ -949,6 +1023,9 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
       _lerp(kMiniPlayerRadius, 0, _seg(p, 0.0, 0.85)),
     );
 
+    final panelColor =
+        Color.lerp(cs.surfaceContainerHigh, cs.surface, e) ?? cs.surface;
+
     Widget fade(double opacity, Widget child) {
       if (opacity <= 0.001) return const SizedBox.shrink();
       return IgnorePointer(
@@ -998,14 +1075,20 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Background panel.
+          // Background panel, with the cover's ambient light on it.
           Positioned.fromRect(
             rect: panel,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Color.lerp(cs.surfaceContainerHigh, cs.surface, e),
+                color: panelColor,
                 borderRadius: panelRadius,
                 boxShadow: miniPlayerShadows(shadow),
+              ),
+              child: ClipRRect(
+                borderRadius: panelRadius,
+                child: IgnorePointer(
+                  child: ExcludeSemantics(child: _ambientBackdrop(panelColor)),
+                ),
               ),
             ),
           ),
@@ -1241,6 +1324,7 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
                         borderRadius: coverRadius / math.max(coverScale, 0.01),
                         fallbackContainer: session.container,
                         fallbackPath: info.path,
+                        onBytes: (bytes) => _onCoverBytes(info.path, bytes),
                       ),
                     ),
                   ),

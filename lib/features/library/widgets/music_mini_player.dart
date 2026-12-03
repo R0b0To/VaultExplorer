@@ -268,6 +268,8 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
       covers: widget.covers,
       miniRect: rect,
       expand: expand,
+      ambient: _ambient,
+      coverBytes: _coverBytes,
     );
   }
 

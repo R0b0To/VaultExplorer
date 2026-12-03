@@ -281,7 +281,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
     final canPlay = view != null && view.count > 0;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.xs, 0),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.sm, 0),
       child: SizedBox(
         height: 44,
         child: Row(

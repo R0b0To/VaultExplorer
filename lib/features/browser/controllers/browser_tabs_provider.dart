@@ -8,6 +8,7 @@ import 'package:vaultexplorer/features/browser/controllers/file_browser_selectio
 import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
+import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
 
 export 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
@@ -214,6 +215,9 @@ class BrowserTabsState {
 class BrowserTabs extends _$BrowserTabs {
   @override
   BrowserTabsState build(BrowserTabsConfig config) {
+    // The window this workspace is in may go away without closing its tabs one
+    // by one; the playback host must then not keep pointing at them.
+    ref.onDispose(() => BackgroundPlaybackHost.instance.workspaceGone(this));
     final tabs = <BrowserTabState>[];
     BrowserTabState? dashboard;
     if (config.includeDashboardTab) {
@@ -253,15 +257,21 @@ class BrowserTabs extends _$BrowserTabs {
         : null;
     if (firstTab != null) {
       tabs.add(firstTab);
+      BackgroundPlaybackHost.instance.noteWorkspace(this, [
+        for (final tab in tabs) tab.tabId,
+      ], firstTab.tabId);
       return BrowserTabsState(
         tabs: List.unmodifiable(tabs),
         activeTabId: firstTab.tabId,
         previousTabId: dashboard?.tabId,
       );
     }
+    BackgroundPlaybackHost.instance.noteWorkspace(this, [
+      for (final tab in tabs) tab.tabId,
+    ], dashboard!.tabId);
     return BrowserTabsState(
       tabs: List.unmodifiable(tabs),
-      activeTabId: dashboard!.tabId,
+      activeTabId: dashboard.tabId,
     );
   }
 
@@ -304,7 +314,28 @@ class BrowserTabs extends _$BrowserTabs {
   ///   in primary".
   /// * [BrowserTabsState.unfocusedPaneTabId] points at a tab of the pane that
   ///   does not have focus, or at nothing.
-  void _commit(BrowserTabsState next) => state = _normalized(next);
+  void _commit(BrowserTabsState next) {
+    final previous = state;
+    state = _normalized(next);
+    _tellPlaybackHost(previous, state);
+  }
+
+  /// Media that was started from a tab goes on playing when the tab is closed
+  /// (in the mini player). The playback host is told which tabs went and which
+  /// one the person is on now, so that tab can take over the "playing"
+  /// indicator.
+  void _tellPlaybackHost(BrowserTabsState previous, BrowserTabsState current) {
+    final host = BackgroundPlaybackHost.instance;
+    final open = <TabId>{for (final tab in current.tabs) tab.tabId};
+    host.noteWorkspace(this, open, current.activeTabId);
+    final closed = <TabId>[
+      for (final tab in previous.tabs)
+        if (!open.contains(tab.tabId)) tab.tabId,
+    ];
+    if (closed.isNotEmpty) {
+      host.tabsClosed(this, closed, takenOverBy: current.activeTabId);
+    }
+  }
 
   BrowserTabsState _normalized(BrowserTabsState s) {
     var tabs = s.tabs;

@@ -232,18 +232,21 @@ class BackgroundPlaybackHost {
   TabId? _viewerAudibleTab;
 
   /// An open player (a viewer or a preview pane) tells the host whether it is
-  /// making sound. [tab] is the tab it was opened from. One that stops, is muted
-  /// or goes away passes `audible: false`. Only one player holds the native
-  /// player at a time, so a single owner is enough; a report from anyone but the
+  /// making sound. [tab] is the tab it was opened from; a player that was not
+  /// opened from one (a tool screen, an archive preview) is put on the tab the
+  /// person is on when it starts, and stays there. One that stops, is muted or
+  /// goes away passes `audible: false`. Only one player holds the native player
+  /// at a time, so a single owner is enough; a report from anyone but the
   /// current owner can only take the slot when it is audible.
   void setViewerAudible(Object owner, TabId? tab, {required bool audible}) {
-    if (audible && tab != null) {
-      if (identical(_viewerAudibleOwner, owner) && _viewerAudibleTab == tab) {
-        return;
-      }
+    final isOwner = identical(_viewerAudibleOwner, owner);
+    if (audible) {
+      final next = tab ?? (isOwner ? _viewerAudibleTab : null) ?? _focusedTab;
+      if (next == null) return;
+      if (isOwner && _viewerAudibleTab == next) return;
       _viewerAudibleOwner = owner;
-      _viewerAudibleTab = tab;
-    } else if (identical(_viewerAudibleOwner, owner)) {
+      _viewerAudibleTab = next;
+    } else if (isOwner) {
       _viewerAudibleOwner = null;
       _viewerAudibleTab = null;
     } else {
@@ -252,13 +255,91 @@ class BackgroundPlaybackHost {
     _publishAudibleTab();
   }
 
+  // --- Which tab the sound belongs to ---
+
+  /// The tab each tab workspace (the main window's, and each file manager
+  /// window's own) has in front of the person. The order is the order they were
+  /// last in use: the most recently used workspace is last.
+  final Map<Object, TabId> _activeByWorkspace = <Object, TabId>{};
+
+  /// The tabs each workspace has open, as last reported.
+  final Map<Object, Set<TabId>> _tabsByWorkspace = <Object, Set<TabId>>{};
+
+  /// The tab the person is on: the one in front in the workspace used last.
+  /// Playback that did not come from a tab is put on this one.
+  TabId? get _focusedTab =>
+      _activeByWorkspace.isEmpty ? null : _activeByWorkspace.values.last;
+
+  /// Closed tab -> the tab that took over its sound (null when none did).
+  /// Sound keeps playing after the tab that started it is closed, for instance
+  /// in the mini player; the indicator moves to the tab the person lands on,
+  /// and on again if that one is closed later.
+  final Map<TabId, TabId?> _successors = <TabId, TabId?>{};
+
+  /// A tab workspace reports its tabs and the one in front, whenever either
+  /// changes. Reporting makes it the workspace used last.
+  void noteWorkspace(Object workspace, Iterable<TabId> tabs, TabId? active) {
+    _tabsByWorkspace[workspace] = Set<TabId>.of(tabs);
+    _activeByWorkspace.remove(workspace);
+    if (active != null) _activeByWorkspace[workspace] = active;
+  }
+
+  /// The workspace is gone altogether (its window was closed): so are its tabs.
+  void workspaceGone(Object workspace) {
+    final tabs = _tabsByWorkspace.remove(workspace) ?? const <TabId>{};
+    _activeByWorkspace.remove(workspace);
+    if (tabs.isNotEmpty) tabsClosed(workspace, tabs);
+  }
+
+  /// Tabs of [workspace] were closed. [takenOverBy] is the tab the person is on
+  /// in that workspace now; it inherits the sound of any closed tab that had
+  /// some. When the workspace has no tab left (its window is closing), the tab
+  /// in front in the workspace used last takes it, so the sound is not left
+  /// without a tab while another window is open.
+  void tabsClosed(
+    Object workspace,
+    Iterable<TabId> closed, {
+    TabId? takenOverBy,
+  }) {
+    final gone = closed.toSet();
+    TabId? heir = takenOverBy;
+    if (heir == null) {
+      for (final entry in _activeByWorkspace.entries.toList().reversed) {
+        if (identical(entry.key, workspace) || gone.contains(entry.value)) {
+          continue;
+        }
+        heir = entry.value;
+        break;
+      }
+    }
+    var touched = false;
+    for (final tab in gone) {
+      if (tab == heir) continue;
+      _successors[tab] = heir;
+      touched = true;
+    }
+    if (touched) _publishAudibleTab();
+  }
+
+  /// [tab], or the tab that has taken over its sound if it was closed.
+  TabId? _resolveTab(TabId? tab) {
+    var current = tab;
+    // Bounded: a chain is as long as the tabs closed one after the other.
+    for (var i = 0; i < 64 && current != null; i++) {
+      if (!_successors.containsKey(current)) return current;
+      current = _successors[current];
+    }
+    return current;
+  }
+
   void _publishAudibleTab() => scheduleMicrotask(_updateAudibleTab);
 
   void _updateAudibleTab() {
     final session = _session;
-    final next =
-        _viewerAudibleTab ??
-        (session != null && playing.value ? session.originTabId : null);
+    final next = _resolveTab(
+      _viewerAudibleTab ??
+          (session != null && playing.value ? session.originTabId : null),
+    );
     if (audibleTabId.value != next) audibleTabId.value = next;
   }
 
@@ -589,6 +670,10 @@ class BackgroundPlaybackHost {
       sessionLockControllerProvider,
     );
     if (lockController.isAppLocked) return false;
+
+    // Playback that did not come from a tab belongs to the one the person is
+    // on, so its sound can still be told apart there.
+    session.originTabId ??= _focusedTab;
 
     final previous = _session;
     if (previous != null && !identical(previous, session)) {

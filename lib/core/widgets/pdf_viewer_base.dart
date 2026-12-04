@@ -1,13 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/vault_pdf_api.dart' show PdfPageSize;
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_load_controller.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/features/browser/viewer/zoom_scroll_handoff.dart';
+import 'package:vaultexplorer/features/browser/viewer/zoom_snap_back.dart'
+    show kZoomInteractionEndFriction;
 
 /// Legacy PDF viewer: used only on devices without the sandboxed AndroidX viewer. Pages are rendered by
 /// `android.graphics.pdf.PdfRenderer` inside an isolated process (IsolatedPdfRendererService), never in the
@@ -58,6 +63,28 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
   late final TransformationController _zoomController;
   TapDownDetails? _doubleTapDetails;
 
+  // ---- Zoom versus scroll ---------------------------------------------------
+  //
+  // The pages are a ListView drawn through an InteractiveViewer, so the two
+  // fight over every touch in the gesture arena: the list's vertical drag
+  // wins any gesture that starts moving vertically, which is why a vertical or
+  // diagonal pinch never zoomed and why a zoomed page only panned along one
+  // axis at a time. Two rules settle it (the same one the media viewer and
+  // the comic reader use):
+  //  - the list stops taking drags the instant a second finger lands, and for
+  //    as long as the view is zoomed in;
+  //  - while zoomed in, the viewer pans freely in both axes, and whatever
+  //    vertical pan would leave the list's viewport is handed to the list's
+  //    scroll position (see [_onZoomTransformChanged]), so the document can
+  //    still be scrolled through, top to bottom, at any zoom.
+  final Set<int> _activePointers = <int>{};
+  final ValueNotifier<bool> _listScrollLocked = ValueNotifier<bool>(false);
+  Size _zoomViewport = Size.zero;
+  double _lastZoomScale = 1.0;
+  bool _isZoomedIn = false;
+  bool _settlingZoom = false;
+  int _interactionPointers = 0;
+
   final Map<int, PdfPageSize> _pageSizes = {};
   final _PdfImageCache _imageCache = _PdfImageCache();
 
@@ -75,6 +102,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
   void initState() {
     super.initState();
     _zoomController = TransformationController();
+    _zoomController.addListener(_onZoomTransformChanged);
     _scrollController.addListener(_onScroll);
     _resolveSourceAndOpen();
   }
@@ -229,25 +257,107 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
     });
   }
 
-void _handleDoubleTap() {
+  void _onPointerDown(PointerDownEvent event) {
+    _activePointers.add(event.pointer);
+    _updateListScrollLock();
+  }
+
+  void _onPointerEnd(PointerEvent event) {
+    _activePointers.remove(event.pointer);
+    _updateListScrollLock();
+  }
+
+  /// Desktop keeps the list scrollable at all times: there the mouse wheel
+  /// scrolls it, and with the list locked the viewer would take the wheel and
+  /// zoom instead.
+  void _updateListScrollLock() {
+    final locked =
+        !PlatformFeatures.isDesktop &&
+        (_activePointers.length >= 2 || _isZoomedIn);
+    if (_listScrollLocked.value == locked) return;
+    // Zoom changes can be reported from layout; notifying then would rebuild
+    // an ancestor mid-frame.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _updateListScrollLock();
+      });
+    } else {
+      _listScrollLocked.value = locked;
+    }
+  }
+
+  /// Runs on every change of the zoom transform: keeps the zoomed window
+  /// inside the list's viewport, and carries a pan that went past the
+  /// viewport's top or bottom over into the list's scroll position.
+  void _onZoomTransformChanged() {
+    if (_settlingZoom || !mounted) return;
+
+    final matrix = _zoomController.value;
+    final scaleUnchanged =
+        (zoomMatrixScale(matrix) - _lastZoomScale).abs() < 1e-4;
+    final result = settleZoomTransform(
+      matrix,
+      _zoomViewport,
+      // Only a plain pan or its glide: while a pinch is changing the zoom, the
+      // translation also compensates for the scale and is not the user
+      // dragging towards other pages.
+      chainPan: scaleUnchanged && _interactionPointers <= 1,
+    );
+
+    if (result.changed) {
+      _settlingZoom = true;
+      _zoomController.value = result.matrix;
+      _settlingZoom = false;
+    }
+    _lastZoomScale = zoomMatrixScale(result.matrix);
+
+    if (result.scrollDelta != 0.0 && _scrollController.hasClients) {
+      final position = _scrollController.position;
+      if (position.hasContentDimensions) {
+        final target = (position.pixels + result.scrollDelta)
+            .clamp(position.minScrollExtent, position.maxScrollExtent)
+            .toDouble();
+        if (target != position.pixels) _scrollController.jumpTo(target);
+      }
+    }
+
+    final zoomed = _lastZoomScale > kZoomedInThreshold;
+    if (zoomed != _isZoomedIn) {
+      _isZoomedIn = zoomed;
+      _updateListScrollLock();
+      // Pan is only enabled on the viewer while zoomed in.
+      setState(() {});
+    }
+  }
+
+  void _resetZoom() {
+    if (_zoomController.value.isIdentity()) return;
+    _zoomController.value = Matrix4.identity();
+  }
+
+  void _handleDoubleTap() {
     HapticFeedback.lightImpact();
-    final currentScale = _zoomController.value.getMaxScaleOnAxis();
-    if (currentScale > 1.05) {
-      _zoomController.value = Matrix4.identity();
+    if (zoomMatrixScale(_zoomController.value) > 1.05) {
+      _resetZoom();
       return;
     }
     const targetScale = 2.5;
+    final vw = _zoomViewport.width;
+    final vh = _zoomViewport.height;
     final position = _doubleTapDetails?.localPosition;
-    if (position != null) {
-      final x = -position.dx * (targetScale - 1);
-      final y = -position.dy * (targetScale - 1);
-      _zoomController.value = Matrix4.identity()
-        ..translateByDouble(x, y, 0.0, 1.0)
-        ..scaleByDouble(targetScale, targetScale, 1.0, 1.0);
-    } else {
-      _zoomController.value = Matrix4.identity()
-        ..scaleByDouble(targetScale, targetScale, 1.0, 1.0);
-    }
+    // Zoom in around the tapped point, kept inside the screen.
+    final dx = position == null || vw <= 0
+        ? 0.0
+        : (-position.dx * (targetScale - 1))
+              .clamp(vw - vw * targetScale, 0.0)
+              .toDouble();
+    final dy = position == null || vh <= 0
+        ? 0.0
+        : (-position.dy * (targetScale - 1))
+              .clamp(vh - vh * targetScale, 0.0)
+              .toDouble();
+    _zoomController.value = zoomMatrix(dx, dy, targetScale);
   }
 
   @override
@@ -255,7 +365,9 @@ void _handleDoubleTap() {
     _hideTimer?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _zoomController.removeListener(_onZoomTransformChanged);
     _zoomController.dispose();
+    _listScrollLocked.dispose();
     super.dispose();
   }
 
@@ -669,46 +781,81 @@ void _handleDoubleTap() {
         final topInset = MediaQuery.paddingOf(context).top + 60;
         final bottomInset = MediaQuery.paddingOf(context).bottom + 60;
 
-        return GestureDetector(
+        final viewport = Size(constraints.maxWidth, constraints.maxHeight);
+        if (viewport != _zoomViewport) {
+          final resized = _zoomViewport != Size.zero;
+          _zoomViewport = viewport;
+          if (resized && !_zoomController.value.isIdentity()) {
+            // A zoom is only valid for the screen it was made on.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _resetZoom();
+            });
+          }
+        }
+
+        return Listener(
           behavior: HitTestBehavior.translucent,
-          onTap: _toggleChrome,
-          onDoubleTapDown: (d) => _doubleTapDetails = d,
-          onDoubleTap: _handleDoubleTap,
-          child: InteractiveViewer(
-            transformationController: _zoomController,
-            minScale: 1.0,
-            maxScale: 4.0,
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: EdgeInsets.only(
-                top: topInset,
-                bottom: bottomInset,
-                left: _pageHorizontalMargin,
-                right: _pageHorizontalMargin,
-              ),
-              itemCount: loadState.pageCount,
-              itemBuilder: (context, index) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: _pageSpacing),
-                  child: RepaintBoundary(
-                    child: Center(
-                      child: _PdfPageView(
-                        key: ValueKey('pdf_page_${handle}_$index'),
-                        handle: handle,
-                        pageIndex: index,
-                        pageWidth: pageWidth,
-                        renderWidthPx: renderWidthPx,
-                        pageSizeCache: _pageSizes,
-                        imageCache: _imageCache,
-                        onSizeKnown: () {
-                          if (mounted) setState(() {});
-                        },
-                        onRendererCrashed: _onRendererCrashed,
-                      ),
-                    ),
+          onPointerDown: _onPointerDown,
+          onPointerUp: _onPointerEnd,
+          onPointerCancel: _onPointerEnd,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: _toggleChrome,
+            onDoubleTapDown: (d) => _doubleTapDetails = d,
+            onDoubleTap: _handleDoubleTap,
+            child: InteractiveViewer(
+              transformationController: _zoomController,
+              minScale: 1.0,
+              maxScale: 4.0,
+              interactionEndFrictionCoefficient: kZoomInteractionEndFriction,
+              // Kept inside the list's viewport by _onZoomTransformChanged, which
+              // also needs to see the pan that would leave it.
+              boundaryMargin: const EdgeInsets.all(double.infinity),
+              // One finger scrolls the list; once zoomed in it pans the zoomed
+              // window in both axes instead.
+              panEnabled: _isZoomedIn,
+              panAxis: PanAxis.free,
+              onInteractionStart: (details) =>
+                  _interactionPointers = details.pointerCount,
+              onInteractionUpdate: (details) =>
+                  _interactionPointers = details.pointerCount,
+              onInteractionEnd: (_) => _interactionPointers = 0,
+              child: ValueListenableBuilder<bool>(
+                valueListenable: _listScrollLocked,
+                builder: (context, locked, _) => ListView.builder(
+                  controller: _scrollController,
+                  physics: locked ? const NeverScrollableScrollPhysics() : null,
+                  padding: EdgeInsets.only(
+                    top: topInset,
+                    bottom: bottomInset,
+                    left: _pageHorizontalMargin,
+                    right: _pageHorizontalMargin,
                   ),
-                );
-              },
+                  itemCount: loadState.pageCount,
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: _pageSpacing),
+                      child: RepaintBoundary(
+                        child: Center(
+                          child: _PdfPageView(
+                            key: ValueKey('pdf_page_${handle}_$index'),
+                            handle: handle,
+                            pageIndex: index,
+                            pageWidth: pageWidth,
+                            renderWidthPx: renderWidthPx,
+                            pageSizeCache: _pageSizes,
+                            imageCache: _imageCache,
+                            onSizeKnown: () {
+                              if (mounted) setState(() {});
+                            },
+                            onRendererCrashed: _onRendererCrashed,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         );

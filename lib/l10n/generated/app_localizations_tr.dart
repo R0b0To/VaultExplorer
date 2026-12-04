@@ -13566,4 +13566,33 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'Cihaz klasörleri arasındaki yarım kalan kopyalar için şifreli kayıt tut';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'Düzey 2 uygulama depolamasındaki kasaları da imha eder';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'Kapalı: Kasa dosyaları cihazda kalır, ancak uygulama onları unutur. Açık: Sıfırlarla doldurulup silinirler. Düzey 3 bunları her zaman imha eder.';
+
+  @override
+  String get mountAppStorageVaultTitle => 'Uygulama depolamasından kasa ekle';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'Uygulama depolamasındaki bir kasayı parolasıyla bul';
+
+  @override
+  String get appStorageRecoverTitle => 'Uygulama depolamasındaki kasa';
+
+  @override
+  String get appStorageRecoverBody =>
+      'Uygulama depolamasında tutulan bir kasanın parolasını girin. Listenizde olmayan her kasa denenir ve açılan kasa geri eklenir. Hiçbir şey listelenmez.';
+
+  @override
+  String get appStorageRecoverAction => 'Kasayı bul ve ekle';
+
+  @override
+  String get appStorageRecoverNothingOpened =>
+      'Bu parolayla hiçbir şey açılmadı.';
 }

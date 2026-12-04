@@ -13697,4 +13697,34 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'Conserva un registro cifrato delle copie incomplete tra cartelle del dispositivo';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'Il livello 2 distrugge anche i vault nell\'archivio dell\'app';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'Disattivato: i file dei vault restano sul dispositivo, ma l\'app li dimentica. Attivato: vengono anche riempiti di zeri ed eliminati. Il livello 3 li distrugge sempre.';
+
+  @override
+  String get mountAppStorageVaultTitle =>
+      'Aggiungi un vault dall\'archivio dell\'app';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'Trova un vault nell\'archivio dell\'app tramite la sua password';
+
+  @override
+  String get appStorageRecoverTitle => 'Vault nell\'archivio dell\'app';
+
+  @override
+  String get appStorageRecoverBody =>
+      'Inserisci la password di un vault conservato nell\'archivio dell\'app. Viene provato ogni vault non presente nell\'elenco e quello che si apre viene aggiunto di nuovo. Non viene mostrato nulla.';
+
+  @override
+  String get appStorageRecoverAction => 'Trova e aggiungi vault';
+
+  @override
+  String get appStorageRecoverNothingOpened =>
+      'Nulla si è aperto con questa password.';
 }

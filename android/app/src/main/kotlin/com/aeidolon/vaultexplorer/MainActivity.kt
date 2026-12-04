@@ -353,6 +353,7 @@ private object ChannelMethods {
     // Panic, PanicKit & Emergency Tile integration
     const val GET_PANIC_SETTINGS = "getPanicSettings"
     const val SET_PANIC_TIER = "setPanicTier"
+    const val SET_PANIC_LEVEL2_SHREDS_APP_VAULTS = "setPanicLevel2ShredsAppVaults"
     const val SET_QUICK_TILE_ENABLED = "setQuickTileEnabled"
     const val GET_PANIC_KIT_STATUS = "getPanicKitStatus"
     const val SET_PANIC_KIT_ENABLED = "setPanicKitEnabled"
@@ -1747,6 +1748,8 @@ open class MainActivity : FlutterFragmentActivity() {
                 ChannelMethods.PREPARE_SHARE_IMPORT -> importExportHandlers.handlePrepareShareImport(call, result)
                 ChannelMethods.GET_PANIC_SETTINGS -> panicSettingsHandlers.handleGetPanicSettings(call, result)
                 ChannelMethods.SET_PANIC_TIER -> panicSettingsHandlers.handleSetPanicTier(call, result)
+                ChannelMethods.SET_PANIC_LEVEL2_SHREDS_APP_VAULTS ->
+                    panicSettingsHandlers.handleSetPanicLevel2ShredsAppVaults(call, result)
                 ChannelMethods.SET_QUICK_TILE_ENABLED -> panicSettingsHandlers.handleSetQuickTileEnabled(call, result)
                 ChannelMethods.GET_PANIC_KIT_STATUS -> panicSettingsHandlers.handleGetPanicKitStatus(call, result)
                 ChannelMethods.SET_PANIC_KIT_ENABLED -> panicSettingsHandlers.handleSetPanicKitEnabled(call, result)

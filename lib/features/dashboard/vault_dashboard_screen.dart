@@ -47,6 +47,7 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_screen.dart';
 import 'package:vaultexplorer/features/sync/ui/sync_status_banner.dart';
+import 'package:vaultexplorer/features/unlock/app_storage_recover_sheet.dart';
 import 'package:vaultexplorer/features/unlock/unlock_sheet.dart';
 import 'package:vaultexplorer/features/unlock/usb_unlock_sheet.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
@@ -730,6 +731,66 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     }
   }
 
+  /// Android: adds a vault back from app storage by its password alone, with
+  /// no picker and no list (see [AppStorageRecoverSheet]) -- the way back to
+  /// one that a Level 2 panic purge made the app forget.
+  Future<void> _showAppStorageRecoverSheet() async {
+    final dashboardController = _container.read(
+      vaultDashboardControllerProvider.notifier,
+    );
+    final state = _container.read(vaultDashboardControllerProvider);
+    if (state.actionInFlight) return;
+    dashboardController.setActionInFlight(true);
+
+    // Live setting, as in _showUnlockSheet: the snapshot in `state` is only
+    // refreshed by loadAll().
+    final autoOpen = _container
+        .read(appSettingsControllerProvider)
+        .settings
+        .autoOpenOnUnlock;
+
+    MountedContainer? newlyMountedContainer;
+    try {
+      if (!mounted) return;
+      final inWindow = await pushWindowedPage(
+        context,
+        key: 'appStorageRecover',
+        title: context.l10n.appStorageRecoverTitle,
+        size: const Size(460, 420),
+        builder: (_) => SkinAreaScope(
+          area: SkinArea.dashboard,
+          child: AppStorageRecoverSheet(
+            onMounted: (container, {record}) {
+              dashboardController.onContainerMounted(
+                container,
+                record: record,
+              );
+              newlyMountedContainer = container;
+              if (autoOpen && widget.onOpenBrowser != null) {
+                widget.onOpenBrowser!(container, origin: BrowserTabOrigin.home);
+              }
+            },
+            openBrowserRoute: autoOpen && widget.onOpenBrowser == null
+                ? (container) => _buildBrowserRoute(container)
+                : null,
+            documentProvider: state.appSettings.defaultDocumentProvider,
+            mountedUris: state.mounted.map((c) => c.uri).toList(),
+          ),
+        ),
+      );
+      await dashboardController.loadAll();
+      final opened = newlyMountedContainer;
+      if (opened != null) {
+        await dashboardController.refreshContainerSpace(opened.volId);
+        if (inWindow && mounted && autoOpen && widget.onOpenBrowser == null) {
+          await Navigator.push(context, _buildBrowserRoute(opened));
+        }
+      }
+    } finally {
+      dashboardController.setActionInFlight(false);
+    }
+  }
+
   /// Desktop: container files or a vault folder dragged in from the OS file
   /// manager and dropped on the dashboard. One that is already on the
   /// dashboard behaves like tapping its card (opened if it is unlocked, else
@@ -982,6 +1043,19 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
                 _showUnlockSheet();
               },
             ),
+            // App storage is Android-only. Shown whether or not it holds
+            // anything, so the entry itself says nothing about what is there.
+            if (PlatformFeatures.isAndroid)
+              SheetOptionTile(
+                icon: Icons.inventory_2_outlined,
+                iconColor: cs.tertiary,
+                title: context.l10n.mountAppStorageVaultTitle,
+                subtitle: context.l10n.mountAppStorageVaultSubtitle,
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _showAppStorageRecoverSheet();
+                },
+              ),
             if (canMountDrive)
               SheetOptionTile(
                 icon: PlatformFeatures.isDesktop

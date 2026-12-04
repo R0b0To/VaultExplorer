@@ -283,7 +283,7 @@ Immediately executes an emergency panic purge. If `tier` is omitted, it executes
   - `api_token` *(String, required)*: Your shared API token.
   - `tier` *(Int, optional)*: Explicit purge level override:
     - `1`: **Session Purge** (unmounts vaults, zeroes memory, purges cached passwords).
-    - `2`: **Credential Purge** (wipes vault bookmarks list, resets master lock/settings, purges Android Keystore).
+    - `2`: **Credential Purge** (wipes vault bookmarks list, resets master lock/settings, purges Android Keystore). Vault files are left on disk, including those in app storage, unless *Level 2 also shreds app-storage vaults* is on in Settings → Emergency Panic & Duress.
     - `3`: **Nuclear Wipe** (zero-fills and shreds all app storage on disk, then requests system uninstallation).
     *(If omitted or invalid, uses the globally configured tier).*
 

@@ -3758,5 +3758,13 @@
   "transferReasonAccessDenied": "Depolama erişimi gerekli",
   "transferStorageUnavailable": "{name} kullanılamıyor",
   "localTransferRecordsTitle": "Yerel kopyaları yeniden başlatmadan sonra sürdür",
-  "localTransferRecordsSubtitle": "Cihaz klasörleri arasındaki yarım kalan kopyalar için şifreli kayıt tut"
+  "localTransferRecordsSubtitle": "Cihaz klasörleri arasındaki yarım kalan kopyalar için şifreli kayıt tut",
+  "panicLevel2ShredAppVaultsTitle": "Düzey 2 uygulama depolamasındaki kasaları da imha eder",
+  "panicLevel2ShredAppVaultsSubtitle": "Kapalı: Kasa dosyaları cihazda kalır, ancak uygulama onları unutur. Açık: Sıfırlarla doldurulup silinirler. Düzey 3 bunları her zaman imha eder.",
+  "mountAppStorageVaultTitle": "Uygulama depolamasından kasa ekle",
+  "mountAppStorageVaultSubtitle": "Uygulama depolamasındaki bir kasayı parolasıyla bul",
+  "appStorageRecoverTitle": "Uygulama depolamasındaki kasa",
+  "appStorageRecoverBody": "Uygulama depolamasında tutulan bir kasanın parolasını girin. Listenizde olmayan her kasa denenir ve açılan kasa geri eklenir. Hiçbir şey listelenmez.",
+  "appStorageRecoverAction": "Kasayı bul ve ekle",
+  "appStorageRecoverNothingOpened": "Bu parolayla hiçbir şey açılmadı."
 }

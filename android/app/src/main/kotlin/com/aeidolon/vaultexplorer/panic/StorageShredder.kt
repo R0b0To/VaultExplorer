@@ -4,6 +4,7 @@ import android.content.Context
 import java.io.File
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.internalvault.AppVaultStore
 import org.json.JSONArray
 
 object StorageShredder {
@@ -146,6 +147,21 @@ object StorageShredder {
         } catch (e: Exception) {
             VeLog.w(TAG, e) { "wipeDirectoryRecursively: failed partway through ${dir.name}" }
         }
+        return wiped
+    }
+
+    /**
+     * Shreds every vault kept in app storage (`<filesDir>/vaults`): container files,
+     * folder-vault trees and any `.part-` staging leftovers. The `vaults` directory
+     * itself stays. Used by Tier 2 when "also shred app-storage vaults" is on; Tier 3
+     * reaches the same files through [wipeAllInternalStorage].
+     *
+     * Vaults must already be locked (every panic tier unmounts first), so nothing
+     * holds one of these files open.
+     */
+    fun wipeAppStorageVaults(context: Context): Int {
+        val wiped = wipeDirectoryRecursively(File(context.filesDir, AppVaultStore.DIR_NAME))
+        VeLog.i(TAG) { "wipeAppStorageVaults: wiped $wiped file(s)" }
         return wiped
     }
 

@@ -3764,5 +3764,13 @@
   "transferReasonAccessDenied": "مطلوب الوصول إلى التخزين",
   "transferStorageUnavailable": "{name} غير متاح",
   "localTransferRecordsTitle": "استئناف النسخ المحلي بعد إعادة التشغيل",
-  "localTransferRecordsSubtitle": "حفظ سجل مشفّر للنسخ غير المكتملة بين مجلدات الجهاز"
+  "localTransferRecordsSubtitle": "حفظ سجل مشفّر للنسخ غير المكتملة بين مجلدات الجهاز",
+  "panicLevel2ShredAppVaultsTitle": "المستوى 2 يمسح أيضًا الخزنات في مساحة تخزين التطبيق",
+  "panicLevel2ShredAppVaultsSubtitle": "متوقف: تبقى ملفات الخزنات على الجهاز وينساها التطبيق. مفعّل: تُملأ بالأصفار وتُحذف هي أيضًا. المستوى 3 يمسحها دائمًا.",
+  "mountAppStorageVaultTitle": "إضافة خزنة من مساحة تخزين التطبيق",
+  "mountAppStorageVaultSubtitle": "العثور على خزنة في مساحة تخزين التطبيق بواسطة كلمة مرورها",
+  "appStorageRecoverTitle": "خزنة في مساحة تخزين التطبيق",
+  "appStorageRecoverBody": "أدخل كلمة مرور خزنة محفوظة في مساحة تخزين التطبيق. تُجرَّب كل خزنة غير موجودة في قائمتك، وتُضاف مجددًا الخزنة التي تُفتح بها. لا يُعرض أي شيء.",
+  "appStorageRecoverAction": "البحث عن خزنة وإضافتها",
+  "appStorageRecoverNothingOpened": "لم يُفتح شيء بكلمة المرور هذه."
 }

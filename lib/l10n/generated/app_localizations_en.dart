@@ -13483,4 +13483,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'Keep an encrypted record of unfinished copies between device folders';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'Level 2 also shreds app-storage vaults';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'Off: the vault files stay on disk, forgotten by the app. On: they are zero-filled and deleted too. Level 3 always shreds them.';
+
+  @override
+  String get mountAppStorageVaultTitle => 'Add vault from app storage';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'Find a vault in app storage by its password';
+
+  @override
+  String get appStorageRecoverTitle => 'App storage vault';
+
+  @override
+  String get appStorageRecoverBody =>
+      'Enter the password of a vault kept in app storage. Each one not on your list is tried, and the one it opens is added back. Nothing is listed.';
+
+  @override
+  String get appStorageRecoverAction => 'Find and add vault';
+
+  @override
+  String get appStorageRecoverNothingOpened =>
+      'Nothing opened with that password.';
 }

@@ -23,8 +23,15 @@ class PanicSettingsHandlers(
             mapOf(
                 "configuredTier" to PanicSettings.getConfiguredTier(context).level,
                 "quickTileEnabled" to PanicSettings.isQuickTileEnabled(context),
+                "level2ShredsAppVaults" to PanicSettings.shredsAppVaultsOnCredentialPurge(context),
             )
         )
+    }
+
+    fun handleSetPanicLevel2ShredsAppVaults(call: MethodCall, result: MethodChannel.Result) {
+        val enabled = call.argument<Boolean>("enabled") ?: false
+        PanicSettings.setShredsAppVaultsOnCredentialPurge(context, enabled)
+        result.success(true)
     }
 
     fun handleSetPanicTier(call: MethodCall, result: MethodChannel.Result) {

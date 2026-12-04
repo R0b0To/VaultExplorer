@@ -312,6 +312,8 @@ abstract final class ChannelMethods {
   // independent copies of the same wire contract, not a shared constant.
   static const getPanicSettings = 'getPanicSettings';
   static const setPanicTier = 'setPanicTier';
+  static const setPanicLevel2ShredsAppVaults =
+      'setPanicLevel2ShredsAppVaults';
   static const setQuickTileEnabled = 'setQuickTileEnabled';
   static const getPanicKitStatus = 'getPanicKitStatus';
   static const setPanicKitEnabled = 'setPanicKitEnabled';

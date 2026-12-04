@@ -12919,4 +12919,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localTransferRecordsSubtitle => '기기 폴더 간 미완료 복사 기록을 암호화하여 보관';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle => '레벨 2에서 앱 저장소의 볼트도 완전 삭제';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      '꺼짐: 볼트 파일은 기기에 남지만 앱은 이를 잊어버립니다. 켜짐: 파일도 0으로 덮어쓴 뒤 삭제합니다. 레벨 3은 항상 완전 삭제합니다.';
+
+  @override
+  String get mountAppStorageVaultTitle => '앱 저장소에서 볼트 추가';
+
+  @override
+  String get mountAppStorageVaultSubtitle => '비밀번호로 앱 저장소의 볼트 찾기';
+
+  @override
+  String get appStorageRecoverTitle => '앱 저장소 볼트';
+
+  @override
+  String get appStorageRecoverBody =>
+      '앱 저장소에 보관된 볼트의 비밀번호를 입력하세요. 목록에 없는 볼트를 하나씩 시도하고, 열린 볼트를 다시 추가합니다. 목록은 표시되지 않습니다.';
+
+  @override
+  String get appStorageRecoverAction => '볼트 찾아서 추가';
+
+  @override
+  String get appStorageRecoverNothingOpened => '이 비밀번호로 열린 항목이 없습니다.';
 }

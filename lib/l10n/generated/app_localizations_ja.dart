@@ -12921,4 +12921,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get localTransferRecordsSubtitle => '端末内フォルダ間の未完了のコピーを暗号化して記録します';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle => 'レベル 2 でアプリ内ストレージの保管庫も完全消去する';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'オフ: 保管庫のファイルは端末に残りますが、アプリは認識しなくなります。オン: ファイルもゼロで上書きして削除します。レベル 3 では常に完全消去されます。';
+
+  @override
+  String get mountAppStorageVaultTitle => 'アプリ内ストレージから保管庫を追加';
+
+  @override
+  String get mountAppStorageVaultSubtitle => 'パスワードでアプリ内ストレージの保管庫を探す';
+
+  @override
+  String get appStorageRecoverTitle => 'アプリ内ストレージの保管庫';
+
+  @override
+  String get appStorageRecoverBody =>
+      'アプリ内ストレージにある保管庫のパスワードを入力してください。リストにない保管庫を順に試し、開いたものが再び追加されます。一覧は表示されません。';
+
+  @override
+  String get appStorageRecoverAction => '保管庫を探して追加';
+
+  @override
+  String get appStorageRecoverNothingOpened => 'このパスワードで開けるものはありませんでした。';
 }

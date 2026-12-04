@@ -13678,4 +13678,34 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'Guardar um registro criptografado das cópias inacabadas entre pastas do dispositivo';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'O nível 2 também destrói os cofres do armazenamento do app';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'Desativado: os arquivos dos cofres continuam no dispositivo, mas o app os esquece. Ativado: eles também são preenchidos com zeros e excluídos. O nível 3 sempre os destrói.';
+
+  @override
+  String get mountAppStorageVaultTitle =>
+      'Adicionar um cofre do armazenamento do app';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'Encontre um cofre no armazenamento do app pela senha dele';
+
+  @override
+  String get appStorageRecoverTitle => 'Cofre do armazenamento do app';
+
+  @override
+  String get appStorageRecoverBody =>
+      'Digite a senha de um cofre guardado no armazenamento do app. Cada cofre que não estiver na sua lista é testado, e o que abrir é adicionado de volta. Nada é listado.';
+
+  @override
+  String get appStorageRecoverAction => 'Procurar e adicionar cofre';
+
+  @override
+  String get appStorageRecoverNothingOpened =>
+      'Nada foi aberto com essa senha.';
 }

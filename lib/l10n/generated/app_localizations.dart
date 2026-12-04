@@ -22710,6 +22710,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep an encrypted record of unfinished copies between device folders'**
   String get localTransferRecordsSubtitle;
+
+  /// Switch title: Level 2 panic purge also destroys vaults kept in app storage
+  ///
+  /// In en, this message translates to:
+  /// **'Level 2 also shreds app-storage vaults'**
+  String get panicLevel2ShredAppVaultsTitle;
+
+  /// Subtitle explaining the Level 2 app-storage shred switch
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the vault files stay on disk, forgotten by the app. On: they are zero-filled and deleted too. Level 3 always shreds them.'**
+  String get panicLevel2ShredAppVaultsSubtitle;
+
+  /// Add-vault option title for re-adding a vault kept in app storage by its password
+  ///
+  /// In en, this message translates to:
+  /// **'Add vault from app storage'**
+  String get mountAppStorageVaultTitle;
+
+  /// Add-vault option subtitle for the app-storage password search
+  ///
+  /// In en, this message translates to:
+  /// **'Find a vault in app storage by its password'**
+  String get mountAppStorageVaultSubtitle;
+
+  /// Title of the screen that re-adds a vault from app storage by password
+  ///
+  /// In en, this message translates to:
+  /// **'App storage vault'**
+  String get appStorageRecoverTitle;
+
+  /// Explains the app-storage password search; it never lists vault names
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password of a vault kept in app storage. Each one not on your list is tried, and the one it opens is added back. Nothing is listed.'**
+  String get appStorageRecoverBody;
+
+  /// Button that searches app storage with the typed password
+  ///
+  /// In en, this message translates to:
+  /// **'Find and add vault'**
+  String get appStorageRecoverAction;
+
+  /// Shown when the typed password opened no vault in app storage; identical whether app storage is empty or not
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing opened with that password.'**
+  String get appStorageRecoverNothingOpened;
 }
 
 class _AppLocalizationsDelegate

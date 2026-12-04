@@ -41,6 +41,7 @@ const Set<String> desktopAndroidOnlyMethods = {
   'setPanicBootTriggerTier',
   'setPanicKitEnabled',
   'setPanicKitPairingEnforcement',
+  'setPanicLevel2ShredsAppVaults',
   'setPanicTier',
   'setQuickTileEnabled',
   'triggerPanic',

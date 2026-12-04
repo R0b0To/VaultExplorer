@@ -779,6 +779,45 @@ class UnlockController extends _$UnlockController {
     }
   }
 
+  /// Re-adds a vault from app storage with no picker and no list (see
+  /// AppStorageRecoverSheet): selects [uri], tries [password] on it and
+  /// reports whether it unlocked. A vault that opens is saved to the vault
+  /// list and [UnlockState.mountedSuccess] is set, exactly as after an unlock
+  /// from the normal sheet; one that does not leaves nothing behind.
+  ///
+  /// [folderFormat] is the folder-vault wire format when [uri] is a
+  /// directory, null for a container file. Password only: a vault that also
+  /// needs a PIM or keyfiles is not opened this way.
+  Future<bool> tryAppStorageVault({
+    required String uri,
+    required String name,
+    required String? folderFormat,
+    required String password,
+    required AppLocalizations l10n,
+  }) async {
+    if (params.mountedUris.contains(uri)) return false;
+    state = state._copy(
+      selectedUri: uri,
+      selectedName: name,
+      containerFormat: folderFormat ?? 'container',
+      clearCompositeCarrierUris: true,
+      clearError: true,
+      remember: true,
+      readOnly: false,
+      isPlainDiskImage: false,
+      keyfiles: const [],
+    );
+    if (folderFormat == null) {
+      await _probeContainerFormat(uri);
+      if (!ref.mounted) return false;
+      // A raw disk image has no password, so it would "open" with whatever was
+      // typed: never adopt one on a guess.
+      if (state.isPlainDiskImage) return false;
+    }
+    await unlock(passwordText: password, l10n: l10n);
+    return ref.mounted && state.mountedSuccess != null;
+  }
+
   /// Desktop: container files or a vault folder dragged onto the dashboard.
   /// Selects them exactly as [pickFile] would have, so everything after the
   /// selection (composite detection, format probe, "already mounted", "no

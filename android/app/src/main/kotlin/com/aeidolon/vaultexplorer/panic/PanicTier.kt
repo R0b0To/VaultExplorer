@@ -17,7 +17,9 @@ enum class PanicTier(val level: Int) {
     /** Identity reset: everything in [SESSION_PURGE], plus every Keystore
      *  alias and cached credential (remembered passwords, automation
      *  tokens, recent/bookmark/usage state). Container files on disk are
-     *  left untouched -- only the app's own memory of them is erased. */
+     *  left untouched -- only the app's own memory of them is erased.
+     *  Exception: [PanicSettings.shredsAppVaultsOnCredentialPurge], when on,
+     *  also shreds the vaults kept in app storage (`<filesDir>/vaults`). */
     CREDENTIAL_PURGE(2),
 
     /** Destruction: everything in [CREDENTIAL_PURGE], plus the app's own

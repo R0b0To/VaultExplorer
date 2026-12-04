@@ -3764,5 +3764,13 @@
   "transferReasonAccessDenied": "ストレージへのアクセスが必要です",
   "transferStorageUnavailable": "{name} は利用できません",
   "localTransferRecordsTitle": "再起動後にローカルコピーを再開",
-  "localTransferRecordsSubtitle": "端末内フォルダ間の未完了のコピーを暗号化して記録します"
+  "localTransferRecordsSubtitle": "端末内フォルダ間の未完了のコピーを暗号化して記録します",
+  "panicLevel2ShredAppVaultsTitle": "レベル 2 でアプリ内ストレージの保管庫も完全消去する",
+  "panicLevel2ShredAppVaultsSubtitle": "オフ: 保管庫のファイルは端末に残りますが、アプリは認識しなくなります。オン: ファイルもゼロで上書きして削除します。レベル 3 では常に完全消去されます。",
+  "mountAppStorageVaultTitle": "アプリ内ストレージから保管庫を追加",
+  "mountAppStorageVaultSubtitle": "パスワードでアプリ内ストレージの保管庫を探す",
+  "appStorageRecoverTitle": "アプリ内ストレージの保管庫",
+  "appStorageRecoverBody": "アプリ内ストレージにある保管庫のパスワードを入力してください。リストにない保管庫を順に試し、開いたものが再び追加されます。一覧は表示されません。",
+  "appStorageRecoverAction": "保管庫を探して追加",
+  "appStorageRecoverNothingOpened": "このパスワードで開けるものはありませんでした。"
 }

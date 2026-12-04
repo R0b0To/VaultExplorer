@@ -202,6 +202,14 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     available: () => PlatformFeatures.panicResponder,
   ),
   _e(
+    'emergency.level2_shred_app_vaults',
+    SettingsDestination.emergency,
+    (l) => l.panicLevel2ShredAppVaultsTitle,
+    details: [(l) => l.panicLevel2ShredAppVaultsSubtitle],
+    keywords: ['app storage', 'shred', 'level 2', 'credential purge'],
+    available: () => PlatformFeatures.panicResponder,
+  ),
+  _e(
     'emergency.trigger_now',
     SettingsDestination.emergency,
     (l) => l.triggerPanicNowTitle,

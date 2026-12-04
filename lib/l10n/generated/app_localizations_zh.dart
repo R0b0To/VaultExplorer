@@ -12705,4 +12705,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get localTransferRecordsSubtitle => '加密保存设备文件夹之间未完成的复制记录';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle => '级别 2 也彻底销毁应用存储中的保险库';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      '关闭：保险库文件仍保留在设备上，只是应用不再记得它们。开启：这些文件也会被填零并删除。级别 3 始终会销毁它们。';
+
+  @override
+  String get mountAppStorageVaultTitle => '从应用存储添加保险库';
+
+  @override
+  String get mountAppStorageVaultSubtitle => '通过密码在应用存储中查找保险库';
+
+  @override
+  String get appStorageRecoverTitle => '应用存储中的保险库';
+
+  @override
+  String get appStorageRecoverBody =>
+      '请输入保存在应用存储中的保险库的密码。系统会逐个尝试列表中没有的保险库，并重新添加能打开的那个。不会显示任何列表。';
+
+  @override
+  String get appStorageRecoverAction => '查找并添加保险库';
+
+  @override
+  String get appStorageRecoverNothingOpened => '没有任何内容能用此密码打开。';
 }

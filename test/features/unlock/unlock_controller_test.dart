@@ -366,6 +366,66 @@ void main() {
       expect((pickArgs as Map).containsKey('requestSplitFolderAccess'), isFalse);
     });
   });
+
+  group('tryAppStorageVault', () {
+    const vaultUri =
+        'file:///data/user/0/com.aeidolon.vaultexplorer/files/vaults/a.hc';
+
+    test('skips a vault that is already mounted without selecting it', () async {
+      const mountedParams = UnlockParams(mountedUris: [vaultUri]);
+      container.listen(unlockControllerProvider(mountedParams), (_, _) {});
+      final controller = container.read(
+        unlockControllerProvider(mountedParams).notifier,
+      );
+
+      final opened = await controller.tryAppStorageVault(
+        uri: vaultUri,
+        name: 'a.hc',
+        folderFormat: null,
+        password: 'pw',
+        l10n: AppLocalizationsEn(),
+      );
+
+      expect(opened, isFalse);
+      expect(
+        container.read(unlockControllerProvider(mountedParams)).selectedUri,
+        isNull,
+      );
+    });
+
+    test('never opens a raw disk image with whatever password was typed', () async {
+      final calls = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        switch (call.method) {
+          case 'hasAllFilesAccess':
+            return true;
+          case 'probeContainerFormat':
+            return 'plain';
+          default:
+            return null;
+        }
+      });
+      const searchParams = UnlockParams();
+      container.listen(unlockControllerProvider(searchParams), (_, _) {});
+      final controller = container.read(
+        unlockControllerProvider(searchParams).notifier,
+      );
+
+      final opened = await controller.tryAppStorageVault(
+        uri: vaultUri,
+        name: 'a.hc',
+        folderFormat: null,
+        password: 'anything',
+        l10n: AppLocalizationsEn(),
+      );
+
+      expect(opened, isFalse);
+      expect(calls, contains('probeContainerFormat'));
+      expect(calls, isNot(contains('unlockContainer')));
+    });
+  });
 }
 
 class _SingleRecordRepository extends ContainerRepository {

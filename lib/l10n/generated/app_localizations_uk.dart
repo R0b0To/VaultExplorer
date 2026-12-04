@@ -13778,4 +13778,34 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'Зберігати зашифрований запис незавершених копіювань між папками пристрою';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'Рівень 2 також знищує сховища в пам\'яті застосунку';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'Вимкнено: файли сховищ залишаються на пристрої, але застосунок про них забуває. Увімкнено: їх також перезаписують нулями та видаляють. Рівень 3 завжди їх знищує.';
+
+  @override
+  String get mountAppStorageVaultTitle =>
+      'Додати сховище з пам\'яті застосунку';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'Знайти сховище в пам\'яті застосунку за його паролем';
+
+  @override
+  String get appStorageRecoverTitle => 'Сховище в пам\'яті застосунку';
+
+  @override
+  String get appStorageRecoverBody =>
+      'Введіть пароль сховища, що зберігається в пам\'яті застосунку. Кожне сховище, якого немає у вашому списку, буде випробувано, а те, яке відкриється, повернеться до списку. Нічого не показується.';
+
+  @override
+  String get appStorageRecoverAction => 'Знайти й додати сховище';
+
+  @override
+  String get appStorageRecoverNothingOpened =>
+      'За цим паролем нічого не відкрилося.';
 }

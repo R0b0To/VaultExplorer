@@ -13786,4 +13786,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'Conserver un enregistrement chiffré des copies inachevées entre dossiers de l’appareil';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'Le niveau 2 détruit aussi les coffres du stockage de l\'application';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'Désactivé : les fichiers des coffres restent sur l\'appareil, mais l\'app les oublie. Activé : ils sont aussi remplis de zéros et supprimés. Le niveau 3 les détruit toujours.';
+
+  @override
+  String get mountAppStorageVaultTitle =>
+      'Ajouter un coffre du stockage de l\'application';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'Retrouver un coffre du stockage de l\'application grâce à son mot de passe';
+
+  @override
+  String get appStorageRecoverTitle => 'Coffre du stockage de l\'application';
+
+  @override
+  String get appStorageRecoverBody =>
+      'Saisissez le mot de passe d\'un coffre conservé dans le stockage de l\'application. Chaque coffre absent de votre liste est essayé, et celui qui s\'ouvre est rajouté. Rien n\'est affiché.';
+
+  @override
+  String get appStorageRecoverAction => 'Rechercher et ajouter le coffre';
+
+  @override
+  String get appStorageRecoverNothingOpened =>
+      'Rien ne s\'est ouvert avec ce mot de passe.';
 }

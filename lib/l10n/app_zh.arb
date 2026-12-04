@@ -3764,5 +3764,13 @@
   "transferReasonAccessDenied": "需要存储访问权限",
   "transferStorageUnavailable": "{name} 不可用",
   "localTransferRecordsTitle": "重启后继续本地复制",
-  "localTransferRecordsSubtitle": "加密保存设备文件夹之间未完成的复制记录"
+  "localTransferRecordsSubtitle": "加密保存设备文件夹之间未完成的复制记录",
+  "panicLevel2ShredAppVaultsTitle": "级别 2 也彻底销毁应用存储中的保险库",
+  "panicLevel2ShredAppVaultsSubtitle": "关闭：保险库文件仍保留在设备上，只是应用不再记得它们。开启：这些文件也会被填零并删除。级别 3 始终会销毁它们。",
+  "mountAppStorageVaultTitle": "从应用存储添加保险库",
+  "mountAppStorageVaultSubtitle": "通过密码在应用存储中查找保险库",
+  "appStorageRecoverTitle": "应用存储中的保险库",
+  "appStorageRecoverBody": "请输入保存在应用存储中的保险库的密码。系统会逐个尝试列表中没有的保险库，并重新添加能打开的那个。不会显示任何列表。",
+  "appStorageRecoverAction": "查找并添加保险库",
+  "appStorageRecoverNothingOpened": "没有任何内容能用此密码打开。"
 }

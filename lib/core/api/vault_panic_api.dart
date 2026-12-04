@@ -80,6 +80,37 @@ class VaultPanicApi {
     }
   }
 
+  /// Whether a Level 2 purge also shreds the vaults kept in app storage
+  /// (PanicSettings.shredsAppVaultsOnCredentialPurge on the native side).
+  /// Read from the same native call as [getPanicSettings] but kept out of
+  /// that record, so existing callers and fakes are untouched. Falls back to
+  /// false -- how Level 2 has always behaved, and the less destructive
+  /// answer -- on any failure.
+  Future<bool> getLevel2ShredsAppVaults() async {
+    try {
+      final result = await _channel.invokeMapMethod<String, dynamic>(
+        ChannelMethods.getPanicSettings,
+      );
+      return result?['level2ShredsAppVaults'] as bool? ?? false;
+    } catch (e) {
+      logSwallowed('getLevel2ShredsAppVaults', e);
+      return false;
+    }
+  }
+
+  Future<bool> setLevel2ShredsAppVaults(bool enabled) async {
+    try {
+      final success = await _channel.invokeMethod<bool>(
+        ChannelMethods.setPanicLevel2ShredsAppVaults,
+        {'enabled': enabled},
+      );
+      return success ?? false;
+    } catch (e) {
+      logSwallowed('setLevel2ShredsAppVaults', e);
+      return false;
+    }
+  }
+
   /// The settings screen should only report the tile as actually usable
   /// once this returns true *and* the user has manually added it from the
   /// system Quick Settings editor -- this call alone cannot place the

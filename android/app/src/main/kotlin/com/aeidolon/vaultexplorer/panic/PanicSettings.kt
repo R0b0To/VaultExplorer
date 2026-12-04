@@ -25,6 +25,7 @@ object PanicSettings {
     private const val PREFS_NAME = "vaultexplorer_panic_settings"
     private const val PREF_CONFIGURED_TIER = "configured_tier"
     private const val PREF_QUICK_TILE_ENABLED = "quick_tile_enabled"
+    private const val PREF_LEVEL2_SHREDS_APP_VAULTS = "level2_shreds_app_vaults"
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -51,5 +52,25 @@ object PanicSettings {
 
     fun setQuickTileEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(PREF_QUICK_TILE_ENABLED, enabled).apply()
+    }
+
+    /**
+     * Whether a [PanicTier.CREDENTIAL_PURGE] (and so every tier above it that
+     * re-runs it) also shreds the vaults kept in app storage (`<filesDir>/vaults`).
+     *
+     * Off by default, which is how Level 2 always behaved: the vault list and
+     * every key are erased but the vault files stay on disk, unreachable from
+     * the app. Level 3 shreds them regardless of this flag.
+     *
+     * Read natively on every Level 2 run, so it works for headless triggers
+     * (PanicKit, the Quick Settings tile, the boot trigger) where Dart is not
+     * running. Not secret, same reasoning as the rest of this store, and not
+     * listed in [PanicPurgeRegistry], so it survives the purge it configures.
+     */
+    fun shredsAppVaultsOnCredentialPurge(context: Context): Boolean =
+        prefs(context).getBoolean(PREF_LEVEL2_SHREDS_APP_VAULTS, false)
+
+    fun setShredsAppVaultsOnCredentialPurge(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(PREF_LEVEL2_SHREDS_APP_VAULTS, enabled).apply()
     }
 }

@@ -108,14 +108,25 @@ object PanicManager {
         runCatching { hooks?.onAfterCredentialPurge(context) }
             .onFailure { VeLog.w(TAG, it) { "onAfterCredentialPurge hook threw" } }
 
+        // Optional: also shred the vaults kept in app storage. Done last, after the
+        // keys and the vault list are already gone, because shredding a large vault
+        // takes time and nothing above should wait for it.
+        val appVaultFilesWiped = if (PanicSettings.shredsAppVaultsOnCredentialPurge(context)) {
+            StorageShredder.wipeAppStorageVaults(context)
+        } else {
+            0
+        }
+
         VeLog.i(TAG) {
             "credentialPurge(source=$source): purged $aliasesPurged Keystore alias(es), " +
-                "cleared $storesCleared credential store(s)/metadata file(s)"
+                "cleared $storesCleared credential store(s)/metadata file(s), " +
+                "wiped $appVaultFilesWiped app-storage vault file(s)"
         }
         return tier1.copy(
             tier = PanicTier.CREDENTIAL_PURGE,
             keystoreAliasesPurged = aliasesPurged,
             credentialStoresCleared = tier1.credentialStoresCleared + storesCleared,
+            filesWiped = appVaultFilesWiped,
         )
     }
 

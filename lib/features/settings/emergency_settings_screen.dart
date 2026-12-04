@@ -5,6 +5,7 @@ import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_panic_api.dart';
 import 'package:vaultexplorer/data/services/password_hasher.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/features/lock/duress_settings_service.dart';
@@ -27,6 +28,7 @@ class _EmergencySettingsScreenState
   PanicSettingsSnapshot? _panicSettings;
   PanicKitStatus? _panicKitStatus;
   PanicBootTriggerSnapshot? _bootTriggerSettings;
+  bool _level2ShredsAppVaults = false;
   DuressConfig? _duressConfig;
 
   @override
@@ -42,6 +44,7 @@ class _EmergencySettingsScreenState
     final panic = await panicApi.getPanicSettings();
     final kit = await panicApi.getPanicKitStatus();
     final bootTrigger = await panicApi.getPanicBootTriggerSettings();
+    final level2ShredsAppVaults = await panicApi.getLevel2ShredsAppVaults();
     final duress = await duressService.getConfig();
 
     if (mounted) {
@@ -49,6 +52,7 @@ class _EmergencySettingsScreenState
         _panicSettings = panic;
         _panicKitStatus = kit;
         _bootTriggerSettings = bootTrigger;
+        _level2ShredsAppVaults = level2ShredsAppVaults;
         _duressConfig = duress;
         _loading = false;
       });
@@ -380,6 +384,33 @@ class _EmergencySettingsScreenState
                               if (ok && mounted) await _load();
                             },
                           ),
+                          // App storage is Android-only (desktop vaults live at paths
+                          // the user picked), so there is nothing for this to shred there.
+                          if (PlatformFeatures.isAndroid)
+                            SwitchListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              title: Text(
+                                context.l10n.panicLevel2ShredAppVaultsTitle,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(
+                                context.l10n.panicLevel2ShredAppVaultsSubtitle,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                              value: _level2ShredsAppVaults,
+                              onChanged: (val) async {
+                                final ok = await ref
+                                    .read(vaultPanicApiProvider)
+                                    .setLevel2ShredsAppVaults(val);
+                                if (ok && mounted) await _load();
+                              },
+                            ),
                           SwitchListTile(
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,

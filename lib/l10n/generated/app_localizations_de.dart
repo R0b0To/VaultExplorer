@@ -13683,4 +13683,34 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'Unfertige Kopien zwischen Gerätordnern verschlüsselt merken';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'Stufe 2 schreddert auch Tresore im App-Speicher';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'Aus: Die Tresordateien bleiben auf dem Gerät, die App vergisst sie nur. An: Sie werden ebenfalls mit Nullen überschrieben und gelöscht. Stufe 3 schreddert sie immer.';
+
+  @override
+  String get mountAppStorageVaultTitle =>
+      'Tresor aus dem App-Speicher hinzufügen';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'Einen Tresor im App-Speicher über sein Passwort finden';
+
+  @override
+  String get appStorageRecoverTitle => 'Tresor im App-Speicher';
+
+  @override
+  String get appStorageRecoverBody =>
+      'Passwort eines Tresors eingeben, der im App-Speicher liegt. Jeder Tresor, der nicht in der Liste steht, wird ausprobiert, und der, den es öffnet, wird wieder hinzugefügt. Es wird nichts aufgelistet.';
+
+  @override
+  String get appStorageRecoverAction => 'Tresor suchen und hinzufügen';
+
+  @override
+  String get appStorageRecoverNothingOpened =>
+      'Mit diesem Passwort ließ sich nichts öffnen.';
 }

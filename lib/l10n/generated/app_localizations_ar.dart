@@ -13728,4 +13728,32 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'حفظ سجل مشفّر للنسخ غير المكتملة بين مجلدات الجهاز';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'المستوى 2 يمسح أيضًا الخزنات في مساحة تخزين التطبيق';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'متوقف: تبقى ملفات الخزنات على الجهاز وينساها التطبيق. مفعّل: تُملأ بالأصفار وتُحذف هي أيضًا. المستوى 3 يمسحها دائمًا.';
+
+  @override
+  String get mountAppStorageVaultTitle => 'إضافة خزنة من مساحة تخزين التطبيق';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'العثور على خزنة في مساحة تخزين التطبيق بواسطة كلمة مرورها';
+
+  @override
+  String get appStorageRecoverTitle => 'خزنة في مساحة تخزين التطبيق';
+
+  @override
+  String get appStorageRecoverBody =>
+      'أدخل كلمة مرور خزنة محفوظة في مساحة تخزين التطبيق. تُجرَّب كل خزنة غير موجودة في قائمتك، وتُضاف مجددًا الخزنة التي تُفتح بها. لا يُعرض أي شيء.';
+
+  @override
+  String get appStorageRecoverAction => 'البحث عن خزنة وإضافتها';
+
+  @override
+  String get appStorageRecoverNothingOpened => 'لم يُفتح شيء بكلمة المرور هذه.';
 }

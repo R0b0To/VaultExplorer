@@ -13710,4 +13710,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get localTransferRecordsSubtitle =>
       'Guardar un registro cifrado de las copias sin terminar entre carpetas del dispositivo';
+
+  @override
+  String get panicLevel2ShredAppVaultsTitle =>
+      'El nivel 2 también destruye las bóvedas del almacenamiento de la app';
+
+  @override
+  String get panicLevel2ShredAppVaultsSubtitle =>
+      'Desactivado: los archivos de las bóvedas permanecen en el dispositivo, pero la app los olvida. Activado: también se rellenan con ceros y se eliminan. El nivel 3 siempre las destruye.';
+
+  @override
+  String get mountAppStorageVaultTitle =>
+      'Añadir una bóveda del almacenamiento de la app';
+
+  @override
+  String get mountAppStorageVaultSubtitle =>
+      'Encuentra una bóveda del almacenamiento de la app con su contraseña';
+
+  @override
+  String get appStorageRecoverTitle => 'Bóveda del almacenamiento de la app';
+
+  @override
+  String get appStorageRecoverBody =>
+      'Introduce la contraseña de una bóveda guardada en el almacenamiento de la app. Se prueba cada bóveda que no esté en tu lista y la que se abra se vuelve a añadir. No se muestra nada.';
+
+  @override
+  String get appStorageRecoverAction => 'Buscar y añadir bóveda';
+
+  @override
+  String get appStorageRecoverNothingOpened =>
+      'No se abrió nada con esa contraseña.';
 }

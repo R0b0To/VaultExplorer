@@ -1612,7 +1612,19 @@ than take this summary on faith:
   rather than being copied from its new state into a half-finished tree;
   retrying it takes the original as it is now (`TransferManifest.refreshSource`).
   A permission error from the local backend is `accessDenied` ("storage access
-  needed"). Imports, exports, archive operations and deletes do not have a
+  needed"). **Deletes in a vault** use the same record
+  (`TransferManifest.isDelete`; snapshot version 2, so an older build refuses
+  the record instead of reading it as a copy). `_runDelete` lists the items
+  first (`TransferPlanner` with `TransferKeepNames`), then
+  `TransferDeleteExecutor` removes every file and folder children-first and
+  records each removal; a missing entry counts as done and a folder is removed
+  only when it is empty, so something added since the plan is never deleted.
+  The batch is interruptible: a lock stops the delete at a safe boundary
+  (`_quiesceForLock`) instead of being refused, and the record stays
+  resumable. `_resumeDelete` re-walks unreadable folders, resets what failed,
+  and checks each file's size against the plan (`verifySizes`) so a file made
+  again under the same name is left alone (`sourceChanged`). Deletes on plain
+  device storage, imports, exports and archive operations do not have a
   manifest and are not checkpointed.
 
 - **Capture-First + Encrypted Scratchpad (Quick Capture)**

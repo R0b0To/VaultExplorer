@@ -3775,5 +3775,7 @@
   "appStorageRecoverSearching": "앱 저장소 검색 중…",
   "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
-  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
+  "transferDiscardDeleteTitle": "이 삭제를 취소할까요?",
+  "transferDiscardDeleteBody": "이미 삭제된 항목은 그대로 삭제된 상태로 유지됩니다. 더 이상 삭제되지 않습니다."
 }

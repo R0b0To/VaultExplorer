@@ -13708,6 +13708,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تبقى الملفات التي نُسخت بالفعل في مكانها. بعض الملفات في الوجهة غير مكتملة ولن يتم تنظيفها بمجرد تجاهل هذا النقل. ولن يُنسخ أو يُزال أي شيء آخر.';
 
   @override
+  String get transferDiscardDeleteTitle => 'تجاهل عملية الحذف هذه؟';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'تبقى العناصر المحذوفة محذوفة. لن يُحذف شيء آخر.';
+
+  @override
   String get transferDiscardConfirm => 'تجاهل';
 
   @override

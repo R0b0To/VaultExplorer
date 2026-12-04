@@ -12903,6 +12903,12 @@ class AppLocalizationsJa extends AppLocalizations {
       'すでにコピーされたファイルはそのまま残ります。保存先の一部のファイルは不完全であり、これを破棄すると自動的には整理されません。これ以上コピーや削除は行われません。';
 
   @override
+  String get transferDiscardDeleteTitle => 'この削除を破棄しますか？';
+
+  @override
+  String get transferDiscardDeleteBody => '削除済みの項目は削除されたままです。これ以上は削除されません。';
+
+  @override
   String get transferDiscardConfirm => '破棄';
 
   @override

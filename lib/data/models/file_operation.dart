@@ -32,6 +32,7 @@ import 'package:vaultexplorer/data/services/transfer_journal_app.dart';
 import 'package:vaultexplorer/data/transfer/local_transfer_backend.dart';
 import 'package:vaultexplorer/data/transfer/transfer_backend.dart';
 import 'package:vaultexplorer/data/transfer/transfer_executor.dart';
+import 'package:vaultexplorer/data/transfer/transfer_delete_executor.dart';
 import 'package:vaultexplorer/data/transfer/transfer_journal.dart';
 import 'package:vaultexplorer/data/transfer/transfer_lock_barrier.dart';
 import 'package:vaultexplorer/data/transfer/transfer_manifest.dart';
@@ -627,7 +628,8 @@ class FileOperation extends ChangeNotifier {
 
   /// The complete, per-file record of this copy or move: every file and folder
   /// inside every selected item, with its own state, size and failure reason.
-  /// Null for imports, exports, deletes and archive operations.
+  /// Null for imports, exports, archive operations and deletes on plain device
+  /// storage. A delete in a vault has one (every file and folder to remove).
   TransferManifest? _manifest;
   TransferManifest? get manifest => _manifest;
 
@@ -670,7 +672,7 @@ class FileOperation extends ChangeNotifier {
   /// still in place. Completed files are never done again.
   bool get canResume {
     final m = _manifest;
-    if (m == null || !isTransfer) return false;
+    if (m == null || !(isTransfer || isDelete)) return false;
     switch (_status) {
       case FileOperationStatus.interrupted:
       case FileOperationStatus.diskFull:
@@ -735,6 +737,8 @@ class FileOperation extends ChangeNotifier {
                   previous.errorMessage != null
               ? previous.errorMessage
               : l10n.bookmarkTargetMissing)
+        : m.isDelete
+        ? l10n.fileOpDeleteFailed
         : (item.strategy == TransferStrategy.atomic ||
               item.sourceRemovalFailed)
         ? l10n.fileOpMoveFailed
@@ -763,7 +767,8 @@ class FileOperation extends ChangeNotifier {
     _completedAt = null;
     _currentActivity = '';
     final m = _manifest;
-    if (m != null) {
+    // A delete counts items, not bytes: its progress is the removed count.
+    if (m != null && !isDelete) {
       _totalBytes = m.totalBytes;
       _transferredBytes = m.completedBytes;
       _speedBaseBytes = _transferredBytes;

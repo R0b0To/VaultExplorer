@@ -45,6 +45,8 @@ String transferFailureText(AppLocalizations l10n, TransferFailureReason? why) {
       return l10n.transferReasonSourceChanged;
     case TransferFailureReason.accessDenied:
       return l10n.transferReasonAccessDenied;
+    case TransferFailureReason.deleteFailed:
+      return l10n.fileOpDeleteFailed;
     case TransferFailureReason.unexpected:
     case null:
       return l10n.transferReasonUnexpected;
@@ -86,7 +88,9 @@ class TransferRecoveryBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final m = op.manifest;
-    if (m == null || !op.isTransfer) return const SizedBox.shrink();
+    if (m == null || !(op.isTransfer || op.isDelete)) {
+      return const SizedBox.shrink();
+    }
     final stopped =
         op.status == FileOperationStatus.interrupted ||
         op.status == FileOperationStatus.diskFull;
@@ -478,8 +482,12 @@ Future<bool> confirmDiscardTransfer(
   final l10n = context.l10n;
   final confirmed = await showAppConfirmDialog(
     context,
-    title: l10n.transferDiscardTitle,
-    message: m.hasDirtyDestination
+    title: m.isDelete
+        ? l10n.transferDiscardDeleteTitle
+        : l10n.transferDiscardTitle,
+    message: m.isDelete
+        ? l10n.transferDiscardDeleteBody
+        : m.hasDirtyDestination
         ? l10n.transferDiscardIncompleteBody
         : l10n.transferDiscardBody,
     confirmLabel: l10n.transferDiscardConfirm,

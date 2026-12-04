@@ -3775,5 +3775,7 @@
   "appStorageRecoverSearching": "Recherche dans le stockage de l'application…",
   "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
-  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
+  "transferDiscardDeleteTitle": "Abandonner cette suppression ?",
+  "transferDiscardDeleteBody": "Les éléments déjà supprimés restent supprimés. Plus rien ne sera supprimé."
 }

@@ -13766,6 +13766,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les fichiers déjà copiés restent là où ils se trouvent. Certains fichiers dans la destination sont incomplets et ne seront pas nettoyés une fois le transfert abandonné. Rien de plus ne sera copié ni supprimé.';
 
   @override
+  String get transferDiscardDeleteTitle => 'Abandonner cette suppression ?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Les éléments déjà supprimés restent supprimés. Plus rien ne sera supprimé.';
+
+  @override
   String get transferDiscardConfirm => 'Abandonner';
 
   @override

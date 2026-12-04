@@ -64,6 +64,10 @@ enum TransferFailureReason {
   /// The app no longer has permission to read or write the folder (revoked
   /// since the transfer began); access has to be granted again.
   accessDenied,
+
+  /// A delete was refused, or a folder still had something in it that the
+  /// plan did not list (so it was left alone).
+  deleteFailed,
 }
 
 /// Why a transfer stopped before finishing. Persisted by index (append only).
@@ -378,6 +382,7 @@ class TransferManifest {
     required List<TransferItem> items,
     DateTime? createdAt,
     this.trackChanges = true,
+    this.isDelete = false,
   }) : createdAt = createdAt ?? DateTime.now(),
        _updatedAt = createdAt ?? DateTime.now(),
        _items = List<TransferItem>.unmodifiable(items) {
@@ -398,6 +403,7 @@ class TransferManifest {
     Random? random,
     DateTime? now,
     bool trackChanges = true,
+    bool isDelete = false,
   }) {
     return TransferManifest(
       id: newId(random),
@@ -408,6 +414,7 @@ class TransferManifest {
       items: items,
       createdAt: now,
       trackChanges: trackChanges,
+      isDelete: isDelete,
     );
   }
 
@@ -426,6 +433,11 @@ class TransferManifest {
 
   static const int formatVersion = 1;
 
+  /// Written for a delete record only, so an older version that does not know
+  /// deletes refuses to load it (and the record ages out) instead of reading
+  /// it as a copy. Copy and move records stay at [formatVersion].
+  static const int deleteFormatVersion = 2;
+
   final String id;
   final TransferEndpoint source;
   final TransferEndpoint destination;
@@ -433,6 +445,12 @@ class TransferManifest {
   /// Container-relative folder the items are placed in.
   final String destinationDir;
   final bool isMove;
+
+  /// A delete of the items in [source], not a copy: [destination] repeats the
+  /// source (there is none), [destinationDir] is only the folder it was
+  /// started from (for display) and every item's destination path is its own
+  /// path. Entries are removed children first.
+  final bool isDelete;
   final DateTime createdAt;
 
   /// False for a manifest that is never journaled: change records are not
@@ -816,7 +834,10 @@ class TransferManifest {
                 // Folders are re-run (creating one is idempotent), except where
                 // the work is over: a rename has no source left to redo, and a
                 // move whose original is already gone is finished.
+                // A delete never redoes a folder it already removed: one that
+                // is there again is something the person made since.
                 (!atomic &&
+                    !isDelete &&
                     !item._sourceRemoved &&
                     e.isDirectory &&
                     e._state == TransferEntryState.completed));
@@ -824,7 +845,9 @@ class TransferManifest {
           resetEntry(
             item,
             e,
-            destinationDirty: e.isFile && (wasRunning || e._destinationDirty),
+            // Nothing is written by a delete, so nothing is left half-done.
+            destinationDirty:
+                !isDelete && e.isFile && (wasRunning || e._destinationDirty),
           );
         }
         if (e._state != TransferEntryState.completed) todo++;
@@ -846,7 +869,7 @@ class TransferManifest {
     for (final item in _items) {
       for (final e in item._entries) {
         if (e._state == TransferEntryState.running) {
-          resetEntry(item, e, destinationDirty: e.isFile);
+          resetEntry(item, e, destinationDirty: !isDelete && e.isFile);
         }
       }
     }
@@ -862,7 +885,8 @@ class TransferManifest {
   // ── serialisation ────────────────────────────────────────────────────────
 
   Map<String, Object?> toSnapshotJson() => {
-    'v': formatVersion,
+    'v': isDelete ? deleteFormatVersion : formatVersion,
+    if (isDelete) 'kd': 1,
     'id': id,
     'cr': createdAt.millisecondsSinceEpoch,
     'up': _updatedAt.millisecondsSinceEpoch,
@@ -881,9 +905,13 @@ class TransferManifest {
     bool trackChanges = true,
   }) {
     final m = _asMap(json);
-    if (_asInt(m['v']) != formatVersion) {
+    final version = _asInt(m['v']);
+    if (version != formatVersion && version != deleteFormatVersion) {
       throw const FormatException('unsupported journal version');
     }
+    // An absent or unknown kind is a copy, so records written before deletes
+    // existed load as they always did.
+    final isDelete = version == deleteFormatVersion && m['kd'] == 1;
     final id = _asString(m['id']);
     if (!idPattern.hasMatch(id)) throw const FormatException('bad id');
     final items = [
@@ -901,6 +929,7 @@ class TransferManifest {
       items: items,
       createdAt: DateTime.fromMillisecondsSinceEpoch(_asInt(m['cr'])),
       trackChanges: trackChanges,
+      isDelete: isDelete,
     );
     manifest._updatedAt = DateTime.fromMillisecondsSinceEpoch(_asInt(m['up']));
     manifest._phase = _enumAt(TransferPhase.values, m['ph']);

@@ -3769,5 +3769,7 @@
   "appStorageRecoverSearching": "Uygulama depolaması aranıyor…",
   "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
-  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
+  "transferDiscardDeleteTitle": "Bu silme işlemi iptal edilsin mi?",
+  "transferDiscardDeleteBody": "Silinen öğeler silinmiş kalır. Başka bir şey silinmez."
 }

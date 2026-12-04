@@ -12687,6 +12687,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '已复制的文件将保留在原位。目标位置中的部分文件不完整，放弃此传输后也不会被清理。不会再复制或移除任何内容。';
 
   @override
+  String get transferDiscardDeleteTitle => '放弃此删除操作？';
+
+  @override
+  String get transferDiscardDeleteBody => '已删除的项目将保持删除状态，不会再删除其他内容。';
+
+  @override
   String get transferDiscardConfirm => '放弃';
 
   @override

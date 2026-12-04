@@ -22675,6 +22675,18 @@ abstract class AppLocalizations {
   /// **'Files already copied stay where they are. Some files at the destination are incomplete and are not cleaned up once you discard this. Nothing more will be copied or removed.'**
   String get transferDiscardIncompleteBody;
 
+  /// Title of the confirmation shown before an unfinished delete is discarded
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this delete?'**
+  String get transferDiscardDeleteTitle;
+
+  /// Body of the confirmation shown before an unfinished delete is discarded
+  ///
+  /// In en, this message translates to:
+  /// **'Items already deleted stay deleted. Nothing more will be deleted.'**
+  String get transferDiscardDeleteBody;
+
   /// Button that confirms removing an unfinished transfer from the list
   ///
   /// In en, this message translates to:

@@ -3775,5 +3775,7 @@
   "appStorageRecoverSearching": "正在搜索应用存储…",
   "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
-  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
+  "transferDiscardDeleteTitle": "放弃此删除操作？",
+  "transferDiscardDeleteBody": "已删除的项目将保持删除状态，不会再删除其他内容。"
 }

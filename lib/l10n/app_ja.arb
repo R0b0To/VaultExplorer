@@ -3775,5 +3775,7 @@
   "appStorageRecoverSearching": "アプリ内ストレージを検索中…",
   "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
-  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
+  "transferDiscardDeleteTitle": "この削除を破棄しますか？",
+  "transferDiscardDeleteBody": "削除済みの項目は削除されたままです。これ以上は削除されません。"
 }

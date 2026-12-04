@@ -13546,6 +13546,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Zaten kopyalanan dosyalar oldukları yerde kalır. Hedefteki bazı dosyalar eksiktir ve bundan vazgeçtiğinizde temizlenmez. Başka hiçbir şey kopyalanmaz veya kaldırılmaz.';
 
   @override
+  String get transferDiscardDeleteTitle => 'Bu silme işlemi iptal edilsin mi?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Silinen öğeler silinmiş kalır. Başka bir şey silinmez.';
+
+  @override
   String get transferDiscardConfirm => 'Vazgeç';
 
   @override

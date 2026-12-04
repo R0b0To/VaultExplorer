@@ -13705,12 +13705,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'Passwort eines Tresors eingeben, der im App-Speicher liegt. Jeder Tresor, der nicht in der Liste steht, wird ausprobiert, und der, den es öffnet, wird wieder hinzugefügt. Es wird nichts aufgelistet.';
+      'Passwort eingeben. Jeder Tresor im App-Speicher, den es öffnet, wird wieder zur Liste hinzugefügt. Öffnet sich keiner, passiert nichts und es wird nichts angezeigt.';
 
   @override
   String get appStorageRecoverAction => 'Tresor suchen und hinzufügen';
 
   @override
-  String get appStorageRecoverNothingOpened =>
-      'Mit diesem Passwort ließ sich nichts öffnen.';
+  String get appStorageRecoverSearching => 'App-Speicher wird durchsucht …';
 }

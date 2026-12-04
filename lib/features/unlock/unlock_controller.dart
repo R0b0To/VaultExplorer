@@ -780,7 +780,7 @@ class UnlockController extends _$UnlockController {
   }
 
   /// Re-adds a vault from app storage with no picker and no list (see
-  /// AppStorageRecoverSheet): selects [uri], tries [password] on it and
+  /// [recoverAppStorageVaults]): selects [uri], tries [password] on it and
   /// reports whether it unlocked. A vault that opens is saved to the vault
   /// list and [UnlockState.mountedSuccess] is set, exactly as after an unlock
   /// from the normal sheet; one that does not leaves nothing behind.
@@ -796,6 +796,9 @@ class UnlockController extends _$UnlockController {
     required AppLocalizations l10n,
   }) async {
     if (params.mountedUris.contains(uri)) return false;
+    // One controller serves a whole search, and [UnlockState.mountedSuccess]
+    // keeps the last success: only a change from here counts as this vault.
+    final before = state.mountedSuccess;
     state = state._copy(
       selectedUri: uri,
       selectedName: name,
@@ -815,7 +818,8 @@ class UnlockController extends _$UnlockController {
       if (state.isPlainDiskImage) return false;
     }
     await unlock(passwordText: password, l10n: l10n);
-    return ref.mounted && state.mountedSuccess != null;
+    final after = state.mountedSuccess;
+    return ref.mounted && after != null && after != before;
   }
 
   /// Desktop: container files or a vault folder dragged onto the dashboard.

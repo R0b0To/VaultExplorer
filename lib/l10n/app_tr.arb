@@ -3764,7 +3764,7 @@
   "mountAppStorageVaultTitle": "Uygulama depolamasından kasa ekle",
   "mountAppStorageVaultSubtitle": "Uygulama depolamasındaki bir kasayı parolasıyla bul",
   "appStorageRecoverTitle": "Uygulama depolamasındaki kasa",
-  "appStorageRecoverBody": "Uygulama depolamasında tutulan bir kasanın parolasını girin. Listenizde olmayan her kasa denenir ve açılan kasa geri eklenir. Hiçbir şey listelenmez.",
+  "appStorageRecoverBody": "Bir parola girin. Uygulama depolamasında bu parolayla açılan her kasa listenize geri eklenir. Hiçbiri açılmazsa hiçbir şey olmaz ve hiçbir şey gösterilmez.",
   "appStorageRecoverAction": "Kasayı bul ve ekle",
-  "appStorageRecoverNothingOpened": "Bu parolayla hiçbir şey açılmadı."
+  "appStorageRecoverSearching": "Uygulama depolaması aranıyor…"
 }

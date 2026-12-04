@@ -13732,12 +13732,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'Introduce la contraseña de una bóveda guardada en el almacenamiento de la app. Se prueba cada bóveda que no esté en tu lista y la que se abra se vuelve a añadir. No se muestra nada.';
+      'Introduce una contraseña. Todas las bóvedas del almacenamiento de la app que abra se vuelven a añadir a tu lista. Si no se abre ninguna, no pasa nada y no se muestra nada.';
 
   @override
   String get appStorageRecoverAction => 'Buscar y añadir bóveda';
 
   @override
-  String get appStorageRecoverNothingOpened =>
-      'No se abrió nada con esa contraseña.';
+  String get appStorageRecoverSearching =>
+      'Buscando en el almacenamiento de la app…';
 }

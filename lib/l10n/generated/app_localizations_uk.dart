@@ -13800,12 +13800,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'Введіть пароль сховища, що зберігається в пам\'яті застосунку. Кожне сховище, якого немає у вашому списку, буде випробувано, а те, яке відкриється, повернеться до списку. Нічого не показується.';
+      'Введіть пароль. Кожне сховище в пам\'яті застосунку, яке він відкриє, повернеться до вашого списку. Якщо жодне не відкриється, нічого не станеться й нічого не буде показано.';
 
   @override
   String get appStorageRecoverAction => 'Знайти й додати сховище';
 
   @override
-  String get appStorageRecoverNothingOpened =>
-      'За цим паролем нічого не відкрилося.';
+  String get appStorageRecoverSearching => 'Пошук у пам\'яті застосунку…';
 }

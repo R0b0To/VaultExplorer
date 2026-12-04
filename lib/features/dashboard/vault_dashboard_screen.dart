@@ -47,6 +47,7 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_screen.dart';
 import 'package:vaultexplorer/features/sync/ui/sync_status_banner.dart';
+import 'package:vaultexplorer/features/unlock/app_storage_recover_runner.dart';
 import 'package:vaultexplorer/features/unlock/app_storage_recover_sheet.dart';
 import 'package:vaultexplorer/features/unlock/unlock_sheet.dart';
 import 'package:vaultexplorer/features/unlock/usb_unlock_sheet.dart';
@@ -731,63 +732,79 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     }
   }
 
-  /// Android: adds a vault back from app storage by its password alone, with
-  /// no picker and no list (see [AppStorageRecoverSheet]) -- the way back to
-  /// one that a Level 2 panic purge made the app forget.
+  /// A search of app storage by password is already running.
+  bool _appStorageSearchRunning = false;
+
+  /// Android: adds vaults back from app storage by password alone, with no
+  /// picker and no list (see [AppStorageRecoverSheet]) -- the way back to the
+  /// ones a Level 2 panic purge made the app forget.
   Future<void> _showAppStorageRecoverSheet() async {
+    if (!mounted) return;
+    await pushWindowedPage(
+      context,
+      key: 'appStorageRecover',
+      title: context.l10n.appStorageRecoverTitle,
+      size: const Size(460, 380),
+      builder: (_) => SkinAreaScope(
+        area: SkinArea.dashboard,
+        child: AppStorageRecoverSheet(onSubmit: _startAppStorageSearch),
+      ),
+    );
+  }
+
+  /// Starts the search and shows the one notice it ever shows. The notice is
+  /// the same whatever app storage holds, and a second submit while a search
+  /// runs gets it too, so nothing on screen depends on what is there.
+  void _startAppStorageSearch(String password) {
+    if (mounted) {
+      showAppSnackBar(context, message: context.l10n.appStorageRecoverSearching);
+    }
+    if (_appStorageSearchRunning) return;
+    _appStorageSearchRunning = true;
+    unawaited(_runAppStorageSearch(password));
+  }
+
+  Future<void> _runAppStorageSearch(String password) async {
     final dashboardController = _container.read(
       vaultDashboardControllerProvider.notifier,
     );
     final state = _container.read(vaultDashboardControllerProvider);
-    if (state.actionInFlight) return;
-    dashboardController.setActionInFlight(true);
-
-    // Live setting, as in _showUnlockSheet: the snapshot in `state` is only
-    // refreshed by loadAll().
+    final l10n = context.l10n;
     final autoOpen = _container
         .read(appSettingsControllerProvider)
         .settings
         .autoOpenOnUnlock;
-
-    MountedContainer? newlyMountedContainer;
     try {
-      if (!mounted) return;
-      final inWindow = await pushWindowedPage(
-        context,
-        key: 'appStorageRecover',
-        title: context.l10n.appStorageRecoverTitle,
-        size: const Size(460, 420),
-        builder: (_) => SkinAreaScope(
-          area: SkinArea.dashboard,
-          child: AppStorageRecoverSheet(
-            onMounted: (container, {record}) {
-              dashboardController.onContainerMounted(
-                container,
-                record: record,
-              );
-              newlyMountedContainer = container;
-              if (autoOpen && widget.onOpenBrowser != null) {
-                widget.onOpenBrowser!(container, origin: BrowserTabOrigin.home);
-              }
-            },
-            openBrowserRoute: autoOpen && widget.onOpenBrowser == null
-                ? (container) => _buildBrowserRoute(container)
-                : null,
-            documentProvider: state.appSettings.defaultDocumentProvider,
-            mountedUris: state.mounted.map((c) => c.uri).toList(),
-          ),
-        ),
+      final recovered = await recoverAppStorageVaults(
+        _container,
+        password: password,
+        l10n: l10n,
+        documentProvider: state.appSettings.defaultDocumentProvider,
+        mountedUris: state.mounted.map((c) => c.uri).toList(),
+        isCancelled: () => !mounted,
       );
+      if (recovered.isEmpty) return;
+      for (final r in recovered) {
+        dashboardController.onContainerMounted(r.container, record: r.record);
+      }
       await dashboardController.loadAll();
-      final opened = newlyMountedContainer;
-      if (opened != null) {
-        await dashboardController.refreshContainerSpace(opened.volId);
-        if (inWindow && mounted && autoOpen && widget.onOpenBrowser == null) {
+      for (final r in recovered) {
+        await dashboardController.refreshContainerSpace(r.container.volId);
+      }
+      // One vault opens straight away, as after a normal unlock; several just
+      // appear on the list rather than picking one for the user.
+      if (recovered.length == 1 && mounted && autoOpen) {
+        final opened = recovered.first.container;
+        if (widget.onOpenBrowser != null) {
+          widget.onOpenBrowser!(opened, origin: BrowserTabOrigin.home);
+        } else {
           await Navigator.push(context, _buildBrowserRoute(opened));
         }
       }
+    } catch (e) {
+      VeLog.w(_kLogTag, 'Searching app storage failed', e);
     } finally {
-      dashboardController.setActionInFlight(false);
+      _appStorageSearchRunning = false;
     }
   }
 

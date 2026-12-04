@@ -3770,7 +3770,7 @@
   "mountAppStorageVaultTitle": "Tresor aus dem App-Speicher hinzufügen",
   "mountAppStorageVaultSubtitle": "Einen Tresor im App-Speicher über sein Passwort finden",
   "appStorageRecoverTitle": "Tresor im App-Speicher",
-  "appStorageRecoverBody": "Passwort eines Tresors eingeben, der im App-Speicher liegt. Jeder Tresor, der nicht in der Liste steht, wird ausprobiert, und der, den es öffnet, wird wieder hinzugefügt. Es wird nichts aufgelistet.",
+  "appStorageRecoverBody": "Passwort eingeben. Jeder Tresor im App-Speicher, den es öffnet, wird wieder zur Liste hinzugefügt. Öffnet sich keiner, passiert nichts und es wird nichts angezeigt.",
   "appStorageRecoverAction": "Tresor suchen und hinzufügen",
-  "appStorageRecoverNothingOpened": "Mit diesem Passwort ließ sich nichts öffnen."
+  "appStorageRecoverSearching": "App-Speicher wird durchsucht …"
 }

@@ -13808,12 +13808,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'Saisissez le mot de passe d\'un coffre conservé dans le stockage de l\'application. Chaque coffre absent de votre liste est essayé, et celui qui s\'ouvre est rajouté. Rien n\'est affiché.';
+      'Saisissez un mot de passe. Chaque coffre du stockage de l\'application qu\'il ouvre est rajouté à votre liste. Si aucun ne s\'ouvre, il ne se passe rien et rien n\'est affiché.';
 
   @override
   String get appStorageRecoverAction => 'Rechercher et ajouter le coffre';
 
   @override
-  String get appStorageRecoverNothingOpened =>
-      'Rien ne s\'est ouvert avec ce mot de passe.';
+  String get appStorageRecoverSearching =>
+      'Recherche dans le stockage de l\'application…';
 }

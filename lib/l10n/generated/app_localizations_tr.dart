@@ -13587,12 +13587,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'Uygulama depolamasında tutulan bir kasanın parolasını girin. Listenizde olmayan her kasa denenir ve açılan kasa geri eklenir. Hiçbir şey listelenmez.';
+      'Bir parola girin. Uygulama depolamasında bu parolayla açılan her kasa listenize geri eklenir. Hiçbiri açılmazsa hiçbir şey olmaz ve hiçbir şey gösterilmez.';
 
   @override
   String get appStorageRecoverAction => 'Kasayı bul ve ekle';
 
   @override
-  String get appStorageRecoverNothingOpened =>
-      'Bu parolayla hiçbir şey açılmadı.';
+  String get appStorageRecoverSearching => 'Uygulama depolaması aranıyor…';
 }

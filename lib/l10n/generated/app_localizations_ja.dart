@@ -12940,11 +12940,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'アプリ内ストレージにある保管庫のパスワードを入力してください。リストにない保管庫を順に試し、開いたものが再び追加されます。一覧は表示されません。';
+      'パスワードを入力してください。アプリ内ストレージ内でそのパスワードで開けた保管庫はすべてリストに再び追加されます。どれも開けなかった場合は何も起こらず、何も表示されません。';
 
   @override
   String get appStorageRecoverAction => '保管庫を探して追加';
 
   @override
-  String get appStorageRecoverNothingOpened => 'このパスワードで開けるものはありませんでした。';
+  String get appStorageRecoverSearching => 'アプリ内ストレージを検索中…';
 }

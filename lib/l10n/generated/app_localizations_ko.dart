@@ -12938,11 +12938,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      '앱 저장소에 보관된 볼트의 비밀번호를 입력하세요. 목록에 없는 볼트를 하나씩 시도하고, 열린 볼트를 다시 추가합니다. 목록은 표시되지 않습니다.';
+      '비밀번호를 입력하세요. 앱 저장소에서 이 비밀번호로 열리는 볼트는 모두 목록에 다시 추가됩니다. 열리는 볼트가 없으면 아무 일도 일어나지 않고 아무것도 표시되지 않습니다.';
 
   @override
   String get appStorageRecoverAction => '볼트 찾아서 추가';
 
   @override
-  String get appStorageRecoverNothingOpened => '이 비밀번호로 열린 항목이 없습니다.';
+  String get appStorageRecoverSearching => '앱 저장소 검색 중…';
 }

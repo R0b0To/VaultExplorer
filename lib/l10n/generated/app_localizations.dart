@@ -22741,10 +22741,10 @@ abstract class AppLocalizations {
   /// **'App storage vault'**
   String get appStorageRecoverTitle;
 
-  /// Explains the app-storage password search; it never lists vault names
+  /// Explains the app-storage password search: every vault the password opens is re-added, otherwise nothing happens or is shown
   ///
   /// In en, this message translates to:
-  /// **'Enter the password of a vault kept in app storage. Each one not on your list is tried, and the one it opens is added back. Nothing is listed.'**
+  /// **'Enter a password. Every vault in app storage that it opens is added back to your list. If none opens, nothing happens and nothing is shown.'**
   String get appStorageRecoverBody;
 
   /// Button that searches app storage with the typed password
@@ -22753,11 +22753,11 @@ abstract class AppLocalizations {
   /// **'Find and add vault'**
   String get appStorageRecoverAction;
 
-  /// Shown when the typed password opened no vault in app storage; identical whether app storage is empty or not
+  /// Snackbar shown after a password is submitted to the app-storage search; identical whatever app storage holds
   ///
   /// In en, this message translates to:
-  /// **'Nothing opened with that password.'**
-  String get appStorageRecoverNothingOpened;
+  /// **'Searching app storage…'**
+  String get appStorageRecoverSearching;
 }
 
 class _AppLocalizationsDelegate

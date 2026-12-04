@@ -3770,7 +3770,7 @@
   "mountAppStorageVaultTitle": "Aggiungi un vault dall'archivio dell'app",
   "mountAppStorageVaultSubtitle": "Trova un vault nell'archivio dell'app tramite la sua password",
   "appStorageRecoverTitle": "Vault nell'archivio dell'app",
-  "appStorageRecoverBody": "Inserisci la password di un vault conservato nell'archivio dell'app. Viene provato ogni vault non presente nell'elenco e quello che si apre viene aggiunto di nuovo. Non viene mostrato nulla.",
+  "appStorageRecoverBody": "Inserisci una password. Ogni vault nell'archivio dell'app che si apre con essa viene aggiunto di nuovo all'elenco. Se non se ne apre nessuno, non succede nulla e non viene mostrato nulla.",
   "appStorageRecoverAction": "Trova e aggiungi vault",
-  "appStorageRecoverNothingOpened": "Nulla si è aperto con questa password."
+  "appStorageRecoverSearching": "Ricerca nell'archivio dell'app…"
 }

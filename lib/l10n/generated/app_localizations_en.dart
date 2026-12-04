@@ -13504,12 +13504,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'Enter the password of a vault kept in app storage. Each one not on your list is tried, and the one it opens is added back. Nothing is listed.';
+      'Enter a password. Every vault in app storage that it opens is added back to your list. If none opens, nothing happens and nothing is shown.';
 
   @override
   String get appStorageRecoverAction => 'Find and add vault';
 
   @override
-  String get appStorageRecoverNothingOpened =>
-      'Nothing opened with that password.';
+  String get appStorageRecoverSearching => 'Searching app storage…';
 }

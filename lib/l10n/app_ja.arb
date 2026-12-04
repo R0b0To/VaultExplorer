@@ -3770,7 +3770,7 @@
   "mountAppStorageVaultTitle": "アプリ内ストレージから保管庫を追加",
   "mountAppStorageVaultSubtitle": "パスワードでアプリ内ストレージの保管庫を探す",
   "appStorageRecoverTitle": "アプリ内ストレージの保管庫",
-  "appStorageRecoverBody": "アプリ内ストレージにある保管庫のパスワードを入力してください。リストにない保管庫を順に試し、開いたものが再び追加されます。一覧は表示されません。",
+  "appStorageRecoverBody": "パスワードを入力してください。アプリ内ストレージ内でそのパスワードで開けた保管庫はすべてリストに再び追加されます。どれも開けなかった場合は何も起こらず、何も表示されません。",
   "appStorageRecoverAction": "保管庫を探して追加",
-  "appStorageRecoverNothingOpened": "このパスワードで開けるものはありませんでした。"
+  "appStorageRecoverSearching": "アプリ内ストレージを検索中…"
 }

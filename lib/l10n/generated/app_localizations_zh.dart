@@ -12724,11 +12724,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      '请输入保存在应用存储中的保险库的密码。系统会逐个尝试列表中没有的保险库，并重新添加能打开的那个。不会显示任何列表。';
+      '请输入密码。应用存储中凡是能用它打开的保险库，都会重新添加到您的列表。如果一个都打不开，则不会发生任何事，也不会显示任何内容。';
 
   @override
   String get appStorageRecoverAction => '查找并添加保险库';
 
   @override
-  String get appStorageRecoverNothingOpened => '没有任何内容能用此密码打开。';
+  String get appStorageRecoverSearching => '正在搜索应用存储…';
 }

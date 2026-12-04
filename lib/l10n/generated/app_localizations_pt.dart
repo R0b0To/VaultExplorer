@@ -13700,12 +13700,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'Digite a senha de um cofre guardado no armazenamento do app. Cada cofre que não estiver na sua lista é testado, e o que abrir é adicionado de volta. Nada é listado.';
+      'Digite uma senha. Todo cofre do armazenamento do app que ela abrir é adicionado de volta à sua lista. Se nenhum abrir, nada acontece e nada é exibido.';
 
   @override
   String get appStorageRecoverAction => 'Procurar e adicionar cofre';
 
   @override
-  String get appStorageRecoverNothingOpened =>
-      'Nada foi aberto com essa senha.';
+  String get appStorageRecoverSearching =>
+      'Pesquisando no armazenamento do app…';
 }

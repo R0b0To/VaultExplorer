@@ -13749,11 +13749,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appStorageRecoverBody =>
-      'أدخل كلمة مرور خزنة محفوظة في مساحة تخزين التطبيق. تُجرَّب كل خزنة غير موجودة في قائمتك، وتُضاف مجددًا الخزنة التي تُفتح بها. لا يُعرض أي شيء.';
+      'أدخل كلمة مرور. تُضاف مجددًا إلى قائمتك كل خزنة في مساحة تخزين التطبيق تُفتح بها. إذا لم تُفتح أي خزنة، فلا يحدث شيء ولا يُعرض شيء.';
 
   @override
   String get appStorageRecoverAction => 'البحث عن خزنة وإضافتها';
 
   @override
-  String get appStorageRecoverNothingOpened => 'لم يُفتح شيء بكلمة المرور هذه.';
+  String get appStorageRecoverSearching => 'جارٍ البحث في مساحة تخزين التطبيق…';
 }

@@ -3759,5 +3759,10 @@
   "transferDiscardTitle": "Abandonner ce transfert ?",
   "transferDiscardBody": "Les fichiers déjà copiés restent là où ils se trouvent. Rien de plus ne sera copié ni supprimé.",
   "transferDiscardIncompleteBody": "Les fichiers déjà copiés restent là où ils se trouvent. Certains fichiers dans la destination sont incomplets et ne seront pas nettoyés une fois le transfert abandonné. Rien de plus ne sera copié ni supprimé.",
-  "transferDiscardConfirm": "Abandonner"
+  "transferDiscardConfirm": "Abandonner",
+  "transferReasonSourceChanged": "Original modifié",
+  "transferReasonAccessDenied": "Accès au stockage requis",
+  "transferStorageUnavailable": "{name} est indisponible",
+  "localTransferRecordsTitle": "Reprendre les copies locales après redémarrage",
+  "localTransferRecordsSubtitle": "Conserver un enregistrement chiffré des copies inachevées entre dossiers de l’appareil"
 }

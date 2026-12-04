@@ -78,7 +78,7 @@ class GridCardShell extends StatelessWidget {
 
   /// Whether the 3-dots button is offered at all. Mirrors the list layout's
   /// `showItemActionsMenu` setting; the button also needs [onMoreTap] and is
-  /// hidden while selecting and on placeholders. It sits at the end of the
+  /// hidden while selecting (except on desktop) and on placeholders. It sits at the end of the
   /// file name row, so it is hidden whenever the name is ([showFileName]).
   final bool showMoreButton;
   final bool isPinned;
@@ -148,7 +148,12 @@ class GridCardShell extends StatelessWidget {
     // placeholders), so the name does not shift and a masonry card does not
     // change height.
     final hasMoreSlot = showFileName && showMoreButton && onMoreTap != null;
-    final moreVisible = hasMoreSlot && !isSelectionMode && !isPlaceholder;
+    // Desktop selects with a plain click and opening the menu selects the
+    // card too, so there the button stays while selecting.
+    final moreVisible =
+        hasMoreSlot &&
+        (!isSelectionMode || PlatformFeatures.isDesktop) &&
+        !isPlaceholder;
 
     Widget previewStack = Stack(
       fit: StackFit.expand,

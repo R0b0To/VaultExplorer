@@ -13759,4 +13759,23 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => 'Прибрати';
+
+  @override
+  String get transferReasonSourceChanged => 'Оригінал змінено';
+
+  @override
+  String get transferReasonAccessDenied => 'Потрібен доступ до сховища';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return 'Недоступно: $name';
+  }
+
+  @override
+  String get localTransferRecordsTitle =>
+      'Продовжувати локальне копіювання після перезапуску';
+
+  @override
+  String get localTransferRecordsSubtitle =>
+      'Зберігати зашифрований запис незавершених копіювань між папками пристрою';
 }

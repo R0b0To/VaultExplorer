@@ -41,6 +41,10 @@ String transferFailureText(AppLocalizations l10n, TransferFailureReason? why) {
       return l10n.transferReasonParentFolder;
     case TransferFailureReason.moveFailed:
       return l10n.transferReasonMoveFailed;
+    case TransferFailureReason.sourceChanged:
+      return l10n.transferReasonSourceChanged;
+    case TransferFailureReason.accessDenied:
+      return l10n.transferReasonAccessDenied;
     case TransferFailureReason.unexpected:
     case null:
       return l10n.transferReasonUnexpected;
@@ -117,6 +121,15 @@ class TransferRecoveryBar extends ConsumerWidget {
         : dest == null
         ? op.destDisplayName
         : null;
+    // A vault is waited for until it is unlocked; plain storage (an SD card,
+    // a USB drive) until it is connected again.
+    final waitingForVault = !canRun
+        ? false
+        : source == null
+        ? m.source.isVault
+        : dest == null
+        ? m.destination.isVault
+        : false;
     final label = op.status == FileOperationStatus.completedWithErrors
         ? l10n.transferRetryFailedButton
         : l10n.transferResumeButton;
@@ -155,7 +168,9 @@ class TransferRecoveryBar extends ConsumerWidget {
                           .resume(op, source: source, dest: dest),
                     )
                   : Text(
-                      l10n.transferUnlockToResume(waitingFor ?? ''),
+                      waitingForVault
+                          ? l10n.transferUnlockToResume(waitingFor ?? '')
+                          : l10n.transferStorageUnavailable(waitingFor ?? ''),
                       style: textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                         fontStyle: FontStyle.italic,

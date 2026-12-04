@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
@@ -197,7 +198,12 @@ class DirectoryTile extends StatelessWidget {
     }
 
     Widget? trailingWidget;
-    if (!isSelectionMode && showItemActionsMenu && !entry.isPlaceholder) {
+    // Desktop selects with a plain click, and right-clicking or opening this
+    // very menu selects the row too, so the button has to outlive selection
+    // there. Touch layouts swap it for the selection indicator instead.
+    if ((!isSelectionMode || PlatformFeatures.isDesktop) &&
+        showItemActionsMenu &&
+        !entry.isPlaceholder) {
       trailingWidget = SizedBox(
         width: 32,
         height: 32,

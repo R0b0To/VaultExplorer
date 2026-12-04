@@ -12,7 +12,7 @@ import 'dart:typed_data';
 import 'transfer_backend.dart';
 import 'transfer_manifest.dart';
 
-class LocalTransferBackend implements TransferBackend {
+class LocalTransferBackend implements TransferBackend, TransferStatReader {
   LocalTransferBackend({
     required this.resolveSource,
     required this.resolveDest,
@@ -39,6 +39,13 @@ class LocalTransferBackend implements TransferBackend {
   static bool isDiskFullError(FileSystemException e) {
     final code = e.osError?.errorCode;
     return code == 28 || code == 112 || code == 39;
+  }
+
+  /// POSIX `EPERM` / `EACCES` and Windows `ERROR_ACCESS_DENIED`: the folder
+  /// is there, but the app may no longer use it (a permission was revoked).
+  static bool isAccessDeniedError(FileSystemException e) {
+    final code = e.osError?.errorCode;
+    return code == 1 || code == 13 || code == 5;
   }
 
   @override
@@ -113,9 +120,12 @@ class LocalTransferBackend implements TransferBackend {
     try {
       await Directory(resolveDest(destPath)).create(recursive: true);
     } on FileSystemException catch (e) {
-      throw isDiskFullError(e)
-          ? const TransferDiskFullException()
-          : const TransferException(TransferFailureReason.copyFailed);
+      if (isDiskFullError(e)) throw const TransferDiskFullException();
+      throw TransferException(
+        isAccessDeniedError(e)
+            ? TransferFailureReason.accessDenied
+            : TransferFailureReason.copyFailed,
+      );
     }
   }
 
@@ -170,7 +180,9 @@ class LocalTransferBackend implements TransferBackend {
       // Failing before the destination was opened (an unreadable source) left
       // whatever is at that path exactly as it was.
       throw TransferException(
-        TransferFailureReason.copyFailed,
+        isAccessDeniedError(e)
+            ? TransferFailureReason.accessDenied
+            : TransferFailureReason.copyFailed,
         null,
         output == null,
       );
@@ -234,6 +246,30 @@ class LocalTransferBackend implements TransferBackend {
         return null;
       }
       return await File(path).length();
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  @override
+  Future<TransferFileStat?> sourceStat(String path) =>
+      _fileStat(resolveSource(path));
+
+  @override
+  Future<TransferFileStat?> destinationStat(String destPath) =>
+      _fileStat(resolveDest(destPath));
+
+  Future<TransferFileStat?> _fileStat(String path) async {
+    try {
+      if (await FileSystemEntity.type(path, followLinks: false) !=
+          FileSystemEntityType.file) {
+        return null;
+      }
+      final stat = await File(path).stat();
+      return TransferFileStat(
+        sizeBytes: stat.size,
+        modifiedSecs: stat.modified.millisecondsSinceEpoch ~/ 1000,
+      );
     } on FileSystemException {
       return null;
     }

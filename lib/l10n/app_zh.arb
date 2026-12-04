@@ -3759,5 +3759,10 @@
   "transferDiscardTitle": "放弃此传输？",
   "transferDiscardBody": "已复制的文件将保留在原位。不会再复制或移除任何内容。",
   "transferDiscardIncompleteBody": "已复制的文件将保留在原位。目标位置中的部分文件不完整，放弃此传输后也不会被清理。不会再复制或移除任何内容。",
-  "transferDiscardConfirm": "放弃"
+  "transferDiscardConfirm": "放弃",
+  "transferReasonSourceChanged": "原文件已更改",
+  "transferReasonAccessDenied": "需要存储访问权限",
+  "transferStorageUnavailable": "{name} 不可用",
+  "localTransferRecordsTitle": "重启后继续本地复制",
+  "localTransferRecordsSubtitle": "加密保存设备文件夹之间未完成的复制记录"
 }

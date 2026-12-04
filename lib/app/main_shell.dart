@@ -384,9 +384,7 @@ class _MainShellState extends ConsumerState<MainShell>
       // Switches transfer recovery on and lists the copies and moves the
       // previous run of the app left unfinished (from their encrypted
       // journal). Only here, in the real app: the decoy never reads it.
-      unawaited(
-        ref.read(fileOperationServiceProvider).restoreInterrupted(context.l10n),
-      );
+      unawaited(_restoreInterruptedTransfers());
       if (_quickCaptureColdStart) {
         _onQuickCaptureRequested();
         return;
@@ -855,6 +853,22 @@ class _MainShellState extends ConsumerState<MainShell>
       return;
     }
 
+    // An external storage whose access is already in place (always the case on
+    // desktop, where drives need no grant) opens like any other location:
+    // straight into the tab in front. Going through the Dashboard's permission
+    // flow instead first brings a Vaults tab up, which either opened an extra
+    // tab or swapped out the Vaults tab, and only then opened the drive.
+    if (external != null) {
+      final hasAccess =
+          PlatformFeatures.isDesktop ||
+          await ref.read(vaultLifecycleApiProvider).hasAllFilesAccess();
+      if (!mounted) return;
+      if (hasAccess) {
+        _openBrowser(external);
+        return;
+      }
+    }
+
     var dashboard = _dashboard;
     if (dashboard == null) {
       final actions = workspaceActions ?? _browserWorkspaceActions;
@@ -1053,6 +1067,20 @@ class _MainShellState extends ConsumerState<MainShell>
     setState(() => _index = 0);
   }
 
+  /// Switches transfer recovery on and lists what the previous run left
+  /// unfinished. The saved settings are read first: they say whether records of
+  /// copies between plain device folders are kept (and so listed).
+  Future<void> _restoreInterruptedTransfers() async {
+    final settings = await ref.read(appSettingsServiceProvider).loadSettings();
+    if (!mounted) return;
+    await ref
+        .read(fileOperationServiceProvider)
+        .restoreInterrupted(
+          context.l10n,
+          persistLocalRecords: settings.persistLocalTransferRecords,
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_quickCaptureColdStart) {
@@ -1078,6 +1106,16 @@ class _MainShellState extends ConsumerState<MainShell>
     ref.listen<List<MountedContainer>>(
       vaultDashboardControllerProvider.select((state) => state.mounted),
       (_, mounted) => _mountedNotifier.value = List.unmodifiable(mounted),
+    );
+    // Switching off the record of unfinished local copies deletes the saved
+    // ones at once.
+    ref.listen<bool>(
+      appSettingsControllerProvider.select(
+        (state) => state.settings.persistLocalTransferRecords,
+      ),
+      (_, keep) => unawaited(
+        ref.read(fileOperationServiceProvider).setPersistLocalRecords(keep),
+      ),
     );
     final workspace = _browserWorkspace;
     if (workspace != null) {

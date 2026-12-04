@@ -3759,5 +3759,10 @@
   "transferDiscardTitle": "この転送を破棄しますか？",
   "transferDiscardBody": "すでにコピーされたファイルはそのまま残ります。これ以上コピーや削除は行われません。",
   "transferDiscardIncompleteBody": "すでにコピーされたファイルはそのまま残ります。保存先の一部のファイルは不完全であり、これを破棄すると自動的には整理されません。これ以上コピーや削除は行われません。",
-  "transferDiscardConfirm": "破棄"
+  "transferDiscardConfirm": "破棄",
+  "transferReasonSourceChanged": "元のファイルが変更されました",
+  "transferReasonAccessDenied": "ストレージへのアクセスが必要です",
+  "transferStorageUnavailable": "{name} は利用できません",
+  "localTransferRecordsTitle": "再起動後にローカルコピーを再開",
+  "localTransferRecordsSubtitle": "端末内フォルダ間の未完了のコピーを暗号化して記録します"
 }

@@ -13690,4 +13690,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => 'Descartar';
+
+  @override
+  String get transferReasonSourceChanged => 'Original modificado';
+
+  @override
+  String get transferReasonAccessDenied =>
+      'Se necesita acceso al almacenamiento';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name no está disponible';
+  }
+
+  @override
+  String get localTransferRecordsTitle =>
+      'Reanudar copias locales tras reiniciar';
+
+  @override
+  String get localTransferRecordsSubtitle =>
+      'Guardar un registro cifrado de las copias sin terminar entre carpetas del dispositivo';
 }

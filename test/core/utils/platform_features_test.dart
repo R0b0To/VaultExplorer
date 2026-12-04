@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 
@@ -39,5 +41,17 @@ void main() {
     expect(PlatformFeatures.usbHost, isTrue);
     expect(PlatformFeatures.driveMount, isTrue);
     expect(PlatformFeatures.storageIntegrationSettings, isTrue);
+  });
+
+  test('without an override isAndroid is Android, not merely "not desktop"', () {
+    PlatformFeatures.debugIsDesktopOverride = null;
+
+    expect(PlatformFeatures.isAndroid, Platform.isAndroid);
+    // On a platform that is neither (iOS), none of the Android-only features may switch on.
+    if (!PlatformFeatures.isDesktop && !Platform.isAndroid) {
+      expect(PlatformFeatures.maskMode, isFalse);
+      expect(PlatformFeatures.backgroundService, isFalse);
+      expect(PlatformFeatures.usbHost, isFalse);
+    }
   });
 }

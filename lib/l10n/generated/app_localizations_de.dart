@@ -13664,4 +13664,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => 'Verwerfen';
+
+  @override
+  String get transferReasonSourceChanged => 'Original geändert';
+
+  @override
+  String get transferReasonAccessDenied => 'Speicherzugriff erforderlich';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name ist nicht verfügbar';
+  }
+
+  @override
+  String get localTransferRecordsTitle =>
+      'Lokale Kopien nach Neustart fortsetzen';
+
+  @override
+  String get localTransferRecordsSubtitle =>
+      'Unfertige Kopien zwischen Gerätordnern verschlüsselt merken';
 }

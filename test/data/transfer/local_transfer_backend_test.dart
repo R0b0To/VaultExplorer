@@ -364,4 +364,154 @@ void main() {
       );
     });
   });
+  group('resume after a restart', () {
+    TransferEntry fileEntry(TransferManifest m, String name) => m
+        .item(0)
+        .entries
+        .firstWhere((e) => e.isFile && e.relPath.endsWith(name));
+
+    test('an untouched finished copy is not copied again', () async {
+      write('Photos/a.jpg', 400);
+      final b = backend();
+      final m = await plan(b);
+      await run(m, b, TestControl());
+      m.recoverAfterProcessEnd();
+
+      var copiedAgain = 0;
+      final b2 = backend(onBytes: (n) => copiedAgain += n);
+      final report = await TransferResumePreparer.prepare(m, b2);
+      await run(m, b2, TestControl());
+      expect(report.changedAtSource, 0);
+      expect(copiedAgain, 0);
+      expect(m.isFullyCompleted, isTrue);
+    });
+
+    test('a finished copy replaced since is copied again', () async {
+      write('Photos/a.jpg', 400);
+      final b = backend();
+      final m = await plan(b);
+      await run(m, b, TestControl());
+      m.recoverAfterProcessEnd();
+
+      // Same size, different bytes, written an hour from now.
+      final copy = File('${dstRoot.path}/Backup/Photos/a.jpg');
+      copy.writeAsBytesSync(List<int>.filled(400, 7));
+      copy.setLastModifiedSync(DateTime.now().add(const Duration(hours: 1)));
+
+      await TransferResumePreparer.prepare(m, b);
+      await run(m, b, TestControl());
+      expect(
+        copy.readAsBytesSync(),
+        equals(File('${srcRoot.path}/Photos/a.jpg').readAsBytesSync()),
+      );
+      expect(m.isFullyCompleted, isTrue);
+    });
+
+    test('an original that changed is stopped, not copied from its new '
+        'state', () async {
+      write('Photos/a.jpg', 100);
+      write('Photos/b.jpg', 100);
+      final b = backend();
+      final m = await plan(b);
+
+      write('Photos/b.jpg', 150); // edited after the plan
+      final report = await TransferResumePreparer.prepare(m, b);
+      await run(m, b, TestControl());
+
+      expect(report.changedAtSource, 1);
+      expect(
+        fileEntry(m, 'b.jpg').failure,
+        TransferFailureReason.sourceChanged,
+      );
+      expect(File('${dstRoot.path}/Backup/Photos/a.jpg').existsSync(), isTrue);
+      expect(File('${dstRoot.path}/Backup/Photos/b.jpg').existsSync(), isFalse);
+      expect(m.failedFiles, 1);
+    });
+
+    test('retrying a changed file takes the original as it is now', () async {
+      write('Photos/a.jpg', 100);
+      write('Photos/b.jpg', 100);
+      final b = backend();
+      final m = await plan(b);
+      write('Photos/b.jpg', 150);
+      await TransferResumePreparer.prepare(m, b);
+      await run(m, b, TestControl());
+
+      // The person retries: the same original is not flagged a second time.
+      final report = await TransferResumePreparer.prepare(m, b);
+      await run(m, b, TestControl());
+
+      expect(report.changedAtSource, 0);
+      expect(fileEntry(m, 'b.jpg').sizeBytes, 150);
+      expect(
+        File('${dstRoot.path}/Backup/Photos/b.jpg').lengthSync(),
+        150,
+      );
+      expect(m.isFullyCompleted, isTrue);
+    });
+
+    test('a move with a changed original keeps every original', () async {
+      write('Photos/a.jpg', 100);
+      write('Photos/b.jpg', 100);
+      final b = backend();
+      final m = await plan(b, move: true);
+      write('Photos/b.jpg', 150);
+
+      await TransferResumePreparer.prepare(m, b);
+      await run(m, b, TestControl());
+
+      expect(m.item(0).sourceRemoved, isFalse);
+      expect(File('${srcRoot.path}/Photos/a.jpg').existsSync(), isTrue);
+      expect(File('${srcRoot.path}/Photos/b.jpg').existsSync(), isTrue);
+    });
+
+    test('a backend without times resumes as before', () async {
+      write('Photos/a.jpg', 100);
+      final b = backend();
+      final m = await plan(b);
+      write('Photos/a.jpg', 150);
+
+      // Only the stat-reading backend can notice the change.
+      final plain = _NoStatBackend(b);
+      final report = await TransferResumePreparer.prepare(m, plain);
+      expect(report.changedAtSource, 0);
+    });
+  });
+}
+
+/// Passes everything through but does not implement [TransferStatReader], as a
+/// backend whose storage cannot report times would.
+class _NoStatBackend implements TransferBackend {
+  _NoStatBackend(this._inner);
+
+  final TransferBackend _inner;
+
+  @override
+  Future<List<TransferSourceEntry>?> listSource(String path) =>
+      _inner.listSource(path);
+
+  @override
+  Future<void> createDirectory(String destPath, {required int modifiedSecs}) =>
+      _inner.createDirectory(destPath, modifiedSecs: modifiedSecs);
+
+  @override
+  Future<int> copyFile(TransferFileJob job) => _inner.copyFile(job);
+
+  @override
+  Future<bool> removeDestination(
+    String destPath, {
+    required bool isDirectory,
+  }) => _inner.removeDestination(destPath, isDirectory: isDirectory);
+
+  @override
+  Future<int?> destinationSize(String destPath) =>
+      _inner.destinationSize(destPath);
+
+  @override
+  Future<bool> sourceExists(String path, {required bool isDirectory}) =>
+      _inner.sourceExists(path, isDirectory: isDirectory);
+
+  @override
+  Future<bool> deleteSource(String sourcePath, {required bool isDirectory}) =>
+      _inner.deleteSource(sourcePath, isDirectory: isDirectory);
 }

@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Windows desktop builds those have no counterpart, so their UI is hidden
 /// there instead of being shown and failing.
 ///
-/// Every getter is `true` on Android and `false` on desktop unless noted. UI
+/// Every getter is `true` on Android and `false` on desktop (and on any other platform) unless noted. UI
 /// code should ask for the *feature* it is about to show rather than testing
 /// the platform, so that a feature can later be ported (flip one getter) or
 /// hidden on another platform without touching every call site.
@@ -32,7 +32,14 @@ abstract final class PlatformFeatures {
     return Platform.isLinux || Platform.isWindows || Platform.isMacOS;
   }
 
-  static bool get isAndroid => !isDesktop;
+  /// Android itself, not "anything that is not desktop": iOS is neither, and has none of the Android mechanisms
+  /// the getters below stand for (activity aliases, foreground services, SAF, USB host mode, ...), so they must stay
+  /// off there until each is ported. [debugIsDesktopOverride] set to `false` makes this `true`, as before.
+  static bool get isAndroid {
+    final override = debugIsDesktopOverride;
+    if (override != null) return !override;
+    return !kIsWeb && Platform.isAndroid;
+  }
 
   /// Windows can host custom caption controls alongside the browser tabs.
   static bool get isWindows => !kIsWeb && Platform.isWindows;

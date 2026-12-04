@@ -146,9 +146,15 @@ class FileManagerToolbarConfig {
   final Set<String> musicModeStorageUris;
 
   /// URIs of vaults or storage locations whose bookmark groups are collapsed
-  /// in the navigation drawer. This is device-local UI state; bookmark data
-  /// stays with its existing store.
+  /// on the Home page. This is device-local UI state; bookmark data stays with
+  /// its existing store. The sidebar keeps its own set
+  /// ([collapsedDrawerBookmarkGroupUris]), so folding a group in one place
+  /// does not fold it in the other.
   final Set<String> collapsedBookmarkGroupUris;
+
+  /// Same as [collapsedBookmarkGroupUris], for the navigation drawer / docked
+  /// sidebar.
+  final Set<String> collapsedDrawerBookmarkGroupUris;
 
   final List<FileDetailColumn> detailColumnsOrder;
   final Set<FileDetailColumn> hiddenDetailColumns;
@@ -265,6 +271,7 @@ class FileManagerToolbarConfig {
     this.skipMusicPromptStorageUris = const {},
     this.musicModeStorageUris = const {},
     this.collapsedBookmarkGroupUris = const {},
+    this.collapsedDrawerBookmarkGroupUris = const {},
     this.detailColumnsOrder = const [
       FileDetailColumn.date,
       FileDetailColumn.size,
@@ -566,6 +573,7 @@ class FileManagerToolbarConfig {
     Set<String>? skipMusicPromptStorageUris,
     Set<String>? musicModeStorageUris,
     Set<String>? collapsedBookmarkGroupUris,
+    Set<String>? collapsedDrawerBookmarkGroupUris,
     List<FileDetailColumn>? detailColumnsOrder,
     Set<FileDetailColumn>? hiddenDetailColumns,
     Map<FileDetailColumn, double>? detailColumnWidths,
@@ -634,6 +642,9 @@ class FileManagerToolbarConfig {
     musicModeStorageUris: musicModeStorageUris ?? this.musicModeStorageUris,
     collapsedBookmarkGroupUris:
         collapsedBookmarkGroupUris ?? this.collapsedBookmarkGroupUris,
+    collapsedDrawerBookmarkGroupUris:
+        collapsedDrawerBookmarkGroupUris ??
+        this.collapsedDrawerBookmarkGroupUris,
     detailColumnsOrder: detailColumnsOrder ?? this.detailColumnsOrder,
     hiddenDetailColumns: hiddenDetailColumns ?? this.hiddenDetailColumns,
     detailColumnWidths: detailColumnWidths ?? this.detailColumnWidths,
@@ -766,6 +777,7 @@ class FileManagerToolbarConfig {
     'skipMusicPromptStorageUris',
     'musicModeStorageUris',
     'collapsedBookmarkGroupUris',
+    'collapsedDrawerBookmarkGroupUris',
   };
 
   /// The nested media viewer config is split between the two exports, so it is
@@ -838,6 +850,9 @@ class FileManagerToolbarConfig {
     'skipMusicPromptStorageUris': skipMusicPromptStorageUris.toList()..sort(),
     'musicModeStorageUris': musicModeStorageUris.toList()..sort(),
     'collapsedBookmarkGroupUris': collapsedBookmarkGroupUris.toList()..sort(),
+    'collapsedDrawerBookmarkGroupUris': collapsedDrawerBookmarkGroupUris
+        .toList()
+      ..sort(),
     'detailColumnsOrder': detailColumnsOrder.map((c) => c.toJson()).toList(),
     'hiddenDetailColumns': hiddenDetailColumns.map((c) => c.toJson()).toList(),
     'detailColumnWidths': {
@@ -974,6 +989,11 @@ class FileManagerToolbarConfig {
             .whereType<String>()
             .where((uri) => uri.isNotEmpty)
             .toSet();
+    final collapsedDrawerBookmarkGroupUris =
+        (j['collapsedDrawerBookmarkGroupUris'] as List<dynamic>? ?? const [])
+            .whereType<String>()
+            .where((uri) => uri.isNotEmpty)
+            .toSet();
     final galleryModeStorageUris =
         (j['galleryModeStorageUris'] as List<dynamic>? ?? const [])
             .whereType<String>()
@@ -1093,6 +1113,7 @@ class FileManagerToolbarConfig {
       skipMusicPromptStorageUris: skipMusicPromptStorageUris,
       musicModeStorageUris: musicModeStorageUris,
       collapsedBookmarkGroupUris: collapsedBookmarkGroupUris,
+      collapsedDrawerBookmarkGroupUris: collapsedDrawerBookmarkGroupUris,
       detailColumnsOrder: rawDetailColumns.isEmpty
           ? const [
               FileDetailColumn.date,

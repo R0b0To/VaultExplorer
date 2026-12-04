@@ -3759,5 +3759,10 @@
   "transferDiscardTitle": "Scartare questo trasferimento?",
   "transferDiscardBody": "I file già copiati restano dove sono. Non verrà copiato né rimosso altro.",
   "transferDiscardIncompleteBody": "I file già copiati restano dove sono. Alcuni file nella destinazione sono incompleti e non verranno ripuliti una volta scartato questo trasferimento. Non verrà copiato né rimosso altro.",
-  "transferDiscardConfirm": "Scarta"
+  "transferDiscardConfirm": "Scarta",
+  "transferReasonSourceChanged": "Originale modificato",
+  "transferReasonAccessDenied": "Accesso all’archiviazione necessario",
+  "transferStorageUnavailable": "{name} non è disponibile",
+  "localTransferRecordsTitle": "Riprendi le copie locali dopo il riavvio",
+  "localTransferRecordsSubtitle": "Conserva un registro cifrato delle copie incomplete tra cartelle del dispositivo"
 }

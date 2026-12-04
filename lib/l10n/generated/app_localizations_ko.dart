@@ -12902,4 +12902,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => '버리기';
+
+  @override
+  String get transferReasonSourceChanged => '원본이 변경됨';
+
+  @override
+  String get transferReasonAccessDenied => '저장소 접근 필요';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name을(를) 사용할 수 없음';
+  }
+
+  @override
+  String get localTransferRecordsTitle => '재시작 후 로컬 복사 이어서 하기';
+
+  @override
+  String get localTransferRecordsSubtitle => '기기 폴더 간 미완료 복사 기록을 암호화하여 보관';
 }

@@ -3759,5 +3759,10 @@
   "transferDiscardTitle": "تجاهل هذا النقل؟",
   "transferDiscardBody": "تبقى الملفات التي نُسخت بالفعل في مكانها. ولن يُنسخ أو يُزال أي شيء آخر.",
   "transferDiscardIncompleteBody": "تبقى الملفات التي نُسخت بالفعل في مكانها. بعض الملفات في الوجهة غير مكتملة ولن يتم تنظيفها بمجرد تجاهل هذا النقل. ولن يُنسخ أو يُزال أي شيء آخر.",
-  "transferDiscardConfirm": "تجاهل"
+  "transferDiscardConfirm": "تجاهل",
+  "transferReasonSourceChanged": "تم تغيير الأصل",
+  "transferReasonAccessDenied": "مطلوب الوصول إلى التخزين",
+  "transferStorageUnavailable": "{name} غير متاح",
+  "localTransferRecordsTitle": "استئناف النسخ المحلي بعد إعادة التشغيل",
+  "localTransferRecordsSubtitle": "حفظ سجل مشفّر للنسخ غير المكتملة بين مجلدات الجهاز"
 }

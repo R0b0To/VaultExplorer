@@ -3759,5 +3759,10 @@
   "transferDiscardTitle": "Diese Übertragung verwerfen?",
   "transferDiscardBody": "Bereits kopierte Dateien bleiben dort, wo sie sind. Es wird nichts weiter kopiert oder entfernt.",
   "transferDiscardIncompleteBody": "Bereits kopierte Dateien bleiben dort, wo sie sind. Einige Dateien am Zielort sind unvollständig und werden nicht bereinigt, sobald Sie diese Übertragung verwerfen. Es wird nichts weiter kopiert oder entfernt.",
-  "transferDiscardConfirm": "Verwerfen"
+  "transferDiscardConfirm": "Verwerfen",
+  "transferReasonSourceChanged": "Original geändert",
+  "transferReasonAccessDenied": "Speicherzugriff erforderlich",
+  "transferStorageUnavailable": "{name} ist nicht verfügbar",
+  "localTransferRecordsTitle": "Lokale Kopien nach Neustart fortsetzen",
+  "localTransferRecordsSubtitle": "Unfertige Kopien zwischen Gerätordnern verschlüsselt merken"
 }

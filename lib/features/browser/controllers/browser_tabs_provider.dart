@@ -217,7 +217,10 @@ class BrowserTabs extends _$BrowserTabs {
   BrowserTabsState build(BrowserTabsConfig config) {
     // The window this workspace is in may go away without closing its tabs one
     // by one; the playback host must then not keep pointing at them.
-    ref.onDispose(() => BackgroundPlaybackHost.instance.workspaceGone(this));
+    _workspaceKey = config;
+    ref.onDispose(
+      () => BackgroundPlaybackHost.instance.workspaceGone(_workspaceKey),
+    );
     final tabs = <BrowserTabState>[];
     BrowserTabState? dashboard;
     if (config.includeDashboardTab) {
@@ -257,7 +260,7 @@ class BrowserTabs extends _$BrowserTabs {
         : null;
     if (firstTab != null) {
       tabs.add(firstTab);
-      BackgroundPlaybackHost.instance.noteWorkspace(this, [
+      BackgroundPlaybackHost.instance.noteWorkspace(config, [
         for (final tab in tabs) tab.tabId,
       ], firstTab.tabId);
       return BrowserTabsState(
@@ -266,7 +269,7 @@ class BrowserTabs extends _$BrowserTabs {
         previousTabId: dashboard?.tabId,
       );
     }
-    BackgroundPlaybackHost.instance.noteWorkspace(this, [
+    BackgroundPlaybackHost.instance.noteWorkspace(config, [
       for (final tab in tabs) tab.tabId,
     ], dashboard!.tabId);
     return BrowserTabsState(
@@ -320,6 +323,10 @@ class BrowserTabs extends _$BrowserTabs {
     _tellPlaybackHost(previous, state);
   }
 
+  /// What the playback host knows this workspace by: the same value its tab
+  /// strips report (the strip has the config, not this notifier).
+  late BrowserTabsConfig _workspaceKey;
+
   /// Media that was started from a tab goes on playing when the tab is closed
   /// (in the mini player). The playback host is told which tabs went and which
   /// one the person is on now, so that tab can take over the "playing"
@@ -327,13 +334,13 @@ class BrowserTabs extends _$BrowserTabs {
   void _tellPlaybackHost(BrowserTabsState previous, BrowserTabsState current) {
     final host = BackgroundPlaybackHost.instance;
     final open = <TabId>{for (final tab in current.tabs) tab.tabId};
-    host.noteWorkspace(this, open, current.activeTabId);
+    host.noteWorkspace(_workspaceKey, open, current.activeTabId);
     final closed = <TabId>[
       for (final tab in previous.tabs)
         if (!open.contains(tab.tabId)) tab.tabId,
     ];
     if (closed.isNotEmpty) {
-      host.tabsClosed(this, closed, takenOverBy: current.activeTabId);
+      host.tabsClosed(_workspaceKey, closed, takenOverBy: current.activeTabId);
     }
   }
 

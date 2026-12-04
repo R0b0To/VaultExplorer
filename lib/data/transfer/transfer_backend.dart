@@ -93,6 +93,31 @@ abstract interface class TransferBackend implements TransferSourceReader {
   Future<bool> deleteSource(String sourcePath, {required bool isDirectory});
 }
 
+/// A file's size and last-modified time (whole seconds), as a storage layer
+/// reports them now.
+class TransferFileStat {
+  const TransferFileStat({required this.sizeBytes, required this.modifiedSecs});
+
+  final int sizeBytes;
+  final int modifiedSecs;
+}
+
+/// Optional: a backend whose storage reports both size and time reliably (plain
+/// device files do; a storage-access provider may not). When a backend offers
+/// this, resuming a transfer also notices an original that changed since the
+/// plan and a finished copy that was replaced, instead of trusting sizes alone.
+abstract interface class TransferStatReader {
+  /// The original at [path], or null when it is not there or cannot be read.
+  Future<TransferFileStat?> sourceStat(String path);
+
+  /// The file at [destPath], or null when it is not there or cannot be read.
+  Future<TransferFileStat?> destinationStat(String destPath);
+}
+
+/// Times from two storage layers (or two writes) are compared with this much
+/// slack: FAT keeps even seconds, and a copy's time is carried over rounded.
+const int kTransferTimeSlackSecs = 2;
+
 /// Controls a running transfer from the outside.
 abstract interface class TransferRunControl {
   /// The person cancelled: stop everything now, abandoning the file in flight.

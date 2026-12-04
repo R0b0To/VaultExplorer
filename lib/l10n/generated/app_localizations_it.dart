@@ -13677,4 +13677,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => 'Scarta';
+
+  @override
+  String get transferReasonSourceChanged => 'Originale modificato';
+
+  @override
+  String get transferReasonAccessDenied =>
+      'Accesso all’archiviazione necessario';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name non è disponibile';
+  }
+
+  @override
+  String get localTransferRecordsTitle =>
+      'Riprendi le copie locali dopo il riavvio';
+
+  @override
+  String get localTransferRecordsSubtitle =>
+      'Conserva un registro cifrato delle copie incomplete tra cartelle del dispositivo';
 }

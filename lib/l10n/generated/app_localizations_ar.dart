@@ -13709,4 +13709,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => 'تجاهل';
+
+  @override
+  String get transferReasonSourceChanged => 'تم تغيير الأصل';
+
+  @override
+  String get transferReasonAccessDenied => 'مطلوب الوصول إلى التخزين';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name غير متاح';
+  }
+
+  @override
+  String get localTransferRecordsTitle =>
+      'استئناف النسخ المحلي بعد إعادة التشغيل';
+
+  @override
+  String get localTransferRecordsSubtitle =>
+      'حفظ سجل مشفّر للنسخ غير المكتملة بين مجلدات الجهاز';
 }

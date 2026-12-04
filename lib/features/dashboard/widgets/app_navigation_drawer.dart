@@ -24,6 +24,7 @@ import 'package:vaultexplorer/data/models/app_storage_vault_uri.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
+import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_name_label.dart';
 import 'package:vaultexplorer/features/browser/widgets/sidebar_drop_target.dart';
@@ -153,6 +154,19 @@ class AppNavigationDrawer extends ConsumerWidget {
   void _closeDrawer(BuildContext context) {
     if (docked) return;
     Navigator.pop(context);
+  }
+
+  /// Whether the menus offer "Open in new window": desktop only. A window has
+  /// tabs of its own, so unlike "new tab" this does not depend on the tabs
+  /// setting.
+  bool get _canOpenInNewWindow => FileManagerEnvironment.instance.canOpenWindow;
+
+  /// Opens [container] in a window of its own. Without native windows the
+  /// location still opens, in a new tab when tabs are on.
+  void _openInNewWindow(BuildContext context, MountedContainer container) {
+    _closeDrawer(context);
+    final opened = FileManagerEnvironment.instance.openWindow(container);
+    if (!opened) onOpenInNewTab?.call(container);
   }
 
   /// A tap on the storage the browser is already inside: close the drawer and
@@ -293,6 +307,17 @@ class AppNavigationDrawer extends ConsumerWidget {
               ],
             ),
           ),
+        if (_canOpenInNewWindow)
+          PopupMenuItem(
+            value: 'new_window',
+            child: Row(
+              children: [
+                Icon(Icons.launch_rounded, size: 20, color: cs.onSurface),
+                const SizedBox(width: 12),
+                Text(context.l10n.browserTabOpenInNewWindow),
+              ],
+            ),
+          ),
         // System-discovered volumes (SD card, USB) are neither renameable
         // nor removable: they're re-derived from StorageManager on every
         // refresh, so rename/remove would either no-op or come back.
@@ -323,6 +348,8 @@ class AppNavigationDrawer extends ConsumerWidget {
       if (!context.mounted) return;
       if (action == 'new_tab') {
         _openLocationInNewTab(context, ref, loc);
+      } else if (action == 'new_window') {
+        _openLocationInNewTab(context, ref, loc, newWindow: true);
       } else if (action == 'rename') {
         _promptRename(context, ref, loc);
       } else if (action == 'remove') {
@@ -334,8 +361,9 @@ class AppNavigationDrawer extends ConsumerWidget {
   Future<void> _openLocationInNewTab(
     BuildContext context,
     WidgetRef ref,
-    ExternalStorageLocation loc,
-  ) async {
+    ExternalStorageLocation loc, {
+    bool newWindow = false,
+  }) async {
     // SAF locations carry their own persisted grant; only raw
     // paths (auto-discovered SD card / USB) need file access.
     if (!loc.resolvedUri.startsWith('content://') &&
@@ -356,17 +384,22 @@ class AppNavigationDrawer extends ConsumerWidget {
       );
       return;
     }
-    onOpenInNewTab?.call(
-      buildExternalStorageContainer(
-        rootPath: loc.resolvedUri,
-        displayName: loc.displayName,
-        volId: loc.volId,
-      ),
+    final container = buildExternalStorageContainer(
+      rootPath: loc.resolvedUri,
+      displayName: loc.displayName,
+      volId: loc.volId,
     );
+    if (newWindow) {
+      if (!FileManagerEnvironment.instance.openWindow(container)) {
+        onOpenInNewTab?.call(container);
+      }
+      return;
+    }
+    onOpenInNewTab?.call(container);
   }
 
-  /// Long-press menu for entries that have no menu of their own (device
-  /// storage): just "Open in new tab".
+  /// Long-press / right-click menu for entries that have no menu of their own
+  /// (device storage): "Open in new tab" and, on desktop, "Open in new window".
   void _showOpenInNewTabMenu(
     BuildContext context,
     Offset tapPosition,
@@ -385,21 +418,37 @@ class AppNavigationDrawer extends ConsumerWidget {
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       items: [
-        PopupMenuItem(
-          value: 'new_tab',
-          child: Row(
-            children: [
-              Icon(Icons.tab_rounded, size: 20, color: cs.onSurface),
-              const SizedBox(width: 12),
-              Text(context.l10n.browserTabOpenInNewTab),
-            ],
+        if (onOpenInNewTab != null)
+          PopupMenuItem(
+            value: 'new_tab',
+            child: Row(
+              children: [
+                Icon(Icons.tab_rounded, size: 20, color: cs.onSurface),
+                const SizedBox(width: 12),
+                Text(context.l10n.browserTabOpenInNewTab),
+              ],
+            ),
           ),
-        ),
+        if (_canOpenInNewWindow)
+          PopupMenuItem(
+            value: 'new_window',
+            child: Row(
+              children: [
+                Icon(Icons.launch_rounded, size: 20, color: cs.onSurface),
+                const SizedBox(width: 12),
+                Text(context.l10n.browserTabOpenInNewWindow),
+              ],
+            ),
+          ),
       ],
     ).then((action) {
-      if (action != 'new_tab' || !context.mounted) return;
-      _closeDrawer(context); // close the drawer
-      onOpenInNewTab?.call(container);
+      if (!context.mounted) return;
+      if (action == 'new_tab') {
+        _closeDrawer(context); // close the drawer
+        onOpenInNewTab?.call(container);
+      } else if (action == 'new_window') {
+        _openInNewWindow(context, container);
+      }
     });
   }
 
@@ -897,6 +946,13 @@ class AppNavigationDrawer extends ConsumerWidget {
                                     );
                                   }
                                 : null,
+                            onOpenInNewWindow:
+                                (isMounted && _canOpenInNewWindow)
+                                ? () => _openInNewWindow(
+                                    context,
+                                    (item as MountedVaultItem).container,
+                                  )
+                                : null,
                             onLock: isMounted
                                 ? () async {
                                     final container =
@@ -982,7 +1038,9 @@ class AppNavigationDrawer extends ConsumerWidget {
                       builder: (tileContext) => SidebarDropTarget(
                         container: primary,
                         child: ContextMenuRegion(
-                        onOpen: (onOpenInNewTab != null && primary != null)
+                        onOpen: ((onOpenInNewTab != null ||
+                                    _canOpenInNewWindow) &&
+                                primary != null)
                             ? (pos) =>
                                   _showOpenInNewTabMenu(context, pos, primary)
                             : null,
@@ -1007,7 +1065,9 @@ class AppNavigationDrawer extends ConsumerWidget {
                           ),
                         ),
                         onLongPress:
-                            (onOpenInNewTab != null && primary != null)
+                            ((onOpenInNewTab != null ||
+                                    _canOpenInNewWindow) &&
+                                primary != null)
                             ? touchOnlyLongPress(() {
                                 final box =
                                     tileContext.findRenderObject()
@@ -1433,6 +1493,7 @@ class _DrawerVaultRow extends ConsumerWidget {
   final VoidCallback onTap;
   final VoidCallback? onLock;
   final VoidCallback? onOpenInNewTab;
+  final VoidCallback? onOpenInNewWindow;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -1442,6 +1503,7 @@ class _DrawerVaultRow extends ConsumerWidget {
     required this.isCurrent,
     required this.onTap,
     this.onOpenInNewTab,
+    this.onOpenInNewWindow,
     required this.onLock,
     required this.onEdit,
     required this.onDelete,
@@ -1470,6 +1532,17 @@ class _DrawerVaultRow extends ConsumerWidget {
                 Icon(Icons.tab_rounded, size: 20, color: cs.onSurface),
                 const SizedBox(width: 12),
                 Text(context.l10n.browserTabOpenInNewTab),
+              ],
+            ),
+          ),
+        if (onOpenInNewWindow != null)
+          PopupMenuItem(
+            value: 'new_window',
+            child: Row(
+              children: [
+                Icon(Icons.launch_rounded, size: 20, color: cs.onSurface),
+                const SizedBox(width: 12),
+                Text(context.l10n.browserTabOpenInNewWindow),
               ],
             ),
           ),
@@ -1508,6 +1581,7 @@ class _DrawerVaultRow extends ConsumerWidget {
       ],
     ).then((action) {
       if (action == 'new_tab') onOpenInNewTab?.call();
+      if (action == 'new_window') onOpenInNewWindow?.call();
       if (action == 'edit') onEdit();
       if (action == 'lock') onLock?.call();
       if (action == 'delete') onDelete();

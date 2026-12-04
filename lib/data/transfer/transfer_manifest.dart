@@ -55,6 +55,15 @@ enum TransferFailureReason {
 
   /// A rename / move inside the storage layer was refused.
   moveFailed,
+
+  /// The original was changed (another size or time) after the transfer was
+  /// planned, so what is there now is not what the earlier files were copied
+  /// from. Retrying takes the file as it is now.
+  sourceChanged,
+
+  /// The app no longer has permission to read or write the folder (revoked
+  /// since the transfer began); access has to be granted again.
+  accessDenied,
 }
 
 /// Why a transfer stopped before finishing. Persisted by index (append only).
@@ -131,9 +140,11 @@ class TransferEntry {
     required this.relPath,
     String? destRelPath,
     required this.kind,
-    this.sizeBytes = 0,
-    this.modifiedSecs = 0,
-  }) : destRelPath = destRelPath ?? relPath;
+    int sizeBytes = 0,
+    int modifiedSecs = 0,
+  }) : destRelPath = destRelPath ?? relPath,
+       _sizeBytes = sizeBytes,
+       _modifiedSecs = modifiedSecs;
 
   /// A folder whose contents could not be listed while planning. It starts out
   /// failed, so the person sees it (and can retry) instead of it silently
@@ -183,9 +194,13 @@ class TransferEntry {
 
   final TransferEntryKind kind;
 
-  /// Size measured when the tree was planned (0 for folders).
-  final int sizeBytes;
-  final int modifiedSecs;
+  /// Size and time of the original, measured when the tree was planned (0 for
+  /// folders). Only [TransferManifest.refreshSource] changes them, when the
+  /// person retries a file whose original changed.
+  int _sizeBytes;
+  int _modifiedSecs;
+  int get sizeBytes => _sizeBytes;
+  int get modifiedSecs => _modifiedSecs;
 
   /// Position in the owning item's entry list; set when the plan is recorded.
   int _index = -1;
@@ -717,6 +732,22 @@ class TransferManifest {
       e._failureDetail = null;
       e._destinationDirty = destinationDirty;
     });
+  }
+
+  /// [e] is retried after its original changed: take the original as it is
+  /// now. The journal's per-entry record does not carry size and time, so the
+  /// item's whole plan is queued to be written again.
+  void refreshSource(
+    TransferItem item,
+    TransferEntry e, {
+    required int sizeBytes,
+    required int modifiedSecs,
+  }) {
+    _mutate(item, e, () {
+      e._sizeBytes = sizeBytes;
+      e._modifiedSecs = modifiedSecs;
+    });
+    if (trackChanges) _dirtyPlans.add(item.index);
   }
 
   /// A cleanup removed (or confirmed absent) the destination of [e].

@@ -476,6 +476,13 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     keywords: ['open after unlock', 'auto open', 'start', 'browse'],
   ),
   _e(
+    'file_handling.local_transfer_records',
+    SettingsDestination.fileHandling,
+    (l) => l.localTransferRecordsTitle,
+    details: [(l) => l.localTransferRecordsSubtitle],
+    keywords: ['resume', 'copy', 'move', 'restart', 'unfinished', 'interrupted'],
+  ),
+  _e(
     'file_handling.delete_after_import',
     SettingsDestination.fileHandling,
     (l) => l.deleteAfterImportLabel,

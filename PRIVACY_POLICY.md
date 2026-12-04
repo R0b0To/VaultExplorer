@@ -66,9 +66,13 @@ private storage:
   any other file in it. Only the local folder you chose as the sync target
   is remembered on the device.
 - **Unfinished copy and move records**: while you copy or move files into or
-  out of a vault, the app keeps a record of the transfer in its private
-  storage so that, if the app is closed or the vault is locked part-way, you
-  can see what was and was not copied and finish the rest. The record lists
+  out of a vault, or between two folders on the device, the app keeps a record
+  of the transfer in its private storage so that, if the app is closed or the
+  vault is locked part-way, you can see what was and was not copied and finish
+  the rest. Records of copies between folders on the device (no vault
+  involved) are kept by default and have their own switch, Settings → File
+  handling → Resume local copies after restart; turning it off deletes the
+  saved records of such copies at once and stops new ones. The record lists
   the two locations involved (their address and display name), the paths of the
   files and folders inside the selection, their sizes and modification times,
   and whether each one is pending, done or failed (with a short error code). It
@@ -78,7 +82,8 @@ private storage:
   record is written. A record is deleted when the transfer finishes or you
   dismiss it, and any that is still left after 30 days is deleted. While a
   vault is locked, the app does not show the names of the files in an
-  unfinished transfer from it.
+  unfinished transfer from it. The record of a copy between device folders
+  holds the real folder and file names of that storage, sealed the same way.
 
 Android's backup is turned off for the app (`allowBackup` is `false`), so
 none of this is copied to Google's backup service.

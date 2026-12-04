@@ -15823,5 +15823,30 @@
   "transferDiscardConfirm": "Discard",
   "@transferDiscardConfirm": {
     "description": "Button that confirms removing an unfinished transfer from the list"
+  },
+  "transferReasonSourceChanged": "Original changed",
+  "@transferReasonSourceChanged": {
+    "description": "Why a file was not copied: the original changed after the transfer was planned; retrying copies it as it is now"
+  },
+  "transferReasonAccessDenied": "Storage access needed",
+  "@transferReasonAccessDenied": {
+    "description": "Why a file failed: the app no longer has permission to read or write the folder"
+  },
+  "transferStorageUnavailable": "{name} is not available",
+  "@transferStorageUnavailable": {
+    "description": "Hint shown instead of the resume button while a storage the transfer needs (SD card, USB drive) is not available; name is the storage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localTransferRecordsTitle": "Resume local copies after restart",
+  "@localTransferRecordsTitle": {
+    "description": "Settings switch: keep a record of unfinished copies and moves between plain device folders so they can be finished after the app restarts"
+  },
+  "localTransferRecordsSubtitle": "Keep an encrypted record of unfinished copies between device folders",
+  "@localTransferRecordsSubtitle": {
+    "description": "Explains the switch; the record is encrypted and holds no file contents"
   }
 }

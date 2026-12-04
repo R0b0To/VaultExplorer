@@ -12688,4 +12688,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => '放弃';
+
+  @override
+  String get transferReasonSourceChanged => '原文件已更改';
+
+  @override
+  String get transferReasonAccessDenied => '需要存储访问权限';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name 不可用';
+  }
+
+  @override
+  String get localTransferRecordsTitle => '重启后继续本地复制';
+
+  @override
+  String get localTransferRecordsSubtitle => '加密保存设备文件夹之间未完成的复制记录';
 }

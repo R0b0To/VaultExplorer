@@ -13547,4 +13547,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => 'Vazgeç';
+
+  @override
+  String get transferReasonSourceChanged => 'Orijinal değişti';
+
+  @override
+  String get transferReasonAccessDenied => 'Depolama erişimi gerekli';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name kullanılamıyor';
+  }
+
+  @override
+  String get localTransferRecordsTitle =>
+      'Yerel kopyaları yeniden başlatmadan sonra sürdür';
+
+  @override
+  String get localTransferRecordsSubtitle =>
+      'Cihaz klasörleri arasındaki yarım kalan kopyalar için şifreli kayıt tut';
 }

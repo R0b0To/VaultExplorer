@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart'
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/file_display_name.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
@@ -154,7 +155,12 @@ class FileTile extends StatelessWidget {
     final displayIcon = skin.fileIcon(entry.name);
     final iconColor = skin.fileIconColor(cs, entry.name);
     Widget? trailingWidget;
-    if (!isSelectionMode && showItemActionsMenu && !entry.isPlaceholder) {
+    // Desktop selects with a plain click, and right-clicking or opening this
+    // very menu selects the row too, so the button has to outlive selection
+    // there. Touch layouts swap it for the selection indicator instead.
+    if ((!isSelectionMode || PlatformFeatures.isDesktop) &&
+        showItemActionsMenu &&
+        !entry.isPlaceholder) {
       trailingWidget = SizedBox(
         width: 32,
         height: 32,

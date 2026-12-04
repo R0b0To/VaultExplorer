@@ -213,6 +213,20 @@ class FileManagerToolbarSettings extends _$FileManagerToolbarSettings {
     );
   }
 
+  /// Same as [toggleBookmarkGroupCollapsed], but for the sidebar's groups, so
+  /// the Home page and the sidebar fold independently.
+  Future<void> toggleDrawerBookmarkGroupCollapsed(String containerUri) async {
+    if (containerUri.isEmpty) return;
+    if (state.loading) await load(null);
+    if (!ref.mounted) return;
+
+    final next = {...state.config.collapsedDrawerBookmarkGroupUris};
+    if (!next.add(containerUri)) next.remove(containerUri);
+    await _updateConfig(
+      state.config.copyWith(collapsedDrawerBookmarkGroupUris: next),
+    );
+  }
+
   Future<void> setShowListThumbnails(bool val) =>
       _updateConfig(state.config.copyWith(showListThumbnails: val));
 

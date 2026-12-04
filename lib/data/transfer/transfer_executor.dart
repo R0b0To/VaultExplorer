@@ -546,6 +546,7 @@ class TransferResumeReport {
     required this.missingAtDestination,
     required this.partialsRemoved,
     required this.partialsLeft,
+    this.changedAtSource = 0,
   });
 
   /// Files and folders that will be (re)done.
@@ -560,6 +561,10 @@ class TransferResumeReport {
 
   /// Partial files that could not be removed; the retry overwrites them.
   final int partialsLeft;
+
+  /// Files whose original changed after the plan and that were stopped as
+  /// failed (`sourceChanged`) instead of being copied from their new state.
+  final int changedAtSource;
 }
 
 abstract final class TransferResumePreparer {
@@ -568,7 +573,13 @@ abstract final class TransferResumePreparer {
   ///  0. Folders that could not be read when planning are walked again.
   ///  1. Unfinished entries go back to pending ([TransferManifest.prepareForRetry]).
   ///  2. Completed files are re-checked at the destination; one that is gone or
-  ///     the wrong size is copied again (when [verifyCompleted]).
+  ///     the wrong size is copied again (when [verifyCompleted]). Where the
+  ///     backend also reports times ([TransferStatReader]), one whose time no
+  ///     longer matches the original's is copied again too.
+  ///  2b. Where the backend reports sizes and times, an unfinished file whose
+  ///     original changed since the plan is stopped as `sourceChanged`, never
+  ///     copied from its new state into a half-finished tree. A file the
+  ///     person retries after that stop is taken as the original is now.
   ///  3. Partial destination files left by an interrupted copy are removed
   ///     BEFORE anything is copied, so a half-written file is never taken for a
   ///     finished one. Only files this transfer was writing are touched.
@@ -592,10 +603,26 @@ abstract final class TransferResumePreparer {
     for (final item in manifest.items) {
       await planner.replanFailedFolders(manifest, item);
     }
+    final TransferStatReader? stats = switch (backend) {
+      final TransferStatReader s => s,
+      _ => null,
+    };
+    // Entries stopped earlier for a changed original: retrying one means the
+    // person accepts the original as it is now (otherwise it would stop again
+    // every time).
+    final acceptChanged = <TransferEntry>{};
+    for (final item in manifest.items) {
+      for (final e in item.entries) {
+        if (e.failure == TransferFailureReason.sourceChanged) {
+          acceptChanged.add(e);
+        }
+      }
+    }
     manifest.prepareForRetry();
     var missing = 0;
     var removed = 0;
     var left = 0;
+    var changed = 0;
 
     for (final item in manifest.items) {
       if (item.skipped || !item.isPlanned) continue;
@@ -619,6 +646,42 @@ abstract final class TransferResumePreparer {
           if (size == null || size != e.transferredBytes) {
             missing++;
             manifest.resetEntry(item, e, destinationDirty: size != null);
+          } else if (stats != null && e.modifiedSecs > 0) {
+            // Same size, but replaced or edited since? Plain files report a
+            // time, and a copy carries the original's over.
+            final there = await _statOrNull(() => stats.destinationStat(destPath));
+            if (there != null &&
+                there.modifiedSecs > 0 &&
+                _timesDiffer(there.modifiedSecs, e.modifiedSecs)) {
+              missing++;
+              manifest.resetEntry(item, e, destinationDirty: true);
+            }
+          }
+        }
+
+        if (stats != null && e.state == TransferEntryState.pending) {
+          final sourcePath = TransferPaths.join(item.sourcePath, e.relPath);
+          final now = await _statOrNull(() => stats.sourceStat(sourcePath));
+          if (now != null && _sourceChanged(e, now)) {
+            if (acceptChanged.contains(e)) {
+              manifest.refreshSource(
+                item,
+                e,
+                sizeBytes: now.sizeBytes,
+                modifiedSecs: now.modifiedSecs,
+              );
+            } else {
+              // Kept dirty if a partial copy may be there, so the retry still
+              // cleans it up before copying again.
+              manifest.failEntry(
+                item,
+                e,
+                TransferFailureReason.sourceChanged,
+                destinationDirty: e.destinationDirty,
+              );
+              changed++;
+              continue;
+            }
           }
         }
 
@@ -660,7 +723,30 @@ abstract final class TransferResumePreparer {
       missingAtDestination: missing,
       partialsRemoved: removed,
       partialsLeft: left,
+      changedAtSource: changed,
     );
+  }
+
+  static Future<TransferFileStat?> _statOrNull(
+    Future<TransferFileStat?> Function() read,
+  ) async {
+    try {
+      return await read();
+    } catch (_) {
+      return null; // cannot tell: trust what is recorded
+    }
+  }
+
+  static bool _timesDiffer(int a, int b) => (a - b).abs() > kTransferTimeSlackSecs;
+
+  /// Whether the original is no longer what the plan measured. A plan that
+  /// could not measure it (size and time both 0) has nothing to compare.
+  static bool _sourceChanged(TransferEntry e, TransferFileStat now) {
+    if (e.sizeBytes == 0 && e.modifiedSecs == 0) return false;
+    if (now.sizeBytes != e.sizeBytes) return true;
+    return e.modifiedSecs > 0 &&
+        now.modifiedSecs > 0 &&
+        _timesDiffer(now.modifiedSecs, e.modifiedSecs);
   }
 
   static int _toDo(TransferManifest m) {

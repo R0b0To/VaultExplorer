@@ -22680,6 +22680,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard'**
   String get transferDiscardConfirm;
+
+  /// Why a file was not copied: the original changed after the transfer was planned; retrying copies it as it is now
+  ///
+  /// In en, this message translates to:
+  /// **'Original changed'**
+  String get transferReasonSourceChanged;
+
+  /// Why a file failed: the app no longer has permission to read or write the folder
+  ///
+  /// In en, this message translates to:
+  /// **'Storage access needed'**
+  String get transferReasonAccessDenied;
+
+  /// Hint shown instead of the resume button while a storage the transfer needs (SD card, USB drive) is not available; name is the storage
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not available'**
+  String transferStorageUnavailable(String name);
+
+  /// Settings switch: keep a record of unfinished copies and moves between plain device folders so they can be finished after the app restarts
+  ///
+  /// In en, this message translates to:
+  /// **'Resume local copies after restart'**
+  String get localTransferRecordsTitle;
+
+  /// Explains the switch; the record is encrypted and holds no file contents
+  ///
+  /// In en, this message translates to:
+  /// **'Keep an encrypted record of unfinished copies between device folders'**
+  String get localTransferRecordsSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -152,6 +152,19 @@ class FileOperationService extends ChangeNotifier {
   bool _recoveryEnabled = false;
   bool get recoveryEnabled => _recoveryEnabled;
 
+  /// Whether copies and moves between plain device folders are journaled too
+  /// (the app setting; see [TransferPersistPolicy]). Transfers that involve a
+  /// vault are journaled regardless.
+  bool _persistLocalRecords = true;
+  bool get persistLocalRecords => _persistLocalRecords;
+
+  bool _mayPersist({required bool involvesVault}) =>
+      TransferPersistPolicy.shouldPersist(
+        recoveryEnabled: _recoveryEnabled,
+        involvesVault: involvesVault,
+        localRecordsEnabled: _persistLocalRecords,
+      );
+
   /// How long a lock request lets the file being copied finish before it is
   /// abandoned, and how long it then waits for that to take effect.
   final Duration _lockGrace;
@@ -1923,9 +1936,12 @@ class FileOperationService extends ChangeNotifier {
       destinationDir: op.destDirPath,
       isMove: op.isCut,
       items: items,
-      // Only transfers that involve a vault are journaled, and only where
-      // recovery has been switched on (never in the decoy shell).
-      trackChanges: _recoveryEnabled && (!src.isLocalStorage || !dest.isLocalStorage),
+      // Journaled when a vault is involved, or when the person keeps records
+      // of local copies too; only where recovery has been switched on (never
+      // in the decoy shell).
+      trackChanges: _mayPersist(
+        involvesVault: !src.isLocalStorage || !dest.isLocalStorage,
+      ),
     );
     for (var idx = 0; idx < resolved.length; idx++) {
       final r = resolved[idx];
@@ -2141,7 +2157,8 @@ class FileOperationService extends ChangeNotifier {
         final keep =
             !op.cancelRequested &&
             manifest.hasUnfinishedWork &&
-            _operations.contains(op);
+            _operations.contains(op) &&
+            _mayPersist(involvesVault: manifest.involvesVault);
         try {
           await writer.finish(keep: keep);
         } catch (e) {
@@ -2330,7 +2347,14 @@ class FileOperationService extends ChangeNotifier {
     MountedContainer src,
     MountedContainer dest, {
     required bool verifyCompleted,
-  }) => _runTransferSession(op, src, dest, () async {
+  }) => _runTransferSession(
+    op,
+    src,
+    dest,
+    // Copies between plain device folders go through dart:io, not the native
+    // engine (a restored one is registered as such in _addRestored).
+    nativeIo: !_rawLocalOps.contains(op.id),
+    () async {
     final manifest = op.manifest!;
     op._setActivity(op.l10n.fileOpCheckingSpace);
     final backend = _backendFor(op, src, dest);
@@ -2370,7 +2394,10 @@ class FileOperationService extends ChangeNotifier {
     FileOperation op,
     TransferManifest manifest,
   ) async {
-    if (!_recoveryEnabled || !manifest.trackChanges || !manifest.involvesVault) {
+    // trackChanges was fixed when the manifest was built; the setting may have
+    // been switched off since, so the rule is asked again.
+    if (!manifest.trackChanges ||
+        !_mayPersist(involvesVault: manifest.involvesVault)) {
       return null;
     }
     final store = await _openJournalStore();
@@ -2815,8 +2842,16 @@ class FileOperationService extends ChangeNotifier {
   /// the person can inspect and resume once the vaults are unlocked again.
   ///
   /// Called once by the real app shell, never by the decoy one.
-  Future<void> restoreInterrupted(AppLocalizations l10n) async {
+  ///
+  /// [persistLocalRecords] is the setting for records of copies between plain
+  /// device folders. While it is off, such records found here are deleted
+  /// instead of listed.
+  Future<void> restoreInterrupted(
+    AppLocalizations l10n, {
+    bool persistLocalRecords = true,
+  }) async {
     _recoveryEnabled = true;
+    _persistLocalRecords = persistLocalRecords;
     final store = await _openJournalStore();
     if (store == null) return;
     try {
@@ -2827,6 +2862,10 @@ class FileOperationService extends ChangeNotifier {
         // than deleted: the key may only be briefly unavailable.
         final manifest = await store.load(id);
         if (manifest == null) continue;
+        if (!manifest.involvesVault && !_persistLocalRecords) {
+          await store.delete(id);
+          continue;
+        }
         manifest.recoverAfterProcessEnd();
         if (!manifest.hasUnfinishedWork) {
           await store.delete(id);
@@ -2841,6 +2880,45 @@ class FileOperationService extends ChangeNotifier {
       );
     }
     notifyListeners();
+  }
+
+  /// Switches the saving of records for copies between plain device folders
+  /// on or off (the app setting). Switching it off deletes the saved ones at
+  /// once, including the one of a copy that is running right now.
+  Future<void> setPersistLocalRecords(bool enabled) async {
+    if (_persistLocalRecords == enabled) return;
+    _persistLocalRecords = enabled;
+    if (enabled || !_recoveryEnabled) return;
+    // A copy of the list: finishing a writer awaits, and the list can change.
+    for (final op in _operations.toList()) {
+      final m = op.manifest;
+      if (m == null || m.involvesVault) continue;
+      final writer = _writers.remove(op.id);
+      if (writer == null) continue;
+      try {
+        await writer.finish(keep: false);
+      } catch (e) {
+        VeLog.w(
+          'FileOperationService',
+          'journal finish failed: ${e.runtimeType}',
+        );
+      }
+    }
+    final store = await _openJournalStore();
+    if (store == null) return;
+    try {
+      for (final id in await store.listIds()) {
+        final manifest = await store.load(id);
+        // Unreadable ones are left for the age purge, as when restoring.
+        if (manifest == null || manifest.involvesVault) continue;
+        await store.delete(id);
+      }
+    } catch (e) {
+      VeLog.w(
+        'FileOperationService',
+        'removing local transfer records failed: ${e.runtimeType}',
+      );
+    }
   }
 
   void _addRestored(TransferManifest manifest, AppLocalizations l10n) {
@@ -2870,6 +2948,14 @@ class FileOperationService extends ChangeNotifier {
       createdAt: manifest.createdAt,
     );
     op._restored = true;
+    // A copy between plain device folders ran through dart:io the first time
+    // and does so again; one that touched a vault or a storage-access
+    // (content://) location goes through the engine.
+    if (!manifest.involvesVault &&
+        !manifest.source.uri.startsWith('content://') &&
+        !manifest.destination.uri.startsWith('content://')) {
+      _rawLocalOps.add(op.id);
+    }
     for (final item in manifest.items) {
       op._setResolvedDestName(item.index, item.destPath.split('/').last);
       if (item.skipped) {

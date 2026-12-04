@@ -13465,4 +13465,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => 'Discard';
+
+  @override
+  String get transferReasonSourceChanged => 'Original changed';
+
+  @override
+  String get transferReasonAccessDenied => 'Storage access needed';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name is not available';
+  }
+
+  @override
+  String get localTransferRecordsTitle => 'Resume local copies after restart';
+
+  @override
+  String get localTransferRecordsSubtitle =>
+      'Keep an encrypted record of unfinished copies between device folders';
 }

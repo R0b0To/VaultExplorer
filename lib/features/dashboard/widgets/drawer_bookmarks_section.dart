@@ -250,7 +250,7 @@ class _DrawerBookmarksSectionState
 
     final collapsedBookmarkGroupUris = ref.watch(
       fileManagerToolbarSettingsProvider(null).select(
-        (settings) => settings.config.collapsedBookmarkGroupUris,
+        (settings) => settings.config.collapsedDrawerBookmarkGroupUris,
       ),
     );
     final cs = Theme.of(context).colorScheme;
@@ -319,7 +319,7 @@ class _DrawerBookmarksSectionState
           onTap: () => unawaited(
             ref
                 .read(fileManagerToolbarSettingsProvider(null).notifier)
-                .toggleBookmarkGroupCollapsed(vault.uri),
+                .toggleDrawerBookmarkGroupCollapsed(vault.uri),
           ),
           onLongPress: touchOnlyLongPress(() => _manage(context, vault)),
           child: Padding(

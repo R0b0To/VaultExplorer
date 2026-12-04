@@ -91,6 +91,7 @@ AppSettings _customSettings() => AppSettings(
   videoPlaybackMode: VideoPlaybackMode.loop,
   categoryIndexInVaults: false,
   autoLockOnShareImport: false,
+  persistLocalTransferRecords: false,
   quickActionLockMode: QuickActionLockMode.alwaysLock,
   enableAuthenticator: false,
   useBrowserTabs: false,

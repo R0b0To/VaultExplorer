@@ -322,6 +322,8 @@ class SettingsBackupService {
         folderGridAspectRatios: currentToolbar.folderGridAspectRatios,
         folderSortModes: currentToolbar.folderSortModes,
         collapsedBookmarkGroupUris: currentToolbar.collapsedBookmarkGroupUris,
+        collapsedDrawerBookmarkGroupUris:
+            currentToolbar.collapsedDrawerBookmarkGroupUris,
       );
     } else {
       toolbar = currentToolbar.withBehaviorFrom(importedToolbar);

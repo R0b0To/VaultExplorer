@@ -284,8 +284,45 @@ class BackgroundPlaybackHost {
     if (active != null) _activeByWorkspace[workspace] = active;
   }
 
+  /// How many tab strips are showing each workspace, and the pending checks
+  /// for workspaces whose last strip has gone. A workspace is on screen exactly
+  /// while one of its strips is, which is a better sign of its window being
+  /// open than the life of its provider (something else may hold that alive
+  /// after the window has closed).
+  final Map<Object, int> _stripCount = <Object, int>{};
+  final Map<Object, Timer> _detachTimers = <Object, Timer>{};
+
+  /// A tab strip started showing [workspace].
+  void workspaceAttached(
+    Object workspace,
+    Iterable<TabId> tabs,
+    TabId? active,
+  ) {
+    _stripCount[workspace] = (_stripCount[workspace] ?? 0) + 1;
+    _detachTimers.remove(workspace)?.cancel();
+    noteWorkspace(workspace, tabs, active);
+  }
+
+  /// A tab strip stopped showing [workspace]. When it was the last one the
+  /// window is gone, unless a strip comes back at once (the layout was rebuilt,
+  /// for instance when the window crossed a breakpoint).
+  void workspaceDetached(Object workspace) {
+    final left = (_stripCount[workspace] ?? 1) - 1;
+    if (left > 0) {
+      _stripCount[workspace] = left;
+      return;
+    }
+    _stripCount.remove(workspace);
+    _detachTimers.remove(workspace)?.cancel();
+    _detachTimers[workspace] = Timer(const Duration(milliseconds: 400), () {
+      _detachTimers.remove(workspace);
+      if (!_stripCount.containsKey(workspace)) workspaceGone(workspace);
+    });
+  }
+
   /// The workspace is gone altogether (its window was closed): so are its tabs.
   void workspaceGone(Object workspace) {
+    _detachTimers.remove(workspace)?.cancel();
     final tabs = _tabsByWorkspace.remove(workspace) ?? const <TabId>{};
     _activeByWorkspace.remove(workspace);
     if (tabs.isNotEmpty) tabsClosed(workspace, tabs);

@@ -13767,4 +13767,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => 'Abandonner';
+
+  @override
+  String get transferReasonSourceChanged => 'Original modifié';
+
+  @override
+  String get transferReasonAccessDenied => 'Accès au stockage requis';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name est indisponible';
+  }
+
+  @override
+  String get localTransferRecordsTitle =>
+      'Reprendre les copies locales après redémarrage';
+
+  @override
+  String get localTransferRecordsSubtitle =>
+      'Conserver un enregistrement chiffré des copies inachevées entre dossiers de l’appareil';
 }

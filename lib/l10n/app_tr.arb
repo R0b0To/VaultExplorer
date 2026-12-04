@@ -3753,5 +3753,10 @@
   "transferDiscardTitle": "Bu aktarımdan vazgeçilsin mi?",
   "transferDiscardBody": "Zaten kopyalanan dosyalar oldukları yerde kalır. Başka hiçbir şey kopyalanmaz veya kaldırılmaz.",
   "transferDiscardIncompleteBody": "Zaten kopyalanan dosyalar oldukları yerde kalır. Hedefteki bazı dosyalar eksiktir ve bundan vazgeçtiğinizde temizlenmez. Başka hiçbir şey kopyalanmaz veya kaldırılmaz.",
-  "transferDiscardConfirm": "Vazgeç"
+  "transferDiscardConfirm": "Vazgeç",
+  "transferReasonSourceChanged": "Orijinal değişti",
+  "transferReasonAccessDenied": "Depolama erişimi gerekli",
+  "transferStorageUnavailable": "{name} kullanılamıyor",
+  "localTransferRecordsTitle": "Yerel kopyaları yeniden başlatmadan sonra sürdür",
+  "localTransferRecordsSubtitle": "Cihaz klasörleri arasındaki yarım kalan kopyalar için şifreli kayıt tut"
 }

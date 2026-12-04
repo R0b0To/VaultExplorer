@@ -168,6 +168,11 @@ class AppSettings {
   MasterUnlockMethod masterUnlockMethod;
   bool defaultDocumentProvider;
   bool videoAutoPlay;
+
+  /// Keep an encrypted record of unfinished copies and moves between plain
+  /// device folders, so they can be finished after the app restarts. Vault
+  /// transfers are always recorded.
+  bool persistLocalTransferRecords;
   bool blockScreenshots;
 
   /// Desktop only: keep the vault list, storage locations and similar history in memory for this session
@@ -320,6 +325,7 @@ class AppSettings {
     this.masterUnlockMethod = MasterUnlockMethod.password,
     this.defaultDocumentProvider = false,
     this.videoAutoPlay = true,
+    this.persistLocalTransferRecords = true,
     this.blockScreenshots = true,
     this.sessionOnlyVaults = false,
     this.keepVaultsRunningInBackground = false,
@@ -475,6 +481,7 @@ class AppSettings {
     MasterUnlockMethod? masterUnlockMethod,
     bool? defaultDocumentProvider,
     bool? videoAutoPlay,
+    bool? persistLocalTransferRecords,
     bool? blockScreenshots,
     bool? sessionOnlyVaults,
     bool? keepVaultsRunningInBackground,
@@ -553,6 +560,8 @@ class AppSettings {
       defaultDocumentProvider:
           defaultDocumentProvider ?? this.defaultDocumentProvider,
       videoAutoPlay: videoAutoPlay ?? this.videoAutoPlay,
+      persistLocalTransferRecords:
+          persistLocalTransferRecords ?? this.persistLocalTransferRecords,
       blockScreenshots: blockScreenshots ?? this.blockScreenshots,
       sessionOnlyVaults: sessionOnlyVaults ?? this.sessionOnlyVaults,
       keepVaultsRunningInBackground:
@@ -682,6 +691,7 @@ class AppSettings {
     'masterUnlockMethod': masterUnlockMethod.toJson(),
     'defaultDocumentProvider': defaultDocumentProvider,
     'videoAutoPlay': videoAutoPlay,
+    'persistLocalTransferRecords': persistLocalTransferRecords,
     'blockScreenshots': blockScreenshots,
     'sessionOnlyVaults': sessionOnlyVaults,
     'keepVaultsRunningInBackground': keepVaultsRunningInBackground,
@@ -773,6 +783,7 @@ class AppSettings {
     masterUnlockMethod: other.masterUnlockMethod,
     defaultDocumentProvider: other.defaultDocumentProvider,
     videoAutoPlay: other.videoAutoPlay,
+    persistLocalTransferRecords: other.persistLocalTransferRecords,
     blockScreenshots: other.blockScreenshots,
     sessionOnlyVaults: other.sessionOnlyVaults,
     keepVaultsRunningInBackground: other.keepVaultsRunningInBackground,
@@ -854,6 +865,8 @@ class AppSettings {
         : MasterUnlockMethod.password,
     defaultDocumentProvider: j['defaultDocumentProvider'] as bool? ?? false,
     videoAutoPlay: j['videoAutoPlay'] as bool? ?? true,
+    persistLocalTransferRecords:
+        j['persistLocalTransferRecords'] as bool? ?? true,
     blockScreenshots: j['blockScreenshots'] as bool? ?? true,
     sessionOnlyVaults: j['sessionOnlyVaults'] as bool? ?? false,
     keepVaultsRunningInBackground:

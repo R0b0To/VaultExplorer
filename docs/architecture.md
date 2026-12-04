@@ -1576,8 +1576,16 @@ than take this summary on faith:
   the batch guard refuse a lock. Locks that bypass `lockContainerDetailed`
   (panic, USB unplug) cannot wait; the executor then sees writes fail, leaves
   the entry dirty-flagged and the transfer stopped, and the original of a move
-  is untouched. **Persistence:** only transfers that involve a vault are
-  journaled (`TransferJournalStore`, one sealed file per transfer in
+  is untouched. **Persistence:** transfers that involve a vault are always
+  journaled, and so are copies between plain device folders unless the
+  person switched off `AppSettings.persistLocalTransferRecords` (Settings →
+  File handling → *Resume local copies after restart*, on by default). The
+  rule lives in one place, `TransferPersistPolicy.shouldPersist`, and is asked
+  both when the manifest is built (`trackChanges`) and when the journal is
+  opened and kept, so switching the setting off mid-run stops a running local
+  copy's journal too; `FileOperationService.setPersistLocalRecords` deletes the
+  saved local records at once, and `restoreInterrupted(persistLocalRecords:)`
+  deletes them instead of listing them while it is off (`TransferJournalStore`, one sealed file per transfer in
   `<app support>/transfer_journal`, AES-256-GCM under the Keystore-backed
   cache key, `transfer_journal_app.dart`). It holds the two endpoints'
   URI/display name, the relative paths, sizes, modification times, states and
@@ -1590,9 +1598,22 @@ than take this summary on faith:
   operations that can be resumed once their vaults are unlocked again (they
   are matched by container `uri`, since volIds are recycled per mount), and
   their file names are not shown while a vault they use is locked
-  (`FileOperation.namesHidden`). Local-to-local transfers are tracked in memory
-  only. Imports, exports, archive operations and deletes do not have a manifest
-  and are not checkpointed.
+  (`FileOperation.namesHidden`; it depends only on a detached *vault*
+  endpoint, so a local record always shows its names). A restored
+  local-to-local transfer is registered as raw-local (`_rawLocalOps`) so it
+  runs through `LocalTransferBackend` and dart:io again, not the vault engine
+  (a `content://` endpoint still goes through the engine); its storage is found
+  by `findContainerByUri` and, when that storage is gone (an unmounted SD
+  card), the recovery bar shows *not available* instead of *unlock to resume*.
+  Where a backend implements `TransferStatReader` (the local one), resume also
+  compares times: a finished file whose destination time no longer matches the
+  original's is copied again, and an unfinished file whose original changed
+  size or time since the plan stops as `TransferFailureReason.sourceChanged`
+  rather than being copied from its new state into a half-finished tree;
+  retrying it takes the original as it is now (`TransferManifest.refreshSource`).
+  A permission error from the local backend is `accessDenied` ("storage access
+  needed"). Imports, exports, archive operations and deletes do not have a
+  manifest and are not checkpointed.
 
 - **Capture-First + Encrypted Scratchpad (Quick Capture)**
   (`android/.../camera/Scratchpad*.kt`, `lib/features/camera/quick_capture_screen.dart`,

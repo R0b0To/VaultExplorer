@@ -224,6 +224,14 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
       keepScrollOffset: false,
     )..addListener(_rememberScrollOffset);
     _scrollActiveIntoView(force: true);
+    // The playback host needs to know which workspaces are on screen, so that
+    // the "playing" indicator can move to another window when one is closed.
+    final workspace = ref.read(browserTabsProvider(widget.workspaceConfig));
+    BackgroundPlaybackHost.instance.workspaceAttached(
+      widget.workspaceConfig,
+      [for (final tab in workspace.tabs) tab.tabId],
+      workspace.activeTabId,
+    );
   }
 
   @override
@@ -244,6 +252,7 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
 
   @override
   void dispose() {
+    BackgroundPlaybackHost.instance.workspaceDetached(widget.workspaceConfig);
     _fileDropHoverTimer?.cancel();
     _scrollController.removeListener(_rememberScrollOffset);
     _scrollController.dispose();

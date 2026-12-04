@@ -3759,5 +3759,10 @@
   "transferDiscardTitle": "¿Descartar esta transferencia?",
   "transferDiscardBody": "Los archivos ya copiados permanecen donde están. No se copiará ni se eliminará nada más.",
   "transferDiscardIncompleteBody": "Los archivos ya copiados permanecen donde están. Algunos archivos en el destino están incompletos y no se limpiarán una vez que descarte esto. No se copiará ni se eliminará nada más.",
-  "transferDiscardConfirm": "Descartar"
+  "transferDiscardConfirm": "Descartar",
+  "transferReasonSourceChanged": "Original modificado",
+  "transferReasonAccessDenied": "Se necesita acceso al almacenamiento",
+  "transferStorageUnavailable": "{name} no está disponible",
+  "localTransferRecordsTitle": "Reanudar copias locales tras reiniciar",
+  "localTransferRecordsSubtitle": "Guardar un registro cifrado de las copias sin terminar entre carpetas del dispositivo"
 }

@@ -3759,5 +3759,10 @@
   "transferDiscardTitle": "Прибрати це передавання?",
   "transferDiscardBody": "Уже скопійовані файли залишаться на місці. Більше нічого не копіюватиметься й не видалятиметься.",
   "transferDiscardIncompleteBody": "Уже скопійовані файли залишаться на місці. Деякі файли в місці призначення є неповними та не будуть очищені після того, як ви приберете це передавання. Більше нічого не копіюватиметься й не видалятиметься.",
-  "transferDiscardConfirm": "Прибрати"
+  "transferDiscardConfirm": "Прибрати",
+  "transferReasonSourceChanged": "Оригінал змінено",
+  "transferReasonAccessDenied": "Потрібен доступ до сховища",
+  "transferStorageUnavailable": "Недоступно: {name}",
+  "localTransferRecordsTitle": "Продовжувати локальне копіювання після перезапуску",
+  "localTransferRecordsSubtitle": "Зберігати зашифрований запис незавершених копіювань між папками пристрою"
 }

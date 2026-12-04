@@ -116,6 +116,46 @@ void main() {
       expect(loaded.completedBytes, 100);
     });
 
+    test('a changed original accepted on retry is journaled', () async {
+      final m = await plan(sampleTree());
+      await store.writeSnapshot(m.id, m.toSnapshotJson());
+      m.clearDelta();
+
+      final item = m.item(0);
+      final a = entry(m, 'a.jpg');
+      m.failEntry(item, a, TransferFailureReason.sourceChanged);
+      m.resetEntry(item, a);
+      m.refreshSource(item, a, sizeBytes: 150, modifiedSecs: 42);
+      expect(await store.appendRecords(m.id, m.takeDelta()), isTrue);
+
+      final back = (await store.load(m.id))!
+          .item(0)
+          .entries
+          .firstWhere((e) => e.relPath == 'a.jpg');
+      expect(back.sizeBytes, 150);
+      expect(back.modifiedSecs, 42);
+      expect(back.state, TransferEntryState.pending);
+    });
+
+    test('a source-changed stop is journaled with its reason', () async {
+      final m = await plan(sampleTree());
+      await store.writeSnapshot(m.id, m.toSnapshotJson());
+      m.clearDelta();
+
+      m.failEntry(
+        m.item(0),
+        entry(m, 'b.jpg'),
+        TransferFailureReason.sourceChanged,
+      );
+      expect(await store.appendRecords(m.id, m.takeDelta()), isTrue);
+
+      final back = (await store.load(m.id))!
+          .item(0)
+          .entries
+          .firstWhere((e) => e.relPath == 'b.jpg');
+      expect(back.failure, TransferFailureReason.sourceChanged);
+    });
+
     test(
       'appending to a journal that does not exist creates nothing',
       () async {

@@ -12904,4 +12904,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transferDiscardConfirm => '破棄';
+
+  @override
+  String get transferReasonSourceChanged => '元のファイルが変更されました';
+
+  @override
+  String get transferReasonAccessDenied => 'ストレージへのアクセスが必要です';
+
+  @override
+  String transferStorageUnavailable(String name) {
+    return '$name は利用できません';
+  }
+
+  @override
+  String get localTransferRecordsTitle => '再起動後にローカルコピーを再開';
+
+  @override
+  String get localTransferRecordsSubtitle => '端末内フォルダ間の未完了のコピーを暗号化して記録します';
 }

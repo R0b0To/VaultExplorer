@@ -2456,6 +2456,27 @@ class FileHandlingSettingsScreen extends ConsumerWidget {
                     .read(appSettingsControllerProvider.notifier)
                     .updateSettings((s) => s.copyWith(autoOpenOnUnlock: v)),
               ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.localTransferRecordsTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.localTransferRecordsSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.persistLocalTransferRecords,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings(
+                      (s) => s.copyWith(persistLocalTransferRecords: v),
+                    ),
+              ),
               OptionPickerTile<DeleteAfterImportMode>(
                 label: context.l10n.deleteAfterImportLabel,
                 value: state.settings.deleteAfterImportMode,

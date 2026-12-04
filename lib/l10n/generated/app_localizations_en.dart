@@ -13464,13 +13464,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Files already copied stay where they are. Some files at the destination are incomplete and are not cleaned up once you discard this. Nothing more will be copied or removed.';
 
   @override
-  String get transferDiscardDeleteTitle => 'Discard this delete?';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      'Items already deleted stay deleted. Nothing more will be deleted.';
-
-  @override
   String get transferDiscardConfirm => 'Discard';
 
   @override
@@ -13529,4 +13522,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => 'Discard this delete?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Items already deleted stay deleted. Nothing more will be deleted.';
 }

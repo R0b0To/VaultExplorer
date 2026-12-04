@@ -13766,13 +13766,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les fichiers déjà copiés restent là où ils se trouvent. Certains fichiers dans la destination sont incomplets et ne seront pas nettoyés une fois le transfert abandonné. Rien de plus ne sera copié ni supprimé.';
 
   @override
-  String get transferDiscardDeleteTitle => 'Abandonner cette suppression ?';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      'Les éléments déjà supprimés restent supprimés. Plus rien ne sera supprimé.';
-
-  @override
   String get transferDiscardConfirm => 'Abandonner';
 
   @override
@@ -13834,4 +13827,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => 'Abandonner cette suppression ?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Les éléments déjà supprimés restent supprimés. Plus rien ne sera supprimé.';
 }

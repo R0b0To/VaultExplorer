@@ -12901,13 +12901,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이미 복사된 파일은 그대로 유지됩니다. 대상의 일부 파일은 불완전한 상태이며, 이를 버리면 자동으로 정리되지 않습니다. 더 이상 복사하거나 제거하지 않습니다.';
 
   @override
-  String get transferDiscardDeleteTitle => '이 삭제를 취소할까요?';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      '이미 삭제된 항목은 그대로 삭제된 상태로 유지됩니다. 더 이상 삭제되지 않습니다.';
-
-  @override
   String get transferDiscardConfirm => '버리기';
 
   @override
@@ -12963,4 +12956,11 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => '이 삭제를 취소할까요?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      '이미 삭제된 항목은 그대로 삭제된 상태로 유지됩니다. 더 이상 삭제되지 않습니다.';
 }

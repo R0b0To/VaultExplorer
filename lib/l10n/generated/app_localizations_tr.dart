@@ -13546,13 +13546,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Zaten kopyalanan dosyalar oldukları yerde kalır. Hedefteki bazı dosyalar eksiktir ve bundan vazgeçtiğinizde temizlenmez. Başka hiçbir şey kopyalanmaz veya kaldırılmaz.';
 
   @override
-  String get transferDiscardDeleteTitle => 'Bu silme işlemi iptal edilsin mi?';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      'Silinen öğeler silinmiş kalır. Başka bir şey silinmez.';
-
-  @override
   String get transferDiscardConfirm => 'Vazgeç';
 
   @override
@@ -13612,4 +13605,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => 'Bu silme işlemi iptal edilsin mi?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Silinen öğeler silinmiş kalır. Başka bir şey silinmez.';
 }

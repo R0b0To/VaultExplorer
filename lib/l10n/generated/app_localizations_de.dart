@@ -13663,13 +13663,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bereits kopierte Dateien bleiben dort, wo sie sind. Einige Dateien am Zielort sind unvollständig und werden nicht bereinigt, sobald Sie diese Übertragung verwerfen. Es wird nichts weiter kopiert oder entfernt.';
 
   @override
-  String get transferDiscardDeleteTitle => 'Dieses Löschen verwerfen?';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      'Bereits gelöschte Elemente bleiben gelöscht. Es wird nichts weiter gelöscht.';
-
-  @override
   String get transferDiscardConfirm => 'Verwerfen';
 
   @override
@@ -13730,4 +13723,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => 'Dieses Löschen verwerfen?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Bereits gelöschte Elemente bleiben gelöscht. Es wird nichts weiter gelöscht.';
 }

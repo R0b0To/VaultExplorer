@@ -13708,13 +13708,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تبقى الملفات التي نُسخت بالفعل في مكانها. بعض الملفات في الوجهة غير مكتملة ولن يتم تنظيفها بمجرد تجاهل هذا النقل. ولن يُنسخ أو يُزال أي شيء آخر.';
 
   @override
-  String get transferDiscardDeleteTitle => 'تجاهل عملية الحذف هذه؟';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      'تبقى العناصر المحذوفة محذوفة. لن يُحذف شيء آخر.';
-
-  @override
   String get transferDiscardConfirm => 'تجاهل';
 
   @override
@@ -13774,4 +13767,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => 'تجاهل عملية الحذف هذه؟';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'تبقى العناصر المحذوفة محذوفة. لن يُحذف شيء آخر.';
 }

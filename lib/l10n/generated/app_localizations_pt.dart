@@ -13658,13 +13658,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os arquivos já copiados permanecem onde estão. Alguns arquivos no destino estão incompletos e não serão limpos depois que você descartar isto. Nada mais será copiado nem removido.';
 
   @override
-  String get transferDiscardDeleteTitle => 'Descartar esta exclusão?';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      'Os itens já excluídos continuam excluídos. Nada mais será excluído.';
-
-  @override
   String get transferDiscardConfirm => 'Descartar';
 
   @override
@@ -13726,4 +13719,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => 'Descartar esta exclusão?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Os itens já excluídos continuam excluídos. Nada mais será excluído.';
 }

@@ -13676,13 +13676,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'I file già copiati restano dove sono. Alcuni file nella destinazione sono incompleti e non verranno ripuliti una volta scartato questo trasferimento. Non verrà copiato né rimosso altro.';
 
   @override
-  String get transferDiscardDeleteTitle => 'Scartare questa eliminazione?';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      'Gli elementi già eliminati restano eliminati. Non verrà eliminato altro.';
-
-  @override
   String get transferDiscardConfirm => 'Scarta';
 
   @override
@@ -13744,4 +13737,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => 'Scartare questa eliminazione?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Gli elementi già eliminati restano eliminati. Non verrà eliminato altro.';
 }

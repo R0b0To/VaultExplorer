@@ -13758,13 +13758,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Уже скопійовані файли залишаться на місці. Деякі файли в місці призначення є неповними та не будуть очищені після того, як ви приберете це передавання. Більше нічого не копіюватиметься й не видалятиметься.';
 
   @override
-  String get transferDiscardDeleteTitle => 'Скасувати це видалення?';
-
-  @override
-  String get transferDiscardDeleteBody =>
-      'Уже видалені елементи залишаються видаленими. Більше нічого не буде видалено.';
-
-  @override
   String get transferDiscardConfirm => 'Прибрати';
 
   @override
@@ -13825,4 +13818,11 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
       'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
+
+  @override
+  String get transferDiscardDeleteTitle => 'Скасувати це видалення?';
+
+  @override
+  String get transferDiscardDeleteBody =>
+      'Уже видалені елементи залишаються видаленими. Більше нічого не буде видалено.';
 }

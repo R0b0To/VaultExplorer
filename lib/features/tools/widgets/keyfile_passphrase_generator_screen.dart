@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/services/keyfile_passphrase_generator_service.dart';
@@ -165,30 +166,22 @@ class KeyfilePassphraseGeneratorScreen extends ConsumerWidget {
     final isLandscape = context.screen.useWideLayout;
 
     return CaptionScaffold(
-        title: Text(
-          context.l10n.keyfilePassphraseGeneratorTitle,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        elevation: 0,
-        appBarBackgroundColor: cs.surfaceContainerHigh,
-        actions: [
-          if (isLandscape) ...[
-            _buildTabSegment(context, ref, state, isCompact: true),
-            const SizedBox(width: 12),
-          ],
-        ],
+      title: Text(
+        context.l10n.keyfilePassphraseGeneratorTitle,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      elevation: 0,
+      appBarBackgroundColor: isLandscape ? null : cs.surfaceContainerHigh,
       body: SafeArea(
-        child: Column(
-          children: [
-            if (!isLandscape) _buildTabSegment(context, ref, state, isCompact: false),
-            Expanded(
-              child: isLandscape
-                  ? _buildLandscapeLayout(context, ref, state)
-                  : _buildPortraitLayout(context, ref, state),
-            ),
-          ],
-        ),
+        child: isLandscape
+            ? _buildDesktopLayout(context, ref, state)
+            : Column(
+                children: [
+                  _buildTabSegment(context, ref, state, isCompact: false),
+                  Expanded(child: _buildPortraitLayout(context, ref, state)),
+                ],
+              ),
       ),
     );
   }
@@ -251,37 +244,516 @@ class KeyfilePassphraseGeneratorScreen extends ConsumerWidget {
     );
   }
 
-  // ── LANDSCAPE 2-COLUMN LAYOUT ───────────────────────────────────────────────
+  // -- Desktop / wide layout ---------------------------------------------------
 
-  Widget _buildLandscapeLayout(
+  Widget _buildDesktopLayout(
     BuildContext context,
     WidgetRef ref,
     KeyfilePassphraseGeneratorState state,
   ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = context.l10n;
+    final isPassphrase = state.selectedTab == GeneratorTab.passphrase;
+    return ToolPage(
+      icon: Icons.key_rounded,
+      title: l10n.keyfilePassphraseGeneratorTitle,
+      trailing: ToolModeSwitcher<GeneratorTab>(
+        selected: state.selectedTab,
+        onChanged: (tab) => ref
+            .read(keyfilePassphraseGeneratorProvider.notifier)
+            .setSelectedTab(tab),
+        items: [
+          ToolModeItem(
+            value: GeneratorTab.passphrase,
+            icon: Icons.password_rounded,
+            label: l10n.tabPassphrase,
+          ),
+          ToolModeItem(
+            value: GeneratorTab.keyfile,
+            icon: Icons.vpn_key_rounded,
+            label: l10n.tabKeyfile,
+          ),
+        ],
+      ),
+      children: [
+        ToolTwoPane(
+          start: isPassphrase
+              ? _desktopPassphraseOutput(context, ref, state)
+              : _desktopKeyfileOutput(context, ref, state),
+          end: isPassphrase
+              ? _desktopPassphraseOptions(context, ref, state)
+              : _desktopKeyfileOptions(context, ref, state),
+        ),
+      ],
+    );
+  }
+
+  Widget _desktopPassphraseOutput(
+    BuildContext context,
+    WidgetRef ref,
+    KeyfilePassphraseGeneratorState state,
+  ) {
+    final cs = context.colors;
+    final textTheme = context.typography;
+    final l10n = context.l10n;
+    final strength = KeyfilePassphraseGeneratorService.evaluatePasswordStrength(
+      state.passphraseEntropyBits,
+    );
+    final strengthColor = _colorForStrength(strength.scoreFraction);
+    final canCopy =
+        !state.isLoadingPassphrase && state.generatedPassphrase.isNotEmpty;
+    final secretStyle =
+        (state.generatedPassphrase.length > 64
+                ? textTheme.titleMedium
+                : textTheme.titleLarge)
+            ?.copyWith(
+              fontFamily: 'monospace',
+              fontWeight: FontWeight.w700,
+              color: cs.primary,
+              height: 1.4,
+            );
+
+    return ToolPanel(
+      icon: Icons.lock_rounded,
+      title: l10n.passphraseGeneratedSecretLabel,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton.filledTonal(
+            icon: const Icon(Icons.copy_rounded, size: 18),
+            tooltip: l10n.copyToClipboardTooltip,
+            onPressed: canCopy
+                ? () => _copyPassphrase(context, ref, state.generatedPassphrase)
+                : null,
+          ),
+          const SizedBox(width: 6),
+          IconButton.filledTonal(
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            tooltip: l10n.generateNewTooltip,
+            onPressed: state.isLoadingPassphrase
+                ? null
+                : () => ref
+                      .read(keyfilePassphraseGeneratorProvider.notifier)
+                      .regeneratePassphrase(),
+          ),
+        ],
+      ),
+      children: [
+        Container(
+          constraints: const BoxConstraints(minHeight: 120),
+          padding: const EdgeInsets.all(18),
+          alignment: Alignment.centerLeft,
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
+          ),
+          child: state.isLoadingPassphrase
+              ? const Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : SelectableText(state.generatedPassphrase, style: secretStyle),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Icon(Icons.shield_outlined, size: 18, color: strengthColor),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.passphraseStrengthLabel(
+                  _strengthLevelLabel(context, strength.level),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: strengthColor,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              l10n.passphraseEntropyBitsLabel(
+                state.passphraseEntropyBits.toStringAsFixed(1),
+              ),
+              style: textTheme.labelMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          child: LinearProgressIndicator(
+            value: state.isLoadingPassphrase ? null : strength.scoreFraction,
+            minHeight: 6,
+            color: strengthColor,
+            backgroundColor: cs.outlineVariant.withValues(alpha: 0.3),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          l10n.passphraseCrackTimeLabel(
+            _crackTimeLabel(context, strength.crackTime),
+          ),
+          style: textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+      ],
+    );
+  }
+
+  Widget _desktopPassphraseOptions(
+    BuildContext context,
+    WidgetRef ref,
+    KeyfilePassphraseGeneratorState state,
+  ) {
+    final l10n = context.l10n;
+    final notifier = ref.read(keyfilePassphraseGeneratorProvider.notifier);
+    final isDiceware = state.passphraseMode == PassphraseMode.diceware;
+
+    return ToolPanel(
+      children: [
+        ToolModeSwitcher<PassphraseMode>(
+          expand: true,
+          selected: state.passphraseMode,
+          onChanged: notifier.setPassphraseMode,
+          items: [
+            ToolModeItem(
+              value: PassphraseMode.diceware,
+              icon: Icons.casino_outlined,
+              label: l10n.modeDiceware,
+            ),
+            ToolModeItem(
+              value: PassphraseMode.custom,
+              icon: Icons.tune_rounded,
+              label: l10n.modeCustomPassword,
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        if (isDiceware)
+          ..._desktopDicewareRows(context, state, notifier)
+        else
+          ..._desktopCustomPasswordRows(context, state, notifier),
+      ],
+    );
+  }
+
+  List<Widget> _desktopDicewareRows(
+    BuildContext context,
+    KeyfilePassphraseGeneratorState state,
+    KeyfilePassphraseGenerator notifier,
+  ) {
+    final cs = context.colors;
+    final textTheme = context.typography;
+    final l10n = context.l10n;
+    return [
+      Row(
         children: [
           Expanded(
-            flex: 5,
-            child: SingleChildScrollView(
-              child: state.selectedTab == GeneratorTab.passphrase
-                  ? _buildUnifiedPassphraseOutputCard(context, ref, state)
-                  : _buildUnifiedKeyfileOutputCard(context, ref, state),
+            child: Text(
+              l10n.dicewareWordCountLabel(state.dicewareWordCount),
+              style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
-          const SizedBox(width: 24),
-          Expanded(
-            flex: 6,
-            child: SingleChildScrollView(
-              child: state.selectedTab == GeneratorTab.passphrase
-                  ? _buildPassphraseControls(context, ref, state)
-                  : _buildKeyfileControls(context, ref, state),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: cs.primaryContainer.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(AppRadius.full),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              child: Text(
+                l10n.dicewareWordCountBitsLabel(
+                  (state.dicewareWordCount * 12.9).toStringAsFixed(0),
+                ),
+                style: textTheme.labelMedium?.copyWith(
+                  color: cs.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ],
       ),
+      Slider(
+        value: state.dicewareWordCount.toDouble(),
+        min: 3,
+        max: 12,
+        divisions: 9,
+        label: l10n.dicewareWordCountSliderLabel(state.dicewareWordCount),
+        onChanged: (val) => notifier.setDicewareWordCount(val.toInt()),
+        onChangeEnd: (_) => notifier.regeneratePassphrase(),
+      ),
+      const Divider(height: 24),
+      ToolSettingRow(
+        label: l10n.dicewareWordSeparatorLabel,
+        control: ToolDropdown<String>(
+          value: state.dicewareSeparator,
+          items: [
+            DropdownMenuItem(value: '-', child: Text(l10n.dicewareSeparatorHyphen)),
+            DropdownMenuItem(value: ' ', child: Text(l10n.dicewareSeparatorSpace)),
+            DropdownMenuItem(value: '_', child: Text(l10n.dicewareSeparatorUnderscore)),
+            DropdownMenuItem(value: '.', child: Text(l10n.dicewareSeparatorDot)),
+            DropdownMenuItem(value: '/', child: Text(l10n.dicewareSeparatorSlash)),
+          ],
+          onChanged: (val) {
+            if (val != null) notifier.setDicewareSeparator(val);
+          },
+        ),
+      ),
+      ToolSettingRow(
+        label: l10n.dicewareWordCasingLabel,
+        control: ToolDropdown<PasswordCasing>(
+          value: state.dicewareCasing,
+          items: [
+            DropdownMenuItem(
+              value: PasswordCasing.lowercase,
+              child: Text(l10n.dicewareCasingLowercase),
+            ),
+            DropdownMenuItem(
+              value: PasswordCasing.titleCase,
+              child: Text(l10n.dicewareCasingTitleCase),
+            ),
+            DropdownMenuItem(
+              value: PasswordCasing.uppercase,
+              child: Text(l10n.dicewareCasingUppercase),
+            ),
+          ],
+          onChanged: (val) {
+            if (val != null) notifier.setDicewareCasing(val);
+          },
+        ),
+      ),
+      const Divider(height: 24),
+      ToolSwitchRow(
+        label: l10n.dicewareAppendDigitLabel,
+        value: state.dicewareIncludeNumber,
+        onChanged: notifier.setDicewareIncludeNumber,
+      ),
+      ToolSwitchRow(
+        label: l10n.dicewareAppendSymbolLabel,
+        value: state.dicewareIncludeSymbol,
+        onChanged: notifier.setDicewareIncludeSymbol,
+      ),
+    ];
+  }
+
+  List<Widget> _desktopCustomPasswordRows(
+    BuildContext context,
+    KeyfilePassphraseGeneratorState state,
+    KeyfilePassphraseGenerator notifier,
+  ) {
+    final textTheme = context.typography;
+    final l10n = context.l10n;
+    return [
+      Text(
+        l10n.customPasswordLengthLabel(state.customLength),
+        style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      Slider(
+        value: state.customLength.toDouble(),
+        min: 8,
+        max: 128,
+        divisions: 120,
+        label: l10n.customPasswordLengthSliderLabel(state.customLength),
+        onChanged: (val) => notifier.setCustomLength(val.toInt()),
+        onChangeEnd: (_) => notifier.regeneratePassphrase(),
+      ),
+      const Divider(height: 24),
+      ToolSwitchRow(
+        label: l10n.customPasswordUppercaseLabel,
+        value: state.customUseUppercase,
+        onChanged: notifier.setCustomUseUppercase,
+      ),
+      ToolSwitchRow(
+        label: l10n.customPasswordLowercaseLabel,
+        value: state.customUseLowercase,
+        onChanged: notifier.setCustomUseLowercase,
+      ),
+      ToolSwitchRow(
+        label: l10n.customPasswordNumbersLabel,
+        value: state.customUseNumbers,
+        onChanged: notifier.setCustomUseNumbers,
+      ),
+      ToolSwitchRow(
+        label: l10n.customPasswordSymbolsLabel,
+        value: state.customUseSymbols,
+        onChanged: notifier.setCustomUseSymbols,
+      ),
+      ToolSwitchRow(
+        label: l10n.customPasswordExcludeAmbiguousLabel,
+        value: state.customExcludeAmbiguous,
+        onChanged: notifier.setCustomExcludeAmbiguous,
+      ),
+    ];
+  }
+
+  Widget _desktopKeyfileOutput(
+    BuildContext context,
+    WidgetRef ref,
+    KeyfilePassphraseGeneratorState state,
+  ) {
+    final cs = context.colors;
+    final textTheme = context.typography;
+    final l10n = context.l10n;
+    return ToolPanel(
+      icon: state.keyfileType == KeyfileType.binary
+          ? Icons.insert_drive_file_rounded
+          : Icons.image_rounded,
+      title: state.keyfileSuggestedName,
+      trailing: IconButton.filledTonal(
+        icon: const Icon(Icons.refresh_rounded, size: 18),
+        tooltip: l10n.keyfileGenerateNewTooltip,
+        onPressed: () => ref
+            .read(keyfilePassphraseGeneratorProvider.notifier)
+            .regenerateKeyfile(),
+      ),
+      children: [
+        Text(
+          l10n.keyfileSizeLabel(
+            formatBytes(state.generatedKeyfileBytes?.length ?? 0),
+          ),
+          style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.keyfileFingerprintLabel,
+                style: textTheme.labelMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.copy_rounded, size: 16),
+              tooltip: l10n.keyfileCopyFingerprintTooltip,
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _copyFingerprint(context, state.keyfileFingerprint),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
+          ),
+          child: SelectableText(
+            state.keyfileFingerprint,
+            style: textTheme.bodySmall?.copyWith(
+              fontFamily: 'monospace',
+              color: cs.primary,
+              height: 1.5,
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          onPressed: state.isExporting
+              ? null
+              : () => _exportKeyfileToStorage(context, ref),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+          icon: const Icon(Icons.folder_open_rounded, size: 18),
+          label: Text(l10n.exportKeyfileToStorage),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: state.isExporting
+              ? null
+              : () => _saveKeyfileToMountedVault(context, ref, state),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(46),
+          ),
+          icon: const Icon(Icons.lock_open_rounded, size: 18),
+          label: Text(l10n.saveKeyfileToVault),
+        ),
+      ],
+    );
+  }
+
+  Widget _desktopKeyfileOptions(
+    BuildContext context,
+    WidgetRef ref,
+    KeyfilePassphraseGeneratorState state,
+  ) {
+    final cs = context.colors;
+    final textTheme = context.typography;
+    final l10n = context.l10n;
+    final notifier = ref.read(keyfilePassphraseGeneratorProvider.notifier);
+    final isBinary = state.keyfileType == KeyfileType.binary;
+
+    return ToolPanel(
+      children: [
+        ToolModeSwitcher<KeyfileType>(
+          expand: true,
+          selected: state.keyfileType,
+          onChanged: notifier.setKeyfileType,
+          items: [
+            ToolModeItem(
+              value: KeyfileType.binary,
+              icon: Icons.memory_outlined,
+              label: l10n.keyfileTypeBinary,
+            ),
+            ToolModeItem(
+              value: KeyfileType.image,
+              icon: Icons.image_outlined,
+              label: l10n.keyfileTypeImage,
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Text(
+          isBinary ? l10n.keyfileBinarySizeTitle : l10n.keyfileImageResolutionTitle,
+          style: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (isBinary)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final preset in KeyfileSizePreset.values)
+                ChoiceChip(
+                  label: Text(_binaryPresetLabel(context, preset)),
+                  selected: state.binaryPreset == preset,
+                  showCheckmark: false,
+                  onSelected: (sel) {
+                    if (sel) notifier.setBinaryPreset(preset);
+                  },
+                ),
+            ],
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final preset in ImageKeyfileResolution.values)
+                ChoiceChip(
+                  label: Text(_imagePresetLabel(context, preset)),
+                  selected: state.imagePreset == preset,
+                  showCheckmark: false,
+                  onSelected: (sel) {
+                    if (sel) notifier.setImagePreset(preset);
+                  },
+                ),
+            ],
+          ),
+      ],
     );
   }
 

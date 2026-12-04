@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/widgets/container_splitter_controller.dart';
@@ -143,64 +144,21 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
     final isLandscape = context.screen.useWideLayout;
 
     return CaptionScaffold(
-        elevation: 0,
-        title: Text(
-          context.l10n.toolContainerSplitterTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          if (isLandscape) ...[
-            _buildModeSegmentedButton(state, isCompact: true),
-            const SizedBox(width: 16),
-          ],
-        ],
+      elevation: 0,
+      title: Text(
+        context.l10n.toolContainerSplitterTitle,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: isLandscape
-              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10)
-              : AppSpacing.pagePadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!isLandscape) ...[
-                _buildModeSegmentedButton(state, isCompact: false),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              if (isLandscape)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 5,
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: state.mode == SplitJoinMode.split
-                              ? _buildSplitLeftColumn(state, cs, textTheme, isCompact: true)
-                              : _buildJoinLeftColumn(state, cs, textTheme, isCompact: true),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    const VerticalDivider(width: 1),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      flex: 6,
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: state.mode == SplitJoinMode.split
-                              ? _buildSplitRightColumn(state, cs, textTheme, isCompact: true)
-                              : _buildJoinRightColumn(state, cs, textTheme, isCompact: true),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              else
-                Column(
+        child: isLandscape
+            ? _buildDesktopLayout(state, cs, textTheme)
+            : SingleChildScrollView(
+                padding: AppSpacing.pagePadding,
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    _buildModeSegmentedButton(state, isCompact: false),
+                    const SizedBox(height: AppSpacing.md),
                     if (state.mode == SplitJoinMode.split) ...[
                       ..._buildSplitLeftColumn(state, cs, textTheme, isCompact: false),
                       const SizedBox(height: AppSpacing.md),
@@ -210,13 +168,198 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
                       const SizedBox(height: AppSpacing.md),
                       ..._buildJoinRightColumn(state, cs, textTheme, isCompact: false),
                     ],
+                    const SizedBox(height: AppSpacing.lg),
                   ],
                 ),
-              const SizedBox(height: AppSpacing.lg),
+              ),
+      ),
+    );
+  }
+
+  // -- Desktop / wide layout ---------------------------------------------------
+
+  Widget _buildDesktopLayout(
+    ContainerSplitterState state,
+    ColorScheme cs,
+    TextTheme textTheme,
+  ) {
+    final l10n = context.l10n;
+    final isSplit = state.mode == SplitJoinMode.split;
+    return ToolPage(
+      icon: Icons.content_cut_rounded,
+      title: l10n.toolContainerSplitterTitle,
+      trailing: ToolModeSwitcher<SplitJoinMode>(
+        selected: state.mode,
+        onChanged: state.busy
+            ? null
+            : (mode) => ref.read(containerSplitterProvider.notifier).setMode(mode),
+        items: [
+          ToolModeItem(
+            value: SplitJoinMode.split,
+            icon: Icons.content_cut_rounded,
+            label: l10n.splitJoinModeSplit,
+          ),
+          ToolModeItem(
+            value: SplitJoinMode.join,
+            icon: Icons.merge_type_rounded,
+            label: l10n.splitJoinModeJoin,
+          ),
+        ],
+      ),
+      children: [
+        ToolTwoPane(
+          start: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ToolPickerTile(
+                icon: Icons.description_outlined,
+                label: isSplit ? l10n.splitSourceFileLabel : l10n.joinFirstPartLabel,
+                value: isSplit ? state.sourceName : state.firstPartName,
+                emptyLabel: l10n.noFileSelectedLabel,
+                actionLabel: l10n.chooseFileButton,
+                onTap: state.busy
+                    ? null
+                    : (isSplit ? _pickSplitSource : _pickFirstPart),
+              ),
+              const SizedBox(height: 12),
+              ToolPickerTile(
+                icon: Icons.folder_outlined,
+                label: l10n.splitDestinationFolderLabel,
+                value: isSplit ? state.destName : state.joinDestName,
+                emptyLabel: l10n.noFolderSelectedLabel,
+                actionLabel: l10n.chooseFolderButton,
+                onTap: state.busy
+                    ? null
+                    : (isSplit ? _pickSplitDestination : _pickJoinDestination),
+              ),
             ],
           ),
+          end: isSplit
+              ? _buildDesktopChunkPanel(state)
+              : _buildDesktopOutputNamePanel(state),
         ),
-      ),
+        const SizedBox(height: 28),
+        ToolActionBar(
+          label: isSplit
+              ? l10n.splitContainerButton
+              : l10n.joinContainerButton,
+          icon: isSplit ? Icons.content_cut_rounded : Icons.merge_type_rounded,
+          busy: state.busy,
+          onPressed: isSplit ? _runSplit : _runJoin,
+          status: _buildDesktopStatus(state, cs, textTheme),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopChunkPanel(ContainerSplitterState state) {
+    final l10n = context.l10n;
+    return ToolPanel(
+      icon: Icons.straighten_rounded,
+      title: l10n.splitChunkSizeLabel,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _desktopPresetChip(state, ChunkSizePreset.fourMb, l10n.splitChunkSizeFourMb),
+            _desktopPresetChip(state, ChunkSizePreset.cloud8mb, l10n.splitChunkSizeCloud8mb),
+            _desktopPresetChip(state, ChunkSizePreset.cloud32mb, l10n.splitChunkSizeCloud32mb),
+            _desktopPresetChip(state, ChunkSizePreset.cloud100mb, l10n.splitChunkSizeCloud),
+            _desktopPresetChip(state, ChunkSizePreset.fat32_2gb, l10n.splitChunkSizeFat32),
+            _desktopPresetChip(state, ChunkSizePreset.fourGb, l10n.splitChunkSizeFourGb),
+            _desktopPresetChip(state, ChunkSizePreset.custom, l10n.splitChunkSizeCustom),
+          ],
+        ),
+        if (state.preset == ChunkSizePreset.custom) ...[
+          const SizedBox(height: 16),
+          TextField(
+            enableIMEPersonalizedLearning: false,
+            controller: _customSizeCtrl,
+            enabled: !state.busy,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: l10n.splitChunkSizeCustomLabel,
+              prefixIcon: const Icon(Icons.straighten_rounded, size: 20),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildDesktopOutputNamePanel(ContainerSplitterState state) {
+    return ToolPanel(
+      children: [
+        TextField(
+          enableIMEPersonalizedLearning: false,
+          controller: _outputNameCtrl,
+          enabled: !state.busy,
+          decoration: InputDecoration(
+            labelText: context.l10n.joinOutputFileNameLabel,
+            prefixIcon: const Icon(
+              Icons.drive_file_rename_outline_rounded,
+              size: 20,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _desktopPresetChip(
+    ContainerSplitterState state,
+    ChunkSizePreset preset,
+    String label,
+  ) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: state.preset == preset,
+      showCheckmark: false,
+      onSelected: state.busy
+          ? null
+          : (_) => ref.read(containerSplitterProvider.notifier).setPreset(preset),
+    );
+  }
+
+  /// Progress and error text shown left of the action button, or null when
+  /// there is nothing to report.
+  Widget? _buildDesktopStatus(
+    ContainerSplitterState state,
+    ColorScheme cs,
+    TextTheme textTheme,
+  ) {
+    final rows = <Widget>[];
+    if (state.progressTotal != null) {
+      rows.add(
+        LinearProgressIndicator(
+          value: state.progressTotal! > 0
+              ? (state.progressDone ?? 0) / state.progressTotal!
+              : null,
+          minHeight: 6,
+          borderRadius: BorderRadius.circular(AppRadius.full),
+        ),
+      );
+      rows.add(const SizedBox(height: 6));
+      rows.add(
+        Text(
+          context.l10n.splitJoinOperationProgress(
+            formatBytes(state.progressDone ?? 0),
+            formatBytes(state.progressTotal!),
+          ),
+          style: textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+        ),
+      );
+    }
+    if (state.error != null) {
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: 8));
+      rows.add(InlineErrorBanner(state.error!));
+    }
+    if (rows.isEmpty) return null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
     );
   }
 

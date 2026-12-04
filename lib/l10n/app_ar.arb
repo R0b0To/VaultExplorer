@@ -3784,5 +3784,8 @@
   "transferDiscardDeleteBody": "تبقى العناصر المحذوفة محذوفة. لن يُحذف شيء آخر.",
   "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
   "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
-  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
+  "transferPickFolderAgain": "اختر المجلد مرة أخرى",
+  "transferFolderAccessLost": "فُقد الوصول إلى {name}. اختر المجلد مرة أخرى للمتابعة.",
+  "transferFolderNotSame": "هذا ليس المجلد الذي نُسخت إليه الملفات."
 }

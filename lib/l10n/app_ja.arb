@@ -3784,5 +3784,8 @@
   "transferDiscardDeleteBody": "削除済みの項目は削除されたままです。これ以上は削除されません。",
   "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
   "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
-  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
+  "transferPickFolderAgain": "フォルダを選び直す",
+  "transferFolderAccessLost": "{name} へのアクセスが失われました。続けるにはフォルダを選び直してください。",
+  "transferFolderNotSame": "ファイルのコピー先のフォルダではありません。"
 }

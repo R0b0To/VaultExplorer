@@ -73,7 +73,9 @@ private storage:
   involved) are kept by default and have their own switch, Settings → File
   handling → Resume local copies after restart; turning it off deletes the
   saved records of such copies at once and stops new ones. The record lists
-  the two locations involved (their address and display name), the paths of the
+  the two locations involved (their address and display name; for an export,
+  the device folder you picked, so the export can be finished, and if access to
+  it is lost you are asked to pick it again), the paths of the
   files and folders inside the selection, their sizes and modification times,
   and whether each one is pending, done or failed (with a short error code). It
   never contains file contents, passwords or keys, or the detailed error text

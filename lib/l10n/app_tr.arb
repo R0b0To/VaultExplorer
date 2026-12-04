@@ -3778,5 +3778,8 @@
   "transferDiscardDeleteBody": "Silinen öğeler silinmiş kalır. Başka bir şey silinmez.",
   "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
   "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
-  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
+  "transferPickFolderAgain": "Klasörü yeniden seç",
+  "transferFolderAccessLost": "{name} erişimi kayboldu. Devam etmek için klasörü yeniden seçin.",
+  "transferFolderNotSame": "Dosyaların kopyalandığı klasör bu değil."
 }

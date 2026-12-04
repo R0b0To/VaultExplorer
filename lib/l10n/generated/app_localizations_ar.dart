@@ -13801,4 +13801,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
       'Your computer\'s local time. The run starts within a minute of it.';
+
+  @override
+  String get transferPickFolderAgain => 'اختر المجلد مرة أخرى';
+
+  @override
+  String transferFolderAccessLost(String name) {
+    return 'فُقد الوصول إلى $name. اختر المجلد مرة أخرى للمتابعة.';
+  }
+
+  @override
+  String get transferFolderNotSame => 'هذا ليس المجلد الذي نُسخت إليه الملفات.';
 }

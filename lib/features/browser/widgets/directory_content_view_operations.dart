@@ -719,7 +719,7 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
     if (!_opNeedsAttention(op)) _opSvc.dismiss(op.id);
   }
 
-  void _exportSelectedToStorage() {
+  Future<void> _exportSelectedToStorage() async {
     _signalActivity();
     final selected = _uniqueSelectedBrowserEntries
         .where((item) => !item.insideArchive)
@@ -738,21 +738,17 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
       );
     }).toList();
     if (items.isEmpty) return;
-    exitSelectionMode();
-    final op = _opSvc.enqueueExport(
+    // The folder is picked first; the files then go through the recoverable
+    // copy (see export_to_device.dart). Cancelling the picker keeps the
+    // selection.
+    final op = await startExportToDevice(
+      ref: ref,
+      l10n: context.l10n,
       source: source,
       items: items,
-      performExport: (opId) => ref
-          .read(vaultFileIoApiProvider)
-          .exportSelectedToFolder(
-            source,
-            items
-                .map((i) => <String, dynamic>{'path': i.path, 'isDir': i.isDir})
-                .toList(),
-            opId: opId,
-          ),
-      l10n: context.l10n,
+      onPicked: exitSelectionMode,
     );
+    if (op == null || !mounted) return;
     void listener() {
       if (!mounted) {
         op.removeListener(listener);
@@ -769,7 +765,13 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
       // list instead of being dismissed out from under the transfer
       // button/sheet the moment it finishes.
       if (!_opNeedsAttention(op)) _opSvc.dismiss(op.id);
-      final count = op.doneCount;
+      // Stopped by a lock: it stays in the list to be resumed, with nothing
+      // to report yet.
+      if (op.status == FileOperationStatus.interrupted ||
+          op.status == FileOperationStatus.diskFull) {
+        return;
+      }
+      final count = exportedFileCount(op);
       _setStatus(
         count > 0
             ? context.l10n.exportedCount(count)

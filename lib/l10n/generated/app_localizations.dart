@@ -22830,6 +22830,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your computer\'s local time. The run starts within a minute of it.'**
   String get autoSyncScheduledTimeSubtitleDesktop;
+
+  /// Title of the dialog shown when the destination folder of an unfinished export can no longer be opened
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the folder again'**
+  String get transferPickFolderAgain;
+
+  /// Body of that dialog; name is the folder that was lost
+  ///
+  /// In en, this message translates to:
+  /// **'Access to {name} was lost. Choose the folder again to continue.'**
+  String transferFolderAccessLost(String name);
+
+  /// Shown when the folder picked again does not hold the files already copied, so the export is not resumed there
+  ///
+  /// In en, this message translates to:
+  /// **'That is not the folder these files were copied to.'**
+  String get transferFolderNotSame;
 }
 
 class _AppLocalizationsDelegate

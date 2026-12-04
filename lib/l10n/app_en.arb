@@ -15933,5 +15933,22 @@
   "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
   "@autoSyncScheduledTimeSubtitleDesktop": {
     "description": "Desktop subtitle of the daily scheduled sync time row"
+  },
+  "transferPickFolderAgain": "Pick the folder again",
+  "@transferPickFolderAgain": {
+    "description": "Title of the dialog shown when the destination folder of an unfinished export can no longer be opened"
+  },
+  "transferFolderAccessLost": "Access to {name} was lost. Choose the folder again to continue.",
+  "@transferFolderAccessLost": {
+    "description": "Body of that dialog; name is the folder that was lost",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFolderNotSame": "That is not the folder these files were copied to.",
+  "@transferFolderNotSame": {
+    "description": "Shown when the folder picked again does not hold the files already copied, so the export is not resumed there"
   }
 }

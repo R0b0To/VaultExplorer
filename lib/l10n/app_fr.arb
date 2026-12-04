@@ -3784,5 +3784,8 @@
   "transferDiscardDeleteBody": "Les éléments déjà supprimés restent supprimés. Plus rien ne sera supprimé.",
   "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
   "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
-  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
+  "transferPickFolderAgain": "Choisir à nouveau le dossier",
+  "transferFolderAccessLost": "L’accès à {name} a été perdu. Choisissez à nouveau le dossier pour continuer.",
+  "transferFolderNotSame": "Ce n’est pas le dossier dans lequel les fichiers ont été copiés."
 }

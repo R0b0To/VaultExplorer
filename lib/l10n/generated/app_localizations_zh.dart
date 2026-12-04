@@ -12775,4 +12775,15 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
       'Your computer\'s local time. The run starts within a minute of it.';
+
+  @override
+  String get transferPickFolderAgain => '重新选择文件夹';
+
+  @override
+  String transferFolderAccessLost(String name) {
+    return '已失去对 $name 的访问权限。请重新选择该文件夹以继续。';
+  }
+
+  @override
+  String get transferFolderNotSame => '这不是文件被复制到的文件夹。';
 }

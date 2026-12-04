@@ -1612,7 +1612,22 @@ than take this summary on faith:
   rather than being copied from its new state into a half-finished tree;
   retrying it takes the original as it is now (`TransferManifest.refreshSource`).
   A permission error from the local backend is `accessDenied` ("storage access
-  needed"). **Deletes in a vault** use the same record
+  needed"). **Exports** (vault to a folder on the device) are ordinary
+  copies: `startExportToDevice` (`features/browser/export_to_device.dart`)
+  picks the folder first (`pickExtractFolder`, auto-lock held off), builds a
+  container for it (`containerForPickedFolder`: its document tree when there
+  is one) and enqueues a vault-to-device copy, so an export has per-file
+  states, size checks, partial-file cleanup and a resume after a lock or a
+  restart; desktop still hands the whole export to the host
+  (`enqueueExport`). A restored export finds its folder by uri
+  (`findContainerByUri(displayName:)`). When the folder can no longer be
+  listed, `resumeTransfer` asks for it again and
+  `FileOperationService.destinationHoldsCopiedFiles` must find the finished
+  files in the new folder (at their recorded places and sizes) before the
+  record is pointed at it (`TransferManifest.retargetDestination`,
+  `resume(retargetDestination: true)`); an export with no finished file is
+  not re-pointed, because the names were chosen for the old folder.
+  **Deletes in a vault** use the same record
   (`TransferManifest.isDelete`; snapshot version 2, so an older build refuses
   the record instead of reading it as a copy). `_runDelete` lists the items
   first (`TransferPlanner` with `TransferKeepNames`), then

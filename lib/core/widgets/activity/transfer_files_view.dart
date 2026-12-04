@@ -8,13 +8,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
+import 'package:vaultexplorer/core/filesystem/picked_folder_container.dart';
 import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
+import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
+    show AppBannerTone;
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/transfer/transfer_manifest.dart';
+import 'package:vaultexplorer/features/browser/export_to_device.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 
@@ -55,8 +60,15 @@ String transferFailureText(AppLocalizations l10n, TransferFailureReason? why) {
 
 /// The container mounted right now at [uri], or null while it is locked, not
 /// connected or unknown. (Native volume ids are recycled on every unlock, so
-/// an operation that outlived a lock is matched by uri.)
-MountedContainer? findContainerByUri(WidgetRef ref, String uri) {
+/// an operation that outlived a lock is matched by uri.) A document-tree uri
+/// that is not a registered storage location (a folder picked for an export)
+/// is opened as itself when [displayName] is given: whether the grant for it
+/// still exists is found out when the transfer resumes.
+MountedContainer? findContainerByUri(
+  WidgetRef ref,
+  String uri, {
+  String? displayName,
+}) {
   for (final c in ref.read(vaultDashboardControllerProvider).mounted) {
     if (c.uri == uri) return c;
   }
@@ -75,7 +87,55 @@ MountedContainer? findContainerByUri(WidgetRef ref, String uri) {
       );
     }
   }
+  if (displayName != null && uri.startsWith('content://')) {
+    return containerForPickedFolder(treeUri: uri, displayName: displayName);
+  }
   return null;
+}
+
+/// Resumes [op]. A destination folder that can no longer be opened (its
+/// access was lost) is picked again first; the transfer carries on there only
+/// if the new folder holds the files already copied.
+Future<void> resumeTransfer(
+  BuildContext context,
+  WidgetRef ref,
+  FileOperation op,
+  MountedContainer source,
+  MountedContainer dest,
+) async {
+  final service = ref.read(fileOperationServiceProvider);
+  final l10n = context.l10n;
+  if (op.isDelete || !dest.isSafStorage) {
+    service.resume(op, source: source, dest: dest);
+    return;
+  }
+  final listing = await ref
+      .read(vaultFileIoApiProvider)
+      .listDirectory(dest, '');
+  if (listing != null) {
+    service.resume(op, source: source, dest: dest);
+    return;
+  }
+  if (!context.mounted) return;
+  final again = await showAppConfirmDialog(
+    context,
+    title: l10n.transferPickFolderAgain,
+    message: l10n.transferFolderAccessLost(op.destDisplayName),
+    confirmLabel: l10n.autoSyncChooseFolder,
+  );
+  if (!again || !context.mounted) return;
+  final picked = await pickFolderContainer(ref);
+  if (picked == null || !context.mounted) return;
+  if (!await service.destinationHoldsCopiedFiles(op, source, picked)) {
+    if (!context.mounted) return;
+    showAppSnackBar(
+      context,
+      message: l10n.transferFolderNotSame,
+      tone: AppBannerTone.error,
+    );
+    return;
+  }
+  service.resume(op, source: source, dest: picked, retargetDestination: true);
 }
 
 /// Why a stopped or partly failed transfer stopped, what happened to the
@@ -115,7 +175,11 @@ class TransferRecoveryBar extends ConsumerWidget {
         : findContainerByUri(ref, op.sourceUri!);
     final dest = op.destUri == null
         ? null
-        : findContainerByUri(ref, op.destUri!);
+        : findContainerByUri(
+            ref,
+            op.destUri!,
+            displayName: op.destDisplayName,
+          );
     final canRun = op.canResume && !op.isRunning;
     final ready = canRun && source != null && dest != null;
     final waitingFor = !canRun
@@ -167,9 +231,8 @@ class TransferRecoveryBar extends ConsumerWidget {
                   ? FilledButton.tonalIcon(
                       icon: const Icon(Icons.play_arrow_rounded, size: 18),
                       label: Text(label),
-                      onPressed: () => ref
-                          .read(fileOperationServiceProvider)
-                          .resume(op, source: source, dest: dest),
+                      onPressed: () =>
+                          resumeTransfer(context, ref, op, source, dest),
                     )
                   : Text(
                       waitingForVault

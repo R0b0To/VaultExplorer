@@ -376,7 +376,7 @@ class TransferManifest {
   TransferManifest({
     required this.id,
     required this.source,
-    required this.destination,
+    required TransferEndpoint destination,
     required this.destinationDir,
     required this.isMove,
     required List<TransferItem> items,
@@ -385,6 +385,7 @@ class TransferManifest {
     this.isDelete = false,
   }) : createdAt = createdAt ?? DateTime.now(),
        _updatedAt = createdAt ?? DateTime.now(),
+       _destination = destination,
        _items = List<TransferItem>.unmodifiable(items) {
     for (final item in _items) {
       for (final e in item._entries) {
@@ -440,7 +441,17 @@ class TransferManifest {
 
   final String id;
   final TransferEndpoint source;
-  final TransferEndpoint destination;
+  TransferEndpoint _destination;
+  TransferEndpoint get destination => _destination;
+
+  /// The person picked the destination folder again (its access was lost, or
+  /// the same folder is now reachable under another address). The files already
+  /// copied are checked against the new folder when the transfer resumes, so
+  /// anything that is not there is copied again. Takes effect in the journal
+  /// when the resumed run writes its first snapshot.
+  void retargetDestination(TransferEndpoint destination) {
+    _destination = destination;
+  }
 
   /// Container-relative folder the items are placed in.
   final String destinationDir;

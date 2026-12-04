@@ -136,7 +136,8 @@ class FileOperation extends ChangeNotifier {
   int _destVolId;
   int get destVolId => _destVolId;
   final String sourceDisplayName;
-  final String destDisplayName;
+  String _destDisplayName;
+  String get destDisplayName => _destDisplayName;
   final String destDirPath;
   final List<ClipboardItem> items;
   final bool isImport;
@@ -151,7 +152,8 @@ class FileOperation extends ChangeNotifier {
   /// Stable identity of both ends (see [_sourceVolId]). Null for operations
   /// that are not file-by-file transfers.
   final String? sourceUri;
-  final String? destUri;
+  String? _destUri;
+  String? get destUri => _destUri;
   FileOperationStatus _status = FileOperationStatus.pending;
   FileOperationStatus get status => _status;
 
@@ -437,11 +439,11 @@ class FileOperation extends ChangeNotifier {
     required int sourceVolId,
     required this.sourceDisplayName,
     required int destVolId,
-    required this.destDisplayName,
+    required String destDisplayName,
     required this.destDirPath,
     required this.items,
     this.sourceUri,
-    this.destUri,
+    String? destUri,
     TransferManifest? manifest,
     this.isImport = false,
     this.isExport = false,
@@ -454,6 +456,8 @@ class FileOperation extends ChangeNotifier {
     DateTime? createdAt,
   }) : _sourceVolId = sourceVolId,
        _destVolId = destVolId,
+       _destDisplayName = destDisplayName,
+       _destUri = destUri,
        _manifest = manifest,
        createdAt = createdAt ?? DateTime.now(),
        _itemStatuses = items
@@ -754,6 +758,17 @@ class FileOperation extends ChangeNotifier {
     for (final item in m.items) {
       _syncItem(item);
     }
+  }
+
+  /// The destination folder was picked again: the transfer now refers to it
+  /// (see [TransferManifest.retargetDestination]).
+  void _retargetDestination({
+    required String uri,
+    required String displayName,
+  }) {
+    _destUri = uri;
+    _destDisplayName = displayName;
+    notifyListeners();
   }
 
   /// Points a stopped transfer at the containers it is resumed on and resets

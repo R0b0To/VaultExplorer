@@ -12990,4 +12990,15 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
       'Your computer\'s local time. The run starts within a minute of it.';
+
+  @override
+  String get transferPickFolderAgain => '폴더 다시 선택';
+
+  @override
+  String transferFolderAccessLost(String name) {
+    return '$name에 대한 접근 권한을 잃었습니다. 계속하려면 폴더를 다시 선택하세요.';
+  }
+
+  @override
+  String get transferFolderNotSame => '파일이 복사된 폴더가 아닙니다.';
 }

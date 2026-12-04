@@ -13639,4 +13639,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
       'Your computer\'s local time. The run starts within a minute of it.';
+
+  @override
+  String get transferPickFolderAgain => 'Klasörü yeniden seç';
+
+  @override
+  String transferFolderAccessLost(String name) {
+    return '$name erişimi kayboldu. Devam etmek için klasörü yeniden seçin.';
+  }
+
+  @override
+  String get transferFolderNotSame =>
+      'Dosyaların kopyalandığı klasör bu değil.';
 }

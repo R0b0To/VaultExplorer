@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import 'package:vaultexplorer/features/browser/export_to_device.dart';
 import 'package:vaultexplorer/features/browser/gallery/filter/app_gallery_meta_files.dart';
 import 'package:vaultexplorer/features/browser/gallery/filter/vault_gallery_meta_storage.dart';
 import 'package:vaultexplorer/features/browser/metadata/metadata_edit_ui.dart';

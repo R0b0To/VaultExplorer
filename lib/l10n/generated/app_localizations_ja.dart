@@ -12991,4 +12991,15 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get autoSyncScheduledTimeSubtitleDesktop =>
       'Your computer\'s local time. The run starts within a minute of it.';
+
+  @override
+  String get transferPickFolderAgain => 'フォルダを選び直す';
+
+  @override
+  String transferFolderAccessLost(String name) {
+    return '$name へのアクセスが失われました。続けるにはフォルダを選び直してください。';
+  }
+
+  @override
+  String get transferFolderNotSame => 'ファイルのコピー先のフォルダではありません。';
 }

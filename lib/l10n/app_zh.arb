@@ -3784,5 +3784,8 @@
   "transferDiscardDeleteBody": "已删除的项目将保持删除状态，不会再删除其他内容。",
   "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
   "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
-  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
+  "transferPickFolderAgain": "重新选择文件夹",
+  "transferFolderAccessLost": "已失去对 {name} 的访问权限。请重新选择该文件夹以继续。",
+  "transferFolderNotSame": "这不是文件被复制到的文件夹。"
 }

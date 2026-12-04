@@ -2326,16 +2326,39 @@ class FileOperationService extends ChangeNotifier {
   /// [source] and [dest] are the containers the operation's ends are mounted
   /// as *now* (their native ids change with every unlock); they must be the
   /// same containers the operation used. Returns false when it cannot run.
+  ///
+  /// With [retargetDestination] the destination is a different folder than the
+  /// one the operation was started with (the person picked it again because
+  /// access to the first was lost): the record is pointed at it, and what was
+  /// copied earlier is checked against it, so anything missing is copied again.
   bool resume(
     FileOperation op, {
     required MountedContainer source,
     required MountedContainer dest,
+    bool retargetDestination = false,
   }) {
     if (!_operations.contains(op) || !op.canResume || op.isRunning) {
       return false;
     }
-    if (op.sourceUri != source.uri || op.destUri != dest.uri) return false;
+    if (op.sourceUri != source.uri) return false;
+    if (retargetDestination) {
+      final m = op.manifest;
+      // Only a copy or move can be pointed somewhere else; a delete has no
+      // destination.
+      if (m == null || op.isDelete) return false;
+      m.retargetDestination(
+        TransferEndpoint(
+          uri: dest.uri,
+          displayName: dest.displayName,
+          isVault: false,
+        ),
+      );
+      op._retargetDestination(uri: dest.uri, displayName: dest.displayName);
+    } else if (op.destUri != dest.uri) {
+      return false;
+    }
     final verify =
+        retargetDestination ||
         op.isRestored ||
         op.manifest?.stopReason == TransferStopReason.processEnded;
     op._rebind(sourceVolId: source.volId, destVolId: dest.volId);
@@ -2346,6 +2369,43 @@ class FileOperationService extends ChangeNotifier {
       unawaited(_resumeDelete(op, source));
     } else {
       unawaited(_resumeRun(op, source, dest, verifyCompleted: verify));
+    }
+    return true;
+  }
+
+  /// Whether [dest] is the folder [op] has been copying into: at least one
+  /// finished file, and every finished file checked (up to [sample], spread
+  /// over the whole list) found at its recorded place with its recorded size.
+  /// A folder picked again after access was lost must pass this before the
+  /// transfer is pointed at it, so a wrong folder is never written into with
+  /// names that were chosen for another one.
+  Future<bool> destinationHoldsCopiedFiles(
+    FileOperation op,
+    MountedContainer source,
+    MountedContainer dest, {
+    int sample = 200,
+  }) async {
+    final m = op.manifest;
+    if (m == null || op.isDelete) return false;
+    final finished = <(String, int)>[];
+    for (final item in m.items) {
+      if (item.skipped || !item.isPlanned) continue;
+      for (final e in item.entries) {
+        if (e.isFile && e.state == TransferEntryState.completed) {
+          finished.add((
+            TransferPaths.join(item.destPath, e.destRelPath),
+            e.transferredBytes,
+          ));
+        }
+      }
+    }
+    if (finished.isEmpty) return false;
+    final step = finished.length <= sample ? 1 : finished.length ~/ sample;
+    final backend = _VaultTransferBackend(this, op, source, dest);
+    for (var i = 0; i < finished.length; i += step) {
+      final (path, size) = finished[i];
+      final there = await backend.destinationSize(path);
+      if (there != size) return false;
     }
     return true;
   }

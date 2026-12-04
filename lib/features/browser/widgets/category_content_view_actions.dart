@@ -401,7 +401,7 @@ extension _CategoryActions on _CategoryContentViewState {
     _openFileManagerForStagedItems(eligible);
   }
 
-  void _exportSelection(List<CategoryEntry> entries) {
+  Future<void> _exportSelection(List<CategoryEntry> entries) async {
     final eligible = entries.where((entry) => !entry.isSourceRoot).toList();
     final groups = _bySource(eligible);
     if (groups.length != 1) return;
@@ -417,17 +417,18 @@ extension _CategoryActions on _CategoryContentViewState {
     ];
     if (items.isEmpty) return;
 
-    _clearSelection();
     final opService = ref.read(fileOperationServiceProvider);
-    final op = opService.enqueueExport(
+    // The folder is picked first; the files then go through the recoverable
+    // copy (see export_to_device.dart). Cancelling the picker keeps the
+    // selection.
+    final op = await startExportToDevice(
+      ref: ref,
+      l10n: context.l10n,
       source: source,
       items: items,
-      performExport: (opId) =>
-          ref.read(vaultFileIoApiProvider).exportSelectedToFolder(source, [
-            for (final item in items) {'path': item.path, 'isDir': item.isDir},
-          ], opId: opId),
-      l10n: context.l10n,
+      onPicked: _clearSelection,
     );
+    if (op == null || !mounted) return;
     void listener() {
       if (!mounted) {
         op.removeListener(listener);
@@ -438,12 +439,22 @@ extension _CategoryActions on _CategoryContentViewState {
         return;
       }
       op.removeListener(listener);
-      opService.dismiss(op.id);
+      // Stopped by a lock: it stays in the list to be resumed, with nothing
+      // to report yet.
+      if (op.status == FileOperationStatus.interrupted ||
+          op.status == FileOperationStatus.diskFull) {
+        return;
+      }
+      // A transfer with files that failed stays, so it can be retried.
+      if (op.status != FileOperationStatus.completedWithErrors) {
+        opService.dismiss(op.id);
+      }
+      final exported = exportedFileCount(op);
       _notify(
-        op.doneCount > 0
-            ? context.l10n.exportedCount(op.doneCount)
+        exported > 0
+            ? context.l10n.exportedCount(exported)
             : context.l10n.exportCancelledOrFailed,
-        error: op.doneCount == 0,
+        error: exported == 0,
       );
     }
 

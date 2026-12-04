@@ -137,6 +137,24 @@ void main() {
       expect(back.state, TransferEntryState.pending);
     });
 
+    test('a destination picked again is what the record says afterwards', () async {
+      final m = await plan(sampleTree());
+      const picked = TransferEndpoint(
+        uri: 'content://tree/primary%3ANewExport',
+        displayName: 'NewExport',
+        isVault: false,
+      );
+
+      m.retargetDestination(picked);
+      await store.writeSnapshot(m.id, m.toSnapshotJson());
+
+      final back = (await store.load(m.id))!;
+      expect(back.destination.uri, picked.uri);
+      expect(back.destination.displayName, 'NewExport');
+      expect(back.destination.isVault, isFalse);
+      expect(back.source.uri, m.source.uri);
+    });
+
     test('a source-changed stop is journaled with its reason', () async {
       final m = await plan(sampleTree());
       await store.writeSnapshot(m.id, m.toSnapshotJson());

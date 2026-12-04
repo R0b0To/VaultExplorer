@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/category_shortcuts_editor.dart';
@@ -1683,7 +1684,7 @@ class _SecuritySettingsScreenState
                       value: kScreenLockOnlyAutoLockDuration,
                       label: context.l10n.screenLockOnlyAutoLockOption,
                       subtitle:
-                          context.l10n.screenLockOnlyAutoLockOptionSubtitle,
+                          context.l10n.screenLockOnlyAutoLockOptionSubtitleForPlatform,
                     ),
                     currentMinutes: state.settings.appLockScreenLockOnly
                         ? kScreenLockOnlyAutoLockDuration
@@ -1731,13 +1732,13 @@ class _SecuritySettingsScreenState
                       horizontal: 16,
                     ),
                     title: Text(
-                      context.l10n.lockAppOnScreenOffTitle,
+                      context.l10n.lockAppOnScreenOffTitleForPlatform,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     subtitle: Text(
-                      context.l10n.lockAppOnScreenOffSubtitle,
+                      context.l10n.lockAppOnScreenOffSubtitleForPlatform,
                       style: textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),
@@ -1803,7 +1804,7 @@ class _SecuritySettingsScreenState
                       value: kScreenLockOnlyAutoLockDuration,
                       label: context.l10n.screenLockOnlyAutoLockOption,
                       subtitle:
-                          context.l10n.screenLockOnlyAutoLockOptionSubtitle,
+                          context.l10n.screenLockOnlyAutoLockOptionSubtitleForPlatform,
                     ),
                     currentMinutes: state.settings.autoLockScreenLockOnly
                         ? kScreenLockOnlyAutoLockDuration

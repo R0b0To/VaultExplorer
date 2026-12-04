@@ -3766,5 +3766,8 @@
   "appStorageRecoverTitle": "Uygulama depolamasındaki kasa",
   "appStorageRecoverBody": "Bir parola girin. Uygulama depolamasında bu parolayla açılan her kasa listenize geri eklenir. Hiçbiri açılmazsa hiçbir şey olmaz ve hiçbir şey gösterilmez.",
   "appStorageRecoverAction": "Kasayı bul ve ekle",
-  "appStorageRecoverSearching": "Uygulama depolaması aranıyor…"
+  "appStorageRecoverSearching": "Uygulama depolaması aranıyor…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

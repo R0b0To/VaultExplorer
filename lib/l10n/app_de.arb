@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "Tresor im App-Speicher",
   "appStorageRecoverBody": "Passwort eingeben. Jeder Tresor im App-Speicher, den es öffnet, wird wieder zur Liste hinzugefügt. Öffnet sich keiner, passiert nichts und es wird nichts angezeigt.",
   "appStorageRecoverAction": "Tresor suchen und hinzufügen",
-  "appStorageRecoverSearching": "App-Speicher wird durchsucht …"
+  "appStorageRecoverSearching": "App-Speicher wird durchsucht …",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

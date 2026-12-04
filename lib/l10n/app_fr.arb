@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "Coffre du stockage de l'application",
   "appStorageRecoverBody": "Saisissez un mot de passe. Chaque coffre du stockage de l'application qu'il ouvre est rajouté à votre liste. Si aucun ne s'ouvre, il ne se passe rien et rien n'est affiché.",
   "appStorageRecoverAction": "Rechercher et ajouter le coffre",
-  "appStorageRecoverSearching": "Recherche dans le stockage de l'application…"
+  "appStorageRecoverSearching": "Recherche dans le stockage de l'application…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

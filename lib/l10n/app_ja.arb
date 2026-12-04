@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "アプリ内ストレージの保管庫",
   "appStorageRecoverBody": "パスワードを入力してください。アプリ内ストレージ内でそのパスワードで開けた保管庫はすべてリストに再び追加されます。どれも開けなかった場合は何も起こらず、何も表示されません。",
   "appStorageRecoverAction": "保管庫を探して追加",
-  "appStorageRecoverSearching": "アプリ内ストレージを検索中…"
+  "appStorageRecoverSearching": "アプリ内ストレージを検索中…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

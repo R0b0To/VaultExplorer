@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "Cofre do armazenamento do app",
   "appStorageRecoverBody": "Digite uma senha. Todo cofre do armazenamento do app que ela abrir é adicionado de volta à sua lista. Se nenhum abrir, nada acontece e nada é exibido.",
   "appStorageRecoverAction": "Procurar e adicionar cofre",
-  "appStorageRecoverSearching": "Pesquisando no armazenamento do app…"
+  "appStorageRecoverSearching": "Pesquisando no armazenamento do app…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

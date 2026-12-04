@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "应用存储中的保险库",
   "appStorageRecoverBody": "请输入密码。应用存储中凡是能用它打开的保险库，都会重新添加到您的列表。如果一个都打不开，则不会发生任何事，也不会显示任何内容。",
   "appStorageRecoverAction": "查找并添加保险库",
-  "appStorageRecoverSearching": "正在搜索应用存储…"
+  "appStorageRecoverSearching": "正在搜索应用存储…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

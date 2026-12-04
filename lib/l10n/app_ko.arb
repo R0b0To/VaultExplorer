@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "앱 저장소 볼트",
   "appStorageRecoverBody": "비밀번호를 입력하세요. 앱 저장소에서 이 비밀번호로 열리는 볼트는 모두 목록에 다시 추가됩니다. 열리는 볼트가 없으면 아무 일도 일어나지 않고 아무것도 표시되지 않습니다.",
   "appStorageRecoverAction": "볼트 찾아서 추가",
-  "appStorageRecoverSearching": "앱 저장소 검색 중…"
+  "appStorageRecoverSearching": "앱 저장소 검색 중…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

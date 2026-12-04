@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "Сховище в пам'яті застосунку",
   "appStorageRecoverBody": "Введіть пароль. Кожне сховище в пам'яті застосунку, яке він відкриє, повернеться до вашого списку. Якщо жодне не відкриється, нічого не станеться й нічого не буде показано.",
   "appStorageRecoverAction": "Знайти й додати сховище",
-  "appStorageRecoverSearching": "Пошук у пам'яті застосунку…"
+  "appStorageRecoverSearching": "Пошук у пам'яті застосунку…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

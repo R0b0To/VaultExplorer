@@ -16,7 +16,6 @@ void main() {
     expect(PlatformFeatures.automation, isFalse);
     // Windows supports capture exclusion via SetWindowDisplayAffinity; Linux does not.
     expect(PlatformFeatures.screenshotBlocking, PlatformFeatures.isWindows);
-    expect(PlatformFeatures.lockOnScreenOff, isFalse);
     expect(PlatformFeatures.derivedKeyCache, isFalse);
     expect(PlatformFeatures.backgroundService, isFalse);
     expect(PlatformFeatures.backgroundScheduling, isFalse);
@@ -53,5 +52,21 @@ void main() {
       expect(PlatformFeatures.backgroundService, isFalse);
       expect(PlatformFeatures.usbHost, isFalse);
     }
+  });
+
+  test('lock on screen off exists on Android and on desktops that report their session lock', () {
+    PlatformFeatures.debugIsDesktopOverride = false;
+    expect(PlatformFeatures.lockOnScreenOff, isTrue);
+
+    PlatformFeatures.debugIsDesktopOverride = true;
+    expect(PlatformFeatures.hasDesktopSessionLock, isTrue);
+    expect(PlatformFeatures.lockOnScreenOff, isTrue);
+
+    PlatformFeatures.debugIsDesktopOverride = null;
+    // The real platform: Android, Windows and Linux have a source; macOS (and anything else) does not.
+    expect(
+      PlatformFeatures.lockOnScreenOff,
+      Platform.isAndroid || Platform.isWindows || Platform.isLinux,
+    );
   });
 }

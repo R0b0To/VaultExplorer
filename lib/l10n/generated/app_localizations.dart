@@ -22758,6 +22758,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Searching app storage…'**
   String get appStorageRecoverSearching;
+
+  /// Desktop settings toggle title: lock the app as soon as the user locks the computer or it goes to sleep
+  ///
+  /// In en, this message translates to:
+  /// **'Lock App When the Computer Locks'**
+  String get lockAppOnSessionLockTitle;
+
+  /// Desktop settings toggle subtitle: the lock screen appears as soon as the computer is locked or goes to sleep
+  ///
+  /// In en, this message translates to:
+  /// **'Show the lock screen as soon as you lock your computer or it goes to sleep'**
+  String get lockAppOnSessionLockSubtitle;
+
+  /// Desktop subtitle of the 'Screen Lock Only' auto-lock option: locks only when the computer is locked or goes to sleep
+  ///
+  /// In en, this message translates to:
+  /// **'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded'**
+  String get screenLockOnlyAutoLockOptionSubtitleDesktop;
 }
 
 class _AppLocalizationsDelegate

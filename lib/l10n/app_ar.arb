@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "خزنة في مساحة تخزين التطبيق",
   "appStorageRecoverBody": "أدخل كلمة مرور. تُضاف مجددًا إلى قائمتك كل خزنة في مساحة تخزين التطبيق تُفتح بها. إذا لم تُفتح أي خزنة، فلا يحدث شيء ولا يُعرض شيء.",
   "appStorageRecoverAction": "البحث عن خزنة وإضافتها",
-  "appStorageRecoverSearching": "جارٍ البحث في مساحة تخزين التطبيق…"
+  "appStorageRecoverSearching": "جارٍ البحث في مساحة تخزين التطبيق…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

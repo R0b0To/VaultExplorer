@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
 import 'package:vaultexplorer/core/widgets/inputs/auto_lock_duration_options.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 
@@ -165,7 +166,7 @@ _AutoLockVisual? _visualFor(BuildContext context, AutoLockStatus status) {
     AutoLockOnlyOnScreenLock() => _AutoLockVisual(
         icon: Icons.screen_lock_portrait_outlined,
         label: l10n.screenLockOnlyAutoLockOption,
-        tooltip: l10n.screenLockOnlyAutoLockOptionSubtitle,
+        tooltip: l10n.screenLockOnlyAutoLockOptionSubtitleForPlatform,
       ),
     AutoLockNever() => null,
   };

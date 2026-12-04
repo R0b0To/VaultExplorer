@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/widgets/layout/adaptive_route_frame.dart';
@@ -1198,7 +1199,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                 screenLockOnlyOption: SelectOption(
                   value: kScreenLockOnlyAutoLockDuration,
                   label: context.l10n.screenLockOnlyAutoLockOption,
-                  subtitle: context.l10n.screenLockOnlyAutoLockOptionSubtitle,
+                  subtitle: context.l10n.screenLockOnlyAutoLockOptionSubtitleForPlatform,
                 ),
                 zeroOption: SelectOption(
                   value: 0,

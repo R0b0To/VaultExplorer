@@ -344,6 +344,30 @@ app ends when the last one is gone.
   nothing is attempted and the call answers `false`. `setRecentsSnapshotBlocked` stays a no-op on desktop (there is no
   recents snapshot); whether the taskbar thumbnail or Alt+Tab preview of a protected window shows its content has not been checked.
 
+### Locking when the session locks (Linux and Windows)
+
+Android locks the app and the vaults when the screen turns off. Desktop has no such event, so the
+`ve_desktop_transfer` plugin watches the operating system's equivalent and tells Dart once per lock
+(`vaultexplorer/session_lock`, method `sessionLocked`; `DesktopSessionLockSource` forwards it to
+`VaultEngineEvents.notifyScreenOff`, the same path as Android's screen-off, so `SessionLockController.handleScreenOff`
+and every screen-off setting apply unchanged, including "Screen Lock Only").
+
+- **Windows** (`ve_session_lock_win.*`): a hidden window receives `WM_WTSSESSION_CHANGE` for this session (lock, and
+  console / remote disconnect) and the suspend power notification. Unlock, reconnect and resume are ignored.
+- **Linux** (`ve_session_lock_linux.*`, GIO only): the screen-saver `ActiveChanged(true)` signal of GNOME, KDE and
+  other freedesktop desktops, Cinnamon, MATE and Xfce on the session bus; and on the system bus systemd-logind's
+  `Lock` and a `LockedHint` turning true **for this session only**, plus `PrepareForSleep(true)`. Without logind the
+  session-bus part still works.
+- Events that arrive together (GNOME sends several for one lock) are folded into one within two seconds.
+- Not done: macOS, and the display turning off without a lock (idle blanking) on either platform.
+
+Tests: `packages/ve_desktop_transfer/linux/test/run_session_lock_test.sh` runs the Linux watcher against a private
+D-Bus daemon with a fake logind and desktop (needs `libglib2.0-dev` and `dbus`);
+`packages/ve_desktop_transfer/windows/test/ve_session_lock_win_test.cpp` drives the Windows watcher's window with the
+real messages (build it with MinGW and run it on Windows or under Wine, command in its header);
+`test/core/services/desktop_session_lock_test.dart` covers the Dart side. The settings wording on desktop ("Lock App
+When the Computer Locks") comes from three strings staged in `scripts/update_l10n_keys.dart`.
+
 ## Where the desktop app keeps its data
 
 - **Vault list and storage locations.** `containers_v2.json` and `external_storages.json` are no longer written to the

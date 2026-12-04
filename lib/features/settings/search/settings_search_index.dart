@@ -1,4 +1,5 @@
 import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
 import 'package:vaultexplorer/features/settings/search/settings_search_models.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
@@ -58,10 +59,10 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
   _e(
     'security.lock_on_screen_off',
     SettingsDestination.security,
-    (l) => l.lockAppOnScreenOffTitle,
+    (l) => l.lockAppOnScreenOffTitleForPlatform,
     section: (l) => l.appLockBehaviorTitle,
     fallback: (l) => l.masterLockTitle,
-    details: [(l) => l.lockAppOnScreenOffSubtitle],
+    details: [(l) => l.lockAppOnScreenOffSubtitleForPlatform],
     keywords: ['screen off', 'lock screen', 'sleep'],
     available: () => PlatformFeatures.lockOnScreenOff,
   ),

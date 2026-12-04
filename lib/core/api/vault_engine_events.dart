@@ -186,6 +186,18 @@ class VaultEngineEvents {
   void removeScreenOffListener(void Function() listener) =>
       _screenOffListeners.remove(listener);
 
+  /// Tells every screen-off listener that the screen turned off (Android, from the native receiver) or, on desktop,
+  /// that the user's session locked or the computer is going to sleep (`DesktopSessionLockSource`).
+  void notifyScreenOff() {
+    VeLog.i(
+      _kLogTag,
+      'screen off / session lock received, notifying ${_screenOffListeners.length} listener(s)',
+    );
+    for (final listener in List.of(_screenOffListeners)) {
+      listener();
+    }
+  }
+
   // Downward Panic Notification (architecture plan Component 5/6): fired
   // from MainActivity's PanicHooks implementation after PanicManager.kt
   // has already finished the corresponding purge step natively -- these
@@ -498,13 +510,7 @@ class VaultEngineEvents {
           _backgroundRecordingStopRequestedRegistry.notify(volId);
         }
       } else if (call.method == 'onScreenOff') {
-        VeLog.i(
-          _kLogTag,
-          'native onScreenOff received, notifying ${_screenOffListeners.length} listener(s)',
-        );
-        for (final listener in List.of(_screenOffListeners)) {
-          listener();
-        }
+        notifyScreenOff();
       } else if (call.method == 'onPanicSessionPurged') {
         VeLog.i(
           _kLogTag,

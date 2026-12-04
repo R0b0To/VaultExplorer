@@ -11,6 +11,7 @@ import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/device_capability_service.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
+import 'package:vaultexplorer/core/services/desktop_session_lock.dart';
 import 'package:vaultexplorer/core/services/memory_pressure_observer.dart';
 import 'package:vaultexplorer/core/services/playback_throttle_controller.dart';
 import 'package:vaultexplorer/core/services/resume_paint_signal.dart';
@@ -21,6 +22,7 @@ import 'package:vaultexplorer/data/services/archive_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/derived_key_expiry_service.dart';
 import 'package:vaultexplorer/core/utils/frame_jank_monitor.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
@@ -48,6 +50,11 @@ void configurePlatformIntegrations(ProviderContainer container) {
   container
       .read(vaultEngineEventsProvider)
       .addPanicCredentialsPurgedListener(AppSettingsService.invalidateCache);
+  // Desktop: the OS says when the user's session locks or the machine sleeps; that is this platform's "screen off".
+  if (PlatformFeatures.hasDesktopSessionLock) {
+    final events = container.read(vaultEngineEventsProvider);
+    DesktopSessionLockSource(onLock: events.notifyScreenOff).start();
+  }
   PlatformDispatcher.instance.onError = (error, stack) {
     final errStr = error.toString();
     if (errStr.contains('Cannot add event after closing')) {

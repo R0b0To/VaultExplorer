@@ -13816,4 +13816,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appStorageRecoverSearching =>
       'Recherche dans le stockage de l\'application…';
+
+  @override
+  String get lockAppOnSessionLockTitle => 'Lock App When the Computer Locks';
+
+  @override
+  String get lockAppOnSessionLockSubtitle =>
+      'Show the lock screen as soon as you lock your computer or it goes to sleep';
+
+  @override
+  String get screenLockOnlyAutoLockOptionSubtitleDesktop =>
+      'Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded';
 }

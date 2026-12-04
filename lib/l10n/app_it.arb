@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "Vault nell'archivio dell'app",
   "appStorageRecoverBody": "Inserisci una password. Ogni vault nell'archivio dell'app che si apre con essa viene aggiunto di nuovo all'elenco. Se non se ne apre nessuno, non succede nulla e non viene mostrato nulla.",
   "appStorageRecoverAction": "Trova e aggiungi vault",
-  "appStorageRecoverSearching": "Ricerca nell'archivio dell'app…"
+  "appStorageRecoverSearching": "Ricerca nell'archivio dell'app…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

@@ -80,9 +80,18 @@ abstract final class PlatformFeatures {
   /// offers no app-controlled capture exclusion API.
   static bool get screenshotBlocking => isAndroid || isWindows;
 
-  /// Locking when the device screen turns off (ACTION_SCREEN_OFF). Desktop
-  /// sessions have no such event.
-  static bool get lockOnScreenOff => isAndroid;
+  /// A desktop whose "the user locked the session / the machine is going to sleep" event the app listens to: Windows
+  /// (session change and power notifications) and Linux (screen savers and systemd-logind). macOS has no source yet.
+  static bool get hasDesktopSessionLock {
+    final override = debugIsDesktopOverride;
+    if (override != null) return override;
+    return !kIsWeb && (Platform.isWindows || Platform.isLinux);
+  }
+
+  /// Locking when the device screen turns off (Android's ACTION_SCREEN_OFF) or, on desktop, when the user's session
+  /// locks or the computer goes to sleep ([hasDesktopSessionLock]). The settings that say "screen off" / "screen
+  /// lock" mean that event on both.
+  static bool get lockOnScreenOff => isAndroid || hasDesktopSessionLock;
 
   /// Caching a derived vault key in the Android Keystore.
   static bool get derivedKeyCache => isAndroid;

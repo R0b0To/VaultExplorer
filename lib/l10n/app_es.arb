@@ -3772,5 +3772,8 @@
   "appStorageRecoverTitle": "Bóveda del almacenamiento de la app",
   "appStorageRecoverBody": "Introduce una contraseña. Todas las bóvedas del almacenamiento de la app que abra se vuelven a añadir a tu lista. Si no se abre ninguna, no pasa nada y no se muestra nada.",
   "appStorageRecoverAction": "Buscar y añadir bóveda",
-  "appStorageRecoverSearching": "Buscando en el almacenamiento de la app…"
+  "appStorageRecoverSearching": "Buscando en el almacenamiento de la app…",
+  "lockAppOnSessionLockTitle": "Lock App When the Computer Locks",
+  "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
+  "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded"
 }

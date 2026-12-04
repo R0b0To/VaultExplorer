@@ -2965,6 +2965,10 @@
   "cameraPauseFailedMessage": "No se pudo pausar ni reanudar la grabación",
   "floatingPlayerTitle": "Reproductor de vídeo flotante",
   "floatingPlayerSubtitle": "Al cerrar el reproductor, el vídeo sigue en una ventana pequeña que puedes mover. Al salir de la app pasa a imagen en imagen, con un botón de solo audio",
+  "keepScreenOnPlaybackTitle": "Mantener la pantalla encendida al reproducir",
+  "keepScreenOnPlaybackSubtitle": "Evita que la pantalla se apague mientras se reproduce un vídeo o un archivo de audio. Al pausar o cerrar el reproductor vuelve el tiempo de espera normal de la pantalla",
+  "keepScreenOnImagesTitle": "Mantener la pantalla encendida con imágenes",
+  "keepScreenOnImagesSubtitle": "Mantiene la pantalla encendida mientras hay una imagen abierta, hasta que pasen {minutes} min sin tocarla. Una presentación en curso la mantiene encendida hasta que la pausas. Déjalo desactivado si confías en el apagado de pantalla para bloquear tus bóvedas",
   "floatingPlayerExpandTooltip": "Ampliar",
   "floatingPlayerAudioOnly": "Solo audio",
   "masterLockTitle": "Bloqueo maestro",
@@ -3777,5 +3781,8 @@
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
   "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
   "transferDiscardDeleteTitle": "¿Descartar esta eliminación?",
-  "transferDiscardDeleteBody": "Los elementos ya eliminados siguen eliminados. No se eliminará nada más."
+  "transferDiscardDeleteBody": "Los elementos ya eliminados siguen eliminados. No se eliminará nada más.",
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
 }

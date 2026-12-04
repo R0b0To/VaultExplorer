@@ -10825,6 +10825,21 @@ class AppLocalizationsKo extends AppLocalizations {
       '동영상 재생 중 플레이어를 닫으면 옮길 수 있는 작은 창에서 계속 재생됩니다. 앱을 나가면 화면 속 화면으로 전환되며 오디오 전용 버튼이 표시됩니다';
 
   @override
+  String get keepScreenOnPlaybackTitle => '재생 중 화면 켜 두기';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      '동영상이나 오디오 파일이 재생되는 동안 화면이 꺼지지 않게 합니다. 일시 정지하거나 플레이어를 닫으면 기본 화면 자동 꺼짐 시간이 다시 적용됩니다';
+
+  @override
+  String get keepScreenOnImagesTitle => '이미지를 보는 동안 화면 켜 두기';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return '이미지가 열려 있는 동안 화면을 켜 둡니다. 터치 없이 $minutes분이 지나면 해제됩니다. 슬라이드쇼가 실행 중이면 일시 정지할 때까지 켜 둡니다. 화면 꺼짐에 의존해 볼트를 잠그는 경우에는 꺼 두세요';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => '확대';
 
   @override
@@ -12963,4 +12978,16 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get transferDiscardDeleteBody =>
       '이미 삭제된 항목은 그대로 삭제된 상태로 유지됩니다. 더 이상 삭제되지 않습니다.';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

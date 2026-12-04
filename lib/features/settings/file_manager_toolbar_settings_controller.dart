@@ -797,6 +797,20 @@ class FileManagerToolbarSettings extends _$FileManagerToolbarSettings {
     return updateMediaViewerConfig(updated);
   }
 
+  Future<void> setMediaViewerKeepScreenOnWhilePlaying(bool enabled) {
+    final updated = state.config.mediaViewerToolbarConfig.copyWith(
+      keepScreenOnWhilePlaying: enabled,
+    );
+    return updateMediaViewerConfig(updated);
+  }
+
+  Future<void> setMediaViewerKeepScreenOnForImages(bool enabled) {
+    final updated = state.config.mediaViewerToolbarConfig.copyWith(
+      keepScreenOnForImages: enabled,
+    );
+    return updateMediaViewerConfig(updated);
+  }
+
   Future<void> resetMediaViewerConfigToDefaults() {
     final defaultMediaConfig = MediaViewerToolbarConfig.defaults();
     ThumbnailCacheService.setVideoThumbnailSettings(

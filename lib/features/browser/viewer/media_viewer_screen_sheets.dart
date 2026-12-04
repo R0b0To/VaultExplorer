@@ -812,11 +812,49 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
     ).whenComplete(_menuClosed);
   }
 
-  void _updateWakelock(bool enable) {
-    if (_wakelockEnabled != enable) {
-      _wakelockEnabled = enable;
-      _fileIoApi.setKeepScreenOn(enable);
+  /// Reports to [_keepAwake] what the viewer is showing and what the settings
+  /// say. It decides whether the screen is held (see
+  /// [shouldKeepViewerScreenOn]) and only touches the window flag when that
+  /// answer changes, so this is cheap to call on every player tick.
+  ///
+  /// Call it whenever an input changes: the active player or its playing
+  /// state, the current item, slideshow mode, or either setting.
+  void _syncKeepScreenOn() {
+    if (!mounted ||
+        widget.startInMiniPlayer ||
+        !PlatformFeatures.keepScreenOn ||
+        _playlistController.isEmpty) {
+      return;
     }
+    final file = _playlistController.currentFile;
+    final playerValue = _playbackManager.activeController?.value;
+    // A player in an error state is not playing, whatever it last reported.
+    final isPlaying =
+        playerValue != null && !playerValue.hasError && playerValue.isPlaying;
+    final ViewerKeepAwakeContent content;
+    if (MediaViewerConstants.isVideo(file) ||
+        MediaViewerConstants.isAudio(file)) {
+      content = ViewerKeepAwakeContent.playback;
+    } else if (MediaViewerConstants.isImage(file)) {
+      // A motion photo plays its clip through the player while the item itself
+      // is an image: it holds the screen like a video for as long as it plays.
+      content = _motionPhotoActiveFile == file && isPlaying
+          ? ViewerKeepAwakeContent.playback
+          : ViewerKeepAwakeContent.image;
+    } else {
+      content = ViewerKeepAwakeContent.other;
+    }
+    final config = ref
+        .read(fileManagerToolbarSettingsProvider(null))
+        .config
+        .mediaViewerToolbarConfig;
+    _keepAwake.update(
+      content: content,
+      isPlaying: isPlaying,
+      slideshowRunning: _autoAdvance && _playlistController.playlist.length > 1,
+      whilePlayingEnabled: config.keepScreenOnWhilePlaying,
+      imagesEnabled: config.keepScreenOnForImages,
+    );
   }
 
   void _dismissRouteAfterContainerLock() {

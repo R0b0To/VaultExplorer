@@ -11562,6 +11562,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'En fermant le lecteur, la vidéo continue dans une petite fenêtre déplaçable. En quittant l’application, elle passe en image dans l’image, avec un bouton audio seul';
 
   @override
+  String get keepScreenOnPlaybackTitle =>
+      'Garder l’écran allumé pendant la lecture';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      'Empêche l’écran de s’éteindre pendant la lecture d’une vidéo ou d’un fichier audio. En mettant en pause ou en fermant le lecteur, la mise en veille normale de l’écran reprend';
+
+  @override
+  String get keepScreenOnImagesTitle => 'Garder l’écran allumé pour les images';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return 'Garde l’écran allumé tant qu’une image est ouverte, jusqu’à $minutes min sans toucher l’écran. Un diaporama en cours le garde allumé jusqu’à sa mise en pause. À laisser désactivé si vous comptez sur la mise en veille de l’écran pour verrouiller vos coffres';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => 'Agrandir';
 
   @override
@@ -13834,4 +13850,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get transferDiscardDeleteBody =>
       'Les éléments déjà supprimés restent supprimés. Plus rien ne sera supprimé.';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

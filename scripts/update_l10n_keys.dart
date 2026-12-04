@@ -63,6 +63,18 @@ const Map<String, dynamic> enMetadataAndValues = {
   '@screenLockOnlyAutoLockOptionSubtitleDesktop': {
     'description': "Desktop subtitle of the 'Screen Lock Only' auto-lock option: locks only when the computer is locked or goes to sleep",
   },
+  'autoSyncScheduledTitleDesktop': "Run daily while the vault is unlocked",
+  '@autoSyncScheduledTitleDesktop': {
+    'description': "Desktop title of the switch that runs a sync rule every day at a set time while its vault is unlocked",
+  },
+  'autoSyncScheduledSubtitleDesktop': "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  '@autoSyncScheduledSubtitleDesktop': {
+    'description': "Desktop subtitle of the daily scheduled sync switch: it only runs while the vault is unlocked and the app is open",
+  },
+  'autoSyncScheduledTimeSubtitleDesktop': "Your computer's local time. The run starts within a minute of it.",
+  '@autoSyncScheduledTimeSubtitleDesktop': {
+    'description': "Desktop subtitle of the daily scheduled sync time row",
+  },
 };
 
 /// Add translations for each supported language here.

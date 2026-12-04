@@ -2965,6 +2965,10 @@
   "cameraPauseFailedMessage": "録画の一時停止または再開ができませんでした",
   "floatingPlayerTitle": "フローティング動画プレーヤー",
   "floatingPlayerSubtitle": "動画の再生中にプレーヤーを閉じると、移動できる小さなウィンドウで再生を続けます。アプリを離れるとピクチャーインピクチャーに切り替わり、音声のみのボタンが表示されます",
+  "keepScreenOnPlaybackTitle": "再生中は画面を点灯したままにする",
+  "keepScreenOnPlaybackSubtitle": "動画や音声ファイルの再生中、画面が消灯しないようにします。一時停止するかプレーヤーを閉じると、通常の画面消灯時間に戻ります",
+  "keepScreenOnImagesTitle": "画像の表示中は画面を点灯したままにする",
+  "keepScreenOnImagesSubtitle": "画像を開いている間、画面を点灯したままにします。操作がないまま{minutes}分たつと解除されます。スライドショーの実行中は一時停止するまで点灯したままです。画面の消灯で保管庫をロックする運用の場合はオフのままにしてください",
   "floatingPlayerExpandTooltip": "拡大",
   "floatingPlayerAudioOnly": "音声のみ",
   "masterLockTitle": "マスターロック",
@@ -3777,5 +3781,8 @@
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
   "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
   "transferDiscardDeleteTitle": "この削除を破棄しますか？",
-  "transferDiscardDeleteBody": "削除済みの項目は削除されたままです。これ以上は削除されません。"
+  "transferDiscardDeleteBody": "削除済みの項目は削除されたままです。これ以上は削除されません。",
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
 }

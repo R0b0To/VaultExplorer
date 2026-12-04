@@ -368,6 +368,24 @@ real messages (build it with MinGW and run it on Windows or under Wine, command 
 `test/core/services/desktop_session_lock_test.dart` covers the Dart side. The settings wording on desktop ("Lock App
 When the Computer Locks") comes from three strings staged in `scripts/update_l10n_keys.dart`.
 
+### Scheduled sync (desktop)
+
+Android runs a rule's daily scheduled sync natively: an exact alarm starts a headless Flutter engine that unlocks the
+vault with the stored automation password. Desktop stores no vault password, so it does the one thing it can without
+one: while the app is open **and the vault is unlocked**, `SyncCoordinatorService` (with `runScheduledInApp`, on for
+desktop in `syncCoordinatorServiceProvider`) checks every 30 seconds whether a rule's daily time has come and queues the
+rule through the same per-vault `SyncRunScheduler` as every other trigger, so it can never overlap another run.
+
+- The schedule is the rule's `SyncTargetBinding` (`scheduledRun`, `scheduledTimeMinutes`), the same record Android
+  reads. The rule editor writes it and calls `reloadConfig`, which re-reads the schedules of the vault.
+- `ScheduledRunTracker` decides when a run is due: from the time until 15 minutes after it, once per day. A computer
+  that wakes shortly after the time still runs it; a run that came due while the vault was locked or the app closed is
+  skipped, not replayed later. The tracker is pure and tested in `test/features/sync/scheduled_run_tracker_test.dart`.
+- The editor shows the switch on desktop with its own wording and none of Android's prerequisites (automation access,
+  notification permission, exact alarms); `scheduleVaultSync` is only called on Android.
+- Not done: running while the vault is locked (it would need the vault password stored on the machine, which was
+  decided against), and a tray or autostart to keep the app running overnight.
+
 ## Where the desktop app keeps its data
 
 - **Vault list and storage locations.** `containers_v2.json` and `external_storages.json` are no longer written to the

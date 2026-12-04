@@ -2965,6 +2965,10 @@
   "cameraPauseFailedMessage": "Impossible de mettre en pause ou de reprendre l'enregistrement",
   "floatingPlayerTitle": "Lecteur vidéo flottant",
   "floatingPlayerSubtitle": "En fermant le lecteur, la vidéo continue dans une petite fenêtre déplaçable. En quittant l’application, elle passe en image dans l’image, avec un bouton audio seul",
+  "keepScreenOnPlaybackTitle": "Garder l’écran allumé pendant la lecture",
+  "keepScreenOnPlaybackSubtitle": "Empêche l’écran de s’éteindre pendant la lecture d’une vidéo ou d’un fichier audio. En mettant en pause ou en fermant le lecteur, la mise en veille normale de l’écran reprend",
+  "keepScreenOnImagesTitle": "Garder l’écran allumé pour les images",
+  "keepScreenOnImagesSubtitle": "Garde l’écran allumé tant qu’une image est ouverte, jusqu’à {minutes} min sans toucher l’écran. Un diaporama en cours le garde allumé jusqu’à sa mise en pause. À laisser désactivé si vous comptez sur la mise en veille de l’écran pour verrouiller vos coffres",
   "floatingPlayerExpandTooltip": "Agrandir",
   "floatingPlayerAudioOnly": "Audio uniquement",
   "masterLockTitle": "Verrouillage principal",
@@ -3777,5 +3781,8 @@
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
   "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
   "transferDiscardDeleteTitle": "Abandonner cette suppression ?",
-  "transferDiscardDeleteBody": "Les éléments déjà supprimés restent supprimés. Plus rien ne sera supprimé."
+  "transferDiscardDeleteBody": "Les éléments déjà supprimés restent supprimés. Plus rien ne sera supprimé.",
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
 }

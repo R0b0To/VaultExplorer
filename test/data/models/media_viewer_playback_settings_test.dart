@@ -173,4 +173,46 @@ void main() {
       );
     });
   });
+
+  group('MediaViewerToolbarConfig keep-screen-on settings', () {
+    test('playback keeps the screen on by default, images do not', () {
+      final defaults = MediaViewerToolbarConfig.defaults();
+      expect(defaults.keepScreenOnWhilePlaying, isTrue);
+      expect(defaults.keepScreenOnForImages, isFalse);
+      expect(const MediaViewerToolbarConfig().keepScreenOnWhilePlaying, isTrue);
+      expect(const MediaViewerToolbarConfig().keepScreenOnForImages, isFalse);
+    });
+
+    test('copyWith changes one and leaves the other alone', () {
+      final base = MediaViewerToolbarConfig.defaults();
+      final imagesOn = base.copyWith(keepScreenOnForImages: true);
+      expect(imagesOn.keepScreenOnForImages, isTrue);
+      expect(imagesOn.keepScreenOnWhilePlaying, isTrue);
+
+      final playbackOff = imagesOn.copyWith(keepScreenOnWhilePlaying: false);
+      expect(playbackOff.keepScreenOnWhilePlaying, isFalse);
+      expect(playbackOff.keepScreenOnForImages, isTrue);
+    });
+
+    test('survive a toJson / fromJson round trip', () {
+      final restored = MediaViewerToolbarConfig.fromJson(
+        MediaViewerToolbarConfig.defaults()
+            .copyWith(
+              keepScreenOnWhilePlaying: false,
+              keepScreenOnForImages: true,
+            )
+            .toJson(),
+      );
+      expect(restored.keepScreenOnWhilePlaying, isFalse);
+      expect(restored.keepScreenOnForImages, isTrue);
+    });
+
+    test('a config saved before they existed keeps the defaults', () {
+      final restored = MediaViewerToolbarConfig.fromJson(<String, dynamic>{
+        'showProgressBar': true,
+      });
+      expect(restored.keepScreenOnWhilePlaying, isTrue);
+      expect(restored.keepScreenOnForImages, isFalse);
+    });
+  });
 }

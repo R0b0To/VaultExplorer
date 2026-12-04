@@ -59,6 +59,7 @@ import 'package:vaultexplorer/features/browser/viewer/playlist_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/playlist_swipe_claim.dart';
 import 'package:vaultexplorer/features/browser/viewer/screen_brightness_bridge.dart';
 import 'package:vaultexplorer/features/browser/viewer/video_playback_manager.dart';
+import 'package:vaultexplorer/features/browser/viewer/viewer_keep_awake.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/resume_playback_dialog.dart';
 import 'package:vaultexplorer/features/browser/viewer/video_scrub_preview_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/ab_loop_toast.dart';
@@ -436,7 +437,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
   int _viewportCorrectionToken = 0;
 
   NativeVideoController? _lastListenedController;
-  bool _wakelockEnabled = false;
+  late final ViewerKeepAwake _keepAwake;
   bool _lockedRouteDismissalScheduled = false;
 
   /// Prepared in [_prepareBackgroundPlaybackHandoff] when the person closes the
@@ -565,6 +566,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     // gamma-capable path instead of the matrix fallback.
     unawaited(ViewerAdjustShader.ensureLoaded());
     _fileIoApi = ref.read(vaultFileIoApiProvider);
+    _keepAwake = ViewerKeepAwake(apply: _fileIoApi.setKeepScreenOn);
     _engineEvents = ref.read(vaultEngineEventsProvider);
     _prefetchController =
         MediaPrefetchController(
@@ -684,6 +686,8 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       unawaited(_activateCurrentMedia());
       if (carried != null) _handoffToMiniPlayerIfReady();
       _startSlideshowTimerIfNeeded();
+      // Opened on an image: no player event will report it.
+      _syncKeepScreenOn();
       await PlaybackThrottleController.initGate;
       if (mounted) _prefetchSurroundingItems();
     });
@@ -788,6 +792,9 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
 
   void _onPlaylistUpdate() {
     if (!mounted) return;
+    // The item changed, so it may now be an image where a video was, or the
+    // other way round.
+    _syncKeepScreenOn();
     final currentFile = _playlistController.currentFile;
     final activeMotionPhoto = _motionPhotoActiveFile;
     final activePanorama = _panoramaActiveFile;
@@ -955,15 +962,13 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     _lastListenedController = controller;
 
     if (controller == null) {
-      _updateWakelock(false);
+      _syncKeepScreenOn();
       _syncPictureInPicture();
       return;
     }
 
     controller.addListener(_onControllerTickUpdate);
-    if (!widget.startInMiniPlayer) {
-      _updateWakelock(controller.value.isPlaying);
-    }
+    _syncKeepScreenOn();
     _syncPictureInPicture();
     // Each playlist item gets its own native controller, which otherwise
     // starts at the platform's default volume -- reapply the persisted
@@ -1094,13 +1099,13 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     final controller = _playbackManager.activeController;
     if (controller == null) return;
     if (controller.value.hasError) {
+      // An errored player holds nothing.
+      _syncKeepScreenOn();
       _dismissMiniPlayerBootstrapAfterError();
       return;
     }
 
-    if (!widget.startInMiniPlayer) {
-      _updateWakelock(controller.value.isPlaying);
-    }
+    _syncKeepScreenOn();
     BackgroundPlaybackHost.instance.setViewerAudible(
       this,
       widget.originTabId,
@@ -1810,6 +1815,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     _sessionController.setVideoPlaybackMode(mode);
     final autoAdvance = (mode == VideoPlaybackMode.playAndAdvance);
     _sessionController.setAutoAdvance(autoAdvance);
+    _syncKeepScreenOn();
     if (autoAdvance) {
       _startSlideshowTimerIfNeeded();
     } else {
@@ -2081,7 +2087,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     _playbackManager.currentFileNotifier.removeListener(
       _onCurrentMediaFileChanged,
     );
-    _updateWakelock(false);
+    _keepAwake.dispose();
     _prefetchDebounceTimer?.cancel();
     _cancelSlideshowTimer();
     _hideTimer?.cancel();
@@ -2470,6 +2476,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
     }
     return Listener(
       behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => _keepAwake.noteActivity(),
       onPointerHover: (_) {
         if (!_desktopFullscreen) return;
         if (_showUI) {
@@ -2552,6 +2559,12 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
         if (previous?.config.mediaViewerToolbarConfig.pictureInPictureEnabled !=
             next.config.mediaViewerToolbarConfig.pictureInPictureEnabled) {
           _syncPictureInPicture();
+        }
+        if (previous?.config.mediaViewerToolbarConfig.keepScreenOnWhilePlaying !=
+                next.config.mediaViewerToolbarConfig.keepScreenOnWhilePlaying ||
+            previous?.config.mediaViewerToolbarConfig.keepScreenOnForImages !=
+                next.config.mediaViewerToolbarConfig.keepScreenOnForImages) {
+          _syncKeepScreenOn();
         }
         if (previous?.config.showMediaCarousel !=
             next.config.showMediaCarousel) {

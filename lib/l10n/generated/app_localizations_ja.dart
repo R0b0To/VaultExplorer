@@ -10831,6 +10831,21 @@ class AppLocalizationsJa extends AppLocalizations {
       '動画の再生中にプレーヤーを閉じると、移動できる小さなウィンドウで再生を続けます。アプリを離れるとピクチャーインピクチャーに切り替わり、音声のみのボタンが表示されます';
 
   @override
+  String get keepScreenOnPlaybackTitle => '再生中は画面を点灯したままにする';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      '動画や音声ファイルの再生中、画面が消灯しないようにします。一時停止するかプレーヤーを閉じると、通常の画面消灯時間に戻ります';
+
+  @override
+  String get keepScreenOnImagesTitle => '画像の表示中は画面を点灯したままにする';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return '画像を開いている間、画面を点灯したままにします。操作がないまま$minutes分たつと解除されます。スライドショーの実行中は一時停止するまで点灯したままです。画面の消灯で保管庫をロックする運用の場合はオフのままにしてください';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => '拡大';
 
   @override
@@ -12964,4 +12979,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transferDiscardDeleteBody => '削除済みの項目は削除されたままです。これ以上は削除されません。';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

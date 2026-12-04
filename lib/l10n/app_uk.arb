@@ -2965,6 +2965,10 @@
   "cameraPauseFailedMessage": "Не вдалося призупинити або відновити запис",
   "floatingPlayerTitle": "Плаваючий відеоплеєр",
   "floatingPlayerSubtitle": "Якщо закрити плеєр під час відтворення відео, воно продовжиться в невеликому вікні, яке можна переміщувати. Після виходу із застосунку воно перейде в режим «картинка в картинці» з кнопкою «Лише аудіо»",
+  "keepScreenOnPlaybackTitle": "Не вимикати екран під час відтворення",
+  "keepScreenOnPlaybackSubtitle": "Запобігає вимкненню екрана, поки відтворюється відео чи аудіофайл. Після паузи або закриття плеєра знову діє звичайний час очікування екрана",
+  "keepScreenOnImagesTitle": "Не вимикати екран для зображень",
+  "keepScreenOnImagesSubtitle": "Не дає екрану вимкнутися, поки відкрито зображення, доки не мине {minutes} хв без дотиків. Слайд-шоу, що триває, утримує екран увімкненим до паузи. Залиште вимкненим, якщо ви покладаєтеся на вимкнення екрана для блокування сховищ",
   "floatingPlayerExpandTooltip": "Розгорнути",
   "floatingPlayerAudioOnly": "Лише аудіо",
   "masterLockTitle": "Головне блокування",
@@ -3777,5 +3781,8 @@
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
   "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
   "transferDiscardDeleteTitle": "Скасувати це видалення?",
-  "transferDiscardDeleteBody": "Уже видалені елементи залишаються видаленими. Більше нічого не буде видалено."
+  "transferDiscardDeleteBody": "Уже видалені елементи залишаються видаленими. Більше нічого не буде видалено.",
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
 }

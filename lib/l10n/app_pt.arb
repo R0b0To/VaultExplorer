@@ -2965,6 +2965,10 @@
   "cameraPauseFailedMessage": "Não foi possível pausar ou retomar a gravação",
   "floatingPlayerTitle": "Reprodutor de vídeo flutuante",
   "floatingPlayerSubtitle": "Ao fechar o reprodutor, o vídeo continua numa janela pequena que pode mover. Ao sair da app, passa para imagem em imagem, com um botão de apenas áudio",
+  "keepScreenOnPlaybackTitle": "Manter a tela ligada durante a reprodução",
+  "keepScreenOnPlaybackSubtitle": "Impede que a tela se desligue enquanto um vídeo ou arquivo de áudio é reproduzido. Ao pausar ou fechar o reprodutor, o tempo limite normal da tela volta a valer",
+  "keepScreenOnImagesTitle": "Manter a tela ligada para imagens",
+  "keepScreenOnImagesSubtitle": "Mantém a tela ligada enquanto uma imagem está aberta, até {minutes} min sem toque. Uma apresentação de slides em andamento a mantém ligada até ser pausada. Deixe desativado se você depende do tempo limite da tela para bloquear seus cofres",
   "floatingPlayerExpandTooltip": "Expandir",
   "floatingPlayerAudioOnly": "Somente áudio",
   "masterLockTitle": "Bloqueio Mestre",
@@ -3777,5 +3781,8 @@
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
   "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
   "transferDiscardDeleteTitle": "Descartar esta exclusão?",
-  "transferDiscardDeleteBody": "Os itens já excluídos continuam excluídos. Nada mais será excluído."
+  "transferDiscardDeleteBody": "Os itens já excluídos continuam excluídos. Nada mais será excluído.",
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
 }

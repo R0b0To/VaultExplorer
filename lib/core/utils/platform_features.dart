@@ -110,6 +110,10 @@ abstract final class PlatformFeatures {
   /// auto-close while the app is not running.
   static bool get backgroundScheduling => isAndroid;
 
+  /// A daily scheduled sync run exists: Android schedules it natively ([backgroundScheduling]); on desktop the sync
+  /// coordinator starts it while the vault is unlocked and the app is open.
+  static bool get scheduledSync => backgroundScheduling || isDesktop;
+
   /// USB mass-storage devices opened through Android's USB host API (also what formatting a drive into a container
   /// needs). Mounting an existing encrypted drive is [driveMount].
   static bool get usbHost => isAndroid;
@@ -156,4 +160,10 @@ abstract final class PlatformFeatures {
   /// The in-app EPUB reader, the same kind of Android WebView platform view as [htmlViewer]; on desktop an EPUB goes
   /// through the "Open with" choice (Phase 6, "comic and EPUB", gives it a desktop reader).
   static bool get epubReader => isAndroid;
+
+  /// Keeping the screen on while media is viewed (`FLAG_KEEP_SCREEN_ON`, set
+  /// through the `setKeepScreenOn` channel call). The desktop engine answers
+  /// that call with "unsupported", so the settings that control it are hidden
+  /// there.
+  static bool get keepScreenOn => isAndroid;
 }

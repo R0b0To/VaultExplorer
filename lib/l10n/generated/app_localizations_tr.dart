@@ -11372,6 +11372,21 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir video oynarken oynatıcıyı kapatmak, onu taşıyabileceğiniz küçük bir pencerede tutar. Uygulamadan çıkmak onu yalnızca ses düğmeli pencere içinde pencereye dönüştürür';
 
   @override
+  String get keepScreenOnPlaybackTitle => 'Oynatırken ekranı açık tut';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      'Bir video veya ses dosyası oynatılırken ekranın kapanmasını engeller. Oynatıcıyı duraklatmak veya kapatmak normal ekran zaman aşımını geri getirir';
+
+  @override
+  String get keepScreenOnImagesTitle => 'Resimler için ekranı açık tut';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return 'Bir resim açıkken ekranı açık tutar; $minutes dk dokunulmazsa durur. Çalışan bir slayt gösterisi, duraklatana kadar ekranı açık tutar. Kasalarınızı kilitlemek için ekran zaman aşımına güveniyorsanız bunu kapalı bırakın';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => 'Genişlet';
 
   @override
@@ -13612,4 +13627,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get transferDiscardDeleteBody =>
       'Silinen öğeler silinmiş kalır. Başka bir şey silinmez.';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

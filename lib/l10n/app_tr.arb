@@ -3089,6 +3089,10 @@
   "cameraPauseFailedMessage": "Kayıt duraklatılamadı veya sürdürülemedi",
   "floatingPlayerTitle": "Yüzen video oynatıcı",
   "floatingPlayerSubtitle": "Bir video oynarken oynatıcıyı kapatmak, onu taşıyabileceğiniz küçük bir pencerede tutar. Uygulamadan çıkmak onu yalnızca ses düğmeli pencere içinde pencereye dönüştürür",
+  "keepScreenOnPlaybackTitle": "Oynatırken ekranı açık tut",
+  "keepScreenOnPlaybackSubtitle": "Bir video veya ses dosyası oynatılırken ekranın kapanmasını engeller. Oynatıcıyı duraklatmak veya kapatmak normal ekran zaman aşımını geri getirir",
+  "keepScreenOnImagesTitle": "Resimler için ekranı açık tut",
+  "keepScreenOnImagesSubtitle": "Bir resim açıkken ekranı açık tutar; {minutes} dk dokunulmazsa durur. Çalışan bir slayt gösterisi, duraklatana kadar ekranı açık tutar. Kasalarınızı kilitlemek için ekran zaman aşımına güveniyorsanız bunu kapalı bırakın",
   "floatingPlayerExpandTooltip": "Genişlet",
   "floatingPlayerAudioOnly": "Yalnızca ses",
   "masterLockTitle": "Ana kilit",
@@ -3771,5 +3775,8 @@
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
   "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
   "transferDiscardDeleteTitle": "Bu silme işlemi iptal edilsin mi?",
-  "transferDiscardDeleteBody": "Silinen öğeler silinmiş kalır. Başka bir şey silinmez."
+  "transferDiscardDeleteBody": "Silinen öğeler silinmiş kalır. Başka bir şey silinmez.",
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
 }

@@ -69,4 +69,15 @@ void main() {
       Platform.isAndroid || Platform.isWindows || Platform.isLinux,
     );
   });
+
+  test('a daily scheduled sync exists on Android (native) and on desktop (run by the app)', () {
+    PlatformFeatures.debugIsDesktopOverride = false;
+    expect(PlatformFeatures.scheduledSync, isTrue);
+    expect(PlatformFeatures.backgroundScheduling, isTrue);
+
+    PlatformFeatures.debugIsDesktopOverride = true;
+    expect(PlatformFeatures.scheduledSync, isTrue);
+    // Desktop has no native scheduler: the coordinator starts the run, so this stays Android-only.
+    expect(PlatformFeatures.backgroundScheduling, isFalse);
+  });
 }

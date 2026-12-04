@@ -11305,6 +11305,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Closing the player while a video plays keeps it in a small window you can move around. Leaving the app turns it into picture-in-picture, with an audio-only button';
 
   @override
+  String get keepScreenOnPlaybackTitle => 'Keep screen on while playing';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      'Stops the screen from turning off while a video or audio file is playing. Pausing or closing the player brings the normal screen timeout back';
+
+  @override
+  String get keepScreenOnImagesTitle => 'Keep screen on for images';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return 'Keeps the screen on while an image is open, until $minutes min pass without a touch. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => 'Expand';
 
   @override
@@ -13529,4 +13544,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transferDiscardDeleteBody =>
       'Items already deleted stay deleted. Nothing more will be deleted.';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

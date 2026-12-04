@@ -10647,6 +10647,21 @@ class AppLocalizationsZh extends AppLocalizations {
       '播放视频时关闭播放器，视频会在可拖动的小窗口中继续播放。离开应用后将进入画中画，并提供仅音频按钮';
 
   @override
+  String get keepScreenOnPlaybackTitle => '播放时保持屏幕常亮';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      '视频或音频播放期间，防止屏幕熄灭。暂停或关闭播放器后，恢复系统正常的屏幕超时设置';
+
+  @override
+  String get keepScreenOnImagesTitle => '查看图片时保持屏幕常亮';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return '打开图片期间保持屏幕常亮，$minutes 分钟无触摸后停止。幻灯片播放时会一直常亮，直到暂停。如果你依赖屏幕熄灭来锁定保险库，请保持关闭';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => '展开';
 
   @override
@@ -12748,4 +12763,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transferDiscardDeleteBody => '已删除的项目将保持删除状态，不会再删除其他内容。';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

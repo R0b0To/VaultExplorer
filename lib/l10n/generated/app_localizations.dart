@@ -19016,6 +19016,30 @@ abstract class AppLocalizations {
   /// **'Closing the player while a video plays keeps it in a small window you can move around. Leaving the app turns it into picture-in-picture, with an audio-only button'**
   String get floatingPlayerSubtitle;
 
+  /// Title of the media player setting that keeps the screen on while a video or audio file is playing
+  ///
+  /// In en, this message translates to:
+  /// **'Keep screen on while playing'**
+  String get keepScreenOnPlaybackTitle;
+
+  /// Subtitle of the setting that keeps the screen on during playback: pausing or closing the player brings the normal screen timeout back
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the screen from turning off while a video or audio file is playing. Pausing or closing the player brings the normal screen timeout back'**
+  String get keepScreenOnPlaybackSubtitle;
+
+  /// Title of the media player setting that keeps the screen on while an image is open
+  ///
+  /// In en, this message translates to:
+  /// **'Keep screen on for images'**
+  String get keepScreenOnImagesTitle;
+
+  /// Subtitle of the setting that keeps the screen on while an image is open: it lets go after this many minutes without a touch, a running slideshow keeps it on until paused, and it should stay off for anyone relying on the screen timeout to lock their vaults
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the screen on while an image is open, until {minutes} min pass without a touch. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults'**
+  String keepScreenOnImagesSubtitle(int minutes);
+
   /// Label of the button on the floating video window that reopens the video full screen
   ///
   /// In en, this message translates to:
@@ -22788,6 +22812,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Items already deleted stay deleted. Nothing more will be deleted.'**
   String get transferDiscardDeleteBody;
+
+  /// Desktop title of the switch that runs a sync rule every day at a set time while its vault is unlocked
+  ///
+  /// In en, this message translates to:
+  /// **'Run daily while the vault is unlocked'**
+  String get autoSyncScheduledTitleDesktop;
+
+  /// Desktop subtitle of the daily scheduled sync switch: it only runs while the vault is unlocked and the app is open
+  ///
+  /// In en, this message translates to:
+  /// **'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.'**
+  String get autoSyncScheduledSubtitleDesktop;
+
+  /// Desktop subtitle of the daily scheduled sync time row
+  ///
+  /// In en, this message translates to:
+  /// **'Your computer\'s local time. The run starts within a minute of it.'**
+  String get autoSyncScheduledTimeSubtitleDesktop;
 }
 
 class _AppLocalizationsDelegate

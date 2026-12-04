@@ -11467,6 +11467,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ao fechar o reprodutor, o vídeo continua numa janela pequena que pode mover. Ao sair da app, passa para imagem em imagem, com um botão de apenas áudio';
 
   @override
+  String get keepScreenOnPlaybackTitle =>
+      'Manter a tela ligada durante a reprodução';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      'Impede que a tela se desligue enquanto um vídeo ou arquivo de áudio é reproduzido. Ao pausar ou fechar o reprodutor, o tempo limite normal da tela volta a valer';
+
+  @override
+  String get keepScreenOnImagesTitle => 'Manter a tela ligada para imagens';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return 'Mantém a tela ligada enquanto uma imagem está aberta, até $minutes min sem toque. Uma apresentação de slides em andamento a mantém ligada até ser pausada. Deixe desativado se você depende do tempo limite da tela para bloquear seus cofres';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => 'Expandir';
 
   @override
@@ -13726,4 +13742,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transferDiscardDeleteBody =>
       'Os itens já excluídos continuam excluídos. Nada mais será excluído.';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

@@ -11519,6 +11519,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'عند إغلاق المشغّل أثناء تشغيل فيديو، يستمر التشغيل في نافذة صغيرة يمكنك تحريكها. وعند مغادرة التطبيق يتحول إلى صورة داخل صورة مع زر للصوت فقط';
 
   @override
+  String get keepScreenOnPlaybackTitle => 'إبقاء الشاشة مضاءة أثناء التشغيل';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      'يمنع إطفاء الشاشة أثناء تشغيل فيديو أو ملف صوتي. عند الإيقاف المؤقت أو إغلاق المشغّل تعود مهلة إطفاء الشاشة المعتادة';
+
+  @override
+  String get keepScreenOnImagesTitle => 'إبقاء الشاشة مضاءة عند عرض الصور';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return 'يُبقي الشاشة مضاءة ما دامت صورة مفتوحة، حتى مرور $minutes دقيقة دون لمس. ويُبقيها عرض الشرائح الجاري مضاءة حتى إيقافه مؤقتًا. اتركه معطّلًا إذا كنت تعتمد على إطفاء الشاشة لقفل خزناتك';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => 'توسيع';
 
   @override
@@ -13774,4 +13789,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transferDiscardDeleteBody =>
       'تبقى العناصر المحذوفة محذوفة. لن يُحذف شيء آخر.';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

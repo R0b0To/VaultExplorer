@@ -263,9 +263,11 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
       _initialDeleteSourceAfterImport = _deleteSourceAfterImport;
       _initialScheduledRun = _scheduledRun;
       _initialScheduledTime = _scheduledTime;
+      // Desktop runs it from the open app (no automation password, notifications or alarms involved).
       _scheduleAvailable =
-          automation.tier == AutomationTier.full &&
-          automation.hasStoredPassword;
+          PlatformFeatures.isDesktop ||
+          (automation.tier == AutomationTier.full &&
+              automation.hasStoredPassword);
       _initialIgnore = _ignore.text;
       _loading = false;
     });
@@ -385,8 +387,8 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
   }
 
   Future<void> _setScheduledRun(bool value) async {
-    if (!value) {
-      if (mounted) setState(() => _scheduledRun = false);
+    if (!value || PlatformFeatures.isDesktop) {
+      if (mounted) setState(() => _scheduledRun = value);
       return;
     }
     if (!_scheduleAvailable) {
@@ -584,19 +586,23 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
         // Without a binding the rule falls back to the config's default
         // target, which for a new rule is this same pick.
       }
-      final scheduleOk = await ref
-          .read(vaultLifecycleApiProvider)
-          .scheduleVaultSync(
-            enabled: _scheduledRun && bindingSaved,
-            vaultUri: widget.vault.uri,
-            vaultDisplayName: widget.vault.displayName,
-            ruleId: id,
-            targetUri: _targetUri,
-            targetSubPath: _targetSub,
-            targetDisplayName: _targetName,
-            scheduledHour: _scheduledTime.hour,
-            scheduledMinute: _scheduledTime.minute,
-          );
+      // Android schedules the run natively. On desktop the sync coordinator starts it from the binding saved above
+      // while the vault is unlocked, so there is nothing to hand to the system.
+      final scheduleOk =
+          !PlatformFeatures.backgroundScheduling ||
+          await ref
+              .read(vaultLifecycleApiProvider)
+              .scheduleVaultSync(
+                enabled: _scheduledRun && bindingSaved,
+                vaultUri: widget.vault.uri,
+                vaultDisplayName: widget.vault.displayName,
+                ruleId: id,
+                targetUri: _targetUri,
+                targetSubPath: _targetSub,
+                targetDisplayName: _targetName,
+                scheduledHour: _scheduledTime.hour,
+                scheduledMinute: _scheduledTime.minute,
+              );
       if (_scheduledRun && (!bindingSaved || !scheduleOk)) {
         scheduledFailed = true;
         _scheduledRun = false;
@@ -1008,21 +1014,25 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
                           value: _live,
                           onChanged: (v) => setState(() => _live = v),
                         ),
-                        // Scheduled runs rely on Android's WorkManager and the
-                        // automation password, neither of which exists on desktop.
-                        if (PlatformFeatures.backgroundScheduling) ...[
+                        // Android runs it natively with the automation password; desktop runs it from the open
+                        // app while the vault is unlocked (SyncCoordinatorService.runScheduledInApp).
+                        if (PlatformFeatures.scheduledSync) ...[
                           SwitchListTile(
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                             ),
                             title: Text(
-                              l10n.autoSyncScheduledTitle,
+                              PlatformFeatures.isDesktop
+                                  ? l10n.autoSyncScheduledTitleDesktop
+                                  : l10n.autoSyncScheduledTitle,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             subtitle: Text(
-                              _scheduleAvailable
+                              PlatformFeatures.isDesktop
+                                  ? l10n.autoSyncScheduledSubtitleDesktop
+                                  : _scheduleAvailable
                                   ? l10n.autoSyncScheduledSubtitle
                                   : l10n.autoSyncScheduledSetupRequired,
                               style: textTheme.bodySmall?.copyWith(
@@ -1045,7 +1055,9 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
                                 ),
                               ),
                               subtitle: Text(
-                                l10n.autoSyncScheduledTimeSubtitle,
+                                PlatformFeatures.isDesktop
+                                    ? l10n.autoSyncScheduledTimeSubtitleDesktop
+                                    : l10n.autoSyncScheduledTimeSubtitle,
                                 style: textTheme.bodySmall?.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),

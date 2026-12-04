@@ -2965,6 +2965,10 @@
   "cameraPauseFailedMessage": "Aufnahme konnte nicht pausiert oder fortgesetzt werden",
   "floatingPlayerTitle": "Schwebender Video-Player",
   "floatingPlayerSubtitle": "Beim Schließen des Players läuft das Video in einem kleinen, verschiebbaren Fenster weiter. Beim Verlassen der App wird es zu Bild-in-Bild, mit einer Nur-Audio-Taste",
+  "keepScreenOnPlaybackTitle": "Bildschirm beim Abspielen eingeschaltet lassen",
+  "keepScreenOnPlaybackSubtitle": "Verhindert, dass sich der Bildschirm ausschaltet, während ein Video oder eine Audiodatei abgespielt wird. Beim Pausieren oder Schließen des Players gilt wieder die normale Bildschirmzeit",
+  "keepScreenOnImagesTitle": "Bildschirm bei Bildern eingeschaltet lassen",
+  "keepScreenOnImagesSubtitle": "Hält den Bildschirm an, solange ein Bild geöffnet ist, bis {minutes} Min. lang nichts berührt wurde. Eine laufende Diashow hält ihn an, bis sie pausiert wird. Ausgeschaltet lassen, wenn die Tresore über das Bildschirm-Timeout gesperrt werden sollen",
   "floatingPlayerExpandTooltip": "Vergrößern",
   "floatingPlayerAudioOnly": "Nur Audio",
   "masterLockTitle": "Hauptsperre",
@@ -3777,5 +3781,8 @@
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
   "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
   "transferDiscardDeleteTitle": "Dieses Löschen verwerfen?",
-  "transferDiscardDeleteBody": "Bereits gelöschte Elemente bleiben gelöscht. Es wird nichts weiter gelöscht."
+  "transferDiscardDeleteBody": "Bereits gelöschte Elemente bleiben gelöscht. Es wird nichts weiter gelöscht.",
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
 }

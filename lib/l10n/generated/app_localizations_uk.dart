@@ -11560,6 +11560,22 @@ class AppLocalizationsUk extends AppLocalizations {
       'Якщо закрити плеєр під час відтворення відео, воно продовжиться в невеликому вікні, яке можна переміщувати. Після виходу із застосунку воно перейде в режим «картинка в картинці» з кнопкою «Лише аудіо»';
 
   @override
+  String get keepScreenOnPlaybackTitle =>
+      'Не вимикати екран під час відтворення';
+
+  @override
+  String get keepScreenOnPlaybackSubtitle =>
+      'Запобігає вимкненню екрана, поки відтворюється відео чи аудіофайл. Після паузи або закриття плеєра знову діє звичайний час очікування екрана';
+
+  @override
+  String get keepScreenOnImagesTitle => 'Не вимикати екран для зображень';
+
+  @override
+  String keepScreenOnImagesSubtitle(int minutes) {
+    return 'Не дає екрану вимкнутися, поки відкрито зображення, доки не мине $minutes хв без дотиків. Слайд-шоу, що триває, утримує екран увімкненим до паузи. Залиште вимкненим, якщо ви покладаєтеся на вимкнення екрана для блокування сховищ';
+  }
+
+  @override
   String get floatingPlayerExpandTooltip => 'Розгорнути';
 
   @override
@@ -13825,4 +13841,16 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get transferDiscardDeleteBody =>
       'Уже видалені елементи залишаються видаленими. Більше нічого не буде видалено.';
+
+  @override
+  String get autoSyncScheduledTitleDesktop =>
+      'Run daily while the vault is unlocked';
+
+  @override
+  String get autoSyncScheduledSubtitleDesktop =>
+      'Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.';
+
+  @override
+  String get autoSyncScheduledTimeSubtitleDesktop =>
+      'Your computer\'s local time. The run starts within a minute of it.';
 }

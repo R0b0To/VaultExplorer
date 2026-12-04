@@ -26,6 +26,8 @@ extension _MediaViewerFileActions on _MediaViewerScreenState {
   Future<void> _openImageEditor() async {
     _menuOpened();
     final fileToEdit = _playlistController.currentFile;
+    // The editor sets and clears the window's keep-screen-on flag itself.
+    _keepAwake.suspend();
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -36,6 +38,7 @@ extension _MediaViewerFileActions on _MediaViewerScreenState {
         ),
       ),
     );
+    if (mounted) _keepAwake.resume();
     if (!mounted || ref.read(mediaViewerLockProvider(widget.container.volId))) {
       return;
     }
@@ -59,6 +62,7 @@ extension _MediaViewerFileActions on _MediaViewerScreenState {
     _playbackManager.pauseActive();
     await _playbackManager.invalidateActive();
     if (!mounted) return;
+    _keepAwake.suspend();
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -68,6 +72,7 @@ extension _MediaViewerFileActions on _MediaViewerScreenState {
         ),
       ),
     );
+    if (mounted) _keepAwake.resume();
     if (!mounted || ref.read(mediaViewerLockProvider(widget.container.volId))) {
       return;
     }
@@ -87,6 +92,7 @@ extension _MediaViewerFileActions on _MediaViewerScreenState {
     _playbackManager.pauseActive();
     await _playbackManager.invalidateActive();
     if (!mounted) return;
+    _keepAwake.suspend();
     await Navigator.push(
       context,
       MaterialPageRoute(
@@ -96,6 +102,7 @@ extension _MediaViewerFileActions on _MediaViewerScreenState {
         ),
       ),
     );
+    if (mounted) _keepAwake.resume();
     if (!mounted || ref.read(mediaViewerLockProvider(widget.container.volId))) {
       return;
     }

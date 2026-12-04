@@ -161,6 +161,8 @@ MediaViewerToolbarConfig _customViewer() {
     swipeToDismissEnabled: !d.swipeToDismissEnabled,
     thumbnailGenerationStrategy: ThumbnailGenerationStrategy.firstFrame,
     volumeBoostEnabled: !d.volumeBoostEnabled,
+    keepScreenOnWhilePlaying: !d.keepScreenOnWhilePlaying,
+    keepScreenOnForImages: !d.keepScreenOnForImages,
     seekSensitivity: 1.5,
   );
 }

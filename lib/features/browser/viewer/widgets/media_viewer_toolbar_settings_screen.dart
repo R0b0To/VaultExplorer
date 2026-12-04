@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/media_decoder_mode.dart';
 import 'package:vaultexplorer/data/models/media_viewer_action.dart';
@@ -13,6 +14,7 @@ import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
 import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/models/video_aspect_ratio_mode.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_session_bridge.dart';
+import 'package:vaultexplorer/features/browser/viewer/viewer_keep_awake.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_action_glyph.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
@@ -1092,6 +1094,56 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                       color: cs.primary,
                     ),
                   ),
+                  if (PlatformFeatures.keepScreenOn) ...[
+                    SwitchListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
+                      value: mediaConfig.keepScreenOnWhilePlaying,
+                      onChanged: controller.setMediaViewerKeepScreenOnWhilePlaying,
+                      title: Text(
+                        l10n.keepScreenOnPlaybackTitle,
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        l10n.keepScreenOnPlaybackSubtitle,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      secondary: Icon(
+                        Icons.brightness_high_rounded,
+                        color: cs.primary,
+                      ),
+                    ),
+                    SwitchListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
+                      value: mediaConfig.keepScreenOnForImages,
+                      onChanged: controller.setMediaViewerKeepScreenOnForImages,
+                      title: Text(
+                        l10n.keepScreenOnImagesTitle,
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        l10n.keepScreenOnImagesSubtitle(
+                          kViewerImageKeepAwakeIdle.inMinutes,
+                        ),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      secondary: Icon(
+                        Icons.image_rounded,
+                        color: cs.primary,
+                      ),
+                    ),
+                  ],
                   SwitchListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                     value: mediaConfig.tapEdgesToNavigate,

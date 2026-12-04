@@ -14,6 +14,7 @@ import 'package:vaultexplorer/features/sync/domain/endpoints/container_sync_endp
 import 'package:vaultexplorer/features/sync/domain/folder_vault_detector.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_plan.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_rule.dart';
+import 'package:vaultexplorer/features/sync/domain/scheduled_run_tracker.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_cancellation.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_rule_runner.dart';
@@ -44,6 +45,10 @@ class _VaultSession {
 
   /// Config load + first runs being queued.
   Future<void>? starting;
+
+  /// Rules with a daily scheduled run that the app starts itself (desktop): rule id -> minutes after local midnight.
+  /// Read from the rules' target bindings whenever the config is applied.
+  Map<String, int> scheduledRules = const {};
 
   /// Rules that couldn't run because their target is another vault that
   /// wasn't unlocked yet: target uri -> rule ids.
@@ -128,6 +133,14 @@ class SyncCoordinatorService {
   Timer? _completedLingerTimer;
   int _runningCount = 0;
 
+  /// Desktop has no native scheduler: while a vault is unlocked and the app is open, a timer here starts the rules
+  /// that have a daily scheduled run. Android runs them natively (WorkManager + the automation password), so this
+  /// stays off there.
+  final bool _runScheduledInApp;
+  final DateTime Function() _now;
+  final ScheduledRunTracker _scheduledRuns;
+  Timer? _scheduleTimer;
+
   /// Progress of the run currently transferring files (idle otherwise).
   final ValueNotifier<SyncStatus> status = ValueNotifier(const SyncStatus());
 
@@ -144,7 +157,16 @@ class SyncCoordinatorService {
     // Asks native whether a headless sync (its own Flutter engine, same
     // sync ledger) currently owns a vault. Defaults to "never", for tests.
     Future<bool> Function(String vaultUri)? headlessSyncActive,
-  }) : _io = fileIo,
+
+    // Start the rules' daily scheduled runs from here, while their vault is unlocked (desktop).
+    bool runScheduledInApp = false,
+    Duration scheduleTick = const Duration(seconds: 30),
+    DateTime Function()? clock,
+    ScheduledRunTracker? scheduledRuns,
+  }) : _runScheduledInApp = runScheduledInApp,
+       _now = clock ?? DateTime.now,
+       _scheduledRuns = scheduledRuns ?? ScheduledRunTracker(),
+       _io = fileIo,
        _hashApi = hashApi,
        _events = events,
        _barrier = barrier,
@@ -157,9 +179,13 @@ class SyncCoordinatorService {
     _events.addContainerLockedListener(_onContainerLocked);
     _events.addPanicSessionPurgedListener(_onPanic);
     _events.automationSyncHandler = _onAutomationSyncRequested;
+    if (_runScheduledInApp) {
+      _scheduleTimer = Timer.periodic(scheduleTick, (_) => checkScheduledRuns());
+    }
   }
 
   void dispose() {
+    _scheduleTimer?.cancel();
     _completedLingerTimer?.cancel();
     _events.removeContainerLockedListener(_onContainerLocked);
     _events.removePanicSessionPurgedListener(_onPanic);
@@ -237,6 +263,26 @@ class SyncCoordinatorService {
     _explicitSyncRules.add(ruleId);
     session.scheduler.request(ruleId);
     return true;
+  }
+
+  /// Queues the rules whose daily scheduled run is due now, in every unlocked vault. Called by the timer; public so a
+  /// test can drive it with its own clock. A locked vault has no session, so its rules are simply not run.
+  void checkScheduledRuns() {
+    if (!_runScheduledInApp) return;
+    final now = _now();
+    for (final session in _sessions.values.toList()) {
+      if (session.locked || session.token.isCancelled) continue;
+      if (session.scheduledRules.isEmpty) continue;
+      final due = _scheduledRuns.takeDue(
+        scope: session.vault.uri,
+        now: now,
+        schedules: session.scheduledRules,
+      );
+      for (final ruleId in due) {
+        VeLog.i(_tag, 'scheduled run of rule $ruleId is due');
+        session.scheduler.request(ruleId);
+      }
+    }
   }
 
   /// The result of the latest run of [ruleId] in this session, if any.
@@ -427,6 +473,8 @@ class SyncCoordinatorService {
     final uri = session.vault.uri;
     session.config = config;
     _liveWatch.stop(uri);
+    session.scheduledRules = await _loadScheduledRules(config);
+    if (session.token.isCancelled) return;
     if (config.rules.isEmpty) return;
 
     if (!session.ledgerOpen) {
@@ -462,6 +510,21 @@ class SyncCoordinatorService {
         }
       }
     }
+  }
+
+  /// The rules of [config] that have a daily scheduled run, with their time of day. The schedule lives in each rule's
+  /// target binding (the same place the Android scheduler reads it from); the rule editor writes the binding before it
+  /// asks for [reloadConfig].
+  Future<Map<String, int>> _loadScheduledRules(SyncConfig config) async {
+    if (!_runScheduledInApp) return const {};
+    final result = <String, int>{};
+    for (final rule in config.rules) {
+      final binding = await _bindings.read(config.vaultSyncId, rule.id);
+      if (binding != null && binding.scheduledRun) {
+        result[rule.id] = binding.scheduledTimeMinutes;
+      }
+    }
+    return result;
   }
 
   Future<LiveWatchSpec> _watchSpec(

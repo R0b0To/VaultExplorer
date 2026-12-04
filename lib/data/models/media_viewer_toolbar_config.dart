@@ -55,6 +55,19 @@ class MediaViewerToolbarConfig {
   /// when the app is left. On by default; off, closing the viewer ends the
   /// video as it always did.
   final bool floatingPlayerEnabled;
+
+  /// Keeps the screen on while a video or audio file plays in the viewer. It is
+  /// let go again when playback pauses, ends or the viewer is left, so the
+  /// device's screen timeout (and a lock that follows it) works as usual
+  /// afterwards. On by default.
+  final bool keepScreenOnWhilePlaying;
+
+  /// Keeps the screen on while an image is open in the viewer, alone, in the
+  /// carousel or in a slideshow. Unlike playback, a still image never ends, so
+  /// this stops after a few minutes without a touch (a running slideshow is
+  /// the exception). Off by default: a vault left open on an image would
+  /// otherwise never reach the screen-off lock.
+  final bool keepScreenOnForImages;
   final bool tapEdgesToNavigate;
 
   /// Double-tapping the middle of the video or audio screen plays or pauses
@@ -147,6 +160,8 @@ class MediaViewerToolbarConfig {
     this.keepAudioPlayingAfterClose = false,
     this.pictureInPictureEnabled = false,
     this.floatingPlayerEnabled = true,
+    this.keepScreenOnWhilePlaying = true,
+    this.keepScreenOnForImages = false,
     this.tapEdgesToNavigate = true,
     this.doubleTapPlayPause = true,
     this.doubleTapSkipEnabled = true,
@@ -227,6 +242,8 @@ class MediaViewerToolbarConfig {
     bool? keepAudioPlayingAfterClose,
     bool? pictureInPictureEnabled,
     bool? floatingPlayerEnabled,
+    bool? keepScreenOnWhilePlaying,
+    bool? keepScreenOnForImages,
     bool? tapEdgesToNavigate,
     bool? doubleTapPlayPause,
     bool? doubleTapSkipEnabled,
@@ -282,6 +299,9 @@ class MediaViewerToolbarConfig {
     pictureInPictureEnabled:
         pictureInPictureEnabled ?? this.pictureInPictureEnabled,
     floatingPlayerEnabled: floatingPlayerEnabled ?? this.floatingPlayerEnabled,
+    keepScreenOnWhilePlaying:
+        keepScreenOnWhilePlaying ?? this.keepScreenOnWhilePlaying,
+    keepScreenOnForImages: keepScreenOnForImages ?? this.keepScreenOnForImages,
     tapEdgesToNavigate: tapEdgesToNavigate ?? this.tapEdgesToNavigate,
     doubleTapPlayPause: doubleTapPlayPause ?? this.doubleTapPlayPause,
     doubleTapSkipEnabled: doubleTapSkipEnabled ?? this.doubleTapSkipEnabled,
@@ -380,6 +400,8 @@ class MediaViewerToolbarConfig {
     'keepAudioPlayingAfterClose': keepAudioPlayingAfterClose,
     'pictureInPictureEnabled': pictureInPictureEnabled,
     'floatingPlayerEnabled': floatingPlayerEnabled,
+    'keepScreenOnWhilePlaying': keepScreenOnWhilePlaying,
+    'keepScreenOnForImages': keepScreenOnForImages,
     'tapEdgesToNavigate': tapEdgesToNavigate,
     'doubleTapPlayPause': doubleTapPlayPause,
     'doubleTapSkipEnabled': doubleTapSkipEnabled,
@@ -567,6 +589,8 @@ class MediaViewerToolbarConfig {
           j['keepAudioPlayingAfterClose'] as bool? ?? false,
       pictureInPictureEnabled: j['pictureInPictureEnabled'] as bool? ?? false,
       floatingPlayerEnabled: j['floatingPlayerEnabled'] as bool? ?? true,
+      keepScreenOnWhilePlaying: j['keepScreenOnWhilePlaying'] as bool? ?? true,
+      keepScreenOnForImages: j['keepScreenOnForImages'] as bool? ?? false,
       tapEdgesToNavigate: j['tapEdgesToNavigate'] as bool? ?? true,
       doubleTapPlayPause: j['doubleTapPlayPause'] as bool? ?? true,
       doubleTapSkipEnabled: j['doubleTapSkipEnabled'] as bool? ?? true,

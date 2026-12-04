@@ -2965,6 +2965,10 @@
   "cameraPauseFailedMessage": "无法暂停或恢复录制",
   "floatingPlayerTitle": "悬浮视频播放器",
   "floatingPlayerSubtitle": "播放视频时关闭播放器，视频会在可拖动的小窗口中继续播放。离开应用后将进入画中画，并提供仅音频按钮",
+  "keepScreenOnPlaybackTitle": "播放时保持屏幕常亮",
+  "keepScreenOnPlaybackSubtitle": "视频或音频播放期间，防止屏幕熄灭。暂停或关闭播放器后，恢复系统正常的屏幕超时设置",
+  "keepScreenOnImagesTitle": "查看图片时保持屏幕常亮",
+  "keepScreenOnImagesSubtitle": "打开图片期间保持屏幕常亮，{minutes} 分钟无触摸后停止。幻灯片播放时会一直常亮，直到暂停。如果你依赖屏幕熄灭来锁定保险库，请保持关闭",
   "floatingPlayerExpandTooltip": "展开",
   "floatingPlayerAudioOnly": "仅音频",
   "masterLockTitle": "主锁",
@@ -3777,5 +3781,8 @@
   "lockAppOnSessionLockSubtitle": "Show the lock screen as soon as you lock your computer or it goes to sleep",
   "screenLockOnlyAutoLockOptionSubtitleDesktop": "Locks only when you lock your computer or it goes to sleep — not when the app is backgrounded",
   "transferDiscardDeleteTitle": "放弃此删除操作？",
-  "transferDiscardDeleteBody": "已删除的项目将保持删除状态，不会再删除其他内容。"
+  "transferDiscardDeleteBody": "已删除的项目将保持删除状态，不会再删除其他内容。",
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it."
 }

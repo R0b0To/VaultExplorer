@@ -13444,6 +13444,27 @@
   "@floatingPlayerSubtitle": {
     "description": "Subtitle of the floating video player setting: closing the viewer keeps the video in a movable window, and leaving the app turns it into picture-in-picture with an audio-only button"
   },
+  "keepScreenOnPlaybackTitle": "Keep screen on while playing",
+  "@keepScreenOnPlaybackTitle": {
+    "description": "Title of the media player setting that keeps the screen on while a video or audio file is playing"
+  },
+  "keepScreenOnPlaybackSubtitle": "Stops the screen from turning off while a video or audio file is playing. Pausing or closing the player brings the normal screen timeout back",
+  "@keepScreenOnPlaybackSubtitle": {
+    "description": "Subtitle of the setting that keeps the screen on during playback: pausing or closing the player brings the normal screen timeout back"
+  },
+  "keepScreenOnImagesTitle": "Keep screen on for images",
+  "@keepScreenOnImagesTitle": {
+    "description": "Title of the media player setting that keeps the screen on while an image is open"
+  },
+  "keepScreenOnImagesSubtitle": "Keeps the screen on while an image is open, until {minutes} min pass without a touch. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults",
+  "@keepScreenOnImagesSubtitle": {
+    "description": "Subtitle of the setting that keeps the screen on while an image is open: it lets go after this many minutes without a touch, a running slideshow keeps it on until paused, and it should stay off for anyone relying on the screen timeout to lock their vaults",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "floatingPlayerExpandTooltip": "Expand",
   "@floatingPlayerExpandTooltip": {
     "description": "Label of the button on the floating video window that reopens the video full screen"
@@ -15900,5 +15921,17 @@
   "transferDiscardDeleteBody": "Items already deleted stay deleted. Nothing more will be deleted.",
   "@transferDiscardDeleteBody": {
     "description": "Body of the confirmation shown before an unfinished delete is discarded"
+  },
+  "autoSyncScheduledTitleDesktop": "Run daily while the vault is unlocked",
+  "@autoSyncScheduledTitleDesktop": {
+    "description": "Desktop title of the switch that runs a sync rule every day at a set time while its vault is unlocked"
+  },
+  "autoSyncScheduledSubtitleDesktop": "Runs at the time below while this vault is unlocked and the app is open. If it is locked or the app is closed at that time, the run is skipped.",
+  "@autoSyncScheduledSubtitleDesktop": {
+    "description": "Desktop subtitle of the daily scheduled sync switch: it only runs while the vault is unlocked and the app is open"
+  },
+  "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
+  "@autoSyncScheduledTimeSubtitleDesktop": {
+    "description": "Desktop subtitle of the daily scheduled sync time row"
   }
 }

@@ -775,6 +775,11 @@ const char* probeContainerFormat(int fd) {
     uint64_t fileSize = 0;
     struct stat st;
     if (fstat(fd, &st) != 0) return "unknown";
+    // A folder vault (Cryptomator, gocryptfs, CryFS) can be opened read-only as
+    // an fd, and then every header read below fails. Without this, that failure
+    // runs straight into the "veracrypt" fallback at the bottom, which would
+    // label a folder as a VeraCrypt container.
+    if ((st.st_mode & S_IFMT) == S_IFDIR) return "unknown";
     fileSize = static_cast<uint64_t>(st.st_size);
 
  unsigned char magicBuf[8];

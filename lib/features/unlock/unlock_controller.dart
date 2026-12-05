@@ -419,7 +419,21 @@ class UnlockController extends _$UnlockController {
     }
   }
 
+  /// Asks the engine what kind of container [uri] is, by reading its header.
+  ///
+  /// That only means something for a single container file. A folder vault
+  /// (Cryptomator, gocryptfs, CryFS) has no header, and the engine answers
+  /// "veracrypt" for anything it cannot recognise, so adopting its answer
+  /// would turn a folder vault into a VeraCrypt one: wrong icon, wrong
+  /// dialog, and the credentials get tried as a VeraCrypt volume.
+  ///
+  /// The folder check has to run again after the await. Opening a saved vault
+  /// starts this probe and [_initUnlockMethod] side by side, and
+  /// [_initUnlockMethod] is what learns the saved format. The first probe of a
+  /// session is slow (it loads the native library), so it can land after the
+  /// saved format is already in place.
   Future<void> _probeContainerFormat(String uri) async {
+    if (state.isFolderVault) return;
     if (ref.mounted && state.selectedUri == uri) {
       state = state._copy(checkingContainer: true);
     }
@@ -427,7 +441,7 @@ class UnlockController extends _$UnlockController {
       final format = await ref
           .read(vaultLifecycleApiProvider)
           .probeContainerFormat(uri);
-      if (ref.mounted && state.selectedUri == uri) {
+      if (ref.mounted && state.selectedUri == uri && !state.isFolderVault) {
         final isPlain = format == 'plain';
         final resolvedFormat = format != 'unknown' ? format : state.containerFormat;
         state = state._copy(

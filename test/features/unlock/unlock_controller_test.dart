@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -424,6 +426,92 @@ void main() {
       expect(opened, isFalse);
       expect(calls, contains('probeContainerFormat'));
       expect(calls, isNot(contains('unlockContainer')));
+    });
+
+    group('format probe vs. the saved format', () {
+      // Opening a saved vault starts the format probe and the read of its saved
+      // record side by side. The first probe after a cold start is slow (it
+      // loads the native library), so it can answer after the record has been
+      // applied. [probeAnswer] stands in for that: the probe stays pending
+      // until the test completes it.
+      Future<ProviderContainer> openSavedVault(
+        ContainerRecord record,
+        Completer<String> probeAnswer,
+      ) async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+          switch (call.method) {
+            case 'hasAllFilesAccess':
+              return true;
+            case 'documentExists':
+              return true;
+            case 'probeContainerFormat':
+              return probeAnswer.future;
+            default:
+              return null;
+          }
+        });
+        final local = ProviderContainer(
+          overrides: [
+            containerRepositoryProvider.overrideWith(
+              (ref) => _SingleRecordRepository(record),
+            ),
+          ],
+        );
+        addTearDown(local.dispose);
+        final p = UnlockParams(initialUri: record.uri, initialName: record.label);
+        local.listen(unlockControllerProvider(p), (_, _) {});
+        for (var i = 0; i < 100; i++) {
+          if (!local.read(unlockControllerProvider(p)).loadingAuth) break;
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        return local;
+      }
+
+      for (final format in ['cryptomator', 'gocryptfs', 'cryfs']) {
+        test('a late probe answer does not turn a saved $format vault into VeraCrypt', () async {
+          final record = ContainerRecord(
+            uri: 'file:///data/user/0/app/files/vaults/$format',
+            label: format,
+            containerFormat: format,
+          );
+          final probeAnswer = Completer<String>();
+          final local = await openSavedVault(record, probeAnswer);
+          final p = UnlockParams(initialUri: record.uri, initialName: record.label);
+
+          // The saved format is in place and the probe is still out.
+          expect(local.read(unlockControllerProvider(p)).containerFormat, format);
+
+          // The engine has no header to read in a folder and falls back to
+          // "veracrypt" for what it cannot recognise.
+          probeAnswer.complete('veracrypt');
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+
+          final state = local.read(unlockControllerProvider(p));
+          expect(state.containerFormat, format);
+          expect(state.isFolderVault, isTrue);
+          expect(state.isVeraCrypt, isFalse);
+          expect(state.checkingContainer, isFalse);
+        });
+      }
+
+      test('still adopts the probe answer for a single-file container', () async {
+        final record = ContainerRecord(
+          uri: 'file:///data/user/0/app/files/vaults/disk.img',
+          label: 'disk',
+          containerFormat: 'veracrypt',
+        );
+        final probeAnswer = Completer<String>();
+        final local = await openSavedVault(record, probeAnswer);
+        final p = UnlockParams(initialUri: record.uri, initialName: record.label);
+
+        probeAnswer.complete('luks2');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        final state = local.read(unlockControllerProvider(p));
+        expect(state.containerFormat, 'luks2');
+        expect(state.checkingContainer, isFalse);
+      });
     });
   });
 }

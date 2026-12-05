@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/api/vault_pdf_api.dart' show PdfPageSize;
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/widgets/pdf_render_scale.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_load_controller.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/viewer/zoom_scroll_handoff.dart';
@@ -85,6 +86,22 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
   bool _settlingZoom = false;
   int _interactionPointers = 0;
 
+  // ---- Sharpness while zoomed ---------------------------------------------
+  //
+  // Pages are rendered once for the 1x screen, so zooming in only magnifies
+  // that bitmap. Once the zoom has settled, the pages in view are rendered
+  // again at [_renderStep] times the resolution (within a pixel budget, see
+  // [pdfRenderWidthPx]); the sharper image replaces the old one in place.
+  // Only the pages overlapping the zoomed window are upgraded: the renderer
+  // handles one page at a time, so rendering every built page would hold up
+  // the ones the user is waiting for.
+  static const _renderScaleSettleDelay = Duration(milliseconds: 300);
+  Timer? _renderScaleTimer;
+  int _renderStep = 1;
+  int _hiResFirst = -1;
+  int _hiResLast = -1;
+  double _listTopPadding = 0.0;
+
   final Map<int, PdfPageSize> _pageSizes = {};
   final _PdfImageCache _imageCache = _PdfImageCache();
 
@@ -108,6 +125,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
   }
 
   void _onScroll() {
+    if (_isZoomedIn || _renderStep > 1) _scheduleRenderScaleUpdate();
     if (!_scrollController.hasClients || _isUserDraggingSlider) return;
     if (_lastLayoutWidth <= 0 || _pageCount <= 0) return;
 
@@ -312,15 +330,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
     }
     _lastZoomScale = zoomMatrixScale(result.matrix);
 
-    if (result.scrollDelta != 0.0 && _scrollController.hasClients) {
-      final position = _scrollController.position;
-      if (position.hasContentDimensions) {
-        final target = (position.pixels + result.scrollDelta)
-            .clamp(position.minScrollExtent, position.maxScrollExtent)
-            .toDouble();
-        if (target != position.pixels) _scrollController.jumpTo(target);
-      }
-    }
+    scrollListBy(_scrollController, result.scrollDelta);
 
     final zoomed = _lastZoomScale > kZoomedInThreshold;
     if (zoomed != _isZoomedIn) {
@@ -329,7 +339,73 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
       // Pan is only enabled on the viewer while zoomed in.
       setState(() {});
     }
+    if (_isZoomedIn || _renderStep > 1) _scheduleRenderScaleUpdate();
   }
+
+  void _scheduleRenderScaleUpdate() {
+    _renderScaleTimer?.cancel();
+    _renderScaleTimer = Timer(_renderScaleSettleDelay, _applyRenderScale);
+  }
+
+  double get _pageContentWidth => (_lastLayoutWidth - _pageHorizontalMargin * 2)
+      .clamp(80.0, _lastLayoutWidth)
+      .toDouble();
+
+  double _aspectRatioOf(int index) {
+    final size = _pageSizes[index];
+    if (size != null && size.width > 0 && size.height > 0) {
+      return size.width / size.height;
+    }
+    return kPdfFallbackAspectRatio;
+  }
+
+  /// Decides, once the zoom has stopped changing, which pages get the sharper
+  /// render and at what step; the pages themselves react to the new values.
+  void _applyRenderScale() {
+    _renderScaleTimer = null;
+    if (!mounted) return;
+
+    final step = _isZoomedIn ? pdfZoomRenderStep(_lastZoomScale) : 1;
+    var first = -1;
+    var last = -1;
+    if (step > 1 && _scrollController.hasClients && _zoomViewport.height > 0) {
+      // The part of the list that is on screen, in the list's own pixels.
+      final scale = _lastZoomScale;
+      final ty = _zoomController.value.storage[13];
+      final top = -ty / scale;
+      final bottom = (_zoomViewport.height - ty) / scale;
+      // A little either side, so a page about to come into view is ready.
+      final margin = (bottom - top) * 0.25;
+      final range = visiblePdfPageRange(
+        scrollOffset: _scrollController.offset,
+        windowTop: top - margin,
+        windowBottom: bottom + margin,
+        listTopPadding: _listTopPadding,
+        pageWidth: _pageContentWidth,
+        pageSpacing: _pageSpacing,
+        pageCount: _pageCount,
+        aspectRatioOf: _aspectRatioOf,
+      );
+      if (range != null) {
+        first = range.first;
+        last = range.last;
+      }
+    }
+
+    if (step == _renderStep && first == _hiResFirst && last == _hiResLast) {
+      return;
+    }
+    setState(() {
+      _renderStep = step;
+      _hiResFirst = first;
+      _hiResLast = last;
+    });
+  }
+
+  int _zoomStepFor(int pageIndex) =>
+      _renderStep > 1 && pageIndex >= _hiResFirst && pageIndex <= _hiResLast
+      ? _renderStep
+      : 1;
 
   void _resetZoom() {
     if (_zoomController.value.isIdentity()) return;
@@ -363,6 +439,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _renderScaleTimer?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _zoomController.removeListener(_onZoomTransformChanged);
@@ -780,6 +857,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
 
         final topInset = MediaQuery.paddingOf(context).top + 60;
         final bottomInset = MediaQuery.paddingOf(context).bottom + 60;
+        _listTopPadding = topInset;
 
         final viewport = Size(constraints.maxWidth, constraints.maxHeight);
         if (viewport != _zoomViewport) {
@@ -843,6 +921,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
                             pageIndex: index,
                             pageWidth: pageWidth,
                             renderWidthPx: renderWidthPx,
+                            zoomStep: _zoomStepFor(index),
                             pageSizeCache: _pageSizes,
                             imageCache: _imageCache,
                             onSizeKnown: () {
@@ -891,6 +970,7 @@ class _PdfPageView extends ConsumerStatefulWidget {
     required this.pageIndex,
     required this.pageWidth,
     required this.renderWidthPx,
+    this.zoomStep = 1,
     required this.pageSizeCache,
     required this.imageCache,
     this.onSizeKnown,
@@ -900,7 +980,13 @@ class _PdfPageView extends ConsumerStatefulWidget {
   final int handle;
   final int pageIndex;
   final double pageWidth;
+
+  /// The width the page needs at 1x.
   final int renderWidthPx;
+
+  /// How many times [renderWidthPx] to render at while the view is zoomed in
+  /// on this page; see [pdfRenderWidthPx].
+  final int zoomStep;
   final Map<int, PdfPageSize> pageSizeCache;
   final _PdfImageCache imageCache;
   final VoidCallback? onSizeKnown;
@@ -912,8 +998,13 @@ class _PdfPageView extends ConsumerStatefulWidget {
 
 class _PdfPageViewState extends ConsumerState<_PdfPageView> {
   Uint8List? _bytes;
+  // Width, in pixels, that [_bytes] was rendered at.
+  int? _bytesWidthPx;
   bool _hasError = false;
-  double _aspectRatio = 0.707;
+  double _aspectRatio = kPdfFallbackAspectRatio;
+  // Bumped by every load; a load that finds it has moved on stops, so a slow
+  // render can never replace the image of a newer request.
+  int _generation = 0;
 
   @override
   void initState() {
@@ -924,16 +1015,27 @@ class _PdfPageViewState extends ConsumerState<_PdfPageView> {
   @override
   void didUpdateWidget(covariant _PdfPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.renderWidthPx != widget.renderWidthPx ||
+    final otherPage =
         oldWidget.pageIndex != widget.pageIndex ||
-        oldWidget.handle != widget.handle) {
-      _bytes = null;
+        oldWidget.handle != widget.handle;
+    if (otherPage ||
+        oldWidget.renderWidthPx != widget.renderWidthPx ||
+        oldWidget.zoomStep != widget.zoomStep) {
+      // A change of resolution keeps showing the current image until the new
+      // one is ready; only a different page starts from nothing.
+      if (otherPage) {
+        _bytes = null;
+        _bytesWidthPx = null;
+      }
       _hasError = false;
       _load();
     }
   }
 
   Future<void> _load() async {
+    final generation = ++_generation;
+    bool superseded() => !mounted || generation != _generation;
+
     final pdfApi = ref.read(vaultPdfApiProvider);
     PdfPageSize size;
     final cachedSize = widget.pageSizeCache[widget.pageIndex];
@@ -949,40 +1051,68 @@ class _PdfPageViewState extends ConsumerState<_PdfPageView> {
         widget.onSizeKnown?.call();
       }
     } catch (e) {
-      if (mounted) setState(() => _hasError = true);
+      if (!superseded()) setState(() => _hasError = true);
       if (isPdfRendererCrash(e)) widget.onRendererCrashed?.call();
       return;
     }
-    if (!mounted) return;
+    if (superseded()) return;
     setState(() {
       if (size.width > 0 && size.height > 0) {
         _aspectRatio = size.width / size.height;
       } else {
-        _aspectRatio = 0.707;
+        _aspectRatio = kPdfFallbackAspectRatio;
       }
     });
 
-    final renderHeightPx = (widget.renderWidthPx / _aspectRatio).round();
-    final cacheKey =
-        '${widget.handle}:${widget.pageIndex}:${widget.renderWidthPx}';
-    final cached = widget.imageCache.get(cacheKey);
-    if (cached != null) {
-      if (mounted) setState(() => _bytes = cached);
-      return;
+    final targetWidthPx = pdfRenderWidthPx(
+      baseWidthPx: widget.renderWidthPx,
+      zoomStep: widget.zoomStep,
+      aspectRatio: _aspectRatio,
+    );
+    if (_bytes != null && _bytesWidthPx == targetWidthPx) return;
+
+    // A page with nothing to show yet gets the quick 1x render first, then
+    // the sharper one replaces it.
+    if (_bytes == null && targetWidthPx != widget.renderWidthPx) {
+      if (!await _renderAndShow(widget.renderWidthPx, generation)) return;
     }
-    try {
-      final png = await pdfApi.renderPdfPage(
-        widget.handle,
-        widget.pageIndex,
-        widget.renderWidthPx,
-        renderHeightPx,
-      );
-      widget.imageCache.put(cacheKey, png);
-      if (mounted) setState(() => _bytes = png);
-    } catch (e) {
-      if (mounted) setState(() => _hasError = true);
-      if (isPdfRendererCrash(e)) widget.onRendererCrashed?.call();
+    await _renderAndShow(targetWidthPx, generation);
+  }
+
+  /// Renders (or fetches from the cache) the page at [widthPx] and shows it.
+  /// False if that did not end with the image on screen: the render failed, or
+  /// a newer load took over meanwhile.
+  Future<bool> _renderAndShow(int widthPx, int generation) async {
+    final pdfApi = ref.read(vaultPdfApiProvider);
+    final heightPx = (widthPx / _aspectRatio).round();
+    final cacheKey = '${widget.handle}:${widget.pageIndex}:$widthPx';
+    var bytes = widget.imageCache.get(cacheKey);
+    if (bytes == null) {
+      try {
+        bytes = await pdfApi.renderPdfPage(
+          widget.handle,
+          widget.pageIndex,
+          widthPx,
+          heightPx,
+        );
+        widget.imageCache.put(cacheKey, bytes);
+      } catch (e) {
+        // A failed sharper render leaves the image already on screen alone.
+        if (mounted && generation == _generation && _bytes == null) {
+          setState(() => _hasError = true);
+        }
+        if (isPdfRendererCrash(e)) widget.onRendererCrashed?.call();
+        return false;
+      }
     }
+    if (!mounted || generation != _generation) return false;
+    final shown = bytes;
+    setState(() {
+      _bytes = shown;
+      _bytesWidthPx = widthPx;
+      _hasError = false;
+    });
+    return true;
   }
 
   @override
@@ -990,7 +1120,7 @@ class _PdfPageViewState extends ConsumerState<_PdfPageView> {
     final cs = Theme.of(context).colorScheme;
     double ar = _aspectRatio;
     if (ar <= 0 || ar.isNaN || ar.isInfinite) {
-      ar = 0.707;
+      ar = kPdfFallbackAspectRatio;
     }
     final pageHeight = (widget.pageWidth / ar).clamp(10.0, 20000.0);
 
@@ -1006,12 +1136,13 @@ class _PdfPageViewState extends ConsumerState<_PdfPageView> {
     } else {
       inner = Image.memory(
         _bytes!,
-        key: ValueKey(
-            'pdf_bytes_${widget.handle}_${widget.pageIndex}_${_bytes.hashCode}'),
+        // Stable across resolutions of the same page, with gapless playback,
+        // so a sharper render replaces the old image without a blank frame.
+        key: ValueKey('pdf_bytes_${widget.handle}_${widget.pageIndex}'),
         width: widget.pageWidth,
         height: pageHeight,
         fit: BoxFit.contain,
-        gaplessPlayback: false,
+        gaplessPlayback: true,
       );
     }
 

@@ -100,3 +100,15 @@ ZoomSettleResult settleZoomTransform(
     changed: changed,
   );
 }
+
+/// Moves [controller] by [delta] list pixels, stopping at the ends of the list.
+/// Does nothing for a zero delta or a list that is not laid out yet.
+void scrollListBy(ScrollController controller, double delta) {
+  if (delta == 0.0 || !controller.hasClients) return;
+  final position = controller.position;
+  if (!position.hasContentDimensions) return;
+  final target = (position.pixels + delta)
+      .clamp(position.minScrollExtent, position.maxScrollExtent)
+      .toDouble();
+  if (target != position.pixels) controller.jumpTo(target);
+}

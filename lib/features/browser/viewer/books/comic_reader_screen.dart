@@ -12,6 +12,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/image_dimensions.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
@@ -20,6 +21,7 @@ import 'package:vaultexplorer/data/services/full_res_image_cache.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/image_page_item.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/playlist_carousel_overlay.dart';
+import 'package:vaultexplorer/features/browser/viewer/zoom_scroll_handoff.dart';
 import 'package:vaultexplorer/features/browser/viewer/zoom_snap_back.dart';
 
 /// Full-screen comic (.cbz) reader.
@@ -88,6 +90,11 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
   late final AnimationController _verticalZoomController;
   Animation<Matrix4>? _verticalZoomAnimation;
   double _verticalScale = 1.0;
+  // Whether the continuous list is zoomed in, and the zoom the transform had
+  // when it was last looked at: see [_onVerticalTransformChanged].
+  bool _verticalZoomedIn = false;
+  double _lastVerticalScale = 1.0;
+  int _verticalInteractionPointers = 0;
   bool _clampingVertical = false;
   Size _verticalViewport = Size.zero;
   TapDownDetails? _verticalDoubleTapDetails;
@@ -121,7 +128,11 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
           duration: MediaViewerConstants.animationDuration,
         )..addListener(() {
           final animation = _verticalZoomAnimation;
-          if (animation != null) _setVerticalMatrix(animation.value);
+          if (animation == null) return;
+          _setVerticalMatrix(animation.value);
+          // The animation writes the transform without
+          // [_onVerticalTransformChanged] seeing it.
+          _syncVerticalZoomState();
         });
     unawaited(_restoreState());
   }
@@ -396,24 +407,39 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
           _minVerticalZoom,
         ),
       );
+      _syncVerticalZoomState();
       return;
     }
 
     if (s >= 1.0) {
-      final scaledW = vw * s;
-      final scaledH = vh * s;
-      final tx = matrix.storage[12];
-      final ty = matrix.storage[13];
-      final clampedTx = scaledW > vw
-          ? tx.clamp(vw - scaledW, 0.0).toDouble()
-          : (vw - scaledW) / 2.0;
-      final clampedTy = scaledH > vh
-          ? ty.clamp(vh - scaledH, 0.0).toDouble()
-          : (vh - scaledH) / 2.0;
-      if ((tx - clampedTx).abs() > 0.001 || (ty - clampedTy).abs() > 0.001) {
-        _setVerticalMatrix(_verticalMatrix(clampedTx, clampedTy, s));
-      }
+      final result = settleZoomTransform(
+        matrix,
+        _verticalViewport,
+        // Only a plain pan or its glide: while a pinch is changing the zoom the
+        // translation also compensates for the scale, and is not the user
+        // dragging towards other pages.
+        chainPan:
+            (s - _lastVerticalScale).abs() < 1e-4 &&
+            _verticalInteractionPointers <= 1,
+      );
+      if (result.changed) _setVerticalMatrix(result.matrix);
+      // A pan past the top or bottom of the zoomed window carries on through
+      // the list, so every page can be reached while zoomed in.
+      scrollListBy(_verticalController, result.scrollDelta);
     }
+    _syncVerticalZoomState();
+  }
+
+  /// Keeps what depends on the list being zoomed in (the list stops scrolling
+  /// on its own and the viewer pans it instead) in step with the transform.
+  void _syncVerticalZoomState() {
+    final s = _matrixScale(_verticalTransform.value);
+    _lastVerticalScale = s;
+    final zoomed = s > kZoomedInThreshold;
+    if (zoomed == _verticalZoomedIn) return;
+    _verticalZoomedIn = zoomed;
+    _updateSwipeLock();
+    if (mounted) setState(() {});
   }
 
   void _animateVerticalZoomTo(Matrix4 target) {
@@ -488,6 +514,7 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
       return;
     }
     _setVerticalMatrix(Matrix4.identity());
+    _syncVerticalZoomState();
     if (mounted) setState(() => _verticalScale = 1.0);
   }
 
@@ -545,18 +572,24 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
         interactionEndFrictionCoefficient: kZoomInteractionEndFriction,
         boundaryMargin: const EdgeInsets.all(double.infinity),
         clipBehavior: Clip.none,
-        // One finger scrolls the list; it only pans sideways once zoomed in.
-        panEnabled: _verticalScale > 1.01,
+        // One finger scrolls the list; once zoomed in the list stops scrolling
+        // on its own and the viewer pans the zoomed window in both axes, handing
+        // what runs past the window's top or bottom to the list (see
+        // [_onVerticalTransformChanged]).
+        panEnabled: _verticalZoomedIn,
         panAxis: PanAxis.free,
         onInteractionStart: (details) {
+          _verticalInteractionPointers = details.pointerCount;
           // A new touch cancels a pending spring back.
           _verticalSnapBackTimer?.cancel();
           if (details.pointerCount >= 2) _verticalZoomController.stop();
         },
         onInteractionUpdate: (details) {
+          _verticalInteractionPointers = details.pointerCount;
           _verticalScale = _matrixScale(_verticalTransform.value);
         },
         onInteractionEnd: (details) {
+          _verticalInteractionPointers = 0;
           final s = _matrixScale(_verticalTransform.value);
           setState(() => _verticalScale = s);
           // Pinched out: glide back to 1x instead of settling zoomed out.
@@ -805,15 +838,24 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
     _updateSwipeLock();
   }
 
+  // The continuous list also stops scrolling on its own while it is zoomed in
+  // (the viewer pans it instead). Not on desktop: there the mouse wheel
+  // scrolls the list, and with the list locked the viewer would take the wheel
+  // and zoom instead.
+  bool get _shouldLockSwipe =>
+      _pointers.length >= 2 ||
+      _zoomLock ||
+      (_verticalZoomedIn && !PlatformFeatures.isDesktop);
+
   void _updateSwipeLock() {
-    final locked = _pointers.length >= 2 || _zoomLock;
+    final locked = _shouldLockSwipe;
     if (_swipeLocked.value == locked) return;
     // Page widgets report zoom from build/didUpdateWidget; notifying listeners
     // then would rebuild an ancestor mid-frame.
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _swipeLocked.value = _pointers.length >= 2 || _zoomLock;
+        if (mounted) _swipeLocked.value = _shouldLockSwipe;
       });
     } else {
       _swipeLocked.value = locked;

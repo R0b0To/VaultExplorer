@@ -119,4 +119,59 @@ void main() {
       expect(identical(result.matrix, input), isTrue);
     });
   });
+
+  group('scrollListBy', () {
+    Future<ScrollController> pumpList(WidgetTester tester) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(),
+            // 10 items of 100 in a 300 high list: scrolls from 0 to 700.
+            child: SizedBox(
+              height: 300,
+              child: ListView.builder(
+                controller: controller,
+                itemCount: 10,
+                itemExtent: 100,
+                itemBuilder: (_, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        ),
+      );
+      return controller;
+    }
+
+    testWidgets('moves the offset by the delta', (tester) async {
+      final controller = await pumpList(tester);
+      scrollListBy(controller, 250);
+      expect(controller.offset, 250);
+      scrollListBy(controller, -50);
+      expect(controller.offset, 200);
+    });
+
+    testWidgets('stops at both ends of the list', (tester) async {
+      final controller = await pumpList(tester);
+      scrollListBy(controller, 5000);
+      expect(controller.offset, 700);
+      scrollListBy(controller, -9000);
+      expect(controller.offset, 0);
+    });
+
+    testWidgets('a zero delta leaves the list where it is', (tester) async {
+      final controller = await pumpList(tester);
+      scrollListBy(controller, 120);
+      scrollListBy(controller, 0);
+      expect(controller.offset, 120);
+    });
+
+    test('does nothing for a controller that is not attached to a list', () {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      expect(() => scrollListBy(controller, 40), returnsNormally);
+    });
+  });
 }

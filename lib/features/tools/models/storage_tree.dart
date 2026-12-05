@@ -34,8 +34,8 @@ abstract final class StorageCategory {
   ];
 
   static const _imageExt = {
-    'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif', 'avif', //
-    'svg', 'tif', 'tiff', 'ico',
+    'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif', //
+    'hif', 'avif', 'svg', 'tif', 'tiff', 'ico',
   };
   static const _videoExt = {
     'mp4',

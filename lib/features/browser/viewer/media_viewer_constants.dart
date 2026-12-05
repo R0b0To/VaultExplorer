@@ -76,15 +76,38 @@ class MediaViewerConstants {
     2.0,
   ];
 
+  /// Every extension the viewer, the thumbnailers, the gallery scan and the
+  /// category index treat as a picture.
+  ///
+  /// This list is only a gate: nothing downstream decodes by extension
+  /// (`BitmapFactory` / `ImageDecoder`, Flutter's codecs and the AVIF decoder
+  /// all sniff the bytes), so a format they can decode but that is missing
+  /// here is simply never offered to them.
+  ///
+  /// Keep in step with `BookCover.PAGE_EXTENSIONS` (Kotlin): the comic
+  /// reader's pages come from here and the comic thumbnail must pick the same
+  /// first page. A test also checks that every extension `GalleryMetaParser`
+  /// reads is listed here, and that every extension listed here is a
+  /// `FileKind.image` (so the icon shown before a thumbnail loads agrees).
+  ///
+  /// Deliberately absent although `FileKind.image` knows them: SVG, TIFF,
+  /// JPEG XL, PSD and camera RAW. No decoder in the app (or on Android) reads
+  /// them, so listing them would only produce broken tiles and an "invalid
+  /// image" page.
   static const List<String> imageExtensions = [
     'jpg',
     'jpeg',
+    'jpe',
+    'jfif',
     'png',
     'gif',
     'webp',
+    'bmp',
+    'ico',
     'avif',
     'heic',
     'heif',
+    'hif',
   ];
   static const List<String> videoExtensions = [
     'mp4',

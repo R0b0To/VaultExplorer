@@ -20,8 +20,16 @@ object BookCover {
      */
     const val MAX_COVER_BYTES = 24L * 1024 * 1024
 
-    /** Same set as `MediaViewerConstants.imageExtensions`. */
-    private val PAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "gif", "webp", "avif", "heic")
+    /**
+     * Same set as `MediaViewerConstants.imageExtensions`: the reader builds
+     * its pages from that list, and the cover must be the page it opens on.
+     * Decoding sniffs the bytes, so this is only a gate. A Dart test
+     * (`media_viewer_constants_test.dart`) fails if the two drift apart.
+     */
+    private val PAGE_EXTENSIONS = setOf(
+        "jpg", "jpeg", "jpe", "jfif", "png", "gif", "webp",
+        "bmp", "ico", "avif", "heic", "heif", "hif",
+    )
 
     private val CHUNK = Regex("\\d+|\\D+")
     private val LEADING_ZEROS = Regex("^0+")

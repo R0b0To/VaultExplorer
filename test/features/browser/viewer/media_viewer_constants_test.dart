@@ -1,4 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaultexplorer/core/utils/file_type_utils.dart';
+import 'package:vaultexplorer/features/browser/gallery/filter/gallery_meta_parser.dart';
+import 'package:vaultexplorer/features/browser/metadata/heif_metadata_editor.dart';
+import 'package:vaultexplorer/features/browser/metadata/image_metadata_editor.dart';
+import 'package:vaultexplorer/features/browser/metadata/image_metadata_reader.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 
 void main() {
@@ -73,6 +80,100 @@ void main() {
         MediaViewerConstants.hasRealThumbnail('Some Card.paymentCard'),
         isFalse,
       );
+    });
+  });
+
+  group('image formats', () {
+    // Everything here decodes today (BitmapFactory / ImageDecoder and Flutter's
+    // codecs sniff the bytes); the extension list is only the gate in front.
+    const decodable = [
+      'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'gif', 'webp', //
+      'bmp', 'ico', 'avif', 'heic', 'heif', 'hif',
+    ];
+
+    test('every decodable format opens in the viewer and gets a thumbnail', () {
+      for (final ext in decodable) {
+        for (final name in ['photo.$ext', 'PHOTO.${ext.toUpperCase()}']) {
+          expect(MediaViewerConstants.isImage(name), isTrue, reason: name);
+          expect(MediaViewerConstants.isSupported(name), isTrue, reason: name);
+          expect(MediaViewerConstants.hasRealThumbnail(name), isTrue, reason: name);
+          expect(MediaViewerConstants.isVideo(name), isFalse, reason: name);
+          expect(MediaViewerConstants.isAudio(name), isFalse, reason: name);
+        }
+      }
+    });
+
+    test('BMP specifically (it used to be skipped everywhere)', () {
+      expect(MediaViewerConstants.imageExtensions, contains('bmp'));
+      expect(MediaViewerConstants.isImage('scan.bmp'), isTrue);
+      expect(MediaViewerConstants.isImage('Scan.BMP'), isTrue);
+    });
+
+    test('formats nothing in the app can decode are not offered as images', () {
+      // FileKind.image still gives these an image icon, but listing them here
+      // would send them to decoders that cannot read them (broken tiles and an
+      // "invalid image" page). Revisit if a decoder is ever added.
+      for (final ext in ['svg', 'tif', 'tiff', 'jxl', 'psd', 'dng', 'cr2', 'nef']) {
+        expect(
+          MediaViewerConstants.isImage('file.$ext'),
+          isFalse,
+          reason: '.$ext has no decoder',
+        );
+      }
+    });
+
+    test('every listed extension is an image FileKind (icon agrees with the viewer)', () {
+      for (final ext in MediaViewerConstants.imageExtensions) {
+        expect(fileKindOf('x.$ext'), FileKind.image, reason: '.$ext');
+      }
+    });
+
+    test('the list has no duplicates and is all lower case', () {
+      final list = MediaViewerConstants.imageExtensions;
+      expect(list.toSet().length, list.length);
+      for (final ext in list) {
+        expect(ext, ext.toLowerCase());
+        expect(ext.startsWith('.'), isFalse);
+      }
+    });
+
+    test('every extension a metadata parser, reader or editor handles is openable', () {
+      // The metadata code was written for these formats long before the viewer
+      // gate listed them; this keeps the two from drifting apart again.
+      final listed = MediaViewerConstants.imageExtensions.toSet();
+      final handled = <String, Set<String>>{
+        'GalleryMetaParser.parsedExtensions': GalleryMetaParser.parsedExtensions,
+        'ImageMetadataReader.readableExtensions':
+            ImageMetadataReader.readableExtensions,
+        'ImageMetadataEditor.supportedExtensions':
+            ImageMetadataEditor.supportedExtensions,
+        'HeifMetadataEditor.extensions': HeifMetadataEditor.extensions,
+      };
+      handled.forEach((source, extensions) {
+        expect(
+          extensions.difference(listed),
+          isEmpty,
+          reason: '$source lists formats MediaViewerConstants.imageExtensions does not',
+        );
+      });
+    });
+
+    test('the Kotlin comic-cover list (BookCover.PAGE_EXTENSIONS) is the same set', () {
+      // The reader builds comic pages from imageExtensions; the cover is picked
+      // natively from BookCover's own copy. If they differ, a comic whose first
+      // page is (say) a BMP gets a different page as its thumbnail.
+      final source = File(
+        'android/app/src/main/kotlin/com/aeidolon/vaultexplorer/reader/BookCover.kt',
+      ).readAsStringSync();
+      final match = RegExp(r'PAGE_EXTENSIONS\s*=\s*setOf\(([^)]*)\)').firstMatch(source);
+      expect(match, isNotNull, reason: 'could not find PAGE_EXTENSIONS in BookCover.kt');
+      final kotlin = RegExp(r'"([^"]+)"')
+          .allMatches(match!.group(1)!)
+          .map((m) => m.group(1)!)
+          .toSet();
+      final dart = MediaViewerConstants.imageExtensions.toSet();
+      expect(kotlin.difference(dart), isEmpty, reason: 'only in BookCover.kt');
+      expect(dart.difference(kotlin), isEmpty, reason: 'missing from BookCover.kt');
     });
   });
 

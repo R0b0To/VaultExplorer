@@ -3,7 +3,7 @@ import 'dart:typed_data';
 /// Reads an image's pixel width/height directly from its own header bytes
 /// -- no codec, no decode, just parsing the handful of bytes each format
 /// stores its dimensions in (JPEG's SOF marker, PNG's IHDR chunk, GIF's
-/// logical screen descriptor, WebP's VP8/VP8L/VP8X chunk).
+/// logical screen descriptor, BMP's DIB header, WebP's VP8/VP8L/VP8X chunk).
 ///
 /// [bytes] only needs to cover the file's leading header -- for JPEG that
 /// can be a little further in behind a large embedded EXIF thumbnail or
@@ -197,6 +197,28 @@ import 'dart:typed_data';
       if (w > 0 && h > 0) return (w, h);
     }
   }
+  // BMP: "BM", a 14-byte file header, then the DIB header whose first field
+  // is its own size. The old 12-byte BITMAPCOREHEADER stores unsigned 16-bit
+  // width/height; every later header (40 bytes and up) stores signed 32-bit
+  // ones, a negative height meaning the rows run top-down. Checked before the
+  // HEIF branch because bytes 4-7 of a BMP (the top half of its file size and
+  // a reserved field) could in principle spell "ftyp".
+  //
+  // This matters for more than layout: a run-length-encoded BMP is a few KB on
+  // disk yet can declare billions of pixels, so the inline pixel budget
+  // (FullResImageCache) and the raw thumbnail fallback need the real count.
+  if (bytes.length >= 22 && bytes[0] == 0x42 && bytes[1] == 0x4D) {
+    final dibSize = _readUint32Le(bytes, 14);
+    if (dibSize == 12) {
+      final w = bytes[18] | (bytes[19] << 8);
+      final h = bytes[20] | (bytes[21] << 8);
+      if (w > 0 && h > 0) return (w, h);
+    } else if (dibSize >= 40 && bytes.length >= 26) {
+      final w = _readInt32Le(bytes, 18).abs();
+      final h = _readInt32Le(bytes, 22).abs();
+      if (w > 0 && h > 0) return (w, h);
+    }
+  }
   // AVIF / HEIC. Dimensions belong to the primary image item, and HEIF may
   // rotate that item with an associated `irot` property. A free scan for the
   // first `ispe` can pick an auxiliary image's dimensions and ignores the
@@ -274,6 +296,18 @@ int _readUint32(Uint8List bytes, int offset) =>
     (bytes[offset + 1] << 16) |
     (bytes[offset + 2] << 8) |
     bytes[offset + 3];
+
+int _readUint32Le(Uint8List bytes, int offset) =>
+    bytes[offset] |
+    (bytes[offset + 1] << 8) |
+    (bytes[offset + 2] << 16) |
+    (bytes[offset + 3] << 24);
+
+/// Little-endian signed 32-bit (BMP width/height are signed).
+int _readInt32Le(Uint8List bytes, int offset) {
+  final v = _readUint32Le(bytes, offset);
+  return v >= 0x80000000 ? v - 0x100000000 : v;
+}
 
 (int, int)? _heifPrimaryDimensions(Uint8List bytes) {
   final topLevel = <({String type, int payload, int end})>[];

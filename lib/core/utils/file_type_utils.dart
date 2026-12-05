@@ -75,8 +75,8 @@ const Set<String> videoFileExtensions = {
 const Map<FileKind, Set<String>> fileKindExtensions = {
   FileKind.pdf: {'pdf'},
   FileKind.image: {
-    'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'gif', 'avif', 'heic', 'heif', 'webp',
-    'bmp', 'svg', 'tif', 'tiff', 'ico', 'jxl', 'psd',
+    'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'gif', 'avif', 'heic', 'heif', 'hif',
+    'webp', 'bmp', 'svg', 'tif', 'tiff', 'ico', 'jxl', 'psd',
     // Camera raw
     'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf',
   },

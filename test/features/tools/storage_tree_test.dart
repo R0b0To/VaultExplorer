@@ -51,6 +51,12 @@ void main() {
       expect(StorageCategory.of('x.7z'), StorageCategory.archives);
     });
 
+    test('every picture format is counted as an image', () {
+      for (final ext in ['jpe', 'jfif', 'hif', 'bmp', 'ico', 'heic', 'avif']) {
+        expect(StorageCategory.of('p.$ext'), StorageCategory.images, reason: ext);
+      }
+    });
+
     test('no extension, trailing dot, or unknown extension is other', () {
       expect(StorageCategory.of('readme'), StorageCategory.other);
       expect(StorageCategory.of('weird.'), StorageCategory.other);

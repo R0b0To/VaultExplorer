@@ -1,6 +1,7 @@
 package com.aeidolon.vaultexplorer.reader
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -96,6 +97,28 @@ class BookCoverTest {
     @Test
     fun `extension matching is case-insensitive and needs an actual extension`() {
         assertEquals(listOf("A.JPG", "b.PnG"), covers("b.PnG", "A.JPG", "jpg", "png."))
+    }
+
+    @Test
+    fun `every format the reader opens as a page can be the cover`() {
+        // Mirrors MediaViewerConstants.imageExtensions: a comic whose first
+        // page is a BMP must get that BMP as its cover, not the next JPEG.
+        val formats = listOf(
+            "jpg", "jpeg", "jpe", "jfif", "png", "gif", "webp",
+            "bmp", "ico", "avif", "heic", "heif", "hif",
+        )
+        for (ext in formats) {
+            assertTrue(".$ext", BookCover.hasRasterExtension("page.$ext"))
+            assertTrue(".${ext.uppercase()}", BookCover.hasRasterExtension("PAGE.${ext.uppercase()}"))
+        }
+        assertEquals(listOf("000.bmp", "001.jpg"), covers("001.jpg", "000.bmp", limit = 2))
+    }
+
+    @Test
+    fun `formats nothing can decode are not offered as pages`() {
+        for (ext in listOf("svg", "tif", "tiff", "jxl", "psd", "dng", "pdf", "txt")) {
+            assertFalse(".$ext", BookCover.hasRasterExtension("page.$ext"))
+        }
     }
 
     @Test

@@ -44,6 +44,7 @@ class ImageMetadataReader {
     'webp',
     'heic',
     'heif',
+    'hif',
     'avif',
   };
 

@@ -2,20 +2,23 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/features/browser/viewer/viewer_keep_awake.dart';
 
+/// The idle time most tests run with.
+const _idle = Duration(minutes: 5);
+
 bool _should({
   ViewerKeepAwakeContent content = ViewerKeepAwakeContent.other,
   bool isPlaying = false,
   bool slideshowRunning = false,
   bool whilePlayingEnabled = true,
   bool imagesEnabled = true,
-  bool imageIdle = false,
+  bool imageIdleReached = false,
 }) => shouldKeepViewerScreenOn(
   content: content,
   isPlaying: isPlaying,
   slideshowRunning: slideshowRunning,
   whilePlayingEnabled: whilePlayingEnabled,
   imagesEnabled: imagesEnabled,
-  imageIdle: imageIdle,
+  imageIdleReached: imageIdleReached,
 );
 
 /// A [ViewerKeepAwake] whose window flag is a list of every value it was set
@@ -39,12 +42,14 @@ class _Harness {
     bool slideshowRunning = false,
     bool whilePlayingEnabled = true,
     bool imagesEnabled = true,
+    Duration? imageIdle = _idle,
   }) => keepAwake.update(
     content: content,
     isPlaying: isPlaying,
     slideshowRunning: slideshowRunning,
     whilePlayingEnabled: whilePlayingEnabled,
     imagesEnabled: imagesEnabled,
+    imageIdle: imageIdle,
   );
 }
 
@@ -74,7 +79,7 @@ void main() {
         _should(
           content: ViewerKeepAwakeContent.playback,
           isPlaying: true,
-          imageIdle: true,
+          imageIdleReached: true,
         ),
         isTrue,
       );
@@ -99,7 +104,7 @@ void main() {
 
     test('an image lets go once it has been idle', () {
       expect(
-        _should(content: ViewerKeepAwakeContent.image, imageIdle: true),
+        _should(content: ViewerKeepAwakeContent.image, imageIdleReached: true),
         isFalse,
       );
     });
@@ -109,7 +114,7 @@ void main() {
         _should(
           content: ViewerKeepAwakeContent.image,
           slideshowRunning: true,
-          imageIdle: true,
+          imageIdleReached: true,
         ),
         isTrue,
       );
@@ -135,6 +140,23 @@ void main() {
         ),
         isFalse,
       );
+    });
+  });
+
+  group('viewerImageIdleFromMinutes', () {
+    test('turns minutes into a duration', () {
+      expect(viewerImageIdleFromMinutes(1), const Duration(minutes: 1));
+      expect(viewerImageIdleFromMinutes(5), const Duration(minutes: 5));
+      expect(viewerImageIdleFromMinutes(60), const Duration(hours: 1));
+    });
+
+    test('zero means never', () {
+      expect(viewerImageIdleFromMinutes(0), isNull);
+    });
+
+    test('a negative value is treated as never rather than as a negative time',
+        () {
+      expect(viewerImageIdleFromMinutes(-1), isNull);
     });
   });
 
@@ -195,7 +217,7 @@ void main() {
       fakeAsync((async) {
         final h = _Harness();
         h.show(content: ViewerKeepAwakeContent.playback, isPlaying: true);
-        async.elapse(kViewerImageKeepAwakeIdle * 3);
+        async.elapse(_idle * 3);
         expect(h.calls, [true]);
         expect(h.keepAwake.isHeld, isTrue);
       });
@@ -219,7 +241,7 @@ void main() {
         h.show(content: ViewerKeepAwakeContent.image);
         expect(h.calls, [true]);
 
-        async.elapse(kViewerImageKeepAwakeIdle - const Duration(seconds: 1));
+        async.elapse(_idle - const Duration(seconds: 1));
         expect(h.calls, [true], reason: 'still inside the idle window');
 
         async.elapse(const Duration(seconds: 1));
@@ -279,7 +301,7 @@ void main() {
         h.show(content: ViewerKeepAwakeContent.image, slideshowRunning: false);
         expect(h.calls, [true]);
 
-        async.elapse(kViewerImageKeepAwakeIdle);
+        async.elapse(_idle);
         expect(h.calls, [true, false]);
       });
     });
@@ -295,7 +317,7 @@ void main() {
       fakeAsync((async) {
         final h = _Harness();
         h.show(content: ViewerKeepAwakeContent.image);
-        async.elapse(kViewerImageKeepAwakeIdle);
+        async.elapse(_idle);
         expect(h.calls, [true, false]);
 
         h.show(content: ViewerKeepAwakeContent.playback, isPlaying: true);
@@ -305,7 +327,7 @@ void main() {
         // counts its own idle time from here.
         h.show(content: ViewerKeepAwakeContent.image);
         expect(h.keepAwake.isHeld, isTrue);
-        async.elapse(kViewerImageKeepAwakeIdle);
+        async.elapse(_idle);
         expect(h.keepAwake.isHeld, isFalse);
       });
     });
@@ -318,6 +340,145 @@ void main() {
     });
   });
 
+  group('ViewerKeepAwake: idle time setting', () {
+    test('a shorter time lets go sooner', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(
+          content: ViewerKeepAwakeContent.image,
+          imageIdle: const Duration(minutes: 1),
+        );
+        async.elapse(const Duration(seconds: 59));
+        expect(h.calls, [true]);
+        async.elapse(const Duration(seconds: 1));
+        expect(h.calls, [true, false]);
+      });
+    });
+
+    test('a longer time holds on for longer', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(
+          content: ViewerKeepAwakeContent.image,
+          imageIdle: const Duration(hours: 1),
+        );
+        async.elapse(const Duration(minutes: 59));
+        expect(h.calls, [true]);
+        async.elapse(const Duration(minutes: 1));
+        expect(h.calls, [true, false]);
+      });
+    });
+
+    test('never keeps the screen on for as long as the image is open', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(content: ViewerKeepAwakeContent.image, imageIdle: null);
+        expect(h.calls, [true]);
+        expect(async.pendingTimers, isEmpty, reason: 'no countdown to run');
+
+        async.elapse(const Duration(days: 1));
+        expect(h.calls, [true]);
+        expect(h.keepAwake.isHeld, isTrue);
+      });
+    });
+
+    test('never still needs the image setting', () {
+      final h = _Harness();
+      h.show(
+        content: ViewerKeepAwakeContent.image,
+        imageIdle: null,
+        imagesEnabled: false,
+      );
+      expect(h.calls, isEmpty);
+    });
+
+    test('never ends when the image is left', () {
+      final h = _Harness();
+      h.show(content: ViewerKeepAwakeContent.image, imageIdle: null);
+      h.show(content: ViewerKeepAwakeContent.playback, isPlaying: false);
+      expect(h.calls, [true, false]);
+    });
+
+    test('changing the time mid-countdown starts the count over', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(content: ViewerKeepAwakeContent.image);
+        async.elapse(const Duration(minutes: 4));
+
+        h.show(
+          content: ViewerKeepAwakeContent.image,
+          imageIdle: const Duration(minutes: 10),
+        );
+        async.elapse(const Duration(minutes: 9));
+        expect(h.calls, [true], reason: '9 of the new 10 minutes');
+
+        async.elapse(const Duration(minutes: 1));
+        expect(h.calls, [true, false]);
+      });
+    });
+
+    test('switching to never while counting down cancels the countdown', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(content: ViewerKeepAwakeContent.image);
+        async.elapse(const Duration(minutes: 4));
+
+        h.show(content: ViewerKeepAwakeContent.image, imageIdle: null);
+        expect(async.pendingTimers, isEmpty);
+
+        async.elapse(const Duration(hours: 1));
+        expect(h.calls, [true]);
+      });
+    });
+
+    test('switching from never to a time starts the countdown', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(content: ViewerKeepAwakeContent.image, imageIdle: null);
+        async.elapse(const Duration(hours: 1));
+
+        h.show(content: ViewerKeepAwakeContent.image);
+        expect(h.calls, [true]);
+
+        async.elapse(_idle);
+        expect(h.calls, [true, false]);
+      });
+    });
+
+    test('changing the time after the screen was let go takes it back', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(content: ViewerKeepAwakeContent.image);
+        async.elapse(_idle);
+        expect(h.calls, [true, false]);
+
+        // The person is in settings, so this is not an idle viewer.
+        h.show(
+          content: ViewerKeepAwakeContent.image,
+          imageIdle: const Duration(minutes: 10),
+        );
+        expect(h.calls, [true, false, true]);
+
+        async.elapse(const Duration(minutes: 10));
+        expect(h.calls, [true, false, true, false]);
+      });
+    });
+
+    test('repeating the same time does not disturb the countdown', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(content: ViewerKeepAwakeContent.image);
+        async.elapse(const Duration(minutes: 4));
+
+        for (var i = 0; i < 10; i++) {
+          h.show(content: ViewerKeepAwakeContent.image);
+        }
+        async.elapse(const Duration(minutes: 1));
+        expect(h.calls, [true, false], reason: '5 minutes since the start');
+      });
+    });
+  });
+
   group('ViewerKeepAwake: editors taking over the flag', () {
     test('nothing is applied while suspended, even when the idle time runs out',
         () {
@@ -326,7 +487,7 @@ void main() {
         h.show(content: ViewerKeepAwakeContent.image);
         h.keepAwake.suspend();
 
-        async.elapse(kViewerImageKeepAwakeIdle * 2);
+        async.elapse(_idle * 2);
         expect(h.calls, [true]);
         expect(h.keepAwake.isHeld, isTrue);
       });
@@ -337,17 +498,28 @@ void main() {
         final h = _Harness();
         h.show(content: ViewerKeepAwakeContent.image);
         h.keepAwake.suspend();
-        async.elapse(kViewerImageKeepAwakeIdle * 2);
+        async.elapse(_idle * 2);
 
         h.keepAwake.resume();
         expect(h.calls, [true, true]);
         expect(h.keepAwake.isHeld, isTrue);
 
         // Coming back counts as a touch: a fresh idle countdown starts.
-        async.elapse(kViewerImageKeepAwakeIdle - const Duration(seconds: 1));
+        async.elapse(_idle - const Duration(seconds: 1));
         expect(h.keepAwake.isHeld, isTrue);
         async.elapse(const Duration(seconds: 1));
         expect(h.keepAwake.isHeld, isFalse);
+      });
+    });
+
+    test('resume with never sets the flag again and runs no countdown', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.show(content: ViewerKeepAwakeContent.image, imageIdle: null);
+        h.keepAwake.suspend();
+        h.keepAwake.resume();
+        expect(h.calls, [true, true]);
+        expect(async.pendingTimers, isEmpty);
       });
     });
 
@@ -388,6 +560,13 @@ void main() {
       expect(h.keepAwake.isHeld, isFalse);
     });
 
+    test('dispose lets go of an image held with no time limit', () {
+      final h = _Harness();
+      h.show(content: ViewerKeepAwakeContent.image, imageIdle: null);
+      h.keepAwake.dispose();
+      expect(h.calls, [true, false]);
+    });
+
     test('dispose leaves the window alone if nothing was held', () {
       final h = _Harness();
       h.show(content: ViewerKeepAwakeContent.playback, isPlaying: false);
@@ -402,7 +581,7 @@ void main() {
         h.keepAwake.dispose();
         expect(h.calls, [true, false]);
 
-        async.elapse(kViewerImageKeepAwakeIdle * 2);
+        async.elapse(_idle * 2);
         expect(h.calls, [true, false], reason: 'no second release');
         expect(async.pendingTimers, isEmpty);
       });
@@ -425,16 +604,5 @@ void main() {
       h.keepAwake.dispose();
       expect(h.calls, [true, false]);
     });
-  });
-
-  test('the idle time is a few minutes, not seconds or hours', () {
-    expect(
-      kViewerImageKeepAwakeIdle,
-      greaterThanOrEqualTo(const Duration(minutes: 1)),
-    );
-    expect(
-      kViewerImageKeepAwakeIdle,
-      lessThanOrEqualTo(const Duration(minutes: 15)),
-    );
   });
 }

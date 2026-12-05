@@ -1,9 +1,9 @@
 import 'dart:async';
 
-/// How long a still image keeps the screen on without a touch. After that the
-/// device's own screen timeout takes over again (and, with it, a lock that
-/// waits for the screen to turn off); the next touch starts the count over.
-const Duration kViewerImageKeepAwakeIdle = Duration(minutes: 5);
+/// Turns the saved "stop after this long without a touch" setting (minutes)
+/// into a [Duration]. 0 or less means never: null, so the countdown never runs.
+Duration? viewerImageIdleFromMinutes(int minutes) =>
+    minutes <= 0 ? null : Duration(minutes: minutes);
 
 /// What the viewer is showing, as far as keeping the screen on is concerned.
 enum ViewerKeepAwakeContent {
@@ -24,19 +24,19 @@ enum ViewerKeepAwakeContent {
 ///   [whilePlayingEnabled] is on. Pausing, ending or leaving releases it.
 /// - An image holds the screen only when [imagesEnabled] is on, and then for as
 ///   long as a slideshow is [slideshowRunning] (it advances with nobody
-///   touching, like a video that plays), otherwise until [imageIdle] says
-///   nobody has touched the viewer for [kViewerImageKeepAwakeIdle].
+///   touching, like a video that plays), otherwise until [imageIdleReached]
+///   says nobody has touched the viewer for the idle time that was set.
 bool shouldKeepViewerScreenOn({
   required ViewerKeepAwakeContent content,
   required bool isPlaying,
   required bool slideshowRunning,
   required bool whilePlayingEnabled,
   required bool imagesEnabled,
-  required bool imageIdle,
+  required bool imageIdleReached,
 }) => switch (content) {
   ViewerKeepAwakeContent.playback => whilePlayingEnabled && isPlaying,
   ViewerKeepAwakeContent.image =>
-    imagesEnabled && (slideshowRunning || !imageIdle),
+    imagesEnabled && (slideshowRunning || !imageIdleReached),
   ViewerKeepAwakeContent.other => false,
 };
 
@@ -49,21 +49,19 @@ bool shouldKeepViewerScreenOn({
 /// open: [suspend] before opening one, [resume] when it closes, and the viewer
 /// puts the flag back the way it needs it.
 class ViewerKeepAwake {
-  ViewerKeepAwake({
-    required Future<bool> Function(bool enabled) apply,
-    this.imageIdle = kViewerImageKeepAwakeIdle,
-  }) : _apply = apply;
+  ViewerKeepAwake({required Future<bool> Function(bool enabled) apply})
+    : _apply = apply;
 
   final Future<bool> Function(bool enabled) _apply;
-
-  /// How long an image keeps the screen on without a touch.
-  final Duration imageIdle;
 
   ViewerKeepAwakeContent _content = ViewerKeepAwakeContent.other;
   bool _isPlaying = false;
   bool _slideshowRunning = false;
   bool _whilePlayingEnabled = false;
   bool _imagesEnabled = false;
+
+  /// How long an image keeps the screen on without a touch; null is never.
+  Duration? _imageIdle;
 
   bool _held = false;
   bool _imageIdleReached = false;
@@ -76,17 +74,32 @@ class ViewerKeepAwake {
 
   /// Reports what the viewer is showing and what the settings say, and applies
   /// the result. Cheap enough to call on every player tick.
+  ///
+  /// [imageIdle] is how long an image keeps the screen on without a touch
+  /// (null: never, it stays on for as long as the image is open). After that
+  /// the device's own screen timeout takes over again, and with it a lock that
+  /// waits for the screen to turn off; the next touch starts the count over.
   void update({
     required ViewerKeepAwakeContent content,
     required bool isPlaying,
     required bool slideshowRunning,
     required bool whilePlayingEnabled,
     required bool imagesEnabled,
+    required Duration? imageIdle,
   }) {
     if (_disposed) return;
     // Moving between kinds of content (an image to a video, say) is the person
-    // doing something, so an idle image timeout does not carry over.
-    if (content != _content) _imageIdleReached = false;
+    // doing something, so an idle image timeout does not carry over. Neither
+    // does one that was reached under a different idle time: changing the
+    // setting starts the count over.
+    if (content != _content || imageIdle != _imageIdle) {
+      _imageIdleReached = false;
+      if (imageIdle != _imageIdle) {
+        _idleTimer?.cancel();
+        _idleTimer = null;
+      }
+    }
+    _imageIdle = imageIdle;
     _content = content;
     _isPlaying = isPlaying;
     _slideshowRunning = slideshowRunning;
@@ -145,7 +158,7 @@ class ViewerKeepAwake {
     slideshowRunning: _slideshowRunning,
     whilePlayingEnabled: _whilePlayingEnabled,
     imagesEnabled: _imagesEnabled,
-    imageIdle: _imageIdleReached,
+    imageIdleReached: _imageIdleReached,
   );
 
   void _evaluate() {
@@ -158,11 +171,13 @@ class ViewerKeepAwake {
   }
 
   /// The idle countdown only matters while a still image is the reason the
-  /// screen is held; playback and a running slideshow are bounded by being
-  /// paused or closed instead.
+  /// screen is held and a limit is set; playback and a running slideshow are
+  /// bounded by being paused or closed instead, and "never" has no countdown.
   void _syncIdleTimer(bool wanted) {
+    final idle = _imageIdle;
     final needed =
         wanted &&
+        idle != null &&
         _content == ViewerKeepAwakeContent.image &&
         !_slideshowRunning;
     if (!needed) {
@@ -170,7 +185,7 @@ class ViewerKeepAwake {
       _idleTimer = null;
       return;
     }
-    _idleTimer ??= Timer(imageIdle, _onIdleReached);
+    _idleTimer ??= Timer(idle, _onIdleReached);
   }
 
   void _onIdleReached() {

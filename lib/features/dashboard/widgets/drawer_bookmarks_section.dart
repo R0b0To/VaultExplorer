@@ -15,6 +15,7 @@ import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/thumbnail_settings_resolver.dart';
 import 'package:vaultexplorer/features/browser/controllers/bookmark_navigation_request.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_pins_bookmarks_controller.dart';
+import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/sidebar_drop_target.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.dart';
@@ -132,6 +133,36 @@ class _DrawerBookmarksSectionState
     requests.request(vault.volId, bookmark);
   }
 
+  /// Whether the bookmark menu offers "Open in new window": desktop only. A
+  /// window has tabs of its own, so unlike "new tab" this does not depend on
+  /// the tabs setting.
+  bool get _canOpenInNewWindow => FileManagerEnvironment.instance.canOpenWindow;
+
+  /// Opens the bookmark in a file manager window of its own, on the folder it
+  /// lands on: the folder itself, or the one that holds a bookmarked file.
+  ///
+  /// The window is given its folder directly. The request the other ways of
+  /// opening use ([bookmarkNavigationRequestsProvider]) goes to whichever
+  /// browser showing this vault takes it first, which could be one of the
+  /// windows that are already open instead of the new one.
+  void _openInNewWindow(
+    BuildContext context,
+    MountedContainer vault,
+    VaultBookmark bookmark,
+  ) {
+    final landing = bookmark.containingFolder;
+    final opened = FileManagerEnvironment.instance.openWindow(
+      vault,
+      initialPath: landing.isEmpty ? null : landing,
+    );
+    if (opened) {
+      if (!widget.docked) Navigator.pop(context); // close the drawer
+      return;
+    }
+    // No native window to be had: the bookmark still opens, in a tab.
+    _open(context, vault, bookmark, inNewTab: true);
+  }
+
   void _manage(BuildContext context, MountedContainer vault) {
     final navigator = Navigator.of(context);
     if (!widget.docked) navigator.pop(); // close the drawer
@@ -182,6 +213,17 @@ class _DrawerBookmarksSectionState
               ],
             ),
           ),
+        if (_canOpenInNewWindow)
+          PopupMenuItem(
+            value: 'new_window',
+            child: Row(
+              children: [
+                Icon(Icons.launch_rounded, size: 20, color: cs.onSurface),
+                const SizedBox(width: 12),
+                Text(tileContext.l10n.browserTabOpenInNewWindow),
+              ],
+            ),
+          ),
         PopupMenuItem(
           value: 'remove',
           child: Row(
@@ -201,6 +243,8 @@ class _DrawerBookmarksSectionState
         notifier.removeBookmark(vault, bookmark.path);
       } else if (action == 'new_tab' && tileContext.mounted) {
         _open(tileContext, vault, bookmark, inNewTab: true);
+      } else if (action == 'new_window' && tileContext.mounted) {
+        _openInNewWindow(tileContext, vault, bookmark);
       }
     });
   }

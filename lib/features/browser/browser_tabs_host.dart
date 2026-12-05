@@ -714,26 +714,6 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                           ),
                           const AdaptiveActionItem.separator(id: 'vault-sep'),
                           AdaptiveActionItem(
-                            id: 'password-gen',
-                            priority: 1,
-                            builder: (_) => IconButton(
-                              icon: const Icon(Icons.password_rounded),
-                              tooltip:
-                                  context.l10n.quickPasswordGeneratorSheetTitle,
-                              onPressed: () => unawaited(
-                                showQuickPasswordGenerator(context),
-                              ),
-                            ),
-                            menuBuilder: (ctx) => MenuItemButton(
-                              leadingIcon: const Icon(Icons.password_rounded),
-                              onPressed: () =>
-                                  unawaited(showQuickPasswordGenerator(ctx)),
-                              child: Text(
-                                ctx.l10n.quickPasswordGeneratorSheetTitle,
-                              ),
-                            ),
-                          ),
-                          AdaptiveActionItem(
                             id: 'tools',
                             priority: 1,
                             builder: (_) => const DashboardToolsMenuButton(),

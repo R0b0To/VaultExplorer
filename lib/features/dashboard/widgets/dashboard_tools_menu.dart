@@ -1,37 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/app_page_windows.dart';
-import 'package:vaultexplorer/features/dashboard/widgets/quick_password_generator_sheet.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
 import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
 import 'package:vaultexplorer/features/tools/widgets/workspace_tool_opener_scope.dart';
-
-/// Opens the password generator as a sheet. Nothing is returned to a caller:
-/// from the toolbar the generator is a standalone helper, the result is
-/// copied from the sheet itself.
-Future<void> showQuickPasswordGenerator(BuildContext context) {
-  return showAdaptiveSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppRadius.sheet),
-      ),
-    ),
-    builder: (ctx) => const QuickPasswordGeneratorSheet(),
-  );
-}
 
 enum _DashboardTool {
   keyfileGenerator,

@@ -305,9 +305,9 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
     final noMatches = showResults && filtered.isEmpty;
     final isLandscape = context.screen.useWideLayout;
 
-    return ListView.builder(
+    final list = ListView.builder(
       padding: isLandscape
-          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10)
+          ? const EdgeInsets.fromLTRB(28, 24, 28, 16)
           : AppSpacing.pagePadding,
       itemCount: 1 + filtered.length + (noMatches ? 1 : 0),
       itemBuilder: (context, index) {
@@ -360,6 +360,17 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
         );
       },
     );
+
+    // The diff list scrolls the whole width of the tab, so on a wide window
+    // it stays a centred column rather than stretching edge to edge.
+    if (!isLandscape) return list;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1180),
+        child: list,
+      ),
+    );
   }
 
   // ── SIDE PICKERS ───────────────────────────────────────────────────────────
@@ -411,8 +422,13 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
     );
 
     return Material(
-      color: context.colors.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
+      color: context.colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        side: BorderSide(
+          color: context.colors.outlineVariant.withValues(alpha: 0.4),
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [

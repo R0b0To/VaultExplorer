@@ -19034,11 +19034,29 @@ abstract class AppLocalizations {
   /// **'Keep screen on for images'**
   String get keepScreenOnImagesTitle;
 
-  /// Subtitle of the setting that keeps the screen on while an image is open: it lets go after this many minutes without a touch, a running slideshow keeps it on until paused, and it should stay off for anyone relying on the screen timeout to lock their vaults
+  /// Subtitle of the setting that keeps the screen on while an image is open: it lets go after the idle time set below the toggle, a running slideshow keeps it on until paused, and it should stay off for anyone relying on the screen timeout to lock their vaults
   ///
   /// In en, this message translates to:
-  /// **'Keeps the screen on while an image is open, until {minutes} min pass without a touch. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults'**
-  String keepScreenOnImagesSubtitle(int minutes);
+  /// **'Keeps the screen on while an image is open, until nothing has been touched for the time set below. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults'**
+  String get keepScreenOnImagesSubtitle;
+
+  /// Title of the picker that sets how long an open image keeps the screen on without a touch; the chosen time (for example 5 minutes) is shown under it
+  ///
+  /// In en, this message translates to:
+  /// **'Stop after this long without a touch'**
+  String get keepScreenOnImagesIdleTitle;
+
+  /// Picker choice: the screen is kept on for as long as an image is open, with no idle limit
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get keepScreenOnImagesIdleNever;
+
+  /// Explanation under the Never choice of the image idle time picker: with no limit, a lock that waits for the screen to turn off cannot trigger
+  ///
+  /// In en, this message translates to:
+  /// **'The screen stays on for as long as an image is open, so a lock that waits for the screen to turn off will not trigger'**
+  String get keepScreenOnImagesIdleNeverSubtitle;
 
   /// Label of the button on the floating video window that reopens the video full screen
   ///

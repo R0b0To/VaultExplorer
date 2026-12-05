@@ -32,6 +32,8 @@ import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/path_clipboard.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/utils/responsive.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
@@ -1016,7 +1018,9 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760),
+        constraints: BoxConstraints(
+          maxWidth: context.screen.useWideLayout ? 960 : 760,
+        ),
         child: CustomScrollView(slivers: slivers),
       ),
     );
@@ -1025,6 +1029,39 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
   Widget _buildTabs(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = context.typography;
+
+    if (context.screen.useWideLayout) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: ToolModeSwitcher<_StorageTab>(
+          expand: true,
+          selected: _tab,
+          onChanged: _setTab,
+          items: [
+            ToolModeItem(
+              value: _StorageTab.map,
+              icon: Icons.grid_view_rounded,
+              label: l10n.storageAnalyzerTabMap,
+            ),
+            ToolModeItem(
+              value: _StorageTab.folders,
+              icon: Icons.folder_outlined,
+              label: l10n.storageAnalyzerTabFolders,
+            ),
+            ToolModeItem(
+              value: _StorageTab.types,
+              icon: Icons.category_outlined,
+              label: l10n.storageAnalyzerTabTypes,
+            ),
+            ToolModeItem(
+              value: _StorageTab.cleanup,
+              icon: Icons.cleaning_services_outlined,
+              label: l10n.storageAnalyzerTabCleanup,
+            ),
+          ],
+        ),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

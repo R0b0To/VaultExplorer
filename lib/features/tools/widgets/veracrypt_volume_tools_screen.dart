@@ -11,6 +11,8 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/layout/section_card.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/core/widgets/crypto_forms/keyfiles_picker.dart';
 import 'package:vaultexplorer/core/widgets/inputs/option_picker_tile.dart';
 import 'package:vaultexplorer/core/widgets/inputs/utf8_byte_limit_formatter.dart';
@@ -621,6 +623,329 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
     );
   }
 
+  // -- Form sections, shared by the compact and the wide layout ----------------
+
+  List<Widget> _credentialFields(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+                          Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, _isBitLockerExpand ? 12 : 4),
+                            child: _passwordField(
+                              controller: _passwordCtrl,
+                              label: _isBitLockerExpand ? l10n.bitlockerToolsPasswordLabel : l10n.vcToolsPasswordLabel,
+                            )),
+                          // BitLocker: password or recovery key only -- no PIM, no keyfiles.
+                          if (!_isLuksExpand && !_isBitLockerExpand)
+                            Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              child: _numberField(controller: _pimCtrl, label: l10n.vcToolsPimLabel)),
+                          if (!_isBitLockerExpand)
+                            Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                              child: KeyfilesPicker(
+                                keyfiles: _keyfiles,
+                                picking: _pickingKeyfiles,
+                                onPick: () => _pickKeyfiles(hidden: false),
+                                onRemove: (k) => setState(() {
+                                  _keyfiles = _keyfiles.where((x) => x.uri != k.uri).toList();
+                                  _host = null;
+                                }),
+                                enabled: !_busy,
+                                addEnabled: !_isLuksExpand || _keyfiles.isEmpty,
+                              )),
+];
+  }
+
+  List<Widget> _expandOptionFields(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+                            ..._sizeSection(context),
+                            SwitchListTile(
+                              value: _initFree,
+                              onChanged: _busy ? null : (v) => setState(() => _initFree = v),
+                              title: Text(l10n.vcToolsInitFreeSpace),
+                              subtitle: Text(l10n.vcToolsInitFreeSpaceHint),
+                            ),
+                            SwitchListTile(
+                              value: _growFs,
+                              onChanged: _busy ? null : (v) => setState(() => _growFs = v),
+                              title: Text(l10n.vcToolsGrowFsToggle),
+                              subtitle: Text(l10n.vcToolsGrowFsToggleHint),
+                            ),
+];
+  }
+
+  List<Widget> _hiddenVolumeFields(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+                              Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                                child: _numberField(controller: _hiddenSizeCtrl, label: l10n.vcToolsHiddenSizeLabel)),
+                              Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                                child: _passwordField(controller: _hiddenPasswordCtrl,
+                                  label: l10n.vcToolsHiddenPasswordLabel, limitBytes: true)),
+                              Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                                child: _passwordField(controller: _hiddenConfirmCtrl,
+                                  label: l10n.vcToolsHiddenConfirmLabel, limitBytes: true)),
+                              Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                                child: _numberField(controller: _hiddenPimCtrl, label: l10n.vcToolsPimLabel)),
+                              Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                                child: KeyfilesPicker(
+                                  keyfiles: _hiddenKeyfiles,
+                                  picking: _pickingHiddenKeyfiles,
+                                  onPick: () => _pickKeyfiles(hidden: true),
+                                  onRemove: (k) => setState(() {
+                                    _hiddenKeyfiles = _hiddenKeyfiles.where((x) => x.uri != k.uri).toList();
+                                  }),
+                                  enabled: !_busy,
+                                )),
+                              OptionPickerTile<int>(
+                                label: l10n.encryptionAlgorithmLabel,
+                                value: _hiddenCipherId,
+                                prefixIcon: Icons.lock_rounded,
+                                options: [for (final c in CipherAlgo.concrete)
+                                  SelectOption<int>(value: c.id, label: c.label)],
+                                onChanged: (v) => setState(() => _hiddenCipherId = v),
+                                enabled: !_busy,
+                              ),
+                              OptionPickerTile<int>(
+                                label: l10n.hashAlgorithmLabel,
+                                value: _hiddenHashId,
+                                prefixIcon: Icons.tag_rounded,
+                                options: [for (final h in HashAlgo.concrete)
+                                  SelectOption<int>(value: h.id, label: h.label)],
+                                onChanged: (v) => setState(() => _hiddenHashId = v),
+                                enabled: !_busy,
+                              ),
+                              OptionPickerTile<String>(
+                                label: l10n.vcToolsHiddenFsLabel,
+                                value: _hiddenFs,
+                                prefixIcon: Icons.dns_rounded,
+                                options: [for (final fs in _hiddenFileSystems)
+                                  SelectOption<String>(value: fs, label: fs)],
+                                onChanged: (v) => setState(() => _hiddenFs = v),
+                                enabled: !_busy,
+                              ),
+                              SwitchListTile(
+                                value: _quick,
+                                onChanged: _busy ? null : (v) => setState(() => _quick = v),
+                                title: Text(l10n.vcToolsQuickFormat),
+                              ),
+];
+  }
+
+  // -- Desktop / wide layout ---------------------------------------------------
+
+  Widget _buildDesktopBody(BuildContext context, String title) {
+    final l10n = context.l10n;
+    final cs = context.colors;
+    final host = _host;
+    final hiddenReady = host != null && host.maxHiddenBytes > 0;
+    final note = _isBitLockerExpand
+        ? l10n.bitlockerToolsExpandNote
+        : _isLuksExpand
+            ? l10n.luksToolsExpandNote
+            : (_isExpand ? l10n.vcToolsExpandNote : l10n.vcToolsHiddenNote);
+
+    final containerTile = ToolPickerTile(
+      icon: Icons.folder_open_rounded,
+      label: l10n.vcToolsContainerSectionHeader,
+      value: _target?.displayName,
+      emptyLabel: l10n.vcToolsNoContainer,
+      actionLabel: l10n.chooseFileButton,
+      onTap: _busy ? null : _pickContainer,
+    );
+    final formatPanel = (_isExpand && _target != null)
+        ? ToolPanel(
+            flush: true,
+            children: [
+              OptionPickerTile<_ExpandFormat>(
+                label: l10n.formatLabel,
+                value: _format,
+                prefixIcon: Icons.lock_outline_rounded,
+                subtitle: _probing ? l10n.vcToolsDetectingFormat : _formatHint,
+                options: const [
+                  SelectOption<_ExpandFormat>(value: _ExpandFormat.veracrypt, label: 'VeraCrypt'),
+                  SelectOption<_ExpandFormat>(value: _ExpandFormat.luks, label: 'LUKS (LUKS1 / LUKS2)'),
+                  SelectOption<_ExpandFormat>(value: _ExpandFormat.bitlocker, label: 'BitLocker'),
+                ],
+                onChanged: _setFormat,
+                enabled: !_busy && !_probing,
+              ),
+            ],
+          )
+        : null;
+    final credentialsPanel = ToolPanel(
+      flush: true,
+      icon: Icons.key_rounded,
+      title: l10n.vcToolsCredentialsSectionHeader,
+      children: _credentialFields(context),
+    );
+
+    final Widget startPane;
+    final Widget? endPane;
+    if (_isExpand) {
+      startPane = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          containerTile,
+          if (formatPanel != null) ...[const SizedBox(height: 12), formatPanel],
+          const SizedBox(height: 12),
+          credentialsPanel,
+        ],
+      );
+      endPane = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ToolPanel(
+            flush: true,
+            icon: Icons.open_in_full_rounded,
+            title: l10n.vcToolsVolumeOptionsSectionHeader,
+            children: _expandOptionFields(context),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _growFileSystemOnly,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  shape: const StadiumBorder(),
+                ),
+                icon: const Icon(Icons.storage_rounded, size: 20),
+                label: Text(l10n.vcToolsGrowFsOnlyAction),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                onPressed: _busy ? null : _expand,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(176, 48),
+                  shape: const StadiumBorder(),
+                ),
+                icon: const Icon(Icons.open_in_full_rounded, size: 20),
+                label: Text(
+                  l10n.vcToolsExpandAction,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    } else {
+      startPane = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          containerTile,
+          const SizedBox(height: 12),
+          credentialsPanel,
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : _analyze,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              shape: const StadiumBorder(),
+            ),
+            icon: const Icon(Icons.analytics_outlined, size: 20),
+            label: Text(l10n.vcToolsAnalyzeAction),
+          ),
+          if (host != null) ...[
+            const SizedBox(height: 12),
+            ToolPanel(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      hiddenReady
+                          ? Icons.check_circle_outline
+                          : Icons.info_outline,
+                      color: hiddenReady ? cs.primary : cs.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        hiddenReady
+                            ? '${l10n.vcToolsMaxHidden}: ${_mib(host.maxHiddenBytes)}'
+                            : l10n.vcToolsNoRoom,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ],
+      );
+      endPane = hiddenReady
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ToolPanel(
+                  flush: true,
+                  icon: Icons.visibility_off_rounded,
+                  title: l10n.hiddenVolumeHeader,
+                  children: _hiddenVolumeFields(context),
+                ),
+                const SizedBox(height: 20),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: _busy ? null : _createHidden,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(176, 48),
+                      shape: const StadiumBorder(),
+                    ),
+                    icon: const Icon(Icons.add_to_drive_rounded, size: 20),
+                    label: Text(
+                      l10n.vcToolsCreateHiddenAction,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : null;
+    }
+
+    return ToolPage(
+      icon: _isExpand ? Icons.unfold_more_rounded : Icons.visibility_off_rounded,
+      title: title,
+      maxWidth: endPane == null ? 760 : 1040,
+      children: [
+        if (_busy)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: LinearProgressIndicator(
+              minHeight: 4,
+              borderRadius: BorderRadius.circular(AppRadius.full),
+            ),
+          ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: InlineErrorBanner(_error!),
+          ),
+        if (_status != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: InlineBanner(
+              _status!,
+              tone: AppBannerTone.success,
+              icon: Icons.check_circle_outline_rounded,
+            ),
+          ),
+        InlineBanner(
+          note,
+          tone: AppBannerTone.info,
+          icon: Icons.info_outline_rounded,
+        ),
+        const SizedBox(height: 20),
+        if (endPane == null)
+          startPane
+        else
+          ToolTwoPane(start: startPane, end: endPane),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -629,6 +954,14 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
     final title = _isExpand ? l10n.vcToolsExpandAction : l10n.toolHiddenInExistingTitle;
     final host = _host;
     final hiddenReady = host != null && host.maxHiddenBytes > 0;
+
+    if (isWide) {
+      return CaptionScaffold(
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        elevation: 0,
+        body: _buildDesktopBody(context, title),
+      );
+    }
 
     return CaptionScaffold(
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -704,48 +1037,11 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
                           ]),
                         ],
                         SectionHeader(l10n.vcToolsCredentialsSectionHeader),
-                        SectionCard(children: [
-                          Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, _isBitLockerExpand ? 12 : 4),
-                            child: _passwordField(
-                              controller: _passwordCtrl,
-                              label: _isBitLockerExpand ? l10n.bitlockerToolsPasswordLabel : l10n.vcToolsPasswordLabel,
-                            )),
-                          // BitLocker: password or recovery key only -- no PIM, no keyfiles.
-                          if (!_isLuksExpand && !_isBitLockerExpand)
-                            Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                              child: _numberField(controller: _pimCtrl, label: l10n.vcToolsPimLabel)),
-                          if (!_isBitLockerExpand)
-                            Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                              child: KeyfilesPicker(
-                                keyfiles: _keyfiles,
-                                picking: _pickingKeyfiles,
-                                onPick: () => _pickKeyfiles(hidden: false),
-                                onRemove: (k) => setState(() {
-                                  _keyfiles = _keyfiles.where((x) => x.uri != k.uri).toList();
-                                  _host = null;
-                                }),
-                                enabled: !_busy,
-                                addEnabled: !_isLuksExpand || _keyfiles.isEmpty,
-                              )),
-                        ]),
+                        SectionCard(children: _credentialFields(context)),
                         const SizedBox(height: 8),
                         if (_isExpand) ...[
                           SectionHeader(l10n.vcToolsVolumeOptionsSectionHeader),
-                          SectionCard(children: [
-                            ..._sizeSection(context),
-                            SwitchListTile(
-                              value: _initFree,
-                              onChanged: _busy ? null : (v) => setState(() => _initFree = v),
-                              title: Text(l10n.vcToolsInitFreeSpace),
-                              subtitle: Text(l10n.vcToolsInitFreeSpaceHint),
-                            ),
-                            SwitchListTile(
-                              value: _growFs,
-                              onChanged: _busy ? null : (v) => setState(() => _growFs = v),
-                              title: Text(l10n.vcToolsGrowFsToggle),
-                              subtitle: Text(l10n.vcToolsGrowFsToggleHint),
-                            ),
-                          ]),
+                          SectionCard(children: _expandOptionFields(context)),
                           const SizedBox(height: 16),
                           FilledButton.icon(
                             onPressed: _busy ? null : _expand,
@@ -785,60 +1081,7 @@ class _VeraCryptVolumeToolsScreenState extends ConsumerState<VeraCryptVolumeTool
                           ],
                           if (hiddenReady) ...[
                             SectionHeader(l10n.hiddenVolumeHeader),
-                            SectionCard(children: [
-                              Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                                child: _numberField(controller: _hiddenSizeCtrl, label: l10n.vcToolsHiddenSizeLabel)),
-                              Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                                child: _passwordField(controller: _hiddenPasswordCtrl,
-                                  label: l10n.vcToolsHiddenPasswordLabel, limitBytes: true)),
-                              Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                                child: _passwordField(controller: _hiddenConfirmCtrl,
-                                  label: l10n.vcToolsHiddenConfirmLabel, limitBytes: true)),
-                              Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                                child: _numberField(controller: _hiddenPimCtrl, label: l10n.vcToolsPimLabel)),
-                              Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                                child: KeyfilesPicker(
-                                  keyfiles: _hiddenKeyfiles,
-                                  picking: _pickingHiddenKeyfiles,
-                                  onPick: () => _pickKeyfiles(hidden: true),
-                                  onRemove: (k) => setState(() {
-                                    _hiddenKeyfiles = _hiddenKeyfiles.where((x) => x.uri != k.uri).toList();
-                                  }),
-                                  enabled: !_busy,
-                                )),
-                              OptionPickerTile<int>(
-                                label: l10n.encryptionAlgorithmLabel,
-                                value: _hiddenCipherId,
-                                prefixIcon: Icons.lock_rounded,
-                                options: [for (final c in CipherAlgo.concrete)
-                                  SelectOption<int>(value: c.id, label: c.label)],
-                                onChanged: (v) => setState(() => _hiddenCipherId = v),
-                                enabled: !_busy,
-                              ),
-                              OptionPickerTile<int>(
-                                label: l10n.hashAlgorithmLabel,
-                                value: _hiddenHashId,
-                                prefixIcon: Icons.tag_rounded,
-                                options: [for (final h in HashAlgo.concrete)
-                                  SelectOption<int>(value: h.id, label: h.label)],
-                                onChanged: (v) => setState(() => _hiddenHashId = v),
-                                enabled: !_busy,
-                              ),
-                              OptionPickerTile<String>(
-                                label: l10n.vcToolsHiddenFsLabel,
-                                value: _hiddenFs,
-                                prefixIcon: Icons.dns_rounded,
-                                options: [for (final fs in _hiddenFileSystems)
-                                  SelectOption<String>(value: fs, label: fs)],
-                                onChanged: (v) => setState(() => _hiddenFs = v),
-                                enabled: !_busy,
-                              ),
-                              SwitchListTile(
-                                value: _quick,
-                                onChanged: _busy ? null : (v) => setState(() => _quick = v),
-                                title: Text(l10n.vcToolsQuickFormat),
-                              ),
-                            ]),
+                            SectionCard(children: _hiddenVolumeFields(context)),
                             const SizedBox(height: 16),
                             FilledButton.icon(
                               onPressed: _busy ? null : _createHidden,

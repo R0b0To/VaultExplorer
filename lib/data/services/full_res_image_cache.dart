@@ -51,16 +51,16 @@ class FullResImageCache {
   // memory-checks heavy decodes). Mirrors ImageDecodeGuard.HEAVY_SOURCE_PIXELS.
   static const int _maxInlineImagePixels = 48 * 1000 * 1000;
   // The sampled path above decodes ONE still frame (a bounded WebP), so any
-  // animated file routed through it stops animating. A GIF over
-  // [_maxInlineImageBytes] therefore stays inline -- as raw bytes Flutter's
-  // codec can play -- up to this size. Beyond it the viewer falls back to a
-  // still preview rather than risk the heap.
-  static const int _maxInlineGifBytes = 64 * 1024 * 1024;
-  // Big GIFs are pulled across the platform channel in pieces of this size
-  // instead of one giant call, so a 50 MB GIF never needs a 50 MB channel
-  // message (and a GIF larger than the native 64 MB single-read cap would not
-  // be refused outright).
-  static const int _gifReadChunkBytes = 8 * 1024 * 1024;
+  // animated file routed through it stops animating. A GIF or an animated
+  // WebP over [_maxInlineImageBytes] therefore stays inline -- as raw bytes
+  // Flutter's codec can play -- up to this size. Beyond it the viewer falls
+  // back to a still preview rather than risk the heap.
+  static const int _maxInlineAnimatedBytes = 64 * 1024 * 1024;
+  // Big animations are pulled across the platform channel in pieces of this
+  // size instead of one giant call, so a 50 MB GIF or WebP never needs a
+  // 50 MB channel message (and one larger than the native 64 MB single-read
+  // cap would not be refused outright).
+  static const int _animatedReadChunkBytes = 8 * 1024 * 1024;
   static const int _largeImagePreviewSize = 2048;
   static const int _largeImagePreviewQuality = 95;
   static const int _largeImagePreviewBudget = 24 * 1024 * 1024;
@@ -113,6 +113,9 @@ class FullResImageCache {
 
   static bool _isGifPath(String filePath) =>
       filePath.toLowerCase().endsWith('.gif');
+
+  static bool _isWebpPath(String filePath) =>
+      filePath.toLowerCase().endsWith('.webp');
 
   /// `GIF87a` / `GIF89a`: the extension alone is not trusted before spending
   /// tens of megabytes of memory on a file that may not be a GIF at all.
@@ -339,12 +342,16 @@ class FullResImageCache {
         return preview;
       }
 
-      // Reads a large GIF whole, in [_gifReadChunkBytes] pieces. Returns null
-      // when the file turns out not to be a plain inline-able GIF (wrong
-      // signature, or a header declaring more pixels than the codec may be
-      // handed) so the caller can use the sampled preview instead.
-      Future<Uint8List?> readInlineGif(int size) async {
-        final firstLength = min(size, _gifReadChunkBytes);
+      // Reads a large animation (GIF or animated WebP) whole, in
+      // [_animatedReadChunkBytes] pieces. Returns null when the file turns
+      // out not to be a plain inline-able animation (the signature check
+      // [hasSignature] fails, or a header declaring more pixels than the
+      // codec may be handed) so the caller can use the sampled preview.
+      Future<Uint8List?> readInlineAnimated(
+        int size,
+        bool Function(Uint8List) hasSignature,
+      ) async {
+        final firstLength = min(size, _animatedReadChunkBytes);
         final first = await fileIoApi.readMediaFileChunk(
           container,
           filePath,
@@ -354,7 +361,7 @@ class FullResImageCache {
         if (first == null || first.isEmpty) {
           throw Exception('File returned no content bytes');
         }
-        if (!_hasGifSignature(first) || _exceedsInlinePixelBudget(first)) {
+        if (!hasSignature(first) || _exceedsInlinePixelBudget(first)) {
           return null;
         }
         if (first.length >= size) return first;
@@ -367,7 +374,7 @@ class FullResImageCache {
             container,
             filePath,
             filled,
-            min(_gifReadChunkBytes, size - filled),
+            min(_animatedReadChunkBytes, size - filled),
           );
           if (piece == null || piece.isEmpty) {
             throw Exception('File returned no content bytes');
@@ -379,6 +386,20 @@ class FullResImageCache {
         return out;
       }
 
+      // Whether a `.webp` is an animated one. A WebP is only a candidate for
+      // the inline path when it moves: a big still WebP is exactly what the
+      // sampled preview is for. The header says which it is (the extension
+      // does not), and 32 bytes are enough to read it.
+      Future<bool> webpIsAnimated() async {
+        final head = await fileIoApi.readMediaFileChunk(
+          container,
+          filePath,
+          0,
+          32,
+        );
+        return head != null && isAnimatedWebp(head);
+      }
+
       try {
         result = await retryWithBackoff<Uint8List>((attempt) async {
           if (!isStillWanted()) throw _StaleRequestException();
@@ -387,17 +408,30 @@ class FullResImageCache {
           if (!isStillWanted()) throw _StaleRequestException();
 
           if (size >= _maxInlineImageBytes) {
-            // An animated GIF must stay raw bytes or it turns into a still.
-            if (_isGifPath(filePath) && size <= _maxInlineGifBytes) {
-              // A neighbour prefetch is only a guess that the user will swipe
-              // there; do not pull tens of MB for it. The page loads the GIF
-              // itself (at visible priority) when the user arrives. Abandoning
-              // here is "not wanted", not an error.
-              if (priority == TaskPriority.adjacent) {
-                throw _StaleRequestException();
+            // An animated GIF or WebP must stay raw bytes or it turns into a
+            // still. Only the GIF and WebP extensions are candidates; a WebP
+            // must also say in its header that it is animated.
+            if (size <= _maxInlineAnimatedBytes) {
+              final isGif = _isGifPath(filePath);
+              var isAnimatedFile = isGif;
+              if (!isGif && _isWebpPath(filePath)) {
+                isAnimatedFile = await webpIsAnimated();
+                if (!isStillWanted()) throw _StaleRequestException();
               }
-              final gif = await readInlineGif(size);
-              if (gif != null) return gif;
+              if (isAnimatedFile) {
+                // A neighbour prefetch is only a guess that the user will
+                // swipe there; do not pull tens of MB for it. The page loads
+                // the animation itself (at visible priority) when the user
+                // arrives. Abandoning here is "not wanted", not an error.
+                if (priority == TaskPriority.adjacent) {
+                  throw _StaleRequestException();
+                }
+                final animated = await readInlineAnimated(
+                  size,
+                  isGif ? _hasGifSignature : isAnimatedWebp,
+                );
+                if (animated != null) return animated;
+              }
             }
             return fetchSampledPreview();
           }

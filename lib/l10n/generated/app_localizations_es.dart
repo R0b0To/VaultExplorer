@@ -11502,9 +11502,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mantener la pantalla encendida con imágenes';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'Mantiene la pantalla encendida mientras hay una imagen abierta, hasta que pasen $minutes min sin tocarla. Una presentación en curso la mantiene encendida hasta que la pausas. Déjalo desactivado si confías en el apagado de pantalla para bloquear tus bóvedas';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'Mantiene la pantalla encendida mientras hay una imagen abierta, hasta que pase sin tocarla el tiempo indicado abajo. Una presentación en curso la mantiene encendida hasta que la pausas. Déjalo desactivado si confías en el apagado de pantalla para bloquear tus bóvedas';
+
+  @override
+  String get keepScreenOnImagesIdleTitle =>
+      'Detener tras este tiempo sin tocar la pantalla';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'Nunca';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'La pantalla sigue encendida mientras haya una imagen abierta, así que un bloqueo que espera al apagado de la pantalla no se activará';
 
   @override
   String get floatingPlayerExpandTooltip => 'Ampliar';

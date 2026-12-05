@@ -6,6 +6,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/models/container_format.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
@@ -141,16 +142,153 @@ class _ContainerRepairSheetState extends ConsumerState<ContainerRepairSheet> {
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: isLandscape
-                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10)
-                : AppSpacing.pagePadding,
-            child: hasTarget
-                ? _buildActiveRepairLayout(context, state, isLandscape)
-                : _buildTargetSelectorLayout(context, isLandscape),
-          ),
+          child: isLandscape
+              ? _buildDesktopBody(context, state)
+              : SingleChildScrollView(
+                  padding: AppSpacing.pagePadding,
+                  child: hasTarget
+                      ? _buildActiveRepairLayout(context, state, false)
+                      : _buildTargetSelectorLayout(context, false),
+                ),
         ),
       ),
+    );
+  }
+
+  // -- Desktop / wide layout ---------------------------------------------------
+
+  Widget _buildDesktopBody(BuildContext context, ContainerRepairState state) {
+    final cs = context.colors;
+    final textTheme = context.typography;
+    final l10n = context.l10n;
+    final target = state.target;
+
+    if (target == null) {
+      return ToolPage(
+        icon: Icons.build_rounded,
+        title: l10n.toolContainerRepairTitle,
+        children: [
+          ToolTwoPane(
+            start: ToolPanel(
+              flush: true,
+              title: l10n.repairTargetStepTitle,
+              children: [
+                SheetOptionTile(
+                  icon: Icons.insert_drive_file_outlined,
+                  title: l10n.repairTargetUnmountedFileOption,
+                  subtitle: l10n.repairTargetUnmountedFileSubtitle,
+                  onTap: () => _suppressLock(
+                    () => ref.read(containerRepairProvider.notifier).pickUnmountedFile(),
+                  ),
+                ),
+                Divider(
+                  height: 1,
+                  indent: 20,
+                  endIndent: 20,
+                  color: cs.outlineVariant.withValues(alpha: 0.25),
+                ),
+                SheetOptionTile(
+                  icon: Icons.folder_outlined,
+                  title: l10n.repairTargetFolderVaultOption,
+                  subtitle: l10n.repairTargetFolderVaultSubtitle,
+                  onTap: _pickFolderVault,
+                ),
+              ],
+            ),
+            end: ValueListenableBuilder<List<MountedContainer>>(
+              valueListenable: widget.mountedContainers,
+              builder: (context, mountedList, _) {
+                return ToolPanel(
+                  flush: mountedList.isNotEmpty,
+                  title: l10n.repairTargetMountedVolumeSubtitle,
+                  children: [
+                    if (mountedList.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Center(
+                          child: Text(
+                            l10n.repairNoMountedVolumes,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      for (var i = 0; i < mountedList.length; i++) ...[
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            indent: 20,
+                            endIndent: 20,
+                            color: cs.outlineVariant.withValues(alpha: 0.25),
+                          ),
+                        SheetOptionTile(
+                          icon: Icons.lock_open_rounded,
+                          iconColor: cs.tertiary,
+                          title: mountedList[i].displayName,
+                          subtitle: mountedList[i].containerFormat.toUpperCase(),
+                          onTap: () => ContainerFormat.isFolderVaultWire(
+                                mountedList[i].containerFormat,
+                              )
+                              ? ref
+                                  .read(containerRepairProvider.notifier)
+                                  .pickMountedFolderVault(mountedList[i])
+                              : ref
+                                  .read(containerRepairProvider.notifier)
+                                  .pickMountedVolume(mountedList[i]),
+                        ),
+                      ],
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    }
+
+    final targetName = switch (target) {
+      UnmountedFileTarget(:final displayName) => displayName,
+      FolderVaultTarget(:final displayName) => displayName,
+      MountedVolumeTarget(:final displayName) => displayName,
+    };
+    final results = _buildResultsSection(context, state, target, cs, textTheme);
+
+    // The app bar (with its back button) is showing, so no header of our own.
+    return ToolPage(
+      icon: Icons.build_rounded,
+      title: l10n.toolContainerRepairTitle,
+      showHeader: false,
+      children: [
+        ToolTwoPane(
+          start: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ToolPickerTile(
+                icon: target is UnmountedFileTarget
+                    ? Icons.insert_drive_file_outlined
+                    : Icons.lock_open_rounded,
+                label: l10n.repairTargetStepTitle,
+                value: targetName,
+                emptyLabel: '',
+                onTap: null,
+              ),
+              const SizedBox(height: 12),
+              ToolPanel(
+                children: [
+                  _buildPrimaryActionArea(context, state, target, cs),
+                  if (results.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    ...results,
+                  ],
+                ],
+              ),
+            ],
+          ),
+          end: SizedBox(height: 420, child: _buildLogPanel(context, state, cs)),
+        ),
+      ],
     );
   }
 

@@ -23,10 +23,16 @@ class ToolPage extends StatelessWidget {
     required this.children,
     this.trailing,
     this.maxWidth = 1040,
+    this.showHeader = true,
   });
 
   final IconData icon;
   final String title;
+
+  /// Whether the page draws its own header. A tool whose app bar is showing
+  /// (it has a back button there, say) passes false so the title isn't drawn
+  /// twice.
+  final bool showHeader;
 
   /// The tool's mode switcher, right-aligned in the header.
   final Widget? trailing;
@@ -44,8 +50,8 @@ class ToolPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (inTab || trailing != null) ...[
-                _ToolPageHeader(
+              if (showHeader && (inTab || trailing != null)) ...[
+                ToolPageHeader(
                   icon: icon,
                   title: inTab ? title : null,
                   trailing: trailing,
@@ -61,8 +67,15 @@ class ToolPage extends StatelessWidget {
   }
 }
 
-class _ToolPageHeader extends StatelessWidget {
-  const _ToolPageHeader({required this.icon, this.title, this.trailing});
+/// The row at the top of a tool page: icon tile, [title] and [trailing].
+/// With no [title] only [trailing] is drawn, pushed to the end.
+class ToolPageHeader extends StatelessWidget {
+  const ToolPageHeader({
+    super.key,
+    required this.icon,
+    this.title,
+    this.trailing,
+  });
 
   final IconData icon;
   final String? title;
@@ -209,32 +222,48 @@ class ToolPanel extends StatelessWidget {
     this.title,
     this.trailing,
     this.padding = const EdgeInsets.all(20),
+    this.flush = false,
   });
 
   final List<Widget> children;
   final IconData? icon;
   final String? title;
   final Widget? trailing;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsets padding;
+
+  /// Draws [children] edge to edge (rows that bring their own padding, such
+  /// as list tiles); only the header keeps [padding].
+  final bool flush;
 
   @override
   Widget build(BuildContext context) {
     final cs = context.colors;
     final text = context.typography;
     final hasHeader = title != null || trailing != null;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
+    // A Material, not a DecoratedBox: tiles and rows inside the panel paint
+    // their hover and ripple on the nearest Material, and a coloured box in
+    // between would cover them.
+    return Material(
+      color: cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
+        side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
       ),
-      child: Padding(
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (hasHeader) ...[
-              Row(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (hasHeader)
+            Padding(
+              padding: flush
+                  ? const EdgeInsets.fromLTRB(20, 18, 20, 8)
+                  : EdgeInsets.only(
+                      left: padding.left,
+                      top: padding.top,
+                      right: padding.right,
+                      bottom: 16,
+                    ),
+              child: Row(
                 children: [
                   if (icon != null) ...[
                     Icon(icon, size: 20, color: cs.primary),
@@ -256,11 +285,29 @@ class ToolPanel extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 16),
-            ],
-            ...children,
-          ],
-        ),
+            ),
+          if (flush)
+            Padding(
+              padding: EdgeInsets.only(top: hasHeader ? 0 : 8, bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            )
+          else
+            Padding(
+              padding: EdgeInsets.only(
+                left: padding.left,
+                right: padding.right,
+                bottom: padding.bottom,
+                top: hasHeader ? 0 : padding.top,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -320,7 +367,8 @@ class ToolPickerTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.emptyLabel,
-    required this.actionLabel,
+    this.actionLabel,
+    this.trailing,
     required this.onTap,
   });
 
@@ -330,7 +378,13 @@ class ToolPickerTile extends StatelessWidget {
   /// The picked file or folder name, or null when nothing is picked yet.
   final String? value;
   final String emptyLabel;
-  final String actionLabel;
+
+  /// Text of the button on the tile; null for a tile that has none (and, with
+  /// a null [onTap], is read-only).
+  final String? actionLabel;
+
+  /// An extra control before the button (a QR scan icon, say).
+  final Widget? trailing;
   final VoidCallback? onTap;
 
   @override
@@ -400,15 +454,18 @@ class ToolPickerTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              FilledButton.tonal(
-                onPressed: onTap,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+              if (actionLabel != null) ...[
+                const SizedBox(width: 12),
+                FilledButton.tonal(
+                  onPressed: onTap,
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  child: Text(actionLabel!, maxLines: 1, softWrap: false),
                 ),
-                child: Text(actionLabel, maxLines: 1, softWrap: false),
-              ),
+              ],
             ],
           ),
         ),
@@ -587,6 +644,109 @@ class ToolDropdown<T> extends StatelessWidget {
         isExpanded: true,
         underline: const SizedBox.shrink(),
         borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+    );
+  }
+}
+
+/// Progress and error text for the left of a [ToolActionBar]. Draws nothing
+/// when there is nothing to report.
+class ToolStatusBlock extends StatelessWidget {
+  const ToolStatusBlock({
+    super.key,
+    this.note,
+    this.showProgress = false,
+    this.progress,
+    this.progressLabel,
+    this.error,
+  });
+
+  /// A line of context above the bar (a batch counter, a phase name).
+  final String? note;
+
+  /// Whether to draw the progress bar at all.
+  final bool showProgress;
+
+  /// 0..1, or null for an indeterminate bar.
+  final double? progress;
+  final String? progressLabel;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.colors;
+    final text = context.typography;
+    final rows = <Widget>[
+      if (note != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            note!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: text.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        ),
+      if (showProgress) ...[
+        LinearProgressIndicator(
+          value: progress,
+          minHeight: 6,
+          borderRadius: BorderRadius.circular(AppRadius.full),
+        ),
+        if (progressLabel != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              progressLabel!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: text.labelMedium?.copyWith(color: cs.onSurfaceVariant),
+            ),
+          ),
+      ],
+      if (error != null)
+        Padding(
+          padding: EdgeInsets.only(top: showProgress || note != null ? 8 : 0),
+          child: _ToolErrorText(error!),
+        ),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: rows,
+    );
+  }
+}
+
+class _ToolErrorText extends StatelessWidget {
+  const _ToolErrorText(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.errorContainer.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline_rounded, size: 18, color: cs.onErrorContainer),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(color: cs.onErrorContainer),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -10841,9 +10841,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get keepScreenOnImagesTitle => '画像の表示中は画面を点灯したままにする';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return '画像を開いている間、画面を点灯したままにします。操作がないまま$minutes分たつと解除されます。スライドショーの実行中は一時停止するまで点灯したままです。画面の消灯で保管庫をロックする運用の場合はオフのままにしてください';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      '画像を開いている間、画面を点灯したままにします。下で設定した時間、操作がないと解除されます。スライドショーの実行中は一時停止するまで点灯したままです。画面の消灯で保管庫をロックする運用の場合はオフのままにしてください';
+
+  @override
+  String get keepScreenOnImagesIdleTitle => '操作がない状態がこの時間続いたら解除';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'しない';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      '画像を開いている間は画面が点灯したままになるため、画面の消灯を待つロックは作動しません';
 
   @override
   String get floatingPlayerExpandTooltip => '拡大';

@@ -288,6 +288,10 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
         builder: (_) => SkinAreaScope(area: SkinArea.tools, child: VaultSyncLocationPickerSheet(
           mountedContainers: containers,
           sideLabel: sideLabel,
+          // List every storage first (unlocked vaults, local storage, each drive / SD card) so the rule can target
+          // any of them, as the Vault Sync screen does. Without it the picker opens straight into one storage and
+          // gives no way to switch: on desktop that is the home folder.
+          showStorageChooser: true,
           isLeft: false,
         )),
       ),

@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/widgets/header_backup_controller.dart';
@@ -131,16 +132,127 @@ class _HeaderBackupSheetState extends ConsumerState<HeaderBackupSheet> {
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: isLandscape
-                ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10)
-                : AppSpacing.pagePadding,
-            child: hasTarget
-                ? _buildActiveLayout(context, state, isLandscape)
-                : _buildStartLayout(context, state, isLandscape),
-          ),
+          child: isLandscape
+              ? _buildDesktopBody(context, state)
+              : SingleChildScrollView(
+                  padding: AppSpacing.pagePadding,
+                  child: hasTarget
+                      ? _buildActiveLayout(context, state, false)
+                      : _buildStartLayout(context, state, false),
+                ),
         ),
       ),
+    );
+  }
+
+  // -- Desktop / wide layout ---------------------------------------------------
+
+  Widget _buildDesktopBody(BuildContext context, HeaderBackupState state) {
+    final cs = context.colors;
+    final l10n = context.l10n;
+    final textTheme = context.typography;
+    final notifier = ref.read(headerBackupProvider.notifier);
+    final target = state.target;
+
+    if (target == null) {
+      return ToolPage(
+        icon: Icons.settings_backup_restore_rounded,
+        title: l10n.toolHeaderBackupTitle,
+        maxWidth: 760,
+        trailing: ToolModeSwitcher<HeaderBackupMode>(
+          selected: state.mode,
+          onChanged: notifier.setMode,
+          items: [
+            ToolModeItem(
+              value: HeaderBackupMode.export,
+              icon: Icons.save_alt_rounded,
+              label: l10n.headerBackupModeExport,
+            ),
+            ToolModeItem(
+              value: HeaderBackupMode.restore,
+              icon: Icons.settings_backup_restore_rounded,
+              label: l10n.headerBackupModeRestore,
+            ),
+          ],
+        ),
+        children: [
+          ToolPanel(
+            flush: true,
+            title: state.mode == HeaderBackupMode.export
+                ? l10n.headerBackupPickExportTarget
+                : l10n.headerBackupPickRestoreTarget,
+            children: [
+              SheetOptionTile(
+                icon: Icons.insert_drive_file_outlined,
+                title: l10n.vaultKindContainerFile,
+                subtitle: l10n.headerBackupTargetContainerSubtitle,
+                onTap: () => _suppressLock(() => notifier.pickUnmountedFile()),
+              ),
+              Divider(
+                height: 1,
+                indent: 20,
+                endIndent: 20,
+                color: cs.outlineVariant.withValues(alpha: 0.25),
+              ),
+              SheetOptionTile(
+                icon: Icons.folder_outlined,
+                title: l10n.vaultKindFolderVault,
+                subtitle: l10n.headerBackupTargetFolderSubtitle,
+                onTap: () => _suppressLock(() => notifier.pickFolderVault()),
+              ),
+            ],
+          ),
+          if (state.error != null) ...[
+            const SizedBox(height: 14),
+            InlineErrorBanner(state.error!),
+          ],
+          const SizedBox(height: 14),
+          InlineBanner(
+            state.mode == HeaderBackupMode.export
+                ? l10n.headerBackupExportInfoBanner
+                : l10n.headerBackupRestoreInfoBanner,
+            tone: AppBannerTone.info,
+            icon: Icons.info_outline_rounded,
+          ),
+        ],
+      );
+    }
+
+    final content = state.mode == HeaderBackupMode.export
+        ? _buildExportContent(context, state, target, cs, textTheme, includeTargetSummary: false)
+        : _buildRestoreContent(context, state, target, cs, textTheme, includeTargetSummary: false);
+    final targetName = switch (target) {
+      UnmountedFileTarget(:final displayName) => displayName,
+      FolderVaultTarget(:final displayName) => displayName,
+      MountedVolumeTarget(:final displayName) => displayName,
+    };
+
+    // The app bar (with its back button) is showing, so no header of our own.
+    return ToolPage(
+      icon: Icons.settings_backup_restore_rounded,
+      title: l10n.toolHeaderBackupTitle,
+      showHeader: false,
+      children: [
+        ToolTwoPane(
+          start: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ToolPickerTile(
+                icon: target is UnmountedFileTarget
+                    ? Icons.insert_drive_file_outlined
+                    : Icons.folder_outlined,
+                label: l10n.repairTargetStepTitle,
+                value: targetName,
+                emptyLabel: '',
+                onTap: null,
+              ),
+              const SizedBox(height: 12),
+              ToolPanel(children: [content]),
+            ],
+          ),
+          end: SizedBox(height: 380, child: _buildLogPanel(context, state, cs)),
+        ),
+      ],
     );
   }
 
@@ -322,8 +434,9 @@ class _HeaderBackupSheetState extends ConsumerState<HeaderBackupSheet> {
     HeaderBackupState state,
     RepairTarget target,
     ColorScheme cs,
-    TextTheme textTheme,
-  ) {
+    TextTheme textTheme, {
+    bool includeTargetSummary = true,
+  }) {
     final notifier = ref.read(headerBackupProvider.notifier);
     final l10n = context.l10n;
     final backup = state.exportedBackup;
@@ -331,8 +444,10 @@ class _HeaderBackupSheetState extends ConsumerState<HeaderBackupSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildTargetSummaryCard(context, target, cs, textTheme),
-        const SizedBox(height: 10),
+        if (includeTargetSummary) ...[
+          _buildTargetSummaryCard(context, target, cs, textTheme),
+          const SizedBox(height: 10),
+        ],
         if (state.unhealthyDiagnosis != null) ...[
           InlineBanner(
             l10n.headerBackupUnhealthyExportWarning(_diagnosisLabel(state.unhealthyDiagnosis!)),
@@ -397,8 +512,9 @@ class _HeaderBackupSheetState extends ConsumerState<HeaderBackupSheet> {
     HeaderBackupState state,
     RepairTarget target,
     ColorScheme cs,
-    TextTheme textTheme,
-  ) {
+    TextTheme textTheme, {
+    bool includeTargetSummary = true,
+  }) {
     final notifier = ref.read(headerBackupProvider.notifier);
     final l10n = context.l10n;
     final backup = state.loadedBackup;
@@ -408,8 +524,10 @@ class _HeaderBackupSheetState extends ConsumerState<HeaderBackupSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildTargetSummaryCard(context, target, cs, textTheme),
-        const SizedBox(height: 10),
+        if (includeTargetSummary) ...[
+          _buildTargetSummaryCard(context, target, cs, textTheme),
+          const SizedBox(height: 10),
+        ],
         if (backup == null)
           FilledButton.icon(
             onPressed: state.busy ? null : () => _suppressLock(() => notifier.pickBackupFile()),

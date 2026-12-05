@@ -11382,9 +11382,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get keepScreenOnImagesTitle => 'Resimler için ekranı açık tut';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'Bir resim açıkken ekranı açık tutar; $minutes dk dokunulmazsa durur. Çalışan bir slayt gösterisi, duraklatana kadar ekranı açık tutar. Kasalarınızı kilitlemek için ekran zaman aşımına güveniyorsanız bunu kapalı bırakın';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'Bir resim açıkken ekranı açık tutar; aşağıda ayarlanan süre boyunca dokunulmazsa durur. Çalışan bir slayt gösterisi, duraklatana kadar ekranı açık tutar. Kasalarınızı kilitlemek için ekran zaman aşımına güveniyorsanız bunu kapalı bırakın';
+
+  @override
+  String get keepScreenOnImagesIdleTitle => 'Bu süre dokunulmazsa durdur';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'Asla';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'Bir resim açık olduğu sürece ekran açık kalır; bu yüzden ekranın kapanmasını bekleyen bir kilit devreye girmez';
 
   @override
   String get floatingPlayerExpandTooltip => 'Genişlet';

@@ -11573,9 +11573,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get keepScreenOnImagesTitle => 'Garder l’écran allumé pour les images';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'Garde l’écran allumé tant qu’une image est ouverte, jusqu’à $minutes min sans toucher l’écran. Un diaporama en cours le garde allumé jusqu’à sa mise en pause. À laisser désactivé si vous comptez sur la mise en veille de l’écran pour verrouiller vos coffres';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'Garde l’écran allumé tant qu’une image est ouverte, jusqu’à ce que le délai réglé ci-dessous s’écoule sans toucher l’écran. Un diaporama en cours le garde allumé jusqu’à sa mise en pause. À laisser désactivé si vous comptez sur la mise en veille de l’écran pour verrouiller vos coffres';
+
+  @override
+  String get keepScreenOnImagesIdleTitle =>
+      'Arrêter après ce temps sans toucher l’écran';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'Jamais';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'L’écran reste allumé tant qu’une image est ouverte : un verrouillage qui attend l’extinction de l’écran ne se déclenchera pas';
 
   @override
   String get floatingPlayerExpandTooltip => 'Agrandir';

@@ -2563,7 +2563,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
         if (previous?.config.mediaViewerToolbarConfig.keepScreenOnWhilePlaying !=
                 next.config.mediaViewerToolbarConfig.keepScreenOnWhilePlaying ||
             previous?.config.mediaViewerToolbarConfig.keepScreenOnForImages !=
-                next.config.mediaViewerToolbarConfig.keepScreenOnForImages) {
+                next.config.mediaViewerToolbarConfig.keepScreenOnForImages ||
+            previous?.config.mediaViewerToolbarConfig
+                    .keepScreenOnImagesIdleMinutes !=
+                next.config.mediaViewerToolbarConfig
+                    .keepScreenOnImagesIdleMinutes) {
           _syncKeepScreenOn();
         }
         if (previous?.config.showMediaCarousel !=

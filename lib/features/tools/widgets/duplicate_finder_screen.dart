@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/features/browser/viewer/html_viewer_screen.dart';
@@ -244,12 +245,37 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
     List<MountedContainer> mountedList,
     List<DuplicateGroup> filteredGroups,
   ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
+          child: ToolPageHeader(
+            icon: Icons.find_in_page_outlined,
+            title: ToolTabScope.maybeOf(context) != null
+                ? context.l10n.toolDuplicateFinderTitle
+                : null,
+          ),
+        ),
+        Expanded(
+          child: _buildLandscapeBody(context, state, mountedList, filteredGroups),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLandscapeBody(
+    BuildContext context,
+    DuplicateFinderState state,
+    List<MountedContainer> mountedList,
+    List<DuplicateGroup> filteredGroups,
+  ) {
     final cs = context.colors;
     final textTheme = context.typography;
 
     if (state.isScanning) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -258,15 +284,13 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildTargetPicker(context, state, mountedList),
+                  ToolPanel(flush: true, children: [_buildTargetPicker(context, state, mountedList)]),
                   const SizedBox(height: 10),
                   _buildIdleIntroInfo(context),
                 ],
               ),
             ),
-            const SizedBox(width: 16),
-            const VerticalDivider(width: 1),
-            const SizedBox(width: 16),
+            const SizedBox(width: 20),
             Expanded(
               flex: 6,
               child: _buildScanProgressCard(context, state),
@@ -278,7 +302,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
 
     if (state.progress.stage == DuplicateScanStage.idle) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -287,13 +311,13 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildTargetPicker(context, state, mountedList),
+                  ToolPanel(flush: true, children: [_buildTargetPicker(context, state, mountedList)]),
                   const SizedBox(height: 10),
                   _buildIdleIntroInfo(context),
                 ],
               ),
             ),
-            const SizedBox(width: 24),
+            const SizedBox(width: 20),
             Expanded(
               flex: 6,
               child: _buildIdleActionCard(context, state),
@@ -305,11 +329,11 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
 
     if (state.groups.isEmpty) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildTargetPicker(context, state, mountedList),
+            ToolPanel(flush: true, children: [_buildTargetPicker(context, state, mountedList)]),
             const SizedBox(height: 10),
             _buildNoDuplicatesCard(context, state),
           ],
@@ -318,7 +342,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -328,7 +352,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildTargetPicker(context, state, mountedList),
+                  ToolPanel(flush: true, children: [_buildTargetPicker(context, state, mountedList)]),
                   const SizedBox(height: 10),
                   _buildSummaryCard(context, state, isCompact: true),
                   const SizedBox(height: 10),
@@ -337,9 +361,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 16),
-          const VerticalDivider(width: 1),
-          const SizedBox(width: 16),
+          const SizedBox(width: 20),
           Expanded(
             flex: 6,
             child: filteredGroups.isEmpty
@@ -457,8 +479,9 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,8 +599,9 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -666,8 +690,9 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
     return Container(
       padding: EdgeInsets.all(isCompact ? 12 : 14),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

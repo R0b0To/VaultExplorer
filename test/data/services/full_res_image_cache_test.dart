@@ -200,6 +200,48 @@ Uint8List _gifBytes(
   return b;
 }
 
+/// [size] bytes that start like a WebP: `RIFF`, the RIFF size, `WEBP`, then
+/// [fourcc] as the first chunk. For `VP8X` the flags byte carries
+/// [animated] and the canvas is [width] x [height]. The rest varies so that a
+/// chunk read at the wrong offset, or reassembled in the wrong order, is
+/// detectable.
+Uint8List _webpBytes(
+  int size, {
+  bool animated = true,
+  int width = 480,
+  int height = 270,
+  String fourcc = 'VP8X',
+  String riff = 'RIFF',
+}) {
+  final b = Uint8List(size);
+  for (var i = 30; i < size; i++) {
+    b[i] = i % 251;
+  }
+  void le32(int at, int v) {
+    b[at] = v & 0xFF;
+    b[at + 1] = (v >> 8) & 0xFF;
+    b[at + 2] = (v >> 16) & 0xFF;
+    b[at + 3] = (v >> 24) & 0xFF;
+  }
+
+  b.setRange(0, 4, riff.codeUnits);
+  le32(4, size - 8);
+  b.setRange(8, 12, 'WEBP'.codeUnits);
+  b.setRange(12, 16, fourcc.codeUnits);
+  le32(16, 10);
+  b[20] = animated ? 0x02 : 0x10; // animation flag, or just the alpha flag
+  b[21] = b[22] = b[23] = 0;
+  final w = width - 1;
+  final h = height - 1;
+  b[24] = w & 0xFF;
+  b[25] = (w >> 8) & 0xFF;
+  b[26] = (w >> 16) & 0xFF;
+  b[27] = h & 0xFF;
+  b[28] = (h >> 8) & 0xFF;
+  b[29] = (h >> 16) & 0xFF;
+  return b;
+}
+
 final _container = MountedContainer(
   uri: 'test-vault',
   displayName: 'Test vault',
@@ -574,6 +616,176 @@ void main() {
 
       expect(out, isNull);
       expect(FullResImageCache.get(_container, 'swiped-past.gif'), isNull);
+    });
+  });
+
+  group('animated WebPs larger than the inline limit', () {
+    const mb = 1024 * 1024;
+
+    Future<Uint8List?> fetch(
+      _ChunkedFileApi api,
+      String path, {
+      TaskPriority priority = TaskPriority.visible,
+    }) => FullResImageCache.fetch(
+      fileIoApi: api,
+      container: _container,
+      filePath: path,
+      completer: Completer<void>(),
+      isStillWanted: () => true,
+      priority: priority,
+    );
+
+    test(
+      'a 20 MB animated WebP stays raw bytes (so it can play), read in bounded pieces',
+      () async {
+        // Not a multiple of the chunk size, so the last piece is short.
+        final webp = _webpBytes(20 * mb + 123);
+        final api = _ChunkedFileApi(webp);
+
+        final out = await fetch(api, 'big.webp');
+
+        expect(out, isNotNull);
+        expect(listEquals(out, webp), isTrue);
+        expect(api.previewRequests, 0, reason: 'a sampled preview is a still');
+        expect(FullResImageCache.isLargeImagePreview(_container, 'big.webp'), isFalse);
+        expect(FullResImageCache.get(_container, 'big.webp'), isNotNull);
+
+        // First a 32-byte look at the header (is it animated?), then pieces
+        // that tile the file exactly: contiguous, in order, none above 8 MB.
+        expect(api.reads.first, (0, 32));
+        final pieces = api.reads.skip(1).toList();
+        expect(pieces.length, greaterThan(1));
+        expect(pieces.every((r) => r.$2 <= 8 * mb), isTrue);
+        var expectedOffset = 0;
+        for (final r in pieces) {
+          expect(r.$1, expectedOffset);
+          expectedOffset += r.$2;
+        }
+        expect(expectedOffset, webp.length);
+      },
+    );
+
+    test('an animated WebP of exactly 8 MB is already past the inline limit and still plays', () async {
+      final webp = _webpBytes(8 * mb);
+      final api = _ChunkedFileApi(webp);
+
+      final out = await fetch(api, 'edge.webp');
+
+      expect(listEquals(out, webp), isTrue);
+      expect(api.previewRequests, 0);
+    });
+
+    test('a big WebP is matched by extension case-insensitively', () async {
+      final webp = _webpBytes(9 * mb);
+      final api = _ChunkedFileApi(webp);
+
+      final out = await fetch(api, 'LOUD.WEBP');
+
+      expect(listEquals(out, webp), isTrue);
+      expect(api.previewRequests, 0);
+    });
+
+    test('a big still WebP (extended, no animation flag) takes the sampled preview', () async {
+      final api = _ChunkedFileApi(_webpBytes(20 * mb, animated: false));
+
+      final out = await fetch(api, 'photo.webp');
+
+      expect(out, Uint8List.fromList([9, 9, 9]));
+      expect(api.previewRequests, 1);
+      expect(api.reads, [(0, 32)], reason: 'only the header sniff, never the file');
+      expect(FullResImageCache.isLargeImagePreview(_container, 'photo.webp'), isTrue);
+    });
+
+    test('a big plain lossy or lossless WebP takes the sampled preview', () async {
+      for (final fourcc in ['VP8 ', 'VP8L']) {
+        final api = _ChunkedFileApi(_webpBytes(20 * mb, fourcc: fourcc));
+
+        final out = await fetch(api, 'plain-$fourcc.webp');
+
+        expect(out, Uint8List.fromList([9, 9, 9]), reason: fourcc);
+        expect(api.previewRequests, 1, reason: fourcc);
+        expect(api.reads, [(0, 32)], reason: fourcc);
+      }
+    });
+
+    test('a big file named .webp that is not a WebP takes the sampled preview', () async {
+      final api = _ChunkedFileApi(_webpBytes(20 * mb, riff: 'NOPE'));
+
+      final out = await fetch(api, 'liar.webp');
+
+      expect(out, Uint8List.fromList([9, 9, 9]));
+      expect(api.previewRequests, 1);
+      expect(api.reads, [(0, 32)]);
+    });
+
+    test('a big animated WebP declaring more than 48 MP is not handed to the codec', () async {
+      // 8000 x 8000 = 64 MP per frame.
+      final api = _ChunkedFileApi(_webpBytes(20 * mb, width: 8000, height: 8000));
+
+      final out = await fetch(api, 'huge-canvas.webp');
+
+      expect(out, Uint8List.fromList([9, 9, 9]));
+      expect(api.previewRequests, 1);
+      expect(api.reads.length, 2, reason: 'the sniff and the first piece, no more');
+      expect(FullResImageCache.get(_container, 'huge-canvas.webp'), isNull);
+    });
+
+    test('a WebP past the 64 MB ceiling gets the still preview without being read', () async {
+      final api = _ChunkedFileApi(Uint8List(0), declaredSize: 64 * mb + 1);
+
+      final out = await fetch(api, 'enormous.webp');
+
+      expect(out, Uint8List.fromList([9, 9, 9]));
+      expect(api.previewRequests, 1);
+      expect(api.reads, isEmpty);
+    });
+
+    test(
+      'a neighbour prefetch of a big animated WebP pulls only the header; opening it later reads it',
+      () async {
+        final webp = _webpBytes(20 * mb);
+        final api = _ChunkedFileApi(webp);
+
+        final prefetched = await fetch(
+          api,
+          'next.webp',
+          priority: TaskPriority.adjacent,
+        );
+        expect(prefetched, isNull, reason: 'abandoned, not an error');
+        expect(api.reads, [(0, 32)]);
+        expect(api.previewRequests, 0);
+        expect(FullResImageCache.contains(_container, 'next.webp'), isFalse);
+
+        final opened = await fetch(api, 'next.webp');
+        expect(listEquals(opened, webp), isTrue);
+      },
+    );
+
+    test('a neighbour prefetch of a big still WebP still warms its sampled preview', () async {
+      final api = _ChunkedFileApi(_webpBytes(20 * mb, animated: false));
+
+      final out = await fetch(api, 'next-still.webp', priority: TaskPriority.adjacent);
+
+      expect(out, Uint8List.fromList([9, 9, 9]));
+      expect(api.previewRequests, 1);
+      expect(FullResImageCache.isLargeImagePreview(_container, 'next-still.webp'), isTrue);
+    });
+
+    test('a big animated WebP whose request goes stale mid-read is abandoned, not failed', () async {
+      final api = _ChunkedFileApi(_webpBytes(20 * mb));
+      var checks = 0;
+      final out = await FullResImageCache.fetch(
+        fileIoApi: api,
+        container: _container,
+        filePath: 'swiped-past.webp',
+        completer: Completer<void>(),
+        // Wanted for the size probe, the header sniff and the first piece,
+        // gone before the second.
+        isStillWanted: () => ++checks < 5,
+      );
+
+      expect(out, isNull);
+      expect(FullResImageCache.get(_container, 'swiped-past.webp'), isNull);
     });
   });
 }

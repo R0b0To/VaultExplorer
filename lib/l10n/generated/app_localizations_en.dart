@@ -11315,9 +11315,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keepScreenOnImagesTitle => 'Keep screen on for images';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'Keeps the screen on while an image is open, until $minutes min pass without a touch. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'Keeps the screen on while an image is open, until nothing has been touched for the time set below. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults';
+
+  @override
+  String get keepScreenOnImagesIdleTitle =>
+      'Stop after this long without a touch';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'Never';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'The screen stays on for as long as an image is open, so a lock that waits for the screen to turn off will not trigger';
 
   @override
   String get floatingPlayerExpandTooltip => 'Expand';

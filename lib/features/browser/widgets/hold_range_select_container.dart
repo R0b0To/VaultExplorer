@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_drag_session.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_pane_scope.dart';
 import 'package:vaultexplorer/features/browser/widgets/item_grab_area.dart';
+import 'package:vaultexplorer/features/browser/widgets/marquee_exclusion_area.dart';
 
 /// A custom scale recognizer that prioritizes pinch-to-zoom over single-finger scrolling.
 /// A custom scale recognizer that prioritizes pinch-to-zoom over single-finger scrolling
@@ -259,6 +260,10 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
   bool _mouseMarqueeFromRowGap = false;
   bool _mouseMarqueeBlocksDrawer = false;
   Set<RawEntry> _mouseMarqueeBaseSelection = const {};
+
+  /// The mouse pointer that went down on a [MarqueeExclusionArea] (the details
+  /// table's header) and is keeping the drawer from taking its drag.
+  int? _exclusionDrawerPointer;
   ValueChanged<bool>? _setDrawerDragBlocked;
 
   int? get _effectiveAnchorIndex {
@@ -309,6 +314,10 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
     if (_mouseMarqueeBlocksDrawer) {
       _setDrawerDragBlocked?.call(false);
       _mouseMarqueeBlocksDrawer = false;
+    }
+    if (_exclusionDrawerPointer != null) {
+      _setDrawerDragBlocked?.call(false);
+      _exclusionDrawerPointer = null;
     }
     super.dispose();
   }
@@ -438,6 +447,22 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
     return local.dx >= box.size.width - widget.trailingMouseGutter;
   }
 
+  /// Whether the press lands on a [MarqueeExclusionArea]: the header of the
+  /// details table, which is inside this container but is not an item.
+  bool _isInMarqueeExclusion(PointerDownEvent event) {
+    final box = _containerKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return false;
+    final result = BoxHitTestResult();
+    box.hitTest(result, position: box.globalToLocal(event.position));
+    return hitPathHasMarqueeExclusion(result);
+  }
+
+  void _releaseExclusionDrawerBlock(int pointer) {
+    if (_exclusionDrawerPointer != pointer) return;
+    _exclusionDrawerPointer = null;
+    _setDrawerDragBlocked?.call(false);
+  }
+
   void _handlePointerDown(PointerDownEvent event) {
     _downPointers.add(event.pointer);
     if (_downPointers.length > 1) return;
@@ -447,6 +472,18 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
     if (_isInScrollbarGutter(event)) {
       // The scrollbar handle owns this press: no item, no marquee.
       _pointerDownItem = null;
+      return;
+    }
+    if (_isInMarqueeExclusion(event)) {
+      // The details table's header: resizing a column or clicking a label to
+      // sort is not a selection gesture. No marquee, and letting go does not
+      // clear the selection. A mouse drag there used to start a marquee that
+      // also kept the drawer from taking the drag, so keep doing that.
+      _pointerDownItem = null;
+      if (event.kind == PointerDeviceKind.mouse && !_isFrozen()) {
+        _exclusionDrawerPointer = event.pointer;
+        _setDrawerDragBlocked?.call(true);
+      }
       return;
     }
     _pointerDownItem = _findItemAt(event.position);
@@ -541,6 +578,7 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
 
   void _handlePointerUp(PointerUpEvent event) {
     _finishMouseMarquee(event.pointer);
+    _releaseExclusionDrawerBlock(event.pointer);
     _downPointers.remove(event.pointer);
     if (_rangeHoldPointer == event.pointer) {
       _rangeHoldPointer = null;
@@ -559,6 +597,7 @@ class _HoldRangeSelectContainerState extends State<HoldRangeSelectContainer> {
 
   void _handlePointerCancel(PointerCancelEvent event) {
     _finishMouseMarquee(event.pointer, cancelled: true);
+    _releaseExclusionDrawerBlock(event.pointer);
     _downPointers.remove(event.pointer);
     if (_rangeHoldPointer == event.pointer) {
       _rangeHoldPointer = null;

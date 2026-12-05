@@ -14,7 +14,6 @@ import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
 import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/models/video_aspect_ratio_mode.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_session_bridge.dart';
-import 'package:vaultexplorer/features/browser/viewer/viewer_keep_awake.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_action_glyph.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
@@ -1131,9 +1130,7 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       subtitle: Text(
-                        l10n.keepScreenOnImagesSubtitle(
-                          kViewerImageKeepAwakeIdle.inMinutes,
-                        ),
+                        l10n.keepScreenOnImagesSubtitle,
                         style: textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -1142,6 +1139,31 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         Icons.image_rounded,
                         color: cs.primary,
                       ),
+                    ),
+                    OptionPickerTile<int>(
+                      label: l10n.keepScreenOnImagesIdleTitle,
+                      prefixIcon: Icons.timer_rounded,
+                      // Only meaningful while the images switch is on.
+                      enabled: mediaConfig.keepScreenOnForImages,
+                      value: mediaConfig.keepScreenOnImagesIdleMinutes,
+                      options: [
+                        for (final minutes
+                            in MediaViewerToolbarConfig
+                                .keepScreenOnImagesIdleOptions)
+                          if (minutes == 0)
+                            SelectOption<int>(
+                              value: 0,
+                              label: l10n.keepScreenOnImagesIdleNever,
+                              subtitle: l10n.keepScreenOnImagesIdleNeverSubtitle,
+                            )
+                          else
+                            SelectOption<int>(
+                              value: minutes,
+                              label: formatAutoLockDuration(context, minutes),
+                            ),
+                      ],
+                      onChanged:
+                          controller.setMediaViewerKeepScreenOnImagesIdleMinutes,
                     ),
                   ],
                   SwitchListTile(

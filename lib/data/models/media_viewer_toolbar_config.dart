@@ -64,10 +64,32 @@ class MediaViewerToolbarConfig {
 
   /// Keeps the screen on while an image is open in the viewer, alone, in the
   /// carousel or in a slideshow. Unlike playback, a still image never ends, so
-  /// this stops after a few minutes without a touch (a running slideshow is
-  /// the exception). Off by default: a vault left open on an image would
-  /// otherwise never reach the screen-off lock.
+  /// it lets go after [keepScreenOnImagesIdleMinutes] without a touch (a
+  /// running slideshow is the exception). Off by default: a vault left open on
+  /// an image would otherwise never reach the screen-off lock.
   final bool keepScreenOnForImages;
+
+  /// Minutes without a touch after which an open image stops keeping the screen
+  /// on, so the device's screen timeout (and a lock that waits for it) works
+  /// again. 0 means never: the screen stays on for as long as the image is
+  /// open. One of [keepScreenOnImagesIdleOptions].
+  final int keepScreenOnImagesIdleMinutes;
+
+  /// The value of [keepScreenOnImagesIdleMinutes] a new config starts with.
+  static const int defaultKeepScreenOnImagesIdleMinutes = 5;
+
+  /// The choices offered for [keepScreenOnImagesIdleMinutes], in the order they
+  /// are listed. 0 is "never".
+  static const List<int> keepScreenOnImagesIdleOptions = [
+    1,
+    2,
+    5,
+    10,
+    15,
+    30,
+    60,
+    0,
+  ];
   final bool tapEdgesToNavigate;
 
   /// Double-tapping the middle of the video or audio screen plays or pauses
@@ -162,6 +184,7 @@ class MediaViewerToolbarConfig {
     this.floatingPlayerEnabled = true,
     this.keepScreenOnWhilePlaying = true,
     this.keepScreenOnForImages = false,
+    this.keepScreenOnImagesIdleMinutes = defaultKeepScreenOnImagesIdleMinutes,
     this.tapEdgesToNavigate = true,
     this.doubleTapPlayPause = true,
     this.doubleTapSkipEnabled = true,
@@ -244,6 +267,7 @@ class MediaViewerToolbarConfig {
     bool? floatingPlayerEnabled,
     bool? keepScreenOnWhilePlaying,
     bool? keepScreenOnForImages,
+    int? keepScreenOnImagesIdleMinutes,
     bool? tapEdgesToNavigate,
     bool? doubleTapPlayPause,
     bool? doubleTapSkipEnabled,
@@ -302,6 +326,8 @@ class MediaViewerToolbarConfig {
     keepScreenOnWhilePlaying:
         keepScreenOnWhilePlaying ?? this.keepScreenOnWhilePlaying,
     keepScreenOnForImages: keepScreenOnForImages ?? this.keepScreenOnForImages,
+    keepScreenOnImagesIdleMinutes:
+        keepScreenOnImagesIdleMinutes ?? this.keepScreenOnImagesIdleMinutes,
     tapEdgesToNavigate: tapEdgesToNavigate ?? this.tapEdgesToNavigate,
     doubleTapPlayPause: doubleTapPlayPause ?? this.doubleTapPlayPause,
     doubleTapSkipEnabled: doubleTapSkipEnabled ?? this.doubleTapSkipEnabled,
@@ -402,6 +428,7 @@ class MediaViewerToolbarConfig {
     'floatingPlayerEnabled': floatingPlayerEnabled,
     'keepScreenOnWhilePlaying': keepScreenOnWhilePlaying,
     'keepScreenOnForImages': keepScreenOnForImages,
+    'keepScreenOnImagesIdleMinutes': keepScreenOnImagesIdleMinutes,
     'tapEdgesToNavigate': tapEdgesToNavigate,
     'doubleTapPlayPause': doubleTapPlayPause,
     'doubleTapSkipEnabled': doubleTapSkipEnabled,
@@ -418,6 +445,17 @@ class MediaViewerToolbarConfig {
     'audioDecoderMode': audioDecoderMode.name,
     'equalizer': equalizer.toJson(),
   };
+
+  /// Reads [keepScreenOnImagesIdleMinutes] from saved JSON. A missing value, or
+  /// one that is not a choice we offer (a hand-edited or imported file), falls
+  /// back to the default rather than carrying an odd value into the picker.
+  static int _keepScreenOnIdleMinutesFromJson(Object? raw) {
+    final minutes = raw is num ? raw.toInt() : null;
+    if (minutes != null && keepScreenOnImagesIdleOptions.contains(minutes)) {
+      return minutes;
+    }
+    return defaultKeepScreenOnImagesIdleMinutes;
+  }
 
   factory MediaViewerToolbarConfig.fromJson(Map<String, dynamic>? j) {
     if (j == null) return MediaViewerToolbarConfig.defaults();
@@ -591,6 +629,9 @@ class MediaViewerToolbarConfig {
       floatingPlayerEnabled: j['floatingPlayerEnabled'] as bool? ?? true,
       keepScreenOnWhilePlaying: j['keepScreenOnWhilePlaying'] as bool? ?? true,
       keepScreenOnForImages: j['keepScreenOnForImages'] as bool? ?? false,
+      keepScreenOnImagesIdleMinutes: _keepScreenOnIdleMinutesFromJson(
+        j['keepScreenOnImagesIdleMinutes'],
+      ),
       tapEdgesToNavigate: j['tapEdgesToNavigate'] as bool? ?? true,
       doubleTapPlayPause: j['doubleTapPlayPause'] as bool? ?? true,
       doubleTapSkipEnabled: j['doubleTapSkipEnabled'] as bool? ?? true,

@@ -11529,9 +11529,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get keepScreenOnImagesTitle => 'إبقاء الشاشة مضاءة عند عرض الصور';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'يُبقي الشاشة مضاءة ما دامت صورة مفتوحة، حتى مرور $minutes دقيقة دون لمس. ويُبقيها عرض الشرائح الجاري مضاءة حتى إيقافه مؤقتًا. اتركه معطّلًا إذا كنت تعتمد على إطفاء الشاشة لقفل خزناتك';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'يُبقي الشاشة مضاءة ما دامت صورة مفتوحة، إلى أن تمر المدة المحددة أدناه دون لمس. ويُبقيها عرض الشرائح الجاري مضاءة حتى إيقافه مؤقتًا. اتركه معطّلًا إذا كنت تعتمد على إطفاء الشاشة لقفل خزناتك';
+
+  @override
+  String get keepScreenOnImagesIdleTitle => 'التوقف بعد هذه المدة دون لمس';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'أبدًا';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'تبقى الشاشة مضاءة ما دامت صورة مفتوحة، لذلك لن يعمل قفل ينتظر إطفاء الشاشة';
 
   @override
   String get floatingPlayerExpandTooltip => 'توسيع';

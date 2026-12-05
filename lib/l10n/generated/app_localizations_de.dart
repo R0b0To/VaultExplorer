@@ -11484,9 +11484,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bildschirm bei Bildern eingeschaltet lassen';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'Hält den Bildschirm an, solange ein Bild geöffnet ist, bis $minutes Min. lang nichts berührt wurde. Eine laufende Diashow hält ihn an, bis sie pausiert wird. Ausgeschaltet lassen, wenn die Tresore über das Bildschirm-Timeout gesperrt werden sollen';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'Hält den Bildschirm an, solange ein Bild geöffnet ist, bis die unten eingestellte Zeit lang nichts berührt wurde. Eine laufende Diashow hält ihn an, bis sie pausiert wird. Ausgeschaltet lassen, wenn die Tresore über das Bildschirm-Timeout gesperrt werden sollen';
+
+  @override
+  String get keepScreenOnImagesIdleTitle =>
+      'Stoppen nach so langer Zeit ohne Berührung';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'Nie';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'Der Bildschirm bleibt an, solange ein Bild geöffnet ist. Eine Sperre, die auf das Ausschalten des Bildschirms wartet, greift dann nicht';
 
   @override
   String get floatingPlayerExpandTooltip => 'Vergrößern';

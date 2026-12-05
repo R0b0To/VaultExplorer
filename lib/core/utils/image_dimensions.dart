@@ -212,6 +212,37 @@ import 'dart:typed_data';
   return null;
 }
 
+/// Whether [bytes] start an *animated* WebP: a RIFF/WEBP container whose
+/// first chunk is `VP8X` with the animation flag set.
+///
+/// A still WebP is either a bare `VP8 ` / `VP8L` chunk or a `VP8X` without
+/// that flag, so a WebP is only animated when its header says so; the file
+/// extension alone cannot tell the two apart. The VP8X chunk always comes
+/// first in an extended WebP, so the 21 leading bytes are enough.
+bool isAnimatedWebp(Uint8List bytes) {
+  if (bytes.length < 21) return false;
+  // RIFF....WEBP
+  if (bytes[0] != 0x52 ||
+      bytes[1] != 0x49 ||
+      bytes[2] != 0x46 ||
+      bytes[3] != 0x46 ||
+      bytes[8] != 0x57 ||
+      bytes[9] != 0x45 ||
+      bytes[10] != 0x42 ||
+      bytes[11] != 0x50) {
+    return false;
+  }
+  // VP8X, then its size (4 bytes), then the flags byte: ICC 0x20, alpha
+  // 0x10, EXIF 0x08, XMP 0x04, animation 0x02.
+  if (bytes[12] != 0x56 ||
+      bytes[13] != 0x50 ||
+      bytes[14] != 0x38 ||
+      bytes[15] != 0x58) {
+    return false;
+  }
+  return (bytes[20] & 0x02) != 0;
+}
+
 ({String type, int payload, int end})? _readBmffBox(
   Uint8List bytes,
   int offset,

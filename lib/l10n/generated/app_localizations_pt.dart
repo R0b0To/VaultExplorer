@@ -11478,9 +11478,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get keepScreenOnImagesTitle => 'Manter a tela ligada para imagens';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'Mantém a tela ligada enquanto uma imagem está aberta, até $minutes min sem toque. Uma apresentação de slides em andamento a mantém ligada até ser pausada. Deixe desativado se você depende do tempo limite da tela para bloquear seus cofres';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'Mantém a tela ligada enquanto uma imagem está aberta, até passar sem toque o tempo definido abaixo. Uma apresentação de slides em andamento a mantém ligada até ser pausada. Deixe desativado se você depende do tempo limite da tela para bloquear seus cofres';
+
+  @override
+  String get keepScreenOnImagesIdleTitle => 'Parar após este tempo sem toque';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'Nunca';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'A tela fica ligada enquanto uma imagem estiver aberta, então um bloqueio que espera a tela desligar não será acionado';
 
   @override
   String get floatingPlayerExpandTooltip => 'Expandir';

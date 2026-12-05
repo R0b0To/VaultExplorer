@@ -811,6 +811,15 @@ class FileManagerToolbarSettings extends _$FileManagerToolbarSettings {
     return updateMediaViewerConfig(updated);
   }
 
+  /// [minutes] is one of [MediaViewerToolbarConfig.keepScreenOnImagesIdleOptions];
+  /// 0 means never.
+  Future<void> setMediaViewerKeepScreenOnImagesIdleMinutes(int minutes) {
+    final updated = state.config.mediaViewerToolbarConfig.copyWith(
+      keepScreenOnImagesIdleMinutes: minutes,
+    );
+    return updateMediaViewerConfig(updated);
+  }
+
   Future<void> resetMediaViewerConfigToDefaults() {
     final defaultMediaConfig = MediaViewerToolbarConfig.defaults();
     ThumbnailCacheService.setVideoThumbnailSettings(

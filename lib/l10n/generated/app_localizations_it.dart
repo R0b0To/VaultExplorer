@@ -11490,9 +11490,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mantieni lo schermo acceso per le immagini';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'Mantiene lo schermo acceso finché un’immagine è aperta, fino a $minutes min senza toccarlo. Una presentazione in corso lo tiene acceso finché non la metti in pausa. Lascia disattivato se conti sul timeout dello schermo per bloccare i tuoi vault';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'Mantiene lo schermo acceso finché un’immagine è aperta, fino a quando non passa senza tocchi il tempo impostato sotto. Una presentazione in corso lo tiene acceso finché non la metti in pausa. Lascia disattivato se conti sul timeout dello schermo per bloccare i tuoi vault';
+
+  @override
+  String get keepScreenOnImagesIdleTitle =>
+      'Interrompi dopo questo tempo senza tocchi';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'Mai';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'Lo schermo resta acceso finché un’immagine è aperta, quindi un blocco che aspetta lo spegnimento dello schermo non scatterà';
 
   @override
   String get floatingPlayerExpandTooltip => 'Espandi';

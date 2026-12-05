@@ -854,6 +854,7 @@ extension _MediaViewerSheets on _MediaViewerScreenState {
       slideshowRunning: _autoAdvance && _playlistController.playlist.length > 1,
       whilePlayingEnabled: config.keepScreenOnWhilePlaying,
       imagesEnabled: config.keepScreenOnForImages,
+      imageIdle: viewerImageIdleFromMinutes(config.keepScreenOnImagesIdleMinutes),
     );
   }
 

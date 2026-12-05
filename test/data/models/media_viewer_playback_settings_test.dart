@@ -213,6 +213,88 @@ void main() {
       });
       expect(restored.keepScreenOnWhilePlaying, isTrue);
       expect(restored.keepScreenOnForImages, isFalse);
+      expect(
+        restored.keepScreenOnImagesIdleMinutes,
+        MediaViewerToolbarConfig.defaultKeepScreenOnImagesIdleMinutes,
+      );
+    });
+  });
+
+  group('MediaViewerToolbarConfig keep-screen-on idle time', () {
+    test('is five minutes by default', () {
+      expect(MediaViewerToolbarConfig.defaultKeepScreenOnImagesIdleMinutes, 5);
+      expect(
+        MediaViewerToolbarConfig.defaults().keepScreenOnImagesIdleMinutes,
+        5,
+      );
+      expect(const MediaViewerToolbarConfig().keepScreenOnImagesIdleMinutes, 5);
+    });
+
+    test('the choices include the default and a "never" of 0', () {
+      const options = MediaViewerToolbarConfig.keepScreenOnImagesIdleOptions;
+      expect(
+        options,
+        contains(MediaViewerToolbarConfig.defaultKeepScreenOnImagesIdleMinutes),
+      );
+      expect(options, contains(0));
+      expect(options.toSet().length, options.length, reason: 'no duplicates');
+      expect(
+        options.where((minutes) => minutes < 0),
+        isEmpty,
+        reason: 'a negative time is not a choice',
+      );
+    });
+
+    test('copyWith changes it and leaves the toggles alone', () {
+      final base = MediaViewerToolbarConfig.defaults().copyWith(
+        keepScreenOnForImages: true,
+      );
+      final changed = base.copyWith(keepScreenOnImagesIdleMinutes: 30);
+      expect(changed.keepScreenOnImagesIdleMinutes, 30);
+      expect(changed.keepScreenOnForImages, isTrue);
+      expect(changed.keepScreenOnWhilePlaying, isTrue);
+
+      final untouched = changed.copyWith(keepScreenOnForImages: false);
+      expect(untouched.keepScreenOnImagesIdleMinutes, 30);
+    });
+
+    test('every choice survives a toJson / fromJson round trip', () {
+      for (final minutes
+          in MediaViewerToolbarConfig.keepScreenOnImagesIdleOptions) {
+        final restored = MediaViewerToolbarConfig.fromJson(
+          MediaViewerToolbarConfig.defaults()
+              .copyWith(keepScreenOnImagesIdleMinutes: minutes)
+              .toJson(),
+        );
+        expect(restored.keepScreenOnImagesIdleMinutes, minutes);
+      }
+    });
+
+    test('never (0) is kept, not mistaken for a missing value', () {
+      final restored = MediaViewerToolbarConfig.fromJson(<String, dynamic>{
+        'keepScreenOnImagesIdleMinutes': 0,
+      });
+      expect(restored.keepScreenOnImagesIdleMinutes, 0);
+    });
+
+    test('a saved whole number that arrives as a double is still read', () {
+      final restored = MediaViewerToolbarConfig.fromJson(<String, dynamic>{
+        'keepScreenOnImagesIdleMinutes': 10.0,
+      });
+      expect(restored.keepScreenOnImagesIdleMinutes, 10);
+    });
+
+    test('a value that is not a choice falls back to the default', () {
+      for (final bad in <Object?>[-5, 7, 999, 'ten', true, null]) {
+        final restored = MediaViewerToolbarConfig.fromJson(<String, dynamic>{
+          'keepScreenOnImagesIdleMinutes': bad,
+        });
+        expect(
+          restored.keepScreenOnImagesIdleMinutes,
+          MediaViewerToolbarConfig.defaultKeepScreenOnImagesIdleMinutes,
+          reason: 'saved value: $bad',
+        );
+      }
     });
   });
 }

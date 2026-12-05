@@ -10835,9 +10835,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keepScreenOnImagesTitle => '이미지를 보는 동안 화면 켜 두기';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return '이미지가 열려 있는 동안 화면을 켜 둡니다. 터치 없이 $minutes분이 지나면 해제됩니다. 슬라이드쇼가 실행 중이면 일시 정지할 때까지 켜 둡니다. 화면 꺼짐에 의존해 볼트를 잠그는 경우에는 꺼 두세요';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      '이미지가 열려 있는 동안 화면을 켜 둡니다. 아래에서 설정한 시간 동안 터치가 없으면 해제됩니다. 슬라이드쇼가 실행 중이면 일시 정지할 때까지 켜 둡니다. 화면 꺼짐에 의존해 볼트를 잠그는 경우에는 꺼 두세요';
+
+  @override
+  String get keepScreenOnImagesIdleTitle => '터치가 없는 상태가 이만큼 지속되면 해제';
+
+  @override
+  String get keepScreenOnImagesIdleNever => '안 함';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      '이미지가 열려 있는 동안 화면이 계속 켜져 있으므로, 화면이 꺼지기를 기다리는 잠금은 작동하지 않습니다';
 
   @override
   String get floatingPlayerExpandTooltip => '확대';

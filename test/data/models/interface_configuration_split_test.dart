@@ -163,6 +163,7 @@ MediaViewerToolbarConfig _customViewer() {
     volumeBoostEnabled: !d.volumeBoostEnabled,
     keepScreenOnWhilePlaying: !d.keepScreenOnWhilePlaying,
     keepScreenOnForImages: !d.keepScreenOnForImages,
+    keepScreenOnImagesIdleMinutes: 15,
     seekSensitivity: 1.5,
   );
 }

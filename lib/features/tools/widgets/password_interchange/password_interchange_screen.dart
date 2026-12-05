@@ -7,6 +7,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
@@ -92,63 +93,78 @@ class PasswordInterchangeScreen extends ConsumerWidget {
     final isLandscape = context.screen.useWideLayout;
     final inToolTab = ToolTabScope.maybeOf(context) != null;
 
+    final body = state.mode == PasswordInterchangeMode.export
+        ? _ExportBody(mountedContainers: mountedContainers, isLandscape: isLandscape)
+        : _ImportBody(mountedContainers: mountedContainers, isLandscape: isLandscape);
+
     return CaptionScaffold(
-        elevation: 0,
-        leading: inToolTab
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.arrow_back_rounded),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-        title: Text(
-          context.l10n.toolPasswordInterchangeTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          if (isLandscape) ...[
-            _buildModeSegmentedButton(context, state, ref, isCompact: true),
-            const SizedBox(width: 16),
-          ],
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(2),
-          child: state.busy
-              ? const LinearProgressIndicator(minHeight: 2)
-              : const SizedBox(height: 2),
-        ),
+      elevation: 0,
+      leading: inToolTab
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.arrow_back_rounded),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+      title: Text(
+        context.l10n.toolPasswordInterchangeTitle,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(2),
+        child: state.busy
+            ? const LinearProgressIndicator(minHeight: 2)
+            : const SizedBox(height: 2),
+      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: isLandscape
-              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10)
-              : AppSpacing.pagePadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!isLandscape) ...[
-                _buildModeSegmentedButton(context, state, ref, isCompact: false),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              if (state.error != null) ...[
-                InlineErrorBanner(state.error!),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              if (state.mode == PasswordInterchangeMode.export)
-                _ExportBody(
-                  mountedContainers: mountedContainers,
-                  isLandscape: isLandscape,
-                )
-              else
-                _ImportBody(
-                  mountedContainers: mountedContainers,
-                  isLandscape: isLandscape,
+        child: isLandscape
+            ? ToolPage(
+                icon: Icons.import_export_rounded,
+                title: context.l10n.toolPasswordInterchangeTitle,
+                trailing: ToolModeSwitcher<PasswordInterchangeMode>(
+                  selected: state.mode,
+                  onChanged: state.busy
+                      ? null
+                      : ref.read(passwordInterchangeProvider.notifier).setMode,
+                  items: [
+                    ToolModeItem(
+                      value: PasswordInterchangeMode.export,
+                      icon: Icons.upload_rounded,
+                      label: context.l10n.passwordInterchangeExportTab,
+                    ),
+                    ToolModeItem(
+                      value: PasswordInterchangeMode.import,
+                      icon: Icons.download_rounded,
+                      label: context.l10n.passwordInterchangeImportTab,
+                    ),
+                  ],
                 ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-          ),
-        ),
+                children: [
+                  if (state.error != null) ...[
+                    InlineErrorBanner(state.error!),
+                    const SizedBox(height: 16),
+                  ],
+                  body,
+                ],
+              )
+            : SingleChildScrollView(
+                padding: AppSpacing.pagePadding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildModeSegmentedButton(context, state, ref, isCompact: false),
+                    const SizedBox(height: AppSpacing.md),
+                    if (state.error != null) ...[
+                      InlineErrorBanner(state.error!),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    body,
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                ),
+              ),
       ),
     );
   }
@@ -436,25 +452,62 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
     final textTheme = context.typography;
 
     if (widget.isLandscape) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 5,
-            child: SingleChildScrollView(
-              child: _buildLeftControls(context, state, cs, textTheme, isCompact: true),
+      final l10n = context.l10n;
+      final hasSource = state.exportContainer != null;
+      final sourcePath = hasSource
+          ? '${state.exportContainer!.displayName} / ${state.exportFolderPath.isEmpty ? l10n.vaultFolderPickerRootLabel : state.exportFolderPath}'
+          : null;
+      return ToolTwoPane(
+        start: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ToolPickerTile(
+              icon: Icons.folder_outlined,
+              label: l10n.passwordInterchangeSourceHeader,
+              value: sourcePath,
+              emptyLabel: l10n.passwordInterchangeChooseFolder,
+              actionLabel: l10n.chooseFolderButton,
+              onTap: state.busy ? null : _pickSource,
             ),
-          ),
-          const SizedBox(width: 16),
-          const VerticalDivider(width: 1),
-          const SizedBox(width: 16),
-          Expanded(
-            flex: 6,
-            child: SingleChildScrollView(
-              child: _buildRightControls(context, state, cs, textTheme, isCompact: true),
+            const SizedBox(height: 12),
+            ToolPanel(
+              flush: true,
+              children: [
+                OptionPickerTile<PasswordFormatCodec>(
+                  label: l10n.passwordInterchangeFormatLabel,
+                  value: state.exportFormat,
+                  prefixIcon: Icons.extension_rounded,
+                  subtitle: state.exportFormat.description,
+                  options: kExportablePasswordFormats
+                      .map((f) => SelectOption(
+                            value: f,
+                            label: f.displayName,
+                            subtitle: f.description,
+                          ))
+                      .toList(),
+                  onChanged: state.busy
+                      ? (_) {}
+                      : (f) => ref.read(passwordInterchangeProvider.notifier).setExportFormat(f),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: ToolSwitchRow(
+                    label: l10n.passwordInterchangeIncludeSubfolders,
+                    value: state.exportRecursive,
+                    onChanged: state.busy
+                        ? null
+                        : (v) => ref.read(passwordInterchangeProvider.notifier).setExportRecursive(v),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+          ],
+        ),
+        end: ToolPanel(
+          children: [
+            _buildRightControls(context, state, cs, textTheme, isCompact: false),
+          ],
+        ),
       );
     }
 
@@ -869,22 +922,164 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
     );
 
     if (widget.isLandscape) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      final hasDest = state.importContainer != null;
+      final destPath = hasDest
+          ? '${state.importContainer!.displayName} / ${state.importFolderPath.isEmpty ? l10n.vaultFolderPickerRootLabel : state.importFolderPath}'
+          : null;
+      final needsPassword =
+          state.importFormat.isEncrypted || state.importFormat.isOptionallyEncrypted;
+
+      final start = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            flex: 5,
-            child: SingleChildScrollView(child: leftControls),
+          ToolPickerTile(
+            icon: Icons.description_outlined,
+            label: l10n.passwordInterchangeFileHeader,
+            value: state.importFileName,
+            emptyLabel: l10n.passwordInterchangeChooseFile,
+            actionLabel: l10n.chooseFileButton,
+            onTap: state.busy ? null : _pickImportFile,
+            trailing: IconButton(
+              tooltip: l10n.scanQrCodeTooltip,
+              icon: Icon(Icons.qr_code_scanner_rounded, color: cs.primary),
+              onPressed: state.busy ? null : _scanQrCodeImport,
+            ),
           ),
-          const SizedBox(width: 16),
-          const VerticalDivider(width: 1),
-          const SizedBox(width: 16),
-          Expanded(
-            flex: 6,
-            child: SingleChildScrollView(child: rightControls),
-          ),
+          if (state.importBytes != null) ...[
+            const SizedBox(height: 12),
+            ToolPanel(
+              flush: true,
+              children: [
+                OptionPickerTile<PasswordFormatCodec>(
+                  label: l10n.passwordInterchangeFormatLabel,
+                  value: state.importFormat,
+                  prefixIcon: Icons.extension_rounded,
+                  subtitle: state.importFormat.description,
+                  options: kImportablePasswordFormats
+                      .map((f) => SelectOption(
+                            value: f,
+                            label: f.displayName,
+                            subtitle: f.description,
+                          ))
+                      .toList(),
+                  onChanged: state.busy ? (_) {} : (f) => notifier.setImportFormat(f),
+                ),
+              ],
+            ),
+          ],
+          if (isDecoded) ...[
+            const SizedBox(height: 12),
+            ToolPanel(
+              children: [
+                _buildDecodedItemsList(context, state, cs, textTheme, isCompact: false),
+              ],
+            ),
+          ],
         ],
       );
+
+      if (state.importBytes == null) {
+        return Align(
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: start,
+          ),
+        );
+      }
+
+      final Widget end;
+      if (isDecoded) {
+        end = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ToolPickerTile(
+              icon: Icons.folder_rounded,
+              label: l10n.passwordInterchangeDestinationHeader,
+              value: destPath,
+              emptyLabel: l10n.passwordInterchangeChooseFolder,
+              actionLabel: l10n.chooseFolderButton,
+              onTap: state.busy ? null : _pickDestination,
+            ),
+            const SizedBox(height: 12),
+            ToolPanel(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              children: [
+                ToolSwitchRow(
+                  label: l10n.passwordInterchangeMirrorFolders,
+                  value: state.importMirrorFolders,
+                  onChanged: state.busy
+                      ? null
+                      : (v) => notifier.setImportMirrorFolders(v),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                icon: const Icon(Icons.download_rounded, size: 20),
+                label: Text(
+                  l10n.passwordInterchangeRunImport(state.selectedCount),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(176, 48),
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: state.busy || state.importContainer == null || state.selectedCount == 0
+                    ? null
+                    : notifier.runImport,
+              ),
+            ),
+          ],
+        );
+      } else {
+        end = ToolPanel(
+          children: [
+            if (needsPassword) ...[
+              TextField(
+                controller: _passwordController,
+                obscureText: _obscure,
+                enabled: !state.busy,
+                decoration: InputDecoration(
+                  labelText: l10n.passwordInterchangeMasterPassword,
+                  helperText: state.importFormat.isOptionallyEncrypted
+                      ? l10n.passwordInterchangeOptionalPasswordHelper
+                      : null,
+                  prefixIcon: Icon(Icons.key_rounded, size: 20, color: cs.primary),
+                  suffixIcon: PasswordVisibilityToggle(
+                    obscured: _obscure,
+                    onToggle: () => setState(() => _obscure = !_obscure),
+                  ),
+                ),
+                onSubmitted: (_) => notifier.decodeImportFile(password: _passwordController.text),
+              ),
+              const SizedBox(height: 16),
+            ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                icon: const Icon(Icons.search_rounded, size: 20),
+                label: Text(
+                  l10n.passwordInterchangeReadFile,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(176, 48),
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: state.busy
+                    ? null
+                    : () => notifier.decodeImportFile(
+                          password: needsPassword ? _passwordController.text : null,
+                        ),
+              ),
+            ),
+          ],
+        );
+      }
+      return ToolTwoPane(start: start, end: end);
     }
 
     return Column(

@@ -10657,9 +10657,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keepScreenOnImagesTitle => '查看图片时保持屏幕常亮';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return '打开图片期间保持屏幕常亮，$minutes 分钟无触摸后停止。幻灯片播放时会一直常亮，直到暂停。如果你依赖屏幕熄灭来锁定保险库，请保持关闭';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      '打开图片期间保持屏幕常亮，在下方设置的时间内无触摸则停止。幻灯片播放时会一直常亮，直到暂停。如果你依赖屏幕熄灭来锁定保险库，请保持关闭';
+
+  @override
+  String get keepScreenOnImagesIdleTitle => '无触摸达到此时长后停止';
+
+  @override
+  String get keepScreenOnImagesIdleNever => '从不';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      '只要图片处于打开状态，屏幕就会一直常亮，因此依赖屏幕熄灭的锁定不会触发';
 
   @override
   String get floatingPlayerExpandTooltip => '展开';

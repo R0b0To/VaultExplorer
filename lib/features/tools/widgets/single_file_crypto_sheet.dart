@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
@@ -194,26 +195,22 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     final directionLocked = widget.initialDirection != null;
     final isLandscape = context.screen.useWideLayout;
 
+    final title = directionLocked
+        ? (isEncrypt
+            ? context.l10n.singleFileCryptoEncryptButton(state.sources.length)
+            : context.l10n.singleFileCryptoDecryptButton(state.sources.length))
+        : context.l10n.toolSingleFileCryptoTitle;
+
     return CaptionScaffold(
-        elevation: 0,
-        title: Text(
-          maxLines: 2,
-          directionLocked
-              ? (isEncrypt
-                  ? context.l10n.singleFileCryptoEncryptButton(state.sources.length)
-                  : context.l10n.singleFileCryptoDecryptButton(state.sources.length))
-              : context.l10n.toolSingleFileCryptoTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          if (!directionLocked && isLandscape) ...[
-            _buildDirectionSelector(state, isCompact: true),
-            const SizedBox(width: 16),
-          ],
-        ],
+      elevation: 0,
+      title: Text(
+        maxLines: 2,
+        title,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
       body: SafeArea(
         child: isLandscape
-            ? _buildLandscapeLayout(context, state, isEncrypt)
+            ? _buildDesktopLayout(context, state, isEncrypt, directionLocked, title)
             : _buildPortraitLayout(context, state, isEncrypt, directionLocked),
       ),
     );
@@ -266,49 +263,215 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     );
   }
 
-  // ── LANDSCAPE 2-COLUMN LAYOUT ──────────────────────────────────────────────
+  // -- Desktop / wide layout ---------------------------------------------------
 
-  Widget _buildLandscapeLayout(BuildContext context, SingleFileCryptoState state, bool isEncrypt) {
+  Widget _buildDesktopLayout(
+    BuildContext context,
+    SingleFileCryptoState state,
+    bool isEncrypt,
+    bool directionLocked,
+    String title,
+  ) {
     final cs = context.colors;
     final textTheme = context.typography;
+    final l10n = context.l10n;
+    final notifier = ref.read(
+      singleFileCryptoProvider(
+        widget.initialSources,
+        widget.initialDestination,
+        widget.initialDirection,
+      ).notifier,
+    );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Left Column: Files & Destination ──────────────────────────────
-          Expanded(
-            flex: 5,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildInputFilesCard(state, cs, textTheme, isCompact: true),
-                  const SizedBox(height: 10),
-                  _buildDestinationFolderCard(state, cs, textTheme, isCompact: true),
-                ],
+    String? batchNote;
+    if (state.busy && state.sources.length > 1) {
+      batchNote = l10n.singleFileCryptoBatchProgressLabel(
+        state.currentIndex,
+        state.sources.length,
+      );
+    }
+
+    return ToolPage(
+      icon: Icons.enhanced_encryption_rounded,
+      title: title,
+      trailing: directionLocked
+          ? null
+          : ToolModeSwitcher<CryptoDirection>(
+              selected: state.direction,
+              onChanged: state.busy ? null : notifier.setDirection,
+              items: [
+                ToolModeItem(
+                  value: CryptoDirection.encrypt,
+                  icon: Icons.lock_outline_rounded,
+                  label: l10n.cryptoDirectionEncrypt,
+                ),
+                ToolModeItem(
+                  value: CryptoDirection.decrypt,
+                  icon: Icons.lock_open_rounded,
+                  label: l10n.cryptoDirectionDecrypt,
+                ),
+              ],
+            ),
+      children: [
+        ToolTwoPane(
+          start: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildDesktopFilesPanel(state, cs, textTheme),
+              const SizedBox(height: 12),
+              ToolPickerTile(
+                icon: state.destination?.isVault == true
+                    ? Icons.lock_rounded
+                    : Icons.folder_outlined,
+                label: l10n.splitDestinationFolderLabel,
+                value: state.destination?.displayName,
+                emptyLabel: l10n.noFolderSelectedLabel,
+                actionLabel:
+                    widget.allowEditingSelection ? l10n.chooseFolderButton : null,
+                onTap: (state.busy || !widget.allowEditingSelection)
+                    ? null
+                    : _pickDestination,
+              ),
+            ],
+          ),
+          end: ToolPanel(
+            icon: isEncrypt
+                ? Icons.lock_outline_rounded
+                : Icons.lock_open_rounded,
+            title: isEncrypt
+                ? l10n.cryptoDirectionEncrypt
+                : l10n.cryptoDirectionDecrypt,
+            children: [
+              _buildCryptoParams(state, cs, textTheme, isEncrypt, isCompact: false),
+            ],
+          ),
+        ),
+        const SizedBox(height: 28),
+        ToolActionBar(
+          label: isEncrypt
+              ? l10n.singleFileCryptoEncryptButton(state.sources.length)
+              : l10n.singleFileCryptoDecryptButton(state.sources.length),
+          icon: isEncrypt
+              ? Icons.lock_outline_rounded
+              : Icons.lock_open_rounded,
+          busy: state.busy,
+          onPressed: _run,
+          status: ToolStatusBlock(
+            note: batchNote,
+            showProgress: state.progressTotal != null,
+            progress: (state.progressTotal ?? 0) > 0
+                ? (state.progressDone ?? 0) / state.progressTotal!
+                : null,
+            progressLabel: state.progressTotal == null
+                ? null
+                : l10n.splitJoinOperationProgress(
+                    formatBytes(state.progressDone ?? 0),
+                    formatBytes(state.progressTotal!),
+                  ),
+            error: state.error,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopFilesPanel(
+    SingleFileCryptoState state,
+    ColorScheme cs,
+    TextTheme textTheme,
+  ) {
+    final l10n = context.l10n;
+    final editable = widget.allowEditingSelection;
+    return ToolPanel(
+      icon: Icons.description_outlined,
+      title: l10n.singleFileCryptoInputFileLabel,
+      trailing: editable
+          ? TextButton.icon(
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text(l10n.singleFileCryptoAddFilesButton),
+              onPressed: state.busy ? null : _addSources,
+            )
+          : null,
+      children: [
+        Text(
+          l10n.singleFileCryptoFilesQueuedCount(state.sources.length),
+          style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        if (state.sources.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 240),
+            child: Scrollbar(
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: state.sources.length,
+                separatorBuilder: (_, _) => Divider(
+                  height: 1,
+                  color: cs.outlineVariant.withValues(alpha: 0.25),
+                ),
+                itemBuilder: (context, i) {
+                  final file = state.sources[i];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Icon(
+                          file.isFromVault
+                              ? Icons.lock_rounded
+                              : iconForFile(file.displayName),
+                          size: 18,
+                          color: file.isFromVault
+                              ? cs.primary
+                              : colorForFile(file.displayName),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                file.displayName,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              if (file.isFromVault)
+                                Text(
+                                  '${file.container!.displayName} \u2022 ${file.relativePath}',
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (editable)
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            visualDensity: VisualDensity.compact,
+                            onPressed: state.busy ? null : () => _removeSource(file),
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ),
-          const SizedBox(width: 24),
-
-          // ── Right Column: Credentials, Options & Action ───────────────────
-          Expanded(
-            flex: 6,
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildCryptoParams(state, cs, textTheme, isEncrypt, isCompact: true),
-                  const SizedBox(height: 8),
-                  _buildProgressAndSubmit(state, cs, textTheme, isEncrypt),
-                ],
+          if (editable)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: state.busy ? null : _clearSources,
+                child: Text(l10n.singleFileCryptoClearFilesButton),
               ),
             ),
-          ),
         ],
-      ),
+      ],
     );
   }
 

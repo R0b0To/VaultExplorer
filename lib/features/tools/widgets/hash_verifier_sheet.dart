@@ -11,6 +11,7 @@ import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/hash_operation.dart';
@@ -403,34 +404,65 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          actions: [
-            if (isLandscape && !inVaultSubAction) ...[
-              _buildModeSegmentedButton(context, state, isCompact: true),
-              const SizedBox(width: 12),
-            ],
-          ],
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: isLandscape
-                ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
-                : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!isLandscape && !inVaultSubAction) ...[
-                  _buildModeSegmentedButton(context, state, isCompact: false),
-                  const SizedBox(height: 10),
-                ],
-                if (state.mode == HashVerifierMode.compute)
-                  ..._buildComputeTab(context, state, cs, textTheme, isLandscape)
-                else if (state.mode == HashVerifierMode.verify)
-                  ..._buildVerifyTab(context, state, cs, textTheme, isLandscape)
-                else
-                  ..._buildVaultTab(context, state, cs, textTheme, isLandscape),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
+          child: isLandscape
+              ? ToolPage(
+                  icon: Icons.tag_rounded,
+                  title: context.l10n.toolHashVerifierTitle,
+                  // In a vault sub-action the app bar (with its back button)
+                  // is showing, so no header of our own.
+                  showHeader: !inVaultSubAction,
+                  trailing: ToolModeSwitcher<HashVerifierMode>(
+                    selected: state.mode,
+                    onChanged: state.isBusy
+                        ? null
+                        : ref.read(hashVerifierProvider.notifier).setMode,
+                    items: [
+                      ToolModeItem(
+                        value: HashVerifierMode.compute,
+                        icon: Icons.tag_rounded,
+                        label: context.l10n.hashVerifierModeCompute,
+                      ),
+                      ToolModeItem(
+                        value: HashVerifierMode.verify,
+                        icon: Icons.fact_check_outlined,
+                        label: context.l10n.hashVerifierModeVerify,
+                      ),
+                      ToolModeItem(
+                        value: HashVerifierMode.vault,
+                        icon: Icons.lock_open_rounded,
+                        label: context.l10n.hashVerifierModeVault,
+                      ),
+                    ],
+                  ),
+                  children: [
+                    if (state.mode == HashVerifierMode.compute)
+                      ..._buildComputeTab(context, state, cs, textTheme, true)
+                    else if (state.mode == HashVerifierMode.verify)
+                      ..._buildVerifyTab(context, state, cs, textTheme, true)
+                    else
+                      ..._buildVaultTab(context, state, cs, textTheme, true),
+                  ],
+                )
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!inVaultSubAction) ...[
+                        _buildModeSegmentedButton(context, state, isCompact: false),
+                        const SizedBox(height: 10),
+                      ],
+                      if (state.mode == HashVerifierMode.compute)
+                        ..._buildComputeTab(context, state, cs, textTheme, false)
+                      else if (state.mode == HashVerifierMode.verify)
+                        ..._buildVerifyTab(context, state, cs, textTheme, false)
+                      else
+                        ..._buildVaultTab(context, state, cs, textTheme, false),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
         ),
       ),
     );
@@ -448,8 +480,9 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
     return Container(
       padding: EdgeInsets.all(isCompact ? 10 : 12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -638,30 +671,18 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
 
     if (isLandscape) {
       return [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 6,
-              child: SingleChildScrollView(child: leftControls),
-            ),
-            const SizedBox(width: 14),
-            const VerticalDivider(width: 1),
-            const SizedBox(width: 14),
-            Expanded(
-              flex: 6,
-              child: SingleChildScrollView(
-                child: _ComputeResultsCard(
-                  state: state,
-                  cs: cs,
-                  textTheme: textTheme,
-                  isCompact: true,
-                  onCopy: _copyDigest,
-                  onExportManifest: _exportManifestResults,
-                ),
-              ),
-            ),
-          ],
+        ToolTwoPane(
+          startFlex: 6,
+          endFlex: 6,
+          start: leftControls,
+          end: _ComputeResultsCard(
+            state: state,
+            cs: cs,
+            textTheme: textTheme,
+            isCompact: false,
+            onCopy: _copyDigest,
+            onExportManifest: _exportManifestResults,
+          ),
         ),
       ];
     }
@@ -694,8 +715,9 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
     return Container(
       padding: EdgeInsets.all(isCompact ? 10 : 12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
@@ -980,15 +1002,11 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
 
     if (isLandscape) {
       return [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 6, child: SingleChildScrollView(child: leftControls)),
-            const SizedBox(width: 14),
-            const VerticalDivider(width: 1),
-            const SizedBox(width: 14),
-            Expanded(flex: 6, child: SingleChildScrollView(child: rightResults)),
-          ],
+        ToolTwoPane(
+          startFlex: 6,
+          endFlex: 6,
+          start: leftControls,
+          end: rightResults,
         ),
       ];
     }
@@ -1017,9 +1035,10 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: cs.surfaceContainerHighest,
+      color: cs.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1284,16 +1303,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
 
     if (isLandscape) {
       return [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 5, child: controls),
-            const SizedBox(width: 14),
-            const VerticalDivider(width: 1),
-            const SizedBox(width: 14),
-            Expanded(flex: 6, child: actionButton),
-          ],
-        ),
+        ToolTwoPane(start: controls, end: actionButton),
       ];
     }
 
@@ -1363,8 +1373,9 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: cs.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          color: cs.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1520,8 +1531,9 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
     final statsCard = Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1652,16 +1664,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
     if (isLandscape) {
       return [
         if (cancelled) InlineErrorBanner(context.l10n.hashVerifierVaultCancelledMessage),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 5, child: statsCard),
-            const SizedBox(width: 14),
-            const VerticalDivider(width: 1),
-            const SizedBox(width: 14),
-            Expanded(flex: 6, child: actionButtons),
-          ],
-        ),
+        ToolTwoPane(start: statsCard, end: actionButtons),
       ];
     }
 

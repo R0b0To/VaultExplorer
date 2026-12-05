@@ -20,6 +20,7 @@ import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/widgets/directory_tile.dart';
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_details_table.dart';
+import 'package:vaultexplorer/features/browser/widgets/marquee_exclusion_area.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_tile.dart';
 import 'package:vaultexplorer/features/browser/widgets/gallery_date_header.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drag.dart';
@@ -829,7 +830,10 @@ class FileListViewState extends State<FileListView> {
           child: Column(
         children: [
           if (useTable)
-            FileDetailsHeader(
+            // Not part of the items: a press on a divider or a label must not
+            // start (or clear) a marquee selection.
+            MarqueeExclusionArea(
+              child: FileDetailsHeader(
               widths: _columnWidths,
               onResizeEnd: () => widget.onDetailColumnWidthsChanged?.call(
                 _columnWidths.overrides,
@@ -843,6 +847,7 @@ class FileListViewState extends State<FileListView> {
               // The rows keep 36 px at their right edge for the item menu
               // button or, while selecting, the selection indicator.
               trailingSlotWidth: headerTrailingSlot,
+              ),
             ),
           Expanded(
             child: MediaQuery(

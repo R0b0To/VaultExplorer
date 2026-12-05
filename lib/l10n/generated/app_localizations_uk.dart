@@ -11571,9 +11571,19 @@ class AppLocalizationsUk extends AppLocalizations {
   String get keepScreenOnImagesTitle => 'Не вимикати екран для зображень';
 
   @override
-  String keepScreenOnImagesSubtitle(int minutes) {
-    return 'Не дає екрану вимкнутися, поки відкрито зображення, доки не мине $minutes хв без дотиків. Слайд-шоу, що триває, утримує екран увімкненим до паузи. Залиште вимкненим, якщо ви покладаєтеся на вимкнення екрана для блокування сховищ';
-  }
+  String get keepScreenOnImagesSubtitle =>
+      'Не дає екрану вимкнутися, поки відкрито зображення, доки не мине вказаний нижче час без дотиків. Слайд-шоу, що триває, утримує екран увімкненим до паузи. Залиште вимкненим, якщо ви покладаєтеся на вимкнення екрана для блокування сховищ';
+
+  @override
+  String get keepScreenOnImagesIdleTitle =>
+      'Зупинити, якщо стільки часу немає дотиків';
+
+  @override
+  String get keepScreenOnImagesIdleNever => 'Ніколи';
+
+  @override
+  String get keepScreenOnImagesIdleNeverSubtitle =>
+      'Екран лишається увімкненим, поки відкрито зображення, тому блокування, яке чекає вимкнення екрана, не спрацює';
 
   @override
   String get floatingPlayerExpandTooltip => 'Розгорнути';

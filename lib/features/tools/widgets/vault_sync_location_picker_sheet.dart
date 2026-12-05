@@ -92,6 +92,9 @@ class _VaultSyncLocationPickerSheetState
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     unawaited(_refreshLocalAccess());
+    // A drive or card attached since the app started is only known after a new look; the list below follows
+    // the provider, so it fills in when this finishes.
+    unawaited(ref.read(externalStorageLocationsProvider.notifier).refreshSystemVolumes());
   }
 
   @override

@@ -415,7 +415,11 @@ extension _DirectoryMenus on _DirectoryContentViewState {
           : null,
       onArchive: _archiveContext == null && !_isReadOnly
           ? () async {
-              setSelectedItems({entry});
+              // The whole selection when the menu was opened on one of
+              // several selected items (desktop), like copy, cut and delete
+              // above; `targets` is just [entry] otherwise. Selecting only
+              // `entry` here archived one item out of many.
+              setSelectedItems(targets.toSet());
               await _compressSelected();
             }
           : null,

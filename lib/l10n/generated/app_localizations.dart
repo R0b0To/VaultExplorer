@@ -22867,42 +22867,6 @@ abstract class AppLocalizations {
   /// **'That is not the folder these files were copied to.'**
   String get transferFolderNotSame;
 
-  /// Hint under an import that stopped before every file was imported: it cannot be resumed, the files are picked again
-  ///
-  /// In en, this message translates to:
-  /// **'Pick the files again to import the rest.'**
-  String get transferImportPickAgain;
-
-  /// Why a file was left out of an import: its name cannot be used in the vault
-  ///
-  /// In en, this message translates to:
-  /// **'Name not allowed here'**
-  String get transferReasonInvalidName;
-
-  /// Note under an archive that was being created when the app stopped: it cannot be continued, only run again
-  ///
-  /// In en, this message translates to:
-  /// **'Starts again from the beginning. A partial archive may be left behind.'**
-  String get transferArchiveRestart;
-
-  /// Note under an extraction that was interrupted: it cannot be continued, only run again
-  ///
-  /// In en, this message translates to:
-  /// **'Starts again from the beginning. Some files may already be extracted.'**
-  String get transferExtractRestart;
-
-  /// Button and dialog title: delete the archive an interrupted run may have left half-written
-  ///
-  /// In en, this message translates to:
-  /// **'Remove partial archive'**
-  String get transferArchiveRemovePartial;
-
-  /// Body of that dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this archive? It was being written when the app stopped and may be incomplete.'**
-  String get transferArchiveRemoveConfirm;
-
   /// Label of the auto-sync rule's include-filter text field
   ///
   /// In en, this message translates to:
@@ -22944,6 +22908,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not used while source files are deleted after copying.'**
   String get autoSyncDeleteUnavailableWhileMoving;
+
+  /// Hint under an import that stopped before every file was imported: it cannot be resumed, the files are picked again
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the files again to import the rest.'**
+  String get transferImportPickAgain;
+
+  /// Why a file was left out of an import: its name cannot be used in the vault
+  ///
+  /// In en, this message translates to:
+  /// **'Name not allowed here'**
+  String get transferReasonInvalidName;
+
+  /// Note under an archive that was being created when the app stopped: it cannot be continued, only run again
+  ///
+  /// In en, this message translates to:
+  /// **'Starts again from the beginning. A partial archive may be left behind.'**
+  String get transferArchiveRestart;
+
+  /// Note under an extraction that was interrupted: it cannot be continued, only run again
+  ///
+  /// In en, this message translates to:
+  /// **'Starts again from the beginning. Some files may already be extracted.'**
+  String get transferExtractRestart;
+
+  /// Button and dialog title: delete the archive an interrupted run may have left half-written
+  ///
+  /// In en, this message translates to:
+  /// **'Remove partial archive'**
+  String get transferArchiveRemovePartial;
+
+  /// Body of that dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this archive? It was being written when the app stopped and may be incomplete.'**
+  String get transferArchiveRemoveConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -12797,24 +12797,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transferFolderNotSame => '这不是文件被复制到的文件夹。';
 
   @override
-  String get transferImportPickAgain => '请重新选择文件以导入其余部分。';
-
-  @override
-  String get transferReasonInvalidName => '此处不允许使用该名称';
-
-  @override
-  String get transferArchiveRestart => '将从头重新开始。可能残留不完整的压缩包。';
-
-  @override
-  String get transferExtractRestart => '将从头重新开始。部分文件可能已被解压。';
-
-  @override
-  String get transferArchiveRemovePartial => '删除不完整的压缩包';
-
-  @override
-  String get transferArchiveRemoveConfirm => '删除此压缩包？应用停止时它正在写入，可能不完整。';
-
-  @override
   String get autoSyncIncludeLabel => '仅同步匹配的项目';
 
   @override
@@ -12837,4 +12819,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoSyncDeleteUnavailableWhileMoving => '在复制后删除源文件期间不使用。';
+
+  @override
+  String get transferImportPickAgain => '请重新选择文件以导入其余部分。';
+
+  @override
+  String get transferReasonInvalidName => '此处不允许使用该名称';
+
+  @override
+  String get transferArchiveRestart => '将从头重新开始。可能残留不完整的压缩包。';
+
+  @override
+  String get transferExtractRestart => '将从头重新开始。部分文件可能已被解压。';
+
+  @override
+  String get transferArchiveRemovePartial => '删除不完整的压缩包';
+
+  @override
+  String get transferArchiveRemoveConfirm => '删除此压缩包？应用停止时它正在写入，可能不完整。';
 }

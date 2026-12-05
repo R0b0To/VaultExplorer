@@ -13783,28 +13783,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das ist nicht der Ordner, in den die Dateien kopiert wurden.';
 
   @override
-  String get transferImportPickAgain =>
-      'Wähle die Dateien erneut, um den Rest zu importieren.';
-
-  @override
-  String get transferReasonInvalidName => 'Name hier nicht erlaubt';
-
-  @override
-  String get transferArchiveRestart =>
-      'Beginnt von vorn. Ein unvollständiges Archiv kann zurückbleiben.';
-
-  @override
-  String get transferExtractRestart =>
-      'Beginnt von vorn. Einige Dateien sind möglicherweise schon entpackt.';
-
-  @override
-  String get transferArchiveRemovePartial => 'Unvollständiges Archiv entfernen';
-
-  @override
-  String get transferArchiveRemoveConfirm =>
-      'Dieses Archiv löschen? Es wurde beim Stoppen der App geschrieben und ist möglicherweise unvollständig.';
-
-  @override
   String get autoSyncIncludeLabel => 'Nur passende Elemente synchronisieren';
 
   @override
@@ -13830,4 +13808,26 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
       'Wird nicht verwendet, solange Quelldateien nach dem Kopieren gelöscht werden.';
+
+  @override
+  String get transferImportPickAgain =>
+      'Wähle die Dateien erneut, um den Rest zu importieren.';
+
+  @override
+  String get transferReasonInvalidName => 'Name hier nicht erlaubt';
+
+  @override
+  String get transferArchiveRestart =>
+      'Beginnt von vorn. Ein unvollständiges Archiv kann zurückbleiben.';
+
+  @override
+  String get transferExtractRestart =>
+      'Beginnt von vorn. Einige Dateien sind möglicherweise schon entpackt.';
+
+  @override
+  String get transferArchiveRemovePartial => 'Unvollständiges Archiv entfernen';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'Dieses Archiv löschen? Es wurde beim Stoppen der App geschrieben und ist möglicherweise unvollständig.';
 }

@@ -13877,28 +13877,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Це не та папка, до якої скопіювали файли.';
 
   @override
-  String get transferImportPickAgain =>
-      'Виберіть файли ще раз, щоб імпортувати решту.';
-
-  @override
-  String get transferReasonInvalidName => 'Назва тут не допускається';
-
-  @override
-  String get transferArchiveRestart =>
-      'Почнеться спочатку. Може залишитися неповний архів.';
-
-  @override
-  String get transferExtractRestart =>
-      'Почнеться спочатку. Деякі файли могли вже бути розпаковані.';
-
-  @override
-  String get transferArchiveRemovePartial => 'Видалити неповний архів';
-
-  @override
-  String get transferArchiveRemoveConfirm =>
-      'Видалити цей архів? Його записували, коли застосунок зупинився, тож він може бути неповним.';
-
-  @override
   String get autoSyncIncludeLabel => 'Синхронізувати лише відповідні елементи';
 
   @override
@@ -13924,4 +13902,26 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
       'Не використовується, поки вихідні файли видаляються після копіювання.';
+
+  @override
+  String get transferImportPickAgain =>
+      'Виберіть файли ще раз, щоб імпортувати решту.';
+
+  @override
+  String get transferReasonInvalidName => 'Назва тут не допускається';
+
+  @override
+  String get transferArchiveRestart =>
+      'Почнеться спочатку. Може залишитися неповний архів.';
+
+  @override
+  String get transferExtractRestart =>
+      'Почнеться спочатку. Деякі файли могли вже бути розпаковані.';
+
+  @override
+  String get transferArchiveRemovePartial => 'Видалити неповний архів';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'Видалити цей архів? Його записували, коли застосунок зупинився, тож він може бути неповним.';
 }

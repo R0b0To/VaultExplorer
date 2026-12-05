@@ -13823,28 +13823,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transferFolderNotSame => 'هذا ليس المجلد الذي نُسخت إليه الملفات.';
 
   @override
-  String get transferImportPickAgain =>
-      'اختر الملفات مرة أخرى لاستيراد الباقي.';
-
-  @override
-  String get transferReasonInvalidName => 'الاسم غير مسموح به هنا';
-
-  @override
-  String get transferArchiveRestart =>
-      'يبدأ من جديد من البداية. قد يتبقى أرشيف غير مكتمل.';
-
-  @override
-  String get transferExtractRestart =>
-      'يبدأ من جديد من البداية. قد تكون بعض الملفات مستخرجة بالفعل.';
-
-  @override
-  String get transferArchiveRemovePartial => 'إزالة الأرشيف غير المكتمل';
-
-  @override
-  String get transferArchiveRemoveConfirm =>
-      'حذف هذا الأرشيف؟ كان قيد الكتابة عند توقف التطبيق وقد يكون غير مكتمل.';
-
-  @override
   String get autoSyncIncludeLabel => 'مزامنة العناصر المطابقة فقط';
 
   @override
@@ -13870,4 +13848,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
       'لا يُستخدم أثناء حذف الملفات المصدرية بعد النسخ.';
+
+  @override
+  String get transferImportPickAgain =>
+      'اختر الملفات مرة أخرى لاستيراد الباقي.';
+
+  @override
+  String get transferReasonInvalidName => 'الاسم غير مسموح به هنا';
+
+  @override
+  String get transferArchiveRestart =>
+      'يبدأ من جديد من البداية. قد يتبقى أرشيف غير مكتمل.';
+
+  @override
+  String get transferExtractRestart =>
+      'يبدأ من جديد من البداية. قد تكون بعض الملفات مستخرجة بالفعل.';
+
+  @override
+  String get transferArchiveRemovePartial => 'إزالة الأرشيف غير المكتمل';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'حذف هذا الأرشيف؟ كان قيد الكتابة عند توقف التطبيق وقد يكون غير مكتمل.';
 }

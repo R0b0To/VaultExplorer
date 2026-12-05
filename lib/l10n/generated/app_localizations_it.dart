@@ -13797,28 +13797,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non è la cartella in cui sono stati copiati i file.';
 
   @override
-  String get transferImportPickAgain =>
-      'Scegli di nuovo i file per importare il resto.';
-
-  @override
-  String get transferReasonInvalidName => 'Nome non consentito qui';
-
-  @override
-  String get transferArchiveRestart =>
-      'Riparte dall’inizio. Potrebbe restare un archivio parziale.';
-
-  @override
-  String get transferExtractRestart =>
-      'Riparte dall’inizio. Alcuni file potrebbero essere già estratti.';
-
-  @override
-  String get transferArchiveRemovePartial => 'Rimuovi archivio parziale';
-
-  @override
-  String get transferArchiveRemoveConfirm =>
-      'Eliminare questo archivio? Era in scrittura quando l’app si è fermata e potrebbe essere incompleto.';
-
-  @override
   String get autoSyncIncludeLabel =>
       'Sincronizza solo gli elementi corrispondenti';
 
@@ -13845,4 +13823,26 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
       'Non usato mentre i file sorgente vengono eliminati dopo la copia.';
+
+  @override
+  String get transferImportPickAgain =>
+      'Scegli di nuovo i file per importare il resto.';
+
+  @override
+  String get transferReasonInvalidName => 'Nome non consentito qui';
+
+  @override
+  String get transferArchiveRestart =>
+      'Riparte dall’inizio. Potrebbe restare un archivio parziale.';
+
+  @override
+  String get transferExtractRestart =>
+      'Riparte dall’inizio. Alcuni file potrebbero essere già estratti.';
+
+  @override
+  String get transferArchiveRemovePartial => 'Rimuovi archivio parziale';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'Eliminare questo archivio? Era in scrittura quando l’app si è fermata e potrebbe essere incompleto.';
 }

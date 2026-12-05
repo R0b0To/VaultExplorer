@@ -13013,25 +13013,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transferFolderNotSame => 'ファイルのコピー先のフォルダではありません。';
 
   @override
-  String get transferImportPickAgain => '残りをインポートするには、ファイルを選び直してください。';
-
-  @override
-  String get transferReasonInvalidName => 'この名前は使用できません';
-
-  @override
-  String get transferArchiveRestart => '最初からやり直します。不完全なアーカイブが残っている場合があります。';
-
-  @override
-  String get transferExtractRestart => '最初からやり直します。一部のファイルはすでに展開されている場合があります。';
-
-  @override
-  String get transferArchiveRemovePartial => '不完全なアーカイブを削除';
-
-  @override
-  String get transferArchiveRemoveConfirm =>
-      'このアーカイブを削除しますか？アプリが停止したときに書き込み中で、不完全な可能性があります。';
-
-  @override
   String get autoSyncIncludeLabel => '一致する項目のみ同期';
 
   @override
@@ -13055,4 +13036,23 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
       'コピー後に元のファイルを削除する設定の間は使用されません。';
+
+  @override
+  String get transferImportPickAgain => '残りをインポートするには、ファイルを選び直してください。';
+
+  @override
+  String get transferReasonInvalidName => 'この名前は使用できません';
+
+  @override
+  String get transferArchiveRestart => '最初からやり直します。不完全なアーカイブが残っている場合があります。';
+
+  @override
+  String get transferExtractRestart => '最初からやり直します。一部のファイルはすでに展開されている場合があります。';
+
+  @override
+  String get transferArchiveRemovePartial => '不完全なアーカイブを削除';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'このアーカイブを削除しますか？アプリが停止したときに書き込み中で、不完全な可能性があります。';
 }

@@ -13580,28 +13580,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That is not the folder these files were copied to.';
 
   @override
-  String get transferImportPickAgain =>
-      'Pick the files again to import the rest.';
-
-  @override
-  String get transferReasonInvalidName => 'Name not allowed here';
-
-  @override
-  String get transferArchiveRestart =>
-      'Starts again from the beginning. A partial archive may be left behind.';
-
-  @override
-  String get transferExtractRestart =>
-      'Starts again from the beginning. Some files may already be extracted.';
-
-  @override
-  String get transferArchiveRemovePartial => 'Remove partial archive';
-
-  @override
-  String get transferArchiveRemoveConfirm =>
-      'Delete this archive? It was being written when the app stopped and may be incomplete.';
-
-  @override
   String get autoSyncIncludeLabel => 'Only sync items matching';
 
   @override
@@ -13627,4 +13605,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoSyncDeleteUnavailableWhileMoving =>
       'Not used while source files are deleted after copying.';
+
+  @override
+  String get transferImportPickAgain =>
+      'Pick the files again to import the rest.';
+
+  @override
+  String get transferReasonInvalidName => 'Name not allowed here';
+
+  @override
+  String get transferArchiveRestart =>
+      'Starts again from the beginning. A partial archive may be left behind.';
+
+  @override
+  String get transferExtractRestart =>
+      'Starts again from the beginning. Some files may already be extracted.';
+
+  @override
+  String get transferArchiveRemovePartial => 'Remove partial archive';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'Delete this archive? It was being written when the app stopped and may be incomplete.';
 }

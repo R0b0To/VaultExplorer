@@ -13817,4 +13817,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'Déjalo vacío para sincronizar todo. Un patrón por línea: *.pdf elige esos archivos en cualquier lugar; Photos elige todo lo que haya dentro de carpetas con ese nombre; Projects/2024 elige esa ruta desde la raíz de sincronización. La lista de omisión de abajo sigue teniendo prioridad.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'Eliminar archivos de la bóveda después de exportar';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'Solo de bóveda a carpeta. Un archivo de la bóveda se elimina cuando la copia en la carpeta está confirmada y su SHA-256 coincide. La copia en la carpeta no está cifrada.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      '¿Eliminar archivos de la bóveda?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'Con esto activado, cada archivo que esta regla copie fuera de la bóveda se elimina de la bóveda cuando la copia en la carpeta se verifica con SHA-256. La copia en la carpeta será la única que quede y VaultExplorer no la cifra. Continúa solo si quieres eliminar las copias de la bóveda.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'No se usa mientras los archivos de origen se eliminan después de copiarlos.';
 }

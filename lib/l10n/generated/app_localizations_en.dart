@@ -13585,4 +13585,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'Delete vault files after export';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'Vault-to-folder only. A vault file is deleted after the folder copy is committed and its SHA-256 matches. The folder copy is not encrypted.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      'Remove files from the vault?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'With this on, every file this rule copies out of the vault is deleted from the vault once the copy in the folder is verified by SHA-256. The folder copy is then the only one left, and VaultExplorer does not encrypt it. Continue only if you want the vault copies removed.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'Not used while source files are deleted after copying.';
 }

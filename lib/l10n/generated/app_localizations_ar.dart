@@ -13828,4 +13828,24 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'اتركه فارغًا لمزامنة كل شيء. نمط واحد في كل سطر: ‎*.pdf يختار هذه الملفات في أي مكان؛ Photos يختار كل ما بداخل المجلدات بهذا الاسم؛ Projects/2024 يختار هذا المسار بدءًا من جذر المزامنة. تظل قائمة التخطي أدناه ذات الأولوية.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'حذف ملفات الخزنة بعد التصدير';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'من الخزنة إلى المجلد فقط. يُحذف ملف الخزنة بعد تثبيت نسخة المجلد وتطابق SHA-256 الخاص بها. نسخة المجلد غير مشفرة.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      'إزالة الملفات من الخزنة؟';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'عند التفعيل، يُحذف من الخزنة كل ملف تنسخه هذه القاعدة خارجها بعد التحقق من نسخة المجلد عبر SHA-256. تصبح نسخة المجلد عندها النسخة الوحيدة المتبقية، ولا يقوم VaultExplorer بتشفيرها. تابع فقط إذا كنت تريد إزالة نسخ الخزنة.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'لا يُستخدم أثناء حذف الملفات المصدرية بعد النسخ.';
 }

@@ -13017,4 +13017,22 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       '비워 두면 모두 동기화합니다. 한 줄에 패턴 하나: *.pdf는 위치와 관계없이 해당 파일을 선택하고, Photos는 이름이 같은 폴더 안의 모든 항목을 선택하며, Projects/2024는 동기화 루트에서 해당 경로를 선택합니다. 아래의 건너뛰기 목록이 계속 우선합니다.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle => '내보낸 후 볼트 파일 삭제';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      '볼트 → 폴더 동기화에서만 적용됩니다. 폴더 복사본이 확정되고 SHA-256이 일치하면 볼트 파일을 삭제합니다. 폴더의 복사본은 암호화되지 않습니다.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle => '볼트에서 파일을 삭제할까요?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      '이 옵션을 켜면 이 규칙이 볼트 밖으로 복사한 모든 파일은 폴더의 복사본이 SHA-256으로 검증된 뒤 볼트에서 삭제됩니다. 이후에는 폴더의 복사본만 남으며 VaultExplorer는 이를 암호화하지 않습니다. 볼트 복사본을 삭제해도 되는 경우에만 계속하세요.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      '복사 후 원본 파일을 삭제하는 동안에는 사용되지 않습니다.';
 }

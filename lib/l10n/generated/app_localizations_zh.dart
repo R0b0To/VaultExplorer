@@ -12802,4 +12802,21 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       '留空则同步所有内容。每行一个规则：*.pdf 选取任意位置的这类文件；Photos 选取任何同名文件夹内的所有内容；Projects/2024 选取同步根目录下的该路径。下方的跳过列表仍然优先。';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle => '导出后删除保险库文件';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      '仅适用于保险库到文件夹。文件夹副本提交且SHA-256匹配后，才会删除保险库文件。文件夹中的副本不会加密。';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle => '要从保险库中删除文件吗？';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      '启用后，此规则复制到保险库之外的每个文件，在文件夹中的副本通过SHA-256验证后，都会从保险库中删除。此后只剩文件夹中的副本，且VaultExplorer不会对其加密。仅在确定要删除保险库副本时再继续。';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving => '在复制后删除源文件期间不使用。';
 }

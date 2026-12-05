@@ -13803,4 +13803,24 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'Lascia vuoto per sincronizzare tutto. Un modello per riga: *.pdf seleziona quei file ovunque; Photos seleziona tutto ciò che si trova nelle cartelle con quel nome; Projects/2024 seleziona quel percorso dalla radice di sincronizzazione. L\'elenco di esclusione qui sotto ha comunque la precedenza.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'Elimina i file del vault dopo l’esportazione';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'Solo da vault a cartella. Un file del vault viene eliminato dopo che la copia nella cartella è confermata e il suo SHA-256 coincide. La copia nella cartella non è cifrata.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      'Rimuovere i file dal vault?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'Con questa opzione attiva, ogni file che questa regola copia fuori dal vault viene eliminato dal vault dopo che la copia nella cartella è verificata con SHA-256. La copia nella cartella resta l’unica e VaultExplorer non la cifra. Continua solo se vuoi rimuovere le copie dal vault.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'Non usato mentre i file sorgente vengono eliminati dopo la copia.';
 }

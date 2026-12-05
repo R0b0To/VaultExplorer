@@ -13667,4 +13667,24 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'Her şeyi eşitlemek için boş bırakın. Her satıra bir desen: *.pdf bu dosyaları her yerde seçer; Photos bu adı taşıyan klasörlerin içindeki her şeyi seçer; Projects/2024 eşitleme kökünden başlayarak bu yolu seçer. Aşağıdaki atlama listesi yine de önceliklidir.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'Dışa aktarmadan sonra kasa dosyalarını sil';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'Yalnızca kasadan klasöre. Kasadaki dosya, klasördeki kopya tamamlandıktan ve SHA-256 değeri eşleştikten sonra silinir. Klasördeki kopya şifrelenmez.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      'Dosyalar kasadan kaldırılsın mı?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'Bu seçenek açıkken, bu kuralın kasadan dışarı kopyaladığı her dosya, klasördeki kopya SHA-256 ile doğrulandıktan sonra kasadan silinir. Bundan sonra yalnızca klasördeki kopya kalır ve VaultExplorer onu şifrelemez. Yalnızca kasadaki kopyaların kaldırılmasını istiyorsanız devam edin.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'Kaynak dosyalar kopyalandıktan sonra silinirken kullanılmaz.';
 }

@@ -13892,4 +13892,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'Laissez vide pour tout synchroniser. Un motif par ligne : *.pdf sélectionne ces fichiers où qu\'ils soient ; Photos sélectionne tout le contenu des dossiers portant ce nom ; Projects/2024 sélectionne ce chemin depuis la racine de synchronisation. La liste d\'exclusion ci-dessous reste prioritaire.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'Supprimer les fichiers du coffre après l’exportation';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'Coffre vers dossier uniquement. Un fichier du coffre est supprimé une fois la copie validée dans le dossier et son SHA-256 identique. La copie dans le dossier n’est pas chiffrée.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      'Supprimer des fichiers du coffre ?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'Lorsque cette option est activée, chaque fichier que cette règle copie hors du coffre est supprimé du coffre dès que la copie dans le dossier est vérifiée par SHA-256. La copie dans le dossier est alors la seule restante, et VaultExplorer ne la chiffre pas. Continuez uniquement si vous voulez supprimer les copies du coffre.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'Non utilisé tant que les fichiers source sont supprimés après la copie.';
 }

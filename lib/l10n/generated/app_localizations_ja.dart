@@ -13018,4 +13018,22 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       '空欄にするとすべてを同期します。1行に1パターン：*.pdf はどこにあってもそれらのファイルを対象にし、Photos はその名前のフォルダ内のすべてを対象にし、Projects/2024 は同期ルートからそのパスを対象にします。下のスキップリストが引き続き優先されます。';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle => 'エクスポート後に保管庫のファイルを削除';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      '保管庫からフォルダへの同期のみ。フォルダへのコピーが確定し、SHA-256が一致した後に保管庫のファイルを削除します。フォルダ内のコピーは暗号化されません。';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle => '保管庫からファイルを削除しますか？';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'オンにすると、このルールが保管庫の外へコピーしたすべてのファイルは、フォルダ内のコピーがSHA-256で検証された後、保管庫から削除されます。その後はフォルダ内のコピーだけが残り、VaultExplorerはそれを暗号化しません。保管庫のコピーを削除してよい場合のみ続行してください。';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'コピー後に元のファイルを削除する設定の間は使用されません。';
 }

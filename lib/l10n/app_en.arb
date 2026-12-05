@@ -15965,5 +15965,25 @@
   "autoSyncIncludeHelper": "Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.",
   "@autoSyncIncludeHelper": {
     "description": "Helper text under the include-filter field of an auto-sync rule; same pattern syntax as the skip list"
+  },
+  "autoSyncDeleteSourceAfterExportTitle": "Delete vault files after export",
+  "@autoSyncDeleteSourceAfterExportTitle": {
+    "description": "Switch title on a vault-to-folder auto-sync rule: move files out of the vault"
+  },
+  "autoSyncDeleteSourceAfterExportSubtitle": "Vault-to-folder only. A vault file is deleted after the folder copy is committed and its SHA-256 matches. The folder copy is not encrypted.",
+  "@autoSyncDeleteSourceAfterExportSubtitle": {
+    "description": "Switch subtitle for deleting vault files after they are exported to the folder"
+  },
+  "autoSyncDeleteAfterExportWarningTitle": "Remove files from the vault?",
+  "@autoSyncDeleteAfterExportWarningTitle": {
+    "description": "Confirmation dialog title shown when enabling delete-after-export"
+  },
+  "autoSyncDeleteAfterExportWarningMessage": "With this on, every file this rule copies out of the vault is deleted from the vault once the copy in the folder is verified by SHA-256. The folder copy is then the only one left, and VaultExplorer does not encrypt it. Continue only if you want the vault copies removed.",
+  "@autoSyncDeleteAfterExportWarningMessage": {
+    "description": "Confirmation dialog message shown when enabling delete-after-export"
+  },
+  "autoSyncDeleteUnavailableWhileMoving": "Not used while source files are deleted after copying.",
+  "@autoSyncDeleteUnavailableWhileMoving": {
+    "description": "Subtitle of the disabled Copy deletions switch while a delete-source-after-copy option is on"
   }
 }

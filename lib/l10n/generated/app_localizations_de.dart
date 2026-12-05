@@ -13788,4 +13788,24 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'Leer lassen, um alles zu synchronisieren. Ein Muster pro Zeile: *.pdf wählt solche Dateien überall aus; Photos wählt alles in Ordnern mit diesem Namen; Projects/2024 wählt diesen Pfad ab dem Synchronisierungsstamm. Die Überspringen-Liste unten hat weiterhin Vorrang.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'Tresordateien nach dem Export löschen';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'Nur Tresor → Ordner. Eine Tresordatei wird gelöscht, sobald die Kopie im Ordner festgeschrieben ist und ihr SHA-256 übereinstimmt. Die Kopie im Ordner ist nicht verschlüsselt.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      'Dateien aus dem Tresor entfernen?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'Bei aktivierter Option wird jede Datei, die diese Regel aus dem Tresor kopiert, aus dem Tresor gelöscht, sobald die Kopie im Ordner per SHA-256 geprüft wurde. Die Kopie im Ordner ist dann die einzige verbliebene, und VaultExplorer verschlüsselt sie nicht. Nur fortfahren, wenn die Tresorkopien entfernt werden sollen.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'Wird nicht verwendet, solange Quelldateien nach dem Kopieren gelöscht werden.';
 }

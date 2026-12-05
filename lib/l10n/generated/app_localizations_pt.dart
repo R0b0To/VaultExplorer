@@ -13783,4 +13783,24 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'Deixe vazio para sincronizar tudo. Um padrão por linha: *.pdf escolhe esses arquivos em qualquer lugar; Photos escolhe tudo o que estiver em pastas com esse nome; Projects/2024 escolhe esse caminho a partir da raiz da sincronização. A lista de exclusão abaixo continua tendo prioridade.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'Excluir arquivos do cofre após exportar';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'Somente de cofre para pasta. Um arquivo do cofre é excluído depois que a cópia na pasta é confirmada e o SHA-256 confere. A cópia na pasta não é criptografada.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      'Remover arquivos do cofre?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'Com esta opção ativada, cada arquivo que esta regra copiar para fora do cofre é excluído do cofre depois que a cópia na pasta for verificada por SHA-256. A cópia na pasta passa a ser a única, e o VaultExplorer não a criptografa. Continue somente se quiser remover as cópias do cofre.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'Não usado enquanto os arquivos de origem são excluídos após a cópia.';
 }

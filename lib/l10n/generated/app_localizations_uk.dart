@@ -13882,4 +13882,24 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get autoSyncIncludeHelper =>
       'Залиште порожнім, щоб синхронізувати все. Один шаблон на рядок: *.pdf вибирає такі файли будь-де; Photos вибирає все всередині папок із такою назвою; Projects/2024 вибирає цей шлях від кореня синхронізації. Список пропуску нижче все одно має пріоритет.';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportTitle =>
+      'Видаляти файли зі сховища після експорту';
+
+  @override
+  String get autoSyncDeleteSourceAfterExportSubtitle =>
+      'Лише для сховище → папка. Файл у сховищі видаляється після фіксації копії в папці та збігу SHA-256. Копія в папці не зашифрована.';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningTitle =>
+      'Видалити файли зі сховища?';
+
+  @override
+  String get autoSyncDeleteAfterExportWarningMessage =>
+      'Якщо ввімкнено, кожен файл, який це правило копіює зі сховища, видаляється зі сховища після перевірки копії в папці за SHA-256. Тоді копія в папці залишається єдиною, і VaultExplorer її не шифрує. Продовжуйте, лише якщо хочете видалити копії зі сховища.';
+
+  @override
+  String get autoSyncDeleteUnavailableWhileMoving =>
+      'Не використовується, поки вихідні файли видаляються після копіювання.';
 }

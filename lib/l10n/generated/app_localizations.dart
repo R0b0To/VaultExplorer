@@ -22878,6 +22878,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.'**
   String get autoSyncIncludeHelper;
+
+  /// Switch title on a vault-to-folder auto-sync rule: move files out of the vault
+  ///
+  /// In en, this message translates to:
+  /// **'Delete vault files after export'**
+  String get autoSyncDeleteSourceAfterExportTitle;
+
+  /// Switch subtitle for deleting vault files after they are exported to the folder
+  ///
+  /// In en, this message translates to:
+  /// **'Vault-to-folder only. A vault file is deleted after the folder copy is committed and its SHA-256 matches. The folder copy is not encrypted.'**
+  String get autoSyncDeleteSourceAfterExportSubtitle;
+
+  /// Confirmation dialog title shown when enabling delete-after-export
+  ///
+  /// In en, this message translates to:
+  /// **'Remove files from the vault?'**
+  String get autoSyncDeleteAfterExportWarningTitle;
+
+  /// Confirmation dialog message shown when enabling delete-after-export
+  ///
+  /// In en, this message translates to:
+  /// **'With this on, every file this rule copies out of the vault is deleted from the vault once the copy in the folder is verified by SHA-256. The folder copy is then the only one left, and VaultExplorer does not encrypt it. Continue only if you want the vault copies removed.'**
+  String get autoSyncDeleteAfterExportWarningMessage;
+
+  /// Subtitle of the disabled Copy deletions switch while a delete-source-after-copy option is on
+  ///
+  /// In en, this message translates to:
+  /// **'Not used while source files are deleted after copying.'**
+  String get autoSyncDeleteUnavailableWhileMoving;
 }
 
 class _AppLocalizationsDelegate

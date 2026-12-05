@@ -65,9 +65,11 @@ private storage:
 - **Auto-sync rules**: kept inside the vault they belong to, encrypted like
   any other file in it. Only the local folder you chose as the sync target
   is remembered on the device.
-- **Unfinished copy, move and delete records**: while you copy or move files
-  into or out of a vault, or between two folders on the device, or delete
-  files from a vault, the app keeps a record of the operation in its private
+- **Unfinished copy, move, import, archive and delete records**: while you
+  copy or move files into or out of a vault, or between two folders on the
+  device, or import files into a vault, or create or extract an archive in or
+  from a vault, or delete files from a vault, the app keeps a record of the
+  operation in its private
   storage so that, if the app is closed or the vault is locked part-way, you
   can see what was and was not copied or deleted and finish the rest. Records of copies between folders on the device (no vault
   involved) are kept by default and have their own switch, Settings → File

@@ -3797,5 +3797,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "仅适用于保险库到文件夹。文件夹副本提交且SHA-256匹配后，才会删除保险库文件。文件夹中的副本不会加密。",
   "autoSyncDeleteAfterExportWarningTitle": "要从保险库中删除文件吗？",
   "autoSyncDeleteAfterExportWarningMessage": "启用后，此规则复制到保险库之外的每个文件，在文件夹中的副本通过SHA-256验证后，都会从保险库中删除。此后只剩文件夹中的副本，且VaultExplorer不会对其加密。仅在确定要删除保险库副本时再继续。",
-  "autoSyncDeleteUnavailableWhileMoving": "在复制后删除源文件期间不使用。"
+  "autoSyncDeleteUnavailableWhileMoving": "在复制后删除源文件期间不使用。",
+  "transferImportPickAgain": "请重新选择文件以导入其余部分。",
+  "transferReasonInvalidName": "此处不允许使用该名称",
+  "transferArchiveRestart": "将从头重新开始。可能残留不完整的压缩包。",
+  "transferExtractRestart": "将从头重新开始。部分文件可能已被解压。",
+  "transferArchiveRemovePartial": "删除不完整的压缩包",
+  "transferArchiveRemoveConfirm": "删除此压缩包？应用停止时它正在写入，可能不完整。"
 }

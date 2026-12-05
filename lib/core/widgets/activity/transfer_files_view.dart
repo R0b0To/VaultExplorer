@@ -52,6 +52,8 @@ String transferFailureText(AppLocalizations l10n, TransferFailureReason? why) {
       return l10n.transferReasonAccessDenied;
     case TransferFailureReason.deleteFailed:
       return l10n.fileOpDeleteFailed;
+    case TransferFailureReason.invalidName:
+      return l10n.transferReasonInvalidName;
     case TransferFailureReason.unexpected:
     case null:
       return l10n.transferReasonUnexpected;
@@ -148,12 +150,21 @@ class TransferRecoveryBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final m = op.manifest;
-    if (m == null || !(op.isTransfer || op.isDelete)) {
+    if (m == null ||
+        !(op.isTransfer ||
+            op.isDelete ||
+            op.isImport ||
+            op.isArchiveCreate ||
+            op.isArchiveExtract)) {
       return const SizedBox.shrink();
     }
     final stopped =
         op.status == FileOperationStatus.interrupted ||
         op.status == FileOperationStatus.diskFull;
+    if (op.isImport) return _importRecordHint(context, op, m, stopped);
+    if (op.isArchiveCreate || op.isArchiveExtract) {
+      return _archiveRecordHint(context, ref, op, m, stopped);
+    }
     if (!stopped && !op.canResume) return const SizedBox.shrink();
 
     // Rebuilds when a vault is unlocked or locked, which is what turns the
@@ -248,6 +259,111 @@ class TransferRecoveryBar extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// An archive that was being created or extracted when the app stopped cannot
+/// be picked up again (a compression stream has no resume point, and the
+/// opened archive with its passphrase is not kept). The note says so, and for a
+/// created archive offers to remove what may be left half-written.
+Widget _archiveRecordHint(
+  BuildContext context,
+  WidgetRef ref,
+  FileOperation op,
+  TransferManifest m,
+  bool stopped,
+) {
+  if (op.isRunning || !m.hasUnfinishedWork) return const SizedBox.shrink();
+  final l10n = context.l10n;
+  final cs = Theme.of(context).colorScheme;
+  final textTheme = Theme.of(context).textTheme;
+  final reason = op.stopReasonText;
+  final dest = op.isArchiveCreate
+      ? findContainerByUri(
+          ref,
+          m.destination.uri,
+          displayName: m.destination.displayName,
+        )
+      : null;
+  return Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xs),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (reason != null && stopped)
+          Text(
+            reason,
+            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            op.isArchiveCreate
+                ? l10n.transferArchiveRestart
+                : l10n.transferExtractRestart,
+            style: textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ),
+        if (dest != null)
+          TextButton(
+            onPressed: () async {
+              final confirmed = await showAppConfirmDialog(
+                context,
+                title: l10n.transferArchiveRemovePartial,
+                message: l10n.transferArchiveRemoveConfirm,
+                confirmLabel: l10n.transferArchiveRemovePartial,
+                isDestructive: true,
+              );
+              if (!confirmed) return;
+              await ref
+                  .read(fileOperationServiceProvider)
+                  .removePartialArchive(op, dest);
+            },
+            child: Text(l10n.transferArchiveRemovePartial),
+          ),
+      ],
+    ),
+  );
+}
+
+/// An import cannot be resumed (the files it was reading are picked again), so
+/// its record says what was and was not imported and what to do about it.
+Widget _importRecordHint(
+  BuildContext context,
+  FileOperation op,
+  TransferManifest m,
+  bool stopped,
+) {
+  if (op.isRunning || !m.hasUnfinishedWork) return const SizedBox.shrink();
+  final l10n = context.l10n;
+  final cs = Theme.of(context).colorScheme;
+  final textTheme = Theme.of(context).textTheme;
+  final reason = op.stopReasonText;
+  return Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xs),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (reason != null && stopped)
+          Text(
+            reason,
+            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            l10n.transferImportPickAgain,
+            style: textTheme.bodySmall?.copyWith(
+              color: cs.onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The files of a copy or move, each with its own state: failed ones first

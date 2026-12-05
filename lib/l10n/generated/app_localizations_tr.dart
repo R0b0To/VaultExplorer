@@ -13662,6 +13662,28 @@ class AppLocalizationsTr extends AppLocalizations {
       'Dosyaların kopyalandığı klasör bu değil.';
 
   @override
+  String get transferImportPickAgain =>
+      'Kalanı içe aktarmak için dosyaları yeniden seçin.';
+
+  @override
+  String get transferReasonInvalidName => 'Ada burada izin verilmiyor';
+
+  @override
+  String get transferArchiveRestart =>
+      'Baştan başlar. Eksik bir arşiv kalmış olabilir.';
+
+  @override
+  String get transferExtractRestart =>
+      'Baştan başlar. Bazı dosyalar zaten çıkarılmış olabilir.';
+
+  @override
+  String get transferArchiveRemovePartial => 'Eksik arşivi kaldır';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'Bu arşiv silinsin mi? Uygulama durduğunda yazılıyordu ve eksik olabilir.';
+
+  @override
   String get autoSyncIncludeLabel => 'Yalnızca eşleşen öğeleri eşitle';
 
   @override

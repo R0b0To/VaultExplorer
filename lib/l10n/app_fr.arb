@@ -3797,5 +3797,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "Coffre vers dossier uniquement. Un fichier du coffre est supprimé une fois la copie validée dans le dossier et son SHA-256 identique. La copie dans le dossier n’est pas chiffrée.",
   "autoSyncDeleteAfterExportWarningTitle": "Supprimer des fichiers du coffre ?",
   "autoSyncDeleteAfterExportWarningMessage": "Lorsque cette option est activée, chaque fichier que cette règle copie hors du coffre est supprimé du coffre dès que la copie dans le dossier est vérifiée par SHA-256. La copie dans le dossier est alors la seule restante, et VaultExplorer ne la chiffre pas. Continuez uniquement si vous voulez supprimer les copies du coffre.",
-  "autoSyncDeleteUnavailableWhileMoving": "Non utilisé tant que les fichiers source sont supprimés après la copie."
+  "autoSyncDeleteUnavailableWhileMoving": "Non utilisé tant que les fichiers source sont supprimés après la copie.",
+  "transferImportPickAgain": "Choisissez à nouveau les fichiers pour importer le reste.",
+  "transferReasonInvalidName": "Nom non autorisé ici",
+  "transferArchiveRestart": "Recommence depuis le début. Une archive partielle peut rester.",
+  "transferExtractRestart": "Recommence depuis le début. Certains fichiers sont peut-être déjà extraits.",
+  "transferArchiveRemovePartial": "Supprimer l’archive partielle",
+  "transferArchiveRemoveConfirm": "Supprimer cette archive ? Elle était en cours d’écriture à l’arrêt de l’app et peut être incomplète."
 }

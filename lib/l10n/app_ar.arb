@@ -3797,5 +3797,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "من الخزنة إلى المجلد فقط. يُحذف ملف الخزنة بعد تثبيت نسخة المجلد وتطابق SHA-256 الخاص بها. نسخة المجلد غير مشفرة.",
   "autoSyncDeleteAfterExportWarningTitle": "إزالة الملفات من الخزنة؟",
   "autoSyncDeleteAfterExportWarningMessage": "عند التفعيل، يُحذف من الخزنة كل ملف تنسخه هذه القاعدة خارجها بعد التحقق من نسخة المجلد عبر SHA-256. تصبح نسخة المجلد عندها النسخة الوحيدة المتبقية، ولا يقوم VaultExplorer بتشفيرها. تابع فقط إذا كنت تريد إزالة نسخ الخزنة.",
-  "autoSyncDeleteUnavailableWhileMoving": "لا يُستخدم أثناء حذف الملفات المصدرية بعد النسخ."
+  "autoSyncDeleteUnavailableWhileMoving": "لا يُستخدم أثناء حذف الملفات المصدرية بعد النسخ.",
+  "transferImportPickAgain": "اختر الملفات مرة أخرى لاستيراد الباقي.",
+  "transferReasonInvalidName": "الاسم غير مسموح به هنا",
+  "transferArchiveRestart": "يبدأ من جديد من البداية. قد يتبقى أرشيف غير مكتمل.",
+  "transferExtractRestart": "يبدأ من جديد من البداية. قد تكون بعض الملفات مستخرجة بالفعل.",
+  "transferArchiveRemovePartial": "إزالة الأرشيف غير المكتمل",
+  "transferArchiveRemoveConfirm": "حذف هذا الأرشيف؟ كان قيد الكتابة عند توقف التطبيق وقد يكون غير مكتمل."
 }

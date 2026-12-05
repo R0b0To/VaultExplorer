@@ -3797,5 +3797,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "保管庫からフォルダへの同期のみ。フォルダへのコピーが確定し、SHA-256が一致した後に保管庫のファイルを削除します。フォルダ内のコピーは暗号化されません。",
   "autoSyncDeleteAfterExportWarningTitle": "保管庫からファイルを削除しますか？",
   "autoSyncDeleteAfterExportWarningMessage": "オンにすると、このルールが保管庫の外へコピーしたすべてのファイルは、フォルダ内のコピーがSHA-256で検証された後、保管庫から削除されます。その後はフォルダ内のコピーだけが残り、VaultExplorerはそれを暗号化しません。保管庫のコピーを削除してよい場合のみ続行してください。",
-  "autoSyncDeleteUnavailableWhileMoving": "コピー後に元のファイルを削除する設定の間は使用されません。"
+  "autoSyncDeleteUnavailableWhileMoving": "コピー後に元のファイルを削除する設定の間は使用されません。",
+  "transferImportPickAgain": "残りをインポートするには、ファイルを選び直してください。",
+  "transferReasonInvalidName": "この名前は使用できません",
+  "transferArchiveRestart": "最初からやり直します。不完全なアーカイブが残っている場合があります。",
+  "transferExtractRestart": "最初からやり直します。一部のファイルはすでに展開されている場合があります。",
+  "transferArchiveRemovePartial": "不完全なアーカイブを削除",
+  "transferArchiveRemoveConfirm": "このアーカイブを削除しますか？アプリが停止したときに書き込み中で、不完全な可能性があります。"
 }

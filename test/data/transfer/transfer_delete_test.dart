@@ -266,7 +266,7 @@ void main() {
       final m = await planDelete(fs);
 
       final json = m.toSnapshotJson();
-      expect(json['v'], TransferManifest.deleteFormatVersion);
+      expect(json['v'], TransferManifest.kindFormatVersion);
       final back = TransferManifest.fromSnapshotJson(json);
 
       expect(back.isDelete, isTrue);
@@ -284,7 +284,7 @@ void main() {
 
     test('a record of an unknown kind loads as a copy', () {
       final json = Map<String, Object?>.of(newManifest([fileItem()]).toSnapshotJson())
-        ..['v'] = TransferManifest.deleteFormatVersion
+        ..['v'] = TransferManifest.kindFormatVersion
         ..['kd'] = 77;
 
       expect(TransferManifest.fromSnapshotJson(json).isDelete, isFalse);

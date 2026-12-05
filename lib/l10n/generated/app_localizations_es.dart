@@ -13811,6 +13811,29 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esa no es la carpeta a la que se copiaron los archivos.';
 
   @override
+  String get transferImportPickAgain =>
+      'Elige los archivos de nuevo para importar el resto.';
+
+  @override
+  String get transferReasonInvalidName => 'Nombre no permitido aquí';
+
+  @override
+  String get transferArchiveRestart =>
+      'Empieza de nuevo desde el principio. Puede quedar un archivo comprimido parcial.';
+
+  @override
+  String get transferExtractRestart =>
+      'Empieza de nuevo desde el principio. Puede que algunos archivos ya estén extraídos.';
+
+  @override
+  String get transferArchiveRemovePartial =>
+      'Quitar archivo comprimido parcial';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      '¿Eliminar este archivo comprimido? Se estaba escribiendo cuando la app se detuvo y puede estar incompleto.';
+
+  @override
   String get autoSyncIncludeLabel =>
       'Sincronizar solo los elementos que coincidan';
 

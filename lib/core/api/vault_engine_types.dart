@@ -80,6 +80,32 @@ typedef ImportProgress = ({
   int totalBytes,
 });
 
+/// What one picked item of an import is going to write: its files and
+/// folders, parent before contents, as `(path inside the item, isDir, size)`
+/// (the item itself has the empty path). Long lists arrive in several chunks;
+/// [last] marks the final one.
+typedef ImportPlanChunk = ({
+  int opId,
+  int itemIndex,
+  List<({String path, bool isDir, int sizeBytes})> entries,
+  bool last,
+});
+
+/// One file or folder of an import that is done or could not be written.
+/// [itemDest] is where the picked item went in the vault; [srcRel] is this
+/// entry's path inside the item. [errorCode] is a short stable code, never a
+/// path.
+typedef ImportFileResult = ({
+  int itemIndex,
+  String srcRel,
+  String itemDest,
+  bool isDir,
+  bool success,
+  String? errorCode,
+});
+
+typedef ImportFilesFinished = ({int opId, List<ImportFileResult> files});
+
 typedef ImportItemFinished = ({
   int opId,
   String sourceName,

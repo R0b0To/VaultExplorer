@@ -3797,5 +3797,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "Somente de cofre para pasta. Um arquivo do cofre é excluído depois que a cópia na pasta é confirmada e o SHA-256 confere. A cópia na pasta não é criptografada.",
   "autoSyncDeleteAfterExportWarningTitle": "Remover arquivos do cofre?",
   "autoSyncDeleteAfterExportWarningMessage": "Com esta opção ativada, cada arquivo que esta regra copiar para fora do cofre é excluído do cofre depois que a cópia na pasta for verificada por SHA-256. A cópia na pasta passa a ser a única, e o VaultExplorer não a criptografa. Continue somente se quiser remover as cópias do cofre.",
-  "autoSyncDeleteUnavailableWhileMoving": "Não usado enquanto os arquivos de origem são excluídos após a cópia."
+  "autoSyncDeleteUnavailableWhileMoving": "Não usado enquanto os arquivos de origem são excluídos após a cópia.",
+  "transferImportPickAgain": "Escolha os arquivos novamente para importar o restante.",
+  "transferReasonInvalidName": "Nome não permitido aqui",
+  "transferArchiveRestart": "Recomeça do início. Pode ficar um arquivo compactado parcial.",
+  "transferExtractRestart": "Recomeça do início. Alguns arquivos podem já ter sido extraídos.",
+  "transferArchiveRemovePartial": "Remover arquivo compactado parcial",
+  "transferArchiveRemoveConfirm": "Excluir este arquivo compactado? Ele estava sendo gravado quando o app parou e pode estar incompleto."
 }

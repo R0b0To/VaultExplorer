@@ -3797,5 +3797,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "볼트 → 폴더 동기화에서만 적용됩니다. 폴더 복사본이 확정되고 SHA-256이 일치하면 볼트 파일을 삭제합니다. 폴더의 복사본은 암호화되지 않습니다.",
   "autoSyncDeleteAfterExportWarningTitle": "볼트에서 파일을 삭제할까요?",
   "autoSyncDeleteAfterExportWarningMessage": "이 옵션을 켜면 이 규칙이 볼트 밖으로 복사한 모든 파일은 폴더의 복사본이 SHA-256으로 검증된 뒤 볼트에서 삭제됩니다. 이후에는 폴더의 복사본만 남으며 VaultExplorer는 이를 암호화하지 않습니다. 볼트 복사본을 삭제해도 되는 경우에만 계속하세요.",
-  "autoSyncDeleteUnavailableWhileMoving": "복사 후 원본 파일을 삭제하는 동안에는 사용되지 않습니다."
+  "autoSyncDeleteUnavailableWhileMoving": "복사 후 원본 파일을 삭제하는 동안에는 사용되지 않습니다.",
+  "transferImportPickAgain": "나머지를 가져오려면 파일을 다시 선택하세요.",
+  "transferReasonInvalidName": "여기서는 사용할 수 없는 이름",
+  "transferArchiveRestart": "처음부터 다시 시작합니다. 불완전한 압축 파일이 남아 있을 수 있습니다.",
+  "transferExtractRestart": "처음부터 다시 시작합니다. 일부 파일은 이미 압축 해제되었을 수 있습니다.",
+  "transferArchiveRemovePartial": "불완전한 압축 파일 삭제",
+  "transferArchiveRemoveConfirm": "이 압축 파일을 삭제할까요? 앱이 멈췄을 때 작성 중이었으며 불완전할 수 있습니다."
 }

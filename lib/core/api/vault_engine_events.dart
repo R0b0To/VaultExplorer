@@ -266,6 +266,23 @@ class VaultEngineEvents {
     void Function(ImportItemFinished progress) listener,
   ) => _importItemFinishedRegistry.remove(listener);
 
+  final ListenerRegistry<ImportPlanChunk> _importPlanRegistry =
+      ListenerRegistry<ImportPlanChunk>();
+  void addImportPlanListener(void Function(ImportPlanChunk chunk) listener) =>
+      _importPlanRegistry.add(listener);
+  void removeImportPlanListener(
+    void Function(ImportPlanChunk chunk) listener,
+  ) => _importPlanRegistry.remove(listener);
+
+  final ListenerRegistry<ImportFilesFinished> _importFilesFinishedRegistry =
+      ListenerRegistry<ImportFilesFinished>();
+  void addImportFilesFinishedListener(
+    void Function(ImportFilesFinished results) listener,
+  ) => _importFilesFinishedRegistry.add(listener);
+  void removeImportFilesFinishedListener(
+    void Function(ImportFilesFinished results) listener,
+  ) => _importFilesFinishedRegistry.remove(listener);
+
   final ListenerRegistry<ExportProgress> _exportProgressRegistry =
       ListenerRegistry<ExportProgress>();
   void addExportProgressListener(
@@ -590,6 +607,48 @@ class VaultEngineEvents {
             resolvedName: resolvedName,
             isDir: isDir,
             success: success,
+          ));
+        }
+      } else if (call.method == 'onImportPlan') {
+        final args = call.arguments as Map<Object?, Object?>;
+        final opId = (args['opId'] as num?)?.toInt();
+        final itemIndex = (args['itemIndex'] as num?)?.toInt();
+        if (opId != null && itemIndex != null) {
+          final raw = (args['entries'] as List?) ?? const [];
+          _importPlanRegistry.notify((
+            opId: opId,
+            itemIndex: itemIndex,
+            entries: [
+              for (final e in raw)
+                if (e is List && e.length >= 3)
+                  (
+                    path: e[0] as String? ?? '',
+                    isDir: (e[1] as num?) == 1,
+                    sizeBytes: (e[2] as num?)?.toInt() ?? 0,
+                  ),
+            ],
+            last: args['last'] as bool? ?? true,
+          ));
+        }
+      } else if (call.method == 'onImportFilesFinished') {
+        final args = call.arguments as Map<Object?, Object?>;
+        final opId = (args['opId'] as num?)?.toInt();
+        if (opId != null) {
+          final raw = (args['files'] as List?) ?? const [];
+          _importFilesFinishedRegistry.notify((
+            opId: opId,
+            files: [
+              for (final f in raw)
+                if (f is List && f.length >= 6)
+                  (
+                    itemIndex: (f[0] as num?)?.toInt() ?? -1,
+                    srcRel: f[1] as String? ?? '',
+                    itemDest: f[2] as String? ?? '',
+                    isDir: (f[3] as num?) == 1,
+                    success: (f[4] as num?) == 1,
+                    errorCode: f[5] as String?,
+                  ),
+            ],
           ));
         }
       } else if (call.method == 'onExportProgress') {

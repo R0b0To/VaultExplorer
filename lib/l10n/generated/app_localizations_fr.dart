@@ -13886,6 +13886,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce n’est pas le dossier dans lequel les fichiers ont été copiés.';
 
   @override
+  String get transferImportPickAgain =>
+      'Choisissez à nouveau les fichiers pour importer le reste.';
+
+  @override
+  String get transferReasonInvalidName => 'Nom non autorisé ici';
+
+  @override
+  String get transferArchiveRestart =>
+      'Recommence depuis le début. Une archive partielle peut rester.';
+
+  @override
+  String get transferExtractRestart =>
+      'Recommence depuis le début. Certains fichiers sont peut-être déjà extraits.';
+
+  @override
+  String get transferArchiveRemovePartial => 'Supprimer l’archive partielle';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'Supprimer cette archive ? Elle était en cours d’écriture à l’arrêt de l’app et peut être incomplète.';
+
+  @override
   String get autoSyncIncludeLabel =>
       'Synchroniser uniquement les éléments correspondants';
 

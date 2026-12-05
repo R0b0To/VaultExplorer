@@ -15985,5 +15985,29 @@
   "autoSyncDeleteUnavailableWhileMoving": "Not used while source files are deleted after copying.",
   "@autoSyncDeleteUnavailableWhileMoving": {
     "description": "Subtitle of the disabled Copy deletions switch while a delete-source-after-copy option is on"
+  },
+  "transferImportPickAgain": "Pick the files again to import the rest.",
+  "@transferImportPickAgain": {
+    "description": "Hint under an import that stopped before every file was imported: it cannot be resumed, the files are picked again"
+  },
+  "transferReasonInvalidName": "Name not allowed here",
+  "@transferReasonInvalidName": {
+    "description": "Why a file was left out of an import: its name cannot be used in the vault"
+  },
+  "transferArchiveRestart": "Starts again from the beginning. A partial archive may be left behind.",
+  "@transferArchiveRestart": {
+    "description": "Note under an archive that was being created when the app stopped: it cannot be continued, only run again"
+  },
+  "transferExtractRestart": "Starts again from the beginning. Some files may already be extracted.",
+  "@transferExtractRestart": {
+    "description": "Note under an extraction that was interrupted: it cannot be continued, only run again"
+  },
+  "transferArchiveRemovePartial": "Remove partial archive",
+  "@transferArchiveRemovePartial": {
+    "description": "Button and dialog title: delete the archive an interrupted run may have left half-written"
+  },
+  "transferArchiveRemoveConfirm": "Delete this archive? It was being written when the app stopped and may be incomplete.",
+  "@transferArchiveRemoveConfirm": {
+    "description": "Body of that dialog"
   }
 }

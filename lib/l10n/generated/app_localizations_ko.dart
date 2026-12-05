@@ -13012,6 +13012,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get transferFolderNotSame => '파일이 복사된 폴더가 아닙니다.';
 
   @override
+  String get transferImportPickAgain => '나머지를 가져오려면 파일을 다시 선택하세요.';
+
+  @override
+  String get transferReasonInvalidName => '여기서는 사용할 수 없는 이름';
+
+  @override
+  String get transferArchiveRestart =>
+      '처음부터 다시 시작합니다. 불완전한 압축 파일이 남아 있을 수 있습니다.';
+
+  @override
+  String get transferExtractRestart =>
+      '처음부터 다시 시작합니다. 일부 파일은 이미 압축 해제되었을 수 있습니다.';
+
+  @override
+  String get transferArchiveRemovePartial => '불완전한 압축 파일 삭제';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      '이 압축 파일을 삭제할까요? 앱이 멈췄을 때 작성 중이었으며 불완전할 수 있습니다.';
+
+  @override
   String get autoSyncIncludeLabel => '일치하는 항목만 동기화';
 
   @override

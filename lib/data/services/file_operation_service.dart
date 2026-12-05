@@ -512,7 +512,17 @@ class FileOperationService extends ChangeNotifier {
     required Future<int> Function(int opId) performImport,
     required AppLocalizations l10n,
     String sourceDisplayName = 'Device',
+
+    /// Keep a per-file record of the import (see [TransferImportRecorder]).
+    /// Not for an import that is not a list of picked items, such as a video
+    /// still being written.
+    bool recordProgress = true,
   }) {
+    final record =
+        recordProgress &&
+        items.isNotEmpty &&
+        !dest.isLocalStorage &&
+        _mayPersist(involvesVault: true);
     final op = FileOperation._internal(
       id: _nextId++,
       isCut: false,
@@ -521,6 +531,29 @@ class FileOperationService extends ChangeNotifier {
       destVolId: dest.volId,
       destDisplayName: dest.displayName,
       destDirPath: destDirPath,
+      destUri: dest.uri,
+      manifest: record
+          ? TransferManifest.create(
+              source: TransferEndpoint(
+                uri: 'device:picked',
+                displayName: sourceDisplayName,
+                isVault: false,
+              ),
+              destination: _endpointOf(dest),
+              destinationDir: destDirPath,
+              isMove: false,
+              isImport: true,
+              items: [
+                for (var i = 0; i < items.length; i++)
+                  TransferItem(
+                    index: i,
+                    sourcePath: items[i].path,
+                    destPath: items[i].path,
+                    isDirectory: items[i].isDir,
+                  ),
+              ],
+            )
+          : null,
       items: items.isNotEmpty
           ? items
           : [
@@ -598,6 +631,52 @@ class FileOperationService extends ChangeNotifier {
     return op;
   }
 
+  /// The note kept while an archive is created or extracted, so a crash leaves
+  /// something to show: what was being archived (or which archive was being
+  /// extracted) and where the output goes. Null where records are not kept.
+  /// A compression stream cannot be picked up again, so this is never resumed.
+  TransferManifest? _archiveManifest({
+    required MountedContainer source,
+    required MountedContainer dest,
+    required String destinationDir,
+    required List<ClipboardItem> items,
+    required bool create,
+  }) {
+    final involvesVault = !source.isLocalStorage || !dest.isLocalStorage;
+    if (items.isEmpty || !_mayPersist(involvesVault: involvesVault)) {
+      return null;
+    }
+    final manifest = TransferManifest.create(
+      source: _endpointOf(source),
+      destination: _endpointOf(dest),
+      destinationDir: destinationDir,
+      isMove: false,
+      isArchiveCreate: create,
+      isArchiveExtract: !create,
+      items: [
+        for (var i = 0; i < items.length; i++)
+          TransferItem(
+            index: i,
+            sourcePath: items[i].path,
+            destPath: items[i].path,
+            isDirectory: items[i].isDir,
+          ),
+      ],
+    );
+    // One pending entry per item: what is left until the run finishes.
+    for (final item in manifest.items) {
+      manifest.setPlan(item, [
+        TransferEntry(
+          relPath: '',
+          kind: item.isDirectory
+              ? TransferEntryKind.directory
+              : TransferEntryKind.file,
+        ),
+      ]);
+    }
+    return manifest;
+  }
+
   /// Enqueues background archive creation.
   FileOperation enqueueArchiveCreate({
     required MountedContainer source,
@@ -623,6 +702,17 @@ class FileOperationService extends ChangeNotifier {
       destDisplayName: dest.displayName,
       destDirPath: destDirPath,
       items: items,
+      sourceUri: source.uri,
+      destUri: dest.uri,
+      manifest: _archiveManifest(
+        source: source,
+        dest: dest,
+        destinationDir: destDirPath.isEmpty
+            ? archiveName
+            : '$destDirPath/$archiveName',
+        items: items,
+        create: true,
+      ),
       isArchiveCreate: true,
       archiveName: archiveName,
       l10n: l10n,
@@ -672,6 +762,15 @@ class FileOperationService extends ChangeNotifier {
       destDisplayName: dest.displayName,
       destDirPath: destDirPath,
       items: [ClipboardItem(path: archivePath, isDir: false, sizeBytes: 0)],
+      sourceUri: source.uri,
+      destUri: dest.uri,
+      manifest: _archiveManifest(
+        source: source,
+        dest: dest,
+        destinationDir: destDirPath,
+        items: [ClipboardItem(path: archivePath, isDir: false, sizeBytes: 0)],
+        create: false,
+      ),
       isArchiveExtract: true,
       l10n: l10n,
       cancelNativeOperation: _cancelNativeOperation,
@@ -716,12 +815,23 @@ class FileOperationService extends ChangeNotifier {
         op._requestStop(TransferStopReason.lock);
         op._requestAbortInFlight();
         unawaited(
-          _cancelNativeOperation(op.id, false, false).catchError((_) {}),
+          _cancelNativeOperation(
+            op.id,
+            op.isImport,
+            op.isExport,
+          ).catchError((_) {}),
         );
       }
       final keep =
           _recoveryEnabled &&
-          (op.isRunning || (op.manifest != null && op.canResume));
+          (op.isRunning ||
+              (op.manifest != null && op.canResume) ||
+              // An import cannot be resumed (its files are picked again), but
+              // its record of what was and was not imported stays.
+              (op.isImport && (op.manifest?.hasUnfinishedWork ?? false)) ||
+              // An archive stopped by a lock stays in the list, as a note.
+              ((op.isArchiveCreate || op.isArchiveExtract) &&
+                  op.status == FileOperationStatus.interrupted));
       if (!keep) {
         _forget(op);
         _operations.remove(op);
@@ -1091,6 +1201,7 @@ class FileOperationService extends ChangeNotifier {
     ArchiveCompressionMethod compressionMethod,
     int splitSizeBytes,
   ) async {
+    op._runDone = Completer<void>();
     op._setStatus(FileOperationStatus.running);
     op._setActivity(op.l10n.verbArchiving);
 
@@ -1104,12 +1215,44 @@ class FileOperationService extends ChangeNotifier {
       if (!source.isLocalStorage) source.volId,
       if (!dest.isLocalStorage) dest.volId,
     };
-    _beginBatches(guardedVolIds);
+    // A lock stops the archive at once (the engine's cancel) instead of
+    // waiting for it or being refused; the partial output is removed below.
+    var cancelSent = false;
+    void onOperationChanged() {
+      if (op.stopRequest == null || cancelSent) return;
+      cancelSent = true;
+      unawaited(_cancelNativeOperation(op.id, false, false).catchError((_) {}));
+    }
+
+    op.addListener(onOperationChanged);
+    final barrier = _lockBarrier;
+    if (barrier != null &&
+        guardedVolIds.isNotEmpty &&
+        (barrier.isLocking(source.uri) || barrier.isLocking(dest.uri))) {
+      op._requestStop(TransferStopReason.lock);
+    }
+    _beginBatches(guardedVolIds, interruptible: true);
+
+    final destVaultPath = destDirPath.isEmpty
+        ? archiveName
+        : '$destDirPath/$archiveName';
+    final split = splitSizeBytes > 0 && format.supportsSplit;
+    final manifest = op.manifest;
+    TransferJournalWriter? writer;
+    _ManifestForwarder? forwarder;
+    // True once the output path is ours (whatever was there is deleted just
+    // before the archiver starts): only then is a half-written file removed.
+    var outputStarted = false;
+    var finishedOk = false;
+    var partialLeft = false;
 
     try {
-      final destVaultPath = destDirPath.isEmpty
-          ? archiveName
-          : '$destDirPath/$archiveName';
+      if (manifest != null) {
+        forwarder = _ManifestForwarder(op, manifest)..attach();
+        writer = await _startJournal(op, manifest);
+        manifest.setPhase(TransferPhase.running);
+      }
+      onOperationChanged();
 
       final srcPaths = <String>[];
       final entryNames = <String>[];
@@ -1188,7 +1331,6 @@ class FileOperationService extends ChangeNotifier {
         op._setArchiveTotalBytes(totalInputBytes);
       }
 
-      final split = splitSizeBytes > 0 && format.supportsSplit;
       if (split) {
         // Parts are never overwritten; refuse up front, with the name that is in the way.
         final rawSiblings = await _fileIoApi.listDirectory(dest, destDirPath);
@@ -1207,6 +1349,7 @@ class FileOperationService extends ChangeNotifier {
       }
 
       await _fileIoApi.deleteFile(dest, destVaultPath);
+      outputStarted = true;
 
       final ok = await ArchiveService.createArchive(
         format: format,
@@ -1228,13 +1371,28 @@ class FileOperationService extends ChangeNotifier {
       if (op.cancelRequested) {
         op._setStatus(FileOperationStatus.cancelled);
       } else if (ok) {
-        op._setDoneCount(srcPaths.length);
-        if (deleteSourceAfter) {
-          for (final item in items) {
-            await _deleteEntryRecursive(source, item.path, item.isDir);
+        // The originals are only removed once the archive is seen to be there
+        // with content: the archiver's "ok" is not enough to take the only
+        // copies away.
+        if (!await _archiveOutputExists(dest, destDirPath, archiveName, split)) {
+          op._setError(
+            op.l10n.failedToArchiveGeneric('The archive was not written'),
+          );
+          op._setStatus(FileOperationStatus.failed);
+        } else {
+          op._setDoneCount(srcPaths.length);
+          if (deleteSourceAfter) {
+            for (final item in items) {
+              await _deleteEntryRecursive(source, item.path, item.isDir);
+            }
           }
+          finishedOk = true;
+          op._setStatus(FileOperationStatus.completed);
         }
-        op._setStatus(FileOperationStatus.completed);
+      } else if (op.stopRequest == TransferStopReason.lock) {
+        // Stopped by a lock: nothing was kept, and it starts from the
+        // beginning when run again.
+        op._setStatus(FileOperationStatus.interrupted);
       } else {
         op._setError(op.l10n.failedToArchiveGeneric('Create failed'));
         op._setStatus(FileOperationStatus.failed);
@@ -1250,7 +1408,25 @@ class FileOperationService extends ChangeNotifier {
       }
     } finally {
       _engineEvents.removeSplitJoinProgressListener(onProgress);
-      _endBatches(guardedVolIds);
+      op.removeListener(onOperationChanged);
+      // Anything but a finished archive leaves a half-written file at the
+      // output path: take it away while the vault is still mounted.
+      if (outputStarted && !finishedOk) {
+        try {
+          await _fileIoApi.deleteFile(dest, destVaultPath);
+        } catch (_) {
+          partialLeft = true;
+        }
+      }
+      await _finishArchiveRecord(
+        op,
+        manifest,
+        writer,
+        forwarder,
+        finishedOk: finishedOk,
+        keep: partialLeft,
+      );
+      _endBatches(guardedVolIds, interruptible: true);
       _publishVolumeContentChanged(op, dest.volId);
       if (deleteSourceAfter && source.volId != dest.volId) {
         _publishVolumeContentChanged(op, source.volId);
@@ -1259,6 +1435,105 @@ class FileOperationService extends ChangeNotifier {
       _unbindOperationListener(op);
       notifyListeners();
       _syncNotificationProgress();
+      final done = op._runDone;
+      if (done != null && !done.isCompleted) done.complete();
+    }
+  }
+
+  /// Deletes the archive an interrupted run may have left half-written, then
+  /// dismisses the note about it. False when it could not be removed. (The note
+  /// only says the app stopped while the archive was being written: the caller
+  /// confirms with the person first, because the archive may in fact be whole.)
+  Future<bool> removePartialArchive(
+    FileOperation op,
+    MountedContainer dest,
+  ) async {
+    final m = op.manifest;
+    if (m == null ||
+        !m.isArchiveCreate ||
+        op.isRunning ||
+        !_operations.contains(op)) {
+      return false;
+    }
+    final ok = await _fileIoApi.deleteFile(dest, m.destinationDir);
+    _publishVolumeContentChanged(op, dest.volId);
+    if (ok) dismiss(op.id);
+    return ok;
+  }
+
+  /// Whether the archive just written is in [destDirPath] with content (see
+  /// [archiveOutputPresent]). A listing that cannot be read counts as "not
+  /// there": the originals stay.
+  Future<bool> _archiveOutputExists(
+    MountedContainer dest,
+    String destDirPath,
+    String archiveName,
+    bool split,
+  ) async {
+    try {
+      final raw = await _fileIoApi.listDirectory(dest, destDirPath);
+      if (raw == null) return false;
+      return archiveOutputPresent(
+        archiveName: archiveName,
+        split: split,
+        siblings: [
+          for (final e in RawEntry.parseAll(raw))
+            (name: e.name, sizeBytes: e.sizeBytes),
+        ],
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Ends the note kept for an archive run. A finished run clears it; one that
+  /// stopped keeps nothing, unless the half-written output could not be
+  /// removed (then the note stays, so there is something to act on).
+  Future<void> _finishArchiveRecord(
+    FileOperation op,
+    TransferManifest? manifest,
+    TransferJournalWriter? writer,
+    _ManifestForwarder? forwarder, {
+    required bool finishedOk,
+    required bool keep,
+  }) async {
+    if (manifest != null) {
+      try {
+        if (finishedOk) {
+          for (final item in manifest.items) {
+            for (final e in item.entries) {
+              manifest.completeEntry(item, e);
+            }
+          }
+          manifest.setPhase(TransferPhase.finished);
+        } else {
+          final reason = op.cancelRequested
+              ? TransferStopReason.cancelled
+              : op.stopRequest == TransferStopReason.lock
+              ? TransferStopReason.lock
+              : TransferStopReason.destinationFailing;
+          manifest.setPhase(TransferPhase.stopped, stopReason: reason);
+        }
+      } catch (e) {
+        VeLog.w(
+          'FileOperationService',
+          'archive record not settled: ${e.runtimeType}',
+        );
+      }
+    }
+    forwarder?.detach();
+    if (writer != null) {
+      try {
+        await writer.finish(
+          keep: keep && !op.cancelRequested && _operations.contains(op),
+        );
+      } catch (e) {
+        VeLog.w(
+          'FileOperationService',
+          'journal finish failed: ${e.runtimeType}',
+        );
+      }
+      _writers.remove(op.id);
     }
   }
 
@@ -1277,6 +1552,7 @@ class FileOperationService extends ChangeNotifier {
     String subPath,
     bool deleteArchiveAfter,
   ) async {
+    op._runDone = Completer<void>();
     op._setStatus(FileOperationStatus.running);
     op._setActivity(op.l10n.fileOpExtractingArchive);
 
@@ -1294,9 +1570,38 @@ class FileOperationService extends ChangeNotifier {
       if (!source.isLocalStorage) source.volId,
       if (!dest.isLocalStorage) dest.volId,
     };
-    _beginBatches(guardedVolIds);
+    // A lock stops the extraction at once (the engine's cancel). What was
+    // extracted stays: it is merged into a folder that may hold other files,
+    // so nothing is removed, and the extraction starts from the beginning
+    // when run again.
+    var cancelSent = false;
+    void onOperationChanged() {
+      if (op.stopRequest == null || cancelSent) return;
+      cancelSent = true;
+      unawaited(_cancelNativeOperation(op.id, false, false).catchError((_) {}));
+    }
+
+    op.addListener(onOperationChanged);
+    final barrier = _lockBarrier;
+    if (barrier != null &&
+        guardedVolIds.isNotEmpty &&
+        (barrier.isLocking(source.uri) || barrier.isLocking(dest.uri))) {
+      op._requestStop(TransferStopReason.lock);
+    }
+    _beginBatches(guardedVolIds, interruptible: true);
+
+    final manifest = op.manifest;
+    TransferJournalWriter? writer;
+    _ManifestForwarder? forwarder;
+    var finishedOk = false;
 
     try {
+      if (manifest != null) {
+        forwarder = _ManifestForwarder(op, manifest)..attach();
+        writer = await _startJournal(op, manifest);
+        manifest.setPhase(TransferPhase.running);
+      }
+      onOperationChanged();
       // On a case-insensitive destination, entries whose names differ only
       // by case ("Notes.txt" / "notes.txt") would replace one another. When
       // that would happen, extract file by file under the renamed paths
@@ -1366,7 +1671,10 @@ class FileOperationService extends ChangeNotifier {
         if (deleteArchiveAfter && !archiveContext.isNested) {
           await _deleteEntryRecursive(source, archivePath, false);
         }
+        finishedOk = true;
         op._setStatus(FileOperationStatus.completed);
+      } else if (op.stopRequest == TransferStopReason.lock) {
+        op._setStatus(FileOperationStatus.interrupted);
       } else {
         op._setError(op.l10n.failedToExtractGeneric('Extract failed'));
         op._setStatus(FileOperationStatus.failed);
@@ -1383,7 +1691,19 @@ class FileOperationService extends ChangeNotifier {
     } finally {
       archiveContext.releaseSource();
       _engineEvents.removeSplitJoinProgressListener(onProgress);
-      _endBatches(guardedVolIds);
+      op.removeListener(onOperationChanged);
+      // A stopped extraction keeps no note: what it wrote is already in the
+      // folder, and there is nothing to remove. (After a crash the note that
+      // was kept while it ran is what is left.)
+      await _finishArchiveRecord(
+        op,
+        manifest,
+        writer,
+        forwarder,
+        finishedOk: finishedOk,
+        keep: false,
+      );
+      _endBatches(guardedVolIds, interruptible: true);
       _publishVolumeContentChanged(op, dest.volId);
       if (deleteArchiveAfter && source.volId != dest.volId) {
         _publishVolumeContentChanged(op, source.volId);
@@ -1392,6 +1712,8 @@ class FileOperationService extends ChangeNotifier {
       _unbindOperationListener(op);
       notifyListeners();
       _syncNotificationProgress();
+      final done = op._runDone;
+      if (done != null && !done.isCompleted) done.complete();
     }
   }
 
@@ -1402,8 +1724,17 @@ class FileOperationService extends ChangeNotifier {
     MountedContainer dest,
     Future<int> Function(int opId) performImport,
   ) async {
+    op._runDone = Completer<void>();
     op._setStatus(FileOperationStatus.running);
     op._setActivity(op.l10n.fileOpImporting);
+
+    // The per-file record: the engine reports the plan and each file's result,
+    // the recorder turns them into the manifest.
+    final manifest = op.manifest;
+    final recorder = manifest == null ? null : TransferImportRecorder(manifest);
+    final succeededItems = <int>{};
+    TransferJournalWriter? writer;
+    _ManifestForwarder? forwarder;
 
     void onProgress(ImportProgress p) {
       if (p.opId != op.id) return;
@@ -1416,10 +1747,75 @@ class FileOperationService extends ChangeNotifier {
       );
     }
 
+    void onPlan(ImportPlanChunk chunk) {
+      if (chunk.opId != op.id) return;
+      recorder?.applyPlan(
+        chunk.itemIndex,
+        [
+          for (final e in chunk.entries)
+            (path: e.path, isDir: e.isDir, sizeBytes: e.sizeBytes),
+        ],
+        last: chunk.last,
+      );
+    }
+
+    void onFiles(ImportFilesFinished results) {
+      if (results.opId != op.id) return;
+      recorder?.applyResults([
+        for (final f in results.files)
+          (
+            itemIndex: f.itemIndex,
+            srcRel: f.srcRel,
+            isDir: f.isDir,
+            success: f.success,
+            errorCode: f.errorCode,
+          ),
+      ]);
+    }
+
+    void onItem(ImportItemFinished item) {
+      if (item.opId != op.id || !item.success) return;
+      final index = op.items.indexWhere((i) => i.path == item.sourceName);
+      if (index >= 0) succeededItems.add(index);
+    }
+
+    // A lock stops an import by cancelling it in the engine: the file in
+    // flight is given up and every file before it is kept (the engine commits
+    // its write batch as it unwinds).
+    var cancelSent = false;
+    void onOperationChanged() {
+      if (op.stopRequest == null || cancelSent) return;
+      cancelSent = true;
+      unawaited(
+        _cancelNativeOperation(
+          op.id,
+          true,
+          false,
+        ).catchError((_) {}),
+      );
+    }
+
     _engineEvents.addImportProgressListener(onProgress);
+    _engineEvents.addImportPlanListener(onPlan);
+    _engineEvents.addImportFilesFinishedListener(onFiles);
+    _engineEvents.addImportItemFinishedListener(onItem);
+    op.addListener(onOperationChanged);
+
+    // A lock of this vault is already under way: nothing is to be started.
+    final barrier = _lockBarrier;
+    if (barrier != null && !dest.isLocalStorage && barrier.isLocking(dest.uri)) {
+      op._requestStop(TransferStopReason.lock);
+    }
     final guardedVolIds = dest.isLocalStorage ? <int>{} : <int>{dest.volId};
-    _beginBatches(guardedVolIds);
+    _beginBatches(guardedVolIds, interruptible: manifest != null);
+    var outcome = ImportRunOutcome.completed;
     try {
+      if (manifest != null) {
+        forwarder = _ManifestForwarder(op, manifest)..attach();
+        writer = await _startJournal(op, manifest);
+        manifest.setPhase(TransferPhase.running);
+      }
+      onOperationChanged();
       final count = await performImport(op.id);
       final hasSuccessfulItem = op._itemStatuses.any(
         (item) => item.result == FileItemResult.success,
@@ -1445,8 +1841,17 @@ class FileOperationService extends ChangeNotifier {
     } on PlatformException catch (e) {
       if (e.code == 'CANCELLED') {
         op._setDoneCount(op._importDone);
-        op._setStatus(FileOperationStatus.cancelled);
+        if (op.stopRequest == TransferStopReason.lock && !op.cancelRequested) {
+          // Stopped by a lock, not by the person: what was imported stays,
+          // and the record says what was not.
+          outcome = ImportRunOutcome.stoppedForLock;
+          op._setStatus(FileOperationStatus.interrupted);
+        } else {
+          outcome = ImportRunOutcome.cancelled;
+          op._setStatus(FileOperationStatus.cancelled);
+        }
       } else if (e.code == 'INSUFFICIENT_SPACE') {
+        outcome = ImportRunOutcome.diskFull;
         final details = e.details;
         final needed = details is Map ? details['neededBytes'] as int? : null;
         final available = details is Map
@@ -1462,19 +1867,58 @@ class FileOperationService extends ChangeNotifier {
         );
         op._setStatus(FileOperationStatus.failed);
       } else {
+        outcome = ImportRunOutcome.failed;
         op._setError(e.message ?? e.toString());
         op._setStatus(FileOperationStatus.failed);
       }
     } catch (e) {
+      outcome = ImportRunOutcome.failed;
       op._setError(e.toString());
       op._setStatus(FileOperationStatus.failed);
     } finally {
       _engineEvents.removeImportProgressListener(onProgress);
-      _endBatches(guardedVolIds);
+      _engineEvents.removeImportPlanListener(onPlan);
+      _engineEvents.removeImportFilesFinishedListener(onFiles);
+      _engineEvents.removeImportItemFinishedListener(onItem);
+      op.removeListener(onOperationChanged);
+      // The engine has returned, so its write batch is committed: only now is
+      // the record finished from what it reported.
+      if (manifest != null) {
+        try {
+          recorder!.settle(outcome, succeededItems: succeededItems);
+        } catch (e) {
+          VeLog.w(
+            'FileOperationService',
+            'import record not settled: ${e.runtimeType}',
+          );
+        }
+      }
+      forwarder?.detach();
+      if (writer != null && manifest != null) {
+        final keep =
+            !op.cancelRequested &&
+            manifest.hasUnfinishedWork &&
+            _operations.contains(op) &&
+            _mayPersist(involvesVault: manifest.involvesVault);
+        try {
+          await writer.finish(keep: keep);
+        } catch (e) {
+          VeLog.w(
+            'FileOperationService',
+            'journal finish failed: ${e.runtimeType}',
+          );
+        }
+        _writers.remove(op.id);
+      }
+      _endBatches(guardedVolIds, interruptible: manifest != null);
       _publishVolumeContentChanged(op, dest.volId);
       _unbindOperationListener(op);
       notifyListeners();
       _syncNotificationProgress();
+      // Last: only now has the run fully stopped (record written, batch
+      // closed), which is what a waiting lock request needs to know.
+      final done = op._runDone;
+      if (done != null && !done.isCompleted) done.complete();
     }
   }
 
@@ -2866,7 +3310,13 @@ class FileOperationService extends ChangeNotifier {
     // pending, to be copied from the beginning when the transfer is resumed.
     for (final op in running) {
       op._requestAbortInFlight();
-      unawaited(_cancelNativeOperation(op.id, false, false).catchError((_) {}));
+      unawaited(
+        _cancelNativeOperation(
+          op.id,
+          op.isImport,
+          op.isExport,
+        ).catchError((_) {}),
+      );
     }
     return _allStopped(running, _lockAbortWait);
   }
@@ -3012,6 +3462,12 @@ class FileOperationService extends ChangeNotifier {
       destUri: manifest.destination.uri,
       manifest: manifest,
       isDelete: manifest.isDelete,
+      isImport: manifest.isImport,
+      isArchiveCreate: manifest.isArchiveCreate,
+      isArchiveExtract: manifest.isArchiveExtract,
+      archiveName: manifest.isArchiveCreate
+          ? p.basename(manifest.destinationDir)
+          : null,
       l10n: l10n,
       cancelNativeOperation: _cancelNativeOperation,
       createdAt: manifest.createdAt,
@@ -3032,7 +3488,10 @@ class FileOperationService extends ChangeNotifier {
       }
     }
     op._syncItemsFromManifest();
-    if (!manifest.isDelete) {
+    if (!manifest.isDelete &&
+        !manifest.isImport &&
+        !manifest.isArchiveCreate &&
+        !manifest.isArchiveExtract) {
       op._setTotalBytes(manifest.totalBytes);
       op._addTransferredBytes(manifest.completedBytes);
     }

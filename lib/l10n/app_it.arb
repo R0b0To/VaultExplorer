@@ -3797,5 +3797,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "Solo da vault a cartella. Un file del vault viene eliminato dopo che la copia nella cartella è confermata e il suo SHA-256 coincide. La copia nella cartella non è cifrata.",
   "autoSyncDeleteAfterExportWarningTitle": "Rimuovere i file dal vault?",
   "autoSyncDeleteAfterExportWarningMessage": "Con questa opzione attiva, ogni file che questa regola copia fuori dal vault viene eliminato dal vault dopo che la copia nella cartella è verificata con SHA-256. La copia nella cartella resta l’unica e VaultExplorer non la cifra. Continua solo se vuoi rimuovere le copie dal vault.",
-  "autoSyncDeleteUnavailableWhileMoving": "Non usato mentre i file sorgente vengono eliminati dopo la copia."
+  "autoSyncDeleteUnavailableWhileMoving": "Non usato mentre i file sorgente vengono eliminati dopo la copia.",
+  "transferImportPickAgain": "Scegli di nuovo i file per importare il resto.",
+  "transferReasonInvalidName": "Nome non consentito qui",
+  "transferArchiveRestart": "Riparte dall’inizio. Potrebbe restare un archivio parziale.",
+  "transferExtractRestart": "Riparte dall’inizio. Alcuni file potrebbero essere già estratti.",
+  "transferArchiveRemovePartial": "Rimuovi archivio parziale",
+  "transferArchiveRemoveConfirm": "Eliminare questo archivio? Era in scrittura quando l’app si è fermata e potrebbe essere incompleto."
 }

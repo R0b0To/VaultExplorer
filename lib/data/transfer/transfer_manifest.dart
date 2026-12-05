@@ -68,6 +68,10 @@ enum TransferFailureReason {
   /// A delete was refused, or a folder still had something in it that the
   /// plan did not list (so it was left alone).
   deleteFailed,
+
+  /// The import engine left the file out because its name cannot be used in
+  /// the vault.
+  invalidName,
 }
 
 /// Why a transfer stopped before finishing. Persisted by index (append only).
@@ -383,6 +387,9 @@ class TransferManifest {
     DateTime? createdAt,
     this.trackChanges = true,
     this.isDelete = false,
+    this.isImport = false,
+    this.isArchiveCreate = false,
+    this.isArchiveExtract = false,
   }) : createdAt = createdAt ?? DateTime.now(),
        _updatedAt = createdAt ?? DateTime.now(),
        _destination = destination,
@@ -405,6 +412,9 @@ class TransferManifest {
     DateTime? now,
     bool trackChanges = true,
     bool isDelete = false,
+    bool isImport = false,
+    bool isArchiveCreate = false,
+    bool isArchiveExtract = false,
   }) {
     return TransferManifest(
       id: newId(random),
@@ -416,6 +426,9 @@ class TransferManifest {
       createdAt: now,
       trackChanges: trackChanges,
       isDelete: isDelete,
+      isImport: isImport,
+      isArchiveCreate: isArchiveCreate,
+      isArchiveExtract: isArchiveExtract,
     );
   }
 
@@ -434,10 +447,10 @@ class TransferManifest {
 
   static const int formatVersion = 1;
 
-  /// Written for a delete record only, so an older version that does not know
-  /// deletes refuses to load it (and the record ages out) instead of reading
-  /// it as a copy. Copy and move records stay at [formatVersion].
-  static const int deleteFormatVersion = 2;
+  /// Written for a delete or import record only, so an older version that does
+  /// not know them refuses to load it (and the record ages out) instead of
+  /// reading it as a copy. Copy and move records stay at [formatVersion].
+  static const int kindFormatVersion = 2;
 
   final String id;
   final TransferEndpoint source;
@@ -462,6 +475,24 @@ class TransferManifest {
   /// started from (for display) and every item's destination path is its own
   /// path. Entries are removed children first.
   final bool isDelete;
+
+  /// An import of files picked on the device into a vault: [source] stands for
+  /// the picked items (not a place that can be opened again), and the entries
+  /// are filled in from what the import engine reports. Such a record shows
+  /// what was imported and what was not; to finish, the files are picked again.
+  final bool isImport;
+
+  /// Creating an archive from [items] of [source] into [destination]:
+  /// [destinationDir] is the full path of the archive being written, not a
+  /// folder. A compression stream cannot be picked up again, so this record
+  /// only says what was being archived and where the partial output may be.
+  final bool isArchiveCreate;
+
+  /// Extracting an archive (one item, the archive itself) into the folder
+  /// [destinationDir] of [destination]. Same limits as [isArchiveCreate]: the
+  /// opened archive (and its passphrase) is not kept, so this is a note of
+  /// what was interrupted.
+  final bool isArchiveExtract;
   final DateTime createdAt;
 
   /// False for a manifest that is never journaled: change records are not
@@ -896,8 +927,13 @@ class TransferManifest {
   // ── serialisation ────────────────────────────────────────────────────────
 
   Map<String, Object?> toSnapshotJson() => {
-    'v': isDelete ? deleteFormatVersion : formatVersion,
+    'v': (isDelete || isImport || isArchiveCreate || isArchiveExtract)
+        ? kindFormatVersion
+        : formatVersion,
     if (isDelete) 'kd': 1,
+    if (isImport) 'kd': 2,
+    if (isArchiveCreate) 'kd': 3,
+    if (isArchiveExtract) 'kd': 4,
     'id': id,
     'cr': createdAt.millisecondsSinceEpoch,
     'up': _updatedAt.millisecondsSinceEpoch,
@@ -917,12 +953,15 @@ class TransferManifest {
   }) {
     final m = _asMap(json);
     final version = _asInt(m['v']);
-    if (version != formatVersion && version != deleteFormatVersion) {
+    if (version != formatVersion && version != kindFormatVersion) {
       throw const FormatException('unsupported journal version');
     }
     // An absent or unknown kind is a copy, so records written before deletes
     // existed load as they always did.
-    final isDelete = version == deleteFormatVersion && m['kd'] == 1;
+    final isDelete = version == kindFormatVersion && m['kd'] == 1;
+    final isImport = version == kindFormatVersion && m['kd'] == 2;
+    final isArchiveCreate = version == kindFormatVersion && m['kd'] == 3;
+    final isArchiveExtract = version == kindFormatVersion && m['kd'] == 4;
     final id = _asString(m['id']);
     if (!idPattern.hasMatch(id)) throw const FormatException('bad id');
     final items = [
@@ -941,6 +980,9 @@ class TransferManifest {
       createdAt: DateTime.fromMillisecondsSinceEpoch(_asInt(m['cr'])),
       trackChanges: trackChanges,
       isDelete: isDelete,
+      isImport: isImport,
+      isArchiveCreate: isArchiveCreate,
+      isArchiveExtract: isArchiveExtract,
     );
     manifest._updatedAt = DateTime.fromMillisecondsSinceEpoch(_asInt(m['up']));
     manifest._phase = _enumAt(TransferPhase.values, m['ph']);

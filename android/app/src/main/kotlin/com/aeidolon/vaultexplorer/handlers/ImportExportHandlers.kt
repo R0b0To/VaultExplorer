@@ -607,6 +607,49 @@ class ImportExportHandlers(
         return bytes
     }
 
+    /** One entry of an import's plan: its path inside the picked item ('' is the item itself). */
+    private class PlanEntry(val rel: String, val isDir: Boolean, val size: Long)
+
+    // One walk that gives the plan, the number of files and the bytes (what
+    // countEntries and countBytes each walked separately before). Children
+    // without a name are left out, as importEntryRecursive leaves them out.
+    private fun <T> collectPlan(
+        node: T, rel: String, out: MutableList<PlanEntry>,
+        isDirectory: (T) -> Boolean, children: (T) -> List<T>,
+        nameOf: (T) -> String?, length: (T) -> Long,
+    ) {
+        val dir = isDirectory(node)
+        out.add(PlanEntry(rel, dir, if (dir) 0L else length(node)))
+        if (!dir) return
+        for (child in children(node)) {
+            val childName = nameOf(child) ?: continue
+            collectPlan(
+                child, if (rel.isEmpty()) childName else "$rel/$childName", out,
+                isDirectory, children, nameOf, length,
+            )
+        }
+    }
+
+    private fun planOfRaw(file: File): List<PlanEntry> = mutableListOf<PlanEntry>().also {
+        collectPlan(
+            file, "", it, { f -> f.isDirectory }, { f -> (f.listFiles() ?: emptyArray()).toList() },
+            { f -> f.name }, { f -> f.length() },
+        )
+    }
+
+    private fun planOfDoc(doc: DocumentFile): List<PlanEntry> = mutableListOf<PlanEntry>().also {
+        collectPlan(
+            doc, "", it, { d -> d.isDirectory }, { d -> d.listFiles().toList() },
+            { d -> d.name }, { d -> d.length() },
+        )
+    }
+
+    private fun reportPlan(opId: Int, itemIndex: Int, plan: List<PlanEntry>) {
+        ImportProgressBridge.reportImportPlan(
+            opId, itemIndex, plan.map { listOf<Any>(it.rel, if (it.isDir) 1 else 0, it.size) },
+        )
+    }
+
     private fun countEntriesRecursive(srcDoc: DocumentFile): Int =
         countEntries(srcDoc, { it.isDirectory }, { it.listFiles().toList() })
 
@@ -928,6 +971,12 @@ class ImportExportHandlers(
         totalBytes: Long = 0L, transferredCounter: java.util.concurrent.atomic.AtomicLong? = null,
         verifications: MutableList<ImportVerification>,
         destCaseSensitive: Boolean = false,
+        // Which picked item this belongs to, where that item went in the
+        // container, and this entry's path inside it. Only used to report each
+        // file's result (see ImportProgressBridge.reportFileFinished).
+        itemIndex: Int = -1,
+        itemDest: String = "",
+        srcRel: String = "",
     ): Int {
         if (ImportCancellation.isCancelled(opId)) {
             throw ImportCancelledException("Import cancelled")
@@ -935,6 +984,7 @@ class ImportExportHandlers(
         if (src.isDirectory) {
             val ok = ContainerFileSystem.createDirectory(volId, targetFatPath)
             if (!ok) {
+                ImportProgressBridge.reportFileFinished(opId, itemIndex, srcRel, itemDest, true, false, "write")
                 throw java.io.IOException("Failed to create directory: $targetFatPath. Storage might be full or write-protected.")
             }
             var count = 0
@@ -971,6 +1021,8 @@ class ImportExportHandlers(
                     child, "$targetFatPath/$destName", volId,
                     opId, total, doneCounter, totalBytes, transferredCounter,
                     verifications, destCaseSensitive,
+                    itemIndex = itemIndex, itemDest = itemDest,
+                    srcRel = if (srcRel.isEmpty()) childName else "$srcRel/$childName",
                 )
             }
             // The folder's own time goes on last: every file written into it moves it.
@@ -978,6 +1030,7 @@ class ImportExportHandlers(
             if (lastModified > 0) {
                 ContainerFileSystem.setLastModifiedTime(volId, targetFatPath, lastModified)
             }
+            ImportProgressBridge.reportFileFinished(opId, itemIndex, srcRel, itemDest, true, true)
             return count
         }
 
@@ -985,6 +1038,7 @@ class ImportExportHandlers(
         val ok = src.writeLeaf(volId, targetFatPath, opId, total, doneCounter, totalBytes, transferredCounter)
         if (!ok) {
             expectedSha256.fill(0)
+            ImportProgressBridge.reportFileFinished(opId, itemIndex, srcRel, itemDest, false, false, "write")
             throw java.io.IOException("Failed to write file to container: $targetFatPath. Storage might be full.")
         }
         val lastModified = src.lastModifiedSeconds
@@ -992,6 +1046,7 @@ class ImportExportHandlers(
             ContainerFileSystem.setLastModifiedTime(volId, targetFatPath, lastModified)
         }
         verifications.add(ImportVerification(targetFatPath, expectedSha256))
+        ImportProgressBridge.reportFileFinished(opId, itemIndex, srcRel, itemDest, false, true)
         return 1
     }
 
@@ -1472,11 +1527,11 @@ class ImportExportHandlers(
             val opStart = System.currentTimeMillis()
             val verifications = mutableListOf<ImportVerification>()
             try {
-                val expectedCounts = picked.entries.map { e ->
-                    e.raw?.let { countEntriesRaw(it) } ?: countEntriesRecursive(e.doc)
-                }
+                val plans = picked.entries.map { e -> e.raw?.let { planOfRaw(it) } ?: planOfDoc(e.doc) }
+                val expectedCounts = plans.map { plan -> plan.count { !it.isDir } }
                 val total = expectedCounts.sum()
-                val totalBytes = picked.entries.sumOf { e -> e.raw?.let { countBytesRaw(it) } ?: countBytesRecursive(e.doc) }
+                val totalBytes = plans.sumOf { plan -> plan.sumOf { it.size } }
+                plans.forEachIndexed { index, plan -> reportPlan(opId, index, plan) }
                 VeLog.i("VaultExplorer_Import") {
                     "IMPORT_FILES start opId=$opId volId=${picked.volId} " +
                         "sources=${picked.entries.size} (raw=${picked.entries.count { it.raw != null }}, " +
@@ -1522,6 +1577,7 @@ class ImportExportHandlers(
                             src, targetFatPath, picked.volId,
                             opId, total, doneCounter, totalBytes, transferredCounter,
                             verifications, destCaseSensitive,
+                            itemIndex = entryIndex, itemDest = targetFatPath,
                         )
                         successCount += count
                         itemReports.add(
@@ -1557,8 +1613,10 @@ class ImportExportHandlers(
                 VeLog.i("VaultExplorer_Import") {
                     "IMPORT_FILES done opId=$opId successCount=$successCount totalMs=${System.currentTimeMillis() - opStart}"
                 }
+                ImportProgressBridge.flushFileResults(opId)
                 activity.runOnUiThread { result.success(successCount) }
             } catch (e: Exception) {
+                ImportProgressBridge.flushFileResults(opId)
                 activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
             } finally {
                 verifications.forEach { it.expectedSha256.fill(0) }
@@ -1674,8 +1732,10 @@ class ImportExportHandlers(
                 }
                 val targetFatPath = if (picked.targetDir.isEmpty()) folderName else "${picked.targetDir}/$folderName"
 
-                val total = picked.rawRoot?.let { countEntriesRaw(it) } ?: countEntriesRecursive(picked.srcRoot)
-                val totalBytes = picked.rawRoot?.let { countBytesRaw(it) } ?: countBytesRecursive(picked.srcRoot)
+                val plan = picked.rawRoot?.let { planOfRaw(it) } ?: planOfDoc(picked.srcRoot)
+                val total = plan.count { !it.isDir }
+                val totalBytes = plan.sumOf { it.size }
+                reportPlan(opId, 0, plan)
                 VeLog.i("VaultExplorer_Import") {
                     "IMPORT_FOLDER start opId=$opId volId=${picked.volId} " +
                         "path=${if (picked.rawRoot != null) "RAW" else "SAF"} entries=$total bytes=$totalBytes"
@@ -1697,6 +1757,7 @@ class ImportExportHandlers(
                         src, targetFatPath, picked.volId,
                         opId, total, doneCounter, totalBytes, transferredCounter,
                         verifications, destCaseSensitive,
+                        itemIndex = 0, itemDest = targetFatPath,
                     )
                 } finally {
                     val commitStart = System.currentTimeMillis()
@@ -1720,8 +1781,10 @@ class ImportExportHandlers(
                 if (importFullyVerified) {
                     ImportSourceRegistry.markVerifiedForDeletion(opId)
                 }
+                ImportProgressBridge.flushFileResults(opId)
                 activity.runOnUiThread { result.success(count) }
             } catch (e: Exception) {
+                ImportProgressBridge.flushFileResults(opId)
                 activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
             } finally {
                 verifications.forEach { it.expectedSha256.fill(0) }

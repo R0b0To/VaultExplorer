@@ -3797,5 +3797,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "Nur Tresor → Ordner. Eine Tresordatei wird gelöscht, sobald die Kopie im Ordner festgeschrieben ist und ihr SHA-256 übereinstimmt. Die Kopie im Ordner ist nicht verschlüsselt.",
   "autoSyncDeleteAfterExportWarningTitle": "Dateien aus dem Tresor entfernen?",
   "autoSyncDeleteAfterExportWarningMessage": "Bei aktivierter Option wird jede Datei, die diese Regel aus dem Tresor kopiert, aus dem Tresor gelöscht, sobald die Kopie im Ordner per SHA-256 geprüft wurde. Die Kopie im Ordner ist dann die einzige verbliebene, und VaultExplorer verschlüsselt sie nicht. Nur fortfahren, wenn die Tresorkopien entfernt werden sollen.",
-  "autoSyncDeleteUnavailableWhileMoving": "Wird nicht verwendet, solange Quelldateien nach dem Kopieren gelöscht werden."
+  "autoSyncDeleteUnavailableWhileMoving": "Wird nicht verwendet, solange Quelldateien nach dem Kopieren gelöscht werden.",
+  "transferImportPickAgain": "Wähle die Dateien erneut, um den Rest zu importieren.",
+  "transferReasonInvalidName": "Name hier nicht erlaubt",
+  "transferArchiveRestart": "Beginnt von vorn. Ein unvollständiges Archiv kann zurückbleiben.",
+  "transferExtractRestart": "Beginnt von vorn. Einige Dateien sind möglicherweise schon entpackt.",
+  "transferArchiveRemovePartial": "Unvollständiges Archiv entfernen",
+  "transferArchiveRemoveConfirm": "Dieses Archiv löschen? Es wurde beim Stoppen der App geschrieben und ist möglicherweise unvollständig."
 }

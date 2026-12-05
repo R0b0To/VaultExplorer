@@ -3791,5 +3791,11 @@
   "autoSyncDeleteSourceAfterExportSubtitle": "Yalnızca kasadan klasöre. Kasadaki dosya, klasördeki kopya tamamlandıktan ve SHA-256 değeri eşleştikten sonra silinir. Klasördeki kopya şifrelenmez.",
   "autoSyncDeleteAfterExportWarningTitle": "Dosyalar kasadan kaldırılsın mı?",
   "autoSyncDeleteAfterExportWarningMessage": "Bu seçenek açıkken, bu kuralın kasadan dışarı kopyaladığı her dosya, klasördeki kopya SHA-256 ile doğrulandıktan sonra kasadan silinir. Bundan sonra yalnızca klasördeki kopya kalır ve VaultExplorer onu şifrelemez. Yalnızca kasadaki kopyaların kaldırılmasını istiyorsanız devam edin.",
-  "autoSyncDeleteUnavailableWhileMoving": "Kaynak dosyalar kopyalandıktan sonra silinirken kullanılmaz."
+  "autoSyncDeleteUnavailableWhileMoving": "Kaynak dosyalar kopyalandıktan sonra silinirken kullanılmaz.",
+  "transferImportPickAgain": "Kalanı içe aktarmak için dosyaları yeniden seçin.",
+  "transferReasonInvalidName": "Ada burada izin verilmiyor",
+  "transferArchiveRestart": "Baştan başlar. Eksik bir arşiv kalmış olabilir.",
+  "transferExtractRestart": "Baştan başlar. Bazı dosyalar zaten çıkarılmış olabilir.",
+  "transferArchiveRemovePartial": "Eksik arşivi kaldır",
+  "transferArchiveRemoveConfirm": "Bu arşiv silinsin mi? Uygulama durduğunda yazılıyordu ve eksik olabilir."
 }

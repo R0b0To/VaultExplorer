@@ -1627,6 +1627,42 @@ than take this summary on faith:
   record is pointed at it (`TransferManifest.retargetDestination`,
   `resume(retargetDestination: true)`); an export with no finished file is
   not re-pointed, because the names were chosen for the old folder.
+  **Imports** into a vault keep a record too (`TransferManifest.isImport`;
+  `source` is the pseudo-endpoint `device:picked`, because the picked files
+  are not a place that can be opened again). The native import reports, per
+  picked item, its plan (`onImportPlan`: every file and folder, parent first)
+  and then each file's result (`onImportFilesFinished`, batched, flushed
+  before the import's reply). `TransferImportRecorder` turns them into
+  entries: the plan is all-pending, results mark entries done or failed, and
+  `settle` finishes the record once the engine has returned (which is when its
+  write batch is committed): after a normal end an unreported entry inside an
+  imported item is `invalidName`, an item the engine never touched (skipped by
+  the person's conflict choice) has nothing left to do; after a stop the
+  unreached entries stay pending. The batch is interruptible: a lock sends
+  the engine's cancel, so every file before the one in flight is kept (the
+  engine commits its batch as it unwinds) and the record says what is left.
+  An import cannot be resumed (`canResume` is false): the files were read
+  through a pick that does not survive a restart, so the bar says to pick them
+  again, and the existing conflict sheet handles the names already imported.
+  Camera video saves (`recordProgress: false`) and desktop (no plan events;
+  one entry per item) are covered by the same code with less detail.
+  **Archives** are covered only as far as a compression stream allows
+  (`TransferManifest.isArchiveCreate` / `isArchiveExtract`): the stream has no
+  resume point, and the opened archive (with its passphrase) is not kept, so
+  nothing is resumed. What changed: both run in interruptible batches and a
+  lock cancels the engine at once, so the lock neither waits nor is refused
+  (the operation is shown as stopped by the lock and starts again from the
+  beginning when run again); a created archive that did not finish is removed
+  from its destination (only once the output path is ours, i.e. after the
+  file at that path was deleted for the new archive); the originals of
+  "delete after archiving" are removed only after `archiveOutputPresent` has
+  seen the archive in the destination listing with content. While a run goes
+  a note (one pending entry per input) is journaled; a normal end deletes it,
+  so after a crash it is what is left: the recovery bar says the run starts
+  again from the beginning and, for a created archive, offers to remove what
+  may be half-written (`FileOperationService.removePartialArchive`, behind a
+  confirmation, because the archive may in fact be whole). Extraction never
+  removes anything: its files are merged into a folder that may hold others.
   **Deletes in a vault** use the same record
   (`TransferManifest.isDelete`; snapshot version 2, so an older build refuses
   the record instead of reading it as a copy). `_runDelete` lists the items

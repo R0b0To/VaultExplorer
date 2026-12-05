@@ -13777,6 +13777,29 @@ class AppLocalizationsPt extends AppLocalizations {
       'Essa não é a pasta para onde os arquivos foram copiados.';
 
   @override
+  String get transferImportPickAgain =>
+      'Escolha os arquivos novamente para importar o restante.';
+
+  @override
+  String get transferReasonInvalidName => 'Nome não permitido aqui';
+
+  @override
+  String get transferArchiveRestart =>
+      'Recomeça do início. Pode ficar um arquivo compactado parcial.';
+
+  @override
+  String get transferExtractRestart =>
+      'Recomeça do início. Alguns arquivos podem já ter sido extraídos.';
+
+  @override
+  String get transferArchiveRemovePartial =>
+      'Remover arquivo compactado parcial';
+
+  @override
+  String get transferArchiveRemoveConfirm =>
+      'Excluir este arquivo compactado? Ele estava sendo gravado quando o app parou e pode estar incompleto.';
+
+  @override
   String get autoSyncIncludeLabel =>
       'Sincronizar apenas os itens correspondentes';
 

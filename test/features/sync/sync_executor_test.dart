@@ -17,6 +17,7 @@ SyncRule rule({
   bool deleteOrphans = false,
   List<String> includePatterns = const [],
   List<String>? ignorePatterns,
+  bool deleteSourceAfterImport = false,
 }) => SyncRule(
   id: 'r',
   vaultInternalPath: 'Notes',
@@ -26,6 +27,7 @@ SyncRule rule({
   deleteOrphans: deleteOrphans,
   includePatterns: includePatterns,
   ignorePatterns: ignorePatterns ?? SyncRule.defaultIgnorePatterns,
+  deleteSourceAfterImport: deleteSourceAfterImport,
 );
 
 class Harness {
@@ -693,6 +695,123 @@ void main() {
 
       await h.run(rule(includePatterns: const ['*.pdf', '*.txt']));
       expect(h.vault.read('b.txt'), 'text-b');
+    });
+  });
+
+  group('move mode (delete the source after copying)', () {
+    test('vault to folder: files are copied out and removed from the vault', () async {
+      final h = Harness();
+      h.vault.put('a.txt', 'A');
+      h.vault.put('sub/b.txt', 'B');
+
+      final report = await h.run(
+        rule(direction: SyncDirection.vaultToTarget, deleteSourceAfterImport: true),
+      );
+
+      expect(report.failed, 0);
+      expect(h.target.read('a.txt'), 'A');
+      expect(h.target.read('sub/b.txt'), 'B');
+      expect(h.vault.has('a.txt'), isFalse);
+      expect(h.vault.has('sub/b.txt'), isFalse);
+    });
+
+    test('folder to vault: files are imported and removed from the folder', () async {
+      final h = Harness();
+      h.target.put('a.txt', 'A');
+      h.target.put('sub/b.txt', 'B');
+
+      final report = await h.run(
+        rule(direction: SyncDirection.targetToVault, deleteSourceAfterImport: true),
+      );
+
+      expect(report.failed, 0);
+      expect(h.vault.read('a.txt'), 'A');
+      expect(h.vault.read('sub/b.txt'), 'B');
+      expect(h.target.has('a.txt'), isFalse);
+      expect(h.target.has('sub/b.txt'), isFalse);
+    });
+
+    for (final direction in [SyncDirection.vaultToTarget, SyncDirection.targetToVault]) {
+      test('${direction.name}: a moved file is never deleted from its destination on the next run, even with Copy deletions on', () async {
+        final h = Harness();
+        final fromVault = direction == SyncDirection.vaultToTarget;
+        final source = fromVault ? h.vault : h.target;
+        final dest = fromVault ? h.target : h.vault;
+        // Two files: under the engine's "side looks unexpectedly empty"
+        // threshold, so nothing else would stop a wrongful deletion.
+        source.put('a.txt', 'A');
+        source.put('b.txt', 'B');
+        // The risky combination: both switches on (an older saved rule).
+        final r = rule(
+          direction: direction,
+          deleteOrphans: true,
+          deleteSourceAfterImport: true,
+        );
+
+        await h.run(r);
+        expect(source.has('a.txt'), isFalse);
+        expect(dest.read('a.txt'), 'A');
+
+        final second = await h.run(r);
+
+        expect(second.failed, 0);
+        expect(second.deleted, 0);
+        expect(dest.read('a.txt'), 'A');
+        expect(dest.read('b.txt'), 'B');
+      });
+    }
+
+    test('a failed copy leaves the vault source untouched', () async {
+      final h = Harness();
+      h.vault.put('a.txt', 'A');
+      h.vault.put('b.txt', 'B');
+      h.target.failCopyTo.add('a.txt');
+
+      final report = await h.run(
+        rule(direction: SyncDirection.vaultToTarget, deleteSourceAfterImport: true),
+      );
+
+      expect(report.failed, greaterThan(0));
+      expect(h.target.has('a.txt'), isFalse);
+      expect(h.vault.read('a.txt'), 'A', reason: 'never delete a source whose copy is not verified');
+      expect(h.target.read('b.txt'), 'B');
+      expect(h.vault.has('b.txt'), isFalse);
+    });
+
+    test('a two-way rule ignores the flag and deletes nothing', () async {
+      final h = Harness();
+      h.vault.put('from-vault.txt', 'V');
+      h.target.put('from-target.txt', 'T');
+
+      final report = await h.run(
+        rule(direction: SyncDirection.twoWay, deleteSourceAfterImport: true),
+      );
+
+      expect(report.failed, 0);
+      expect(report.deleted, 0);
+      expect(h.vault.read('from-vault.txt'), 'V');
+      expect(h.vault.read('from-target.txt'), 'T');
+      expect(h.target.read('from-vault.txt'), 'V');
+      expect(h.target.read('from-target.txt'), 'T');
+    });
+
+    test('with an include filter only the matching vault files are moved out', () async {
+      final h = Harness();
+      h.vault.put('a.pdf', 'pdf');
+      h.vault.put('b.txt', 'text');
+
+      await h.run(
+        rule(
+          direction: SyncDirection.vaultToTarget,
+          deleteSourceAfterImport: true,
+          includePatterns: const ['*.pdf'],
+        ),
+      );
+
+      expect(h.target.read('a.pdf'), 'pdf');
+      expect(h.vault.has('a.pdf'), isFalse);
+      expect(h.vault.read('b.txt'), 'text', reason: 'not matched by the filter, so never touched');
+      expect(h.target.has('b.txt'), isFalse);
     });
   });
 }

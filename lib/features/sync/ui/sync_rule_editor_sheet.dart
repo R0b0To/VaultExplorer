@@ -248,10 +248,10 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
         _conflict = existing.conflictStrategy;
         _onUnlock = existing.autoSyncOnUnlock;
         _live = existing.liveWatch;
-        _deletes = existing.deleteOrphans;
-        _deleteSourceAfterImport =
-            existing.direction == SyncDirection.targetToVault &&
-            existing.deleteSourceAfterImport;
+        _deleteSourceAfterImport = existing.movesSource;
+        // "Copy deletions" and "delete the source after copying" must not
+        // both be on: a moved file is meant to be gone from its source.
+        _deletes = existing.deleteOrphans && !existing.movesSource;
         _scheduledRun = binding?.scheduledRun ?? false;
         final timeMinutes = binding?.scheduledTimeMinutes ?? 180;
         _scheduledTime = TimeOfDay(
@@ -387,7 +387,35 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
     return true;
   }
 
+  Future<bool> _confirmDeleteAfterExportWarning() async {
+    if (!mounted) return false;
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.autoSyncDeleteAfterExportWarningTitle),
+        content: Text(l10n.autoSyncDeleteAfterExportWarningMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.autoSyncLocalRootDeleteWarningConfirm),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true && mounted;
+  }
+
   Future<void> _setDeleteSourceAfterImport(bool value) async {
+    if (value &&
+        _direction == SyncDirection.vaultToTarget &&
+        !await _confirmDeleteAfterExportWarning()) {
+      return;
+    }
     if (value &&
         _direction == SyncDirection.targetToVault &&
         _targetIsPrimaryLocalStorageRoot) {
@@ -396,7 +424,11 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
       _localRootDeleteWarningAcknowledged = false;
     }
     if (!mounted) return;
-    setState(() => _deleteSourceAfterImport = value);
+    setState(() {
+      _deleteSourceAfterImport = value;
+      // Mutually exclusive with "Copy deletions too".
+      if (value) _deletes = false;
+    });
   }
 
   Future<void> _setScheduledRun(bool value) async {
@@ -543,8 +575,9 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
       conflictStrategy: _conflict,
       autoSyncOnUnlock: _onUnlock,
       liveWatch: _live,
-      deleteOrphans: _deletes,
-      deleteSourceAfterImport: _deleteSourceAfterImport,
+      deleteOrphans: _deletes && !_deleteSourceAfterImport,
+      deleteSourceAfterImport:
+          _deleteSourceAfterImport && _direction != SyncDirection.twoWay,
       ignorePatterns: _patterns,
       includePatterns: _includePatterns,
       lastSyncedAt: existing?.lastSyncedAt,
@@ -972,11 +1005,11 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
                             );
                           }).toList(),
                           onChanged: (v) => setState(() {
-                            _direction = v;
-                            if (v != SyncDirection.targetToVault) {
+                            if (v != _direction) {
                               _deleteSourceAfterImport = false;
                               _localRootDeleteWarningAcknowledged = false;
                             }
+                            _direction = v;
                           }),
                         ),
                         OptionPickerTile<ConflictStrategy>(
@@ -1113,27 +1146,35 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
                             ),
                           ),
                           subtitle: Text(
-                            l10n.autoSyncDeleteSubtitle,
+                            _deleteSourceAfterImport
+                                ? l10n.autoSyncDeleteUnavailableWhileMoving
+                                : l10n.autoSyncDeleteSubtitle,
                             style: textTheme.bodySmall?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
                           ),
-                          value: _deletes,
-                          onChanged: (v) => setState(() => _deletes = v),
+                          value: _deletes && !_deleteSourceAfterImport,
+                          onChanged: _deleteSourceAfterImport
+                              ? null
+                              : (v) => setState(() => _deletes = v),
                         ),
-                        if (_direction == SyncDirection.targetToVault)
+                        if (_direction != SyncDirection.twoWay)
                           SwitchListTile(
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                             ),
                             title: Text(
-                              l10n.autoSyncDeleteSourceAfterImportTitle,
+                              _direction == SyncDirection.vaultToTarget
+                                  ? l10n.autoSyncDeleteSourceAfterExportTitle
+                                  : l10n.autoSyncDeleteSourceAfterImportTitle,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             subtitle: Text(
-                              l10n.autoSyncDeleteSourceAfterImportSubtitle,
+                              _direction == SyncDirection.vaultToTarget
+                                  ? l10n.autoSyncDeleteSourceAfterExportSubtitle
+                                  : l10n.autoSyncDeleteSourceAfterImportSubtitle,
                               style: textTheme.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),

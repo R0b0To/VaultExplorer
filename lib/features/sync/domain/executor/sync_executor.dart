@@ -156,6 +156,7 @@ class SyncExecutor {
         case SyncActionKind.keepBoth:
           transfers.add(a);
         case SyncActionKind.deleteSourceAfterImport:
+        case SyncActionKind.deleteSourceAfterExport:
           sourceCleanups.add(a);
         case SyncActionKind.deleteOnTarget:
         case SyncActionKind.deleteOnVault:
@@ -322,9 +323,15 @@ class SyncExecutor {
               ledger.remove(key, action.relPath);
               deleted++;
             case SyncActionKind.deleteSourceAfterImport:
+            case SyncActionKind.deleteSourceAfterExport:
+              // Import: target -> vault. Export: vault -> target. Either
+              // way the source goes only after the destination copy is
+              // verified byte-for-byte.
+              final exporting =
+                  action.kind == SyncActionKind.deleteSourceAfterExport;
               if (await _verifyAndDeleteImportedSource(
-                source: target,
-                destination: vault,
+                source: exporting ? vault : target,
+                destination: exporting ? target : vault,
                 rel: action.relPath,
                 token: token,
               )) {
@@ -348,7 +355,8 @@ class SyncExecutor {
           cancelled = true;
           break;
         } catch (e) {
-          if (action.kind == SyncActionKind.deleteSourceAfterImport &&
+          if ((action.kind == SyncActionKind.deleteSourceAfterImport ||
+                  action.kind == SyncActionKind.deleteSourceAfterExport) &&
               e is _StepFailed &&
               e.reason == 'source-verification') {
             ledger.remove(key, action.relPath);

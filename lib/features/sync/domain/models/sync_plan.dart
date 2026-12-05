@@ -22,6 +22,10 @@ enum SyncActionKind {
   /// SHA-256 matches the committed vault copy.
   deleteSourceAfterImport,
 
+  /// After a vault-to-target export, remove the vault copy only if its
+  /// SHA-256 matches the committed target copy.
+  deleteSourceAfterExport,
+
   /// Creates a directory on target.
   createDirOnTarget,
 
@@ -128,6 +132,7 @@ class SyncAction {
       kind == SyncActionKind.deleteOnTarget ||
       kind == SyncActionKind.deleteOnVault ||
       kind == SyncActionKind.deleteSourceAfterImport ||
+      kind == SyncActionKind.deleteSourceAfterExport ||
       kind == SyncActionKind.deleteDirOnTarget ||
       kind == SyncActionKind.deleteDirOnVault;
 

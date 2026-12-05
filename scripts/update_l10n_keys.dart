@@ -83,6 +83,26 @@ const Map<String, dynamic> enMetadataAndValues = {
   '@autoSyncIncludeHelper': {
     'description': "Helper text under the include-filter field of an auto-sync rule; same pattern syntax as the skip list",
   },
+  'autoSyncDeleteSourceAfterExportTitle': "Delete vault files after export",
+  '@autoSyncDeleteSourceAfterExportTitle': {
+    'description': "Switch title on a vault-to-folder auto-sync rule: move files out of the vault",
+  },
+  'autoSyncDeleteSourceAfterExportSubtitle': "Vault-to-folder only. A vault file is deleted after the folder copy is committed and its SHA-256 matches. The folder copy is not encrypted.",
+  '@autoSyncDeleteSourceAfterExportSubtitle': {
+    'description': "Switch subtitle for deleting vault files after they are exported to the folder",
+  },
+  'autoSyncDeleteAfterExportWarningTitle': "Remove files from the vault?",
+  '@autoSyncDeleteAfterExportWarningTitle': {
+    'description': "Confirmation dialog title shown when enabling delete-after-export",
+  },
+  'autoSyncDeleteAfterExportWarningMessage': "With this on, every file this rule copies out of the vault is deleted from the vault once the copy in the folder is verified by SHA-256. The folder copy is then the only one left, and VaultExplorer does not encrypt it. Continue only if you want the vault copies removed.",
+  '@autoSyncDeleteAfterExportWarningMessage': {
+    'description': "Confirmation dialog message shown when enabling delete-after-export",
+  },
+  'autoSyncDeleteUnavailableWhileMoving': "Not used while source files are deleted after copying.",
+  '@autoSyncDeleteUnavailableWhileMoving': {
+    'description': "Subtitle of the disabled Copy deletions switch while a delete-source-after-copy option is on",
+  },
 };
 
 /// Add translations for each supported language here.
@@ -101,6 +121,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "الاحتفاظ بالخزنات التي تضيفها أو تفتحها حتى إغلاق التطبيق فقط؛ لا يُكتب أي شيء يعرّف بها على القرص",
     'autoSyncIncludeLabel': "مزامنة العناصر المطابقة فقط",
     'autoSyncIncludeHelper': "اتركه فارغًا لمزامنة كل شيء. نمط واحد في كل سطر: ‎*.pdf يختار هذه الملفات في أي مكان؛ Photos يختار كل ما بداخل المجلدات بهذا الاسم؛ Projects/2024 يختار هذا المسار بدءًا من جذر المزامنة. تظل قائمة التخطي أدناه ذات الأولوية.",
+    'autoSyncDeleteSourceAfterExportTitle': "حذف ملفات الخزنة بعد التصدير",
+    'autoSyncDeleteSourceAfterExportSubtitle': "من الخزنة إلى المجلد فقط. يُحذف ملف الخزنة بعد تثبيت نسخة المجلد وتطابق SHA-256 الخاص بها. نسخة المجلد غير مشفرة.",
+    'autoSyncDeleteAfterExportWarningTitle': "إزالة الملفات من الخزنة؟",
+    'autoSyncDeleteAfterExportWarningMessage': "عند التفعيل، يُحذف من الخزنة كل ملف تنسخه هذه القاعدة خارجها بعد التحقق من نسخة المجلد عبر SHA-256. تصبح نسخة المجلد عندها النسخة الوحيدة المتبقية، ولا يقوم VaultExplorer بتشفيرها. تابع فقط إذا كنت تريد إزالة نسخ الخزنة.",
+    'autoSyncDeleteUnavailableWhileMoving': "لا يُستخدم أثناء حذف الملفات المصدرية بعد النسخ.",
   },
   'de': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer enthält weder Analysen noch Telemetrie. Die Medienwiedergabe erreicht den integrierten Player über eine rein lokale Verbindung auf diesem Computer, die durch ein zufälliges Token geschützt ist.",
@@ -115,6 +140,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "Hinzugefügte oder geöffnete Tresore nur bis zum Schließen der App behalten; nichts, was sie identifiziert, wird auf die Festplatte geschrieben",
     'autoSyncIncludeLabel': "Nur passende Elemente synchronisieren",
     'autoSyncIncludeHelper': "Leer lassen, um alles zu synchronisieren. Ein Muster pro Zeile: *.pdf wählt solche Dateien überall aus; Photos wählt alles in Ordnern mit diesem Namen; Projects/2024 wählt diesen Pfad ab dem Synchronisierungsstamm. Die Überspringen-Liste unten hat weiterhin Vorrang.",
+    'autoSyncDeleteSourceAfterExportTitle': "Tresordateien nach dem Export löschen",
+    'autoSyncDeleteSourceAfterExportSubtitle': "Nur Tresor → Ordner. Eine Tresordatei wird gelöscht, sobald die Kopie im Ordner festgeschrieben ist und ihr SHA-256 übereinstimmt. Die Kopie im Ordner ist nicht verschlüsselt.",
+    'autoSyncDeleteAfterExportWarningTitle': "Dateien aus dem Tresor entfernen?",
+    'autoSyncDeleteAfterExportWarningMessage': "Bei aktivierter Option wird jede Datei, die diese Regel aus dem Tresor kopiert, aus dem Tresor gelöscht, sobald die Kopie im Ordner per SHA-256 geprüft wurde. Die Kopie im Ordner ist dann die einzige verbliebene, und VaultExplorer verschlüsselt sie nicht. Nur fortfahren, wenn die Tresorkopien entfernt werden sollen.",
+    'autoSyncDeleteUnavailableWhileMoving': "Wird nicht verwendet, solange Quelldateien nach dem Kopieren gelöscht werden.",
   },
   'es': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer no tiene análisis ni telemetría. La reproducción multimedia llega al reproductor integrado mediante una conexión únicamente local en este equipo, protegida por un token aleatorio.",
@@ -129,6 +159,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "Mantiene las bóvedas que añada o abra solo hasta que cierre la app; no se escribe en disco nada que las identifique",
     'autoSyncIncludeLabel': "Sincronizar solo los elementos que coincidan",
     'autoSyncIncludeHelper': "Déjalo vacío para sincronizar todo. Un patrón por línea: *.pdf elige esos archivos en cualquier lugar; Photos elige todo lo que haya dentro de carpetas con ese nombre; Projects/2024 elige esa ruta desde la raíz de sincronización. La lista de omisión de abajo sigue teniendo prioridad.",
+    'autoSyncDeleteSourceAfterExportTitle': "Eliminar archivos de la bóveda después de exportar",
+    'autoSyncDeleteSourceAfterExportSubtitle': "Solo de bóveda a carpeta. Un archivo de la bóveda se elimina cuando la copia en la carpeta está confirmada y su SHA-256 coincide. La copia en la carpeta no está cifrada.",
+    'autoSyncDeleteAfterExportWarningTitle': "¿Eliminar archivos de la bóveda?",
+    'autoSyncDeleteAfterExportWarningMessage': "Con esto activado, cada archivo que esta regla copie fuera de la bóveda se elimina de la bóveda cuando la copia en la carpeta se verifica con SHA-256. La copia en la carpeta será la única que quede y VaultExplorer no la cifra. Continúa solo si quieres eliminar las copias de la bóveda.",
+    'autoSyncDeleteUnavailableWhileMoving': "No se usa mientras los archivos de origen se eliminan después de copiarlos.",
   },
   'fr': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer ne contient ni analyse ni télémétrie. La lecture multimédia parvient au lecteur intégré via une connexion strictement locale sur cet ordinateur, protégée par un jeton aléatoire.",
@@ -143,6 +178,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "Conserve les coffres ajoutés ou ouverts uniquement jusqu'à la fermeture de l'application ; rien qui permette de les identifier n'est écrit sur le disque",
     'autoSyncIncludeLabel': "Synchroniser uniquement les éléments correspondants",
     'autoSyncIncludeHelper': "Laissez vide pour tout synchroniser. Un motif par ligne : *.pdf sélectionne ces fichiers où qu'ils soient ; Photos sélectionne tout le contenu des dossiers portant ce nom ; Projects/2024 sélectionne ce chemin depuis la racine de synchronisation. La liste d'exclusion ci-dessous reste prioritaire.",
+    'autoSyncDeleteSourceAfterExportTitle': "Supprimer les fichiers du coffre après l’exportation",
+    'autoSyncDeleteSourceAfterExportSubtitle': "Coffre vers dossier uniquement. Un fichier du coffre est supprimé une fois la copie validée dans le dossier et son SHA-256 identique. La copie dans le dossier n’est pas chiffrée.",
+    'autoSyncDeleteAfterExportWarningTitle': "Supprimer des fichiers du coffre ?",
+    'autoSyncDeleteAfterExportWarningMessage': "Lorsque cette option est activée, chaque fichier que cette règle copie hors du coffre est supprimé du coffre dès que la copie dans le dossier est vérifiée par SHA-256. La copie dans le dossier est alors la seule restante, et VaultExplorer ne la chiffre pas. Continuez uniquement si vous voulez supprimer les copies du coffre.",
+    'autoSyncDeleteUnavailableWhileMoving': "Non utilisé tant que les fichiers source sont supprimés après la copie.",
   },
   'it': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer non ha analisi né telemetria. La riproduzione multimediale raggiunge il lettore integrato tramite una connessione esclusivamente locale su questo computer, protetta da un token casuale.",
@@ -157,6 +197,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "Mantiene i vault aggiunti o aperti solo finché non chiudi l'app; nulla che li identifichi viene scritto su disco",
     'autoSyncIncludeLabel': "Sincronizza solo gli elementi corrispondenti",
     'autoSyncIncludeHelper': "Lascia vuoto per sincronizzare tutto. Un modello per riga: *.pdf seleziona quei file ovunque; Photos seleziona tutto ciò che si trova nelle cartelle con quel nome; Projects/2024 seleziona quel percorso dalla radice di sincronizzazione. L'elenco di esclusione qui sotto ha comunque la precedenza.",
+    'autoSyncDeleteSourceAfterExportTitle': "Elimina i file del vault dopo l’esportazione",
+    'autoSyncDeleteSourceAfterExportSubtitle': "Solo da vault a cartella. Un file del vault viene eliminato dopo che la copia nella cartella è confermata e il suo SHA-256 coincide. La copia nella cartella non è cifrata.",
+    'autoSyncDeleteAfterExportWarningTitle': "Rimuovere i file dal vault?",
+    'autoSyncDeleteAfterExportWarningMessage': "Con questa opzione attiva, ogni file che questa regola copia fuori dal vault viene eliminato dal vault dopo che la copia nella cartella è verificata con SHA-256. La copia nella cartella resta l’unica e VaultExplorer non la cifra. Continua solo se vuoi rimuovere le copie dal vault.",
+    'autoSyncDeleteUnavailableWhileMoving': "Non usato mentre i file sorgente vengono eliminati dopo la copia.",
   },
   'ja': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer には分析機能もテレメトリもありません。メディア再生は、ランダムなトークンで保護されたこのコンピュータ上のローカル専用接続を通じて内蔵プレーヤーに届きます。",
@@ -171,6 +216,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "追加または開いた保管庫をアプリを閉じるまでのみ保持し、それらを特定する情報は一切ディスクに書き込みません",
     'autoSyncIncludeLabel': "一致する項目のみ同期",
     'autoSyncIncludeHelper': "空欄にするとすべてを同期します。1行に1パターン：*.pdf はどこにあってもそれらのファイルを対象にし、Photos はその名前のフォルダ内のすべてを対象にし、Projects/2024 は同期ルートからそのパスを対象にします。下のスキップリストが引き続き優先されます。",
+    'autoSyncDeleteSourceAfterExportTitle': "エクスポート後に保管庫のファイルを削除",
+    'autoSyncDeleteSourceAfterExportSubtitle': "保管庫からフォルダへの同期のみ。フォルダへのコピーが確定し、SHA-256が一致した後に保管庫のファイルを削除します。フォルダ内のコピーは暗号化されません。",
+    'autoSyncDeleteAfterExportWarningTitle': "保管庫からファイルを削除しますか？",
+    'autoSyncDeleteAfterExportWarningMessage': "オンにすると、このルールが保管庫の外へコピーしたすべてのファイルは、フォルダ内のコピーがSHA-256で検証された後、保管庫から削除されます。その後はフォルダ内のコピーだけが残り、VaultExplorerはそれを暗号化しません。保管庫のコピーを削除してよい場合のみ続行してください。",
+    'autoSyncDeleteUnavailableWhileMoving': "コピー後に元のファイルを削除する設定の間は使用されません。",
   },
   'ko': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer에는 분석이나 텔레메트리가 없습니다. 미디어 재생은 무작위 토큰으로 보호되는 이 컴퓨터 내부의 로컬 전용 연결을 통해 내장 플레이어로 전달됩니다.",
@@ -185,6 +235,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "추가하거나 연 볼트를 앱을 닫을 때까지만 유지하며, 이를 식별할 수 있는 어떤 정보도 디스크에 쓰지 않습니다",
     'autoSyncIncludeLabel': "일치하는 항목만 동기화",
     'autoSyncIncludeHelper': "비워 두면 모두 동기화합니다. 한 줄에 패턴 하나: *.pdf는 위치와 관계없이 해당 파일을 선택하고, Photos는 이름이 같은 폴더 안의 모든 항목을 선택하며, Projects/2024는 동기화 루트에서 해당 경로를 선택합니다. 아래의 건너뛰기 목록이 계속 우선합니다.",
+    'autoSyncDeleteSourceAfterExportTitle': "내보낸 후 볼트 파일 삭제",
+    'autoSyncDeleteSourceAfterExportSubtitle': "볼트 → 폴더 동기화에서만 적용됩니다. 폴더 복사본이 확정되고 SHA-256이 일치하면 볼트 파일을 삭제합니다. 폴더의 복사본은 암호화되지 않습니다.",
+    'autoSyncDeleteAfterExportWarningTitle': "볼트에서 파일을 삭제할까요?",
+    'autoSyncDeleteAfterExportWarningMessage': "이 옵션을 켜면 이 규칙이 볼트 밖으로 복사한 모든 파일은 폴더의 복사본이 SHA-256으로 검증된 뒤 볼트에서 삭제됩니다. 이후에는 폴더의 복사본만 남으며 VaultExplorer는 이를 암호화하지 않습니다. 볼트 복사본을 삭제해도 되는 경우에만 계속하세요.",
+    'autoSyncDeleteUnavailableWhileMoving': "복사 후 원본 파일을 삭제하는 동안에는 사용되지 않습니다.",
   },
   'pt': {
     'privacyPointNoNetworkBodyDesktop': "O VaultExplorer não possui análise nem telemetria. A reprodução de mídia chega ao reprodutor integrado por uma conexão exclusivamente local neste computador, protegida por um token aleatório.",
@@ -199,6 +254,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "Mantém os cofres adicionados ou abertos apenas até você fechar o app; nada que os identifique é gravado em disco",
     'autoSyncIncludeLabel': "Sincronizar apenas os itens correspondentes",
     'autoSyncIncludeHelper': "Deixe vazio para sincronizar tudo. Um padrão por linha: *.pdf escolhe esses arquivos em qualquer lugar; Photos escolhe tudo o que estiver em pastas com esse nome; Projects/2024 escolhe esse caminho a partir da raiz da sincronização. A lista de exclusão abaixo continua tendo prioridade.",
+    'autoSyncDeleteSourceAfterExportTitle': "Excluir arquivos do cofre após exportar",
+    'autoSyncDeleteSourceAfterExportSubtitle': "Somente de cofre para pasta. Um arquivo do cofre é excluído depois que a cópia na pasta é confirmada e o SHA-256 confere. A cópia na pasta não é criptografada.",
+    'autoSyncDeleteAfterExportWarningTitle': "Remover arquivos do cofre?",
+    'autoSyncDeleteAfterExportWarningMessage': "Com esta opção ativada, cada arquivo que esta regra copiar para fora do cofre é excluído do cofre depois que a cópia na pasta for verificada por SHA-256. A cópia na pasta passa a ser a única, e o VaultExplorer não a criptografa. Continue somente se quiser remover as cópias do cofre.",
+    'autoSyncDeleteUnavailableWhileMoving': "Não usado enquanto os arquivos de origem são excluídos após a cópia.",
   },
   'tr': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer'da analiz veya telemetri yoktur. Medya oynatma, yerleşik oynatıcıya bu bilgisayarda yalnızca yerel çalışan ve rastgele bir belirteçle korunan bir bağlantı üzerinden ulaşır.",
@@ -213,6 +273,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "Eklediğiniz veya açtığınız kasaları yalnızca uygulamayı kapatana kadar tutar; onları tanımlayan hiçbir şey diske yazılmaz",
     'autoSyncIncludeLabel': "Yalnızca eşleşen öğeleri eşitle",
     'autoSyncIncludeHelper': "Her şeyi eşitlemek için boş bırakın. Her satıra bir desen: *.pdf bu dosyaları her yerde seçer; Photos bu adı taşıyan klasörlerin içindeki her şeyi seçer; Projects/2024 eşitleme kökünden başlayarak bu yolu seçer. Aşağıdaki atlama listesi yine de önceliklidir.",
+    'autoSyncDeleteSourceAfterExportTitle': "Dışa aktarmadan sonra kasa dosyalarını sil",
+    'autoSyncDeleteSourceAfterExportSubtitle': "Yalnızca kasadan klasöre. Kasadaki dosya, klasördeki kopya tamamlandıktan ve SHA-256 değeri eşleştikten sonra silinir. Klasördeki kopya şifrelenmez.",
+    'autoSyncDeleteAfterExportWarningTitle': "Dosyalar kasadan kaldırılsın mı?",
+    'autoSyncDeleteAfterExportWarningMessage': "Bu seçenek açıkken, bu kuralın kasadan dışarı kopyaladığı her dosya, klasördeki kopya SHA-256 ile doğrulandıktan sonra kasadan silinir. Bundan sonra yalnızca klasördeki kopya kalır ve VaultExplorer onu şifrelemez. Yalnızca kasadaki kopyaların kaldırılmasını istiyorsanız devam edin.",
+    'autoSyncDeleteUnavailableWhileMoving': "Kaynak dosyalar kopyalandıktan sonra silinirken kullanılmaz.",
   },
   'uk': {
     'privacyPointNoNetworkBodyDesktop': "У VaultExplorer немає аналітики чи телеметрії. Відтворення медіа надходить до вбудованого програвача через суто локальне з'єднання на цьому комп'ютері, захищене випадковим токеном.",
@@ -227,6 +292,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "Зберігати додані або відкриті сховища лише до закриття застосунку; на диск не записується нічого, що могло б їх ідентифікувати",
     'autoSyncIncludeLabel': "Синхронізувати лише відповідні елементи",
     'autoSyncIncludeHelper': "Залиште порожнім, щоб синхронізувати все. Один шаблон на рядок: *.pdf вибирає такі файли будь-де; Photos вибирає все всередині папок із такою назвою; Projects/2024 вибирає цей шлях від кореня синхронізації. Список пропуску нижче все одно має пріоритет.",
+    'autoSyncDeleteSourceAfterExportTitle': "Видаляти файли зі сховища після експорту",
+    'autoSyncDeleteSourceAfterExportSubtitle': "Лише для сховище → папка. Файл у сховищі видаляється після фіксації копії в папці та збігу SHA-256. Копія в папці не зашифрована.",
+    'autoSyncDeleteAfterExportWarningTitle': "Видалити файли зі сховища?",
+    'autoSyncDeleteAfterExportWarningMessage': "Якщо ввімкнено, кожен файл, який це правило копіює зі сховища, видаляється зі сховища після перевірки копії в папці за SHA-256. Тоді копія в папці залишається єдиною, і VaultExplorer її не шифрує. Продовжуйте, лише якщо хочете видалити копії зі сховища.",
+    'autoSyncDeleteUnavailableWhileMoving': "Не використовується, поки вихідні файли видаляються після копіювання.",
   },
   'zh': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer 没有分析或遥测功能。媒体播放通过此计算机上的仅本地连接传输到内置播放器，并由随机令牌保护。",
@@ -241,6 +311,11 @@ const Map<String, Map<String, String>> localizedValues = {
     'sessionOnlyVaultsSubtitle': "仅在关闭应用前保留您添加或打开的保险库；不会将任何可识别它们的信息写入磁盘",
     'autoSyncIncludeLabel': "仅同步匹配的项目",
     'autoSyncIncludeHelper': "留空则同步所有内容。每行一个规则：*.pdf 选取任意位置的这类文件；Photos 选取任何同名文件夹内的所有内容；Projects/2024 选取同步根目录下的该路径。下方的跳过列表仍然优先。",
+    'autoSyncDeleteSourceAfterExportTitle': "导出后删除保险库文件",
+    'autoSyncDeleteSourceAfterExportSubtitle': "仅适用于保险库到文件夹。文件夹副本提交且SHA-256匹配后，才会删除保险库文件。文件夹中的副本不会加密。",
+    'autoSyncDeleteAfterExportWarningTitle': "要从保险库中删除文件吗？",
+    'autoSyncDeleteAfterExportWarningMessage': "启用后，此规则复制到保险库之外的每个文件，在文件夹中的副本通过SHA-256验证后，都会从保险库中删除。此后只剩文件夹中的副本，且VaultExplorer不会对其加密。仅在确定要删除保险库副本时再继续。",
+    'autoSyncDeleteUnavailableWhileMoving': "在复制后删除源文件期间不使用。",
   },
 };
 

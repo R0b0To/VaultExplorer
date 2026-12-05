@@ -131,6 +131,43 @@ void main() {
     });
   });
 
+  group('SyncRule move mode', () {
+    SyncRule r(SyncDirection d, {bool move = false, bool deletes = false}) => SyncRule(
+      id: 'x',
+      vaultInternalPath: 'Notes',
+      targetEndpointUri: 'content://tree/x',
+      direction: d,
+      deleteSourceAfterImport: move,
+      deleteOrphans: deletes,
+    );
+
+    test('only one-way rules move files', () {
+      expect(r(SyncDirection.targetToVault, move: true).movesSource, isTrue);
+      expect(r(SyncDirection.vaultToTarget, move: true).movesSource, isTrue);
+      expect(r(SyncDirection.twoWay, move: true).movesSource, isFalse);
+      expect(r(SyncDirection.vaultToTarget).movesSource, isFalse);
+    });
+
+    test('deletions are never propagated while a rule moves files', () {
+      expect(
+        r(SyncDirection.vaultToTarget, move: true, deletes: true).propagatesDeletions,
+        isFalse,
+      );
+      expect(
+        r(SyncDirection.targetToVault, move: true, deletes: true).propagatesDeletions,
+        isFalse,
+      );
+      expect(r(SyncDirection.vaultToTarget, deletes: true).propagatesDeletions, isTrue);
+      expect(r(SyncDirection.twoWay, move: true, deletes: true).propagatesDeletions, isTrue);
+      expect(r(SyncDirection.twoWay).propagatesDeletions, isFalse);
+    });
+
+    test('the stored deleteOrphans value is left as the user set it', () {
+      final rule = r(SyncDirection.vaultToTarget, move: true, deletes: true);
+      expect(SyncRule.fromJson(rule.toJson()).deleteOrphans, isTrue);
+    });
+  });
+
   group('SyncIgnoreMatcher include list', () {
     test('without an include list every file is included', () {
       final m = SyncIgnoreMatcher(const ['*.tmp']);

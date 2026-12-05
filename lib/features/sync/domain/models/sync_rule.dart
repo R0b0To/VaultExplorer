@@ -69,6 +69,12 @@ class SyncRule {
   final bool autoSyncOnUnlock;
   final bool liveWatch;
   final bool deleteOrphans;
+
+  /// "Move" mode for one-way rules: after a file is copied and its SHA-256
+  /// verified at the destination, the source copy is deleted. Works folder
+  /// -> vault (an *import*) and vault -> folder (an *export*); the stored
+  /// key keeps its original name so existing configs and older builds read
+  /// it unchanged. See [movesSource].
   final bool deleteSourceAfterImport;
 
   /// Paths a rule skips (see `SyncIgnoreMatcher` for the pattern syntax).
@@ -135,6 +141,22 @@ class SyncRule {
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
     );
   }
+
+  /// True when this rule deletes source files after copying them. Only
+  /// one-way rules can; the flag is ignored for two-way rules.
+  bool get movesSource =>
+      deleteSourceAfterImport &&
+      (direction == SyncDirection.targetToVault ||
+          direction == SyncDirection.vaultToTarget);
+
+  /// Whether a file that disappeared from one side is deleted on the other.
+  ///
+  /// Never while the rule moves files: a moved file is *meant* to be gone
+  /// from its source, and the ledger still remembers it as synced, so the
+  /// next run would read "deleted at the source" and delete the only
+  /// remaining copy. The stored [deleteOrphans] value is left as the user
+  /// set it; this is what the engine acts on.
+  bool get propagatesDeletions => deleteOrphans && !movesSource;
 
   Map<String, dynamic> toJson() => {
     'id': id,

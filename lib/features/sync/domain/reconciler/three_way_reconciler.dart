@@ -626,7 +626,7 @@ class _Run {
     final canWrite = side == SyncSide.vault ? _canWriteVault : _canWriteTarget;
     if (!canWrite)
       return _skipAction(path, SyncSkipReason.directionBlocked, v, t);
-    if (!rule.deleteOrphans)
+    if (!rule.propagatesDeletions)
       return _skipAction(path, SyncSkipReason.deletionsDisabled, v, t);
     return SyncAction(
       kind: side == SyncSide.vault
@@ -822,7 +822,7 @@ class _Run {
         existingActionPaths.add(d);
       }
 
-      if (rule.deleteOrphans) {
+      if (rule.propagatesDeletions) {
         if (_mayHideMissingPaths(vault)) return;
         final toDelete =
             target.dirs.where((d) => !vault.dirs.contains(d)).toList()
@@ -877,7 +877,7 @@ class _Run {
         existingActionPaths.add(d);
       }
 
-      if (rule.deleteOrphans) {
+      if (rule.propagatesDeletions) {
         if (_mayHideMissingPaths(target)) return;
         final toDelete =
             vault.dirs.where((d) => !target.dirs.contains(d)).toList()
@@ -959,7 +959,7 @@ class _Run {
         if (inV && !inT && inB) {
           if (target.isUnderUnreadable(d) || target.isUnderTruncated(d))
             continue;
-          if (rule.deleteOrphans) {
+          if (rule.propagatesDeletions) {
             if (_mayHideMissingPaths(target)) continue;
             final prefix = '$d/';
             final hasFiles = vaultSurvivingFiles.any(
@@ -996,7 +996,7 @@ class _Run {
           }
         } else if (!inV && inT && inB) {
           if (vault.isUnderUnreadable(d) || vault.isUnderTruncated(d)) continue;
-          if (rule.deleteOrphans) {
+          if (rule.propagatesDeletions) {
             if (_mayHideMissingPaths(vault)) continue;
             final prefix = '$d/';
             final hasFiles = targetSurvivingFiles.any(
@@ -1043,20 +1043,30 @@ class _Run {
     }
   }
 
-  /// Adds cleanup candidates for visible source files. The executor removes
-  /// each source only after the vault copy is committed and both SHA-256
-  /// digests match.
+  /// Adds cleanup candidates for visible source files when the rule moves
+  /// files (see [SyncRule.movesSource]): the target for an import, the vault
+  /// for an export. The executor removes each source only after the copy at
+  /// the destination is committed and both SHA-256 digests match.
   void addSourceCleanupActions() {
-    if (rule.direction != SyncDirection.targetToVault ||
-        !rule.deleteSourceAfterImport) {
-      return;
-    }
+    if (!rule.movesSource) return;
 
-    final paths = target.files.keys.toList()..sort();
+    final exporting = rule.direction == SyncDirection.vaultToTarget;
+    final source = exporting ? vault : target;
+    // A path the engine decided to skip (unreadable subtree, ...) has no
+    // copy coming; don't queue a cleanup that can only fail.
+    final skipped = <String>{
+      for (final a in actions)
+        if (a.kind == SyncActionKind.skip) a.relPath,
+    };
+
+    final paths = source.files.keys.where((p) => !skipped.contains(p)).toList()
+      ..sort();
     for (final path in paths) {
       actions.add(
         SyncAction(
-          kind: SyncActionKind.deleteSourceAfterImport,
+          kind: exporting
+              ? SyncActionKind.deleteSourceAfterExport
+              : SyncActionKind.deleteSourceAfterImport,
           relPath: path,
           vaultState: vault.files[path],
           targetState: target.files[path],

@@ -15957,5 +15957,13 @@
   "transferFolderNotSame": "That is not the folder these files were copied to.",
   "@transferFolderNotSame": {
     "description": "Shown when the folder picked again does not hold the files already copied, so the export is not resumed there"
+  },
+  "autoSyncIncludeLabel": "Only sync items matching",
+  "@autoSyncIncludeLabel": {
+    "description": "Label of the auto-sync rule's include-filter text field"
+  },
+  "autoSyncIncludeHelper": "Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.",
+  "@autoSyncIncludeHelper": {
+    "description": "Helper text under the include-filter field of an auto-sync rule; same pattern syntax as the skip list"
   }
 }

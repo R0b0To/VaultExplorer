@@ -3790,5 +3790,7 @@
   "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
   "transferPickFolderAgain": "Scegli di nuovo la cartella",
   "transferFolderAccessLost": "L’accesso a {name} è andato perso. Scegli di nuovo la cartella per continuare.",
-  "transferFolderNotSame": "Non è la cartella in cui sono stati copiati i file."
+  "transferFolderNotSame": "Non è la cartella in cui sono stati copiati i file.",
+  "autoSyncIncludeLabel": "Sincronizza solo gli elementi corrispondenti",
+  "autoSyncIncludeHelper": "Lascia vuoto per sincronizzare tutto. Un modello per riga: *.pdf seleziona quei file ovunque; Photos seleziona tutto ciò che si trova nelle cartelle con quel nome; Projects/2024 seleziona quel percorso dalla radice di sincronizzazione. L'elenco di esclusione qui sotto ha comunque la precedenza."
 }

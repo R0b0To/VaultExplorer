@@ -3784,5 +3784,7 @@
   "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
   "transferPickFolderAgain": "Klasörü yeniden seç",
   "transferFolderAccessLost": "{name} erişimi kayboldu. Devam etmek için klasörü yeniden seçin.",
-  "transferFolderNotSame": "Dosyaların kopyalandığı klasör bu değil."
+  "transferFolderNotSame": "Dosyaların kopyalandığı klasör bu değil.",
+  "autoSyncIncludeLabel": "Yalnızca eşleşen öğeleri eşitle",
+  "autoSyncIncludeHelper": "Her şeyi eşitlemek için boş bırakın. Her satıra bir desen: *.pdf bu dosyaları her yerde seçer; Photos bu adı taşıyan klasörlerin içindeki her şeyi seçer; Projects/2024 eşitleme kökünden başlayarak bu yolu seçer. Aşağıdaki atlama listesi yine de önceliklidir."
 }

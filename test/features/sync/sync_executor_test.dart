@@ -15,6 +15,8 @@ SyncRule rule({
   SyncDirection direction = SyncDirection.twoWay,
   ConflictStrategy strategy = ConflictStrategy.renameConflict,
   bool deleteOrphans = false,
+  List<String> includePatterns = const [],
+  List<String>? ignorePatterns,
 }) => SyncRule(
   id: 'r',
   vaultInternalPath: 'Notes',
@@ -22,6 +24,8 @@ SyncRule rule({
   direction: direction,
   conflictStrategy: strategy,
   deleteOrphans: deleteOrphans,
+  includePatterns: includePatterns,
+  ignorePatterns: ignorePatterns ?? SyncRule.defaultIgnorePatterns,
 );
 
 class Harness {
@@ -574,6 +578,116 @@ void main() {
       expect(h.vault.hasDir('FromVault'), isFalse);
       expect(h.target.hasDir('FromTarget'), isTrue);
       expect(h.vault.hasDir('FromTarget'), isTrue);
+    });
+  });
+  group('include filter', () {
+    test('only matching files are copied, in both directions, and no empty folder tree is mirrored', () async {
+      final h = Harness();
+      h.target.put('a.pdf', 'pdf-a');
+      h.target.put('b.txt', 'text-b');
+      h.target.put('docs/c.pdf', 'pdf-c');
+      h.target.put('docs/d.txt', 'text-d');
+      h.target.put('secret-folder/e.txt', 'text-e');
+      h.vault.put('from-vault.pdf', 'pdf-v');
+      h.vault.put('from-vault.txt', 'text-v');
+
+      final report = await h.run(rule(includePatterns: const ['*.pdf']));
+
+      expect(report.failed, 0);
+      expect(h.vault.read('a.pdf'), 'pdf-a');
+      expect(h.vault.read('docs/c.pdf'), 'pdf-c');
+      expect(h.target.read('from-vault.pdf'), 'pdf-v');
+      expect(h.vault.has('b.txt'), isFalse);
+      expect(h.vault.has('docs/d.txt'), isFalse);
+      expect(h.vault.has('secret-folder/e.txt'), isFalse);
+      expect(h.target.has('from-vault.txt'), isFalse);
+      expect(
+        h.vault.hasDir('secret-folder'),
+        isFalse,
+        reason: 'a folder with no matching file must not be mirrored (its name would leak)',
+      );
+      expect(h.ledger.baselineFor('r').keys.toSet(), {'a.pdf', 'docs/c.pdf', 'from-vault.pdf'});
+    });
+
+    test('an empty include list still syncs everything', () async {
+      final h = Harness();
+      h.target.put('a.pdf', 'pdf-a');
+      h.target.put('b.txt', 'text-b');
+      await h.run(rule());
+      expect(h.vault.has('a.pdf'), isTrue);
+      expect(h.vault.has('b.txt'), isTrue);
+    });
+
+    test('skip patterns still win over the include list', () async {
+      final h = Harness();
+      h.target.put('final.pdf', 'f');
+      h.target.put('draft-1.pdf', 'd');
+      await h.run(rule(includePatterns: const ['*.pdf'], ignorePatterns: const ['draft*']));
+      expect(h.vault.has('final.pdf'), isTrue);
+      expect(h.vault.has('draft-1.pdf'), isFalse);
+    });
+
+    test('deleting the last matching file never deletes a non-matching file in the same folder', () async {
+      final h = Harness();
+      h.target.put('docs/c.pdf', 'pdf-c');
+      final r = rule(includePatterns: const ['*.pdf'], deleteOrphans: true);
+      await h.run(r);
+      expect(h.vault.read('docs/c.pdf'), 'pdf-c');
+
+      // The user's own, non-synced file lives next to the synced one.
+      h.target.put('docs/notes.txt', 'mine');
+      h.vault.put('docs/vault-only.txt', 'also mine');
+
+      h.vault.files.remove('docs/c.pdf');
+      final report = await h.run(r);
+
+      expect(report.failed, 0);
+      expect(h.target.has('docs/c.pdf'), isFalse, reason: 'the deletion itself is propagated');
+      expect(h.target.read('docs/notes.txt'), 'mine');
+      expect(h.vault.read('docs/vault-only.txt'), 'also mine');
+    });
+
+    test('a folder that really is empty is still removed once its last matching file is gone', () async {
+      final h = Harness();
+      h.target.mkdir('docs');
+      h.target.put('docs/c.pdf', 'pdf-c');
+      final r = rule(includePatterns: const ['*.pdf'], deleteOrphans: true);
+      await h.run(r);
+
+      h.vault.files.remove('docs/c.pdf');
+      h.vault.explicitDirs.remove('docs');
+      final report = await h.run(r);
+
+      expect(report.failed, 0);
+      expect(h.target.has('docs/c.pdf'), isFalse);
+      expect(h.target.hasDir('docs'), isFalse);
+    });
+
+    test('narrowing the filter later forgets the excluded files without deleting anything', () async {
+      final h = Harness();
+      h.target.put('a.pdf', 'pdf-a');
+      h.target.put('b.txt', 'text-b');
+      await h.run(rule(deleteOrphans: true));
+      expect(h.ledger.baselineFor('r').keys.toSet(), {'a.pdf', 'b.txt'});
+
+      final report = await h.run(rule(includePatterns: const ['*.pdf'], deleteOrphans: true));
+
+      expect(report.failed, 0);
+      expect(report.deleted, 0);
+      expect(h.vault.read('b.txt'), 'text-b');
+      expect(h.target.read('b.txt'), 'text-b');
+      expect(h.ledger.baselineFor('r').keys.toSet(), {'a.pdf'});
+    });
+
+    test('widening the filter later picks up the newly matching files', () async {
+      final h = Harness();
+      h.target.put('a.pdf', 'pdf-a');
+      h.target.put('b.txt', 'text-b');
+      await h.run(rule(includePatterns: const ['*.pdf']));
+      expect(h.vault.has('b.txt'), isFalse);
+
+      await h.run(rule(includePatterns: const ['*.pdf', '*.txt']));
+      expect(h.vault.read('b.txt'), 'text-b');
     });
   });
 }

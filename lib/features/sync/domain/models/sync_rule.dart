@@ -70,7 +70,14 @@ class SyncRule {
   final bool liveWatch;
   final bool deleteOrphans;
   final bool deleteSourceAfterImport;
+
+  /// Paths a rule skips (see `SyncIgnoreMatcher` for the pattern syntax).
   final List<String> ignorePatterns;
+
+  /// When non-empty, *only* paths matching one of these patterns are
+  /// synced (same syntax as [ignorePatterns]); empty means "everything".
+  /// [ignorePatterns] still win: a path matching both is skipped.
+  final List<String> includePatterns;
   final DateTime? lastSyncedAt;
 
   const SyncRule({
@@ -86,6 +93,7 @@ class SyncRule {
     this.deleteOrphans = false,
     this.deleteSourceAfterImport = false,
     this.ignorePatterns = defaultIgnorePatterns,
+    this.includePatterns = const [],
     this.lastSyncedAt,
   });
 
@@ -106,6 +114,7 @@ class SyncRule {
     bool? deleteOrphans,
     bool? deleteSourceAfterImport,
     List<String>? ignorePatterns,
+    List<String>? includePatterns,
     DateTime? lastSyncedAt,
   }) {
     return SyncRule(
@@ -122,6 +131,7 @@ class SyncRule {
       deleteSourceAfterImport:
           deleteSourceAfterImport ?? this.deleteSourceAfterImport,
       ignorePatterns: ignorePatterns ?? this.ignorePatterns,
+      includePatterns: includePatterns ?? this.includePatterns,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
     );
   }
@@ -139,6 +149,9 @@ class SyncRule {
     'deleteOrphans': deleteOrphans,
     'deleteSourceAfterImport': deleteSourceAfterImport,
     'ignorePatterns': ignorePatterns,
+    // Omitted when empty so rules without a filter serialise exactly as
+    // before.
+    if (includePatterns.isNotEmpty) 'includePatterns': includePatterns,
     if (lastSyncedAt != null)
       'lastSyncedAt': lastSyncedAt!.millisecondsSinceEpoch,
   };
@@ -148,6 +161,7 @@ class SyncRule {
   /// (`twoWay`, `renameConflict`) rather than dropping the whole rule.
   factory SyncRule.fromJson(Map<String, dynamic> json) {
     final patterns = json['ignorePatterns'];
+    final includes = json['includePatterns'];
     final lastSynced = json['lastSyncedAt'];
     return SyncRule(
       id: json['id'] as String,
@@ -173,6 +187,9 @@ class SyncRule {
       ignorePatterns: patterns is List
           ? patterns.whereType<String>().toList()
           : defaultIgnorePatterns,
+      includePatterns: includes is List
+          ? includes.whereType<String>().toList()
+          : const [],
       lastSyncedAt: lastSynced is int
           ? DateTime.fromMillisecondsSinceEpoch(lastSynced)
           : null,

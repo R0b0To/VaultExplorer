@@ -13775,4 +13775,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transferFolderNotSame =>
       'Essa não é a pasta para onde os arquivos foram copiados.';
+
+  @override
+  String get autoSyncIncludeLabel =>
+      'Sincronizar apenas os itens correspondentes';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      'Deixe vazio para sincronizar tudo. Um padrão por linha: *.pdf escolhe esses arquivos em qualquer lugar; Photos escolhe tudo o que estiver em pastas com esse nome; Projects/2024 escolhe esse caminho a partir da raiz da sincronização. A lista de exclusão abaixo continua tendo prioridade.';
 }

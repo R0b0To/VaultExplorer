@@ -39,6 +39,7 @@ class SyncRuleRunner {
     final ignore = SyncIgnoreMatcher(
       rule.ignorePatterns,
       protectedPaths: protectedPaths,
+      includePatterns: rule.includePatterns,
     );
 
     try {

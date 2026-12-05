@@ -13821,4 +13821,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transferFolderNotSame => 'هذا ليس المجلد الذي نُسخت إليه الملفات.';
+
+  @override
+  String get autoSyncIncludeLabel => 'مزامنة العناصر المطابقة فقط';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      'اتركه فارغًا لمزامنة كل شيء. نمط واحد في كل سطر: ‎*.pdf يختار هذه الملفات في أي مكان؛ Photos يختار كل ما بداخل المجلدات بهذا الاسم؛ Projects/2024 يختار هذا المسار بدءًا من جذر المزامنة. تظل قائمة التخطي أدناه ذات الأولوية.';
 }

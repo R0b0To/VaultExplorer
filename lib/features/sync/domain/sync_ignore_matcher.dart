@@ -33,47 +33,46 @@ const List<String> kSyncProtectedPatterns = [
 ///   path segment, so ignoring `.git` also ignores everything beneath it.
 /// * A pattern **with** `/` (`cache/*.bin`) is anchored at the sync root
 ///   and also covers everything beneath a matching folder.
+///
+/// A rule may also carry an **include** list written in the same syntax.
+/// When it is non-empty only paths matching one of its patterns are kept;
+/// the skip patterns (and the always-protected paths) still win over it.
+/// Because a folder's own name says nothing about the files inside it,
+/// include patterns are only ever applied to *files* ([skipsFile]); folders
+/// are decided by the skip rules alone ([isIgnored]).
 class SyncIgnoreMatcher {
   final List<RegExp> _segmentGlobs;
   final List<RegExp> _pathGlobs;
+  final List<RegExp> _includeSegmentGlobs;
+  final List<RegExp> _includePathGlobs;
   final Set<String> _protectedPaths;
 
   SyncIgnoreMatcher._(
     this._segmentGlobs,
     this._pathGlobs,
+    this._includeSegmentGlobs,
+    this._includePathGlobs,
     this._protectedPaths,
   );
 
   factory SyncIgnoreMatcher(
     Iterable<String> userPatterns, {
     Iterable<String> protectedPaths = const [],
+    Iterable<String> includePatterns = const [],
   }) {
-    final segment = <RegExp>[];
-    final path = <RegExp>[];
-    final all = <String>[
+    final skip = _compile([
       '*$kSyncTempSuffix',
       '*$kSyncBackupSuffix',
       kVaultMetaDir,
       ...kSyncProtectedPatterns,
       ...userPatterns,
-    ];
-    for (final raw in all) {
-      final pattern = raw.trim();
-      if (pattern.isEmpty) continue;
-      if (pattern.contains('/')) {
-        final anchored = pattern.startsWith('/')
-            ? pattern.substring(1)
-            : pattern;
-        path.add(
-          RegExp('^${_globBody(anchored)}(?:/.*)?\$', caseSensitive: false),
-        );
-      } else {
-        segment.add(RegExp('^${_globBody(pattern)}\$', caseSensitive: false));
-      }
-    }
+    ]);
+    final include = _compile(includePatterns);
     return SyncIgnoreMatcher._(
-      segment,
-      path,
+      skip.segment,
+      skip.path,
+      include.segment,
+      include.path,
       protectedPaths
           .map(
             (path) =>
@@ -104,6 +103,46 @@ class SyncIgnoreMatcher {
     }
   }
 
+  static ({List<RegExp> segment, List<RegExp> path}) _compile(
+    Iterable<String> patterns,
+  ) {
+    final segment = <RegExp>[];
+    final path = <RegExp>[];
+    for (final raw in patterns) {
+      final pattern = raw.trim();
+      if (pattern.isEmpty) continue;
+      if (pattern.contains('/')) {
+        final anchored = pattern.startsWith('/')
+            ? pattern.substring(1)
+            : pattern;
+        path.add(
+          RegExp('^${_globBody(anchored)}(?:/.*)?\$', caseSensitive: false),
+        );
+      } else {
+        segment.add(RegExp('^${_globBody(pattern)}\$', caseSensitive: false));
+      }
+    }
+    return (segment: segment, path: path);
+  }
+
+  static bool _anyMatch(
+    String relPath,
+    List<RegExp> segmentGlobs,
+    List<RegExp> pathGlobs,
+  ) {
+    if (segmentGlobs.isNotEmpty) {
+      for (final segment in relPath.split('/')) {
+        for (final glob in segmentGlobs) {
+          if (glob.hasMatch(segment)) return true;
+        }
+      }
+    }
+    for (final glob in pathGlobs) {
+      if (glob.hasMatch(relPath)) return true;
+    }
+    return false;
+  }
+
   static String _globBody(String glob) {
     final out = StringBuffer();
     for (final rune in glob.runes) {
@@ -132,18 +171,22 @@ class SyncIgnoreMatcher {
     )) {
       return true;
     }
-    if (_segmentGlobs.isNotEmpty) {
-      for (final segment in relPath.split('/')) {
-        for (final glob in _segmentGlobs) {
-          if (glob.hasMatch(segment)) return true;
-        }
-      }
-    }
-    for (final glob in _pathGlobs) {
-      if (glob.hasMatch(relPath)) return true;
-    }
-    return false;
+    return _anyMatch(relPath, _segmentGlobs, _pathGlobs);
   }
+
+  /// True when the rule only syncs paths that match its include list.
+  bool get hasIncludeFilter =>
+      _includeSegmentGlobs.isNotEmpty || _includePathGlobs.isNotEmpty;
+
+  /// True if [relPath] passes the include list (always true without one).
+  /// Says nothing about the skip patterns -- see [isIgnored].
+  bool isIncluded(String relPath) =>
+      !hasIncludeFilter ||
+      _anyMatch(relPath, _includeSegmentGlobs, _includePathGlobs);
+
+  /// True if the *file* at [relPath] must be left out of a sync: skipped by
+  /// a skip pattern, or not matched by the include list.
+  bool skipsFile(String relPath) => isIgnored(relPath) || !isIncluded(relPath);
 }
 
 /// True for the engine's own leftovers (`x.vexp_tmp`, `x.vexp_old`).

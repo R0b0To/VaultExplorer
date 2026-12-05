@@ -3790,5 +3790,7 @@
   "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
   "transferPickFolderAgain": "폴더 다시 선택",
   "transferFolderAccessLost": "{name}에 대한 접근 권한을 잃었습니다. 계속하려면 폴더를 다시 선택하세요.",
-  "transferFolderNotSame": "파일이 복사된 폴더가 아닙니다."
+  "transferFolderNotSame": "파일이 복사된 폴더가 아닙니다.",
+  "autoSyncIncludeLabel": "일치하는 항목만 동기화",
+  "autoSyncIncludeHelper": "비워 두면 모두 동기화합니다. 한 줄에 패턴 하나: *.pdf는 위치와 관계없이 해당 파일을 선택하고, Photos는 이름이 같은 폴더 안의 모든 항목을 선택하며, Projects/2024는 동기화 루트에서 해당 경로를 선택합니다. 아래의 건너뛰기 목록이 계속 우선합니다."
 }

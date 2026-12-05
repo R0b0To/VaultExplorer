@@ -3790,5 +3790,7 @@
   "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
   "transferPickFolderAgain": "اختر المجلد مرة أخرى",
   "transferFolderAccessLost": "فُقد الوصول إلى {name}. اختر المجلد مرة أخرى للمتابعة.",
-  "transferFolderNotSame": "هذا ليس المجلد الذي نُسخت إليه الملفات."
+  "transferFolderNotSame": "هذا ليس المجلد الذي نُسخت إليه الملفات.",
+  "autoSyncIncludeLabel": "مزامنة العناصر المطابقة فقط",
+  "autoSyncIncludeHelper": "اتركه فارغًا لمزامنة كل شيء. نمط واحد في كل سطر: ‎*.pdf يختار هذه الملفات في أي مكان؛ Photos يختار كل ما بداخل المجلدات بهذا الاسم؛ Projects/2024 يختار هذا المسار بدءًا من جذر المزامنة. تظل قائمة التخطي أدناه ذات الأولوية."
 }

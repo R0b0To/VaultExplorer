@@ -75,6 +75,14 @@ const Map<String, dynamic> enMetadataAndValues = {
   '@autoSyncScheduledTimeSubtitleDesktop': {
     'description': "Desktop subtitle of the daily scheduled sync time row",
   },
+  'autoSyncIncludeLabel': "Only sync items matching",
+  '@autoSyncIncludeLabel': {
+    'description': "Label of the auto-sync rule's include-filter text field",
+  },
+  'autoSyncIncludeHelper': "Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.",
+  '@autoSyncIncludeHelper': {
+    'description': "Helper text under the include-filter field of an auto-sync rule; same pattern syntax as the skip list",
+  },
 };
 
 /// Add translations for each supported language here.
@@ -91,6 +99,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "تُخزَّن كلمات المرور والمفاتيح المتذكَّرة باستخدام حماية بيانات الاعتماد في نظام التشغيل (Windows DPAPI أو حلقة مفاتيح Linux)، وليس في ملفات VaultExplorer الخاصة.",
     'sessionOnlyVaultsTitle': "عدم حفظ قائمة الخزنات",
     'sessionOnlyVaultsSubtitle': "الاحتفاظ بالخزنات التي تضيفها أو تفتحها حتى إغلاق التطبيق فقط؛ لا يُكتب أي شيء يعرّف بها على القرص",
+    'autoSyncIncludeLabel': "مزامنة العناصر المطابقة فقط",
+    'autoSyncIncludeHelper': "اتركه فارغًا لمزامنة كل شيء. نمط واحد في كل سطر: ‎*.pdf يختار هذه الملفات في أي مكان؛ Photos يختار كل ما بداخل المجلدات بهذا الاسم؛ Projects/2024 يختار هذا المسار بدءًا من جذر المزامنة. تظل قائمة التخطي أدناه ذات الأولوية.",
   },
   'de': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer enthält weder Analysen noch Telemetrie. Die Medienwiedergabe erreicht den integrierten Player über eine rein lokale Verbindung auf diesem Computer, die durch ein zufälliges Token geschützt ist.",
@@ -103,6 +113,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "Gemerkte Passwörter und Schlüssel werden mit dem Anmeldeinformationsschutz Ihres Betriebssystems (Windows DPAPI oder der Linux-Schlüsselbund) gespeichert, nicht in eigenen Dateien von VaultExplorer.",
     'sessionOnlyVaultsTitle': "Tresorliste nicht speichern",
     'sessionOnlyVaultsSubtitle': "Hinzugefügte oder geöffnete Tresore nur bis zum Schließen der App behalten; nichts, was sie identifiziert, wird auf die Festplatte geschrieben",
+    'autoSyncIncludeLabel': "Nur passende Elemente synchronisieren",
+    'autoSyncIncludeHelper': "Leer lassen, um alles zu synchronisieren. Ein Muster pro Zeile: *.pdf wählt solche Dateien überall aus; Photos wählt alles in Ordnern mit diesem Namen; Projects/2024 wählt diesen Pfad ab dem Synchronisierungsstamm. Die Überspringen-Liste unten hat weiterhin Vorrang.",
   },
   'es': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer no tiene análisis ni telemetría. La reproducción multimedia llega al reproductor integrado mediante una conexión únicamente local en este equipo, protegida por un token aleatorio.",
@@ -115,6 +127,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "Las contraseñas y claves recordadas se guardan con la protección de credenciales de su sistema operativo (Windows DPAPI o el depósito de claves de Linux), no en los archivos propios de VaultExplorer.",
     'sessionOnlyVaultsTitle': "No guardar la lista de bóvedas",
     'sessionOnlyVaultsSubtitle': "Mantiene las bóvedas que añada o abra solo hasta que cierre la app; no se escribe en disco nada que las identifique",
+    'autoSyncIncludeLabel': "Sincronizar solo los elementos que coincidan",
+    'autoSyncIncludeHelper': "Déjalo vacío para sincronizar todo. Un patrón por línea: *.pdf elige esos archivos en cualquier lugar; Photos elige todo lo que haya dentro de carpetas con ese nombre; Projects/2024 elige esa ruta desde la raíz de sincronización. La lista de omisión de abajo sigue teniendo prioridad.",
   },
   'fr': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer ne contient ni analyse ni télémétrie. La lecture multimédia parvient au lecteur intégré via une connexion strictement locale sur cet ordinateur, protégée par un jeton aléatoire.",
@@ -127,6 +141,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "Les mots de passe et clés mémorisés sont enregistrés avec la protection des identifiants de votre système d'exploitation (Windows DPAPI ou le trousseau Linux), et non dans les fichiers propres de VaultExplorer.",
     'sessionOnlyVaultsTitle': "Ne pas enregistrer la liste des coffres",
     'sessionOnlyVaultsSubtitle': "Conserve les coffres ajoutés ou ouverts uniquement jusqu'à la fermeture de l'application ; rien qui permette de les identifier n'est écrit sur le disque",
+    'autoSyncIncludeLabel': "Synchroniser uniquement les éléments correspondants",
+    'autoSyncIncludeHelper': "Laissez vide pour tout synchroniser. Un motif par ligne : *.pdf sélectionne ces fichiers où qu'ils soient ; Photos sélectionne tout le contenu des dossiers portant ce nom ; Projects/2024 sélectionne ce chemin depuis la racine de synchronisation. La liste d'exclusion ci-dessous reste prioritaire.",
   },
   'it': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer non ha analisi né telemetria. La riproduzione multimediale raggiunge il lettore integrato tramite una connessione esclusivamente locale su questo computer, protetta da un token casuale.",
@@ -139,6 +155,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "Le password e le chiavi memorizzate vengono salvate con la protezione delle credenziali del sistema operativo (Windows DPAPI o il portachiavi Linux), non nei file di VaultExplorer.",
     'sessionOnlyVaultsTitle': "Non salvare l'elenco dei vault",
     'sessionOnlyVaultsSubtitle': "Mantiene i vault aggiunti o aperti solo finché non chiudi l'app; nulla che li identifichi viene scritto su disco",
+    'autoSyncIncludeLabel': "Sincronizza solo gli elementi corrispondenti",
+    'autoSyncIncludeHelper': "Lascia vuoto per sincronizzare tutto. Un modello per riga: *.pdf seleziona quei file ovunque; Photos seleziona tutto ciò che si trova nelle cartelle con quel nome; Projects/2024 seleziona quel percorso dalla radice di sincronizzazione. L'elenco di esclusione qui sotto ha comunque la precedenza.",
   },
   'ja': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer には分析機能もテレメトリもありません。メディア再生は、ランダムなトークンで保護されたこのコンピュータ上のローカル専用接続を通じて内蔵プレーヤーに届きます。",
@@ -151,6 +169,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "記憶したパスワードやキーは、VaultExplorer 独自のファイルではなく、OS の資格情報保護機能（Windows DPAPI または Linux キーリング）を使って保存されます。",
     'sessionOnlyVaultsTitle': "保管庫リストを保存しない",
     'sessionOnlyVaultsSubtitle': "追加または開いた保管庫をアプリを閉じるまでのみ保持し、それらを特定する情報は一切ディスクに書き込みません",
+    'autoSyncIncludeLabel': "一致する項目のみ同期",
+    'autoSyncIncludeHelper': "空欄にするとすべてを同期します。1行に1パターン：*.pdf はどこにあってもそれらのファイルを対象にし、Photos はその名前のフォルダ内のすべてを対象にし、Projects/2024 は同期ルートからそのパスを対象にします。下のスキップリストが引き続き優先されます。",
   },
   'ko': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer에는 분석이나 텔레메트리가 없습니다. 미디어 재생은 무작위 토큰으로 보호되는 이 컴퓨터 내부의 로컬 전용 연결을 통해 내장 플레이어로 전달됩니다.",
@@ -163,6 +183,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "기억한 비밀번호와 키는 VaultExplorer 자체 파일이 아니라 운영체제의 자격 증명 보호 기능(Windows DPAPI 또는 Linux 키링)으로 저장됩니다.",
     'sessionOnlyVaultsTitle': "볼트 목록 저장 안 함",
     'sessionOnlyVaultsSubtitle': "추가하거나 연 볼트를 앱을 닫을 때까지만 유지하며, 이를 식별할 수 있는 어떤 정보도 디스크에 쓰지 않습니다",
+    'autoSyncIncludeLabel': "일치하는 항목만 동기화",
+    'autoSyncIncludeHelper': "비워 두면 모두 동기화합니다. 한 줄에 패턴 하나: *.pdf는 위치와 관계없이 해당 파일을 선택하고, Photos는 이름이 같은 폴더 안의 모든 항목을 선택하며, Projects/2024는 동기화 루트에서 해당 경로를 선택합니다. 아래의 건너뛰기 목록이 계속 우선합니다.",
   },
   'pt': {
     'privacyPointNoNetworkBodyDesktop': "O VaultExplorer não possui análise nem telemetria. A reprodução de mídia chega ao reprodutor integrado por uma conexão exclusivamente local neste computador, protegida por um token aleatório.",
@@ -175,6 +197,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "Senhas e chaves memorizadas são armazenadas com a proteção de credenciais do seu sistema operacional (Windows DPAPI ou o chaveiro do Linux), e não nos próprios arquivos do VaultExplorer.",
     'sessionOnlyVaultsTitle': "Não salvar a lista de cofres",
     'sessionOnlyVaultsSubtitle': "Mantém os cofres adicionados ou abertos apenas até você fechar o app; nada que os identifique é gravado em disco",
+    'autoSyncIncludeLabel': "Sincronizar apenas os itens correspondentes",
+    'autoSyncIncludeHelper': "Deixe vazio para sincronizar tudo. Um padrão por linha: *.pdf escolhe esses arquivos em qualquer lugar; Photos escolhe tudo o que estiver em pastas com esse nome; Projects/2024 escolhe esse caminho a partir da raiz da sincronização. A lista de exclusão abaixo continua tendo prioridade.",
   },
   'tr': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer'da analiz veya telemetri yoktur. Medya oynatma, yerleşik oynatıcıya bu bilgisayarda yalnızca yerel çalışan ve rastgele bir belirteçle korunan bir bağlantı üzerinden ulaşır.",
@@ -187,6 +211,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "Hatırlanan parolalar ve anahtarlar, VaultExplorer'ın kendi dosyalarında değil, işletim sisteminizin kimlik bilgisi korumasıyla (Windows DPAPI veya Linux anahtarlığı) saklanır.",
     'sessionOnlyVaultsTitle': "Kasa listesini kaydetme",
     'sessionOnlyVaultsSubtitle': "Eklediğiniz veya açtığınız kasaları yalnızca uygulamayı kapatana kadar tutar; onları tanımlayan hiçbir şey diske yazılmaz",
+    'autoSyncIncludeLabel': "Yalnızca eşleşen öğeleri eşitle",
+    'autoSyncIncludeHelper': "Her şeyi eşitlemek için boş bırakın. Her satıra bir desen: *.pdf bu dosyaları her yerde seçer; Photos bu adı taşıyan klasörlerin içindeki her şeyi seçer; Projects/2024 eşitleme kökünden başlayarak bu yolu seçer. Aşağıdaki atlama listesi yine de önceliklidir.",
   },
   'uk': {
     'privacyPointNoNetworkBodyDesktop': "У VaultExplorer немає аналітики чи телеметрії. Відтворення медіа надходить до вбудованого програвача через суто локальне з'єднання на цьому комп'ютері, захищене випадковим токеном.",
@@ -199,6 +225,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "Запам'ятані паролі й ключі зберігаються за допомогою засобів захисту облікових даних вашої операційної системи (Windows DPAPI або зв'язки ключів Linux), а не у власних файлах VaultExplorer.",
     'sessionOnlyVaultsTitle': "Не зберігати список сховищ",
     'sessionOnlyVaultsSubtitle': "Зберігати додані або відкриті сховища лише до закриття застосунку; на диск не записується нічого, що могло б їх ідентифікувати",
+    'autoSyncIncludeLabel': "Синхронізувати лише відповідні елементи",
+    'autoSyncIncludeHelper': "Залиште порожнім, щоб синхронізувати все. Один шаблон на рядок: *.pdf вибирає такі файли будь-де; Photos вибирає все всередині папок із такою назвою; Projects/2024 вибирає цей шлях від кореня синхронізації. Список пропуску нижче все одно має пріоритет.",
   },
   'zh': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer 没有分析或遥测功能。媒体播放通过此计算机上的仅本地连接传输到内置播放器，并由随机令牌保护。",
@@ -211,6 +239,8 @@ const Map<String, Map<String, String>> localizedValues = {
     'privacyPointKeystoreBodyDesktop': "记住的密码和密钥通过操作系统的凭据保护机制（Windows DPAPI 或 Linux 密钥环）存储，而不是保存在 VaultExplorer 自己的文件中。",
     'sessionOnlyVaultsTitle': "不保存保险库列表",
     'sessionOnlyVaultsSubtitle': "仅在关闭应用前保留您添加或打开的保险库；不会将任何可识别它们的信息写入磁盘",
+    'autoSyncIncludeLabel': "仅同步匹配的项目",
+    'autoSyncIncludeHelper': "留空则同步所有内容。每行一个规则：*.pdf 选取任意位置的这类文件；Photos 选取任何同名文件夹内的所有内容；Projects/2024 选取同步根目录下的该路径。下方的跳过列表仍然优先。",
   },
 };
 

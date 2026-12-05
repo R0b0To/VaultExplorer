@@ -3790,5 +3790,7 @@
   "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
   "transferPickFolderAgain": "フォルダを選び直す",
   "transferFolderAccessLost": "{name} へのアクセスが失われました。続けるにはフォルダを選び直してください。",
-  "transferFolderNotSame": "ファイルのコピー先のフォルダではありません。"
+  "transferFolderNotSame": "ファイルのコピー先のフォルダではありません。",
+  "autoSyncIncludeLabel": "一致する項目のみ同期",
+  "autoSyncIncludeHelper": "空欄にするとすべてを同期します。1行に1パターン：*.pdf はどこにあってもそれらのファイルを対象にし、Photos はその名前のフォルダ内のすべてを対象にし、Projects/2024 は同期ルートからそのパスを対象にします。下のスキップリストが引き続き優先されます。"
 }

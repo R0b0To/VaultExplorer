@@ -13660,4 +13660,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get transferFolderNotSame =>
       'Dosyaların kopyalandığı klasör bu değil.';
+
+  @override
+  String get autoSyncIncludeLabel => 'Yalnızca eşleşen öğeleri eşitle';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      'Her şeyi eşitlemek için boş bırakın. Her satıra bir desen: *.pdf bu dosyaları her yerde seçer; Photos bu adı taşıyan klasörlerin içindeki her şeyi seçer; Projects/2024 eşitleme kökünden başlayarak bu yolu seçer. Aşağıdaki atlama listesi yine de önceliklidir.';
 }

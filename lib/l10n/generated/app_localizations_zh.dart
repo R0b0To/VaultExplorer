@@ -12795,4 +12795,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transferFolderNotSame => '这不是文件被复制到的文件夹。';
+
+  @override
+  String get autoSyncIncludeLabel => '仅同步匹配的项目';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      '留空则同步所有内容。每行一个规则：*.pdf 选取任意位置的这类文件；Photos 选取任何同名文件夹内的所有内容；Projects/2024 选取同步根目录下的该路径。下方的跳过列表仍然优先。';
 }

@@ -28,7 +28,9 @@ abstract class SyncEndpoint {
   /// Folders that fail to list end up in [SyncSnapshot.unreadableDirs]
   /// instead of being treated as empty. Files matching [ignore] are
   /// omitted, except the engine's own `*.vexp_tmp` / `*.vexp_old`
-  /// leftovers, which are reported in [SyncSnapshot.leftovers].
+  /// leftovers, which are reported in [SyncSnapshot.leftovers]. With an
+  /// include list ([SyncIgnoreMatcher.hasIncludeFilter]) files it doesn't
+  /// match are omitted too, and so are folders that hold no matching file.
   Future<SyncSnapshot> scan({
     required SyncIgnoreMatcher ignore,
     required SyncCancellationToken token,
@@ -65,8 +67,17 @@ abstract class SyncEndpoint {
   /// being the storage layer's rule, and never depends on replace-on-rename.
   Future<bool> rename(String fromRel, String toRel);
 
-  /// Deletes a file. False if it couldn't be deleted.
+  /// Deletes a file or folder. False if it couldn't be deleted. A folder
+  /// delete may be recursive on some storage, so callers must check
+  /// [isDirEmpty] first.
   Future<bool> delete(String relPath);
+
+  /// True only when [relDir] can be listed and holds nothing at all --
+  /// including files that the rule's skip patterns or include list hide
+  /// from [scan]. The executor asks before deleting a folder so a filter
+  /// can never turn "no synced files left here" into "wipe the folder".
+  /// False when unsure (unreadable, truncated listing).
+  Future<bool> isDirEmpty(String relDir);
 
   /// Best-effort: give [relPath] the modified time [mtimeSecs] so copies
   /// keep their source's timestamp. False where unsupported (SAF).

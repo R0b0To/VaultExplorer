@@ -19,14 +19,31 @@ void main() {
         liveWatch: true,
         deleteOrphans: true,
         ignorePatterns: const ['*.log'],
+        includePatterns: const ['*.pdf', 'Photos'],
         lastSyncedAt: DateTime.fromMillisecondsSinceEpoch(1700000000000),
       );
       final back = SyncRule.fromJson(rule.toJson());
 
       expect(back.toJson(), rule.toJson());
+      expect(back.includePatterns, ['*.pdf', 'Photos']);
       expect(back.vaultRelativePath, 'Notes/2024');
       expect(back.direction, SyncDirection.targetToVault);
       expect(back.lastSyncedAt, rule.lastSyncedAt);
+    });
+
+    test('a rule without an include list serialises without the key and reads back empty', () {
+      final rule = SyncRule(
+        id: 'x',
+        vaultInternalPath: 'Notes',
+        targetEndpointUri: 'content://tree/x',
+      );
+      expect(rule.includePatterns, isEmpty);
+      expect(rule.toJson().containsKey('includePatterns'), isFalse);
+      expect(SyncRule.fromJson(rule.toJson()).includePatterns, isEmpty);
+      expect(
+        SyncRule.fromJson({'id': 'x', 'includePatterns': 'not-a-list'}).includePatterns,
+        isEmpty,
+      );
     });
 
     test('unknown enum values and missing fields fall back to the safe defaults', () {
@@ -111,6 +128,60 @@ void main() {
       expect(m.isIgnored('.doc.txt.swp'), isTrue);
       expect(m.isIgnored('DCIM/.trashed-1700000000-IMG_1.jpg'), isTrue);
       expect(m.isIgnored('DCIM/IMG_1.jpg'), isFalse);
+    });
+  });
+
+  group('SyncIgnoreMatcher include list', () {
+    test('without an include list every file is included', () {
+      final m = SyncIgnoreMatcher(const ['*.tmp']);
+      expect(m.hasIncludeFilter, isFalse);
+      expect(m.isIncluded('anything/at/all.bin'), isTrue);
+      expect(m.skipsFile('a.tmp'), isTrue);
+      expect(m.skipsFile('a.txt'), isFalse);
+    });
+
+    test('blank include lines do not turn the filter on', () {
+      final m = SyncIgnoreMatcher(const [], includePatterns: const ['', '   ']);
+      expect(m.hasIncludeFilter, isFalse);
+      expect(m.skipsFile('a.txt'), isFalse);
+    });
+
+    test('a file is synced only when it matches an include pattern', () {
+      final m = SyncIgnoreMatcher(const [], includePatterns: const ['*.pdf', '*.jpg']);
+      expect(m.hasIncludeFilter, isTrue);
+      expect(m.skipsFile('a.pdf'), isFalse);
+      expect(m.skipsFile('deep/dir/B.JPG'), isFalse);
+      expect(m.skipsFile('notes.txt'), isTrue);
+      expect(m.skipsFile('deep/dir/notes.txt'), isTrue);
+    });
+
+    test('a folder name picks everything beneath it; a slash pattern is anchored', () {
+      final m = SyncIgnoreMatcher(const [], includePatterns: const ['Photos', 'Projects/2024']);
+      expect(m.skipsFile('Photos/a.txt'), isFalse);
+      expect(m.skipsFile('x/Photos/y/a.txt'), isFalse);
+      expect(m.skipsFile('Projects/2024/a.txt'), isFalse);
+      expect(m.skipsFile('Projects/2023/a.txt'), isTrue);
+      expect(m.skipsFile('other/Projects/2024/a.txt'), isTrue);
+    });
+
+    test('skip patterns still win over the include list', () {
+      final m = SyncIgnoreMatcher(const ['draft*'], includePatterns: const ['*.pdf']);
+      expect(m.skipsFile('final.pdf'), isFalse);
+      expect(m.skipsFile('draft-1.pdf'), isTrue);
+      expect(m.skipsFile('drafts/final.pdf'), isTrue);
+    });
+
+    test('the engine\'s own files and the vault meta folder can never be included', () {
+      final m = SyncIgnoreMatcher(const [], includePatterns: const ['*']);
+      expect(m.skipsFile('a.pdf.vexp_tmp'), isTrue);
+      expect(m.skipsFile('.vaultexplorer/sync_config.json'), isTrue);
+      expect(m.skipsFile('a.pdf'), isFalse);
+    });
+
+    test('folders are decided by skip rules only, never by the include list', () {
+      final m = SyncIgnoreMatcher(const ['node_modules'], includePatterns: const ['*.pdf']);
+      expect(m.isIgnored('docs'), isFalse);
+      expect(m.isIgnored('node_modules'), isTrue);
     });
   });
 

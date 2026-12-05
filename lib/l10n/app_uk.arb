@@ -3790,5 +3790,7 @@
   "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
   "transferPickFolderAgain": "Виберіть папку ще раз",
   "transferFolderAccessLost": "Доступ до {name} втрачено. Виберіть папку ще раз, щоб продовжити.",
-  "transferFolderNotSame": "Це не та папка, до якої скопіювали файли."
+  "transferFolderNotSame": "Це не та папка, до якої скопіювали файли.",
+  "autoSyncIncludeLabel": "Синхронізувати лише відповідні елементи",
+  "autoSyncIncludeHelper": "Залиште порожнім, щоб синхронізувати все. Один шаблон на рядок: *.pdf вибирає такі файли будь-де; Photos вибирає все всередині папок із такою назвою; Projects/2024 вибирає цей шлях від кореня синхронізації. Список пропуску нижче все одно має пріоритет."
 }

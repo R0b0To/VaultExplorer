@@ -13781,4 +13781,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transferFolderNotSame =>
       'Das ist nicht der Ordner, in den die Dateien kopiert wurden.';
+
+  @override
+  String get autoSyncIncludeLabel => 'Nur passende Elemente synchronisieren';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      'Leer lassen, um alles zu synchronisieren. Ein Muster pro Zeile: *.pdf wählt solche Dateien überall aus; Photos wählt alles in Ordnern mit diesem Namen; Projects/2024 wählt diesen Pfad ab dem Synchronisierungsstamm. Die Überspringen-Liste unten hat weiterhin Vorrang.';
 }

@@ -168,7 +168,7 @@ class ContainerSyncEndpoint implements SyncEndpoint {
         } else {
           if (isSyncArtifact(rel)) {
             leftovers.add(rel);
-          } else if (!ignore.isIgnored(rel)) {
+          } else if (!ignore.skipsFile(rel)) {
             files[rel] = SyncSideState(
               size: e.sizeBytes,
               mtimeSecs: e.modifiedSecs,
@@ -178,10 +178,37 @@ class ContainerSyncEndpoint implements SyncEndpoint {
       }
     }
 
+    // Every folder that really exists, before any include-filter pruning:
+    // some SAF providers answer createDirectory on an existing folder by
+    // silently creating "name (1)", so ensureDirectory must still know them.
     _knownDirs
       ..clear()
       ..add(rootPath)
       ..addAll(dirs.map(_abs));
+
+    // With an include filter a folder only exists for the engine if it
+    // holds a matching file, or couldn't be read in full (so it might).
+    // Otherwise a filter like "*.pdf" would mirror the whole folder tree
+    // -- and every folder name in it -- to the other side.
+    if (ignore.hasIncludeFilter) {
+      final keep = <String>{};
+      void keepWithAncestors(String rel) {
+        var cur = rel;
+        while (cur.isNotEmpty && keep.add(cur)) {
+          final i = cur.lastIndexOf('/');
+          if (i < 0) break;
+          cur = cur.substring(0, i);
+        }
+      }
+
+      for (final f in files.keys) {
+        final i = f.lastIndexOf('/');
+        if (i > 0) keepWithAncestors(f.substring(0, i));
+      }
+      unreadable.forEach(keepWithAncestors);
+      truncated.forEach(keepWithAncestors);
+      dirs.retainAll(keep);
+    }
 
     return SyncSnapshot(
       files: files,
@@ -393,6 +420,23 @@ class ContainerSyncEndpoint implements SyncEndpoint {
         _knownDirs.removeWhere((d) => d.startsWith('$abs/'));
       }
       return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> isDirEmpty(String relDir) async {
+    try {
+      final raw = await _io.listDirectory(
+        container,
+        _abs(relDir),
+        refresh: true,
+      );
+      if (raw == null || raw.any((r) => r.startsWith('System:TRUNCATED'))) {
+        return false;
+      }
+      return RawEntry.parseAll(raw).every((e) => e.isPlaceholder);
     } catch (_) {
       return false;
     }

@@ -331,13 +331,15 @@ class SyncExecutor {
                 deleted++;
               }
             case SyncActionKind.deleteDirOnTarget:
-              await _delete(target, action.relPath);
-              ledger.remove(key, action.relPath);
-              deleted++;
+              if (await _deleteDirIfEmpty(target, action.relPath)) {
+                ledger.remove(key, action.relPath);
+                deleted++;
+              }
             case SyncActionKind.deleteDirOnVault:
-              await _delete(vault, action.relPath);
-              ledger.remove(key, action.relPath);
-              deleted++;
+              if (await _deleteDirIfEmpty(vault, action.relPath)) {
+                ledger.remove(key, action.relPath);
+                deleted++;
+              }
             case SyncActionKind.skip:
               break;
           }
@@ -468,6 +470,18 @@ class SyncExecutor {
   }
 
   // ── primitives ───────────────────────────────────────────────────────
+
+  /// Deletes a folder only when it holds nothing at all. The engine only
+  /// sees files that pass the rule's skip patterns and include list, and a
+  /// folder delete can be recursive, so "no synced files left" must never
+  /// become "wipe whatever else is in there". A folder that still holds
+  /// something is left alone (and stays in the ledger, so the next run
+  /// reaches the same verdict without re-creating anything).
+  Future<bool> _deleteDirIfEmpty(SyncEndpoint endpoint, String rel) async {
+    if (!await endpoint.isDirEmpty(rel)) return false;
+    await _delete(endpoint, rel);
+    return true;
+  }
 
   Future<void> _delete(SyncEndpoint endpoint, String rel) async {
     if (await endpoint.delete(rel)) return;

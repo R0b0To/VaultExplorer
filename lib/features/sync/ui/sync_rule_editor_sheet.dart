@@ -85,6 +85,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
   final TextEditingController _ignore = TextEditingController(
     text: SyncRule.defaultIgnorePatterns.join('\n'),
   );
+  final TextEditingController _include = TextEditingController();
 
   bool _loading = true;
   bool _configBroken = false;
@@ -126,6 +127,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
   bool _initialScheduledRun = false;
   TimeOfDay _initialScheduledTime = const TimeOfDay(hour: 3, minute: 0);
   String _initialIgnore = '';
+  String _initialInclude = '';
 
   bool get _readOnly => widget.vault.readOnly;
   bool get _canSave => !_readOnly && !_saving;
@@ -141,7 +143,8 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
           _deleteSourceAfterImport != _initialDeleteSourceAfterImport ||
           _scheduledRun != _initialScheduledRun ||
           _scheduledTime != _initialScheduledTime ||
-          _ignore.text.trim() != _initialIgnore.trim();
+          _ignore.text.trim() != _initialIgnore.trim() ||
+          _include.text.trim() != _initialInclude.trim();
     }
     return _targetUri != _initialTargetUri ||
         _targetSub != _initialTargetSub ||
@@ -153,7 +156,8 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
         _deleteSourceAfterImport != _initialDeleteSourceAfterImport ||
         _scheduledRun != _initialScheduledRun ||
         _scheduledTime != _initialScheduledTime ||
-        _ignore.text.trim() != _initialIgnore.trim();
+        _ignore.text.trim() != _initialIgnore.trim() ||
+        _include.text.trim() != _initialInclude.trim();
   }
 
   void _onFieldChanged() {
@@ -164,6 +168,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
   void initState() {
     super.initState();
     _ignore.addListener(_onFieldChanged);
+    _include.addListener(_onFieldChanged);
     unawaited(_load());
   }
 
@@ -171,6 +176,8 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
   void dispose() {
     _ignore.removeListener(_onFieldChanged);
     _ignore.dispose();
+    _include.removeListener(_onFieldChanged);
+    _include.dispose();
     super.dispose();
   }
 
@@ -252,6 +259,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
           minute: timeMinutes % 60,
         );
         _ignore.text = existing.ignorePatterns.join('\n');
+        _include.text = existing.includePatterns.join('\n');
       }
       _initialTargetUri = _targetUri;
       _initialTargetSub = _targetSub;
@@ -269,6 +277,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
           (automation.tier == AutomationTier.full &&
               automation.hasStoredPassword);
       _initialIgnore = _ignore.text;
+      _initialInclude = _include.text;
       _loading = false;
     });
   }
@@ -500,7 +509,11 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
     });
   }
 
-  List<String> get _patterns => _ignore.text
+  List<String> get _patterns => _patternLines(_ignore);
+
+  List<String> get _includePatterns => _patternLines(_include);
+
+  static List<String> _patternLines(TextEditingController c) => c.text
       .split('\n')
       .map((s) => s.trim())
       .where((s) => s.isNotEmpty)
@@ -533,6 +546,7 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
       deleteOrphans: _deletes,
       deleteSourceAfterImport: _deleteSourceAfterImport,
       ignorePatterns: _patterns,
+      includePatterns: _includePatterns,
       lastSyncedAt: existing?.lastSyncedAt,
     );
     final problem = validateSyncRule(
@@ -1128,7 +1142,29 @@ class _SyncRuleEditorSheetState extends ConsumerState<SyncRuleEditorSheet> {
                             onChanged: _setDeleteSourceAfterImport,
                           ),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: TextField(
+                            enableIMEPersonalizedLearning: false,
+                            controller: _include,
+                            minLines: 1,
+                            maxLines: 6,
+                            keyboardType: TextInputType.multiline,
+                            autocorrect: false,
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: cs.surfaceContainerHighest,
+                              labelText: l10n.autoSyncIncludeLabel,
+                              helperText: l10n.autoSyncIncludeHelper,
+                              helperMaxLines: 5,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                           child: TextField(
                             enableIMEPersonalizedLearning: false,
                             controller: _ignore,

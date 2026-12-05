@@ -13578,4 +13578,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transferFolderNotSame =>
       'That is not the folder these files were copied to.';
+
+  @override
+  String get autoSyncIncludeLabel => 'Only sync items matching';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      'Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.';
 }

@@ -103,9 +103,29 @@ class FakeSyncEndpoint implements SyncEndpoint {
       }
       if (isSyncArtifact(rel)) {
         leftovers.add(rel);
-      } else if (!ignore.isIgnored(rel)) {
+      } else if (!ignore.skipsFile(rel)) {
         out[rel] = SyncSideState(size: entry.value.size, mtimeSecs: entry.value.mtime);
       }
+    }
+    if (ignore.hasIncludeFilter) {
+      // Same rule as the real endpoint: a folder only exists for the engine
+      // when a matching file (or an unreadable folder) is beneath it.
+      final keep = <String>{};
+      void keepWithAncestors(String rel) {
+        var cur = rel;
+        while (cur.isNotEmpty && keep.add(cur)) {
+          final i = cur.lastIndexOf('/');
+          if (i < 0) break;
+          cur = cur.substring(0, i);
+        }
+      }
+
+      for (final f in out.keys) {
+        final i = f.lastIndexOf('/');
+        if (i > 0) keepWithAncestors(f.substring(0, i));
+      }
+      unreadable.forEach(keepWithAncestors);
+      dirs.retainAll(keep);
     }
     return SyncSnapshot(
       files: out,
@@ -188,11 +208,26 @@ class FakeSyncEndpoint implements SyncEndpoint {
 
   @override
   Future<bool> delete(String relPath) async {
-    final fileRemoved = files.remove(relPath) != null;
+    var fileRemoved = files.remove(relPath) != null;
+    // Like local and SAF storage, deleting a folder takes everything inside
+    // it along -- the executor must never rely on the delete refusing.
+    final nested = files.keys.where((k) => k.startsWith('$relPath/')).toList();
+    for (final k in nested) {
+      files.remove(k);
+      fileRemoved = true;
+    }
     final dirRemoved = explicitDirs.remove(relPath);
     explicitDirs.removeWhere((d) => d.startsWith('$relPath/'));
     return fileRemoved || dirRemoved;
   }
+
+  /// Files that exist on this fake side but are hidden from the engine by
+  /// the rule's filters are still in [files], so emptiness is judged on the
+  /// raw maps, not on what [scan] reports.
+  @override
+  Future<bool> isDirEmpty(String relDir) async =>
+      !files.keys.any((k) => k.startsWith('$relDir/')) &&
+      !explicitDirs.any((d) => d.startsWith('$relDir/'));
 
   @override
   Future<bool> setModified(String relPath, int mtimeSecs) async {

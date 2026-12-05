@@ -13875,4 +13875,11 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get transferFolderNotSame =>
       'Це не та папка, до якої скопіювали файли.';
+
+  @override
+  String get autoSyncIncludeLabel => 'Синхронізувати лише відповідні елементи';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      'Залиште порожнім, щоб синхронізувати все. Один шаблон на рядок: *.pdf вибирає такі файли будь-де; Photos вибирає все всередині папок із такою назвою; Projects/2024 вибирає цей шлях від кореня синхронізації. Список пропуску нижче все одно має пріоритет.';
 }

@@ -22866,6 +22866,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That is not the folder these files were copied to.'**
   String get transferFolderNotSame;
+
+  /// Label of the auto-sync rule's include-filter text field
+  ///
+  /// In en, this message translates to:
+  /// **'Only sync items matching'**
+  String get autoSyncIncludeLabel;
+
+  /// Helper text under the include-filter field of an auto-sync rule; same pattern syntax as the skip list
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to sync everything. One pattern per line: *.pdf picks those files anywhere; Photos picks everything inside folders with that name; Projects/2024 picks that path from the sync root. The skip list below still wins.'**
+  String get autoSyncIncludeHelper;
 }
 
 class _AppLocalizationsDelegate

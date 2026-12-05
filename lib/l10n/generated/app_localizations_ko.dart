@@ -13010,4 +13010,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get transferFolderNotSame => '파일이 복사된 폴더가 아닙니다.';
+
+  @override
+  String get autoSyncIncludeLabel => '일치하는 항목만 동기화';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      '비워 두면 모두 동기화합니다. 한 줄에 패턴 하나: *.pdf는 위치와 관계없이 해당 파일을 선택하고, Photos는 이름이 같은 폴더 안의 모든 항목을 선택하며, Projects/2024는 동기화 루트에서 해당 경로를 선택합니다. 아래의 건너뛰기 목록이 계속 우선합니다.';
 }

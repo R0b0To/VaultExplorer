@@ -3790,5 +3790,7 @@
   "autoSyncScheduledTimeSubtitleDesktop": "Your computer's local time. The run starts within a minute of it.",
   "transferPickFolderAgain": "重新选择文件夹",
   "transferFolderAccessLost": "已失去对 {name} 的访问权限。请重新选择该文件夹以继续。",
-  "transferFolderNotSame": "这不是文件被复制到的文件夹。"
+  "transferFolderNotSame": "这不是文件被复制到的文件夹。",
+  "autoSyncIncludeLabel": "仅同步匹配的项目",
+  "autoSyncIncludeHelper": "留空则同步所有内容。每行一个规则：*.pdf 选取任意位置的这类文件；Photos 选取任何同名文件夹内的所有内容；Projects/2024 选取同步根目录下的该路径。下方的跳过列表仍然优先。"
 }

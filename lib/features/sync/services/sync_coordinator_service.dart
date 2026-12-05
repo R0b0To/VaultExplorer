@@ -554,6 +554,9 @@ class SyncCoordinatorService {
     }
     return LiveWatchSpec(
       ruleId: rule.id,
+      // Live-watch events carry no file/folder type, and a moved-in folder
+      // arrives as one event for the folder, so only the skip rules apply
+      // here; the sync that follows applies the include list.
       ignore: SyncIgnoreMatcher(rule.ignorePatterns),
       vaultVolIds: volIds,
       hostDirectory: hostDirectory,

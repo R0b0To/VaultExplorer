@@ -13011,4 +13011,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transferFolderNotSame => 'ファイルのコピー先のフォルダではありません。';
+
+  @override
+  String get autoSyncIncludeLabel => '一致する項目のみ同期';
+
+  @override
+  String get autoSyncIncludeHelper =>
+      '空欄にするとすべてを同期します。1行に1パターン：*.pdf はどこにあってもそれらのファイルを対象にし、Photos はその名前のフォルダ内のすべてを対象にし、Projects/2024 は同期ルートからそのパスを対象にします。下のスキップリストが引き続き優先されます。';
 }

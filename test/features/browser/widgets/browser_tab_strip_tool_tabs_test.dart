@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
+import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
@@ -14,6 +15,7 @@ import 'package:vaultexplorer/features/browser/widgets/browser_item_drag.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_tab_strip.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_item_actions_sheet.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
+import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/widgets/hash_verifier_sheet.dart';
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_sheet.dart';
 
@@ -301,8 +303,18 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byIcon(Icons.arrow_back), findsNothing);
-        expect(find.text('Encrypt'), findsOneWidget);
-        expect(find.text('Decrypt'), findsOneWidget);
+        // The wide layout shows "Encrypt" twice: in the mode switcher and as the
+        // params panel title. The direction actions live in the switcher.
+        final modeSwitcher = find.byType(ToolModeSwitcher<CryptoDirection>);
+        expect(modeSwitcher, findsOneWidget);
+        expect(
+          find.descendant(of: modeSwitcher, matching: find.text('Encrypt')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: modeSwitcher, matching: find.text('Decrypt')),
+          findsOneWidget,
+        );
       },
     );
 

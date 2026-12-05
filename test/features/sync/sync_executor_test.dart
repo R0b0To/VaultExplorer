@@ -606,7 +606,12 @@ void main() {
         isFalse,
         reason: 'a folder with no matching file must not be mirrored (its name would leak)',
       );
-      expect(h.ledger.baselineFor('r').keys.toSet(), {'a.pdf', 'docs/c.pdf', 'from-vault.pdf'});
+      // A folder that holds a matching file is mirrored and tracked as a dir
+      // row; 'secret-folder' has none, so it is not.
+      expect(
+        h.ledger.baselineFor('r').keys.toSet(),
+        {'a.pdf', 'docs', 'docs/c.pdf', 'from-vault.pdf'},
+      );
     });
 
     test('an empty include list still syncs everything', () async {

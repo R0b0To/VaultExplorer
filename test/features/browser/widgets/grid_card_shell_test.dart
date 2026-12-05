@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/features/browser/widgets/grid_card_shell.dart';
 
 void main() {
@@ -227,10 +228,22 @@ Widget buildShell({
       expect(moreIcon, findsNothing);
     });
 
-    testWidgets('is hidden while selecting', (tester) async {
+    testWidgets('is hidden while selecting on Android', (tester) async {
+      PlatformFeatures.debugIsDesktopOverride = false;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+
       await tester.pumpWidget(shell(onMoreTap: () {}, isSelectionMode: true));
 
       expect(moreIcon, findsNothing);
+    });
+
+    testWidgets('stays while selecting on desktop', (tester) async {
+      PlatformFeatures.debugIsDesktopOverride = true;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+
+      await tester.pumpWidget(shell(onMoreTap: () {}, isSelectionMode: true));
+
+      expect(moreIcon, findsOneWidget);
     });
 
     testWidgets('is hidden on placeholders', (tester) async {
@@ -242,6 +255,9 @@ Widget buildShell({
     testWidgets('keeps the name and card height steady when it hides', (
       tester,
     ) async {
+      PlatformFeatures.debugIsDesktopOverride = false;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+
       await tester.pumpWidget(shell(onMoreTap: () {}));
       final nameBefore = tester.getCenter(find.text('Item'));
       final heightBefore = tester.getSize(find.byType(Card)).height;

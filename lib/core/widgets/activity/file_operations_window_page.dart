@@ -22,6 +22,11 @@ import 'package:vaultexplorer/data/models/file_operation.dart';
 /// they scroll) where the runner can resize it (Windows); the person never
 /// can. It sits in the corner of the screen, like a notification.
 ///
+/// A card's height is worked out from the text it holds, at the system's text
+/// size up to [maxTextScale] (see [runningCardHeight]). A fixed number would
+/// cut the last line off as soon as a font or a text size needed a little
+/// more room.
+///
 /// The window's title shows the percentage of a single operation, so it reads
 /// in the taskbar, and says that transfers are in progress when there are
 /// several.
@@ -40,20 +45,65 @@ class FileOperationsWindowPage extends StatefulWidget {
   /// How many cards show before the list scrolls.
   static const int maxVisibleCards = 3;
 
-  static const double _runningCardHeight = 88;
+  /// The most the window enlarges text. The window cannot grow with it (it is
+  /// fixed in size and docked in a corner), so beyond this the cards would
+  /// not fit their own contents.
+  static const double maxTextScale = 1.3;
+
   static const double _resultCardHeight = 92;
 
-  static double _cardHeight(FileOperation op) =>
-      _isRunning(op) ? _runningCardHeight : _resultCardHeight;
+  /// The text scale this window lays out with: the system's, up to
+  /// [maxTextScale].
+  static TextScaler textScalerOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: maxTextScale);
+
+  /// The height of a card that shows progress. It is the sum of what the card
+  /// holds (see `_OperationCardState._buildProgress`), with the text taking
+  /// the room that [textScaler] gives it, so that the content always fits.
+  static double runningCardHeight([
+    TextScaler textScaler = TextScaler.noScaling,
+  ]) {
+    final titleRow = math.max(
+      _kCloseButtonSize,
+      _lineHeight(textScaler, _kTitleFontSize, _kTitleLineHeight) *
+          _kTitleMaxLines,
+    );
+    final barRow = math.max(
+      _kBarThickness,
+      _lineHeight(textScaler, _kPercentFontSize, _kPercentLineHeight),
+    );
+    final statsRow = _statsRowHeight(textScaler);
+    final content =
+        _kCardPaddingTop +
+        titleRow +
+        _kTitleToBarGap +
+        barRow +
+        _kBarToStatsGap +
+        statsRow +
+        _kCardPaddingBottom;
+    // A little over, so rounding in the window's size never cuts a line.
+    return content.ceilToDouble() + 2;
+  }
+
+  static double _statsRowHeight(TextScaler textScaler) => math.max(
+    _kStatIconSize,
+    _lineHeight(textScaler, _kStatFontSize, _kStatLineHeight),
+  );
+
+  static double _cardHeight(FileOperation op, TextScaler textScaler) =>
+      _isRunning(op) ? runningCardHeight(textScaler) : _resultCardHeight;
 
   /// The height of the cards (dividers included) for [operations], at least
   /// one card and at most [maxVisibleCards] of them.
-  static double listHeightFor(List<FileOperation> operations) {
+  static double listHeightFor(
+    List<FileOperation> operations, [
+    TextScaler textScaler = TextScaler.noScaling,
+  ]) {
     var height = 0.0;
     for (final op in operations.take(maxVisibleCards)) {
-      height += _cardHeight(op) + 1;
+      height += _cardHeight(op, textScaler) + 1;
     }
-    return math.max(_runningCardHeight, height - 1);
+    return math.max(runningCardHeight(textScaler), height - 1);
   }
 
   @override
@@ -92,7 +142,12 @@ class _FileOperationsWindowPageState extends State<FileOperationsWindowPage> {
     final caption = NativeWindowChrome.of(context)
         ? 0.0
         : kDesktopTitleBarHeight;
-    final height = FileOperationsWindowPage.listHeightFor(operations) + caption;
+    final height =
+        FileOperationsWindowPage.listHeightFor(
+          operations,
+          FileOperationsWindowPage.textScalerOf(context),
+        ) +
+        caption;
     if (height == _lastHeight) return;
     _lastHeight = height;
     final viewId = View.maybeOf(context)?.viewId;
@@ -101,46 +156,85 @@ class _FileOperationsWindowPageState extends State<FileOperationsWindowPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListenableBuilder(
-        // The window follows the list of operations, and (for its title) the
-        // progress of each.
-        listenable: Listenable.merge(<Listenable>[
-          widget.manager,
-          ...widget.manager.shown,
-        ]),
-        builder: (context, _) {
-          final operations = widget.manager.shown;
-          // The title and the height are set after this frame, and only when
-          // they changed.
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _updateWindowTitle(operations);
-            _updateWindowHeight(operations);
-          });
-          if (operations.isEmpty) return const SizedBox.shrink();
-          return Scrollbar(
-            child: ListView.separated(
-              padding: EdgeInsets.zero,
-              itemCount: operations.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final op = operations[index];
-                return SizedBox(
-                  height: FileOperationsWindowPage._cardHeight(op),
-                  child: _OperationCard(
-                    key: ValueKey<int>(op.id),
-                    operation: op,
-                    manager: widget.manager,
-                  ),
-                );
-              },
-            ),
-          );
-        },
+    final textScaler = FileOperationsWindowPage.textScalerOf(context);
+    return MediaQuery(
+      // The cards are laid out for this scale (see runningCardHeight).
+      data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+      child: Scaffold(
+        body: ListenableBuilder(
+          // The window follows the list of operations, and (for its title)
+          // the progress of each.
+          listenable: Listenable.merge(<Listenable>[
+            widget.manager,
+            ...widget.manager.shown,
+          ]),
+          builder: (context, _) {
+            final operations = widget.manager.shown;
+            // The title and the height are set after this frame, and only
+            // when they changed.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _updateWindowTitle(operations);
+              _updateWindowHeight(operations);
+            });
+            if (operations.isEmpty) return const SizedBox.shrink();
+            return Scrollbar(
+              child: ListView.separated(
+                padding: EdgeInsets.zero,
+                itemCount: operations.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final op = operations[index];
+                  return SizedBox(
+                    height: FileOperationsWindowPage._cardHeight(
+                      op,
+                      textScaler,
+                    ),
+                    child: _OperationCard(
+                      key: ValueKey<int>(op.id),
+                      operation: op,
+                      manager: widget.manager,
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 }
+
+// ── Layout of a card that shows progress ────────────────────────────────────
+//
+// The text here is set for a small desktop panel, not for touch: the theme's
+// body and label styles carry the loose letter spacing and the sizes that
+// Material uses on phones, which reads as oversized and ragged at this size.
+// Every line has an explicit line height so that the card's height (see
+// `FileOperationsWindowPage.runningCardHeight`) can be worked out exactly.
+
+const double _kCardPaddingTop = 10;
+const double _kCardPaddingBottom = 12;
+const double _kTitleToBarGap = 4;
+const double _kBarToStatsGap = 8;
+const double _kCloseButtonSize = 28;
+const double _kBarThickness = 5;
+const double _kStatIconSize = 14;
+
+const double _kTitleFontSize = 13;
+const double _kTitleLineHeight = 1.3;
+
+/// The name of the file being worked on is long and has no spaces; two lines
+/// keep the end of it (its extension) from being cut off.
+const int _kTitleMaxLines = 2;
+
+const double _kPercentFontSize = 12;
+const double _kPercentLineHeight = 1.2;
+const double _kStatFontSize = 12;
+const double _kStatLineHeight = 1.3;
+
+double _lineHeight(TextScaler scaler, double fontSize, double lineHeight) =>
+    scaler.scale(fontSize) * lineHeight;
 
 bool _isRunning(FileOperation op) =>
     op.status == FileOperationStatus.pending ||
@@ -238,16 +332,78 @@ class _OperationCardState extends State<_OperationCard> {
     final remainingItems = math.max(0, total - done);
     final eta = _op.estimatedTimeRemaining;
     final etaText = eta == null ? '…' : formatDuration(eta);
+    // Nothing is left to count down (the last bytes are being finished off):
+    // "… · 0 · 0 B" says nothing then, so only the speed stays.
+    final finishing = hasSize && remainingItems == 0 && remainingBytes == 0;
 
     final activity = _op.currentActivity.isNotEmpty
         ? _op.currentActivity
         : _op.shortSummary;
-    final muted = text.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+
+    // The theme's text styles are the phone ones (size, and a letter spacing
+    // of 0.25 to 0.5), which looks big and loose in a panel this small.
+    final titleStyle = text.bodyMedium?.copyWith(
+      fontSize: _kTitleFontSize,
+      fontWeight: FontWeight.w600,
+      height: _kTitleLineHeight,
+      letterSpacing: 0,
+    );
+    final percentStyle = text.labelLarge?.copyWith(
+      fontSize: _kPercentFontSize,
+      height: _kPercentLineHeight,
+      letterSpacing: 0,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final muted = text.bodySmall?.copyWith(
+      fontSize: _kStatFontSize,
+      height: _kStatLineHeight,
+      letterSpacing: 0,
+      color: cs.onSurfaceVariant,
+    );
+
+    final speed = hasSize && _speed != null
+        ? _Stat(
+            icon: Icons.speed_rounded,
+            label: '${formatBytes(_speed!.round())}/s',
+            tooltip: l10n.fileOpWinSpeed(formatBytes(_speed!.round())),
+            style: muted,
+          )
+        : null;
+    final timeLeft = hasSize && !finishing
+        ? _Stat(
+            icon: Icons.schedule_rounded,
+            label: etaText,
+            tooltip: l10n.fileOpWinTimeRemaining(
+              eta == null ? l10n.fileOpWinCalculating : etaText,
+            ),
+            style: muted,
+          )
+        : null;
+    final itemsLeft = finishing
+        ? null
+        : _Stat(
+            icon: Icons.insert_drive_file_outlined,
+            label: hasSize
+                ? '$remainingItems · ${formatBytes(remainingBytes)}'
+                : '$remainingItems',
+            tooltip: hasSize
+                ? l10n.fileOpWinItemsRemaining(
+                    remainingItems,
+                    formatBytes(remainingBytes),
+                  )
+                : l10n.fileOpWinItemsRemainingNoSize(remainingItems),
+            style: muted,
+          );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 6, 10),
+      padding: const EdgeInsets.fromLTRB(
+        16,
+        _kCardPaddingTop,
+        6,
+        _kCardPaddingBottom,
+      ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -257,17 +413,15 @@ class _OperationCardState extends State<_OperationCard> {
                   message: _summary(context),
                   child: Text(
                     activity,
-                    style: text.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
+                    style: titleStyle,
+                    maxLines: _kTitleMaxLines,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
               SizedBox(
-                width: 28,
-                height: 28,
+                width: _kCloseButtonSize,
+                height: _kCloseButtonSize,
                 child: IconButton(
                   icon: const Icon(Icons.close_rounded),
                   iconSize: 16,
@@ -278,7 +432,7 @@ class _OperationCardState extends State<_OperationCard> {
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: _kTitleToBarGap),
           Padding(
             padding: const EdgeInsets.only(right: 10),
             child: Row(
@@ -288,7 +442,7 @@ class _OperationCardState extends State<_OperationCard> {
                     borderRadius: BorderRadius.circular(3),
                     child: LinearProgressIndicator(
                       value: _op.progressFraction,
-                      minHeight: 5,
+                      minHeight: _kBarThickness,
                       backgroundColor: cs.surfaceContainerHighest,
                       color: cs.primary,
                     ),
@@ -297,53 +451,40 @@ class _OperationCardState extends State<_OperationCard> {
                 if (percent != null) ...[
                   const SizedBox(width: 10),
                   SizedBox(
-                    width: 36,
+                    width: 40,
                     child: Text(
                       '$percent%',
                       textAlign: TextAlign.end,
-                      style: text.labelLarge?.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                      maxLines: 1,
+                      style: percentStyle,
                     ),
                   ),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 16,
-            children: [
-              if (hasSize && _speed != null)
-                _Stat(
-                  icon: Icons.speed_rounded,
-                  label: '${formatBytes(_speed!.round())}/s',
-                  tooltip: l10n.fileOpWinSpeed(formatBytes(_speed!.round())),
-                  style: muted,
-                ),
-              if (hasSize)
-                _Stat(
-                  icon: Icons.schedule_rounded,
-                  label: etaText,
-                  tooltip: l10n.fileOpWinTimeRemaining(
-                    eta == null ? l10n.fileOpWinCalculating : etaText,
-                  ),
-                  style: muted,
-                ),
-              _Stat(
-                icon: Icons.insert_drive_file_outlined,
-                label: hasSize
-                    ? '$remainingItems · ${formatBytes(remainingBytes)}'
-                    : '$remainingItems',
-                tooltip: hasSize
-                    ? l10n.fileOpWinItemsRemaining(
-                        remainingItems,
-                        formatBytes(remainingBytes),
-                      )
-                    : l10n.fileOpWinItemsRemainingNoSize(remainingItems),
-                style: muted,
-              ),
-            ],
+          const SizedBox(height: _kBarToStatsGap),
+          // One line, always the same height: a figure that is too long for
+          // the room shortens instead of wrapping onto a second line, which
+          // would push the card past its height.
+          SizedBox(
+            height: FileOperationsWindowPage._statsRowHeight(
+              MediaQuery.textScalerOf(context),
+            ),
+            child: Row(
+              children: [
+                if (speed != null) speed,
+                if (timeLeft != null) ...[
+                  if (speed != null) const SizedBox(width: 16),
+                  timeLeft,
+                ],
+                if (itemsLeft != null) ...[
+                  if (speed != null || timeLeft != null)
+                    const SizedBox(width: 16),
+                  Flexible(child: itemsLeft),
+                ],
+              ],
+            ),
           ),
         ],
       ),
@@ -484,9 +625,17 @@ class _Stat extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: style?.color),
+          Icon(icon, size: _kStatIconSize, color: style?.color),
           const SizedBox(width: 4),
-          Text(label, style: style),
+          Flexible(
+            child: Text(
+              label,
+              style: style,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );

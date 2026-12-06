@@ -47,8 +47,10 @@ class FileOperationWindows extends ChangeNotifier {
   static const String windowKey = 'fileops';
 
   /// The height the window is opened with where the runner cannot resize it
-  /// (Linux): room for two cards. On Windows it follows its cards.
-  static const double fixedHeight = 190;
+  /// (Linux): room for two cards (see
+  /// [FileOperationsWindowPage.runningCardHeight]) and the divider between
+  /// them. On Windows it follows its cards.
+  static const double fixedHeight = 206;
 
   /// How long an operation runs before it appears in the window.
   static const Duration showDelay = Duration(milliseconds: 800);

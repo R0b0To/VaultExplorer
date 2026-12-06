@@ -146,34 +146,26 @@ class SyncCoordinatorService {
 
   SyncCoordinatorService({
     required VaultFileIoApi fileIo,
-    required VaultHashApi hashApi,
-    required VaultEngineEvents events,
-    required SyncLockBarrier barrier,
-    required SyncTargetBindingStore bindings,
-    required LiveWatchService liveWatch,
-    required SyncNotificationBridge notifier,
+    required this._hashApi,
+    required this._events,
+    required this._barrier,
+    required this._bindings,
+    required this._liveWatch,
+    required this._notifier,
     SyncRuleRunner? runner,
 
     // Asks native whether a headless sync (its own Flutter engine, same
     // sync ledger) currently owns a vault. Defaults to "never", for tests.
     Future<bool> Function(String vaultUri)? headlessSyncActive,
 
-    // Start the rules' daily scheduled runs from here, while their vault is unlocked (desktop).
-    bool runScheduledInApp = false,
+    this._runScheduledInApp = false,
     Duration scheduleTick = const Duration(seconds: 30),
     DateTime Function()? clock,
     ScheduledRunTracker? scheduledRuns,
-  }) : _runScheduledInApp = runScheduledInApp,
-       _now = clock ?? DateTime.now,
+  }) : _now = clock ?? DateTime.now,
        _scheduledRuns = scheduledRuns ?? ScheduledRunTracker(),
        _io = fileIo,
-       _hashApi = hashApi,
-       _events = events,
-       _barrier = barrier,
        _configStore = SyncConfigStore(fileIo),
-       _bindings = bindings,
-       _liveWatch = liveWatch,
-       _notifier = notifier,
        _headlessSyncActive = headlessSyncActive ?? ((_) async => false),
        _runner = runner ?? SyncRuleRunner() {
     _events.addContainerLockedListener(_onContainerLocked);
@@ -745,8 +737,9 @@ class SyncCoordinatorService {
     }
 
     void onProgress(SyncProgress p) {
-      if (p.totalActions == 0 && !isExplicit)
+      if (p.totalActions == 0 && !isExplicit) {
         return; // scanning, or nothing to do: stay quiet
+      }
       if (!announced) {
         announced = true;
         _runningCount++;
@@ -773,7 +766,7 @@ class SyncCoordinatorService {
         token: session.token,
         ledgerKey: ledgerKey,
         onProgress: onProgress,
-        protectedPaths: [if (vaultCiphertextPath != null) vaultCiphertextPath],
+        protectedPaths: [?vaultCiphertextPath],
       );
       return report;
     } finally {

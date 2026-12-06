@@ -927,10 +927,11 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         ),
       ),
     ).whenComplete(() {
-      if (mounted)
+      if (mounted) {
         ref
             .read(vaultDashboardControllerProvider.notifier)
             .setActionInFlight(false);
+      }
     });
   }
 
@@ -990,10 +991,11 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         await ref.read(vaultDashboardControllerProvider.notifier).loadAll();
       }
     } finally {
-      if (mounted)
+      if (mounted) {
         ref
             .read(vaultDashboardControllerProvider.notifier)
             .setActionInFlight(false);
+      }
     }
   }
 
@@ -1190,7 +1192,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         ? <MountedContainer>[
             for (final item in displayItems)
               if (item is MountedVaultItem) item.container,
-            if (_localStorageContainer != null) _localStorageContainer!,
+            ?_localStorageContainer,
             for (final loc in externalStorages)
               buildExternalStorageContainer(
                 rootPath: loc.resolvedUri,

@@ -57,10 +57,9 @@ class RawEntry {
     required this.sizeBytes,
     required this.modifiedSecs,
     this.isPlaceholder = false,
-    String? lowercaseName,
-    String? extension,
-  })  : _lowercaseName = lowercaseName,
-        _extension = extension;
+    this._lowercaseName,
+    this._extension,
+  });
 
   String get lowercaseName => _lowercaseName ?? name.toLowerCase();
   String get extension => _extension ?? _extensionOf(name, lowerCase: true);

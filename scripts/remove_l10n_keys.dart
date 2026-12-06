@@ -1,3 +1,6 @@
+// Command-line tool: stdout is its output.
+// ignore_for_file: avoid_print
+
 // scripts/remove_l10n_keys.dart
 //
 // The counterpart of update_l10n_keys.dart: removes ARB keys that nothing

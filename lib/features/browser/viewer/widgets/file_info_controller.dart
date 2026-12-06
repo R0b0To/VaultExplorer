@@ -191,8 +191,9 @@ class FileInfo extends _$FileInfo {
         final source = await MetadataEditService(
           ref.read(vaultFileIoApiProvider),
         ).openSource(container, fullPath);
-        if (source != null)
+        if (source != null) {
           allMetadata = await ImageMetadataReader.read(source);
+        }
       }
 
       final detailedMetadata = allMetadata == null

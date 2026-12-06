@@ -27,7 +27,7 @@ Future<void> main() async {
       wantsProbe: (_) => false,
       targetOf: (_) => null,
       focusIndex: () => 50,
-      onResult: (_, __, ___) {},
+      onResult: (_, _, _) {},
     );
     final batch = p.collectBatch(itemCount: 100, focus: 50, wantsProbe: (_) => true);
     p.stop();
@@ -112,7 +112,7 @@ Future<void> main() async {
       wantsProbe: (_) => true,
       targetOf: (i) => GalleryProbeTarget(container, '$i.jpg'),
       focusIndex: () => 0,
-      onResult: (_, __, ___) {},
+      onResult: (_, _, _) {},
     );
     run(reset: true);
     while (p.isRunning) {
@@ -183,7 +183,7 @@ Future<void> main() async {
       wantsProbe: (_) => true,
       targetOf: (i) => GalleryProbeTarget(container, '$i.jpg'),
       focusIndex: () => 0,
-      onResult: (_, __, ___) {},
+      onResult: (_, _, _) {},
     );
     while (p.isRunning) {
       await Future<void>.delayed(const Duration(milliseconds: 1));

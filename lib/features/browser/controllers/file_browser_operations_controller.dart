@@ -52,10 +52,9 @@ class FileBrowserOperationsController {
   final VaultFileIoApi _fileIoApi;
 
   FileBrowserOperationsController({
-    required FileOperationService opSvc,
-    required VaultFileIoApi fileIoApi,
-  }) : _opSvc = opSvc,
-       _fileIoApi = fileIoApi;
+    required this._opSvc,
+    required this._fileIoApi,
+  });
 
   /// Returns the enqueued [FileOperation], or `null` if conflicts were
   /// found and the user cancelled resolving them (mirrors `_paste`'s old

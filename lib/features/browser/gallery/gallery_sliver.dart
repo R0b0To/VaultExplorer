@@ -115,8 +115,8 @@ class _RenderGallerySliverGrid extends RenderSliverGrid {
   _RenderGallerySliverGrid({
     required super.childManager,
     required super.gridDelegate,
-    required GalleryLayoutHost host,
-  }) : _host = host;
+    required this._host,
+  });
 
   GalleryLayoutHost _host;
   GalleryLayoutHost get host => _host;

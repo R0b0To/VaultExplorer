@@ -171,8 +171,9 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
     if (controller == null ||
         !controller.value.isInitialized ||
         media == null ||
-        !media.isVideo)
+        !media.isVideo) {
       return;
+    }
     final posMs = controller.value.position.inMilliseconds;
     if (!_isDraggingTrim && !_isScrubbing && !_seeking) {
       final posUs = (posMs * 1000)
@@ -766,7 +767,7 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 2),
                             itemCount: _media.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(width: 8),
                             itemBuilder: (context, idx) {
                               final isSel = idx == _selectedIndex;

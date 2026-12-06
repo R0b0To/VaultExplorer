@@ -111,8 +111,9 @@ class ImageMetadataEditor {
         head[2] == 0xFF) {
       return _planJpeg(s, edit);
     }
-    if (head.length >= 8 && _eq(head, 0, _pngSignature))
+    if (head.length >= 8 && _eq(head, 0, _pngSignature)) {
       return _planPng(s, edit);
+    }
     if (head.length >= 12 && _eq(head, 0, _riff) && _eq(head, 8, _webp)) {
       return _planWebp(s, edit);
     }
@@ -134,8 +135,9 @@ class ImageMetadataEditor {
   static _Result _apply(Uint8List? tiffIn, String? xmpIn, MetadataEdit e) {
     final r = _Result(tiffIn, xmpIn);
     int? orientation;
-    if (tiffIn != null)
+    if (tiffIn != null) {
       orientation = TiffExifEditor.tryParse(tiffIn)?.orientation;
+    }
     if (orientation == 1) orientation = null;
 
     final exifStripped = e.strip.contains(MetadataKind.exif) && tiffIn != null;
@@ -648,8 +650,9 @@ class ImageMetadataEditor {
     Uint8List? tiff;
     if (exifChunk != null) {
       tiff = await _payload(s, exifChunk.start + 8, exifChunk.end - 4);
-      if (tiff.length >= 6 && _eq(tiff, 0, _exifId))
+      if (tiff.length >= 6 && _eq(tiff, 0, _exifId)) {
         tiff = Uint8List.sublistView(tiff, 6);
+      }
     }
     String? xmp;
     if (xmpChunk != null) {
@@ -727,12 +730,14 @@ class ImageMetadataEditor {
   static String _pngTextKind(String type, String keyword) {
     if (type == 'iTXt' && keyword == _xmpKeyword) return 'xmp';
     final k = keyword.toLowerCase();
-    if (k == 'raw profile type exif' || k == 'raw profile type app1')
+    if (k == 'raw profile type exif' || k == 'raw profile type app1') {
       return 'exif';
+    }
     if (k == 'raw profile type xmp') return 'xmp';
     if (k == 'raw profile type iptc') return 'iptc';
-    if (k == 'raw profile type icc' || k == 'raw profile type icm')
+    if (k == 'raw profile type icc' || k == 'raw profile type icm') {
       return 'icc';
+    }
     return 'comment';
   }
 
@@ -858,8 +863,9 @@ class ImageMetadataEditor {
         exifChunk.start + 8,
         exifChunk.start + 8 + exifChunk.length,
       );
-      if (tiff.length >= 6 && _eq(tiff, 0, _exifId))
+      if (tiff.length >= 6 && _eq(tiff, 0, _exifId)) {
         tiff = Uint8List.sublistView(tiff, 6);
+      }
     }
     String? xmp;
     if (xmpChunk != null) {
@@ -946,15 +952,17 @@ class ImageMetadataEditor {
       LiteralPiece(vp8x),
     ];
     for (final c in kept) {
-      if (c.fourcc == 'VP8X' || c.fourcc == 'EXIF' || c.fourcc == 'XMP ')
+      if (c.fourcc == 'VP8X' || c.fourcc == 'EXIF' || c.fourcc == 'XMP ') {
         continue;
+      }
       body.add(CopyPiece(c.start, c.end));
       // Chunks added after this one must start on an even offset.
       if (c.padMissing) body.add(LiteralPiece(Uint8List.fromList([0])));
     }
     if (writeExif) body.add(LiteralPiece(_webpChunk('EXIF', result.tiff!)));
-    if (writeXmp)
+    if (writeXmp) {
       body.add(LiteralPiece(_webpChunk('XMP ', utf8.encode(result.xmp!))));
+    }
 
     var bodyLength = 0;
     for (final p in body) {

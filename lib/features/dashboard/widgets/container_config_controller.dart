@@ -232,8 +232,9 @@ class ContainerConfigState {
     String? currentPimText,
   ]) {
     if (currentLabelText.trim() != initialLabel) return true;
-    if (currentPimText != null && currentPimText.trim() != (tempPim ?? ''))
+    if (currentPimText != null && currentPimText.trim() != (tempPim ?? '')) {
       return true;
+    }
     if (unlockMethod != initialUnlockMethod) return true;
     if (autoCloseMins != initialAutoCloseMins) return true;
     if (documentProvider != initialDocumentProvider) return true;

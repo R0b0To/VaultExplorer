@@ -32,8 +32,7 @@ import 'package:flutter/widgets.dart';
 /// `VE_LINUX_A11Y` is still accepted for the same thing. Other platforms are
 /// untouched.
 class DesktopSemanticsGate extends StatelessWidget {
-  const DesktopSemanticsGate({super.key, required this.child, bool? exclude})
-    : _exclude = exclude;
+  const DesktopSemanticsGate({super.key, required this.child, this._exclude});
 
   final Widget child;
   final bool? _exclude;

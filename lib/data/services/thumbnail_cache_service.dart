@@ -11,7 +11,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_channel.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
-import 'package:vaultexplorer/core/api/vault_hash_api.dart';
 import 'package:vaultexplorer/core/services/thumbnail_refresh_signal.dart';
 import 'package:vaultexplorer/core/services/thumbnail_stamp_registry.dart';
 import 'package:vaultexplorer/core/utils/byte_budget_cache.dart';
@@ -43,16 +42,13 @@ class ThumbnailCacheService {
 
   static VaultFileIoApi? _fileIoApi;
   static VaultCryptoApi? _cryptoApi;
-  static VaultHashApi? _hashApi;
 
   static void configure({
     required VaultFileIoApi fileIoApi,
     required VaultCryptoApi cryptoApi,
-    required VaultHashApi hashApi,
   }) {
     _fileIoApi = fileIoApi;
     _cryptoApi = cryptoApi;
-    _hashApi = hashApi;
   }
 
   static VaultFileIoApi get _fileIo =>
@@ -1922,8 +1918,9 @@ class _InContainerPackQueue {
     VaultFileIoApi io,
   ) async {
     final index = await ensureIndex();
-    if (index == null)
+    if (index == null) {
       return false; // unknown on-disk state: never write over it
+    }
     if (!await _ensureDir(io)) return false;
 
     final packId = index.nextPackId;

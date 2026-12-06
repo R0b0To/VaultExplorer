@@ -591,8 +591,9 @@ class _Run {
   // ── action builders ──────────────────────────────────────────────────
 
   SyncAction _toTarget(String path, SyncSideState? v, SyncSideState? t) {
-    if (!_canWriteTarget)
+    if (!_canWriteTarget) {
       return _skipAction(path, SyncSkipReason.directionBlocked, v, t);
+    }
     return SyncAction(
       kind: SyncActionKind.copyToTarget,
       relPath: path,
@@ -603,8 +604,9 @@ class _Run {
   }
 
   SyncAction _toVault(String path, SyncSideState? v, SyncSideState? t) {
-    if (!_canWriteVault)
+    if (!_canWriteVault) {
       return _skipAction(path, SyncSkipReason.directionBlocked, v, t);
+    }
     return SyncAction(
       kind: SyncActionKind.copyToVault,
       relPath: path,
@@ -624,10 +626,12 @@ class _Run {
     SyncSideState? t,
   ) {
     final canWrite = side == SyncSide.vault ? _canWriteVault : _canWriteTarget;
-    if (!canWrite)
+    if (!canWrite) {
       return _skipAction(path, SyncSkipReason.directionBlocked, v, t);
-    if (!rule.propagatesDeletions)
+    }
+    if (!rule.propagatesDeletions) {
       return _skipAction(path, SyncSkipReason.deletionsDisabled, v, t);
+    }
     return SyncAction(
       kind: side == SyncSide.vault
           ? SyncActionKind.deleteOnVault
@@ -810,8 +814,9 @@ class _Run {
         // subtree is readable; a later complete scan will create it with its
         // files.
         if (_hasIncompleteSubtree(vault, d)) continue;
-        if (existingActionPaths.contains(d) || clashingWithFile(d, target))
+        if (existingActionPaths.contains(d) || clashingWithFile(d, target)) {
           continue;
+        }
         actions.add(
           SyncAction(
             kind: SyncActionKind.createDirOnTarget,
@@ -830,8 +835,9 @@ class _Run {
         final deletedDirs = <String>{};
         for (final d in toDelete) {
           if (existingActionPaths.contains(d)) continue;
-          if (target.isUnderUnreadable(d) || target.isUnderTruncated(d))
+          if (target.isUnderUnreadable(d) || target.isUnderTruncated(d)) {
             continue;
+          }
           final prefix = '$d/';
           final hasFiles = targetSurvivingFiles.any(
             (f) => f.startsWith(prefix),
@@ -865,8 +871,9 @@ class _Run {
         // subtree is readable; a later complete scan will create it with its
         // files.
         if (_hasIncompleteSubtree(target, d)) continue;
-        if (existingActionPaths.contains(d) || clashingWithFile(d, vault))
+        if (existingActionPaths.contains(d) || clashingWithFile(d, vault)) {
           continue;
+        }
         actions.add(
           SyncAction(
             kind: SyncActionKind.createDirOnVault,
@@ -957,8 +964,9 @@ class _Run {
         final inB = baselineDirs.contains(d);
 
         if (inV && !inT && inB) {
-          if (target.isUnderUnreadable(d) || target.isUnderTruncated(d))
+          if (target.isUnderUnreadable(d) || target.isUnderTruncated(d)) {
             continue;
+          }
           if (rule.propagatesDeletions) {
             if (_mayHideMissingPaths(target)) continue;
             final prefix = '$d/';

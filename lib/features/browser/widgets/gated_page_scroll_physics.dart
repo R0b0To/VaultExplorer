@@ -1,4 +1,3 @@
-import 'package:flutter/physics.dart' show Simulation;
 import 'package:flutter/widgets.dart';
 
 /// A switch that decides, touch by touch, whether a pager may be swiped.

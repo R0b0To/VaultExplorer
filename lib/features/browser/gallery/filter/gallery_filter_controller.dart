@@ -7,10 +7,9 @@ import 'gallery_grouping.dart';
 /// how the gallery is sectioned. The gallery listens and refilters.
 class GalleryFilterController extends ChangeNotifier {
   GalleryFilterController({
-    GalleryFilterSet filters = GalleryFilterSet.empty,
-    GalleryGroupBy groupBy = GalleryGroupBy.day,
-  }) : _filters = filters,
-       _groupBy = groupBy;
+    this._filters = GalleryFilterSet.empty,
+    this._groupBy = GalleryGroupBy.day,
+  });
 
   GalleryFilterSet _filters;
   GalleryGroupBy _groupBy;

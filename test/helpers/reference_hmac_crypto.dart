@@ -5,7 +5,6 @@
 // the Dart-side logic (TOTP step counters and truncation, Bitwarden's HKDF and
 // MAC wiring) against real values, while the native primitive itself is
 // checked against the published RFC vectors by `HmacUtilTest` on the JVM.
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as reference;
 import 'package:flutter/services.dart';

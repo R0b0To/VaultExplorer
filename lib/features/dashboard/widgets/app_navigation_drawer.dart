@@ -911,7 +911,7 @@ class AppNavigationDrawer extends ConsumerWidget {
                             isCurrent: isCurrent,
                             onTap: () {
                               if (isCurrent) {
-                                _openCurrentStorageRoot(context, ref, volId!);
+                                _openCurrentStorageRoot(context, ref, volId);
                                 return;
                               }
                               _closeDrawer(context);
@@ -1708,7 +1708,7 @@ String driveFreeOfTotal(int free, int total) {
 /// A thin bar showing how full a drive is; it turns to the error colour once
 /// the drive is nearly full.
 class DriveUsageBar extends StatelessWidget {
-  const DriveUsageBar({required this.fraction});
+  const DriveUsageBar({super.key, required this.fraction});
 
   final double fraction;
 
@@ -1733,7 +1733,7 @@ class DriveUsageBar extends StatelessWidget {
 /// Re-reads the drives (their free space changes as files are written) when the
 /// list first appears and every 30 seconds while it stays on screen.
 class DriveListRefresher extends ConsumerStatefulWidget {
-  const DriveListRefresher();
+  const DriveListRefresher({super.key});
 
   @override
   ConsumerState<DriveListRefresher> createState() =>

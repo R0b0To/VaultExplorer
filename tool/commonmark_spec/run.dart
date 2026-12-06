@@ -85,7 +85,7 @@ Future<void> main(List<String> args) async {
   stdout.writeln('CommonMark spec examples (${examples.length}) vs the viewer parser\n');
   perSection.forEach((k, v) => stdout.writeln('${v[0].toString().padLeft(4)} / ${v[1].toString().padRight(4)} $k'));
   final passed = examples.length - failed.length;
-  stdout.writeln('\nTOTAL ${passed} / ${examples.length}');
+  stdout.writeln('\nTOTAL $passed / ${examples.length}');
 
   final unexpected = failed.where((n) => !known.containsKey(n)).toList();
   final nowPassing = known.keys.where((n) => !failed.contains(n)).toList();

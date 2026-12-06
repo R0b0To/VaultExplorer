@@ -6,7 +6,6 @@
 // Dart side validates the input's shape first. A malformed backup must read as
 // a format problem; only a decrypt failure on well-formed input means "wrong
 // password".
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

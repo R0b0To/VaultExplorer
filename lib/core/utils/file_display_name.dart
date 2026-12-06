@@ -2,6 +2,7 @@
 ///
 /// Only the *display* changes: renaming, opening, sorting and searching all
 /// keep using the real name.
+library;
 
 final RegExp _whitespace = RegExp(r'\s');
 

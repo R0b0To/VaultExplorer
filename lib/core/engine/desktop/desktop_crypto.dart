@@ -8,7 +8,6 @@
 // Same contract as the Android handlers: a primitive that fails (bad tag, wrong key, impossible
 // parameters) answers null; a malformed request answers INVALID_ARGS.
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 

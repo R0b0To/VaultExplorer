@@ -142,17 +142,13 @@ class BackgroundVideoRecording extends BackgroundCaptureSession {
     required this.snapshotCount,
     required this.segmented,
     required this.segmentGroupStart,
-    required int segmentIndex,
-    required bool segmentSpaceWarned,
-    required String? firstSavedName,
-    required bool hasSavedVideo,
+    required this._segmentIndex,
+    required this._segmentSpaceWarned,
+    required this._firstSavedName,
+    required this._hasSavedVideo,
   }) : _clock = RecordingClock(clock),
        _tray = List<CapturedMediaItem>.of(capturedMedia),
-       _saves = List<FileOperation>.of(backgroundSaves),
-       _segmentIndex = segmentIndex,
-       _segmentSpaceWarned = segmentSpaceWarned,
-       _firstSavedName = firstSavedName,
-       _hasSavedVideo = hasSavedVideo;
+       _saves = List<FileOperation>.of(backgroundSaves);
 
   final VaultCameraController controller;
   @override

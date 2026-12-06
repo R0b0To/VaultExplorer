@@ -182,7 +182,7 @@ class AdvancedParamsPanel extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
           leading: Icon(Icons.security_rounded, size: 20, color: cs.primary),
           title: Text(
-            '${context.l10n.wizardEncryptionDetailsRowTitle}',
+            context.l10n.wizardEncryptionDetailsRowTitle,
             style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

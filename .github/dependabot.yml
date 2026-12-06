@@ -1,0 +1,49 @@
+# Dependabot version updates.
+#
+# This covers what a package manager can see: pub (pubspec.yaml / pubspec.lock), the Android app's Gradle
+# plugins and libraries, and the actions used by .github/workflows.
+#
+# It does NOT see the vendored Dart packages (packages/), the native sources pinned by commit in
+# android/app/src/main/cpp/*.cmake and CMakeLists.txt, or the Flutter SDK submodule (.flutter). Those are
+# reviewed by hand; docs/vendored-packages.md lists them and says how.
+version: 2
+updates:
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # Released together and break when mixed.
+      riverpod:
+        patterns: ["*riverpod*"]
+      media-kit:
+        patterns: ["media_kit*"]
+      pub-minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # nextlib-media3ext is built against one exact Media3 release (its version is "<media3>-<nextlib>"),
+      # so the two must move in the same pull request.
+      media3:
+        patterns: ["androidx.media3:*", "io.github.anilbeesetti:*"]
+      kotlin-ksp:
+        patterns: ["org.jetbrains.kotlin*", "com.google.devtools.ksp*"]
+      gradle-minor-and-patch:
+        update-types: ["minor", "patch"]
+    # androidx.pdf is on 1.0.0-alpha19. Dependabot only offers newer pre-releases to a dependency that is
+    # already on one, and every bump needs a hand check of the PDF viewer routing (PdfViewerMode in
+    # lib/core/widgets/pdf_viewer_router_controller.dart) before it is merged.
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]

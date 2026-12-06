@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -23,12 +22,10 @@ class MusicCovers {
   final MountedContainer? Function(String uri) _containerOf;
 
   MusicCovers({
-    required VaultFileIoApi fileIo,
-    required LibraryIndexStore store,
-    required MountedContainer? Function(String uri) containerOf,
-  })  : _fileIo = fileIo,
-        _store = store,
-        _containerOf = containerOf;
+    required this._fileIo,
+    required this._store,
+    required this._containerOf,
+  });
 
   /// Bumped whenever a hand-chosen cover is added, changed or removed, so
   /// covers already on screen redraw.

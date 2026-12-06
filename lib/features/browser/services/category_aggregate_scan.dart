@@ -15,9 +15,11 @@ import 'package:vaultexplorer/features/browser/services/category_scan.dart';
 /// the view needs to show and to resolve against the folder it displays, and
 /// it differs between the flat view (a path from the source root) and the
 /// folder view (a bare name).
+// The two cachedSubject* fields are a mutable memo; every other field is final.
+// ignore: must_be_immutable
 class CategoryEntry extends RawEntry {
   CategoryEntry({
-    required String name,
+    required super.name,
     required this.sourceVolId,
     required this.path,
     required super.isDir,
@@ -29,7 +31,6 @@ class CategoryEntry extends RawEntry {
   }) : parentPath = parentPath ?? parentOfPath(path),
        baseName = baseName ?? _computeBaseName(path),
        super(
-         name: name,
          lowercaseName: name.toLowerCase(),
          extension: name.contains('.')
              ? name.split('.').last.toLowerCase()

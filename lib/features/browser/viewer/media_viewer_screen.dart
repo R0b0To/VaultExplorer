@@ -2745,7 +2745,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                   '${_playlistController.isPlaylistMode}_'
                   '${_playlistController.selectedFolder}_'
                   '${_playlistController.isShuffled}_'
-                  '${_scrollMode}',
+                  '$_scrollMode',
                 );
 
                 // Builds the actual scrollable (PageView or continuous ListView)

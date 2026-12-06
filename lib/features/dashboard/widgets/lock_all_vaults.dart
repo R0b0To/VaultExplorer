@@ -27,7 +27,7 @@ Future<void> lockAllVaults(
       currentVolId != null && mounted.any((c) => c.volId == currentVolId);
   final controller = ref.read(vaultDashboardControllerProvider.notifier);
   final currentVaultGuardAcquired =
-      willLeaveCurrentScreen && controller.acquireLockGuard(currentVolId!);
+      willLeaveCurrentScreen && controller.acquireLockGuard(currentVolId);
   if (currentVaultGuardAcquired) {
     onLeavingCurrentVault?.call();
   }

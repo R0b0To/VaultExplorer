@@ -33,8 +33,8 @@ class _FakeCryptoApi implements VaultCryptoApi {
 }
 
 class _RecordingRepository extends ContainerRepository {
-  _RecordingRepository(VaultCryptoApi api, {this.result = 0})
-    : super.withCryptoApi(api);
+  _RecordingRepository(super.api, {this.result = 0})
+    : super.withCryptoApi();
 
   final int result;
   Iterable<String>? received;

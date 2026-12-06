@@ -622,7 +622,7 @@ class GalleryFilterSet {
     if (raw is! List) return empty;
     return GalleryFilterSet([
       for (final e in raw)
-        if (GalleryFilter.tryFromJson(e) case final f?) f,
+        ?GalleryFilter.tryFromJson(e),
     ]);
   }
 

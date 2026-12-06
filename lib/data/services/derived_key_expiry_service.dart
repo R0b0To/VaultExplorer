@@ -15,10 +15,9 @@ const _kLogTag = 'DerivedKeyExpiry';
 /// of silently starting over with a fresh key on the next unlock.
 class DerivedKeyExpiryService {
   const DerivedKeyExpiryService({
-    required VaultCryptoApi cryptoApi,
-    required ContainerRepository repository,
-  }) : _cryptoApi = cryptoApi,
-       _repository = repository;
+    required this._cryptoApi,
+    required this._repository,
+  });
 
   final VaultCryptoApi _cryptoApi;
   final ContainerRepository _repository;

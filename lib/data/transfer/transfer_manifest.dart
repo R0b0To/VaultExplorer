@@ -148,11 +148,9 @@ class TransferEntry {
     required this.relPath,
     String? destRelPath,
     required this.kind,
-    int sizeBytes = 0,
-    int modifiedSecs = 0,
-  }) : destRelPath = destRelPath ?? relPath,
-       _sizeBytes = sizeBytes,
-       _modifiedSecs = modifiedSecs;
+    this._sizeBytes = 0,
+    this._modifiedSecs = 0,
+  }) : destRelPath = destRelPath ?? relPath;
 
   /// A folder whose contents could not be listed while planning. It starts out
   /// failed, so the person sees it (and can retry) instead of it silently
@@ -380,7 +378,7 @@ class TransferManifest {
   TransferManifest({
     required this.id,
     required this.source,
-    required TransferEndpoint destination,
+    required this._destination,
     required this.destinationDir,
     required this.isMove,
     required List<TransferItem> items,
@@ -392,7 +390,6 @@ class TransferManifest {
     this.isArchiveExtract = false,
   }) : createdAt = createdAt ?? DateTime.now(),
        _updatedAt = createdAt ?? DateTime.now(),
-       _destination = destination,
        _items = List<TransferItem>.unmodifiable(items) {
     for (final item in _items) {
       for (final e in item._entries) {

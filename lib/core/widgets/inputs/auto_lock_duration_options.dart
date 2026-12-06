@@ -74,8 +74,8 @@ List<SelectOption<int>> autoLockDurationOptions(
   SelectOption<int>? screenLockOnlyOption,
 }) {
   final options = <SelectOption<int>>[
-    if (defaultOption != null) defaultOption,
-    if (immediateOption != null) immediateOption,
+    ?defaultOption,
+    ?immediateOption,
     // "Only when the screen turns off" needs a screen-off event, which desktop
     // sessions don't have. A value already saved (e.g. imported from an
     // Android backup) keeps its entry so the picker still has a match.

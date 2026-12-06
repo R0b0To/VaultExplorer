@@ -4,7 +4,6 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/tab_swipe_gestures.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
-import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 /// The file manager's tab swipe gestures, each one set on its own:
 ///

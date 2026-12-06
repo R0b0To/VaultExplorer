@@ -471,7 +471,7 @@ void main() {
     testWidgets('7-Zip offers LZMA2 (preselected), LZMA and Deflate',
         (tester) async {
       ArchiveCompressionMethod? created;
-      await tester.pumpWidget(app((_, __, m) => created = m));
+      await tester.pumpWidget(app((_, _, m) => created = m));
       await _openAndSwitchFormat(tester, '.7z');
 
       expect(_methodPicker, findsOneWidget);
@@ -499,7 +499,7 @@ void main() {
    testWidgets('The picked method is submitted',
         (tester) async {
       ArchiveCompressionMethod? created;
-      await tester.pumpWidget(app((_, __, m) => created = m));
+      await tester.pumpWidget(app((_, _, m) => created = m));
       await _openAndSwitchFormat(tester, '.7z');
 
       await tester.tap(_methodPicker);
@@ -512,7 +512,7 @@ void main() {
 
     testWidgets('Deflate can be picked', (tester) async {
       ArchiveCompressionMethod? created;
-      await tester.pumpWidget(app((_, __, m) => created = m));
+      await tester.pumpWidget(app((_, _, m) => created = m));
       await _openAndSwitchFormat(tester, '.7z');
 
       await tester.tap(_methodPicker);
@@ -546,7 +546,7 @@ void main() {
      testWidgets('TAR.XZ is LZMA2 and has nothing to point at',
         (tester) async {
       ArchiveCompressionMethod? created;
-      await tester.pumpWidget(app((_, __, m) => created = m));
+      await tester.pumpWidget(app((_, _, m) => created = m));
       await _openAndSwitchFormat(tester, '.tar.xz');
 
       expect(_methodPicker, findsNothing);
@@ -558,7 +558,7 @@ void main() {
 
     testWidgets('Plain TAR does not compress, so there is no method row',
         (tester) async {
-      await tester.pumpWidget(app((_, __, ___) {}));
+      await tester.pumpWidget(app((_, _, _) {}));
       await _openAndSwitchFormat(tester, '.tar');
 
       expect(_methodPicker, findsNothing);
@@ -599,7 +599,7 @@ void main() {
     testWidgets('Leaving Store brings the picker back with the earlier pick',
         (tester) async {
       ArchiveCompressionMethod? created;
-      await tester.pumpWidget(app((_, __, m) => created = m));
+      await tester.pumpWidget(app((_, _, m) => created = m));
       await _openAndSwitchFormat(tester, '.7z');
 
       await tester.tap(_methodPicker);

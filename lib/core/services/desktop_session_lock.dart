@@ -11,8 +11,7 @@ const String _kLogTag = 'DesktopSessionLock';
 /// sends `sessionLocked` with a reason string (for the log), and what to lock, and when, is decided by the existing
 /// screen-off settings in `SessionLockController.handleScreenOff`.
 class DesktopSessionLockSource {
-  DesktopSessionLockSource({required this.onLock, MethodChannel channel = const MethodChannel(channelName)})
-    : _channel = channel;
+  DesktopSessionLockSource({required this.onLock, this._channel = const MethodChannel(channelName)});
 
   /// The platform channel the runner's plugin sends on.
   static const String channelName = 'vaultexplorer/session_lock';

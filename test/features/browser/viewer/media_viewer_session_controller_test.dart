@@ -147,8 +147,7 @@ void main() {
 
       final notifier1 =
           container.read(mediaViewerSessionProvider('sess-1').notifier);
-      final notifier2 =
-          container.read(mediaViewerSessionProvider('sess-2').notifier);
+      container.read(mediaViewerSessionProvider('sess-2').notifier);
 
       notifier1.setShowUI(true);
       expect(

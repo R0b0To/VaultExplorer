@@ -94,7 +94,7 @@ void main() {
         0x74,
       ];
       final xmp = ascii.encode(
-        '${xmpId}<x:xmpmeta><rdf:RDF><rdf:Description '
+        '$xmpId<x:xmpmeta><rdf:RDF><rdf:Description '
         'xmlns:GCamera="http://ns.google.com/photos/1.0/camera/" '
         'GCamera:MotionPhoto="1" '
         'GCamera:MicroVideoOffset="${video.length}"/>'

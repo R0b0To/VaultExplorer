@@ -170,7 +170,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
     final localStorage = widget.localStorageContainer?.value;
     return [
       ...widget.mountedContainers.value,
-      if (localStorage != null) localStorage,
+      ?localStorage,
     ];
   }
 
@@ -886,7 +886,7 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
     StorageAnalyzerState st,
     StorageAnalyzer notifier,
   ) {
-    final targets = [...mountedList, if (localStorage != null) localStorage];
+    final targets = [...mountedList, ?localStorage];
     if (targets.isEmpty) {
       return AppEmptyState(
         icon: Icons.pie_chart_outline_rounded,

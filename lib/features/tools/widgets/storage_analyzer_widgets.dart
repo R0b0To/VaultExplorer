@@ -391,7 +391,7 @@ class StorageBreadcrumb extends StatelessWidget {
               child: Row(children: crumbs),
             ),
           ),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
       ),

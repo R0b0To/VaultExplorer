@@ -106,8 +106,8 @@ const double kBrowserTabItemWidth = 148;
 ///
 /// With a [pane] the strip belongs to that pane in the dual-pane layout: it
 /// lists only the pane's own tabs, switching a tab changes only that pane, the
-/// new-tab button opens a tab in it, and its bottom edge marks whether the pane
-/// has focus. Without one it is the single strip over all tabs.
+/// new-tab button opens a tab in it. Without one it is the single strip over
+/// all tabs.
 ///
 /// The selected tab is drawn in the colour of the bar under the strip, with
 /// flared feet, so it reads as part of that bar.
@@ -1097,19 +1097,7 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
 
     return Container(
       height: widget.height,
-      decoration: BoxDecoration(
-        color: stripBackground,
-        // Marks the active pane (the one the keyboard, the toolbar and the
-        // close buttons belong to).
-        border: pane == null || connected
-            ? null
-            : Border(
-                bottom: BorderSide(
-                  color: paneFocused ? cs.primary : Colors.transparent,
-                  width: 2,
-                ),
-              ),
-      ),
+      decoration: BoxDecoration(color: stripBackground),
       child: Row(
         children: [
           Expanded(
@@ -1184,17 +1172,12 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
                                 scrollDirection: Axis.horizontal,
                                 clipBehavior: Clip.hardEdge,
                                 buildDefaultDragHandles: false,
-                                padding: connected
-                                    ? EdgeInsets.fromLTRB(
-                                        _stripPadding,
-                                        4,
-                                        _stripPadding,
-                                        0,
-                                      )
-                                    : EdgeInsets.symmetric(
-                                        horizontal: _stripPadding,
-                                        vertical: 3,
-                                      ),
+                                padding: EdgeInsets.fromLTRB(
+                                  _stripPadding,
+                                  4,
+                                  _stripPadding,
+                                  0,
+                                ),
                                 // The + button is not a list item: see below.
                                 itemCount: slotted.length,
                                 onReorderStart: (index) {
@@ -1336,8 +1319,9 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
                                               ),
                                             );
                                             if (navigation.archiveContext !=
-                                                null)
+                                                null) {
                                               return;
+                                            }
                                             // Same Copy / Move / Cancel menu as dropping in a
                                             // folder view (Move is left out when the items
                                             // already live in that tab's folder).

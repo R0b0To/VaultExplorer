@@ -248,6 +248,7 @@ class _AdjustmentsSheetState extends ConsumerState<AdjustmentsSheet> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     for (final option in _AdjustmentControl.values)
                       Padding(
@@ -269,7 +270,6 @@ class _AdjustmentsSheetState extends ConsumerState<AdjustmentsSheet> {
                         ),
                       ),
                   ],
-                  mainAxisSize: MainAxisSize.min,
                 ),
               ),
               _AdjustmentSlider(

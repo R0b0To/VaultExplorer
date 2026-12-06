@@ -180,8 +180,9 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
   HiddenVolumeValidation? _hiddenVolumeValidationResult(
     UsbCreateContainerState state,
   ) {
-    if (!state.enableHiddenVolume || state.format != CreateFormat.veracrypt)
+    if (!state.enableHiddenVolume || state.format != CreateFormat.veracrypt) {
       return null;
+    }
     return computeHiddenVolumeValidation(
       sizeText: _sizeCtrl.text,
       sizeUnit: state.sizeUnit,
@@ -199,8 +200,9 @@ class _UsbCreateContainerSheetState extends ConsumerState<UsbCreateContainerShee
   }
 
   bool _canProceedHiddenVolume(UsbCreateContainerState state) {
-    if (!state.enableHiddenVolume || state.format != CreateFormat.veracrypt)
+    if (!state.enableHiddenVolume || state.format != CreateFormat.veracrypt) {
       return true;
+    }
     final validation = _hiddenVolumeValidationResult(state);
     return validation != null && validation.isValid;
   }

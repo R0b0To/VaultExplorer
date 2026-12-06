@@ -663,7 +663,7 @@ class VaultFileIoApi {
             'framePosition':
                 framePosition ??
                 ThumbnailCacheService.videoThumbnailFramePosition,
-            if (timeUs != null) 'timeUs': timeUs,
+            'timeUs': ?timeUs,
           });
       return bytes;
     } catch (e) {
@@ -1691,7 +1691,7 @@ class VaultFileIoApi {
     final parent = parentSeparator < 0
         ? ''
         : fileName.substring(0, parentSeparator + 1);
-    final tempPath = '${parent}.archive_extract_${stamp}_$sequence.tmp';
+    final tempPath = '$parent.archive_extract_${stamp}_$sequence.tmp';
     var committed = false;
 
     try {
@@ -2311,7 +2311,7 @@ class VaultFileIoApi {
             'framePosition':
                 framePosition ??
                 ThumbnailCacheService.videoThumbnailFramePosition,
-            if (timeUs != null) 'timeUs': timeUs,
+            'timeUs': ?timeUs,
           });
       return bytes;
     } catch (e) {

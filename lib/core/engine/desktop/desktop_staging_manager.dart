@@ -28,8 +28,8 @@ class StagingBatch {
     required this.directory,
     required this.isClipboard,
     this.autoClearTimeout,
-    RandomAccessFile? lockFile,
-  }) : _lockFile = lockFile;
+    this._lockFile,
+  });
 
   final String batchId;
   final int? volId;
@@ -77,21 +77,16 @@ class StagingBatch {
 /// * All cleanup calls [SecureTempFile.wipeAndDeleteDir] (zero-fill + delete).
 class DesktopStagingManager {
   DesktopStagingManager({
-    Directory? baseDirOverride,
-    StagingInUseProbe? isBatchInUse,
-    StagingHardener? hardenDir,
-    StagingBatchCanceller? cancelNativeBatch,
-    StagingClipboardReleaser? releaseClipboardBatch,
+    this._baseDirOverride,
+    this._isBatchInUse,
+    this._hardenDir,
+    this._cancelNativeBatch,
+    this._releaseClipboardBatch,
     this.defaultGracePeriod = const Duration(seconds: 20),
     this.drainPollInterval = const Duration(seconds: 3),
     this.defaultClipboardTimeout = const Duration(minutes: 10),
     int? pidOverride,
-  })  : _baseDirOverride = baseDirOverride,
-        _isBatchInUse = isBatchInUse,
-        _hardenDir = hardenDir,
-        _cancelNativeBatch = cancelNativeBatch,
-        _releaseClipboardBatch = releaseClipboardBatch,
-        _pid = pidOverride ?? pid;
+  })  : _pid = pidOverride ?? pid;
 
   static const String batchDirPrefix = 'vaultexplorer-xfer-';
   static const String lockFileName = 'batch.lock';

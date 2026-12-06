@@ -27,14 +27,11 @@ typedef LockoutCarryOver = Future<void> Function({required String fromUri, requi
 ///    it. Moving a vault must not be a way to start with a clean slate.
 class RepositoryRelocationRecordStore implements RelocationRecordStore {
   RepositoryRelocationRecordStore({
-    required ContainerRepository repository,
-    required BiometricTrustCheck isBiometricTrusted,
-    required BiometricArm armBiometrics,
-    required LockoutCarryOver carryLockouts,
-  }) : _repository = repository,
-       _isBiometricTrusted = isBiometricTrusted,
-       _armBiometrics = armBiometrics,
-       _carryLockouts = carryLockouts;
+    required this._repository,
+    required this._isBiometricTrusted,
+    required this._armBiometrics,
+    required this._carryLockouts,
+  });
 
   final ContainerRepository _repository;
   final BiometricTrustCheck _isBiometricTrusted;

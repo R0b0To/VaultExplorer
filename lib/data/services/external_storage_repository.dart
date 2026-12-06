@@ -7,9 +7,9 @@ import 'package:vaultexplorer/data/models/external_storage_location.dart';
 import 'package:vaultexplorer/data/services/private_record_file.dart';
 
 class ExternalStorageRepository {
-  /// [records] is the private, encrypted, non-roaming file the desktop apps keep the list in; without it the list
+  /// [_records] is the private, encrypted, non-roaming file the desktop apps keep the list in; without it the list
   /// is the plain `external_storages.json` in the app documents folder (Android, where that folder is app-private).
-  ExternalStorageRepository({PrivateRecordFile? records}) : _records = records;
+  ExternalStorageRepository({this._records});
 
   static const _kLogTag = 'ExternalStorageRepository';
 

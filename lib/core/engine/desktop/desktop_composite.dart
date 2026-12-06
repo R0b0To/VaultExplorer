@@ -142,7 +142,7 @@ class DesktopComposite {
     if (raw is! List) return const [];
     return [
       for (final e in raw)
-        if (_path(e) case final path?) path,
+        ?_path(e),
     ];
   }
 

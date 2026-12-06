@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
@@ -40,18 +39,15 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     this.autoPlay = false,
     this.isLocalStorage = false,
     double initialSpeed = 1.0,
-    MediaDecoderMode videoDecoderMode = MediaDecoderMode.auto,
+    this._videoDecoderMode = MediaDecoderMode.auto,
     MediaDecoderMode audioDecoderMode = MediaDecoderMode.auto,
-    bool volumeBoostEnabled = false,
-    int volumeBoostGainMb = 2000,
+    this._volumeBoostEnabled = false,
+    this._volumeBoostGainMb = 2000,
     AudioEqualizerSettings? equalizer,
     this.initialPositionMs = 0,
     DesktopMediaServer? server,
     ScrubFrameSource? scrubFrameSource,
   }) : _speed = initialSpeed,
-       _videoDecoderMode = videoDecoderMode,
-       _volumeBoostEnabled = volumeBoostEnabled,
-       _volumeBoostGainMb = volumeBoostGainMb,
        _equalizer = equalizer ?? AudioEqualizerSettings.defaults,
        _serverOverride = server,
        _scrubSourceOverride = scrubFrameSource,

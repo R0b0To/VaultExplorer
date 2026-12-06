@@ -149,8 +149,7 @@ class _EntryAvatar extends StatelessWidget {
     required this.size,
     required this.iconSize,
     required this.radius,
-    this.showBadge = true,
-  });
+  }) : showBadge = true;
 
   final VaultEntryInfo entry;
   final ContainerRecord? record;
@@ -189,7 +188,7 @@ class _EntryAvatar extends StatelessWidget {
 /// The thin usage bar. Unlocked vaults without a known capacity show an empty
 /// track; locked ones only reserve the height, so tiles keep one height.
 class _UsageBar extends StatelessWidget {
-  const _UsageBar({required this.entry, this.height = 4});
+  const _UsageBar({required this.entry}) : height = 4;
 
   final VaultEntryInfo entry;
   final double height;
@@ -735,7 +734,7 @@ class VaultDetailsRow extends _VaultEntryView {
             alignment: AlignmentDirectional.centerEnd,
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: [if (lock != null) lock, if (more != null) more],
+              children: [?lock, ?more],
             ),
           ),
         ),

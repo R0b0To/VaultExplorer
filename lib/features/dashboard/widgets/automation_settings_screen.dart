@@ -11,7 +11,6 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/container_format.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/automation_permissions_section.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/automation_settings_controller.dart';
-import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 /// Device-level permissions listed in the checklist. Names are internal;
 /// what the person sees comes from the l10n keys in [_permissionItems].

@@ -987,7 +987,7 @@ class _MediaViewerInPlaceLayoutEditorState
                     child: ListView.separated(
                       padding: EdgeInsets.zero,
                       itemCount: actions.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 6),
+                      separatorBuilder: (_, _) => const SizedBox(height: 6),
                       itemBuilder: (context, i) =>
                           _buildPanelActionCard(actions[i], sectionName, cs),
                     ),

@@ -63,13 +63,10 @@ class FileOperationService extends ChangeNotifier {
     this._fileIoApi,
     this._lifecycleApi, {
     TransferLockBarrier? lockBarrier,
-    TransferJournalStoreOpener? journalStoreOpener,
-    Duration lockGrace = const Duration(seconds: 15),
-    Duration lockAbortWait = const Duration(seconds: 10),
-  }) : _journalStoreOpener = journalStoreOpener,
-       _lockGrace = lockGrace,
-       _lockAbortWait = lockAbortWait,
-       _lockBarrier = lockBarrier {
+    this._journalStoreOpener,
+    this._lockGrace = const Duration(seconds: 15),
+    this._lockAbortWait = const Duration(seconds: 10),
+  }) : _lockBarrier = lockBarrier {
     lockBarrier?.setHandler(_quiesceForLock);
     _mirrorPushActiveCount = _engineEvents.mirrorPushActiveCount;
     _engineEvents.addMirrorPushActivityListener(_onMirrorPushActivityChanged);

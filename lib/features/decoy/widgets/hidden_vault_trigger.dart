@@ -97,7 +97,7 @@ class _HiddenVaultTriggerState extends ConsumerState<HiddenVaultTrigger> {
     final isShareHandoff = widget.onBeforeReveal != null;
     await navigator.pushAndRemoveUntil(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => MainShell(
+        pageBuilder: (_, _, _) => MainShell(
           hideDashboardUntilShareHandled: isShareHandoff,
           returnToDecoyOnBackground: true,
         ),

@@ -13,12 +13,10 @@ typedef RelocationProgressSubscribe =
 /// forwarding progress for the operation in flight and mapping native error codes to [RelocationFailure].
 class VaultRelocationGateway implements RelocationGateway {
   VaultRelocationGateway({
-    required VaultStorageApi storage,
-    required RelocationProgressSubscribe subscribeProgress,
-    required Future<void> Function(int opId) cancelOperation,
-  }) : _storage = storage,
-       _subscribeProgress = subscribeProgress,
-       _cancelOperation = cancelOperation;
+    required this._storage,
+    required this._subscribeProgress,
+    required this._cancelOperation,
+  });
 
   final VaultStorageApi _storage;
   final RelocationProgressSubscribe _subscribeProgress;

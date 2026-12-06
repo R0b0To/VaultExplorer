@@ -1025,7 +1025,7 @@ class MetadataParser {
             ? make
             : model.toLowerCase().contains(make.toLowerCase())
             ? model
-            : make + ' ' + model);
+            : '$make $model');
     final latitude = tag('GPS Latitude');
     final longitude = tag('GPS Longitude');
     final latitudeRef = tag('GPS Latitude Ref');
@@ -1034,11 +1034,9 @@ class MetadataParser {
         base.gpsCoordinates ??
         (latitude == null || longitude == null
             ? null
-            : (latitudeRef == null ? latitude : latitudeRef + ' ' + latitude) +
-                  ', ' +
-                  (longitudeRef == null
+            : '${latitudeRef == null ? latitude : '$latitudeRef $latitude'}, ${longitudeRef == null
                       ? longitude
-                      : longitudeRef + ' ' + longitude));
+                      : '$longitudeRef $longitude'}');
 
     return ParsedMetadata(
       width: base.width,
@@ -1102,8 +1100,9 @@ class MetadataParser {
     if (lower.endsWith('.webp')) return 'webp';
     if (lower.endsWith('.avif') ||
         lower.endsWith('.heic') ||
-        lower.endsWith('.heif'))
+        lower.endsWith('.heif')) {
       return 'bmff';
+    }
     return null;
   }
 

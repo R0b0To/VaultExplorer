@@ -143,10 +143,9 @@ class BrowserItemDragData {
   BrowserItemDragData({
     required this.source,
     required this.sourceDirectory,
-    required Set<RawEntry> entries,
+    required Set<RawEntry> this._entries,
     required this.onDrop,
-  }) : _entries = entries,
-       _resolveEntries = null;
+  }) : _resolveEntries = null;
 
   /// Like the default constructor, but the entries are worked out the first
   /// time they are asked for. Every tile in a list builds one of these on every
@@ -1446,14 +1445,11 @@ class _DragShiftBox extends SingleChildRenderObjectWidget {
 
 class _DragShiftRenderBox extends RenderProxyBox {
   _DragShiftRenderBox({
-    required ValueListenable<Offset?> pointer,
-    required Size screenSize,
-    required double topPadding,
-    required bool Function() isMouse,
-  }) : _pointer = pointer,
-       _screenSize = screenSize,
-       _topPadding = topPadding,
-       _isMouse = isMouse;
+    required this._pointer,
+    required this._screenSize,
+    required this._topPadding,
+    required this._isMouse,
+  });
 
   ValueListenable<Offset?> _pointer;
   Size _screenSize;

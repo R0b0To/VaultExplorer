@@ -4,7 +4,6 @@
 // with the "no plaintext on unencrypted storage" rule. The channel is private
 // to the camera feature (like VaultCameraController's), so it is spelled here.
 
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 

@@ -300,7 +300,6 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
     required String subtitle,
     required VoidCallback onTap,
     bool selected = false,
-    bool showChevron = true,
   }) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;

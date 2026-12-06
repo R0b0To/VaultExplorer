@@ -58,13 +58,11 @@ class MediaPrefetchController {
 
   MediaPrefetchController({
     required this.container,
-    required VaultFileIoApi fileIoApi,
-    required ThumbnailCacheService thumbnailCache,
+    required this._fileIoApi,
+    required this._thumbnailCache,
     required ThumbnailQuality thumbnailQuality,
     required ThumbnailCacheMode thumbnailCacheMode,
-  }) : _fileIoApi = fileIoApi,
-       _thumbnailCache = thumbnailCache,
-       _quality = thumbnailQuality,
+  }) : _quality = thumbnailQuality,
        _cacheMode = thumbnailCacheMode;
 
   /// Fire-and-forget prefetch for the few items surrounding [currentIndex]

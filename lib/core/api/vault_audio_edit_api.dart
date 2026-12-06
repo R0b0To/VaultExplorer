@@ -194,8 +194,7 @@ class VaultAudioEditApi {
           'merge': merge,
           'outputPaths': outputPaths,
           'opId': opId,
-          if (compressBitratePerChannel != null)
-            'compressBitratePerChannel': compressBitratePerChannel,
+          'compressBitratePerChannel': ?compressBitratePerChannel,
         },
       );
       return AudioExportResult(

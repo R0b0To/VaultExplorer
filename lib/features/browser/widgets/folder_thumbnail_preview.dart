@@ -386,7 +386,7 @@ class _FolderThumbnailPreviewState
                     top: iconSize * 0.5,
                     width: badgeSize,
                     height: badgeSize,
-                    child: _buildBadge(context, bytes!, badgeSize),
+                    child: _buildBadge(context, bytes, badgeSize),
                   ),
                 ],
               ),

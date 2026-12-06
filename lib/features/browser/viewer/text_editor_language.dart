@@ -136,8 +136,9 @@ _LanguageMatch? _matchFor(String filePath) {
   if (byName != null) return byName;
 
   final dot = fileName.lastIndexOf('.');
-  if (dot <= 0 || dot == fileName.length - 1)
+  if (dot <= 0 || dot == fileName.length - 1) {
     return null; // no/leading-only dot
+  }
   final ext = fileName.substring(dot + 1).toLowerCase();
   return _extensionLanguages[ext];
 }

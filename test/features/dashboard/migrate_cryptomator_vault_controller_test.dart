@@ -40,7 +40,7 @@ void main() {
       overrides: [vaultLifecycleApiProvider.overrideWith((ref) => api)],
     );
     addTearDown(container.dispose);
-    container.listen(migrateCryptomatorVaultProvider(uri), (_, __) {});
+    container.listen(migrateCryptomatorVaultProvider(uri), (_, _) {});
   });
 
   test('cannot submit until a password is typed AND the warning is confirmed', () {

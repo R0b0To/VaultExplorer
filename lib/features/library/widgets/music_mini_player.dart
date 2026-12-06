@@ -1,6 +1,4 @@
 import 'dart:async' show unawaited;
-import 'dart:typed_data';
-import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -486,7 +484,7 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
                                     alignment: Alignment.centerLeft,
                                     children: [
                                       ...previousChildren,
-                                      if (currentChild != null) currentChild,
+                                      ?currentChild,
                                     ],
                                   ),
                               transitionBuilder: (child, animation) =>

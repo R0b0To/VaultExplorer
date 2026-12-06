@@ -130,7 +130,7 @@ class VideoSegmentsSheet extends StatelessWidget {
                       shrinkWrap: true,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       itemCount: segments.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 6),
+                      separatorBuilder: (_, _) => const SizedBox(height: 6),
                       itemBuilder: (context, i) {
                         final s = segments[i];
                         final isSelected = s.id == selectedId;

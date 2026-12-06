@@ -105,18 +105,14 @@ class BackgroundAudioRecording extends BackgroundCaptureSession {
     required this.clock,
     required this.startedAt,
     required this.quality,
-    required bool paused,
+    required this._paused,
     required this.segmented,
     required this.segmentGroupStart,
-    required int segmentIndex,
-    required String? firstSegmentName,
+    required this._segmentIndex,
+    required this._firstSegmentName,
     required List<AudioSegment> unsavedSegments,
-    required List<double> recordedLevels,
-  }) : _paused = paused,
-       _segmentIndex = segmentIndex,
-       _firstSegmentName = firstSegmentName,
-       _unsaved = List<AudioSegment>.of(unsavedSegments),
-       _recordedLevels = recordedLevels;
+    required this._recordedLevels,
+  }) : _unsaved = List<AudioSegment>.of(unsavedSegments);
 
   final VaultAudioRecorderController recorder;
   @override

@@ -28,10 +28,9 @@ final BrowserAppBarFactory dashboardBrowserAppBarFactory =
 class BrowserChromeHub {
   BrowserChromeHub({
     required BrowserTabsState initial,
-    required AggregatedTabsSelection Function() readSelection,
+    required this._readSelection,
     BrowserAppBarFactory? homeAppBar,
-  }) : _readSelection = readSelection,
-       _homeAppBar = homeAppBar ?? dashboardBrowserAppBarFactory,
+  }) : _homeAppBar = homeAppBar ?? dashboardBrowserAppBarFactory,
        _activeTabId = initial.activeTabId {
     _appBar.value = initial.activeTab?.isDashboard == true ? _homeAppBar : null;
   }

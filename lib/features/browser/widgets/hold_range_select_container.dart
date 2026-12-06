@@ -16,7 +16,7 @@ import 'package:vaultexplorer/features/browser/widgets/marquee_exclusion_area.da
 /// A custom scale recognizer that prioritizes pinch-to-zoom over single-finger scrolling
 /// without leaking pointer IDs.
 class _PinchScaleGestureRecognizer extends ScaleGestureRecognizer {
-  _PinchScaleGestureRecognizer({super.debugOwner});
+  _PinchScaleGestureRecognizer();
 
   final Set<int> _activePointers = <int>{};
   VoidCallback? onPinchEnd;
@@ -91,7 +91,7 @@ class _PinchScaleGestureRecognizer extends ScaleGestureRecognizer {
 /// tile's tap (and its own, later, long-press), so the release can never fire
 /// a tap that toggles the fresh selection back off.
 class _HoldSelectGestureRecognizer extends LongPressGestureRecognizer {
-  _HoldSelectGestureRecognizer({super.duration, super.debugOwner});
+  _HoldSelectGestureRecognizer({super.duration});
 
   /// Returns whether a touch starting with [PointerDownEvent] may become a hold.
   bool Function(PointerDownEvent event)? pointerFilter;

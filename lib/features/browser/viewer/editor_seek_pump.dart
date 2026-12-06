@@ -10,10 +10,9 @@ import 'package:vaultexplorer/features/browser/viewer/native_video_controller.da
 /// [request] completes once the player has caught up with the newest request.
 class EditorSeekPump {
   EditorSeekPump({
-    required NativeVideoController? Function() player,
+    required this._player,
     required String logTag,
-  }) : _player = player,
-       _tag = logTag;
+  }) : _tag = logTag;
 
   final NativeVideoController? Function() _player;
   final String _tag;

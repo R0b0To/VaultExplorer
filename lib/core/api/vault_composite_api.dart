@@ -118,8 +118,8 @@ class VaultCompositeApi {
       ChannelMethods.unlockCompositeContainer,
       {
         'carrierUris': carrierUris,
-        if (payloadOffsets != null) 'payloadOffsets': payloadOffsets,
-        if (extentLengths != null) 'extentLengths': extentLengths,
+        'payloadOffsets': ?payloadOffsets,
+        'extentLengths': ?extentLengths,
         'password': password,
         'pim': pim,
         'cipherId': cipherId,

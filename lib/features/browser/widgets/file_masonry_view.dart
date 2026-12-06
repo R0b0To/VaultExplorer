@@ -691,7 +691,7 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
           final hash = MediaPathHash.ofName(dirState, entry.name);
           _pathHash[i] = hash;
           final packed = _index.lookup(
-            singleContainer!,
+            singleContainer,
             hash,
             entry.sizeBytes,
             entry.modifiedSecs,
@@ -710,7 +710,7 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
               singleDirRatios != null && !entry.name.contains('/')
                   ? singleDirRatios[entry.name]
                   : MediaAspectRatioCache.lookupIn(
-                      singleContainer!,
+                      singleContainer,
                       widget.currentDirPath,
                     )(entry.name);
           if (learned != null) {

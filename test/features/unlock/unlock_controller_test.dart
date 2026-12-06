@@ -234,7 +234,7 @@ void main() {
       });
 
       const emptyParams = UnlockParams();
-      final sub = container.listen(unlockControllerProvider(emptyParams), (_, __) {});
+      final sub = container.listen(unlockControllerProvider(emptyParams), (_, _) {});
       final controller = container.read(unlockControllerProvider(emptyParams).notifier);
       await controller.pickFile(AppLocalizationsEn());
 
@@ -277,7 +277,7 @@ void main() {
       });
 
       const emptyParams = UnlockParams();
-      final sub = container.listen(unlockControllerProvider(emptyParams), (_, __) {});
+      final sub = container.listen(unlockControllerProvider(emptyParams), (_, _) {});
       final controller = container.read(unlockControllerProvider(emptyParams).notifier);
       await controller.pickFile(AppLocalizationsEn());
 
@@ -313,7 +313,7 @@ void main() {
       });
 
       const emptyParams = UnlockParams();
-      final sub = container.listen(unlockControllerProvider(emptyParams), (_, __) {});
+      final sub = container.listen(unlockControllerProvider(emptyParams), (_, _) {});
       final controller = container.read(unlockControllerProvider(emptyParams).notifier);
       await controller.pickFile(AppLocalizationsEn());
 

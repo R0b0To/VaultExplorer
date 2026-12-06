@@ -98,7 +98,7 @@ void main() {
                             hub.value = useSlot ? slot.publish(bar) : bar,
                       ),
                     ),
-                    if (bottomBar != null) bottomBar,
+                    ?bottomBar,
                   ],
                 ),
               ),

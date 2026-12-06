@@ -11,8 +11,7 @@ typedef WindowChannelCall = Future<Object?> Function(String method, Map<String, 
 /// attempted there and [setProtected] answers `false`, the same "not applied" answer the Android API gives when the
 /// call fails. Never throws.
 class DesktopWindowSecurity {
-  DesktopWindowSecurity({required this.isWindows, required this.call, void Function(String message, Object error)? onError})
-      : _onError = onError;
+  DesktopWindowSecurity({required this.isWindows, required this.call, this._onError});
 
   /// Only Windows has the feature.
   final bool isWindows;

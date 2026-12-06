@@ -93,18 +93,21 @@ class MetadataEditService {
     int? keepModifiedSecs,
     int? newModifiedSecs,
   }) async {
-    if (container.readOnly)
+    if (container.readOnly) {
       return const MetadataEditOutcome(MetadataEditStatus.readOnly);
+    }
     if (!ImageMetadataEditor.canApply(path, edit)) {
       return const MetadataEditOutcome(MetadataEditStatus.unsupported);
     }
     final source = await openSource(container, path);
-    if (source == null)
+    if (source == null) {
       return const MetadataEditOutcome(MetadataEditStatus.failed);
+    }
     try {
       final plan = await ImageMetadataEditor.plan(source, edit);
-      if (plan == null)
+      if (plan == null) {
         return const MetadataEditOutcome(MetadataEditStatus.unchanged);
+      }
       final ok = await _api.replaceFileFromChunks(
         container,
         path,

@@ -181,15 +181,19 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// The last volume level (0-100) applied via [setVolume]. Read by the
   /// edge-swipe volume gesture so a drag continues smoothly from wherever
   /// the volume already is, rather than always restarting from 100.
+  @override
   int get currentVolume => _currentVolume;
   StreamSubscription<dynamic>? _eventSubscription;
   bool _disposed = false;
   int? textureId;
 
+  @override
   final ValueNotifier<List<AudioTrackInfo>> audioTracksNotifier =
       ValueNotifier<List<AudioTrackInfo>>([]);
+  @override
   final ValueNotifier<List<SubtitleTrackInfo>> subtitleTracksNotifier =
       ValueNotifier<List<SubtitleTrackInfo>>([]);
+  @override
   final ValueNotifier<MediaDiagnosticsInfo> diagnosticsNotifier =
       ValueNotifier<MediaDiagnosticsInfo>(const MediaDiagnosticsInfo());
 
@@ -200,10 +204,14 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     false,
   );
 
+  @override
   List<AudioTrackInfo> get audioTracks => audioTracksNotifier.value;
+  @override
   List<SubtitleTrackInfo> get subtitleTracks => subtitleTracksNotifier.value;
+  @override
   MediaDiagnosticsInfo get diagnostics => diagnosticsNotifier.value;
 
+  @override
   final int initialPositionMs;
 
   NativeMedia3Controller({
@@ -212,21 +220,18 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     this.autoPlay = false,
     this.isLocalStorage = false,
     double initialSpeed = 1.0,
-    MediaDecoderMode videoDecoderMode = MediaDecoderMode.auto,
-    MediaDecoderMode audioDecoderMode = MediaDecoderMode.auto,
-    bool volumeBoostEnabled = false,
-    int volumeBoostGainMb = 2000,
+    this._videoDecoderMode = MediaDecoderMode.auto,
+    this._audioDecoderMode = MediaDecoderMode.auto,
+    this._volumeBoostEnabled = false,
+    this._volumeBoostGainMb = 2000,
     AudioEqualizerSettings? equalizer,
     this.initialPositionMs = 0,
     this.mediaSession = false,
   }) : _currentSpeed = initialSpeed,
-       _videoDecoderMode = videoDecoderMode,
-       _audioDecoderMode = audioDecoderMode,
-       _volumeBoostEnabled = volumeBoostEnabled,
-       _volumeBoostGainMb = volumeBoostGainMb,
        _equalizer = equalizer ?? AudioEqualizerSettings.defaults,
        super(const NativeVideoValue());
 
+  @override
   Future<void> initialize() async {
     if (_disposed) return;
     _initFinished = false;
@@ -385,6 +390,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<MediaDiagnosticsInfo> fetchDiagnostics() async {
     if (_disposed) return diagnostics;
     try {
@@ -436,6 +442,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
         : error.toString();
   }
 
+  @override
   Future<void> play() async {
     _pauseRequested = false;
     if (!_disposed) {
@@ -443,6 +450,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> pause() async {
     _pauseRequested = true;
     if (!_disposed) {
@@ -454,6 +462,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// player nobody has started yet: the viewer opens it with auto-play off and
   /// starts it once the saved position has been looked up, and a player in
   /// that stretch is about to play, not paused.
+  @override
   bool get pauseRequested => _pauseRequested;
 
   /// Plays as soon as the player can: at once if it is initialized, otherwise
@@ -461,6 +470,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// dropped, which is why this exists: whoever takes over a player that was
   /// still starting up uses it, because the code that would have started it
   /// (the viewer's) is gone.
+  @override
   Future<void> playWhenReady() async {
     if (_disposed) return;
     if (_initFinished) {
@@ -471,6 +481,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> seekTo(Duration position) async {
     if (!_disposed) {
       await _cmdChannel.invokeMethod('seekTo', {
@@ -479,6 +490,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> setVolume(int vol) async {
     // Recorded before the native call (and even if disposed/no-op below)
     // so a fresh initialize() -- e.g. after this controller's ExoPlayer
@@ -497,6 +509,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// platform forgets it whenever a player is released, so it never outlives
   /// the item it was set on, and a call that arrives before the player does
   /// still takes effect.
+  @override
   Future<void> setAudioOnly(bool enabled) async {
     _audioOnly = enabled;
     if (!_disposed) {
@@ -504,6 +517,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> setVolumeBoost(bool enabled, int gainMb) async {
     _volumeBoostEnabled = enabled;
     _volumeBoostGainMb = gainMb.clamp(0, 2000).toInt();
@@ -516,6 +530,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   }
 
   /// Applies the equalizer live (takes effect within one audio buffer).
+  @override
   Future<void> setEqualizer(AudioEqualizerSettings settings) async {
     _equalizer = settings;
     if (!_disposed) {
@@ -525,6 +540,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> setDecoderModes(
     MediaDecoderMode videoMode,
     MediaDecoderMode audioMode,
@@ -539,6 +555,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> setPlaybackSpeed(double speed) async {
     _currentSpeed = speed;
     if (!_disposed) {
@@ -553,6 +570,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> setLooping(bool loop) async {
     if (!_disposed) {
       await _cmdChannel.invokeMethod('setLooping', {'loop': loop});
@@ -563,6 +581,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// refreshes every 200ms, which is too coarse for marking the ends of an
   /// A-B loop. Null when it cannot be read (disposed, no player, or a failed
   /// call); callers fall back to [value].
+  @override
   Future<Duration?> getExactPosition() async {
     if (_disposed) return null;
     try {
@@ -580,6 +599,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// it is set, seeks are kept between [start] and [end]. The
   /// native side keeps [end] clear of the end of the video, and a loop is
   /// dropped by it whenever a different item is loaded.
+  @override
   Future<void> setAbLoop(Duration start, Duration end) async {
     if (!_disposed) {
       await _cmdChannel.invokeMethod('setAbLoop', {
@@ -591,6 +611,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
 
   /// Marks A while B is still to be chosen: until [setAbLoop] or
   /// [clearAbLoop], seeking before [start] lands on [start] instead.
+  @override
   Future<void> setAbLoopStart(Duration start) async {
     if (!_disposed) {
       await _cmdChannel.invokeMethod('setAbLoopStart', {
@@ -599,12 +620,14 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> clearAbLoop() async {
     if (!_disposed) {
       await _cmdChannel.invokeMethod('clearAbLoop');
     }
   }
 
+  @override
   Future<void> selectAudioTrack(int groupIndex, int trackIndex) async {
     if (!_disposed) {
       await _cmdChannel.invokeMethod('selectAudioTrack', {
@@ -614,6 +637,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> selectSubtitleTrack(int groupIndex, int trackIndex) async {
     if (!_disposed) {
       await _cmdChannel.invokeMethod('selectSubtitleTrack', {
@@ -623,6 +647,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   Future<void> disableSubtitleTrack() async {
     if (!_disposed) {
       await _cmdChannel.invokeMethod('disableSubtitleTrack');
@@ -634,6 +659,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// [endScrubPreview]. Returns false (and the caller should skip showing
   /// preview UI entirely) when the native side has no software decoder
   /// for this video's codec, or the video has no video track at all.
+  @override
   Future<bool> startScrubPreview() async {
     if (_disposed) return false;
     try {
@@ -654,6 +680,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// couldn't be decoded, or a newer request superseded this one on the
   /// native side -- either way the caller should just keep showing
   /// whatever preview it already has rather than clear it.
+  @override
   Future<Uint8List?> getScrubPreviewFrame(
     Duration position, {
     int maxSize = 200,
@@ -674,6 +701,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
   /// Closes the scrub-preview session opened by [startScrubPreview],
   /// releasing its native decoder. Safe to call even if no session is
   /// open (e.g. [startScrubPreview] returned false).
+  @override
   Future<void> endScrubPreview() async {
     if (_disposed) return;
     try {
@@ -683,6 +711,7 @@ class NativeMedia3Controller extends ValueNotifier<NativeVideoValue>
     }
   }
 
+  @override
   bool get isDisposed => _disposed;
 
   @override

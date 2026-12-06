@@ -236,7 +236,7 @@ void main() {
     test('token: every bound callback runs once; late binders run at once; unbind works', () {
       final token = SyncCancellationToken();
       var a = 0, b = 0, c = 0;
-      final onA = () => a++; // a variable: bind and unbind see the same object
+      int onA() => a++; // a variable: bind and unbind see the same object
       token
         ..bindOnCancel(onA)
         ..bindOnCancel(() => b++);

@@ -8,8 +8,8 @@ import 'package:vaultexplorer/features/camera/background_video_save.dart';
 import 'package:vaultexplorer/features/camera/camera_vault_service.dart';
 
 class _FakeFileIoApi extends VaultFileIoApi {
-  _FakeFileIoApi({this.listing = const []})
-    : super(const MethodChannel('test/file-io'));
+  _FakeFileIoApi()
+    : listing = const [], super(const MethodChannel('test/file-io'));
 
   final List<String> listing;
   final deleted = <String>[];

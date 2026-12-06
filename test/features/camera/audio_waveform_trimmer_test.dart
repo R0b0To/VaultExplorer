@@ -101,7 +101,6 @@ void main() {
 
     testWidgets('drag on handle calls onTrimChanged and onTrimChangeStart/End', (tester) async {
       int? changedStart;
-      int? changedEnd;
       var startCalled = false;
       var endCalled = false;
 
@@ -120,7 +119,6 @@ void main() {
                   onTrimChangeEnd: () => endCalled = true,
                   onTrimChanged: (start, end) {
                     changedStart = start;
-                    changedEnd = end;
                   },
                 ),
               ),

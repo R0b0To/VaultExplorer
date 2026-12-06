@@ -42,7 +42,6 @@ void configurePlatformIntegrations(ProviderContainer container) {
   ThumbnailCacheService.configure(
     fileIoApi: fileIoApi,
     cryptoApi: container.read(vaultCryptoApiProvider),
-    hashApi: container.read(vaultHashApiProvider),
   );
   // A panic wipe clears secure storage natively, behind AppSettingsService's
   // back; without this its in-memory settings-blob cache would keep serving

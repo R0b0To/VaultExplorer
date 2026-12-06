@@ -908,7 +908,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
                             },
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(8),
-                              child: Container(
+                              child: SizedBox(
                                 width: 44,
                                 height: 44,
                               

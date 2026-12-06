@@ -1,3 +1,6 @@
+// The overrides below are test fakes on the test's root ProviderScope, not scoped providers.
+// ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

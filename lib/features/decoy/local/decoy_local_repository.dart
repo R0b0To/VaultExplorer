@@ -254,7 +254,7 @@ class DecoyLocalRepository {
   }
 
   Future<String> copyInto(String sourcePath, String destDirPath) async {
-    invalidateDirectory(destDirPath);;
+    invalidateDirectory(destDirPath);
     final name = await _uniqueName(destDirPath, p.basename(sourcePath));
     final destPath = p.join(destDirPath, name);
     final type = await FileSystemEntity.type(sourcePath);

@@ -1,5 +1,4 @@
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
-import 'package:vaultexplorer/data/services/container_repository.dart';
 
 /// Whether the app-wide vault lock fires *immediately* on a genuine screen-off,
 /// exactly as `SessionLockController.handleScreenOff` decides: the lock is on and

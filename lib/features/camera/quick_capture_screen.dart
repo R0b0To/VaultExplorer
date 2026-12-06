@@ -1038,7 +1038,6 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     setState(() => _phase = _Phase.reviewing);
   }
 
-  @override
   /// Applies the "after saving" lock policy to the vault the capture was
   /// saved into, tells the person, and closes the screen.
   Future<void> _relockAndFinish({
@@ -1083,6 +1082,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     return destination;
   }
 
+  @override
   Future<void> startVideoRecording() async {
     if (!cameraController.isInitialized ||
         isEncrypting ||

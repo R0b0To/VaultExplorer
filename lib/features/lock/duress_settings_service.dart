@@ -7,7 +7,7 @@ import 'package:vaultexplorer/data/services/password_hasher.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart'
     as pattern_lock show verifyPattern;
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart'
-    as pin_lock show hashPin, verifyPin;
+    as pin_lock show verifyPin;
 
 part 'duress_settings_service.g.dart';
 

@@ -33,12 +33,10 @@ class SyncNotificationBridge {
   int _activeToken = 0;
 
   SyncNotificationBridge({
-    required VaultLifecycleApi lifecycle,
-    required FileOperationService fileOps,
-    required AppSettingsService settings,
-  }) : _lifecycle = lifecycle,
-       _fileOps = fileOps,
-       _settings = settings;
+    required this._lifecycle,
+    required this._fileOps,
+    required this._settings,
+  });
 
   Future<void> update(SyncStatus status) async {
     final token = ++_activeToken;

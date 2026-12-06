@@ -48,12 +48,10 @@ class VaultMarksStore {
   final DecoyLocalMarksService _local;
 
   VaultMarksStore({
-    required VaultFileIoApi io,
-    required AppSecureStorage secure,
-    required DecoyLocalMarksService local,
-  }) : _io = io,
-       _secure = secure,
-       _local = local;
+    required this._io,
+    required this._secure,
+    required this._local,
+  });
 
   static VaultMarksLocation locationFor(MountedContainer container) {
     if (container.isLocalStorage) return VaultMarksLocation.phoneStorage;

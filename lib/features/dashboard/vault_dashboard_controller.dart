@@ -1069,7 +1069,9 @@ class VaultDashboardController extends _$VaultDashboardController {
       if (!ref.mounted) return;
       if (!state.mounted.any(
         (c) => c.volId == container.volId && c.uri == container.uri,
-      )) return;
+      )) {
+        return;
+      }
       final label = info?['fileSystem'];
       final FilesystemType? type =
           filesystemTypeFromLabel(label is String ? label : null);

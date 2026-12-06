@@ -18,7 +18,7 @@ import 'engine_worker_pool.dart';
 import 've_native.dart';
 
 class DesktopMounts {
-  DesktopMounts({required this.pool, Directory? baseDir}) : _baseDir = baseDir;
+  DesktopMounts({required this.pool, this._baseDir});
 
   final EngineWorkerPool pool;
   final Directory? _baseDir;

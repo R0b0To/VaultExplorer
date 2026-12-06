@@ -172,7 +172,7 @@ LinkedHashMap<String, _Stored> _decodeSegments(List<String> texts) {
 /// Null when nothing valid was found (so a damaged store is never "replaced"
 /// by an empty one).
 String? _mergeSegments(_MergeJob job) {
-  final merged = LinkedHashMap<String, List<Object?>>();
+  final merged = <String, List<Object?>>{};
   for (final text in job.texts) {
     try {
       final entries = _entriesOf(jsonDecode(text));

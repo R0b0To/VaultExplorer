@@ -70,9 +70,8 @@ class NowPlayingHandle {
     required this.miniRect,
     required this.navigator,
     this.ambient,
-    this.ambientGen = 0,
     this.coverBytes,
-  });
+  }) : ambientGen = 0;
 
   /// The ambient light's colours and the cover they came from. They live on
   /// the handle, not on a page, so the light carries over when the overlay copy

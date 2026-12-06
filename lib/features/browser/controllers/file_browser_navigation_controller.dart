@@ -433,7 +433,7 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
       }
       final isTruncated = listing?.truncated ?? false;
       final preSorted =
-          !listingFailed && (listing?.preSortedByNameAsc ?? false);
+          !listingFailed && (listing.preSortedByNameAsc);
       final parsed = listing?.entries ?? <RawEntry>[];
 
       // A refresh of a folder that is already on screen almost always finds

@@ -49,8 +49,7 @@ bool shouldKeepViewerScreenOn({
 /// open: [suspend] before opening one, [resume] when it closes, and the viewer
 /// puts the flag back the way it needs it.
 class ViewerKeepAwake {
-  ViewerKeepAwake({required Future<bool> Function(bool enabled) apply})
-    : _apply = apply;
+  ViewerKeepAwake({required this._apply});
 
   final Future<bool> Function(bool enabled) _apply;
 

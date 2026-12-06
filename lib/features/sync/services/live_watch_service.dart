@@ -54,7 +54,7 @@ class LiveWatchService {
   final Map<String, List<_Entry>> _byVault = {};
   final Set<int> _seenOperations = {};
 
-  LiveWatchService({required FileOperationService fileOps}) : _fileOps = fileOps {
+  LiveWatchService({required this._fileOps}) {
     _fileOps.addListener(_onFileOperations);
   }
 

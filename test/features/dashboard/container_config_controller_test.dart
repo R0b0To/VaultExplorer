@@ -168,7 +168,7 @@ void main() {
 
     Future<void> initFromRecord(ContainerConfigParams params) async {
       final provider = containerConfigControllerProvider(params);
-      localContainer.listen(provider, (_, __) {});
+      localContainer.listen(provider, (_, _) {});
       localContainer.read(provider.notifier).initializeFromRecord(
             rec: ContainerRecord(uri: params.uri, label: 'My Vault', containerFormat: params.containerFormat),
             appSettings: null,
@@ -323,7 +323,7 @@ void main() {
           vaultLifecycleApiProvider.overrideWith((ref) => _FakeVaultLifecycleApi()),
         ],
       );
-      localContainer.listen(provider, (_, __) {});
+      localContainer.listen(provider, (_, _) {});
       addTearDown(localContainer.dispose);
     });
 
@@ -487,7 +487,7 @@ void main() {
           vaultLifecycleApiProvider.overrideWith((ref) => _FakeVaultLifecycleApi()),
         ],
       );
-      localContainer.listen(provider, (_, __) {});
+      localContainer.listen(provider, (_, _) {});
       addTearDown(localContainer.dispose);
     });
 

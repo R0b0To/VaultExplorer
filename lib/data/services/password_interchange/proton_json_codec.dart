@@ -11,7 +11,7 @@ import 'package:vaultexplorer/data/services/password_interchange/password_format
 
 class ProtonJsonCodec implements PasswordFormatCodec {
   final VaultCryptoApi _crypto;
-  const ProtonJsonCodec({VaultCryptoApi crypto = kDefaultBackupCrypto}) : _crypto = crypto;
+  const ProtonJsonCodec({this._crypto = kDefaultBackupCrypto});
 
   @override
   String get id => 'proton_json';

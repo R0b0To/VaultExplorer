@@ -544,8 +544,9 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
     final target =
         widget.playbackManager.getControllerFor(widget.fileName) ??
         (shouldBeActive ? widget.playbackManager.activeController : null);
-    if (shouldBeActive == _isActive && identical(target, _boundController))
+    if (shouldBeActive == _isActive && identical(target, _boundController)) {
       return;
+    }
     final becameActive = shouldBeActive && !_isActive;
     final becameInactive = !shouldBeActive && _isActive;
     _boundController?.removeListener(_onControllerTick);
@@ -1529,8 +1530,9 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onVerticalDragUpdate: (details) {
-                          if (widget.onSubtitleVerticalPositionChanged == null)
+                          if (widget.onSubtitleVerticalPositionChanged == null) {
                             return;
+                          }
                           final delta = -details.primaryDelta!;
                           final totalRange = maxUsable - baseBottom;
                           if (totalRange <= 0) return;

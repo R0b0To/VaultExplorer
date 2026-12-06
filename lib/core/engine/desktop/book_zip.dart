@@ -32,9 +32,7 @@ abstract class BookByteSource {
 
 /// A [BookByteSource] over a read function, for a file inside an unlocked vault.
 class FunctionByteSource implements BookByteSource {
-  FunctionByteSource({required this.size, required Future<Uint8List> Function(int offset, int length) read, Future<void> Function()? onClose})
-      : _read = read,
-        _onClose = onClose;
+  FunctionByteSource({required this.size, required this._read, this._onClose});
 
   @override
   final int size;

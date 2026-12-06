@@ -237,8 +237,7 @@ void main() {
 
       final notifier1 =
           container.read(cameraCaptureSessionProvider('sess-a').notifier);
-      final notifier2 =
-          container.read(cameraCaptureSessionProvider('sess-b').notifier);
+      container.read(cameraCaptureSessionProvider('sess-b').notifier);
 
       notifier1.setStartingVideo(true);
       expect(

@@ -522,7 +522,7 @@ class _AdvancedSettingsSheetState extends ConsumerState<AdvancedSettingsSheet> {
           ),
           trailing: Switch(
             value: !muted,
-            activeColor: cs.primary,
+            activeThumbColor: cs.primary,
             onChanged: (_) {
               if (widget.sessionKey == null) {
                 setState(() => _localIsMuted = !_localIsMuted);

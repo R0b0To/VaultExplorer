@@ -545,7 +545,6 @@ class VeNative {
     _createFile = _lib.lookupFunction<Int32 Function(Pointer<Utf8>), int Function(Pointer<Utf8>)>('ve_create_file');
     _createContainer = _lib.lookupFunction<Int32 Function(Pointer<VeCreateParams>), int Function(Pointer<VeCreateParams>)>('ve_create_container');
     _createHidden = _lib.lookupFunction<Int32 Function(Pointer<VeCreateHiddenParams>), int Function(Pointer<VeCreateHiddenParams>)>('ve_create_container_with_hidden');
-    _abiVersion = _lib.lookupFunction<Int32 Function(), int Function()>('ve_abi_version');
     _maxVolumes = _lib.lookupFunction<Int32 Function(), int Function()>('ve_max_volumes');
     _probe = _lib.lookupFunction<Pointer<Utf8> Function(Int32), Pointer<Utf8> Function(int)>('ve_probe_format');
     _unlock = _lib.lookupFunction<Int32 Function(Pointer<VeUnlockParams>), int Function(Pointer<VeUnlockParams>)>('ve_unlock');
@@ -619,7 +618,6 @@ class VeNative {
   late final int Function(Pointer<Utf8>) _createFile;
   late final int Function(Pointer<VeCreateParams>) _createContainer;
   late final int Function(Pointer<VeCreateHiddenParams>) _createHidden;
-  late final int Function() _abiVersion;
   late final int Function() _maxVolumes;
   late final Pointer<Utf8> Function(int) _probe;
   late final int Function() _fvSupported;
@@ -898,7 +896,7 @@ class VeNative {
 
   static VeNative open([String? explicitPath]) {
     final problems = <String>[];
-    for (final path in [if (explicitPath != null) explicitPath, ...candidatePaths()]) {
+    for (final path in [?explicitPath, ...candidatePaths()]) {
       final DynamicLibrary lib;
       try {
         lib = DynamicLibrary.open(path);

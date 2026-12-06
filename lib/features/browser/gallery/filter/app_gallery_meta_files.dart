@@ -24,10 +24,9 @@ class AppGalleryMetaFiles implements GalleryMetaFiles {
   }) : this.forUri(uri: container.uri, crypto: crypto);
 
   AppGalleryMetaFiles.forUri({
-    required String uri,
-    required VaultCryptoApi crypto,
-  }) : _uri = uri,
-       _crypto = crypto;
+    required this._uri,
+    required this._crypto,
+  });
 
   final String _uri;
   final VaultCryptoApi _crypto;

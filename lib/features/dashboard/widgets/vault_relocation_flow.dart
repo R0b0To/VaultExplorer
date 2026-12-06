@@ -15,7 +15,6 @@ import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/data/services/vault_relocation_providers.dart';
 import 'package:vaultexplorer/data/services/vault_relocation_service.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
-import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 /// Whether [record] can be moved between a picked location and app storage at all: app storage is an
 /// Android feature, and a USB drive or composite vault has no single file or folder to copy.

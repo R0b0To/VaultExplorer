@@ -101,12 +101,10 @@ class SkinBackupService {
   static const schemaVersion = 2;
 
   SkinBackupService({
-    required AppSettingsService appSettingsService,
-    required FileManagerToolbarService toolbarService,
-    required VaultFileIoApi fileIoApi,
-  }) : _appSettingsService = appSettingsService,
-       _toolbarService = toolbarService,
-       _fileIoApi = fileIoApi;
+    required this._appSettingsService,
+    required this._toolbarService,
+    required this._fileIoApi,
+  });
 
   final AppSettingsService _appSettingsService;
   final FileManagerToolbarService _toolbarService;

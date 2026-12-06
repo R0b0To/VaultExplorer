@@ -21,7 +21,7 @@ import 'package:vaultexplorer/data/services/password_interchange/password_format
 
 class TwoFasJsonCodec implements PasswordFormatCodec {
   final VaultCryptoApi _crypto;
-  const TwoFasJsonCodec({VaultCryptoApi crypto = kDefaultBackupCrypto}) : _crypto = crypto;
+  const TwoFasJsonCodec({this._crypto = kDefaultBackupCrypto});
 
   static const int _pbkdf2Iterations = 10000;
 

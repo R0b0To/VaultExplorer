@@ -1,5 +1,4 @@
 import 'dart:async' show unawaited;
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -223,7 +222,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
         switchOutCurve: Curves.easeInCubic,
         layoutBuilder: (current, previous) => Stack(
           fit: StackFit.expand,
-          children: [...previous, if (current != null) current],
+          children: [...previous, ?current],
         ),
         transitionBuilder: (child, animation) {
           // The page coming in starts a little to the side it is on; the one
@@ -825,7 +824,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
                   final where = [
                     if (f.parentPath.isNotEmpty) f.parentPath,
                     l10n.libraryTrackCount(f.tracks.length),
-                    if (source != null) source,
+                    ?source,
                   ].join(' · ');
                   return ListTile(
                     shape: _rowShape,

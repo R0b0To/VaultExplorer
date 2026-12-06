@@ -1,3 +1,6 @@
+// Command-line tool: stdout is its output.
+// ignore_for_file: avoid_print
+
 // tool/update_l10n_keys.dart
 import 'dart:convert';
 import 'dart:io';

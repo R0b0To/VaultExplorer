@@ -122,9 +122,8 @@ class _VaultListingNoticesState extends ConsumerState<VaultListingNotices> {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final parts = <String>[l10n.vaultListingHiddenEntryCount(_hidden)];
-    const warn = true;
     return Material(
-      color: warn ? scheme.tertiaryContainer : scheme.surfaceContainerHighest,
+      color: scheme.tertiaryContainer,
       child: InkWell(
         onTap: _openDetails,
         child: Padding(
@@ -132,11 +131,9 @@ class _VaultListingNoticesState extends ConsumerState<VaultListingNotices> {
           child: Row(
             children: [
               Icon(
-                warn ? Icons.visibility_off_outlined : Icons.link,
+                Icons.visibility_off_outlined,
                 size: 18,
-                color: warn
-                    ? scheme.onTertiaryContainer
-                    : scheme.onSurfaceVariant,
+                color: scheme.onTertiaryContainer,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -145,16 +142,14 @@ class _VaultListingNoticesState extends ConsumerState<VaultListingNotices> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: warn
-                        ? scheme.onTertiaryContainer
-                        : scheme.onSurfaceVariant,
+                    color: scheme.onTertiaryContainer,
                   ),
                 ),
               ),
               Text(
                 l10n.vaultListingDetails,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: warn ? scheme.onTertiaryContainer : scheme.primary,
+                  color: scheme.onTertiaryContainer,
                 ),
               ),
             ],

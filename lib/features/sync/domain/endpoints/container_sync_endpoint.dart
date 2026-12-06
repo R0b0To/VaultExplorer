@@ -53,15 +53,13 @@ class ContainerSyncEndpoint implements SyncEndpoint {
   final Set<String> _knownDirs = {};
 
   ContainerSyncEndpoint({
-    required VaultFileIoApi io,
-    required VaultHashApi hashApi,
+    required this._io,
+    required this._hashApi,
     required this.container,
     String rootPath = '',
     String? label,
     this.failClosedListings = false,
-  }) : _io = io,
-       _hashApi = hashApi,
-       rootPath = normalizeSyncPath(rootPath),
+  }) : rootPath = normalizeSyncPath(rootPath),
        label = label ?? container.displayName;
 
   @override
@@ -361,7 +359,7 @@ class ContainerSyncEndpoint implements SyncEndpoint {
       if (size == 0) {
         final ok = await _io.writeFileChunk(container, dstAbs, 0, Uint8List(0));
         if (!ok) return false;
-        return _io.finishWrite(container, dstAbs);
+        return await _io.finishWrite(container, dstAbs);
       }
 
       // Fast path: one native call (vault<->vault, vault<->device storage,
@@ -394,7 +392,7 @@ class ContainerSyncEndpoint implements SyncEndpoint {
         if (!ok) return false;
         offset += chunk.length;
       }
-      return _io.finishWrite(container, dstAbs);
+      return await _io.finishWrite(container, dstAbs);
     } finally {
       token.unbind(cancelNative);
       await _io.clearCopyState(opId);

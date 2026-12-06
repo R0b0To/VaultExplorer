@@ -1,3 +1,6 @@
+// Command-line tool: stdout is its output.
+// ignore_for_file: avoid_print
+
 import 'dart:convert';
 import 'dart:io';
 

@@ -28,9 +28,9 @@ abstract interface class CategoryIndexStorage {
 class VaultCategoryIndexStore {
   VaultCategoryIndexStore(
     this._storage, {
-    required String metaDir,
+    required this._metaDir,
     this.fileName = 'category_index.json',
-  }) : _metaDir = metaDir;
+  });
 
   final CategoryIndexStorage _storage;
   final String _metaDir;

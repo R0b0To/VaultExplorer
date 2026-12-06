@@ -14,7 +14,7 @@ import 'package:vaultexplorer/data/services/password_interchange/password_format
 
 class EnteAuthJsonCodec implements PasswordFormatCodec {
   final VaultCryptoApi _crypto;
-  const EnteAuthJsonCodec({VaultCryptoApi crypto = kDefaultBackupCrypto}) : _crypto = crypto;
+  const EnteAuthJsonCodec({this._crypto = kDefaultBackupCrypto});
 
   @override
   String get id => 'ente_auth';

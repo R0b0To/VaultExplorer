@@ -90,7 +90,7 @@ Future<void> centerWindowOver(int viewId, {int? overViewId}) async {
     try {
       await kWindowChannel.invokeMethod<void>('centerOverWindow', <String, Object?>{
         'viewId': viewId,
-        if (overViewId != null) 'overViewId': overViewId,
+        'overViewId': ?overViewId,
       });
       return;
     } catch (error) {

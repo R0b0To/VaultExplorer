@@ -324,7 +324,6 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
         );
 
       case _UsbUnlockCredentialState.password:
-      default:
         if (state.selected == null || state.loadingDevices || state.requestingPermission) {
           return const SizedBox.shrink();
         }

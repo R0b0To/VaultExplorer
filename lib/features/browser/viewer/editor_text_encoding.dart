@@ -17,8 +17,7 @@ class EditorTextEncoding {
   final String label;
   final List<int> _bom;
 
-  const EditorTextEncoding(this.name, this.label, {List<int> bom = const []})
-    : _bom = bom;
+  const EditorTextEncoding(this.name, this.label, {this._bom = const []});
 
   static const utf8 = EditorTextEncoding('UTF-8', 'UTF-8');
   static const utf8Bom = EditorTextEncoding(

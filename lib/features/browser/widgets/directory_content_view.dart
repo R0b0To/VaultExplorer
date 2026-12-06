@@ -3397,8 +3397,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         _setStatus(context.l10n.noMediaFilesFoundRecursive, error: true);
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         _setStatus(context.l10n.failedToScanSubfolders('$e'), error: true);
+      }
     } finally {
       if (mounted) {
         _navNotifier.setLoading(false);

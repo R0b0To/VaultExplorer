@@ -69,7 +69,7 @@ extension _MediaViewerControls on _MediaViewerScreenState {
       });
     }
     unawaited(controller.setVolume(_effectiveVolume));
-    _showKeyToast('${_effectiveVolume}%');
+    _showKeyToast('$_effectiveVolume%');
   }
 
   /// The volume slider (or the wheel over it) set the volume to [level].

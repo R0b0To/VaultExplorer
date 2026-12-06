@@ -176,12 +176,10 @@ class RelocationOutcome {
 /// working, never neither.
 class VaultRelocationService {
   VaultRelocationService({
-    required RelocationGateway gateway,
-    required RelocationRecordStore records,
+    required this._gateway,
+    required this._records,
     int firstOpId = kFirstRelocationOpId,
-  }) : _gateway = gateway,
-       _records = records,
-       _nextOpId = firstOpId;
+  }) : _nextOpId = firstOpId;
 
   /// Operation ids share the Split/Join progress channel; this range is reserved for relocation so a
   /// move can never receive another operation's progress (see also `kWaveformOpIdBase`, 0x40000000).

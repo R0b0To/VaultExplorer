@@ -5,7 +5,6 @@
 // exactly the "one native MethodCallHandler for the process lifetime"
 // behaviour the old static singleton had, without a hand-rolled singleton.
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/services/cache_coordinator.dart';

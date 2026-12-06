@@ -40,9 +40,8 @@ typedef ScrubFrameSource = Future<NativeImageOutcome> Function(
 /// picture that was still being made for a session that is gone, or for a position that was since replaced by a newer
 /// request, is dropped instead of being delivered out of order.
 class DesktopScrubPreview {
-  DesktopScrubPreview({required ScrubFrameSource source, void Function(String message)? log})
-      : _source = source,
-        _log = log ?? ((_) {});
+  DesktopScrubPreview({required this._source, void Function(String message)? log})
+      : _log = log ?? ((_) {});
 
   /// Size and quality of the picture [start] asks for. It is only thrown away (it answers "can this video be
   /// previewed at all"), so it is as small as can be; what costs is decoding the keyframe, and that is the same for

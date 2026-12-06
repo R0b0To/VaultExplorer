@@ -17,7 +17,6 @@ import 'package:vaultexplorer/core/filesystem/local_path_metadata.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
-import 'package:vaultexplorer/core/utils/bounded_semaphore.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/listener_registry.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
@@ -438,15 +437,15 @@ class FileOperation extends ChangeNotifier {
   FileOperation._internal({
     required this.id,
     required this.isCut,
-    required int sourceVolId,
+    required this._sourceVolId,
     required this.sourceDisplayName,
-    required int destVolId,
-    required String destDisplayName,
+    required this._destVolId,
+    required this._destDisplayName,
     required this.destDirPath,
     required this.items,
     this.sourceUri,
-    String? destUri,
-    TransferManifest? manifest,
+    this._destUri,
+    this._manifest,
     this.isImport = false,
     this.isExport = false,
     this.isDelete = false,
@@ -456,12 +455,7 @@ class FileOperation extends ChangeNotifier {
     required this.l10n,
     this._cancelNativeOperation,
     DateTime? createdAt,
-  }) : _sourceVolId = sourceVolId,
-       _destVolId = destVolId,
-       _destDisplayName = destDisplayName,
-       _destUri = destUri,
-       _manifest = manifest,
-       createdAt = createdAt ?? DateTime.now(),
+  }) : createdAt = createdAt ?? DateTime.now(),
        _itemStatuses = items
            .map((i) => FileItemStatus(item: i))
            .toList(growable: false);

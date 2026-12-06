@@ -50,11 +50,9 @@ enum BiometricGuardResult {
 class BiometricEnrollmentGuard {
   BiometricEnrollmentGuard({
     required VaultCryptoApi cryptoApi,
-    required ContainerRepository repository,
-    required AppSettingsService settings,
-  }) : _crypto = cryptoApi,
-       _repository = repository,
-       _settings = settings;
+    required this._repository,
+    required this._settings,
+  }) : _crypto = cryptoApi;
 
   final VaultCryptoApi _crypto;
   final ContainerRepository _repository;

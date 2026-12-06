@@ -22,7 +22,7 @@ import 'package:vaultexplorer/data/services/password_interchange/password_format
 
 class AegisJsonCodec implements PasswordFormatCodec {
   final VaultCryptoApi _crypto;
-  const AegisJsonCodec({VaultCryptoApi crypto = kDefaultBackupCrypto}) : _crypto = crypto;
+  const AegisJsonCodec({this._crypto = kDefaultBackupCrypto});
 
   @override
   String get id => 'aegis';

@@ -22,7 +22,7 @@ import 'package:vaultexplorer/data/services/password_interchange/password_format
 
 class AndOtpJsonCodec implements PasswordFormatCodec {
   final VaultCryptoApi _crypto;
-  const AndOtpJsonCodec({VaultCryptoApi crypto = kDefaultBackupCrypto}) : _crypto = crypto;
+  const AndOtpJsonCodec({this._crypto = kDefaultBackupCrypto});
 
   static const int _saltLength = 12;
   static const int _ivLength = 12;

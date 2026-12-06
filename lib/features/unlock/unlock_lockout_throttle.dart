@@ -1,4 +1,3 @@
-import 'package:meta/meta.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 
@@ -77,9 +76,10 @@ int? _laterOf(int? a, int? b) {
 /// Not private (was `_PatternUnlockThrottle`): Dart's per-file privacy
 /// meant a leading underscore made this unreachable from any test file --
 /// see pattern_unlock_throttle_test.dart, which is the reason for this
-/// rename. @visibleForTesting marks the intent: this stays an
-/// implementation detail of the unlock controllers above, not a
-/// general-purpose export.
+/// rename. It is still an implementation detail of the unlock controllers
+/// above, not a general-purpose export. It is not marked @visibleForTesting:
+/// the controllers use it too, and the analyzer reads that annotation as
+/// "this file or a test only".
 ///
 /// Extracted (unchanged) from the former unlock_biometric_mixin.dart when
 /// that mixin was deleted as dead code -- it was no longer mixed into
@@ -88,7 +88,6 @@ int? _laterOf(int? a, int? b) {
 /// onPatternComplete/onPinComplete (the only call sites for this class)
 /// went with it. UnlockController/UsbUnlockController's Riverpod
 /// onPatternComplete/onPinComplete now call this directly instead.
-@visibleForTesting
 class PatternUnlockThrottle {
   static const _secure = AppSecureStorage.instance;
 
@@ -211,7 +210,6 @@ class PatternUnlockThrottle {
 /// deliberately kept as a separate class rather than parameterizing
 /// [PatternUnlockThrottle] by a "kind" string, so a bug in one lockout
 /// path can't silently corrupt the other's stored counters.
-@visibleForTesting
 class PinUnlockThrottle {
   static const _secure = AppSecureStorage.instance;
 

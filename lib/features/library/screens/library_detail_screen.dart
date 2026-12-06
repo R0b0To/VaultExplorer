@@ -125,7 +125,7 @@ class LibraryDetailScreen extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           MusicMiniPlayer(hub: hub, covers: covers),
-          if (modeBar != null) modeBar!,
+          ?modeBar,
         ],
       ),
       body: CustomScrollView(

@@ -23,7 +23,7 @@ const int _bwTypeIdentity = 4;
 
 class BitwardenJsonCodec implements PasswordFormatCodec {
   final VaultCryptoApi _crypto;
-  const BitwardenJsonCodec({VaultCryptoApi crypto = kDefaultBackupCrypto}) : _crypto = crypto;
+  const BitwardenJsonCodec({this._crypto = kDefaultBackupCrypto});
 
   @override
   String get id => 'bitwarden_json';

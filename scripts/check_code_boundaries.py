@@ -27,10 +27,26 @@ Exits non-zero (and prints every offence) if any of these regress:
    place in the Dart router: the "device lacks the sandboxed viewer" branch.
    Entering it from an error path is the downgrade this rule exists to stop.
 
+Ratcheted rules (7-9). These already have offenders, so each file may keep the
+count recorded in scripts/code_boundaries_baseline.json but may not exceed it,
+and a file that is not listed may have none. Fixing some is always welcome:
+run `python3 scripts/check_code_boundaries.py --update-baseline` to lower the
+numbers (the script says when they can be lowered). Raising a number needs a
+reviewer's agreement and a reason in the change.
+
+7. No empty `catch` blocks in Kotlin (rule 4 only looked at Dart).
+8. lib/core and lib/data do not import lib/features. Shared types move down
+   into core/, or the dependency is inverted (an interface in core, the
+   implementation in the feature).
+9. A Dart `catch (_)` whose whole body is a bare return / continue / break
+   swallows the error without a log or a comment, which is what rule 4 is
+   about; it just isn't an empty block.
+
 The point is to stop the debt re-accumulating, not to be a linter: it uses
 plain regexes, so keep the rules few and obvious.
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -38,6 +54,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "lib"
 ANDROID_MAIN = ROOT / "android" / "app" / "src" / "main"
+BASELINE_FILE = ROOT / "scripts" / "code_boundaries_baseline.json"
 
 PDF_RENDERER_HOME = "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/pdf/IsolatedPdfRendererService.kt"
 ROUTER_CONTROLLER = "lib/core/widgets/pdf_viewer_router_controller.dart"
@@ -92,8 +109,92 @@ FALLBACK_MODE = re.compile(r"PdfViewerMode\.fallback")
 RAW_NAME = re.compile(r"invoke(?:Map|List)?Method(?:<[^>(]*(?:<[^>]*>)?[^>(]*>)?\(\s*'([^']+)'")
 EMPTY_CATCH = re.compile(r"\bcatch\s*\(\s*\w+(?:\s*,\s*\w+)?\s*\)\s*\{\s*\}")
 
+# Ratcheted rules. A comment inside the braces is what makes a catch acceptable, so none of these
+# match a block that holds one.
+KOTLIN_EMPTY_CATCH = re.compile(r"\bcatch\s*\(\s*\w+\s*:\s*[\w.]+\s*\)\s*\{\s*\}")
+CORE_DATA_FEATURE_IMPORT = re.compile(
+    r"""^\s*(?:import|export)\s+['"](?:package:vaultexplorer/|(?:\.\./)+)features/""", re.M
+)
+SILENT_DART_CATCH = re.compile(r"\bcatch\s*\(\s*_\s*\)\s*\{\s*(?:return\b[^;]*|continue|break)\s*;\s*\}")
+
+RATCHET_RULES = {
+    "kotlin_empty_catch": (
+        "empty catch block in Kotlin; log it (VeLog) or add a comment saying why ignoring it is safe"
+    ),
+    "core_data_imports_feature": (
+        "lib/core and lib/data must not import lib/features; move the shared type down into core/ "
+        "or invert the dependency"
+    ),
+    "dart_silent_catch_return": (
+        "catch (_) that only returns / continues / breaks; log it (logSwallowed / VeLog) or add a "
+        "comment saying why ignoring it is safe"
+    ),
+}
+
+
+def ratchet_hits() -> dict:
+    """{rule: {relative path: [line numbers]}} for every occurrence of a ratcheted rule."""
+    hits = {rule: {} for rule in RATCHET_RULES}
+
+    def add(rule: str, rel: str, text: str, pattern) -> None:
+        lines = [line_of(text, m.start()) for m in pattern.finditer(text)]
+        if lines:
+            hits[rule][rel] = lines
+
+    for rel, text in dart_files():
+        if rel.startswith(("lib/core/", "lib/data/")):
+            add("core_data_imports_feature", rel, text, CORE_DATA_FEATURE_IMPORT)
+        add("dart_silent_catch_return", rel, text, SILENT_DART_CATCH)
+
+    for path in sorted(ANDROID_MAIN.rglob("*.kt")):
+        rel = path.relative_to(ROOT).as_posix()
+        add("kotlin_empty_catch", rel, path.read_text(encoding="utf-8", errors="replace"), KOTLIN_EMPTY_CATCH)
+    return hits
+
+
+def write_baseline() -> None:
+    counts = {
+        rule: {rel: len(lines) for rel, lines in sorted(files.items())}
+        for rule, files in ratchet_hits().items()
+    }
+    BASELINE_FILE.write_text(json.dumps(counts, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    for rule, files in counts.items():
+        print(f"  {rule}: {sum(files.values())} in {len(files)} file(s)")
+    print(f"check_code_boundaries: wrote {BASELINE_FILE.relative_to(ROOT).as_posix()}")
+
+
+def check_ratchets(problems: list) -> list:
+    """Adds a problem for every file above its baseline; returns notes about baselines that can drop."""
+    if not BASELINE_FILE.exists():
+        problems.append(
+            f"{BASELINE_FILE.relative_to(ROOT).as_posix()} is missing; create it with "
+            "`python3 scripts/check_code_boundaries.py --update-baseline`"
+        )
+        return []
+    baseline = json.loads(BASELINE_FILE.read_text(encoding="utf-8"))
+    hits = ratchet_hits()
+    notes = []
+    for rule, message in RATCHET_RULES.items():
+        allowed = baseline.get(rule, {})
+        found = hits[rule]
+        for rel, lines in sorted(found.items()):
+            limit = allowed.get(rel, 0)
+            if len(lines) > limit:
+                shown = ", ".join(str(n) for n in lines[:8]) + (", ..." if len(lines) > 8 else "")
+                problems.append(
+                    f"{rel}: {len(lines)} x {rule} (baseline {limit}), at line(s) {shown}: {message}"
+                )
+        for rel, limit in sorted(allowed.items()):
+            if len(found.get(rel, [])) < limit:
+                notes.append(f"{rule}: {rel} is down to {len(found.get(rel, []))} (baseline {limit})")
+    return notes
+
 
 def main() -> int:
+    if "--update-baseline" in sys.argv[1:]:
+        write_baseline()
+        return 0
+
     problems = []
     engine_files = set()
 
@@ -154,6 +255,8 @@ def main() -> int:
             "entered in exactly one place (the 'sandboxed viewer unsupported' branch), never from an error path"
         )
 
+    notes = check_ratchets(problems)
+
     if problems:
         print(f"check_code_boundaries: {len(problems)} problem(s)\n")
         for p in problems:
@@ -161,6 +264,13 @@ def main() -> int:
         return 1
 
     print("check_code_boundaries: OK")
+    if notes:
+        print(
+            f"\n{len(notes)} baseline entr{'y' if len(notes) == 1 else 'ies'} can be lowered "
+            "(run with --update-baseline and commit the result):"
+        )
+        for n in notes:
+            print("  " + n)
     return 0
 
 

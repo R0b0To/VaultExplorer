@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/vault_archive_api.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
-import 'package:vaultexplorer/core/api/vault_hash_api.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/data/models/archive_models.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -99,10 +98,6 @@ class _FakeFileIoApi extends VaultFileIoApi {
 
 class _FakeCryptoApi extends VaultCryptoApi {
   _FakeCryptoApi() : super(const MethodChannel('test/crypto-api'));
-}
-
-class _FakeHashApi extends VaultHashApi {
-  _FakeHashApi() : super(const MethodChannel('test/hash-api'));
 }
 
 ArchiveEntryInfo _entry(String path, int size, int index) => ArchiveEntryInfo(
@@ -335,7 +330,6 @@ void main() {
       ThumbnailCacheService.configure(
         fileIoApi: fileIoApi,
         cryptoApi: _FakeCryptoApi(),
-        hashApi: _FakeHashApi(),
       );
       thumbnailCache = const ThumbnailCacheService();
     });

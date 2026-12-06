@@ -1,3 +1,6 @@
+// The overrides below are test fakes on the test's root ProviderScope, not scoped providers.
+// ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
+
 import 'dart:convert';
 import 'dart:typed_data';
 

@@ -118,7 +118,7 @@ class VaultCryptoApi {
         'key': key,
         'iv': iv,
         'ciphertextAndTag': ciphertextAndTag,
-        if (aad != null) 'aad': aad,
+        'aad': ?aad,
       },
     );
     return result;
@@ -238,7 +238,7 @@ class VaultCryptoApi {
         'key': key,
         'nonce': nonce,
         'ciphertextAndTag': ciphertextAndTag,
-        if (aad != null) 'aad': aad,
+        'aad': ?aad,
       },
     );
     return result;

@@ -14,6 +14,7 @@
 /// CameraCaptureScreen registers itself here for the duration of a
 /// recording (including one continuing in the background via
 /// VaultCameraRecordingService) and unregisters the moment the recording
+library;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'active_recording_registry.g.dart';

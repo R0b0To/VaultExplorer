@@ -764,8 +764,9 @@ class ImageMetadataReader {
       if (depth > 4 ||
           offset < 8 ||
           offset + 2 > t.length ||
-          !visited.add(offset))
+          !visited.add(offset)) {
         return;
+      }
       final n = r.u16(offset);
       final tags = <MetadataTag>[];
       var exif = 0;
@@ -794,14 +795,16 @@ class ImageMetadataReader {
       if (tags.isNotEmpty) out.add(MetadataDirectory(name, tags));
       if (exif != 0) walk(exif, 'Exif', ExifTagNames.exif, depth + 1);
       if (gps != 0) walk(gps, 'GPS', ExifTagNames.gps, depth + 1);
-      if (interop != 0)
+      if (interop != 0) {
         walk(interop, 'Interoperability', ExifTagNames.interop, depth + 1);
+      }
       if (name == 'Exif IFD0') {
         final nextAt = offset + 2 + n * 12;
         if (nextAt + 4 <= t.length) {
           final next = r.u32(nextAt);
-          if (next != 0)
+          if (next != 0) {
             walk(next, 'Exif Thumbnail', ExifTagNames.ifd0, depth + 1);
+          }
         }
       }
     }
@@ -839,8 +842,9 @@ class ImageMetadataReader {
         }
         return Uint8List.sublistView(r.t, at, at + count).join('.');
       }
-      if (tag == 0x9286)
+      if (tag == 0x9286) {
         return _userComment(Uint8List.sublistView(r.t, at, at + count));
+      }
       if (tag == 0x9101) {
         const names = {
           0: '-',
@@ -853,10 +857,12 @@ class ImageMetadataReader {
         };
         return List.generate(count, (i) => names[r.t[at + i]] ?? '?').join(',');
       }
-      if (tag == 0xA300 && count == 1)
+      if (tag == 0xA300 && count == 1) {
         return r.t[at] == 3 ? 'Digital Camera' : '${r.t[at]}';
-      if (tag == 0xA301 && count == 1)
+      }
+      if (tag == 0xA301 && count == 1) {
         return r.t[at] == 1 ? 'Directly photographed' : '${r.t[at]}';
+      }
       if (count > 16) return '($count bytes)';
       if (count == 1) return _enumValue(dir, tag, r.t[at]) ?? '${r.t[at]}';
       return List.generate(count, (i) => r.t[at + i]).join(', ');
@@ -1268,8 +1274,9 @@ class ImageMetadataReader {
       final size = _be32(d, p);
       final start = p + 4;
       if (start + size > d.length) break;
-      if (id == 0x0404)
+      if (id == 0x0404) {
         _readIptc(Uint8List.sublistView(d, start, start + size), out);
+      }
       o = start + size + (size & 1);
     }
   }

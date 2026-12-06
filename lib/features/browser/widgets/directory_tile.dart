@@ -36,6 +36,9 @@ class DirectoryTile extends StatelessWidget {
 
   /// Draw the detail columns as an aligned table; see [FileRowShell].
   final bool tableColumns;
+
+  /// See [FileRowShell.gapsStartMarquee].
+  final bool gapsStartMarquee;
   final LongFileNameDisplayMode longFileNameMode;
   final bool isDocumentProviderMounted;
   final bool isPinned;
@@ -77,6 +80,7 @@ class DirectoryTile extends StatelessWidget {
     this.zoomLevel = 1.0,
     this.detailColumns = const [FileDetailColumn.date, FileDetailColumn.size],
     this.tableColumns = false,
+    this.gapsStartMarquee = false,
     this.longFileNameMode = LongFileNameDisplayMode.ellipsizeEnd,
     this.isDocumentProviderMounted = false,
     this.isPinned = false,
@@ -227,6 +231,7 @@ class DirectoryTile extends StatelessWidget {
       entry: entry,
       detailColumns: detailColumns,
       tableColumns: tableColumns,
+      gapsStartMarquee: gapsStartMarquee,
       longFileNameMode: longFileNameMode,
       trailing: trailingWidget,
       hasTrailingSlot: showItemActionsMenu && !entry.isPlaceholder,

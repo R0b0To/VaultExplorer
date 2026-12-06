@@ -274,7 +274,9 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
       SettingsDestination.fileHandling => FileHandlingSettingsScreen(
         embedded: embedded,
       ),
-      SettingsDestination.fileManager => const FileManagerToolbarSettingsScreen(),
+      SettingsDestination.fileManager => FileManagerToolbarSettingsScreen(
+        embedded: embedded,
+      ),
       SettingsDestination.appearance => AppearanceSettingsScreen(
         embedded: embedded,
       ),

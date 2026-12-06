@@ -33,6 +33,7 @@ import 'package:vaultexplorer/features/library/controllers/library_providers.dar
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
+import 'package:vaultexplorer/features/settings/widgets/desktop_page_modal.dart';
 
 class FileManagerToolbarSettingsScreen extends ConsumerWidget {
   final String? containerUri;
@@ -45,11 +46,44 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
   /// Null for the app-wide settings page.
   final MountedContainer? container;
 
+  /// True when shown in the detail pane of the App settings layout, where the
+  /// column is left-aligned under the sidebar. Everywhere else (a page of its
+  /// own, a modal card) it is the single centred column the other settings
+  /// pages use.
+  final bool embedded;
+
+  /// Adds a close button to the app bar, for the desktop modal card, which has
+  /// no back arrow because this page is the card's first page.
+  final VoidCallback? onClose;
+
   const FileManagerToolbarSettingsScreen({
     super.key,
     this.containerUri,
     this.container,
+    this.embedded = false,
+    this.onClose,
   });
+
+  /// Opens the file manager settings the way App settings opens on desktop: a
+  /// centred modal card over the file manager. On mobile or in a narrow window
+  /// it is a full-screen page, as before.
+  static Future<void> show(
+    BuildContext context, {
+    String? containerUri,
+    MountedContainer? container,
+  }) {
+    return showDesktopPageModal(
+      context,
+      builder: (_, close) => SkinAreaScope(
+        area: SkinArea.settings,
+        child: FileManagerToolbarSettingsScreen(
+          containerUri: containerUri,
+          container: container,
+          onClose: close,
+        ),
+      ),
+    );
+  }
 
   static String _layoutModeLabel(
     BrowserLayoutMode mode,
@@ -256,6 +290,10 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
     );
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    // The left-aligned strip only makes sense next to the settings sidebar. A
+    // page of its own in a wide window (the desktop file manager) must not
+    // borrow it, or the right half of the window stays empty.
+    final inDetailPane = embedded && context.screen.useWideLayout;
 
     return CaptionScaffold(
       appBar: AppBar(
@@ -269,6 +307,12 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
             tooltip: context.l10n.resetToDefaultsTooltip,
             onPressed: () => _confirmResetToDefaults(context, ref),
           ),
+          if (onClose != null)
+            IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: onClose,
+            ),
           const SizedBox(width: 4),
         ],
       ),
@@ -276,16 +320,16 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
           ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
           : SafeArea(
               child: Align(
-                alignment: context.screen.useWideLayout
+                alignment: inDetailPane
                     ? Alignment.topLeft
                     : Alignment.topCenter,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: context.screen.useWideLayout ? 680 : 800,
+                    maxWidth: inDetailPane ? 680 : 800,
                   ),
                   child: ListView(
                     padding: EdgeInsets.symmetric(
-                      horizontal: context.screen.useWideLayout ? 24 : 16,
+                      horizontal: inDetailPane ? 24 : 16,
                       vertical: 12,
                     ),
                     children: [

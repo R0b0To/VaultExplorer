@@ -67,6 +67,13 @@ class FileRowShell extends StatelessWidget {
   /// header, instead of each row fitting its own text.
   final bool tableColumns;
 
+  /// On desktop only the row's icon and name grab the item (see
+  /// [ItemGrabArea]); a mouse press on the rest of the row, the empty stretch
+  /// after the name and the date and size columns, starts a marquee selection
+  /// instead of dragging the item. Set for the details table and for the
+  /// columned list, which looks the same without the header.
+  final bool gapsStartMarquee;
+
   /// How to shorten [displayName] when it doesn't fit on one line. See
   /// [FileNameLabel].
   final LongFileNameDisplayMode longFileNameMode;
@@ -105,6 +112,7 @@ class FileRowShell extends StatelessWidget {
     required this.entry,
     this.detailColumns = const [FileDetailColumn.date, FileDetailColumn.size],
     this.tableColumns = false,
+    this.gapsStartMarquee = false,
     this.longFileNameMode = LongFileNameDisplayMode.ellipsizeEnd,
     this.trailing,
     this.hasTrailingSlot = false,
@@ -157,10 +165,10 @@ class FileRowShell extends StatelessWidget {
     return painter.width > maxWidth ? maxWidth : painter.width;
   }
 
-  /// In the details table only the name's own text is the item's grab area
+  /// With [gapsStartMarquee] only the name's own text is the item's grab area
   /// (see [ItemGrabArea]); the stretch after it is left free, so a press
   /// there can start a marquee selection.
-  Widget _nameGrab({required Widget child}) => tableColumns
+  Widget _nameGrab({required Widget child}) => gapsStartMarquee
       ? Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
@@ -389,7 +397,7 @@ class FileRowShell extends StatelessWidget {
               return Row(
                 children: [
                   ItemGrabArea(
-                    enabled: tableColumns,
+                    enabled: gapsStartMarquee,
                     child: Stack(
                     clipBehavior: Clip.none,
                     children: [

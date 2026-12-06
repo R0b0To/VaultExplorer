@@ -139,14 +139,6 @@ extension _CategoryChrome on _CategoryContentViewState {
   }
 
   Future<void> _openFileManagerSettings() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const SkinAreaScope(
-          area: SkinArea.settings,
-          child: FileManagerToolbarSettingsScreen(),
-        ),
-      ),
-    );
+    await FileManagerToolbarSettingsScreen.show(context);
   }
 }

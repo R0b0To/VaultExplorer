@@ -607,8 +607,17 @@ class FileListViewState extends State<FileListView> {
         columns: widget.detailColumns,
       );
 
+  /// On desktop a mouse press beside a row's icon and name starts a marquee
+  /// selection instead of dragging the item. That holds for the details table
+  /// and for the columned list, whose rows are laid out the same way; the
+  /// other rows have no such empty stretch to press on.
+  bool _gapsStartMarquee(BuildContext context) =>
+      PlatformFeatures.isDesktop &&
+      (_useTable(context) || (!widget.isCompact && !widget.isDetailed));
+
   Widget _buildItemRow(BuildContext context, RawEntry entry, int index) {
     final isSelected = widget.selectedItems.contains(entry);
+    final gapsStartMarquee = _gapsStartMarquee(context);
     final isPinned = widget.isPinned?.call(entry) ?? false;
     final isBookmark = widget.isBookmark?.call(entry) ?? false;
     final Widget tile;
@@ -624,6 +633,7 @@ class FileListViewState extends State<FileListView> {
         zoomLevel: _zoomLevel,
         detailColumns: widget.detailColumns,
         tableColumns: _useTable(context),
+        gapsStartMarquee: gapsStartMarquee,
         longFileNameMode: widget.longFileNameMode,
         searchQuery: widget.searchQuery,
         isDocumentProviderMounted: widget.isFolderMounted?.call(entry) ?? false,
@@ -654,6 +664,7 @@ class FileListViewState extends State<FileListView> {
         zoomLevel: _zoomLevel,
         detailColumns: widget.detailColumns,
         tableColumns: _useTable(context),
+        gapsStartMarquee: gapsStartMarquee,
         longFileNameMode: widget.longFileNameMode,
         searchQuery: widget.searchQuery,
         container: (widget.containerFor?.call(entry) ?? widget.container),
@@ -673,16 +684,15 @@ class FileListViewState extends State<FileListView> {
         archiveRootPath: widget.archiveRootPath,
       );
     }
-    // In the details table a mouse press beside the name (not on the icon or
-    // the text) starts a marquee instead of dragging the item.
-    final gapStartsMarquee = PlatformFeatures.isDesktop && _useTable(context);
+    // A mouse press beside the name (not on the icon or the text) starts a
+    // marquee instead of dragging the item.
     return HoldSelectableItem(
       key: ValueKey(entry),
       index: index,
       entry: entry,
-      gapStartsMarquee: gapStartsMarquee,
+      gapStartsMarquee: gapsStartMarquee,
        child: BrowserItemDragItem(
-        gapsStartMarquee: gapStartsMarquee,
+        gapsStartMarquee: gapsStartMarquee,
         entry: entry,
         container: (widget.containerFor?.call(entry) ?? widget.container),
         containerFor: widget.containerFor,

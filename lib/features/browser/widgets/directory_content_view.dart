@@ -2337,19 +2337,12 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   }
 
   Future<void> _openFileManagerSettings() async {
-    await Navigator.push(
+    await FileManagerToolbarSettingsScreen.show(
       context,
-      MaterialPageRoute(
-        builder: (_) => SkinAreaScope(
-          area: SkinArea.settings,
-          child: FileManagerToolbarSettingsScreen(
-            containerUri: widget.container.isLocalStorage
-                ? null
-                : widget.container.uri,
-            container: widget.container,
-          ),
-        ),
-      ),
+      containerUri: widget.container.isLocalStorage
+          ? null
+          : widget.container.uri,
+      container: widget.container,
     );
     if (mounted) {
       _loadToolbarConfig();

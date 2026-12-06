@@ -73,6 +73,9 @@ class FileTile extends StatelessWidget {
 
   /// Draw the detail columns as an aligned table; see [FileRowShell].
   final bool tableColumns;
+
+  /// See [FileRowShell.gapsStartMarquee].
+  final bool gapsStartMarquee;
   final LongFileNameDisplayMode longFileNameMode;
   final MountedContainer? container;
   final String currentDirPath;
@@ -113,6 +116,7 @@ class FileTile extends StatelessWidget {
     this.zoomLevel = 1.0,
     this.detailColumns = const [FileDetailColumn.date, FileDetailColumn.size],
     this.tableColumns = false,
+    this.gapsStartMarquee = false,
     this.longFileNameMode = LongFileNameDisplayMode.ellipsizeEnd,
     this.container,
     this.currentDirPath = '',
@@ -332,6 +336,7 @@ class FileTile extends StatelessWidget {
       entry: entry,
       detailColumns: detailColumns,
       tableColumns: tableColumns,
+      gapsStartMarquee: gapsStartMarquee,
       longFileNameMode: longFileNameMode,
       trailing: trailingWidget,
       hasTrailingSlot: showItemActionsMenu && !entry.isPlaceholder,

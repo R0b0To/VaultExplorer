@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/app/app_navigator_key.dart';
+import 'package:vaultexplorer/app/close_to_tray.dart';
 import 'package:vaultexplorer/app/app_theme_cache.dart';
 import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/widgets/activity/file_operation_windows.dart';
@@ -228,6 +229,7 @@ class _DisguiseModeGateState extends ConsumerState<_DisguiseModeGate> {
     appUseDynamicColorNotifier.value = settings.useDynamicColor;
     appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
     SessionOnlyMode.enabled = settings.sessionOnlyVaults;
+    unawaited(applyCloseToTray(settings.closeToTray));
 
     await ref
         .read(appSkinSettingsProvider.notifier)

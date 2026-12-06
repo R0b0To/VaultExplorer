@@ -65,6 +65,23 @@ class DesktopWindowPolicy {
     _endIfNothingIsLeft();
   }
 
+  /// The person asked for the main window (the tray's "Show") and it was
+  /// closed while an independent window kept the app running: a new one opens.
+  /// Does nothing while a main window exists, hidden or not.
+  void mainWindowRequested() {
+    if (_mainOpen || _exiting) return;
+    _mainOpen = true;
+    openMainWindow();
+  }
+
+  /// The person asked to quit (the tray's "Quit"): the app ends now, whatever
+  /// windows are open.
+  void exitRequested() {
+    if (_exiting) return;
+    _exiting = true;
+    exitApp();
+  }
+
   /// The app locked: nothing from the vaults may stay on screen, and the lock
   /// gate (which the main window draws) must be there to meet the person.
   ///

@@ -111,7 +111,7 @@ class HoldSelectMetadata {
   final RawEntry entry;
 
   /// Whether a mouse press on this item but off its [ItemGrabArea] (beside
-  /// the name, in the details table) starts a marquee selection.
+  /// the name, in the list layouts) starts a marquee selection.
   final bool gapStartsMarquee;
 
   const HoldSelectMetadata({

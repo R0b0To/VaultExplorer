@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "تُخزَّن كلمات المرور والمفاتيح المتذكَّرة باستخدام حماية بيانات الاعتماد في نظام التشغيل (Windows DPAPI أو حلقة مفاتيح Linux)، وليس في ملفات VaultExplorer الخاصة.",
   "sessionOnlyVaultsTitle": "عدم حفظ قائمة الخزنات",
   "sessionOnlyVaultsSubtitle": "الاحتفاظ بالخزنات التي تضيفها أو تفتحها حتى إغلاق التطبيق فقط؛ لا يُكتب أي شيء يعرّف بها على القرص",
+  "closeToTrayTitle": "الإغلاق إلى منطقة الإشعارات",
+  "closeToTraySubtitle": "إغلاق النافذة يخفي التطبيق في منطقة الإشعارات بدلاً من إنهائه. استخدم قائمة الأيقونة للخروج.",
+  "trayMenuShow": "إظهار VaultExplorer",
+  "trayMenuQuit": "خروج",
   "aboutPrivacySecuritySubtitleDesktop": "لا قياس عن بُعد، وفك التشفير يتم داخل الذاكرة",
   "aboutPrivacySheetSubtitleDesktop": "لا قياس عن بُعد، وفك تشفير داخل الذاكرة، وما قد يظل النظام يحتفظ به",
   "actionVerifyHash": "التحقق من التجزئة",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "يبدأ من جديد من البداية. قد يتبقى أرشيف غير مكتمل.",
   "transferExtractRestart": "يبدأ من جديد من البداية. قد تكون بعض الملفات مستخرجة بالفعل.",
   "transferArchiveRemovePartial": "إزالة الأرشيف غير المكتمل",
-  "transferArchiveRemoveConfirm": "حذف هذا الأرشيف؟ كان قيد الكتابة عند توقف التطبيق وقد يكون غير مكتمل."
+  "transferArchiveRemoveConfirm": "حذف هذا الأرشيف؟ كان قيد الكتابة عند توقف التطبيق وقد يكون غير مكتمل.",
+  "dropImportCannotDropHere": "لا يمكن إفلات الملفات هنا."
 }

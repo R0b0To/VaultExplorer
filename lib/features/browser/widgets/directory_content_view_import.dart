@@ -188,11 +188,13 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
   }
 
   /// Why files cannot be dropped on this pane from the OS file manager, or
-  /// `null` when they can. Only an unlocked vault folder takes imports (the
-  /// same places the "Import files" menu entry is offered).
+  /// `null` when they can. An unlocked vault folder takes them as an import,
+  /// a plain device folder as a copy (see [_copyExternalPathsIntoLocalFolder]);
+  /// an archive being browsed, a read-only folder and a storage-access
+  /// (`content://`) location do not.
   String? _externalDropBlockedReason(BuildContext context) {
-    if (widget.container.isLocalStorage || _archiveContext != null) {
-      return context.l10n.dropImportUnavailableHere;
+    if (_archiveContext != null || widget.container.isSafStorage) {
+      return context.l10n.dropImportCannotDropHere;
     }
     if (_isReadOnly) return context.l10n.readOnlyContainerWarning;
     return null;
@@ -211,6 +213,13 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
       return;
     }
     _signalActivity();
+
+    // A plain device folder has no vault to import into: the dropped items
+    // are copied into it like any other device-to-device transfer.
+    if (widget.container.isLocalStorage) {
+      await _copyExternalPathsIntoLocalFolder(paths);
+      return;
+    }
 
     // Navigating while the conflict sheet is open must not redirect the
     // import: the conflicts were computed against this folder.
@@ -283,6 +292,139 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
       if (!handedToOp && pinnedDirs.isNotEmpty) {
         DesktopTransferService.instance.releaseImportPaths(pinnedDirs);
       }
+    }
+  }
+
+  /// Files and folders from the OS file manager, dropped (or pasted) into a
+  /// plain device folder.
+  ///
+  /// Nothing is imported: they go through the queued copy a paste between two
+  /// device folders uses, with the folder an item came from standing in as the
+  /// source. Name conflicts are settled in the usual sheet, the transfer shows
+  /// progress and can be cancelled, and the listing refreshes when it ends.
+  /// Items from different folders (a search result in Explorer, say) become
+  /// one transfer per folder.
+  Future<void> _copyExternalPathsIntoLocalFolder(List<String> paths) async {
+    final container = widget.container;
+    final destDirPath = _currentDirPath;
+    final destAbs = destDirPath.isEmpty
+        ? container.uri
+        : p.join(container.uri, destDirPath);
+
+    final dropped = resolveDroppedPaths(paths);
+    var skipped = dropped.skipped;
+    final byFolder = <String, List<ClipboardItem>>{};
+    for (final entry in dropped.accepted) {
+      // A folder cannot be copied into itself or into one of its subfolders.
+      if (entry.isDir &&
+          (p.equals(entry.path, destAbs) || p.isWithin(entry.path, destAbs))) {
+        skipped++;
+        continue;
+      }
+      final parent = p.dirname(entry.path);
+      // Dropped on the folder it already sits in: nothing to copy. (Copy and
+      // Paste inside the app is how a duplicate is made.)
+      if (p.equals(parent, destAbs)) continue;
+
+      var sizeBytes = 0;
+      var modifiedSecs = 0;
+      try {
+        final stat = FileStat.statSync(entry.path);
+        if (!entry.isDir) sizeBytes = stat.size;
+        modifiedSecs = stat.modified.millisecondsSinceEpoch ~/ 1000;
+      } on FileSystemException {
+        skipped++; // vanished between the drop and now
+        continue;
+      }
+      byFolder
+          .putIfAbsent(parent, () => <ClipboardItem>[])
+          .add(
+            ClipboardItem(
+              path: p.basename(entry.path),
+              isDir: entry.isDir,
+              sizeBytes: sizeBytes,
+              modifiedSecs: modifiedSecs,
+            ),
+          );
+    }
+
+    if (byFolder.isNotEmpty) {
+      // Items dragged out of another window's vault arrive as files in a
+      // staging folder; keep it from being swept while the copy runs.
+      final pinnedDirs = DesktopTransferService.instance.retainImportPaths(
+        paths,
+      );
+      final operations = <FileOperation>[];
+      try {
+        for (final group in byFolder.entries) {
+          if (!mounted) return;
+          final folderName = p.basename(group.key);
+          final source = buildLocalStorageContainer(
+            rootPath: group.key,
+            displayName: folderName.isEmpty ? group.key : folderName,
+          );
+          final op = await ref
+              .read(fileBrowserOperationsControllerProvider)
+              .pasteStandardTransfer(
+                destContainer: container,
+                srcContainer: source,
+                destDirPath: destDirPath,
+                items: group.value,
+                isCut: false,
+                isCrossContainer: true,
+                // Every item was looked at a moment ago, above.
+                sourceItemsValidated: true,
+                resolveConflicts: (conflicts) async {
+                  if (!mounted) return null;
+                  return ConflictResolutionSheet.show(
+                    context,
+                    conflicts: conflicts,
+                    caseSensitive: namesAreCaseSensitive(container),
+                  );
+                },
+                l10n: context.l10n,
+              );
+          if (!mounted) return;
+          if (op == null) continue;
+          operations.add(op);
+          _bindOpListener(op);
+        }
+      } finally {
+        _releaseStagingWhenDone(operations, pinnedDirs);
+      }
+    }
+
+    if (skipped > 0 && mounted) {
+      _setStatus(context.l10n.dropImportSkippedItems(skipped), error: true);
+    }
+  }
+
+  /// Lets go of the staging folders pinned for a drop once every copy started
+  /// from it has ended (at once when none was started).
+  void _releaseStagingWhenDone(
+    List<FileOperation> operations,
+    List<String> pinnedDirs,
+  ) {
+    if (pinnedDirs.isEmpty) return;
+    bool finished(FileOperation op) =>
+        op.status != FileOperationStatus.pending &&
+        op.status != FileOperationStatus.running;
+    if (operations.every(finished)) {
+      DesktopTransferService.instance.releaseImportPaths(pinnedDirs);
+      return;
+    }
+    var released = false;
+    void listener() {
+      if (released || !operations.every(finished)) return;
+      released = true;
+      for (final op in operations) {
+        op.removeListener(listener);
+      }
+      DesktopTransferService.instance.releaseImportPaths(pinnedDirs);
+    }
+
+    for (final op in operations) {
+      op.addListener(listener);
     }
   }
 

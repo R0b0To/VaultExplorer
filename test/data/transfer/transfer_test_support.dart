@@ -37,8 +37,8 @@ class FakeBackend implements TransferBackend {
   /// Called after the bytes are "written" but before copyFile returns.
   Future<void> Function(TransferFileJob job)? afterWrite;
 
-  /// Everything that happened, in order: 'copy:<src>', 'del:<src>',
-  /// 'rmdest:<dest>'.
+  /// Everything that happened, in order: `copy:<src>`, `del:<src>`,
+  /// `rmdest:<dest>`.
   final List<String> events = [];
 
   final List<String> copied = []; // source paths, in order, completed copies

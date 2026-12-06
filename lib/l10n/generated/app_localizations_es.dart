@@ -799,6 +799,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mantiene las bóvedas que añada o abra solo hasta que cierre la app; no se escribe en disco nada que las identifique';
 
   @override
+  String get closeToTrayTitle => 'Cerrar a la bandeja';
+
+  @override
+  String get closeToTraySubtitle => 'Al cerrar la ventana, la app se oculta en la bandeja del sistema en lugar de salir. Usa el menú de la bandeja para salir.';
+
+  @override
+  String get trayMenuShow => 'Mostrar VaultExplorer';
+
+  @override
+  String get trayMenuQuit => 'Salir';
+
+  @override
   String get blockScreenshotsTitle => 'Bloquear capturas de pantalla';
 
   @override
@@ -13860,4 +13872,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       '¿Eliminar este archivo comprimido? Se estaba escribiendo cuando la app se detuvo y puede estar incompleto.';
+
+  @override
+  String get dropImportCannotDropHere => 'No se pueden soltar archivos aquí.';
 }

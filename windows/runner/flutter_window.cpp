@@ -2,6 +2,7 @@
 
 #include <commctrl.h>
 #include <dwmapi.h>
+#include <shellapi.h>
 
 #include <algorithm>
 #include <chrono>
@@ -13,6 +14,7 @@
 #include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "resource.h"
 
 namespace {
 
@@ -201,6 +203,33 @@ bool ReadBool(const flutter::EncodableValue* arguments,
   if (const auto* value = std::get_if<bool>(&it->second)) return *value;
   return fallback;
 }
+
+// A string that the Dart side put under [key], as UTF-16. Empty when there is none.
+std::wstring ReadWideString(const flutter::EncodableValue* arguments,
+                            const char* key) {
+  if (arguments == nullptr) return std::wstring();
+  const auto* map = std::get_if<flutter::EncodableMap>(arguments);
+  if (map == nullptr) return std::wstring();
+  const auto it = map->find(flutter::EncodableValue(key));
+  if (it == map->end()) return std::wstring();
+  const auto* value = std::get_if<std::string>(&it->second);
+  if (value == nullptr || value->empty()) return std::wstring();
+  const int size = static_cast<int>(value->size());
+  const int length =
+      MultiByteToWideChar(CP_UTF8, 0, value->c_str(), size, nullptr, 0);
+  if (length <= 0) return std::wstring();
+  std::wstring wide(static_cast<size_t>(length), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, value->c_str(), size, wide.data(), length);
+  return wide;
+}
+
+// Close to tray: the notification-area icon belongs to the runner's own (never
+// shown) window, which receives its messages. The menu is native, so it
+// matches the system's; Dart only supplies the words.
+constexpr UINT kTrayCallbackMessage = WM_APP + 0x54;
+constexpr UINT kTrayIconId = 1;
+constexpr UINT kTrayMenuShow = 1001;
+constexpr UINT kTrayMenuQuit = 1002;
 
 // The whole numbers of a list that the Dart side put under [key].
 std::vector<int64_t> ReadIntList(const flutter::EncodableValue* arguments,
@@ -471,6 +500,9 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  // Sent to top-level windows when Explorer starts again, which loses every
+  // notification-area icon (see MessageHandler).
+  tray_taskbar_created_message_ = RegisterWindowMessageW(L"TaskbarCreated");
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
   window_registrar_ =
       flutter_controller_->engine()->GetRegistrarForPlugin("VaultExplorerWindow");
@@ -752,6 +784,29 @@ bool FlutterWindow::OnCreate() {
         } else if (method == "releaseWindow") {
           if (hwnd != GetHandle()) ReleaseHeldWindow(hwnd);
           result->Success(flutter::EncodableValue());
+        } else if (method == "setWindowVisible") {
+          // Close to tray: the window leaves the screen and the task bar, or
+          // comes back (restored if it was minimized) and in front. The
+          // runner's own window is never shown, so it is not a target.
+          if (hwnd == GetHandle()) {
+            result->Error("window_unavailable", "The window is unavailable.");
+            return;
+          }
+          if (ReadBool(call.arguments(), "visible", true)) {
+            ShowWindow(hwnd, IsIconic(hwnd) ? SW_RESTORE : SW_SHOW);
+            SetForegroundWindow(hwnd);
+          } else {
+            ShowWindow(hwnd, SW_HIDE);
+          }
+          result->Success(flutter::EncodableValue(true));
+        } else if (method == "trayCreate" || method == "trayUpdate") {
+          tray_tooltip_ = ReadWideString(call.arguments(), "tooltip");
+          tray_show_label_ = ReadWideString(call.arguments(), "showLabel");
+          tray_quit_label_ = ReadWideString(call.arguments(), "quitLabel");
+          result->Success(flutter::EncodableValue(AddOrUpdateTrayIcon()));
+        } else if (method == "trayDestroy") {
+          RemoveTrayIcon();
+          result->Success(flutter::EncodableValue());
         } else if (method == "implicitWindowUnused") {
           // The app draws its windows (the main one included) as views of
           // their own, so this window shows nothing and must stay hidden. If
@@ -962,7 +1017,76 @@ void FlutterWindow::DispatchMediaCommands() {
   }
 }
 
+bool FlutterWindow::AddOrUpdateTrayIcon() {
+  NOTIFYICONDATAW data = {};
+  data.cbSize = sizeof(data);
+  data.hWnd = GetHandle();
+  data.uID = kTrayIconId;
+  data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+  data.uCallbackMessage = kTrayCallbackMessage;
+  // The app's icon at the size the notification area uses. A shared icon is
+  // owned by the system, so there is nothing to free.
+  data.hIcon = static_cast<HICON>(
+      LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP_ICON),
+                 IMAGE_ICON, GetSystemMetrics(SM_CXSMICON),
+                 GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR | LR_SHARED));
+  wcsncpy_s(data.szTip, ARRAYSIZE(data.szTip), tray_tooltip_.c_str(),
+            _TRUNCATE);
+  const DWORD command = tray_icon_added_ ? NIM_MODIFY : NIM_ADD;
+  if (Shell_NotifyIconW(command, &data) == FALSE) return false;
+  tray_icon_added_ = true;
+  return true;
+}
+
+void FlutterWindow::RemoveTrayIcon() {
+  if (!tray_icon_added_) return;
+  tray_icon_added_ = false;
+  NOTIFYICONDATAW data = {};
+  data.cbSize = sizeof(data);
+  data.hWnd = GetHandle();
+  data.uID = kTrayIconId;
+  Shell_NotifyIconW(NIM_DELETE, &data);
+}
+
+void FlutterWindow::ShowTrayMenu() {
+  const HWND owner = GetHandle();
+  HMENU menu = CreatePopupMenu();
+  if (menu == nullptr) return;
+  AppendMenuW(menu, MF_STRING, kTrayMenuShow, tray_show_label_.c_str());
+  AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  AppendMenuW(menu, MF_STRING, kTrayMenuQuit, tray_quit_label_.c_str());
+  SetMenuDefaultItem(menu, kTrayMenuShow, FALSE);
+  POINT cursor = {};
+  GetCursorPos(&cursor);
+  // The menu closes when the person clicks elsewhere only if its owner is the
+  // foreground window while it is open (and a WM_NULL afterwards lets it go).
+  SetForegroundWindow(owner);
+  const UINT choice = static_cast<UINT>(
+      TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY,
+                     cursor.x, cursor.y, 0, owner, nullptr));
+  PostMessage(owner, WM_NULL, 0, 0);
+  DestroyMenu(menu);
+  if (choice == kTrayMenuShow) {
+    SendTrayAction("show");
+  } else if (choice == kTrayMenuQuit) {
+    SendTrayAction("quit");
+  }
+}
+
+void FlutterWindow::SendTrayAction(const char* action) {
+  if (!window_channel_) return;
+  flutter::EncodableMap arguments;
+  arguments[flutter::EncodableValue("action")] =
+      flutter::EncodableValue(std::string(action));
+  window_channel_->InvokeMethod(
+      "trayAction",
+      std::make_unique<flutter::EncodableValue>(std::move(arguments)));
+}
+
 void FlutterWindow::OnDestroy() {
+  // An icon left behind would stay in the notification area until the mouse
+  // passes over it.
+  RemoveTrayIcon();
   if (media_channel_) {
     media_channel_->SetMethodCallHandler(nullptr);
   }
@@ -994,7 +1118,24 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     }
   }
 
+  if (tray_icon_added_ && message == tray_taskbar_created_message_ &&
+      message != 0) {
+    // Explorer started again and its notification area is new: put the icon
+    // back.
+    tray_icon_added_ = false;
+    AddOrUpdateTrayIcon();
+    return 0;
+  }
+
   switch (message) {
+    case kTrayCallbackMessage:
+      // The old-style callback: lparam is the mouse message.
+      if (lparam == WM_LBUTTONUP) {
+        SendTrayAction("show");
+      } else if (lparam == WM_RBUTTONUP) {
+        ShowTrayMenu();
+      }
+      return 0;
     case kDesktopMediaCommandMessage:
       DispatchMediaCommands();
       return 0;

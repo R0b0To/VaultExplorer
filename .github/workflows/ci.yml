@@ -42,7 +42,7 @@ jobs:
         run: flutter pub get
 
       - name: flutter analyze
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze --no-fatal-infos
 
       - name: flutter test
         run: flutter test

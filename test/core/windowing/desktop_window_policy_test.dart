@@ -137,5 +137,74 @@ void main() {
 
       expect(w.log.where((e) => e == 'exit'), hasLength(1));
     });
+
+    test('asking for the main window while it is open does nothing', () {
+      // A main window hidden in the tray is still open.
+      final w = _Windows()..policy.mainWindowOpened();
+
+      w.policy.mainWindowRequested();
+
+      expect(w.log, isEmpty);
+    });
+
+    test('asking for the main window after it was closed opens a new one', () {
+      final w = _Windows()..policy.mainWindowOpened();
+      w.openIndependent('files:1');
+      w.policy.mainWindowClosed();
+      w.log.clear();
+
+      w.policy.mainWindowRequested();
+
+      expect(w.log, equals(<String>['openMain']));
+      expect(w.policy.isMainOpen, isTrue);
+      // Closing it again ends the app once the independent window is gone.
+      w.policy.mainWindowClosed();
+      w.closeIndependent('files:1');
+      expect(w.log.last, 'exit');
+    });
+
+    test('a hidden main window keeps the app running', () {
+      // Close to tray never reports the main window closed, so the last
+      // independent window closing must not end the app.
+      final w = _Windows()..policy.mainWindowOpened();
+      w.openIndependent('files:1');
+
+      w.closeIndependent('files:1');
+
+      expect(w.log, isEmpty);
+      expect(w.policy.isExiting, isFalse);
+    });
+
+    test('quitting from the tray ends the app whatever is open', () {
+      final w = _Windows()..policy.mainWindowOpened();
+      w.openIndependent('files:1');
+
+      w.policy.exitRequested();
+
+      expect(w.log, equals(<String>['exit']));
+      expect(w.policy.isExiting, isTrue);
+    });
+
+    test('quitting twice asks the app to exit once', () {
+      final w = _Windows()..policy.mainWindowOpened();
+
+      w.policy.exitRequested();
+      w.policy.exitRequested();
+      w.policy.mainWindowClosed();
+
+      expect(w.log.where((e) => e == 'exit'), hasLength(1));
+    });
+
+    test('the main window is not reopened once the app is exiting', () {
+      final w = _Windows()..policy.mainWindowOpened();
+      // Nothing else is open, so closing it ends the app.
+      w.policy.mainWindowClosed();
+      w.log.clear();
+
+      w.policy.mainWindowRequested();
+
+      expect(w.log, isEmpty);
+      expect(w.policy.isMainOpen, isFalse);
+    });
   });
 }

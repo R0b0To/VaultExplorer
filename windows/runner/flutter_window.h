@@ -7,6 +7,7 @@
 #include <flutter/standard_method_codec.h>
 
 #include <memory>
+#include <string>
 
 #include "desktop_media_session.h"
 #include "win32_window.h"
@@ -43,6 +44,25 @@ class FlutterWindow : public Win32Window {
 
   // Passes the buttons pressed in the system media controls on to Dart.
   void DispatchMediaCommands();
+
+  // Close to tray: the notification-area icon (owned by this window, which is
+  // never shown) and the words of its menu, which Dart sends.
+  bool tray_icon_added_ = false;
+  UINT tray_taskbar_created_message_ = 0;
+  std::wstring tray_tooltip_;
+  std::wstring tray_show_label_;
+  std::wstring tray_quit_label_;
+
+  // Adds the icon, or changes the tooltip of the one that is there. False when
+  // the system would not take it.
+  bool AddOrUpdateTrayIcon();
+  void RemoveTrayIcon();
+
+  // Opens the icon's menu at the cursor and reports the entry picked.
+  void ShowTrayMenu();
+
+  // Tells Dart what the person picked in the tray ("show" or "quit").
+  void SendTrayAction(const char* action);
 
   // Looks up views other than the main one (secondary windows).
   FlutterDesktopPluginRegistrarRef window_registrar_ = nullptr;

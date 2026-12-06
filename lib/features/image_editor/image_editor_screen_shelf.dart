@@ -145,23 +145,7 @@ class _EditorTopBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final isToolActive = activeTool != EditorTool.none;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: Color(0xFF161616),
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
-      child: Container(
-        color: Colors.black,
-        child: SafeArea(
-          bottom: false,
-          child: SizedBox(
-            height: 52,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(
+    final row = Row(
                 children: [
                   if (!isToolActive) ...[
                     IconButton(
@@ -312,13 +296,65 @@ class _EditorTopBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
                   ],
                 ],
+              );
+
+    // On a desktop window the bar is the window's title bar, with the back
+    // arrow in it, instead of a second bar under it.
+    if (pageTitleBelongsInCaption(context)) {
+      return DesktopWindowTitleBar(
+        height: kDesktopPageTitleBarHeight,
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        tabs: Theme(
+          data: Theme.of(context).copyWith(
+            visualDensity: VisualDensity.compact,
+            iconButtonTheme: IconButtonThemeData(
+              style: IconButton.styleFrom(
+                minimumSize: const Size(32, 32),
+                maximumSize: const Size(36, 36),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 4, right: 4),
+            child: row,
+          ),
+        ),
+      );
+    }
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Color(0xFF161616),
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Container(
+        color: Colors.black,
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: 52,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: row,
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Puts the editor's top bar above [scaffold] when it is the window's title bar
+/// ([inCaption]); otherwise the scaffold already carries it as its app bar.
+Widget _withCaptionTopBar(bool inCaption, Widget topBar, Widget scaffold) {
+  if (!inCaption) return scaffold;
+  return Column(children: [topBar, Expanded(child: scaffold)]);
 }
 
 // ── TOOLS ROW ───────────────────────────────────────────────────────────────

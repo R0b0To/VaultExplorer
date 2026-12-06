@@ -291,7 +291,7 @@ class FileTile extends StatelessWidget {
     }
 
     Widget? badge;
-    if (!isSelected && (entry.isSymlink || isPinned || isBookmark)) {
+    if (entry.isSymlink || isPinned || isBookmark) {
       badge = Container(
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(

@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "기억한 비밀번호와 키는 VaultExplorer 자체 파일이 아니라 운영체제의 자격 증명 보호 기능(Windows DPAPI 또는 Linux 키링)으로 저장됩니다.",
   "sessionOnlyVaultsTitle": "볼트 목록 저장 안 함",
   "sessionOnlyVaultsSubtitle": "추가하거나 연 볼트를 앱을 닫을 때까지만 유지하며, 이를 식별할 수 있는 어떤 정보도 디스크에 쓰지 않습니다",
+  "closeToTrayTitle": "닫으면 트레이로 보내기",
+  "closeToTraySubtitle": "창을 닫으면 앱이 종료되지 않고 시스템 트레이로 숨겨집니다. 종료하려면 트레이 메뉴를 사용하세요.",
+  "trayMenuShow": "VaultExplorer 표시",
+  "trayMenuQuit": "종료",
   "aboutPrivacySecuritySubtitleDesktop": "원격 분석 없음, 복호화는 메모리에서 이루어짐",
   "aboutPrivacySheetSubtitleDesktop": "원격 분석 없음, 메모리 내 복호화 및 시스템이 보관할 수 있는 정보",
   "actionVerifyHash": "해시 검증",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "처음부터 다시 시작합니다. 불완전한 압축 파일이 남아 있을 수 있습니다.",
   "transferExtractRestart": "처음부터 다시 시작합니다. 일부 파일은 이미 압축 해제되었을 수 있습니다.",
   "transferArchiveRemovePartial": "불완전한 압축 파일 삭제",
-  "transferArchiveRemoveConfirm": "이 압축 파일을 삭제할까요? 앱이 멈췄을 때 작성 중이었으며 불완전할 수 있습니다."
+  "transferArchiveRemoveConfirm": "이 압축 파일을 삭제할까요? 앱이 멈췄을 때 작성 중이었으며 불완전할 수 있습니다.",
+  "dropImportCannotDropHere": "여기에는 파일을 놓을 수 없습니다."
 }

@@ -35,6 +35,7 @@ dependencies:
   flutter_riverpod: ^3.4.2
   riverpod_annotation: ^4.0.6
   material_ui: ^1.1.0
+  cupertino_ui: ^1.1.0
   meta: ^1.19.0
   kpasslib: ^1.1.2
   csv: ^8.0.0

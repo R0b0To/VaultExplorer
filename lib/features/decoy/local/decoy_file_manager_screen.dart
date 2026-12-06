@@ -214,7 +214,13 @@ class _DecoyFileManagerScreenState extends ConsumerState<DecoyFileManagerScreen>
       _primaryContainer = container;
       _deferBrowserForShare = pendingShare != null;
     });
-    if (pendingShare != null) {
+    // The push listener can deliver the same request while this pull is still
+    // resolving (the native check only peeks, it does not consume). If it has
+    // already started presenting it, a second call would tear down and rebuild
+    // the share sheet it just opened. Same guard as MainShell's
+    // _checkPendingShareOnStart; _deferBrowserForShare is cleared by whichever
+    // presentation is current when it completes.
+    if (pendingShare != null && !_handlingLocalShareRequest) {
       _onLocalIncomingShareRequest(pendingShare, isColdStart: isColdStart);
     }
   }

@@ -19,6 +19,7 @@ import 'package:vaultexplorer/core/services/playback_throttle_controller.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
     show AppBannerTone, InlineBanner;
 import 'package:vaultexplorer/data/models/file_operation.dart';
@@ -794,7 +795,9 @@ class _AudioEditorScreenState extends ConsumerState<AudioEditorScreen>
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: _onPopRequested,
-      child: Scaffold(
+      // On a desktop window the back arrow, title and actions go into the
+      // window's title bar instead of a second bar under it.
+      child: CaptionScaffold(
         appBar: AppBar(
           title: Text(_fileName, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
@@ -818,7 +821,12 @@ class _AudioEditorScreenState extends ConsumerState<AudioEditorScreen>
                       padding: const EdgeInsets.only(right: 12, left: 4),
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 40),
+                          // The title bar is 40px tall, so the button gives
+                          // a little room there.
+                          minimumSize: Size(
+                            0,
+                            pageTitleBelongsInCaption(context) ? 32 : 40,
+                          ),
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                         ),
                         onPressed: _canExport ? _onExport : null,

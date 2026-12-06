@@ -1109,9 +1109,8 @@ class _CustomizeActionsDialogState extends State<_CustomizeActionsDialog> {
         child: ReorderableListView.builder(
           shrinkWrap: true,
           itemCount: _order.length,
-          onReorder: (oldIndex, newIndex) {
+          onReorderItem: (oldIndex, newIndex) {
             setState(() {
-              if (newIndex > oldIndex) newIndex -= 1;
               final item = _order.removeAt(oldIndex);
               _order.insert(newIndex, item);
             });

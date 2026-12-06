@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/app/close_to_tray.dart';
 import 'package:vaultexplorer/app/vault_explorer_app.dart';
 import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
@@ -45,4 +46,5 @@ Future<void> refreshLiveSettings(
   appLocaleNotifier.value = settings.languageCode != null
       ? Locale(settings.languageCode!)
       : null;
+  await applyCloseToTray(settings.closeToTray);
 }

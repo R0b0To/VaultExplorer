@@ -69,9 +69,8 @@ class FileRowShell extends StatelessWidget {
 
   /// On desktop only the row's icon and name grab the item (see
   /// [ItemGrabArea]); a mouse press on the rest of the row, the empty stretch
-  /// after the name and the date and size columns, starts a marquee selection
-  /// instead of dragging the item. Set for the details table and for the
-  /// columned list, which looks the same without the header.
+  /// after the name and any date and size columns, starts a marquee selection
+  /// instead of dragging the item. Set for every list layout on desktop.
   final bool gapsStartMarquee;
 
   /// How to shorten [displayName] when it doesn't fit on one line. See
@@ -454,7 +453,7 @@ class FileRowShell extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (iconBadge != null && !isSelected)
+                      if (iconBadge != null)
                         Positioned(
                           left: -6,
                           top: -6,

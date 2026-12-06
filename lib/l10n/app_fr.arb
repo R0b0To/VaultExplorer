@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "Les mots de passe et clés mémorisés sont enregistrés avec la protection des identifiants de votre système d'exploitation (Windows DPAPI ou le trousseau Linux), et non dans les fichiers propres de VaultExplorer.",
   "sessionOnlyVaultsTitle": "Ne pas enregistrer la liste des coffres",
   "sessionOnlyVaultsSubtitle": "Conserve les coffres ajoutés ou ouverts uniquement jusqu'à la fermeture de l'application ; rien qui permette de les identifier n'est écrit sur le disque",
+  "closeToTrayTitle": "Fermer vers la zone de notification",
+  "closeToTraySubtitle": "Fermer la fenêtre masque l'app dans la zone de notification au lieu de quitter. Utilisez le menu de l'icône pour quitter.",
+  "trayMenuShow": "Afficher VaultExplorer",
+  "trayMenuQuit": "Quitter",
   "aboutPrivacySecuritySubtitleDesktop": "Aucune télémétrie, le déchiffrement se fait en mémoire",
   "aboutPrivacySheetSubtitleDesktop": "Aucune télémétrie, déchiffrement en mémoire et ce que le système peut encore conserver",
   "actionVerifyHash": "Vérifier le hachage",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "Recommence depuis le début. Une archive partielle peut rester.",
   "transferExtractRestart": "Recommence depuis le début. Certains fichiers sont peut-être déjà extraits.",
   "transferArchiveRemovePartial": "Supprimer l’archive partielle",
-  "transferArchiveRemoveConfirm": "Supprimer cette archive ? Elle était en cours d’écriture à l’arrêt de l’app et peut être incomplète."
+  "transferArchiveRemoveConfirm": "Supprimer cette archive ? Elle était en cours d’écriture à l’arrêt de l’app et peut être incomplète.",
+  "dropImportCannotDropHere": "Impossible de déposer des fichiers ici."
 }

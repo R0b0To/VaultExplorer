@@ -3726,6 +3726,10 @@
   "privacyPointKeystoreBodyDesktop": "Hatırlanan parolalar ve anahtarlar, VaultExplorer'ın kendi dosyalarında değil, işletim sisteminizin kimlik bilgisi korumasıyla (Windows DPAPI veya Linux anahtarlığı) saklanır.",
   "sessionOnlyVaultsTitle": "Kasa listesini kaydetme",
   "sessionOnlyVaultsSubtitle": "Eklediğiniz veya açtığınız kasaları yalnızca uygulamayı kapatana kadar tutar; onları tanımlayan hiçbir şey diske yazılmaz",
+  "closeToTrayTitle": "Kapatınca tepsiye gönder",
+  "closeToTraySubtitle": "Pencereyi kapatmak uygulamayı çıkmak yerine sistem tepsisinde gizler. Çıkmak için tepsi menüsünü kullanın.",
+  "trayMenuShow": "VaultExplorer'ı göster",
+  "trayMenuQuit": "Çık",
   "aboutPrivacySecuritySubtitleDesktop": "Telemetri yok, şifre çözme bellekte gerçekleşir",
   "aboutPrivacySheetSubtitleDesktop": "Telemetri yok, bellekte şifre çözme ve sistemin yine de saklayabilecekleri",
   "actionVerifyHash": "Özeti Doğrula",
@@ -3797,5 +3801,6 @@
   "transferArchiveRestart": "Baştan başlar. Eksik bir arşiv kalmış olabilir.",
   "transferExtractRestart": "Baştan başlar. Bazı dosyalar zaten çıkarılmış olabilir.",
   "transferArchiveRemovePartial": "Eksik arşivi kaldır",
-  "transferArchiveRemoveConfirm": "Bu arşiv silinsin mi? Uygulama durduğunda yazılıyordu ve eksik olabilir."
+  "transferArchiveRemoveConfirm": "Bu arşiv silinsin mi? Uygulama durduğunda yazılıyordu ve eksik olabilir.",
+  "dropImportCannotDropHere": "Dosyalar buraya bırakılamaz."
 }

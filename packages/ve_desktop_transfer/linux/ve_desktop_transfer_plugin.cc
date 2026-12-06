@@ -220,6 +220,26 @@ static FlView* FindUnboundView(VeDesktopTransferPlugin* self) {
   return nullptr;
 }
 
+// The top-level window that holds the Flutter view [view_id], or null. Views
+// carry their own id (fl_view_get_id), so unlike the drag-and-drop views this
+// needs no registration.
+static GtkWindow* FindToplevelForViewId(int64_t view_id) {
+  GtkWindow* found = nullptr;
+  GList* toplevels = gtk_window_list_toplevels();
+  for (GList* l = toplevels; l != nullptr && found == nullptr; l = l->next) {
+    std::vector<FlView*> views;
+    FindFlViewsInWidget(GTK_WIDGET(l->data), &views);
+    for (FlView* view : views) {
+      if (fl_view_get_id(view) == view_id) {
+        found = GTK_WINDOW(l->data);
+        break;
+      }
+    }
+  }
+  g_list_free(toplevels);
+  return found;
+}
+
 static void ve_desktop_transfer_plugin_handle_method_call(
     VeDesktopTransferPlugin* self, FlMethodCall* method_call) {
   const gchar* method = fl_method_call_get_name(method_call);
@@ -256,6 +276,26 @@ static void ve_desktop_transfer_plugin_handle_method_call(
       }
     }
     g_autoptr(FlValue) reply = fl_value_new_bool(ok);
+    fl_method_call_respond_success(method_call, reply, nullptr);
+    return;
+  }
+
+  if (g_strcmp0(method, "setWindowVisible") == 0) {
+    // Close to tray: hides the window that holds a view (it leaves the screen
+    // and the task bar, and keeps running), or brings it back in front.
+    const int64_t view_id = args_map ? FlLookupInt(args_map, "viewId", -1) : -1;
+    const bool visible = args_map ? FlLookupBool(args_map, "visible", true) : true;
+    GtkWindow* window = view_id >= 0 ? FindToplevelForViewId(view_id) : nullptr;
+    if (window != nullptr) {
+      if (visible) {
+        gtk_window_deiconify(window);
+        gtk_widget_show(GTK_WIDGET(window));
+        gtk_window_present(window);
+      } else {
+        gtk_widget_hide(GTK_WIDGET(window));
+      }
+    }
+    g_autoptr(FlValue) reply = fl_value_new_bool(window != nullptr);
     fl_method_call_respond_success(method_call, reply, nullptr);
     return;
   }

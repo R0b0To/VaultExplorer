@@ -771,6 +771,18 @@ class AppLocalizationsZh extends AppLocalizations {
       '仅在关闭应用前保留您添加或打开的保险库；不会将任何可识别它们的信息写入磁盘';
 
   @override
+  String get closeToTrayTitle => '关闭到托盘';
+
+  @override
+  String get closeToTraySubtitle => '关闭窗口时应用会隐藏到系统托盘而不是退出。请通过托盘菜单退出。';
+
+  @override
+  String get trayMenuShow => '显示 VaultExplorer';
+
+  @override
+  String get trayMenuQuit => '退出';
+
+  @override
   String get blockScreenshotsTitle => '阻止截屏';
 
   @override
@@ -12837,4 +12849,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transferArchiveRemoveConfirm => '删除此压缩包？应用停止时它正在写入，可能不完整。';
+
+  @override
+  String get dropImportCannotDropHere => '无法将文件拖放到此处。';
 }

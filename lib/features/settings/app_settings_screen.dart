@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:vaultexplorer/app/close_to_tray.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
@@ -1898,6 +1899,29 @@ class _SecuritySettingsScreenState
                       .updateSettings(
                         (s) => s.copyWith(sessionOnlyVaults: v),
                       );
+                },
+              ),
+              if (PlatformFeatures.isDesktop)
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.closeToTrayTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.closeToTraySubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.closeToTray,
+                onChanged: (v) async {
+                  await ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings((s) => s.copyWith(closeToTray: v));
+                  await applyCloseToTray(v);
                 },
               ),
               if (PlatformFeatures.derivedKeyCache)

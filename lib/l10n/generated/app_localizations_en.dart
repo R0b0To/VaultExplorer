@@ -794,6 +794,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep vaults you add or open only until you close the app; nothing that identifies them is written to disk';
 
   @override
+  String get closeToTrayTitle => 'Close to tray';
+
+  @override
+  String get closeToTraySubtitle => 'Closing the window hides the app in the system tray instead of quitting. Use the tray menu to quit.';
+
+  @override
+  String get trayMenuShow => 'Show VaultExplorer';
+
+  @override
+  String get trayMenuQuit => 'Quit';
+
+  @override
   String get blockScreenshotsTitle => 'Block Screenshots';
 
   @override
@@ -13627,4 +13639,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'Delete this archive? It was being written when the app stopped and may be incomplete.';
+
+  @override
+  String get dropImportCannotDropHere => 'Files can’t be dropped here.';
 }

@@ -115,6 +115,15 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     available: () => PlatformFeatures.isDesktop,
   ),
   _e(
+    'security.close_to_tray',
+    SettingsDestination.security,
+    (l) => l.closeToTrayTitle,
+    section: (l) => l.autoLockContainersTitle,
+    details: [(l) => l.closeToTraySubtitle],
+    keywords: ['tray', 'system tray', 'notification area', 'minimize', 'background', 'close', 'quit', 'exit'],
+    available: () => PlatformFeatures.isDesktop,
+  ),
+  _e(
     'security.cache_derived_keys',
     SettingsDestination.security,
     (l) => l.cacheDerivedKeysTitle,

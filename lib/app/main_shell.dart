@@ -344,6 +344,10 @@ class _MainShellState extends ConsumerState<MainShell>
     // Cached so asynchronous lock callbacks stay safe after this widget is
     // unmounted. Assigned before attach(): the environment's closures use it.
     _container = ProviderScope.containerOf(context, listen: false);
+    // A main window that opens while the session keeper is serving the other
+    // windows (brought back from the tray after it was closed) takes the
+    // shell's jobs back. Before attach(): releasing detaches the environment.
+    DesktopSessionKeeper.instance.release();
     FileManagerEnvironment.instance.attach(
       resolveContainer: _resolveContainer,
       mountedContainers: () =>

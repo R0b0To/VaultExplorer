@@ -64,6 +64,29 @@ class VeDesktopTransfer {
     _channel.setMethodCallHandler(_handlePlatformCall);
   }
 
+  /// Shows or hides the top-level window that holds the Flutter view
+  /// [viewId]: a hidden window leaves the screen and the task bar but keeps
+  /// its view and everything running in it; showing it again brings it back in
+  /// front. Linux only (the Windows runner answers this on its own window
+  /// channel). Answers whether a window for [viewId] was found and changed;
+  /// false off Linux.
+  Future<bool> setWindowVisible(int viewId, bool visible) async {
+    if (kIsWeb || !Platform.isLinux) return false;
+    try {
+      final bool? done = await _channel.invokeMethod<bool>(
+        'setWindowVisible',
+        <String, Object?>{'viewId': viewId, 'visible': visible},
+      );
+      return done ?? false;
+    } on PlatformException catch (error) {
+      debugPrint('VeDesktopTransfer.setWindowVisible failed: $error');
+      return false;
+    } on MissingPluginException catch (error) {
+      debugPrint('VeDesktopTransfer.setWindowVisible unavailable: $error');
+      return false;
+    }
+  }
+
   /// Initializes the native transfer plugin and optionally binds the C engine
   /// library at [engineLibraryPath]. Safe to call repeatedly.
   Future<bool> initialize({String? engineLibraryPath}) {

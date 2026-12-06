@@ -29,6 +29,7 @@ import 'package:vaultexplorer/core/utils/mouse_nav_buttons.dart';
 import 'package:vaultexplorer/core/windowing/view_focus.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
+import 'package:vaultexplorer/core/engine/desktop/dropped_paths.dart';
 import 'package:vaultexplorer/core/utils/listing_job.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
@@ -68,6 +69,7 @@ import 'package:vaultexplorer/features/browser/archive_preview_file.dart';
 import 'package:vaultexplorer/features/browser/browser_dialogs.dart';
 import 'package:vaultexplorer/features/browser/widgets/inline_rename.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_chrome_hub.dart';
+import 'package:vaultexplorer/features/browser/controllers/preview_pane_window_state.dart';
 import 'package:vaultexplorer/features/browser/controllers/chrome_bar_slot.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
 import 'package:vaultexplorer/features/browser/models/browser_back_policy.dart';
@@ -4042,16 +4044,39 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         !_toolbarConfig.autoHideBreadcrumbBar;
     _desktopInlineSearch = desktopInlineSearch;
     final bottomSearchBarShown = _searchActive && !desktopInlineSearch;
-    // One setting for every pane and tab, so folding the preview away stays
-    // folded when the tab changes and across restarts.
+    // One value for every pane and tab of a window, so folding the preview
+    // away stays folded when the tab changes. Each window keeps its own: the
+    // setting is only what a window starts with (and what is restored after a
+    // restart), which is the last choice made in any window.
     final sharedPreviewPaneCollapsed = ref.watch(
       appSettingsControllerProvider.select(
         (settings) => settings.settings.desktopPreviewPaneCollapsed,
       ),
     );
+    final windowId = View.maybeOf(context)?.viewId;
+    final windowPreviewPaneCollapsed = windowId == null
+        ? null
+        : ref.watch(
+            previewPaneCollapsedByWindowProvider.select(
+              (byWindow) => byWindow[windowId],
+            ),
+          );
+    if (windowId != null && windowPreviewPaneCollapsed == null) {
+      // Pin the starting value to this window so a later change in another
+      // window does not carry over. Done after the frame: a provider cannot
+      // change while the tree is building.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref
+            .read(previewPaneCollapsedByWindowProvider.notifier)
+            .seed(windowId, sharedPreviewPaneCollapsed);
+      });
+    }
+    final windowPreviewCollapsed =
+        windowPreviewPaneCollapsed ?? sharedPreviewPaneCollapsed;
     final previewPaneCollapsed = widget.isDualPane
-        ? (_dualPanePreviewCollapsed ?? sharedPreviewPaneCollapsed)
-        : sharedPreviewPaneCollapsed;
+        ? (_dualPanePreviewCollapsed ?? windowPreviewCollapsed)
+        : windowPreviewCollapsed;
     final isLandscape = context.screen.useLandscapeLayout;
     // True while another viewport owns a drag: this one is then only a drop
     // target. Selecting this watch by tab keeps the source viewport (and any
@@ -5095,25 +5120,44 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                                               : null,
                                           onSecondCollapsedChanged:
                                               desktopFileManager
-                                              ? (collapsed) => widget.isDualPane
-                                                ? setState(
-                                                    () => _dualPanePreviewCollapsed =
-                                                        collapsed,
-                                                  )
-                                                : unawaited(
-                                                  ref
-                                                      .read(
-                                                        appSettingsControllerProvider
-                                                            .notifier,
-                                                      )
-                                                      .updateSettings(
-                                                        (settings) =>
-                                                            settings.copyWith(
-                                                              desktopPreviewPaneCollapsed:
-                                                                  collapsed,
-                                                            ),
-                                                      ),
-                                                )
+                                              ? (collapsed) {
+                                                  if (widget.isDualPane) {
+                                                    setState(
+                                                      () =>
+                                                          _dualPanePreviewCollapsed =
+                                                              collapsed,
+                                                    );
+                                                    return;
+                                                  }
+                                                  // This window's own value,
+                                                  // plus the default the next
+                                                  // window (or launch) uses.
+                                                  if (windowId != null) {
+                                                    ref
+                                                        .read(
+                                                          previewPaneCollapsedByWindowProvider
+                                                              .notifier,
+                                                        )
+                                                        .set(
+                                                          windowId,
+                                                          collapsed,
+                                                        );
+                                                  }
+                                                  unawaited(
+                                                    ref
+                                                        .read(
+                                                          appSettingsControllerProvider
+                                                              .notifier,
+                                                        )
+                                                        .updateSettings(
+                                                          (settings) =>
+                                                              settings.copyWith(
+                                                                desktopPreviewPaneCollapsed:
+                                                                    collapsed,
+                                                              ),
+                                                        ),
+                                                  );
+                                                }
                                               : null,
                                           collapsedSecondTooltip: context
                                               .l10n

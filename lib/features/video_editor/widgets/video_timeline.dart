@@ -103,10 +103,10 @@ class VideoTimelineState extends State<VideoTimeline> {
   }
 
   @override
-  void didUpdateWidget(VideoTimeline old) {
-    super.didUpdateWidget(old);
-    if (old.playheadUs != widget.playheadUs) {
-      old.playheadUs.removeListener(_followPlayhead);
+  void didUpdateWidget(VideoTimeline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.playheadUs != widget.playheadUs) {
+      oldWidget.playheadUs.removeListener(_followPlayhead);
       widget.playheadUs.addListener(_followPlayhead);
     }
   }

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 
 class ArchiveFileViewer extends StatelessWidget {
@@ -17,7 +18,9 @@ class ArchiveFileViewer extends StatelessWidget {
     final isImage = MediaViewerConstants.isImage(fileName);
     final isText = const {'txt', 'md', 'csv', 'json', 'xml'}.contains(ext);
 
-    return Scaffold(
+    // On a desktop window the back arrow and file name go into the window's
+    // title bar instead of a second bar under it.
+    return CaptionScaffold(
       // Pictures sit on black, like in the media viewer.
       backgroundColor: isImage ? Colors.black : null,
       appBar: AppBar(

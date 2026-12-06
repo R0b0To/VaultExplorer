@@ -170,7 +170,7 @@ class DesktopTransfers {
   static String _unique(Set<String> takenFolded, String name, bool caseSensitive) =>
       uniqueNameAgainst(takenFolded, name, caseSensitive: caseSensitive);
 
-  /// Parses the engine's directory-entry wire string: "<F|D>|<size>|<mtime>|<name>".
+  /// Parses the engine's directory-entry wire string: `<F|D>|<size>|<mtime>|<name>`.
   static _VaultEntry? _parseEntry(String wire) {
     if (wire.startsWith('System:')) return null;
     final a = wire.indexOf('|');

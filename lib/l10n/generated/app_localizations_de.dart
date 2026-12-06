@@ -800,6 +800,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hinzugefügte oder geöffnete Tresore nur bis zum Schließen der App behalten; nichts, was sie identifiziert, wird auf die Festplatte geschrieben';
 
   @override
+  String get closeToTrayTitle => 'In den Infobereich schließen';
+
+  @override
+  String get closeToTraySubtitle => 'Beim Schließen des Fensters wird die App im Infobereich ausgeblendet, statt beendet zu werden. Zum Beenden das Menü des Symbols verwenden.';
+
+  @override
+  String get trayMenuShow => 'VaultExplorer anzeigen';
+
+  @override
+  String get trayMenuQuit => 'Beenden';
+
+  @override
   String get blockScreenshotsTitle => 'Screenshots blockieren';
 
   @override
@@ -13830,4 +13842,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'Dieses Archiv löschen? Es wurde beim Stoppen der App geschrieben und ist möglicherweise unvollständig.';
+
+  @override
+  String get dropImportCannotDropHere =>
+      'Dateien können hier nicht abgelegt werden.';
 }

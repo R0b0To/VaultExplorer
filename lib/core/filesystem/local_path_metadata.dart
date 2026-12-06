@@ -56,10 +56,10 @@ Future<void> setLocalPathLastModified(String path, DateTime modified) async {
     }
 
     // UTIME_OMIT keeps the access time unchanged.
-    final accessTime = times.elementAt(0).ref;
+    final accessTime = times[0];
     accessTime.tvSec = 0;
     accessTime.tvNsec = 0x3ffffffe;
-    final modificationTime = times.elementAt(1).ref;
+    final modificationTime = times[1];
     modificationTime.tvSec = seconds;
     modificationTime.tvNsec = subsecondMicros * 1000;
 

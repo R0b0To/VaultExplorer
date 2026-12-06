@@ -1374,9 +1374,6 @@ extension _TextEditorUi on _TextEditorScreenState {
 
   Widget _buildBottomBar(ColorScheme cs) {
     final activeTab = _activeTab;
-    final appearance = _effectiveAppearance(
-      ref.watch(textEditorAppearanceProvider),
-    );
 
     final posStr = !activeTab.showMarkdownPreview
         ? '${context.l10n.textEditorCursorPosition(activeTab.cursorLine, activeTab.cursorCol)}  •  '

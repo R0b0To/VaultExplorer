@@ -69,6 +69,7 @@ AppSettings _customSettings() => AppSettings(
   blockScreenshots: false,
   keepVaultsRunningInBackground: true,
   sessionOnlyVaults: true,
+  closeToTray: true,
   lightModeEnabled: true,
   lightModeDelayMins: 15,
   memoryProfile: kMemoryProfileLow,

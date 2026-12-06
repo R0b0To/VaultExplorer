@@ -1370,6 +1370,30 @@ abstract class AppLocalizations {
   /// **'Keep vaults you add or open only until you close the app; nothing that identifies them is written to disk'**
   String get sessionOnlyVaultsSubtitle;
 
+  /// Desktop setting title: closing the window hides the app in the system tray
+  ///
+  /// In en, this message translates to:
+  /// **'Close to tray'**
+  String get closeToTrayTitle;
+
+  /// Subtitle of the close-to-tray switch
+  ///
+  /// In en, this message translates to:
+  /// **'Closing the window hides the app in the system tray instead of quitting. Use the tray menu to quit.'**
+  String get closeToTraySubtitle;
+
+  /// System tray menu entry that brings the main window back
+  ///
+  /// In en, this message translates to:
+  /// **'Show VaultExplorer'**
+  String get trayMenuShow;
+
+  /// System tray menu entry that quits the app
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get trayMenuQuit;
+
   /// Settings toggle title
   ///
   /// In en, this message translates to:
@@ -22944,6 +22968,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this archive? It was being written when the app stopped and may be incomplete.'**
   String get transferArchiveRemoveConfirm;
+
+  /// Desktop: shown when files from the operating system are dropped on a place that cannot receive them (an archive being browsed)
+  ///
+  /// In en, this message translates to:
+  /// **'Files can’t be dropped here.'**
+  String get dropImportCannotDropHere;
 }
 
 class _AppLocalizationsDelegate

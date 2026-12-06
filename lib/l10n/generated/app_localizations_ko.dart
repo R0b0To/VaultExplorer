@@ -774,6 +774,18 @@ class AppLocalizationsKo extends AppLocalizations {
       '추가하거나 연 볼트를 앱을 닫을 때까지만 유지하며, 이를 식별할 수 있는 어떤 정보도 디스크에 쓰지 않습니다';
 
   @override
+  String get closeToTrayTitle => '닫으면 트레이로 보내기';
+
+  @override
+  String get closeToTraySubtitle => '창을 닫으면 앱이 종료되지 않고 시스템 트레이로 숨겨집니다. 종료하려면 트레이 메뉴를 사용하세요.';
+
+  @override
+  String get trayMenuShow => 'VaultExplorer 표시';
+
+  @override
+  String get trayMenuQuit => '종료';
+
+  @override
   String get blockScreenshotsTitle => '스크린샷 차단';
 
   @override
@@ -13056,4 +13068,7 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       '이 압축 파일을 삭제할까요? 앱이 멈췄을 때 작성 중이었으며 불완전할 수 있습니다.';
+
+  @override
+  String get dropImportCannotDropHere => '여기에는 파일을 놓을 수 없습니다.';
 }

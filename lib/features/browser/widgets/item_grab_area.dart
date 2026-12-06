@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Marks the part of a list row that grabs the item: its icon and its name.
 ///
-/// In the details table the rest of the row (the empty stretch after the
-/// name, and the date and size columns) is not part of the item's grab area:
-/// a mouse press there starts a marquee selection instead of dragging the
-/// item, as in a desktop file manager. A plain click there still selects or
-/// opens the row as before.
+/// In the list layouts on desktop the rest of the row (the empty stretch
+/// after the name, and any date and size columns) is not part of the item's
+/// grab area: a mouse press there starts a marquee selection instead of
+/// dragging the item, as in a desktop file manager. A plain click there still
+/// selects or opens the row as before.
 class ItemGrabMetadata {
   const ItemGrabMetadata();
 }

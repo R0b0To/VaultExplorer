@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "Senhas e chaves memorizadas são armazenadas com a proteção de credenciais do seu sistema operacional (Windows DPAPI ou o chaveiro do Linux), e não nos próprios arquivos do VaultExplorer.",
   "sessionOnlyVaultsTitle": "Não salvar a lista de cofres",
   "sessionOnlyVaultsSubtitle": "Mantém os cofres adicionados ou abertos apenas até você fechar o app; nada que os identifique é gravado em disco",
+  "closeToTrayTitle": "Fechar para a bandeja",
+  "closeToTraySubtitle": "Ao fechar a janela, o app fica oculto na bandeja do sistema em vez de sair. Use o menu da bandeja para sair.",
+  "trayMenuShow": "Mostrar VaultExplorer",
+  "trayMenuQuit": "Sair",
   "aboutPrivacySecuritySubtitleDesktop": "Sem telemetria, a descriptografia ocorre na memória",
   "aboutPrivacySheetSubtitleDesktop": "Sem telemetria, descriptografia na memória e o que o sistema ainda pode manter",
   "actionVerifyHash": "Verificar hash",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "Recomeça do início. Pode ficar um arquivo compactado parcial.",
   "transferExtractRestart": "Recomeça do início. Alguns arquivos podem já ter sido extraídos.",
   "transferArchiveRemovePartial": "Remover arquivo compactado parcial",
-  "transferArchiveRemoveConfirm": "Excluir este arquivo compactado? Ele estava sendo gravado quando o app parou e pode estar incompleto."
+  "transferArchiveRemoveConfirm": "Excluir este arquivo compactado? Ele estava sendo gravado quando o app parou e pode estar incompleto.",
+  "dropImportCannotDropHere": "Não é possível soltar arquivos aqui."
 }

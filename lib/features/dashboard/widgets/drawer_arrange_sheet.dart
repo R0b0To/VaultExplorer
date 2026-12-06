@@ -107,12 +107,14 @@ class DrawerSectionsEditor extends ConsumerWidget {
           child: ReorderableListView(
             shrinkWrap: true,
             buildDefaultDragHandles: false,
-            onReorder: (oldIndex, newIndex) {
+            onReorderItem: (oldIndex, newIndex) {
               final next = DrawerSection.reordered(
                 order: order,
                 visible: visible,
                 oldIndex: oldIndex,
-                newIndex: newIndex,
+                // onReorderItem passes an index already adjusted for the removed item;
+                // DrawerSection.reordered() takes onReorder's raw one.
+                newIndex: oldIndex < newIndex ? newIndex + 1 : newIndex,
               );
               notifier.updateSettings(
                 (s) => s.copyWith(

@@ -1094,6 +1094,22 @@
   "@sessionOnlyVaultsSubtitle": {
     "description": "Subtitle of the session-only vault list switch"
   },
+  "closeToTrayTitle": "Close to tray",
+  "@closeToTrayTitle": {
+    "description": "Desktop setting title: closing the window hides the app in the system tray"
+  },
+  "closeToTraySubtitle": "Closing the window hides the app in the system tray instead of quitting. Use the tray menu to quit.",
+  "@closeToTraySubtitle": {
+    "description": "Subtitle of the close-to-tray switch"
+  },
+  "trayMenuShow": "Show VaultExplorer",
+  "@trayMenuShow": {
+    "description": "System tray menu entry that brings the main window back"
+  },
+  "trayMenuQuit": "Quit",
+  "@trayMenuQuit": {
+    "description": "System tray menu entry that quits the app"
+  },
   "blockScreenshotsTitle": "Block Screenshots",
   "@blockScreenshotsTitle": {
     "description": "Settings toggle title"
@@ -16009,5 +16025,9 @@
   "transferArchiveRemoveConfirm": "Delete this archive? It was being written when the app stopped and may be incomplete.",
   "@transferArchiveRemoveConfirm": {
     "description": "Body of that dialog"
+  },
+  "dropImportCannotDropHere": "Files can’t be dropped here.",
+  "@dropImportCannotDropHere": {
+    "description": "Desktop: shown when files from the operating system are dropped on a place that cannot receive them (an archive being browsed)"
   }
 }

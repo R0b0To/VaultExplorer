@@ -1435,7 +1435,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       _isClampingContinuous = true;
       _continuousTransformationController.value = Matrix4.identity()
         ..setTranslationRaw(dx, dy, 0.0)
-        ..scale(clampedS, clampedS, clampedS);
+        ..scaleByDouble(clampedS, clampedS, clampedS, 1.0);
       _isClampingContinuous = false;
       return;
     }
@@ -1459,7 +1459,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
         _isClampingContinuous = true;
         _continuousTransformationController.value = Matrix4.identity()
           ..setTranslationRaw(clampedTx, clampedTy, 0.0)
-          ..scale(s, s, s);
+          ..scaleByDouble(s, s, s, 1.0);
         _isClampingContinuous = false;
       }
     }
@@ -2844,7 +2844,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                           _continuousTransformationController.value =
                               Matrix4.identity()
                                 ..setTranslationRaw(dx, dy, 0.0)
-                                ..scale(clampedS, clampedS, clampedS);
+                                ..scaleByDouble(clampedS, clampedS, clampedS, 1.0);
                           _isClampingContinuous = false;
                         }
 
@@ -3228,7 +3228,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                                                   );
                                                   return SizeTransition(
                                                     sizeFactor: animation,
-                                                    axisAlignment: 1.0,
+                                                    alignment: const AlignmentDirectional(-1.0, 1.0),
                                                     child: FadeTransition(
                                                       opacity: animation,
                                                       child: SlideTransition(

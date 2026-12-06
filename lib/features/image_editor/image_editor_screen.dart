@@ -20,6 +20,8 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
+import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/core/widgets/zoom_indicator_pill.dart';
@@ -1266,20 +1268,8 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
           final hasError =
               _document.isLoading || _document.errorMessage != null;
 
-          return PopScope(
-            canPop: !_isDirty && _controls.activeTool == EditorTool.none,
-            onPopInvokedWithResult: (didPop, result) async {
-              if (didPop) return;
-              if (_controls.activeTool != EditorTool.none) {
-                _cancelActiveTool();
-                return;
-              }
-              final shouldPop = await _onWillPop();
-              if (shouldPop && context.mounted) Navigator.of(context).pop();
-            },
-            child: Scaffold(
-              backgroundColor: const Color(0xFF161616),
-              appBar: _EditorTopBar(
+          final inCaption = pageTitleBelongsInCaption(context);
+          final topBar = _EditorTopBar(
                 fileName: _fileName,
                 activeTool: _controls.activeTool,
                 canUndo: _canUndo,
@@ -1304,7 +1294,25 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
                 onContinueCapture: widget.allowSequentialCapture
                     ? _onContinueCapturePressed
                     : null,
-              ),
+              );
+
+          return PopScope(
+            canPop: !_isDirty && _controls.activeTool == EditorTool.none,
+            onPopInvokedWithResult: (didPop, result) async {
+              if (didPop) return;
+              if (_controls.activeTool != EditorTool.none) {
+                _cancelActiveTool();
+                return;
+              }
+              final shouldPop = await _onWillPop();
+              if (shouldPop && context.mounted) Navigator.of(context).pop();
+            },
+            child: _withCaptionTopBar(
+              inCaption,
+              topBar,
+              Scaffold(
+              backgroundColor: const Color(0xFF161616),
+              appBar: inCaption ? null : topBar,
               body: SafeArea(
                 top: false,
                 bottom: false,
@@ -1328,7 +1336,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
                         bottomBar: _buildBottomBar(),
                       ),
               ),
-            ),
+            )),
           );
         },
       ),

@@ -384,7 +384,36 @@ rule through the same per-vault `SyncRunScheduler` as every other trigger, so it
 - The editor shows the switch on desktop with its own wording and none of Android's prerequisites (automation access,
   notification permission, exact alarms); `scheduleVaultSync` is only called on Android.
 - Not done: running while the vault is locked (it would need the vault password stored on the machine, which was
-  decided against), and a tray or autostart to keep the app running overnight.
+  decided against), and autostart to keep the app running overnight. With **Close to tray** (below) the app can stay
+  running in the tray, so the scheduled sync keeps its 30-second check while the window is hidden.
+
+## Close to tray
+
+Settings > Security > **Close to tray** (desktop only, off by default). With it on, closing the main window hides it in
+the system tray instead of ending the app. The tray menu has **Show VaultExplorer** and **Quit**, and a left click on
+the icon shows the window.
+
+- **Hidden, not closed.** The main window is hidden natively and keeps its Flutter view, so `MainShell`, auto-lock, the
+  lifecycle hand-over to `SessionLockController` and any playback carry on unchanged. `DesktopWindowPolicy` still counts
+  the window as open, so the app lives until **Quit** (or the tray setting is turned off, which shows the window again).
+  The windows that only serve the main window (a vault's settings) close with it, as when it is closed for real;
+  independent file manager windows stay open.
+- **Quit** goes through `AppWindows.quitApp` -> `DesktopWindowPolicy.exitRequested` -> the same cancelable exit as any
+  other, so the desktop clean-up runs (every vault locks, decrypted "open with" copies are deleted).
+- **Only when the tray is really there.** `DesktopTray.isActive` is true only after the platform put the icon in the
+  tray. Without one, closing the window ends the app as before: the window must never be hidden behind an icon nobody
+  can see. If hiding fails at close time the window is closed for real.
+- **Windows.** The runner owns a `Shell_NotifyIcon` icon (on its never-shown window, `flutter_window.cpp`) with a native
+  pop-up menu; Dart sends the words (`trayCreate` / `trayUpdate` / `trayDestroy` on the `vaultexplorer/window` channel)
+  and gets `trayAction` back. The icon is added again when Explorer restarts (`TaskbarCreated`). `setWindowVisible`
+  hides and shows a window by view id.
+- **Linux.** A StatusNotifierItem with a `com.canonical.dbusmenu` menu, served from Dart with the `dbus` package
+  (`lib/core/windowing/tray/linux_tray.dart`), like MPRIS. It starts only when a `StatusNotifierWatcher` with a host is
+  on the session (KDE Plasma, XFCE, Cinnamon, GNOME with the AppIndicator extension; plain GNOME has none, so closing
+  exits there). Hiding and showing a window goes through the desktop plugin's `setWindowVisible`, which finds the GTK
+  window of a view with `fl_view_get_id`.
+- Flutter's window API (`WindowController`) can minimize a window but has no hide, hence the native calls.
+- Not done: a tray icon state for "locked", extra menu entries (lock all vaults), and starting hidden in the tray.
 
 ## Where the desktop app keeps its data
 

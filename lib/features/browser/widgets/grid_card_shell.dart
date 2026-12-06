@@ -166,7 +166,9 @@ class GridCardShell extends StatelessWidget {
               color: cs.primary.withValues(alpha: 0.12),
             ),
           ),
-        if ((isShortcut || isPinned || isBookmark || isDocumentProviderMounted || isSynced) && !isSelected)
+        // The status badges stay while selected: the checkmark sits at the
+        // opposite corner, so the two never overlap.
+        if (isShortcut || isPinned || isBookmark || isDocumentProviderMounted || isSynced)
           Align(
             alignment: Alignment.topLeft,
             child: Padding(

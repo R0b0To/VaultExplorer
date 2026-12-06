@@ -86,9 +86,8 @@ class CategoryShortcutsEditor extends ConsumerWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             buildDefaultDragHandles: false,
-            onReorder: (oldIndex, newIndex) {
+            onReorderItem: (oldIndex, newIndex) {
               final moved = [...order];
-              if (newIndex > oldIndex) newIndex -= 1;
               moved.insert(newIndex, moved.removeAt(oldIndex));
               notifier.updateSettings(
                 (s) => s.copyWith(

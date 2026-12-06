@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "Запам'ятані паролі й ключі зберігаються за допомогою засобів захисту облікових даних вашої операційної системи (Windows DPAPI або зв'язки ключів Linux), а не у власних файлах VaultExplorer.",
   "sessionOnlyVaultsTitle": "Не зберігати список сховищ",
   "sessionOnlyVaultsSubtitle": "Зберігати додані або відкриті сховища лише до закриття застосунку; на диск не записується нічого, що могло б їх ідентифікувати",
+  "closeToTrayTitle": "Закривати в трей",
+  "closeToTraySubtitle": "Закриття вікна ховає застосунок у системному треї замість виходу. Для виходу скористайтеся меню значка.",
+  "trayMenuShow": "Показати VaultExplorer",
+  "trayMenuQuit": "Вийти",
   "aboutPrivacySecuritySubtitleDesktop": "Без телеметрії, дешифрування відбувається в пам'яті",
   "aboutPrivacySheetSubtitleDesktop": "Без телеметрії, дешифрування в пам'яті та що система все ж може зберігати",
   "actionVerifyHash": "Перевірити хеш",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "Почнеться спочатку. Може залишитися неповний архів.",
   "transferExtractRestart": "Почнеться спочатку. Деякі файли могли вже бути розпаковані.",
   "transferArchiveRemovePartial": "Видалити неповний архів",
-  "transferArchiveRemoveConfirm": "Видалити цей архів? Його записували, коли застосунок зупинився, тож він може бути неповним."
+  "transferArchiveRemoveConfirm": "Видалити цей архів? Його записували, коли застосунок зупинився, тож він може бути неповним.",
+  "dropImportCannotDropHere": "Сюди не можна перетягувати файли."
 }

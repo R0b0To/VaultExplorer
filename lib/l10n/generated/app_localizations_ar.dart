@@ -833,6 +833,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'الاحتفاظ بالخزنات التي تضيفها أو تفتحها حتى إغلاق التطبيق فقط؛ لا يُكتب أي شيء يعرّف بها على القرص';
 
   @override
+  String get closeToTrayTitle => 'الإغلاق إلى منطقة الإشعارات';
+
+  @override
+  String get closeToTraySubtitle => 'إغلاق النافذة يخفي التطبيق في منطقة الإشعارات بدلاً من إنهائه. استخدم قائمة الأيقونة للخروج.';
+
+  @override
+  String get trayMenuShow => 'إظهار VaultExplorer';
+
+  @override
+  String get trayMenuQuit => 'خروج';
+
+  @override
   String get blockScreenshotsTitle => 'حظر لقطات الشاشة';
 
   @override
@@ -13870,4 +13882,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'حذف هذا الأرشيف؟ كان قيد الكتابة عند توقف التطبيق وقد يكون غير مكتمل.';
+
+  @override
+  String get dropImportCannotDropHere => 'لا يمكن إفلات الملفات هنا.';
 }

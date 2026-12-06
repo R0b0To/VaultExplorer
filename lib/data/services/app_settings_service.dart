@@ -178,6 +178,10 @@ class AppSettings {
   /// Desktop only: keep the vault list, storage locations and similar history in memory for this session
   /// instead of saving them (see SessionOnlyMode). Off by default.
   bool sessionOnlyVaults;
+
+  /// Desktop only: closing the main window hides it in the system tray instead
+  /// of ending the app; the tray menu brings it back or quits. Off by default.
+  bool closeToTray;
   bool keepVaultsRunningInBackground;
 
   /// Android "Light mode": after the app has been in the background for
@@ -328,6 +332,7 @@ class AppSettings {
     this.persistLocalTransferRecords = true,
     this.blockScreenshots = true,
     this.sessionOnlyVaults = false,
+    this.closeToTray = false,
     this.keepVaultsRunningInBackground = false,
     this.lightModeEnabled = false,
     this.lightModeDelayMins = kDefaultLightModeDelayMins,
@@ -484,6 +489,7 @@ class AppSettings {
     bool? persistLocalTransferRecords,
     bool? blockScreenshots,
     bool? sessionOnlyVaults,
+    bool? closeToTray,
     bool? keepVaultsRunningInBackground,
     bool? lightModeEnabled,
     int? lightModeDelayMins,
@@ -564,6 +570,7 @@ class AppSettings {
           persistLocalTransferRecords ?? this.persistLocalTransferRecords,
       blockScreenshots: blockScreenshots ?? this.blockScreenshots,
       sessionOnlyVaults: sessionOnlyVaults ?? this.sessionOnlyVaults,
+      closeToTray: closeToTray ?? this.closeToTray,
       keepVaultsRunningInBackground:
           keepVaultsRunningInBackground ?? this.keepVaultsRunningInBackground,
       lightModeEnabled: lightModeEnabled ?? this.lightModeEnabled,
@@ -694,6 +701,7 @@ class AppSettings {
     'persistLocalTransferRecords': persistLocalTransferRecords,
     'blockScreenshots': blockScreenshots,
     'sessionOnlyVaults': sessionOnlyVaults,
+    'closeToTray': closeToTray,
     'keepVaultsRunningInBackground': keepVaultsRunningInBackground,
     'lightModeEnabled': lightModeEnabled,
     'lightModeDelayMins': lightModeDelayMins,
@@ -786,6 +794,7 @@ class AppSettings {
     persistLocalTransferRecords: other.persistLocalTransferRecords,
     blockScreenshots: other.blockScreenshots,
     sessionOnlyVaults: other.sessionOnlyVaults,
+    closeToTray: other.closeToTray,
     keepVaultsRunningInBackground: other.keepVaultsRunningInBackground,
     lightModeEnabled: other.lightModeEnabled,
     lightModeDelayMins: other.lightModeDelayMins,
@@ -869,6 +878,7 @@ class AppSettings {
         j['persistLocalTransferRecords'] as bool? ?? true,
     blockScreenshots: j['blockScreenshots'] as bool? ?? true,
     sessionOnlyVaults: j['sessionOnlyVaults'] as bool? ?? false,
+    closeToTray: j['closeToTray'] as bool? ?? false,
     keepVaultsRunningInBackground:
         j['keepVaultsRunningInBackground'] as bool? ?? false,
     lightModeEnabled: j['lightModeEnabled'] as bool? ?? false,

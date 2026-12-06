@@ -797,6 +797,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Eklediğiniz veya açtığınız kasaları yalnızca uygulamayı kapatana kadar tutar; onları tanımlayan hiçbir şey diske yazılmaz';
 
   @override
+  String get closeToTrayTitle => 'Kapatınca tepsiye gönder';
+
+  @override
+  String get closeToTraySubtitle => 'Pencereyi kapatmak uygulamayı çıkmak yerine sistem tepsisinde gizler. Çıkmak için tepsi menüsünü kullanın.';
+
+  @override
+  String get trayMenuShow => 'VaultExplorer\'ı göster';
+
+  @override
+  String get trayMenuQuit => 'Çık';
+
+  @override
   String get blockScreenshotsTitle => 'Ekran görüntülerini engelle';
 
   @override
@@ -13709,4 +13721,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'Bu arşiv silinsin mi? Uygulama durduğunda yazılıyordu ve eksik olabilir.';
+
+  @override
+  String get dropImportCannotDropHere => 'Dosyalar buraya bırakılamaz.';
 }

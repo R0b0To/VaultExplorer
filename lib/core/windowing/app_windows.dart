@@ -7,9 +7,11 @@ import 'package:flutter/services.dart' show ServicesBinding;
 import 'package:flutter/src/widgets/_window.dart' as flutter_window;
 import 'package:flutter/widgets.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
+import 'package:vaultexplorer/core/windowing/desktop_tray.dart';
 import 'package:vaultexplorer/core/windowing/desktop_window_policy.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart';
+import 'package:vaultexplorer/core/windowing/window_visibility.dart';
 
 const String _kLogTag = 'AppWindows';
 
@@ -26,6 +28,11 @@ const String _kMainWindowTitle = 'vaultexplorer';
 /// stay open, and the app ends when the last window is gone. Which window
 /// closes with which, and when the app ends, is [DesktopWindowPolicy]'s call.
 ///
+/// With close to tray on (and the tray icon really there, see [DesktopTray]),
+/// closing the main window hides it instead: the window, its state and
+/// everything running in it stay as they are, and the tray's "Show" brings it
+/// back. The tray's "Quit" is what ends the app then.
+///
 /// `DesktopAppHost` draws the windows from [buildViews].
 class AppWindows extends ChangeNotifier {
   AppWindows._() {
@@ -38,6 +45,9 @@ class AppWindows extends ChangeNotifier {
       exitApp: _exitApp,
     );
     secondary.addListener(_policy.secondaryWindowsChanged);
+    DesktopTray.instance
+      ..onAction = _onTrayAction
+      ..onStopped = _onTrayStopped;
   }
 
   static final AppWindows instance = AppWindows._();
@@ -51,8 +61,14 @@ class AppWindows extends ChangeNotifier {
   // windows existed). Closing that window ends the app, as it did.
   bool _mainInRunnerWindow = false;
 
-  /// Whether a main window is open.
+  // True while the main window is hidden in the tray (it still exists).
+  bool _mainHidden = false;
+
+  /// Whether a main window is open. One hidden in the tray still is.
   bool get isMainWindowOpen => _policy.isMainOpen;
+
+  /// Whether the main window is hidden in the tray.
+  bool get isMainWindowHidden => _mainHidden;
 
   /// The id of the main window's view, or null when there is none (it was
   /// closed). It is how the runner knows the window (see
@@ -96,13 +112,15 @@ class AppWindows extends ChangeNotifier {
 
   /// Closes the main window, the way its own close button does: the windows
   /// that only serve it close with it, and the app ends unless a window that
-  /// can stand on its own is left (see [DesktopWindowPolicy]).
+  /// can stand on its own is left (see [DesktopWindowPolicy]). With close to
+  /// tray on it is hidden in the tray instead.
   ///
   /// Where the main page is drawn in the runner's own window (no native
   /// windows), that window is all there is, so this ends the app.
   void closeMainWindow() {
     final main = _main;
     if (main != null) {
+      if (_hideMainToTray(main)) return;
       try {
         // Reports back through the window's delegate, which does the rest.
         main.destroy();
@@ -113,6 +131,25 @@ class AppWindows extends ChangeNotifier {
     }
     if (_mainInRunnerWindow) _exitApp();
   }
+
+  /// Brings the main window back: unhides it when it is in the tray, or opens
+  /// a new one when it was closed while other windows kept the app running.
+  void showMainWindow() {
+    final main = _main;
+    if (main != null) {
+      _mainHidden = false;
+      final int? viewId = _viewIdOf(main);
+      if (viewId != null) unawaited(setWindowVisible(viewId, true));
+      return;
+    }
+    if (_mainInRunnerWindow) return;
+    _policy.mainWindowRequested();
+  }
+
+  /// Ends the app now, whatever windows are open: the tray's "Quit". Goes the
+  /// same way as any other exit, so the desktop clean-up runs (every vault
+  /// locks, decrypted "open with" copies are deleted).
+  void quitApp() => _policy.exitRequested();
 
   /// The app locked (or was told to). Everything the vaults showed closes, and
   /// the main window, which draws the lock gate, is there afterwards, even if
@@ -145,6 +182,64 @@ class AppWindows extends ChangeNotifier {
         ),
       ...SecondaryWindows.instance.buildViews(secondaryBuilder),
     ];
+  }
+
+  int? _viewIdOf(flutter_window.WindowController controller) {
+    try {
+      return controller.rootView.viewId;
+    } catch (error) {
+      VeLog.w(_kLogTag, 'The main window has no view', error);
+      return null;
+    }
+  }
+
+  // Close to tray: hides [main] instead of closing it. Returns whether it took
+  // the close over, which it does only while the tray icon is really there
+  // (a person who closes the window must always have a way back to it).
+  bool _hideMainToTray(flutter_window.WindowController controller) {
+    if (!DesktopTray.instance.isActive || _policy.isExiting) return false;
+    if (!identical(_main, controller)) return false;
+    final int? viewId = _viewIdOf(controller);
+    if (viewId == null) return false;
+    _mainHidden = true;
+    // The windows that only serve the main window go with it, as when it
+    // closes; independent ones (a file manager window) stay.
+    SecondaryWindows.instance.closeWindowsServingMain();
+    unawaited(_hide(controller, viewId));
+    return true;
+  }
+
+  Future<void> _hide(
+    flutter_window.WindowController controller,
+    int viewId,
+  ) async {
+    if (await setWindowVisible(viewId, false)) return;
+    // The window could not be hidden. It is closed for real, as it was before
+    // the tray existed, rather than left open after the person asked to close
+    // it.
+    VeLog.w(_kLogTag, 'Could not hide the main window; closing it');
+    _mainHidden = false;
+    if (!identical(_main, controller)) return;
+    try {
+      controller.destroy();
+    } catch (error) {
+      VeLog.w(_kLogTag, 'Could not close the main window', error);
+    }
+  }
+
+  void _onTrayAction(TrayAction action) {
+    switch (action) {
+      case TrayAction.show:
+        showMainWindow();
+      case TrayAction.quit:
+        quitApp();
+    }
+  }
+
+  // The tray icon went away (close to tray was turned off): a window hidden in
+  // it would have no way back.
+  void _onTrayStopped() {
+    if (_mainHidden) showMainWindow();
   }
 
   bool _createMainWindow() {
@@ -180,6 +275,7 @@ class AppWindows extends ChangeNotifier {
   void _mainWindowDestroyed(flutter_window.WindowController controller) {
     if (!identical(_main, controller)) return;
     _main = null;
+    _mainHidden = false;
     // Redraw without the window, then let go of the controller once the frame
     // that drops the window widget is done (the widget listens to it until
     // then, as with the secondary windows).
@@ -215,7 +311,14 @@ class _MainWindowDelegate with flutter_window.WindowControllerDelegate {
   /// main window is never taken for the current one.
   flutter_window.WindowController? controller;
 
-  // onWindowCloseRequested keeps the default, which destroys the window.
+  // The default closes the window. Close to tray hides it instead.
+  @override
+  void onWindowCloseRequested(flutter_window.WindowController window) {
+    if (identical(window, controller) && _windows._hideMainToTray(window)) {
+      return;
+    }
+    super.onWindowCloseRequested(window);
+  }
 
   @override
   void onWindowDestroyed() {

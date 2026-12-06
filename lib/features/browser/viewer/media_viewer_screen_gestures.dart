@@ -111,7 +111,7 @@ extension _MediaViewerGestures on _MediaViewerScreenState {
 
     final targetMatrix = Matrix4.identity()
       ..setTranslationRaw(clampedTx, clampedTy, 0.0)
-      ..scale(targetScale, targetScale, targetScale);
+      ..scaleByDouble(targetScale, targetScale, targetScale, 1.0);
 
     _onZoomInteractionChanged(false);
     _animateContinuousZoomTo(targetMatrix, toBaseline: false);

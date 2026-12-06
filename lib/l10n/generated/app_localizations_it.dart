@@ -802,6 +802,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mantiene i vault aggiunti o aperti solo finché non chiudi l\'app; nulla che li identifichi viene scritto su disco';
 
   @override
+  String get closeToTrayTitle => 'Chiudi nell\'area di notifica';
+
+  @override
+  String get closeToTraySubtitle => 'Chiudendo la finestra l\'app resta nascosta nell\'area di notifica invece di uscire. Usa il menu dell\'icona per uscire.';
+
+  @override
+  String get trayMenuShow => 'Mostra VaultExplorer';
+
+  @override
+  String get trayMenuQuit => 'Esci';
+
+  @override
   String get blockScreenshotsTitle => 'Blocca screenshot';
 
   @override
@@ -13845,4 +13857,7 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'Eliminare questo archivio? Era in scrittura quando l’app si è fermata e potrebbe essere incompleto.';
+
+  @override
+  String get dropImportCannotDropHere => 'Qui non è possibile rilasciare file.';
 }

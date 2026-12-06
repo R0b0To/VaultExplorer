@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "Gemerkte Passwörter und Schlüssel werden mit dem Anmeldeinformationsschutz Ihres Betriebssystems (Windows DPAPI oder der Linux-Schlüsselbund) gespeichert, nicht in eigenen Dateien von VaultExplorer.",
   "sessionOnlyVaultsTitle": "Tresorliste nicht speichern",
   "sessionOnlyVaultsSubtitle": "Hinzugefügte oder geöffnete Tresore nur bis zum Schließen der App behalten; nichts, was sie identifiziert, wird auf die Festplatte geschrieben",
+  "closeToTrayTitle": "In den Infobereich schließen",
+  "closeToTraySubtitle": "Beim Schließen des Fensters wird die App im Infobereich ausgeblendet, statt beendet zu werden. Zum Beenden das Menü des Symbols verwenden.",
+  "trayMenuShow": "VaultExplorer anzeigen",
+  "trayMenuQuit": "Beenden",
   "aboutPrivacySecuritySubtitleDesktop": "Keine Telemetrie, Entschlüsselung erfolgt im Speicher",
   "aboutPrivacySheetSubtitleDesktop": "Keine Telemetrie, Entschlüsselung im Arbeitsspeicher und was das System behalten kann",
   "actionVerifyHash": "Hash überprüfen",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "Beginnt von vorn. Ein unvollständiges Archiv kann zurückbleiben.",
   "transferExtractRestart": "Beginnt von vorn. Einige Dateien sind möglicherweise schon entpackt.",
   "transferArchiveRemovePartial": "Unvollständiges Archiv entfernen",
-  "transferArchiveRemoveConfirm": "Dieses Archiv löschen? Es wurde beim Stoppen der App geschrieben und ist möglicherweise unvollständig."
+  "transferArchiveRemoveConfirm": "Dieses Archiv löschen? Es wurde beim Stoppen der App geschrieben und ist möglicherweise unvollständig.",
+  "dropImportCannotDropHere": "Dateien können hier nicht abgelegt werden."
 }

@@ -802,6 +802,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Conserve les coffres ajoutés ou ouverts uniquement jusqu\'à la fermeture de l\'application ; rien qui permette de les identifier n\'est écrit sur le disque';
 
   @override
+  String get closeToTrayTitle => 'Fermer vers la zone de notification';
+
+  @override
+  String get closeToTraySubtitle => 'Fermer la fenêtre masque l\'app dans la zone de notification au lieu de quitter. Utilisez le menu de l\'icône pour quitter.';
+
+  @override
+  String get trayMenuShow => 'Afficher VaultExplorer';
+
+  @override
+  String get trayMenuQuit => 'Quitter';
+
+  @override
   String get blockScreenshotsTitle => 'Bloquer les captures d\'écran';
 
   @override
@@ -13934,4 +13946,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'Supprimer cette archive ? Elle était en cours d’écriture à l’arrêt de l’app et peut être incomplète.';
+
+  @override
+  String get dropImportCannotDropHere =>
+      'Impossible de déposer des fichiers ici.';
 }

@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "Le password e le chiavi memorizzate vengono salvate con la protezione delle credenziali del sistema operativo (Windows DPAPI o il portachiavi Linux), non nei file di VaultExplorer.",
   "sessionOnlyVaultsTitle": "Non salvare l'elenco dei vault",
   "sessionOnlyVaultsSubtitle": "Mantiene i vault aggiunti o aperti solo finché non chiudi l'app; nulla che li identifichi viene scritto su disco",
+  "closeToTrayTitle": "Chiudi nell'area di notifica",
+  "closeToTraySubtitle": "Chiudendo la finestra l'app resta nascosta nell'area di notifica invece di uscire. Usa il menu dell'icona per uscire.",
+  "trayMenuShow": "Mostra VaultExplorer",
+  "trayMenuQuit": "Esci",
   "aboutPrivacySecuritySubtitleDesktop": "Nessuna telemetria, la decifratura avviene in memoria",
   "aboutPrivacySheetSubtitleDesktop": "Nessuna telemetria, decifratura in memoria e cosa può comunque conservare il sistema",
   "actionVerifyHash": "Verifica hash",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "Riparte dall’inizio. Potrebbe restare un archivio parziale.",
   "transferExtractRestart": "Riparte dall’inizio. Alcuni file potrebbero essere già estratti.",
   "transferArchiveRemovePartial": "Rimuovi archivio parziale",
-  "transferArchiveRemoveConfirm": "Eliminare questo archivio? Era in scrittura quando l’app si è fermata e potrebbe essere incompleto."
+  "transferArchiveRemoveConfirm": "Eliminare questo archivio? Era in scrittura quando l’app si è fermata e potrebbe essere incompleto.",
+  "dropImportCannotDropHere": "Qui non è possibile rilasciare file."
 }

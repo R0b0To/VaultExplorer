@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -646,7 +647,7 @@ class MarkdownBodyViewState extends ConsumerState<MarkdownBodyView> {
       // Build a good distance beyond the viewport so images are loaded and
       // laid out before they scroll into view, and are not torn down/rebuilt
       // on every small back-and-forth scroll.
-      cacheExtent: 1000,
+      scrollCacheExtent: const ScrollCacheExtent.pixels(1000.0),
       itemCount: blocks.length,
       itemBuilder: (context, index) => KeyedSubtree(
         key: _topLevelBlockKeys[index],

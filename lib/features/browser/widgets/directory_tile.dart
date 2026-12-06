@@ -112,12 +112,11 @@ class DirectoryTile extends StatelessWidget {
     final folderIconSize = (AppIconSize.action + 4) * zoomLevel;
 
     Widget? badge;
-    if ((entry.isSymlink ||
-            isPinned ||
-            isBookmark ||
-            isDocumentProviderMounted ||
-            isSynced) &&
-        !isSelected) {
+    if (entry.isSymlink ||
+        isPinned ||
+        isBookmark ||
+        isDocumentProviderMounted ||
+        isSynced) {
       badge = Container(
         padding: EdgeInsets.symmetric(horizontal: 3 * zoomLevel, vertical: 1.5 * zoomLevel),
         decoration: BoxDecoration(

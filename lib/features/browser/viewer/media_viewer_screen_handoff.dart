@@ -290,11 +290,13 @@ extension _MediaViewerHandoff on _MediaViewerScreenState {
             final scale = startScale + (1.0 - startScale) * e;
             final center = Offset.lerp(fromLocal.center, destLocal.center, e)!;
             final matrix = Matrix4.identity()
-              ..translate(
+              ..translateByDouble(
                 center.dx - scale * destLocal.center.dx,
                 center.dy - scale * destLocal.center.dy,
+                0.0,
+                1.0,
               )
-              ..scale(scale, scale, 1.0);
+              ..scaleByDouble(scale, scale, 1.0, 1.0);
             // On screen the corners go from the window's 14 to square.
             final radius = 14.0 * (1.0 - e) / scale;
             return Transform(

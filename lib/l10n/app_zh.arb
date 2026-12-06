@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "记住的密码和密钥通过操作系统的凭据保护机制（Windows DPAPI 或 Linux 密钥环）存储，而不是保存在 VaultExplorer 自己的文件中。",
   "sessionOnlyVaultsTitle": "不保存保险库列表",
   "sessionOnlyVaultsSubtitle": "仅在关闭应用前保留您添加或打开的保险库；不会将任何可识别它们的信息写入磁盘",
+  "closeToTrayTitle": "关闭到托盘",
+  "closeToTraySubtitle": "关闭窗口时应用会隐藏到系统托盘而不是退出。请通过托盘菜单退出。",
+  "trayMenuShow": "显示 VaultExplorer",
+  "trayMenuQuit": "退出",
   "aboutPrivacySecuritySubtitleDesktop": "无遥测，解密在内存中进行",
   "aboutPrivacySheetSubtitleDesktop": "无遥测、内存解密以及系统仍可能保留的内容",
   "actionVerifyHash": "验证哈希",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "将从头重新开始。可能残留不完整的压缩包。",
   "transferExtractRestart": "将从头重新开始。部分文件可能已被解压。",
   "transferArchiveRemovePartial": "删除不完整的压缩包",
-  "transferArchiveRemoveConfirm": "删除此压缩包？应用停止时它正在写入，可能不完整。"
+  "transferArchiveRemoveConfirm": "删除此压缩包？应用停止时它正在写入，可能不完整。",
+  "dropImportCannotDropHere": "无法将文件拖放到此处。"
 }

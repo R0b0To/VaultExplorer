@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -560,7 +561,10 @@ Widget _buildAnimatedGridView(ScrollController? controller, int total) {
       },
  child: GridView.builder(
         controller: controller,
-        cacheExtent: MediaQuery.sizeOf(context).height * 0.4,        physics:
+        scrollCacheExtent: ScrollCacheExtent.pixels(
+          MediaQuery.sizeOf(context).height * 0.4,
+        ),
+        physics:
             const AlwaysScrollableScrollPhysics(), // Native scroll physics that cannot freeze
         findChildIndexCallback: _findChildIndex,
         // No tile asks to be kept alive. The default wraps every one in an
@@ -673,7 +677,9 @@ Widget _buildAnimatedGridView(ScrollController? controller, int total) {
       },
       child: CustomScrollView(
         controller: controller,
-        cacheExtent: MediaQuery.sizeOf(context).height * 0.4,
+        scrollCacheExtent: ScrollCacheExtent.pixels(
+          MediaQuery.sizeOf(context).height * 0.4,
+        ),
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverPadding(

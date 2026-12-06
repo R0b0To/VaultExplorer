@@ -36,6 +36,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "comctl32.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "shell32.lib")
 # System media controls (media keys, the media overlay): C++/WinRT.
 target_link_libraries(${BINARY_NAME} PRIVATE "windowsapp.lib")
 # The standard settings treat warnings as errors; the C++/WinRT headers are not

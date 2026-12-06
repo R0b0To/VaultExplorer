@@ -800,6 +800,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mantém os cofres adicionados ou abertos apenas até você fechar o app; nada que os identifique é gravado em disco';
 
   @override
+  String get closeToTrayTitle => 'Fechar para a bandeja';
+
+  @override
+  String get closeToTraySubtitle => 'Ao fechar a janela, o app fica oculto na bandeja do sistema em vez de sair. Use o menu da bandeja para sair.';
+
+  @override
+  String get trayMenuShow => 'Mostrar VaultExplorer';
+
+  @override
+  String get trayMenuQuit => 'Sair';
+
+  @override
   String get blockScreenshotsTitle => 'Bloquear Capturas de Tela';
 
   @override
@@ -13826,4 +13838,7 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'Excluir este arquivo compactado? Ele estava sendo gravado quando o app parou e pode estar incompleto.';
+
+  @override
+  String get dropImportCannotDropHere => 'Não é possível soltar arquivos aqui.';
 }

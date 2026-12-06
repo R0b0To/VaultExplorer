@@ -106,6 +106,10 @@ const Map<String, dynamic> enMetadataAndValues = {
   '@autoSyncDeleteUnavailableWhileMoving': {
     'description': "Subtitle of the disabled Copy deletions switch while a delete-source-after-copy option is on",
   },
+  'dropImportCannotDropHere': "Files can’t be dropped here.",
+  '@dropImportCannotDropHere': {
+    'description': "Desktop: shown when files from the operating system are dropped on a place that cannot receive them (an archive being browsed)",
+  },
 };
 
 /// Add translations for each supported language here.
@@ -129,6 +133,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "إزالة الملفات من الخزنة؟",
     'autoSyncDeleteAfterExportWarningMessage': "عند التفعيل، يُحذف من الخزنة كل ملف تنسخه هذه القاعدة خارجها بعد التحقق من نسخة المجلد عبر SHA-256. تصبح نسخة المجلد عندها النسخة الوحيدة المتبقية، ولا يقوم VaultExplorer بتشفيرها. تابع فقط إذا كنت تريد إزالة نسخ الخزنة.",
     'autoSyncDeleteUnavailableWhileMoving': "لا يُستخدم أثناء حذف الملفات المصدرية بعد النسخ.",
+    'dropImportCannotDropHere': "لا يمكن إفلات الملفات هنا.",
   },
   'de': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer enthält weder Analysen noch Telemetrie. Die Medienwiedergabe erreicht den integrierten Player über eine rein lokale Verbindung auf diesem Computer, die durch ein zufälliges Token geschützt ist.",
@@ -148,6 +153,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "Dateien aus dem Tresor entfernen?",
     'autoSyncDeleteAfterExportWarningMessage': "Bei aktivierter Option wird jede Datei, die diese Regel aus dem Tresor kopiert, aus dem Tresor gelöscht, sobald die Kopie im Ordner per SHA-256 geprüft wurde. Die Kopie im Ordner ist dann die einzige verbliebene, und VaultExplorer verschlüsselt sie nicht. Nur fortfahren, wenn die Tresorkopien entfernt werden sollen.",
     'autoSyncDeleteUnavailableWhileMoving': "Wird nicht verwendet, solange Quelldateien nach dem Kopieren gelöscht werden.",
+    'dropImportCannotDropHere': "Dateien können hier nicht abgelegt werden.",
   },
   'es': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer no tiene análisis ni telemetría. La reproducción multimedia llega al reproductor integrado mediante una conexión únicamente local en este equipo, protegida por un token aleatorio.",
@@ -167,6 +173,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "¿Eliminar archivos de la bóveda?",
     'autoSyncDeleteAfterExportWarningMessage': "Con esto activado, cada archivo que esta regla copie fuera de la bóveda se elimina de la bóveda cuando la copia en la carpeta se verifica con SHA-256. La copia en la carpeta será la única que quede y VaultExplorer no la cifra. Continúa solo si quieres eliminar las copias de la bóveda.",
     'autoSyncDeleteUnavailableWhileMoving': "No se usa mientras los archivos de origen se eliminan después de copiarlos.",
+    'dropImportCannotDropHere': "No se pueden soltar archivos aquí.",
   },
   'fr': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer ne contient ni analyse ni télémétrie. La lecture multimédia parvient au lecteur intégré via une connexion strictement locale sur cet ordinateur, protégée par un jeton aléatoire.",
@@ -186,6 +193,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "Supprimer des fichiers du coffre ?",
     'autoSyncDeleteAfterExportWarningMessage': "Lorsque cette option est activée, chaque fichier que cette règle copie hors du coffre est supprimé du coffre dès que la copie dans le dossier est vérifiée par SHA-256. La copie dans le dossier est alors la seule restante, et VaultExplorer ne la chiffre pas. Continuez uniquement si vous voulez supprimer les copies du coffre.",
     'autoSyncDeleteUnavailableWhileMoving': "Non utilisé tant que les fichiers source sont supprimés après la copie.",
+    'dropImportCannotDropHere': "Impossible de déposer des fichiers ici.",
   },
   'it': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer non ha analisi né telemetria. La riproduzione multimediale raggiunge il lettore integrato tramite una connessione esclusivamente locale su questo computer, protetta da un token casuale.",
@@ -205,6 +213,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "Rimuovere i file dal vault?",
     'autoSyncDeleteAfterExportWarningMessage': "Con questa opzione attiva, ogni file che questa regola copia fuori dal vault viene eliminato dal vault dopo che la copia nella cartella è verificata con SHA-256. La copia nella cartella resta l’unica e VaultExplorer non la cifra. Continua solo se vuoi rimuovere le copie dal vault.",
     'autoSyncDeleteUnavailableWhileMoving': "Non usato mentre i file sorgente vengono eliminati dopo la copia.",
+    'dropImportCannotDropHere': "Qui non è possibile rilasciare file.",
   },
   'ja': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer には分析機能もテレメトリもありません。メディア再生は、ランダムなトークンで保護されたこのコンピュータ上のローカル専用接続を通じて内蔵プレーヤーに届きます。",
@@ -224,6 +233,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "保管庫からファイルを削除しますか？",
     'autoSyncDeleteAfterExportWarningMessage': "オンにすると、このルールが保管庫の外へコピーしたすべてのファイルは、フォルダ内のコピーがSHA-256で検証された後、保管庫から削除されます。その後はフォルダ内のコピーだけが残り、VaultExplorerはそれを暗号化しません。保管庫のコピーを削除してよい場合のみ続行してください。",
     'autoSyncDeleteUnavailableWhileMoving': "コピー後に元のファイルを削除する設定の間は使用されません。",
+    'dropImportCannotDropHere': "ここにはファイルをドロップできません。",
   },
   'ko': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer에는 분석이나 텔레메트리가 없습니다. 미디어 재생은 무작위 토큰으로 보호되는 이 컴퓨터 내부의 로컬 전용 연결을 통해 내장 플레이어로 전달됩니다.",
@@ -243,6 +253,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "볼트에서 파일을 삭제할까요?",
     'autoSyncDeleteAfterExportWarningMessage': "이 옵션을 켜면 이 규칙이 볼트 밖으로 복사한 모든 파일은 폴더의 복사본이 SHA-256으로 검증된 뒤 볼트에서 삭제됩니다. 이후에는 폴더의 복사본만 남으며 VaultExplorer는 이를 암호화하지 않습니다. 볼트 복사본을 삭제해도 되는 경우에만 계속하세요.",
     'autoSyncDeleteUnavailableWhileMoving': "복사 후 원본 파일을 삭제하는 동안에는 사용되지 않습니다.",
+    'dropImportCannotDropHere': "여기에는 파일을 놓을 수 없습니다.",
   },
   'pt': {
     'privacyPointNoNetworkBodyDesktop': "O VaultExplorer não possui análise nem telemetria. A reprodução de mídia chega ao reprodutor integrado por uma conexão exclusivamente local neste computador, protegida por um token aleatório.",
@@ -262,6 +273,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "Remover arquivos do cofre?",
     'autoSyncDeleteAfterExportWarningMessage': "Com esta opção ativada, cada arquivo que esta regra copiar para fora do cofre é excluído do cofre depois que a cópia na pasta for verificada por SHA-256. A cópia na pasta passa a ser a única, e o VaultExplorer não a criptografa. Continue somente se quiser remover as cópias do cofre.",
     'autoSyncDeleteUnavailableWhileMoving': "Não usado enquanto os arquivos de origem são excluídos após a cópia.",
+    'dropImportCannotDropHere': "Não é possível soltar arquivos aqui.",
   },
   'tr': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer'da analiz veya telemetri yoktur. Medya oynatma, yerleşik oynatıcıya bu bilgisayarda yalnızca yerel çalışan ve rastgele bir belirteçle korunan bir bağlantı üzerinden ulaşır.",
@@ -281,6 +293,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "Dosyalar kasadan kaldırılsın mı?",
     'autoSyncDeleteAfterExportWarningMessage': "Bu seçenek açıkken, bu kuralın kasadan dışarı kopyaladığı her dosya, klasördeki kopya SHA-256 ile doğrulandıktan sonra kasadan silinir. Bundan sonra yalnızca klasördeki kopya kalır ve VaultExplorer onu şifrelemez. Yalnızca kasadaki kopyaların kaldırılmasını istiyorsanız devam edin.",
     'autoSyncDeleteUnavailableWhileMoving': "Kaynak dosyalar kopyalandıktan sonra silinirken kullanılmaz.",
+    'dropImportCannotDropHere': "Dosyalar buraya bırakılamaz.",
   },
   'uk': {
     'privacyPointNoNetworkBodyDesktop': "У VaultExplorer немає аналітики чи телеметрії. Відтворення медіа надходить до вбудованого програвача через суто локальне з'єднання на цьому комп'ютері, захищене випадковим токеном.",
@@ -300,6 +313,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "Видалити файли зі сховища?",
     'autoSyncDeleteAfterExportWarningMessage': "Якщо ввімкнено, кожен файл, який це правило копіює зі сховища, видаляється зі сховища після перевірки копії в папці за SHA-256. Тоді копія в папці залишається єдиною, і VaultExplorer її не шифрує. Продовжуйте, лише якщо хочете видалити копії зі сховища.",
     'autoSyncDeleteUnavailableWhileMoving': "Не використовується, поки вихідні файли видаляються після копіювання.",
+    'dropImportCannotDropHere': "Сюди не можна перетягувати файли.",
   },
   'zh': {
     'privacyPointNoNetworkBodyDesktop': "VaultExplorer 没有分析或遥测功能。媒体播放通过此计算机上的仅本地连接传输到内置播放器，并由随机令牌保护。",
@@ -319,6 +333,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'autoSyncDeleteAfterExportWarningTitle': "要从保险库中删除文件吗？",
     'autoSyncDeleteAfterExportWarningMessage': "启用后，此规则复制到保险库之外的每个文件，在文件夹中的副本通过SHA-256验证后，都会从保险库中删除。此后只剩文件夹中的副本，且VaultExplorer不会对其加密。仅在确定要删除保险库副本时再继续。",
     'autoSyncDeleteUnavailableWhileMoving': "在复制后删除源文件期间不使用。",
+    'dropImportCannotDropHere': "无法将文件拖放到此处。",
   },
 };
 

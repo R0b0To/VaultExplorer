@@ -93,7 +93,12 @@ class _EngineInterceptingMessenger implements BinaryMessenger {
     String channel,
     ByteData? data,
     PlatformMessageResponseCallback? callback,
-  ) => _inner.handlePlatformMessage(channel, data, callback);
+  ) {
+    // BinaryMessenger.handlePlatformMessage is deprecated upstream, but forwarding it
+    // is this wrapper's whole job until the interface drops it.
+    // ignore: deprecated_member_use
+    return _inner.handlePlatformMessage(channel, data, callback);
+  }
 
   @override
   Future<ByteData?>? send(String channel, ByteData? message) {

@@ -815,6 +815,18 @@ class AppLocalizationsUk extends AppLocalizations {
       'Зберігати додані або відкриті сховища лише до закриття застосунку; на диск не записується нічого, що могло б їх ідентифікувати';
 
   @override
+  String get closeToTrayTitle => 'Закривати в трей';
+
+  @override
+  String get closeToTraySubtitle => 'Закриття вікна ховає застосунок у системному треї замість виходу. Для виходу скористайтеся меню значка.';
+
+  @override
+  String get trayMenuShow => 'Показати VaultExplorer';
+
+  @override
+  String get trayMenuQuit => 'Вийти';
+
+  @override
   String get blockScreenshotsTitle => 'Блокувати знімки екрана';
 
   @override
@@ -13924,4 +13936,7 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'Видалити цей архів? Його записували, коли застосунок зупинився, тож він може бути неповним.';
+
+  @override
+  String get dropImportCannotDropHere => 'Сюди не можна перетягувати файли.';
 }

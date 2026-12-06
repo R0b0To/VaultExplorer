@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
@@ -607,17 +608,12 @@ class FileListViewState extends State<FileListView> {
         columns: widget.detailColumns,
       );
 
-  /// On desktop a mouse press beside a row's icon and name starts a marquee
-  /// selection instead of dragging the item. That holds for the details table
-  /// and for the columned list, whose rows are laid out the same way; the
-  /// other rows have no such empty stretch to press on.
-  bool _gapsStartMarquee(BuildContext context) =>
-      PlatformFeatures.isDesktop &&
-      (_useTable(context) || (!widget.isCompact && !widget.isDetailed));
-
   Widget _buildItemRow(BuildContext context, RawEntry entry, int index) {
     final isSelected = widget.selectedItems.contains(entry);
-    final gapsStartMarquee = _gapsStartMarquee(context);
+    // On desktop, in every list layout (details table, columned, detailed and
+    // compact rows), only a row's icon and name grab the item. A mouse press
+    // on the rest of the row starts a marquee selection instead of dragging it.
+    final gapsStartMarquee = PlatformFeatures.isDesktop;
     final isPinned = widget.isPinned?.call(entry) ?? false;
     final isBookmark = widget.isBookmark?.call(entry) ?? false;
     final Widget tile;
@@ -684,8 +680,6 @@ class FileListViewState extends State<FileListView> {
         archiveRootPath: widget.archiveRootPath,
       );
     }
-    // A mouse press beside the name (not on the icon or the text) starts a
-    // marquee instead of dragging the item.
     return HoldSelectableItem(
       key: ValueKey(entry),
       index: index,
@@ -750,7 +744,9 @@ class FileListViewState extends State<FileListView> {
     _syncGroupHost(groups, itemExtent, _headerExtentFor(_zoomLevel));
    return CustomScrollView(
       controller: controller,
-      cacheExtent: MediaQuery.sizeOf(context).height * 0.4,
+      scrollCacheExtent: ScrollCacheExtent.pixels(
+        MediaQuery.sizeOf(context).height * 0.4,
+      ),
       physics: scrollPhysics,
       slivers: [
         SliverPadding(
@@ -773,7 +769,9 @@ class FileListViewState extends State<FileListView> {
   Widget _buildListView(ScrollController? controller, double itemExtent, ScrollPhysics scrollPhysics, int total) {
    return ListView.builder(
       controller: controller,
-      cacheExtent: MediaQuery.sizeOf(context).height * 0.4,
+      scrollCacheExtent: ScrollCacheExtent.pixels(
+        MediaQuery.sizeOf(context).height * 0.4,
+      ),
       physics: scrollPhysics,
       itemExtent: itemExtent,
       findChildIndexCallback: _findChildIndex,

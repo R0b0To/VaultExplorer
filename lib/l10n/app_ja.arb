@@ -3732,6 +3732,10 @@
   "privacyPointKeystoreBodyDesktop": "記憶したパスワードやキーは、VaultExplorer 独自のファイルではなく、OS の資格情報保護機能（Windows DPAPI または Linux キーリング）を使って保存されます。",
   "sessionOnlyVaultsTitle": "保管庫リストを保存しない",
   "sessionOnlyVaultsSubtitle": "追加または開いた保管庫をアプリを閉じるまでのみ保持し、それらを特定する情報は一切ディスクに書き込みません",
+  "closeToTrayTitle": "閉じるとトレイに格納",
+  "closeToTraySubtitle": "ウィンドウを閉じても終了せず、システムトレイに隠れます。終了するにはトレイのメニューを使います。",
+  "trayMenuShow": "VaultExplorer を表示",
+  "trayMenuQuit": "終了",
   "aboutPrivacySecuritySubtitleDesktop": "テレメトリなし、復号はメモリ内で行われます",
   "aboutPrivacySheetSubtitleDesktop": "テレメトリなし、メモリ内での復号、およびシステムが保持し得る情報",
   "actionVerifyHash": "ハッシュを検証",
@@ -3803,5 +3807,6 @@
   "transferArchiveRestart": "最初からやり直します。不完全なアーカイブが残っている場合があります。",
   "transferExtractRestart": "最初からやり直します。一部のファイルはすでに展開されている場合があります。",
   "transferArchiveRemovePartial": "不完全なアーカイブを削除",
-  "transferArchiveRemoveConfirm": "このアーカイブを削除しますか？アプリが停止したときに書き込み中で、不完全な可能性があります。"
+  "transferArchiveRemoveConfirm": "このアーカイブを削除しますか？アプリが停止したときに書き込み中で、不完全な可能性があります。",
+  "dropImportCannotDropHere": "ここにはファイルをドロップできません。"
 }

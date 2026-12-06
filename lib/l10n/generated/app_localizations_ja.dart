@@ -775,6 +775,18 @@ class AppLocalizationsJa extends AppLocalizations {
       '追加または開いた保管庫をアプリを閉じるまでのみ保持し、それらを特定する情報は一切ディスクに書き込みません';
 
   @override
+  String get closeToTrayTitle => '閉じるとトレイに格納';
+
+  @override
+  String get closeToTraySubtitle => 'ウィンドウを閉じても終了せず、システムトレイに隠れます。終了するにはトレイのメニューを使います。';
+
+  @override
+  String get trayMenuShow => 'VaultExplorer を表示';
+
+  @override
+  String get trayMenuQuit => '終了';
+
+  @override
   String get blockScreenshotsTitle => 'スクリーンショットをブロック';
 
   @override
@@ -13055,4 +13067,7 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get transferArchiveRemoveConfirm =>
       'このアーカイブを削除しますか？アプリが停止したときに書き込み中で、不完全な可能性があります。';
+
+  @override
+  String get dropImportCannotDropHere => 'ここにはファイルをドロップできません。';
 }

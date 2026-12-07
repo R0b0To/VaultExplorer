@@ -14,7 +14,7 @@ dependencies:
   local_auth: ^3.0.2
   path: ^1.9.1
   ffi: ^2.1.4            # dart:ffi helpers (desktop engine bindings)
-  dbus: ^0.7.15          # MPRIS (system media controls) on Linux
+  dbus: ^0.8.1          # MPRIS (system media controls) on Linux
   file_selector: ^1.1.0  # container picker on Linux/Windows
   # Native Windows OLE and Linux GTK3 drag-and-drop, OS file/image clipboard,
   # and multi-window drop support.
@@ -34,7 +34,7 @@ dependencies:
   dynamic_color: ^2.1.0
   flutter_riverpod: ^3.4.2
   riverpod_annotation: ^4.0.6
-  material_ui: ^1.1.0
+  material_ui: ^1.12.0
   meta: ^1.19.0
   kpasslib: ^1.1.2
   csv: ^8.0.0

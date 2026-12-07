@@ -777,7 +777,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get closeToTrayTitle => '닫으면 트레이로 보내기';
 
   @override
-  String get closeToTraySubtitle => '창을 닫으면 앱이 종료되지 않고 시스템 트레이로 숨겨집니다. 종료하려면 트레이 메뉴를 사용하세요.';
+  String get closeToTraySubtitle =>
+      '창을 닫으면 앱이 종료되지 않고 시스템 트레이로 숨겨집니다. 종료하려면 트레이 메뉴를 사용하세요.';
 
   @override
   String get trayMenuShow => 'VaultExplorer 표시';

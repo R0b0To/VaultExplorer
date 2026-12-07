@@ -72,6 +72,42 @@ void main() {
       await SecureTempFile.wipeAndDelete(file);
       await expectLater(SecureTempFile.wipeAndDelete(file), completes);
     });
+
+    test('reports true when the plaintext is gone, including when the file '
+        'never existed', () async {
+      final file = File('${tempDir.path}/report.txt');
+      await file.writeAsString('data');
+
+      expect(await SecureTempFile.wipeAndDelete(file), isTrue);
+      expect(await SecureTempFile.wipeAndDelete(file), isTrue);
+    });
+
+    test('overwrites the content in place with zeros of the same length '
+        'before unlinking, instead of truncating or appending',
+        () async {
+      final file = File('${tempDir.path}/inplace.bin');
+      final bytes = Uint8List.fromList(
+        List<int>.generate(10000, (i) => (i % 250) + 1),
+      );
+      await file.writeAsBytes(bytes);
+      // An open handle keeps the unlinked file readable (POSIX), so what the
+      // wipe left behind can be inspected.
+      final reader = await file.open();
+      try {
+        expect(await SecureTempFile.wipeAndDelete(file), isTrue);
+        expect(await file.exists(), isFalse);
+        await reader.setPosition(0);
+        final after = await reader.read(20000);
+        expect(
+          after.length,
+          bytes.length,
+          reason: 'zeros must replace the content, not be appended to it',
+        );
+        expect(after.every((b) => b == 0), isTrue);
+      } finally {
+        await reader.close();
+      }
+    }, skip: Platform.isWindows ? 'reads a file after it was unlinked' : false);
   });
 
   group('wipeAndDeleteDir', () {

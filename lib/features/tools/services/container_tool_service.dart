@@ -43,7 +43,9 @@ abstract class ContainerToolService {
     void Function(int bytesDone, int bytesTotal)? onProgress,
   });
 
-  Future<void> encryptFile({
+  /// Returns false when [deleteOriginalAfter] was requested but the original could not be overwritten and
+  /// removed. The encrypted copy exists either way.
+  Future<bool> encryptFile({
     required String sourceUri,
     required StandaloneCipher cipher,
     required String passphrase,
@@ -198,7 +200,7 @@ class DefaultContainerToolService implements ContainerToolService {
   }) => throw UnimplementedError('joinContainer is not implemented yet.');
 
   @override
-  Future<void> encryptFile({
+  Future<bool> encryptFile({
     required String sourceUri,
     required StandaloneCipher cipher,
     required String passphrase,
@@ -307,6 +309,7 @@ class DefaultContainerToolService implements ContainerToolService {
     void Function(int bytesDone, int bytesTotal)? onFileProgress,
   }) async {
     final failedNames = <String>[];
+    final originalsNotDeleted = <String>[];
     var succeeded = 0;
 
     for (var i = 0; i < sources.length; i++) {
@@ -349,7 +352,7 @@ class DefaultContainerToolService implements ContainerToolService {
         }
 
         if (direction == CryptoDirection.encrypt) {
-          await encryptFile(
+          final originalRemoved = await encryptFile(
             sourceUri: effectiveSourceUri,
             cipher: cipher,
             passphrase: passphrase,
@@ -359,6 +362,7 @@ class DefaultContainerToolService implements ContainerToolService {
             destinationTreeUri: effectiveTreeUri,
             onProgress: onFileProgress,
           );
+          if (!originalRemoved) originalsNotDeleted.add(source.displayName);
         } else {
           await decryptFile(
             sourceUri: effectiveSourceUri,
@@ -408,6 +412,7 @@ class DefaultContainerToolService implements ContainerToolService {
           succeeded: succeeded,
           totalFiles: sources.length,
           failedNames: failedNames,
+          originalsNotDeleted: originalsNotDeleted,
         );
       } on PlatformException catch (e) {
         if (e.code == 'AUTH_FAIL') {
@@ -416,6 +421,7 @@ class DefaultContainerToolService implements ContainerToolService {
             succeeded: succeeded,
             totalFiles: sources.length,
             failedNames: failedNames,
+            originalsNotDeleted: originalsNotDeleted,
           );
         }
         failedNames.add(source.displayName);
@@ -435,6 +441,7 @@ class DefaultContainerToolService implements ContainerToolService {
       succeeded: succeeded,
       totalFiles: sources.length,
       failedNames: failedNames,
+      originalsNotDeleted: originalsNotDeleted,
     );
   }
 }
@@ -534,7 +541,7 @@ class NativeContainerToolService extends DefaultContainerToolService {
   }
 
   @override
-  Future<void> encryptFile({
+  Future<bool> encryptFile({
     required String sourceUri,
     required StandaloneCipher cipher,
     required String passphrase,

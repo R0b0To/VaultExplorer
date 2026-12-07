@@ -256,9 +256,8 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
     });
     sub<Duration>(s.position, _onPosition);
     sub<VideoParams>(s.videoParams, (p) {
-      final w = (p.dw ?? p.w ?? 0).toDouble();
-      final h = (p.dh ?? p.h ?? 0).toDouble();
-      if (w > 0 && h > 0) value = value.copyWith(size: Size(w, h), isInitialized: true);
+      final size = displaySize(p);
+      if (size != null) value = value.copyWith(size: size, isInitialized: true);
     });
     sub<bool>(s.completed, (done) {
       if (done) {
@@ -286,6 +285,24 @@ class DesktopVideoBackend extends ValueNotifier<NativeVideoValue> implements Vid
   }
 
   static bool _isRealTrack(String id) => id != 'auto' && id != 'no';
+
+  /// The size the picture has on screen, which is what [NativeVideoValue.size] promises (the Android backend
+  /// reports ExoPlayer's size, which already has the rotation applied); null while nothing is known yet.
+  ///
+  /// mpv's `dw` / `dh` (and `w` / `h`) are the size *before* the container's rotation: a phone clip recorded
+  /// upright is stored as 1920x1080 with `rotate` = 90, and mpv turns it upright when it renders. The viewer boxes
+  /// the video using this size and `Video(fit: BoxFit.fill)` stretches the (already upright) texture to fill that
+  /// box, so a size that is still landscape makes every such clip come out squashed. The swap below must match the
+  /// one media_kit applies to the texture it hands out, or the box and the picture disagree again.
+  @visibleForTesting
+  static Size? displaySize(VideoParams p) {
+    final w = (p.dw ?? p.w ?? 0).toDouble();
+    final h = (p.dh ?? p.h ?? 0).toDouble();
+    if (w <= 0 || h <= 0) return null;
+    final rotate = p.rotate ?? 0;
+    final quarterTurn = rotate != 0 && rotate != 180;
+    return quarterTurn ? Size(h, w) : Size(w, h);
+  }
 
   void _onPosition(Duration position) {
     _latestPosition = position;

@@ -818,7 +818,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get closeToTrayTitle => 'Закривати в трей';
 
   @override
-  String get closeToTraySubtitle => 'Закриття вікна ховає застосунок у системному треї замість виходу. Для виходу скористайтеся меню значка.';
+  String get closeToTraySubtitle =>
+      'Закриття вікна ховає застосунок у системному треї замість виходу. Для виходу скористайтеся меню значка.';
 
   @override
   String get trayMenuShow => 'Показати VaultExplorer';

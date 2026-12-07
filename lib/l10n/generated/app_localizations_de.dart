@@ -803,7 +803,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get closeToTrayTitle => 'In den Infobereich schließen';
 
   @override
-  String get closeToTraySubtitle => 'Beim Schließen des Fensters wird die App im Infobereich ausgeblendet, statt beendet zu werden. Zum Beenden das Menü des Symbols verwenden.';
+  String get closeToTraySubtitle =>
+      'Beim Schließen des Fensters wird die App im Infobereich ausgeblendet, statt beendet zu werden. Zum Beenden das Menü des Symbols verwenden.';
 
   @override
   String get trayMenuShow => 'VaultExplorer anzeigen';

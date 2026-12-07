@@ -12,12 +12,16 @@ class SingleFileCryptoResult {
   final int totalFiles;
   final int failedCount;
 
+  /// Encrypted files whose original could not be overwritten and removed.
+  final int originalsNotDeletedCount;
+
   bool get isFullSuccess => failedCount == 0;
 
   const SingleFileCryptoResult({
     required this.succeeded,
     required this.totalFiles,
     required this.failedCount,
+    this.originalsNotDeletedCount = 0,
   });
 }
 
@@ -280,6 +284,7 @@ class SingleFileCrypto extends _$SingleFileCrypto {
       succeeded: result.succeeded,
       totalFiles: result.totalFiles,
       failedCount: result.failedNames.length,
+      originalsNotDeletedCount: result.originalsNotDeleted.length,
     );
   }
 }

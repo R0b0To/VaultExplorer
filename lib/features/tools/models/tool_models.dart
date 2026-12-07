@@ -480,11 +480,16 @@ class BatchCryptoBatchResult {
   final int totalFiles;
   final List<String> failedNames;
 
+  /// Files that were encrypted but whose original could not be overwritten and removed although
+  /// "delete original" was on. They are not in [failedNames]: the encrypted copy exists.
+  final List<String> originalsNotDeleted;
+
   const BatchCryptoBatchResult({
     this.abortReason,
     required this.succeeded,
     required this.totalFiles,
     required this.failedNames,
+    this.originalsNotDeleted = const [],
   });
 
   bool get aborted => abortReason != null;

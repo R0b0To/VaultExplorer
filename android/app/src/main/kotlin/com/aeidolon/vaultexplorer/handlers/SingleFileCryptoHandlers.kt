@@ -14,6 +14,7 @@ import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancelledException
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.NativeOpSupport
+import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.UriNameResolver
 
 class SingleFileCryptoHandlers(
@@ -92,6 +93,23 @@ class SingleFileCryptoHandlers(
         throw Exception("Destination directory not writable. Please select a destination folder.")
     }
 
+    /**
+     * Overwrites and removes the source of an encrypt-and-delete-original run, the way importing does it (zeros
+     * first, so the content is not left readable on flash or removable media). Returns false when the content
+     * could not be fully overwritten. The encrypted copy exists either way.
+     */
+    private fun wipeOriginal(srcRawFile: File?, srcUri: Uri): Boolean {
+        if (srcRawFile != null && srcRawFile.exists()) {
+            return SecureFileWipe.secureDeleteFile(srcRawFile)
+        }
+        return try {
+            val doc = DocumentFile.fromSingleUri(activity, srcUri) ?: return false
+            SecureFileWipe.secureDeleteSafDocument(activity, doc)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun handleEncryptSingleFile(call: MethodCall, result: MethodChannel.Result) {
         val sourceUriStr = call.argument<String>("sourceUri")
         val cipherIndex = call.argument<Number>("cipherIndex")?.toInt() ?: 0
@@ -143,16 +161,9 @@ class SingleFileCryptoHandlers(
                 )
 
                 if (ok) {
-                    if (deleteOriginalAfter) {
-                        if (srcRawFile != null && srcRawFile.exists()) {
-                            srcRawFile.delete()
-                        } else {
-                            try {
-                                DocumentFile.fromSingleUri(activity, srcUri)?.delete()
-                            } catch (_: Exception) {}
-                        }
-                    }
-                    activity.runOnUiThread { result.success(true) }
+                    // false tells Dart the encrypted copy exists but the original was not fully overwritten.
+                    val originalGone = !deleteOriginalAfter || wipeOriginal(srcRawFile, srcUri)
+                    activity.runOnUiThread { result.success(originalGone) }
                 } else {
                     if (SplitJoinCancellation.isCancelled(opId)) {
                         createdDestFile?.delete()

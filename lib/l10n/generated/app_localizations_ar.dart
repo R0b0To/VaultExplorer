@@ -836,7 +836,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get closeToTrayTitle => 'الإغلاق إلى منطقة الإشعارات';
 
   @override
-  String get closeToTraySubtitle => 'إغلاق النافذة يخفي التطبيق في منطقة الإشعارات بدلاً من إنهائه. استخدم قائمة الأيقونة للخروج.';
+  String get closeToTraySubtitle =>
+      'إغلاق النافذة يخفي التطبيق في منطقة الإشعارات بدلاً من إنهائه. استخدم قائمة الأيقونة للخروج.';
 
   @override
   String get trayMenuShow => 'إظهار VaultExplorer';

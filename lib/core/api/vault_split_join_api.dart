@@ -38,7 +38,9 @@ class VaultSplitJoinApi {
     });
   }
 
-  Future<void> encryptSingleFile({
+  /// Returns false when [deleteOriginalAfter] was requested but the original could not be overwritten and
+  /// removed. The encrypted copy exists either way.
+  Future<bool> encryptSingleFile({
     required String sourceUri,
     required int cipherIndex,
     required String passphrase,
@@ -48,7 +50,7 @@ class VaultSplitJoinApi {
     String? destinationTreeUri,
     required int opId,
   }) async {
-    await _channel.invokeMethod(ChannelMethods.encryptSingleFile, {
+    final originalGone = await _channel.invokeMethod<bool>(ChannelMethods.encryptSingleFile, {
       'sourceUri': sourceUri,
       'cipherIndex': cipherIndex,
       'passphrase': passphrase,
@@ -58,6 +60,7 @@ class VaultSplitJoinApi {
       'destinationTreeUri': destinationTreeUri,
       'opId': opId,
     });
+    return originalGone ?? true;
   }
 
   Future<void> decryptSingleFile({

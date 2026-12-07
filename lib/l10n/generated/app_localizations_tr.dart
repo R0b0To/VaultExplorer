@@ -800,7 +800,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get closeToTrayTitle => 'Kapatınca tepsiye gönder';
 
   @override
-  String get closeToTraySubtitle => 'Pencereyi kapatmak uygulamayı çıkmak yerine sistem tepsisinde gizler. Çıkmak için tepsi menüsünü kullanın.';
+  String get closeToTraySubtitle =>
+      'Pencereyi kapatmak uygulamayı çıkmak yerine sistem tepsisinde gizler. Çıkmak için tepsi menüsünü kullanın.';
 
   @override
   String get trayMenuShow => 'VaultExplorer\'ı göster';

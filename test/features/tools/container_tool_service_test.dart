@@ -60,8 +60,11 @@ class _TestContainerToolService extends DefaultContainerToolService {
   bool throwAuthFail = false;
   Exception? throwGenericError;
 
+  /// Mirrors the native contract: a requested delete-original reports false when the original survives.
+  bool originalSurvives = false;
+
   @override
-  Future<void> encryptFile({
+  Future<bool> encryptFile({
     required String sourceUri,
     required StandaloneCipher cipher,
     required String passphrase,
@@ -70,7 +73,10 @@ class _TestContainerToolService extends DefaultContainerToolService {
     String? destinationPath,
     String? destinationTreeUri,
     void Function(int bytesDone, int bytesTotal)? onProgress,
-  }) => _fakeRun(destinationPath, suffix: '.enc');
+  }) async {
+    await _fakeRun(destinationPath, suffix: '.enc');
+    return !(deleteOriginalAfter && originalSurvives);
+  }
 
   @override
   Future<void> decryptFile({
@@ -359,6 +365,63 @@ void main() {
       expect(result.succeeded, equals(1));
       expect(result.failedNames, equals(['a.txt']));
       expect(result.totalFiles, equals(2));
+    });
+
+    test('an original that could not be wiped is reported, and is not a failed '
+        'file', () async {
+      final src = File(p.join(workDir.path, 'plain.txt'))..writeAsBytesSync([1]);
+      final destDir = Directory(p.join(workDir.path, 'out'))..createSync();
+      final service = _TestContainerToolService()..originalSurvives = true;
+
+      final result = await service.runBatchFileCrypto(
+        direction: CryptoDirection.encrypt,
+        sources: [
+          CryptoSourceItem.external(
+            displayName: 'plain.txt',
+            externalUri: Uri.file(src.path).toString(),
+          ),
+        ],
+        destination: CryptoDestination.external(
+          displayName: 'out',
+          externalPath: destDir.path,
+        ),
+        cipher: StandaloneCipher.xChaCha20Poly1305,
+        passphrase: 'pw',
+        keyfilePaths: const [],
+        deleteOriginal: true,
+      );
+
+      expect(result.succeeded, equals(1));
+      expect(result.failedNames, isEmpty);
+      expect(result.originalsNotDeleted, equals(['plain.txt']));
+    });
+
+    test('nothing is reported when delete original is off, even if the '
+        'original would survive', () async {
+      final src = File(p.join(workDir.path, 'plain.txt'))..writeAsBytesSync([1]);
+      final destDir = Directory(p.join(workDir.path, 'out'))..createSync();
+      final service = _TestContainerToolService()..originalSurvives = true;
+
+      final result = await service.runBatchFileCrypto(
+        direction: CryptoDirection.encrypt,
+        sources: [
+          CryptoSourceItem.external(
+            displayName: 'plain.txt',
+            externalUri: Uri.file(src.path).toString(),
+          ),
+        ],
+        destination: CryptoDestination.external(
+          displayName: 'out',
+          externalPath: destDir.path,
+        ),
+        cipher: StandaloneCipher.xChaCha20Poly1305,
+        passphrase: 'pw',
+        keyfilePaths: const [],
+        deleteOriginal: false,
+      );
+
+      expect(result.succeeded, equals(1));
+      expect(result.originalsNotDeleted, isEmpty);
     });
   });
 }

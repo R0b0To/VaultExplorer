@@ -797,7 +797,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeToTrayTitle => 'Close to tray';
 
   @override
-  String get closeToTraySubtitle => 'Closing the window hides the app in the system tray instead of quitting. Use the tray menu to quit.';
+  String get closeToTraySubtitle =>
+      'Closing the window hides the app in the system tray instead of quitting. Use the tray menu to quit.';
 
   @override
   String get trayMenuShow => 'Show VaultExplorer';

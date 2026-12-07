@@ -805,7 +805,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get closeToTrayTitle => 'Fermer vers la zone de notification';
 
   @override
-  String get closeToTraySubtitle => 'Fermer la fenêtre masque l\'app dans la zone de notification au lieu de quitter. Utilisez le menu de l\'icône pour quitter.';
+  String get closeToTraySubtitle =>
+      'Fermer la fenêtre masque l\'app dans la zone de notification au lieu de quitter. Utilisez le menu de l\'icône pour quitter.';
 
   @override
   String get trayMenuShow => 'Afficher VaultExplorer';

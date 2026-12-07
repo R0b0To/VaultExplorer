@@ -802,7 +802,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get closeToTrayTitle => 'Cerrar a la bandeja';
 
   @override
-  String get closeToTraySubtitle => 'Al cerrar la ventana, la app se oculta en la bandeja del sistema en lugar de salir. Usa el menú de la bandeja para salir.';
+  String get closeToTraySubtitle =>
+      'Al cerrar la ventana, la app se oculta en la bandeja del sistema en lugar de salir. Usa el menú de la bandeja para salir.';
 
   @override
   String get trayMenuShow => 'Mostrar VaultExplorer';

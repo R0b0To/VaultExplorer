@@ -11,17 +11,20 @@ class SecureTempFile {
   static const _wipeChunkSize = 4 * 1024 * 1024; // 4 MB
   static const _tag = 'SecureTempFile';
 
-  /// Zero-fills [file] in place, then deletes it. Safe to call on a file
-  /// that doesn't exist (or was already deleted) -- both are treated as
-  /// success, since "no plaintext left under this path" is the actual
-  /// postcondition callers care about.
-  static Future<void> wipeAndDelete(File file) async {
+  /// Zero-fills [file] in place, then deletes it. Returns true when no plaintext is left under the path: the
+  /// file was already gone, or it was overwritten and removed. Returns false when the overwrite did not
+  /// complete or the file could not be removed. A plain delete is still attempted then, but the old content
+  /// may be recoverable, so a caller that promised a secure delete has to say so.
+  static Future<bool> wipeAndDelete(File file) async {
     try {
-      if (!await file.exists()) return;
+      if (!await file.exists()) return true;
       final length = await file.length();
       if (length > 0) {
-        final raf = await file.open(mode: FileMode.write);
+        // FileMode.write truncates to zero first, which frees the old blocks instead of overwriting them.
+        // FileMode.append keeps the file as it is and starts at the end, so rewind and write over the content.
+        final raf = await file.open(mode: FileMode.append);
         try {
+          await raf.setPosition(0);
           final zeros = Uint8List(_wipeChunkSize);
           var remaining = length;
           while (remaining > 0) {
@@ -30,11 +33,16 @@ class SecureTempFile {
             remaining -= n;
           }
           await raf.flush();
+          if (await raf.length() != length) {
+            // The zeros went to the end of the file instead of over its content.
+            throw const FileSystemException('Overwrite changed the file length');
+          }
         } finally {
           await raf.close();
         }
       }
       await file.delete();
+      return true;
     } catch (e) {
       // Best-effort: if the zero-fill pass failed partway through (disk
       // full, permission race, etc.) still try a plain delete so we
@@ -57,6 +65,7 @@ class SecureTempFile {
           e2,
         );
       }
+      return false;
     }
   }
 

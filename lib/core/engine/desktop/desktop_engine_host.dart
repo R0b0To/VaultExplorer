@@ -23,6 +23,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:vaultexplorer/core/services/desktop_thumbnail_slots.dart';
 import 'package:vaultexplorer/core/services/playback_playing_signal.dart';
+import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart' show kWindowChannel;
 import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
@@ -1745,12 +1746,10 @@ class DesktopEngineHost {
       await dropStaging();
       throw PlatformException(code: 'C++_ERROR', message: 'Could not save the result to $dest: ${e.message}');
     }
+    // The encrypted copy exists by now. Failing to remove the original is not a failure of the tool, but it is
+    // reported (false) so the caller can tell the user the original is still there.
     if (encrypt && args['deleteOriginalAfter'] == true) {
-      try {
-        await File(source).delete();
-      } on FileSystemException {
-        // the encrypted copy exists; failing to remove the original is not a failure of the tool
-      }
+      return SecureTempFile.wipeAndDelete(File(source));
     }
     return true;
   }

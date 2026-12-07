@@ -778,7 +778,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get closeToTrayTitle => '閉じるとトレイに格納';
 
   @override
-  String get closeToTraySubtitle => 'ウィンドウを閉じても終了せず、システムトレイに隠れます。終了するにはトレイのメニューを使います。';
+  String get closeToTraySubtitle =>
+      'ウィンドウを閉じても終了せず、システムトレイに隠れます。終了するにはトレイのメニューを使います。';
 
   @override
   String get trayMenuShow => 'VaultExplorer を表示';

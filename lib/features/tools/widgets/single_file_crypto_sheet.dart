@@ -158,6 +158,10 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     if (!mounted || result == null) return;
 
     final toolTab = ToolTabScope.maybeOf(context);
+    // The files were encrypted, but an original that was meant to go is still there.
+    final keptOriginals = result.originalsNotDeletedCount > 0
+        ? '\n${l10n.couldNotDeleteOriginals}'
+        : '';
     if (result.isFullSuccess) {
       if (toolTab != null) {
         toolTab.onCloseTab();
@@ -166,8 +170,11 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
       }
       showAppSnackBar(
         context,
-        message: l10n.singleFileCryptoSuccessMessage(result.succeeded),
-        tone: AppBannerTone.success,
+        message:
+            '${l10n.singleFileCryptoSuccessMessage(result.succeeded)}$keptOriginals',
+        tone: keptOriginals.isEmpty
+            ? AppBannerTone.success
+            : AppBannerTone.warning,
       );
     } else {
       if (toolTab != null) {
@@ -177,11 +184,12 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
       }
       showAppSnackBar(
         context,
-        message: l10n.singleFileCryptoPartialFailureMessage(
-          result.succeeded,
-          result.totalFiles,
-          result.failedCount,
-        ),
+        message:
+            '${l10n.singleFileCryptoPartialFailureMessage(
+              result.succeeded,
+              result.totalFiles,
+              result.failedCount,
+            )}$keptOriginals',
         tone: AppBannerTone.warning,
       );
     }

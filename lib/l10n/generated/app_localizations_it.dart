@@ -805,7 +805,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get closeToTrayTitle => 'Chiudi nell\'area di notifica';
 
   @override
-  String get closeToTraySubtitle => 'Chiudendo la finestra l\'app resta nascosta nell\'area di notifica invece di uscire. Usa il menu dell\'icona per uscire.';
+  String get closeToTraySubtitle =>
+      'Chiudendo la finestra l\'app resta nascosta nell\'area di notifica invece di uscire. Usa il menu dell\'icona per uscire.';
 
   @override
   String get trayMenuShow => 'Mostra VaultExplorer';

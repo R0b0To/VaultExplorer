@@ -16059,66 +16059,39 @@
     "description": "Description of the option that hides every pop-up message, errors included"
   },
   "mountLocationTitle": "Mount location",
-  "@mountLocationTitle": [
-    [
-      "description",
-      "Desktop settings row: where unlocked vaults are mounted as folders or drives"
-    ]
-  ],
+  "@mountLocationTitle": {
+    "description": "Desktop settings row: where unlocked vaults are mounted as folders or drives"
+  },
   "mountLocationAutomatic": "Automatic",
-  "@mountLocationAutomatic": [
-    [
-      "description",
-      "Mount location choice: let the app pick"
-    ]
-  ],
+  "@mountLocationAutomatic": {
+    "description": "Mount location choice: let the app pick"
+  },
   "mountLocationAutomaticWindows": "A free drive letter, from Z: downwards",
-  "@mountLocationAutomaticWindows": [
-    [
-      "description",
-      "Explains the automatic mount location on Windows"
-    ]
-  ],
+  "@mountLocationAutomaticWindows": {
+    "description": "Explains the automatic mount location on Windows"
+  },
   "mountLocationAutomaticLinux": "A folder in the app's data directory",
-  "@mountLocationAutomaticLinux": [
-    [
-      "description",
-      "Explains the automatic mount location on Linux"
-    ]
-  ],
+  "@mountLocationAutomaticLinux": {
+    "description": "Explains the automatic mount location on Linux"
+  },
   "mountLocationDriveLetter": "Drive letter",
-  "@mountLocationDriveLetter": [
-    [
-      "description",
-      "Mount location choice and row title (Windows): mount vaults as a drive letter"
-    ]
-  ],
+  "@mountLocationDriveLetter": {
+    "description": "Mount location choice and row title (Windows): mount vaults as a drive letter"
+  },
   "mountLocationDriveLetterHint": "The first vault gets this letter; the next ones take the free letters after it",
-  "@mountLocationDriveLetterHint": [
-    [
-      "description",
-      "Explains how the chosen drive letter is used when several vaults are mounted"
-    ]
-  ],
+  "@mountLocationDriveLetterHint": {
+    "description": "Explains how the chosen drive letter is used when several vaults are mounted"
+  },
   "mountLocationFolder": "Folder",
-  "@mountLocationFolder": [
-    [
-      "description",
-      "Mount location choice: mount vaults as sub-folders of a folder the user picks"
-    ]
-  ],
+  "@mountLocationFolder": {
+    "description": "Mount location choice: mount vaults as sub-folders of a folder the user picks"
+  },
   "mountLocationFolderHint": "Each vault is mounted as its own sub-folder of the folder you choose",
-  "@mountLocationFolderHint": [
-    [
-      "description",
-      "Explains the folder mount location"
-    ]
-  ],
+  "@mountLocationFolderHint": {
+    "description": "Explains the folder mount location"
+  },
   "mountFolderTitle": "Mount folder",
-  "@mountFolderTitle": [
-    [
-      "description",
-      "Settings row title: the folder vaults are mounted in; its subtitle is the folder path"
-    ]
-  ]
+  "@mountFolderTitle": {
+    "description": "Settings row title: the folder vaults are mounted in; its subtitle is the folder path"
+  }
 }

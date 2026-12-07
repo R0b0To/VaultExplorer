@@ -2,6 +2,8 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/windowing/desktop_tray.dart';
+import 'package:vaultexplorer/core/windowing/tray/tray_models.dart'
+    show TrayPlatform;
 
 /// A tray platform that records what it was asked to do.
 class _FakePlatform implements TrayPlatform {

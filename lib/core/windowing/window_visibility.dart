@@ -29,7 +29,7 @@ Future<bool> setWindowVisible(int viewId, bool visible) async {
       return done ?? false;
     }
     if (!kIsWeb && Platform.isLinux) {
-      return VeDesktopTransfer.instance.setWindowVisible(viewId, visible);
+      return await VeDesktopTransfer.instance.setWindowVisible(viewId, visible);
     }
   } on PlatformException catch (error) {
     VeLog.w(_kLogTag, 'Could not change whether the window is shown', error);

@@ -130,13 +130,16 @@ void main() {
           child: MediaQuery(
             data: const MediaQueryData(),
             // 10 items of 100 in a 300 high list: scrolls from 0 to 700.
-            child: SizedBox(
-              height: 300,
-              child: ListView.builder(
-                controller: controller,
-                itemCount: 10,
-                itemExtent: 100,
-                itemBuilder: (_, _) => const SizedBox.shrink(),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                height: 300,
+                child: ListView.builder(
+                  controller: controller,
+                  itemCount: 10,
+                  itemExtent: 100,
+                  itemBuilder: (_, _) => const SizedBox.shrink(),
+                ),
               ),
             ),
           ),

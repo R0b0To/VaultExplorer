@@ -60,6 +60,7 @@ import com.aeidolon.vaultexplorer.handlers.ThumbnailHandlers
 import com.aeidolon.vaultexplorer.handlers.UsbContainerHandlers
 import com.aeidolon.vaultexplorer.handlers.VaultCreationHandlers
 import com.aeidolon.vaultexplorer.handlers.VaultRelocationHandlers
+import com.aeidolon.vaultexplorer.handlers.FailedActivityLaunchGuard
 import com.aeidolon.vaultexplorer.handlers.VaultPickerHandlers
 import com.aeidolon.vaultexplorer.handlers.VaultUnlockHandlers
 import com.aeidolon.vaultexplorer.handlers.AudioEditHandlers
@@ -717,12 +718,40 @@ open class MainActivity : FlutterFragmentActivity() {
         super.startActivity(intent)
     }
 
+    private val failedLaunchGuard = FailedActivityLaunchGuard()
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
     override fun startActivityForResult(intent: Intent, requestCode: Int) {
         if (intent.action == "android.intent.action.ANNOTATE") {
             handleNativePdfEditFabTap()
             return
         }
         super.startActivityForResult(intent, requestCode)
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: android.os.Bundle?) {
+        failedLaunchGuard.beforeLaunch(requestCode)
+        try {
+            super.startActivityForResult(intent, requestCode, options)
+        } catch (e: Exception) {
+            failedLaunchGuard.onLaunchFailed(requestCode)
+            throw e
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (failedLaunchGuard.shouldConsumeSyntheticCancel(requestCode, resultCode, data)) {
+            VeLog.w("MainActivity") {
+                "Ignoring synthetic RESULT_CANCELED from failed launch for requestCode=$requestCode"
+            }
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun handleNativePdfEditFabTap() {

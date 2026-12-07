@@ -10,6 +10,7 @@ import android.os.Environment
 import android.os.Process
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
+import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
 import com.aeidolon.vaultexplorer.container.ContainerDocumentsProvider
@@ -47,6 +48,23 @@ class VaultPickerHandlers(
     // Decides which system picker write-needing picks go to; see its doc
     // comment for why HyperOS 3 needs the AOSP picker.
     private val router = SystemPickerRouter(activity)
+
+    /**
+     * Registers [SystemPickerRouter.ROUTED_SLOT_COUNT] launchers bound to the
+     * same [onResult] handler so any fallback retry inside [SystemPickerRouter]
+     * can switch to an unused request code instead of sharing one that may
+     * receive a delayed OS `RESULT_CANCELED` after a failed launch.
+     */
+    private fun registerRoutedPickerLauncher(
+        onResult: (ActivityResult) -> Unit,
+    ): RoutedPickerLauncher = RoutedPickerLauncher(
+        List(SystemPickerRouter.ROUTED_SLOT_COUNT) {
+            activity.registerForActivityResult(
+                ActivityResultContracts.StartActivityForResult(),
+                onResult,
+            )
+        },
+    )
 
     private fun detectVaultFormatInFolder(uri: Uri): String? {
         if (com.aeidolon.vaultexplorer.cryfs.CryfsVault.looksLikeVault(activity, uri)) return "cryfs"
@@ -214,10 +232,8 @@ class VaultPickerHandlers(
         return false
     }
 
-    private val pickContainerLauncher = activity.registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { activityResult ->
-        val res = pendingResult.take() ?: return@registerForActivityResult
+    private val pickContainerLauncher = registerRoutedPickerLauncher { activityResult ->
+        val res = pendingResult.take() ?: return@registerRoutedPickerLauncher
         val data = activityResult.data
         if (activityResult.resultCode == Activity.RESULT_OK && data?.data != null) {
             val uri = data.data!!
@@ -313,10 +329,8 @@ class VaultPickerHandlers(
      * picker was dismissed). Each caller gets its own launcher so the entry
      * points stay independent of one another.
      */
-    private fun registerFolderVaultPickerLauncher() = activity.registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { activityResult ->
-        val res = pendingResult.take() ?: return@registerForActivityResult
+    private fun registerFolderVaultPickerLauncher() = registerRoutedPickerLauncher { activityResult ->
+        val res = pendingResult.take() ?: return@registerRoutedPickerLauncher
         val data = activityResult.data
         if (activityResult.resultCode == Activity.RESULT_OK && data?.data != null) {
             val uri = data.data!!
@@ -388,10 +402,8 @@ class VaultPickerHandlers(
         }
     }
 
-    private val pickExtractFolderLauncher = activity.registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { activityResult ->
-        val res = pendingResult.take() ?: return@registerForActivityResult
+    private val pickExtractFolderLauncher = registerRoutedPickerLauncher { activityResult ->
+        val res = pendingResult.take() ?: return@registerRoutedPickerLauncher
         val data = activityResult.data
         if (activityResult.resultCode == Activity.RESULT_OK && data?.data != null) {
             val uri = data.data!!
@@ -412,7 +424,7 @@ class VaultPickerHandlers(
                 activity.runOnUiThread {
                     res.success(mapOf("selfReference" to true))
                 }
-                return@registerForActivityResult
+                return@registerRoutedPickerLauncher
             }
 
             val takeFlags = (data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
@@ -448,7 +460,7 @@ class VaultPickerHandlers(
             // Same OEM-picker retry as the vault pickers: an export / storage
             // folder that cannot be written is useless, so offer the AOSP picker.
             if (tryRetryThroughAospOnUi(res, uri, folderWriteGranted || UriToPath.getRawFile(activity, uri) != null)) {
-                return@registerForActivityResult
+                return@registerRoutedPickerLauncher
             }
             ioExecutor.execute {
                 var path = UriToPath.getRawPath(activity, uri)
@@ -581,16 +593,14 @@ class VaultPickerHandlers(
     // when the caller opts in (see cryptoPickWantsSplitFolderAccess) and
     // exactly one document came back. A multi-selection is a composite
     // carrier set, never "the first part of a split container".
-    private val pickCryptoFilesLauncher = activity.registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { activityResult ->
-        val res = pendingResult.take() ?: return@registerForActivityResult
+    private val pickCryptoFilesLauncher = registerRoutedPickerLauncher { activityResult ->
+        val res = pendingResult.take() ?: return@registerRoutedPickerLauncher
         val wantsSplitFolderAccess = cryptoPickWantsSplitFolderAccess
         cryptoPickWantsSplitFolderAccess = false
         val data = activityResult.data
         if (activityResult.resultCode != Activity.RESULT_OK || data == null) {
             res.success(null)
-            return@registerForActivityResult
+            return@registerRoutedPickerLauncher
         }
         val uris = mutableListOf<Uri>()
         data.clipData?.let { clip ->
@@ -623,7 +633,7 @@ class VaultPickerHandlers(
         if (uris.isNotEmpty() && tryRetryThroughAospOnUi(res, uris.first(), allWriteUsable)) {
             // Re-arm the opt-in for the second pick's callback.
             cryptoPickWantsSplitFolderAccess = wantsSplitFolderAccess
-            return@registerForActivityResult
+            return@registerRoutedPickerLauncher
         }
 
         if (wantsSplitFolderAccess && picked.size == 1) {
@@ -639,7 +649,7 @@ class VaultPickerHandlers(
                     activity.runOnUiThread { res.success(picked) }
                 }
             }
-            return@registerForActivityResult
+            return@registerRoutedPickerLauncher
         }
         res.success(picked)
     }

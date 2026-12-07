@@ -20,7 +20,7 @@ dependencies:
   # and multi-window drop support.
   ve_desktop_transfer:
     path: packages/ve_desktop_transfer
-  flutter_secure_storage: ^10.3.4
+  flutter_secure_storage: ^11.2.0
   # Desktop video playback (libmpv). media_kit / media_kit_video are plain Dart/FFI + a small texture plugin;
   # the native libmpv comes from the two platform packages, which only build on their own platform (Linux needs
   # libmpv-dev at build time and libmpv2 at run time; Windows downloads a libmpv build while building).

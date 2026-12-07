@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "Riparte dall’inizio. Alcuni file potrebbero essere già estratti.",
   "transferArchiveRemovePartial": "Rimuovi archivio parziale",
   "transferArchiveRemoveConfirm": "Eliminare questo archivio? Era in scrittura quando l’app si è fermata e potrebbe essere incompleto.",
-  "dropImportCannotDropHere": "Qui non è possibile rilasciare file."
+  "dropImportCannotDropHere": "Qui non è possibile rilasciare file.",
+  "sectionMessages": "Messaggi",
+  "toastModeLabel": "Messaggi a comparsa",
+  "toastModeAll": "Tutti",
+  "toastModeAllDesc": "Conferme, avvisi ed errori",
+  "toastModeProblems": "Solo problemi",
+  "toastModeProblemsDesc": "Avvisi ed errori",
+  "toastModeOffDesc": "Nessuno, nemmeno gli errori"
 }

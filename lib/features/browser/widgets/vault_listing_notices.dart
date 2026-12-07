@@ -375,10 +375,10 @@ class _DetailsSheetState extends ConsumerState<_DetailsSheet> {
                           Clipboard.setData(
                             ClipboardData(text: _targets[link.name]!),
                           );
-                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.vaultListingLinkTargetCopied),
-                            ),
+                          showAppSnackBar(
+                            context,
+                            message: l10n.vaultListingLinkTargetCopied,
+                            tone: AppBannerTone.success,
                           );
                         },
                 ),

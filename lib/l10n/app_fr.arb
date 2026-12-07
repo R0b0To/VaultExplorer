@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "Recommence depuis le début. Certains fichiers sont peut-être déjà extraits.",
   "transferArchiveRemovePartial": "Supprimer l’archive partielle",
   "transferArchiveRemoveConfirm": "Supprimer cette archive ? Elle était en cours d’écriture à l’arrêt de l’app et peut être incomplète.",
-  "dropImportCannotDropHere": "Impossible de déposer des fichiers ici."
+  "dropImportCannotDropHere": "Impossible de déposer des fichiers ici.",
+  "sectionMessages": "Messages",
+  "toastModeLabel": "Messages contextuels",
+  "toastModeAll": "Tous",
+  "toastModeAllDesc": "Confirmations, avertissements et erreurs",
+  "toastModeProblems": "Problèmes uniquement",
+  "toastModeProblemsDesc": "Avertissements et erreurs",
+  "toastModeOffDesc": "Rien, même pas les erreurs"
 }

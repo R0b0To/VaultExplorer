@@ -1039,6 +1039,30 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     minSdk: 34,
     available: () => PlatformFeatures.predictiveBack,
   ),
+  _e(
+    'appearance.toast_mode',
+    SettingsDestination.appearance,
+    (l) => l.toastModeLabel,
+    section: (l) => l.sectionMessages,
+    details: [
+      (l) => l.toastModeAllDesc,
+      (l) => l.toastModeProblemsDesc,
+      (l) => l.toastModeOffDesc,
+    ],
+    keywords: [
+      'toast',
+      'snackbar',
+      'popup',
+      'pop-up',
+      'message',
+      'notification',
+      'banner',
+      'alert',
+      'confirmation',
+      'hide',
+      'quiet',
+    ],
+  ),
 
   // ─────────────────────────── Screens reached from Appearance ───────────────
   _e(

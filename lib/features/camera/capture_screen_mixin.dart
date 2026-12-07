@@ -17,6 +17,8 @@ import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'background/recording_clock.dart';
 import 'camera_capture_controls_controller.dart';
 import 'camera_capture_session_controller.dart';
@@ -654,9 +656,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
   }
 
   void showErrorToast(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: Colors.red.shade800),
-    );
+    showAppSnackBar(context, message: msg, tone: AppBannerTone.error);
   }
 
   Widget buildModeToggle() {

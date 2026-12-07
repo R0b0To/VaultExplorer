@@ -11,6 +11,7 @@ import 'package:vaultexplorer/features/settings/settings_live_refresh.dart';
 import 'package:vaultexplorer/features/settings/custom_app_skin_screen.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 
 class AppSkinSettingsScreen extends ConsumerWidget {
   final bool showFileManagerSkinShortcut;
@@ -66,15 +67,13 @@ class AppSkinSettingsScreen extends ConsumerWidget {
           context.l10n.skinImportSucceeded(added.length),
         if (interfaceApplied) context.l10n.skinInterfaceApplied,
       ].join(' ');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      showAppSnackBar(context, message: message, tone: AppBannerTone.success);
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.skinImportFailed(error.toString())),
-        ),
+      showAppSnackBar(
+        context,
+        message: context.l10n.skinImportFailed(error.toString()),
+        tone: AppBannerTone.error,
       );
     }
   }
@@ -140,23 +139,21 @@ class AppSkinSettingsScreen extends ConsumerWidget {
                 .exportSkins(skins, includeInterface: includeInterface),
           );
       if (!context.mounted || !exported) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            includeInterface
-                ? context.l10n.skinAppearanceExported
-                : skins.length == 1
-                ? context.l10n.skinExportedSingle
-                : context.l10n.skinExportedMultiple,
-          ),
-        ),
+      showAppSnackBar(
+        context,
+        message: includeInterface
+            ? context.l10n.skinAppearanceExported
+            : skins.length == 1
+            ? context.l10n.skinExportedSingle
+            : context.l10n.skinExportedMultiple,
+        tone: AppBannerTone.success,
       );
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.skinExportFailed(error.toString())),
-        ),
+      showAppSnackBar(
+        context,
+        message: context.l10n.skinExportFailed(error.toString()),
+        tone: AppBannerTone.error,
       );
     }
   }

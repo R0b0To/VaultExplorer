@@ -4,6 +4,8 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/features/library/controllers/music_hub.dart';
 import 'package:vaultexplorer/features/library/controllers/music_mode.dart';
 import 'package:vaultexplorer/features/library/data/library_index_store.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 
 enum _BarMenu { rescan, rebuild, folders, deleteSaved }
 
@@ -93,8 +95,10 @@ class MusicModeMenuButton extends StatelessWidget {
           case _BarMenu.deleteSaved:
             await hub.clearSavedIndex(entry.container);
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.libraryMenuDeleteSavedDone)),
+              showAppSnackBar(
+                context,
+                message: l10n.libraryMenuDeleteSavedDone,
+                tone: AppBannerTone.success,
               );
             }
         }

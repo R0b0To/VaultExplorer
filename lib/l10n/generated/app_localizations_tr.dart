@@ -13725,4 +13725,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dropImportCannotDropHere => 'Dosyalar buraya bırakılamaz.';
+
+  @override
+  String get sectionMessages => 'Mesajlar';
+
+  @override
+  String get toastModeLabel => 'Açılır mesajlar';
+
+  @override
+  String get toastModeAll => 'Tümü';
+
+  @override
+  String get toastModeAllDesc => 'Onaylar, uyarılar ve hatalar';
+
+  @override
+  String get toastModeProblems => 'Yalnızca sorunlar';
+
+  @override
+  String get toastModeProblemsDesc => 'Uyarılar ve hatalar';
+
+  @override
+  String get toastModeOffDesc => 'Hiçbiri, hatalar bile';
 }

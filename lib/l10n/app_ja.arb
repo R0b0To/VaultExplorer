@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "最初からやり直します。一部のファイルはすでに展開されている場合があります。",
   "transferArchiveRemovePartial": "不完全なアーカイブを削除",
   "transferArchiveRemoveConfirm": "このアーカイブを削除しますか？アプリが停止したときに書き込み中で、不完全な可能性があります。",
-  "dropImportCannotDropHere": "ここにはファイルをドロップできません。"
+  "dropImportCannotDropHere": "ここにはファイルをドロップできません。",
+  "sectionMessages": "メッセージ",
+  "toastModeLabel": "ポップアップメッセージ",
+  "toastModeAll": "すべて",
+  "toastModeAllDesc": "確認、警告、エラー",
+  "toastModeProblems": "問題のみ",
+  "toastModeProblemsDesc": "警告とエラー",
+  "toastModeOffDesc": "何も表示しない(エラーも含む)"
 }

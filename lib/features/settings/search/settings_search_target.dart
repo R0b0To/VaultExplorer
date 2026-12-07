@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/layout/settings_toggle_row.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 
 /// Where a search result should land on its destination screen.
 class SettingsSearchTarget {
@@ -112,8 +114,10 @@ class _SettingsSearchTargetScopeState extends State<SettingsSearchTargetScope>
       if (rect != null) _pulse.forward(from: 0);
 
       if ((found == null || usedFallback) && target.unavailableMessage != null) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(target.unavailableMessage!)),
+        showAppSnackBar(
+          context,
+          message: target.unavailableMessage!,
+          tone: AppBannerTone.warning,
         );
       }
     } catch (e) {

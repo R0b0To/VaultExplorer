@@ -1,8 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 
-/// A short message for the A-B repeat button, drawn over the video.
+/// A short on-screen readout for the player (the A-B repeat button, and the
+/// seek, volume and speed keys), drawn over the video.
+///
+/// It is playback feedback rather than a notification, so the "Pop-up
+/// messages" setting does not hide it; it is drawn with the shared
+/// [ToastPill] so it still looks like every other toast.
 ///
 /// It is not a SnackBar on purpose. A snackbar sits at the bottom of the
 /// screen, on top of the very button that was just pressed, and swallows taps
@@ -17,8 +22,6 @@ class AbLoopToast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = context.colors;
-
     return IgnorePointer(
       child: Align(
         alignment: const Alignment(0, -0.45),
@@ -29,26 +32,10 @@ class AbLoopToast extends StatelessWidget {
               duration: const Duration(milliseconds: 150),
               child: toast == null
                   ? const SizedBox.shrink()
-                  : Container(
+                  : Padding(
                       key: ValueKey(toast),
-                      margin: const EdgeInsets.symmetric(horizontal: 24),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.inverseSurface,
-                        borderRadius: BorderRadius.circular(AppRadius.full),
-                      ),
-                      child: Text(
-                        toast,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: cs.onInverseSurface,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: ToastPill(toast),
                     ),
             );
           },

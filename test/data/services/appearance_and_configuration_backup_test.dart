@@ -13,6 +13,7 @@ import 'package:vaultexplorer/data/models/custom_app_skin.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/media_viewer_toolbar_config.dart';
+import 'package:vaultexplorer/data/models/toast_mode.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/file_manager_toolbar_service.dart';
 import 'package:vaultexplorer/data/services/settings_backup_service.dart';
@@ -133,6 +134,7 @@ AppSettings _settingsA() => AppSettings(
   defaultLayoutMode: BrowserLayoutMode.masonry,
   showStorageLocationsInDrawer: false,
   predictiveBackAnimations: false,
+  toastMode: ToastMode.off,
   editorAppearancePrefs: {'fontSize': 18.0, 'showLineNumbers': false},
   // skins
   appSkinPreset: AppSkinPreset.custom,
@@ -363,6 +365,7 @@ void main() {
       expect(applied.settings.defaultLayoutMode, BrowserLayoutMode.masonry);
       expect(applied.settings.showStorageLocationsInDrawer, isFalse);
       expect(applied.settings.predictiveBackAnimations, isFalse);
+      expect(applied.settings.toastMode, ToastMode.off);
       // Text editor.
       expect(applied.settings.editorAppearancePrefs['fontSize'], 18.0);
       expect(applied.settings.editorAppearancePrefs['showLineNumbers'], false);
@@ -607,6 +610,7 @@ void main() {
       }
       expect(app['showStorageLocationsInDrawer'], isFalse);
       expect(app['predictiveBackAnimations'], isFalse);
+      expect(app['toastMode'], 'off');
       expect((app['editorAppearancePrefs'] as Map)['showLineNumbers'], isFalse);
 
       final fileManager = interfaceSection['fileManager'] as Map;
@@ -662,6 +666,7 @@ void main() {
       expect(applied.settings.defaultLayoutMode, BrowserLayoutMode.masonry);
       expect(applied.settings.showStorageLocationsInDrawer, isFalse);
       expect(applied.settings.predictiveBackAnimations, isFalse);
+      expect(applied.settings.toastMode, ToastMode.off);
       expect(
         applied.settings.editorAppearancePrefs['showLineNumbers'],
         isFalse,

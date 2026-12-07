@@ -13,6 +13,7 @@ import 'package:vaultexplorer/features/library/index/library_index.dart';
 import 'package:vaultexplorer/features/library/models/library_track.dart';
 import 'package:vaultexplorer/features/library/widgets/library_cover.dart';
 import 'package:vaultexplorer/features/library/widgets/music_covers.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 
 // ── Cover keys ──────────────────────────────────────────────────────────────
 
@@ -134,10 +135,9 @@ void playLibraryTracks(
   if (shuffle) paths.shuffle();
 
   if (queue.length < tracks.length) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.musicPlayPartialNote(queue.length, container.displayName)),
-      ),
+    showAppSnackBar(
+      context,
+      message: context.l10n.musicPlayPartialNote(queue.length, container.displayName),
     );
   }
 

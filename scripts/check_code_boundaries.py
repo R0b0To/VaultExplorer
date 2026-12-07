@@ -42,6 +42,11 @@ reviewer's agreement and a reason in the change.
    swallows the error without a log or a comment, which is what rule 4 is
    about; it just isn't an empty block.
 
+10. Pop-up messages go through showAppSnackBar (lib/core/widgets/feedback/app_feedback.dart), the one
+    place that decides their look, timing, placement and whether the "Pop-up messages" setting hides
+    them. A SnackBar built anywhere else ignores that setting and looks different from the rest.
+    The editors' EditorToast and the player's AbLoopToast are drawn with the same ToastPill instead.
+
 The point is to stop the debt re-accumulating, not to be a linter: it uses
 plain regexes, so keep the rules few and obvious.
 """
@@ -103,6 +108,10 @@ def line_of(text: str, index: int) -> int:
 
 # An import from the platform pdf package, or a fully-qualified constructor call. Comments that merely
 # mention the class are fine.
+# Rule 10. `SnackBar(` (not SnackBarThemeData / SnackBarAction, which have more letters before the paren).
+TOAST_HOME = "lib/core/widgets/feedback/app_feedback.dart"
+RAW_SNACKBAR = re.compile(r"\bSnackBar\s*\(|\.showSnackBar\s*\(|\bScaffoldMessenger\b")
+
 PLATFORM_PDF_USE = re.compile(r"^\s*import\s+android\.graphics\.pdf\.|android\.graphics\.pdf\.PdfRenderer\s*\(", re.M)
 FALLBACK_MODE = re.compile(r"PdfViewerMode\.fallback")
 
@@ -228,6 +237,14 @@ def main() -> int:
                 f"{rel}:{line_of(text, m.start())}: empty catch block; log it "
                 "(logSwallowed / VeLog) or add a comment saying why ignoring it is safe"
             )
+
+        if rel != TOAST_HOME:
+            for m in RAW_SNACKBAR.finditer(text):
+                problems.append(
+                    f"{rel}:{line_of(text, m.start())}: builds a SnackBar / uses ScaffoldMessenger directly; "
+                    "call showAppSnackBar (or showAppSnackBarOnScreen) so the message obeys the "
+                    "'Pop-up messages' setting and looks like every other one"
+                )
 
     for path in sorted(ANDROID_MAIN.rglob("*")):
         if path.suffix not in (".kt", ".java"):

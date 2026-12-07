@@ -13940,4 +13940,25 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dropImportCannotDropHere => 'Сюди не можна перетягувати файли.';
+
+  @override
+  String get sectionMessages => 'Повідомлення';
+
+  @override
+  String get toastModeLabel => 'Спливні повідомлення';
+
+  @override
+  String get toastModeAll => 'Усі';
+
+  @override
+  String get toastModeAllDesc => 'Підтвердження, попередження й помилки';
+
+  @override
+  String get toastModeProblems => 'Лише проблеми';
+
+  @override
+  String get toastModeProblemsDesc => 'Попередження й помилки';
+
+  @override
+  String get toastModeOffDesc => 'Жодних, навіть помилок';
 }

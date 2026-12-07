@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "처음부터 다시 시작합니다. 일부 파일은 이미 압축 해제되었을 수 있습니다.",
   "transferArchiveRemovePartial": "불완전한 압축 파일 삭제",
   "transferArchiveRemoveConfirm": "이 압축 파일을 삭제할까요? 앱이 멈췄을 때 작성 중이었으며 불완전할 수 있습니다.",
-  "dropImportCannotDropHere": "여기에는 파일을 놓을 수 없습니다."
+  "dropImportCannotDropHere": "여기에는 파일을 놓을 수 없습니다.",
+  "sectionMessages": "메시지",
+  "toastModeLabel": "팝업 메시지",
+  "toastModeAll": "모두",
+  "toastModeAllDesc": "확인, 경고, 오류",
+  "toastModeProblems": "문제만",
+  "toastModeProblemsDesc": "경고와 오류",
+  "toastModeOffDesc": "표시 안 함(오류 포함)"
 }

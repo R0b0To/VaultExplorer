@@ -13,6 +13,8 @@ import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
 import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'native_avif_widget.dart';
 
 class EncryptedImageWidget extends ConsumerStatefulWidget {
@@ -259,8 +261,10 @@ class _EncryptedImageWidgetState extends ConsumerState<EncryptedImageWidget> {
     // With a thumbnail already on screen build() has nowhere to put an
     // error, so say why the picture is staying soft instead.
     if (_thumbnailBytes != null) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(_previewFailureMessage(reason))),
+      showAppSnackBar(
+        context,
+        message: _previewFailureMessage(reason),
+        tone: AppBannerTone.warning,
       );
     }
   }

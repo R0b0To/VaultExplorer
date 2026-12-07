@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "Почнеться спочатку. Деякі файли могли вже бути розпаковані.",
   "transferArchiveRemovePartial": "Видалити неповний архів",
   "transferArchiveRemoveConfirm": "Видалити цей архів? Його записували, коли застосунок зупинився, тож він може бути неповним.",
-  "dropImportCannotDropHere": "Сюди не можна перетягувати файли."
+  "dropImportCannotDropHere": "Сюди не можна перетягувати файли.",
+  "sectionMessages": "Повідомлення",
+  "toastModeLabel": "Спливні повідомлення",
+  "toastModeAll": "Усі",
+  "toastModeAllDesc": "Підтвердження, попередження й помилки",
+  "toastModeProblems": "Лише проблеми",
+  "toastModeProblemsDesc": "Попередження й помилки",
+  "toastModeOffDesc": "Жодних, навіть помилок"
 }

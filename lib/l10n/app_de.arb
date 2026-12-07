@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "Beginnt von vorn. Einige Dateien sind möglicherweise schon entpackt.",
   "transferArchiveRemovePartial": "Unvollständiges Archiv entfernen",
   "transferArchiveRemoveConfirm": "Dieses Archiv löschen? Es wurde beim Stoppen der App geschrieben und ist möglicherweise unvollständig.",
-  "dropImportCannotDropHere": "Dateien können hier nicht abgelegt werden."
+  "dropImportCannotDropHere": "Dateien können hier nicht abgelegt werden.",
+  "sectionMessages": "Meldungen",
+  "toastModeLabel": "Pop-up-Meldungen",
+  "toastModeAll": "Alle",
+  "toastModeAllDesc": "Bestätigungen, Warnungen und Fehler",
+  "toastModeProblems": "Nur Probleme",
+  "toastModeProblemsDesc": "Warnungen und Fehler",
+  "toastModeOffDesc": "Nichts, auch keine Fehler"
 }

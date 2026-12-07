@@ -23,6 +23,7 @@ import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
+import 'package:vaultexplorer/data/models/toast_mode.dart';
 import 'package:vaultexplorer/data/models/video_playback_mode.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
@@ -138,6 +139,7 @@ AppSettings _customSettings() => AppSettings(
   editorAppearancePrefs: {'fontSize': 18.0, 'showLineNumbers': false},
   appBarAtBottom: true,
   predictiveBackAnimations: false,
+  toastMode: ToastMode.problemsOnly,
 );
 
 MediaViewerToolbarConfig _customViewer() {
@@ -345,6 +347,7 @@ void main() {
         'containerSortMode',
         'showStorageLocationsInDrawer',
         'predictiveBackAnimations',
+        'toastMode',
         'authenticatorShowNumbers',
         'fileManagerSkin',
         'fileManagerFollowsAppSkin',

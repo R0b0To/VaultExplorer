@@ -18,6 +18,7 @@ import 'package:vaultexplorer/data/models/dashboard_layout_mode.dart';
 import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/data/models/home_section.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
+import 'package:vaultexplorer/data/models/toast_mode.dart';
 import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
@@ -262,6 +263,11 @@ class AppSettings {
   /// that follows the back gesture and the folder preview in the file browser)
   /// are on. Android's system-level Predictive Back is unaffected either way.
   bool predictiveBackAnimations;
+
+  /// Which pop-up messages (toasts) are shown: all, only warnings and errors,
+  /// or none. An interface preference; applied live through
+  /// `appToastModeNotifier`.
+  ToastMode toastMode;
   Map<String, String> extensionPreferences;
   bool autoOpenOnUnlock;
   SortBy defaultFileSortBy;
@@ -355,6 +361,7 @@ class AppSettings {
     this.tabSwipeGestures = const TabSwipeGestures(),
     this.appBarAtBottom = false,
     this.predictiveBackAnimations = true,
+    this.toastMode = ToastMode.all,
     this.containerSortMode = ContainerSortMode.manual,
     this.dashboardLayoutMode = DashboardLayoutMode.cards,
     this.themeMode = ThemeMode.system,
@@ -517,6 +524,7 @@ class AppSettings {
     TabSwipeGestures? tabSwipeGestures,
     bool? appBarAtBottom,
     bool? predictiveBackAnimations,
+    ToastMode? toastMode,
     Map<String, String>? extensionPreferences,
     bool? autoOpenOnUnlock,
     String? masterPasswordHash,
@@ -602,6 +610,7 @@ class AppSettings {
       appBarAtBottom: appBarAtBottom ?? this.appBarAtBottom,
       predictiveBackAnimations:
           predictiveBackAnimations ?? this.predictiveBackAnimations,
+      toastMode: toastMode ?? this.toastMode,
       containerSortMode: containerSortMode ?? this.containerSortMode,
       dashboardLayoutMode: dashboardLayoutMode ?? this.dashboardLayoutMode,
       themeMode: themeMode ?? this.themeMode,
@@ -758,6 +767,7 @@ class AppSettings {
     'categoryFolderStructure': categoryFolderStructure,
     'appBarAtBottom': appBarAtBottom,
     'predictiveBackAnimations': predictiveBackAnimations,
+    'toastMode': toastMode.toJson(),
     'playlistScrollMode': playlistScrollMode.toJson(),
     'playlistScrollDirection':
         playlistScrollMode == PlaylistScrollMode.verticalPage
@@ -853,6 +863,7 @@ class AppSettings {
     categoryFolderStructure: other.categoryFolderStructure,
     appBarAtBottom: other.appBarAtBottom,
     predictiveBackAnimations: other.predictiveBackAnimations,
+    toastMode: other.toastMode,
     playlistScrollMode: other.playlistScrollMode,
     authenticatorShowNumbers: other.authenticatorShowNumbers,
     authenticatorSearchPlacement: other.authenticatorSearchPlacement,
@@ -946,6 +957,7 @@ class AppSettings {
     ),
     appBarAtBottom: j['appBarAtBottom'] as bool? ?? false,
     predictiveBackAnimations: j['predictiveBackAnimations'] as bool? ?? true,
+    toastMode: ToastMode.fromJson(j['toastMode']),
     extensionPreferences:
         (j['extensionPreferences'] as Map<String, dynamic>?)?.map(
           (k, v) => MapEntry(k, v as String),

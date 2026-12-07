@@ -32,6 +32,8 @@ import 'camera_capture_lock_controller.dart';
 import 'camera_vault_service.dart';
 import 'vault_audio_recorder_controller.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 
 const String _tag = 'AudioCaptureScreen';
 
@@ -1225,13 +1227,7 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
 
   void _showError(String message) {
     if (!mounted) return;
-    final cs = context.colors;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: TextStyle(color: cs.onError)),
-        backgroundColor: cs.error,
-      ),
-    );
+    showAppSnackBar(context, message: message, tone: AppBannerTone.error);
   }
 
   // ── Build ───────────────────────────────────────────────────────────────

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_media3_controller.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import '../native_video_controller.dart';
 
 /// Transparent glassmorphic dialog displaying real-time video diagnostics,
@@ -60,11 +62,10 @@ Engine: Media3 ExoPlayer (Direct JNI C++ Stream)
 
     await Clipboard.setData(ClipboardData(text: text));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.diagnosticsCopiedToClipboard),
-        duration: const Duration(seconds: 2),
-      ),
+    showAppSnackBar(
+      context,
+      message: context.l10n.diagnosticsCopiedToClipboard,
+      tone: AppBannerTone.success,
     );
   }
 

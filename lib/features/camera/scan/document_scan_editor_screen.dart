@@ -11,6 +11,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 
 import '../camera_capture_lock_controller.dart';
 import 'document_scan_api.dart';
@@ -64,13 +66,13 @@ class _DocumentScanEditorScreenState extends ConsumerState<DocumentScanEditorScr
     _quad = widget.detection.quad ?? ScanQuad.inset();
     if (widget.detection.quad == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _toast(context.l10n.scanNoDocumentFound);
+        if (mounted) _toast(context.l10n.scanNoDocumentFound, tone: AppBannerTone.warning);
       });
     }
   }
 
-  void _toast(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  void _toast(String message, {AppBannerTone tone = AppBannerTone.info}) {
+    showAppSnackBar(context, message: message, tone: tone);
   }
 
   // ───────────────────────────── actions ─────────────────────────────
@@ -78,7 +80,7 @@ class _DocumentScanEditorScreenState extends ConsumerState<DocumentScanEditorScr
   void _autoDetect() {
     final detected = widget.detection.quad;
     if (detected == null) {
-      _toast(context.l10n.scanNoDocumentFound);
+      _toast(context.l10n.scanNoDocumentFound, tone: AppBannerTone.warning);
       return;
     }
     HapticFeedback.selectionClick();
@@ -145,7 +147,7 @@ class _DocumentScanEditorScreenState extends ConsumerState<DocumentScanEditorScr
     } catch (_) {
       if (!mounted || seq != _previewSeq) return;
       setState(() => _busy = false);
-      _toast(context.l10n.scanProcessingFailed);
+      _toast(context.l10n.scanProcessingFailed, tone: AppBannerTone.error);
     }
   }
 
@@ -163,7 +165,7 @@ class _DocumentScanEditorScreenState extends ConsumerState<DocumentScanEditorScr
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
-      _toast(context.l10n.scanProcessingFailed);
+      _toast(context.l10n.scanProcessingFailed, tone: AppBannerTone.error);
     }
   }
 

@@ -99,11 +99,10 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
 
     final deletedCount = await ref.read(duplicateFinderProvider.notifier).deleteSelected();
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.duplicateFinderDeleteSuccessMessage(deletedCount)),
-          behavior: SnackBarBehavior.floating,
-        ),
+      showAppSnackBar(
+        context,
+        message: context.l10n.duplicateFinderDeleteSuccessMessage(deletedCount),
+        tone: AppBannerTone.success,
       );
     }
   }

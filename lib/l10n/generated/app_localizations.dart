@@ -22974,6 +22974,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Files can’t be dropped here.'**
   String get dropImportCannotDropHere;
+
+  /// Settings section header on the Appearance & Interface page for the pop-up messages (toasts) option
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get sectionMessages;
+
+  /// Setting title and dialog title: which short pop-up messages (toasts) the app shows
+  ///
+  /// In en, this message translates to:
+  /// **'Pop-up messages'**
+  String get toastModeLabel;
+
+  /// Pop-up messages option: show every message
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get toastModeAll;
+
+  /// Description of the option that shows every pop-up message
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmations, warnings and errors'**
+  String get toastModeAllDesc;
+
+  /// Pop-up messages option: show only warnings and errors
+  ///
+  /// In en, this message translates to:
+  /// **'Problems only'**
+  String get toastModeProblems;
+
+  /// Description of the option that shows only warnings and errors as pop-up messages
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings and errors'**
+  String get toastModeProblemsDesc;
+
+  /// Description of the option that hides every pop-up message, errors included
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing, not even errors'**
+  String get toastModeOffDesc;
 }
 
 class _AppLocalizationsDelegate

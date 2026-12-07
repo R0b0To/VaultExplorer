@@ -16029,5 +16029,33 @@
   "dropImportCannotDropHere": "Files can’t be dropped here.",
   "@dropImportCannotDropHere": {
     "description": "Desktop: shown when files from the operating system are dropped on a place that cannot receive them (an archive being browsed)"
+  },
+  "sectionMessages": "Messages",
+  "@sectionMessages": {
+    "description": "Settings section header on the Appearance & Interface page for the pop-up messages (toasts) option"
+  },
+  "toastModeLabel": "Pop-up messages",
+  "@toastModeLabel": {
+    "description": "Setting title and dialog title: which short pop-up messages (toasts) the app shows"
+  },
+  "toastModeAll": "All",
+  "@toastModeAll": {
+    "description": "Pop-up messages option: show every message"
+  },
+  "toastModeAllDesc": "Confirmations, warnings and errors",
+  "@toastModeAllDesc": {
+    "description": "Description of the option that shows every pop-up message"
+  },
+  "toastModeProblems": "Problems only",
+  "@toastModeProblems": {
+    "description": "Pop-up messages option: show only warnings and errors"
+  },
+  "toastModeProblemsDesc": "Warnings and errors",
+  "@toastModeProblemsDesc": {
+    "description": "Description of the option that shows only warnings and errors as pop-up messages"
+  },
+  "toastModeOffDesc": "Nothing, not even errors",
+  "@toastModeOffDesc": {
+    "description": "Description of the option that hides every pop-up message, errors included"
   }
 }

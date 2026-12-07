@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "يبدأ من جديد من البداية. قد تكون بعض الملفات مستخرجة بالفعل.",
   "transferArchiveRemovePartial": "إزالة الأرشيف غير المكتمل",
   "transferArchiveRemoveConfirm": "حذف هذا الأرشيف؟ كان قيد الكتابة عند توقف التطبيق وقد يكون غير مكتمل.",
-  "dropImportCannotDropHere": "لا يمكن إفلات الملفات هنا."
+  "dropImportCannotDropHere": "لا يمكن إفلات الملفات هنا.",
+  "sectionMessages": "الرسائل",
+  "toastModeLabel": "الرسائل المنبثقة",
+  "toastModeAll": "الكل",
+  "toastModeAllDesc": "التأكيدات والتحذيرات والأخطاء",
+  "toastModeProblems": "المشكلات فقط",
+  "toastModeProblemsDesc": "التحذيرات والأخطاء",
+  "toastModeOffDesc": "لا شيء، حتى الأخطاء"
 }

@@ -112,17 +112,12 @@ extension _MediaViewerControls on _MediaViewerScreenState {
     );
     if (!mounted) return;
     final label = p.posix.basename(fileName);
-    ScaffoldMessenger.maybeOf(context)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            ok
-                ? context.l10n.copiedSuffix(label)
-                : context.l10n.bookmarkTargetMissing,
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    showAppSnackBar(
+      context,
+      message: ok
+          ? context.l10n.copiedSuffix(label)
+          : context.l10n.bookmarkTargetMissing,
+      tone: ok ? AppBannerTone.success : AppBannerTone.error,
+    );
   }
 }

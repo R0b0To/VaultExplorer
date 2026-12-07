@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "将从头重新开始。部分文件可能已被解压。",
   "transferArchiveRemovePartial": "删除不完整的压缩包",
   "transferArchiveRemoveConfirm": "删除此压缩包？应用停止时它正在写入，可能不完整。",
-  "dropImportCannotDropHere": "无法将文件拖放到此处。"
+  "dropImportCannotDropHere": "无法将文件拖放到此处。",
+  "sectionMessages": "消息",
+  "toastModeLabel": "弹出消息",
+  "toastModeAll": "全部",
+  "toastModeAllDesc": "确认、警告和错误",
+  "toastModeProblems": "仅问题",
+  "toastModeProblemsDesc": "警告和错误",
+  "toastModeOffDesc": "全部不显示(包括错误)"
 }

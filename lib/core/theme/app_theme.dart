@@ -872,19 +872,23 @@ ThemeData _buildTheme(
       elevation: 1,
       modalElevation: 1,
     ),
+    // Messages are shown through showAppSnackBar, which draws its own pill and
+    // overrides all of this. The theme is only the fallback for a SnackBar
+    // built anywhere else (a package, say), so that one is readable too: it
+    // used to be fully transparent, which left the text floating on the page.
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
+      backgroundColor: tk(SkinToken.floatingToast),
+      elevation: 3,
       contentTextStyle: TextStyle(
         color: tk(SkinToken.floatingOnToast),
         fontSize: 14,
       ),
       actionTextColor: cs.inversePrimary,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       behavior: SnackBarBehavior.floating,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: tk(SkinToken.overlayDialog),

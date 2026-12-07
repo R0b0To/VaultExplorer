@@ -3802,5 +3802,12 @@
   "transferExtractRestart": "Baştan başlar. Bazı dosyalar zaten çıkarılmış olabilir.",
   "transferArchiveRemovePartial": "Eksik arşivi kaldır",
   "transferArchiveRemoveConfirm": "Bu arşiv silinsin mi? Uygulama durduğunda yazılıyordu ve eksik olabilir.",
-  "dropImportCannotDropHere": "Dosyalar buraya bırakılamaz."
+  "dropImportCannotDropHere": "Dosyalar buraya bırakılamaz.",
+  "sectionMessages": "Mesajlar",
+  "toastModeLabel": "Açılır mesajlar",
+  "toastModeAll": "Tümü",
+  "toastModeAllDesc": "Onaylar, uyarılar ve hatalar",
+  "toastModeProblems": "Yalnızca sorunlar",
+  "toastModeProblemsDesc": "Uyarılar ve hatalar",
+  "toastModeOffDesc": "Hiçbiri, hatalar bile"
 }

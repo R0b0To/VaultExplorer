@@ -57,11 +57,12 @@ class _ContainerRepairSheetState extends ConsumerState<ContainerRepairSheet> {
       ref.read(containerRepairProvider.notifier).setFolderVaultTarget(picked);
     } on FolderVaultInvalidException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      showAppSnackBar(context, message: '$e', tone: AppBannerTone.error);
     } on UnimplementedError {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.toolNotImplementedYetMessage)),
+      showAppSnackBar(
+        context,
+        message: context.l10n.toolNotImplementedYetMessage,
       );
     }
   }

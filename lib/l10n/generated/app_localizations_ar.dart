@@ -13886,4 +13886,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dropImportCannotDropHere => 'لا يمكن إفلات الملفات هنا.';
+
+  @override
+  String get sectionMessages => 'الرسائل';
+
+  @override
+  String get toastModeLabel => 'الرسائل المنبثقة';
+
+  @override
+  String get toastModeAll => 'الكل';
+
+  @override
+  String get toastModeAllDesc => 'التأكيدات والتحذيرات والأخطاء';
+
+  @override
+  String get toastModeProblems => 'المشكلات فقط';
+
+  @override
+  String get toastModeProblemsDesc => 'التحذيرات والأخطاء';
+
+  @override
+  String get toastModeOffDesc => 'لا شيء، حتى الأخطاء';
 }

@@ -4,6 +4,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/data/models/custom_app_skin.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_target.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 
 /// A live skin-editing session.
 ///
@@ -189,8 +190,8 @@ Future<void> beginSkinEditing(
   WidgetRef ref,
   CustomAppSkin skin,
 ) async {
-  final messenger = ScaffoldMessenger.maybeOf(context);
   final message = context.l10n.skinEditStarted;
   await ref.read(skinEditSessionProvider.notifier).start(skin);
-  messenger?.showSnackBar(SnackBar(content: Text(message)));
+  // Starting the session can close the page the button was on.
+  showAppSnackBarOnScreen(message: message);
 }

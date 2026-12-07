@@ -463,6 +463,35 @@ reports the container locked. Native tests: `docscan/test/doc_scan_test.cpp`
 (host-side, in the `if(NOT ANDROID)` list in `CMakeLists.txt`); Dart:
 `test/features/camera/scan/scan_geometry_test.dart`.
 
+**Pop-up messages (`lib/core/widgets/feedback`).** Every short message ("Copied",
+"Saved", "Could not open the file") goes through `showAppSnackBar` (or
+`showAppSnackBarOnScreen` for code with no `BuildContext`, or whose screen may be
+gone by the time the message is ready). It is the only code that builds a
+`SnackBar`: `scripts/check_code_boundaries.py` (rule 10) fails on any other, so
+look, timing, placement and the setting below cannot drift apart again. A
+message's `AppBannerTone` is its importance: info and success are routine
+confirmations, warning and error are problems. `AppToastPolicy` (pure, in
+`app_toast.dart`) decides from the tone whether the person's *Pop-up messages*
+choice (`AppSettings.toastMode`: all, problems only, off) lets it through, and how
+long it stays (a short base per tone plus reading time, longer when it has a
+button). The choice lives in an interface setting and is mirrored into
+`appToastModeNotifier`, so a change applies to the next message with no restart
+(same pattern as `appPredictiveBackNotifier`). When a message is hidden by it,
+it is still written to the debug log. `ScaffoldMessenger` stays the transport,
+so a message sits above the bottom bar, the file manager's bottom app bar and
+the keyboard, and each window of the desktop build uses its own. Every toast is
+drawn by one widget, `ToastPill`: it fits its message, only the pill takes
+touches, a tap or swipe dismisses it, info has no icon, success a green check,
+and warning and error use their tonal container. On phones it is centred at the
+bottom; on desktop it is a card in the bottom-right corner with a close button.
+Two things deliberately do not use the SnackBar transport but do use the pill:
+`EditorToast` (the audio and video editors keep their tools at the bottom, so
+their messages sit near the top, and obey the setting), and `AbLoopToast` (the
+player's seek, volume, speed and A-B readout, which is playback feedback rather
+than a notification and so is not hidden by the setting). Tests:
+`test/core/widgets/feedback/app_toast_test.dart` and
+`test/data/services/toast_mode_setting_test.dart`.
+
 ### 1.4 Android Share Sheet Integration
 
 An opt-in feature that lets other apps share one or more files straight into a

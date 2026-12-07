@@ -16,6 +16,8 @@ import 'package:vaultexplorer/features/image_editor/image_editor_screen.dart';
 import 'package:vaultexplorer/features/video_editor/models/edit_segment.dart';
 import 'package:vaultexplorer/features/video_editor/models/video_edit_math.dart';
 import 'package:vaultexplorer/features/video_editor/widgets/video_timeline.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 
 enum CapturedMediaType { photo, video }
 
@@ -494,10 +496,10 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
       await onSaveMedia(_media);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.cameraCouldNotSaveCaptureMessage),
-          ),
+        showAppSnackBar(
+          context,
+          message: context.l10n.cameraCouldNotSaveCaptureMessage,
+          tone: AppBannerTone.error,
         );
       }
     } finally {

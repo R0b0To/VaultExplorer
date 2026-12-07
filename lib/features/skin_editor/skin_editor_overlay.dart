@@ -14,6 +14,8 @@ import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_element_inspector.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_picker_panel.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_target.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 
 /// Wraps the whole app (put it in `MaterialApp.builder`) and, while a skin
 /// editing session is running, floats the skin editor's controls above every
@@ -215,10 +217,11 @@ class _SkinEditorContentState extends ConsumerState<_SkinEditorContent> {
   }
 
   Future<void> _close() async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final message = context.l10n.skinEditSaved;
     await _notifier.commit();
-    messenger?.showSnackBar(SnackBar(content: Text(message)));
+    // Committing closes this overlay, so the message goes on whatever screen
+    // is showing rather than on a context that is about to be gone.
+    showAppSnackBarOnScreen(message: message, tone: AppBannerTone.success);
   }
 
   void _openControls() {

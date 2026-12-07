@@ -22,6 +22,8 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/inputs/compact_switch_list_tile.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/data/models/container_sort_mode.dart';
+import 'package:vaultexplorer/data/models/toast_mode.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/data/models/app_skin_preset.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/biometric_enrollment_guard.dart';
@@ -2960,6 +2962,32 @@ class AppearanceSettingsScreen extends ConsumerWidget {
               ],
             ),
           ],
+          const SizedBox(height: 16),
+
+          // Pop-up messages (toasts)
+          SectionHeader(context.l10n.sectionMessages),
+          SectionCard(
+            children: [
+              OptionPickerTile<ToastMode>(
+                label: context.l10n.toastModeLabel,
+                value: state.settings.toastMode,
+                options: ToastMode.values.map((mode) {
+                  return SelectOption(
+                    value: mode,
+                    label: mode.getLocalizedLabel(context.l10n),
+                    subtitle: mode.getLocalizedDescription(context.l10n),
+                  );
+                }).toList(),
+                onChanged: (v) {
+                  // Applies to the very next message, no restart.
+                  appToastModeNotifier.value = v;
+                  ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings((s) => s.copyWith(toastMode: v));
+                },
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
 
           // Category shortcuts in the drawer

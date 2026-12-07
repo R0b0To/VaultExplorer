@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/app/app_navigator_key.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 
 /// What a [BackgroundCaptureSession] is recording.
 enum BackgroundCaptureKind { video, audio }
@@ -163,18 +164,12 @@ class BackgroundCaptureHost {
     return false;
   }
 
-  /// A snack bar on whatever screen is showing, for sessions that have no
+  /// A message on whatever screen is showing, for sessions that have no
   /// `BuildContext` of their own.
   void showMessage(String message, {bool error = false}) {
-    final context = appNavigatorKey.currentContext;
-    if (context == null) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: error ? Colors.red.shade800 : null,
-      ),
+    showAppSnackBarOnScreen(
+      message: message,
+      tone: error ? AppBannerTone.error : AppBannerTone.info,
     );
   }
 

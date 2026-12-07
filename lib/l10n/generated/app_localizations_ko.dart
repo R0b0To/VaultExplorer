@@ -13072,4 +13072,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dropImportCannotDropHere => '여기에는 파일을 놓을 수 없습니다.';
+
+  @override
+  String get sectionMessages => '메시지';
+
+  @override
+  String get toastModeLabel => '팝업 메시지';
+
+  @override
+  String get toastModeAll => '모두';
+
+  @override
+  String get toastModeAllDesc => '확인, 경고, 오류';
+
+  @override
+  String get toastModeProblems => '문제만';
+
+  @override
+  String get toastModeProblemsDesc => '경고와 오류';
+
+  @override
+  String get toastModeOffDesc => '표시 안 함(오류 포함)';
 }

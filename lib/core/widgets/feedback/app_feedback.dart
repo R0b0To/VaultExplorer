@@ -1,10 +1,28 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/app/app_navigator_key.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
-import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
-import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/utils/ve_log.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart' show AppBannerTone;
 
+/// The one way to tell the person something short ("Copied", "Saved",
+/// "Could not open the file"). Every message in the app goes through here, so
+/// they all look, time and dismiss the same way; `scripts/check_code_boundaries.py`
+/// fails if a `SnackBar` is built anywhere else.
+///
+/// - The "Pop-up messages" setting decides whether it is shown at all (see
+///   [AppToastPolicy.allows]): [tone] says whether it is a routine
+///   confirmation (info, success) or a problem (warning, error).
+/// - One at a time: a new message replaces the one showing.
+/// - Never blocks the screen: only the pill itself takes touches, a tap or a
+///   swipe dismisses it, and it stays above the bottom bar and the keyboard.
+/// - Phones: centred at the bottom. Desktop: a compact card in the bottom-right
+///   corner with a close button.
+///
+/// Use [showAppSnackBarOnScreen] from code that has no [BuildContext] of its
+/// own, or whose context may be gone by the time the message is ready.
 void showAppSnackBar(
   BuildContext context, {
   required String message,
@@ -12,28 +30,19 @@ void showAppSnackBar(
   IconData? icon,
   SnackBarAction? action,
 }) {
-  final cs = context.colors;
-  final semantic = context.semanticColors;
-  final (Color bg, Color fg, IconData defaultIcon) = switch (tone) {
-    AppBannerTone.info => (
-      SkinAreaScope.colorOf(
-        context,
-        SkinToken.floatingToast,
-        fallback: cs.inverseSurface,
-      ),
-      SkinAreaScope.colorOf(
-        context,
-        SkinToken.floatingOnToast,
-        fallback: cs.onInverseSurface,
-      ),
-      Icons.info_outline_rounded,
-    ),
-    AppBannerTone.success => (semantic.success, semantic.onSuccess, Icons.check_circle_rounded),
-    AppBannerTone.warning => (semantic.warning, semantic.onWarning, Icons.warning_amber_rounded),
-    AppBannerTone.error => (cs.error, cs.onError, Icons.error_outline_rounded),
-  };
+  final mode = appToastModeNotifier.value;
+  if (!AppToastPolicy.allows(mode, tone)) {
+    VeLog.i('Toast', 'Hidden by setting (${mode.name}, ${tone.name}): $message');
+    return;
+  }
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
 
-  ScaffoldMessenger.of(context)
+  final desktop = PlatformFeatures.isDesktop;
+
+  void dismiss() => messenger.hideCurrentSnackBar();
+
+  messenger
     ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
@@ -41,60 +50,68 @@ void showAppSnackBar(
         backgroundColor: Colors.transparent,
         behavior: SnackBarBehavior.floating,
         padding: EdgeInsets.zero,
-        margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-        duration: const Duration(seconds: 3),
+        // The pill's shadow is painted outside the bar's own box; the default
+        // clip would cut it off.
+        clipBehavior: Clip.none,
+        margin: EdgeInsets.fromLTRB(16, 0, 16, desktop ? 16 : 12),
+        duration: AppToastPolicy.durationFor(
+          message,
+          tone,
+          hasAction: action != null,
+        ),
+        // Only the pill takes touches; the transparent area around it lets
+        // them through to the page underneath.
+        hitTestBehavior: HitTestBehavior.deferToChild,
+        // Phones swipe down; a desktop toast also swipes sideways (touch
+        // screens) and has a close button for the mouse.
+        dismissDirection: desktop
+            ? DismissDirection.horizontal
+            : DismissDirection.down,
         content: Align(
-          alignment: Alignment.bottomCenter,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(AppRadius.full),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon ?? defaultIcon, color: fg, size: AppIconSize.standard),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    message,
-                    style: TextStyle(
-                      color: fg,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                if (action != null) ...[
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                      action.onPressed();
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: action.textColor ?? cs.inversePrimary,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(action.label),
-                  ),
-                ],
-              ],
+          alignment: desktop ? Alignment.bottomRight : Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: desktop ? 440 : 560),
+            child: GestureDetector(
+              onTap: dismiss,
+              child: ToastPill(
+                message,
+                tone: tone,
+                icon: icon,
+                actionLabel: action?.label,
+                actionColor: action?.textColor,
+                onAction: action == null
+                    ? null
+                    : () {
+                        dismiss();
+                        action.onPressed();
+                      },
+                onClose: desktop ? dismiss : null,
+              ),
             ),
           ),
         ),
       ),
     );
+}
+
+/// [showAppSnackBar] on whatever screen is showing, for code with no
+/// [BuildContext] of its own (a background recording, say) or that only has its
+/// message ready after the screen it started on may have gone.
+void showAppSnackBarOnScreen({
+  required String message,
+  AppBannerTone tone = AppBannerTone.info,
+  IconData? icon,
+  SnackBarAction? action,
+}) {
+  final context = appNavigatorKey.currentContext;
+  if (context == null) return;
+  showAppSnackBar(
+    context,
+    message: message,
+    tone: tone,
+    icon: icon,
+    action: action,
+  );
 }
 
 Future<bool> showAppConfirmDialog(

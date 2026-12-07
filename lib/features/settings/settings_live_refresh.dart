@@ -4,6 +4,7 @@ import 'package:vaultexplorer/app/close_to_tray.dart';
 import 'package:vaultexplorer/app/vault_explorer_app.dart';
 import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
@@ -42,6 +43,7 @@ Future<void> refreshLiveSettings(
   appThemeModeNotifier.value = settings.themeMode;
   appUseDynamicColorNotifier.value = settings.useDynamicColor;
   appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
+  appToastModeNotifier.value = settings.toastMode;
   SessionOnlyMode.enabled = settings.sessionOnlyVaults;
   appLocaleNotifier.value = settings.languageCode != null
       ? Locale(settings.languageCode!)

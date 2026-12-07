@@ -1048,7 +1048,6 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
     final fileIo = ref.read(vaultFileIoApiProvider);
     final covers = widget.library.covers;
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.maybeOf(context);
 
     final startFile = (hint != null && hint.source == home.uri)
         ? hint.path
@@ -1063,7 +1062,11 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
     final Uint8List? bytes = await fileIo.readWholeFile(home, picked);
     final saved = bytes != null && await covers.setCustom(home, key, bytes);
     if (!saved) {
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.musicCoverFailed)));
+      // The page may be gone by now; the message still belongs on screen.
+      showAppSnackBarOnScreen(
+        message: l10n.musicCoverFailed,
+        tone: AppBannerTone.error,
+      );
     }
   }
 }

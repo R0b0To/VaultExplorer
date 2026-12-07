@@ -12852,4 +12852,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dropImportCannotDropHere => '无法将文件拖放到此处。';
+
+  @override
+  String get sectionMessages => '消息';
+
+  @override
+  String get toastModeLabel => '弹出消息';
+
+  @override
+  String get toastModeAll => '全部';
+
+  @override
+  String get toastModeAllDesc => '确认、警告和错误';
+
+  @override
+  String get toastModeProblems => '仅问题';
+
+  @override
+  String get toastModeProblemsDesc => '警告和错误';
+
+  @override
+  String get toastModeOffDesc => '全部不显示(包括错误)';
 }

@@ -20,6 +20,7 @@ import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
+import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart';
 import 'package:vaultexplorer/core/utils/mouse_nav_buttons.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
@@ -228,6 +229,7 @@ class _DisguiseModeGateState extends ConsumerState<_DisguiseModeGate> {
     appThemeModeNotifier.value = settings.themeMode;
     appUseDynamicColorNotifier.value = settings.useDynamicColor;
     appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
+    appToastModeNotifier.value = settings.toastMode;
     SessionOnlyMode.enabled = settings.sessionOnlyVaults;
     unawaited(applyCloseToTray(settings.closeToTray));
 

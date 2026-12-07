@@ -13071,4 +13071,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dropImportCannotDropHere => 'ここにはファイルをドロップできません。';
+
+  @override
+  String get sectionMessages => 'メッセージ';
+
+  @override
+  String get toastModeLabel => 'ポップアップメッセージ';
+
+  @override
+  String get toastModeAll => 'すべて';
+
+  @override
+  String get toastModeAllDesc => '確認、警告、エラー';
+
+  @override
+  String get toastModeProblems => '問題のみ';
+
+  @override
+  String get toastModeProblemsDesc => '警告とエラー';
+
+  @override
+  String get toastModeOffDesc => '何も表示しない(エラーも含む)';
 }

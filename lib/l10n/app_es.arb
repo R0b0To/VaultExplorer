@@ -3808,5 +3808,12 @@
   "transferExtractRestart": "Empieza de nuevo desde el principio. Puede que algunos archivos ya estén extraídos.",
   "transferArchiveRemovePartial": "Quitar archivo comprimido parcial",
   "transferArchiveRemoveConfirm": "¿Eliminar este archivo comprimido? Se estaba escribiendo cuando la app se detuvo y puede estar incompleto.",
-  "dropImportCannotDropHere": "No se pueden soltar archivos aquí."
+  "dropImportCannotDropHere": "No se pueden soltar archivos aquí.",
+  "sectionMessages": "Mensajes",
+  "toastModeLabel": "Mensajes emergentes",
+  "toastModeAll": "Todos",
+  "toastModeAllDesc": "Confirmaciones, avisos y errores",
+  "toastModeProblems": "Solo problemas",
+  "toastModeProblemsDesc": "Avisos y errores",
+  "toastModeOffDesc": "Nada, ni siquiera errores"
 }

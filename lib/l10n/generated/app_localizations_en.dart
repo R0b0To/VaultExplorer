@@ -13643,4 +13643,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dropImportCannotDropHere => 'Files can’t be dropped here.';
+
+  @override
+  String get sectionMessages => 'Messages';
+
+  @override
+  String get toastModeLabel => 'Pop-up messages';
+
+  @override
+  String get toastModeAll => 'All';
+
+  @override
+  String get toastModeAllDesc => 'Confirmations, warnings and errors';
+
+  @override
+  String get toastModeProblems => 'Problems only';
+
+  @override
+  String get toastModeProblemsDesc => 'Warnings and errors';
+
+  @override
+  String get toastModeOffDesc => 'Nothing, not even errors';
 }

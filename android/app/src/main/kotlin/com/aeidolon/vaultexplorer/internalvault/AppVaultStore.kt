@@ -6,6 +6,7 @@ import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.StandardCopyOption
@@ -91,13 +92,20 @@ class AppVaultStore(val root: File) {
          * and is what `Uri.parse(...).path` decodes back.
          */
         fun fileUriString(file: File): String {
-            val path = file.absolutePath
+            var path = file.absolutePath.replace(File.separatorChar, '/')
+            val hasWindowsDrive = File.separatorChar == '\\' && path.length >= 3 &&
+                (path[0] in 'A'..'Z' || path[0] in 'a'..'z') &&
+                path[1] == ':' && path[2] == '/'
+            if (hasWindowsDrive) {
+                path = "/$path"
+            }
             val out = StringBuilder(FILE_SCHEME)
-            for (b in path.toByteArray(StandardCharsets.UTF_8)) {
+            for ((index, b) in path.toByteArray(StandardCharsets.UTF_8).withIndex()) {
                 val c = b.toInt() and 0xff
                 val unreserved = (c in 'A'.code..'Z'.code) || (c in 'a'.code..'z'.code) ||
                     (c in '0'.code..'9'.code) || c == '-'.code || c == '.'.code || c == '_'.code ||
-                    c == '~'.code || c == '/'.code
+                    c == '~'.code || c == '/'.code ||
+                    (hasWindowsDrive && index == 2 && c == ':'.code)
                 if (unreserved) out.append(c.toChar()) else out.append('%').append("%02X".format(c))
             }
             return out.toString()
@@ -110,7 +118,14 @@ class AppVaultStore(val root: File) {
             val cut = rest.indexOfFirst { it == '?' || it == '#' }
             if (cut >= 0) rest = rest.substring(0, cut)
             if (!rest.startsWith("/")) return null   // an authority other than empty: not a local path
-            return percentDecode(rest)
+            val path = percentDecode(rest)
+            if (File.separatorChar == '\\' && path.length >= 3 && path[0] == '/' &&
+                (path[1] in 'A'..'Z' || path[1] in 'a'..'z') && path[2] == ':' &&
+                (path.length == 3 || path[3] == '/')) {
+                val windowsPath = path.substring(1).replace('/', File.separatorChar)
+                return if (windowsPath.length == 2) "$windowsPath${File.separatorChar}" else windowsPath
+            }
+            return path
         }
 
         /** Decodes valid `%XX` sequences as UTF-8 bytes; anything else (including a stray `%`) is kept as is. */
@@ -152,11 +167,29 @@ class AppVaultStore(val root: File) {
      * the whole vault directory.
      */
     fun isInside(file: File): Boolean = try {
-        val c = file.canonicalFile
-        val r = root.canonicalFile
-        c != r && c.path.startsWith(r.path + File.separator)
+        val candidate = realPathForContainment(file.toPath())
+        val canonicalRoot = realPathForContainment(root.toPath())
+        candidate != canonicalRoot && candidate.startsWith(canonicalRoot)
     } catch (_: IOException) {
         false
+    } catch (_: SecurityException) {
+        false
+    } catch (_: java.nio.file.InvalidPathException) {
+        false
+    }
+
+    /** Resolves existing symlink prefixes and appends any not-yet-created path components. */
+    private fun realPathForContainment(path: Path): Path {
+        val missing = ArrayDeque<Path>()
+        var existing = path.toAbsolutePath()
+        while (!Files.exists(existing, LinkOption.NOFOLLOW_LINKS)) {
+            val name = existing.fileName ?: break
+            missing.addFirst(name)
+            existing = existing.parent ?: break
+        }
+        var resolved = existing.toRealPath()
+        for (part in missing) resolved = resolved.resolve(part)
+        return resolved.normalize()
     }
 
     /** The file a `file://` [uriString] names, or null unless it points inside [root]. */
@@ -213,7 +246,27 @@ class AppVaultStore(val root: File) {
         try {
             Files.move(staging.toPath(), reserved.toPath(), StandardCopyOption.ATOMIC_MOVE)
         } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
-            Files.move(staging.toPath(), reserved.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            moveReplacingReservation(staging, reserved)
+        } catch (_: java.nio.file.AccessDeniedException) {
+            moveReplacingReservation(staging, reserved)
+        }
+    }
+
+    private fun moveReplacingReservation(staging: File, reserved: File) {
+        val target = reserved.toPath()
+        try {
+            Files.move(staging.toPath(), target, StandardCopyOption.REPLACE_EXISTING)
+        } catch (error: java.nio.file.FileSystemException) {
+            val isEmptyDirectoryReservation = File.separatorChar == '\\' &&
+                Files.isDirectory(staging.toPath(), LinkOption.NOFOLLOW_LINKS) &&
+                Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS) &&
+                reserved.list()?.isEmpty() == true
+            if (!isEmptyDirectoryReservation) throw error
+
+            // Windows cannot rename a directory over an existing directory,
+            // even when that target is the empty reservation created above.
+            Files.delete(target)
+            Files.move(staging.toPath(), target)
         }
     }
 

@@ -1516,6 +1516,7 @@ private class HighPerformanceRenderersFactory(
                 )
                 return when (decoderManager.videoMode) {
                     DecoderMode.AUTO -> decoders
+                    DecoderMode.SYSTEM -> decoders
                     DecoderMode.HARDWARE -> decoders.filter { it.hardwareAccelerated }
                     DecoderMode.SOFTWARE -> decoders.filter { it.softwareOnly }
                     DecoderMode.FFMPEG -> emptyList()

@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "Підтвердження, попередження й помилки",
   "toastModeProblems": "Лише проблеми",
   "toastModeProblemsDesc": "Попередження й помилки",
-  "toastModeOffDesc": "Жодних, навіть помилок"
+  "toastModeOffDesc": "Жодних, навіть помилок",
+  "mountLocationTitle": "Розташування монтування",
+  "mountLocationAutomatic": "Автоматично",
+  "mountLocationAutomaticWindows": "Вільна літера диска, від Z: вниз",
+  "mountLocationAutomaticLinux": "Тека в каталозі даних застосунку",
+  "mountLocationDriveLetter": "Літера диска",
+  "mountLocationDriveLetterHint": "Перше сховище отримує цю літеру, наступні — вільні літери після неї",
+  "mountLocationFolder": "Тека",
+  "mountLocationFolderHint": "Кожне сховище монтується як окрема підтека обраної теки",
+  "mountFolderTitle": "Тека монтування"
 }

@@ -12,6 +12,7 @@ import 'package:vaultexplorer/features/browser/viewer/text_editor_appearance_pro
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/data/services/private_record_file.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 
 /// Pushes settings that an import has just persisted into everything that is
 /// already on screen.
@@ -45,6 +46,10 @@ Future<void> refreshLiveSettings(
   appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
   appToastModeNotifier.value = settings.toastMode;
   SessionOnlyMode.enabled = settings.sessionOnlyVaults;
+  DesktopMountPreferences.apply(
+    driveLetter: settings.mountDriveLetter,
+    folder: settings.mountFolder,
+  );
   appLocaleNotifier.value = settings.languageCode != null
       ? Locale(settings.languageCode!)
       : null;

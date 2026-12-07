@@ -13961,4 +13961,34 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'Жодних, навіть помилок';
+
+  @override
+  String get mountLocationTitle => 'Розташування монтування';
+
+  @override
+  String get mountLocationAutomatic => 'Автоматично';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'Вільна літера диска, від Z: вниз';
+
+  @override
+  String get mountLocationAutomaticLinux => 'Тека в каталозі даних застосунку';
+
+  @override
+  String get mountLocationDriveLetter => 'Літера диска';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'Перше сховище отримує цю літеру, наступні — вільні літери після неї';
+
+  @override
+  String get mountLocationFolder => 'Тека';
+
+  @override
+  String get mountLocationFolderHint =>
+      'Кожне сховище монтується як окрема підтека обраної теки';
+
+  @override
+  String get mountFolderTitle => 'Тека монтування';
 }

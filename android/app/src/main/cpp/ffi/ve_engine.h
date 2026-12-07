@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 18 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 19 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -839,6 +839,21 @@ VE_API int32_t ve_avif_available(void);
 VE_API int32_t ve_avif_open(const uint8_t* data, size_t len, int32_t* handle, int32_t* info);
 VE_API int32_t ve_avif_frame(int32_t handle, int32_t frame_index, ve_buffer* rgba, int32_t* duration_ms);
 VE_API int32_t ve_avif_close(int32_t handle);
+
+/* ---- HEIC decoding (ABI 19) ----------------------------------------------------------------------------
+ * The same four calls decode a HEIC / HEIF still too: ve_avif_open looks at the file's `ftyp` brands and opens a HEIC
+ * (an iPhone photo, most Android "HEIC" photos) with the engine's FFmpeg HEVC decoder instead of libavif. Everything
+ * above applies unchanged: the handle table and its 16 handles, the limits, the straight-alpha RGBA, ve_avif_frame /
+ * ve_avif_close. A HEIC is a one-frame "animation": info[2] is 1 and info[3] a nominal 1000. What differs:
+ *   - the rotation, mirror and crop properties of the file ARE applied (a portrait iPhone photo is stored landscape
+ *     with a rotation property), so info[0] / info[1] are the size the picture is shown at;
+ *   - a grid of tiles (every iPhone photo) is assembled and cropped; an alpha plane (straight or premultiplied)
+ *     becomes the alpha channel; 8 to 12 bits and 4:0:0 to 4:4:4 are read; ICC colour management is not done.
+ *   ve_heic_available  1 when this build can decode HEIC (FFmpeg's HEVC decoder was built in), else 0. Separate from
+ *                      ve_avif_available: a build can have either, both or neither.
+ * Results as for AVIF, with VE_ERR_UNSUPPORTED meaning "no HEIC decoder in this build"; a HEIC that uses something
+ * not decoded here (image overlays, an image sequence) answers VE_ERR_FAILED like any file that is not decodable. */
+VE_API int32_t ve_heic_available(void);
 
 /* ---- video thumbnails (ABI 16) ---------------------------------------------------------------------
  * One picture of a video, decoded by the engine itself (FFmpeg: software, no player, no loopback server) in ONE

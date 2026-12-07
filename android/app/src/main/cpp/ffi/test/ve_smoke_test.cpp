@@ -11,7 +11,7 @@
 //
 // Usage: ve_smoke_test [filesystem ...]     (default: fat)
 //        e.g. ve_smoke_test fat exfat ntfs ext4
-//        ve_smoke_test tools | crypto | fv | chpw | device | avif     (one section only)
+//        ve_smoke_test tools | crypto | fv | chpw | device | avif     (one section only; avif also runs HEIC)
 // Exit code 0 = every check passed.
 
 #include "ve_crypto_vectors.inc"
@@ -798,6 +798,72 @@ static void runAvif() {
         CHECK_RC(ve_avif_open(anim.data(), anim.size(), &h, info), VE_OK);  // room again
         CHECK_RC(ve_avif_close(h), VE_OK);
     }
+}
+
+// HEIC decoding through the same C ABI: ve_avif_open picks the decoder from the file's brands, ve_heic_available says
+// whether this build has one. The decoder itself is compared with libheif sample by sample in imaging/test/heic_test.cpp;
+// this is the plumbing: the capability call, a HEIC opens as a one-frame picture at the size it is SHOWN at (the
+// fixture is a portrait iPhone-style grid, stored landscape with a rotation property), the frame is that size and
+// agrees with libheif's, and a HEIC and an AVIF can be open at the same time.
+static void runHeic() {
+    std::printf("== HEIC decoding (ve_avif_* picks the decoder, ve_heic_available) ==\n");
+    const std::vector<uint8_t> heic = avifFixture("heic_grid_rot1.heic");
+    const std::vector<uint8_t> want = avifFixture("heic_grid_rot1.rgb");  // libheif's decode: RGB, 80 x 100
+    if (heic.empty() || want.size() != 80u * 100 * 3) {
+        std::printf("  skipped: fixtures not found\n");
+        return;
+    }
+    int32_t handle = -1;
+    int32_t info[VE_AVIF_INFO_COUNT] = {-1, -1, -1, -1};
+    if (!ve_heic_available()) {
+        std::printf("  skipped: this engine was built without FFmpeg (HEIC answers unsupported)\n");
+        CHECK_RC(ve_avif_open(heic.data(), heic.size(), &handle, info), VE_ERR_UNSUPPORTED);
+        CHECK(handle == 0);
+        return;
+    }
+
+    CHECK_RC(ve_avif_open(heic.data(), heic.size(), &handle, info), VE_OK);
+    CHECK(handle > 0);
+    CHECK(info[0] == 80 && info[1] == 100);  // after the rotation: the file's picture is 100 wide, 80 high
+    CHECK(info[2] == 1 && info[3] == 1000);   // one frame, a still picture's nominal duration
+
+    ve_buffer rgba{};
+    int32_t ms = -1;
+    CHECK_RC(ve_avif_frame(handle, 0, &rgba, &ms), VE_OK);
+    CHECK(ms > 0);
+    CHECK(rgba.data && rgba.len == 80u * 100 * 4);
+    int worst = 0;
+    for (size_t i = 0; rgba.data && i < 80u * 100; ++i) {
+        CHECK(rgba.data[i * 4 + 3] == 255);
+        for (int c = 0; c < 3; ++c) worst = std::max(worst, std::abs(int(rgba.data[i * 4 + c]) - int(want[i * 3 + c])));
+    }
+    CHECK(worst <= 3);
+    ve_buffer_free(&rgba);
+
+    // One frame only; an unknown handle is refused; both leave the outputs cleared.
+    CHECK_RC(ve_avif_frame(handle, 1, &rgba, &ms), VE_ERR_INVALID_ARG);
+    CHECK(rgba.data == nullptr && rgba.len == 0 && ms == 0);
+
+    // An AVIF and a HEIC open side by side: the brands decide, not a mode.
+    const std::vector<uint8_t> avif = avifFixture("avif_opaque.avif");
+    if (ve_avif_available() && !avif.empty()) {
+        int32_t avifHandle = -1;
+        int32_t avifInfo[VE_AVIF_INFO_COUNT];
+        CHECK_RC(ve_avif_open(avif.data(), avif.size(), &avifHandle, avifInfo), VE_OK);
+        CHECK(avifHandle > 0 && avifHandle != handle);
+        CHECK(avifInfo[0] == 24 && avifInfo[1] == 16);
+        CHECK_RC(ve_avif_close(avifHandle), VE_OK);
+    }
+
+    // A damaged HEIC fails like any other file that cannot be decoded, and leaves no handle behind.
+    {
+        std::vector<uint8_t> cut(heic.begin(), heic.begin() + 100);
+        int32_t h = -1;
+        int32_t i2[VE_AVIF_INFO_COUNT];
+        CHECK_RC(ve_avif_open(cut.data(), cut.size(), &h, i2), VE_ERR_FAILED);
+        CHECK(h == 0);
+    }
+    CHECK_RC(ve_avif_close(handle), VE_OK);
 }
 
 static void runSingleFile() {
@@ -2367,8 +2433,9 @@ int main(int argc, char** argv) {
         return g_failures == 0 ? 0 : 1;
     }
 
-    if (argc == 2 && std::strcmp(argv[1], "avif") == 0) {  // fast path: AVIF decoding only
+    if (argc == 2 && std::strcmp(argv[1], "avif") == 0) {  // fast path: AVIF and HEIC decoding only
         runAvif();
+        runHeic();
         std::printf("\n%d checks, %d failed\n", g_checks, g_failures);
         return g_failures == 0 ? 0 : 1;
     }
@@ -2408,6 +2475,7 @@ int main(int argc, char** argv) {
     runHashes();
     runSingleFile();
     runAvif();
+    runHeic();
 
     std::printf("\n%d checks, %d failed\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

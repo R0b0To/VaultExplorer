@@ -13863,4 +13863,35 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'Nenhuma, nem erros';
+
+  @override
+  String get mountLocationTitle => 'Local de montagem';
+
+  @override
+  String get mountLocationAutomatic => 'Automático';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'Uma letra de unidade livre, de Z: para baixo';
+
+  @override
+  String get mountLocationAutomaticLinux =>
+      'Uma pasta no diretório de dados do app';
+
+  @override
+  String get mountLocationDriveLetter => 'Letra da unidade';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'O primeiro cofre recebe esta letra; os seguintes usam as letras livres depois dela';
+
+  @override
+  String get mountLocationFolder => 'Pasta';
+
+  @override
+  String get mountLocationFolderHint =>
+      'Cada cofre é montado como uma subpasta própria da pasta escolhida';
+
+  @override
+  String get mountFolderTitle => 'Pasta de montagem';
 }

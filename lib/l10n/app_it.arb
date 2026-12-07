@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "Conferme, avvisi ed errori",
   "toastModeProblems": "Solo problemi",
   "toastModeProblemsDesc": "Avvisi ed errori",
-  "toastModeOffDesc": "Nessuno, nemmeno gli errori"
+  "toastModeOffDesc": "Nessuno, nemmeno gli errori",
+  "mountLocationTitle": "Posizione di montaggio",
+  "mountLocationAutomatic": "Automatico",
+  "mountLocationAutomaticWindows": "Una lettera di unità libera, da Z: in giù",
+  "mountLocationAutomaticLinux": "Una cartella nella directory dei dati dell'app",
+  "mountLocationDriveLetter": "Lettera di unità",
+  "mountLocationDriveLetterHint": "Il primo vault riceve questa lettera; gli altri prendono le lettere libere successive",
+  "mountLocationFolder": "Cartella",
+  "mountLocationFolderHint": "Ogni vault viene montato come sottocartella propria della cartella scelta",
+  "mountFolderTitle": "Cartella di montaggio"
 }

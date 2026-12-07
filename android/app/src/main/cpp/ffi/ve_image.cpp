@@ -22,6 +22,7 @@
 #include <string>
 
 #include "../imaging/avif_decode.h"
+#include "../imaging/heic_decode.h"
 #include "../imaging/thumb.h"
 #include "../imaging/video_thumb.h"
 
@@ -330,8 +331,8 @@ extern "C" VE_API int32_t ve_video_thumbnail_file(const char* host_path_utf8, in
 
 extern "C" VE_API int32_t ve_video_thumbnails_available(void) { return veimg::videoThumbnailsAvailable() ? 1 : 0; }
 
-// ---- AVIF decoding (ABI 18) ------------------------------------------------------------------------------------
-// The decoding is imaging/avif_decode.* (libavif behind it). This is the handle table: an id for each parsed file, a
+// ---- AVIF and HEIC decoding (ABI 18, 19) -----------------------------------------------------------------------
+// The decoding is imaging/avif_decode.* (libavif behind it) or imaging/heic_decode.* (FFmpeg's HEVC decoder). This is the handle table: an id for each parsed file, a
 // lock per handle (a libavif decoder is used by one thread at a time) and one for the table.
 
 namespace {
@@ -362,6 +363,8 @@ int32_t avifResult(veimg::AvifStatus s) {
 
 extern "C" VE_API int32_t ve_avif_available(void) { return veimg::avifAvailable() ? 1 : 0; }
 
+extern "C" VE_API int32_t ve_heic_available(void) { return veimg::heicAvailable() ? 1 : 0; }
+
 extern "C" VE_API int32_t ve_avif_open(const uint8_t* data, size_t len, int32_t* handle, int32_t* info) {
     if (!handle || !info) return VE_ERR_INVALID_ARG;
     *handle = 0;
@@ -374,7 +377,10 @@ extern "C" VE_API int32_t ve_avif_open(const uint8_t* data, size_t len, int32_t*
         }
         auto slot = std::make_shared<AvifSlot>();
         veimg::AvifInfo parsed;
-        const veimg::AvifStatus status = veimg::AvifDecoder::open(data, len, slot->decoder, parsed);
+        // A HEIC (HEVC pictures) is decoded by imaging/heic_decode.cpp, an AVIF by libavif; the brands in the file's
+        // `ftyp` say which. Both answer the same interface, so everything after this is shared.
+        const veimg::AvifStatus status = veimg::looksLikeHeic(data, len) ? veimg::openHeic(data, len, slot->decoder, parsed)
+                                                                         : veimg::AvifDecoder::open(data, len, slot->decoder, parsed);
         if (status != veimg::AvifStatus::Ok) return avifResult(status);
 
         std::lock_guard<std::mutex> lock(g_avifTable);

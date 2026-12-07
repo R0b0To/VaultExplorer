@@ -13746,4 +13746,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'Hiçbiri, hatalar bile';
+
+  @override
+  String get mountLocationTitle => 'Bağlama konumu';
+
+  @override
+  String get mountLocationAutomatic => 'Otomatik';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'Boş bir sürücü harfi, Z: harfinden geriye doğru';
+
+  @override
+  String get mountLocationAutomaticLinux =>
+      'Uygulamanın veri dizinindeki bir klasör';
+
+  @override
+  String get mountLocationDriveLetter => 'Sürücü harfi';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'İlk kasa bu harfi alır, sonrakiler ondan sonraki boş harfleri kullanır';
+
+  @override
+  String get mountLocationFolder => 'Klasör';
+
+  @override
+  String get mountLocationFolderHint =>
+      'Her kasa, seçtiğiniz klasörün kendi alt klasörü olarak bağlanır';
+
+  @override
+  String get mountFolderTitle => 'Bağlama klasörü';
 }

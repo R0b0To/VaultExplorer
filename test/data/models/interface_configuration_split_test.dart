@@ -71,6 +71,8 @@ AppSettings _customSettings() => AppSettings(
   keepVaultsRunningInBackground: true,
   sessionOnlyVaults: true,
   closeToTray: true,
+  mountDriveLetter: 'M',
+  mountFolder: '/srv/vault-mounts',
   lightModeEnabled: true,
   lightModeDelayMins: 15,
   memoryProfile: kMemoryProfileLow,

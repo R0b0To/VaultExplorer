@@ -13907,4 +13907,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'لا شيء، حتى الأخطاء';
+
+  @override
+  String get mountLocationTitle => 'موقع التركيب';
+
+  @override
+  String get mountLocationAutomatic => 'تلقائي';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'حرف محرك أقراص متاح، بدءًا من Z: تنازليًا';
+
+  @override
+  String get mountLocationAutomaticLinux => 'مجلد داخل دليل بيانات التطبيق';
+
+  @override
+  String get mountLocationDriveLetter => 'حرف محرك الأقراص';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'تحصل الخزنة الأولى على هذا الحرف، وتأخذ التالية الأحرف المتاحة بعده';
+
+  @override
+  String get mountLocationFolder => 'مجلد';
+
+  @override
+  String get mountLocationFolderHint =>
+      'تُركَّب كل خزنة كمجلد فرعي خاص بها داخل المجلد الذي تختاره';
+
+  @override
+  String get mountFolderTitle => 'مجلد التركيب';
 }

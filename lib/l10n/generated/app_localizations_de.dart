@@ -13868,4 +13868,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'Nichts, auch keine Fehler';
+
+  @override
+  String get mountLocationTitle => 'Einhängepunkt';
+
+  @override
+  String get mountLocationAutomatic => 'Automatisch';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'Ein freier Laufwerksbuchstabe, von Z: abwärts';
+
+  @override
+  String get mountLocationAutomaticLinux =>
+      'Ein Ordner im Datenverzeichnis der App';
+
+  @override
+  String get mountLocationDriveLetter => 'Laufwerksbuchstabe';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'Der erste Tresor erhält diesen Buchstaben, die weiteren die freien Buchstaben danach';
+
+  @override
+  String get mountLocationFolder => 'Ordner';
+
+  @override
+  String get mountLocationFolderHint =>
+      'Jeder Tresor wird als eigener Unterordner des gewählten Ordners eingehängt';
+
+  @override
+  String get mountFolderTitle => 'Einhängeordner';
 }

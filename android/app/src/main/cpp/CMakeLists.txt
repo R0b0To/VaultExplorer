@@ -783,7 +783,7 @@ if(VAULTEXPLORER_DESKTOP)
     else()
         message(WARNING "VE_WITH_AVIF=OFF: building the desktop engine WITHOUT AVIF decoding.")
     endif()
-    add_library(ve_imaging STATIC imaging/thumb.cpp imaging/video_thumb.cpp imaging/avif_decode.cpp)
+    add_library(ve_imaging STATIC imaging/thumb.cpp imaging/video_thumb.cpp imaging/avif_decode.cpp imaging/heic_decode.cpp)
     target_include_directories(ve_imaging PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${VE_IMAGING_INCLUDE_DIRS})
     if(VE_HAVE_FFMPEG)
         target_compile_definitions(ve_imaging PRIVATE VE_HAVE_FFMPEG)
@@ -1260,6 +1260,18 @@ if(NOT ANDROID)
         list(APPEND VAULTEXPLORER_HOST_TESTS avif_test)
     endif()
 
+    # Native HEIC decoding (imaging/heic_decode.cpp): every fixture compared with what libheif decodes it to (grids,
+    # rotation / mirror / crop, alpha, colour matrices, 8 to 12 bits), the size limits, damaged and truncated files,
+    # many threads. It decodes with the HEVC decoder of the FFmpeg build, so it needs FFmpeg (and nothing else).
+    if(VAULTEXPLORER_DESKTOP AND VE_HAVE_FFMPEG)
+        add_executable(heic_test imaging/test/heic_test.cpp imaging/heic_decode.cpp imaging/avif_decode.cpp)
+        target_include_directories(heic_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${VE_IMAGING_INCLUDE_DIRS})
+        target_compile_definitions(heic_test PRIVATE VE_HAVE_FFMPEG)
+        target_link_libraries(heic_test ${VE_FFMPEG_LIBS} Threads::Threads)
+        add_dependencies(heic_test ffmpeg_ep)
+        list(APPEND VAULTEXPLORER_HOST_TESTS heic_test)
+    endif()
+
     # Folder-vault core: known-answer vectors, per-format scenarios, tamper /
     # rollback / legacy-name handling and thread stress. The interop scripts in
     # foldervault/test/interop additionally drive `fvcli` against the real
@@ -1450,5 +1462,8 @@ if(NOT ANDROID)
     endif()
     if(TARGET avif_test)
         add_test(NAME avif_test COMMAND avif_test ${CMAKE_CURRENT_SOURCE_DIR}/imaging/test/fixtures)
+    endif()
+    if(TARGET heic_test)
+        add_test(NAME heic_test COMMAND heic_test ${CMAKE_CURRENT_SOURCE_DIR}/imaging/test/fixtures)
     endif()
 endif()

@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "확인, 경고, 오류",
   "toastModeProblems": "문제만",
   "toastModeProblemsDesc": "경고와 오류",
-  "toastModeOffDesc": "표시 안 함(오류 포함)"
+  "toastModeOffDesc": "표시 안 함(오류 포함)",
+  "mountLocationTitle": "마운트 위치",
+  "mountLocationAutomatic": "자동",
+  "mountLocationAutomaticWindows": "사용 가능한 드라이브 문자 (Z:부터 아래로)",
+  "mountLocationAutomaticLinux": "앱 데이터 디렉터리 안의 폴더",
+  "mountLocationDriveLetter": "드라이브 문자",
+  "mountLocationDriveLetterHint": "첫 번째 볼트가 이 문자를 사용하고, 이후 볼트는 뒤따르는 사용 가능한 문자를 사용합니다",
+  "mountLocationFolder": "폴더",
+  "mountLocationFolderHint": "각 볼트는 선택한 폴더의 하위 폴더로 마운트됩니다",
+  "mountFolderTitle": "마운트 폴더"
 }

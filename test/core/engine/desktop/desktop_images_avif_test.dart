@@ -158,6 +158,84 @@ void main() {
       expect(pool.ops, ['imageThumbnailMem', 'avifThumbnail']);
     });
   });
+
+  // A HEIC takes the same route: Flutter's desktop codecs cannot decode it either. The engine's 'avifThumbnail' op
+  // opens it with its HEVC decoder (ve_avif_open picks the decoder from the brands) and answers the picture the way it
+  // is shown, rotated as the file says.
+  group('DesktopImages with a HEIC', () {
+    late List<String> wholeReads;
+
+    DesktopImages build(_FakePool p, Uint8List? file) => DesktopImages(
+      readWhole: (vol, path, maxBytes) async {
+        wholeReads.add(path);
+        return file;
+      },
+      native: DesktopNativeThumbnails(call: p.call),
+    );
+
+    setUp(() => wholeReads = []);
+
+    test('is decoded by the engine, scaled there, and answered as PNG with the source size', () async {
+      final pool = _FakePool(avif: _avifReply(sourceWidth: 3024, sourceHeight: 4032, width: 18, height: 24));
+      final images = build(pool, fixture('heic_grid_rot1.heic'));
+
+      final t = await images.thumbnail(1, '/p/IMG_0001.HEIC', targetSize: 360);
+
+      expect(t, isNotNull);
+      expect(t!.bytes.sublist(0, 8), _pngSignature);
+      expect((t.width, t.height), (3024, 4032), reason: 'the SOURCE size as shown (a portrait photo), for the true aspect ratio');
+      expect(pool.ops, ['imageThumbnail', 'avifThumbnail']);
+      expect(pool.calls.last.$2.last, 360);
+      expect(wholeReads, ['/p/IMG_0001.HEIC']);
+    });
+
+    test('every kind of HEIC is recognised by its content, not by its name', () async {
+      for (final name in ['heic_plain.heic', 'heic_grid.heic', 'heic_alpha.heic', 'heic_rot1.heic', 'heic_b10.heic']) {
+        final pool = _FakePool(avif: _avifReply());
+        final images = build(pool, fixture(name));
+        final t = await images.thumbnail(1, '/p/renamed.jpg', targetSize: 180);
+        expect(t, isNotNull, reason: name);
+        expect(pool.ops, contains('avifThumbnail'), reason: name);
+      }
+    });
+
+    test('a HEIC the engine cannot decode (built without FFmpeg, or damaged) is "no thumbnail"', () async {
+      final pool = _FakePool(); // avifThumbnail answers veErrFailed
+      final images = build(pool, fixture('heic_plain.heic'));
+      expect(await images.thumbnail(1, '/p/broken.heic', targetSize: 180), isNull);
+      expect(pool.ops, contains('avifThumbnail'));
+    });
+
+    test('an engine without a native pool has no HEIC thumbnails (as before), and does not throw', () async {
+      final images = DesktopImages(readWhole: (vol, path, maxBytes) async => fixture('heic_plain.heic'));
+      expect(await images.thumbnail(1, '/p/photo.heic', targetSize: 180), isNull);
+    });
+
+    test('a video in the same container never reaches the picture op', () async {
+      final pool = _FakePool(avif: _avifReply());
+      final images = build(pool, fixture('hevc.mp4'));
+      await images.thumbnail(1, '/p/clip.mp4', targetSize: 180);
+      expect(pool.ops, isNot(contains('avifThumbnail')));
+    });
+
+    test('thumbnailFromBytes (a comic cover, an archive entry) handles a HEIC too', () async {
+      final pool = _FakePool(avif: _avifReply());
+      final images = build(pool, null);
+      final t = await images.thumbnailFromBytes(fixture('heic_plain.heic'), targetSize: 180);
+      expect(t, isNotNull);
+      expect(t!.bytes.sublist(0, 8), _pngSignature);
+      expect(pool.ops, ['imageThumbnailMem', 'avifThumbnail']);
+    });
+
+    test('an AVIF and a HEIC each take the engine route, and nothing else does', () async {
+      for (final name in ['avif_opaque.avif', 'heic_plain.heic']) {
+        final pool = _FakePool(avif: _avifReply());
+        final images = build(pool, fixture(name));
+        expect(await images.thumbnail(1, '/p/$name', targetSize: 180), isNotNull, reason: name);
+        expect(pool.ops.last, 'avifThumbnail', reason: name);
+      }
+    });
+  });
 }
 
 /// A file starting with an `ftyp` box: [major] brand, then [compatible] ones. [size] overrides the box size.

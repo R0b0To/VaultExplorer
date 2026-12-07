@@ -501,6 +501,29 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     keywords: ['resume', 'copy', 'move', 'restart', 'unfinished', 'interrupted'],
   ),
   _e(
+    'file_handling.mount_location',
+    SettingsDestination.fileHandling,
+    (l) => l.mountLocationTitle,
+    details: [
+      (l) => PlatformFeatures.isWindows
+          ? l.mountLocationAutomaticWindows
+          : l.mountLocationAutomaticLinux,
+      (l) => PlatformFeatures.isWindows
+          ? l.mountLocationDriveLetterHint
+          : l.mountLocationFolderHint,
+    ],
+    keywords: [
+      'mount',
+      'mount point',
+      'folder',
+      'where vaults appear',
+      'file manager',
+      'explorer',
+      if (PlatformFeatures.isWindows) ...['drive letter', 'drive', 'letter'],
+    ],
+    available: () => PlatformFeatures.isDesktop,
+  ),
+  _e(
     'file_handling.delete_after_import',
     SettingsDestination.fileHandling,
     (l) => l.deleteAfterImportLabel,

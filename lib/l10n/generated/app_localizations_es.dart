@@ -13897,4 +13897,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'Nada, ni siquiera errores';
+
+  @override
+  String get mountLocationTitle => 'Ubicación de montaje';
+
+  @override
+  String get mountLocationAutomatic => 'Automático';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'Una letra de unidad libre, desde Z: hacia abajo';
+
+  @override
+  String get mountLocationAutomaticLinux =>
+      'Una carpeta en el directorio de datos de la app';
+
+  @override
+  String get mountLocationDriveLetter => 'Letra de unidad';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'La primera bóveda usa esta letra; las siguientes toman las letras libres que vienen después';
+
+  @override
+  String get mountLocationFolder => 'Carpeta';
+
+  @override
+  String get mountLocationFolderHint =>
+      'Cada bóveda se monta como su propia subcarpeta de la carpeta que elija';
+
+  @override
+  String get mountFolderTitle => 'Carpeta de montaje';
 }

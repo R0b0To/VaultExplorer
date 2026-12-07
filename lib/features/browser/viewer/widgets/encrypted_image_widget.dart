@@ -8,7 +8,9 @@ import 'package:vaultexplorer/data/services/full_res_image_cache.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
+import 'package:vaultexplorer/core/utils/heic_brands.dart';
 import 'package:vaultexplorer/core/utils/image_dimensions.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
 import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
@@ -72,6 +74,17 @@ class _EncryptedImageWidgetState extends ConsumerState<EncryptedImageWidget> {
       bytes.length >= 12 &&
       String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
       String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP';
+
+  bool get _isAvifFile => widget.fileName.toLowerCase().endsWith('.avif');
+
+  /// Whether the engine's own decoder ([NativeAvifWidget]) shows this file rather than Flutter's codecs: an AVIF
+  /// anywhere, and on the desktop a HEIC / HEIF too (Flutter's desktop codecs cannot decode one; Android's can).
+  bool get _usesNativeDecoder => _isAvifFile || (PlatformFeatures.isDesktop && hasHeicExtension(widget.fileName));
+
+  /// Whether [data], fetched for this file, is a downscaled stand-in for it instead of the file itself: a file too
+  /// large to hand over whole comes back as a smaller picture (a WebP for an AVIF; for a HEIC whatever the engine
+  /// scaled it to, so anything that is not a HEIC any more), which Flutter's own codecs show.
+  bool _isStandInPreview(Uint8List data) => _isAvifFile ? _isWebpImage(data) : _usesNativeDecoder && !looksLikeHeic(data);
 
   @override
   void initState() {
@@ -223,8 +236,7 @@ class _EncryptedImageWidgetState extends ConsumerState<EncryptedImageWidget> {
               widget.container,
               targetFile,
             ) ||
-            (widget.fileName.toLowerCase().endsWith('.avif') &&
-                _isWebpImage(data));
+            _isStandInPreview(data);
       });
       _sniffAndNotifySize(data);
     } on ImagePreviewUnavailableException catch (e) {
@@ -386,8 +398,7 @@ class _EncryptedImageWidgetState extends ConsumerState<EncryptedImageWidget> {
       );
     }
 
-    final isAvif = widget.fileName.toLowerCase().endsWith('.avif');
-    if (isAvif && !_isLargeImagePreview) {
+    if (_usesNativeDecoder && !_isLargeImagePreview) {
       return Stack(
         fit: StackFit.expand,
         children: [

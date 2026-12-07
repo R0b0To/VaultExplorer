@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "确认、警告和错误",
   "toastModeProblems": "仅问题",
   "toastModeProblemsDesc": "警告和错误",
-  "toastModeOffDesc": "全部不显示(包括错误)"
+  "toastModeOffDesc": "全部不显示(包括错误)",
+  "mountLocationTitle": "挂载位置",
+  "mountLocationAutomatic": "自动",
+  "mountLocationAutomaticWindows": "空闲的盘符，从 Z: 开始向前",
+  "mountLocationAutomaticLinux": "应用数据目录中的文件夹",
+  "mountLocationDriveLetter": "盘符",
+  "mountLocationDriveLetterHint": "第一个保险库使用此盘符，之后的使用其后的空闲盘符",
+  "mountLocationFolder": "文件夹",
+  "mountLocationFolderHint": "每个保险库都会作为所选文件夹的独立子文件夹挂载",
+  "mountFolderTitle": "挂载文件夹"
 }

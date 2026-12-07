@@ -3809,5 +3809,14 @@
   "toastModeAllDesc": "Onaylar, uyarılar ve hatalar",
   "toastModeProblems": "Yalnızca sorunlar",
   "toastModeProblemsDesc": "Uyarılar ve hatalar",
-  "toastModeOffDesc": "Hiçbiri, hatalar bile"
+  "toastModeOffDesc": "Hiçbiri, hatalar bile",
+  "mountLocationTitle": "Bağlama konumu",
+  "mountLocationAutomatic": "Otomatik",
+  "mountLocationAutomaticWindows": "Boş bir sürücü harfi, Z: harfinden geriye doğru",
+  "mountLocationAutomaticLinux": "Uygulamanın veri dizinindeki bir klasör",
+  "mountLocationDriveLetter": "Sürücü harfi",
+  "mountLocationDriveLetterHint": "İlk kasa bu harfi alır, sonrakiler ondan sonraki boş harfleri kullanır",
+  "mountLocationFolder": "Klasör",
+  "mountLocationFolderHint": "Her kasa, seçtiğiniz klasörün kendi alt klasörü olarak bağlanır",
+  "mountFolderTitle": "Bağlama klasörü"
 }

@@ -168,7 +168,7 @@ through libmpv. The native thumbnailers have host tests:
     build/desktop-engine/thumb_test                                                              # images
     build/desktop-engine/video_thumb_test android/app/src/main/cpp/imaging/test/fixtures         # videos
 
-All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 36 `ctest` entries, `avif_test` among them when the engine has AVIF) build and run in
+All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 37 `ctest` entries, `avif_test` among them when the engine has AVIF and `heic_test` when it has FFmpeg) build and run in
 the desktop configuration too:
 
     cmake --build build/desktop-engine --target host_tests
@@ -588,7 +588,7 @@ host -> DesktopImages (desktop_images.dart)
   libwebp (decoder linked into the engine; the encoder only into the host test). They are listed in NOTICE.md.
   Android builds none of this.
 - Not done natively: GIF / BMP / ICO / TIFF (Flutter fallback), animated WebP (Flutter shows the first frame), ICC
-  colour profiles, HEIC / AVIF / JPEG XL (neither route can decode them).
+  colour profiles, JPEG XL (neither route can decode it). AVIF and HEIC have their own routes, below.
 - `probeImageDimensions` (the gallery and masonry layouts ask for the upright size of a folder's pictures before any
   thumbnail exists) reads the first 32 KiB of each file and parses the header in Dart (`image_header_probe.dart`, pure
   Dart; `desktop_image_probe.dart` does the reading): JPEG with its EXIF orientation, PNG, GIF, BMP, WebP and
@@ -611,6 +611,25 @@ host -> DesktopImages (desktop_images.dart)
   `scripts/build_desktop_engine.sh`. `imaging/test/avif_test.cpp` and the `avif` section of `ve_smoke_test` compare
   lossless files (made by `make_avif_fixtures.sh`) pixel for pixel. Not done: AVIF thumbnails in the file manager (the
   thumbnailer does not know the format).
+- HEIC / HEIF pictures (every iPhone photo, most Android "HEIC" photos) go through the same calls (ABI 19: `ve_avif_open`
+  looks at the `ftyp` brands and opens a HEIC with `imaging/heic_decode.cpp` instead of libavif; `ve_heic_available` says
+  whether the engine can). There is no new library: the engine already builds FFmpeg for video thumbnails, and a HEIC is
+  HEVC pictures in an ISO base media file, so the engine reads the container itself (the `meta` box: items, locations,
+  properties, references) and gives each picture to FFmpeg's HEVC decoder, then colour-converts with libswscale. It reads
+  a plain `hvc1` picture or a `grid` of tiles (an iPhone photo is a grid of 512 x 512 tiles, cropped to the picture size
+  by the grid), `colr` (the colour matrix and range), `irot`, `imir` and `clap` (**applied**: a portrait iPhone photo is
+  stored landscape with `irot`, so the size the engine answers is the one the picture is shown at), an alpha plane
+  (straight or premultiplied), 8 to 12 bits and 4:0:0 to 4:4:4. Not done: image overlays (`iovl`), HEIF image sequences,
+  depth / gain-map auxiliary images, ICC colour management, HDR tone mapping (a picture using them answers failed, like any
+  file that cannot be decoded). Chroma is upsampled the way libheif does it (each chroma sample repeated over its 2 x 2
+  pixels), so the picture is the one other readers show: `imaging/test/heic_test.cpp` compares 25 fixtures made by libheif's
+  encoder with what libheif's decoder makes of them (`make_heic_fixtures.py`; the HEIF muxer in `heif_mux.py` only
+  rearranges libheif's own bitstreams, and every file it builds is checked against libheif first) and they agree to within
+  1 level (3 at 10 / 12 bits, 5 for premultiplied alpha). The same test refuses a container that claims a huge picture
+  before decoding a pixel, and runs 2000 damaged files under ASan / UBSan. On the Dart side a HEIC takes the AVIF route:
+  thumbnails (`DesktopImages`), the viewer (`NativeAvifWidget`) and the image editor, on the desktop only, because
+  Android's platform decoders already read HEIC. A HEIC over 8 MiB gets the viewer's downscaled preview like any large
+  picture. `-DVE_WITH_FFMPEG=OFF` builds without it (`ve_avif_open` answers unsupported for a HEIC).
 
 ### Video thumbnails
 

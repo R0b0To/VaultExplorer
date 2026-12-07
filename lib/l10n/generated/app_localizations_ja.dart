@@ -13092,4 +13092,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => '何も表示しない(エラーも含む)';
+
+  @override
+  String get mountLocationTitle => 'マウント先';
+
+  @override
+  String get mountLocationAutomatic => '自動';
+
+  @override
+  String get mountLocationAutomaticWindows => '空いているドライブ文字（Z: から順に下へ）';
+
+  @override
+  String get mountLocationAutomaticLinux => 'アプリのデータディレクトリ内のフォルダ';
+
+  @override
+  String get mountLocationDriveLetter => 'ドライブ文字';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      '最初の保管庫にこの文字が割り当てられ、以降は後ろの空いている文字が使われます';
+
+  @override
+  String get mountLocationFolder => 'フォルダ';
+
+  @override
+  String get mountLocationFolderHint => '各保管庫は、選択したフォルダ内の専用サブフォルダとしてマウントされます';
+
+  @override
+  String get mountFolderTitle => 'マウント用フォルダ';
 }

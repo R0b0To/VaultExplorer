@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "Confirmations, avertissements et erreurs",
   "toastModeProblems": "Problèmes uniquement",
   "toastModeProblemsDesc": "Avertissements et erreurs",
-  "toastModeOffDesc": "Rien, même pas les erreurs"
+  "toastModeOffDesc": "Rien, même pas les erreurs",
+  "mountLocationTitle": "Emplacement de montage",
+  "mountLocationAutomatic": "Automatique",
+  "mountLocationAutomaticWindows": "Une lettre de lecteur libre, de Z: vers le bas",
+  "mountLocationAutomaticLinux": "Un dossier dans le répertoire de données de l'application",
+  "mountLocationDriveLetter": "Lettre de lecteur",
+  "mountLocationDriveLetterHint": "Le premier coffre reçoit cette lettre ; les suivants prennent les lettres libres qui suivent",
+  "mountLocationFolder": "Dossier",
+  "mountLocationFolderHint": "Chaque coffre est monté dans son propre sous-dossier du dossier choisi",
+  "mountFolderTitle": "Dossier de montage"
 }

@@ -7,13 +7,17 @@
 // mounted where, and reaps mounts the user ejected from outside the app.
 //
 //   Linux    FUSE 3 (libfuse3 + fusermount3 must be installed; reported through [unsupportedReason])
-//   Windows  not built yet (the native side reports "unsupported")
+//   Windows  WinFsp (written and compiling, never run on a real Windows machine; see docs/os-mounts.md)
+//
+// Where a mount goes can be chosen in Settings (see [DesktopMountPreferences]): a drive letter on Windows, a
+// folder on either. Without a choice: Z: downwards on Windows, a folder under the app's data directory on Linux.
 import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import 'desktop_mount_preferences.dart';
 import 'engine_worker_pool.dart';
 import 've_native.dart';
 
@@ -29,6 +33,9 @@ class DesktopMounts {
 
   /// Why the last mount/unmount failed, in words a user can act on ("" if it did not fail).
   String lastError = '';
+
+  /// Why [_freeMountPoint] found nothing, when it can say more than "could not choose a mount point".
+  String? _mountPointProblem;
 
   /// null when mounting works on this machine, otherwise a short reason ("libfuse3 not found ...").
   Future<String?> unsupportedReason() async {
@@ -62,7 +69,7 @@ class DesktopMounts {
     final label = _label(displayName, key, containerName);
     final mp = await _freeMountPoint(label);
     if (mp == null) {
-      lastError = 'could not choose a mount point';
+      lastError = _mountPointProblem ?? 'could not choose a mount point';
       return false;
     }
     final r = await pool.call('mount', [vol, mp, readOnly, label, key.isEmpty ? null : '/$key']) as List<Object?>;
@@ -159,10 +166,13 @@ class DesktopMounts {
 
   // ── where mounts live ───────────────────────────────────────────────────────────────────────────
 
-  /// `<data dir>/VaultExplorer/mnt`: a stable, user-visible place (Cryptomator uses the same idea).
+  /// The folder mounts are made in: the one chosen in Settings, else `<data dir>/VaultExplorer/mnt`, a
+  /// stable, user-visible place (Cryptomator uses the same idea).
   Directory _root() {
     final base = _baseDir;
     if (base != null) return base;
+    final chosen = DesktopMountPreferences.folder;
+    if (chosen != null) return Directory(chosen);
     final env = Platform.environment;
     if (Platform.isWindows) {
       return Directory(p.join(env['LOCALAPPDATA'] ?? Directory.systemTemp.path, 'VaultExplorer', 'mnt'));
@@ -173,13 +183,23 @@ class DesktopMounts {
     return Directory(p.join(data, 'VaultExplorer', 'mnt'));
   }
 
+  /// Windows mounts as a drive letter, unless a folder was chosen and no letter was.
+  static bool get _mountsAsDriveLetters =>
+      Platform.isWindows &&
+      (DesktopMountPreferences.driveLetter != null || DesktopMountPreferences.folder == null);
+
   Future<String?> _freeMountPoint(String label) async {
-    if (Platform.isWindows) return _freeDriveLetter();
+    _mountPointProblem = null;
+    if (_mountsAsDriveLetters) return _freeDriveLetter();
     final root = _root();
     try {
       await root.create(recursive: true);
     } on Object catch (e) {
       debugPrint('[desktop-mounts] cannot create ${root.path}: $e');
+      if (DesktopMountPreferences.folder != null && _baseDir == null) {
+        // The user picked this folder, so say it is the problem rather than quietly mounting elsewhere.
+        _mountPointProblem = 'cannot use the mount folder ${root.path}: ${e is FileSystemException ? (e.osError?.message ?? e.message) : e}';
+      }
       return null;
     }
     final taken = {for (final m in _byVol.values) for (final a in m.values) a.mountPoint};
@@ -193,15 +213,19 @@ class DesktopMounts {
     return null;
   }
 
-  /// Windows: a drive letter (Z: downwards) shows up in Explorer's "This PC" at once, which is what
-  /// users expect from a mounted vault (Cryptomator does the same). WinFsp wants it as "X:".
+  /// Windows: a drive letter shows up in Explorer's "This PC" at once, which is what users expect from a
+  /// mounted vault (Cryptomator does the same). WinFsp wants it as "X:". Which letter is tried first, and
+  /// in what order the rest follow, is [DesktopMountPreferences.driveLetterOrder] (Z: downwards unless a
+  /// letter was chosen in Settings).
   Future<String?> _freeDriveLetter() async {
     final taken = {for (final m in _byVol.values) for (final a in m.values) a.mountPoint.toUpperCase()};
-    for (var c = 'Z'.codeUnitAt(0); c >= 'D'.codeUnitAt(0); c--) {
-      final mp = '${String.fromCharCode(c)}:';
+    final preferred = DesktopMountPreferences.driveLetter;
+    for (final letter in DesktopMountPreferences.driveLetterOrder(preferred)) {
+      final mp = '$letter:';
       if (taken.contains(mp)) continue;
       if (!await Directory('$mp\\').exists()) return mp;
     }
+    _mountPointProblem = 'no free drive letter (${DesktopMountPreferences.firstLetter}: to ${DesktopMountPreferences.lastLetter}: are all in use)';
     return null;
   }
 

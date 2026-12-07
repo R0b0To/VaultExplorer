@@ -12873,4 +12873,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => '全部不显示(包括错误)';
+
+  @override
+  String get mountLocationTitle => '挂载位置';
+
+  @override
+  String get mountLocationAutomatic => '自动';
+
+  @override
+  String get mountLocationAutomaticWindows => '空闲的盘符，从 Z: 开始向前';
+
+  @override
+  String get mountLocationAutomaticLinux => '应用数据目录中的文件夹';
+
+  @override
+  String get mountLocationDriveLetter => '盘符';
+
+  @override
+  String get mountLocationDriveLetterHint => '第一个保险库使用此盘符，之后的使用其后的空闲盘符';
+
+  @override
+  String get mountLocationFolder => '文件夹';
+
+  @override
+  String get mountLocationFolderHint => '每个保险库都会作为所选文件夹的独立子文件夹挂载';
+
+  @override
+  String get mountFolderTitle => '挂载文件夹';
 }

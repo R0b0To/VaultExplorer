@@ -183,6 +183,15 @@ class AppSettings {
   /// Desktop only: closing the main window hides it in the system tray instead
   /// of ending the app; the tray menu brings it back or quits. Off by default.
   bool closeToTray;
+  /// Desktop only (Windows): the drive letter the first mounted vault asks for;
+  /// the next ones take the free letters after it. Null = automatic, from Z:
+  /// downwards. See DesktopMountPreferences.
+  String? mountDriveLetter;
+
+  /// Desktop only: the folder vaults are mounted in, each as a sub-folder named
+  /// after the vault. Null = the app's own folder (Linux) or drive letters
+  /// (Windows). On Windows a [mountDriveLetter] wins over this.
+  String? mountFolder;
   bool keepVaultsRunningInBackground;
 
   /// Android "Light mode": after the app has been in the background for
@@ -339,6 +348,8 @@ class AppSettings {
     this.blockScreenshots = true,
     this.sessionOnlyVaults = false,
     this.closeToTray = false,
+    this.mountDriveLetter,
+    this.mountFolder,
     this.keepVaultsRunningInBackground = false,
     this.lightModeEnabled = false,
     this.lightModeDelayMins = kDefaultLightModeDelayMins,
@@ -497,6 +508,10 @@ class AppSettings {
     bool? blockScreenshots,
     bool? sessionOnlyVaults,
     bool? closeToTray,
+    String? mountDriveLetter,
+    bool clearMountDriveLetter = false,
+    String? mountFolder,
+    bool clearMountFolder = false,
     bool? keepVaultsRunningInBackground,
     bool? lightModeEnabled,
     int? lightModeDelayMins,
@@ -579,6 +594,10 @@ class AppSettings {
       blockScreenshots: blockScreenshots ?? this.blockScreenshots,
       sessionOnlyVaults: sessionOnlyVaults ?? this.sessionOnlyVaults,
       closeToTray: closeToTray ?? this.closeToTray,
+      mountDriveLetter: clearMountDriveLetter
+          ? null
+          : (mountDriveLetter ?? this.mountDriveLetter),
+      mountFolder: clearMountFolder ? null : (mountFolder ?? this.mountFolder),
       keepVaultsRunningInBackground:
           keepVaultsRunningInBackground ?? this.keepVaultsRunningInBackground,
       lightModeEnabled: lightModeEnabled ?? this.lightModeEnabled,
@@ -711,6 +730,8 @@ class AppSettings {
     'blockScreenshots': blockScreenshots,
     'sessionOnlyVaults': sessionOnlyVaults,
     'closeToTray': closeToTray,
+    'mountDriveLetter': mountDriveLetter,
+    'mountFolder': mountFolder,
     'keepVaultsRunningInBackground': keepVaultsRunningInBackground,
     'lightModeEnabled': lightModeEnabled,
     'lightModeDelayMins': lightModeDelayMins,
@@ -805,6 +826,11 @@ class AppSettings {
     blockScreenshots: other.blockScreenshots,
     sessionOnlyVaults: other.sessionOnlyVaults,
     closeToTray: other.closeToTray,
+    // copyWith can't set a null ("automatic") through the value alone.
+    mountDriveLetter: other.mountDriveLetter,
+    clearMountDriveLetter: other.mountDriveLetter == null,
+    mountFolder: other.mountFolder,
+    clearMountFolder: other.mountFolder == null,
     keepVaultsRunningInBackground: other.keepVaultsRunningInBackground,
     lightModeEnabled: other.lightModeEnabled,
     lightModeDelayMins: other.lightModeDelayMins,
@@ -890,6 +916,11 @@ class AppSettings {
     blockScreenshots: j['blockScreenshots'] as bool? ?? true,
     sessionOnlyVaults: j['sessionOnlyVaults'] as bool? ?? false,
     closeToTray: j['closeToTray'] as bool? ?? false,
+    // A malformed value means "automatic", not a settings file that cannot be read.
+    mountDriveLetter: j['mountDriveLetter'] is String
+        ? j['mountDriveLetter'] as String
+        : null,
+    mountFolder: j['mountFolder'] is String ? j['mountFolder'] as String : null,
     keepVaultsRunningInBackground:
         j['keepVaultsRunningInBackground'] as bool? ?? false,
     lightModeEnabled: j['lightModeEnabled'] as bool? ?? false,

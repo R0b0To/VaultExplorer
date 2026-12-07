@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "التأكيدات والتحذيرات والأخطاء",
   "toastModeProblems": "المشكلات فقط",
   "toastModeProblemsDesc": "التحذيرات والأخطاء",
-  "toastModeOffDesc": "لا شيء، حتى الأخطاء"
+  "toastModeOffDesc": "لا شيء، حتى الأخطاء",
+  "mountLocationTitle": "موقع التركيب",
+  "mountLocationAutomatic": "تلقائي",
+  "mountLocationAutomaticWindows": "حرف محرك أقراص متاح، بدءًا من Z: تنازليًا",
+  "mountLocationAutomaticLinux": "مجلد داخل دليل بيانات التطبيق",
+  "mountLocationDriveLetter": "حرف محرك الأقراص",
+  "mountLocationDriveLetterHint": "تحصل الخزنة الأولى على هذا الحرف، وتأخذ التالية الأحرف المتاحة بعده",
+  "mountLocationFolder": "مجلد",
+  "mountLocationFolderHint": "تُركَّب كل خزنة كمجلد فرعي خاص بها داخل المجلد الذي تختاره",
+  "mountFolderTitle": "مجلد التركيب"
 }

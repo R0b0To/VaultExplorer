@@ -13093,4 +13093,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => '표시 안 함(오류 포함)';
+
+  @override
+  String get mountLocationTitle => '마운트 위치';
+
+  @override
+  String get mountLocationAutomatic => '자동';
+
+  @override
+  String get mountLocationAutomaticWindows => '사용 가능한 드라이브 문자 (Z:부터 아래로)';
+
+  @override
+  String get mountLocationAutomaticLinux => '앱 데이터 디렉터리 안의 폴더';
+
+  @override
+  String get mountLocationDriveLetter => '드라이브 문자';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      '첫 번째 볼트가 이 문자를 사용하고, 이후 볼트는 뒤따르는 사용 가능한 문자를 사용합니다';
+
+  @override
+  String get mountLocationFolder => '폴더';
+
+  @override
+  String get mountLocationFolderHint => '각 볼트는 선택한 폴더의 하위 폴더로 마운트됩니다';
+
+  @override
+  String get mountFolderTitle => '마운트 폴더';
 }

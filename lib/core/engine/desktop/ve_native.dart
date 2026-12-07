@@ -14,7 +14,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 18;
+const int kVeAbiVersion = 19;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -692,6 +692,10 @@ class VeNative {
       Int32 Function(Int32, Int32, Pointer<VeBuffer>, Pointer<Int32>),
       int Function(int, int, Pointer<VeBuffer>, Pointer<Int32>)>('ve_avif_frame');
   late final int Function(int) _avifClose = _lib.lookupFunction<Int32 Function(Int32), int Function(int)>('ve_avif_close');
+  // HEIC decoding (ABI 19) goes through the four calls above (ve_avif_open picks the decoder from the file's brands);
+  // this one says whether the engine has the HEVC decoder it needs.
+  late final int Function() _heicAvailable =
+      _lib.lookupFunction<Int32 Function(), int Function()>('ve_heic_available');
 
   // Archives (ABI 10): ve_archive_scan / ve_archive_extract_entry / ve_archive_extract_all (ve_engine.h).
   late final int Function(int, Pointer<Utf8>, Pointer<Utf8>, Pointer<VeBuffer>) _archiveScan = _lib.lookupFunction<
@@ -2184,14 +2188,19 @@ class VeNative {
             _imageThumbnailMem(ptr, len, targetSize, quality, preserveAlpha ? 1 : 0, b, info)),
       );
 
-  // ── AVIF decoding (ABI 18) ──────────────────────────────────────────────
-  // rc: veOk; veErrUnsupported when this engine was built without libavif; veErrInvalidArg (no bytes, an unknown
+  // ── AVIF and HEIC decoding (ABI 18, 19) ─────────────────────────────────
+  // rc: veOk; veErrUnsupported when this engine was built without libavif (a HEIC: without FFmpeg); veErrInvalidArg (no bytes, an unknown
   // handle, a frame index out of range); veErrTooLarge; veErrNoMemory; veErrBusy (16 handles open); otherwise veErrFailed.
 
   static const int _avifInfoCount = 4;
 
   /// Whether this engine can decode AVIF at all.
   bool get avifAvailable => _avifAvailable() != 0;
+
+  /// Whether this engine can decode HEIC / HEIF (ABI 19; FFmpeg's HEVC decoder was built in). A HEIC goes through
+  /// [avifOpen] / [avifFrame] / [avifDecode] like an AVIF does: the engine picks the decoder from the file's brands,
+  /// and applies the rotation, mirror and crop of the file, so the size it answers is the one the picture is shown at.
+  bool get heicAvailable => _heicAvailable() != 0;
 
   /// Parses [data] and answers (rc, handle, [width, height, frameCount, totalDurationMs]). Close the handle.
   (int, int, List<int>) avifOpen(Uint8List data) => _withBytes(data, (ptr, len) {

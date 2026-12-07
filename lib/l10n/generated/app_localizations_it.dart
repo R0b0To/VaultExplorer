@@ -13882,4 +13882,35 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'Nessuno, nemmeno gli errori';
+
+  @override
+  String get mountLocationTitle => 'Posizione di montaggio';
+
+  @override
+  String get mountLocationAutomatic => 'Automatico';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'Una lettera di unità libera, da Z: in giù';
+
+  @override
+  String get mountLocationAutomaticLinux =>
+      'Una cartella nella directory dei dati dell\'app';
+
+  @override
+  String get mountLocationDriveLetter => 'Lettera di unità';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'Il primo vault riceve questa lettera; gli altri prendono le lettere libere successive';
+
+  @override
+  String get mountLocationFolder => 'Cartella';
+
+  @override
+  String get mountLocationFolderHint =>
+      'Ogni vault viene montato come sottocartella propria della cartella scelta';
+
+  @override
+  String get mountFolderTitle => 'Cartella di montaggio';
 }

@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "Bestätigungen, Warnungen und Fehler",
   "toastModeProblems": "Nur Probleme",
   "toastModeProblemsDesc": "Warnungen und Fehler",
-  "toastModeOffDesc": "Nichts, auch keine Fehler"
+  "toastModeOffDesc": "Nichts, auch keine Fehler",
+  "mountLocationTitle": "Einhängepunkt",
+  "mountLocationAutomatic": "Automatisch",
+  "mountLocationAutomaticWindows": "Ein freier Laufwerksbuchstabe, von Z: abwärts",
+  "mountLocationAutomaticLinux": "Ein Ordner im Datenverzeichnis der App",
+  "mountLocationDriveLetter": "Laufwerksbuchstabe",
+  "mountLocationDriveLetterHint": "Der erste Tresor erhält diesen Buchstaben, die weiteren die freien Buchstaben danach",
+  "mountLocationFolder": "Ordner",
+  "mountLocationFolderHint": "Jeder Tresor wird als eigener Unterordner des gewählten Ordners eingehängt",
+  "mountFolderTitle": "Einhängeordner"
 }

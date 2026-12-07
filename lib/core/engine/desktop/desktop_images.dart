@@ -10,11 +10,12 @@
 // That route reads the whole file into Dart first and answers PNG (dart:ui cannot encode JPEG / WebP), so `quality`
 // has no effect there.
 //
-// AVIF is neither: Flutter's desktop codecs cannot decode it, and the thumbnailer above does not read it. It has a
-// route of its own: the whole file is read into Dart, and the engine's AVIF decoder (libavif, the one the viewer
-// uses) decodes the first frame AND scales it down on a worker isolate, so only the small thumbnail comes back
-// (see rgba_downscale.dart); dart:ui then just encodes it as PNG. An engine built without libavif gives no AVIF
-// thumbnails, as before.
+// AVIF and HEIC are neither: Flutter's desktop codecs cannot decode them, and the thumbnailer above does not read
+// them. They have a route of their own: the whole file is read into Dart, and the engine's decoder (libavif for an
+// AVIF, FFmpeg's HEVC decoder for a HEIC; the ones the viewer uses) decodes the first frame AND scales it down on a
+// worker isolate, so only the small thumbnail comes back (see rgba_downscale.dart); dart:ui then just encodes it as
+// PNG. A HEIC comes out the way it is shown (rotated as its file says). An engine built without libavif gives no
+// AVIF thumbnails, one built without FFmpeg no HEIC ones.
 //
 // Guards, mirroring the Android contract the Dart layer already understands (both routes):
 //   * a source file above [maxSourceBytes] is refused with IMAGE_TOO_LARGE,
@@ -23,13 +24,15 @@
 //     [maxDecodeBytes] (width*height*4); a machine that runs out of memory answers OUT_OF_MEMORY,
 //   * the Flutter route runs at most [maxConcurrent] decodes at once, so a screen full of thumbnails cannot spike
 //     memory (the native pool has its own, per-core limit).
-// Formats no route can decode (HEIC, ...) give null, which callers treat as "no thumbnail".
+// Formats no route can decode (a HEIC with an image overlay, JPEG XL, ...) give null, which callers treat as "no thumbnail".
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
+
+import 'package:vaultexplorer/core/utils/heic_brands.dart';
 
 import 'desktop_native_thumbnails.dart';
 
@@ -156,14 +159,16 @@ class DesktopImages {
     return _decodeWhole(data, targetSize: targetSize);
   }
 
-  /// The decoding half of [_flutterThumbnail]: [data] is the whole picture. An AVIF goes to the engine's decoder,
-  /// everything else to Flutter's codecs.
+  /// The decoding half of [_flutterThumbnail]: [data] is the whole picture. An AVIF or a HEIC goes to the engine's
+  /// decoder, everything else to Flutter's codecs.
   Future<ThumbnailResult?> _decodeWhole(Uint8List data, {required int targetSize}) =>
-      looksLikeAvif(data) ? _avifThumbnail(data, targetSize: targetSize) : _flutterThumbnailFromData(data, targetSize: targetSize);
+      (looksLikeAvif(data) || looksLikeHeic(data))
+          ? _avifThumbnail(data, targetSize: targetSize)
+          : _flutterThumbnailFromData(data, targetSize: targetSize);
 
-  /// An AVIF picture's thumbnail: the engine decodes the first frame and scales it on its worker isolate; this only
-  /// encodes the small result as PNG. Null when this engine cannot decode AVIF (no native pool, built without libavif)
-  /// or the picture is damaged or over the decoder's size limits.
+  /// An AVIF or HEIC picture's thumbnail: the engine decodes the first frame and scales it on its worker isolate; this
+  /// only encodes the small result as PNG. Null when this engine cannot decode it (no native pool, built without
+  /// libavif / FFmpeg) or the picture is damaged or over the decoder's size limits.
   Future<ThumbnailResult?> _avifThumbnail(Uint8List data, {required int targetSize}) async {
     final engine = native;
     if (engine == null) return null;

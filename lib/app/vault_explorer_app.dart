@@ -31,6 +31,7 @@ import 'package:vaultexplorer/features/decoy/decoy_archive_explorer_screen.dart'
 import 'package:vaultexplorer/app/main_shell.dart';
 import 'package:vaultexplorer/features/lock/lock_gate_screen.dart';
 import 'package:vaultexplorer/data/services/private_record_file.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 
 String appVersion = '0.0.0';
 final ValueNotifier<ThemeMode> appThemeModeNotifier = ValueNotifier(
@@ -232,6 +233,10 @@ class _DisguiseModeGateState extends ConsumerState<_DisguiseModeGate> {
     appToastModeNotifier.value = settings.toastMode;
     SessionOnlyMode.enabled = settings.sessionOnlyVaults;
     unawaited(applyCloseToTray(settings.closeToTray));
+    DesktopMountPreferences.apply(
+      driveLetter: settings.mountDriveLetter,
+      folder: settings.mountFolder,
+    );
 
     await ref
         .read(appSkinSettingsProvider.notifier)

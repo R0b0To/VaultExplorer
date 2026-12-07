@@ -13664,4 +13664,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'Nothing, not even errors';
+
+  @override
+  String get mountLocationTitle => 'Mount location';
+
+  @override
+  String get mountLocationAutomatic => 'Automatic';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'A free drive letter, from Z: downwards';
+
+  @override
+  String get mountLocationAutomaticLinux =>
+      'A folder in the app\'s data directory';
+
+  @override
+  String get mountLocationDriveLetter => 'Drive letter';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'The first vault gets this letter; the next ones take the free letters after it';
+
+  @override
+  String get mountLocationFolder => 'Folder';
+
+  @override
+  String get mountLocationFolderHint =>
+      'Each vault is mounted as its own sub-folder of the folder you choose';
+
+  @override
+  String get mountFolderTitle => 'Mount folder';
 }

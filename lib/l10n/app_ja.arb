@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "確認、警告、エラー",
   "toastModeProblems": "問題のみ",
   "toastModeProblemsDesc": "警告とエラー",
-  "toastModeOffDesc": "何も表示しない(エラーも含む)"
+  "toastModeOffDesc": "何も表示しない(エラーも含む)",
+  "mountLocationTitle": "マウント先",
+  "mountLocationAutomatic": "自動",
+  "mountLocationAutomaticWindows": "空いているドライブ文字（Z: から順に下へ）",
+  "mountLocationAutomaticLinux": "アプリのデータディレクトリ内のフォルダ",
+  "mountLocationDriveLetter": "ドライブ文字",
+  "mountLocationDriveLetterHint": "最初の保管庫にこの文字が割り当てられ、以降は後ろの空いている文字が使われます",
+  "mountLocationFolder": "フォルダ",
+  "mountLocationFolderHint": "各保管庫は、選択したフォルダ内の専用サブフォルダとしてマウントされます",
+  "mountFolderTitle": "マウント用フォルダ"
 }

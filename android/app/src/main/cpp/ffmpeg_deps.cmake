@@ -14,17 +14,19 @@
 # cross-compilation settings forwarded). Needs a POSIX `make` (MSYS2: `make` and `diffutils`) -- and `nasm` for the
 # x86 assembly, without which FFmpeg's configure stops, so it is passed --disable-x86asm when NASM is missing (slower
 # decoding). Without `make` the configure FAILS with instructions (a silent fallback would only look like a slow
-# engine); -DVE_WITH_FFMPEG=OFF opts out on purpose, and the engine then answers VE_ERR_UNSUPPORTED for every video.
+# engine); -DVE_WITH_FFMPEG=OFF opts out on purpose, and the engine then answers VE_ERR_UNSUPPORTED for every video
+# and for every HEIC picture (imaging/heic_decode.cpp decodes those with the HEVC decoder built here).
 #
 # Defines: VE_HAVE_FFMPEG (ON/OFF) and, when ON, VE_FFMPEG_LIBS (link these).
 # ─────────────────────────────────────────────────────────────────────────
 include(ExternalProject)
 
 set(VE_HAVE_FFMPEG OFF)
-option(VE_WITH_FFMPEG "Build FFmpeg for native video thumbnails. OFF: the engine has none and every video thumbnail goes through libmpv, which is MUCH slower" ON)
+option(VE_WITH_FFMPEG "Build FFmpeg for native video thumbnails and HEIC pictures. OFF: the engine has neither: every video thumbnail goes through libmpv, which is MUCH slower, and HEIC pictures are not shown on the desktop" ON)
 if(NOT VE_WITH_FFMPEG)
-    message(WARNING "VE_WITH_FFMPEG=OFF: building WITHOUT native video thumbnails; the desktop app makes every video "
-                    "thumbnail through libmpv, which is much slower (seconds per video instead of milliseconds).")
+    message(WARNING "VE_WITH_FFMPEG=OFF: building WITHOUT native video thumbnails and WITHOUT HEIC decoding; the desktop "
+                    "app makes every video thumbnail through libmpv, which is much slower (seconds per video instead of "
+                    "milliseconds), and cannot show HEIC pictures.")
     return()
 endif()
 # A missing prerequisite is an ERROR, not a warning: a warning scrolls by, and an engine without FFmpeg looks exactly like

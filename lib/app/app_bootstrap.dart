@@ -28,6 +28,7 @@ import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/data/services/private_record_file.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 
 void configurePlatformIntegrations(ProviderContainer container) {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -88,6 +89,10 @@ Future<void> runDeferredStartupWork(ProviderContainer container) async {
     appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
     appToastModeNotifier.value = settings.toastMode;
     SessionOnlyMode.enabled = settings.sessionOnlyVaults;
+    DesktopMountPreferences.apply(
+      driveLetter: settings.mountDriveLetter,
+      folder: settings.mountFolder,
+    );
     if (settings.languageCode != null) {
       appLocaleNotifier.value = Locale(settings.languageCode!);
     }

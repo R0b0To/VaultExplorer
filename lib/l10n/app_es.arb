@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "Confirmaciones, avisos y errores",
   "toastModeProblems": "Solo problemas",
   "toastModeProblemsDesc": "Avisos y errores",
-  "toastModeOffDesc": "Nada, ni siquiera errores"
+  "toastModeOffDesc": "Nada, ni siquiera errores",
+  "mountLocationTitle": "Ubicación de montaje",
+  "mountLocationAutomatic": "Automático",
+  "mountLocationAutomaticWindows": "Una letra de unidad libre, desde Z: hacia abajo",
+  "mountLocationAutomaticLinux": "Una carpeta en el directorio de datos de la app",
+  "mountLocationDriveLetter": "Letra de unidad",
+  "mountLocationDriveLetterHint": "La primera bóveda usa esta letra; las siguientes toman las letras libres que vienen después",
+  "mountLocationFolder": "Carpeta",
+  "mountLocationFolderHint": "Cada bóveda se monta como su propia subcarpeta de la carpeta que elija",
+  "mountFolderTitle": "Carpeta de montaje"
 }

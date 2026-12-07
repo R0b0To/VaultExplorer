@@ -46,7 +46,10 @@ extension _ImageEditorGeometry on _ImageEditorScreenState {
   }
 
   Future<ui.Image> _decodeImage(Uint8List bytes) async {
-    if (_fileExtension == 'avif') {
+    // Flutter cannot decode an AVIF anywhere, nor a HEIC on the desktop: the engine's own decoder does (its HEIC
+    // picture comes out the way it is shown, rotated as the file says).
+    if (_fileExtension == 'avif' ||
+        (PlatformFeatures.isDesktop && (_fileExtension == 'heic' || _fileExtension == 'heif'))) {
       final info = await _cryptoApi.getAvifInfo(bytes);
       if (info == null) throw _UnsupportedImageFormatException();
       final frame = await _cryptoApi.decodeAvifFrame(bytes, 0);

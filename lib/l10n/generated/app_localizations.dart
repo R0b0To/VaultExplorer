@@ -23016,6 +23016,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing, not even errors'**
   String get toastModeOffDesc;
+
+  /// Desktop settings row: where unlocked vaults are mounted as folders or drives
+  ///
+  /// In en, this message translates to:
+  /// **'Mount location'**
+  String get mountLocationTitle;
+
+  /// Mount location choice: let the app pick
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get mountLocationAutomatic;
+
+  /// Explains the automatic mount location on Windows
+  ///
+  /// In en, this message translates to:
+  /// **'A free drive letter, from Z: downwards'**
+  String get mountLocationAutomaticWindows;
+
+  /// Explains the automatic mount location on Linux
+  ///
+  /// In en, this message translates to:
+  /// **'A folder in the app\'s data directory'**
+  String get mountLocationAutomaticLinux;
+
+  /// Mount location choice and row title (Windows): mount vaults as a drive letter
+  ///
+  /// In en, this message translates to:
+  /// **'Drive letter'**
+  String get mountLocationDriveLetter;
+
+  /// Explains how the chosen drive letter is used when several vaults are mounted
+  ///
+  /// In en, this message translates to:
+  /// **'The first vault gets this letter; the next ones take the free letters after it'**
+  String get mountLocationDriveLetterHint;
+
+  /// Mount location choice: mount vaults as sub-folders of a folder the user picks
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get mountLocationFolder;
+
+  /// Explains the folder mount location
+  ///
+  /// In en, this message translates to:
+  /// **'Each vault is mounted as its own sub-folder of the folder you choose'**
+  String get mountLocationFolderHint;
+
+  /// Settings row title: the folder vaults are mounted in; its subtitle is the folder path
+  ///
+  /// In en, this message translates to:
+  /// **'Mount folder'**
+  String get mountFolderTitle;
 }
 
 class _AppLocalizationsDelegate

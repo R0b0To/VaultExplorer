@@ -3815,5 +3815,14 @@
   "toastModeAllDesc": "Confirmações, avisos e erros",
   "toastModeProblems": "Só problemas",
   "toastModeProblemsDesc": "Avisos e erros",
-  "toastModeOffDesc": "Nenhuma, nem erros"
+  "toastModeOffDesc": "Nenhuma, nem erros",
+  "mountLocationTitle": "Local de montagem",
+  "mountLocationAutomatic": "Automático",
+  "mountLocationAutomaticWindows": "Uma letra de unidade livre, de Z: para baixo",
+  "mountLocationAutomaticLinux": "Uma pasta no diretório de dados do app",
+  "mountLocationDriveLetter": "Letra da unidade",
+  "mountLocationDriveLetterHint": "O primeiro cofre recebe esta letra; os seguintes usam as letras livres depois dela",
+  "mountLocationFolder": "Pasta",
+  "mountLocationFolderHint": "Cada cofre é montado como uma subpasta própria da pasta escolhida",
+  "mountFolderTitle": "Pasta de montagem"
 }

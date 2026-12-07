@@ -13972,4 +13972,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get toastModeOffDesc => 'Rien, même pas les erreurs';
+
+  @override
+  String get mountLocationTitle => 'Emplacement de montage';
+
+  @override
+  String get mountLocationAutomatic => 'Automatique';
+
+  @override
+  String get mountLocationAutomaticWindows =>
+      'Une lettre de lecteur libre, de Z: vers le bas';
+
+  @override
+  String get mountLocationAutomaticLinux =>
+      'Un dossier dans le répertoire de données de l\'application';
+
+  @override
+  String get mountLocationDriveLetter => 'Lettre de lecteur';
+
+  @override
+  String get mountLocationDriveLetterHint =>
+      'Le premier coffre reçoit cette lettre ; les suivants prennent les lettres libres qui suivent';
+
+  @override
+  String get mountLocationFolder => 'Dossier';
+
+  @override
+  String get mountLocationFolderHint =>
+      'Chaque coffre est monté dans son propre sous-dossier du dossier choisi';
+
+  @override
+  String get mountFolderTitle => 'Dossier de montage';
 }

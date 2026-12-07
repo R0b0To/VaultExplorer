@@ -5,6 +5,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/dropped_vault_selection.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/biometric_auth_utils.dart';
 import 'package:vaultexplorer/core/utils/validation_utils.dart';
@@ -23,12 +24,15 @@ import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'unlock_controller.g.dart';
 
+const _kUnlockKeep = Object();
+
 @immutable
 class UnlockParams {
   final String? initialUri;
   final String? initialName;
   final String? prefillPassword;
   final bool documentProvider;
+  final DesktopMountTarget mountTarget;
   final List<String> autoMountFolders;
   final List<String> mountedUris;
   /// Carriers to pre-select (uri + picker display name), e.g. when the
@@ -42,6 +46,7 @@ class UnlockParams {
     this.initialName,
     this.prefillPassword,
     this.documentProvider = false,
+    this.mountTarget = DesktopMountTarget.inherit,
     this.autoMountFolders = const [],
     this.mountedUris = const [],
     this.initialCompositeCarriers,
@@ -55,6 +60,7 @@ class UnlockParams {
           other.initialName == initialName &&
           other.prefillPassword == prefillPassword &&
           other.documentProvider == documentProvider &&
+          other.mountTarget == mountTarget &&
           listEquals(other.autoMountFolders, autoMountFolders) &&
           listEquals(other.mountedUris, mountedUris) &&
           listEquals(other.initialCompositeCarriers, initialCompositeCarriers);
@@ -65,6 +71,7 @@ class UnlockParams {
     initialName,
     prefillPassword,
     documentProvider,
+    mountTarget,
     Object.hashAll(autoMountFolders),
     Object.hashAll(mountedUris),
     initialCompositeCarriers == null
@@ -81,6 +88,10 @@ class UnlockState {
   final bool checkingContainer;
   final bool remember;
   final bool readOnly;
+  final bool documentProvider;
+  final DesktopMountMode mountLocationMode;
+  final String? mountDriveLetter;
+  final String? mountFolder;
   final bool useBackupHeader;
   final bool hasAllStorageAccess;
   final String? error;
@@ -165,6 +176,14 @@ class UnlockState {
       (uri: u, displayName: compositeCarrierNames[u] ?? _fallbackCarrierName(u)),
   ];
 
+  /// Current OS mount location selection used for this unlock attempt (and
+  /// stored on the new [ContainerRecord] when remembering a newly added vault).
+  DesktopMountTarget get effectiveMountTarget => DesktopMountTarget(
+    mode: mountLocationMode,
+    driveLetter: mountDriveLetter,
+    folder: mountFolder,
+  );
+
   const UnlockState({
     this.selectedUri,
     this.selectedName,
@@ -173,6 +192,10 @@ class UnlockState {
     this.checkingContainer = false,
     this.remember = false,
     this.readOnly = false,
+    this.documentProvider = false,
+    this.mountLocationMode = DesktopMountMode.inherit,
+    this.mountDriveLetter,
+    this.mountFolder,
     this.useBackupHeader = false,
     this.hasAllStorageAccess = false,
     this.error,
@@ -216,6 +239,10 @@ class UnlockState {
     bool? checkingContainer,
     bool? remember,
     bool? readOnly,
+    bool? documentProvider,
+    DesktopMountMode? mountLocationMode,
+    Object? mountDriveLetter = _kUnlockKeep,
+    Object? mountFolder = _kUnlockKeep,
     bool? useBackupHeader,
     bool? hasAllStorageAccess,
     String? error,
@@ -261,6 +288,16 @@ class UnlockState {
     checkingContainer: checkingContainer ?? this.checkingContainer,
     remember: remember ?? this.remember,
     readOnly: readOnly ?? this.readOnly,
+    documentProvider: documentProvider ?? this.documentProvider,
+    mountLocationMode: mountLocationMode ?? this.mountLocationMode,
+    mountDriveLetter: mountDriveLetter == _kUnlockKeep
+        ? this.mountDriveLetter
+        : DesktopMountPreferences.normalizeDriveLetter(
+            mountDriveLetter as String?,
+          ),
+    mountFolder: mountFolder == _kUnlockKeep
+        ? this.mountFolder
+        : DesktopMountPreferences.normalizeFolder(mountFolder as String?),
     useBackupHeader: useBackupHeader ?? this.useBackupHeader,
     hasAllStorageAccess: hasAllStorageAccess ?? this.hasAllStorageAccess,
     error: clearError ? null : (error ?? this.error),
@@ -362,6 +399,10 @@ class UnlockController extends _$UnlockController {
       compositeCarrierUris: [for (final c in initialCarriers) c.uri],
       compositeCarrierNames: {for (final c in initialCarriers) c.uri: c.displayName},
       remember: initialUri != null,
+      documentProvider: params.documentProvider,
+      mountLocationMode: params.mountTarget.mode,
+      mountDriveLetter: params.mountTarget.driveLetter,
+      mountFolder: params.mountTarget.folder,
       loadingAuth: true,
     );
 
@@ -541,6 +582,10 @@ class UnlockController extends _$UnlockController {
         cipherId: record.cipherId,
         hashId: record.hashId,
         readOnly: record.alwaysOpenReadOnly,
+        documentProvider: record.documentProvider,
+        mountLocationMode: record.mountLocationMode,
+        mountDriveLetter: record.mountDriveLetter,
+        mountFolder: record.mountFolder,
         storedPatternHash: patternHash,
         storedPinHash: pinHash,
         loadingAuth: false,
@@ -594,6 +639,18 @@ class UnlockController extends _$UnlockController {
     readOnly: val,
     protectHiddenVolume: val ? false : state.protectHiddenVolume,
   );
+
+  void setDocumentProvider(bool val) =>
+      state = state._copy(documentProvider: val);
+
+  void setMountTarget(DesktopMountTarget target) {
+    final normalized = target.normalized();
+    state = state._copy(
+      mountLocationMode: normalized.mode,
+      mountDriveLetter: normalized.driveLetter,
+      mountFolder: normalized.folder,
+    );
+  }
 
   void setUseBackupHeader(bool val) => state = state._copy(useBackupHeader: val);
 
@@ -1068,11 +1125,21 @@ class UnlockController extends _$UnlockController {
         rememberPassword: existing.rememberPassword,
         unlockMethod: existing.unlockMethod,
         autoCloseMins: existing.autoCloseMins,
+        autoCloseNever: existing.autoCloseNever,
+        autoCloseImmediately: existing.autoCloseImmediately,
+        autoCloseScreenLockOnly: existing.autoCloseScreenLockOnly,
         documentProvider: existing.documentProvider,
         documentProviderFolders: existing.documentProviderFolders,
         thumbnailCacheMode: existing.thumbnailCacheMode,
         thumbnailQuality: existing.thumbnailQuality,
+        galleryMetadataCacheMode: existing.galleryMetadataCacheMode,
+        musicIndexCacheMode: existing.musicIndexCacheMode,
+        alwaysOpenReadOnly: existing.alwaysOpenReadOnly,
+        mountLocationMode: existing.mountLocationMode,
+        mountDriveLetter: existing.mountDriveLetter,
+        mountFolder: existing.mountFolder,
         cacheDerivedKey: existing.cacheDerivedKey,
+        vaultDeleteAfterImportMode: existing.vaultDeleteAfterImportMode,
         pendingPassword: savedPassword,
         pendingPatternHash: savedPatternHash,
         pendingPinHash: savedPinHash,
@@ -1739,7 +1806,8 @@ class UnlockController extends _$UnlockController {
           keyfilePaths: effectiveKeyfiles,
           readOnly: state.readOnly,
           displayName: name,
-          documentProvider: params.documentProvider,
+          documentProvider: state.documentProvider,
+          mountTarget: state.effectiveMountTarget,
           autoMountFolders: params.autoMountFolders,
         );
 
@@ -1795,7 +1863,10 @@ class UnlockController extends _$UnlockController {
             rememberPassword: false,
             unlockMethod: ContainerUnlockMethod.password,
             autoCloseMins: 0,
-            documentProvider: params.documentProvider,
+            documentProvider: state.documentProvider,
+            mountLocationMode: state.mountLocationMode,
+            mountDriveLetter: state.mountDriveLetter,
+            mountFolder: state.mountFolder,
             documentProviderFolders: const [],
             cacheDerivedKey: false,
             cipherId: result.matchedCipherId,
@@ -1844,7 +1915,8 @@ class UnlockController extends _$UnlockController {
             uri,
             effectivePassword,
             displayName: name,
-            documentProvider: params.documentProvider,
+            documentProvider: state.documentProvider,
+            mountTarget: state.effectiveMountTarget,
             autoMountFolders: params.autoMountFolders,
             readOnly: state.readOnly,
           );
@@ -1853,7 +1925,8 @@ class UnlockController extends _$UnlockController {
             uri,
             effectivePassword,
             displayName: name,
-            documentProvider: params.documentProvider,
+            documentProvider: state.documentProvider,
+            mountTarget: state.effectiveMountTarget,
             autoMountFolders: params.autoMountFolders,
             readOnly: state.readOnly,
           );
@@ -1887,7 +1960,8 @@ class UnlockController extends _$UnlockController {
                   uri,
                   effectivePassword,
                   displayName: name,
-                  documentProvider: params.documentProvider,
+                  documentProvider: state.documentProvider,
+                  mountTarget: state.effectiveMountTarget,
                   autoMountFolders: params.autoMountFolders,
                   readOnly: state.readOnly,
                   cacheDerivedKey: shouldCacheDerivedKey,
@@ -1897,7 +1971,8 @@ class UnlockController extends _$UnlockController {
                     uri,
                     effectivePassword,
                     displayName: name,
-                    documentProvider: params.documentProvider,
+                    documentProvider: state.documentProvider,
+                    mountTarget: state.effectiveMountTarget,
                     autoMountFolders: params.autoMountFolders,
                     readOnly: state.readOnly,
                     preservedKey: resolvedPreservedKey,
@@ -1919,7 +1994,8 @@ class UnlockController extends _$UnlockController {
                 uri,
                 effectivePassword,
                 displayName: name,
-                documentProvider: params.documentProvider,
+                documentProvider: state.documentProvider,
+                mountTarget: state.effectiveMountTarget,
                 autoMountFolders: params.autoMountFolders,
                 readOnly: state.readOnly,
                 cacheDerivedKey: shouldCacheDerivedKey,
@@ -1975,7 +2051,10 @@ class UnlockController extends _$UnlockController {
             rememberPassword: false,
             unlockMethod: ContainerUnlockMethod.password,
             autoCloseMins: 0,
-            documentProvider: params.documentProvider,
+            documentProvider: state.documentProvider,
+            mountLocationMode: state.mountLocationMode,
+            mountDriveLetter: state.mountDriveLetter,
+            mountFolder: state.mountFolder,
             documentProviderFolders: const [],
             cacheDerivedKey: isCryfs && shouldCacheDerivedKey,
             cipherId: state.cipherId,
@@ -2032,7 +2111,8 @@ class UnlockController extends _$UnlockController {
               effectivePassword,
               pim,
               displayName: name,
-              documentProvider: params.documentProvider,
+              documentProvider: state.documentProvider,
+              mountTarget: state.effectiveMountTarget,
               autoMountFolders: params.autoMountFolders,
               cipherId: state.cipherId,
               hashId: state.hashId,
@@ -2054,7 +2134,8 @@ class UnlockController extends _$UnlockController {
                 effectivePassword,
                 pim,
                 displayName: name,
-                documentProvider: params.documentProvider,
+                documentProvider: state.documentProvider,
+                mountTarget: state.effectiveMountTarget,
                 autoMountFolders: params.autoMountFolders,
                 cipherId: state.cipherId,
                 hashId: state.hashId,
@@ -2103,7 +2184,8 @@ class UnlockController extends _$UnlockController {
             effectivePassword,
             retryPim,
             displayName: name,
-            documentProvider: params.documentProvider,
+            documentProvider: state.documentProvider,
+            mountTarget: state.effectiveMountTarget,
             autoMountFolders: params.autoMountFolders,
             cipherId: state.cipherId,
             hashId: state.hashId,
@@ -2181,7 +2263,10 @@ class UnlockController extends _$UnlockController {
           rememberPassword: false,
           unlockMethod: ContainerUnlockMethod.password,
           autoCloseMins: 0,
-          documentProvider: params.documentProvider,
+          documentProvider: state.documentProvider,
+          mountLocationMode: state.mountLocationMode,
+          mountDriveLetter: state.mountDriveLetter,
+          mountFolder: state.mountFolder,
           documentProviderFolders: const [],
           cacheDerivedKey: shouldCacheDerivedKey,
           cipherId: state.cipherId,

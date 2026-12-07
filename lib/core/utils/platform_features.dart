@@ -41,8 +41,17 @@ abstract final class PlatformFeatures {
     return !kIsWeb && Platform.isAndroid;
   }
 
+  /// Test hook: pretend to be Windows (`true`) or non-Windows (`false`). `null`
+  /// uses the real platform.
+  @visibleForTesting
+  static bool? debugIsWindowsOverride;
+
   /// Windows can host custom caption controls alongside the browser tabs.
-  static bool get isWindows => !kIsWeb && Platform.isWindows;
+  static bool get isWindows {
+    final override = debugIsWindowsOverride;
+    if (override != null) return override;
+    return !kIsWeb && Platform.isWindows;
+  }
 
   /// Icon for the device's own storage ("Local storage"): a phone on Android,
   /// a computer on desktop.

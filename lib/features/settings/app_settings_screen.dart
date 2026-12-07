@@ -21,6 +21,7 @@ import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/inputs/compact_switch_list_tile.dart';
+import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/data/models/container_sort_mode.dart';
 import 'package:vaultexplorer/data/models/toast_mode.dart';
@@ -2678,35 +2679,26 @@ class FileHandlingSettingsScreen extends ConsumerWidget {
   }
 }
 
-/// How the mount location is set up, as far as the mount code is concerned.
-enum _MountMode { automatic, driveLetter, folder }
-
 /// Where unlocked vaults are mounted on Windows and Linux (see
-/// [DesktopMountPreferences]): chosen automatically, as a drive letter
-/// (Windows) or as sub-folders of a folder of the user's choice.
-///
-/// Changing a mode keeps the other saved value, so going from "Folder" to
-/// "Drive letter" and back does not lose the folder. [DesktopMounts] only uses
-/// one of them: on Windows the letter wins when there is one.
+/// [DesktopMountPreferences]): whether to expose vaults automatically when
+/// unlocked, and whether each vault mounts as a drive letter (Windows) or as a
+/// sub-folder of a chosen directory.
 class _MountLocationCard extends ConsumerWidget {
   const _MountLocationCard();
-
-  /// The letter offered when "Drive letter" is chosen for the first time.
-  static const String _defaultLetter = 'V';
 
   /// The mode the mount code will act on for [s], which is not always what
   /// is stored: a letter means nothing off Windows, and a stored value that is
   /// not usable (a settings file from another machine) counts as unset.
-  static _MountMode modeOf(AppSettings s) {
+  static DesktopMountMode modeOf(AppSettings s) {
     final letter = DesktopMountPreferences.normalizeDriveLetter(
       s.mountDriveLetter,
     );
     final folder = DesktopMountPreferences.normalizeFolder(s.mountFolder);
     if (PlatformFeatures.isWindows && letter != null) {
-      return _MountMode.driveLetter;
+      return DesktopMountMode.driveLetter;
     }
-    if (folder != null) return _MountMode.folder;
-    return _MountMode.automatic;
+    if (folder != null) return DesktopMountMode.folder;
+    return DesktopMountMode.automatic;
   }
 
   /// Saves [change] and hands the result to the mount code straight away, the
@@ -2726,62 +2718,45 @@ class _MountLocationCard extends ConsumerWidget {
         .updateSettings(change);
   }
 
-  /// Asks for a folder. Cancelling the dialog changes nothing.
-  Future<void> _pickFolder(WidgetRef ref, AppSettings current) async {
-    final dir = await getDirectoryPath(
-      initialDirectory: DesktopMountPreferences.normalizeFolder(
-        current.mountFolder,
-      ),
-    );
-    if (dir == null) return;
-    await _save(
-      ref,
-      (s) => s.copyWith(mountFolder: dir, clearMountDriveLetter: true),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(appSettingsControllerProvider).settings;
     final l10n = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final isWindows = PlatformFeatures.isWindows;
-
     final mode = modeOf(settings);
-    final letter = DesktopMountPreferences.normalizeDriveLetter(
-      settings.mountDriveLetter,
+    final target = DesktopMountTarget(
+      mode: mode,
+      driveLetter: settings.mountDriveLetter,
+      folder: settings.mountFolder,
     );
-    final folder = DesktopMountPreferences.normalizeFolder(settings.mountFolder);
 
     return SectionCard(
       children: [
-        OptionPickerTile<_MountMode>(
-          label: l10n.mountLocationTitle,
-          value: mode,
-          options: [
-            SelectOption(
-              value: _MountMode.automatic,
-              label: l10n.mountLocationAutomatic,
-              subtitle: isWindows
-                  ? l10n.mountLocationAutomaticWindows
-                  : l10n.mountLocationAutomaticLinux,
-            ),
-            if (isWindows)
-              SelectOption(
-                value: _MountMode.driveLetter,
-                label: l10n.mountLocationDriveLetter,
-                subtitle: l10n.mountLocationDriveLetterHint,
+        DesktopMountControls(
+          exposed: settings.defaultDocumentProvider,
+          onExposedChanged: (v) => unawaited(
+            _save(ref, (s) => s.copyWith(defaultDocumentProvider: v)),
+          ),
+          target: target,
+          allowInherit: false,
+          alwaysShowLocationPicker: true,
+          exposeTitle: l10n.desktopDefaultExposeTitle,
+          exposeSubtitle: isWindows
+              ? l10n.desktopDefaultExposeWindowsSubtitle
+              : l10n.desktopDefaultExposeLinuxSubtitle,
+          onPickFolder: (initial) => ref
+              .read(sessionLockControllerProvider)
+              .withLockSuppression(
+                () => getDirectoryPath(
+                  initialDirectory: DesktopMountPreferences.normalizeFolder(
+                    initial,
+                  ),
+                ),
               ),
-            SelectOption(
-              value: _MountMode.folder,
-              label: l10n.mountLocationFolder,
-              subtitle: l10n.mountLocationFolderHint,
-            ),
-          ],
-          onChanged: (picked) {
-            switch (picked) {
-              case _MountMode.automatic:
+          onTargetChanged: (next) {
+            switch (next.mode) {
+              case DesktopMountMode.inherit:
+              case DesktopMountMode.automatic:
                 unawaited(
                   _save(
                     ref,
@@ -2791,58 +2766,30 @@ class _MountLocationCard extends ConsumerWidget {
                     ),
                   ),
                 );
-              case _MountMode.driveLetter:
+              case DesktopMountMode.driveLetter:
                 unawaited(
                   _save(
                     ref,
-                    (s) => s.copyWith(mountDriveLetter: letter ?? _defaultLetter),
+                    (s) => s.copyWith(
+                      mountDriveLetter:
+                          next.driveLetter ?? kDefaultMountDriveLetter,
+                      mountFolder: next.folder ?? s.mountFolder,
+                    ),
                   ),
                 );
-              case _MountMode.folder:
-                if (folder != null) {
-                  // Back to a folder chosen earlier: only the letter is dropped.
-                  unawaited(
-                    _save(ref, (s) => s.copyWith(clearMountDriveLetter: true)),
-                  );
-                } else {
-                  unawaited(_pickFolder(ref, settings));
-                }
+              case DesktopMountMode.folder:
+                unawaited(
+                  _save(
+                    ref,
+                    (s) => s.copyWith(
+                      clearMountDriveLetter: true,
+                      mountFolder: next.folder ?? s.mountFolder,
+                    ),
+                  ),
+                );
             }
           },
         ),
-        if (mode == _MountMode.driveLetter)
-          OptionPickerTile<String>(
-            label: l10n.mountLocationDriveLetter,
-            value: letter ?? _defaultLetter,
-            options: [
-              for (final c in DesktopMountPreferences.selectableLetters)
-                SelectOption(value: c, label: '$c:'),
-            ],
-            onChanged: (c) => unawaited(
-              _save(ref, (s) => s.copyWith(mountDriveLetter: c)),
-            ),
-          ),
-        if (mode == _MountMode.folder && folder != null)
-          ListTile(
-            title: Text(
-              l10n.mountFolderTitle,
-              style: textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: Text(
-                folder,
-                style: textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  height: 1.25,
-                ),
-              ),
-            ),
-            trailing: Icon(Icons.folder_open_rounded, color: cs.primary),
-            onTap: () => unawaited(_pickFolder(ref, settings)),
-          ),
       ],
     );
   }

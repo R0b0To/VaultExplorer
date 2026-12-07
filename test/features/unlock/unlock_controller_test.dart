@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/features/unlock/unlock_controller.dart';
@@ -512,6 +513,52 @@ void main() {
         expect(state.containerFormat, 'luks2');
         expect(state.checkingContainer, isFalse);
       });
+    });
+
+    test('loads saved documentProvider & mountTarget as session override without mutating record', () async {
+      const record = ContainerRecord(
+        uri: 'file:///mount-vault.hc',
+        label: 'Mounted Vault',
+        documentProvider: true,
+        mountLocationMode: DesktopMountMode.driveLetter,
+        mountDriveLetter: 'M',
+      );
+      final localContainer = ProviderContainer(
+        overrides: [
+          containerRepositoryProvider.overrideWith(
+            (ref) => _SingleRecordRepository(record),
+          ),
+        ],
+      );
+      addTearDown(localContainer.dispose);
+
+      final localParams = UnlockParams(initialUri: record.uri);
+      localContainer.listen(unlockControllerProvider(localParams), (_, _) {});
+      for (var i = 0; i < 100; i++) {
+        if (!localContainer.read(unlockControllerProvider(localParams)).loadingAuth) break;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      final stateBefore = localContainer.read(unlockControllerProvider(localParams));
+      expect(stateBefore.documentProvider, isTrue);
+      expect(stateBefore.mountLocationMode, DesktopMountMode.driveLetter);
+      expect(stateBefore.mountDriveLetter, 'M');
+
+      final notifier = localContainer.read(unlockControllerProvider(localParams).notifier);
+      notifier.setDocumentProvider(false);
+      notifier.setMountTarget(
+        const DesktopMountTarget(
+          mode: DesktopMountMode.folder,
+          folder: '/tmp/session-only',
+        ),
+      );
+
+      final stateAfter = localContainer.read(unlockControllerProvider(localParams));
+      expect(stateAfter.documentProvider, isFalse);
+      expect(stateAfter.mountLocationMode, DesktopMountMode.folder);
+      expect(stateAfter.mountFolder, '/tmp/session-only');
+      expect(record.documentProvider, isTrue);
+      expect(record.mountLocationMode, DesktopMountMode.driveLetter);
     });
   });
 }

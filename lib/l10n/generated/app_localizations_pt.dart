@@ -13894,4 +13894,63 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Pasta de montagem';
+
+  @override
+  String get desktopMountSectionTitle => 'Montagem no sistema';
+
+  @override
+  String get desktopExposeVaultWindowsTitle => 'Expor como unidade ou pasta';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'Expor como pasta';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'Disponibilizar os arquivos descriptografados no gerenciador de arquivos do sistema enquanto desbloqueado';
+
+  @override
+  String get desktopDefaultExposeTitle => 'Expor cofres ao desbloquear';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      'Montar cofres automaticamente como unidade ou pasta, salvo configuração por cofre';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      'Montar cofres automaticamente como pastas, salvo configuração por cofre';
+
+  @override
+  String get mountLocationUseGlobalDefault => 'Usar padrão global';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return 'Segue as configurações ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows =>
+      'Automático (de Z: para baixo)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => 'Pasta padrão do app';
+
+  @override
+  String get mountLocationChooseFolder => 'Escolher pasta…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'Montado em';
+
+  @override
+  String get desktopMountOpenAction => 'Abrir';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'Montagem do sistema indisponível: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => 'Expor no gerenciador de arquivos';
+
+  @override
+  String get desktopExposedFolderSettingsMenu => 'Configurações de montagem';
 }

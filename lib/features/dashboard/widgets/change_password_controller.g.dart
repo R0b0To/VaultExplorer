@@ -58,7 +58,7 @@ final class ChangePasswordProvider
   }
 }
 
-String _$changePasswordHash() => r'97e72912cdbfa5ff08c82b7ceb86f963f021ab1e';
+String _$changePasswordHash() => r'213ff29094f6c141943c9d9b66578fc254fd2e87';
 
 final class ChangePasswordFamily extends $Family
     with

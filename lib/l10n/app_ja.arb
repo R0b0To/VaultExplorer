@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "最初の保管庫にこの文字が割り当てられ、以降は後ろの空いている文字が使われます",
   "mountLocationFolder": "フォルダ",
   "mountLocationFolderHint": "各保管庫は、選択したフォルダ内の専用サブフォルダとしてマウントされます",
-  "mountFolderTitle": "マウント用フォルダ"
+  "mountFolderTitle": "マウント用フォルダ",
+  "desktopMountSectionTitle": "OS マウント",
+  "desktopExposeVaultWindowsTitle": "ドライブまたはフォルダとして公開",
+  "desktopExposeVaultLinuxTitle": "フォルダとして公開",
+  "desktopExposeVaultSubtitle": "ロック解除中、復号されたファイルをシステムのファイルマネージャーから利用可能にします",
+  "desktopDefaultExposeTitle": "ロック解除時に自動で公開",
+  "desktopDefaultExposeWindowsSubtitle": "保管庫ごとに変更しない限り、自動的にドライブまたはフォルダとしてマウントします",
+  "desktopDefaultExposeLinuxSubtitle": "保管庫ごとに変更しない限り、自動的にフォルダとしてマウントします",
+  "mountLocationUseGlobalDefault": "全体の既定値を使用",
+  "mountLocationInheritSummary": "設定に従う ({effective})",
+  "mountLocationEffectiveAutoWindows": "自動 (Z: から降順)",
+  "mountLocationEffectiveAutoLinux": "既定のアプリフォルダ",
+  "mountLocationChooseFolder": "フォルダを選択…",
+  "desktopMountActiveAtLabel": "マウント先",
+  "desktopMountOpenAction": "開く",
+  "desktopMountUnavailableBanner": "システムマウントを利用できません: {reason}",
+  "desktopExposeFolderMenu": "ファイルマネージャーに公開",
+  "desktopExposedFolderSettingsMenu": "OS マウント設定"
 }

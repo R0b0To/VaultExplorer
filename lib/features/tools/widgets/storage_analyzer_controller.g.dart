@@ -41,7 +41,7 @@ final class StorageAnalyzerProvider
   }
 }
 
-String _$storageAnalyzerHash() => r'b7e1cce19036006b5ec0a946b13925fe44c90e8d';
+String _$storageAnalyzerHash() => r'8c5a77e711c1643ad4e16a67b8284de96aa0728c';
 
 abstract class _$StorageAnalyzer extends $Notifier<StorageAnalyzerState> {
   StorageAnalyzerState build();

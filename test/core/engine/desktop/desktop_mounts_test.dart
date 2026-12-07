@@ -157,4 +157,77 @@ void main() {
 
     expect(pool.mountPoints, [p.join(base.path, 'Photos')]);
   });
+
+  group('per-vault mountTarget overrides', () {
+    test('mounts in the per-vault folder even on Windows while leaving global prefs intact', () async {
+      DesktopMountPreferences.apply(driveLetter: 'V');
+      final customDir = p.join(tmp.path, 'per vault mounts');
+      final pool = _FakePool();
+      final m = mounts(pool);
+
+      final ok = await m.mount(
+        vol: 1,
+        path: '',
+        displayName: 'Work',
+        mountTarget: DesktopMountTarget(
+          mode: DesktopMountMode.folder,
+          folder: customDir,
+        ),
+      );
+
+      expect(ok, isTrue);
+      expect(pool.mountPoints, [p.join(customDir, 'Work')]);
+      expect(m.mountPointOf(1, ''), p.join(customDir, 'Work'));
+      expect(Directory(customDir).existsSync(), isTrue);
+      expect(DesktopMountPreferences.driveLetter, 'V');
+    });
+
+    test('automatic per-vault target ignores global folder preference', () async {
+      final globalDir = p.join(tmp.path, 'global');
+      final base = Directory(p.join(tmp.path, 'default-root'));
+      DesktopMountPreferences.apply(folder: globalDir);
+      final pool = _FakePool();
+      final m = mounts(pool, baseDir: base);
+
+      final ok = await m.mount(
+        vol: 1,
+        path: '',
+        displayName: 'Personal',
+        mountTarget: const DesktopMountTarget(mode: DesktopMountMode.automatic),
+      );
+
+      if (!Platform.isWindows) {
+        expect(ok, isTrue);
+        expect(pool.mountPoints, [p.join(base.path, 'Personal')]);
+        expect(Directory(globalDir).existsSync(), isFalse);
+      } else {
+        // On Windows, automatic switches to drive-letter probing rather than globalDir.
+        expect(Directory(globalDir).existsSync(), isFalse);
+      }
+    });
+
+    test('records per-volume lastErrorFor and clears on forgetVolume', () async {
+      final blocker = File(p.join(tmp.path, 'blocker'))..writeAsStringSync('x');
+      final badFolder = p.join(blocker.path, 'nested');
+      final pool = _FakePool();
+      final m = mounts(pool);
+
+      final ok = await m.mount(
+        vol: 7,
+        path: '',
+        displayName: 'Broken',
+        mountTarget: DesktopMountTarget(
+          mode: DesktopMountMode.folder,
+          folder: badFolder,
+        ),
+      );
+
+      expect(ok, isFalse);
+      expect(m.lastErrorFor(7, ''), startsWith('cannot use the mount folder '));
+      expect(m.lastErrorFor(99, ''), isNull);
+
+      m.forgetVolume(7);
+      expect(m.lastErrorFor(7, ''), isNull);
+    });
+  });
 }

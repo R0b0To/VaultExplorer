@@ -13695,4 +13695,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Mount folder';
+
+  @override
+  String get desktopMountSectionTitle => 'OS mount';
+
+  @override
+  String get desktopExposeVaultWindowsTitle => 'Expose as drive or folder';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'Expose as folder';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'Make decrypted files available in the system file manager while unlocked';
+
+  @override
+  String get desktopDefaultExposeTitle => 'Expose vaults when unlocked';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      'Automatically mount vaults as a drive or folder unless customized per vault';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      'Automatically mount vaults as folders unless customized per vault';
+
+  @override
+  String get mountLocationUseGlobalDefault => 'Use global default';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return 'Follows Settings ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows => 'Auto (Z: downwards)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => 'Default app folder';
+
+  @override
+  String get mountLocationChooseFolder => 'Choose folder…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'Mounted at';
+
+  @override
+  String get desktopMountOpenAction => 'Open';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'System mounting unavailable: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => 'Expose in file manager';
+
+  @override
+  String get desktopExposedFolderSettingsMenu => 'OS mount settings';
 }

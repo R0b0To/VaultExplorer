@@ -58,7 +58,7 @@ final class UnlockControllerProvider
   }
 }
 
-String _$unlockControllerHash() => r'255238f203798d2728328fc28d0d52bcfc7dc917';
+String _$unlockControllerHash() => r'931bc1dc93e1d3720f4f31eb40729fc71f80e168';
 
 final class UnlockControllerFamily extends $Family
     with

@@ -43,7 +43,7 @@ final class VaultDashboardControllerProvider
 }
 
 String _$vaultDashboardControllerHash() =>
-    r'd8db29798188a827f9ccfa996f6749d39522e1dc';
+    r'3e4e515e3144f4a8cc5eb0777a5c089e0fb7cda3';
 
 abstract class _$VaultDashboardController
     extends $Notifier<VaultDashboardViewState> {

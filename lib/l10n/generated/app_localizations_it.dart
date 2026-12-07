@@ -13913,4 +13913,63 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Cartella di montaggio';
+
+  @override
+  String get desktopMountSectionTitle => 'Montaggio di sistema';
+
+  @override
+  String get desktopExposeVaultWindowsTitle => 'Esponi come unità o cartella';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'Esponi come cartella';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'Rendi i file decifrati disponibili nel file manager di sistema mentre è sbloccata';
+
+  @override
+  String get desktopDefaultExposeTitle => 'Esponi casseforti allo sblocco';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      'Monta automaticamente le casseforti come unità o cartella se non personalizzato';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      'Monta automaticamente le casseforti come cartelle se non personalizzato';
+
+  @override
+  String get mountLocationUseGlobalDefault => 'Usa predefinito globale';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return 'Segue le impostazioni ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows =>
+      'Automatico (da Z: a scendere)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => 'Cartella predefinita app';
+
+  @override
+  String get mountLocationChooseFolder => 'Scegli cartella…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'Montato in';
+
+  @override
+  String get desktopMountOpenAction => 'Apri';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'Montaggio di sistema non disponibile: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => 'Esponi nel file manager';
+
+  @override
+  String get desktopExposedFolderSettingsMenu => 'Impostazioni montaggio';
 }

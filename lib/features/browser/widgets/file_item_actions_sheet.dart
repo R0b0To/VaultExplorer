@@ -539,8 +539,12 @@ class FileItemActionsSheet extends ConsumerWidget {
               ? Icons.folder_shared_rounded
               : Icons.folder_shared_outlined,
           label: isDocumentProviderMounted
-              ? l10n.documentProviderSettingsMenu
-              : l10n.exposeAsDocumentProviderMenu,
+              ? (PlatformFeatures.isDesktop
+                    ? l10n.desktopExposedFolderSettingsMenu
+                    : l10n.documentProviderSettingsMenu)
+              : (PlatformFeatures.isDesktop
+                    ? l10n.desktopExposeFolderMenu
+                    : l10n.exposeAsDocumentProviderMenu),
           onTap: onToggleDocProvider!,
         );
       case FileItemAction.syncSettings:

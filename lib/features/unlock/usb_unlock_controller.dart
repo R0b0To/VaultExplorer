@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/biometric_auth_utils.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
@@ -24,11 +25,14 @@ import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'usb_unlock_controller.g.dart';
 
+const _kUsbUnlockKeep = Object();
+
 @immutable
 class UsbUnlockParams {
   final ContainerRecord? existingRecord;
   final String? prefillPassword;
   final bool documentProvider;
+  final DesktopMountTarget mountTarget;
   final List<String> autoMountFolders;
   final List<String> mountedUris;
 
@@ -36,6 +40,7 @@ class UsbUnlockParams {
     this.existingRecord,
     this.prefillPassword,
     this.documentProvider = false,
+    this.mountTarget = DesktopMountTarget.inherit,
     this.autoMountFolders = const [],
     this.mountedUris = const [],
   });
@@ -47,6 +52,7 @@ class UsbUnlockParams {
           other.existingRecord == existingRecord &&
           other.prefillPassword == prefillPassword &&
           other.documentProvider == documentProvider &&
+          other.mountTarget == mountTarget &&
           listEquals(other.autoMountFolders, autoMountFolders) &&
           listEquals(other.mountedUris, mountedUris);
 
@@ -55,6 +61,7 @@ class UsbUnlockParams {
     existingRecord,
     prefillPassword,
     documentProvider,
+    mountTarget,
     Object.hashAll(autoMountFolders),
     Object.hashAll(mountedUris),
   );
@@ -67,6 +74,10 @@ class UsbUnlockState {
   final bool requestingPermission;
   final bool loading;
   final bool readOnly;
+  final bool documentProvider;
+  final DesktopMountMode mountLocationMode;
+  final String? mountDriveLetter;
+  final String? mountFolder;
   final bool useBackupHeader;
   final bool remember;
   final String? error;
@@ -112,6 +123,12 @@ class UsbUnlockState {
   bool get isVeraCrypt => !isLuks && !isBitlocker;
   bool get hasAdvancedSettings => isVeraCrypt || isLuks;
 
+  DesktopMountTarget get effectiveMountTarget => DesktopMountTarget(
+    mode: mountLocationMode,
+    driveLetter: mountDriveLetter,
+    folder: mountFolder,
+  );
+
   const UsbUnlockState({
     this.devices = const [],
     this.selected,
@@ -119,6 +136,10 @@ class UsbUnlockState {
     this.requestingPermission = false,
     this.loading = false,
     this.readOnly = false,
+    this.documentProvider = false,
+    this.mountLocationMode = DesktopMountMode.inherit,
+    this.mountDriveLetter,
+    this.mountFolder,
     this.useBackupHeader = false,
     this.remember = false,
     this.error,
@@ -157,6 +178,10 @@ class UsbUnlockState {
     bool? requestingPermission,
     bool? loading,
     bool? readOnly,
+    bool? documentProvider,
+    DesktopMountMode? mountLocationMode,
+    Object? mountDriveLetter = _kUsbUnlockKeep,
+    Object? mountFolder = _kUsbUnlockKeep,
     bool? useBackupHeader,
     bool? remember,
     String? error,
@@ -196,6 +221,16 @@ class UsbUnlockState {
     requestingPermission: requestingPermission ?? this.requestingPermission,
     loading: loading ?? this.loading,
     readOnly: readOnly ?? this.readOnly,
+    documentProvider: documentProvider ?? this.documentProvider,
+    mountLocationMode: mountLocationMode ?? this.mountLocationMode,
+    mountDriveLetter: mountDriveLetter == _kUsbUnlockKeep
+        ? this.mountDriveLetter
+        : DesktopMountPreferences.normalizeDriveLetter(
+            mountDriveLetter as String?,
+          ),
+    mountFolder: mountFolder == _kUsbUnlockKeep
+        ? this.mountFolder
+        : DesktopMountPreferences.normalizeFolder(mountFolder as String?),
     useBackupHeader: useBackupHeader ?? this.useBackupHeader,
     remember: remember ?? this.remember,
     error: clearError ? null : (error ?? this.error),
@@ -247,6 +282,10 @@ class UsbUnlockController extends _$UsbUnlockController {
       hashId: record?.hashId ?? 255,
       containerFormat: record?.containerFormat ?? 'veracrypt',
       remember: record != null,
+      documentProvider: record?.documentProvider ?? params.documentProvider,
+      mountLocationMode: record?.mountLocationMode ?? params.mountTarget.mode,
+      mountDriveLetter: record?.mountDriveLetter ?? params.mountTarget.driveLetter,
+      mountFolder: record?.mountFolder ?? params.mountTarget.folder,
       loadingDevices: true,
       loadingAuth: true,
     );
@@ -373,6 +412,10 @@ class UsbUnlockController extends _$UsbUnlockController {
       state = state._copy(
         unlockMethod: record.unlockMethod,
         readOnly: record.alwaysOpenReadOnly,
+        documentProvider: record.documentProvider,
+        mountLocationMode: record.mountLocationMode,
+        mountDriveLetter: record.mountDriveLetter,
+        mountFolder: record.mountFolder,
         keyfiles: keyfiles,
         storedPatternHash: patternHash,
         storedPinHash: pinHash,
@@ -413,6 +456,18 @@ void selectDevice(UsbDeviceInfo device) {
   void setUseBackupHeader(bool val) => state = state._copy(useBackupHeader: val);
 
   void setReadOnly(bool val) => state = state._copy(readOnly: val);
+
+  void setDocumentProvider(bool val) =>
+      state = state._copy(documentProvider: val);
+
+  void setMountTarget(DesktopMountTarget target) {
+    final normalized = target.normalized();
+    state = state._copy(
+      mountLocationMode: normalized.mode,
+      mountDriveLetter: normalized.driveLetter,
+      mountFolder: normalized.folder,
+    );
+  }
 
   void setRemember(bool val) => state = state._copy(remember: val);
 
@@ -909,7 +964,8 @@ void selectDevice(UsbDeviceInfo device) {
               effectivePassword,
               pim,
               displayName: displayName,
-              documentProvider: params.documentProvider,
+              documentProvider: state.documentProvider,
+              mountTarget: state.effectiveMountTarget,
               autoMountFolders: params.autoMountFolders,
               cipherId: state.cipherId,
               hashId: state.hashId,
@@ -931,7 +987,8 @@ void selectDevice(UsbDeviceInfo device) {
                 effectivePassword,
                 pim,
                 displayName: displayName,
-                documentProvider: params.documentProvider,
+                documentProvider: state.documentProvider,
+                mountTarget: state.effectiveMountTarget,
                 autoMountFolders: params.autoMountFolders,
                 cipherId: state.cipherId,
                 hashId: state.hashId,
@@ -979,7 +1036,8 @@ void selectDevice(UsbDeviceInfo device) {
             effectivePassword,
             retryPim,
             displayName: displayName,
-            documentProvider: params.documentProvider,
+            documentProvider: state.documentProvider,
+            mountTarget: state.effectiveMountTarget,
             autoMountFolders: params.autoMountFolders,
             cipherId: state.cipherId,
             hashId: state.hashId,
@@ -1052,7 +1110,10 @@ void selectDevice(UsbDeviceInfo device) {
           rememberPassword: false,
           unlockMethod: ContainerUnlockMethod.password,
           autoCloseMins: 0,
-          documentProvider: params.documentProvider,
+          documentProvider: state.documentProvider,
+          mountLocationMode: state.mountLocationMode,
+          mountDriveLetter: state.mountDriveLetter,
+          mountFolder: state.mountFolder,
           documentProviderFolders: const [],
           cacheDerivedKey: shouldCacheDerivedKey,
           cipherId: state.cipherId,

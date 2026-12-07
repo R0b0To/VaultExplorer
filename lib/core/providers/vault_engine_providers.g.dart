@@ -305,7 +305,7 @@ final class VaultLifecycleApiProvider
   }
 }
 
-String _$vaultLifecycleApiHash() => r'3086abedca7061fea1c7894fa5bf37d5a65e2629';
+String _$vaultLifecycleApiHash() => r'957c996cced97770bf4e0e88dfc26f9974384958';
 
 @ProviderFor(vaultPdfApi)
 final vaultPdfApiProvider = VaultPdfApiProvider._();

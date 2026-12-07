@@ -13899,4 +13899,64 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Einhängeordner';
+
+  @override
+  String get desktopMountSectionTitle => 'System-Einhängung';
+
+  @override
+  String get desktopExposeVaultWindowsTitle =>
+      'Als Laufwerk oder Ordner bereitstellen';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'Als Ordner bereitstellen';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'Entschlüsselte Dateien im Dateimanager des Systems verfügbar machen, solange entsperrt';
+
+  @override
+  String get desktopDefaultExposeTitle =>
+      'Tresore beim Entsperren bereitstellen';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      'Tresore automatisch als Laufwerk oder Ordner einhängen, sofern nicht pro Tresor überschrieben';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      'Tresore automatisch als Ordner einhängen, sofern nicht pro Tresor überschrieben';
+
+  @override
+  String get mountLocationUseGlobalDefault => 'Globalen Standard verwenden';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return 'Folgt den Einstellungen ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows => 'Automatisch (ab Z: abwärts)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => 'Standard-App-Ordner';
+
+  @override
+  String get mountLocationChooseFolder => 'Ordner wählen…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'Eingehängt unter';
+
+  @override
+  String get desktopMountOpenAction => 'Öffnen';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'System-Einhängung nicht verfügbar: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => 'Im Dateimanager bereitstellen';
+
+  @override
+  String get desktopExposedFolderSettingsMenu => 'Einhänge-Einstellungen';
 }

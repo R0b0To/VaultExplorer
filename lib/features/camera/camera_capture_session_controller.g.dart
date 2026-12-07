@@ -59,7 +59,7 @@ final class CameraCaptureSessionProvider
 }
 
 String _$cameraCaptureSessionHash() =>
-    r'a42dda1b5b8005d082855bd55da237bc0d9e27d9';
+    r'c8f669f88f35c6e3881a1766e2088e7a233a87d0';
 
 final class CameraCaptureSessionFamily extends $Family
     with

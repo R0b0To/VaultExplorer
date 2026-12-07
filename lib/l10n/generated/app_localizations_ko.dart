@@ -13121,4 +13121,62 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mountFolderTitle => '마운트 폴더';
+
+  @override
+  String get desktopMountSectionTitle => 'OS 마운트';
+
+  @override
+  String get desktopExposeVaultWindowsTitle => '드라이브 또는 폴더로 노출';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => '폴더로 노출';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      '잠금 해제된 동안 시스템 파일 관리자에서 복호화된 파일에 접근할 수 있게 합니다';
+
+  @override
+  String get desktopDefaultExposeTitle => '잠금 해제 시 보관함 노출';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      '보관함별로 따로 지정하지 않으면 자동으로 드라이브 또는 폴더로 마운트합니다';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      '보관함별로 따로 지정하지 않으면 자동으로 폴더로 마운트합니다';
+
+  @override
+  String get mountLocationUseGlobalDefault => '전역 기본값 사용';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return '설정 따름 ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows => '자동 (Z:부터 역순)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => '기본 앱 폴더';
+
+  @override
+  String get mountLocationChooseFolder => '폴더 선택…';
+
+  @override
+  String get desktopMountActiveAtLabel => '마운트 위치';
+
+  @override
+  String get desktopMountOpenAction => '열기';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return '시스템 마운트를 사용할 수 없음: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => '파일 관리자에 노출';
+
+  @override
+  String get desktopExposedFolderSettingsMenu => 'OS 마운트 설정';
 }

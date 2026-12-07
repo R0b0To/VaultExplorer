@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/file_item_action.dart';
 import 'package:vaultexplorer/features/browser/widgets/item_action_menu_config.dart';
 
@@ -658,8 +659,12 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                         ),
                         const SizedBox(width: 12),
                         Text(folderDocumentProviderMounted
-                            ? context.l10n.documentProviderSettingsMenu
-                            : context.l10n.exposeAsDocumentProviderMenu),
+                            ? (PlatformFeatures.isDesktop
+                                  ? context.l10n.desktopExposedFolderSettingsMenu
+                                  : context.l10n.documentProviderSettingsMenu)
+                            : (PlatformFeatures.isDesktop
+                                  ? context.l10n.desktopExposeFolderMenu
+                                  : context.l10n.exposeAsDocumentProviderMenu)),
                       ],
                     ),
                   ),

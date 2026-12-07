@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/container_format.dart';
@@ -1218,6 +1219,18 @@ class ContainerRecord {
   /// Persistent default used to initialize the read-only choice on each
   /// unlock. The unlock screen's current read-only toggle is session-only.
   final bool alwaysOpenReadOnly;
+
+  /// Per-vault desktop OS mount strategy (`inherit`, `automatic`, `driveLetter`,
+  /// or `folder`). Unused on Android.
+  final DesktopMountMode mountLocationMode;
+
+  /// Preferred Windows drive letter (`D`..`Z`) when [mountLocationMode] is
+  /// [DesktopMountMode.driveLetter] (preserved across mode switches).
+  final String? mountDriveLetter;
+
+  /// Chosen parent directory when [mountLocationMode] is [DesktopMountMode.folder]
+  /// (preserved across mode switches).
+  final String? mountFolder;
   final String? pendingPassword;
   final String? pendingPatternHash;
   final String? pendingPinHash;
@@ -1249,6 +1262,9 @@ class ContainerRecord {
     this.galleryMetadataCacheMode,
     this.musicIndexCacheMode,
     this.alwaysOpenReadOnly = false,
+    this.mountLocationMode = DesktopMountMode.inherit,
+    this.mountDriveLetter,
+    this.mountFolder,
     this.cacheDerivedKey = false,
     this.vaultDeleteAfterImportMode = VaultDeleteAfterImportMode.inherit,
     this.pendingPassword,
@@ -1263,6 +1279,13 @@ class ContainerRecord {
 
   bool get isUsbSource => uri.startsWith('usb:');
   bool get isCompositeSource => uri.startsWith('composite:');
+
+  /// Effective per-vault mount preference passed to the desktop engine.
+  DesktopMountTarget get desktopMountTarget => DesktopMountTarget(
+    mode: mountLocationMode,
+    driveLetter: DesktopMountPreferences.normalizeDriveLetter(mountDriveLetter),
+    folder: DesktopMountPreferences.normalizeFolder(mountFolder),
+  );
 
   /// Whether this container should be skipped by the app-wide lock-all
   /// sweep (VaultDashboardScreen._lockAllMountedContainers, triggered by
@@ -1324,6 +1347,9 @@ class ContainerRecord {
     bool? cacheDerivedKey,
     VaultDeleteAfterImportMode? vaultDeleteAfterImportMode,
     bool? alwaysOpenReadOnly,
+    DesktopMountMode? mountLocationMode,
+    Object? mountDriveLetter = _keep,
+    Object? mountFolder = _keep,
     String? pendingPassword,
     String? pendingPatternHash,
     String? pendingPinHash,
@@ -1362,6 +1388,15 @@ class ContainerRecord {
       vaultDeleteAfterImportMode:
           vaultDeleteAfterImportMode ?? this.vaultDeleteAfterImportMode,
       alwaysOpenReadOnly: alwaysOpenReadOnly ?? this.alwaysOpenReadOnly,
+      mountLocationMode: mountLocationMode ?? this.mountLocationMode,
+      mountDriveLetter: mountDriveLetter == _keep
+          ? this.mountDriveLetter
+          : DesktopMountPreferences.normalizeDriveLetter(
+              mountDriveLetter as String?,
+            ),
+      mountFolder: mountFolder == _keep
+          ? this.mountFolder
+          : DesktopMountPreferences.normalizeFolder(mountFolder as String?),
       pendingPassword: pendingPassword,
       pendingPatternHash: pendingPatternHash,
       pendingPinHash: pendingPinHash,
@@ -1394,6 +1429,12 @@ class ContainerRecord {
     'cacheDerivedKey': cacheDerivedKey,
     'vaultDeleteAfterImportMode': vaultDeleteAfterImportMode.toJson(),
     'alwaysOpenReadOnly': alwaysOpenReadOnly,
+    if (mountLocationMode != DesktopMountMode.inherit)
+      'mountLocationMode': mountLocationMode.storageName,
+    'mountDriveLetter': ?DesktopMountPreferences.normalizeDriveLetter(
+      mountDriveLetter,
+    ),
+    'mountFolder': ?DesktopMountPreferences.normalizeFolder(mountFolder),
     'cipherId': cipherId,
     'hashId': hashId,
     'containerFormat': containerFormat,
@@ -1445,6 +1486,15 @@ class ContainerRecord {
       // default when upgrading an existing record.
       alwaysOpenReadOnly:
           j['alwaysOpenReadOnly'] as bool? ?? j['readOnly'] as bool? ?? false,
+      mountLocationMode: DesktopMountMode.fromStorageName(
+        j['mountLocationMode'] as String?,
+      ),
+      mountDriveLetter: DesktopMountPreferences.normalizeDriveLetter(
+        j['mountDriveLetter'] as String?,
+      ),
+      mountFolder: DesktopMountPreferences.normalizeFolder(
+        j['mountFolder'] as String?,
+      ),
       cipherId: j['cipherId'] as int? ?? 255,
       hashId: j['hashId'] as int? ?? 255,
       containerFormat: j['containerFormat'] as String? ?? 'veracrypt',

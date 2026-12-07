@@ -505,6 +505,10 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     SettingsDestination.fileHandling,
     (l) => l.mountLocationTitle,
     details: [
+      (l) => l.desktopDefaultExposeTitle,
+      (l) => PlatformFeatures.isWindows
+          ? l.desktopDefaultExposeWindowsSubtitle
+          : l.desktopDefaultExposeLinuxSubtitle,
       (l) => PlatformFeatures.isWindows
           ? l.mountLocationAutomaticWindows
           : l.mountLocationAutomaticLinux,
@@ -515,10 +519,12 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     keywords: [
       'mount',
       'mount point',
+      'expose',
       'folder',
       'where vaults appear',
       'file manager',
       'explorer',
+      'default',
       if (PlatformFeatures.isWindows) ...['drive letter', 'drive', 'letter'],
     ],
     available: () => PlatformFeatures.isDesktop,

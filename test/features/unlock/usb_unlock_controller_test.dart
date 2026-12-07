@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/data/models/usb_device_info.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/features/unlock/usb_unlock_controller.dart';
@@ -148,6 +149,43 @@ void main() {
       controller.setReadOnly(false);
       expect(container.read(usbUnlockControllerProvider(existingParams)).readOnly, isFalse);
       expect(record.alwaysOpenReadOnly, isTrue);
+    });
+
+    test('initializes and mutates desktop mount target on UsbUnlockController', () async {
+      const record = ContainerRecord(
+        uri: 'usb:sdb1',
+        label: 'USB Vault',
+        documentProvider: true,
+        mountLocationMode: DesktopMountMode.folder,
+        mountFolder: r'D:\UsbMount',
+      );
+      final existingParams = UsbUnlockParams(existingRecord: record);
+      container.listen(usbUnlockControllerProvider(existingParams), (_, _) {});
+      for (var i = 0; i < 100; i++) {
+        final s = container.read(usbUnlockControllerProvider(existingParams));
+        if (!s.loadingAuth && !s.loadingDevices) break;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      final stateBefore = container.read(usbUnlockControllerProvider(existingParams));
+      expect(stateBefore.documentProvider, isTrue);
+      expect(stateBefore.effectiveMountTarget, const DesktopMountTarget(
+        mode: DesktopMountMode.folder,
+        folder: r'D:\UsbMount',
+      ));
+
+      final ctrl = container.read(usbUnlockControllerProvider(existingParams).notifier);
+      ctrl.setDocumentProvider(false);
+      ctrl.setMountTarget(
+        const DesktopMountTarget(
+          mode: DesktopMountMode.driveLetter,
+          driveLetter: 'Q',
+        ),
+      );
+      final stateAfter = container.read(usbUnlockControllerProvider(existingParams));
+      expect(stateAfter.documentProvider, isFalse);
+      expect(stateAfter.mountLocationMode, DesktopMountMode.driveLetter);
+      expect(stateAfter.mountDriveLetter, 'Q');
     });
   });
 }

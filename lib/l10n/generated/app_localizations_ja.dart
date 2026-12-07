@@ -13120,4 +13120,62 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'マウント用フォルダ';
+
+  @override
+  String get desktopMountSectionTitle => 'OS マウント';
+
+  @override
+  String get desktopExposeVaultWindowsTitle => 'ドライブまたはフォルダとして公開';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'フォルダとして公開';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'ロック解除中、復号されたファイルをシステムのファイルマネージャーから利用可能にします';
+
+  @override
+  String get desktopDefaultExposeTitle => 'ロック解除時に自動で公開';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      '保管庫ごとに変更しない限り、自動的にドライブまたはフォルダとしてマウントします';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      '保管庫ごとに変更しない限り、自動的にフォルダとしてマウントします';
+
+  @override
+  String get mountLocationUseGlobalDefault => '全体の既定値を使用';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return '設定に従う ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows => '自動 (Z: から降順)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => '既定のアプリフォルダ';
+
+  @override
+  String get mountLocationChooseFolder => 'フォルダを選択…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'マウント先';
+
+  @override
+  String get desktopMountOpenAction => '開く';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'システムマウントを利用できません: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => 'ファイルマネージャーに公開';
+
+  @override
+  String get desktopExposedFolderSettingsMenu => 'OS マウント設定';
 }

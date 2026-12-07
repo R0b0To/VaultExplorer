@@ -59,7 +59,7 @@ final class SingleFileCryptoProvider
   }
 }
 
-String _$singleFileCryptoHash() => r'90e72902677c98c904b92131c3e6d96be52fbb03';
+String _$singleFileCryptoHash() => r'c89cceba4d92ac0bebbe41b6f2e66277d18af5ca';
 
 final class SingleFileCryptoFamily extends $Family
     with

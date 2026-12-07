@@ -89,4 +89,107 @@ void main() {
     expect(DesktopMountPreferences.driveLetter, isNull);
     expect(DesktopMountPreferences.folder, isNull);
   });
+
+  group('DesktopMountMode & DesktopMountTarget', () {
+    test('fromStorageName parses known names and falls back to inherit', () {
+      expect(DesktopMountMode.fromStorageName('inherit'), DesktopMountMode.inherit);
+      expect(DesktopMountMode.fromStorageName('automatic'), DesktopMountMode.automatic);
+      expect(DesktopMountMode.fromStorageName('drive_letter'), DesktopMountMode.driveLetter);
+      expect(DesktopMountMode.fromStorageName('folder'), DesktopMountMode.folder);
+      expect(DesktopMountMode.fromStorageName('unknown'), DesktopMountMode.inherit);
+      expect(DesktopMountMode.fromStorageName(null), DesktopMountMode.inherit);
+    });
+
+    test('toMap / fromMap round-trip normalizes drive letters and folders', () {
+      const target = DesktopMountTarget(
+        mode: DesktopMountMode.driveLetter,
+        driveLetter: ' m: ',
+        folder: '  /mnt/vaults  ',
+      );
+      final normalized = target.normalized();
+      expect(normalized.driveLetter, 'M');
+      expect(normalized.folder, '/mnt/vaults');
+
+      final restored = DesktopMountTarget.fromMap(normalized.toMap());
+      expect(restored, normalized);
+      expect(DesktopMountTarget.fromMap(null), isNull);
+    });
+  });
+
+  group('resolveGlobal & resolve', () {
+    test('inherit delegates to global settings per platform', () {
+      DesktopMountPreferences.apply(driveLetter: 'M', folder: '/srv/mnt');
+
+      final win = DesktopMountPreferences.resolve(
+        DesktopMountTarget.inherit,
+        isWindows: true,
+      );
+      expect(win.strategy, ResolvedDesktopMountStrategy.driveLetter);
+      expect(win.driveLetter, 'M');
+      expect(win.mountsAsDriveLetter(isWindows: true), isTrue);
+
+      final linux = DesktopMountPreferences.resolve(
+        DesktopMountTarget.inherit,
+        isWindows: false,
+      );
+      expect(linux.strategy, ResolvedDesktopMountStrategy.folder);
+      expect(linux.folder, '/srv/mnt');
+      expect(linux.mountsAsDriveLetter(isWindows: false), isFalse);
+    });
+
+    test('automatic overrides global drive letter and global folder', () {
+      DesktopMountPreferences.apply(driveLetter: 'M', folder: '/srv/mnt');
+
+      final win = DesktopMountPreferences.resolve(
+        const DesktopMountTarget(mode: DesktopMountMode.automatic),
+        isWindows: true,
+      );
+      expect(win.strategy, ResolvedDesktopMountStrategy.automatic);
+      expect(win.driveLetter, isNull);
+      expect(win.folder, isNull);
+      expect(win.mountsAsDriveLetter(isWindows: true), isTrue);
+
+      final linux = DesktopMountPreferences.resolve(
+        const DesktopMountTarget(mode: DesktopMountMode.automatic),
+        isWindows: false,
+      );
+      expect(linux.strategy, ResolvedDesktopMountStrategy.automatic);
+      expect(linux.folder, isNull);
+    });
+
+    test('per-vault drive letter overrides global folder on Windows and falls back on Linux', () {
+      DesktopMountPreferences.apply(folder: '/global/mnt');
+      const target = DesktopMountTarget(
+        mode: DesktopMountMode.driveLetter,
+        driveLetter: 'r:',
+      );
+
+      final win = DesktopMountPreferences.resolve(target, isWindows: true);
+      expect(win.strategy, ResolvedDesktopMountStrategy.driveLetter);
+      expect(win.driveLetter, 'R');
+      expect(win.mountsAsDriveLetter(isWindows: true), isTrue);
+
+      final linux = DesktopMountPreferences.resolve(target, isWindows: false);
+      expect(linux.strategy, ResolvedDesktopMountStrategy.automatic);
+      expect(linux.mountsAsDriveLetter(isWindows: false), isFalse);
+    });
+
+    test('per-vault folder overrides global drive letter on both Windows and Linux', () {
+      DesktopMountPreferences.apply(driveLetter: 'M');
+      const target = DesktopMountTarget(
+        mode: DesktopMountMode.folder,
+        folder: '  C:\\CustomMounts  ',
+      );
+
+      final win = DesktopMountPreferences.resolve(target, isWindows: true);
+      expect(win.strategy, ResolvedDesktopMountStrategy.folder);
+      expect(win.folder, r'C:\CustomMounts');
+      expect(win.mountsAsDriveLetter(isWindows: true), isFalse);
+
+      final linux = DesktopMountPreferences.resolve(target, isWindows: false);
+      expect(linux.strategy, ResolvedDesktopMountStrategy.folder);
+      expect(linux.folder, r'C:\CustomMounts');
+      expect(linux.mountsAsDriveLetter(isWindows: false), isFalse);
+    });
+  });
 }

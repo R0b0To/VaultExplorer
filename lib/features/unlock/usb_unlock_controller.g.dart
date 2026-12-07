@@ -59,7 +59,7 @@ final class UsbUnlockControllerProvider
 }
 
 String _$usbUnlockControllerHash() =>
-    r'5fc6db31396cccc289409f48b8d2575386de57b6';
+    r'c3a65eee8fd8532a87a294a6867846cb3f49bd89';
 
 final class UsbUnlockControllerFamily extends $Family
     with

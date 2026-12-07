@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
+import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/inputs/auto_lock_duration_options.dart'
     show
@@ -62,11 +65,18 @@ class ContainerConfigParams {
   int get hashCode => Object.hash(uri, currentLabel, containerFormat);
 }
 
+const _kConfigKeep = Object();
+
 class ContainerConfigState {
   final String label;
   final ContainerUnlockMethod unlockMethod;
   final int autoCloseMins;
   final bool documentProvider;
+  final DesktopMountMode mountLocationMode;
+  final String? mountDriveLetter;
+  final String? mountFolder;
+  final OsMountStatus? osMountStatus;
+  final bool loadingOsMountStatus;
   final bool alwaysOpenReadOnly;
 
   /// Cryptomator only: keep `.bkup` copies of the key files on a read-write unlock. Lives in Kotlin, not in
@@ -129,6 +139,9 @@ class ContainerConfigState {
   final ContainerUnlockMethod initialUnlockMethod;
   final int initialAutoCloseMins;
   final bool initialDocumentProvider;
+  final DesktopMountMode initialMountLocationMode;
+  final String? initialMountDriveLetter;
+  final String? initialMountFolder;
   final bool initialAlwaysOpenReadOnly;
   final int initialCipherId;
   final int initialHashId;
@@ -151,6 +164,11 @@ class ContainerConfigState {
     required this.unlockMethod,
     required this.autoCloseMins,
     required this.documentProvider,
+    this.mountLocationMode = DesktopMountMode.inherit,
+    this.mountDriveLetter,
+    this.mountFolder,
+    this.osMountStatus,
+    this.loadingOsMountStatus = false,
     this.alwaysOpenReadOnly = false,
     this.backupKeyFiles = true,
     this.cryptomatorFormat = CryptomatorVaultFormat.unknown,
@@ -186,6 +204,9 @@ class ContainerConfigState {
     required this.initialUnlockMethod,
     required this.initialAutoCloseMins,
     required this.initialDocumentProvider,
+    this.initialMountLocationMode = DesktopMountMode.inherit,
+    this.initialMountDriveLetter,
+    this.initialMountFolder,
     this.initialAlwaysOpenReadOnly = false,
     required this.initialCipherId,
     required this.initialHashId,
@@ -206,6 +227,12 @@ class ContainerConfigState {
 
   bool get wasPasswordless =>
       initialUnlockMethod == ContainerUnlockMethod.password;
+
+  DesktopMountTarget get mountTarget => DesktopMountTarget(
+    mode: mountLocationMode,
+    driveLetter: mountDriveLetter,
+    folder: mountFolder,
+  );
 
   /// The expiry the cached key will have once this is saved: the stored one if
   /// the lifetime was not touched, none for [kNoDerivedKeyExpiry], otherwise
@@ -238,6 +265,17 @@ class ContainerConfigState {
     if (unlockMethod != initialUnlockMethod) return true;
     if (autoCloseMins != initialAutoCloseMins) return true;
     if (documentProvider != initialDocumentProvider) return true;
+    if (mountLocationMode != initialMountLocationMode) return true;
+    if (mountLocationMode == DesktopMountMode.driveLetter &&
+        (mountDriveLetter ?? kDefaultMountDriveLetter) !=
+            (initialMountDriveLetter ?? kDefaultMountDriveLetter)) {
+      return true;
+    }
+    if (mountLocationMode == DesktopMountMode.folder &&
+        DesktopMountPreferences.normalizeFolder(mountFolder) !=
+            DesktopMountPreferences.normalizeFolder(initialMountFolder)) {
+      return true;
+    }
     if (alwaysOpenReadOnly != initialAlwaysOpenReadOnly) return true;
     if (backupKeyFiles != initialBackupKeyFiles) return true;
     if (useGlobalThumbnails != initialUseGlobalThumbnails) return true;
@@ -305,6 +343,11 @@ class ContainerConfigState {
     ContainerUnlockMethod? unlockMethod,
     int? autoCloseMins,
     bool? documentProvider,
+    DesktopMountMode? mountLocationMode,
+    Object? mountDriveLetter = _kConfigKeep,
+    Object? mountFolder = _kConfigKeep,
+    Object? osMountStatus = _kConfigKeep,
+    bool? loadingOsMountStatus,
     bool? alwaysOpenReadOnly,
     bool? backupKeyFiles,
     CryptomatorVaultFormat? cryptomatorFormat,
@@ -357,6 +400,20 @@ class ContainerConfigState {
     unlockMethod: unlockMethod ?? this.unlockMethod,
     autoCloseMins: autoCloseMins ?? this.autoCloseMins,
     documentProvider: documentProvider ?? this.documentProvider,
+    mountLocationMode: mountLocationMode ?? this.mountLocationMode,
+    mountDriveLetter: mountDriveLetter == _kConfigKeep
+        ? this.mountDriveLetter
+        : DesktopMountPreferences.normalizeDriveLetter(
+            mountDriveLetter as String?,
+          ),
+    mountFolder: mountFolder == _kConfigKeep
+        ? this.mountFolder
+        : DesktopMountPreferences.normalizeFolder(mountFolder as String?),
+    osMountStatus: osMountStatus == _kConfigKeep
+        ? this.osMountStatus
+        : osMountStatus as OsMountStatus?,
+    loadingOsMountStatus:
+        loadingOsMountStatus ?? this.loadingOsMountStatus,
     alwaysOpenReadOnly: alwaysOpenReadOnly ?? this.alwaysOpenReadOnly,
     backupKeyFiles: backupKeyFiles ?? this.backupKeyFiles,
     cryptomatorFormat: cryptomatorFormat ?? this.cryptomatorFormat,
@@ -476,6 +533,14 @@ class ContainerConfigController extends _$ContainerConfigController {
     final initialAutoCloseMins = _resolveInitialAutoCloseMins(rec);
     final initialDocumentProvider =
         rec?.documentProvider ?? appSettings?.defaultDocumentProvider ?? false;
+    final initialMountLocationMode =
+        rec?.mountLocationMode ?? DesktopMountMode.inherit;
+    final initialMountDriveLetter = DesktopMountPreferences.normalizeDriveLetter(
+      rec?.mountDriveLetter,
+    );
+    final initialMountFolder = DesktopMountPreferences.normalizeFolder(
+      rec?.mountFolder,
+    );
     final initialCipherId = rec?.cipherId ?? 255;
     final initialHashId = rec?.hashId ?? 255;
     final initialCacheDerivedKey = rec?.cacheDerivedKey;
@@ -491,6 +556,9 @@ class ContainerConfigController extends _$ContainerConfigController {
       unlockMethod: initialUnlockMethod,
       autoCloseMins: initialAutoCloseMins,
       documentProvider: initialDocumentProvider,
+      mountLocationMode: initialMountLocationMode,
+      mountDriveLetter: initialMountDriveLetter,
+      mountFolder: initialMountFolder,
       alwaysOpenReadOnly: rec?.alwaysOpenReadOnly ?? false,
       thumbnailCacheMode: rec?.thumbnailCacheMode,
       thumbnailQuality: rec?.thumbnailQuality,
@@ -519,6 +587,9 @@ class ContainerConfigController extends _$ContainerConfigController {
       initialUnlockMethod: initialUnlockMethod,
       initialAutoCloseMins: initialAutoCloseMins,
       initialDocumentProvider: initialDocumentProvider,
+      initialMountLocationMode: initialMountLocationMode,
+      initialMountDriveLetter: initialMountDriveLetter,
+      initialMountFolder: initialMountFolder,
       initialAlwaysOpenReadOnly: rec?.alwaysOpenReadOnly ?? false,
       initialCipherId: initialCipherId,
       initialHashId: initialHashId,
@@ -536,7 +607,8 @@ class ContainerConfigController extends _$ContainerConfigController {
       initialKeyfiles: List.unmodifiable(initialKeyfiles),
     );
 
-    _initAsync(rec, appSettings);
+    unawaited(_initAsync(rec, appSettings));
+    if (PlatformFeatures.isDesktop) unawaited(refreshOsMountStatus());
   }
 
   /// Maps a record's four persisted auto-close fields onto the single
@@ -711,6 +783,24 @@ class ContainerConfigController extends _$ContainerConfigController {
     if (isCryptomator) unawaited(refreshCryptomatorFormat());
   }
 
+  /// Queries desktop OS mount support and active mount path for this vault.
+  Future<void> refreshOsMountStatus() async {
+    if (!PlatformFeatures.isDesktop) return;
+    if (ref.mounted) state = state._copy(loadingOsMountStatus: true);
+    final status = await ref
+        .read(vaultLifecycleApiProvider)
+        .getOsMountStatus(params.uri);
+    if (!ref.mounted) return;
+    state = state._copy(
+      osMountStatus: status,
+      loadingOsMountStatus: false,
+    );
+  }
+
+  /// Reveals the vault's active OS mount point in the system file manager.
+  Future<bool> revealOsMountPoint() =>
+      ref.read(vaultLifecycleApiProvider).revealOsMountPoint(params.uri);
+
   void setLabel(String label) => state = state._copy(label: label);
 
   void setUnlockMethod(ContainerUnlockMethod method) {
@@ -730,6 +820,15 @@ class ContainerConfigController extends _$ContainerConfigController {
 
   void setDocumentProvider(bool val) =>
       state = state._copy(documentProvider: val);
+
+  void setMountTarget(DesktopMountTarget target) {
+    final normalized = target.normalized();
+    state = state._copy(
+      mountLocationMode: normalized.mode,
+      mountDriveLetter: normalized.driveLetter,
+      mountFolder: normalized.folder,
+    );
+  }
 
   void setAlwaysOpenReadOnly(bool val) =>
       state = state._copy(alwaysOpenReadOnly: val);
@@ -969,6 +1068,9 @@ class ContainerConfigController extends _$ContainerConfigController {
           state.autoCloseMins == kScreenLockOnlyAutoLockDuration,
       documentProvider: state.documentProvider,
       alwaysOpenReadOnly: state.alwaysOpenReadOnly,
+      mountLocationMode: state.mountLocationMode,
+      mountDriveLetter: state.mountDriveLetter,
+      mountFolder: state.mountFolder,
       documentProviderFolders:
           existingRecord?.documentProviderFolders ?? const [],
       // Null on both means "follow the app-wide default": nothing is

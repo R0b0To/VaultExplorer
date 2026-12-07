@@ -60,7 +60,7 @@ final class FileBrowserNavigationProvider
 }
 
 String _$fileBrowserNavigationHash() =>
-    r'bcf4c4964911b20363f50877008fe95f53e34cf5';
+    r'f95f3d36a43a745ee8ff2f6f769ebcabe416f196';
 
 final class FileBrowserNavigationFamily extends $Family
     with

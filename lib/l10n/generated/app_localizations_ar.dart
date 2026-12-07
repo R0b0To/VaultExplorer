@@ -13937,4 +13937,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'مجلد التركيب';
+
+  @override
+  String get desktopMountSectionTitle => 'تركيب في النظام';
+
+  @override
+  String get desktopExposeVaultWindowsTitle => 'إظهار كمحرك أقراص أو مجلد';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'إظهار كمجلد';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'إتاحة الملفات المفكوكة التشفير في مدير ملفات النظام أثناء الفتح';
+
+  @override
+  String get desktopDefaultExposeTitle => 'إظهار الخزائن تلقائيًا عند الفتح';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      'تركيب الخزائن تلقائيًا كمحرك أقراص أو مجلد ما لم يُخصّص لكل خزنة';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      'تركيب الخزائن تلقائيًا كمجلدات ما لم يُخصّص لكل خزنة';
+
+  @override
+  String get mountLocationUseGlobalDefault => 'استخدام الإعداد العام';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return 'يتبع الإعدادات ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows => 'تلقائي (من Z: تنازليًا)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => 'مجلد التطبيق الافتراضي';
+
+  @override
+  String get mountLocationChooseFolder => 'اختر مجلدًا…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'مُركَّب في';
+
+  @override
+  String get desktopMountOpenAction => 'فتح';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'التركيب في النظام غير متاح: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => 'إظهار في مدير الملفات';
+
+  @override
+  String get desktopExposedFolderSettingsMenu => 'إعدادات التركيب في النظام';
 }

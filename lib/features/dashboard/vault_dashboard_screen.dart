@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
@@ -647,21 +648,18 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     dashboardController.setActionInFlight(true);
 
     final record = uri != null ? state.records[uri] : null;
+    // Read the live settings so recently toggled defaults apply on the very next unlock.
+    final liveSettings = _container.read(appSettingsControllerProvider).settings;
     final docProvider =
-        record?.documentProvider ?? state.appSettings.defaultDocumentProvider;
+        record?.documentProvider ?? liveSettings.defaultDocumentProvider;
+    final mountTarget = record?.desktopMountTarget ?? DesktopMountTarget.inherit;
     final autoMountFolders =
         record?.documentProviderFolders
             .where((f) => f.autoMount)
             .map((f) => f.path)
             .toList() ??
         const <String>[];
-    // Read the live setting. `state.appSettings` is a snapshot that is only
-    // refreshed by loadAll(), so right after the toggle was changed it still
-    // held the old value for exactly one unlock attempt.
-    final autoOpen = _container
-        .read(appSettingsControllerProvider)
-        .settings
-        .autoOpenOnUnlock;
+    final autoOpen = liveSettings.autoOpenOnUnlock;
 
     MountedContainer? newlyMountedContainer;
     try {
@@ -686,7 +684,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         context,
         key: 'unlock:${uri ?? 'new'}',
         title: windowTitle,
-        size: uri == null ? const Size(520, 600) : const Size(460, 500),
+        size: uri == null ? const Size(520, 650) : const Size(480, 560),
         builder: (_) => SkinAreaScope(
           area: SkinArea.dashboard,
           child: UnlockSheet(
@@ -708,6 +706,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
             droppedPaths: droppedPaths,
             prefillPassword: rememberedPassword,
             documentProvider: docProvider,
+            mountTarget: mountTarget,
             autoMountFolders: autoMountFolders,
             mountedUris: state.mounted.map((c) => c.uri).toList(),
           ),
@@ -890,7 +889,13 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
                   : null,
               documentProvider:
                   existingRecord?.documentProvider ??
-                  state.appSettings.defaultDocumentProvider,
+                  _container
+                      .read(appSettingsControllerProvider)
+                      .settings
+                      .defaultDocumentProvider,
+              mountTarget:
+                  existingRecord?.desktopMountTarget ??
+                  DesktopMountTarget.inherit,
               autoMountFolders:
                   existingRecord?.documentProviderFolders
                       .where((f) => f.autoMount)

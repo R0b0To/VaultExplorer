@@ -1274,7 +1274,12 @@ class VaultDashboardController extends _$VaultDashboardController {
 
       await ref
           .read(vaultLifecycleApiProvider)
-          .updateContainerSettings(uri, newName, record.documentProvider);
+          .updateContainerSettings(
+            uri,
+            newName,
+            record.documentProvider,
+            mountTarget: record.desktopMountTarget,
+          );
       scheduleAutoClose(newContainer);
     }
   }

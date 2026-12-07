@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "O primeiro cofre recebe esta letra; os seguintes usam as letras livres depois dela",
   "mountLocationFolder": "Pasta",
   "mountLocationFolderHint": "Cada cofre é montado como uma subpasta própria da pasta escolhida",
-  "mountFolderTitle": "Pasta de montagem"
+  "mountFolderTitle": "Pasta de montagem",
+  "desktopMountSectionTitle": "Montagem no sistema",
+  "desktopExposeVaultWindowsTitle": "Expor como unidade ou pasta",
+  "desktopExposeVaultLinuxTitle": "Expor como pasta",
+  "desktopExposeVaultSubtitle": "Disponibilizar os arquivos descriptografados no gerenciador de arquivos do sistema enquanto desbloqueado",
+  "desktopDefaultExposeTitle": "Expor cofres ao desbloquear",
+  "desktopDefaultExposeWindowsSubtitle": "Montar cofres automaticamente como unidade ou pasta, salvo configuração por cofre",
+  "desktopDefaultExposeLinuxSubtitle": "Montar cofres automaticamente como pastas, salvo configuração por cofre",
+  "mountLocationUseGlobalDefault": "Usar padrão global",
+  "mountLocationInheritSummary": "Segue as configurações ({effective})",
+  "mountLocationEffectiveAutoWindows": "Automático (de Z: para baixo)",
+  "mountLocationEffectiveAutoLinux": "Pasta padrão do app",
+  "mountLocationChooseFolder": "Escolher pasta…",
+  "desktopMountActiveAtLabel": "Montado em",
+  "desktopMountOpenAction": "Abrir",
+  "desktopMountUnavailableBanner": "Montagem do sistema indisponível: {reason}",
+  "desktopExposeFolderMenu": "Expor no gerenciador de arquivos",
+  "desktopExposedFolderSettingsMenu": "Configurações de montagem"
 }

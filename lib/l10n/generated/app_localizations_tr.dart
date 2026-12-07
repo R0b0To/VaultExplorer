@@ -13777,4 +13777,63 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Bağlama klasörü';
+
+  @override
+  String get desktopMountSectionTitle => 'Sistem bağlama';
+
+  @override
+  String get desktopExposeVaultWindowsTitle =>
+      'Sürücü veya klasör olarak göster';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'Klasör olarak göster';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'Kilit açıkken şifresi çözülmüş dosyaları sistem dosya yöneticisinde erişilebilir yapar';
+
+  @override
+  String get desktopDefaultExposeTitle => 'Kilit açıldığında kasaları göster';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      'Kasa özelinde değiştirilmedikçe kasaları otomatik olarak sürücü veya klasör olarak bağlar';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      'Kasa özelinde değiştirilmedikçe kasaları otomatik olarak klasör olarak bağlar';
+
+  @override
+  String get mountLocationUseGlobalDefault => 'Genel varsayılanı kullan';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return 'Ayarları izler ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows => 'Otomatik (Z: aşağı doğru)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => 'Varsayılan uygulama klasörü';
+
+  @override
+  String get mountLocationChooseFolder => 'Klasör seç…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'Bağlandığı yer';
+
+  @override
+  String get desktopMountOpenAction => 'Aç';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'Sistem bağlama kullanılamıyor: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => 'Dosya yöneticisinde göster';
+
+  @override
+  String get desktopExposedFolderSettingsMenu => 'Sistem bağlama ayarları';
 }

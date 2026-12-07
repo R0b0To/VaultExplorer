@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/transfer/transfer_lock_barrier.dart';
 import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
@@ -839,6 +841,84 @@ void main() {
           throwsA(isA<PlatformException>().having((e) => e.code, 'code', code)),
         );
       }
+    });
+  });
+
+  group('Desktop mountTarget & OS mount status API', () {
+    test('unlockContainer omits mountTarget when inherit and sends when set', () async {
+      nextResult = <String, Object?>{'volId': 1, 'files': <Object?>[]};
+      await api.unlockContainer('file:///v.hc', 'pw', 0);
+      expect((calls.last.arguments as Map).containsKey('mountTarget'), isFalse);
+
+      await api.unlockContainer(
+        'file:///v.hc',
+        'pw',
+        0,
+        documentProvider: true,
+        mountTarget: const DesktopMountTarget(
+          mode: DesktopMountMode.driveLetter,
+          driveLetter: 'X',
+        ),
+      );
+      expect(calls.last.arguments['mountTarget'], {
+        'mode': 'drive_letter',
+        'driveLetter': 'X',
+      });
+    });
+
+    test('unlock folder vaults and USB forward mountTarget when non-inherit', () async {
+      nextResult = <String, Object?>{'volId': 2, 'files': <Object?>[]};
+      const target = DesktopMountTarget(
+        mode: DesktopMountMode.folder,
+        folder: '/tmp/mounts',
+      );
+
+      await api.unlockCryptomatorVault('file:///c', 'pw', mountTarget: target);
+      expect(calls.last.arguments['mountTarget'], target.toMap());
+
+      await api.unlockGocryptfsVault('file:///g', 'pw', mountTarget: target);
+      expect(calls.last.arguments['mountTarget'], target.toMap());
+
+      await api.unlockCryfsVault('file:///k', 'pw', mountTarget: target);
+      expect(calls.last.arguments['mountTarget'], target.toMap());
+
+      await api.unlockUsbContainer('usb-1', 'pw', 0, mountTarget: target);
+      expect(calls.last.arguments['mountTarget'], target.toMap());
+    });
+
+    test('updateContainerSettings forwards mountTarget when supplied', () async {
+      nextResult = true;
+      const target = DesktopMountTarget(mode: DesktopMountMode.inherit);
+      final ok = await api.updateContainerSettings(
+        'file:///v.hc',
+        'Vault',
+        true,
+        mountTarget: target,
+      );
+      expect(ok, isTrue);
+      expect(calls.single.method, 'updateContainerSettings');
+      expect(calls.single.arguments['mountTarget'], {'mode': 'inherit'});
+    });
+
+    test('getOsMountStatus and revealOsMountPoint respect platform and parse responses', () async {
+      PlatformFeatures.debugIsDesktopOverride = false;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+      expect(await api.getOsMountStatus('file:///v.hc'), isNull);
+      expect(await api.revealOsMountPoint('file:///v.hc'), isFalse);
+      expect(calls, isEmpty);
+
+      PlatformFeatures.debugIsDesktopOverride = true;
+      resultsByMethod['getOsMountStatus'] = {
+        'supported': true,
+        'mountPoint': 'V:',
+      };
+      resultsByMethod['revealOsMountPoint'] = true;
+
+      final status = await api.getOsMountStatus('file:///v.hc');
+      expect(status?.supported, isTrue);
+      expect(status?.mountPoint, 'V:');
+      expect(status?.isMounted, isTrue);
+      expect(await api.revealOsMountPoint('file:///v.hc'), isTrue);
     });
   });
 }

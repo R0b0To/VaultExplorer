@@ -58,7 +58,7 @@ final class FileBrowserSearchProvider
   }
 }
 
-String _$fileBrowserSearchHash() => r'fafc2cffd9938078740a839e11de16395b8b3fd4';
+String _$fileBrowserSearchHash() => r'3635c804322ec72192e43b5ecf21f1345cfcc317';
 
 final class FileBrowserSearchFamily extends $Family
     with

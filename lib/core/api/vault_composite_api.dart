@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 import 'vault_engine_types.dart';
 
@@ -112,6 +113,7 @@ class VaultCompositeApi {
     bool readOnly = false,
     String? displayName,
     bool documentProvider = false,
+    DesktopMountTarget? mountTarget,
     List<String> autoMountFolders = const [],
   }) async {
     final raw = await _channel.invokeMethod<Map<Object?, Object?>>(
@@ -129,6 +131,8 @@ class VaultCompositeApi {
         'readOnly': readOnly,
         'displayName': displayName,
         'documentProvider': documentProvider,
+        if (mountTarget != null && !mountTarget.isInherit)
+          'mountTarget': mountTarget.toMap(),
         'autoMountFolders': autoMountFolders,
       },
     );

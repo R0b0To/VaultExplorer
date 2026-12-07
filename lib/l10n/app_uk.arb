@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "Перше сховище отримує цю літеру, наступні — вільні літери після неї",
   "mountLocationFolder": "Тека",
   "mountLocationFolderHint": "Кожне сховище монтується як окрема підтека обраної теки",
-  "mountFolderTitle": "Тека монтування"
+  "mountFolderTitle": "Тека монтування",
+  "desktopMountSectionTitle": "Системне монтування",
+  "desktopExposeVaultWindowsTitle": "Показувати як диск або теку",
+  "desktopExposeVaultLinuxTitle": "Показувати як теку",
+  "desktopExposeVaultSubtitle": "Надати доступ до розшифрованих файлів у файловому менеджері системи, доки сховище розблоковане",
+  "desktopDefaultExposeTitle": "Показувати сховища після розблокування",
+  "desktopDefaultExposeWindowsSubtitle": "Автоматично монтувати сховища як диск або теку, якщо не змінено для окремого сховища",
+  "desktopDefaultExposeLinuxSubtitle": "Автоматично монтувати сховища як теки, якщо не змінено для окремого сховища",
+  "mountLocationUseGlobalDefault": "Глобальний параметр за замовчуванням",
+  "mountLocationInheritSummary": "З налаштувань ({effective})",
+  "mountLocationEffectiveAutoWindows": "Авто (від Z: донизу)",
+  "mountLocationEffectiveAutoLinux": "Стандартна тека застосунку",
+  "mountLocationChooseFolder": "Вибрати теку…",
+  "desktopMountActiveAtLabel": "Змонтовано в",
+  "desktopMountOpenAction": "Відкрити",
+  "desktopMountUnavailableBanner": "Системне монтування недоступне: {reason}",
+  "desktopExposeFolderMenu": "Показати у файловому менеджері",
+  "desktopExposedFolderSettingsMenu": "Параметри монтування"
 }

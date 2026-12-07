@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 
 void main() {
@@ -173,6 +174,75 @@ void main() {
       });
 
       expect(legacy.alwaysOpenReadOnly, isTrue);
+    });
+  });
+
+  group('ContainerRecord desktop mount settings', () {
+    test('defaults to inherit with null drive letter and folder', () {
+      const record = ContainerRecord(uri: 'file:///vault.hc', label: 'Vault');
+      expect(record.mountLocationMode, DesktopMountMode.inherit);
+      expect(record.mountDriveLetter, isNull);
+      expect(record.mountFolder, isNull);
+      expect(record.desktopMountTarget, DesktopMountTarget.inherit);
+
+      final legacy = ContainerRecord.fromJson({
+        'uri': 'file:///vault.hc',
+        'label': 'Legacy',
+      });
+      expect(legacy.mountLocationMode, DesktopMountMode.inherit);
+      expect(legacy.mountDriveLetter, isNull);
+      expect(legacy.mountFolder, isNull);
+    });
+
+    test('round-trips mode, drive letter, and folder through toJson/fromJson', () {
+      const record = ContainerRecord(
+        uri: 'file:///vault.hc',
+        label: 'Work Vault',
+        documentProvider: true,
+        mountLocationMode: DesktopMountMode.folder,
+        mountDriveLetter: 'm:',
+        mountFolder: r' C:\Mounts\Work ',
+      );
+
+      final json = record.toJson();
+      expect(json['mountLocationMode'], 'folder');
+      expect(json['mountDriveLetter'], 'M');
+      expect(json['mountFolder'], r'C:\Mounts\Work');
+
+      final restored = ContainerRecord.fromJson(json);
+      expect(restored.documentProvider, isTrue);
+      expect(restored.mountLocationMode, DesktopMountMode.folder);
+      expect(restored.mountDriveLetter, 'M');
+      expect(restored.mountFolder, r'C:\Mounts\Work');
+      expect(
+        restored.desktopMountTarget,
+        const DesktopMountTarget(
+          mode: DesktopMountMode.folder,
+          driveLetter: 'M',
+          folder: r'C:\Mounts\Work',
+        ),
+      );
+    });
+
+    test('copyWith updates and clears nullable mount fields cleanly', () {
+      const record = ContainerRecord(uri: 'file:///vault.hc', label: 'Vault');
+      final withLetter = record.copyWith(
+        mountLocationMode: DesktopMountMode.driveLetter,
+        mountDriveLetter: 'x:',
+        mountFolder: '/mnt/work',
+      );
+      expect(withLetter.mountLocationMode, DesktopMountMode.driveLetter);
+      expect(withLetter.mountDriveLetter, 'X');
+      expect(withLetter.mountFolder, '/mnt/work');
+
+      final clearedLetter = withLetter.copyWith(
+        mountLocationMode: DesktopMountMode.inherit,
+        mountDriveLetter: null,
+        mountFolder: null,
+      );
+      expect(clearedLetter.mountLocationMode, DesktopMountMode.inherit);
+      expect(clearedLetter.mountDriveLetter, isNull);
+      expect(clearedLetter.mountFolder, isNull);
     });
   });
 }

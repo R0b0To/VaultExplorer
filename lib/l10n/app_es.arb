@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "La primera bóveda usa esta letra; las siguientes toman las letras libres que vienen después",
   "mountLocationFolder": "Carpeta",
   "mountLocationFolderHint": "Cada bóveda se monta como su propia subcarpeta de la carpeta que elija",
-  "mountFolderTitle": "Carpeta de montaje"
+  "mountFolderTitle": "Carpeta de montaje",
+  "desktopMountSectionTitle": "Montaje del sistema",
+  "desktopExposeVaultWindowsTitle": "Exponer como unidad o carpeta",
+  "desktopExposeVaultLinuxTitle": "Exponer como carpeta",
+  "desktopExposeVaultSubtitle": "Mostrar los archivos descifrados en el gestor de archivos del sistema mientras esté desbloqueada",
+  "desktopDefaultExposeTitle": "Exponer bóvedas al desbloquear",
+  "desktopDefaultExposeWindowsSubtitle": "Montar automáticamente las bóvedas como unidad o carpeta salvo ajuste por bóveda",
+  "desktopDefaultExposeLinuxSubtitle": "Montar automáticamente las bóvedas como carpetas salvo ajuste por bóveda",
+  "mountLocationUseGlobalDefault": "Usar predeterminado global",
+  "mountLocationInheritSummary": "Sigue los ajustes ({effective})",
+  "mountLocationEffectiveAutoWindows": "Automático (desde Z: hacia abajo)",
+  "mountLocationEffectiveAutoLinux": "Carpeta predeterminada",
+  "mountLocationChooseFolder": "Elegir carpeta…",
+  "desktopMountActiveAtLabel": "Montado en",
+  "desktopMountOpenAction": "Abrir",
+  "desktopMountUnavailableBanner": "Montaje del sistema no disponible: {reason}",
+  "desktopExposeFolderMenu": "Exponer en gestor de archivos",
+  "desktopExposedFolderSettingsMenu": "Ajustes de montaje del sistema"
 }

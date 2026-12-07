@@ -16093,5 +16093,83 @@
   "mountFolderTitle": "Mount folder",
   "@mountFolderTitle": {
     "description": "Settings row title: the folder vaults are mounted in; its subtitle is the folder path"
+  },
+  "desktopMountSectionTitle": "OS mount",
+  "@desktopMountSectionTitle": {
+    "description": "Desktop section header for exposing a vault as a drive or folder and choosing its mount point"
+  },
+  "desktopExposeVaultWindowsTitle": "Expose as drive or folder",
+  "@desktopExposeVaultWindowsTitle": {
+    "description": "Windows per-vault and unlock toggle to mount decrypted contents as a drive letter or folder"
+  },
+  "desktopExposeVaultLinuxTitle": "Expose as folder",
+  "@desktopExposeVaultLinuxTitle": {
+    "description": "Linux per-vault and unlock toggle to mount decrypted contents as a FUSE folder"
+  },
+  "desktopExposeVaultSubtitle": "Make decrypted files available in the system file manager while unlocked",
+  "@desktopExposeVaultSubtitle": {
+    "description": "Explains exposing a vault in the desktop operating system file manager"
+  },
+  "desktopDefaultExposeTitle": "Expose vaults when unlocked",
+  "@desktopDefaultExposeTitle": {
+    "description": "Global desktop settings toggle to expose newly opened or unconfigured vaults by default"
+  },
+  "desktopDefaultExposeWindowsSubtitle": "Automatically mount vaults as a drive or folder unless customized per vault",
+  "@desktopDefaultExposeWindowsSubtitle": {
+    "description": "Explains the global default desktop expose toggle on Windows"
+  },
+  "desktopDefaultExposeLinuxSubtitle": "Automatically mount vaults as folders unless customized per vault",
+  "@desktopDefaultExposeLinuxSubtitle": {
+    "description": "Explains the global default desktop expose toggle on Linux"
+  },
+  "mountLocationUseGlobalDefault": "Use global default",
+  "@mountLocationUseGlobalDefault": {
+    "description": "Per-vault mount location choice: follow whatever Settings configures"
+  },
+  "mountLocationInheritSummary": "Follows Settings ({effective})",
+  "@mountLocationInheritSummary": {
+    "description": "Subtitle showing which global mount location is currently active for Use global default",
+    "placeholders": {
+      "effective": {
+        "type": "String"
+      }
+    }
+  },
+  "mountLocationEffectiveAutoWindows": "Auto (Z: downwards)",
+  "@mountLocationEffectiveAutoWindows": {
+    "description": "Short label summarizing automatic drive letter selection on Windows"
+  },
+  "mountLocationEffectiveAutoLinux": "Default app folder",
+  "@mountLocationEffectiveAutoLinux": {
+    "description": "Short label summarizing automatic mount directory selection on Linux"
+  },
+  "mountLocationChooseFolder": "Choose folder…",
+  "@mountLocationChooseFolder": {
+    "description": "Placeholder subtitle when folder mount mode is selected and no folder is chosen yet"
+  },
+  "desktopMountActiveAtLabel": "Mounted at",
+  "@desktopMountActiveAtLabel": {
+    "description": "Label showing the active OS mount point of a currently unlocked vault"
+  },
+  "desktopMountOpenAction": "Open",
+  "@desktopMountOpenAction": {
+    "description": "Action button to reveal an active OS mount point in the system file manager"
+  },
+  "desktopMountUnavailableBanner": "System mounting unavailable: {reason}",
+  "@desktopMountUnavailableBanner": {
+    "description": "Warning shown on desktop when WinFsp or FUSE 3 is not installed or usable",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopExposeFolderMenu": "Expose in file manager",
+  "@desktopExposeFolderMenu": {
+    "description": "Desktop vault browser action to mount a subfolder in the system file manager"
+  },
+  "desktopExposedFolderSettingsMenu": "OS mount settings",
+  "@desktopExposedFolderSettingsMenu": {
+    "description": "Desktop vault browser action to manage an already-mounted subfolder"
   }
 }

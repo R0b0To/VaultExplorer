@@ -41,7 +41,7 @@ final class LockGateProvider
   }
 }
 
-String _$lockGateHash() => r'f37464e62ec023933bab0003ffe9d38ac85ace3d';
+String _$lockGateHash() => r'38cd01ca04de7be6225c1ca96336179273a39873';
 
 abstract class _$LockGate extends $Notifier<LockGateState> {
   LockGateState build();

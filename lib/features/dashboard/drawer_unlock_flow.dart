@@ -62,6 +62,7 @@ Future<void> showDrawerUnlock({
               existingRecord: record,
               prefillPassword: rememberedPassword,
               documentProvider: record.documentProvider,
+              mountTarget: record.desktopMountTarget,
               autoMountFolders: record.documentProviderFolders
                   .where((folder) => folder.autoMount)
                   .map((folder) => folder.path)
@@ -93,7 +94,7 @@ Future<void> showDrawerUnlock({
         title: record.label.isEmpty
             ? context.l10n.unlockContainerTitle
             : '${context.l10n.unlockContainerTitle} – ${record.label}',
-        size: const Size(460, 500),
+        size: const Size(480, 560),
         builder: (_) => SkinAreaScope(
           area: SkinArea.dashboard,
           child: UnlockSheet(
@@ -101,6 +102,7 @@ Future<void> showDrawerUnlock({
             initialName: record.label,
             prefillPassword: rememberedPassword,
             documentProvider: record.documentProvider,
+            mountTarget: record.desktopMountTarget,
             autoMountFolders: record.documentProviderFolders
                 .where((folder) => folder.autoMount)
                 .map((folder) => folder.path)

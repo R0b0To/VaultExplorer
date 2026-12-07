@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/inputs/auto_lock_duration_options.dart'
     show kImmediateAutoLockDuration, kInheritAutoLockDuration, kScreenLockOnlyAutoLockDuration;
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
@@ -725,6 +727,104 @@ void main() {
       expect(saved!.autoCloseImmediately, isFalse);
       expect(saved.autoCloseScreenLockOnly, isTrue);
     });
+
+    test('mountTarget mutator tracks isModified and persists via saveContainer', () async {
+      final repo = _FakeContainerRepo();
+      final lifecycle = _FakeVaultLifecycleApi();
+      final localContainer = ProviderContainer(
+        overrides: [
+          containerRepositoryProvider.overrideWithValue(repo),
+          appSecureStorageProvider.overrideWithValue(_FakeAppSecureStorage()),
+          vaultLifecycleApiProvider.overrideWithValue(lifecycle),
+          vaultCryptoApiProvider.overrideWithValue(_RecordingCryptoApi()),
+        ],
+      );
+      addTearDown(localContainer.dispose);
+
+      const initialRec = ContainerRecord(
+        uri: 'file:///vault.hc',
+        label: 'My Vault',
+        documentProvider: true,
+        mountLocationMode: DesktopMountMode.inherit,
+      );
+      localContainer.listen(provider, (_, _) {});
+      localContainer.read(provider.notifier).initializeFromRecord(
+        rec: initialRec,
+        appSettings: null,
+        mountedContainer: null,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final ctrl = localContainer.read(provider.notifier);
+      expect(localContainer.read(provider).isModified('', 'My Vault'), isFalse);
+
+      // Switching to driveLetter marks modified; returning to inherit restores clean state.
+      ctrl.setMountTarget(
+        const DesktopMountTarget(
+          mode: DesktopMountMode.driveLetter,
+          driveLetter: 'X',
+        ),
+      );
+      expect(localContainer.read(provider).isModified('', 'My Vault'), isTrue);
+
+      ctrl.setMountTarget(
+        const DesktopMountTarget(
+          mode: DesktopMountMode.inherit,
+          driveLetter: 'X',
+        ),
+      );
+      expect(localContainer.read(provider).isModified('', 'My Vault'), isFalse);
+
+      // Persist a per-vault folder choice.
+      ctrl.setMountTarget(
+        const DesktopMountTarget(
+          mode: DesktopMountMode.folder,
+          folder: r'C:\Mounts\Personal',
+        ),
+      );
+      final saved = await ctrl.saveContainer(
+        passwordText: '',
+        labelText: 'My Vault',
+        existingRecord: initialRec,
+      );
+      expect(saved, isNotNull);
+      expect(saved!.mountLocationMode, DesktopMountMode.folder);
+      expect(saved.mountFolder, r'C:\Mounts\Personal');
+    });
+
+    test('refreshOsMountStatus and revealOsMountPoint talk to lifecycle api on desktop', () async {
+      PlatformFeatures.debugIsDesktopOverride = true;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+      final lifecycle = _FakeVaultLifecycleApi()
+        ..osMountStatus = const OsMountStatus(
+          supported: true,
+          mountPoint: 'W:',
+        );
+      final localContainer = ProviderContainer(
+        overrides: [
+          containerRepositoryProvider.overrideWithValue(_FakeContainerRepo()),
+          appSecureStorageProvider.overrideWithValue(_FakeAppSecureStorage()),
+          vaultLifecycleApiProvider.overrideWithValue(lifecycle),
+          vaultCryptoApiProvider.overrideWithValue(_RecordingCryptoApi()),
+        ],
+      );
+      addTearDown(localContainer.dispose);
+
+      localContainer.listen(provider, (_, _) {});
+      localContainer.read(provider.notifier).initializeFromRecord(
+        rec: const ContainerRecord(uri: 'file:///vault.hc', label: 'My Vault'),
+        appSettings: null,
+        mountedContainer: null,
+      );
+      for (var i = 0; i < 50; i++) {
+        if (localContainer.read(provider).osMountStatus != null) break;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+
+      expect(localContainer.read(provider).osMountStatus?.mountPoint, 'W:');
+      expect(await localContainer.read(provider.notifier).revealOsMountPoint(), isTrue);
+      expect(lifecycle.revealedUris, ['file:///vault.hc']);
+    });
   });
 }
 
@@ -790,10 +890,22 @@ class _FakeAppSecureStorage extends AppSecureStorage {
 
 class _FakeVaultLifecycleApi implements VaultLifecycleApi {
   final List<String> lockedUris = [];
+  final List<String> revealedUris = [];
+  OsMountStatus? osMountStatus;
 
   @override
   Future<bool> lockContainer(String filePath, {bool force = false}) async {
     lockedUris.add(filePath);
+    return true;
+  }
+
+  @override
+  Future<OsMountStatus?> getOsMountStatus(String filePath, {String path = ''}) async =>
+      osMountStatus;
+
+  @override
+  Future<bool> revealOsMountPoint(String filePath, {String path = ''}) async {
+    revealedUris.add(filePath);
     return true;
   }
 
@@ -826,6 +938,10 @@ class _BackupFlagLifecycleApi implements VaultLifecycleApi {
     stored = enabled;
     return true;
   }
+
+  @override
+  Future<OsMountStatus?> getOsMountStatus(String filePath, {String path = ''}) async =>
+      null;
 
   @override
   Future<bool> lockContainer(String filePath, {bool force = false}) async => true;

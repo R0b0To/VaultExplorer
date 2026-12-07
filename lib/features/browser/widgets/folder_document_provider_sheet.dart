@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/sheets/app_bottom_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
@@ -75,7 +76,9 @@ class _FolderDocumentProviderSheetState
           ),
           const SizedBox(height: 12),
           Text(
-            context.l10n.folderExposedAsStorageExplanation,
+            PlatformFeatures.isDesktop
+                ? context.l10n.desktopExposeVaultSubtitle
+                : context.l10n.folderExposedAsStorageExplanation,
             style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 8),

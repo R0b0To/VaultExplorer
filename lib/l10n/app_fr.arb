@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "Le premier coffre reçoit cette lettre ; les suivants prennent les lettres libres qui suivent",
   "mountLocationFolder": "Dossier",
   "mountLocationFolderHint": "Chaque coffre est monté dans son propre sous-dossier du dossier choisi",
-  "mountFolderTitle": "Dossier de montage"
+  "mountFolderTitle": "Dossier de montage",
+  "desktopMountSectionTitle": "Montage système",
+  "desktopExposeVaultWindowsTitle": "Exposer comme lecteur ou dossier",
+  "desktopExposeVaultLinuxTitle": "Exposer comme dossier",
+  "desktopExposeVaultSubtitle": "Rendre les fichiers déchiffrés accessibles dans le gestionnaire de fichiers tant que le coffre est déverrouillé",
+  "desktopDefaultExposeTitle": "Exposer les coffres au déverrouillage",
+  "desktopDefaultExposeWindowsSubtitle": "Monter automatiquement les coffres comme lecteur ou dossier sauf réglage par coffre",
+  "desktopDefaultExposeLinuxSubtitle": "Monter automatiquement les coffres comme dossiers sauf réglage par coffre",
+  "mountLocationUseGlobalDefault": "Utiliser le réglage global",
+  "mountLocationInheritSummary": "Suit les paramètres ({effective})",
+  "mountLocationEffectiveAutoWindows": "Auto (depuis Z: décroissant)",
+  "mountLocationEffectiveAutoLinux": "Dossier par défaut de l’app",
+  "mountLocationChooseFolder": "Choisir un dossier…",
+  "desktopMountActiveAtLabel": "Monté sur",
+  "desktopMountOpenAction": "Ouvrir",
+  "desktopMountUnavailableBanner": "Montage système indisponible : {reason}",
+  "desktopExposeFolderMenu": "Exposer dans le gestionnaire de fichiers",
+  "desktopExposedFolderSettingsMenu": "Paramètres de montage système"
 }

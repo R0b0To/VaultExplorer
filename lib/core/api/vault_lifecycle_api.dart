@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/light_mode_status.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/usb_device_info.dart';
@@ -15,6 +17,36 @@ import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
 import 'dropped_vault_selection.dart';
 import 'vault_engine_events.dart';
 import 'vault_engine_types.dart';
+
+/// Live desktop OS mount state for a vault (or capability probe when locked).
+class OsMountStatus {
+  const OsMountStatus({
+    required this.supported,
+    this.unsupportedReason,
+    this.mountPoint,
+    this.lastError,
+  });
+
+  final bool supported;
+  final String? unsupportedReason;
+  final String? mountPoint;
+  final String? lastError;
+
+  bool get isMounted => mountPoint != null && mountPoint!.isNotEmpty;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OsMountStatus &&
+          other.supported == supported &&
+          other.unsupportedReason == unsupportedReason &&
+          other.mountPoint == mountPoint &&
+          other.lastError == lastError;
+
+  @override
+  int get hashCode =>
+      Object.hash(supported, unsupportedReason, mountPoint, lastError);
+}
 
 class VaultLifecycleApi {
   final MethodChannel _channel;
@@ -723,6 +755,7 @@ class VaultLifecycleApi {
     String password, {
     String? displayName,
     bool documentProvider = false,
+    DesktopMountTarget? mountTarget,
     List<String> autoMountFolders = const [],
     bool readOnly = false,
   }) async {
@@ -733,6 +766,8 @@ class VaultLifecycleApi {
         'password': password,
         'displayName': displayName,
         'documentProvider': documentProvider,
+        if (mountTarget != null && !mountTarget.isInherit)
+          'mountTarget': mountTarget.toMap(),
         'autoMountFolders': autoMountFolders,
         'readOnly': readOnly,
       },
@@ -914,6 +949,7 @@ class VaultLifecycleApi {
     String password, {
     String? displayName,
     bool documentProvider = false,
+    DesktopMountTarget? mountTarget,
     List<String> autoMountFolders = const [],
     bool readOnly = false,
   }) async {
@@ -924,6 +960,8 @@ class VaultLifecycleApi {
         'password': password,
         'displayName': displayName,
         'documentProvider': documentProvider,
+        if (mountTarget != null && !mountTarget.isInherit)
+          'mountTarget': mountTarget.toMap(),
         'autoMountFolders': autoMountFolders,
         'readOnly': readOnly,
       },
@@ -1045,6 +1083,7 @@ class VaultLifecycleApi {
     String password, {
     String? displayName,
     bool documentProvider = false,
+    DesktopMountTarget? mountTarget,
     List<String> autoMountFolders = const [],
     bool readOnly = false,
     Uint8List? preservedKey,
@@ -1063,6 +1102,8 @@ class VaultLifecycleApi {
           'password': password,
           'displayName': displayName,
           'documentProvider': documentProvider,
+          if (mountTarget != null && !mountTarget.isInherit)
+            'mountTarget': mountTarget.toMap(),
           'autoMountFolders': autoMountFolders,
           'readOnly': readOnly,
           if (preservedKey != null) 'preservedKey': base64Encode(preservedKey),
@@ -1204,6 +1245,7 @@ class VaultLifecycleApi {
     int pim, {
     String? displayName,
     bool documentProvider = false,
+    DesktopMountTarget? mountTarget,
     List<String> autoMountFolders = const [],
     int? cipherId,
     int? hashId,
@@ -1228,6 +1270,7 @@ class VaultLifecycleApi {
           pim: pim,
           displayName: displayName,
           documentProvider: documentProvider,
+          mountTarget: mountTarget,
           autoMountFolders: autoMountFolders,
           cipherId: cipherId,
           hashId: hashId,
@@ -1289,6 +1332,7 @@ class VaultLifecycleApi {
     int pim, {
     String? displayName,
     bool documentProvider = false,
+    DesktopMountTarget? mountTarget,
     List<String> autoMountFolders = const [],
     int? cipherId,
     int? hashId,
@@ -1312,6 +1356,7 @@ class VaultLifecycleApi {
           pim: pim,
           displayName: displayName,
           documentProvider: documentProvider,
+          mountTarget: mountTarget,
           autoMountFolders: autoMountFolders,
           cipherId: cipherId,
           hashId: hashId,
@@ -1417,6 +1462,7 @@ class VaultLifecycleApi {
     int pim, {
     String? displayName,
     bool documentProvider = false,
+    DesktopMountTarget? mountTarget,
     List<String> autoMountFolders = const [],
     int? cipherId,
     int? hashId,
@@ -1441,6 +1487,7 @@ class VaultLifecycleApi {
           pim: pim,
           displayName: displayName,
           documentProvider: documentProvider,
+          mountTarget: mountTarget,
           autoMountFolders: autoMountFolders,
           cipherId: cipherId,
           hashId: hashId,
@@ -1730,15 +1777,56 @@ class VaultLifecycleApi {
   Future<bool> updateContainerSettings(
     String filePath,
     String displayName,
-    bool documentProvider,
-  ) async {
+    bool documentProvider, {
+    DesktopMountTarget? mountTarget,
+  }) async {
     final result = await _channel
         .invokeMethod<bool>(ChannelMethods.updateContainerSettings, {
           'filePath': filePath,
           'displayName': displayName,
           'documentProvider': documentProvider,
+          if (mountTarget != null) 'mountTarget': mountTarget.toMap(),
         });
     return result ?? false;
+  }
+
+  /// Queries live OS mount status and support info on desktop (or returns null off desktop).
+  Future<OsMountStatus?> getOsMountStatus(
+    String filePath, {
+    String path = '',
+  }) async {
+    if (!PlatformFeatures.isDesktop) return null;
+    try {
+      final raw = await _channel.invokeMapMethod<String, dynamic>(
+        ChannelMethods.getOsMountStatus,
+        {'filePath': filePath, 'path': path},
+      );
+      if (raw == null) return null;
+      return OsMountStatus(
+        supported: raw['supported'] == true,
+        unsupportedReason: raw['unsupportedReason'] as String?,
+        mountPoint: raw['mountPoint'] as String?,
+        lastError: raw['lastError'] as String?,
+      );
+    } catch (e) {
+      logSwallowed('getOsMountStatus', e);
+      return null;
+    }
+  }
+
+  /// Opens the vault's active OS mount point in the system file manager on desktop.
+  Future<bool> revealOsMountPoint(String filePath, {String path = ''}) async {
+    if (!PlatformFeatures.isDesktop) return false;
+    try {
+      final result = await _channel.invokeMethod<bool>(
+        ChannelMethods.revealOsMountPoint,
+        {'filePath': filePath, 'path': path},
+      );
+      return result ?? false;
+    } catch (e) {
+      logSwallowed('revealOsMountPoint', e);
+      return false;
+    }
   }
 
   /// Exposes [path] (relative to the container root) as its own SAF root.
@@ -1801,6 +1889,7 @@ Map<String, Object?> _veraCryptUnlockArgs({
   required int pim,
   required String? displayName,
   required bool documentProvider,
+  required DesktopMountTarget? mountTarget,
   required List<String> autoMountFolders,
   required int? cipherId,
   required int? hashId,
@@ -1819,6 +1908,8 @@ Map<String, Object?> _veraCryptUnlockArgs({
   'pim': pim,
   'displayName': displayName,
   'documentProvider': documentProvider,
+  if (mountTarget != null && !mountTarget.isInherit)
+    'mountTarget': mountTarget.toMap(),
   'autoMountFolders': autoMountFolders,
   'cipherId': cipherId ?? 255,
   'hashId': hashId ?? 255,

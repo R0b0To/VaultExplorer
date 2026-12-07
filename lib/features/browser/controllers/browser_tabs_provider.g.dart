@@ -58,7 +58,7 @@ final class BrowserTabsProvider
   }
 }
 
-String _$browserTabsHash() => r'25db879ef362ec65de501ab0f742b4b97b7c9a04';
+String _$browserTabsHash() => r'56c5a4cb1647a09514b0bf8aea754c0473c3f5d5';
 
 final class BrowserTabsFamily extends $Family
     with

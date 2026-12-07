@@ -58,7 +58,7 @@ final class PdfViewerLoadProvider
   }
 }
 
-String _$pdfViewerLoadHash() => r'421e80912c5b5a6cc8eac7641064fa89bcd31432';
+String _$pdfViewerLoadHash() => r'dd58c1c8fb71cb183a2b134319449e75dec0b1b6';
 
 final class PdfViewerLoadFamily extends $Family
     with

@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "첫 번째 볼트가 이 문자를 사용하고, 이후 볼트는 뒤따르는 사용 가능한 문자를 사용합니다",
   "mountLocationFolder": "폴더",
   "mountLocationFolderHint": "각 볼트는 선택한 폴더의 하위 폴더로 마운트됩니다",
-  "mountFolderTitle": "마운트 폴더"
+  "mountFolderTitle": "마운트 폴더",
+  "desktopMountSectionTitle": "OS 마운트",
+  "desktopExposeVaultWindowsTitle": "드라이브 또는 폴더로 노출",
+  "desktopExposeVaultLinuxTitle": "폴더로 노출",
+  "desktopExposeVaultSubtitle": "잠금 해제된 동안 시스템 파일 관리자에서 복호화된 파일에 접근할 수 있게 합니다",
+  "desktopDefaultExposeTitle": "잠금 해제 시 보관함 노출",
+  "desktopDefaultExposeWindowsSubtitle": "보관함별로 따로 지정하지 않으면 자동으로 드라이브 또는 폴더로 마운트합니다",
+  "desktopDefaultExposeLinuxSubtitle": "보관함별로 따로 지정하지 않으면 자동으로 폴더로 마운트합니다",
+  "mountLocationUseGlobalDefault": "전역 기본값 사용",
+  "mountLocationInheritSummary": "설정 따름 ({effective})",
+  "mountLocationEffectiveAutoWindows": "자동 (Z:부터 역순)",
+  "mountLocationEffectiveAutoLinux": "기본 앱 폴더",
+  "mountLocationChooseFolder": "폴더 선택…",
+  "desktopMountActiveAtLabel": "마운트 위치",
+  "desktopMountOpenAction": "열기",
+  "desktopMountUnavailableBanner": "시스템 마운트를 사용할 수 없음: {reason}",
+  "desktopExposeFolderMenu": "파일 관리자에 노출",
+  "desktopExposedFolderSettingsMenu": "OS 마운트 설정"
 }

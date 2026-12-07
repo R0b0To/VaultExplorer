@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "Der erste Tresor erhält diesen Buchstaben, die weiteren die freien Buchstaben danach",
   "mountLocationFolder": "Ordner",
   "mountLocationFolderHint": "Jeder Tresor wird als eigener Unterordner des gewählten Ordners eingehängt",
-  "mountFolderTitle": "Einhängeordner"
+  "mountFolderTitle": "Einhängeordner",
+  "desktopMountSectionTitle": "System-Einhängung",
+  "desktopExposeVaultWindowsTitle": "Als Laufwerk oder Ordner bereitstellen",
+  "desktopExposeVaultLinuxTitle": "Als Ordner bereitstellen",
+  "desktopExposeVaultSubtitle": "Entschlüsselte Dateien im Dateimanager des Systems verfügbar machen, solange entsperrt",
+  "desktopDefaultExposeTitle": "Tresore beim Entsperren bereitstellen",
+  "desktopDefaultExposeWindowsSubtitle": "Tresore automatisch als Laufwerk oder Ordner einhängen, sofern nicht pro Tresor überschrieben",
+  "desktopDefaultExposeLinuxSubtitle": "Tresore automatisch als Ordner einhängen, sofern nicht pro Tresor überschrieben",
+  "mountLocationUseGlobalDefault": "Globalen Standard verwenden",
+  "mountLocationInheritSummary": "Folgt den Einstellungen ({effective})",
+  "mountLocationEffectiveAutoWindows": "Automatisch (ab Z: abwärts)",
+  "mountLocationEffectiveAutoLinux": "Standard-App-Ordner",
+  "mountLocationChooseFolder": "Ordner wählen…",
+  "desktopMountActiveAtLabel": "Eingehängt unter",
+  "desktopMountOpenAction": "Öffnen",
+  "desktopMountUnavailableBanner": "System-Einhängung nicht verfügbar: {reason}",
+  "desktopExposeFolderMenu": "Im Dateimanager bereitstellen",
+  "desktopExposedFolderSettingsMenu": "Einhänge-Einstellungen"
 }

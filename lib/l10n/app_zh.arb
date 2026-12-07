@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "第一个保险库使用此盘符，之后的使用其后的空闲盘符",
   "mountLocationFolder": "文件夹",
   "mountLocationFolderHint": "每个保险库都会作为所选文件夹的独立子文件夹挂载",
-  "mountFolderTitle": "挂载文件夹"
+  "mountFolderTitle": "挂载文件夹",
+  "desktopMountSectionTitle": "系统挂载",
+  "desktopExposeVaultWindowsTitle": "公开为驱动器或文件夹",
+  "desktopExposeVaultLinuxTitle": "公开为文件夹",
+  "desktopExposeVaultSubtitle": "在解锁期间让已解密文件可在系统文件管理器中访问",
+  "desktopDefaultExposeTitle": "解锁时公开保险库",
+  "desktopDefaultExposeWindowsSubtitle": "除非按保险库单独覆盖，否则自动挂载为驱动器或文件夹",
+  "desktopDefaultExposeLinuxSubtitle": "除非按保险库单独覆盖，否则自动挂载为文件夹",
+  "mountLocationUseGlobalDefault": "使用全局默认设置",
+  "mountLocationInheritSummary": "跟随设置 ({effective})",
+  "mountLocationEffectiveAutoWindows": "自动（从 Z: 向下）",
+  "mountLocationEffectiveAutoLinux": "默认应用文件夹",
+  "mountLocationChooseFolder": "选择文件夹…",
+  "desktopMountActiveAtLabel": "已挂载于",
+  "desktopMountOpenAction": "打开",
+  "desktopMountUnavailableBanner": "系统挂载不可用：{reason}",
+  "desktopExposeFolderMenu": "在文件管理器中公开",
+  "desktopExposedFolderSettingsMenu": "系统挂载设置"
 }

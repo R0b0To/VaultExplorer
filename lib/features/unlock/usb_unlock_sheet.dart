@@ -1,16 +1,20 @@
+import 'package:file_selector/file_selector.dart' show getDirectoryPath;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/data/models/container_format.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/usb_device_info.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
+import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
 import 'package:vaultexplorer/features/unlock/usb_unlock_controller.dart';
@@ -21,6 +25,7 @@ class UsbUnlockSheet extends ConsumerStatefulWidget {
   final void Function(MountedContainer container, {ContainerRecord? record}) onMounted;
   final Route<void> Function(MountedContainer container)? openBrowserRoute;
   final bool documentProvider;
+  final DesktopMountTarget mountTarget;
   final List<String> autoMountFolders;
   final ContainerRecord? existingRecord;
   final String? prefillPassword;
@@ -32,6 +37,7 @@ class UsbUnlockSheet extends ConsumerStatefulWidget {
     required this.onMounted,
     this.openBrowserRoute,
     this.documentProvider = false,
+    this.mountTarget = DesktopMountTarget.inherit,
     this.autoMountFolders = const [],
     this.existingRecord,
     this.prefillPassword,
@@ -69,6 +75,7 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
     existingRecord: widget.existingRecord,
     prefillPassword: widget.prefillPassword,
     documentProvider: widget.documentProvider,
+    mountTarget: widget.mountTarget,
     autoMountFolders: widget.autoMountFolders,
     mountedUris: widget.mountedUris,
   );
@@ -269,6 +276,18 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
           _buildDevicePickerCard(state, cs, textTheme),
           const SizedBox(height: 10),
           ..._buildCredentialSection(context, state, credState, cs, textTheme),
+          if (PlatformFeatures.isDesktop &&
+              credState == _UsbUnlockCredentialState.password &&
+              state.selected != null &&
+              !state.loadingDevices &&
+              !state.requestingPermission) ...[
+            const SizedBox(height: 10),
+            SectionCard(
+              children: [
+                _buildDesktopMountControls(state, enabled: !state.loading),
+              ],
+            ),
+          ],
           ..._buildQuickUnlockOptionsSection(context, state, credState, cs, textTheme),
           ..._buildPrimaryActionSection(context, state, credState, cs, textTheme),
           const SizedBox(height: 16),
@@ -333,6 +352,18 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (PlatformFeatures.isDesktop) ...[
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: canConfigure ? 1.0 : 0.45,
+                  child: SectionCard(
+                    children: [
+                      _buildDesktopMountControls(state, enabled: canConfigure),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
                 opacity: canConfigure ? 1.0 : 0.45,
@@ -696,6 +727,23 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
     }
   }
 
+  Widget _buildDesktopMountControls(
+    UsbUnlockState state, {
+    required bool enabled,
+  }) {
+    final notifier = ref.read(usbUnlockControllerProvider(_params).notifier);
+    return DesktopMountControls(
+      exposed: state.documentProvider,
+      onExposedChanged: notifier.setDocumentProvider,
+      target: state.effectiveMountTarget,
+      onTargetChanged: notifier.setMountTarget,
+      enabled: enabled,
+      onPickFolder: (initial) => ref
+          .read(sessionLockControllerProvider)
+          .withLockSuppression(() => getDirectoryPath(initialDirectory: initial)),
+    );
+  }
+
   List<Widget> _buildQuickUnlockOptionsSection(
     BuildContext context,
     UsbUnlockState state,
@@ -716,6 +764,14 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
     final supportsHiddenVolumeProtection = !state.isLuks && !state.isBitlocker;
 
     return [
+      if (PlatformFeatures.isDesktop) ...[
+        const SizedBox(height: 10),
+        SectionCard(
+          children: [
+            _buildDesktopMountControls(state, enabled: canConfigure),
+          ],
+        ),
+      ],
       const SizedBox(height: 10),
       SectionCard(
         children: [

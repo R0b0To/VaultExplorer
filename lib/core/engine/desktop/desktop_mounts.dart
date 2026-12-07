@@ -29,10 +29,27 @@ class DesktopMounts {
 
   /// vol id -> (vault-relative folder, "" = whole vault) -> the live mount.
   final Map<int, Map<String, _Active>> _byVol = {};
+  final Map<int, Map<String, String>> _lastErrorByVol = {};
   Timer? _watch;
 
   /// Why the last mount/unmount failed, in words a user can act on ("" if it did not fail).
   String lastError = '';
+
+  /// Last error recorded specifically for [vol] and [path] (if any).
+  String? lastErrorFor(int vol, String path) => _lastErrorByVol[vol]?[_normalize(path)];
+
+  void _setError(int vol, String key, String message) {
+    lastError = message;
+    (_lastErrorByVol[vol] ??= {})[key] = message;
+  }
+
+  void _clearError(int vol, String key) {
+    lastError = '';
+    final map = _lastErrorByVol[vol];
+    if (map == null) return;
+    map.remove(key);
+    if (map.isEmpty) _lastErrorByVol.remove(vol);
+  }
 
   /// Why [_freeMountPoint] found nothing, when it can say more than "could not choose a mount point".
   String? _mountPointProblem;
@@ -57,30 +74,32 @@ class DesktopMounts {
     String? displayName,
     String? containerName,
     bool readOnly = false,
+    DesktopMountTarget? mountTarget,
   }) async {
     final key = _normalize(path);
     if (_byVol[vol]?[key] != null) return true; // already mounted
     final reason = await unsupportedReason();
     if (reason != null) {
-      lastError = reason;
+      _setError(vol, key, reason);
       debugPrint('[desktop-mounts] mounting is not available: $reason');
       return false;
     }
     final label = _label(displayName, key, containerName);
-    final mp = await _freeMountPoint(label);
+    final mp = await _freeMountPoint(label, mountTarget: mountTarget);
     if (mp == null) {
-      lastError = _mountPointProblem ?? 'could not choose a mount point';
+      _setError(vol, key, _mountPointProblem ?? 'could not choose a mount point');
       return false;
     }
     final r = await pool.call('mount', [vol, mp, readOnly, label, key.isEmpty ? null : '/$key']) as List<Object?>;
     final rc = r[0] as int;
     if (rc != veOk) {
-      lastError = (r[2] as String?)?.trim().isNotEmpty == true ? r[2] as String : 'mount failed (code $rc)';
+      final msg = (r[2] as String?)?.trim().isNotEmpty == true ? r[2] as String : 'mount failed (code $rc)';
+      _setError(vol, key, msg);
       debugPrint('[desktop-mounts] mount failed: $lastError');
       await _removeIfEmpty(mp);
       return false;
     }
-    lastError = '';
+    _clearError(vol, key);
     (_byVol[vol] ??= {})[key] = _Active(id: r[1] as int, mountPoint: mp);
     _ensureWatching();
     return true;
@@ -95,10 +114,11 @@ class DesktopMounts {
     final r = await pool.call('unmount', [m.id, force]) as List<Object?>;
     final rc = r[0] as int;
     if (rc != veOk) {
-      lastError = rc == veErrBusy ? 'files in the mounted folder are still open' : ((r[1] as String?) ?? 'unmount failed');
+      final msg = rc == veErrBusy ? 'files in the mounted folder are still open' : ((r[1] as String?) ?? 'unmount failed');
+      _setError(vol, key, msg);
       return false;
     }
-    lastError = '';
+    _clearError(vol, key);
     _drop(vol, key);
     await _removeIfEmpty(m.mountPoint);
     return true;
@@ -106,6 +126,7 @@ class DesktopMounts {
 
   /// The engine locked [vol] (which unmounts everything on it): forget our bookkeeping.
   void forgetVolume(int vol) {
+    _lastErrorByVol.remove(vol);
     final mine = _byVol.remove(vol);
     if (mine == null) return;
     for (final m in mine.values) {
@@ -166,12 +187,12 @@ class DesktopMounts {
 
   // ── where mounts live ───────────────────────────────────────────────────────────────────────────
 
-  /// The folder mounts are made in: the one chosen in Settings, else `<data dir>/VaultExplorer/mnt`, a
+  /// The folder mounts are made in: [resolved.folder] when chosen, else `<data dir>/VaultExplorer/mnt`, a
   /// stable, user-visible place (Cryptomator uses the same idea).
-  Directory _root() {
+  Directory _root(ResolvedDesktopMountLocation resolved) {
     final base = _baseDir;
     if (base != null) return base;
-    final chosen = DesktopMountPreferences.folder;
+    final chosen = resolved.folder;
     if (chosen != null) return Directory(chosen);
     final env = Platform.environment;
     if (Platform.isWindows) {
@@ -183,20 +204,16 @@ class DesktopMounts {
     return Directory(p.join(data, 'VaultExplorer', 'mnt'));
   }
 
-  /// Windows mounts as a drive letter, unless a folder was chosen and no letter was.
-  static bool get _mountsAsDriveLetters =>
-      Platform.isWindows &&
-      (DesktopMountPreferences.driveLetter != null || DesktopMountPreferences.folder == null);
-
-  Future<String?> _freeMountPoint(String label) async {
+  Future<String?> _freeMountPoint(String label, {DesktopMountTarget? mountTarget}) async {
     _mountPointProblem = null;
-    if (_mountsAsDriveLetters) return _freeDriveLetter();
-    final root = _root();
+    final resolved = DesktopMountPreferences.resolve(mountTarget);
+    if (resolved.mountsAsDriveLetter()) return _freeDriveLetter(resolved.driveLetter);
+    final root = _root(resolved);
     try {
       await root.create(recursive: true);
     } on Object catch (e) {
       debugPrint('[desktop-mounts] cannot create ${root.path}: $e');
-      if (DesktopMountPreferences.folder != null && _baseDir == null) {
+      if (resolved.folder != null && _baseDir == null) {
         // The user picked this folder, so say it is the problem rather than quietly mounting elsewhere.
         _mountPointProblem = 'cannot use the mount folder ${root.path}: ${e is FileSystemException ? (e.osError?.message ?? e.message) : e}';
       }
@@ -216,10 +233,9 @@ class DesktopMounts {
   /// Windows: a drive letter shows up in Explorer's "This PC" at once, which is what users expect from a
   /// mounted vault (Cryptomator does the same). WinFsp wants it as "X:". Which letter is tried first, and
   /// in what order the rest follow, is [DesktopMountPreferences.driveLetterOrder] (Z: downwards unless a
-  /// letter was chosen in Settings).
-  Future<String?> _freeDriveLetter() async {
+  /// letter was chosen in Settings or per-vault configuration).
+  Future<String?> _freeDriveLetter(String? preferred) async {
     final taken = {for (final m in _byVol.values) for (final a in m.values) a.mountPoint.toUpperCase()};
-    final preferred = DesktopMountPreferences.driveLetter;
     for (final letter in DesktopMountPreferences.driveLetterOrder(preferred)) {
       final mp = '$letter:';
       if (taken.contains(mp)) continue;

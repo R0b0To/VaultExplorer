@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/widgets/adaptive_action_strip.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/data/models/file_item_action.dart';
@@ -322,8 +323,12 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
               ? Icons.folder_shared_rounded
               : Icons.folder_shared_outlined,
           label: folderDocumentProviderMounted
-              ? l10n.documentProviderSettingsMenu
-              : l10n.exposeAsDocumentProviderMenu,
+              ? (PlatformFeatures.isDesktop
+                    ? l10n.desktopExposedFolderSettingsMenu
+                    : l10n.documentProviderSettingsMenu)
+              : (PlatformFeatures.isDesktop
+                    ? l10n.desktopExposeFolderMenu
+                    : l10n.exposeAsDocumentProviderMenu),
           callback: onToggleDocumentProvider,
           color: folderDocumentProviderMounted ? cs.tertiary : null,
         ),
@@ -875,8 +880,12 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
                     ),
                     const SizedBox(width: 12),
                     Text(folderDocumentProviderMounted
-                        ? context.l10n.documentProviderSettingsMenu
-                        : context.l10n.exposeAsDocumentProviderMenu),
+                        ? (PlatformFeatures.isDesktop
+                              ? context.l10n.desktopExposedFolderSettingsMenu
+                              : context.l10n.documentProviderSettingsMenu)
+                        : (PlatformFeatures.isDesktop
+                              ? context.l10n.desktopExposeFolderMenu
+                              : context.l10n.exposeAsDocumentProviderMenu)),
                   ],
                 ),
               ),

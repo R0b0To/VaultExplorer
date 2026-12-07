@@ -23070,6 +23070,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mount folder'**
   String get mountFolderTitle;
+
+  /// Desktop section header for exposing a vault as a drive or folder and choosing its mount point
+  ///
+  /// In en, this message translates to:
+  /// **'OS mount'**
+  String get desktopMountSectionTitle;
+
+  /// Windows per-vault and unlock toggle to mount decrypted contents as a drive letter or folder
+  ///
+  /// In en, this message translates to:
+  /// **'Expose as drive or folder'**
+  String get desktopExposeVaultWindowsTitle;
+
+  /// Linux per-vault and unlock toggle to mount decrypted contents as a FUSE folder
+  ///
+  /// In en, this message translates to:
+  /// **'Expose as folder'**
+  String get desktopExposeVaultLinuxTitle;
+
+  /// Explains exposing a vault in the desktop operating system file manager
+  ///
+  /// In en, this message translates to:
+  /// **'Make decrypted files available in the system file manager while unlocked'**
+  String get desktopExposeVaultSubtitle;
+
+  /// Global desktop settings toggle to expose newly opened or unconfigured vaults by default
+  ///
+  /// In en, this message translates to:
+  /// **'Expose vaults when unlocked'**
+  String get desktopDefaultExposeTitle;
+
+  /// Explains the global default desktop expose toggle on Windows
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically mount vaults as a drive or folder unless customized per vault'**
+  String get desktopDefaultExposeWindowsSubtitle;
+
+  /// Explains the global default desktop expose toggle on Linux
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically mount vaults as folders unless customized per vault'**
+  String get desktopDefaultExposeLinuxSubtitle;
+
+  /// Per-vault mount location choice: follow whatever Settings configures
+  ///
+  /// In en, this message translates to:
+  /// **'Use global default'**
+  String get mountLocationUseGlobalDefault;
+
+  /// Subtitle showing which global mount location is currently active for Use global default
+  ///
+  /// In en, this message translates to:
+  /// **'Follows Settings ({effective})'**
+  String mountLocationInheritSummary(String effective);
+
+  /// Short label summarizing automatic drive letter selection on Windows
+  ///
+  /// In en, this message translates to:
+  /// **'Auto (Z: downwards)'**
+  String get mountLocationEffectiveAutoWindows;
+
+  /// Short label summarizing automatic mount directory selection on Linux
+  ///
+  /// In en, this message translates to:
+  /// **'Default app folder'**
+  String get mountLocationEffectiveAutoLinux;
+
+  /// Placeholder subtitle when folder mount mode is selected and no folder is chosen yet
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder…'**
+  String get mountLocationChooseFolder;
+
+  /// Label showing the active OS mount point of a currently unlocked vault
+  ///
+  /// In en, this message translates to:
+  /// **'Mounted at'**
+  String get desktopMountActiveAtLabel;
+
+  /// Action button to reveal an active OS mount point in the system file manager
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get desktopMountOpenAction;
+
+  /// Warning shown on desktop when WinFsp or FUSE 3 is not installed or usable
+  ///
+  /// In en, this message translates to:
+  /// **'System mounting unavailable: {reason}'**
+  String desktopMountUnavailableBanner(String reason);
+
+  /// Desktop vault browser action to mount a subfolder in the system file manager
+  ///
+  /// In en, this message translates to:
+  /// **'Expose in file manager'**
+  String get desktopExposeFolderMenu;
+
+  /// Desktop vault browser action to manage an already-mounted subfolder
+  ///
+  /// In en, this message translates to:
+  /// **'OS mount settings'**
+  String get desktopExposedFolderSettingsMenu;
 }
 
 class _AppLocalizationsDelegate

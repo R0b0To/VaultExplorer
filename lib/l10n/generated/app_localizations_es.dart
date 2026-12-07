@@ -13928,4 +13928,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Carpeta de montaje';
+
+  @override
+  String get desktopMountSectionTitle => 'Montaje del sistema';
+
+  @override
+  String get desktopExposeVaultWindowsTitle => 'Exponer como unidad o carpeta';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'Exponer como carpeta';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'Mostrar los archivos descifrados en el gestor de archivos del sistema mientras esté desbloqueada';
+
+  @override
+  String get desktopDefaultExposeTitle => 'Exponer bóvedas al desbloquear';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      'Montar automáticamente las bóvedas como unidad o carpeta salvo ajuste por bóveda';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      'Montar automáticamente las bóvedas como carpetas salvo ajuste por bóveda';
+
+  @override
+  String get mountLocationUseGlobalDefault => 'Usar predeterminado global';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return 'Sigue los ajustes ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows =>
+      'Automático (desde Z: hacia abajo)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => 'Carpeta predeterminada';
+
+  @override
+  String get mountLocationChooseFolder => 'Elegir carpeta…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'Montado en';
+
+  @override
+  String get desktopMountOpenAction => 'Abrir';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'Montaje del sistema no disponible: $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu => 'Exponer en gestor de archivos';
+
+  @override
+  String get desktopExposedFolderSettingsMenu =>
+      'Ajustes de montaje del sistema';
 }

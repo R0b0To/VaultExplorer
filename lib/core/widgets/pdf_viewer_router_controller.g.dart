@@ -8,13 +8,32 @@ part of 'pdf_viewer_router_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Whether the device has the sandboxed AndroidX PDF viewer (API 31+ and SDK extension 13). This is a pure
+/// capability check, never a result of trying the viewer on a document.
+///
+/// If the probe itself cannot be answered this says `false`; that is safe because the native layer is the
+/// authority: it refuses the legacy renderer on any device where the sandboxed viewer exists
+/// (`PDF_FALLBACK_FORBIDDEN`), so a wrong `false` ends in the secure error state, not in a downgrade.
 
 @ProviderFor(pdfJetpackSupported)
 final pdfJetpackSupportedProvider = PdfJetpackSupportedProvider._();
 
+/// Whether the device has the sandboxed AndroidX PDF viewer (API 31+ and SDK extension 13). This is a pure
+/// capability check, never a result of trying the viewer on a document.
+///
+/// If the probe itself cannot be answered this says `false`; that is safe because the native layer is the
+/// authority: it refuses the legacy renderer on any device where the sandboxed viewer exists
+/// (`PDF_FALLBACK_FORBIDDEN`), so a wrong `false` ends in the secure error state, not in a downgrade.
+
 final class PdfJetpackSupportedProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
     with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether the device has the sandboxed AndroidX PDF viewer (API 31+ and SDK extension 13). This is a pure
+  /// capability check, never a result of trying the viewer on a document.
+  ///
+  /// If the probe itself cannot be answered this says `false`; that is safe because the native layer is the
+  /// authority: it refuses the legacy renderer on any device where the sandboxed viewer exists
+  /// (`PDF_FALLBACK_FORBIDDEN`), so a wrong `false` ends in the secure error state, not in a downgrade.
   PdfJetpackSupportedProvider._()
     : super(
         from: null,
@@ -94,7 +113,7 @@ final class PdfViewerRouterControllerProvider
 }
 
 String _$pdfViewerRouterControllerHash() =>
-    r'637809b00f5c33a2f5d5af2144540b5ef0c950dd';
+    r'192fa20562845c2e70a29b9980c1761efba4fd5d';
 
 final class PdfViewerRouterControllerFamily extends $Family
     with

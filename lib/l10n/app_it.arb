@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "Il primo vault riceve questa lettera; gli altri prendono le lettere libere successive",
   "mountLocationFolder": "Cartella",
   "mountLocationFolderHint": "Ogni vault viene montato come sottocartella propria della cartella scelta",
-  "mountFolderTitle": "Cartella di montaggio"
+  "mountFolderTitle": "Cartella di montaggio",
+  "desktopMountSectionTitle": "Montaggio di sistema",
+  "desktopExposeVaultWindowsTitle": "Esponi come unità o cartella",
+  "desktopExposeVaultLinuxTitle": "Esponi come cartella",
+  "desktopExposeVaultSubtitle": "Rendi i file decifrati disponibili nel file manager di sistema mentre è sbloccata",
+  "desktopDefaultExposeTitle": "Esponi casseforti allo sblocco",
+  "desktopDefaultExposeWindowsSubtitle": "Monta automaticamente le casseforti come unità o cartella se non personalizzato",
+  "desktopDefaultExposeLinuxSubtitle": "Monta automaticamente le casseforti come cartelle se non personalizzato",
+  "mountLocationUseGlobalDefault": "Usa predefinito globale",
+  "mountLocationInheritSummary": "Segue le impostazioni ({effective})",
+  "mountLocationEffectiveAutoWindows": "Automatico (da Z: a scendere)",
+  "mountLocationEffectiveAutoLinux": "Cartella predefinita app",
+  "mountLocationChooseFolder": "Scegli cartella…",
+  "desktopMountActiveAtLabel": "Montato in",
+  "desktopMountOpenAction": "Apri",
+  "desktopMountUnavailableBanner": "Montaggio di sistema non disponibile: {reason}",
+  "desktopExposeFolderMenu": "Esponi nel file manager",
+  "desktopExposedFolderSettingsMenu": "Impostazioni montaggio"
 }

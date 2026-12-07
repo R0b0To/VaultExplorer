@@ -14003,4 +14003,67 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Dossier de montage';
+
+  @override
+  String get desktopMountSectionTitle => 'Montage système';
+
+  @override
+  String get desktopExposeVaultWindowsTitle =>
+      'Exposer comme lecteur ou dossier';
+
+  @override
+  String get desktopExposeVaultLinuxTitle => 'Exposer comme dossier';
+
+  @override
+  String get desktopExposeVaultSubtitle =>
+      'Rendre les fichiers déchiffrés accessibles dans le gestionnaire de fichiers tant que le coffre est déverrouillé';
+
+  @override
+  String get desktopDefaultExposeTitle =>
+      'Exposer les coffres au déverrouillage';
+
+  @override
+  String get desktopDefaultExposeWindowsSubtitle =>
+      'Monter automatiquement les coffres comme lecteur ou dossier sauf réglage par coffre';
+
+  @override
+  String get desktopDefaultExposeLinuxSubtitle =>
+      'Monter automatiquement les coffres comme dossiers sauf réglage par coffre';
+
+  @override
+  String get mountLocationUseGlobalDefault => 'Utiliser le réglage global';
+
+  @override
+  String mountLocationInheritSummary(String effective) {
+    return 'Suit les paramètres ($effective)';
+  }
+
+  @override
+  String get mountLocationEffectiveAutoWindows =>
+      'Auto (depuis Z: décroissant)';
+
+  @override
+  String get mountLocationEffectiveAutoLinux => 'Dossier par défaut de l’app';
+
+  @override
+  String get mountLocationChooseFolder => 'Choisir un dossier…';
+
+  @override
+  String get desktopMountActiveAtLabel => 'Monté sur';
+
+  @override
+  String get desktopMountOpenAction => 'Ouvrir';
+
+  @override
+  String desktopMountUnavailableBanner(String reason) {
+    return 'Montage système indisponible : $reason';
+  }
+
+  @override
+  String get desktopExposeFolderMenu =>
+      'Exposer dans le gestionnaire de fichiers';
+
+  @override
+  String get desktopExposedFolderSettingsMenu =>
+      'Paramètres de montage système';
 }

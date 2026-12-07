@@ -3824,5 +3824,22 @@
   "mountLocationDriveLetterHint": "تحصل الخزنة الأولى على هذا الحرف، وتأخذ التالية الأحرف المتاحة بعده",
   "mountLocationFolder": "مجلد",
   "mountLocationFolderHint": "تُركَّب كل خزنة كمجلد فرعي خاص بها داخل المجلد الذي تختاره",
-  "mountFolderTitle": "مجلد التركيب"
+  "mountFolderTitle": "مجلد التركيب",
+  "desktopMountSectionTitle": "تركيب في النظام",
+  "desktopExposeVaultWindowsTitle": "إظهار كمحرك أقراص أو مجلد",
+  "desktopExposeVaultLinuxTitle": "إظهار كمجلد",
+  "desktopExposeVaultSubtitle": "إتاحة الملفات المفكوكة التشفير في مدير ملفات النظام أثناء الفتح",
+  "desktopDefaultExposeTitle": "إظهار الخزائن تلقائيًا عند الفتح",
+  "desktopDefaultExposeWindowsSubtitle": "تركيب الخزائن تلقائيًا كمحرك أقراص أو مجلد ما لم يُخصّص لكل خزنة",
+  "desktopDefaultExposeLinuxSubtitle": "تركيب الخزائن تلقائيًا كمجلدات ما لم يُخصّص لكل خزنة",
+  "mountLocationUseGlobalDefault": "استخدام الإعداد العام",
+  "mountLocationInheritSummary": "يتبع الإعدادات ({effective})",
+  "mountLocationEffectiveAutoWindows": "تلقائي (من Z: تنازليًا)",
+  "mountLocationEffectiveAutoLinux": "مجلد التطبيق الافتراضي",
+  "mountLocationChooseFolder": "اختر مجلدًا…",
+  "desktopMountActiveAtLabel": "مُركَّب في",
+  "desktopMountOpenAction": "فتح",
+  "desktopMountUnavailableBanner": "التركيب في النظام غير متاح: {reason}",
+  "desktopExposeFolderMenu": "إظهار في مدير الملفات",
+  "desktopExposedFolderSettingsMenu": "إعدادات التركيب في النظام"
 }

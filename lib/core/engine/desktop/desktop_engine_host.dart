@@ -41,6 +41,7 @@ import 'desktop_images.dart';
 import 'desktop_image_probe.dart';
 import 'desktop_media_server.dart';
 import 'desktop_method_support.dart';
+import 'desktop_mount_preferences.dart';
 import 'desktop_mounts.dart';
 import 'desktop_native_thumbnails.dart';
 import 'desktop_repair.dart';
@@ -58,10 +59,16 @@ import 'video_frame_decoder.dart';
 
 /// What the app is told about an active session (Android keeps this in ContainerSessionRegistry).
 class _SessionMeta {
-  _SessionMeta({required this.displayName, required this.format, required this.readOnly});
+  _SessionMeta({
+    required this.displayName,
+    required this.format,
+    required this.readOnly,
+    this.mountTarget,
+  });
   String displayName;
   final String format;
   final bool readOnly;
+  DesktopMountTarget? mountTarget;
 
   /// gocryptfs / Cryptomator / CryFS (a directory vault, not a container file).
   bool get isFolderVault => format == 'gocryptfs' || format == 'cryptomator' || format == 'cryfs';
@@ -132,7 +139,12 @@ class DesktopEngineHost {
     register: (vol, key, displayName, format, readOnly, args) {
       _volByUri[key] = vol;
       _uriByVol[vol] = key;
-      _meta[vol] = _SessionMeta(displayName: displayName, format: format, readOnly: readOnly);
+      _meta[vol] = _SessionMeta(
+        displayName: displayName,
+        format: format,
+        readOnly: readOnly,
+        mountTarget: DesktopMountTarget.fromMap(args['mountTarget']),
+      );
       _exposeAfterUnlock(vol, key, args);
     },
     emit: emit,
@@ -484,22 +496,50 @@ class DesktopEngineHost {
           final meta = vol == null ? null : _meta[vol];
           if (meta == null) return false;
           meta.displayName = (args['displayName'] as String?) ?? meta.displayName;
+          final hasMountTargetArg = args.containsKey('mountTarget');
+          final nextMountTarget = hasMountTargetArg
+              ? DesktopMountTarget.fromMap(args['mountTarget'])
+              : meta.mountTarget;
+          final targetChanged =
+              hasMountTargetArg &&
+              DesktopMountPreferences.resolve(meta.mountTarget) !=
+                  DesktopMountPreferences.resolve(nextMountTarget);
+          meta.mountTarget = nextMountTarget;
           // The per-container "document provider" setting: on Android it registers the container as a
           // DocumentsProvider root; here it is an OS mount of the whole vault, following the setting live.
           final dp = args['documentProvider'];
           if (dp is bool) {
             final uri = args['filePath'] as String;
-            if (dp) {
+            final containerName = uri.startsWith('usb:')
+                ? meta.displayName
+                : p.basenameWithoutExtension(uri);
+            final alreadyMounted = _mounts.mountPointOf(vol!, '') != null;
+            if (!dp) {
+              return _mounts.unmount(vol: vol, path: '');
+            } else if (alreadyMounted && targetChanged) {
+              final unmounted = await _mounts.unmount(vol: vol, path: '');
+              if (!unmounted) return false;
               final ok = await _mounts.mount(
-                vol: vol!,
+                vol: vol,
                 path: '',
                 displayName: meta.displayName,
-                containerName: p.basenameWithoutExtension(uri),
+                containerName: containerName,
                 readOnly: meta.readOnly,
+                mountTarget: nextMountTarget,
               );
               if (ok) _reveal(vol, '');
-            } else {
-              await _mounts.unmount(vol: vol!, path: '');
+              return ok;
+            } else if (!alreadyMounted) {
+              final ok = await _mounts.mount(
+                vol: vol,
+                path: '',
+                displayName: meta.displayName,
+                containerName: containerName,
+                readOnly: meta.readOnly,
+                mountTarget: nextMountTarget,
+              );
+              if (ok) _reveal(vol, '');
+              return ok;
             }
           }
           return true;
@@ -674,11 +714,14 @@ class DesktopEngineHost {
           final uri = args['filePath'] as String;
           final vol = _vol(uri);
           final path = (args['path'] as String?) ?? '';
+          final meta = _meta[vol];
           final ok = await _mounts.mount(
             vol: vol,
             path: path,
             displayName: args['displayName'] as String?,
             containerName: p.basenameWithoutExtension(uri),
+            readOnly: meta?.readOnly ?? false,
+            mountTarget: meta?.mountTarget,
           );
           if (ok) _reveal(vol, path);
           return ok;
@@ -689,6 +732,28 @@ class DesktopEngineHost {
         {
           final vol = _volByUri[args['filePath']];
           return vol == null ? <Object?>[] : _mounts.paths(vol);
+        }
+      case ChannelMethods.getOsMountStatus:
+        {
+          final vol = _volByUri[args['filePath']];
+          final path = (args['path'] as String?) ?? '';
+          final reason = await _mounts.unsupportedReason();
+          final err = vol == null ? null : _mounts.lastErrorFor(vol, path);
+          return <String, Object?>{
+            'supported': reason == null,
+            'unsupportedReason': ?reason,
+            'mountPoint': vol == null ? null : _mounts.mountPointOf(vol, path),
+            'lastError': ?err,
+          };
+        }
+      case ChannelMethods.revealOsMountPoint:
+        {
+          final vol = _volByUri[args['filePath']];
+          if (vol == null) return false;
+          final path = (args['path'] as String?) ?? '';
+          if (_mounts.mountPointOf(vol, path) == null) return false;
+          _reveal(vol, path);
+          return true;
         }
 
       case ChannelMethods.listDirectory:
@@ -987,6 +1052,7 @@ class DesktopEngineHost {
       displayName: (args['displayName'] as String?) ?? p.basename(root),
       format: wire,
       readOnly: args['readOnly'] == true,
+      mountTarget: DesktopMountTarget.fromMap(args['mountTarget']),
     );
     // CryFS hands back a derived key for the Android "remember" fast path; desktop has no keystore
     // to hold it, so it is not surfaced.
@@ -1307,6 +1373,7 @@ class DesktopEngineHost {
           displayName: (args['displayName'] as String?) ?? p.basename(uri),
           format: result['format'] as String,
           readOnly: args['readOnly'] == true,
+          mountTarget: DesktopMountTarget.fromMap(args['mountTarget']),
         );
         _exposeAfterUnlock(vol, uri, args);
         return {
@@ -1466,6 +1533,7 @@ class DesktopEngineHost {
           displayName: (args['displayName'] as String?) ?? p.basename(device),
           format: result['format'] as String,
           readOnly: args['readOnly'] == true,
+          mountTarget: DesktopMountTarget.fromMap(args['mountTarget']),
         );
         _exposeAfterUnlock(vol, uri, args);
         return {
@@ -1536,6 +1604,7 @@ class DesktopEngineHost {
           displayName: meta?.displayName,
           containerName: container,
           readOnly: meta?.readOnly ?? false,
+          mountTarget: meta?.mountTarget,
         );
         if (ok) {
           _reveal(vol, '');
@@ -1550,6 +1619,7 @@ class DesktopEngineHost {
           displayName: p.basename(f),
           containerName: container,
           readOnly: meta?.readOnly ?? false,
+          mountTarget: meta?.mountTarget,
         );
         if (!ok) debugPrint('[desktop-mounts] could not expose "$f": ${_mounts.lastError}');
       }

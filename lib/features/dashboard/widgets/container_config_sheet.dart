@@ -1,7 +1,9 @@
+import 'package:file_selector/file_selector.dart' show getDirectoryPath;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
+import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/widgets/layout/adaptive_route_frame.dart';
@@ -17,6 +19,7 @@ import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/biometric_enrollment_guard.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
+import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/automation_settings_screen.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/change_password_screen.dart';
@@ -1267,25 +1270,46 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                     .setBackupKeyFiles(value),
                 secondary: const Icon(Icons.history_rounded),
               ),
-            SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-              title: Text(
-                context.l10n.androidFileProviderTitle,
-                style: textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+            if (PlatformFeatures.isDesktop)
+              DesktopMountControls(
+                exposed: state.documentProvider,
+                onExposedChanged: (v) => ref
+                    .read(containerConfigControllerProvider(_params).notifier)
+                    .setDocumentProvider(v),
+                target: state.mountTarget,
+                onTargetChanged: (t) => ref
+                    .read(containerConfigControllerProvider(_params).notifier)
+                    .setMountTarget(t),
+                status: state.osMountStatus,
+                onRevealMountPoint: () => ref
+                    .read(containerConfigControllerProvider(_params).notifier)
+                    .revealOsMountPoint(),
+                onPickFolder: (initial) => ref
+                    .read(sessionLockControllerProvider)
+                    .withLockSuppression(
+                      () => getDirectoryPath(initialDirectory: initial),
+                    ),
+              )
+            else
+              SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.androidFileProviderTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              subtitle: Text(
-                context.l10n.exposeContentToFilePickerSubtitle,
-                style: textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
+                subtitle: Text(
+                  context.l10n.exposeContentToFilePickerSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
                 ),
+                value: state.documentProvider,
+                onChanged: (v) => ref
+                    .read(containerConfigControllerProvider(_params).notifier)
+                    .setDocumentProvider(v),
               ),
-              value: state.documentProvider,
-              onChanged: (v) => ref
-                  .read(containerConfigControllerProvider(_params).notifier)
-                  .setDocumentProvider(v),
-            ),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
@@ -1464,7 +1488,11 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
   }
 
   Widget _buildBottomSaveBar(ContainerConfigState state) {
-    final isModified = state.isModified(_passwordCtrl.text, _labelCtrl.text);
+    final isModified = state.isModified(
+      _passwordCtrl.text,
+      _labelCtrl.text,
+      _pimCtrl.text,
+    );
     final canSave = state.canSave(_passwordCtrl.text);
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;

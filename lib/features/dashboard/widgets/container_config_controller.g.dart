@@ -60,7 +60,7 @@ final class ContainerConfigControllerProvider
 }
 
 String _$containerConfigControllerHash() =>
-    r'51c0b7c59a6c1649608f9c861611a7ba15e96be4';
+    r'c63ac5dc8ccdaded0dfdbe01643f263c539372b9';
 
 final class ContainerConfigControllerFamily extends $Family
     with

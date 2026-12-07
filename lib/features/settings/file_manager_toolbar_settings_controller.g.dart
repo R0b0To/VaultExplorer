@@ -66,7 +66,7 @@ final class FileManagerToolbarSettingsProvider
 }
 
 String _$fileManagerToolbarSettingsHash() =>
-    r'e67b936bf8cfcddc1d782239459152cb3f178ae0';
+    r'9c4d0121b17693fdc734b6e42b665866cb616d33';
 
 final class FileManagerToolbarSettingsFamily extends $Family
     with

@@ -3818,5 +3818,22 @@
   "mountLocationDriveLetterHint": "İlk kasa bu harfi alır, sonrakiler ondan sonraki boş harfleri kullanır",
   "mountLocationFolder": "Klasör",
   "mountLocationFolderHint": "Her kasa, seçtiğiniz klasörün kendi alt klasörü olarak bağlanır",
-  "mountFolderTitle": "Bağlama klasörü"
+  "mountFolderTitle": "Bağlama klasörü",
+  "desktopMountSectionTitle": "Sistem bağlama",
+  "desktopExposeVaultWindowsTitle": "Sürücü veya klasör olarak göster",
+  "desktopExposeVaultLinuxTitle": "Klasör olarak göster",
+  "desktopExposeVaultSubtitle": "Kilit açıkken şifresi çözülmüş dosyaları sistem dosya yöneticisinde erişilebilir yapar",
+  "desktopDefaultExposeTitle": "Kilit açıldığında kasaları göster",
+  "desktopDefaultExposeWindowsSubtitle": "Kasa özelinde değiştirilmedikçe kasaları otomatik olarak sürücü veya klasör olarak bağlar",
+  "desktopDefaultExposeLinuxSubtitle": "Kasa özelinde değiştirilmedikçe kasaları otomatik olarak klasör olarak bağlar",
+  "mountLocationUseGlobalDefault": "Genel varsayılanı kullan",
+  "mountLocationInheritSummary": "Ayarları izler ({effective})",
+  "mountLocationEffectiveAutoWindows": "Otomatik (Z: aşağı doğru)",
+  "mountLocationEffectiveAutoLinux": "Varsayılan uygulama klasörü",
+  "mountLocationChooseFolder": "Klasör seç…",
+  "desktopMountActiveAtLabel": "Bağlandığı yer",
+  "desktopMountOpenAction": "Aç",
+  "desktopMountUnavailableBanner": "Sistem bağlama kullanılamıyor: {reason}",
+  "desktopExposeFolderMenu": "Dosya yöneticisinde göster",
+  "desktopExposedFolderSettingsMenu": "Sistem bağlama ayarları"
 }

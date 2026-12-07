@@ -1,14 +1,18 @@
 import 'dart:async';
+import 'package:file_selector/file_selector.dart' show getDirectoryPath;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
+import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/core/widgets/container_format_icon.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/data/models/container_format.dart';
@@ -29,6 +33,7 @@ class UnlockSheet extends ConsumerStatefulWidget {
   final String? initialName;
   final String? prefillPassword;
   final bool documentProvider;
+  final DesktopMountTarget mountTarget;
   final List<String> autoMountFolders;
   final List<String> mountedUris;
   final List<KeyfileRef>? initialCompositeCarriers;
@@ -45,6 +50,7 @@ class UnlockSheet extends ConsumerStatefulWidget {
     this.initialName,
     this.prefillPassword,
     this.documentProvider = false,
+    this.mountTarget = DesktopMountTarget.inherit,
     this.autoMountFolders = const [],
     this.mountedUris = const [],
     this.initialCompositeCarriers,
@@ -89,6 +95,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
     initialName: widget.initialName,
     prefillPassword: widget.prefillPassword,
     documentProvider: widget.documentProvider,
+    mountTarget: widget.mountTarget,
     autoMountFolders: widget.autoMountFolders,
     mountedUris: widget.mountedUris,
     initialCompositeCarriers: widget.initialCompositeCarriers,
@@ -378,7 +385,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
       _UnlockCredentialState.password => _buildWindowPasswordForm(context, state, cs, textTheme),
       _ => [
         ..._buildCredentialSection(context, state, credState, cs, textTheme),
-        ..._buildQuickUnlockOptionsSection(context, state, credState, cs, textTheme),
+        ..._buildQuickUnlockOptionsSection(context, state, credState, cs, textTheme, windowed: true),
       ],
     };
 
@@ -678,8 +685,16 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
                   style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ),
+            if (PlatformFeatures.isDesktop && hasSelection && !state.containerMissing) ...[
+              const SizedBox(height: 6),
+              _buildDesktopMountControls(
+                state,
+                layout: DesktopMountControlsLayout.window,
+                enabled: canConfigure,
+              ),
+            ],
             if (showAdvanced) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
               UnlockWindowAdvancedToggle(
                 expanded: _showAdvanced,
                 enabled: canConfigure,
@@ -784,6 +799,18 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
           _buildPickerCard(context, state, cs, textTheme),
           const SizedBox(height: 10),
           ..._buildCredentialSection(context, state, credState, cs, textTheme),
+          if (PlatformFeatures.isDesktop &&
+              credState == _UnlockCredentialState.password &&
+              state.selectedUri != null &&
+              !state.containerMissing &&
+              !state.checkingContainer) ...[
+            const SizedBox(height: 10),
+            SectionCard(
+              children: [
+                _buildDesktopMountControls(state, enabled: !state.loading),
+              ],
+            ),
+          ],
           ..._buildQuickUnlockOptionsSection(context, state, credState, cs, textTheme),
           ..._buildPrimaryActionSection(context, state, credState, cs, textTheme),
           const SizedBox(height: 16),
@@ -1485,13 +1512,32 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
     }
   }
 
+  Widget _buildDesktopMountControls(
+    UnlockState state, {
+    DesktopMountControlsLayout layout = DesktopMountControlsLayout.card,
+    required bool enabled,
+  }) {
+    final notifier = ref.read(unlockControllerProvider(_params).notifier);
+    return DesktopMountControls(
+      layout: layout,
+      exposed: state.documentProvider,
+      onExposedChanged: notifier.setDocumentProvider,
+      target: state.effectiveMountTarget,
+      onTargetChanged: notifier.setMountTarget,
+      enabled: enabled,
+      onPickFolder: (initial) =>
+          _suppressLock(() => getDirectoryPath(initialDirectory: initial)),
+    );
+  }
+
   List<Widget> _buildQuickUnlockOptionsSection(
     BuildContext context,
     UnlockState state,
     _UnlockCredentialState credState,
     ColorScheme cs,
-    TextTheme textTheme,
-  ) {
+    TextTheme textTheme, {
+    bool windowed = false,
+  }) {
     if (credState == _UnlockCredentialState.password ||
         credState == _UnlockCredentialState.loading ||
         credState == _UnlockCredentialState.missing ||
@@ -1501,7 +1547,31 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
       return const [];
     }
 
-    return [const SizedBox(height: 10), SectionCard(children: _buildUnlockModeOptions(context, state, cs, textTheme))];
+    final canConfigure =
+        !state.loading &&
+        !state.loadingAuth &&
+        !state.isAuthenticating &&
+        !state.checkingContainer;
+
+    return [
+      if (PlatformFeatures.isDesktop) ...[
+        const SizedBox(height: 10),
+        if (windowed)
+          _buildDesktopMountControls(
+            state,
+            layout: DesktopMountControlsLayout.window,
+            enabled: canConfigure,
+          )
+        else
+          SectionCard(
+            children: [
+              _buildDesktopMountControls(state, enabled: canConfigure),
+            ],
+          ),
+      ],
+      const SizedBox(height: 10),
+      SectionCard(children: _buildUnlockModeOptions(context, state, cs, textTheme)),
+    ];
   }
 
   List<Widget> _buildUnlockModeOptions(BuildContext context, UnlockState state, ColorScheme cs, TextTheme textTheme) {
@@ -1689,6 +1759,18 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (PlatformFeatures.isDesktop) ...[
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: canConfigure ? 1.0 : 0.45,
+                  child: SectionCard(
+                    children: [
+                      _buildDesktopMountControls(state, enabled: canConfigure),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
                 opacity: canConfigure ? 1.0 : 0.45,

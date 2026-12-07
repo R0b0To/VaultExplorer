@@ -164,6 +164,24 @@ void main() {
       expect(emergency.scrollTo, isFalse);
       expect(emergency.destination, SettingsDestination.emergency);
     });
+
+    test('desktop mount location row matches expose and drive letter searches', () {
+      PlatformFeatures.debugIsDesktopOverride = true;
+      PlatformFeatures.debugIsWindowsOverride = true;
+      addTearDown(() {
+        PlatformFeatures.debugIsDesktopOverride = null;
+        PlatformFeatures.debugIsWindowsOverride = null;
+      });
+      final desktopResolved = resolveSettingsSearchIndex(l10n, androidSdkInt: 36);
+      expect(
+        _ids(searchSettingsIndex('expose', desktopResolved, limit: 20)),
+        contains('file_handling.mount_location'),
+      );
+      expect(
+        _ids(searchSettingsIndex('drive letter', desktopResolved, limit: 20)),
+        contains('file_handling.mount_location'),
+      );
+    });
   });
 
   group('SettingsSearchTargetScope', () {

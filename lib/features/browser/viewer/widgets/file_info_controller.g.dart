@@ -58,7 +58,7 @@ final class FileInfoProvider
   }
 }
 
-String _$fileInfoHash() => r'aea218aecc826098af30da2025a57d71891348fd';
+String _$fileInfoHash() => r'e48be73030779eeb4835e3cee8a0d66efafb3aa7';
 
 final class FileInfoFamily extends $Family
     with

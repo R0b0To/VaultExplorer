@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository with submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -95,7 +95,7 @@ jobs:
           if [ -n "$missing" ]; then echo "$missing"; echo "::error::unresolved shared libraries"; exit 1; fi
 
       - name: Upload Linux packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VaultExplorer-linux-desktop
           path: dist/*
@@ -112,7 +112,7 @@ jobs:
       WINFSP_REF: v2.2
     steps:
       - name: Checkout repository with submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -262,7 +262,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compile failed' }
 
       - name: Upload Windows packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VaultExplorer-windows-desktop
           path: dist/*
@@ -278,7 +278,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Work out version and tag
         env:
@@ -295,14 +295,14 @@ jobs:
           echo "TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Download desktop packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-desktop
           pattern: VaultExplorer-*-desktop
           merge-multiple: true
 
       - name: Create GitHub pre-release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}

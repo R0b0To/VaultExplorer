@@ -52,13 +52,13 @@ jobs:
 
     steps:
       - name: Checkout repository with submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           submodules: recursive
 
       - name: Set up Java ${{ env.JAVA_VERSION }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -137,14 +137,14 @@ jobs:
           fi
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VaultExplorer-${{ matrix.flavor }}-APK
           path: ${{ env.BUILD_DIR }}/release-apk/*.apk
           retention-days: 30
 
       - name: Upload Dart debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: VaultExplorer-${{ matrix.flavor }}-symbols
           path: build/symbols/*.symbols
@@ -166,7 +166,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Extract Metadata & Changelog Path
         run: |
@@ -189,7 +189,7 @@ jobs:
           fi
 
       - name: Download all APK artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-apk
           pattern: VaultExplorer-*-APK
@@ -198,7 +198,7 @@ jobs:
       # --- 1. Full Production Release (Triggered by git tag push v*) ---
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: VaultExplorer ${{ github.ref_name }}
           files: release-apk/*.apk
@@ -210,7 +210,7 @@ jobs:
       # --- 2. Manual Pre-release with BOTH Release and Debug APKs ---
       - name: Create GitHub Pre-release (Release + Debug)
         if: github.event_name == 'workflow_dispatch' && inputs.build_type == 'prerelease'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.PRERELEASE_TAG }}
           target_commitish: ${{ github.sha }}
@@ -233,7 +233,7 @@ jobs:
 
       - name: Create GitHub Debug Pre-release
         if: github.event_name == 'workflow_dispatch' && inputs.build_type == 'debug'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: debug-latest
           target_commitish: ${{ github.sha }}

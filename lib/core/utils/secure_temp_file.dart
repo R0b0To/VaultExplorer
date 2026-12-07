@@ -73,15 +73,26 @@ class SecureTempFile {
   /// removes the (now-empty) directory tree. Use for whole-directory
   /// staging areas, e.g. a `Directory.systemTemp.createTemp(...)` used as
   /// a scratch dir for a single crypto operation.
-  static Future<void> wipeAndDeleteDir(Directory dir) async {
+  ///
+  /// Returns true when no plaintext is left under [dir]: it was already gone, or every file in it was
+  /// overwritten and the tree was removed. Returns false when any file could not be overwritten or the
+  /// tree could not be removed; a plain recursive delete is still attempted then.
+  static Future<bool> wipeAndDeleteDir(Directory dir) async {
     try {
-      if (!await dir.exists()) return;
+      if (!await dir.exists()) return true;
+      // List everything before touching anything, so the wipe does not depend on how a live directory
+      // listing behaves while its entries are being deleted. A file the listing missed would otherwise be
+      // removed by the recursive delete below without ever having been overwritten.
+      final files = <File>[];
       await for (final entity in dir.list(recursive: true, followLinks: false)) {
-        if (entity is File) {
-          await wipeAndDelete(entity);
-        }
+        if (entity is File) files.add(entity);
+      }
+      var allWiped = true;
+      for (final file in files) {
+        if (!await wipeAndDelete(file)) allWiped = false;
       }
       await dir.delete(recursive: true);
+      return allWiped;
     } catch (e) {
       VeLog.w(
         _tag,
@@ -99,6 +110,7 @@ class SecureTempFile {
           e2,
         );
       }
+      return false;
     }
   }
 }

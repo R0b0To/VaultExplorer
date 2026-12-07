@@ -29,6 +29,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/filesystem/filesystem_type.dart';
 import 'package:vaultexplorer/core/filesystem/local_path_metadata.dart';
+import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
 
 import 'desktop_import_policy.dart';
 import 'dropped_paths.dart';
@@ -644,6 +645,10 @@ class DesktopTransfers {
   }
 
   /// Delete-after-import: only offered (non-zero) when every picked item was written.
+  ///
+  /// These are the user's own plaintext originals, so each file is overwritten with zeros before it is
+  /// unlinked, as Android does (SecureFileWipe). An item counts as deleted only when that completed; one that
+  /// could only be unlinked, or not removed at all, is left out of the count.
   Future<int> deleteImportSources(int opId) async {
     final record = _importSources.remove(opId);
     if (record == null || !record.verified) return 0;
@@ -652,11 +657,9 @@ class DesktopTransfers {
       try {
         final type = FileSystemEntity.typeSync(path, followLinks: false);
         if (type == FileSystemEntityType.directory) {
-          await Directory(path).delete(recursive: true);
-          deleted++;
+          if (await SecureTempFile.wipeAndDeleteDir(Directory(path))) deleted++;
         } else if (type == FileSystemEntityType.file) {
-          await File(path).delete();
-          deleted++;
+          if (await SecureTempFile.wipeAndDelete(File(path))) deleted++;
         }
       } on FileSystemException {
         // leave it; the caller reports how many were removed

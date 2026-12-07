@@ -118,16 +118,44 @@ void main() {
       await File('${tempDir.path}/top.txt').writeAsString('top level');
       await File('${subDir.path}/inner.txt').writeAsString('nested');
 
-      await SecureTempFile.wipeAndDeleteDir(tempDir);
+      expect(await SecureTempFile.wipeAndDeleteDir(tempDir), isTrue);
 
       expect(await tempDir.exists(), isFalse);
     });
+
+    test('overwrites every nested file in place before removing the tree',
+        () async {
+      final subDir = Directory('${tempDir.path}/nested');
+      await subDir.create();
+      final top = File('${tempDir.path}/top.bin');
+      final inner = File('${subDir.path}/inner.bin');
+      await top.writeAsBytes(List<int>.filled(3000, 7));
+      await inner.writeAsBytes(List<int>.filled(5000, 9));
+      // Open handles keep the unlinked files readable (POSIX), so what the wipe left behind can be inspected.
+      final topReader = await top.open();
+      final innerReader = await inner.open();
+      try {
+        expect(await SecureTempFile.wipeAndDeleteDir(tempDir), isTrue);
+        expect(await tempDir.exists(), isFalse);
+        await topReader.setPosition(0);
+        await innerReader.setPosition(0);
+        final topAfter = await topReader.read(10000);
+        final innerAfter = await innerReader.read(10000);
+        expect(topAfter.length, 3000);
+        expect(innerAfter.length, 5000);
+        expect(topAfter.every((b) => b == 0), isTrue);
+        expect(innerAfter.every((b) => b == 0), isTrue);
+      } finally {
+        await topReader.close();
+        await innerReader.close();
+      }
+    }, skip: Platform.isWindows ? 'reads files after they were unlinked' : false);
 
     test('an empty directory is simply removed', () async {
       final emptyDir =
           await Directory.systemTemp.createTemp('secure_temp_empty_');
 
-      await SecureTempFile.wipeAndDeleteDir(emptyDir);
+      expect(await SecureTempFile.wipeAndDeleteDir(emptyDir), isTrue);
 
       expect(await emptyDir.exists(), isFalse);
     });
@@ -137,7 +165,7 @@ void main() {
       final missing = Directory('${tempDir.path}/does-not-exist');
       expect(await missing.exists(), isFalse);
 
-      await expectLater(SecureTempFile.wipeAndDeleteDir(missing), completes);
+      expect(await SecureTempFile.wipeAndDeleteDir(missing), isTrue);
     });
   });
 }

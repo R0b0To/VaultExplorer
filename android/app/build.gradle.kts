@@ -171,7 +171,7 @@ flutter {
 
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.12.0")
-    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("androidx.documentfile:documentfile:1.1.0")
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-ui:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")
@@ -180,14 +180,14 @@ dependencies {
     implementation("io.github.anilbeesetti:nextlib-media3ext:1.11.1-0.16.0")
     implementation("androidx.pdf:pdf-viewer-fragment:1.0.0-alpha19")
     implementation("androidx.pdf:pdf-core:1.0.0-alpha19")
-    implementation("com.google.android.material:material:1.13.0")
+    implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     testImplementation("junit:junit:4.13.2")
     testImplementation(platform("org.junit:junit-bom:5.14.2"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher" )
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine" )
     testImplementation("org.json:json:20240303")
-    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core:1.6.1")
 }
 

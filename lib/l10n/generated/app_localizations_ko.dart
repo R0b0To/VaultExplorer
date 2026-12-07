@@ -3546,7 +3546,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aboutDirectoryVaultsSubtitle =>
-      'Cryptomator(v7/v8 SIV_GCM 및 SIV_CTRMAC), gocryptfs(v2 AES-GCM 및 XChaCha20), CryFS(v0.10+ XChaCha20 및 AES)';
+      'Cryptomator(v7/v8 SIV_GCM 및 SIV_CTRMAC), gocryptfs(v2 AES-GCM, XChaCha20 및 AES-SIV), CryFS(v0.10+, 암호 21종)';
 
   @override
   String get aboutVhdTitle => '가상 하드 디스크(VHD / VHDX)';
@@ -3562,7 +3562,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aboutCompiledLibrariesBody =>
-      '• mbedTLS v3.6.7(ARMv8 하드웨어 암호화 및 SHA-2)\n• libavif 및 libgav1(네이티브 AVIF 이미지 디코더)\n• libarchive v3.8.9(ZIP, 7-Zip, RAR 및 TAR 압축 엔진)\n• ChaN FatFs v4.0.4(FAT12/16/32 및 exFAT)\n• Tuxera NTFS-3G 및 내장 mkntfs\n• e2fsprogs v1.47.4 libext2fs(ext2/ext3/ext4)\n• Dislocker Virtual I/O(BitLocker FVE / To Go)\n• VeraCrypt 1.26.29(Twofish, Serpent, Camellia, Kuznyechik, Whirlpool, Streebog, BLAKE2s, Argon2id/i)\n• cJSON v1.7.18(LUKS2 및 Cryptomator 메타데이터)';
+      '• mbedTLS v3.6.7(ARMv8 하드웨어 암호화 및 SHA-2)\n• libavif 및 libgav1(네이티브 AVIF 이미지 디코더)\n• libarchive v3.8.9(ZIP, 7-Zip, RAR 및 TAR 압축 엔진)\n• ChaN FatFs v4.0.4(FAT12/16/32 및 exFAT)\n• Tuxera NTFS-3G 및 내장 mkntfs\n• e2fsprogs v1.47.4 libext2fs(ext2/ext3/ext4)\n• Dislocker Virtual I/O(BitLocker FVE / To Go)\n• VeraCrypt 1.26.29(Twofish, Serpent, Camellia, Kuznyechik, Whirlpool, Streebog, BLAKE2s, Argon2id/i)\n• ZXing-C++ v3.1.1 (QR 코드 스캔)\n• cJSON v1.7.18(LUKS2 및 Cryptomator 메타데이터)';
 
   @override
   String get aboutCommunitySectionHeader => '커뮤니티 및 오픈 소스';
@@ -3621,7 +3621,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String aboutShareText(String url) {
-    return 'VaultExplorer — Android용 무료 오픈 소스 오프라인 볼트입니다.\n\n암호화된 컨테이너(VeraCrypt, LUKS, BitLocker, Cryptomator, Gocryptfs, CryFS) 안에 비밀번호, 메모, 파일을 저장하세요.\n\n$url';
+    return 'VaultExplorer — Android 및 데스크톱용 무료 오픈 소스 오프라인 볼트입니다.\n\n암호화된 컨테이너(VeraCrypt, LUKS, BitLocker, Cryptomator, gocryptfs, CryFS) 안에 비밀번호, 메모, 파일을 저장하세요.\n\n$url';
   }
 
   @override

@@ -1,5 +1,5 @@
 Vault Explorer opens and browses encrypted containers and vaults directly
-on your device -- VeraCrypt/TrueCrypt, LUKS, BitLocker, Cryptomator,
+on your device -- VeraCrypt, LUKS, BitLocker, Cryptomator,
 gocryptfs, and CryFS, plus VHD/VHDX images -- without exporting your
 files unencrypted to shared storage.
  
@@ -8,15 +8,16 @@ Features:
 * VeraCrypt/LUKS/BitLocker unlock, including cascaded ciphers and hidden volumes
 * Cryptomator, gocryptfs, and CryFS directory-vault support
 * Built-in viewers and editors for photos, video/audio, PDF, HTML, Markdown, and text/code, plus an image editor and archive browser (ZIP, 7-Zip, RAR, TAR and more)
-* Vault camera -- shoot photos and video straight into a container, with background recording and a Quick Settings tile/shortcut
-* Item Vault -- an encrypted password manager built into your container
+* Gallery with filters by date, tags, place, and camera, plus a music library
+* Vault camera -- shoot photos, video, and panoramas straight into a container, with a document scanner, background recording, and a Quick Settings tile/shortcut
+* Item Vault -- an encrypted password manager built into your container, plus an Authenticator for TOTP/HOTP codes
 * Create new encrypted containers and USB volumes, up to 8 mounted at once
 * Password, PIN, pattern, or biometric unlock
 * Storage locations for device storage, SD cards, and cloud document providers, plus auto-sync between a vault and a folder
 * Emergency panic and duress unlock -- lock vaults, wipe credentials, or wipe the app's own data
 * Mask Mode -- optionally disguise the app as a real, working local file manager on the home screen; hold the title for 2 seconds to reach your real vault
 * Optional local automation for Tasker/MacroDroid (Beta) -- no network involved
-* Tools: keyfile/passphrase generator, file encryptor, hash verifier, vault sync, storage analyzer, duplicate finder, split & join, header backup, and container repair
+* Tools: keyfile/passphrase generator, file encryptor, hash verifier, vault sync, storage analyzer, duplicate finder, split & join, header backup, container repair, volume expansion, and hidden volumes
  
 Vault Explorer does not collect or transmit any data -- it has no INTERNET
 permission at all. All decryption happens locally on your device, in

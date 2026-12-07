@@ -3550,7 +3550,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutDirectoryVaultsSubtitle =>
-      'Cryptomator（v7/v8 SIV_GCM および SIV_CTRMAC）、gocryptfs（v2 AES-GCM および XChaCha20）、CryFS（v0.10+ XChaCha20 および AES）';
+      'Cryptomator（v7/v8 SIV_GCM および SIV_CTRMAC）、gocryptfs（v2 AES-GCM、XChaCha20、AES-SIV）、CryFS（v0.10+、暗号21種）';
 
   @override
   String get aboutVhdTitle => '仮想ハードディスク（VHD / VHDX）';
@@ -3566,7 +3566,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutCompiledLibrariesBody =>
-      '• mbedTLS v3.6.7（ARMv8ハードウェア暗号化 & SHA-2）\n• libavif & libgav1（ネイティブAVIF画像デコーダー）\n• libarchive v3.8.9（ZIP、7-Zip、RAR、TARアーカイブエンジン）\n• ChaN FatFs v4.0.4（FAT12/16/32 & exFAT）\n• Tuxera NTFS-3G & 組み込みmkntfs\n• e2fsprogs v1.47.4 libext2fs（ext2/ext3/ext4）\n• Dislocker Virtual I/O（BitLocker FVE / To Go）\n• VeraCrypt 1.26.29（Twofish、Serpent、Camellia、Kuznyechik、Whirlpool、Streebog、BLAKE2s、Argon2id/i）\n• cJSON v1.7.18（LUKS2 & Cryptomatorのメタデータ）';
+      '• mbedTLS v3.6.7（ARMv8ハードウェア暗号化 & SHA-2）\n• libavif & libgav1（ネイティブAVIF画像デコーダー）\n• libarchive v3.8.9（ZIP、7-Zip、RAR、TARアーカイブエンジン）\n• ChaN FatFs v4.0.4（FAT12/16/32 & exFAT）\n• Tuxera NTFS-3G & 組み込みmkntfs\n• e2fsprogs v1.47.4 libext2fs（ext2/ext3/ext4）\n• Dislocker Virtual I/O（BitLocker FVE / To Go）\n• VeraCrypt 1.26.29（Twofish、Serpent、Camellia、Kuznyechik、Whirlpool、Streebog、BLAKE2s、Argon2id/i）\n• ZXing-C++ v3.1.1 （QRコード読み取り）\n• cJSON v1.7.18（LUKS2 & Cryptomatorのメタデータ）';
 
   @override
   String get aboutCommunitySectionHeader => 'コミュニティとオープンソース';
@@ -3624,7 +3624,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String aboutShareText(String url) {
-    return 'VaultExplorer — Android向けの無料・オープンソース・オフライン保管庫。\n\nパスワード、メモ、ファイルを暗号化コンテナ（VeraCrypt、LUKS、BitLocker、Cryptomator、Gocryptfs、CryFS）内に保存できます。\n\n$url';
+    return 'VaultExplorer — Androidとデスクトップ向けの無料・オープンソース・オフライン保管庫。\n\nパスワード、メモ、ファイルを暗号化コンテナ（VeraCrypt、LUKS、BitLocker、Cryptomator、gocryptfs、CryFS）内に保存できます。\n\n$url';
   }
 
   @override

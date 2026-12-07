@@ -186,7 +186,7 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.14.2"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher" )
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine" )
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20260814")
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation("androidx.test:core:1.6.1")
 }

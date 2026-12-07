@@ -1,0 +1,30 @@
+### App storage and panic purge
+- **Recover app-storage vaults:** Added **Add vault from app storage** in the Add Vault menu to find and re-add container files or folder vaults kept in private app storage by password alone (for example, after a Level 2 panic purge). Searching reveals nothing when no vault opens.
+- **Level 2 panic option:** Added **Level 2 also shreds app-storage vaults** in **Settings → Emergency Panic & Duress** (off by default, so Level 2 forgets app-storage vaults while leaving their files on disk; turning it on zero-fills and deletes them at Level 2 as well. Level 3 always shreds them).
+
+### Transfers and recovery
+- **Resumable local copies and moves:** Transfers between plain device folders now save an encrypted journal by default so interrupted jobs can resume after an app restart. Added **Settings → File handling → Resume local copies after restart** (turning it off clears saved local records immediately and stops creating new ones).
+- **Resumable exports and vault deletes:**
+  - Exporting from a vault to a device folder now uses per-file transfer tracking, size verification, partial-file cleanup, and resume. If access to the export folder is lost, resuming prompts you to pick the folder again and verifies already-copied files before continuing.
+  - Vault deletions now record each removed file and folder so a vault lock or interruption stops cleanly and resumes on only what remains. Discarding an unfinished delete asks for confirmation first.
+- **Imports, archives, and safety checks:**
+  - Vault imports record per-file progress (including skipped invalid names) and guide you to re-pick files if interrupted. Archive creation and extraction cancel immediately on vault lock and record interrupted runs, cleaning up partial archives or offering to remove a half-written archive left behind after a crash.
+  - Resuming local transfers detects modified sources (`Original changed`), re-copies finished files whose destination timestamps differ, surfaces permission errors (`Storage access needed`), and notes detached SD cards or USB drives (`<name> is not available`).
+  - Encrypting a single file with "delete original" now zero-wipes the source before unlinking and warns if the encrypted copy succeeded but any original could not be deleted.
+
+### Auto-sync
+- **Include filters:** Added **Only sync items matching** to auto-sync rules (one pattern per line; skip/exclude patterns still take precedence).
+- **Delete vault files after export:** Added an option on vault-to-folder rules (with confirmation) to remove vault source files after the exported copy is committed and verified by SHA-256.
+
+### Viewers, gallery, and file browser
+- **PDF and comic zoom:** Zoomed-in PDF pages now re-render at up to 4× resolution (within an 8 MP per-page budget) for sharper text. Panning past the top or bottom edge while zoomed in smoothly hands off to document scrolling in both the PDF viewer and comic reader.
+- **Image and media formats:** Large animated WebP files (up to 64 MiB) now stream in chunks so they keep animating instead of falling back to a still preview. Added `.jpe`, `.jfif`, `.bmp`, `.ico`, and `.hif` support across the image viewer, gallery, and comic reader, along with BMP header dimension probing.
+- **Keep screen on:** Added media viewer settings to keep the screen on during video/audio playback (**Keep screen on while playing**) and still images (**Keep screen on for images**) with an inactivity timeout (**Stop after this long without a touch**, 1–60 minutes or Never; running slideshows keep the screen on until paused).
+- **Storage Analyzer:** Analyzing a directory now scans only from that folder as its root, shows that folder's measured size and item count instead of whole-volume capacity, and reuses matching scans. Hidden in Mask Mode and archives.
+- **Tabs and browser:** Browser tabs show an animated equalizer indicator on the tab playing background media (handing it off if that tab closes); selection status badges stay visible on files and folders; context-menu archiving archives the full selection; wide-screen tool screens share a cleaner responsive layout; folder vaults are guarded against VeraCrypt misdetection when probing format; drawer bookmark groups collapse independently; updated `nextlib-media3ext` (supporting `SYSTEM` decoder mode) and Android's isolated PDF viewer (`1.0.0-beta01`).
+
+### Interface and notifications
+- **Pop-up messages:** Redesigned in-app toasts into a compact floating pill (tap or swipe to dismiss, adaptive reading duration, non-blocking outside the pill) and added **Settings → Appearance & Interface → Messages → Pop-up messages** (*All*, *Problems only*, or *Off*, applied live).
+- **About and localization:** Updated format/library details (including gocryptfs `AES-SIV`, CryFS's 21 ciphers, and `ZXing-C++`) and translations across supported languages.
+
+SHA256 Signature: `0bde9d3b0ee3f56617d02632c843b1629bf0b2faa4560dff5d26f651dc325f19`

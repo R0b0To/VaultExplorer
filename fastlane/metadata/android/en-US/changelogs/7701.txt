@@ -1,0 +1,4 @@
+App storage: Recover hidden app-storage vaults by password; optional Level 2 panic shredding.
+Transfers: Resumable local copies, vault deletes, and folder exports; import progress tracking and partial archive cleanup.
+Auto-sync: Include pattern filters and verified delete-after-export.
+Viewers & UI: Sharper zoomed PDFs, large animated WebP, keep-screen-on options, tab audio badge, and pop-up message controls.

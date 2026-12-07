@@ -23,7 +23,7 @@ val targetAbi: String? = System.getenv("VAULTEXPLORER_TARGET_ABI")
 subprojects {
     plugins.withId("com.android.library") {
         // Gradle 9 requires the launcher explicitly for library tests using JUnit Platform.
-        dependencies.add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher:1.11.4")
+        dependencies.add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher:6.1.3")
         val subprojectName = name
         val subprojectDir = projectDir
         extensions.configure<LibraryAndroidComponentsExtension>("androidComponents") {

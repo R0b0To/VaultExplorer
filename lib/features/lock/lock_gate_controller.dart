@@ -445,7 +445,7 @@ class LockGate extends _$LockGate {
       return true;
     }
 
-    HapticFeedback.heavyImpact();
+    unawaited(HapticFeedback.heavyImpact());
     await _recordFailure();
     if (!ref.mounted) return false;
     final newLockout = state.lockoutRemaining;
@@ -515,7 +515,7 @@ class LockGate extends _$LockGate {
       return;
     }
 
-    HapticFeedback.heavyImpact();
+    unawaited(HapticFeedback.heavyImpact());
     await _recordFailure();
     if (!ref.mounted) return;
     final newLockout = state.lockoutRemaining;
@@ -589,7 +589,7 @@ class LockGate extends _$LockGate {
       return;
     }
 
-    HapticFeedback.heavyImpact();
+    unawaited(HapticFeedback.heavyImpact());
     await _recordFailure();
     if (!ref.mounted) return;
     final newLockout = state.lockoutRemaining;

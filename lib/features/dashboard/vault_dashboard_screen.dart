@@ -1025,13 +1025,13 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     ref
         .read(vaultDashboardControllerProvider.notifier)
         .setActionInFlight(false);
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
 
     final cs = Theme.of(context).colorScheme;
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
 
-    showAdaptiveSheet(
+    unawaited(showAdaptiveSheet(
       context: context,
       isScrollControlled: isLandscape,
       constraints: isLandscape
@@ -1117,7 +1117,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
           ],
         ),
       ),
-    );
+    ));
   }
 
   void _showContainerConfig({
@@ -1136,9 +1136,9 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     }
     await Navigator.push(context, _buildBrowserRoute(container));
     if (mounted) {
-      ref
+      unawaited(ref
           .read(vaultDashboardControllerProvider.notifier)
-          .refreshContainerSpace(container.volId);
+          .refreshContainerSpace(container.volId));
     }
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +62,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
   Future<void> _startScan(DuplicateFinderState state) async {
     final targets = _getTargetContainers(state.selectedTargetVolId);
     if (targets.isEmpty) return;
-    ref.read(duplicateFinderProvider.notifier).startScan(targets);
+    unawaited(ref.read(duplicateFinderProvider.notifier).startScan(targets));
   }
 
   Future<void> _deleteSelected(DuplicateFinderState state) async {

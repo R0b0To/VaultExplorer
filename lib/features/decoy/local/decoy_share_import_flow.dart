@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/local_file_io_backend.dart';
@@ -63,7 +64,7 @@ Future<void> presentDecoyIncomingShareImport(
     await disguiseModeApi.cancelPendingLocalShareRequest();
     if (isColdStart) {
       await disguiseModeApi.returnToSharingAppLocal();
-      SystemNavigator.pop();
+      unawaited(SystemNavigator.pop());
     }
     return;
   }
@@ -73,7 +74,7 @@ Future<void> presentDecoyIncomingShareImport(
     await disguiseModeApi.cancelPendingLocalShareRequest();
     if (isColdStart) {
       await disguiseModeApi.returnToSharingAppLocal();
-      SystemNavigator.pop();
+      unawaited(SystemNavigator.pop());
     }
     return;
   }
@@ -94,7 +95,7 @@ Future<void> presentDecoyIncomingShareImport(
     if (isColdStart) {
       Future.delayed(const Duration(milliseconds: 900), () async {
         await disguiseModeApi.returnToSharingAppLocal();
-        SystemNavigator.pop();
+        unawaited(SystemNavigator.pop());
       });
     }
   } else {

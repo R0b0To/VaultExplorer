@@ -331,7 +331,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
     if (!captureIsRecording || isStartingVideo || _isTogglingPause) return;
     _isTogglingPause = true;
     final pausing = !captureIsPaused;
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     try {
       final result = pausing
           ? await cameraController.pauseVideoRecording()
@@ -371,7 +371,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
       return;
     }
     isTakingPhoto = true;
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     triggerShutterFlash();
     setState(() => pendingPhotoCount++);
     try {
@@ -381,7 +381,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
         orientationDegrees: orientationDegrees,
       );
       if (result.success && result.bytes != null && mounted) {
-        HapticFeedback.lightImpact();
+        unawaited(HapticFeedback.lightImpact());
         setState(() {
           capturedMedia.add(
             CapturedMediaItem.photo(
@@ -640,7 +640,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
     for (int i = delay; i > 0; i--) {
       await Future.delayed(const Duration(seconds: 1));
       if (!mounted || !captureIsCountingDown) return;
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
       captureSessionController.updateCountdown(i - 1);
     }
 
@@ -756,7 +756,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
       return;
     }
 
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
 
     final currentLens = lenses.firstWhere(
       (l) => l.cameraId == selectedCameraId,
@@ -793,7 +793,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
         isStartingVideo) {
       return;
     }
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
 
     if (stop.cameraId == selectedCameraId) {
       final zoom = stop.zoomRatio.clamp(captureMinZoom, captureMaxZoom).toDouble();
@@ -839,7 +839,7 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
       );
 
       if (result.success && result.bytes != null && mounted) {
-        HapticFeedback.lightImpact();
+        unawaited(HapticFeedback.lightImpact());
         final item = CapturedMediaItem.photo(
           photoBytes: result.bytes!,
           thumbnailBytes: result.thumbnail ?? result.bytes!,

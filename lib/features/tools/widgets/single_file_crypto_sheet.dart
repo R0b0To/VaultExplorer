@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,7 +55,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
   Future<void> _addSources() async {
     final mountedVaults = widget.mountedContainers?.value ?? [];
     if (mountedVaults.isEmpty) {
-      _addExternalSources();
+      unawaited(_addExternalSources());
       return;
     }
     final useDevice = await showDeviceOrVaultChooserSheet(
@@ -66,9 +67,9 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
       vaultSubtitle: context.l10n.singleFileCryptoFromVaultSubtitle,
     );
     if (useDevice == true) {
-      _addExternalSources();
+      unawaited(_addExternalSources());
     } else if (useDevice == false) {
-      _addVaultSources(mountedVaults);
+      unawaited(_addVaultSources(mountedVaults));
     }
   }
 
@@ -107,7 +108,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
   Future<void> _pickDestination() async {
     final mountedVaults = widget.mountedContainers?.value ?? [];
     if (mountedVaults.isEmpty) {
-      _pickExternalDestination();
+      unawaited(_pickExternalDestination());
       return;
     }
     final useDevice = await showDeviceOrVaultChooserSheet(
@@ -120,9 +121,9 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
       vaultSubtitle: context.l10n.singleFileCryptoVaultFolderSubtitle,
     );
     if (useDevice == true) {
-      _pickExternalDestination();
+      unawaited(_pickExternalDestination());
     } else if (useDevice == false) {
-      _pickVaultDestination(mountedVaults);
+      unawaited(_pickVaultDestination(mountedVaults));
     }
   }
 

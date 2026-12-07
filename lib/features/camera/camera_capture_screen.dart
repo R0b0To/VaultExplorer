@@ -870,7 +870,7 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
       );
       if (page == null || !mounted) return;
 
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
       final isFirstMedia = capturedMedia.isEmpty;
       setState(() {
         capturedMedia.add(
@@ -1304,7 +1304,7 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
       captureSessionController.setStartingVideo(false);
       if (pendingStopAfterStart) {
         pendingStopAfterStart = false;
-        if (captureIsRecording) stopVideoRecording();
+        if (captureIsRecording) unawaited(stopVideoRecording());
       }
     }
   }

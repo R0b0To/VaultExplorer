@@ -389,7 +389,7 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
   Future<void> _onEditPhoto() async {
     final media = _currentMedia;
     if (media == null || !media.isPhoto || media.fullPhotoBytes == null) return;
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final result = await Navigator.push<ImageEditorResult>(
       context,
       MaterialPageRoute(

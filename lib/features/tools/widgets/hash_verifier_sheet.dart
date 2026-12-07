@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -278,7 +279,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
   Future<void> _pickManifest() async {
     final picked = await _pickSources();
     if (picked.isEmpty || !mounted) return;
-    ref.read(hashVerifierProvider.notifier).loadManifest(picked.first, context.l10n);
+    unawaited(ref.read(hashVerifierProvider.notifier).loadManifest(picked.first, context.l10n));
   }
 
   Future<void> _autoAddFromManifestFolder() async {

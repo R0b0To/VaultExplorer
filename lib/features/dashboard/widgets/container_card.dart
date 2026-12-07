@@ -466,7 +466,7 @@ class _LockButtonState extends ConsumerState<ContainerLockButton> {
   Future<void> _lock() async {
     final volId = widget.container.volId;
     VeLog.i(_kLogTag, '_lock: user tapped lock button for volId=$volId');
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     final events = ref.read(vaultEngineEventsProvider);
     if (!events.acquireLockGuard(volId)) {
       VeLog.d(

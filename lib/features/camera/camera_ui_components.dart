@@ -935,7 +935,7 @@ class CameraZoomIndicator extends StatelessWidget {
     return Center(
       child: GestureDetector(
         onTap: () async {
-          HapticFeedback.selectionClick();
+          unawaited(HapticFeedback.selectionClick());
           await onSetZoom(1.0.clamp(minZoom, maxZoom));
         },
         child: AnimatedContainer(

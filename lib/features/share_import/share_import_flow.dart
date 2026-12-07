@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +53,7 @@ Future<void> presentIncomingShareImport(
     await vaultFileIoApi.cancelPendingShareRequest();
     if (isColdStart) {
       await vaultFileIoApi.returnToSharingApp();
-      SystemNavigator.pop();
+      unawaited(SystemNavigator.pop());
     }
     return;
   }
@@ -98,7 +99,7 @@ Future<void> presentIncomingShareImport(
       await vaultFileIoApi.cancelPickedImport(pick.pickToken);
       if (isColdStart) {
         await vaultFileIoApi.returnToSharingApp();
-        SystemNavigator.pop();
+        unawaited(SystemNavigator.pop());
       }
       return;
     }
@@ -209,7 +210,7 @@ void _attachCompletionListener({
       if (isColdStart) {
         Future.delayed(const Duration(milliseconds: 600), () async {
           await vaultFileIoApi.returnToSharingApp();
-          SystemNavigator.pop();
+          unawaited(SystemNavigator.pop());
         });
       }
     }

@@ -164,7 +164,7 @@ void main() {
 
       final c2 = Completer<void>();
       var acquired = false;
-      limiter.acquire(c2).then((_) => acquired = true);
+      unawaited(limiter.acquire(c2).then((_) => acquired = true));
 
       await Future<void>.delayed(Duration.zero);
       expect(acquired, isFalse);
@@ -193,7 +193,7 @@ void main() {
 
       final c3 = Completer<void>();
       var c3Acquired = false;
-      limiter.acquire(c3).then((_) => c3Acquired = true);
+      unawaited(limiter.acquire(c3).then((_) => c3Acquired = true));
       await Future<void>.delayed(Duration.zero);
       expect(c3Acquired, isFalse);
 
@@ -226,9 +226,9 @@ void main() {
       final w1 = Completer<void>();
       final w2 = Completer<void>();
       final w3 = Completer<void>();
-      limiter.acquire(w1).then((_) => acquired.add(1));
-      limiter.acquire(w2).then((_) => acquired.add(2));
-      limiter.acquire(w3).then((_) => acquired.add(3));
+      unawaited(limiter.acquire(w1).then((_) => acquired.add(1)));
+      unawaited(limiter.acquire(w2).then((_) => acquired.add(2)));
+      unawaited(limiter.acquire(w3).then((_) => acquired.add(3)));
       await Future<void>.delayed(Duration.zero);
       expect(limiter.waiting, 3);
 
@@ -249,8 +249,8 @@ void main() {
 
       final cancelled = Completer<void>();
       final live      = Completer<void>();
-      limiter.acquire(cancelled).catchError((_) {});
-      limiter.acquire(live);
+      unawaited(limiter.acquire(cancelled).catchError((_) {}));
+      unawaited(limiter.acquire(live));
       await Future<void>.delayed(Duration.zero);
 
       limiter.cancel(cancelled);

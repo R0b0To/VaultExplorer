@@ -1147,7 +1147,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
       captureSessionController.setStartingVideo(false);
       if (pendingStopAfterStart) {
         pendingStopAfterStart = false;
-        if (captureIsRecording) stopVideoRecording();
+        if (captureIsRecording) unawaited(stopVideoRecording());
       }
     }
   }

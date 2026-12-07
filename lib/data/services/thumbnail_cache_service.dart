@@ -1196,7 +1196,7 @@ class ThumbnailCacheService {
       }
       _inContainerQueues.remove(uriStr)?.dispose();
       _inContainerIndices.remove(uriStr);
-      _ensuredThumbDirs.remove(uriStr);
+      unawaited(_ensuredThumbDirs.remove(uriStr));
     }
     _memoryCache.removeWhere((key) => key.startsWith('${container.volId}:'));
     _latestKeyByFile.removeWhere(
@@ -1209,12 +1209,12 @@ class ThumbnailCacheService {
   }
 
   static Future<void> clearAppCacheByUri(String uri) async {
-    _ensuredThumbDirs.remove(uri);
+    unawaited(_ensuredThumbDirs.remove(uri));
     try {
       final root = await _getAppCacheRoot();
       final key = _encodeKey(uri);
       final dirPath = '$root/thumbs/$key';
-      _ensuredThumbDirs.remove(dirPath);
+      unawaited(_ensuredThumbDirs.remove(dirPath));
 
       final dir = Directory(dirPath);
       if (await dir.exists()) {
@@ -1229,7 +1229,7 @@ class ThumbnailCacheService {
   }
 
   static Future<void> clearInContainerCacheByUri(String uri) async {
-    _ensuredThumbDirs.remove(uri);
+    unawaited(_ensuredThumbDirs.remove(uri));
     _inContainerIndices.remove(uri);
     final queue = _inContainerQueues.remove(uri);
     queue?.dispose();
@@ -1269,7 +1269,7 @@ class ThumbnailCacheService {
     MountedContainer container,
   ) async {
     final uri = container.uri.toString();
-    _ensuredThumbDirs.remove(uri);
+    unawaited(_ensuredThumbDirs.remove(uri));
     _inContainerIndices.remove(uri);
     final queue = _inContainerQueues.remove(uri);
     queue?.dispose();
@@ -1986,7 +1986,7 @@ class _InContainerPackQueue {
       await pending;
       return true;
     } catch (_) {
-      dirs.remove(_uri); // don't cache a failure
+      unawaited(dirs.remove(_uri)); // don't cache a failure
       return false;
     }
   }

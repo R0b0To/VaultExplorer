@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -124,7 +125,7 @@ class _ShareDestinationSheetState
     final mountedContainer = newlyMounted;
     if (mountedContainer == null) return;
     if (!mounted) return;
-    notifier.refreshContainerSpace(mountedContainer.volId);
+    unawaited(notifier.refreshContainerSpace(mountedContainer.volId));
     if (!mounted) return;
     await _pickFolderAndPop(mountedContainer, wasInitiallyLocked: true);
   }

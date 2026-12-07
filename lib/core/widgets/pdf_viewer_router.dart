@@ -46,7 +46,7 @@ class _PdfViewerRouterState extends ConsumerState<PdfViewerRouter> {
   }
 
   Future<void> _toggleSearch() async {
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     await _viewerKey.currentState?.toggleSearch();
   }
 

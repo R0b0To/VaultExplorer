@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
@@ -159,7 +160,7 @@ class _CompositeCreateSheetState extends ConsumerState<CompositeCreateSheet> {
 
     final dashboard = ref.read(vaultDashboardControllerProvider.notifier);
     await dashboard.loadAll();
-    dashboard.refreshContainerSpace(unlocked.volId);
+    unawaited(dashboard.refreshContainerSpace(unlocked.volId));
     if (!mounted) return;
     _closeHost();
     widget.onCreated?.call();

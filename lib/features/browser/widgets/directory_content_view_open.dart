@@ -214,7 +214,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
           // detail screen was open; `_currentDirPath` reads Riverpod state
           // through this widget's ref, which throws once unmounted.
           if (!mounted) return;
-          _loadDirectoryContents(_currentDirPath);
+          unawaited(_loadDirectoryContents(_currentDirPath));
         }
       } else {
         _setStatus(context.l10n.failedToReadSecureItem, error: true);
@@ -266,7 +266,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
           ),
         );
         if (!mounted) return;
-        _loadDirectoryContents(_currentDirPath);
+        unawaited(_loadDirectoryContents(_currentDirPath));
       case OpenInMediaViewer():
         // The media viewer classifies items by the path it receives. For a
         // shortcut that path is deliberately the link path (so reads still
@@ -303,7 +303,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
       case OpenInEpubReader():
         await _openBook(openName, fullPath, BookKind.epub);
       case OpenWithSystemApp(packageName: final packageName):
-        _openFileWithApp(
+        unawaited(_openFileWithApp(
           openName,
           fullPath,
           packageName: packageName,
@@ -313,7 +313,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
           appPickRequestId: (mounted && isExternalAppPreference(pref))
               ? armRememberedAppCapture(ref, ext)
               : null,
-        );
+        ));
       case InstallApk():
         await _installApk(openName, fullPath);
       case OpenAsArchive():
@@ -338,7 +338,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
       ),
     );
     if (!mounted) return;
-    _loadDirectoryContents(_currentDirPath);
+    unawaited(_loadDirectoryContents(_currentDirPath));
   }
 
   /// Opens a `.cbz`/`.epub` (or a comic under another name) in the in-app
@@ -497,7 +497,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
       ),
     );
     if (!mounted) return;
-    _loadDirectoryContents(_currentDirPath);
+    unawaited(_loadDirectoryContents(_currentDirPath));
   }
 
   Future<void> _editVideo(String fullPath) async {
@@ -510,7 +510,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
     );
     if (!mounted) return;
     // The editor writes new files next to the original.
-    _loadDirectoryContents(_currentDirPath);
+    unawaited(_loadDirectoryContents(_currentDirPath));
   }
 
   Future<void> _editAudio(String fullPath) async {
@@ -523,7 +523,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
     );
     if (!mounted) return;
     // The editor writes new files next to the original.
-    _loadDirectoryContents(_currentDirPath);
+    unawaited(_loadDirectoryContents(_currentDirPath));
   }
 
   /// Opens [fullPath] in the media viewer. [forceKind] ("Open as...") makes
@@ -662,8 +662,8 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
 
     // Only reload directory contents if files were actually modified/deleted in the viewer
     if (result == true || filesDeletedInViewer) {
-      _loadDirectoryContents(_currentDirPath, refresh: true);
-      _loadToolbarConfig();
+      unawaited(_loadDirectoryContents(_currentDirPath, refresh: true));
+      unawaited(_loadToolbarConfig());
     }
   }
 
@@ -729,7 +729,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
               TextEditorScreen(container: widget.container, filePath: fullPath),
         ),
       );
-      _loadDirectoryContents(_currentDirPath);
+      unawaited(_loadDirectoryContents(_currentDirPath));
     } else if (choice.action == 'media') {
       if (choice.remember && cleanExt.isNotEmpty) {
         await _saveExtensionPreference(cleanExt, 'media');
@@ -746,12 +746,12 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
         if (!mounted) return;
         appPickRequestId = armRememberedAppCapture(ref, cleanExt);
       }
-      _openFileWithApp(fileName, fullPath, appPickRequestId: appPickRequestId);
+      unawaited(_openFileWithApp(fileName, fullPath, appPickRequestId: appPickRequestId));
     } else if (choice.action == 'open_as') {
       final mime = choice.mimeType;
       if (mime == null) return;
       if (choice.openExternally) {
-        _openFileWithApp(fileName, fullPath, mimeType: mime);
+        unawaited(_openFileWithApp(fileName, fullPath, mimeType: mime));
         return;
       }
       if (!mounted) return;
@@ -785,7 +785,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
             ),
           ),
         );
-        if (mounted) _loadDirectoryContents(_currentDirPath);
+        if (mounted) unawaited(_loadDirectoryContents(_currentDirPath));
       case 'image/*':
         await _openMediaViewer(fileName, fullPath, forceKind: MediaKind.image);
       case 'video/*':
@@ -798,7 +798,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
         // itself when needed.
         await _openArchive(fullPath, fileName);
       default:
-        _openFileWithApp(fileName, fullPath, mimeType: mimeType);
+        unawaited(_openFileWithApp(fileName, fullPath, mimeType: mimeType));
     }
   }
 

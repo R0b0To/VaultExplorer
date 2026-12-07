@@ -2128,7 +2128,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     if (target == null) return;
     _selectOnly(target);
     if (selectedFolderCount > 0) {
-      fetchFolderSizes(widget.container, _currentDirPath);
+      unawaited(fetchFolderSizes(widget.container, _currentDirPath));
     }
     _scrollToItemWhenReady(_fullPathOf(target));
   }

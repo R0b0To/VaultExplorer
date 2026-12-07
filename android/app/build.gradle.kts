@@ -186,7 +186,7 @@ dependencies {
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     testImplementation("junit:junit:4.13.2")
-    testImplementation(platform("org.junit:junit-bom:5.14.2"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher" )
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine" )
     testImplementation("org.json:json:20260814")

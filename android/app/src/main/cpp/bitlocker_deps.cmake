@@ -12,7 +12,7 @@
 FetchContent_Declare(
     dislocker_upstream
     GIT_REPOSITORY https://github.com/Aorimn/dislocker.git
-    GIT_TAG        38dab03175cb5798d625375154e716665201bae1 # Jan 8, 2026
+    GIT_TAG        21ef6e58deb400502121e80fc0dfc7d9974e364f # v0.7.4
 )
 FetchContent_GetProperties(dislocker_upstream)
 if(NOT dislocker_upstream_POPULATED)
@@ -103,6 +103,12 @@ add_library(dislocker_lib STATIC ${DISLOCKER_LIB_SOURCES})
 
 target_include_directories(dislocker_lib PUBLIC
     ${DISLOCKER_INC}
+    # v0.7.4 moved ssl_bindings.h into a per-backend dir and changed the includes
+    # (stretch_key.h, encommon.priv.h, aes-xts.c) to a bare #include "ssl_bindings.h".
+    # Upstream adds this dir via its dislocker_crypto_backend INTERFACE target, which
+    # we bypass by not using upstream's CMakeLists -- so add it ourselves.
+    # (Use .../encryption/openssl instead if the backend is ever switched; we use mbedTLS.)
+    ${DISLOCKER_INC}/dislocker/encryption/mbedtls
     ${mbedtls_SOURCE_DIR}/include
     # So the patched ntfs/encoding.c can #include "crypto/utf16le_password.h" --
     # the same header crypto/single_file_crypto.cpp uses, for the shared

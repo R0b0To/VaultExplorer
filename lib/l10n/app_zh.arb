@@ -2930,6 +2930,7 @@
   "cameraSegmentLengthOff": "关闭",
   "cameraSegmentLengthMinutes": "{minutes} 分钟",
   "cameraSegmentLengthTooltip": "将录制分段并在录制时自动保存",
+  "cameraFrameRateAuto": "自动",
   "cameraSegmentSpaceMessage": "保险库空间不足。录制已停止；未能保存的部分会保留以供查看。",
   "audioSegmentedStopTitle": "停止录音？",
   "audioSegmentedStopMessage": "到目前为止录制的部分已保存到保险库中。要现在停止并保存其余部分吗？",

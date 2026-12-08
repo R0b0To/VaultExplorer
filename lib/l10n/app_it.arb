@@ -2930,6 +2930,7 @@
   "cameraSegmentLengthOff": "Disattivato",
   "cameraSegmentLengthMinutes": "{minutes} min",
   "cameraSegmentLengthTooltip": "Dividi la registrazione in parti salvate man mano",
+  "cameraFrameRateAuto": "Auto",
   "cameraSegmentSpaceMessage": "Spazio insufficiente nel vault. La registrazione si è interrotta; la parte che non è stato possibile salvare viene conservata per la revisione.",
   "audioSegmentedStopTitle": "Interrompere la registrazione?",
   "audioSegmentedStopMessage": "Le parti registrate finora sono già salvate nel vault. Fermare ora e salvare il resto?",

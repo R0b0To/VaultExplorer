@@ -10721,6 +10721,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cameraSegmentLengthTooltip => '녹화를 분할하여 실시간으로 저장';
 
   @override
+  String get cameraFrameRateAuto => '자동';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       '볼트 공간이 부족합니다. 녹화가 중지되었으며 저장하지 못한 부분은 검토용으로 보관됩니다.';
 

@@ -52,4 +52,18 @@ class RecordingFpsRangeTest {
     fun `no ranges means no range`() {
         assertNull(chooseRecordingFpsBounds(emptyList(), 30))
     }
+
+    @Test
+    fun `fixed rates offered to the user are the fixed ranges from 10 to 30 fps`() {
+        assertEquals(
+            listOf(15, 24, 25, 30),
+            chooseFixedRecordingRates(listOf(15 to 15, 30 to 30, 15 to 30, 24 to 24, 25 to 25, 60 to 60, 5 to 5, 24 to 24)),
+        )
+    }
+
+    @Test
+    fun `no fixed rates when the camera only has variable ranges`() {
+        assertEquals(emptyList<Int>(), chooseFixedRecordingRates(listOf(15 to 30, 7 to 30)))
+        assertEquals(emptyList<Int>(), chooseFixedRecordingRates(emptyList()))
+    }
 }

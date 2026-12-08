@@ -157,6 +157,7 @@ class VaultCameraPlugin(
                                     "intrinsicZoomRatio" to session.intrinsicZoomRatio.toDouble(),
                                     "photoResolutions" to session.photoResolutions,
                                     "videoQualities" to session.videoQualities,
+                                    "videoFrameRates" to session.videoFrameRates,
                                     "currentPhotoResolution" to session.currentPhotoResolution,
                                     "currentVideoResolution" to session.currentVideoResolution,
                                 ))
@@ -313,8 +314,9 @@ class VaultCameraPlugin(
                     val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.error("bad_args", "volId required", null)
                     val path = args["virtualPath"] as? String ?: return@withSession result.error("bad_args", "virtualPath required", null)
                     val segmentSeconds = ((args["segmentSeconds"] as? Number)?.toInt() ?: 0).coerceIn(0, 4 * 60 * 60)
-                    VeLog.d(TAG) { "startVideoRecording (pathLen=${path.length}, segmentSeconds=$segmentSeconds)" }
-                    session.startRecording(volId, path, segmentSeconds) { ok, error ->
+                    val frameRate = ((args["frameRate"] as? Number)?.toInt() ?: 0).coerceIn(0, 240)
+                    VeLog.d(TAG) { "startVideoRecording (pathLen=${path.length}, segmentSeconds=$segmentSeconds, frameRate=$frameRate)" }
+                    session.startRecording(volId, path, segmentSeconds, frameRate) { ok, error ->
                         // Read here, on the camera thread, where the session state lives.
                         val snapshotAvailable = ok && session.snapshotWhileRecordingAvailable
                         mainHandler.post {
@@ -341,12 +343,13 @@ class VaultCameraPlugin(
                         ?: return@withSession result.error("bad_args", "valid sessionToken required", null)
                     val key = ScratchpadKeyStore.get(token)
                         ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
-                    VeLog.d(TAG) { "startVideoRecordingToScratchpad" }
+                    val frameRate = ((args["frameRate"] as? Number)?.toInt() ?: 0).coerceIn(0, 240)
+                    VeLog.d(TAG) { "startVideoRecordingToScratchpad (frameRate=$frameRate)" }
                     // The file is always the session's canonical scratchpad (what
                     // finalize, trim and discard all look for), never a path
                     // taken from the Dart side.
                     val scratchpadFile = ScratchpadTransfer.scratchpadFile(context.cacheDir, token)
-                    session.startRecordingToScratchpad(scratchpadFile, key, token) { ok, error ->
+                    session.startRecordingToScratchpad(scratchpadFile, key, token, frameRate) { ok, error ->
                         // Read here, on the camera thread, where the session state lives.
                         val snapshotAvailable = ok && session.snapshotWhileRecordingAvailable
                         mainHandler.post {

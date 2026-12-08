@@ -11409,6 +11409,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تقسيم التسجيل إلى أجزاء تُحفظ أثناء التسجيل';
 
   @override
+  String get cameraFrameRateAuto => 'تلقائي';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'مساحة الخزنة غير كافية. توقف التسجيل؛ ويُحتفظ بالجزء الذي تعذّر حفظه للمراجعة.';
 

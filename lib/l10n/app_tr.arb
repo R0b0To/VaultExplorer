@@ -3054,6 +3054,7 @@
   "cameraSegmentLengthOff": "Kapalı",
   "cameraSegmentLengthMinutes": "{minutes} dk",
   "cameraSegmentLengthTooltip": "Kaydı ilerledikçe kaydedilen parçalara böl",
+  "cameraFrameRateAuto": "Otomatik",
   "cameraSegmentSpaceMessage": "Kasada yeterli alan yok. Kayıt durduruldu; kaydedilemeyen bölüm incelemeniz için saklanır.",
   "audioSegmentedStopTitle": "Kayıt durdurulsun mu?",
   "audioSegmentedStopMessage": "Şu ana kadar kaydedilen bölümler zaten kasada. Şimdi durdurup kalanı kaydedelim mi?",

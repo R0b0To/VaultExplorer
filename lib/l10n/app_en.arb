@@ -13310,6 +13310,10 @@
   "@cameraSegmentLengthTooltip": {
     "description": "Tooltip of the menu that picks how long each part of a segmented video or audio recording is."
   },
+  "cameraFrameRateAuto": "Auto",
+  "@cameraFrameRateAuto": {
+    "description": "Label of the video frame-rate menu entry that lets the camera lower the frame rate in dim light for a brighter picture."
+  },
   "cameraSegmentSpaceMessage": "Not enough vault space. Recording stopped; the part that couldn't be saved is kept for review.",
   "@cameraSegmentSpaceMessage": {
     "description": "Error shown when a segmented video recording runs out of vault space."

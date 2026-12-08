@@ -2930,6 +2930,7 @@
   "cameraSegmentLengthOff": "Вимкнено",
   "cameraSegmentLengthMinutes": "{minutes} хв",
   "cameraSegmentLengthTooltip": "Розбивати запис на частини, які зберігаються під час зйомки",
+  "cameraFrameRateAuto": "Авто",
   "cameraSegmentSpaceMessage": "Недостатньо місця у сховищі. Запис зупинено; частина, яку не вдалося зберегти, залишена для перегляду.",
   "audioSegmentedStopTitle": "Зупинити запис?",
   "audioSegmentedStopMessage": "Записані досі частини вже збережено у сховищі. Зупинити зараз і зберегти решту?",

@@ -13,6 +13,9 @@ internal const val LOW_LIGHT_MIN_RECORDING_FPS = 15
 /** An adaptive range must not be able to drop below this at all. */
 private const val MIN_ADAPTIVE_RECORDING_FPS = 10
 
+/** Slowest fixed frame rate offered to the user. */
+private const val MIN_FIXED_RECORDING_FPS = 10
+
 /**
  * CONTROL_AE_TARGET_FPS_RANGE to use while recording video.
  *
@@ -56,3 +59,23 @@ internal fun chooseRecordingFpsBounds(ranges: List<Pair<Int, Int>>, desiredFps: 
         .minByOrNull { it.second - it.first }
         ?: ranges.minByOrNull { abs(it.first - desiredFps) + abs(it.second - desiredFps) }
 }
+
+/**
+ * The fixed frame rates the camera can record at, for the user's frame-rate
+ * choice: every range with lower == upper between [MIN_FIXED_RECORDING_FPS] and
+ * [TARGET_RECORDING_FPS], ascending. Faster rates are not offered: the encoder,
+ * bitrates and stream sizes here are set up for up to [TARGET_RECORDING_FPS].
+ */
+internal fun fixedRecordingRates(available: Array<Range<Int>>?): List<Int> =
+    chooseFixedRecordingRates(available?.map { it.lower to it.upper }.orEmpty())
+
+/** [fixedRecordingRates] on plain (lower, upper) pairs, so it can be unit tested without Android types. */
+internal fun chooseFixedRecordingRates(ranges: List<Pair<Int, Int>>): List<Int> =
+    ranges.filter { (lo, hi) -> lo == hi && lo in MIN_FIXED_RECORDING_FPS..TARGET_RECORDING_FPS }
+        .map { it.first }
+        .distinct()
+        .sorted()
+
+/** The exact fixed range [fps, fps] if the camera offers it, else null. */
+internal fun pickFixedRecordingFpsRange(available: Array<Range<Int>>?, fps: Int): Range<Int>? =
+    available?.firstOrNull { it.lower == fps && it.upper == fps }

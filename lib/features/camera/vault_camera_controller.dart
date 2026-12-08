@@ -74,6 +74,10 @@ class VaultCameraSessionInfo {
   final double intrinsicZoomRatio;
   final Map<String, String> photoResolutions;
   final Map<String, String> videoQualities;
+
+  /// Fixed frame rates the camera can record at, ascending (empty when it
+  /// reports none). Recording at the adaptive rate is always possible.
+  final List<int> videoFrameRates;
   final String? currentPhotoResolution;
   final String? currentVideoResolution;
 
@@ -94,6 +98,7 @@ class VaultCameraSessionInfo {
     this.intrinsicZoomRatio = 1.0,
     this.photoResolutions = const {},
     this.videoQualities = const {},
+    this.videoFrameRates = const [],
     this.currentPhotoResolution,
     this.currentVideoResolution,
   });
@@ -119,6 +124,13 @@ class VaultCameraSessionInfo {
         ) ??
         const <String, String>{};
 
+    final videoFrameRates = ((map['videoFrameRates'] as List<dynamic>?)
+                ?.whereType<num>()
+                .map((e) => e.toInt())
+                .toList() ??
+            <int>[])
+      ..sort();
+
     return VaultCameraSessionInfo(
       sessionId: (map['sessionId'] as num).toInt(),
       textureId: (map['textureId'] as num).toInt(),
@@ -136,6 +148,7 @@ class VaultCameraSessionInfo {
       intrinsicZoomRatio: (map['intrinsicZoomRatio'] as num?)?.toDouble() ?? 1.0,
       photoResolutions: photoResMap,
       videoQualities: videoQualMap,
+      videoFrameRates: videoFrameRates,
       currentPhotoResolution: map['currentPhotoResolution'] as String?,
       currentVideoResolution: map['currentVideoResolution'] as String?,
     );
@@ -477,7 +490,11 @@ class VaultCameraController {
     return (success: ok, error: error);
   }
 
-  /// Starts recording. With [segmentSeconds] above zero the recording is cut
+  /// Starts recording. [frameRate] 0 records at an adaptive rate (lower in dim
+  /// light for a brighter picture); a rate the camera offers (see
+  /// [VaultCameraSessionInfo.videoFrameRates]) records at exactly that rate.
+  ///
+  /// With [segmentSeconds] above zero the recording is cut
   /// into parts of about that length: each part is closed as a complete,
   /// playable file the moment it is full, and is announced with a
   /// `video_segment` event and handed over by [takeVideoSegments].
@@ -489,6 +506,7 @@ class VaultCameraController {
     required int volId,
     required String virtualPath,
     int segmentSeconds = 0,
+    int frameRate = 0,
   }) async {
     final sId = _sessionId;
     if (sId == null) return (success: false, error: 'Camera not open', snapshotAvailable: false);
@@ -498,6 +516,7 @@ class VaultCameraController {
       'volId': volId,
       'virtualPath': virtualPath,
       'segmentSeconds': segmentSeconds,
+      'frameRate': frameRate,
     });
 
     final ok = res?['success'] as bool? ?? false;
@@ -531,6 +550,7 @@ class VaultCameraController {
   Future<({bool success, String? error, bool snapshotAvailable})> startVideoRecordingToScratchpad({
     required String sessionToken,
     required String scratchpadPath,
+    int frameRate = 0,
   }) async {
     final sId = _sessionId;
     if (sId == null) return (success: false, error: 'Camera not open', snapshotAvailable: false);
@@ -541,6 +561,7 @@ class VaultCameraController {
         'sessionId': sId,
         'sessionToken': sessionToken,
         'scratchpadPath': scratchpadPath,
+        'frameRate': frameRate,
       },
     );
 

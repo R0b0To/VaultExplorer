@@ -10544,6 +10544,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cameraSegmentLengthTooltip => '将录制分段并在录制时自动保存';
 
   @override
+  String get cameraFrameRateAuto => '自动';
+
+  @override
   String get cameraSegmentSpaceMessage => '保险库空间不足。录制已停止；未能保存的部分会保留以供查看。';
 
   @override

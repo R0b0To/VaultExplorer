@@ -149,6 +149,11 @@ class VaultCameraSession(
     private var currentZoom = 1f
     private var sensorArraySize: Rect? = null
     private var recordingFpsRange: Range<Int>? = null
+    private var availableFpsRanges: Array<Range<Int>>? = null
+    private var supportedVideoFrameRates: List<Int> = emptyList()
+
+    /** Fixed frame rates the camera offers for recording, for the user's frame-rate choice. */
+    val videoFrameRates: List<Int> get() = supportedVideoFrameRates
 
     // Hardware capability safeguards
     private var isFixedFocus = false
@@ -740,10 +745,12 @@ class VaultCameraSession(
         } else 1.0 / 6.0
         currentExposureSteps = 0
 
-        val availableFpsRanges = chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
-        recordingFpsRange = pickRecordingFpsRange(availableFpsRanges, TARGET_RECORDING_FPS)
+        val fpsRanges = chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+        availableFpsRanges = fpsRanges
+        supportedVideoFrameRates = fixedRecordingRates(fpsRanges)
+        recordingFpsRange = pickRecordingFpsRange(fpsRanges, TARGET_RECORDING_FPS)
         VeLog.d(TAG) {
-            "recording AE fps range=$recordingFpsRange of ${availableFpsRanges?.joinToString()}"
+            "recording AE fps range=$recordingFpsRange of ${fpsRanges?.joinToString()} fixed=$supportedVideoFrameRates"
         }
 
         val jpegSizes = map.getOutputSizes(ImageFormat.JPEG)?.toList().orEmpty().ifEmpty { listOf(Size(1920, 1080)) }
@@ -864,20 +871,21 @@ class VaultCameraSession(
         quality: VaultVideoQuality,
         orientation: Int,
         segmentSeconds: Int = 0,
+        frameRate: Int = TARGET_RECORDING_FPS,
     ): VaultVideoRecorder {
         return try {
-            val recorder = VaultVideoRecorder(width, height, quality, recordAudio = true, cacheDir = context.cacheDir, segmentSeconds = segmentSeconds)
+            val recorder = VaultVideoRecorder(width, height, quality, recordAudio = true, cacheDir = context.cacheDir, segmentSeconds = segmentSeconds, frameRate = frameRate)
             recorder.prepareEncoder(orientation)
             recorder
         } catch (e: Exception) {
             VeLog.w(TAG, e) { "Failed to prepare encoder at ${width}x$height, falling back to 1080p" }
             try {
-                val fallback = VaultVideoRecorder(1920, 1080, VaultVideoQuality.FHD, recordAudio = true, cacheDir = context.cacheDir, segmentSeconds = segmentSeconds)
+                val fallback = VaultVideoRecorder(1920, 1080, VaultVideoQuality.FHD, recordAudio = true, cacheDir = context.cacheDir, segmentSeconds = segmentSeconds, frameRate = frameRate)
                 fallback.prepareEncoder(orientation)
                 fallback
             } catch (e2: Exception) {
                 VeLog.w(TAG, e2) { "1080p fallback failed, falling back to 720p" }
-                val fallback720 = VaultVideoRecorder(1280, 720, VaultVideoQuality.HD, recordAudio = true, cacheDir = context.cacheDir, segmentSeconds = segmentSeconds)
+                val fallback720 = VaultVideoRecorder(1280, 720, VaultVideoQuality.HD, recordAudio = true, cacheDir = context.cacheDir, segmentSeconds = segmentSeconds, frameRate = frameRate)
                 fallback720.prepareEncoder(orientation)
                 fallback720
             }
@@ -2086,14 +2094,19 @@ class VaultCameraSession(
      * [segmentSeconds] above zero records in parts of exactly that length (see
      * [SegmentedVideoEngine]); each finished part is queued for [takeVideoSegments]
      * and announced with a `video_segment` event.
+     *
+     * [frameRate] 0 records at an adaptive rate (up to [TARGET_RECORDING_FPS], lower in
+     * dim light for a brighter picture); a rate listed in [videoFrameRates] records at
+     * exactly that rate; anything else is treated as 0.
      */
     fun startRecording(
         volId: Int,
         virtualPath: String,
         segmentSeconds: Int = 0,
+        frameRate: Int = 0,
         callback: (Boolean, String?) -> Unit,
     ) {
-        startRecordingInternal(VaultChunkWriter(volId, virtualPath), segmentSeconds, callback)
+        startRecordingInternal(VaultChunkWriter(volId, virtualPath), segmentSeconds, frameRate, callback)
     }
 
     /**
@@ -2106,12 +2119,18 @@ class VaultCameraSession(
         scratchpadFile: File,
         key: SecretKey,
         token: String,
+        frameRate: Int = 0,
         callback: (Boolean, String?) -> Unit,
     ) {
-        startRecordingInternal(ScratchpadChunkWriter(scratchpadFile, key, token), 0, callback)
+        startRecordingInternal(ScratchpadChunkWriter(scratchpadFile, key, token), 0, frameRate, callback)
     }
 
-    private fun startRecordingInternal(writer: ChunkSink, segmentSeconds: Int, callback: (Boolean, String?) -> Unit) {
+    private fun startRecordingInternal(
+        writer: ChunkSink,
+        segmentSeconds: Int,
+        frameRate: Int,
+        callback: (Boolean, String?) -> Unit,
+    ) {
         runOnCameraThread {
             if (cameraDevice == null || captureSession == null) {
                 callback(false, "camera not ready")
@@ -2121,8 +2140,15 @@ class VaultCameraSession(
                 callback(false, "not ready")
                 return@runOnCameraThread
             }
+            // A rate the camera does not offer falls back to the adaptive range.
+            val fixedRange = if (frameRate in supportedVideoFrameRates) {
+                pickFixedRecordingFpsRange(availableFpsRanges, frameRate)
+            } else null
+            val recordFps = if (fixedRange != null) frameRate else TARGET_RECORDING_FPS
+            recordingFpsRange = fixedRange ?: pickRecordingFpsRange(availableFpsRanges, TARGET_RECORDING_FPS)
+            VeLog.d(TAG) { "recording frame rate requested=$frameRate -> range=$recordingFpsRange encoder=${recordFps}fps" }
             val recorder = try {
-                safePrepareRecorder(videoSize.width, videoSize.height, pendingQuality, computeCaptureOrientation(), segmentSeconds)
+                safePrepareRecorder(videoSize.width, videoSize.height, pendingQuality, computeCaptureOrientation(), segmentSeconds, recordFps)
             } catch (e: Exception) {
                 VeLog.e(TAG, e) { "prepare recorder failed" }
                 callback(false, e.message ?: "recorder prepare failed")

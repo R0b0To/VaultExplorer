@@ -99,6 +99,8 @@ class VaultVideoRecorder(
      * [SegmentedVideoEngine].
      */
     private val segmentSeconds: Int = 0,
+    /** Frame rate the encoder is told to expect; the camera's own rate decides what is actually delivered. */
+    private val frameRate: Int = TARGET_RECORDING_FPS,
 ) {
     companion object {
         internal const val TEMP_PREFIX = "vx_vid_"
@@ -364,7 +366,7 @@ class VaultVideoRecorder(
                 preferHevc = useHevc,
                 hevcBitrate = quality.bitrateHevc,
                 h264Bitrate = quality.bitrateH264,
-                frameRate = TARGET_RECORDING_FPS,
+                frameRate = frameRate,
                 recordAudio = recordAudio,
                 partSeconds = segmentSeconds,
                 orientationDegrees = orientationDegrees,
@@ -410,7 +412,7 @@ class VaultVideoRecorder(
         }
         recorder.setVideoSize(width, height)
         recorder.setVideoEncodingBitRate(bitrate)
-        recorder.setVideoFrameRate(TARGET_RECORDING_FPS)
+        recorder.setVideoFrameRate(frameRate)
         recorder.setOutputFile(temp.absolutePath)
 
         recorder.prepare()

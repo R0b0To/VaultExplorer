@@ -2930,6 +2930,7 @@
   "cameraSegmentLengthOff": "끄기",
   "cameraSegmentLengthMinutes": "{minutes}분",
   "cameraSegmentLengthTooltip": "녹화를 분할하여 실시간으로 저장",
+  "cameraFrameRateAuto": "자동",
   "cameraSegmentSpaceMessage": "볼트 공간이 부족합니다. 녹화가 중지되었으며 저장하지 못한 부분은 검토용으로 보관됩니다.",
   "audioSegmentedStopTitle": "녹음을 중지할까요?",
   "audioSegmentedStopMessage": "지금까지 녹음한 부분은 이미 볼트에 저장되어 있습니다. 지금 중지하고 나머지를 저장할까요?",

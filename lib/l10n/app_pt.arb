@@ -2930,6 +2930,7 @@
   "cameraSegmentLengthOff": "Desativado",
   "cameraSegmentLengthMinutes": "{minutes} min",
   "cameraSegmentLengthTooltip": "Dividir a gravação em partes salvas continuamente",
+  "cameraFrameRateAuto": "Automático",
   "cameraSegmentSpaceMessage": "Espaço insuficiente no cofre. A gravação foi interrompida; a parte que não pôde ser salva é mantida para revisão.",
   "audioSegmentedStopTitle": "Parar gravação?",
   "audioSegmentedStopMessage": "As partes gravadas até agora já estão salvas no cofre. Parar agora e salvar o restante?",

@@ -33,6 +33,7 @@ class CameraCaptureSessionState {
     this.showExposureSlider = false,
     this.photoResolutions = const {},
     this.videoQualities = const {},
+    this.videoFrameRates = const [],
     this.currentPhotoResolution,
     this.currentVideoResolution,
   });
@@ -66,6 +67,9 @@ class CameraCaptureSessionState {
   final bool showExposureSlider;
   final Map<String, String> photoResolutions;
   final Map<String, String> videoQualities;
+
+  /// Fixed frame rates the open camera can record at (see [VaultCameraSessionInfo]).
+  final List<int> videoFrameRates;
   final String? currentPhotoResolution;
   final String? currentVideoResolution;
 
@@ -94,6 +98,7 @@ class CameraCaptureSessionState {
     bool? showExposureSlider,
     Map<String, String>? photoResolutions,
     Map<String, String>? videoQualities,
+    List<int>? videoFrameRates,
     String? currentPhotoResolution,
     String? currentVideoResolution,
   }) => CameraCaptureSessionState(
@@ -121,6 +126,7 @@ class CameraCaptureSessionState {
     showExposureSlider: showExposureSlider ?? this.showExposureSlider,
     photoResolutions: photoResolutions ?? this.photoResolutions,
     videoQualities: videoQualities ?? this.videoQualities,
+    videoFrameRates: videoFrameRates ?? this.videoFrameRates,
     currentPhotoResolution:
         currentPhotoResolution ?? this.currentPhotoResolution,
     currentVideoResolution:
@@ -165,6 +171,7 @@ class CameraCaptureSession extends _$CameraCaptureSession {
       currentExposureEv: 0.0,
       photoResolutions: info.photoResolutions,
       videoQualities: info.videoQualities,
+      videoFrameRates: info.videoFrameRates,
       currentPhotoResolution: info.currentPhotoResolution,
       currentVideoResolution: info.currentVideoResolution,
     );

@@ -11453,6 +11453,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Diviser l\'enregistrement en parties sauvegardées au fur et à mesure';
 
   @override
+  String get cameraFrameRateAuto => 'Auto';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'Espace insuffisant dans le coffre. L\'enregistrement s\'est arrêté ; la partie qui n\'a pas pu être enregistrée est conservée pour vérification.';
 

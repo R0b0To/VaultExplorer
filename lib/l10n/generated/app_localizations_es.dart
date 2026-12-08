@@ -11383,6 +11383,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dividir la grabación en partes que se van guardando';
 
   @override
+  String get cameraFrameRateAuto => 'Automático';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'No hay espacio suficiente en la bóveda. La grabación se detuvo; la parte que no se pudo guardar se conserva para revisarla.';
 

@@ -145,4 +145,53 @@ void main() {
       expect(stateB.isVideoMode, isTrue);
     });
   });
+
+  group('video frame rate', () {
+    test('defaults to the adaptive rate', () {
+      final state = container.read(cameraCaptureControlsProvider('session-a'));
+      expect(state.videoFrameRate, 0);
+    });
+
+    test('a picked rate is kept and written to storage', () {
+      final controller = container.read(
+        cameraCaptureControlsProvider('session-a').notifier,
+      );
+      controller.selectVideoFrameRate(24);
+
+      expect(
+        container.read(cameraCaptureControlsProvider('session-a')).videoFrameRate,
+        24,
+      );
+      expect(
+        mockStore['${CameraCaptureControls.storageKeyPrefix}session-a'],
+        contains('"videoFrameRate":24'),
+      );
+    });
+
+    test('a saved rate round-trips and an out-of-range one is clamped', () {
+      const state = CameraCaptureControlsState(videoFrameRate: 25);
+      expect(
+        CameraCaptureControlsState.fromJson(state.toJson()).videoFrameRate,
+        25,
+      );
+      expect(
+        CameraCaptureControlsState.fromJson(
+          {'videoFrameRate': 100000},
+        ).videoFrameRate,
+        kMaxVideoFrameRate,
+      );
+      expect(
+        CameraCaptureControlsState.fromJson({'videoFrameRate': -5}).videoFrameRate,
+        0,
+      );
+      expect(CameraCaptureControlsState.fromJson({}).videoFrameRate, 0);
+    });
+
+    test('only a rate the camera offers is used, else the adaptive rate', () {
+      expect(effectiveVideoFrameRate(24, [15, 24, 30]), 24);
+      expect(effectiveVideoFrameRate(25, [15, 24, 30]), 0);
+      expect(effectiveVideoFrameRate(0, [15, 24, 30]), 0);
+      expect(effectiveVideoFrameRate(30, const []), 0);
+    });
+  });
 }

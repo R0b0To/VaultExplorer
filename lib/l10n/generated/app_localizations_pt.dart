@@ -11360,6 +11360,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dividir a gravação em partes salvas continuamente';
 
   @override
+  String get cameraFrameRateAuto => 'Automático';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'Espaço insuficiente no cofre. A gravação foi interrompida; a parte que não pôde ser salva é mantida para revisão.';
 

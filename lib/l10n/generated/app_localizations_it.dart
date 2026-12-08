@@ -11370,6 +11370,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dividi la registrazione in parti salvate man mano';
 
   @override
+  String get cameraFrameRateAuto => 'Auto';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'Spazio insufficiente nel vault. La registrazione si è interrotta; la parte che non è stato possibile salvare viene conservata per la revisione.';
 

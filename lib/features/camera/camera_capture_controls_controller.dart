@@ -12,6 +12,16 @@ const List<int> kSegmentMinuteOptions = [0, 1, 5, 10, 30];
 /// Upper bound accepted when reading a persisted value back.
 const int kMaxSegmentMinutes = 240;
 
+/// Upper bound accepted when reading a persisted frame rate back.
+const int kMaxVideoFrameRate = 240;
+
+/// The frame rate to start a recording with: [chosen] when the camera offers
+/// it as a fixed rate, otherwise 0 (the adaptive rate, which is always
+/// possible). Guards against a saved choice that this camera does not have,
+/// e.g. after switching from the back to the front camera.
+int effectiveVideoFrameRate(int chosen, List<int> offered) =>
+    chosen > 0 && offered.contains(chosen) ? chosen : 0;
+
 class CameraCaptureControlsState {
   const CameraCaptureControlsState({
     this.isVideoMode = false,
@@ -23,6 +33,7 @@ class CameraCaptureControlsState {
     this.preferredFacing = 'back',
     this.continuousCapture = false,
     this.segmentMinutes = 0,
+    this.videoFrameRate = 0,
   });
 
   final bool isVideoMode;
@@ -42,6 +53,11 @@ class CameraCaptureControlsState {
   /// normal file that is reviewed before it is saved.
   final int segmentMinutes;
 
+  /// Frame rate for video recording. 0 is adaptive: up to 30 fps, lower in dim
+  /// light so the picture stays bright. Any other value is a fixed rate that
+  /// the camera must offer (see [effectiveVideoFrameRate]).
+  final int videoFrameRate;
+
   CameraCaptureControlsState copyWith({
     bool? isVideoMode,
     String? flashMode,
@@ -52,6 +68,7 @@ class CameraCaptureControlsState {
     String? preferredFacing,
     bool? continuousCapture,
     int? segmentMinutes,
+    int? videoFrameRate,
   }) => CameraCaptureControlsState(
     isVideoMode: isVideoMode ?? this.isVideoMode,
     flashMode: flashMode ?? this.flashMode,
@@ -62,6 +79,7 @@ class CameraCaptureControlsState {
     preferredFacing: preferredFacing ?? this.preferredFacing,
     continuousCapture: continuousCapture ?? this.continuousCapture,
     segmentMinutes: segmentMinutes ?? this.segmentMinutes,
+    videoFrameRate: videoFrameRate ?? this.videoFrameRate,
   );
 
   Map<String, dynamic> toJson() => {
@@ -74,6 +92,7 @@ class CameraCaptureControlsState {
     'preferredFacing': preferredFacing,
     'continuousCapture': continuousCapture,
     'segmentMinutes': segmentMinutes,
+    'videoFrameRate': videoFrameRate,
   };
 
   factory CameraCaptureControlsState.fromJson(Map<String, dynamic> json) =>
@@ -90,6 +109,10 @@ class CameraCaptureControlsState {
         0,
         kMaxSegmentMinutes,
       ),
+      videoFrameRate: ((json['videoFrameRate'] as num?)?.toInt() ?? 0).clamp(
+        0,
+        kMaxVideoFrameRate,
+      ),
     );
 
   @override
@@ -105,7 +128,8 @@ class CameraCaptureControlsState {
           aspectRatio == other.aspectRatio &&
           preferredFacing == other.preferredFacing &&
           continuousCapture == other.continuousCapture &&
-          segmentMinutes == other.segmentMinutes;
+          segmentMinutes == other.segmentMinutes &&
+          videoFrameRate == other.videoFrameRate;
 
   @override
   int get hashCode => Object.hash(
@@ -118,6 +142,7 @@ class CameraCaptureControlsState {
     preferredFacing,
     continuousCapture,
     segmentMinutes,
+    videoFrameRate,
   );
 }
 
@@ -246,6 +271,14 @@ class CameraCaptureControls extends _$CameraCaptureControls {
 
   void toggleContinuousCapture() {
     state = state.copyWith(continuousCapture: !state.continuousCapture);
+    _persistState();
+  }
+
+  /// Picks the video frame rate (0 = adaptive).
+  void selectVideoFrameRate(int value) {
+    final clamped = value.clamp(0, kMaxVideoFrameRate);
+    if (state.videoFrameRate == clamped) return;
+    state = state.copyWith(videoFrameRate: clamped);
     _persistState();
   }
 

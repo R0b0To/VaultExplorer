@@ -11451,6 +11451,9 @@ class AppLocalizationsUk extends AppLocalizations {
       'Розбивати запис на частини, які зберігаються під час зйомки';
 
   @override
+  String get cameraFrameRateAuto => 'Авто';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'Недостатньо місця у сховищі. Запис зупинено; частина, яку не вдалося зберегти, залишена для перегляду.';
 

@@ -11265,6 +11265,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydı ilerledikçe kaydedilen parçalara böl';
 
   @override
+  String get cameraFrameRateAuto => 'Otomatik';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'Kasada yeterli alan yok. Kayıt durduruldu; kaydedilemeyen bölüm incelemeniz için saklanır.';
 

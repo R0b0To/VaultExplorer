@@ -2930,6 +2930,7 @@
   "cameraSegmentLengthOff": "Desactivado",
   "cameraSegmentLengthMinutes": "{minutes} min",
   "cameraSegmentLengthTooltip": "Dividir la grabación en partes que se van guardando",
+  "cameraFrameRateAuto": "Automático",
   "cameraSegmentSpaceMessage": "No hay espacio suficiente en la bóveda. La grabación se detuvo; la parte que no se pudo guardar se conserva para revisarla.",
   "audioSegmentedStopTitle": "¿Detener grabación?",
   "audioSegmentedStopMessage": "Las partes grabadas hasta ahora ya están guardadas en la bóveda. ¿Detener ahora y guardar el resto?",

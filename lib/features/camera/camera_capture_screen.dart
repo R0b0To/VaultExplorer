@@ -1265,6 +1265,10 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
         volId: widget.container.volId,
         virtualPath: virtualPath,
         segmentSeconds: segmentSeconds,
+        frameRate: effectiveVideoFrameRate(
+          captureControls.videoFrameRate,
+          captureSession.videoFrameRates,
+        ),
       );
 
       if (!result.success) {
@@ -1725,6 +1729,13 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
                 segmentMinutes: captureControls.segmentMinutes,
                 onSegmentMinutesChanged:
                     captureControlsController.selectSegmentMinutes,
+                videoFrameRate: effectiveVideoFrameRate(
+                  captureControls.videoFrameRate,
+                  captureSession.videoFrameRates,
+                ),
+                videoFrameRates: captureSession.videoFrameRates,
+                onVideoFrameRateChanged:
+                    captureControlsController.selectVideoFrameRate,
                 onCycleFlashMode: () {
                   final nextMode = captureControlsController.cyclePhotoFlashMode();
                   unawaited(applyFlash(cameraController, nextMode, logTag: 'CameraCaptureScreen'));

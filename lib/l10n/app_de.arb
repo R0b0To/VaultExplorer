@@ -2930,6 +2930,7 @@
   "cameraSegmentLengthOff": "Aus",
   "cameraSegmentLengthMinutes": "{minutes} Min.",
   "cameraSegmentLengthTooltip": "Aufnahme in Abschnitte aufteilen, die fortlaufend gespeichert werden",
+  "cameraFrameRateAuto": "Auto",
   "cameraSegmentSpaceMessage": "Nicht genug Platz im Tresor. Die Aufnahme wurde gestoppt; der nicht speicherbare Teil bleibt zur Prüfung erhalten.",
   "audioSegmentedStopTitle": "Aufnahme beenden?",
   "audioSegmentedStopMessage": "Bisher aufgenommene Teile sind bereits im Tresor gespeichert. Jetzt beenden und den Rest speichern?",

@@ -11366,6 +11366,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aufnahme in Abschnitte aufteilen, die fortlaufend gespeichert werden';
 
   @override
+  String get cameraFrameRateAuto => 'Auto';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'Nicht genug Platz im Tresor. Die Aufnahme wurde gestoppt; der nicht speicherbare Teil bleibt zur Prüfung erhalten.';
 

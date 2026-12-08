@@ -2930,6 +2930,7 @@
   "cameraSegmentLengthOff": "オフ",
   "cameraSegmentLengthMinutes": "{minutes}分",
   "cameraSegmentLengthTooltip": "録画を分割し、進行に合わせて順次保存する",
+  "cameraFrameRateAuto": "自動",
   "cameraSegmentSpaceMessage": "保管庫の空き容量が不足しています。録画を停止しました。保存できなかった部分は確認用に保持されます。",
   "audioSegmentedStopTitle": "録音を停止しますか？",
   "audioSegmentedStopMessage": "ここまでに録音した分はすでに保管庫に保存されています。今すぐ停止して残りを保存しますか？",

@@ -438,6 +438,13 @@ class CameraTopControlsBar extends StatelessWidget {
   final int segmentMinutes;
   final ValueChanged<int>? onSegmentMinutesChanged;
 
+  /// Video frame rate: 0 is adaptive, otherwise a fixed rate from
+  /// [videoFrameRates] (what the open camera offers). The control is hidden
+  /// when [onVideoFrameRateChanged] is null or the camera offers no fixed rate.
+  final int videoFrameRate;
+  final List<int> videoFrameRates;
+  final ValueChanged<int>? onVideoFrameRateChanged;
+
   /// Panorama mode uses its own overlay controls and suppresses flash/crop/burst.
   final bool isPanoramaMode;
 
@@ -475,8 +482,14 @@ class CameraTopControlsBar extends StatelessWidget {
     this.onOpenSaveBehavior,
     this.segmentMinutes = 0,
     this.onSegmentMinutesChanged,
+    this.videoFrameRate = 0,
+    this.videoFrameRates = const [],
+    this.onVideoFrameRateChanged,
     this.isPanoramaMode = false,
   });
+
+  String _frameRateLabel(BuildContext context, int fps) =>
+      fps <= 0 ? context.l10n.cameraFrameRateAuto : '$fps fps';
 
   String _segmentLabel(BuildContext context, int minutes) => minutes <= 0
       ? context.l10n.cameraSegmentLengthOff
@@ -759,6 +772,67 @@ class CameraTopControlsBar extends StatelessWidget {
                             child: Text(
                               _formatPhotoResolution(photoResolution),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                  // Adaptive (brighter in the dark) or a fixed frame rate.
+                  if (isVideoMode &&
+                      onVideoFrameRateChanged != null &&
+                      videoFrameRates.isNotEmpty)
+                    CameraPopupMenuButton<int>(
+                      iconTurns: iconTurns,
+                      onSelected: onVideoFrameRateChanged!,
+                      items: [
+                        for (final r in [0, ...videoFrameRates])
+                          CameraPopupMenuItem(
+                            value: r,
+                            isSelected: videoFrameRate == r,
+                            child: Text(
+                              _frameRateLabel(context, r),
+                              style: TextStyle(
+                                color: videoFrameRate == r ? Colors.amber : Colors.white,
+                                fontWeight: videoFrameRate == r ? FontWeight.bold : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                      ],
+                      child: Padding(
+                        padding: const EdgeInsets.all(6.0),
+                        child: buildRotatedWidget(
+                          iconTurns: iconTurns,
+                          child: Tooltip(
+                            message: context.l10n.framerateLabel,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: Colors.black45,
+                                border: Border.all(
+                                  color: videoFrameRate > 0 ? Colors.amber : Colors.white30,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.speed_rounded,
+                                    size: 13,
+                                    color: videoFrameRate > 0 ? Colors.amber : Colors.white,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _frameRateLabel(context, videoFrameRate),
+                                    style: TextStyle(
+                                      color: videoFrameRate > 0 ? Colors.amber : Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

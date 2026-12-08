@@ -10727,6 +10727,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cameraSegmentLengthTooltip => '録画を分割し、進行に合わせて順次保存する';
 
   @override
+  String get cameraFrameRateAuto => '自動';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       '保管庫の空き容量が不足しています。録画を停止しました。保存できなかった部分は確認用に保持されます。';
 

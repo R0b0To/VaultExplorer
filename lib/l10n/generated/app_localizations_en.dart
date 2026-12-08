@@ -11199,6 +11199,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Split recording into parts that save as they go';
 
   @override
+  String get cameraFrameRateAuto => 'Auto';
+
+  @override
   String get cameraSegmentSpaceMessage =>
       'Not enough vault space. Recording stopped; the part that couldn\'t be saved is kept for review.';
 

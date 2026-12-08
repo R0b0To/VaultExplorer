@@ -1112,6 +1112,10 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
       final result = await cameraController.startVideoRecordingToScratchpad(
         sessionToken: session.sessionToken,
         scratchpadPath: session.scratchpadPath,
+        frameRate: effectiveVideoFrameRate(
+          captureControls.videoFrameRate,
+          captureSession.videoFrameRates,
+        ),
       );
 
       if (!result.success) {
@@ -1308,6 +1312,10 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
           ),
         ),
         segmentSeconds: segmentSeconds,
+        frameRate: effectiveVideoFrameRate(
+          captureControls.videoFrameRate,
+          captureSession.videoFrameRates,
+        ),
       );
       if (!result.success) {
         showErrorToast(
@@ -1666,6 +1674,13 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
                         segmentMinutes: captureControls.segmentMinutes,
                         onSegmentMinutesChanged:
                             captureControlsController.selectSegmentMinutes,
+                        videoFrameRate: effectiveVideoFrameRate(
+                          captureControls.videoFrameRate,
+                          captureSession.videoFrameRates,
+                        ),
+                        videoFrameRates: captureSession.videoFrameRates,
+                        onVideoFrameRateChanged:
+                            captureControlsController.selectVideoFrameRate,
                         onCycleFlashMode: () {
                           final nextMode = captureControlsController.cyclePhotoFlashMode();
                           unawaited(applyFlash(cameraController, nextMode, logTag: 'QuickCaptureScreen'));

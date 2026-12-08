@@ -18830,6 +18830,12 @@ abstract class AppLocalizations {
   /// **'Split recording into parts that save as they go'**
   String get cameraSegmentLengthTooltip;
 
+  /// Label of the video frame-rate menu entry that lets the camera lower the frame rate in dim light for a brighter picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get cameraFrameRateAuto;
+
   /// Error shown when a segmented video recording runs out of vault space.
   ///
   /// In en, this message translates to:

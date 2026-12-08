@@ -13,6 +13,9 @@
 #include <set>
 #include <sstream>
 #include <unistd.h>
+#ifndef _WIN32
+#include <sys/resource.h>
+#endif
 
 #include "../xfer_hash.h"
 #include "../xfer_host.h"
@@ -456,6 +459,103 @@ static void testHostFiles() {
     CHECK(createFileSink(t.path / "no-such-dir" / "f", &err) == nullptr && !err.empty());
 }
 
+// ------------------------------------- split with manifest, staged join, lazy parts --
+
+struct NamedMem {
+    std::map<std::string, Bytes> files;
+    std::set<std::string> closed, discarded;
+    std::vector<std::string> openedOrder;
+    std::string failOpenOf;       // this name cannot be created
+    std::string failCloseOf;      // closing this name fails
+};
+struct NamedSink final : ByteSink {
+    NamedMem& m; std::string name;
+    NamedSink(NamedMem& mem, std::string n) : m(mem), name(std::move(n)) {}
+    bool write(const uint8_t* d, size_t n) override { m.files[name].insert(m.files[name].end(), d, d + n); return true; }
+    bool close() override { if (m.failCloseOf == name) return false; m.closed.insert(name); return true; }
+    void discard() override { if (!m.closed.count(name)) { m.discarded.insert(name); m.files.erase(name); } }
+};
+static OutputOpener namedOpener(NamedMem& m) {
+    return [&m](const std::string& name) -> std::unique_ptr<ByteSink> {
+        m.openedOrder.push_back(name);
+        if (m.failOpenOf == name) return nullptr;
+        m.files[name];
+        return std::make_unique<NamedSink>(m, name);
+    };
+}
+
+static void testSplitWithManifest() {
+    std::printf("split with manifest, staged join, lazy parts\n");
+    std::string err; int parts = 0;
+    {   // names, order, manifest content
+        Bytes d = rnd(10, 31); BytesSource s(d); NamedMem m;
+        CHECK(splitWithManifest(s, d.size(), 4, "backup.LUKS.img", namedOpener(m), nullptr, &parts, &err) == Result::Ok);
+        CHECK_EQ(parts, 3);
+        CHECK((m.openedOrder == std::vector<std::string>{"backup.LUKS.img.001", "backup.LUKS.img.002", "backup.LUKS.img.003", "manifest.json"}));
+        CHECK(m.files["manifest.json"] == bytesOf(manifestJson("backup.LUKS.img", "LUKS", 10, 4)));
+        Bytes all; for (int i = 1; i <= 3; ++i) { auto& p = m.files[partName("backup.LUKS.img", i)]; all.insert(all.end(), p.begin(), p.end()); }
+        CHECK(all == d);
+    }
+    {   // a manifest that cannot be created, or finished, is not a failed split
+        Bytes d = rnd(6, 32); BytesSource s(d); NamedMem m; m.failOpenOf = "manifest.json";
+        CHECK(splitWithManifest(s, d.size(), 4, "a.hc", namedOpener(m), nullptr, &parts, &err) == Result::Ok && parts == 2);
+        Bytes d2 = rnd(6, 33); BytesSource s2(d2); NamedMem m2; m2.failCloseOf = "manifest.json";
+        CHECK(splitWithManifest(s2, d2.size(), 4, "a.hc", namedOpener(m2), nullptr, &parts, &err) == Result::Ok);
+        CHECK(m2.discarded.count("manifest.json") == 1 && m2.closed.count("a.hc.002") == 1);
+    }
+    {   // a failing part: no manifest, the unfinished part is discarded, finished parts stay
+        Bytes d = rnd(10, 34); BytesSource s(d); NamedMem m; m.failOpenOf = "a.hc.003";
+        CHECK(splitWithManifest(s, d.size(), 4, "a.hc", namedOpener(m), nullptr, &parts, &err) == Result::Failed);
+        CHECK(m.files.count("manifest.json") == 0 && m.closed.count("a.hc.001") && m.closed.count("a.hc.002"));
+    }
+
+    TmpDir t;
+    {   // staged join: an existing output survives a failed or cancelled join, and no staging file is left
+        const Bytes data = rnd(3000, 35);
+        writeFile(t.path / "d.hc", data);
+        CHECK(splitFile(t.path / "d.hc", t.path / "p", 1000, nullptr, nullptr, &err) == Result::Ok);
+        const Bytes precious = bytesOf("do not lose me");
+        writeFile(t.path / "joined.hc", precious);
+        Obs cj; cj.cancelAfter = 1500;
+        CHECK(joinFiles(t.path / "p" / "d.hc.001", t.path / "joined.hc", &cj, &err) == Result::Cancelled);
+        CHECK(readFile(t.path / "joined.hc") == precious);
+        CHECK(listing(t.path) == (std::set<std::string>{"d.hc", "p", "joined.hc"}));
+        fs::remove(t.path / "p" / "d.hc.003");                              // a part vanishes: the sequence just gets shorter...
+        CHECK(joinFiles(t.path / "p" / "d.hc.001", t.path / "joined.hc", nullptr, &err) == Result::Ok);
+        CHECK(readFile(t.path / "joined.hc").size() == 2000);                // ...and the old file is replaced on success
+        CHECK(!fs::exists(t.path / "joined.hc.vaultexplorer-part"));
+    }
+    {   // joinPartsTo: a caller-made sink gets the bytes and is closed; hint naming a part is refused
+        const Bytes data = rnd(2500, 36);
+        writeFile(t.path / "e.hc", data);
+        CHECK(splitFile(t.path / "e.hc", t.path / "q", 1000, nullptr, nullptr, &err) == Result::Ok);
+        VecSink sink;
+        CHECK(joinPartsTo(t.path / "q" / "e.hc.002", sink, fs::path(), nullptr, &err) == Result::Ok);
+        CHECK(sink.closedOk && !sink.discarded && sink.data == data);
+        VecSink refused;
+        CHECK(joinPartsTo(t.path / "q" / "e.hc.001", refused, t.path / "q" / "e.hc.002", nullptr, &err) == Result::Failed);
+        CHECK(refused.discarded && !refused.closedOk);
+        CHECK(isPartOfSequence(t.path / "q" / "e.hc.001", t.path / "q" / "e.hc.003"));
+        CHECK(!isPartOfSequence(t.path / "q" / "e.hc.001", t.path / "q" / "e.hc.004"));      // not there
+        CHECK(!isPartOfSequence(t.path / "q" / "e.hc.001", t.path / "e.hc"));                // there, not a part
+        CHECK(!isPartOfSequence(t.path / "q" / "e.hc.001", fs::path()));
+        CHECK((partSequenceNames(t.path / "q" / "e.hc.003") ==
+               std::vector<std::string>{"e.hc.001", "e.hc.002", "e.hc.003"}));
+    }
+#ifndef _WIN32
+    {   // only one part is open at a time: 200 parts joined with a descriptor limit of 40
+        const Bytes data = rnd(200, 37);
+        writeFile(t.path / "many.hc", data);
+        CHECK(splitFile(t.path / "many.hc", t.path / "m", 1, nullptr, nullptr, &err) == Result::Ok);
+        rlimit old{}; getrlimit(RLIMIT_NOFILE, &old);
+        rlimit low = old; low.rlim_cur = 40; setrlimit(RLIMIT_NOFILE, &low);
+        const Result r = joinFiles(t.path / "m" / "many.hc.001", t.path / "many-back.hc", nullptr, &err);
+        setrlimit(RLIMIT_NOFILE, &old);
+        CHECK(r == Result::Ok && readFile(t.path / "many-back.hc") == data);
+    }
+#endif
+}
+
 int main() {
     testHashVectors();
     testHashApi();
@@ -463,6 +563,7 @@ int main() {
     testSplitStream();
     testJoinStream();
     testHostFiles();
+    testSplitWithManifest();
     std::printf("\n%d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
 }

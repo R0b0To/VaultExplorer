@@ -149,6 +149,19 @@ Result splitStream(ByteSource& src, uint64_t totalSize, uint64_t chunkSize, cons
     return Result::Ok;
 }
 
+Result splitWithManifest(ByteSource& src, uint64_t totalSize, uint64_t chunkSize, const std::string& displayName,
+                         const OutputOpener& openOutput, Observer* obs, int* partsWritten, std::string* error) {
+    const PartOpener openPart = [&](int index) { return openOutput(partName(displayName, index)); };
+    const Result r = splitStream(src, totalSize, chunkSize, openPart, obs, partsWritten, error);
+    if (r != Result::Ok) return r;
+    if (auto manifest = openOutput(kManifestFileName)) {
+        const std::string json = manifestJson(displayName, guessFormat(displayName), totalSize, chunkSize);
+        if (!manifest->write(reinterpret_cast<const uint8_t*>(json.data()), json.size()) || !manifest->close())
+            manifest->discard();
+    }
+    return Result::Ok;
+}
+
 Result joinStreams(const std::vector<ByteSource*>& parts, uint64_t totalSize, ByteSink& out, Observer* obs,
                    std::string* error) {
     std::vector<uint8_t> buf(kChunkBytes);

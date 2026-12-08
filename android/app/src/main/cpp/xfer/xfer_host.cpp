@@ -35,6 +35,32 @@ private:
     std::ifstream in_;
 };
 
+// A part opened on its first read and closed at its end, so joining a few hundred parts never has
+// more than one of them open (descriptor limits).
+class LazyFileSource final : public ByteSource {
+public:
+    explicit LazyFileSource(fs::path p) : path_(std::move(p)) {}
+    int64_t read(uint8_t* buf, size_t n) override {
+        if (done_) return 0;
+        if (!in_.is_open()) {
+            in_.open(path_, std::ios::binary);
+            if (!in_.is_open()) return -1;
+        }
+        in_.read(reinterpret_cast<char*>(buf), static_cast<std::streamsize>(n));
+        const std::streamsize got = in_.gcount();
+        if (got > 0) return static_cast<int64_t>(got);
+        if (!in_.eof()) return -1;
+        in_.close();
+        done_ = true;
+        return 0;
+    }
+
+private:
+    fs::path path_;
+    std::ifstream in_;
+    bool done_ = false;
+};
+
 class FileSink final : public ByteSink {
 public:
     explicit FileSink(const fs::path& p) : path_(p), out_(p, std::ios::binary | std::ios::trunc) {}
@@ -128,20 +154,12 @@ Result splitFile(const fs::path& source, const fs::path& destDir, uint64_t chunk
     }
 
     const std::string displayName = utf8FromPath(source.filename());
-    auto opener = [&](int index) -> std::unique_ptr<ByteSink> {
-        return createFileSink(destDir / pathFromUtf8(partName(displayName, index)));
+    const OutputOpener openOutput = [&](const std::string& name) {
+        return createFileSink(destDir / pathFromUtf8(name));
     };
     int parts = 0;
-    const Result r = splitStream(*src, total, chunkSize, opener, obs, &parts, error);
+    const Result r = splitWithManifest(*src, total, chunkSize, displayName, openOutput, obs, &parts, error);
     if (r != Result::Ok) return r;
-
-    // Best effort, for other split/join tools that expect a manifest beside the parts. The parts
-    // are complete and valid without it, so a failure here is not a failure of the split.
-    if (auto manifest = createFileSink(destDir / "manifest.json")) {
-        const std::string json = manifestJson(displayName, guessFormat(displayName), total, chunkSize);
-        if (!manifest->write(reinterpret_cast<const uint8_t*>(json.data()), json.size()) || !manifest->close())
-            manifest->discard();
-    }
     if (summary) {
         summary->displayName = displayName;
         summary->totalSize = total;
@@ -150,36 +168,77 @@ Result splitFile(const fs::path& source, const fs::path& destDir, uint64_t chunk
     return Result::Ok;
 }
 
-Result joinFiles(const fs::path& firstPart, const fs::path& output, Observer* obs, std::string* error) {
+std::vector<std::string> partSequenceNames(const fs::path& firstPart) {
     fs::path dir = firstPart.parent_path();
     if (dir.empty()) dir = ".";
     const std::string firstName = utf8FromPath(firstPart.filename());
-    const std::vector<std::string> names = resolvePartSequence(firstName, [&](const std::string& n) {
+    return resolvePartSequence(firstName, [&](const std::string& n) {
         std::error_code ec;
         return fs::exists(dir / pathFromUtf8(n), ec);
     });
+}
 
+bool isPartOfSequence(const fs::path& firstPart, const fs::path& candidate) {
+    if (candidate.empty()) return false;
+    std::error_code ec;
+    if (!fs::exists(candidate, ec)) return false;
+    fs::path dir = firstPart.parent_path();
+    if (dir.empty()) dir = ".";
+    for (const std::string& n : partSequenceNames(firstPart)) {
+        if (fs::equivalent(dir / pathFromUtf8(n), candidate, ec)) return true;
+    }
+    return false;
+}
+
+Result joinPartsTo(const fs::path& firstPart, ByteSink& out, const fs::path& outputHint, Observer* obs,
+                   std::string* error) {
+    fs::path dir = firstPart.parent_path();
+    if (dir.empty()) dir = ".";
+    if (isPartOfSequence(firstPart, outputHint)) {
+        setError(error, "the output file is one of the parts");
+        out.discard();
+        return Result::Failed;
+    }
     std::vector<std::unique_ptr<ByteSource>> owned;
     std::vector<ByteSource*> sources;
     uint64_t total = 0;
-    for (const std::string& n : names) {
+    for (const std::string& n : partSequenceNames(firstPart)) {
         const fs::path p = dir / pathFromUtf8(n);
         std::error_code ec;
-        if (fs::exists(output, ec) && fs::equivalent(p, output, ec)) {
-            setError(error, "the output file is one of the parts");
+        if (!fs::is_regular_file(p, ec)) {
+            setError(error, "not a readable file: " + utf8FromPath(p));
+            out.discard();
             return Result::Failed;
         }
-        uint64_t sz = 0;
-        auto src = openFileSource(p, error, &sz);
-        if (!src) return Result::Failed;
-        total += sz;
-        sources.push_back(src.get());
-        owned.push_back(std::move(src));
+        const auto sz = fs::file_size(p, ec);
+        if (ec) {
+            setError(error, "cannot determine file size: " + utf8FromPath(p));
+            out.discard();
+            return Result::Failed;
+        }
+        total += static_cast<uint64_t>(sz);
+        owned.push_back(std::make_unique<LazyFileSource>(p));
+        sources.push_back(owned.back().get());
     }
+    return joinStreams(sources, total, out, obs, error);
+}
 
-    auto sink = createFileSink(output, error);
+Result joinFiles(const fs::path& firstPart, const fs::path& output, Observer* obs, std::string* error) {
+    // Staged beside the output and renamed in when complete (see the header).
+    fs::path staging = output;
+    staging += ".vaultexplorer-part";
+    auto sink = createFileSink(staging, error);
     if (!sink) return Result::Failed;
-    return joinStreams(sources, total, *sink, obs, error);
+    const Result r = joinPartsTo(firstPart, *sink, output, obs, error);   // discards the staging file on failure
+    if (r != Result::Ok) return r;
+    std::error_code ec;
+    fs::rename(staging, output, ec);
+    if (ec) {
+        fs::remove(staging, ec);
+        setError(error, "cannot write: " + utf8FromPath(output));
+        return Result::Failed;
+    }
+    return Result::Ok;
 }
 
 }  // namespace xfer

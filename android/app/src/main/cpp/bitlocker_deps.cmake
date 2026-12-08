@@ -12,7 +12,7 @@
 FetchContent_Declare(
     dislocker_upstream
     GIT_REPOSITORY https://github.com/Aorimn/dislocker.git
-    GIT_TAG        38dab03175cb5798d625375154e716665201bae1
+    GIT_TAG        38dab03175cb5798d625375154e716665201bae1 # Jan 8, 2026
 )
 FetchContent_GetProperties(dislocker_upstream)
 if(NOT dislocker_upstream_POPULATED)

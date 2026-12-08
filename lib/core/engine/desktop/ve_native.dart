@@ -14,7 +14,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 19;
+const int kVeAbiVersion = 20;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -585,6 +585,10 @@ class VeNative {
     _import = _lib.lookupFunction<Int32 Function(Int32, Pointer<Utf8>, Pointer<Utf8>, Int32), int Function(int, Pointer<Utf8>, Pointer<Utf8>, int)>('ve_import_file');
     _export = _lib.lookupFunction<Int32 Function(Int32, Pointer<Utf8>, Pointer<Utf8>, Int32), int Function(int, Pointer<Utf8>, Pointer<Utf8>, int)>('ve_export_file');
     _space = _lib.lookupFunction<Int32 Function(Int32, Pointer<Uint64>, Pointer<Uint64>), int Function(int, Pointer<Uint64>, Pointer<Uint64>)>('ve_get_space_info');
+    _xferSplit = _lib.lookupFunction<Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Uint64, Int32, Pointer<VeBuffer>),
+        int Function(Pointer<Utf8>, Pointer<Utf8>, int, int, Pointer<VeBuffer>)>('ve_xfer_split');
+    _xferJoin = _lib.lookupFunction<Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Int32, Pointer<VeBuffer>),
+        int Function(Pointer<Utf8>, Pointer<Utf8>, int, Pointer<VeBuffer>)>('ve_xfer_join');
     _opRegister = _lib.lookupFunction<Void Function(Int32, Int32), void Function(int, int)>('ve_op_register');
     _opCancel = _lib.lookupFunction<Void Function(Int32), void Function(int)>('ve_op_cancel');
     _opUnregister = _lib.lookupFunction<Void Function(Int32), void Function(int)>('ve_op_unregister');
@@ -879,6 +883,8 @@ class VeNative {
   late final int Function(int, Pointer<Utf8>, Pointer<Utf8>, int) _import;
   late final int Function(int, Pointer<Utf8>, Pointer<Utf8>, int) _export;
   late final int Function(int, Pointer<Uint64>, Pointer<Uint64>) _space;
+  late final int Function(Pointer<Utf8>, Pointer<Utf8>, int, int, Pointer<VeBuffer>) _xferSplit;
+  late final int Function(Pointer<Utf8>, Pointer<Utf8>, int, Pointer<VeBuffer>) _xferJoin;
   late final void Function(int, int) _opRegister;
   late final void Function(int) _opCancel;
   late final void Function(int) _opUnregister;
@@ -2932,6 +2938,49 @@ class VeNative {
   int fvBatch(int volId, int kind, {required bool begin}) => _fvBatch(volId, kind, begin ? 1 : 0);
 
   // ── operations / events ────────────────────────────────────────────────
+
+  /// Cuts the host file [source] into numbered parts ("<name>.001", ...) of [chunkSize] bytes in [destDir], plus a
+  /// manifest.json (the portable xfer/ code Android's splitter also runs). `rc` is veOk / veErrCancelled /
+  /// veErrFailed / veErrInvalidArg; [message] is the reason for a failure. Register [opId] with [opRegister] first to
+  /// get progress events (veEventSplitJoinProgress) and to make the run cancellable.
+  ({int rc, String? message}) xferSplit({
+    required String source,
+    required String destDir,
+    required int chunkSize,
+    int opId = 0,
+  }) {
+    final msg = calloc<VeBuffer>();
+    final s = source.toNativeUtf8();
+    final d = destDir.toNativeUtf8();
+    try {
+      final rc = _xferSplit(s, d, chunkSize, opId, msg);
+      return (rc: rc, message: _takeMessage(msg));
+    } finally {
+      calloc.free(s);
+      calloc.free(d);
+      calloc.free(msg);
+    }
+  }
+
+  /// Joins the part sequence [firstPart] belongs to into the file [output] (built under a temporary name and renamed
+  /// into place when complete). Results as for [xferSplit].
+  ({int rc, String? message}) xferJoin({
+    required String firstPart,
+    required String output,
+    int opId = 0,
+  }) {
+    final msg = calloc<VeBuffer>();
+    final f = firstPart.toNativeUtf8();
+    final o = output.toNativeUtf8();
+    try {
+      final rc = _xferJoin(f, o, opId, msg);
+      return (rc: rc, message: _takeMessage(msg));
+    } finally {
+      calloc.free(f);
+      calloc.free(o);
+      calloc.free(msg);
+    }
+  }
 
   void opRegister(int opId, int flavor) => _opRegister(opId, flavor);
   void opCancel(int opId) => _opCancel(opId);

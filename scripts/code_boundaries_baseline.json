@@ -217,7 +217,7 @@
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/HashVerifierHandlers.kt": 1,
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/ImportExportHandlers.kt": 2,
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/SingleFileCryptoHandlers.kt": 5,
-    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/SplitJoinHandlers.kt": 4,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/SplitJoinHandlers.kt": 2,
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/SystemPermissionHandlers.kt": 1,
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/VaultCreationHandlers.kt": 1,
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/VaultPickerHandlers.kt": 5,

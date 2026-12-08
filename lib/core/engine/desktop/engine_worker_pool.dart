@@ -574,6 +574,27 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
           opId: m['opId'] as int,
         );
       }
+    case 'xferSplit':
+      {
+        final m = Map<String, Object?>.from(a[0] as Map);
+        final r = n.xferSplit(
+          source: m['source'] as String,
+          destDir: m['destDir'] as String,
+          chunkSize: m['chunkSize'] as int,
+          opId: m['opId'] as int,
+        );
+        return [r.rc, r.message];
+      }
+    case 'xferJoin':
+      {
+        final m = Map<String, Object?>.from(a[0] as Map);
+        final r = n.xferJoin(
+          firstPart: m['firstPart'] as String,
+          output: m['output'] as String,
+          opId: m['opId'] as int,
+        );
+        return [r.rc, r.message];
+      }
     case 'changePassword':
       {
         final m = Map<String, Object?>.from(a[0] as Map);

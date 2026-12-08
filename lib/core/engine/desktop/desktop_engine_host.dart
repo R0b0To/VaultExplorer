@@ -151,8 +151,13 @@ class DesktopEngineHost {
     withActivity: (body) => _withActivity<Object?>(body),
   );
 
-  /// Container splitter tool (see desktop_split_join.dart).
-  late final DesktopSplitJoin _splitJoin = DesktopSplitJoin(emit: emit);
+  /// Container splitter tool: the engine's shared xfer/ code (see desktop_split_join.dart).
+  late final DesktopSplitJoin _splitJoin = DesktopSplitJoin(
+    call: pool.call,
+    registerOp: (opId) => _nativeLocal.opRegister(opId, veOpCopy),
+    unregisterOp: (opId) => _nativeLocal.opUnregister(opId),
+    withActivity: (body) => _withActivity<Object?>(body),
+  );
 
   /// Checksum tool + digest sessions (see desktop_hash.dart).
   late final DesktopHash _hash = DesktopHash(pool);
@@ -676,9 +681,8 @@ class DesktopEngineHost {
         return null;
       case ChannelMethods.cancelSplitJoin:
         if (args['opId'] is num) {
-          final id = (args['opId'] as num).toInt();
-          _splitJoin.cancel(id); // split / join run in Dart
-          _nativeLocal.opCancel(id); // single-file encryption runs in the engine
+          // split / join and single-file encryption both run in the engine
+          _nativeLocal.opCancel((args['opId'] as num).toInt());
         }
         return true; // Android answers true here
 

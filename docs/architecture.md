@@ -143,10 +143,13 @@ for a desktop build: the engine's volume I/O is POSIX file-descriptor based (`vo
 needs no policy: content hashing (MD5 / SHA-1 / SHA-256 / SHA-512, several in one pass, on the
 mbedtls the folder-vault core already links) and splitting / joining files into numbered parts
 (`.001`, `.002`, ...; `.NNN` / `.partN` sequence resolution; a best-effort `manifest.json`), on
-abstract byte sources and sinks. `xfer_host` is the `std::filesystem` front end a desktop program
-calls; `volman/vm_xfer` reads a vault file as a source and hashes it in one native call. The
-Android handlers (`HashVerifierHandlers`, `SplitJoinHandlers`) are unchanged: their data arrives as
-SAF streams, so a native port gains nothing there. The import/export *policy* (case folding,
+abstract byte sources and sinks. `xfer_host` is the `std::filesystem` front end; `volman/vm_xfer`
+reads a vault file as a source and hashes it in one native call. Split / join runs on this code on
+both platforms (desktop: `ffi/ve_xfer.cpp`; Android: `jni/xfer_bridge.cpp`, with `SplitJoinHandlers`
+keeping only what is Android's -- opening the source stream and creating / removing outputs in a raw
+folder or SAF tree through `bridge/XferHost`), because the part names, sequence rules and manifest
+are what make a split interoperable between platforms and must not exist twice. Hashing
+(`HashVerifierHandlers`, desktop's `ve_hash_*` sessions) is not routed through it yet. The import/export *policy* (case folding,
 "name (1)" collisions, the free-space margin) is deliberately not here: it is already decided in
 Dart (`makeUniqueName`, `foldEntryName`, `kFreeSpaceSafetyMargin`) and mirrored in Kotlin, and Dart
 is the portable layer -- a third copy in C++ would add drift, not portability.

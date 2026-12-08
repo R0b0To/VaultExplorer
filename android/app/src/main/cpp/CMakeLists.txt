@@ -599,8 +599,8 @@ set(VE_FV_LIB foldervault_core)
 # and splitting / joining files into numbered parts, on abstract byte sources and sinks.
 # Platform-neutral C++ like foldervault_core and volman_core -- no JNI, Android or Flutter
 # types. xfer_core is pure (it only needs mbedtls and is what volman_core links); xfer_host
-# adds the std::filesystem front end a desktop program calls directly, and is left out of the
-# default build so the Android library does not compile code it never uses.
+# adds the std::filesystem front end (host files and folders) that the desktop C ABI
+# (ffi/ve_xfer.cpp) and Android's splitter bridge (jni/xfer_bridge.cpp) both call.
 add_library(xfer_core STATIC
         xfer/xfer_hash.cpp
         xfer/xfer_split.cpp)
@@ -610,7 +610,7 @@ target_compile_options(xfer_core PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall>
 target_include_directories(xfer_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${mbedtls_SOURCE_DIR}/include)
 target_link_libraries(xfer_core PUBLIC mbedcrypto)
 
-add_library(xfer_host STATIC EXCLUDE_FROM_ALL xfer/xfer_host.cpp)
+add_library(xfer_host STATIC xfer/xfer_host.cpp)
 set_target_properties(xfer_host PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_options(xfer_host PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall> $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wextra>)
 target_link_libraries(xfer_host PUBLIC xfer_core)
@@ -665,6 +665,7 @@ set(VE_ENGINE_SOURCES
         containers/composite_map.cpp
         containers/container_create_composite.cpp
         jni/composite_bridge.cpp
+        jni/xfer_bridge.cpp
         io/block_io.cpp
         io/partition_writer.cpp
         containers/container_create_usb.cpp
@@ -749,6 +750,7 @@ if(VAULTEXPLORER_DESKTOP)
             ffi/ve_image.cpp
             ffi/ve_repair.cpp
             ffi/ve_tools.cpp
+            ffi/ve_xfer.cpp
             ffi/ve_composite.cpp
             ffi/ve_mount_fs.cpp
             ffi/ve_mount_fuse.cpp
@@ -922,7 +924,8 @@ target_link_libraries(
         ${ARCHIVE_ENGINE_LIBRARY}
         ${VE_ZXING_LIB}
         ${VE_FV_LIB}
-        ${VE_VOLMAN_LIB})
+        ${VE_VOLMAN_LIB}
+        xfer_host)
 
 # Keep every non-JNI / non-VE_API symbol hidden so --gc-sections can strip unused
 # code from static dependencies and .dynsym/.dynstr/.plt stay minimal.
@@ -1342,6 +1345,12 @@ if(NOT ANDROID)
     target_link_libraries(xfer_test xfer_host xfer_core)
     list(APPEND VAULTEXPLORER_HOST_TESTS xfer_test)
 
+    # The split / join C ABI (ffi/ve_xfer.cpp) over the real xfer/ code and file system, with the engine
+    # hooks (progress, cancellation) stubbed.
+    add_executable(ve_xfer_test ffi/test/ve_xfer_test.cpp ffi/ve_xfer.cpp)
+    target_link_libraries(ve_xfer_test xfer_host xfer_core)
+    list(APPEND VAULTEXPLORER_HOST_TESTS ve_xfer_test)
+
     # BlockVolume (volman/vm_block_volume.cpp) on the real VolumeState table, with an
     # in-memory fake of the filesystem layer underneath (the fsXxx() functions) and real
     # gocryptfs / Cryptomator vaults beside it in one VolumeManager: refusal on a locked or
@@ -1426,6 +1435,7 @@ if(NOT ANDROID)
     add_test(NAME foldervault_test COMMAND foldervault_test)
     add_test(NAME volman_test COMMAND volman_test)
     add_test(NAME xfer_test COMMAND xfer_test)
+    add_test(NAME ve_xfer_test COMMAND ve_xfer_test)
     add_test(NAME prims_test COMMAND prims_test)
     add_test(NAME engine_log_test COMMAND engine_log_test)
     add_test(NAME engine_hooks_default_test COMMAND engine_hooks_default_test)

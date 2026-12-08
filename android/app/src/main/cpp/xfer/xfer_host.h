@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "xfer_hash.h"
 #include "xfer_io.h"
@@ -47,8 +48,25 @@ Result splitFile(const std::filesystem::path& source, const std::filesystem::pat
 
 // Joins the part sequence `firstPart` belongs to (see resolvePartSequence) into `output`. The
 // output may not be one of the parts. A single picked file that is not part of any sequence is
-// copied as is. Removes `output` again if the join fails or is cancelled.
+// copied as is. The result is written under a temporary name beside `output` and renamed into
+// place only when complete, so a failed or cancelled join leaves nothing half-written -- and a
+// file that was already at `output` is untouched until the join has succeeded.
 Result joinFiles(const std::filesystem::path& firstPart, const std::filesystem::path& output, Observer* obs,
                  std::string* error = nullptr);
+
+// The same join into a sink the caller made (an Android SAF output, say). The parts are host
+// files, found and opened one at a time. `outputHint`, when not empty, is where the sink's file
+// will live: it is refused if that is one of the parts. On failure or cancel the sink is
+// discarded, on success closed.
+Result joinPartsTo(const std::filesystem::path& firstPart, ByteSink& out, const std::filesystem::path& outputHint,
+                   Observer* obs, std::string* error = nullptr);
+
+// True when `candidate` is one of the files joinPartsTo / joinFiles would read for `firstPart`. A caller that
+// creates its output before joining (Android: the output document is made first) asks this first, so
+// that creating it cannot replace a part.
+bool isPartOfSequence(const std::filesystem::path& firstPart, const std::filesystem::path& candidate);
+
+// The names of the part sequence `firstPart` belongs to (what joinFiles would read), in order.
+std::vector<std::string> partSequenceNames(const std::filesystem::path& firstPart);
 
 }  // namespace xfer

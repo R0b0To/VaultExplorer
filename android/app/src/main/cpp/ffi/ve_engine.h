@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 19 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 20 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -376,6 +376,23 @@ typedef struct ve_single_file_params {
 } ve_single_file_params;
 
 VE_API int32_t ve_single_file_crypt(const ve_single_file_params* params);
+
+/* ---- split and join (the "container splitter" tool) -----------------------
+ * ve_xfer_split cuts the host file source_path into "<name>.001", "<name>.002", ... of chunk_size bytes in
+ * dest_dir (created as needed) and writes a manifest.json beside them. ve_xfer_join finds the part sequence
+ * first_part_path belongs to (".NNN" or ".partN", by name, in its folder) and writes it as one file to
+ * output_path (its folder is created as needed); the output is built under a temporary name beside it and
+ * renamed into place when complete, so a failed run never leaves a partial file and never touches an existing
+ * one. Both are the portable xfer/ code Android's splitter also runs.
+ * op_id > 0: progress is reported as VE_EVENT_SPLITJOIN_PROGRESS (n0 bytes done, n1 total); ve_op_register(op_id,
+ * ...) first and ve_op_cancel(op_id) stops the run -> VE_ERR_CANCELLED. A cancelled or failed split keeps the
+ * parts that were finished and drops the unfinished one.
+ * error_out (optional) receives the UTF-8 reason on VE_ERR_FAILED / VE_ERR_EXCEPTION / VE_ERR_INVALID_ARG, else
+ * stays empty; free it with ve_buffer_free. */
+VE_API int32_t ve_xfer_split(const char* source_path, const char* dest_dir, uint64_t chunk_size, int32_t op_id,
+                             ve_buffer* error_out);
+VE_API int32_t ve_xfer_join(const char* first_part_path, const char* output_path, int32_t op_id,
+                            ve_buffer* error_out);
 
 /* ---- streaming digests (checksum tool) -----------------------------------
  * One session feeds the same bytes into several algorithms in a single pass. Algorithm ids: the

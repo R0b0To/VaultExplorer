@@ -6,41 +6,47 @@ import com.aeidolon.vaultexplorer.saf.ScopedStorageUtils
 import com.aeidolon.vaultexplorer.saf.UriToPath
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.ExecutorService
-import com.aeidolon.vaultexplorer.bridge.SplitJoinProgressBridge
+import com.aeidolon.vaultexplorer.bridge.XferHost
+import com.aeidolon.vaultexplorer.bridge.XferResult
 import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancellation
 import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancelledException
-import com.aeidolon.vaultexplorer.container.ContainerEngine
-import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.MainActivity
-import com.aeidolon.vaultexplorer.SplitPartResolver
+import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.UriNameResolver
 
 /**
  * Container Splitter/Joiner (Tools tab → Split & Join, [ContainerSplitterSheet]
  * on the Dart side). Splits an unmounted VeraCrypt/LUKS/BitLocker container
- * file into fixed-size `<name>.NNN` chunks — for storage providers with
+ * file into fixed-size `<n>.NNN` chunks — for storage providers with
  * per-file size limits, or so a change deep inside a large container only
  * has to re-upload the handful of chunks it actually touched — and rejoins
  * a chunk sequence back into one file.
+ *
+ * Only the Android-specific part lives here: opening the source (a raw file or
+ * a SAF document) as a stream and creating / removing outputs in the
+ * destination folder (a raw file or a SAF document tree), which [DestinationHost]
+ * hands to the native splitter. The splitter itself -- part naming, finding the
+ * rest of a sequence, the manifest, the copy loops, removing the unfinished
+ * output after a failure or a cancel -- is `cpp/xfer`, the same code the desktop
+ * build runs, so a split made on one platform joins on the other and the two can
+ * not drift apart. Progress and cancellation reach it through the engine hooks
+ * ([com.aeidolon.vaultexplorer.bridge.SplitJoinProgressBridge] /
+ * [SplitJoinCancellation], by [opId]).
  *
  * Deliberately outside the `ContainerEngine`/`volId` world
  * (docs/architecture.md §1, §3.2): the source/target file here is never
  * mounted, and splitting/joining never decrypts anything — it only moves
  * ciphertext bytes around exactly as they sit on disk — so there is no
- * `VolumeState`, no per-volId lock, and no `ContainerSessionRegistry` entry
+ * `VolumeState`, no per-volId lock, and no session registry entry
  * involved anywhere in this class. Both directions run entirely on
- * [ioExecutor] and report progress via [SplitJoinProgressBridge]; the
- * opId/cancellation contract ([SplitJoinCancellation],
- * [SplitJoinCancelledException]) mirrors [ImportExportHandlers]'s import
- * cancellation in shape but keeps its own id space (see that object's doc
- * comment for why).
+ * [ioExecutor]; the opId/cancellation contract keeps its own id space.
  *
  * Join needs to enumerate a chunk's sibling files by name, which requires
  * a real on-disk path — a single-document SAF pick (`pickContainer`, used
@@ -57,12 +63,6 @@ class SplitJoinHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
-    // Read/write step size for both directions. Deliberately much smaller
-    // than any chunk-size preset so cancellation and progress stay
-    // reasonably granular even at the 2-4 GB legacy presets -- this is a
-    // copy buffer, not the on-disk chunk boundary.
-    private val copyBufferSize = 256 * 1024
-
     /**
      * Opens [uri] for reading, returning the stream alongside its byte
      * length (-1 if undeterminable). Prefers a raw [FileInputStream] when a
@@ -95,20 +95,6 @@ class SplitJoinHandlers(
         ScopedStorageUtils.canWriteRawPath(activity, path)
 
     /**
-     * One destination file to write into, abstracting over the raw-file
-     * fast path and the [DocumentFile] SAF fallback so the split/join
-     * copy loops below don't need to know which one is active. [delete]
-     * removes the just-created output (used on cancellation, mirroring
-     * the raw path's existing "drop the in-flight partial part" behavior)
-     * and is safe to call more than once.
-     */
-    private class WritableOutput(val stream: OutputStream, private val onDelete: () -> Unit) {
-        fun delete() {
-            try { onDelete() } catch (_: Exception) {}
-        }
-    }
-
-    /**
      * Opens [name] for writing inside the destination folder -- either
      * [destDir] directly (raw fast path, when [canWriteRaw]) or, when raw
      * writes aren't viable under scoped storage, a freshly created
@@ -121,19 +107,27 @@ class SplitJoinHandlers(
         canWriteRaw: Boolean,
         destDir: File,
         destTreeDoc: DocumentFile?,
-    ): WritableOutput {
+    ): OutputStream {
         if (canWriteRaw) {
-            val f = File(destDir, name)
-            return WritableOutput(FileOutputStream(f)) { f.delete() }
+            return FileOutputStream(File(destDir, name))
         }
         val tree = destTreeDoc
             ?: throw Exception("Couldn't write to the destination folder. Grant \"All files access\" in system settings, or pick the destination folder again.")
         tree.findFile(name)?.delete()
         val doc = tree.createFile("application/octet-stream", name)
             ?: throw Exception("Could not create \"$name\" in the destination folder")
-        val out = activity.contentResolver.openOutputStream(doc.uri)
+        return activity.contentResolver.openOutputStream(doc.uri)
             ?: throw Exception("Could not open \"$name\" for writing")
-        return WritableOutput(out) { doc.delete() }
+    }
+
+    /** Removes the destination entry [name] again (an unfinished part, a cancelled join's output). */
+    private fun deleteDestOutput(
+        name: String,
+        canWriteRaw: Boolean,
+        destDir: File,
+        destTreeDoc: DocumentFile?,
+    ) {
+        if (canWriteRaw) File(destDir, name).delete() else destTreeDoc?.findFile(name)?.delete()
     }
 
     /**
@@ -183,50 +177,84 @@ class SplitJoinHandlers(
     }
 
     /**
-     * Writes a `manifest.json` next to a split's parts, for interop with
-     * other split/join tools that key off this shape (`displayName`,
-     * `format`, `totalSizeBytes`, `chunkSizeBytes`) rather than the
-     * `.NNN` naming convention alone. Best-effort: a failure here doesn't
-     * fail the split itself, since every part is already written and
-     * valid without it.
+     * The destination folder as the native splitter sees it. Never throws into native code (it would lose the
+     * message): a failure is remembered in [error] -- the first reason wins, so the platform's own ("No space left
+     * on device", "Could not create ...") is not replaced by the native side's generic one -- and answered with null.
      */
-    private fun writeManifest(
-        canWriteRaw: Boolean,
-        destDir: File,
-        destTreeDoc: DocumentFile?,
-        displayName: String,
-        format: String,
-        totalSizeBytes: Long,
-        chunkSizeBytes: Long,
-    ) {
-        try {
-            val json = JSONObject()
-                .put("displayName", displayName)
-                .put("format", format)
-                .put("totalSizeBytes", totalSizeBytes)
-                .put("chunkSizeBytes", chunkSizeBytes)
-                .toString()
-            val out = openDestOutput("manifest.json", canWriteRaw, destDir, destTreeDoc)
-            out.stream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-        } catch (_: Exception) {
-            // Non-fatal -- see doc comment above.
+    private inner class DestinationHost(
+        private val canWriteRaw: Boolean,
+        private val destDir: File,
+        private val destTreeDoc: DocumentFile?,
+    ) : XferHost {
+        @Volatile
+        var error: String? = null
+            private set
+
+        fun note(e: Exception) = reportError(e.message ?: e.toString())
+
+        override fun createOutput(name: String): OutputStream? = try {
+            RecordingOutputStream(openDestOutput(name, canWriteRaw, destDir, destTreeDoc), ::note)
+        } catch (e: Exception) {
+            note(e)
+            null
+        }
+
+        override fun deleteOutput(name: String) {
+            try {
+                deleteDestOutput(name, canWriteRaw, destDir, destTreeDoc)
+            } catch (_: Exception) {
+                // Best effort: the operation is already failing or cancelled.
+            }
+        }
+
+        override fun reportError(message: String) {
+            if (error == null) error = message
         }
     }
 
-    companion object {
-        /**
-         * Best-effort guess at the container format for [writeManifest]'s
-         * `format` field, from the source file's name. Purely informational
-         * for interop with other tools; this app's own join never reads it
-         * back.
-         */
-        internal fun guessFormat(displayName: String): String {
-            val lower = displayName.lowercase()
-            return when {
-                lower.contains("luks") -> "LUKS"
-                lower.contains("bitlocker") -> "BITLOCKER"
-                else -> "VERACRYPT"
-            }
+    /** Remembers the first I/O failure of a stream, then lets it propagate to the native caller as usual. */
+    private class RecordingOutputStream(
+        private val inner: OutputStream,
+        private val note: (IOException) -> Unit,
+    ) : OutputStream() {
+        override fun write(b: Int) {
+            try { inner.write(b) } catch (e: IOException) { note(e); throw e }
+        }
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            try { inner.write(b, off, len) } catch (e: IOException) { note(e); throw e }
+        }
+
+        override fun flush() {
+            try { inner.flush() } catch (e: IOException) { note(e); throw e }
+        }
+
+        override fun close() {
+            try { inner.close() } catch (e: IOException) { note(e); throw e }
+        }
+    }
+
+    private class RecordingInputStream(
+        private val inner: InputStream,
+        private val note: (IOException) -> Unit,
+    ) : InputStream() {
+        override fun read(): Int =
+            try { inner.read() } catch (e: IOException) { note(e); throw e }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int =
+            try { inner.read(b, off, len) } catch (e: IOException) { note(e); throw e }
+
+        override fun close() {
+            try { inner.close() } catch (_: IOException) {}
+        }
+    }
+
+    /** Maps the native result onto the channel's errors: [XferResult.CANCELLED] -> "CANCELLED", any failure -> "IO_ERROR". */
+    private fun throwUnlessOk(code: Int, host: DestinationHost, what: String) {
+        when (code) {
+            XferResult.OK -> return
+            XferResult.CANCELLED -> throw SplitJoinCancelledException("$what cancelled")
+            else -> throw Exception(host.error ?: "$what failed")
         }
     }
 
@@ -252,8 +280,6 @@ class SplitJoinHandlers(
 
         ioExecutor.execute {
             var inputToClose: InputStream? = null
-            var partOutToClose: WritableOutput? = null
-            var partInProgress: WritableOutput? = null
             try {
                 val uri = Uri.parse(sourceUriStr)
                 val displayName = UriNameResolver.resolve(activity.contentResolver, uri)
@@ -262,69 +288,16 @@ class SplitJoinHandlers(
                 if (totalSize <= 0L) throw Exception("Could not determine source file size")
 
                 val (destDir, canWriteRaw, destTreeDoc) = resolveDestFolder(destinationPath, destinationTreeUri)
-
-                val buffer = ByteArray(copyBufferSize)
-                var partIndex = 1
-                var bytesWrittenTotal = 0L
-                var bytesInCurrentPart = 0L
-
-                fun partName(index: Int) = "$displayName.%03d".format(index)
-
-                var partOut = openDestOutput(partName(partIndex), canWriteRaw, destDir, destTreeDoc)
-                partInProgress = partOut
-                partOutToClose = partOut
-
-                while (true) {
-                    if (SplitJoinCancellation.isCancelled(opId)) {
-                        throw SplitJoinCancelledException("Split cancelled")
-                    }
-                    val remainingInPart = chunkSizeBytes - bytesInCurrentPart
-                    val toRead = if (remainingInPart < buffer.size.toLong()) remainingInPart.toInt() else buffer.size
-                    val n = src.read(buffer, 0, toRead)
-                    if (n < 0) break
-
-                    partOut.stream.write(buffer, 0, n)
-                    bytesInCurrentPart += n
-                    bytesWrittenTotal += n
-                    SplitJoinProgressBridge.reportProgress(opId, bytesWrittenTotal, totalSize)
-
-                    if (bytesInCurrentPart >= chunkSizeBytes) {
-                        partOut.stream.close()
-                        // This part is complete. From here it must survive any failure -- including the next
-                        // part failing to open (a full disk, a revoked folder) -- so it stops being "in progress".
-                        partInProgress = null
-                        partOutToClose = null
-                        partIndex++
-                        bytesInCurrentPart = 0L
-                        partOut = openDestOutput(partName(partIndex), canWriteRaw, destDir, destTreeDoc)
-                        partInProgress = partOut
-                        partOutToClose = partOut
-                    }
-                }
-
-                partOut.stream.close()
-                partOutToClose = null
-                partInProgress = null
-                // An exact multiple of chunkSizeBytes leaves one empty
-                // trailing part from the last part-rollover above -- drop
-                // it rather than shipping a useless zero-byte last chunk.
-                if (bytesInCurrentPart == 0L && partIndex > 1) partOut.delete()
-
-                // Best-effort, for interop with other split/join tools
-                // that expect a manifest alongside the `.NNN` parts (see
-                // writeManifest's doc comment).
-                writeManifest(
-                    canWriteRaw, destDir, destTreeDoc,
-                    displayName, guessFormat(displayName), totalSize, chunkSizeBytes,
+                val host = DestinationHost(canWriteRaw, destDir, destTreeDoc)
+                val code = NativeEngine.xferSplitNative(
+                    RecordingInputStream(src, host::note), totalSize, chunkSizeBytes, displayName, host, opId,
                 )
+                // Every earlier part is already complete and is left in place (same as a cancelled import leaves
+                // already-imported files); the native splitter has removed the unfinished one.
+                throwUnlessOk(code, host, "Split")
 
                 activity.runOnUiThread { result.success(null) }
             } catch (e: Exception) {
-                try { partOutToClose?.stream?.close() } catch (_: Exception) {}
-                // Every earlier part is already complete on disk and is left in place (same as a cancelled
-                // import leaves already-imported files) -- only the in-flight partial part gets dropped, whether
-                // the split was cancelled or failed (a full disk used to leave a truncated part behind).
-                partInProgress?.delete()
                 activity.runOnUiThread { dispatchSplitJoinError(e, result) }
             } finally {
                 try { inputToClose?.close() } catch (_: Exception) {}
@@ -345,7 +318,6 @@ class SplitJoinHandlers(
         }
 
         ioExecutor.execute {
-            var outToClose: WritableOutput? = null
             try {
                 val uri = Uri.parse(firstPartUriStr)
                 val firstFile = UriToPath.getRawFile(activity, uri)
@@ -353,9 +325,6 @@ class SplitJoinHandlers(
                         "Couldn't access the picked file directly on disk. " +
                             "Grant \"All files access\" for this app in system settings and try again."
                     )
-
-                val parts = SplitPartResolver.resolvePartSequence(firstFile)
-                val totalSize = parts.sumOf { it.length() }
 
                 // When destinationPath is a SAF URI (cloud or external storage
                 // fallback — the Dart side builds "treeUri/outputName" when no
@@ -378,39 +347,15 @@ class SplitJoinHandlers(
                 }
 
                 val (destDir, canWriteRaw, destTreeDoc) = resolveDestFolder(destParentPath, destinationTreeUri)
-
-                val out = openDestOutput(outputFileName, canWriteRaw, destDir, destTreeDoc)
-                outToClose = out
-                val buffer = ByteArray(copyBufferSize)
-                var bytesWrittenTotal = 0L
-
-                for (part in parts) {
-                    if (SplitJoinCancellation.isCancelled(opId)) {
-                        throw SplitJoinCancelledException("Join cancelled")
-                    }
-                    FileInputStream(part).use { partIn ->
-                        while (true) {
-                            if (SplitJoinCancellation.isCancelled(opId)) {
-                                throw SplitJoinCancelledException("Join cancelled")
-                            }
-                            val n = partIn.read(buffer)
-                            if (n < 0) break
-                            out.stream.write(buffer, 0, n)
-                            bytesWrittenTotal += n
-                            SplitJoinProgressBridge.reportProgress(opId, bytesWrittenTotal, totalSize)
-                        }
-                    }
-                }
-                out.stream.close()
-                outToClose = null
+                val host = DestinationHost(canWriteRaw, destDir, destTreeDoc)
+                // A joined file that stops short is not the original, so the native joiner removes its output on a
+                // failure or a cancel; and it refuses an output that is one of the parts before creating anything.
+                val outputPath = if (canWriteRaw) File(destDir, outputFileName).path else null
+                val code = NativeEngine.xferJoinNative(firstFile.path, outputFileName, outputPath, host, opId)
+                throwUnlessOk(code, host, "Join")
 
                 activity.runOnUiThread { result.success(null) }
             } catch (e: Exception) {
-                try { outToClose?.stream?.close() } catch (_: Exception) {}
-                // Cancelled or failed alike: a joined file that stops short is not the original, so it is
-                // removed rather than left looking like a finished result (outToClose is cleared once the
-                // output has been closed successfully, so a completed join is never touched here).
-                outToClose?.delete()
                 activity.runOnUiThread { dispatchSplitJoinError(e, result) }
             } finally {
                 SplitJoinCancellation.clear(opId)

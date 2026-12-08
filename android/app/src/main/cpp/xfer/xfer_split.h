@@ -48,12 +48,27 @@ std::string manifestJson(const std::string& displayName, const std::string& form
 // Creates part `index` (1-based); null when it cannot be created.
 using PartOpener = std::function<std::unique_ptr<ByteSink>(int index)>;
 
+// Creates (replacing an existing one) the output called `fileName` in the destination folder --
+// a part, the manifest or a joined file; null when it cannot be created. This is the one thing a
+// host supplies to split into a folder: where the bytes go and how a file there is created and
+// removed again (a plain file, an Android SAF document ...). Which names are used is decided here.
+using OutputOpener = std::function<std::unique_ptr<ByteSink>(const std::string& fileName)>;
+
+constexpr const char* kManifestFileName = "manifest.json";
+
 // Copies `src` into consecutive parts of `chunkSize` bytes. `totalSize` only feeds progress
 // and must be > 0, as must `chunkSize`; an empty source fails. Parts that are complete stay
 // when a later one fails or the split is cancelled; the unfinished one is removed.
 // `partsWritten` / `error` are optional.
 Result splitStream(ByteSource& src, uint64_t totalSize, uint64_t chunkSize, const PartOpener& openPart,
                    Observer* obs, int* partsWritten = nullptr, std::string* error = nullptr);
+
+// splitStream into "<displayName>.001", "<displayName>.002", ... created through `openOutput`, then a
+// best-effort manifest.json beside them (a failure there is not a failure of the split: the parts
+// are complete and valid without it). `displayName` is the source's file name.
+Result splitWithManifest(ByteSource& src, uint64_t totalSize, uint64_t chunkSize, const std::string& displayName,
+                         const OutputOpener& openOutput, Observer* obs, int* partsWritten = nullptr,
+                         std::string* error = nullptr);
 
 // Writes every source in order into `out` and closes it. On failure or cancel `out` is discarded.
 // `totalSize` (the sum of the parts) only feeds progress.

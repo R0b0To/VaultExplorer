@@ -296,10 +296,14 @@ keyfiles, progress, cancel): the output is built under a temporary name beside t
 renamed into place only when complete, so a wrong password or a cancel never leaves a partial file. The
 tool refuses to write over its own source file.
 
-**Container splitter** (`splitContainer` / `joinContainer`): plain file I/O in Dart, same part naming
-(`<name>.001`, `<name>.part1`), `manifest.json`, progress and cancel semantics as Android. A cancelled split
-keeps the finished parts and drops the in-flight one; a join is written under a temporary name and renamed
-into place when complete. (Mounting a split container directly without joining it is a separate feature
+**Container splitter** (`splitContainer` / `joinContainer`): `ve_xfer_split` / `ve_xfer_join` (ABI 20) over the portable `cpp/xfer`
+code, the same code Android runs through `jni/xfer_bridge.cpp` -- part naming (`<name>.001`, `<name>.part1`), sequence resolution,
+`manifest.json`, the copy loops and the clean-up after a failure or cancel exist once, so a split made on one platform joins on the
+other. `DesktopSplitJoin` is only the channel contract: progress is the engine's `veEventSplitJoinProgress` (forwarded as
+`onSplitJoinProgress`), cancel is `cancelSplitJoin` -> `ve_op_cancel`, a cancel answers `CANCELLED` and any other failure `IO_ERROR`.
+A cancelled split keeps the finished parts and drops the one in flight; a join is built under a temporary name and renamed
+into place when complete, and opens one part at a time. Tested by `xfer_test` and `ve_xfer_test` (CMake host tests).
+(Mounting a split container directly without joining it is a separate feature
 and is not ported yet.)
 
 **Privacy note on "open with":** Android streams the file to the other app through a pipe, so no plaintext

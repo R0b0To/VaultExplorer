@@ -21,6 +21,35 @@ internal object NativeEngine {
         password: String, keyfileFds: IntArray?, opId: Int
     ): Boolean
 
+    /**
+     * Container splitter (cpp/xfer, shared with the desktop build): splits [input] ([totalSize] bytes) into
+     * "<displayName>.001", ... of [chunkSize] bytes, created through [host], plus manifest.json. Progress and
+     * cancellation go through [com.aeidolon.vaultexplorer.bridge.SplitJoinProgressBridge] and
+     * [com.aeidolon.vaultexplorer.cancellation.SplitJoinCancellation] for [opId]. Returns an
+     * [com.aeidolon.vaultexplorer.bridge.XferResult] code.
+     */
+    @JvmStatic
+    external fun xferSplitNative(
+        input: java.io.InputStream, totalSize: Long, chunkSize: Long, displayName: String,
+        host: com.aeidolon.vaultexplorer.bridge.XferHost, opId: Int
+    ): Int
+
+    /**
+     * Joins the part sequence [firstPartPath] belongs to (plain files, found and read by name) into the output
+     * [outputName] that [host] creates. [outputPathHint] is that output's path when it is a plain file; it is
+     * refused, before anything is created, when it is one of the parts. Returns an
+     * [com.aeidolon.vaultexplorer.bridge.XferResult] code.
+     */
+    @JvmStatic
+    external fun xferJoinNative(
+        firstPartPath: String, outputName: String, outputPathHint: String?,
+        host: com.aeidolon.vaultexplorer.bridge.XferHost, opId: Int
+    ): Int
+
+    /** The file names of the part sequence [firstPartPath] belongs to, in order; null if it cannot be worked out. */
+    @JvmStatic
+    external fun xferPartSequenceNative(firstPartPath: String): Array<String>?
+
     @JvmStatic
     external fun getMaxVolumesNative(): Int
 

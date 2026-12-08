@@ -1,6 +1,6 @@
 # android/app/src/main/cpp/archive/patches/apply_patch_once.cmake
 #
-# Patches the fetched libarchive v3.8.9 tree:
+# Patches the fetched libarchive v3.8.11 tree:
 #   1. applies libarchive-7zip-encryption.patch (7zAES read/write)
 #   2. injects RAR5 AES-256 decryption (data AND encrypted headers /
 #      file names) into libarchive/archive_read_support_format_rar5.c
@@ -203,8 +203,6 @@ rar5_expand(_to [=[@CORE@static int read_ahead(struct archive_read* a, size_t ho
 }
 
 static int consume(struct archive_read* a, int64_t how_many) {
-	int ret;
-
 #ifdef HAVE_LIBCRYPTO
 	{
 		struct rar5* r5 = a->format ? (struct rar5*) a->format->data : NULL;
@@ -213,11 +211,10 @@ static int consume(struct archive_read* a, int64_t how_many) {
 	}
 #endif
 
-	ret = how_many == __archive_read_consume(a, how_many)
-		? ARCHIVE_OK
-		: ARCHIVE_FATAL;
+	if(__archive_read_consume(a, how_many) < 0)
+		return (ARCHIVE_FATAL);
 
-	return ret;
+	return (ARCHIVE_OK);
 }
 
 @PARSE@]=])
@@ -237,15 +234,40 @@ rar5_replace("3. read_ahead/consume + crypto helpers"
 }
 
 static int consume(struct archive_read* a, int64_t how_many) {
-	int ret;
+	if(__archive_read_consume(a, how_many) < 0)
+		return (ARCHIVE_FATAL);
 
-	ret = how_many == __archive_read_consume(a, how_many)
-		? ARCHIVE_OK
-		: ARCHIVE_FATAL;
-
-	return ret;
+	return (ARCHIVE_OK);
 }]=]
     "${_to}")
+
+# 3b. read_var() peeks the stream itself (it tolerates a short lookahead at the very end of the archive), so it
+# bypasses read_ahead(). Inside a decrypted header or payload view it must read the view, never the raw ciphertext.
+rar5_replace("3b. read_var lookahead"
+[=[	max_bytes = 10;
+	p = __archive_read_ahead(a, max_bytes, &avail);
+	if(p == NULL) {]=]
+[=[	max_bytes = 10;
+	p = NULL;
+	avail = 0;
+#ifdef HAVE_LIBCRYPTO
+	{
+		struct rar5* r5 = a->format ? (struct rar5*) a->format->data : NULL;
+		if(r5 && (r5->crypt.in_hdr || r5->crypt.in_data)) {
+			/* The decrypted view is zero-padded past its end, so the full
+			 * lookahead is there; a failure here is the end of the view. */
+			if(r5c_ahead(a, r5, max_bytes, &p))
+				avail = (ssize_t)max_bytes;
+			else
+				p = NULL;
+		} else {
+			p = __archive_read_ahead(a, max_bytes, &avail);
+		}
+	}
+#else
+	p = __archive_read_ahead(a, max_bytes, &avail);
+#endif
+	if(p == NULL) {]=])
 
 # 4a. scope the header view
 rar5_replace("4a. scope the header view"

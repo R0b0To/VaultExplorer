@@ -150,10 +150,29 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_LIST_DIR}/archive/patches/apply_patch_once.cmake"
     "${CMAKE_CURRENT_LIST_DIR}/archive/patches/rar5_crypt_core.inc"
     "${CMAKE_CURRENT_LIST_DIR}/archive/patches/rar5_crypt_parse.inc")
+# >>> libarchive stale-tree reset
+# The patch step leaves libarchive/*.c modified in the fetched tree. When GIT_TAG changes, FetchContent's update
+# step then runs `git checkout <new commit>`, and git refuses ("Your local changes ... would be overwritten") as soon
+# as upstream touched one of the patched files -- configure dies in *-populate-gitupdate.cmake. Drop the old patch
+# edits first; PATCH_COMMAND below re-applies the patch to the new sources.
+if(DEFINED FETCHCONTENT_BASE_DIR)
+    set(_ve_la_src "${FETCHCONTENT_BASE_DIR}/libarchive_upstream-src")
+else()
+    set(_ve_la_src "${CMAKE_BINARY_DIR}/_deps/libarchive_upstream-src")
+endif()
+if(EXISTS "${_ve_la_src}/.git")
+    find_program(GIT_EXECUTABLE git)
+    if(GIT_EXECUTABLE)
+        execute_process(COMMAND "${GIT_EXECUTABLE}" checkout -- libarchive
+                        WORKING_DIRECTORY "${_ve_la_src}"
+                        OUTPUT_QUIET ERROR_QUIET)
+    endif()
+endif()
+# <<< libarchive stale-tree reset
 FetchContent_Declare(
     libarchive_upstream
     GIT_REPOSITORY https://github.com/libarchive/libarchive.git
-    GIT_TAG        27cbc7827172698143e440801fc0ba39ccb4f1f5 # v3.8.9
+    GIT_TAG        03036ffa409a2aa1c5bbad35be2202641a040fda  # v3.8.11
     PATCH_COMMAND  ${CMAKE_COMMAND}
                    -DPATCH_FILE=${CMAKE_CURRENT_LIST_DIR}/archive/patches/libarchive-7zip-encryption.patch
                    -P ${CMAKE_CURRENT_LIST_DIR}/archive/patches/apply_patch_once.cmake

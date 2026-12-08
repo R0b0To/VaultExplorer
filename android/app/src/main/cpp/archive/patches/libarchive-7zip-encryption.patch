@@ -1,5 +1,5 @@
 diff --git a/libarchive/archive_read_support_format_7zip.c b/libarchive/archive_read_support_format_7zip.c
-index 9c9f9a0..8109eaa 100644
+index 1d1c6217..b52a7b1c 100644
 --- a/libarchive/archive_read_support_format_7zip.c
 +++ b/libarchive/archive_read_support_format_7zip.c
 @@ -59,6 +59,9 @@
@@ -10,9 +10,9 @@ index 9c9f9a0..8109eaa 100644
 +#include "archive_openssl_evp_private.h"
 +#endif
  
- #ifndef HAVE_ZLIB_H
- #include "archive_crc32.h"
-@@ -312,6 +315,23 @@ struct _7zip {
+ 
+ 
+@@ -310,6 +313,23 @@ struct _7zip {
  	/* The codec information of a folder. */
  	int64_t			 codec;
  	int64_t			 codec2;
@@ -36,7 +36,7 @@ index 9c9f9a0..8109eaa 100644
  
  	/*
  	 * Decompressor controllers.
-@@ -427,6 +447,13 @@ static ssize_t	get_uncompressed_data(struct archive_read *, const void **,
+@@ -433,6 +453,13 @@ static ssize_t	get_uncompressed_data(struct archive_read *, const void **,
  static const unsigned char *header_bytes(struct archive_read *, size_t);
  static int	init_decompression(struct archive_read *, struct _7zip *,
  		    const struct _7z_coder *, const struct _7z_coder *);
@@ -50,7 +50,7 @@ index 9c9f9a0..8109eaa 100644
  static int	parse_7zip_size(struct archive_read *, size_t *);
  static int	parse_7zip_int64(struct archive_read *, int64_t *);
  static int	read_Bools(struct archive_read *, unsigned char *, size_t);
-@@ -1144,11 +1171,21 @@ archive_read_format_7zip_read_data(struct archive_read *a,
+@@ -1163,11 +1190,21 @@ archive_read_format_7zip_read_data(struct archive_read *a,
  		if ((zip->entry->flg & CRC32_IS_SET) &&
  			zip->si.ss.digests[zip->entry->ssIndex] !=
  		    zip->entry_crc32) {
@@ -77,7 +77,7 @@ index 9c9f9a0..8109eaa 100644
  			ret = ARCHIVE_WARN;
  		}
  	}
-@@ -2042,6 +2079,9 @@ free_decompression(struct archive_read *a, struct _7zip *zip)
+@@ -2163,6 +2200,9 @@ free_decompression(struct archive_read *a, struct _7zip *zip)
  			&zip->ppmd7_context);
  		zip->ppmd7_valid = 0;
  	}
@@ -87,7 +87,7 @@ index 9c9f9a0..8109eaa 100644
  	return (r);
  }
  
-@@ -3410,6 +3450,12 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
+@@ -3531,6 +3571,12 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
  			if (errno == ENOMEM)
  				archive_set_error(&a->archive, -1,
  				    "Couldn't allocate memory");
@@ -100,7 +100,7 @@ index 9c9f9a0..8109eaa 100644
  			else
  				archive_set_error(&a->archive, -1,
  				    "Damaged 7-Zip archive");
-@@ -3421,6 +3467,11 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
+@@ -3542,6 +3588,11 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
  		 */
  		if ((p = header_bytes(a, 1)) == NULL ||*p != kEnd) {
  			archive_set_error(&a->archive, -1,
@@ -112,7 +112,7 @@ index 9c9f9a0..8109eaa 100644
  			    "Malformed 7-Zip archive");
  			return (ARCHIVE_FATAL);
  		}
-@@ -3429,6 +3480,11 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
+@@ -3550,6 +3601,11 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
  		if (check_header_crc && zip->header_crc32 != next_header_crc) {
  #ifndef DONT_FAIL_ON_CRC_ERROR
  			archive_set_error(&a->archive, -1,
@@ -124,7 +124,7 @@ index 9c9f9a0..8109eaa 100644
  			    "Malformed 7-Zip archive");
  			return (ARCHIVE_FATAL);
  #endif
-@@ -3458,7 +3514,11 @@ get_uncompressed_data(struct archive_read *a, const void **buff, size_t size,
+@@ -3579,7 +3635,11 @@ get_uncompressed_data(struct archive_read *a, const void **buff, size_t size,
  	struct _7zip *zip = a->format->data;
  	ssize_t bytes_avail;
  
@@ -136,7 +136,7 @@ index 9c9f9a0..8109eaa 100644
  		/* Copy mode. */
  
  		*buff = __archive_read_ahead(a, minimum, &bytes_avail);
-@@ -3522,7 +3582,11 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
+@@ -3643,7 +3703,11 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
  	ssize_t bytes_avail;
  	int r;
  
@@ -148,7 +148,7 @@ index 9c9f9a0..8109eaa 100644
  		if (minimum == 0)
  			minimum = 1;
  		if (__archive_read_ahead(a, minimum, &bytes_avail) == NULL
-@@ -3603,27 +3667,89 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
+@@ -3724,27 +3788,89 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
  		unsigned char *buff_out;
  		int end_of_data;
  
@@ -253,7 +253,7 @@ index 9c9f9a0..8109eaa 100644
  		/* Drive decompression. */
  		r = decompress(a, zip, buff_out, &bytes_out,
  			buff_in, &bytes_in);
-@@ -3635,14 +3761,40 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
+@@ -3756,14 +3882,40 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
  			end_of_data = 1;
  			break;
  		default:
@@ -296,7 +296,7 @@ index 9c9f9a0..8109eaa 100644
  
  		/*
  		 * Continue decompression until uncompressed_buffer is full.
-@@ -3659,10 +3811,20 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
+@@ -3781,10 +3933,20 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
  			break;
  		if (end_of_data || (bytes_in == 0 && bytes_out == 0)) {
  			archive_set_error(&(a->archive),
@@ -318,8 +318,8 @@ index 9c9f9a0..8109eaa 100644
  	}
  	if (zip->uncompressed_buffer_bytes_remaining < minimum) {
  		archive_set_error(&(a->archive),
-@@ -3822,16 +3984,310 @@ read_stream(struct archive_read *a, const void **buff, size_t size,
- 	return (get_uncompressed_data(a, buff, size, minimum));
+@@ -3960,16 +4122,310 @@ compressor_name(int64_t codec)
+ 	}
  }
  
 +#ifdef HAVE_LIBCRYPTO
@@ -630,7 +630,7 @@ index 9c9f9a0..8109eaa 100644
  	/*
  	 * Release the memory which the previous folder used for BCJ2.
  	 */
-@@ -3848,8 +4304,7 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
+@@ -3986,8 +4442,7 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
  	for (i = 0; i < folder->numCoders; i++) {
  		switch(folder->coders[i].codec) {
  			case _7Z_CRYPTO_MAIN_ZIP:
@@ -640,7 +640,7 @@ index 9c9f9a0..8109eaa 100644
  				/* For entry that is associated with this folder, mark
  				   it as encrypted (data+metadata). */
  				zip->has_encrypted_entries = 1;
-@@ -3863,6 +4318,16 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
+@@ -4001,6 +4456,16 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
  					"but currently not supported", cname);
  				return (header ? ARCHIVE_FATAL : ARCHIVE_FAILED);
  			}
@@ -657,7 +657,7 @@ index 9c9f9a0..8109eaa 100644
  			case _7Z_X86_BCJ2: {
  				found_bcj2++;
  				break;
-@@ -3876,7 +4341,9 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
+@@ -4014,7 +4479,9 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
  		zip->has_encrypted_entries = 0;
  	}
  
@@ -668,7 +668,7 @@ index 9c9f9a0..8109eaa 100644
  		archive_set_error(&(a->archive),
  		    ARCHIVE_ERRNO_MISC,
  		    "The %s is encoded with many filters, "
-@@ -3897,6 +4364,50 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
+@@ -4053,6 +4520,50 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
  	else
  		coder2 = NULL;
  
@@ -720,10 +720,10 @@ index 9c9f9a0..8109eaa 100644
  		/*
  		 * Preparation to decode BCJ2.
 diff --git a/libarchive/archive_write_set_format_7zip.c b/libarchive/archive_write_set_format_7zip.c
-index b5cc8e5..eb59573 100644
+index f3754ee9..59243ee0 100644
 --- a/libarchive/archive_write_set_format_7zip.c
 +++ b/libarchive/archive_write_set_format_7zip.c
-@@ -64,6 +64,19 @@
+@@ -62,6 +62,19 @@
  #include "archive_time_private.h"
  #include "archive_write_private.h"
  #include "archive_write_set_format_private.h"
@@ -743,7 +743,7 @@ index b5cc8e5..eb59573 100644
  
  /*
   * Codec ID
-@@ -74,6 +87,7 @@
+@@ -72,6 +85,7 @@
  #define _7Z_DEFLATE	0x040108
  #define _7Z_BZIP2	0x040202
  #define _7Z_PPMD	0x030401
@@ -751,7 +751,7 @@ index b5cc8e5..eb59573 100644
  
  #define _7Z_ZSTD	0x4F71101 /* Copied from https://github.com/mcmilk/7-Zip-zstd.git */
  
-@@ -230,9 +244,36 @@ struct _7zip {
+@@ -228,9 +242,36 @@ struct _7zip {
  
  	int			 opt_threads;
  
@@ -788,7 +788,7 @@ index b5cc8e5..eb59573 100644
  	struct archive_string_conv *sconv;
  
  	/*
-@@ -323,9 +364,17 @@ static int	compression_end(struct archive *,
+@@ -321,9 +362,17 @@ static int	compression_end(struct archive *,
  		    struct la_zstream *);
  static int	enc_uint64(struct archive_write *, uint64_t);
  static int	make_header(struct archive_write *, uint64_t, uint64_t,
@@ -808,7 +808,7 @@ index b5cc8e5..eb59573 100644
  
  static int
  string_to_number(const char *string, intmax_t *numberp)
-@@ -545,6 +594,23 @@ _7z_options(struct archive_write *a, const char *key, const char *value)
+@@ -543,6 +592,23 @@ _7z_options(struct archive_write *a, const char *key, const char *value)
  		return (ARCHIVE_OK);
  	}
  
@@ -832,7 +832,7 @@ index b5cc8e5..eb59573 100644
  	/* Note: The "warn" return is just to inform the options
  	 * supervisor that we didn't handle it.  It will generate
  	 * a suitable error if no one used this option. */
-@@ -561,6 +627,18 @@ _7z_write_header(struct archive_write *a, struct archive_entry *entry)
+@@ -559,6 +625,18 @@ _7z_write_header(struct archive_write *a, struct archive_entry *entry)
  	zip->cur_file = NULL;
  	zip->entry_bytes_remaining = 0;
  
@@ -851,7 +851,7 @@ index b5cc8e5..eb59573 100644
  	if (zip->sconv == NULL) {
  		zip->sconv = archive_string_conversion_to_charset(
  		    &a->archive, "UTF-16LE", 1);
-@@ -624,6 +702,13 @@ _7z_write_header(struct archive_write *a, struct archive_entry *entry)
+@@ -622,6 +700,13 @@ _7z_write_header(struct archive_write *a, struct archive_entry *entry)
  			file_free(file);
  			return (ARCHIVE_FATAL);
  		}
@@ -865,7 +865,7 @@ index b5cc8e5..eb59573 100644
  	}
  
  	/* Register a non-empty file. */
-@@ -693,6 +778,368 @@ write_to_temp(struct archive_write *a, const void *buff, size_t s)
+@@ -691,6 +776,368 @@ write_to_temp(struct archive_write *a, const void *buff, size_t s)
  	return (ARCHIVE_OK);
  }
  
@@ -1234,7 +1234,7 @@ index b5cc8e5..eb59573 100644
  static ssize_t
  compress_out(struct archive_write *a, const void *buff, size_t s,
      enum la_zaction run)
-@@ -714,7 +1161,7 @@ compress_out(struct archive_write *a, const void *buff, size_t s,
+@@ -712,7 +1159,7 @@ compress_out(struct archive_write *a, const void *buff, size_t s,
  		if (r != ARCHIVE_OK && r != ARCHIVE_EOF)
  			return (ARCHIVE_FATAL);
  		if (zip->stream.avail_out == 0) {
@@ -1243,7 +1243,7 @@ index b5cc8e5..eb59573 100644
  			    != ARCHIVE_OK)
  				return (ARCHIVE_FATAL);
  			zip->stream.next_out = zip->wbuff;
-@@ -730,7 +1177,7 @@ compress_out(struct archive_write *a, const void *buff, size_t s,
+@@ -728,7 +1175,7 @@ compress_out(struct archive_write *a, const void *buff, size_t s,
  	}
  	if (run == ARCHIVE_Z_FINISH) {
  		uint64_t bytes = sizeof(zip->wbuff) - zip->stream.avail_out;
@@ -1251,8 +1251,8 @@ index b5cc8e5..eb59573 100644
 +		if (write_packed(a, zip->wbuff, (size_t)bytes) != ARCHIVE_OK)
  			return (ARCHIVE_FATAL);
  		if ((zip->crc32flg & ENCODED_CRC32) && bytes)
- 			zip->encoded_crc32 = crc32(zip->encoded_crc32,
-@@ -855,7 +1302,22 @@ _7z_close(struct archive_write *a)
+ 			zip->encoded_crc32 = __archive_crc32(zip->encoded_crc32,
+@@ -853,7 +1300,22 @@ _7z_close(struct archive_write *a)
  	if (zip->total_number_entry > 0) {
  		struct archive_rb_node *n;
  		uint64_t data_offset, data_size, data_unpacksize;
@@ -1275,7 +1275,7 @@ index b5cc8e5..eb59573 100644
  
  		r = (int)compress_out(a, NULL, 0, ARCHIVE_Z_FINISH);
  		if (r < 0)
-@@ -868,6 +1330,32 @@ _7z_close(struct archive_write *a)
+@@ -866,6 +1328,32 @@ _7z_close(struct archive_write *a)
  		zip->coder.props = zip->stream.props;
  		zip->stream.prop_size = 0;
  		zip->stream.props = NULL;
@@ -1308,7 +1308,7 @@ index b5cc8e5..eb59573 100644
  		zip->total_number_nonempty_entry =
  		    zip->total_number_entry - zip->total_number_empty_entry;
  
-@@ -892,8 +1380,9 @@ _7z_close(struct archive_write *a)
+@@ -890,8 +1378,9 @@ _7z_close(struct archive_write *a)
  			header_compression = zip->opt_compression;
  
  		/* If the stored file is only one, do not encode the header.
@@ -1320,7 +1320,7 @@ index b5cc8e5..eb59573 100644
  			header_compression = _7Z_COPY;
  #else
  		header_compression = _7Z_COPY;
-@@ -906,10 +1395,22 @@ _7z_close(struct archive_write *a)
+@@ -904,10 +1393,22 @@ _7z_close(struct archive_write *a)
  		r = _7z_compression_init_encoder(a, header_compression, level);
  		if (r < 0)
  			return (r);
@@ -1344,7 +1344,7 @@ index b5cc8e5..eb59573 100644
  		if (r < 0)
  			return (r);
  		r = (int)compress_out(a, NULL, 0, ARCHIVE_Z_FINISH);
-@@ -919,8 +1420,22 @@ _7z_close(struct archive_write *a)
+@@ -917,8 +1418,22 @@ _7z_close(struct archive_write *a)
  		header_size = zip->stream.total_out;
  		header_crc32 = zip->precode_crc32;
  		header_unpacksize = zip->stream.total_in;
@@ -1368,7 +1368,7 @@ index b5cc8e5..eb59573 100644
  			/*
  			 * Encode the header in order to reduce the size
  			 * of the archive.
-@@ -944,9 +1459,20 @@ _7z_close(struct archive_write *a)
+@@ -942,9 +1457,20 @@ _7z_close(struct archive_write *a)
  			r = enc_uint64(a, kEncodedHeader);
  			if (r < 0)
  				return (r);
@@ -1391,7 +1391,7 @@ index b5cc8e5..eb59573 100644
  			if (r < 0)
  				return (r);
  			r = (int)compress_out(a, NULL, 0, ARCHIVE_Z_FINISH);
-@@ -1090,7 +1616,7 @@ make_substreamsInfo(struct archive_write *a, struct coder *coders)
+@@ -1088,7 +1614,7 @@ make_substreamsInfo(struct archive_write *a, struct coder *coders)
  static int
  make_streamsInfo(struct archive_write *a, uint64_t offset, uint64_t pack_size,
      uint64_t unpack_size, int num_coder, struct coder *coders, int substrm,
@@ -1400,7 +1400,7 @@ index b5cc8e5..eb59573 100644
  {
  	struct _7zip *zip = a->format_data;
  	uint8_t codec_buff[8];
-@@ -1213,6 +1739,20 @@ make_streamsInfo(struct archive_write *a, uint64_t offset, uint64_t pack_size,
+@@ -1211,6 +1737,20 @@ make_streamsInfo(struct archive_write *a, uint64_t offset, uint64_t pack_size,
  					return (r);
  			}
  		}
@@ -1421,7 +1421,7 @@ index b5cc8e5..eb59573 100644
  	}
  
  	/*
-@@ -1233,7 +1773,13 @@ make_streamsInfo(struct archive_write *a, uint64_t offset, uint64_t pack_size,
+@@ -1231,7 +1771,13 @@ make_streamsInfo(struct archive_write *a, uint64_t offset, uint64_t pack_size,
  		}
  
  	} else {
@@ -1436,7 +1436,7 @@ index b5cc8e5..eb59573 100644
  		r = enc_uint64(a, unpack_size);
  		if (r < 0)
  			return (r);
-@@ -1371,7 +1917,8 @@ make_time(struct archive_write *a, uint8_t type, unsigned flg, int ti)
+@@ -1369,7 +1915,8 @@ make_time(struct archive_write *a, uint8_t type, unsigned flg, int ti)
  
  static int
  make_header(struct archive_write *a, uint64_t offset, uint64_t pack_size,
@@ -1446,7 +1446,7 @@ index b5cc8e5..eb59573 100644
  {
  	struct _7zip *zip = a->format_data;
  	struct file *file;
-@@ -1396,7 +1943,7 @@ make_header(struct archive_write *a, uint64_t offset, uint64_t pack_size,
+@@ -1394,7 +1941,7 @@ make_header(struct archive_write *a, uint64_t offset, uint64_t pack_size,
  		if (r < 0)
  			return (r);
  		r = make_streamsInfo(a, offset, pack_size, unpack_size,
@@ -1455,7 +1455,7 @@ index b5cc8e5..eb59573 100644
  		if (r < 0)
  			return (r);
  	}
-@@ -1590,6 +2137,9 @@ _7z_free(struct archive_write *a)
+@@ -1588,6 +2135,9 @@ _7z_free(struct archive_write *a)
  	file_free_register(zip);
  	compression_end(&(a->archive), &(zip->stream));
  	free(zip->coder.props);

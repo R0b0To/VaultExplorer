@@ -1,0 +1,33 @@
+name: Native pins report
+
+# Informational only; this workflow never fails on what it finds. It lists upstream
+# releases newer than the C/C++ sources pinned in the CMake files, which Dependabot
+# cannot see (docs/vendored-packages.md). Read the summary, then do the review that
+# document describes: release notes first (security fixes), then re-check the local
+# patches against the new version.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'  # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Newer upstream tags for pinned native sources
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Compare pins with upstream tags
+        run: |
+          {
+            echo '### Native pins vs upstream tags'
+            echo
+            echo '```'
+            python3 scripts/check_native_pins.py --upstream
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

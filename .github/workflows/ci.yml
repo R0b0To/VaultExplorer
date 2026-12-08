@@ -29,6 +29,12 @@ jobs:
       - name: Check code boundaries
         run: python3 scripts/check_code_boundaries.py
 
+      - name: Check FFI struct layouts (ve_native.dart vs ve_engine.h)
+        run: python3 scripts/check_ffi_layout.py
+
+      - name: Check native source pins are labelled
+        run: python3 scripts/check_native_pins.py
+
       - name: Fetch Flutter tags
         run: git -C .flutter fetch --tags
 

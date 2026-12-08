@@ -5,7 +5,7 @@
 ## 1. System overview
 
 VaultExplorer is an Android app (Flutter UI + Kotlin platform layer + C++
-native engine) that mounts, browses, and edits encrypted containers and
+native engine; the engine also builds for desktop, see [desktop-port.md](desktop-port.md)) that mounts, browses, and edits encrypted containers and
 directory vaults **entirely on-device**, decrypting only into memory and
 writing zero plaintext temp files to host storage. It supports two
 structurally different families of encrypted volume:

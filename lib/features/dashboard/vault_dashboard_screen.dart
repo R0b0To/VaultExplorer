@@ -1036,90 +1036,96 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
 
+    // Scroll-controlled in portrait as well as landscape: without it the sheet is capped at 9/16 of the screen
+    // height, and with five entries (or larger text, or subtitles that wrap) the last one, "Create new container",
+    // fell below the edge. The scroll view is the backstop for when even the full height is not enough.
     unawaited(showAdaptiveSheet(
       context: context,
-      isScrollControlled: isLandscape,
+      isScrollControlled: true,
+      useSafeArea: true,
       constraints: isLandscape
           ? BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5)
           : null,
       builder: (sheetContext) => AppBottomSheet(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 4),
-              child: Text(
-                context.l10n.addAVaultTitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 4),
+                child: Text(
+                  context.l10n.addAVaultTitle,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            SheetOptionTile(
-              icon: Icons.lock_open_rounded,
-              iconColor: cs.primary,
-              title: context.l10n.mountExistingContainerTitle,
-              subtitle: context.l10n.mountExistingContainerSubtitle,
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _showUnlockSheet();
-              },
-            ),
-            // App storage is Android-only. Shown whether or not it holds
-            // anything, so the entry itself says nothing about what is there.
-            if (PlatformFeatures.isAndroid)
+              const SizedBox(height: 4),
               SheetOptionTile(
-                icon: Icons.inventory_2_outlined,
-                iconColor: cs.tertiary,
-                title: context.l10n.mountAppStorageVaultTitle,
-                subtitle: context.l10n.mountAppStorageVaultSubtitle,
+                icon: Icons.lock_open_rounded,
+                iconColor: cs.primary,
+                title: context.l10n.mountExistingContainerTitle,
+                subtitle: context.l10n.mountExistingContainerSubtitle,
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _showAppStorageRecoverSheet();
+                  _showUnlockSheet();
                 },
               ),
-            if (canMountDrive)
+              // App storage is Android-only. Shown whether or not it holds
+              // anything, so the entry itself says nothing about what is there.
+              if (PlatformFeatures.isAndroid)
+                SheetOptionTile(
+                  icon: Icons.inventory_2_outlined,
+                  iconColor: cs.tertiary,
+                  title: context.l10n.mountAppStorageVaultTitle,
+                  subtitle: context.l10n.mountAppStorageVaultSubtitle,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _showAppStorageRecoverSheet();
+                  },
+                ),
+              if (canMountDrive)
+                SheetOptionTile(
+                  icon: PlatformFeatures.isDesktop
+                      ? Icons.storage_rounded
+                      : Icons.usb_rounded,
+                  iconColor: cs.tertiary,
+                  title: PlatformFeatures.isDesktop
+                      ? context.l10n.mountDriveTitle
+                      : context.l10n.mountUsbDriveTitle,
+                  subtitle: PlatformFeatures.isDesktop
+                      ? context.l10n.mountDriveSubtitle
+                      : context.l10n.mountUsbDriveSubtitle,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _showUsbUnlockSheet();
+                  },
+                ),
+              if (hasUsb) ...[
+                SheetOptionTile(
+                  icon: Icons.usb_off_rounded,
+                  iconColor: cs.error,
+                  title: context.l10n.formatUsbDriveTitle,
+                  subtitle: context.l10n.formatUsbDriveSubtitle,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _showUsbCreateSheet();
+                  },
+                ),
+              ],
               SheetOptionTile(
-                icon: PlatformFeatures.isDesktop
-                    ? Icons.storage_rounded
-                    : Icons.usb_rounded,
-                iconColor: cs.tertiary,
-                title: PlatformFeatures.isDesktop
-                    ? context.l10n.mountDriveTitle
-                    : context.l10n.mountUsbDriveTitle,
-                subtitle: PlatformFeatures.isDesktop
-                    ? context.l10n.mountDriveSubtitle
-                    : context.l10n.mountUsbDriveSubtitle,
+                icon: Icons.add_box_rounded,
+                iconColor: cs.secondary,
+                title: context.l10n.createNewContainerTitle,
+                subtitle: context.l10n.createNewContainerSubtitle,
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _showUsbUnlockSheet();
-                },
-              ),
-            if (hasUsb) ...[
-              SheetOptionTile(
-                icon: Icons.usb_off_rounded,
-                iconColor: cs.error,
-                title: context.l10n.formatUsbDriveTitle,
-                subtitle: context.l10n.formatUsbDriveSubtitle,
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _showUsbCreateSheet();
+                  _showCreateSheet();
                 },
               ),
             ],
-            SheetOptionTile(
-              icon: Icons.add_box_rounded,
-              iconColor: cs.secondary,
-              title: context.l10n.createNewContainerTitle,
-              subtitle: context.l10n.createNewContainerSubtitle,
-              onTap: () {
-                Navigator.pop(sheetContext);
-                _showCreateSheet();
-              },
-            ),
-          ],
+          ),
         ),
       ),
     ));

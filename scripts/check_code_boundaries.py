@@ -27,7 +27,7 @@ Exits non-zero (and prints every offence) if any of these regress:
    place in the Dart router: the "device lacks the sandboxed viewer" branch.
    Entering it from an error path is the downgrade this rule exists to stop.
 
-Ratcheted rules (7-9). These already have offenders, so each file may keep the
+Ratcheted rules (7-9 and 11). These already have offenders, so each file may keep the
 count recorded in scripts/code_boundaries_baseline.json but may not exceed it,
 and a file that is not listed may have none. Fixing some is always welcome:
 run `python3 scripts/check_code_boundaries.py --update-baseline` to lower the
@@ -47,11 +47,18 @@ reviewer's agreement and a reason in the change.
     them. A SnackBar built anywhere else ignores that setting and looks different from the rest.
     The editors' EditorToast and the player's AbLoopToast are drawn with the same ToastPill instead.
 
+11. Features do not form dependency cycles. A file in lib/features/<a>/ that imports lib/features/<b>/ is
+    an offence when some file in <b> also imports <a> (both directions of every mutual pair count, so
+    the baseline drops as soon as one direction is removed). Cycles make every feature in them
+    impossible to change, test or delete on its own. Shared types move down into core/, or the
+    dependency is inverted (an interface in core, the implementation in the feature).
+
 The point is to stop the debt re-accumulating, not to be a linter: it uses
 plain regexes, so keep the rules few and obvious.
 """
 
 import json
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -124,6 +131,8 @@ KOTLIN_EMPTY_CATCH = re.compile(r"\bcatch\s*\(\s*\w+\s*:\s*[\w.]+\s*\)\s*\{\s*\}
 CORE_DATA_FEATURE_IMPORT = re.compile(
     r"""^\s*(?:import|export)\s+['"](?:package:vaultexplorer/|(?:\.\./)+)features/""", re.M
 )
+DART_IMPORT = re.compile(r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""", re.M)
+FEATURES_PREFIX = "lib/features/"
 SILENT_DART_CATCH = re.compile(r"\bcatch\s*\(\s*_\s*\)\s*\{\s*(?:return\b[^;]*|continue|break)\s*;\s*\}")
 
 RATCHET_RULES = {
@@ -134,11 +143,47 @@ RATCHET_RULES = {
         "lib/core and lib/data must not import lib/features; move the shared type down into core/ "
         "or invert the dependency"
     ),
+    "feature_import_cycle": (
+        "imports a feature that imports this feature back (a dependency cycle); move the shared type "
+        "down into core/ or invert the dependency"
+    ),
     "dart_silent_catch_return": (
         "catch (_) that only returns / continues / breaks; log it (logSwallowed / VeLog) or add a "
         "comment saying why ignoring it is safe"
     ),
 }
+
+
+def feature_of(rel: str):
+    """'lib/features/browser/x.dart' -> 'browser'; None for anything outside lib/features/<name>/."""
+    if not rel.startswith(FEATURES_PREFIX):
+        return None
+    parts = rel[len(FEATURES_PREFIX):].split("/")
+    return parts[0] if len(parts) > 1 else None
+
+
+def resolve_import(rel: str, target: str):
+    """Repo-relative path a Dart import points at, or None for dart: and third-party packages."""
+    if target.startswith("package:vaultexplorer/"):
+        return "lib/" + target[len("package:vaultexplorer/"):]
+    if target.startswith(("dart:", "package:")):
+        return None
+    return posixpath.normpath(posixpath.join(posixpath.dirname(rel), target))
+
+
+def feature_import_edges() -> list:
+    """[(file, line, from_feature, to_feature)] for every import of one feature from another."""
+    edges = []
+    for rel, text in dart_files():
+        src = feature_of(rel)
+        if src is None:
+            continue
+        for m in DART_IMPORT.finditer(text):
+            target = resolve_import(rel, m.group(1))
+            dst = feature_of(target) if target else None
+            if dst is not None and dst != src:
+                edges.append((rel, line_of(text, m.start()), src, dst))
+    return edges
 
 
 def ratchet_hits() -> dict:
@@ -154,6 +199,12 @@ def ratchet_hits() -> dict:
         if rel.startswith(("lib/core/", "lib/data/")):
             add("core_data_imports_feature", rel, text, CORE_DATA_FEATURE_IMPORT)
         add("dart_silent_catch_return", rel, text, SILENT_DART_CATCH)
+
+    edges = feature_import_edges()
+    pairs = {(a, b) for _, _, a, b in edges}
+    for rel, line, a, b in edges:
+        if (b, a) in pairs:
+            hits["feature_import_cycle"].setdefault(rel, []).append(line)
 
     for path in sorted(ANDROID_MAIN.rglob("*.kt")):
         rel = path.relative_to(ROOT).as_posix()

@@ -1,55 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // ---------------------------------------------------------------------------
-// Inline copies of the classes under test.
+// WARNING: the groups below test INLINE COPIES / a PROTOTYPE, not lib/ itself.
 //
-// Replace with direct imports once the project package is wired up:
-//   import 'package:vaultexplorer/services/cross_container_clipboard.dart';
-//   import 'package:vaultexplorer/screens/browser/file_browser_screen.dart'
-//       show makeUniqueName;   // already tested in utils_test.dart
+// resolveDestPath and isSelfDescendantMove were written as pure stand-ins for paste
+// logic that used to live in a widget. Production never adopted them: conflicts are
+// resolved in FileOperationService (ConflictPlan + makeUniqueName) and descendants are
+// checked in FileOperationService._isInsideEntry. These tests therefore pass or fail
+// independently of the real behaviour. Extract the real logic into pure functions, test
+// those, and delete this file.
+//
+// Removed from this file: a copy of CrossContainerClipboard in an old singleton design.
+// Production's CrossContainerClipboard is now a Riverpod notifier
+// (lib/data/services/cross_container_clipboard.dart); test/data/services/
+// cross_container_clipboard_test.dart covers only removeDeletedPaths. setArchiveCreate,
+// setArchiveExtract, isFromVolume and isPartialExtract are not tested anywhere.
+//
+// makeUniqueName is tested for real in test/data/services/
+// file_operation_service_make_unique_name_test.dart; the local copy below exists only
+// because the resolveDestPath copy calls it.
 // ---------------------------------------------------------------------------
-
-// ── CrossContainerClipboard ──────────────────────────────────────────────────
-
-class CrossContainerClipboard {
-  CrossContainerClipboard._();
-  static final instance = CrossContainerClipboard._();
-
-  int? sourceVolId;
-  String? sourceDisplayName;
-  bool isCutOperation = false;
-  List<Map<String, dynamic>> items = [];
-
-  bool get hasItems => items.isNotEmpty;
-
-  bool isFromVolume(int volId) => sourceVolId == volId;
-
-  void set({
-    required int volId,
-    required String displayName,
-    required bool cut,
-    required List<Map<String, dynamic>> clipItems,
-  }) {
-    sourceVolId       = volId;
-    sourceDisplayName = displayName;
-    isCutOperation    = cut;
-    items             = List.from(clipItems);
-  }
-
-  void clear() {
-    sourceVolId       = null;
-    sourceDisplayName = null;
-    isCutOperation    = false;
-    items             = [];
-  }
-
-  String get summary {
-    if (!hasItems) return '';
-    final verb = isCutOperation ? 'Moving' : 'Copying';
-    final from = sourceDisplayName ?? '?';
-    return '$verb ${items.length} item(s) from "$from"';
-  }
-}
 
 // ── makeUniqueName (from file_browser_screen.dart) ───────────────────────────
 
@@ -128,147 +98,9 @@ bool isSelfDescendantMove({
 // ===========================================================================
 
 void main() {
-  // Re-initialise the singleton before each test so state does not leak
-  // between tests (the singleton pattern means the same instance is shared).
-  setUp(() => CrossContainerClipboard.instance.clear());
-
-  // ── CrossContainerClipboard: basic state management ──────────────────────
-
-  group('CrossContainerClipboard — basic state', () {
-    test('starts empty', () {
-      final clip = CrossContainerClipboard.instance;
-      expect(clip.hasItems, isFalse);
-      expect(clip.sourceVolId, isNull);
-      expect(clip.isCutOperation, isFalse);
-      expect(clip.items, isEmpty);
-    });
-
-    test('set() populates all fields', () {
-      final clip = CrossContainerClipboard.instance;
-      clip.set(
-        volId: 2,
-        displayName: 'Work Vault',
-        cut: true,
-        clipItems: [
-          {'path': 'docs/report.pdf', 'isDir': false, 'size': 1024},
-        ],
-      );
-
-      expect(clip.hasItems, isTrue);
-      expect(clip.sourceVolId, 2);
-      expect(clip.sourceDisplayName, 'Work Vault');
-      expect(clip.isCutOperation, isTrue);
-      expect(clip.items.length, 1);
-      expect(clip.items.first['path'], 'docs/report.pdf');
-    });
-
-    test('clear() resets all fields', () {
-      final clip = CrossContainerClipboard.instance;
-      clip.set(
-        volId: 1,
-        displayName: 'Personal',
-        cut: false,
-        clipItems: [{'path': 'photo.jpg', 'isDir': false}],
-      );
-
-      clip.clear();
-
-      expect(clip.hasItems, isFalse);
-      expect(clip.sourceVolId, isNull);
-      expect(clip.sourceDisplayName, isNull);
-      expect(clip.isCutOperation, isFalse);
-      expect(clip.items, isEmpty);
-    });
-  });
-
-  // ── CrossContainerClipboard: isFromVolume ─────────────────────────────────
-
-  group('CrossContainerClipboard — isFromVolume', () {
-    test('returns true when volId matches source', () {
-      CrossContainerClipboard.instance.set(
-          volId: 3, displayName: 'X', cut: false, clipItems: []);
-      expect(CrossContainerClipboard.instance.isFromVolume(3), isTrue);
-    });
-
-    test('returns false for a different volId', () {
-      CrossContainerClipboard.instance.set(
-          volId: 3, displayName: 'X', cut: false, clipItems: []);
-      expect(CrossContainerClipboard.instance.isFromVolume(5), isFalse);
-    });
-
-    test('returns false after clear()', () {
-      CrossContainerClipboard.instance.set(
-          volId: 3, displayName: 'X', cut: false, clipItems: []);
-      CrossContainerClipboard.instance.clear();
-      // sourceVolId is null; isFromVolume(3) should not throw
-      expect(CrossContainerClipboard.instance.isFromVolume(3), isFalse);
-    });
-  });
-
-  // ── CrossContainerClipboard: summary ─────────────────────────────────────
-
-  group('CrossContainerClipboard — summary', () {
-    test('empty clipboard returns empty string', () {
-      expect(CrossContainerClipboard.instance.summary, '');
-    });
-
-    test('copy summary uses "Copying"', () {
-      CrossContainerClipboard.instance.set(
-        volId: 1,
-        displayName: 'My Vault',
-        cut: false,
-        clipItems: [
-          {'path': 'a.txt', 'isDir': false},
-          {'path': 'b.txt', 'isDir': false},
-        ],
-      );
-      expect(CrossContainerClipboard.instance.summary,
-          'Copying 2 item(s) from "My Vault"');
-    });
-
-    test('cut summary uses "Moving"', () {
-      CrossContainerClipboard.instance.set(
-        volId: 1,
-        displayName: 'Archive',
-        cut: true,
-        clipItems: [{'path': 'folder', 'isDir': true}],
-      );
-      expect(CrossContainerClipboard.instance.summary,
-          'Moving 1 item(s) from "Archive"');
-    });
-
-    test('summary uses "?" when displayName is null', () {
-      // Force null display name by manipulating the internal state directly.
-      final clip = CrossContainerClipboard.instance;
-      clip.set(
-          volId: 1,
-          displayName: 'temp',
-          cut: false,
-          clipItems: [{'path': 'x', 'isDir': false}]);
-      clip.sourceDisplayName = null; // simulate edge case
-      expect(clip.summary, 'Copying 1 item(s) from "?"');
-    });
-  });
-
-  // ── CrossContainerClipboard: items are deep-copied ────────────────────────
-
-  group('CrossContainerClipboard — items isolation', () {
-    test('mutating the original list after set() does not affect clipboard', () {
-      final original = <Map<String, dynamic>>[
-        {'path': 'file.txt', 'isDir': false}
-      ];
-      CrossContainerClipboard.instance.set(
-          volId: 1, displayName: 'V', cut: false, clipItems: original);
-
-      original.add({'path': 'other.txt', 'isDir': false});
-
-      expect(CrossContainerClipboard.instance.items.length, 1);
-    });
-  });
-
   // ── resolveDestPath ───────────────────────────────────────────────────────
 
-  group('resolveDestPath — no conflict', () {
+  group('[inline copy] resolveDestPath — no conflict', () {
     test('returns dest path when no conflict', () {
       expect(
         resolveDestPath(
@@ -294,7 +126,7 @@ void main() {
     });
   });
 
-  group('resolveDestPath — skip resolution', () {
+  group('[inline copy] resolveDestPath — skip resolution', () {
     test('returns null when conflict and skip', () {
       expect(
         resolveDestPath(
@@ -320,7 +152,7 @@ void main() {
     });
   });
 
-  group('resolveDestPath — overwrite resolution', () {
+  group('[inline copy] resolveDestPath — overwrite resolution', () {
     test('returns the original dest path (overwrite in place)', () {
       expect(
         resolveDestPath(
@@ -334,7 +166,7 @@ void main() {
     });
   });
 
-  group('resolveDestPath — keepBoth resolution', () {
+  group('[inline copy] resolveDestPath — keepBoth resolution', () {
     test('appends (1) on first conflict', () {
       expect(
         resolveDestPath(
@@ -386,7 +218,7 @@ void main() {
 
   // ── isSelfDescendantMove ──────────────────────────────────────────────────
 
-  group('isSelfDescendantMove', () {
+  group('[inline copy] isSelfDescendantMove', () {
     test('same path is a self-move', () {
       expect(
         isSelfDescendantMove(

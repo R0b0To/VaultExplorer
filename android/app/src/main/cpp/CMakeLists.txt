@@ -37,7 +37,7 @@ FetchContent_MakeAvailable(mbedtls)
 # Fetch BoringSSL via GitHub ZIP archive (prevents shallow clone failures with commit SHAs)
 FetchContent_Declare(
     boringssl
-    URL https://github.com/google/boringssl/archive/ef0c0723156ff8014feb6b6789afe1e43d7e8710.zip
+    URL https://github.com/google/boringssl/archive/ef0c0723156ff8014feb6b6789afe1e43d7e8710.zip  # unversioned: BoringSSL has no releases; commit of 2026-08-12
 )
 
 # Find Git's built-in Perl on Windows so BoringSSL builds ARM64 assembly (AESE + PMULL)
@@ -70,7 +70,7 @@ if(NOT VAULTEXPLORER_DESKTOP OR (VE_WITH_AVIF AND NOT VE_AVIF_USE_SYSTEM))
     FetchContent_Declare(
         libgav1
         GIT_REPOSITORY https://chromium.googlesource.com/codecs/libgav1
-        GIT_TAG        c05bf9be660cf170d7c26bd06bb42b3322180e58
+        GIT_TAG        c05bf9be660cf170d7c26bd06bb42b3322180e58  # v0.20.0
     )
     set(LIBGAV1_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
     set(LIBGAV1_ENABLE_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -102,7 +102,7 @@ if(NOT VAULTEXPLORER_DESKTOP OR (VE_WITH_AVIF AND NOT VE_AVIF_USE_SYSTEM))
     FetchContent_Declare(
         libavif
         GIT_REPOSITORY https://github.com/AOMediaCodec/libavif.git
-        GIT_TAG        c5240fc79fe5c2407e10afd35f5505ef6333ea49
+        GIT_TAG        c5240fc79fe5c2407e10afd35f5505ef6333ea49  # v1.4.2
     )
     set(AVIF_CODEC_LIBGAV1 SYSTEM CACHE STRING "" FORCE)
     set(AVIF_LIBYUV LOCAL CACHE STRING "" FORCE)
@@ -155,7 +155,7 @@ if(VAULTEXPLORER_DESKTOP AND WIN32)
     FetchContent_Declare(
             zlib_upstream
             GIT_REPOSITORY https://github.com/madler/zlib.git
-            GIT_TAG        v1.3.1
+            GIT_TAG        v1.4
             GIT_SHALLOW    TRUE
     )
     set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -202,7 +202,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 FetchContent_Declare(
         ntfs3g
         GIT_REPOSITORY https://github.com/tuxera/ntfs-3g.git
-        GIT_TAG        d327833ec1d5eb1358b6f2c37139f10a3460944d
+        GIT_TAG        76c5f3de5103c50889c7ad1709bb423139489eba  # 2026.11.30
         PATCH_COMMAND  ${CMAKE_COMMAND}
                        -DPATCH_FILE=${CMAKE_CURRENT_SOURCE_DIR}/filesystems/patches/ntfs-3g-lookup-by-mbsname.patch
                        -P ${CMAKE_CURRENT_SOURCE_DIR}/filesystems/patches/apply_ntfs3g_patches.cmake

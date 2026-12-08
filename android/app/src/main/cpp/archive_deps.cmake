@@ -33,7 +33,7 @@ target_compile_options(bz2_static PRIVATE -Wno-unused-but-set-variable)
 FetchContent_Declare(
     xz_upstream
     GIT_REPOSITORY https://github.com/tukaani-project/xz.git
-    GIT_TAG        4b73f2ec19a99ef465282fbce633e8deb33691b3 # v5.8.3
+    GIT_TAG        4ff438ec456af147cd881dc2e168c7d555ef5b51 # v5.8.5
 )
 set(BUILD_TESTING OFF CACHE BOOL "Disable xz tests" FORCE)
 set(XZ_NLS OFF CACHE BOOL "Disable xz translations" FORCE)
@@ -52,7 +52,7 @@ endif()
 FetchContent_Declare(
     zstd_upstream
     GIT_REPOSITORY https://github.com/facebook/zstd.git
-    GIT_TAG        f8745da6ff1ad1e7bab384bd1f9d742439278e99 # v1.5.7
+    GIT_TAG        916e8e70b33317d469a41ee837e47317807815c8 # v1.6.0
     SOURCE_SUBDIR  build/cmake
 )
 set(ZSTD_BUILD_STATIC ON CACHE BOOL "" FORCE)

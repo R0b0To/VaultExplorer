@@ -2,12 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 
 // ---------------------------------------------------------------------------
-// Inline copies of the pure functions under test.
+// WARNING: the groups below test INLINE COPIES of code, not lib/ itself.
 //
-// These are reproduced here rather than imported so the test file stays
-// self-contained and can be verified before the main codebase is wired up.
-// Once the project is structured as a proper package, replace these with
-// direct imports.
+// formatBytes and compareItems are re-declared in this file, so these tests keep
+// passing if the production code changes or breaks. They are kept only as a written
+// specification until the logic can be tested where it lives:
+//
+//   formatBytes   -> lib/core/utils/format_utils.dart (also covered by
+//                    test/core/utils/format_utils_test.dart)
+//   compareItems  -> an instance method `compareItems(RawEntry, RawEntry)` in
+//                    lib/features/browser/widgets/directory_content_view.dart. Its
+//                    signature differs from the copy below, so the copy has drifted.
+//                    Extract the comparison into a pure function (planned with the
+//                    directory_content_view split), then point these tests at it.
+//
+// Already moved to real tests: LruCache -> test/core/utils/lru_cache_test.dart;
+// makeUniqueName -> test/data/services/file_operation_service_make_unique_name_test.dart.
 // ---------------------------------------------------------------------------
 
 // ── format_utils.dart ───────────────────────────────────────────────────────
@@ -22,37 +32,6 @@ String formatBytes(int bytes) {
     idx++;
   }
   return '${size.toStringAsFixed((size < 10 && idx > 0) ? 1 : 0)} ${suffixes[idx]}';
-}
-
-// ── lru_cache.dart ──────────────────────────────────────────────────────────
-
-
-
-class LruCache<K, V> {
-  final int capacity;
-  final _map = <K, V>{};
-
-  LruCache(this.capacity) : assert(capacity > 0, 'capacity must be > 0');
-
-  V? operator [](K key) {
-    if (!_map.containsKey(key)) return null;
-    final val = _map.remove(key) as V;
-    _map[key] = val;
-    return val;
-  }
-
-  void operator []=(K key, V value) {
-    _map.remove(key);
-    _map[key] = value;
-    while (_map.length > capacity) {
-      _map.remove(_map.keys.first);
-    }
-  }
-
-  bool containsKey(K key) => _map.containsKey(key);
-  void remove(K key) => _map.remove(key);
-  void clear() => _map.clear();
-  int get length => _map.length;
 }
 
 // ── sort_mixin.dart (compareItems logic, extracted as a pure function) ───────
@@ -88,20 +67,6 @@ int compareItems(String a, String b, SortBy sortBy, bool sortAscending) {
   return sortAscending ? result : -result;
 }
 
-// ── file_browser_screen.dart (makeUniqueName, extracted as a pure function) ──
-
-String makeUniqueName(String fileName, Set<String> existingNames) {
-  if (!existingNames.contains(fileName.toLowerCase())) return fileName;
-  final dotIdx = fileName.lastIndexOf('.');
-  final name   = dotIdx != -1 ? fileName.substring(0, dotIdx) : fileName;
-  final ext    = dotIdx != -1 ? fileName.substring(dotIdx) : '';
-  for (int i = 1; i < 9999; i++) {
-    final candidate = '$name ($i)$ext';
-    if (!existingNames.contains(candidate.toLowerCase())) return candidate;
-  }
-  return '$fileName-${DateTime.now().millisecondsSinceEpoch}';
-}
-
 // ===========================================================================
 // Tests
 // ===========================================================================
@@ -109,7 +74,7 @@ String makeUniqueName(String fileName, Set<String> existingNames) {
 void main() {
   // ── formatBytes ────────────────────────────────────────────────────────────
 
-  group('formatBytes', () {
+  group('[inline copy] formatBytes', () {
     test('zero or negative returns "0 B"', () {
       expect(formatBytes(0),  '0 B');
       expect(formatBytes(-1), '0 B');
@@ -149,94 +114,9 @@ void main() {
     });
   });
 
-  // ── LruCache ───────────────────────────────────────────────────────────────
-
-  group('LruCache', () {
-    test('stores and retrieves a value', () {
-      final cache = LruCache<String, int>(3);
-      cache['a'] = 1;
-      expect(cache['a'], 1);
-    });
-
-    test('returns null for missing key', () {
-      final cache = LruCache<String, int>(3);
-      expect(cache['missing'], isNull);
-    });
-
-    test('evicts the least-recently-used entry when over capacity', () {
-      final cache = LruCache<String, int>(3);
-      cache['a'] = 1;
-      cache['b'] = 2;
-      cache['c'] = 3;
-      // 'a' is LRU; adding 'd' should evict 'a'
-      cache['d'] = 4;
-      expect(cache['a'], isNull);
-      expect(cache['b'], 2);
-      expect(cache['c'], 3);
-      expect(cache['d'], 4);
-    });
-
-    test('accessing a key promotes it to most-recent', () {
-      final cache = LruCache<String, int>(3);
-      cache['a'] = 1;
-      cache['b'] = 2;
-      cache['c'] = 3;
-      // Access 'a' to make it the most-recent
-      expect(cache['a'], 1);
-      // Now 'b' is LRU; adding 'd' should evict 'b'
-      cache['d'] = 4;
-      expect(cache['a'], 1);
-      expect(cache['b'], isNull);
-      expect(cache['c'], 3);
-      expect(cache['d'], 4);
-    });
-
-    test('overwriting an existing key updates value without growing cache', () {
-      final cache = LruCache<String, int>(3);
-      cache['a'] = 1;
-      cache['b'] = 2;
-      cache['c'] = 3;
-      cache['a'] = 99;
-      expect(cache.length, 3);
-      expect(cache['a'], 99);
-    });
-
-    test('remove deletes a key', () {
-      final cache = LruCache<String, int>(2);
-      cache['x'] = 10;
-      cache.remove('x');
-      expect(cache['x'], isNull);
-      expect(cache.length, 0);
-    });
-
-    test('clear empties the cache', () {
-      final cache = LruCache<String, int>(5);
-      cache['a'] = 1;
-      cache['b'] = 2;
-      cache.clear();
-      expect(cache.length, 0);
-      expect(cache['a'], isNull);
-    });
-
-    test('capacity-1 cache evicts on every insertion after first', () {
-      final cache = LruCache<String, int>(1);
-      cache['a'] = 1;
-      cache['b'] = 2;
-      expect(cache['a'], isNull);
-      expect(cache['b'], 2);
-    });
-
-    test('containsKey reflects presence correctly', () {
-      final cache = LruCache<String, int>(3);
-      cache['a'] = 1;
-      expect(cache.containsKey('a'), isTrue);
-      expect(cache.containsKey('z'), isFalse);
-    });
-  });
-
   // ── compareItems (sort logic) ──────────────────────────────────────────────
 
-  group('compareItems — sort by name', () {
+  group('[inline copy] compareItems — sort by name', () {
     test('alphabetical ascending', () {
       expect(compareItems('apple.txt|100', 'banana.txt|50', SortBy.name, true), isNegative);
       expect(compareItems('banana.txt|50', 'apple.txt|100', SortBy.name, true), isPositive);
@@ -256,7 +136,7 @@ void main() {
     });
   });
 
-  group('compareItems — sort by size', () {
+  group('[inline copy] compareItems — sort by size', () {
     test('smaller size comes first in ascending order', () {
       expect(compareItems('a.txt|100', 'b.txt|200', SortBy.size, true), isNegative);
       expect(compareItems('a.txt|200', 'b.txt|100', SortBy.size, true), isPositive);
@@ -271,7 +151,7 @@ void main() {
     });
   });
 
-  group('compareItems — sort by extension', () {
+  group('[inline copy] compareItems — sort by extension', () {
     test('groups by extension', () {
       expect(compareItems('a.jpg|0', 'b.mp4|0', SortBy.extension, true), isNegative);
       expect(compareItems('a.zip|0', 'b.jpg|0', SortBy.extension, true), isPositive);
@@ -284,46 +164,6 @@ void main() {
     test('files without extension are treated as empty string extension', () {
       // Empty string sorts before any letter
       expect(compareItems('noext|0', 'file.jpg|0', SortBy.extension, true), isNegative);
-    });
-  });
-
-  // ── makeUniqueName ─────────────────────────────────────────────────────────
-
-  group('makeUniqueName', () {
-    test('returns original name when no conflict', () {
-      expect(makeUniqueName('report.pdf', {'other.pdf'}), 'report.pdf');
-    });
-
-    test('appends (1) on first conflict', () {
-      expect(makeUniqueName('report.pdf', {'report.pdf'}), 'report (1).pdf');
-    });
-
-    test('increments suffix until unique', () {
-      expect(
-        makeUniqueName('report.pdf', {'report.pdf', 'report (1).pdf', 'report (2).pdf'}),
-        'report (3).pdf',
-      );
-    });
-
-    test('works for files without extension', () {
-      expect(makeUniqueName('notes', {'notes'}), 'notes (1)');
-    });
-
-    test('conflict detection is case-insensitive', () {
-      // 'Report.pdf' conflicts with 'report.pdf' in the set
-      expect(makeUniqueName('Report.pdf', {'report.pdf'}), 'Report (1).pdf');
-    });
-
-    test('no conflict when set is empty', () {
-      expect(makeUniqueName('file.txt', {}), 'file.txt');
-    });
-
-    test('handles multi-dot filenames correctly — only last dot is the extension', () {
-      // 'my.backup.tar' → name='my.backup', ext='.tar'
-      expect(
-        makeUniqueName('my.backup.tar', {'my.backup.tar'}),
-        'my.backup (1).tar',
-      );
     });
   });
 }

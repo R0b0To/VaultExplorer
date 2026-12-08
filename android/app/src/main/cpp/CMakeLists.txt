@@ -411,6 +411,13 @@ set(CONFIG_H_CONTENT "
 #include <sys/sysmacros.h>
 #endif
 
+/* ntfs-3g 2026.11.30 uses INT_MAX / UINT_MAX in ea.c, object_id.c, reparse.c, security.c and
+   unistr.c without including limits.h. bionic and some other libcs pull it in transitively;
+   glibc does not. Every ntfs-3g source includes this file first, so provide it here. */
+#ifdef HAVE_LIMITS_H
+#include <limits.h>
+#endif
+
 #ifndef major
 #define major(dev) ((int)(((dev) >> 8) & 0xff))
 #endif

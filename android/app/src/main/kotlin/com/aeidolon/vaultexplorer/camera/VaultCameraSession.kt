@@ -740,10 +740,11 @@ class VaultCameraSession(
         } else 1.0 / 6.0
         currentExposureSteps = 0
 
-        recordingFpsRange = pickFixedFpsRange(
-            chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES),
-            TARGET_RECORDING_FPS,
-        )
+        val availableFpsRanges = chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+        recordingFpsRange = pickRecordingFpsRange(availableFpsRanges, TARGET_RECORDING_FPS)
+        VeLog.d(TAG) {
+            "recording AE fps range=$recordingFpsRange of ${availableFpsRanges?.joinToString()}"
+        }
 
         val jpegSizes = map.getOutputSizes(ImageFormat.JPEG)?.toList().orEmpty().ifEmpty { listOf(Size(1920, 1080)) }
         val maxJpegSize = jpegSizes.maxByOrNull { it.width.toLong() * it.height.toLong() } ?: jpegSizes.first()
@@ -2364,17 +2365,5 @@ class VaultCameraSession(
         return list.minByOrNull { abs(maxOf(it.width, it.height) - targetLongEdge) }
             ?: list.firstOrNull()
             ?: Size(1920, 1080)
-    }
-
-    private fun pickFixedFpsRange(available: Array<Range<Int>>?, desiredFps: Int): Range<Int>? {
-        val ranges = available?.toList().orEmpty()
-        if (ranges.isEmpty()) return null
-        ranges.firstOrNull { it.lower == desiredFps && it.upper == desiredFps }?.let { return it }
-        ranges.filter { it.lower == it.upper }
-            .minByOrNull { abs(it.lower - desiredFps) }
-            ?.let { return it }
-        return ranges.filter { desiredFps in it.lower..it.upper }
-            .minByOrNull { it.upper - it.lower }
-            ?: ranges.minByOrNull { abs(it.lower - desiredFps) + abs(it.upper - desiredFps) }
     }
 }

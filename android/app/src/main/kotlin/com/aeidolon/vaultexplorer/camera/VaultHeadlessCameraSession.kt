@@ -318,6 +318,10 @@ class VaultHeadlessCameraSession(private val context: Context) {
                                         try {
                                             val builder = device.createCaptureRequest(CameraDevice.TEMPLATE_RECORD)
                                             builder.addTarget(surface)
+                                            pickRecordingFpsRange(
+                                                chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES),
+                                                TARGET_RECORDING_FPS,
+                                            )?.let { builder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
                                             continuousAfModeIfSupported(chars, videoMode = true)?.let {
                                                 builder.set(CaptureRequest.CONTROL_AF_MODE, it)
                                             }

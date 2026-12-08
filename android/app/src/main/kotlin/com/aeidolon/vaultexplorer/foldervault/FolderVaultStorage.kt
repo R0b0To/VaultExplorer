@@ -74,6 +74,20 @@ private fun openRawWrite(file: File, truncate: Boolean): Int = try {
 } catch (_: Exception) { -1 }
 
 /**
+ * Opens [doc] for reading and returns a detached descriptor, or -1. Uses the
+ * raw path where the platform allows it, otherwise a ParcelFileDescriptor --
+ * for a document on local storage that is a real kernel descriptor, so a read
+ * at any offset goes straight to the media.
+ */
+private fun openRealRead(context: Context, doc: DocumentFile): Int {
+    var fd = RawFileResolver.getRawFile(context, doc)?.let { openRawRead(it) } ?: -1
+    if (fd < 0) {
+        fd = try { context.contentResolver.openFileDescriptor(doc.uri, "r")?.detachFd() ?: -1 } catch (_: Exception) { -1 }
+    }
+    return fd
+}
+
+/**
  * [FolderVaultStorage] over SAF documents, optionally through the local mirror
  * ([com.aeidolon.vaultexplorer.saf.MirroredSafDocumentOps]) -- i.e. exactly the
  * document operations the Kotlin gocryptfs / Cryptomator sessions used to issue,
@@ -252,8 +266,12 @@ class SafFolderVaultStorage(
     override fun writeWholeAtomic(path: String, data: ByteArray): Boolean = writeWhole(path, data)
     override fun writeBlock(path: String, data: ByteArray): Boolean = writeWhole(path, data)
 
+    // What the native core wants from this is the file's SIZE (getFileSize, and
+    // before it reads a small symlink file, which pulls for itself). The listing
+    // already gave a cold mirror file a placeholder of the real length, so this
+    // no longer downloads the whole file to answer "how big is it".
     override fun ensureContentReady(path: String) {
-        try { resolve(path)?.let { ops.ensureContentPulled(it) } } catch (_: Exception) {}
+        try { resolve(path)?.let { ops.ensureSizeKnown(it) } } catch (_: Exception) {}
     }
 
     override fun openRead(path: String, hint: String): Int = try {
@@ -265,11 +283,7 @@ class SafFolderVaultStorage(
                 if (v >= 0 && hint.isNotEmpty()) MirrorPullEvents.emit(v, hint, phase)
             }
             val target = direct ?: node.also { ops.ensureContentPulled(it) }
-            var fd = RawFileResolver.getRawFile(context, target)?.let { openRawRead(it) } ?: -1
-            if (fd < 0) {
-                fd = try { context.contentResolver.openFileDescriptor(target.uri, "r")?.detachFd() ?: -1 } catch (_: Exception) { -1 }
-            }
-            fd
+            openRealRead(context, target)
         }
     } catch (e: Exception) {
         VeLog.d(TAG) { "openRead($path) failed: ${e.message}" }
@@ -364,14 +378,29 @@ class CryfsMirrorFolderVaultStorage(
         return parent.isNotEmpty() && !parent.contains('/')
     }
 
-    private fun ensureBlockPulled(path: String) {
-        if (!isBlockPath(path)) return
-        val real = realBlockDoc(path) ?: return
-        if (sync.hasContent(real)) return
+    private fun pullBlock(real: DocumentFile, path: String) {
         sync.registerExisting(real, local(path))
         try { sync.pullFileIfMissing(real) }
         catch (e: Exception) { VeLog.w(TAG, e) { "ensureBlockPulled: failed to pull $path" } }
     }
+
+    /**
+     * Gets [path] ready to be read. Returns the REAL block when the read should
+     * bypass the mirror -- its provider hands out real kernel descriptors (SD
+     * card, USB) and nothing newer is held locally -- so reading a block costs
+     * one lookup and one read instead of a lookup, a copy into app storage and
+     * a read. Otherwise makes sure the block is pulled and returns null.
+     */
+    private fun prepareRead(path: String): DocumentFile? {
+        if (!isBlockPath(path)) return null
+        val real = realBlockDoc(path) ?: return null
+        if (sync.hasContent(real)) return null
+        if (sync.shouldReadDirect(real)) return real
+        pullBlock(real, path)
+        return null
+    }
+
+    private fun ensureBlockPulled(path: String) { prepareRead(path) }
 
     private fun pushBlockWrite(path: String, file: File) {
         val n = norm(path)
@@ -416,8 +445,16 @@ class CryfsMirrorFolderVaultStorage(
     } catch (_: Exception) { false }
 
     override fun readWhole(path: String): ByteArray? = try {
-        ensureBlockPulled(path)
-        local(path).let { if (it.isFile) it.readBytes() else null }
+        val direct = prepareRead(path)
+        var bytes: ByteArray? = null
+        if (direct != null) {
+            bytes = try { sync.realOps.readWhole(direct) } catch (e: Exception) {
+                VeLog.w(TAG, e) { "readWhole($path): direct read failed, using the mirror" }
+                null
+            }
+            if (bytes == null) pullBlock(direct, path)
+        }
+        bytes ?: local(path).let { if (it.isFile) it.readBytes() else null }
     } catch (_: Exception) { null }
 
     override fun writeBlock(path: String, data: ByteArray): Boolean = try {
@@ -434,7 +471,15 @@ class CryfsMirrorFolderVaultStorage(
     override fun writeWhole(path: String, data: ByteArray): Boolean = writeBlock(path, data)
     override fun writeWholeAtomic(path: String, data: ByteArray): Boolean = writeBlock(path, data)
     override fun ensureContentReady(path: String) = ensureBlockPulled(path)
-    override fun openRead(path: String, hint: String): Int { ensureBlockPulled(path); return openRawRead(local(path)) }
+    override fun openRead(path: String, hint: String): Int {
+        val direct = prepareRead(path)
+        if (direct != null) {
+            val fd = openRealRead(context, direct)
+            if (fd >= 0) return fd
+            pullBlock(direct, path)
+        }
+        return openRawRead(local(path))
+    }
     override fun openWrite(path: String, truncate: Boolean): Int = openRawWrite(local(path), truncate)
     override fun markWritePending(path: String) {}
     override fun publishWrite(path: String, defer: Boolean): Boolean = true

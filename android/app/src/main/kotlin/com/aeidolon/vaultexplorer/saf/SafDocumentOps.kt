@@ -58,6 +58,18 @@ interface VaultDocumentOps {
     fun ensureContentPulled(file: DocumentFile) {}
 
     /**
+     * Mirror-only: makes sure the size the native core will `stat` for [file]
+     * is the real one WITHOUT downloading the content when that can be
+     * avoided. A mirrored cold file already carries its real size (the
+     * listing sets a sparse placeholder of that length), so this only has to
+     * act for a provider that lists no size at all. Callers that only need
+     * a size (getFileSize) use this instead of [ensureContentPulled], which
+     * used to download the whole file just to learn it. No-op for the plain
+     * implementation.
+     */
+    fun ensureSizeKnown(file: DocumentFile) {}
+
+    /**
      * Mirror-only: resolves [file] for a raw-I/O read, returning the
      * [DocumentFile] the caller should actually open for byte-level
      * access. For a mirrored vault with a large, not-yet-cached file

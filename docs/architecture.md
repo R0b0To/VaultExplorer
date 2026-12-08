@@ -1534,7 +1534,23 @@ than take this summary on faith:
   cold read of a file at or above `LARGE_FILE_STREAM_THRESHOLD_BYTES` (8 MB)
   streams directly from the real document instead of blocking on a full
   pull first, so opening a large file for playback/seeking doesn't wait on
-  downloading it in full.
+  downloading it in full. **What the mirror keeps depends on the provider**
+  (`ProviderKind`, decided by `ProviderClassifier`/`SafProviderProbe`, pure
+  policy in `MirrorCachePolicy.kt`): on a *local seekable* provider (an SD
+  card or USB drive via `com.android.externalstorage.documents`, or any
+  provider whose descriptor resolves to a real mounted-volume path) a
+  `ParcelFileDescriptor` opened `"r"` is a real kernel descriptor, so reads go
+  straight to the real document — no mirror copy, no background pull — and a
+  push drops its staging copy once verified. Elsewhere reads are cached, but
+  inside a byte budget (`MirrorCacheBudget`, split between unlocked vaults)
+  with least-recently-used eviction (`MirrorCacheLedger`; never a file with an
+  unpushed write, one pushed in the last minute, or one touched in the last
+  15 s), a free-space guard that refuses a pull rather than risk ENOSPC, and a
+  check that a pull wasn't cut short. A file too big to be worth keeping is
+  only streamed; a pipe-backed provider (cannot seek) is always pulled first.
+  Evicted files stay as sparse placeholders of the real size, exactly like a
+  never-pulled file after a listing, so `stat` stays right. `getFileSize` no
+  longer downloads a file to learn its size (`ensureSizeKnown`).
 - **Auto-sync (`lib/features/sync/`) keeps its rules and ledger inside the
   vault, compares each side with its own last-synced state, and never writes
   a file in place.** Rules live in `/.vaultexplorer/sync_config.json` and the

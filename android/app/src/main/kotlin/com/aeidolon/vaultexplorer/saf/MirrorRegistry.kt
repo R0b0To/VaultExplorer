@@ -243,6 +243,12 @@ class MirrorRegistry {
         pushedAtMs[key] = System.currentTimeMillis()
     }
 
+    /** True while [key] was pushed so recently that the real provider's own
+     *  view of it (length, mtime) may still lag. Used by the mirror cache so
+     *  it never evicts -- and then re-pulls stale bytes of -- a file it only
+     *  just uploaded. */
+    fun isWithinPushGrace(key: String): Boolean = withinPushGrace(key)
+
     private fun withinPushGrace(key: String): Boolean {
         val at = pushedAtMs[key] ?: return false
         return System.currentTimeMillis() - at < PUSH_GRACE_MS

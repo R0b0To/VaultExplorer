@@ -11,10 +11,25 @@ import java.util.concurrent.ConcurrentHashMap
 
 class MirrorPushException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
+/**
+ * @param providerKindOf how the document's provider behaves (see [ProviderKind]):
+ *   decides whether reads bypass the mirror. Defaults to [SafProviderProbe];
+ *   tests inject a fixed answer.
+ * @param usableSpace free bytes on the volume holding the mirror.
+ * @param cacheBudget how many bytes of pulled content this session may keep.
+ * @param clock milliseconds, for the cache's least-recently-used order.
+ * @param freshLengthOf the provider's CURRENT length of a document (or -1 when
+ *   it cannot be asked), used to catch a pull that ended early.
+ */
 class MirrorSyncCoordinator(
     private val context: Context,
     private val sessionTag: String,
     val realOps: SafDocumentOps,
+    private val providerKindOf: (DocumentFile) -> ProviderKind = { SafProviderProbe.kindOf(context, it) },
+    private val usableSpace: () -> Long = { context.filesDir.usableSpace },
+    private val cacheBudget: () -> Long = { defaultCacheBudget(context) },
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val freshLengthOf: (DocumentFile) -> Long = { freshRealLength(context, it) },
 ) {
     companion object {
         /** Name of the folder under `filesDir` that holds every session's
@@ -94,6 +109,25 @@ class MirrorSyncCoordinator(
          *  playback/seeking through the document-provider mount doesn't
          *  block on downloading the whole thing first. */
         const val LARGE_FILE_STREAM_THRESHOLD_BYTES = 8L * 1024 * 1024
+
+        /** The cache allowance of ONE session: the process-wide allowance for
+         *  pulled content (see [MirrorCacheBudget]) split between the vaults
+         *  currently unlocked, since each has its own mirror folder. */
+        private fun defaultCacheBudget(context: Context): Long {
+            val dir = context.filesDir
+            return MirrorCacheBudget.maxCacheBytes(dir.usableSpace, dir.totalSpace, activeTags.size)
+        }
+
+        /** The provider's current length for [realDoc], or -1 when it cannot be asked. */
+        private fun freshRealLength(context: Context, realDoc: DocumentFile): Long {
+            // `file:` documents (tests, app-private scratch) have no provider to ask.
+            if (realDoc.uri.scheme != "content") return -1L
+            return try {
+                DocumentFile.fromSingleUri(context, realDoc.uri)?.length() ?: -1L
+            } catch (_: Exception) {
+                -1L
+            }
+        }
     }
 
     val mirrorRoot: File = File(File(context.filesDir, MIRRORS_DIR_NAME), sessionTag)
@@ -143,6 +177,19 @@ class MirrorSyncCoordinator(
     // the SAME file both scheduling their own redundant full copy.
     private val pullsInFlight = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
+    // The files in the mirror that only exist as a copy of the real document
+    // (pulled for a read, or kept after a push) and are therefore safe to drop
+    // and fetch again -- least recently used first. See MirrorCacheLedger.
+    private val ledger = MirrorCacheLedger()
+
+    // Per-key monitors that serialise evicting a cached file with a writer
+    // starting on it: markPendingLocalWrite and the eviction swap both take
+    // this, so a write handle can never be opened on a file that is being
+    // replaced under it. Deliberately NOT pullLocks, which are held for the
+    // whole of a (possibly long) download.
+    private val evictLocks = ConcurrentHashMap<String, Any>()
+    private fun evictLockFor(key: String): Any = evictLocks.computeIfAbsent(key) { Any() }
+
     // Bounded and session-scoped (shut down in teardown()), same rationale
     // as the app's other small fixed pools (e.g. VideoThumbnailCoordinator):
     // a burst of large cold opens against one vault session queues behind a
@@ -187,7 +234,11 @@ class MirrorSyncCoordinator(
             }
             return
         }
-        registry.markPendingLocalWrite(key)
+        // Serialised with eviction (see evictLocks): either the eviction swap
+        // finished first and the writer opens the replacement, or this flips
+        // the state first and the eviction sees it and stands down.
+        synchronized(evictLockFor(key)) { registry.markPendingLocalWrite(key) }
+        ledger.remove(key)
     }
 
     fun reset(realVaultRoot: DocumentFile) {
@@ -199,6 +250,8 @@ class MirrorSyncCoordinator(
         pullLocks.clear()
         folderLocks.clear()
         pullsInFlight.clear()
+        ledger.clear()
+        evictLocks.clear()
         val rootMirror = File(mirrorRoot, "root")
         rootMirror.mkdirs()
         registry.link(realVaultRoot.uri.toString(), rootMirror)
@@ -214,6 +267,8 @@ class MirrorSyncCoordinator(
         pullLocks.clear()
         folderLocks.clear()
         pullsInFlight.clear()
+        ledger.clear()
+        evictLocks.clear()
         pullExecutor.shutdownNow()
         try {
             mirrorRoot.deleteRecursively()
@@ -295,6 +350,7 @@ class MirrorSyncCoordinator(
         val mirrored = registry.mirrorFor(key)
             ?: throw SafIOException("pullFileIfMissing: no mirror mapping for ${realDoc.uri}")
         if (registry.hasContent(key)) {
+            ledger.touch(key, clock())
             VeLog.d("MirrorTrace") { "pullFileIfMissing: uri=$key already pulled, mirrorLength=${mirrored.length()}" }
             return mirrored
         }
@@ -337,6 +393,7 @@ class MirrorSyncCoordinator(
             // marked a pending local write, while we were waiting for the
             // lock.
             if (registry.hasContent(key)) {
+                ledger.touch(key, clock())
                 VeLog.d("MirrorTrace") { "pullFileIfMissing: uri=$key pulled by another thread while waiting, mirrorLength=${mirrored.length()}" }
                 return mirrored
             }
@@ -348,6 +405,10 @@ class MirrorSyncCoordinator(
                 return mirrored
             }
             VeLog.d("MirrorTrace") { "pullFileIfMissing: uri=$key not yet pulled, fetching from real SAF" }
+            // Evict colder cached files if this one would not fit the budget or
+            // would eat into the free-space reserve, and refuse -- with a clear
+            // error the callers already handle -- rather than fill the disk.
+            makeRoomForPull(key, realDoc.length())
             mirrored.parentFile?.mkdirs()
             val tmp = File(mirrored.parentFile, mirrored.name + ".pulling")
             var bytesCopied = 0L
@@ -409,6 +470,17 @@ class MirrorSyncCoordinator(
                     throw SafIOException("pullFileIfMissing: failed to read ${realDoc.uri}", e)
                 }
             }
+            // A transfer that ends early without an error (a dropped connection
+            // behind a provider's descriptor reads as end-of-file) must not be
+            // kept: marked SYNCED it would be served as the file's content for
+            // the rest of the session and fail every authentication check.
+            // Asks the provider for a FRESH length -- the DocumentFile may carry
+            // a listing-time one that is out of date.
+            val reportedLength = freshLengthOf(realDoc)
+            if (reportedLength > 0L && bytesCopied < reportedLength) {
+                tmp.delete()
+                throw SafIOException("pullFileIfMissing: short read for ${realDoc.uri}: got $bytesCopied of $reportedLength bytes")
+            }
             if (!tmp.renameTo(mirrored)) {
                 mirrored.delete()
                 if (!tmp.renameTo(mirrored)) {
@@ -417,6 +489,10 @@ class MirrorSyncCoordinator(
                 }
             }
             registry.markSynced(key)
+            if (registry.contentStateOf(key) == MirrorRegistry.ContentState.SYNCED) {
+                ledger.record(key, mirrored.length(), clock())
+                enforceBudget(exceptKey = key)
+            }
             VeLog.d("MirrorTrace") { "pullFileIfMissing: uri=$key pulled bytesCopied=$bytesCopied mirrorLengthAfter=${mirrored.length()}" }
             return mirrored
         }
@@ -428,6 +504,16 @@ class MirrorSyncCoordinator(
      * and safe to read from -- pulling it synchronously first when it's
      * small enough (below [LARGE_FILE_STREAM_THRESHOLD_BYTES]) that the
      * latency doesn't matter, same as before this existed.
+     *
+     * What happens first depends on the provider ([ProviderKind]):
+     *  - local seekable (SD card, USB): returns false immediately -- the
+     *    caller reads the real document, whose descriptor is a real kernel
+     *    one -- and neither copies the file nor starts a background pull;
+     *  - pipe-backed (cannot seek): always pulls first, whatever the size,
+     *    since nothing can read a pipe at random offsets;
+     *  - anything else: as described here, but a file too large to be worth
+     *    keeping ([MirrorCacheBudget.worthCaching]) is only streamed.
+     * A file with an unpushed local write always reads from the mirror.
      *
      * For a large not-yet-pulled file, returns false WITHOUT blocking:
      * kicks off (or joins, if one's already running for this exact file) a
@@ -453,16 +539,38 @@ class MirrorSyncCoordinator(
         onBackgroundPullPhase: ((MirrorPullEvents.Phase) -> Unit)? = null,
     ): Boolean {
         val key = realDoc.uri.toString()
-        if (registry.hasContent(key)) return true
+        if (registry.hasContent(key)) {
+            ledger.touch(key, clock())
+            return true
+        }
+        // The mirror holds the newest bytes of a file with an unpushed local
+        // write; the real document is older (or still an empty placeholder).
+        if (registry.hasPendingLocalWrite(key)) return true
+        val kind = providerKindOf(realDoc)
+        if (kind.readsDirect) {
+            VeLog.d("MirrorTrace") { "ensureReadyOrStreamDirect: uri=$key local seekable provider, reading direct (no mirror copy, no background pull)" }
+            return false
+        }
         val size = realDoc.length()
-        if (size < LARGE_FILE_STREAM_THRESHOLD_BYTES) {
+        val mustPull = !kind.canStreamDirect
+        if (size < LARGE_FILE_STREAM_THRESHOLD_BYTES || mustPull) {
+            // A big pipe-backed file blocks here for the whole download, so
+            // the listener is told, same as for a background pull.
+            val announce = mustPull && size >= LARGE_FILE_STREAM_THRESHOLD_BYTES
+            if (announce) onBackgroundPullPhase?.invoke(MirrorPullEvents.Phase.STARTED)
             return try {
                 pullFileIfMissing(realDoc)
+                if (announce) onBackgroundPullPhase?.invoke(MirrorPullEvents.Phase.FINISHED)
                 true
             } catch (e: SafIOException) {
                 VeLog.w("MirrorTrace", e) { "ensureReadyOrStreamDirect: sync pull failed for $key (size=$size), streaming direct instead" }
+                if (announce) onBackgroundPullPhase?.invoke(MirrorPullEvents.Phase.FAILED)
                 false
             }
+        }
+        if (!MirrorCacheBudget.worthCaching(size, cacheBudget())) {
+            VeLog.d("MirrorTrace") { "ensureReadyOrStreamDirect: uri=$key size=$size too large to keep in the cache, streaming direct only" }
+            return false
         }
         if (pullsInFlight.add(key)) {
             VeLog.d("MirrorTrace") { "ensureReadyOrStreamDirect: uri=$key size=$size over threshold, streaming direct + background pull" }
@@ -495,6 +603,192 @@ class MirrorSyncCoordinator(
         // would leave a listener's "downloading" state stuck forever if
         // it treats phases as a per-call pair rather than a global flag.
         return false
+    }
+
+    // ---- provider-aware reads and the bounded read cache ------------------------
+
+    /**
+     * True when a read of [realDoc] should go straight to the real document
+     * instead of through the mirror: its provider hands out real kernel
+     * descriptors ([ProviderKind.LOCAL_SEEKABLE]) AND the mirror holds
+     * nothing newer (neither synced content nor an unpushed local write).
+     */
+    fun shouldReadDirect(realDoc: DocumentFile): Boolean {
+        val key = realDoc.uri.toString()
+        if (registry.hasContent(key) || registry.hasPendingLocalWrite(key)) return false
+        return providerKindOf(realDoc).readsDirect
+    }
+
+    /**
+     * The whole content of [realDoc] read straight from the real document,
+     * or null when the mirror should be used instead ([shouldReadDirect] is
+     * false) or the direct read failed -- in which case the caller falls back
+     * to pulling, so a flaky provider degrades to the old behaviour rather
+     * than to an error.
+     */
+    fun readDirectIfUncached(realDoc: DocumentFile): ByteArray? {
+        if (!shouldReadDirect(realDoc)) return null
+        return try {
+            realOps.readWhole(realDoc)
+        } catch (e: Exception) {
+            VeLog.w("MirrorTrace", e) { "readDirectIfUncached: direct read of ${realDoc.uri} failed, falling back to the mirror" }
+            null
+        }
+    }
+
+    /**
+     * Makes [realDoc]'s size right for a `stat` of its mirror file without
+     * downloading it. The listing already gave the mirror file a sparse
+     * placeholder of the real length, so a non-empty placeholder is done. A
+     * zero-length one is either a genuinely empty file or a provider that
+     * lists no sizes: for a local provider (which always lists them) it is
+     * empty; for any other it is pulled, which is the only way to learn the
+     * size and is cheap when the file really is empty.
+     */
+    fun ensureSizeKnown(realDoc: DocumentFile) {
+        val key = realDoc.uri.toString()
+        if (registry.hasContent(key) || registry.hasPendingLocalWrite(key)) return
+        val mirrored = registry.mirrorFor(key) ?: return
+        if (mirrored.length() > 0L) return
+        if (providerKindOf(realDoc).readsDirect) return
+        try {
+            pullFileIfMissing(realDoc)
+        } catch (e: SafIOException) {
+            VeLog.w("MirrorTrace", e) { "ensureSizeKnown: could not learn the size of $key" }
+        }
+    }
+
+    /** Called once a push of [pushedBytes] bytes to [target] has fully succeeded. */
+    private fun afterPush(target: DocumentFile, mirrored: File, pushedBytes: Long) {
+        // The empty placeholder pushed when a file is created holds nothing.
+        if (pushedBytes <= 0L) return
+        val key = target.uri.toString()
+        try {
+            if (providerKindOf(target).readsDirect) {
+                // Local storage: the staging copy has no further use -- reads go
+                // straight to the (now complete, verified) real file -- so an
+                // import no longer leaves its whole payload in app storage.
+                releaseMirrorCopy(key, mirrored)
+            } else {
+                // Elsewhere it stays as a read cache, inside the budget.
+                ledger.record(key, mirrored.length(), clock())
+                enforceBudget(exceptKey = key)
+            }
+        } catch (e: Exception) {
+            VeLog.w("MirrorTrace", e) { "afterPush: cache bookkeeping failed for $key" }
+        }
+    }
+
+    /** Drops the cached bytes of [key] (if [mirrored] is still its mirror file and it is SYNCED), keeping a placeholder. */
+    private fun releaseMirrorCopy(key: String, mirrored: File) {
+        synchronized(evictLockFor(key)) {
+            if (registry.contentStateOf(key) != MirrorRegistry.ContentState.SYNCED) return
+            if (registry.mirrorFor(key)?.absolutePath != mirrored.absolutePath) return
+            if (synchronized(deferLock) { deferred.containsKey(key) }) return
+            if (swapForPlaceholder(mirrored) >= 0L) {
+                registry.forgetContent(key)
+                ledger.remove(key)
+            }
+        }
+    }
+
+    /**
+     * Replaces [mirrored]'s content with a sparse placeholder of the same
+     * apparent size and mtime -- exactly what a never-pulled file looks like
+     * after a listing -- via an atomic rename, so a descriptor someone already
+     * holds on the old bytes stays valid and nobody ever sees a half-written
+     * placeholder. Returns the bytes released, or -1 with the file untouched.
+     */
+    private fun swapForPlaceholder(mirrored: File): Long {
+        val length = mirrored.length()
+        val mtime = mirrored.lastModified()
+        val placeholder = File(mirrored.parentFile, mirrored.name + ".evict")
+        return try {
+            java.io.RandomAccessFile(placeholder, "rw").use { it.setLength(length) }
+            if (mtime > 0L) placeholder.setLastModified(mtime)
+            if (placeholder.renameTo(mirrored)) {
+                length
+            } else {
+                placeholder.delete()
+                -1L
+            }
+        } catch (e: Exception) {
+            placeholder.delete()
+            VeLog.w("MirrorTrace", e) { "swapForPlaceholder: could not release ${mirrored.absolutePath}" }
+            -1L
+        }
+    }
+
+    /** Whether the cached copy of [key] may be dropped right now. */
+    private fun isEvictable(key: String): Boolean =
+        registry.contentStateOf(key) == MirrorRegistry.ContentState.SYNCED &&
+            !registry.isWithinPushGrace(key) &&
+            !pullsInFlight.contains(key) &&
+            !synchronized(deferLock) { deferred.containsKey(key) }
+
+    private fun evictOne(key: String): Long = synchronized(evictLockFor(key)) {
+        // Re-checked under the lock: a writer may have started since the pick.
+        if (!isEvictable(key)) return@synchronized 0L
+        val mirrored = registry.mirrorFor(key)
+        if (mirrored == null) {
+            ledger.remove(key)
+            return@synchronized 0L
+        }
+        val released = swapForPlaceholder(mirrored)
+        if (released < 0L) return@synchronized 0L
+        registry.forgetContent(key)
+        ledger.remove(key)
+        released
+    }
+
+    /** Evicts cached files, coldest first, until [bytesToFree] is released or nothing more qualifies. Returns the bytes released. */
+    private fun evictCache(bytesToFree: Long, exceptKey: String?, minIdleMs: Long): Long {
+        if (bytesToFree <= 0L) return 0L
+        val victims = ledger.pickVictims(bytesToFree, clock(), minIdleMs) { key -> key == exceptKey || !isEvictable(key) }
+        var freed = 0L
+        for (key in victims) {
+            freed += evictOne(key)
+            if (freed >= bytesToFree) break
+        }
+        if (freed > 0L) {
+            VeLog.d("MirrorTrace") { "evictCache: released $freed bytes (wanted $bytesToFree) from ${victims.size} candidate(s)" }
+        }
+        return freed
+    }
+
+    /** Brings the cache back under the budget after something was added to it. */
+    private fun enforceBudget(exceptKey: String?) {
+        val budget = cacheBudget()
+        if (ledger.totalBytes() <= budget) return
+        // Totals can run ahead of reality (entries whose file was re-listed
+        // away or went pending): forget those before deciding how much to evict.
+        ledger.retainIf { registry.contentStateOf(it) == MirrorRegistry.ContentState.SYNCED }
+        val over = ledger.totalBytes() - budget
+        if (over > 0L) evictCache(over, exceptKey, MirrorCacheBudget.MIN_IDLE_BEFORE_EVICT_MS)
+    }
+
+    /**
+     * Before a pull of [expectedBytes]: evicts colder cached files if the pull
+     * would overflow the budget or eat into the free-space reserve, then
+     * refuses it (as a [SafIOException], which every caller already handles)
+     * if it would still leave less than the hard floor of free space.
+     */
+    private fun makeRoomForPull(key: String, expectedBytes: Long) {
+        if (expectedBytes <= 0L) return
+        val reserve = MirrorCacheBudget.reserveBytes(context.filesDir.totalSpace)
+        var toFree = MirrorCacheBudget.bytesToFree(ledger.totalBytes(), expectedBytes, cacheBudget(), usableSpace(), reserve)
+        if (toFree > 0L) {
+            ledger.retainIf { registry.contentStateOf(it) == MirrorRegistry.ContentState.SYNCED }
+            toFree = MirrorCacheBudget.bytesToFree(ledger.totalBytes(), expectedBytes, cacheBudget(), usableSpace(), reserve)
+        }
+        if (toFree > 0L) {
+            val spaceIsShort = usableSpace() - expectedBytes < reserve
+            val idle = if (spaceIsShort) MirrorCacheBudget.MIN_IDLE_WHEN_SPACE_CRITICAL_MS else MirrorCacheBudget.MIN_IDLE_BEFORE_EVICT_MS
+            evictCache(toFree, exceptKey = key, minIdleMs = idle)
+        }
+        if (!MirrorCacheBudget.hasRoomFor(expectedBytes, usableSpace())) {
+            throw SafIOException("pullFileIfMissing: not enough free space to cache $expectedBytes bytes of $key")
+        }
     }
 
     // Both current callers (MirroredSafDocumentOps.listChildren/childOf) discard this
@@ -958,6 +1252,7 @@ class MirrorSyncCoordinator(
             if (retriedAndStillZero && bytesCopied == 0L) {
                 VeLog.w("MirrorTrace") { "pushFileWrite: displayName=$displayName confirmed 0-byte push after unconfirmed retries -- treating as legitimate empty write" }
             }
+            afterPush(target, mirrored, observedLength)
         } catch (e: MirrorPushException) {
             VeLog.e("MirrorTrace", e) { "pushFileWrite: displayName=$displayName FAILED" }
             freshlyCreatedTarget?.let { orphan ->

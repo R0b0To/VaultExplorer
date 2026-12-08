@@ -103,6 +103,9 @@ class MirroredSafDocumentOps(
     }
 
     override fun readWhole(file: DocumentFile): ByteArray {
+        // A local seekable provider (SD card, USB) with nothing newer in the
+        // mirror is read straight from the real document: no copy into app storage.
+        sync.readDirectIfUncached(realDocFor(file))?.let { return it }
         ensureContentPulled(file)
         return mirrorOps.readWhole(file)
     }
@@ -115,6 +118,10 @@ class MirroredSafDocumentOps(
     override fun ensureContentPulled(file: DocumentFile) {
         val realFile = realDocFor(file)
         if (!sync.hasContent(realFile)) sync.pullFileIfMissing(realFile)
+    }
+
+    override fun ensureSizeKnown(file: DocumentFile) {
+        sync.ensureSizeKnown(realDocFor(file))
     }
 
     override fun resolveForRead(

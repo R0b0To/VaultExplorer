@@ -1,0 +1,4 @@
+Camera: Video frame-rate option; Auto brightens low-light recording.
+External & cloud folder vaults: First mirror redesign step. SD/USB reads skip app storage; cloud cache is size-limited; cut-off downloads are rejected.
+Fixes: Cut-off "Create new container" option, file picker closing on open, Split & Join overwriting its own parts.
+Dependencies: NTFS-3G, libarchive, xz (security fixes), zstd, dislocker, PDF core.

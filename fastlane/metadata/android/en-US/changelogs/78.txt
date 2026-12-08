@@ -1,0 +1,20 @@
+### Camera
+- **Video frame rate:** Added a frame-rate menu in video mode for the in-app camera and Quick Capture. Choose **Auto** or a fixed rate your camera offers, up to 30 fps.
+- **Low-light video:** **Auto** (the default) lets the camera lower the frame rate in dim light for a brighter picture, addressing recordings that turned dark on some devices. Pick a fixed rate if you need a constant one.
+
+### Folder vaults on external and cloud storage
+First stage of a mirror mode redesign, for folder vaults that can only be reached through Android's storage access:
+- **SD cards and USB drives:** Reads now go straight to the drive instead of first copying files into app storage, and the temporary copy of a written file is removed once it has been saved.
+- **Cloud and other remote providers:** The read cache is now limited (up to about 1 GB across unlocked vaults, less when space is low), dropping the least recently used files first. Files too large to cache are streamed where the provider allows it.
+- **Reliability:** Downloads that end early are rejected instead of cached, and checking a file's size no longer downloads the whole file.
+
+### Fixes
+- **Add a vault:** **Create new container** is no longer cut off below the bottom of the menu.
+- **System file picker:** Fixed a fallback case where the picker could close right after opening.
+- **Split & Join:** Joining now refuses to overwrite one of its own parts when saving to a directly writable folder.
+
+### Dependencies
+- NTFS-3G 2026.11.30, libarchive 3.8.11, and xz 5.8.5, which include upstream security and memory-safety fixes.
+- zstd 1.6.0, dislocker 0.7.4, and `androidx.pdf:pdf-core` 1.0.0-beta01.
+
+SHA256 Signature: `0bde9d3b0ee3f56617d02632c843b1629bf0b2faa4560dff5d26f651dc325f19`

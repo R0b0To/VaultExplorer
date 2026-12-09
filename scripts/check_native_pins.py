@@ -36,7 +36,7 @@ CPP = ROOT / "android/app/src/main/cpp"
 # bumped, then remove it from this set. Do not add new entries without a reason.
 MUTABLE_TAG_ALLOWLIST = {
     "zxing_cpp",       # v3.1.1
-    "zlib_upstream",   # v1.3.1
+    "zlib_upstream",   # v1.4
     "bzip2_upstream",  # bzip2-1.0.8
 }
 

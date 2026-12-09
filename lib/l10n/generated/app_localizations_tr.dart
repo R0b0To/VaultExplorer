@@ -13839,14 +13839,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'Sistem bağlama ayarları';
+
   @override
   String get mirrorCacheSettingsTitle => 'Depolama önbelleği';
 
   @override
-  String get mirrorCacheSettingsSubtitle => 'Harici dosyaların geçici kopyaları';
+  String get mirrorCacheSettingsSubtitle =>
+      'Harici dosyaların geçici kopyaları';
 
   @override
-  String get mirrorCacheExplain => 'Bulut ve diğer harici klasörlerdeki dosyalar kullanılırken buraya geçici olarak kopyalanır. SD kartlar ve USB sürücüler doğrudan okunur.';
+  String get mirrorCacheExplain =>
+      'Bulut ve diğer harici klasörlerdeki dosyalar kullanılırken buraya geçici olarak kopyalanır. SD kartlar ve USB sürücüler doğrudan okunur.';
 
   @override
   String get mirrorCacheInUseTitle => 'Kullanımda';

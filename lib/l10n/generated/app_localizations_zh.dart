@@ -12958,6 +12958,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => '系统挂载设置';
+
   @override
   String get mirrorCacheSettingsTitle => '存储缓存';
 
@@ -12965,7 +12966,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mirrorCacheSettingsSubtitle => '外部文件的临时副本';
 
   @override
-  String get mirrorCacheExplain => '云端等外部文件夹中的文件在使用时会临时复制到此处。SD 卡和 USB 驱动器则直接读取。';
+  String get mirrorCacheExplain =>
+      '云端等外部文件夹中的文件在使用时会临时复制到此处。SD 卡和 USB 驱动器则直接读取。';
 
   @override
   String get mirrorCacheInUseTitle => '已使用';

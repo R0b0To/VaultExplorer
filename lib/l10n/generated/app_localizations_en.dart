@@ -13756,14 +13756,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'OS mount settings';
+
   @override
   String get mirrorCacheSettingsTitle => 'Storage cache';
 
   @override
-  String get mirrorCacheSettingsSubtitle => 'Temporary copies of external files';
+  String get mirrorCacheSettingsSubtitle =>
+      'Temporary copies of external files';
 
   @override
-  String get mirrorCacheExplain => 'Files from cloud and other external folders are copied here while in use. SD cards and USB drives are read directly.';
+  String get mirrorCacheExplain =>
+      'Files from cloud and other external folders are copied here while in use. SD cards and USB drives are read directly.';
 
   @override
   String get mirrorCacheInUseTitle => 'In use';

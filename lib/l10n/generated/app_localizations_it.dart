@@ -13975,6 +13975,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'Impostazioni montaggio';
+
   @override
   String get mirrorCacheSettingsTitle => 'Cache di archiviazione';
 
@@ -13982,7 +13983,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mirrorCacheSettingsSubtitle => 'Copie temporanee di file esterni';
 
   @override
-  String get mirrorCacheExplain => 'I file delle cartelle cloud e di altre cartelle esterne vengono copiati qui mentre sono in uso. Le schede SD e le unità USB vengono lette direttamente.';
+  String get mirrorCacheExplain =>
+      'I file delle cartelle cloud e di altre cartelle esterne vengono copiati qui mentre sono in uso. Le schede SD e le unità USB vengono lette direttamente.';
 
   @override
   String get mirrorCacheInUseTitle => 'In uso';
@@ -13996,7 +13998,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mirrorCacheClearTitle => 'Svuota cache';
 
   @override
-  String get mirrorCacheClearSubtitle => 'I file vengono scaricati di nuovo quando servono';
+  String get mirrorCacheClearSubtitle =>
+      'I file vengono scaricati di nuovo quando servono';
 
   @override
   String mirrorCacheClearedMessage(String size) {

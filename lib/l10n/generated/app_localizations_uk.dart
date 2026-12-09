@@ -14054,6 +14054,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'Параметри монтування';
+
   @override
   String get mirrorCacheSettingsTitle => 'Кеш сховища';
 
@@ -14061,7 +14062,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get mirrorCacheSettingsSubtitle => 'Тимчасові копії зовнішніх файлів';
 
   @override
-  String get mirrorCacheExplain => 'Файли з хмарних та інших зовнішніх тек тимчасово копіюються сюди під час використання. SD-карти та USB-накопичувачі читаються напряму.';
+  String get mirrorCacheExplain =>
+      'Файли з хмарних та інших зовнішніх тек тимчасово копіюються сюди під час використання. SD-карти та USB-накопичувачі читаються напряму.';
 
   @override
   String get mirrorCacheInUseTitle => 'Використовується';
@@ -14075,7 +14077,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get mirrorCacheClearTitle => 'Очистити кеш';
 
   @override
-  String get mirrorCacheClearSubtitle => 'Файли завантажуються знову, коли потрібно';
+  String get mirrorCacheClearSubtitle =>
+      'Файли завантажуються знову, коли потрібно';
 
   @override
   String mirrorCacheClearedMessage(String size) {

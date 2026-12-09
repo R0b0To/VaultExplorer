@@ -13181,6 +13181,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'OS マウント設定';
+
   @override
   String get mirrorCacheSettingsTitle => 'ストレージキャッシュ';
 
@@ -13188,7 +13189,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mirrorCacheSettingsSubtitle => '外部ファイルの一時コピー';
 
   @override
-  String get mirrorCacheExplain => 'クラウドなど外部フォルダーのファイルは、使用中ここに一時的にコピーされます。SDカードとUSBドライブは直接読み込まれます。';
+  String get mirrorCacheExplain =>
+      'クラウドなど外部フォルダーのファイルは、使用中ここに一時的にコピーされます。SDカードとUSBドライブは直接読み込まれます。';
 
   @override
   String get mirrorCacheInUseTitle => '使用中';

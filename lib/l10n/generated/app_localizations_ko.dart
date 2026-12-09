@@ -13182,6 +13182,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'OS 마운트 설정';
+
   @override
   String get mirrorCacheSettingsTitle => '저장소 캐시';
 
@@ -13189,7 +13190,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mirrorCacheSettingsSubtitle => '외부 파일의 임시 사본';
 
   @override
-  String get mirrorCacheExplain => '클라우드 등 외부 폴더의 파일은 사용하는 동안 여기에 임시로 복사됩니다. SD 카드와 USB 드라이브는 직접 읽습니다.';
+  String get mirrorCacheExplain =>
+      '클라우드 등 외부 폴더의 파일은 사용하는 동안 여기에 임시로 복사됩니다. SD 카드와 USB 드라이브는 직접 읽습니다.';
 
   @override
   String get mirrorCacheInUseTitle => '사용 중';

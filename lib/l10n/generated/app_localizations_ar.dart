@@ -13998,6 +13998,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'إعدادات التركيب في النظام';
+
   @override
   String get mirrorCacheSettingsTitle => 'ذاكرة التخزين المؤقت';
 
@@ -14005,7 +14006,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mirrorCacheSettingsSubtitle => 'نسخ مؤقتة من الملفات الخارجية';
 
   @override
-  String get mirrorCacheExplain => 'تُنسخ الملفات من المجلدات السحابية والخارجية الأخرى هنا مؤقتًا أثناء استخدامها. تُقرأ بطاقات SD ومحركات USB مباشرةً.';
+  String get mirrorCacheExplain =>
+      'تُنسخ الملفات من المجلدات السحابية والخارجية الأخرى هنا مؤقتًا أثناء استخدامها. تُقرأ بطاقات SD ومحركات USB مباشرةً.';
 
   @override
   String get mirrorCacheInUseTitle => 'قيد الاستخدام';

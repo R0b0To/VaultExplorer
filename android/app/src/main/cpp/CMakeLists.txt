@@ -1224,6 +1224,16 @@ if(NOT ANDROID)
     target_link_libraries(archive_split_test ${ARCHIVE_ENGINE_LIBRARY})
     list(APPEND VAULTEXPLORER_HOST_TESTS archive_split_test)
 
+    # RAR5 decryption, which archive/patches/apply_patch_once.cmake splices into libarchive's RAR5 reader. The
+    # splice anchors on upstream source text, so this is the check that a libarchive bump did not break it
+    # silently (it did once: 3.8.10's read_var() bypassed the decrypted-header view). Uses libarchive's own
+    # encrypted RAR5 fixtures, embedded in the test.
+    add_executable(archive_rar5_encrypted_test
+            archive/test/archive_rar5_encrypted_test.cpp)
+    target_include_directories(archive_rar5_encrypted_test PRIVATE ${ARCHIVE_ENGINE_INCLUDE_DIRS})
+    target_link_libraries(archive_rar5_encrypted_test ${ARCHIVE_ENGINE_LIBRARY})
+    list(APPEND VAULTEXPLORER_HOST_TESTS archive_rar5_encrypted_test)
+
     # The archive C ABI (ffi/ve_archive.cpp) over an in-memory fake vault: vault and host sources and sinks,
     # split sets, short stream reads, folder-vault finish semantics, cancel and failure cleanup.
     add_executable(ve_archive_test
@@ -1467,6 +1477,9 @@ if(NOT ANDROID)
     endif()
     if(TARGET archive_split_test)
         add_test(NAME archive_split_test COMMAND archive_split_test)
+    endif()
+    if(TARGET archive_rar5_encrypted_test)
+        add_test(NAME archive_rar5_encrypted_test COMMAND archive_rar5_encrypted_test)
     endif()
     if(TARGET ve_archive_test)
         add_test(NAME ve_archive_test COMMAND ve_archive_test)

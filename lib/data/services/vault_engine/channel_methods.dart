@@ -347,5 +347,8 @@ abstract final class ChannelMethods {
   static const String safGetRealPath = 'safGetRealPath';
   static const String getStorageVolumes = 'getStorageVolumes';
   static const String getMirrorPushActivity = 'getMirrorPushActivity';
+  static const String getMirrorCacheInfo = 'getMirrorCacheInfo';
+  static const String setMirrorCacheLimit = 'setMirrorCacheLimit';
+  static const String clearMirrorCache = 'clearMirrorCache';
   static const String exportLogFile = 'exportLogFile';
 }

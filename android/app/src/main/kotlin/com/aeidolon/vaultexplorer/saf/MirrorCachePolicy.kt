@@ -128,10 +128,16 @@ object MirrorCacheBudget {
     /**
      * The cache budget for one session. Unlocked vaults each have their own
      * mirror, so the process-wide allowance is split between them.
+     *
+     * @param userCapBytes the size the user chose in settings, or null for
+     *   automatic. Automatic is the default maximum, further limited to half
+     *   the free room. A chosen size is honoured up to ALL the free room, but
+     *   never into the free-space reserve -- the choice is a ceiling, not a
+     *   promise the phone has the space.
      */
-    fun maxCacheBytes(usableSpace: Long, totalSpace: Long, activeSessions: Int): Long {
+    fun maxCacheBytes(usableSpace: Long, totalSpace: Long, activeSessions: Int, userCapBytes: Long? = null): Long {
         val room = (usableSpace - reserveBytes(totalSpace)).coerceAtLeast(0L)
-        val cap = minOf(DEFAULT_MAX_BYTES, room / 2)
+        val cap = if (userCapBytes == null) minOf(DEFAULT_MAX_BYTES, room / 2) else minOf(userCapBytes, room)
         return (cap / activeSessions.coerceAtLeast(1)).coerceAtLeast(MIN_BUDGET_BYTES)
     }
 
@@ -155,6 +161,25 @@ object MirrorCacheBudget {
 
     /** Whether storing [incomingBytes] still leaves the hard floor of free space. */
     fun hasRoomFor(incomingBytes: Long, usableSpace: Long): Boolean = usableSpace - incomingBytes >= HARD_FLOOR_BYTES
+}
+
+/**
+ * The read-cache size the user can pick in settings. [AUTO] adapts to free
+ * space (up to [MirrorCacheBudget.DEFAULT_MAX_BYTES]); the others are a fixed
+ * ceiling, still held back by the free-space reserve.
+ */
+enum class MirrorCacheLimit(val id: String, val bytes: Long?) {
+    AUTO("auto", null),
+    MB_64("64m", 64L shl 20),
+    MB_256("256m", 256L shl 20),
+    GB_1("1g", 1L shl 30),
+    GB_2("2g", 2L shl 30),
+    GB_4("4g", 4L shl 30);
+
+    companion object {
+        /** The limit with this stored [id]; anything unknown (or null) is [AUTO]. */
+        fun fromId(id: String?): MirrorCacheLimit = values().firstOrNull { it.id == id } ?: AUTO
+    }
 }
 
 /**
@@ -206,7 +231,12 @@ class MirrorCacheLedger {
 
     /** Drops every entry for which [keep] is false -- entries whose file no longer exists or is no longer cached. */
     fun retainIf(keep: (String) -> Boolean) {
-        for (key in entries.keys.toList()) if (!keep(key)) remove(key)
+        // Iterating the live key view is safe against concurrent changes. A
+        // `keys.toList()` is not: Kotlin reads the size, then calls first() on a
+        // single-element view, which throws if the entry is removed in between.
+        val doomed = ArrayList<String>()
+        for (key in entries.keys) if (!keep(key)) doomed.add(key)
+        for (key in doomed) remove(key)
     }
 
     /**

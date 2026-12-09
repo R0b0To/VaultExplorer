@@ -47,6 +47,7 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/emergency_settings_screen.dart';
 import 'package:vaultexplorer/features/settings/quick_capture_settings_screen.dart';
 import 'package:vaultexplorer/features/settings/logcat_screen.dart';
+import 'package:vaultexplorer/features/settings/mirror_cache_settings_screen.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/features/settings/file_manager_skin_screen.dart';
@@ -2040,6 +2041,38 @@ class _SecuritySettingsScreenState
                     context,
                     MaterialPageRoute(
                       builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const QuickCaptureSettingsScreen()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 16),
+          ],
+
+          if (PlatformFeatures.isAndroid) ...[
+            // 3c2. Storage cache (SAF mirror)
+            SectionHeader(context.l10n.mirrorCacheSettingsTitle),
+            SectionCard(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.storage_rounded, color: cs.primary),
+                  title: Text(
+                    context.l10n.mirrorCacheSettingsTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.mirrorCacheSettingsSubtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const MirrorCacheSettingsScreen()),
                     ),
                   ),
                 ),

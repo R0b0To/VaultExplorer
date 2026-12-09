@@ -70,6 +70,26 @@ interface VaultDocumentOps {
     fun ensureSizeKnown(file: DocumentFile) {}
 
     /**
+     * Mirror-only. Called when a write to [file] (a mirror document) begins,
+     * INSTEAD of [markWritePending]: returns the REAL document the caller
+     * should open for writing directly -- the mirror is bypassed and its file
+     * stays a placeholder -- or null to stage the write through the mirror as
+     * usual (the caller then calls [markWritePending]). Only ever non-null for
+     * a new, empty file on a provider that hands out real kernel descriptors;
+     * an overwrite keeps the staged path so the old bytes are untouched until
+     * the new ones are verified. Default (non-mirrored): null.
+     */
+    fun beginDirectWrite(file: DocumentFile): DocumentFile? = null
+
+    /**
+     * Mirror-only. Completes a write begun with a non-null [beginDirectWrite]:
+     * sizes the mirror placeholder to the real document. Nothing is pushed --
+     * the bytes are already on the real document, and the placeholder holds
+     * none, so it must never be pushed.
+     */
+    fun finishDirectWrite(file: DocumentFile) {}
+
+    /**
      * Mirror-only: resolves [file] for a raw-I/O read, returning the
      * [DocumentFile] the caller should actually open for byte-level
      * access. For a mirrored vault with a large, not-yet-cached file

@@ -23178,6 +23178,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OS mount settings'**
   String get desktopExposedFolderSettingsMenu;
+
+  /// Settings section/tile title for the storage cache (temporary local copies of files from external storage)
+  ///
+  /// In en, this message translates to:
+  /// **'Storage cache'**
+  String get mirrorCacheSettingsTitle;
+
+  /// List tile subtitle on the main settings screen describing the storage cache
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary copies of external files'**
+  String get mirrorCacheSettingsSubtitle;
+
+  /// Explains what the storage cache is and that SD cards and USB drives do not use it
+  ///
+  /// In en, this message translates to:
+  /// **'Files from cloud and other external folders are copied here while in use. SD cards and USB drives are read directly.'**
+  String get mirrorCacheExplain;
+
+  /// Row title showing how much cache is currently held
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get mirrorCacheInUseTitle;
+
+  /// Row value: cache currently used out of the allowed size; both are formatted sizes such as 120 MB
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit}'**
+  String mirrorCacheInUseValue(String used, String limit);
+
+  /// Row title/button that deletes the cached copies
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get mirrorCacheClearTitle;
+
+  /// Subtitle of the clear-cache row: nothing is lost, files are re-fetched on demand
+  ///
+  /// In en, this message translates to:
+  /// **'Files are fetched again when needed'**
+  String get mirrorCacheClearSubtitle;
+
+  /// Snackbar after clearing the cache; size is a formatted size such as 120 MB
+  ///
+  /// In en, this message translates to:
+  /// **'Freed {size}'**
+  String mirrorCacheClearedMessage(String size);
+
+  /// Snackbar when clearing the cache failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t clear the cache'**
+  String get mirrorCacheClearFailedMessage;
+
+  /// Section header above the list of cache size limits
+  ///
+  /// In en, this message translates to:
+  /// **'Size limit'**
+  String get mirrorCacheLimitSection;
+
+  /// Cache size limit option: the app decides
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get mirrorCacheLimitAuto;
+
+  /// Subtitle of the automatic cache size option
+  ///
+  /// In en, this message translates to:
+  /// **'Adapts to free space'**
+  String get mirrorCacheLimitAutoSubtitle;
+
+  /// Shown when the cache information could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Cache info unavailable'**
+  String get mirrorCacheLoadFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "開く",
   "desktopMountUnavailableBanner": "システムマウントを利用できません: {reason}",
   "desktopExposeFolderMenu": "ファイルマネージャーに公開",
-  "desktopExposedFolderSettingsMenu": "OS マウント設定"
+  "desktopExposedFolderSettingsMenu": "OS マウント設定",
+  "mirrorCacheSettingsTitle": "ストレージキャッシュ",
+  "mirrorCacheSettingsSubtitle": "外部ファイルの一時コピー",
+  "mirrorCacheExplain": "クラウドなど外部フォルダーのファイルは、使用中ここに一時的にコピーされます。SDカードとUSBドライブは直接読み込まれます。",
+  "mirrorCacheInUseTitle": "使用中",
+  "mirrorCacheInUseValue": "{used} / {limit}",
+  "mirrorCacheClearTitle": "キャッシュを消去",
+  "mirrorCacheClearSubtitle": "必要なときにファイルを再取得します",
+  "mirrorCacheClearedMessage": "{size} を解放しました",
+  "mirrorCacheClearFailedMessage": "キャッシュを消去できませんでした",
+  "mirrorCacheLimitSection": "サイズ上限",
+  "mirrorCacheLimitAuto": "自動",
+  "mirrorCacheLimitAutoSubtitle": "空き容量に合わせて調整",
+  "mirrorCacheLoadFailed": "キャッシュ情報を取得できません"
 }

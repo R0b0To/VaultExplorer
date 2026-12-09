@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "打开",
   "desktopMountUnavailableBanner": "系统挂载不可用：{reason}",
   "desktopExposeFolderMenu": "在文件管理器中公开",
-  "desktopExposedFolderSettingsMenu": "系统挂载设置"
+  "desktopExposedFolderSettingsMenu": "系统挂载设置",
+  "mirrorCacheSettingsTitle": "存储缓存",
+  "mirrorCacheSettingsSubtitle": "外部文件的临时副本",
+  "mirrorCacheExplain": "云端等外部文件夹中的文件在使用时会临时复制到此处。SD 卡和 USB 驱动器则直接读取。",
+  "mirrorCacheInUseTitle": "已使用",
+  "mirrorCacheInUseValue": "{used} / {limit}",
+  "mirrorCacheClearTitle": "清除缓存",
+  "mirrorCacheClearSubtitle": "需要时会重新获取文件",
+  "mirrorCacheClearedMessage": "已释放 {size}",
+  "mirrorCacheClearFailedMessage": "无法清除缓存",
+  "mirrorCacheLimitSection": "大小上限",
+  "mirrorCacheLimitAuto": "自动",
+  "mirrorCacheLimitAutoSubtitle": "根据可用空间调整",
+  "mirrorCacheLoadFailed": "无法获取缓存信息"
 }

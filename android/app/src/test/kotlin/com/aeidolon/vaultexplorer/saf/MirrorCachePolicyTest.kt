@@ -124,6 +124,43 @@ class MirrorCachePolicyTest {
     }
 
     @Test
+    fun `a chosen size is a ceiling honoured up to all the free room but never into the reserve`() {
+        val total = 64 * gib
+        val reserve = MirrorCacheBudget.reserveBytes(total)
+        // Plenty of room: the chosen 4 GiB is used, beyond the 1 GiB automatic maximum.
+        assertEquals(4 * gib, MirrorCacheBudget.maxCacheBytes(50 * gib, total, 1, 4 * gib))
+        // Not much room: capped by what lies above the reserve (all of it, not half).
+        assertEquals(1500 * mib, MirrorCacheBudget.maxCacheBytes(reserve + 1500 * mib, total, 1, 4 * gib))
+        // Automatic on the same phone only takes half of that room.
+        assertEquals(750 * mib, MirrorCacheBudget.maxCacheBytes(reserve + 1500 * mib, total, 1, null))
+    }
+
+    @Test
+    fun `a chosen size is split between unlocked vaults and never drops below the minimum`() {
+        assertEquals(1 * gib, MirrorCacheBudget.maxCacheBytes(50 * gib, 64 * gib, 2, 2 * gib))
+        assertEquals(MirrorCacheBudget.MIN_BUDGET_BYTES, MirrorCacheBudget.maxCacheBytes(50 * gib, 64 * gib, 4, 64 * mib))
+        assertEquals(MirrorCacheBudget.MIN_BUDGET_BYTES, MirrorCacheBudget.maxCacheBytes(100 * mib, 64 * gib, 1, 4 * gib))
+    }
+
+    @Test
+    fun `limits round-trip through their stored id and anything unknown is automatic`() {
+        for (limit in MirrorCacheLimit.values()) assertEquals(limit, MirrorCacheLimit.fromId(limit.id))
+        assertEquals(MirrorCacheLimit.AUTO, MirrorCacheLimit.fromId(null))
+        assertEquals(MirrorCacheLimit.AUTO, MirrorCacheLimit.fromId(""))
+        assertEquals(MirrorCacheLimit.AUTO, MirrorCacheLimit.fromId("12 parsecs"))
+    }
+
+    @Test
+    fun `limit ids are unique and sizes strictly increase`() {
+        val limits = MirrorCacheLimit.values()
+        assertEquals(limits.size, limits.map { it.id }.toSet().size)
+        assertNull(MirrorCacheLimit.AUTO.bytes)
+        val sizes = limits.mapNotNull { it.bytes }
+        assertEquals(sizes.sorted(), sizes)
+        assertEquals(sizes.size, sizes.toSet().size)
+    }
+
+    @Test
     fun `a file is worth caching up to half the budget and no more`() {
         assertTrue(MirrorCacheBudget.worthCaching(512 * mib, 1 * gib))
         assertFalse(MirrorCacheBudget.worthCaching(512 * mib + 1, 1 * gib))
@@ -271,6 +308,27 @@ class MirrorCachePolicyTest {
         ledger.clear()
         assertEquals(0L, ledger.totalBytes())
         assertEquals(0, ledger.size())
+    }
+
+    @Test
+    fun `retainIf is safe while entries come and go on other threads`() {
+        // Regression: retainIf used keys.toList(), which throws NoSuchElementException
+        // when a one-entry view loses its entry between the size check and first().
+        val ledger = MirrorCacheLedger()
+        val pool = Executors.newFixedThreadPool(2)
+        val errors = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
+        val stop = java.util.concurrent.atomic.AtomicBoolean(false)
+        pool.execute {
+            try { while (!stop.get()) { ledger.record("k", 10, 1); ledger.remove("k") } } catch (t: Throwable) { errors.add(t) }
+        }
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2)
+        val sweeper = pool.submit {
+            try { while (System.nanoTime() < deadline) ledger.retainIf { true } } catch (t: Throwable) { errors.add(t) }
+        }
+        sweeper.get(10, TimeUnit.SECONDS)
+        stop.set(true)
+        pool.shutdownNow()
+        assertTrue("retainIf must never throw: $errors", errors.isEmpty())
     }
 
     @Test

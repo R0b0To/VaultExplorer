@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "Abrir",
   "desktopMountUnavailableBanner": "Montaje del sistema no disponible: {reason}",
   "desktopExposeFolderMenu": "Exponer en gestor de archivos",
-  "desktopExposedFolderSettingsMenu": "Ajustes de montaje del sistema"
+  "desktopExposedFolderSettingsMenu": "Ajustes de montaje del sistema",
+  "mirrorCacheSettingsTitle": "Caché de almacenamiento",
+  "mirrorCacheSettingsSubtitle": "Copias temporales de archivos externos",
+  "mirrorCacheExplain": "Los archivos de carpetas en la nube y otras carpetas externas se copian aquí mientras se usan. Las tarjetas SD y las unidades USB se leen directamente.",
+  "mirrorCacheInUseTitle": "En uso",
+  "mirrorCacheInUseValue": "{used} de {limit}",
+  "mirrorCacheClearTitle": "Borrar caché",
+  "mirrorCacheClearSubtitle": "Los archivos se descargan de nuevo cuando hacen falta",
+  "mirrorCacheClearedMessage": "Se liberaron {size}",
+  "mirrorCacheClearFailedMessage": "No se pudo borrar la caché",
+  "mirrorCacheLimitSection": "Límite de tamaño",
+  "mirrorCacheLimitAuto": "Automático",
+  "mirrorCacheLimitAutoSubtitle": "Se adapta al espacio libre",
+  "mirrorCacheLoadFailed": "Información de caché no disponible"
 }

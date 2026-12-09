@@ -13991,4 +13991,46 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get desktopExposedFolderSettingsMenu =>
       'Ajustes de montaje del sistema';
+  @override
+  String get mirrorCacheSettingsTitle => 'Caché de almacenamiento';
+
+  @override
+  String get mirrorCacheSettingsSubtitle => 'Copias temporales de archivos externos';
+
+  @override
+  String get mirrorCacheExplain => 'Los archivos de carpetas en la nube y otras carpetas externas se copian aquí mientras se usan. Las tarjetas SD y las unidades USB se leen directamente.';
+
+  @override
+  String get mirrorCacheInUseTitle => 'En uso';
+
+  @override
+  String mirrorCacheInUseValue(String used, String limit) {
+    return '$used de $limit';
+  }
+
+  @override
+  String get mirrorCacheClearTitle => 'Borrar caché';
+
+  @override
+  String get mirrorCacheClearSubtitle => 'Los archivos se descargan de nuevo cuando hacen falta';
+
+  @override
+  String mirrorCacheClearedMessage(String size) {
+    return 'Se liberaron $size';
+  }
+
+  @override
+  String get mirrorCacheClearFailedMessage => 'No se pudo borrar la caché';
+
+  @override
+  String get mirrorCacheLimitSection => 'Límite de tamaño';
+
+  @override
+  String get mirrorCacheLimitAuto => 'Automático';
+
+  @override
+  String get mirrorCacheLimitAutoSubtitle => 'Se adapta al espacio libre';
+
+  @override
+  String get mirrorCacheLoadFailed => 'Información de caché no disponible';
 }

@@ -40,6 +40,7 @@ import com.aeidolon.vaultexplorer.handlers.ScheduledSyncHandlers
 import com.aeidolon.vaultexplorer.saf.MirrorPushEvents
 import com.aeidolon.vaultexplorer.handlers.AppSettingsFileHandlers
 import com.aeidolon.vaultexplorer.handlers.BackgroundServiceHandlers
+import com.aeidolon.vaultexplorer.handlers.MirrorCacheHandlers
 import com.aeidolon.vaultexplorer.handlers.CameraRecordingServiceHandlers
 import com.aeidolon.vaultexplorer.handlers.BiometricKeyHandlers
 import com.aeidolon.vaultexplorer.handlers.DerivedKeyHandlers
@@ -104,6 +105,9 @@ private object ChannelMethods {
     const val RESOLVE_RAW_STORAGE_PATH  = "resolveRawStoragePath"
     const val UPDATE_BACKGROUND_SERVICE_PROGRESS = "updateBackgroundServiceProgress"
     const val GET_MIRROR_PUSH_ACTIVITY = "getMirrorPushActivity"
+    const val GET_MIRROR_CACHE_INFO = "getMirrorCacheInfo"
+    const val SET_MIRROR_CACHE_LIMIT = "setMirrorCacheLimit"
+    const val CLEAR_MIRROR_CACHE = "clearMirrorCache"
     const val SET_NOTIFICATION_LOCALE = "setNotificationLocale"
     const val START_BACKGROUND_RECORDING = "startBackgroundRecording"
     const val STOP_BACKGROUND_RECORDING = "stopBackgroundRecording"
@@ -458,6 +462,7 @@ open class MainActivity : FlutterFragmentActivity() {
     private val categoryIndexHandlers = CategoryIndexHandlers(this, ioExecutor)
     private val shareIntentHandlers = ShareIntentHandlers(this, ioExecutor)
     private val backgroundServiceHandlers = BackgroundServiceHandlers(this)
+    private val mirrorCacheHandlers = MirrorCacheHandlers(this)
     private val scheduledSyncHandlers by lazy(LazyThreadSafetyMode.NONE) {
         ScheduledSyncHandlers(applicationContext)
     }
@@ -1418,6 +1423,9 @@ open class MainActivity : FlutterFragmentActivity() {
                 ChannelMethods.GET_MIRROR_PUSH_ACTIVITY -> result.success(
                     mapOf("activeCount" to MirrorPushEvents.snapshot().activeCount),
                 )
+                ChannelMethods.GET_MIRROR_CACHE_INFO -> mirrorCacheHandlers.handleGetInfo(result)
+                ChannelMethods.SET_MIRROR_CACHE_LIMIT -> mirrorCacheHandlers.handleSetLimit(call, result)
+                ChannelMethods.CLEAR_MIRROR_CACHE -> mirrorCacheHandlers.handleClear(result)
                 ChannelMethods.SET_NOTIFICATION_LOCALE -> backgroundServiceHandlers.handleSetNotificationLocale(call, result)
                 ChannelMethods.START_BACKGROUND_RECORDING -> cameraRecordingServiceHandlers.handleStartBackgroundRecording(call, result)
                 ChannelMethods.STOP_BACKGROUND_RECORDING -> cameraRecordingServiceHandlers.handleStopBackgroundRecording(call, result)

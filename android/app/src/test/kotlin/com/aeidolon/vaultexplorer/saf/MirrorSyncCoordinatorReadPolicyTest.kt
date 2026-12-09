@@ -425,6 +425,131 @@ class MirrorSyncCoordinatorReadPolicyTest {
         assertEquals(0L, mirrorNew.length())
     }
 
+    // ---- the settings screen's view of the cache ------------------------------------
+
+    @Test
+    fun `usage reports what the cache holds and clear releases it all`() = withFixture(ProviderKind.REMOTE_SEEKABLE) {
+        val (a, ma) = addReal("a", 100, 'a')
+        val (b, mb) = addReal("b", 200, 'b')
+        knobs.now.set(1_000); sync.pullFileIfMissing(a); sync.pullFileIfMissing(b)
+        assertEquals(300L, sync.currentCachedBytes())
+        assertTrue(MirrorSyncCoordinator.cacheUsage().cachedBytes >= 300L)
+
+        knobs.now.set(100_000)
+        assertEquals(300L, sync.clearCache())
+        assertEquals(0L, sync.currentCachedBytes())
+        assertFalse(sync.hasContent(a))
+        assertFalse(sync.hasContent(b))
+        assertTrue("sizes survive as placeholders", isPlaceholder(ma, 100) && isPlaceholder(mb, 200))
+        // Nothing is lost: the next read fetches the bytes again.
+        assertTrue(sync.ensureReadyOrStreamDirect(a))
+        assertArrayEquals(bytesOf(100, 'a'), ma.readBytes())
+    }
+
+    @Test
+    fun `clear leaves a file with an unpushed write and one used a moment ago alone`() = withFixture(ProviderKind.REMOTE_SEEKABLE) {
+        val (a, ma) = addReal("a", 100, 'a')
+        val (b, _) = addReal("b", 100, 'b')
+        knobs.now.set(1_000); sync.pullFileIfMissing(a); sync.pullFileIfMissing(b)
+        sync.markPendingLocalWrite(ma)
+        ma.writeBytes(bytesOf(100, 'N'))
+        knobs.now.set(1_200)   // b was used 200 ms ago: inside the one-second guard
+        assertEquals(0L, sync.clearCache())
+        assertTrue(sync.hasContent(b))
+        assertArrayEquals(bytesOf(100, 'N'), ma.readBytes())
+    }
+
+    @Test
+    fun `clearAllCaches reaches every unlocked vault`() = withFixture(ProviderKind.REMOTE_SEEKABLE) {
+        val (a, _) = addReal("a", 100, 'a')
+        knobs.now.set(1_000); sync.pullFileIfMissing(a)
+        knobs.now.set(100_000)
+        assertTrue(MirrorSyncCoordinator.clearAllCaches() >= 100L)
+        assertFalse(sync.hasContent(a))
+    }
+
+    @Test
+    fun `trimToBudget evicts down to a limit that was just lowered`() = withFixture(ProviderKind.REMOTE_SEEKABLE) {
+        knobs.budget = 1L shl 30
+        val (a, _) = addReal("a", 100, 'a')
+        val (b, _) = addReal("b", 100, 'b')
+        val (c, _) = addReal("c", 100, 'c')
+        knobs.now.set(1_000); sync.pullFileIfMissing(a)
+        knobs.now.set(2_000); sync.pullFileIfMissing(b)
+        knobs.now.set(3_000); sync.pullFileIfMissing(c)
+        assertEquals(300L, sync.currentCachedBytes())
+
+        knobs.budget = 150
+        knobs.now.set(100_000)
+        sync.trimToBudget()
+        assertTrue(sync.currentCachedBytes() <= 150L)
+        assertFalse("the coldest went first", sync.hasContent(a))
+        assertTrue(sync.hasContent(c))
+    }
+
+    // ---- direct writes: new files on local providers ------------------------------
+
+    @Test
+    fun `a new empty file on a local provider is written direct and only the placeholder is sized`() = withFixture(ProviderKind.LOCAL_SEEKABLE) {
+        val (doc, mirror) = addReal("n.bin", 0)
+        assertTrue(sync.beginDirectWrite(doc))
+
+        // The native core writes through a descriptor on the real document.
+        val real = File(realRoot, "n.bin")
+        real.writeBytes(bytesOf(300, 'd'))
+        sync.finishDirectWrite(doc, mirror)
+
+        assertArrayEquals("the bytes are on the real file, untouched by finish", bytesOf(300, 'd'), real.readBytes())
+        assertTrue("the mirror holds no bytes, only the size", isPlaceholder(mirror, 300))
+        assertTrue(Math.abs(mirror.lastModified() - real.lastModified()) <= 1_000)
+        assertFalse(sync.hasContent(doc))
+        assertArrayEquals(bytesOf(300, 'd'), sync.readDirectIfUncached(doc))
+    }
+
+    @Test
+    fun `a file that already holds content is never written direct`() = withFixture(ProviderKind.LOCAL_SEEKABLE) {
+        val (doc, _) = addReal("old.bin", 10)
+        assertFalse(sync.beginDirectWrite(doc))
+    }
+
+    @Test
+    fun `remote and unclassified providers never write direct`() = withFixture(ProviderKind.REMOTE_SEEKABLE) {
+        val (doc, _) = addReal("r.bin", 0)
+        assertFalse(sync.beginDirectWrite(doc))
+        knobs.kind = ProviderKind.UNKNOWN
+        assertFalse(sync.beginDirectWrite(doc))
+        knobs.kind = ProviderKind.STREAM_ONLY
+        assertFalse(sync.beginDirectWrite(doc))
+    }
+
+    @Test
+    fun `a staged write already in flight keeps the file on the mirror path`() = withFixture(ProviderKind.LOCAL_SEEKABLE) {
+        val (doc, mirror) = addReal("staged.bin", 0)
+        sync.markPendingLocalWrite(mirror)
+        assertFalse(sync.beginDirectWrite(doc))
+    }
+
+    @Test
+    fun `a direct write supersedes a first push that was still held back`() = withFixture(ProviderKind.LOCAL_SEEKABLE) {
+        // Create an empty real file the way a first write does, then stage old
+        // content whose push is deferred for a couple of seconds.
+        val mirrorNew = File(File(sync.mirrorRoot, "root"), "d.bin")
+        mirrorNew.writeBytes(ByteArray(0))
+        sync.pushFileWrite(mirrorNew, realParent = realRootDoc, existingRealDoc = null, displayName = "d.bin", mimeType = "application/octet-stream")
+        val doc = DocumentFile.fromFile(File(realRoot, "d.bin"))
+        mirrorNew.writeBytes(bytesOf(40, 's'))
+        sync.pushContent(mirrorNew, doc)
+
+        assertTrue(sync.beginDirectWrite(doc))
+        File(realRoot, "d.bin").writeBytes(bytesOf(60, 'd'))
+        sync.finishDirectWrite(doc, mirrorNew)
+
+        // Wait past the deferral: the stale staged bytes must NOT land on top.
+        Thread.sleep(2_600)
+        assertArrayEquals(bytesOf(60, 'd'), File(realRoot, "d.bin").readBytes())
+        assertTrue(isPlaceholder(mirrorNew, 60))
+    }
+
     // ---- concurrency -------------------------------------------------------------
 
     @Test
@@ -456,7 +581,7 @@ class MirrorSyncCoordinatorReadPolicyTest {
                 }
                 evictor.get(30, TimeUnit.SECONDS)
                 writer.get(30, TimeUnit.SECONDS)
-                assertTrue("iteration $i: $errors", errors.isEmpty())
+                assertTrue("iteration $i: ${errors.map { it.stackTraceToString() }}", errors.isEmpty())
                 assertArrayEquals("iteration $i: the write was lost to an eviction swap", bytesOf(100, 'N'), mw.readBytes())
             }
         } finally {

@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "فتح",
   "desktopMountUnavailableBanner": "التركيب في النظام غير متاح: {reason}",
   "desktopExposeFolderMenu": "إظهار في مدير الملفات",
-  "desktopExposedFolderSettingsMenu": "إعدادات التركيب في النظام"
+  "desktopExposedFolderSettingsMenu": "إعدادات التركيب في النظام",
+  "mirrorCacheSettingsTitle": "ذاكرة التخزين المؤقت",
+  "mirrorCacheSettingsSubtitle": "نسخ مؤقتة من الملفات الخارجية",
+  "mirrorCacheExplain": "تُنسخ الملفات من المجلدات السحابية والخارجية الأخرى هنا مؤقتًا أثناء استخدامها. تُقرأ بطاقات SD ومحركات USB مباشرةً.",
+  "mirrorCacheInUseTitle": "قيد الاستخدام",
+  "mirrorCacheInUseValue": "{used} من {limit}",
+  "mirrorCacheClearTitle": "مسح ذاكرة التخزين المؤقت",
+  "mirrorCacheClearSubtitle": "تُجلب الملفات مجددًا عند الحاجة",
+  "mirrorCacheClearedMessage": "تم تحرير {size}",
+  "mirrorCacheClearFailedMessage": "تعذّر مسح ذاكرة التخزين المؤقت",
+  "mirrorCacheLimitSection": "حد الحجم",
+  "mirrorCacheLimitAuto": "تلقائي",
+  "mirrorCacheLimitAutoSubtitle": "يتكيّف مع المساحة الحرة",
+  "mirrorCacheLoadFailed": "معلومات الذاكرة المؤقتة غير متاحة"
 }

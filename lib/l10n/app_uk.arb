@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "Відкрити",
   "desktopMountUnavailableBanner": "Системне монтування недоступне: {reason}",
   "desktopExposeFolderMenu": "Показати у файловому менеджері",
-  "desktopExposedFolderSettingsMenu": "Параметри монтування"
+  "desktopExposedFolderSettingsMenu": "Параметри монтування",
+  "mirrorCacheSettingsTitle": "Кеш сховища",
+  "mirrorCacheSettingsSubtitle": "Тимчасові копії зовнішніх файлів",
+  "mirrorCacheExplain": "Файли з хмарних та інших зовнішніх тек тимчасово копіюються сюди під час використання. SD-карти та USB-накопичувачі читаються напряму.",
+  "mirrorCacheInUseTitle": "Використовується",
+  "mirrorCacheInUseValue": "{used} з {limit}",
+  "mirrorCacheClearTitle": "Очистити кеш",
+  "mirrorCacheClearSubtitle": "Файли завантажуються знову, коли потрібно",
+  "mirrorCacheClearedMessage": "Звільнено {size}",
+  "mirrorCacheClearFailedMessage": "Не вдалося очистити кеш",
+  "mirrorCacheLimitSection": "Ліміт розміру",
+  "mirrorCacheLimitAuto": "Автоматично",
+  "mirrorCacheLimitAutoSubtitle": "Підлаштовується під вільне місце",
+  "mirrorCacheLoadFailed": "Інформація про кеш недоступна"
 }

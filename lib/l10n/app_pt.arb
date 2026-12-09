@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "Abrir",
   "desktopMountUnavailableBanner": "Montagem do sistema indisponível: {reason}",
   "desktopExposeFolderMenu": "Expor no gerenciador de arquivos",
-  "desktopExposedFolderSettingsMenu": "Configurações de montagem"
+  "desktopExposedFolderSettingsMenu": "Configurações de montagem",
+  "mirrorCacheSettingsTitle": "Cache de armazenamento",
+  "mirrorCacheSettingsSubtitle": "Cópias temporárias de arquivos externos",
+  "mirrorCacheExplain": "Arquivos de pastas na nuvem e outras pastas externas são copiados aqui enquanto estão em uso. Cartões SD e unidades USB são lidos diretamente.",
+  "mirrorCacheInUseTitle": "Em uso",
+  "mirrorCacheInUseValue": "{used} de {limit}",
+  "mirrorCacheClearTitle": "Limpar cache",
+  "mirrorCacheClearSubtitle": "Os arquivos são baixados novamente quando necessário",
+  "mirrorCacheClearedMessage": "{size} liberados",
+  "mirrorCacheClearFailedMessage": "Não foi possível limpar o cache",
+  "mirrorCacheLimitSection": "Limite de tamanho",
+  "mirrorCacheLimitAuto": "Automático",
+  "mirrorCacheLimitAutoSubtitle": "Ajusta-se ao espaço livre",
+  "mirrorCacheLoadFailed": "Informações do cache indisponíveis"
 }

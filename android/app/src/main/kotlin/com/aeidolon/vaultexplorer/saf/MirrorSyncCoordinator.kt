@@ -115,7 +115,40 @@ class MirrorSyncCoordinator(
          *  currently unlocked, since each has its own mirror folder. */
         private fun defaultCacheBudget(context: Context): Long {
             val dir = context.filesDir
-            return MirrorCacheBudget.maxCacheBytes(dir.usableSpace, dir.totalSpace, activeTags.size)
+            return MirrorCacheBudget.maxCacheBytes(
+                dir.usableSpace, dir.totalSpace, activeTags.size, MirrorCacheSettings.limit(context).bytes,
+            )
+        }
+
+        // The coordinators of the vaults unlocked right now, for the settings
+        // screen's usage readout and "clear cache" (see cacheUsage/clearAllCaches).
+        private val live = ConcurrentHashMap<String, MirrorSyncCoordinator>()
+
+        /** What the read cache holds across every unlocked vault. */
+        data class CacheUsage(val cachedBytes: Long, val sessions: Int)
+
+        fun cacheUsage(): CacheUsage {
+            var total = 0L
+            for (coordinator in live.values) total += coordinator.currentCachedBytes()
+            return CacheUsage(total, live.size)
+        }
+
+        /** The whole process's cache allowance right now (what the user's limit and the free space leave). */
+        fun processBudget(context: Context): Long {
+            val dir = context.filesDir
+            return MirrorCacheBudget.maxCacheBytes(dir.usableSpace, dir.totalSpace, 1, MirrorCacheSettings.limit(context).bytes)
+        }
+
+        /** Drops every cached file that is safe to drop, in every unlocked vault. Returns the bytes released. */
+        fun clearAllCaches(): Long {
+            var freed = 0L
+            for (coordinator in live.values) freed += coordinator.clearCache()
+            return freed
+        }
+
+        /** Re-applies the budget everywhere, e.g. right after the user lowered the limit. */
+        fun trimAllToBudget() {
+            for (coordinator in live.values) coordinator.trimToBudget()
         }
 
         /** The provider's current length for [realDoc], or -1 when it cannot be asked. */
@@ -135,6 +168,7 @@ class MirrorSyncCoordinator(
     init {
         // Before anything creates mirrorRoot on disk -- see sweepOrphanedMirrors.
         activeTags.add(sessionTag)
+        live[sessionTag] = this
     }
 
     // All URI<->mirror-file bookkeeping (link/unlink, listed-folder flags,
@@ -278,6 +312,7 @@ class MirrorSyncCoordinator(
         // Even if the delete above failed: the folder is then an orphan the
         // next sweepOrphanedMirrors() call should be free to retry.
         activeTags.remove(sessionTag)
+        live.remove(sessionTag)
     }
 
     private fun sanitizedMirrorName(name: String?): String {
@@ -658,6 +693,65 @@ class MirrorSyncCoordinator(
         }
     }
 
+    // ---- direct writes: new files on local seekable providers --------------------
+
+    /**
+     * Decides whether the next write to [realDoc] can skip the mirror: its
+     * provider hands out real kernel descriptors, so the writer can open the
+     * real document itself and write straight onto the card -- no second
+     * copy in app storage, no staged payload held until a batch ends, no
+     * push afterwards.
+     *
+     * Only when nothing is at risk: [realDoc] must be empty. A file that
+     * already holds content keeps the staged path, whose push replaces it only
+     * once the new bytes are complete and verified, rather than truncating it
+     * the moment the write opens. (The native core writes a scratch `.tmp`
+     * and renames it over an existing file, so even an overwrite is normally
+     * a new empty file here.)
+     *
+     * Supersedes a first push still held back for [realDoc], exactly like
+     * [markPendingLocalWrite] does: the write that follows rewrites the file.
+     * Returns false -- stage through the mirror -- in every other case.
+     */
+    fun beginDirectWrite(realDoc: DocumentFile): Boolean {
+        val key = realDoc.uri.toString()
+        if (!providerKindOf(realDoc).readsDirect) return false
+        // A staged write is already in flight for this file: it owns the content.
+        if (registry.hasPendingLocalWrite(key)) return false
+        val length = try { realDoc.length() } catch (_: Exception) { return false }
+        if (length > 0L) return false
+        claimDeferred(key)
+        // Anything cached for the file describes the old content.
+        registry.forgetContent(key)
+        ledger.remove(key)
+        return true
+    }
+
+    /**
+     * Completes a direct write: gives [mirrored] -- which holds no bytes -- the
+     * real document's new length and mtime, the way a listing does for a file
+     * that was never pulled, so a `stat` of the mirror is right. Nothing is
+     * pushed: the data is already on [realDoc].
+     */
+    fun finishDirectWrite(realDoc: DocumentFile, mirrored: File) {
+        val key = realDoc.uri.toString()
+        val length = realDoc.length()
+        val mtime = realDoc.lastModified()
+        mirrored.parentFile?.mkdirs()
+        // Truncate first: a superseded staged write may have left bytes here, and
+        // extending a non-empty file would keep them as the placeholder's head.
+        java.io.RandomAccessFile(mirrored, "rw").use {
+            it.setLength(0L)
+            it.setLength(length.coerceAtLeast(0L))
+        }
+        if (mtime > 0L) mirrored.setLastModified(mtime)
+        registry.forgetContent(key)
+        realContent[key] = length > 0L
+        // The real folder's cached listing still has this file at its old length.
+        realOps.invalidateContainingParent(realDoc)
+        VeLog.d("MirrorTrace") { "finishDirectWrite: uri=$key written directly, length=$length" }
+    }
+
     /** Called once a push of [pushedBytes] bytes to [target] has fully succeeded. */
     private fun afterPush(target: DocumentFile, mirrored: File, pushedBytes: Long) {
         // The empty placeholder pushed when a file is created holds nothing.
@@ -755,6 +849,26 @@ class MirrorSyncCoordinator(
         }
         return freed
     }
+
+    /** Bytes of read cache this session holds (stale ledger entries dropped first). */
+    fun currentCachedBytes(): Long {
+        ledger.retainIf { registry.contentStateOf(it) == MirrorRegistry.ContentState.SYNCED }
+        return ledger.totalBytes()
+    }
+
+    /**
+     * Drops every cached file that is safe to drop -- not one with an unpushed
+     * write, one pushed a moment ago, or one used within the last second -- and
+     * returns the bytes released. Each becomes a same-size placeholder, so the
+     * vault looks exactly as before and the next read fetches it again.
+     */
+    fun clearCache(): Long {
+        ledger.retainIf { registry.contentStateOf(it) == MirrorRegistry.ContentState.SYNCED }
+        return evictCache(Long.MAX_VALUE, exceptKey = null, minIdleMs = MirrorCacheBudget.MIN_IDLE_WHEN_SPACE_CRITICAL_MS)
+    }
+
+    /** Evicts down to the current budget; a no-op when already under it. */
+    fun trimToBudget() = enforceBudget(exceptKey = null)
 
     /** Brings the cache back under the budget after something was added to it. */
     private fun enforceBudget(exceptKey: String?) {

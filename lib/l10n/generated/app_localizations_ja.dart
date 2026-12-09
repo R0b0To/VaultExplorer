@@ -13181,4 +13181,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'OS マウント設定';
+  @override
+  String get mirrorCacheSettingsTitle => 'ストレージキャッシュ';
+
+  @override
+  String get mirrorCacheSettingsSubtitle => '外部ファイルの一時コピー';
+
+  @override
+  String get mirrorCacheExplain => 'クラウドなど外部フォルダーのファイルは、使用中ここに一時的にコピーされます。SDカードとUSBドライブは直接読み込まれます。';
+
+  @override
+  String get mirrorCacheInUseTitle => '使用中';
+
+  @override
+  String mirrorCacheInUseValue(String used, String limit) {
+    return '$used / $limit';
+  }
+
+  @override
+  String get mirrorCacheClearTitle => 'キャッシュを消去';
+
+  @override
+  String get mirrorCacheClearSubtitle => '必要なときにファイルを再取得します';
+
+  @override
+  String mirrorCacheClearedMessage(String size) {
+    return '$size を解放しました';
+  }
+
+  @override
+  String get mirrorCacheClearFailedMessage => 'キャッシュを消去できませんでした';
+
+  @override
+  String get mirrorCacheLimitSection => 'サイズ上限';
+
+  @override
+  String get mirrorCacheLimitAuto => '自動';
+
+  @override
+  String get mirrorCacheLimitAutoSubtitle => '空き容量に合わせて調整';
+
+  @override
+  String get mirrorCacheLoadFailed => 'キャッシュ情報を取得できません';
 }

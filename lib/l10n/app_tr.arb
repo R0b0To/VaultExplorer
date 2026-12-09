@@ -3836,5 +3836,18 @@
   "desktopMountOpenAction": "Aç",
   "desktopMountUnavailableBanner": "Sistem bağlama kullanılamıyor: {reason}",
   "desktopExposeFolderMenu": "Dosya yöneticisinde göster",
-  "desktopExposedFolderSettingsMenu": "Sistem bağlama ayarları"
+  "desktopExposedFolderSettingsMenu": "Sistem bağlama ayarları",
+  "mirrorCacheSettingsTitle": "Depolama önbelleği",
+  "mirrorCacheSettingsSubtitle": "Harici dosyaların geçici kopyaları",
+  "mirrorCacheExplain": "Bulut ve diğer harici klasörlerdeki dosyalar kullanılırken buraya geçici olarak kopyalanır. SD kartlar ve USB sürücüler doğrudan okunur.",
+  "mirrorCacheInUseTitle": "Kullanımda",
+  "mirrorCacheInUseValue": "{used} / {limit}",
+  "mirrorCacheClearTitle": "Önbelleği temizle",
+  "mirrorCacheClearSubtitle": "Dosyalar gerektiğinde yeniden alınır",
+  "mirrorCacheClearedMessage": "{size} boşaltıldı",
+  "mirrorCacheClearFailedMessage": "Önbellek temizlenemedi",
+  "mirrorCacheLimitSection": "Boyut sınırı",
+  "mirrorCacheLimitAuto": "Otomatik",
+  "mirrorCacheLimitAutoSubtitle": "Boş alana göre ayarlanır",
+  "mirrorCacheLoadFailed": "Önbellek bilgisi kullanılamıyor"
 }

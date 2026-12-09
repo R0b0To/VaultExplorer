@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "Apri",
   "desktopMountUnavailableBanner": "Montaggio di sistema non disponibile: {reason}",
   "desktopExposeFolderMenu": "Esponi nel file manager",
-  "desktopExposedFolderSettingsMenu": "Impostazioni montaggio"
+  "desktopExposedFolderSettingsMenu": "Impostazioni montaggio",
+  "mirrorCacheSettingsTitle": "Cache di archiviazione",
+  "mirrorCacheSettingsSubtitle": "Copie temporanee di file esterni",
+  "mirrorCacheExplain": "I file delle cartelle cloud e di altre cartelle esterne vengono copiati qui mentre sono in uso. Le schede SD e le unità USB vengono lette direttamente.",
+  "mirrorCacheInUseTitle": "In uso",
+  "mirrorCacheInUseValue": "{used} di {limit}",
+  "mirrorCacheClearTitle": "Svuota cache",
+  "mirrorCacheClearSubtitle": "I file vengono scaricati di nuovo quando servono",
+  "mirrorCacheClearedMessage": "Liberati {size}",
+  "mirrorCacheClearFailedMessage": "Impossibile svuotare la cache",
+  "mirrorCacheLimitSection": "Limite di dimensione",
+  "mirrorCacheLimitAuto": "Automatico",
+  "mirrorCacheLimitAutoSubtitle": "Si adatta allo spazio libero",
+  "mirrorCacheLoadFailed": "Info cache non disponibili"
 }

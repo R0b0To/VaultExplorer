@@ -13998,4 +13998,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'إعدادات التركيب في النظام';
+  @override
+  String get mirrorCacheSettingsTitle => 'ذاكرة التخزين المؤقت';
+
+  @override
+  String get mirrorCacheSettingsSubtitle => 'نسخ مؤقتة من الملفات الخارجية';
+
+  @override
+  String get mirrorCacheExplain => 'تُنسخ الملفات من المجلدات السحابية والخارجية الأخرى هنا مؤقتًا أثناء استخدامها. تُقرأ بطاقات SD ومحركات USB مباشرةً.';
+
+  @override
+  String get mirrorCacheInUseTitle => 'قيد الاستخدام';
+
+  @override
+  String mirrorCacheInUseValue(String used, String limit) {
+    return '$used من $limit';
+  }
+
+  @override
+  String get mirrorCacheClearTitle => 'مسح ذاكرة التخزين المؤقت';
+
+  @override
+  String get mirrorCacheClearSubtitle => 'تُجلب الملفات مجددًا عند الحاجة';
+
+  @override
+  String mirrorCacheClearedMessage(String size) {
+    return 'تم تحرير $size';
+  }
+
+  @override
+  String get mirrorCacheClearFailedMessage => 'تعذّر مسح ذاكرة التخزين المؤقت';
+
+  @override
+  String get mirrorCacheLimitSection => 'حد الحجم';
+
+  @override
+  String get mirrorCacheLimitAuto => 'تلقائي';
+
+  @override
+  String get mirrorCacheLimitAutoSubtitle => 'يتكيّف مع المساحة الحرة';
+
+  @override
+  String get mirrorCacheLoadFailed => 'معلومات الذاكرة المؤقتة غير متاحة';
 }

@@ -14054,4 +14054,46 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'Параметри монтування';
+  @override
+  String get mirrorCacheSettingsTitle => 'Кеш сховища';
+
+  @override
+  String get mirrorCacheSettingsSubtitle => 'Тимчасові копії зовнішніх файлів';
+
+  @override
+  String get mirrorCacheExplain => 'Файли з хмарних та інших зовнішніх тек тимчасово копіюються сюди під час використання. SD-карти та USB-накопичувачі читаються напряму.';
+
+  @override
+  String get mirrorCacheInUseTitle => 'Використовується';
+
+  @override
+  String mirrorCacheInUseValue(String used, String limit) {
+    return '$used з $limit';
+  }
+
+  @override
+  String get mirrorCacheClearTitle => 'Очистити кеш';
+
+  @override
+  String get mirrorCacheClearSubtitle => 'Файли завантажуються знову, коли потрібно';
+
+  @override
+  String mirrorCacheClearedMessage(String size) {
+    return 'Звільнено $size';
+  }
+
+  @override
+  String get mirrorCacheClearFailedMessage => 'Не вдалося очистити кеш';
+
+  @override
+  String get mirrorCacheLimitSection => 'Ліміт розміру';
+
+  @override
+  String get mirrorCacheLimitAuto => 'Автоматично';
+
+  @override
+  String get mirrorCacheLimitAutoSubtitle => 'Підлаштовується під вільне місце';
+
+  @override
+  String get mirrorCacheLoadFailed => 'Інформація про кеш недоступна';
 }

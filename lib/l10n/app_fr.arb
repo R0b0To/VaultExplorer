@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "Ouvrir",
   "desktopMountUnavailableBanner": "Montage système indisponible : {reason}",
   "desktopExposeFolderMenu": "Exposer dans le gestionnaire de fichiers",
-  "desktopExposedFolderSettingsMenu": "Paramètres de montage système"
+  "desktopExposedFolderSettingsMenu": "Paramètres de montage système",
+  "mirrorCacheSettingsTitle": "Cache de stockage",
+  "mirrorCacheSettingsSubtitle": "Copies temporaires de fichiers externes",
+  "mirrorCacheExplain": "Les fichiers des dossiers cloud et autres dossiers externes sont copiés ici pendant leur utilisation. Les cartes SD et les clés USB sont lues directement.",
+  "mirrorCacheInUseTitle": "Utilisé",
+  "mirrorCacheInUseValue": "{used} sur {limit}",
+  "mirrorCacheClearTitle": "Vider le cache",
+  "mirrorCacheClearSubtitle": "Les fichiers sont récupérés de nouveau si besoin",
+  "mirrorCacheClearedMessage": "{size} libérés",
+  "mirrorCacheClearFailedMessage": "Impossible de vider le cache",
+  "mirrorCacheLimitSection": "Limite de taille",
+  "mirrorCacheLimitAuto": "Automatique",
+  "mirrorCacheLimitAutoSubtitle": "S'adapte à l'espace libre",
+  "mirrorCacheLoadFailed": "Infos du cache indisponibles"
 }

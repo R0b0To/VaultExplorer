@@ -12958,4 +12958,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => '系统挂载设置';
+  @override
+  String get mirrorCacheSettingsTitle => '存储缓存';
+
+  @override
+  String get mirrorCacheSettingsSubtitle => '外部文件的临时副本';
+
+  @override
+  String get mirrorCacheExplain => '云端等外部文件夹中的文件在使用时会临时复制到此处。SD 卡和 USB 驱动器则直接读取。';
+
+  @override
+  String get mirrorCacheInUseTitle => '已使用';
+
+  @override
+  String mirrorCacheInUseValue(String used, String limit) {
+    return '$used / $limit';
+  }
+
+  @override
+  String get mirrorCacheClearTitle => '清除缓存';
+
+  @override
+  String get mirrorCacheClearSubtitle => '需要时会重新获取文件';
+
+  @override
+  String mirrorCacheClearedMessage(String size) {
+    return '已释放 $size';
+  }
+
+  @override
+  String get mirrorCacheClearFailedMessage => '无法清除缓存';
+
+  @override
+  String get mirrorCacheLimitSection => '大小上限';
+
+  @override
+  String get mirrorCacheLimitAuto => '自动';
+
+  @override
+  String get mirrorCacheLimitAutoSubtitle => '根据可用空间调整';
+
+  @override
+  String get mirrorCacheLoadFailed => '无法获取缓存信息';
 }

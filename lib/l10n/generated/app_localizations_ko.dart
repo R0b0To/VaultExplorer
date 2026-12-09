@@ -13182,4 +13182,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'OS 마운트 설정';
+  @override
+  String get mirrorCacheSettingsTitle => '저장소 캐시';
+
+  @override
+  String get mirrorCacheSettingsSubtitle => '외부 파일의 임시 사본';
+
+  @override
+  String get mirrorCacheExplain => '클라우드 등 외부 폴더의 파일은 사용하는 동안 여기에 임시로 복사됩니다. SD 카드와 USB 드라이브는 직접 읽습니다.';
+
+  @override
+  String get mirrorCacheInUseTitle => '사용 중';
+
+  @override
+  String mirrorCacheInUseValue(String used, String limit) {
+    return '$used / $limit';
+  }
+
+  @override
+  String get mirrorCacheClearTitle => '캐시 지우기';
+
+  @override
+  String get mirrorCacheClearSubtitle => '필요할 때 파일을 다시 가져옵니다';
+
+  @override
+  String mirrorCacheClearedMessage(String size) {
+    return '$size 확보됨';
+  }
+
+  @override
+  String get mirrorCacheClearFailedMessage => '캐시를 지우지 못했습니다';
+
+  @override
+  String get mirrorCacheLimitSection => '크기 제한';
+
+  @override
+  String get mirrorCacheLimitAuto => '자동';
+
+  @override
+  String get mirrorCacheLimitAutoSubtitle => '여유 공간에 맞춰 조정';
+
+  @override
+  String get mirrorCacheLoadFailed => '캐시 정보를 불러올 수 없습니다';
 }

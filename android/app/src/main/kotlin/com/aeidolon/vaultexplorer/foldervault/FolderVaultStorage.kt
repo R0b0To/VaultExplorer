@@ -88,6 +88,20 @@ private fun openRealRead(context: Context, doc: DocumentFile): Int {
 }
 
 /**
+ * Opens [doc] for writing and returns a detached descriptor, or -1. For a
+ * document on local storage a ParcelFileDescriptor is a real kernel descriptor,
+ * so the native core writes onto the media itself. "rw" (not "w") when not
+ * truncating: some platform versions make a bare "w" truncate.
+ */
+private fun openRealWrite(context: Context, doc: DocumentFile, truncate: Boolean): Int {
+    var fd = RawFileResolver.getRawFile(context, doc)?.let { openRawWrite(it, truncate) } ?: -1
+    if (fd < 0) {
+        fd = try { context.contentResolver.openFileDescriptor(doc.uri, if (truncate) "wt" else "rw")?.detachFd() ?: -1 } catch (_: Exception) { -1 }
+    }
+    return fd
+}
+
+/**
  * [FolderVaultStorage] over SAF documents, optionally through the local mirror
  * ([com.aeidolon.vaultexplorer.saf.MirroredSafDocumentOps]) -- i.e. exactly the
  * document operations the Kotlin gocryptfs / Cryptomator sessions used to issue,
@@ -105,6 +119,9 @@ class SafFolderVaultStorage(
     private val nodes = ConcurrentHashMap<String, DocumentFile>()
     /** The exact document instance a pending write targets; pushing re-resolves nothing. */
     private val pendingWriteDocs = ConcurrentHashMap<String, DocumentFile>()
+
+    /** Writes that go straight to the real document (see [DirectWriteTracker]). */
+    private val directWrites = DirectWriteTracker<DocumentFile>()
 
     private fun resolve(path: String): DocumentFile? {
         val n = norm(path)
@@ -217,6 +234,9 @@ class SafFolderVaultStorage(
     }
 
     private fun remapPending(from: String, to: String, renamed: DocumentFile?) {
+        // A direct write must keep its entry across a rename: its mirror file is
+        // an empty placeholder, which publishing as a normal write would push.
+        directWrites.renamed(from, to)
         val prefix = "$from/"
         for (key in pendingWriteDocs.keys.toList()) {
             if (key == from) {
@@ -235,6 +255,7 @@ class SafFolderVaultStorage(
             ops.deleteRecursively(node)
             forgetSubtree(n)
             pendingWriteDocs.keys.removeIf { it == n || it.startsWith("$n/") }
+            directWrites.removed(n)
             resolve(parentOfPath(n))?.let { ops.invalidate(it) }
         }
         true
@@ -295,7 +316,18 @@ class SafFolderVaultStorage(
         val node = pendingWriteDocs[n] ?: resolve(n)
         if (node == null) -1
         else {
-            var fd = RawFileResolver.getRawFile(context, node)?.let { openRawWrite(it, truncate) } ?: -1
+            var fd = -1
+            val real = directWrites.targetOf(n)
+            if (real != null) {
+                fd = openRealWrite(context, real, truncate)
+                if (fd < 0) {
+                    // The real document would not open: stage this write through
+                    // the mirror instead, which is always correct.
+                    directWrites.finish(n)
+                    ops.markWritePending(node)
+                }
+            }
+            if (fd < 0) fd = RawFileResolver.getRawFile(context, node)?.let { openRawWrite(it, truncate) } ?: -1
             if (fd < 0) {
                 fd = try { context.contentResolver.openFileDescriptor(node.uri, if (truncate) "wt" else "w")?.detachFd() ?: -1 } catch (_: Exception) { -1 }
             }
@@ -309,7 +341,13 @@ class SafFolderVaultStorage(
     override fun markWritePending(path: String) {
         try {
             val n = norm(path)
-            resolve(n)?.let { pendingWriteDocs[n] = it; ops.markWritePending(it) }
+            resolve(n)?.let { node ->
+                pendingWriteDocs[n] = node
+                // A new empty file on a local provider is written straight onto
+                // the real document; anything else is staged through the mirror.
+                val real = ops.beginDirectWrite(node)
+                if (real != null) directWrites.begin(n, real) else ops.markWritePending(node)
+            }
         } catch (_: Exception) {}
     }
 
@@ -318,7 +356,13 @@ class SafFolderVaultStorage(
         val node = pendingWriteDocs.remove(n) ?: resolve(n)
         if (node == null) false
         else {
-            if (defer) ops.deferContentWrite(node) else ops.pushContentWrite(node)
+            when {
+                // Already on the real document: only the mirror placeholder is
+                // sized. Pushing it would overwrite the real file with nothing.
+                directWrites.finish(n) != null -> ops.finishDirectWrite(node)
+                defer -> ops.deferContentWrite(node)
+                else -> ops.pushContentWrite(node)
+            }
             true
         }
     } catch (e: Exception) {
@@ -343,6 +387,7 @@ class SafFolderVaultStorage(
 
     override fun close() {
         pendingWriteDocs.clear()
+        directWrites.clear()
         nodes.clear()
         try { mirrorSync?.teardown() } catch (e: Exception) { VeLog.w(TAG, e) { "mirror teardown failed" } }
     }

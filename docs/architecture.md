@@ -1554,6 +1554,18 @@ than take this summary on faith:
   Evicted files stay as sparse placeholders of the real size, exactly like a
   never-pulled file after a listing, so `stat` stays right. `getFileSize` no
   longer downloads a file to learn its size (`ensureSizeKnown`).
+  **Writes**: a *new, empty* file on a local seekable provider is written
+  straight onto the real document (`beginDirectWrite` / `DirectWriteTracker`
+  in `SafFolderVaultStorage`) — no staged copy, no push, and a batch import no
+  longer holds its whole payload in app storage until the batch ends; only the
+  mirror placeholder is sized afterwards. An overwrite of a file that already
+  has content keeps the staged path, whose push replaces it only once the new
+  bytes are complete and verified. The tracker re-keys on rename because a
+  direct write's mirror file is an empty placeholder that must never be pushed.
+  **Settings → Storage cache** (Android) shows what the cache holds, picks the
+  size limit (`MirrorCacheLimit`, stored natively by `MirrorCacheSettings`) and
+  clears it (`MirrorCacheHandlers`, channel methods `getMirrorCacheInfo` /
+  `setMirrorCacheLimit` / `clearMirrorCache`).
 - **Auto-sync (`lib/features/sync/`) keeps its rules and ledger inside the
   vault, compares each side with its own last-synced state, and never writes
   a file in place.** Rules live in `/.vaultexplorer/sync_config.json` and the

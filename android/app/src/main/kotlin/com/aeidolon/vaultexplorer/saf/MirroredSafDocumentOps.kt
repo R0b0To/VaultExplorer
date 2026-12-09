@@ -124,6 +124,16 @@ class MirroredSafDocumentOps(
         sync.ensureSizeKnown(realDocFor(file))
     }
 
+    override fun beginDirectWrite(file: DocumentFile): DocumentFile? {
+        val realFile = try { realDocFor(file) } catch (_: SafIOException) { return null }
+        return if (sync.beginDirectWrite(realFile)) realFile else null
+    }
+
+    override fun finishDirectWrite(file: DocumentFile) {
+        val path = file.uri.path ?: throw SafIOException("Invalid file URI path: ${file.uri}")
+        sync.finishDirectWrite(realDocFor(file), java.io.File(path))
+    }
+
     override fun resolveForRead(
         file: DocumentFile,
         onBackgroundPullPhase: ((MirrorPullEvents.Phase) -> Unit)?,

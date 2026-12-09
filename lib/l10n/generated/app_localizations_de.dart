@@ -13962,4 +13962,46 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get desktopExposedFolderSettingsMenu => 'Einhänge-Einstellungen';
+  @override
+  String get mirrorCacheSettingsTitle => 'Speicher-Cache';
+
+  @override
+  String get mirrorCacheSettingsSubtitle => 'Temporäre Kopien externer Dateien';
+
+  @override
+  String get mirrorCacheExplain => 'Dateien aus Cloud- und anderen externen Ordnern werden während der Nutzung hier kopiert. SD-Karten und USB-Laufwerke werden direkt gelesen.';
+
+  @override
+  String get mirrorCacheInUseTitle => 'In Verwendung';
+
+  @override
+  String mirrorCacheInUseValue(String used, String limit) {
+    return '$used von $limit';
+  }
+
+  @override
+  String get mirrorCacheClearTitle => 'Cache leeren';
+
+  @override
+  String get mirrorCacheClearSubtitle => 'Dateien werden bei Bedarf neu geladen';
+
+  @override
+  String mirrorCacheClearedMessage(String size) {
+    return '$size freigegeben';
+  }
+
+  @override
+  String get mirrorCacheClearFailedMessage => 'Cache konnte nicht geleert werden';
+
+  @override
+  String get mirrorCacheLimitSection => 'Größenlimit';
+
+  @override
+  String get mirrorCacheLimitAuto => 'Automatisch';
+
+  @override
+  String get mirrorCacheLimitAutoSubtitle => 'Passt sich dem freien Speicher an';
+
+  @override
+  String get mirrorCacheLoadFailed => 'Cache-Info nicht verfügbar';
 }

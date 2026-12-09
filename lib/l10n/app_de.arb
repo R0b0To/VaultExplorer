@@ -3842,5 +3842,18 @@
   "desktopMountOpenAction": "Öffnen",
   "desktopMountUnavailableBanner": "System-Einhängung nicht verfügbar: {reason}",
   "desktopExposeFolderMenu": "Im Dateimanager bereitstellen",
-  "desktopExposedFolderSettingsMenu": "Einhänge-Einstellungen"
+  "desktopExposedFolderSettingsMenu": "Einhänge-Einstellungen",
+  "mirrorCacheSettingsTitle": "Speicher-Cache",
+  "mirrorCacheSettingsSubtitle": "Temporäre Kopien externer Dateien",
+  "mirrorCacheExplain": "Dateien aus Cloud- und anderen externen Ordnern werden während der Nutzung hier kopiert. SD-Karten und USB-Laufwerke werden direkt gelesen.",
+  "mirrorCacheInUseTitle": "In Verwendung",
+  "mirrorCacheInUseValue": "{used} von {limit}",
+  "mirrorCacheClearTitle": "Cache leeren",
+  "mirrorCacheClearSubtitle": "Dateien werden bei Bedarf neu geladen",
+  "mirrorCacheClearedMessage": "{size} freigegeben",
+  "mirrorCacheClearFailedMessage": "Cache konnte nicht geleert werden",
+  "mirrorCacheLimitSection": "Größenlimit",
+  "mirrorCacheLimitAuto": "Automatisch",
+  "mirrorCacheLimitAutoSubtitle": "Passt sich dem freien Speicher an",
+  "mirrorCacheLoadFailed": "Cache-Info nicht verfügbar"
 }

@@ -235,7 +235,7 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
   }) {
     final hasSource = state.exportContainer != null;
     final sourcePath = hasSource
-        ? '${state.exportContainer!.displayName} / ${state.exportFolderPath.isEmpty ? context.l10n.vaultFolderPickerRootLabel : state.exportFolderPath}'
+        ? '${state.exportContainer!.displayName} / ${state.exportFolderPath.isEmpty ? context.l10n.rootFolderLabel : state.exportFolderPath}'
         : context.l10n.passwordInterchangeChooseFolder;
 
    return Material(
@@ -362,7 +362,7 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               isDense: isCompact,
-              labelText: context.l10n.passwordInterchangeMasterPassword,
+              labelText: context.l10n.masterPasswordFieldLabel,
               prefixIcon: Icon(Icons.key_rounded, size: 20, color: cs.primary),
               suffixIcon: PasswordVisibilityToggle(
                 obscured: _obscure,
@@ -455,7 +455,7 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
       final l10n = context.l10n;
       final hasSource = state.exportContainer != null;
       final sourcePath = hasSource
-          ? '${state.exportContainer!.displayName} / ${state.exportFolderPath.isEmpty ? l10n.vaultFolderPickerRootLabel : state.exportFolderPath}'
+          ? '${state.exportContainer!.displayName} / ${state.exportFolderPath.isEmpty ? l10n.rootFolderLabel : state.exportFolderPath}'
           : null;
       return ToolTwoPane(
         start: Column(
@@ -652,7 +652,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
     final l10n = context.l10n;
     final hasDest = state.importContainer != null;
     final destPath = hasDest
-        ? '${state.importContainer!.displayName} / ${state.importFolderPath.isEmpty ? l10n.vaultFolderPickerRootLabel : state.importFolderPath}'
+        ? '${state.importContainer!.displayName} / ${state.importFolderPath.isEmpty ? l10n.rootFolderLabel : state.importFolderPath}'
         : l10n.passwordInterchangeChooseFolder;
 
    return Material(
@@ -867,7 +867,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
               enabled: !state.busy,
               decoration: InputDecoration(
                 isDense: widget.isLandscape,
-                labelText: l10n.passwordInterchangeMasterPassword,
+                labelText: l10n.masterPasswordFieldLabel,
                 helperText: state.importFormat.isOptionallyEncrypted
                     ? context.l10n.passwordInterchangeOptionalPasswordHelper
                     : null,
@@ -924,7 +924,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
     if (widget.isLandscape) {
       final hasDest = state.importContainer != null;
       final destPath = hasDest
-          ? '${state.importContainer!.displayName} / ${state.importFolderPath.isEmpty ? l10n.vaultFolderPickerRootLabel : state.importFolderPath}'
+          ? '${state.importContainer!.displayName} / ${state.importFolderPath.isEmpty ? l10n.rootFolderLabel : state.importFolderPath}'
           : null;
       final needsPassword =
           state.importFormat.isEncrypted || state.importFormat.isOptionallyEncrypted;
@@ -1043,7 +1043,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
                 obscureText: _obscure,
                 enabled: !state.busy,
                 decoration: InputDecoration(
-                  labelText: l10n.passwordInterchangeMasterPassword,
+                  labelText: l10n.masterPasswordFieldLabel,
                   helperText: state.importFormat.isOptionallyEncrypted
                       ? l10n.passwordInterchangeOptionalPasswordHelper
                       : null,

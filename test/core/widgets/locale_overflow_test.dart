@@ -146,7 +146,7 @@ void main() {
                   trailing: TextButton(
                     onPressed: () {},
                     child: Text(
-                      l10n.enableButtonLabel,
+                      l10n.enable,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       softWrap: false,
@@ -195,9 +195,9 @@ void main() {
               builder: (context) {
                 final l10n = context.l10n;
                 return _labelWithTrailingActionShape(
-                  l10n.splitDestinationFolderLabel,
+                  l10n.destinationFolderLabel,
                   'some_very_long_selected_file_name_example.container',
-                  l10n.repairChangeTargetButton,
+                  l10n.chooseFolderButton,
                 );
               },
             ),

@@ -414,7 +414,7 @@ class _DesktopPipPageState extends State<DesktopPipPage> {
               const SizedBox(width: 4),
               _PipButton(
                 icon: Icons.close_rounded,
-                tooltip: l10n.closeTooltip,
+                tooltip: l10n.close,
                 onPressed: () => unawaited(host.closeAndWait()),
               ),
             ],

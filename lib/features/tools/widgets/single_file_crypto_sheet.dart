@@ -331,7 +331,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                 icon: state.destination?.isVault == true
                     ? Icons.lock_rounded
                     : Icons.folder_outlined,
-                label: l10n.splitDestinationFolderLabel,
+                label: l10n.destinationFolderLabel,
                 value: state.destination?.displayName,
                 emptyLabel: l10n.noFolderSelectedLabel,
                 actionLabel:
@@ -682,7 +682,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.l10n.splitDestinationFolderLabel,
+                  context.l10n.destinationFolderLabel,
                   style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
                 Text(

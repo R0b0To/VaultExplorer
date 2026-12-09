@@ -344,7 +344,7 @@ class _RelocationConfirmDialogState extends State<_RelocationConfirmDialog> {
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, _deleteOriginal),
-          child: Text(l10n.relocateMoveButton),
+          child: Text(l10n.moveAction),
         ),
       ],
     );

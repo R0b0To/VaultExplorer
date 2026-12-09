@@ -424,7 +424,7 @@ class _LogcatScreenState extends ConsumerState<LogcatScreen> {
                     TextButton.icon(
                       onPressed: () => _copySelectedLog(filtered),
                       icon: const Icon(Icons.copy_rounded),
-                      label: Text(context.l10n.filesCopy),
+                      label: Text(context.l10n.copy),
                     ),
                     IconButton(
                       tooltip: context.l10n.clearSelectionTooltip,

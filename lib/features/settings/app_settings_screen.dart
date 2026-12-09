@@ -1004,7 +1004,7 @@ class _SecuritySettingsScreenState
   String _credentialName(BuildContext ctx, MasterUnlockMethod method) =>
       switch (method) {
         MasterUnlockMethod.password => ctx.l10n.masterCredentialPassword,
-        MasterUnlockMethod.pin => ctx.l10n.masterCredentialPin,
+        MasterUnlockMethod.pin => ctx.l10n.fieldPin,
         MasterUnlockMethod.pattern => ctx.l10n.masterCredentialPattern,
         MasterUnlockMethod.biometrics => method.getLocalizedLabel(ctx.l10n),
       };

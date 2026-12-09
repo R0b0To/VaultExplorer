@@ -181,7 +181,7 @@ class VideoSegmentsSheet extends StatelessWidget {
                                   ),
                                   IconButton(
                                     icon: const Icon(Icons.delete_outline_rounded),
-                                    tooltip: l10n.videoEditorDeleteSegment,
+                                    tooltip: l10n.delete,
                                     visualDensity: VisualDensity.compact,
                                     onPressed: () {
                                       editor.select(s.id);

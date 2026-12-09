@@ -175,7 +175,7 @@ class _EditorTopBar extends StatelessWidget implements PreferredSizeWidget {
                         Icons.undo_rounded,
                         color: canUndo ? Colors.white : Colors.white24,
                       ),
-                      tooltip: context.l10n.undoTooltip,
+                      tooltip: context.l10n.undo,
                       onPressed: canUndo ? onUndo : null,
                     ),
                     if (allowSequentialCapture && onContinueCapture != null)

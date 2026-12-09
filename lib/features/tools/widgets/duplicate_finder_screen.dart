@@ -756,7 +756,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
               ),
               ActionChip(
                 avatar: const Icon(Icons.deselect_rounded, size: 14),
-                label: Text(context.l10n.duplicateFinderDeselectAll, style: const TextStyle(fontSize: 11)),
+                label: Text(context.l10n.deselectAll, style: const TextStyle(fontSize: 11)),
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 onPressed: () =>

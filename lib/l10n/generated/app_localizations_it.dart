@@ -60,9 +60,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pdfViewerCannotOpenTitle => 'Impossibile aprire il PDF';
 
   @override
-  String get pdfViewerFailedToLoad => 'Impossibile caricare il PDF';
-
-  @override
   String get pdfViewerEditUnavailable =>
       'La modifica non è disponibile per questo documento';
 
@@ -71,12 +68,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get clear => 'Cancella';
-
-  @override
-  String get clipboardVerbMove => 'Sposta';
-
-  @override
-  String get clipboardVerbCopy => 'Copia';
 
   @override
   String clipboardTooltipInteractive(String verb, int count) {
@@ -128,9 +119,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get hashAlgorithmLabel => 'Algoritmo di hash';
 
   @override
-  String get clipboardVerbMoving => 'Spostamento';
-
-  @override
   String get clipboardVerbCopying => 'Copia';
 
   @override
@@ -161,12 +149,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noKeyfilesAttached => 'Nessun file chiave allegato';
-
-  @override
-  String get completed => 'Completato';
-
-  @override
-  String get dismiss => 'Ignora';
 
   @override
   String multiOpLabel(num count) {
@@ -646,9 +628,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get verbArchive => 'Archivia';
 
   @override
-  String get verbExtract => 'Estrai';
-
-  @override
   String get verbArchived => 'Archiviato';
 
   @override
@@ -743,9 +722,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get confirmPasswordLabel => 'Conferma password';
-
-  @override
-  String get update => 'Aggiorna';
 
   @override
   String get setPassword => 'Imposta password';
@@ -1410,9 +1386,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get unlockContainerLabel => 'Sblocca contenitore';
-
-  @override
   String get mountContainerTitle => 'Monta contenitore';
 
   @override
@@ -1576,11 +1549,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pdfViewerFileEmpty => 'Il file PDF è vuoto o illeggibile.';
-
-  @override
-  String pdfViewerFailedToInspectSize(String error) {
-    return 'Impossibile verificare la dimensione del file PDF: $error';
-  }
 
   @override
   String get pdfViewerNoDocumentLoaded => 'Nessun documento PDF caricato.';
@@ -1777,17 +1745,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get readOnlyCantDelete =>
       'Contenitore in sola lettura — impossibile eliminare elementi.';
-
-  @override
-  String deletedCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Eliminati $count elementi',
-      one: 'Eliminato 1 elemento',
-    );
-    return '$_temp0';
-  }
 
   @override
   String exportedCount(num count) {
@@ -2487,9 +2444,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get unlockContainerTitle => 'Sblocca contenitore';
 
   @override
-  String get enableButtonLabel => 'Attiva';
-
-  @override
   String get hiddenVolumeSlotName => 'Volume nascosto';
 
   @override
@@ -2510,13 +2464,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'accesso diretto all\'archiviazione è disattivato. I vault a cartella potrebbero essere più lenti.';
 
   @override
-  String get requestingPermission => 'Richiesta autorizzazione…';
-
-  @override
   String get unlockDriveButton => 'Sblocca unità';
-
-  @override
-  String get active => 'Attivo';
 
   @override
   String get selectAllAction => 'Seleziona tutto';
@@ -2532,9 +2480,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get readOnlyContainerTooltip => 'Contenitore in sola lettura';
-
-  @override
-  String get copyAction => 'Copia';
 
   @override
   String get moveAction => 'Sposta';
@@ -2568,9 +2513,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get exposeAsDocumentProviderMenu => 'Esponi come provider documenti';
-
-  @override
-  String get copyTooltip => 'Copia';
 
   @override
   String get searchInThisFolderHint => 'Cerca in questa cartella…';
@@ -2703,9 +2645,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile riscrivere il file nel vault.';
 
   @override
-  String get markdownViewerEditTooltip => 'Modifica';
-
-  @override
   String get markdownViewerPreviewTooltip => 'Anteprima';
 
   @override
@@ -2788,9 +2727,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diagnosticsCopiedToClipboard =>
       'Diagnostica copiata negli appunti';
-
-  @override
-  String get closeTooltip => 'Chiudi';
 
   @override
   String get diagnosticsErrorLabel => 'Errore';
@@ -3102,9 +3038,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vaultInfoBlockCipherLabel => 'Cifrario a blocchi';
 
   @override
-  String get vaultInfoBlockSizeLabel => 'Dimensione blocco';
-
-  @override
   String get vaultInfoCreatedWithVersionLabel => 'Creato con';
 
   @override
@@ -3136,9 +3069,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get verifyPatternTitle => 'Verifica schema';
-
-  @override
-  String get incorrectPasswordError => 'Password errata';
 
   @override
   String get verificationFailedError => 'Verifica non riuscita';
@@ -3379,13 +3309,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get fileOpsCancelTooltip => 'Annulla';
-
-  @override
   String get fileOpsDismissTooltip => 'Ignora';
-
-  @override
-  String get fileOpsCancelledStatusLabel => 'Annullato';
 
   @override
   String fileOpsItemsFailedLabel(num count) {
@@ -3555,9 +3479,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get playlistScrollVerticalContinuousLabel => 'Verticale continuo';
-
-  @override
-  String get undoTooltip => 'Annulla';
 
   @override
   String get redoTooltip => 'Ripeti';
@@ -4339,11 +4260,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get unlockMethodSubtitlePin => 'Inserisci un PIN per sbloccare';
 
   @override
-  String selectionSummaryCombined(String filePart, String folderPart) {
-    return '$filePart + $folderPart';
-  }
-
-  @override
   String get videoDecoderUnavailableError =>
       'Decodificatore video non disponibile — conflitto sul codec hardware';
 
@@ -4359,15 +4275,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get verbExport => 'Esporta';
-
-  @override
-  String get verbMove => 'Sposta';
-
-  @override
-  String get verbCopy => 'Copia';
-
-  @override
-  String get verbDelete => 'Elimina';
 
   @override
   String get verbImported => 'Importato';
@@ -4450,10 +4357,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String fileOpNotEnoughSpace(String required, String free) {
     return 'Spazio insufficiente — servono $required, disponibili solo $free';
   }
-
-  @override
-  String get fileOpDiskFullPartialRemoved =>
-      'Disco pieno — i file parziali sono stati rimossi';
 
   @override
   String get fileOpMoveFailed => 'Spostamento non riuscito';
@@ -4688,9 +4591,6 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get hashVerifierCancelButton => 'Annulla';
 
   @override
   String hashVerifierBatchProgressLabel(Object current, Object total) {
@@ -5002,9 +4902,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get duplicateFinderSelectAll => 'Seleziona tutto';
 
   @override
-  String get duplicateFinderDeselectAll => 'Deseleziona tutto';
-
-  @override
   String get duplicateFinderOriginalLabel => 'Originale';
 
   @override
@@ -5029,9 +4926,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get splitSourceFileLabel => 'File di origine';
-
-  @override
-  String get splitDestinationFolderLabel => 'Cartella di destinazione';
 
   @override
   String get splitChunkSizeLabel => 'Dimensione parti';
@@ -5195,9 +5089,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get repairScanButton => 'Esegui scansione diagnostica';
-
-  @override
-  String get repairChangeTargetButton => 'Cambia destinazione';
 
   @override
   String get repairDiagnosisHealthy => 'Nessun problema trovato';
@@ -5816,9 +5707,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vaultFolderPickerEmptyMessage => 'Nessuna sottocartella qui';
 
   @override
-  String get vaultFolderPickerRootLabel => 'Radice';
-
-  @override
   String get vaultFolderPickerConfirmRootButton => 'Seleziona cartella radice';
 
   @override
@@ -5906,9 +5794,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncCancelCompareButton => 'Annulla';
-
-  @override
   String get vaultSyncInSyncTitle => 'Già sincronizzati';
 
   @override
@@ -5957,9 +5842,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get vaultSyncChangeActionTooltip =>
       'Cambia azione di sincronizzazione';
-
-  @override
-  String get vaultSyncActionSkip => 'Salta';
 
   @override
   String vaultSyncChangesQueuedLabel(Object count) {
@@ -6811,9 +6693,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get copyDiagnosticsButton => 'Copia diagnostica';
 
   @override
-  String get closeButton => 'Chiudi';
-
-  @override
   String get hwAcceleratedBadge => 'ACCELERAZIONE HW';
 
   @override
@@ -6909,9 +6788,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get filesEmptyMessage => 'Questa cartella è vuota.';
-
-  @override
-  String get filesCopy => 'Copia';
 
   @override
   String get filesDeleteFailed => 'Impossibile eliminare';
@@ -8228,9 +8104,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get passwordInterchangeFormatLabel => 'Formato file';
 
   @override
-  String get passwordInterchangeMasterPassword => 'Password principale';
-
-  @override
   String get passwordInterchangeConfirmPassword => 'Conferma password';
 
   @override
@@ -8598,9 +8471,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get textEditorSaveAsDialogTitle => 'Salva con nome';
 
   @override
-  String get textEditorSaveAsFileNameLabel => 'Nome del file';
-
-  @override
   String get textEditorSaveAsButton => 'Salva con nome';
 
   @override
@@ -8615,9 +8485,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get textEditorLivePreviewTitle => 'Anteprima dal vivo';
-
-  @override
-  String get textEditorWordWrap => 'A capo automatico';
 
   @override
   String get textEditorReadOnly => 'Sola lettura';
@@ -8655,9 +8522,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get textEditorCustomizeActionsTitle => 'Personalizza azioni';
 
   @override
-  String get actionUndo => 'Annulla';
-
-  @override
   String get actionRedo => 'Ripeti';
 
   @override
@@ -8670,13 +8534,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get actionSelectWord => 'Seleziona parola';
 
   @override
-  String get actionCopy => 'Copia';
-
-  @override
   String get actionCut => 'Taglia';
-
-  @override
-  String get actionPaste => 'Incolla';
 
   @override
   String get actionFind => 'Trova e sostituisci';
@@ -8790,9 +8648,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get textEditorNewFileTooltip => 'Nuovo file';
 
   @override
-  String get textEditorCloseTab => 'Chiudi';
-
-  @override
   String get textEditorCloseOtherTabs => 'Chiudi le altre';
 
   @override
@@ -8836,9 +8691,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get textEditorMoveHereButton => 'Sposta qui';
 
   @override
-  String get textEditorDeleteMenuItem => 'Elimina';
-
-  @override
   String textEditorDeleteConfirmTitle(String name) {
     return 'Eliminare $name?';
   }
@@ -8868,9 +8720,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get videoEditorSplit => 'Dividi';
-
-  @override
-  String get videoEditorDeleteSegment => 'Elimina';
 
   @override
   String get videoEditorModeKeep => 'Mantieni';
@@ -11547,9 +11396,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get masterCredentialPassword => 'Password';
 
   @override
-  String get masterCredentialPin => 'PIN';
-
-  @override
   String get masterCredentialPattern => 'Schema';
 
   @override
@@ -13070,10 +12916,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Rilascia per importare in questa cartella';
 
   @override
-  String get dropImportUnavailableHere =>
-      'I file possono essere rilasciati solo in una cartella di un vault.';
-
-  @override
   String dropImportSkippedItems(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13172,9 +13014,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get relocateDeleteOriginal =>
       'Elimina l\'originale dopo la verifica della copia';
-
-  @override
-  String get relocateMoveButton => 'Sposta';
 
   @override
   String get relocatePhaseCopying => 'Copia e controllo del vault…';
@@ -13916,9 +13755,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Cartella di montaggio';
-
-  @override
-  String get desktopMountSectionTitle => 'Montaggio di sistema';
 
   @override
   String get desktopExposeVaultWindowsTitle => 'Esponi come unità o cartella';

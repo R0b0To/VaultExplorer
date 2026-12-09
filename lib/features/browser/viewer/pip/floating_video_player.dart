@@ -623,7 +623,7 @@ class _FloatingVideoPlayerState extends State<FloatingVideoPlayer> {
           right: 8,
           child: _RoundButton(
             icon: Icons.close_rounded,
-            label: l10n.closeTooltip,
+            label: l10n.close,
             size: 18,
             box: 32,
             onPressed: _close,

@@ -258,7 +258,7 @@ Future<void> handleBrowserItemDrop(
     items: [
       PopupMenuItem<BrowserDropMode>(
         value: BrowserDropMode.copy,
-        child: _DropMenuRow(icon: Icons.copy_rounded, label: l10n.copyAction),
+        child: _DropMenuRow(icon: Icons.copy_rounded, label: l10n.copy),
       ),
       if (canMove)
         PopupMenuItem<BrowserDropMode>(

@@ -229,7 +229,7 @@ class RealPasswordGate extends _$RealPasswordGate {
               );
         if (result == null) {
           if (ref.mounted) {
-            state = _copy(loading: false, error: l10n.incorrectPasswordError);
+            state = _copy(loading: false, error: l10n.incorrectPassword);
           }
           return null;
         }

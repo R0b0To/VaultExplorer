@@ -59,9 +59,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pdfViewerCannotOpenTitle => 'PDFを開けません';
 
   @override
-  String get pdfViewerFailedToLoad => 'PDFの読み込みに失敗しました';
-
-  @override
   String get pdfViewerEditUnavailable => 'この文書では編集を利用できません';
 
   @override
@@ -69,12 +66,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get clear => 'クリア';
-
-  @override
-  String get clipboardVerbMove => '移動';
-
-  @override
-  String get clipboardVerbCopy => 'コピー';
 
   @override
   String clipboardTooltipInteractive(String verb, int count) {
@@ -124,9 +115,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get hashAlgorithmLabel => 'ハッシュアルゴリズム';
 
   @override
-  String get clipboardVerbMoving => '移動中';
-
-  @override
   String get clipboardVerbCopying => 'コピー中';
 
   @override
@@ -155,12 +143,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noKeyfilesAttached => 'キーファイルが添付されていません';
-
-  @override
-  String get completed => '完了';
-
-  @override
-  String get dismiss => '閉じる';
 
   @override
   String multiOpLabel(num count) {
@@ -625,9 +607,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get verbArchive => '圧縮';
 
   @override
-  String get verbExtract => '展開';
-
-  @override
   String get verbArchived => '圧縮済み';
 
   @override
@@ -719,9 +698,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get confirmPasswordLabel => 'パスワードの確認';
-
-  @override
-  String get update => '更新';
 
   @override
   String get setPassword => 'パスワードを設定';
@@ -1344,9 +1320,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get unlockContainerLabel => 'コンテナのロックを解除';
-
-  @override
   String get mountContainerTitle => 'コンテナをマウント';
 
   @override
@@ -1498,11 +1471,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pdfViewerFileEmpty => 'PDFファイルが空か読み取れません。';
-
-  @override
-  String pdfViewerFailedToInspectSize(String error) {
-    return 'PDFファイルサイズの確認に失敗しました: $error';
-  }
 
   @override
   String get pdfViewerNoDocumentLoaded => 'PDF文書が読み込まれていません。';
@@ -1684,16 +1652,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get readOnlyCantDelete => '読み取り専用コンテナのため、項目を削除できません。';
-
-  @override
-  String deletedCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件のアイテムを削除しました',
-    );
-    return '$_temp0';
-  }
 
   @override
   String exportedCount(num count) {
@@ -2359,9 +2317,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unlockContainerTitle => 'コンテナのロックを解除';
 
   @override
-  String get enableButtonLabel => '有効にする';
-
-  @override
   String get hiddenVolumeSlotName => '隠しボリューム';
 
   @override
@@ -2382,13 +2337,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '直接ストレージアクセスがオフです。フォルダ保管庫が遅くなる場合があります。';
 
   @override
-  String get requestingPermission => '権限をリクエスト中…';
-
-  @override
   String get unlockDriveButton => 'ドライブのロックを解除';
-
-  @override
-  String get active => 'アクティブ';
 
   @override
   String get selectAllAction => 'すべて選択';
@@ -2404,9 +2353,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get readOnlyContainerTooltip => '読み取り専用コンテナ';
-
-  @override
-  String get copyAction => 'コピー';
 
   @override
   String get moveAction => '移動';
@@ -2440,9 +2386,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exposeAsDocumentProviderMenu => 'ドキュメントプロバイダとして公開';
-
-  @override
-  String get copyTooltip => 'コピー';
 
   @override
   String get searchInThisFolderHint => 'このフォルダ内を検索…';
@@ -2568,9 +2511,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorWriteBackFailedMessage => '保管庫へのファイルの書き戻しに失敗しました。';
 
   @override
-  String get markdownViewerEditTooltip => '編集';
-
-  @override
   String get markdownViewerPreviewTooltip => 'プレビュー';
 
   @override
@@ -2651,9 +2591,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diagnosticsCopiedToClipboard => '診断情報をクリップボードにコピーしました';
-
-  @override
-  String get closeTooltip => '閉じる';
 
   @override
   String get diagnosticsErrorLabel => 'エラー';
@@ -2951,9 +2888,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultInfoBlockCipherLabel => 'ブロック暗号方式';
 
   @override
-  String get vaultInfoBlockSizeLabel => 'ブロックサイズ';
-
-  @override
   String get vaultInfoCreatedWithVersionLabel => '作成時のバージョン';
 
   @override
@@ -2984,9 +2918,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get verifyPatternTitle => 'パターンを確認';
-
-  @override
-  String get incorrectPasswordError => 'パスワードが正しくありません';
 
   @override
   String get verificationFailedError => '確認に失敗しました';
@@ -3219,13 +3150,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get fileOpsCancelTooltip => 'キャンセル';
-
-  @override
   String get fileOpsDismissTooltip => '閉じる';
-
-  @override
-  String get fileOpsCancelledStatusLabel => 'キャンセル済み';
 
   @override
   String fileOpsItemsFailedLabel(num count) {
@@ -3382,9 +3307,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get playlistScrollVerticalContinuousLabel => '縦方向（連続スクロール）';
-
-  @override
-  String get undoTooltip => '元に戻す';
 
   @override
   String get redoTooltip => 'やり直す';
@@ -4127,11 +4049,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unlockMethodSubtitlePin => 'PINを入力してロックを解除します';
 
   @override
-  String selectionSummaryCombined(String filePart, String folderPart) {
-    return '$filePart + $folderPart';
-  }
-
-  @override
   String get videoDecoderUnavailableError => '動画デコーダーを利用できません — ハードウェアコーデックの競合';
 
   @override
@@ -4145,15 +4062,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get verbExport => 'エクスポート';
-
-  @override
-  String get verbMove => '移動';
-
-  @override
-  String get verbCopy => 'コピー';
-
-  @override
-  String get verbDelete => '削除';
 
   @override
   String get verbImported => 'インポート済み';
@@ -4234,9 +4142,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String fileOpNotEnoughSpace(String required, String free) {
     return '空き容量が不足しています — 必要:$required、空き:$freeのみ';
   }
-
-  @override
-  String get fileOpDiskFullPartialRemoved => 'ディスクがいっぱいです — 一部のファイルを削除しました';
 
   @override
   String get fileOpMoveFailed => '移動に失敗しました';
@@ -4457,9 +4362,6 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get hashVerifierCancelButton => 'キャンセル';
 
   @override
   String hashVerifierBatchProgressLabel(Object current, Object total) {
@@ -4749,9 +4651,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get duplicateFinderSelectAll => 'すべて選択';
 
   @override
-  String get duplicateFinderDeselectAll => '選択を解除';
-
-  @override
   String get duplicateFinderOriginalLabel => 'オリジナル';
 
   @override
@@ -4774,9 +4673,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get splitSourceFileLabel => '元のファイル';
-
-  @override
-  String get splitDestinationFolderLabel => '保存先フォルダ';
 
   @override
   String get splitChunkSizeLabel => '分割サイズ';
@@ -4934,9 +4830,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get repairScanButton => '診断スキャンを実行';
-
-  @override
-  String get repairChangeTargetButton => '対象を変更';
 
   @override
   String get repairDiagnosisHealthy => '問題は見つかりませんでした';
@@ -5532,9 +5425,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get vaultFolderPickerEmptyMessage => 'ここにはサブフォルダがありません';
 
   @override
-  String get vaultFolderPickerRootLabel => 'ルート';
-
-  @override
   String get vaultFolderPickerConfirmRootButton => 'ルートフォルダを選択';
 
   @override
@@ -5614,9 +5504,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncCancelCompareButton => 'キャンセル';
-
-  @override
   String get vaultSyncInSyncTitle => 'すでに同期済みです';
 
   @override
@@ -5664,9 +5551,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultSyncChangeActionTooltip => '同期アクションを変更';
-
-  @override
-  String get vaultSyncActionSkip => 'スキップ';
 
   @override
   String vaultSyncChangesQueuedLabel(Object count) {
@@ -6478,9 +6362,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyDiagnosticsButton => '診断情報をコピー';
 
   @override
-  String get closeButton => '閉じる';
-
-  @override
   String get hwAcceleratedBadge => 'ハードウェア支援';
 
   @override
@@ -6574,9 +6455,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get filesEmptyMessage => 'このフォルダは空です。';
-
-  @override
-  String get filesCopy => 'コピー';
 
   @override
   String get filesDeleteFailed => '削除できませんでした';
@@ -7775,9 +7653,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get passwordInterchangeFormatLabel => 'ファイル形式';
 
   @override
-  String get passwordInterchangeMasterPassword => 'マスターパスワード';
-
-  @override
   String get passwordInterchangeConfirmPassword => 'パスワードを再入力';
 
   @override
@@ -8130,9 +8005,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorSaveAsDialogTitle => '名前を付けて保存';
 
   @override
-  String get textEditorSaveAsFileNameLabel => 'ファイル名';
-
-  @override
   String get textEditorSaveAsButton => '保存';
 
   @override
@@ -8146,9 +8018,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get textEditorLivePreviewTitle => 'ライブプレビュー';
-
-  @override
-  String get textEditorWordWrap => 'テキストの折り返し';
 
   @override
   String get textEditorReadOnly => '読み取り専用';
@@ -8181,9 +8050,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorCustomizeActionsTitle => 'アクションのカスタマイズ';
 
   @override
-  String get actionUndo => '元に戻す';
-
-  @override
   String get actionRedo => 'やり直し';
 
   @override
@@ -8196,13 +8062,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionSelectWord => '単語を選択';
 
   @override
-  String get actionCopy => 'コピー';
-
-  @override
   String get actionCut => '切り取り';
-
-  @override
-  String get actionPaste => '貼り付け';
 
   @override
   String get actionFind => '検索と置換';
@@ -8313,9 +8173,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorNewFileTooltip => '新規ファイル';
 
   @override
-  String get textEditorCloseTab => '閉じる';
-
-  @override
   String get textEditorCloseOtherTabs => '他を閉じる';
 
   @override
@@ -8358,9 +8215,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorMoveHereButton => 'ここに移動';
 
   @override
-  String get textEditorDeleteMenuItem => '削除';
-
-  @override
   String textEditorDeleteConfirmTitle(String name) {
     return '$name を削除しますか？';
   }
@@ -8390,9 +8244,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get videoEditorSplit => '分割';
-
-  @override
-  String get videoEditorDeleteSegment => '削除';
 
   @override
   String get videoEditorModeKeep => '保持';
@@ -10896,9 +10747,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get masterCredentialPassword => 'パスワード';
 
   @override
-  String get masterCredentialPin => 'PIN';
-
-  @override
   String get masterCredentialPattern => 'パターン';
 
   @override
@@ -12329,9 +12177,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dropImportOverlayLabel => 'ドロップしてこのフォルダにインポート';
 
   @override
-  String get dropImportUnavailableHere => 'ファイルは保管庫内のフォルダにのみドロップできます。';
-
-  @override
   String dropImportSkippedItems(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -12421,9 +12266,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get relocateDeleteOriginal => 'コピーの検証後に元のデータを削除する';
-
-  @override
-  String get relocateMoveButton => '移動';
 
   @override
   String get relocatePhaseCopying => '保管庫をコピーして確認しています…';
@@ -13123,9 +12965,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'マウント用フォルダ';
-
-  @override
-  String get desktopMountSectionTitle => 'OS マウント';
 
   @override
   String get desktopExposeVaultWindowsTitle => 'ドライブまたはフォルダとして公開';

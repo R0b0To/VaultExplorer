@@ -492,7 +492,7 @@ class FileItemActionsSheet extends ConsumerWidget {
         if (inArchive) return null;
         return _ActionSpec(
           icon: Icons.copy_rounded,
-          label: l10n.copyAction,
+          label: l10n.copy,
           onTap: onCopy,
         );
       case FileItemAction.move:

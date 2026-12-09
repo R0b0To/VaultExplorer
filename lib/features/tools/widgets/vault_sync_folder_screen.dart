@@ -368,7 +368,7 @@ class _VaultSyncFolderScreenState extends ConsumerState<VaultSyncFolderScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Row(
           children: [
-            _crumb(context, context.l10n.vaultFolderPickerRootLabel, '', last: segments.isEmpty),
+            _crumb(context, context.l10n.rootFolderLabel, '', last: segments.isEmpty),
             for (var i = 0; i < segments.length; i++) ...[
               Icon(Icons.chevron_right_rounded, size: 18, color: cs.onSurfaceVariant),
               _crumb(

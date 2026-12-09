@@ -77,7 +77,7 @@ class VaultFolderPickerSheet extends ConsumerWidget {
         return FilledButton.icon(
           onPressed: () {
             final folderName = state.currentPath.isEmpty
-                ? ctx.l10n.vaultFolderPickerRootLabel
+                ? ctx.l10n.rootFolderLabel
                 : state.currentPath.split('/').last;
             final displayName = '${state.selectedContainer.displayName} / $folderName';
             Navigator.pop(

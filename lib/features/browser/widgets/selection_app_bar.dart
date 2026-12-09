@@ -296,7 +296,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
           FileItemAction.copy => IconButton(
             icon: const Icon(Icons.copy_rounded),
-            tooltip: context.l10n.copyTooltip,
+            tooltip: context.l10n.copy,
             onPressed: onCopy,
           ),
           FileItemAction.move => IconButton(
@@ -562,7 +562,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                       children: [
                         Icon(Icons.copy_rounded, color: cs.onSurfaceVariant, size: AppIconSize.small),
                         const SizedBox(width: 12),
-                        Text(context.l10n.copyAction),
+                        Text(context.l10n.copy),
                       ],
                     ),
                   ),

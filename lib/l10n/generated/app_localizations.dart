@@ -208,12 +208,6 @@ abstract class AppLocalizations {
   /// **'Cannot open PDF'**
   String get pdfViewerCannotOpenTitle;
 
-  /// Fallback error message when the platform view reports an error without a message
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to load PDF'**
-  String get pdfViewerFailedToLoad;
-
   /// Snackbar message when the native PDF viewer's own edit button is tapped for a document that doesn't support in-app editing (e.g. a local/SAF file, not a vault-backed one)
   ///
   /// In en, this message translates to:
@@ -231,18 +225,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear'**
   String get clear;
-
-  /// Verb shown when the clipboard holds a cut (move) operation
-  ///
-  /// In en, this message translates to:
-  /// **'Move'**
-  String get clipboardVerbMove;
-
-  /// Verb shown when the clipboard holds a copy operation
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get clipboardVerbCopy;
 
   /// Tooltip for the AppBar clipboard chip when a paste target is available
   ///
@@ -298,12 +280,6 @@ abstract class AppLocalizations {
   /// **'Hash Algorithm'**
   String get hashAlgorithmLabel;
 
-  /// Progress verb shown while a cut/move clipboard operation is pending
-  ///
-  /// In en, this message translates to:
-  /// **'Moving'**
-  String get clipboardVerbMoving;
-
   /// Progress verb shown while a copy clipboard operation is pending
   ///
   /// In en, this message translates to:
@@ -345,18 +321,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No keyfiles attached'**
   String get noKeyfilesAttached;
-
-  /// Generic completed status label
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get completed;
-
-  /// Generic dismiss action tooltip
-  ///
-  /// In en, this message translates to:
-  /// **'Dismiss'**
-  String get dismiss;
 
   /// Label shown when multiple file operations are running at once
   ///
@@ -1112,12 +1076,6 @@ abstract class AppLocalizations {
   /// **'Archive'**
   String get verbArchive;
 
-  /// Verb for extracting an archive
-  ///
-  /// In en, this message translates to:
-  /// **'Extract'**
-  String get verbExtract;
-
   /// Past tense verb for archive creation
   ///
   /// In en, this message translates to:
@@ -1291,12 +1249,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm password'**
   String get confirmPasswordLabel;
-
-  /// Generic Update button label
-  ///
-  /// In en, this message translates to:
-  /// **'Update'**
-  String get update;
 
   /// Button label to confirm setting a new master password
   ///
@@ -2372,12 +2324,6 @@ abstract class AppLocalizations {
   /// **'Trying {algo} ({slotName})…'**
   String veracryptAlgoProgress(String algo, String slotName);
 
-  /// Title/button label for unlocking an existing (non-folder-vault) container
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock Container'**
-  String get unlockContainerLabel;
-
   /// Title of the sheet when mounting a brand-new container (none picked yet)
   ///
   /// In en, this message translates to:
@@ -2653,12 +2599,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PDF file is empty or unreadable.'**
   String get pdfViewerFileEmpty;
-
-  /// Error shown when reading a PDF file's size from the vault container fails
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to inspect PDF file size: {error}'**
-  String pdfViewerFailedToInspectSize(String error);
 
   /// Fallback text shown when the PDF viewer has no error, isn't loading, but has no document to display
   ///
@@ -2941,12 +2881,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read-only container — items can\'t be deleted.'**
   String get readOnlyCantDelete;
-
-  /// Status message after a successful batch delete
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}'**
-  String deletedCount(num count);
 
   /// Status message after exporting files to device storage
   ///
@@ -4136,12 +4070,6 @@ abstract class AppLocalizations {
   /// **'Unlock Container'**
   String get unlockContainerTitle;
 
-  /// Button label to enable a feature (e.g. storage access)
-  ///
-  /// In en, this message translates to:
-  /// **'Enable'**
-  String get enableButtonLabel;
-
   /// Slot name for VeraCrypt hidden volume during unlock
   ///
   /// In en, this message translates to:
@@ -4178,23 +4106,11 @@ abstract class AppLocalizations {
   /// **'Direct Storage Access is off. Folder vaults may be slower.'**
   String get folderVaultStorageAccessWarning;
 
-  /// Progress label while requesting USB permission
-  ///
-  /// In en, this message translates to:
-  /// **'Requesting permission…'**
-  String get requestingPermission;
-
   /// Button label to unlock a USB drive
   ///
   /// In en, this message translates to:
   /// **'Unlock Drive'**
   String get unlockDriveButton;
-
-  /// Short badge label for an already-active USB device
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get active;
 
   /// Menu item to select all items
   ///
@@ -4225,12 +4141,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read-only container'**
   String get readOnlyContainerTooltip;
-
-  /// Action label to copy items
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get copyAction;
 
   /// Action label to move/cut items
   ///
@@ -4297,12 +4207,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expose as Document Provider'**
   String get exposeAsDocumentProviderMenu;
-
-  /// Tooltip for copy icon button
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get copyTooltip;
 
   /// Hint text for the bottom search bar
   ///
@@ -4538,12 +4442,6 @@ abstract class AppLocalizations {
   /// **'Failed to write file back to vault.'**
   String get textEditorWriteBackFailedMessage;
 
-  /// Tooltip on the Markdown viewer's mode toggle button when currently showing the rendered preview; tapping switches to raw-source editing
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get markdownViewerEditTooltip;
-
   /// Tooltip on the Markdown viewer's mode toggle button when currently showing raw source; tapping switches to the rendered preview
   ///
   /// In en, this message translates to:
@@ -4705,12 +4603,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Diagnostics copied to clipboard'**
   String get diagnosticsCopiedToClipboard;
-
-  /// Tooltip for close button
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get closeTooltip;
 
   /// Stat row label and playback state value for an error condition in the diagnostics sheet
   ///
@@ -5246,12 +5138,6 @@ abstract class AppLocalizations {
   /// **'Block Cipher'**
   String get vaultInfoBlockCipherLabel;
 
-  /// Row label on the Vault Information screen (CryFS) for the block size
-  ///
-  /// In en, this message translates to:
-  /// **'Block Size'**
-  String get vaultInfoBlockSizeLabel;
-
   /// Row label on the Vault Information screen (CryFS) for the CryFS version that created the vault
   ///
   /// In en, this message translates to:
@@ -5311,12 +5197,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verify Pattern'**
   String get verifyPatternTitle;
-
-  /// Error shown when a folder-vault password verification attempt fails
-  ///
-  /// In en, this message translates to:
-  /// **'Incorrect password'**
-  String get incorrectPasswordError;
 
   /// Generic error shown when credential verification fails unexpectedly
   ///
@@ -5702,23 +5582,11 @@ abstract class AppLocalizations {
   /// **'Show details'**
   String fileOpsShowDetailsLabel(num count);
 
-  /// Tooltip for the cancel button on an active file operation row
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get fileOpsCancelTooltip;
-
   /// Tooltip for the button that removes a single finished operation from the file operations history
   ///
   /// In en, this message translates to:
   /// **'Dismiss'**
   String get fileOpsDismissTooltip;
-
-  /// Status label for a cancelled file operation
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelled'**
-  String get fileOpsCancelledStatusLabel;
 
   /// Label introducing the list of failed items in a batch file operation
   ///
@@ -5983,12 +5851,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vertical Continuous'**
   String get playlistScrollVerticalContinuousLabel;
-
-  /// Tooltip for the undo button in the text editor
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get undoTooltip;
 
   /// Tooltip for the redo button in the text editor
   ///
@@ -7238,12 +7100,6 @@ abstract class AppLocalizations {
   /// **'Enter a PIN to unlock'**
   String get unlockMethodSubtitlePin;
 
-  /// Combines file selection and folder selection summaries
-  ///
-  /// In en, this message translates to:
-  /// **'{filePart} + {folderPart}'**
-  String selectionSummaryCombined(String filePart, String folderPart);
-
   /// Error description when video player initialization fails
   ///
   /// In en, this message translates to:
@@ -7273,24 +7129,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export'**
   String get verbExport;
-
-  /// Verb: Move
-  ///
-  /// In en, this message translates to:
-  /// **'Move'**
-  String get verbMove;
-
-  /// Verb: Copy
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get verbCopy;
-
-  /// Verb: Delete
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get verbDelete;
 
   /// Past-tense verb: Imported
   ///
@@ -7411,12 +7249,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not enough space — need {required}, only {free} free'**
   String fileOpNotEnoughSpace(String required, String free);
-
-  /// Error message when disk becomes full during a file operation and partial files are cleaned up
-  ///
-  /// In en, this message translates to:
-  /// **'Disk full — partial files removed'**
-  String get fileOpDiskFullPartialRemoved;
 
   /// Error message when moving a file fails
   ///
@@ -7765,12 +7597,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Compute Hash} other{Compute {count} Hashes}}'**
   String hashVerifierComputeButton(num count);
-
-  /// Button shown in place of the primary action while a hash computation or verification run is in flight
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get hashVerifierCancelButton;
 
   /// Progress readout while a multi-file Compute run is in flight
   ///
@@ -8162,12 +7988,6 @@ abstract class AppLocalizations {
   /// **'Select All'**
   String get duplicateFinderSelectAll;
 
-  /// Action to deselect all files
-  ///
-  /// In en, this message translates to:
-  /// **'Deselect All'**
-  String get duplicateFinderDeselectAll;
-
   /// Badge for original/keep copy
   ///
   /// In en, this message translates to:
@@ -8215,12 +8035,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source File'**
   String get splitSourceFileLabel;
-
-  /// Label for where split chunks are written
-  ///
-  /// In en, this message translates to:
-  /// **'Destination Folder'**
-  String get splitDestinationFolderLabel;
 
   /// Label for the chunk-size preset selector
   ///
@@ -8459,12 +8273,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Run Diagnostic Scan'**
   String get repairScanButton;
-
-  /// Button to go back and pick a different repair target
-  ///
-  /// In en, this message translates to:
-  /// **'Change Target'**
-  String get repairChangeTargetButton;
 
   /// Repair diagnosis result: everything looks fine
   ///
@@ -9432,12 +9240,6 @@ abstract class AppLocalizations {
   /// **'No subfolders here'**
   String get vaultFolderPickerEmptyMessage;
 
-  /// Folder name used to represent a vault's root folder in the destination display name
-  ///
-  /// In en, this message translates to:
-  /// **'Root'**
-  String get vaultFolderPickerRootLabel;
-
   /// Confirm button label when the vault's root folder is the selected destination
   ///
   /// In en, this message translates to:
@@ -9582,12 +9384,6 @@ abstract class AppLocalizations {
   /// **'Folders scanned: {dirs} | Differences found: {entries}'**
   String vaultSyncCompareStatsLabel(Object dirs, Object entries);
 
-  /// Button to cancel an in-progress Vault Sync comparison
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get vaultSyncCancelCompareButton;
-
   /// Empty state title shown when a comparison finds no differences
   ///
   /// In en, this message translates to:
@@ -9665,12 +9461,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change sync action'**
   String get vaultSyncChangeActionTooltip;
-
-  /// Per-entry action: leave this entry untouched
-  ///
-  /// In en, this message translates to:
-  /// **'Skip'**
-  String get vaultSyncActionSkip;
 
   /// Bottom action bar label showing how many changes are queued to sync
   ///
@@ -11164,12 +10954,6 @@ abstract class AppLocalizations {
   /// **'Copy Diagnostics'**
   String get copyDiagnosticsButton;
 
-  /// Button to close dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get closeButton;
-
   /// Badge label indicating hardware acceleration is active
   ///
   /// In en, this message translates to:
@@ -11337,12 +11121,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This folder is empty.'**
   String get filesEmptyMessage;
-
-  /// Copy selection bar tooltip/button
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get filesCopy;
 
   /// Snackbar after a failed delete
   ///
@@ -13496,12 +13274,6 @@ abstract class AppLocalizations {
   /// **'File format'**
   String get passwordInterchangeFormatLabel;
 
-  /// Text field label for an encrypted format's (e.g. KDBX) master password
-  ///
-  /// In en, this message translates to:
-  /// **'Master password'**
-  String get passwordInterchangeMasterPassword;
-
   /// Text field label confirming the master password when creating a new encrypted export
   ///
   /// In en, this message translates to:
@@ -14084,12 +13856,6 @@ abstract class AppLocalizations {
   /// **'Save As'**
   String get textEditorSaveAsDialogTitle;
 
-  /// Text field label for Save As new filename
-  ///
-  /// In en, this message translates to:
-  /// **'File name'**
-  String get textEditorSaveAsFileNameLabel;
-
   /// Confirm button label for Save As
   ///
   /// In en, this message translates to:
@@ -14119,12 +13885,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live preview'**
   String get textEditorLivePreviewTitle;
-
-  /// Label for word wrap option in text editor
-  ///
-  /// In en, this message translates to:
-  /// **'Word Wrap'**
-  String get textEditorWordWrap;
 
   /// Label for read only option in text editor
   ///
@@ -14186,12 +13946,6 @@ abstract class AppLocalizations {
   /// **'Customize Actions'**
   String get textEditorCustomizeActionsTitle;
 
-  /// Label for the editor undo action
-  ///
-  /// In en, this message translates to:
-  /// **'Undo'**
-  String get actionUndo;
-
   /// Label for the editor redo action
   ///
   /// In en, this message translates to:
@@ -14216,23 +13970,11 @@ abstract class AppLocalizations {
   /// **'Select Word'**
   String get actionSelectWord;
 
-  /// Label for copying the selection in the editor
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get actionCopy;
-
   /// Label for cutting the selection in the editor
   ///
   /// In en, this message translates to:
   /// **'Cut'**
   String get actionCut;
-
-  /// Label for pasting clipboard content in the editor
-  ///
-  /// In en, this message translates to:
-  /// **'Paste'**
-  String get actionPaste;
 
   /// Label for opening find and replace in the editor
   ///
@@ -14420,12 +14162,6 @@ abstract class AppLocalizations {
   /// **'New file'**
   String get textEditorNewFileTooltip;
 
-  /// Menu item to close the current tab
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get textEditorCloseTab;
-
   /// Menu item to close all tabs except the selected one
   ///
   /// In en, this message translates to:
@@ -14510,12 +14246,6 @@ abstract class AppLocalizations {
   /// **'Move here'**
   String get textEditorMoveHereButton;
 
-  /// Context menu item to delete a file or folder
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get textEditorDeleteMenuItem;
-
   /// Confirmation dialog title before deleting file or folder
   ///
   /// In en, this message translates to:
@@ -14569,12 +14299,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split'**
   String get videoEditorSplit;
-
-  /// Video editor button: delete the selected segment
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get videoEditorDeleteSegment;
 
   /// Video editor mode: the marked segments are the parts to keep
   ///
@@ -19136,12 +18860,6 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get masterCredentialPassword;
 
-  /// Name of the PIN credential in the master lock settings
-  ///
-  /// In en, this message translates to:
-  /// **'PIN'**
-  String get masterCredentialPin;
-
   /// Name of the pattern credential in the master lock settings
   ///
   /// In en, this message translates to:
@@ -21680,12 +21398,6 @@ abstract class AppLocalizations {
   /// **'Drop to import into this folder'**
   String get dropImportOverlayLabel;
 
-  /// Desktop: shown when files from the operating system are dropped on a place that cannot receive imports (a plain device folder or an archive being browsed)
-  ///
-  /// In en, this message translates to:
-  /// **'Files can only be dropped into a vault folder.'**
-  String get dropImportUnavailableHere;
-
   /// Desktop: shown after files from the operating system were dropped on the file browser and some of them were left out (no longer there, not a file or folder, or the vault itself)
   ///
   /// In en, this message translates to:
@@ -21841,12 +21553,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete the original once the copy is verified'**
   String get relocateDeleteOriginal;
-
-  /// Confirm button of the move-vault dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Move'**
-  String get relocateMoveButton;
 
   /// Progress dialog text while the vault is being copied and verified
   ///
@@ -23076,12 +22782,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mount folder'**
   String get mountFolderTitle;
-
-  /// Desktop section header for exposing a vault as a drive or folder and choosing its mount point
-  ///
-  /// In en, this message translates to:
-  /// **'OS mount'**
-  String get desktopMountSectionTitle;
 
   /// Windows per-vault and unlock toggle to mount decrypted contents as a drive letter or folder
   ///

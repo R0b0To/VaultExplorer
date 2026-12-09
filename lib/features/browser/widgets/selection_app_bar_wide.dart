@@ -284,7 +284,7 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
         ),
         FileItemAction.copy => (
           icon: Icons.copy_rounded,
-          label: l10n.copyTooltip,
+          label: l10n.copy,
           callback: onCopy,
           color: null,
         ),

@@ -60,9 +60,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pdfViewerCannotOpenTitle => 'PDF açılamıyor';
 
   @override
-  String get pdfViewerFailedToLoad => 'PDF yüklenemedi';
-
-  @override
   String get pdfViewerEditUnavailable =>
       'Bu belge için düzenleme kullanılamıyor';
 
@@ -71,12 +68,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get clear => 'Temizle';
-
-  @override
-  String get clipboardVerbMove => 'Taşı';
-
-  @override
-  String get clipboardVerbCopy => 'Kopyala';
 
   @override
   String clipboardTooltipInteractive(String verb, int count) {
@@ -128,9 +119,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get hashAlgorithmLabel => 'Özet algoritması';
 
   @override
-  String get clipboardVerbMoving => 'Taşınıyor';
-
-  @override
   String get clipboardVerbCopying => 'Kopyalanıyor';
 
   @override
@@ -161,12 +149,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noKeyfilesAttached => 'Anahtar dosyası eklenmedi';
-
-  @override
-  String get completed => 'Tamamlandı';
-
-  @override
-  String get dismiss => 'Kapat';
 
   @override
   String multiOpLabel(num count) {
@@ -643,9 +625,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get verbArchive => 'Arşiv';
 
   @override
-  String get verbExtract => 'Çıkar';
-
-  @override
   String get verbArchived => 'Arşivlendi';
 
   @override
@@ -738,9 +717,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get confirmPasswordLabel => 'Parolayı onayla';
-
-  @override
-  String get update => 'Güncelle';
 
   @override
   String get setPassword => 'Parola belirle';
@@ -1403,9 +1379,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get unlockContainerLabel => 'Kapsayıcının kilidini aç';
-
-  @override
   String get mountContainerTitle => 'Kapsayıcıyı bağla';
 
   @override
@@ -1568,11 +1541,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pdfViewerFileEmpty => 'PDF dosyası boş veya okunamıyor.';
-
-  @override
-  String pdfViewerFailedToInspectSize(String error) {
-    return 'PDF dosya boyutu incelenemedi: $error';
-  }
 
   @override
   String get pdfViewerNoDocumentLoaded => 'Yüklenmiş PDF belgesi yok.';
@@ -1763,17 +1731,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get readOnlyCantDelete => 'Salt okunur kapsayıcı — öğeler silinemez.';
-
-  @override
-  String deletedCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Silindi: $count öğe',
-      one: 'Silindi: 1 öğe',
-    );
-    return '$_temp0';
-  }
 
   @override
   String exportedCount(num count) {
@@ -2473,9 +2430,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unlockContainerTitle => 'Kapsayıcının kilidini aç';
 
   @override
-  String get enableButtonLabel => 'Etkinleştir';
-
-  @override
   String get hiddenVolumeSlotName => 'Gizli birim';
 
   @override
@@ -2496,13 +2450,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Doğrudan depolama erişimi kapalı. Klasör kasaları daha yavaş olabilir.';
 
   @override
-  String get requestingPermission => 'İzin isteniyor…';
-
-  @override
   String get unlockDriveButton => 'Sürücünün kilidini aç';
-
-  @override
-  String get active => 'Etkin';
 
   @override
   String get selectAllAction => 'Tümünü seç';
@@ -2518,9 +2466,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get readOnlyContainerTooltip => 'Salt okunur kapsayıcı';
-
-  @override
-  String get copyAction => 'Kopyala';
 
   @override
   String get moveAction => 'Taşı';
@@ -2554,9 +2499,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exposeAsDocumentProviderMenu => 'Belge sağlayıcı olarak sun';
-
-  @override
-  String get copyTooltip => 'Kopyala';
 
   @override
   String get searchInThisFolderHint => 'Bu klasörde ara…';
@@ -2690,9 +2632,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Dosya kasaya geri yazılamadı.';
 
   @override
-  String get markdownViewerEditTooltip => 'Düzenle';
-
-  @override
   String get markdownViewerPreviewTooltip => 'Önizleme';
 
   @override
@@ -2774,9 +2713,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get diagnosticsCopiedToClipboard =>
       'Tanılama bilgisi panoya kopyalandı';
-
-  @override
-  String get closeTooltip => 'Kapat';
 
   @override
   String get diagnosticsErrorLabel => 'Hata';
@@ -3086,9 +3022,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get vaultInfoBlockCipherLabel => 'Blok şifresi';
 
   @override
-  String get vaultInfoBlockSizeLabel => 'Blok boyutu';
-
-  @override
   String get vaultInfoCreatedWithVersionLabel => 'Oluşturan sürüm';
 
   @override
@@ -3120,9 +3053,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get verifyPatternTitle => 'Deseni doğrula';
-
-  @override
-  String get incorrectPasswordError => 'Yanlış parola';
 
   @override
   String get verificationFailedError => 'Doğrulama başarısız';
@@ -3362,13 +3292,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get fileOpsCancelTooltip => 'İptal';
-
-  @override
   String get fileOpsDismissTooltip => 'Kapat';
-
-  @override
-  String get fileOpsCancelledStatusLabel => 'İptal edildi';
 
   @override
   String fileOpsItemsFailedLabel(num count) {
@@ -3535,9 +3459,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get playlistScrollVerticalContinuousLabel => 'Dikey sürekli';
-
-  @override
-  String get undoTooltip => 'Geri al';
 
   @override
   String get redoTooltip => 'Yinele';
@@ -4309,11 +4230,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unlockMethodSubtitlePin => 'Kilidi açmak için bir PIN girin';
 
   @override
-  String selectionSummaryCombined(String filePart, String folderPart) {
-    return '$filePart + $folderPart';
-  }
-
-  @override
   String get videoDecoderUnavailableError =>
       'Video çözücü kullanılamıyor — donanım codec çakışması';
 
@@ -4328,15 +4244,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get verbExport => 'Dışa aktar';
-
-  @override
-  String get verbMove => 'Taşı';
-
-  @override
-  String get verbCopy => 'Kopyala';
-
-  @override
-  String get verbDelete => 'Sil';
 
   @override
   String get verbImported => 'içe aktarıldı';
@@ -4419,10 +4326,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String fileOpNotEnoughSpace(String required, String free) {
     return 'Yeterli alan yok — gereken: $required, yalnızca $free boş';
   }
-
-  @override
-  String get fileOpDiskFullPartialRemoved =>
-      'Disk dolu — kısmi dosyalar kaldırıldı';
 
   @override
   String get fileOpMoveFailed => 'Taşıma başarısız';
@@ -4657,9 +4560,6 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get hashVerifierCancelButton => 'İptal';
 
   @override
   String hashVerifierBatchProgressLabel(Object current, Object total) {
@@ -4969,9 +4869,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get duplicateFinderSelectAll => 'Tümünü seç';
 
   @override
-  String get duplicateFinderDeselectAll => 'Tüm seçimi kaldır';
-
-  @override
   String get duplicateFinderOriginalLabel => 'Orijinal';
 
   @override
@@ -4997,9 +4894,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get splitSourceFileLabel => 'Kaynak dosya';
-
-  @override
-  String get splitDestinationFolderLabel => 'Hedef klasör';
 
   @override
   String get splitChunkSizeLabel => 'Parça boyutu';
@@ -5163,9 +5057,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get repairScanButton => 'Tanılama taraması çalıştır';
-
-  @override
-  String get repairChangeTargetButton => 'Hedefi değiştir';
 
   @override
   String get repairDiagnosisHealthy => 'Sorun bulunamadı';
@@ -5773,9 +5664,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get vaultFolderPickerEmptyMessage => 'Burada alt klasör yok';
 
   @override
-  String get vaultFolderPickerRootLabel => 'Kök';
-
-  @override
   String get vaultFolderPickerConfirmRootButton => 'Kök klasörü seç';
 
   @override
@@ -5860,9 +5748,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncCancelCompareButton => 'İptal';
-
-  @override
   String get vaultSyncInSyncTitle => 'Zaten eşitlenmiş';
 
   @override
@@ -5910,9 +5795,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get vaultSyncChangeActionTooltip => 'Eşitleme eylemini değiştir';
-
-  @override
-  String get vaultSyncActionSkip => 'Atla';
 
   @override
   String vaultSyncChangesQueuedLabel(Object count) {
@@ -6756,9 +6638,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get copyDiagnosticsButton => 'Tanılama bilgisini kopyala';
 
   @override
-  String get closeButton => 'Kapat';
-
-  @override
   String get hwAcceleratedBadge => 'DONANIM HIZLANDIRMALI';
 
   @override
@@ -6854,9 +6733,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get filesEmptyMessage => 'Bu klasör boş.';
-
-  @override
-  String get filesCopy => 'Kopyala';
 
   @override
   String get filesDeleteFailed => 'Silinemedi';
@@ -8156,9 +8032,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get passwordInterchangeFormatLabel => 'Dosya biçimi';
 
   @override
-  String get passwordInterchangeMasterPassword => 'Ana parola';
-
-  @override
   String get passwordInterchangeConfirmPassword => 'Parolayı onayla';
 
   @override
@@ -8522,9 +8395,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get textEditorSaveAsDialogTitle => 'Farklı kaydet';
 
   @override
-  String get textEditorSaveAsFileNameLabel => 'Dosya adı';
-
-  @override
   String get textEditorSaveAsButton => 'Farklı kaydet';
 
   @override
@@ -8539,9 +8409,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get textEditorLivePreviewTitle => 'Canlı önizleme';
-
-  @override
-  String get textEditorWordWrap => 'Sözcük kaydır';
 
   @override
   String get textEditorReadOnly => 'Salt okunur';
@@ -8577,9 +8444,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get textEditorCustomizeActionsTitle => 'Eylemleri özelleştir';
 
   @override
-  String get actionUndo => 'Geri al';
-
-  @override
   String get actionRedo => 'Yinele';
 
   @override
@@ -8592,13 +8456,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get actionSelectWord => 'Sözcüğü seç';
 
   @override
-  String get actionCopy => 'Kopyala';
-
-  @override
   String get actionCut => 'Kes';
-
-  @override
-  String get actionPaste => 'Yapıştır';
 
   @override
   String get actionFind => 'Bul ve değiştir';
@@ -8710,9 +8568,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get textEditorNewFileTooltip => 'Yeni dosya';
 
   @override
-  String get textEditorCloseTab => 'Kapat';
-
-  @override
   String get textEditorCloseOtherTabs => 'Diğerlerini kapat';
 
   @override
@@ -8756,9 +8611,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get textEditorMoveHereButton => 'Buraya taşı';
 
   @override
-  String get textEditorDeleteMenuItem => 'Sil';
-
-  @override
   String textEditorDeleteConfirmTitle(String name) {
     return 'Sil: $name?';
   }
@@ -8788,9 +8640,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get videoEditorSplit => 'Böl';
-
-  @override
-  String get videoEditorDeleteSegment => 'Sil';
 
   @override
   String get videoEditorModeKeep => 'Tut';
@@ -11438,9 +11287,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get masterCredentialPassword => 'Parola';
 
   @override
-  String get masterCredentialPin => 'PIN';
-
-  @override
   String get masterCredentialPattern => 'Desen';
 
   @override
@@ -12941,10 +12787,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dropImportOverlayLabel => 'Bu klasöre içe aktarmak için bırakın';
 
   @override
-  String get dropImportUnavailableHere =>
-      'Dosyalar yalnızca bir kasa klasörüne bırakılabilir.';
-
-  @override
   String dropImportSkippedItems(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13042,9 +12884,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get relocateDeleteOriginal =>
       'Kopya doğrulandıktan sonra orijinali sil';
-
-  @override
-  String get relocateMoveButton => 'Taşı';
 
   @override
   String get relocatePhaseCopying => 'Kasa kopyalanıp denetleniyor…';
@@ -13780,9 +13619,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mountFolderTitle => 'Bağlama klasörü';
-
-  @override
-  String get desktopMountSectionTitle => 'Sistem bağlama';
 
   @override
   String get desktopExposeVaultWindowsTitle =>

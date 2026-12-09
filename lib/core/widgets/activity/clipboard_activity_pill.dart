@@ -63,7 +63,7 @@ class _ClipboardActivityPillState extends State<ClipboardActivityPill> {
     final textTheme = Theme.of(context).textTheme;
 
     final verb = widget.isCutOperation
-        ? context.l10n.clipboardVerbMoving
+        ? context.l10n.verbMoving
         : context.l10n.clipboardVerbCopying;
     final fromSuffix = widget.sourceLabel != null
         ? context.l10n.clipboardFromSourceSuffix(widget.sourceLabel!)

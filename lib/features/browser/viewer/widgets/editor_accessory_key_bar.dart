@@ -158,7 +158,7 @@ class EditorAccessoryKeyBar extends StatelessWidget {
       case 'undo':
         return _IconKeyButton(
           icon: Icons.undo_rounded,
-          tooltip: context.l10n.actionUndo,
+          tooltip: context.l10n.undo,
           enabled: controller.canUndo,
           onTap: () => _act(controller.undo),
         );
@@ -196,7 +196,7 @@ class EditorAccessoryKeyBar extends StatelessWidget {
       case 'copy':
         return _IconKeyButton(
           icon: Icons.content_copy_rounded,
-          tooltip: context.l10n.actionCopy,
+          tooltip: context.l10n.copy,
           onTap: () => _act(controller.copy),
         );
       case 'cut':
@@ -209,7 +209,7 @@ class EditorAccessoryKeyBar extends StatelessWidget {
       case 'paste':
         return _IconKeyButton(
           icon: Icons.content_paste_rounded,
-          tooltip: context.l10n.actionPaste,
+          tooltip: context.l10n.paste,
           enabled: !isReadOnly,
           onTap: () => _act(controller.paste),
         );

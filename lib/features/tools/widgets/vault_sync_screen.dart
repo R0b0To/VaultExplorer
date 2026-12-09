@@ -471,7 +471,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
     final folder = side == null
         ? null
         : (side.relativePath.isEmpty
-              ? context.l10n.vaultFolderPickerRootLabel
+              ? context.l10n.rootFolderLabel
               : side.relativePath);
 
     final leadingIcon = Container(
@@ -778,7 +778,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
               onPressed: () =>
                   ref.read(vaultSyncProvider.notifier).cancelCompare(),
               icon: const Icon(Icons.close_rounded, size: 16),
-              label: Text(context.l10n.vaultSyncCancelCompareButton),
+              label: Text(context.l10n.cancel),
               style: OutlinedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
               ),
@@ -1641,7 +1641,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
               TextButton.icon(
                 onPressed: () => plan(EntryAction.skip),
                 icon: const Icon(Icons.remove_circle_outline_rounded, size: 18),
-                label: Text(context.l10n.vaultSyncActionSkip),
+                label: Text(context.l10n.skipButton),
               ),
               PopupMenuButton<(bool, bool)>(
                 enabled:
@@ -2058,7 +2058,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
           ),
         PopupMenuItem(
           value: EntryAction.skip,
-          child: Text(context.l10n.vaultSyncActionSkip),
+          child: Text(context.l10n.skipButton),
         ),
       ],
     );

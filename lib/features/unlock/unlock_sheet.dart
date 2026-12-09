@@ -469,7 +469,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
                             : Text(
                                 state.isPlainDiskImage || state.containerFormat == 'plain'
                                     ? l10n.mountContainerTitle
-                                    : (state.isFolderVault ? l10n.unlockVaultButtonLabel : l10n.unlockContainerLabel),
+                                    : (state.isFolderVault ? l10n.unlockVaultButtonLabel : l10n.unlockContainerTitle),
                                 style: const TextStyle(fontWeight: FontWeight.w600),
                               ),
                       )
@@ -1000,7 +1000,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
               onPressed: () => _suppressLock(
                 () async => ref.read(unlockControllerProvider(_params).notifier).requestStoragePermission(),
               ),
-              child: Text(context.l10n.enableButtonLabel),
+              child: Text(context.l10n.enable),
             ),
           ),
         ],
@@ -1827,7 +1827,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
             : Text(
                 state.isPlainDiskImage || state.containerFormat == 'plain'
                     ? context.l10n.mountContainerTitle
-                    : (state.isFolderVault ? context.l10n.unlockVaultButtonLabel : context.l10n.unlockContainerLabel),
+                    : (state.isFolderVault ? context.l10n.unlockVaultButtonLabel : context.l10n.unlockContainerTitle),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
       ),

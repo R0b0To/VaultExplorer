@@ -996,7 +996,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
             controller: controller,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: ctx.l10n.textEditorSaveAsFileNameLabel,
+              labelText: ctx.l10n.newFileNameLabel,
             ),
             validator: (val) {
               final text = val?.trim() ?? '';
@@ -1366,7 +1366,7 @@ class _RenameTabDialogState extends State<_RenameTabDialog> {
           controller: _controller,
           autofocus: true,
           decoration: InputDecoration(
-            labelText: context.l10n.textEditorSaveAsFileNameLabel,
+            labelText: context.l10n.newFileNameLabel,
           ),
           validator: (val) {
             final text = val?.trim() ?? '';
@@ -1607,7 +1607,7 @@ Future<String?> _promptAndCreateEmptyFile({
           controller: controller,
           autofocus: true,
           decoration: InputDecoration(
-            labelText: ctx.l10n.textEditorSaveAsFileNameLabel,
+            labelText: ctx.l10n.newFileNameLabel,
           ),
           validator: (val) {
             final text = val?.trim() ?? '';
@@ -1990,7 +1990,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
             decoration: InputDecoration(
               labelText: entry.isDir
                   ? ctx.l10n.textEditorNewFolderFieldLabel
-                  : ctx.l10n.textEditorSaveAsFileNameLabel,
+                  : ctx.l10n.newFileNameLabel,
             ),
             validator: (val) {
               final text = val?.trim() ?? '';
@@ -2057,7 +2057,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
               foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(ctx.l10n.textEditorDeleteMenuItem),
+            child: Text(ctx.l10n.delete),
           ),
         ],
       ),
@@ -2126,7 +2126,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
             ListTile(
               leading: Icon(Icons.delete_outline_rounded, color: cs.error),
               title: Text(
-                ctx.l10n.textEditorDeleteMenuItem,
+                ctx.l10n.delete,
                 style: TextStyle(color: cs.error),
               ),
               onTap: () {

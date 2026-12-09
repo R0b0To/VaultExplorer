@@ -127,7 +127,7 @@ enum FileItemAction {
     FileItemAction.editAudio => l10n.audioEditorEditAction,
     FileItemAction.editMetadata => l10n.editMetadataAction,
     FileItemAction.rename => l10n.renameAction,
-    FileItemAction.copy => l10n.copyAction,
+    FileItemAction.copy => l10n.copy,
     FileItemAction.move => l10n.moveAction,
     FileItemAction.archive => l10n.archiveSelectionAction,
     FileItemAction.exportToDevice => l10n.exportToDeviceAction,

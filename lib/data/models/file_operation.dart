@@ -329,10 +329,10 @@ class FileOperation extends ChangeNotifier {
       : isArchiveCreate
       ? l10n.verbArchive
       : isArchiveExtract
-      ? l10n.verbExtract
+      ? l10n.extract
       : isDelete
-      ? l10n.verbDelete
-      : (isCut ? l10n.verbMove : l10n.verbCopy);
+      ? l10n.delete
+      : (isCut ? l10n.moveAction : l10n.copy);
 
   String get verbPast => isImport
       ? l10n.verbImported

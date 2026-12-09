@@ -639,7 +639,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
               shape: const StadiumBorder(),
             ),
             child: Text(
-              context.l10n.hashVerifierCancelButton,
+              context.l10n.cancel,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
@@ -934,7 +934,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
         shape: const StadiumBorder(),
       ),
       child: Text(
-        context.l10n.hashVerifierCancelButton,
+        context.l10n.cancel,
         maxLines: 2,
         textAlign: TextAlign.center,
         overflow: TextOverflow.ellipsis,
@@ -1353,7 +1353,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
           shape: const StadiumBorder(),
         ),
         child: Text(
-          context.l10n.hashVerifierCancelButton,
+          context.l10n.cancel,
           maxLines: 2,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
@@ -1425,7 +1425,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
                 shape: const StadiumBorder(),
               ),
               child: Text(
-                context.l10n.hashVerifierCancelButton,
+                context.l10n.cancel,
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
@@ -1509,7 +1509,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
           shape: const StadiumBorder(),
         ),
         child: Text(
-          context.l10n.hashVerifierCancelButton,
+          context.l10n.cancel,
           maxLines: 2,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,

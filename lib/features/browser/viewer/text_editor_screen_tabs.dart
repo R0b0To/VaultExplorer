@@ -182,7 +182,7 @@ extension _TextEditorTabs on _TextEditorScreenState {
       context: tabContext,
       position: RelativeRect.fromRect(anchor, Offset.zero & overlayBox.size),
       items: [
-        item(_TabMenuAction.close, Icons.close_rounded, l10n.textEditorCloseTab),
+        item(_TabMenuAction.close, Icons.close_rounded, l10n.close),
         item(
           _TabMenuAction.closeOthers,
           Icons.tab_unselected_rounded,

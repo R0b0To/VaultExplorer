@@ -224,7 +224,7 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
               const SizedBox(height: 12),
               ToolPickerTile(
                 icon: Icons.folder_outlined,
-                label: l10n.splitDestinationFolderLabel,
+                label: l10n.destinationFolderLabel,
                 value: isSplit ? state.destName : state.joinDestName,
                 emptyLabel: l10n.noFolderSelectedLabel,
                 actionLabel: l10n.chooseFolderButton,
@@ -376,7 +376,7 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
       const SizedBox(height: 10),
       _PickerRow(
         icon: Icons.folder_outlined,
-        label: context.l10n.splitDestinationFolderLabel,
+        label: context.l10n.destinationFolderLabel,
         valueLabel: state.destName ?? context.l10n.noFolderSelectedLabel,
         buttonLabel: context.l10n.chooseFolderButton,
         isCompact: isCompact,
@@ -444,7 +444,7 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
       const SizedBox(height: 10),
       _PickerRow(
         icon: Icons.folder_outlined,
-        label: context.l10n.splitDestinationFolderLabel,
+        label: context.l10n.destinationFolderLabel,
         valueLabel: state.joinDestName ?? context.l10n.noFolderSelectedLabel,
         buttonLabel: context.l10n.chooseFolderButton,
         isCompact: isCompact,

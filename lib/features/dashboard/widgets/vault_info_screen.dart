@@ -351,7 +351,7 @@ class VaultInfoScreen extends ConsumerWidget {
           _InfoRow(label: context.l10n.vaultInfoBlockCipherLabel, value: blockCipher),
         if (blockSize != null)
           _InfoRow(
-            label: context.l10n.vaultInfoBlockSizeLabel,
+            label: context.l10n.cryfsBlockSizeLabel,
             value: formatByteCount(blockSize),
           ),
         if (createdWith != null)

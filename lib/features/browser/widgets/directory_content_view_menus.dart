@@ -29,7 +29,7 @@ extension _DirectoryMenus on _DirectoryContentViewState {
           onPressed: hasClipboard && !readOnly
               ? () => unawaited(_paste())
               : null,
-          child: Text(l10n.actionPaste),
+          child: Text(l10n.paste),
         ),
       if (inArchive)
         MenuItemButton(
@@ -360,7 +360,7 @@ extension _DirectoryMenus on _DirectoryContentViewState {
           ],
         );
         _syncSelectionToOsClipboard(const [], cut: true);
-        _setStatus(context.l10n.clipboardVerbMoving);
+        _setStatus(context.l10n.verbMoving);
       },
       onCopyPath: _archiveContext == null
           ? () => unawaited(_copyItemPath(entry))

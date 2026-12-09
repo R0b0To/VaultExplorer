@@ -1822,7 +1822,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         final canPaste = (hasItems || _hasOsClipboardContent) && !_isReadOnly;
         final button = IconButton(
           icon: const Icon(Icons.content_paste_rounded),
-          tooltip: context.l10n.actionPaste,
+          tooltip: context.l10n.paste,
           onPressed: canPaste ? () => unawaited(_paste()) : null,
         );
         if (!PlatformFeatures.isDesktop) return button;
@@ -4521,7 +4521,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
             ? (menuCtx) => MenuItemButton(
                 leadingIcon: const Icon(Icons.content_paste_rounded),
                 onPressed: desktopCanPaste ? () => unawaited(_paste()) : null,
-                child: Text(menuCtx.l10n.actionPaste),
+                child: Text(menuCtx.l10n.paste),
               )
             : null,
         pasteActive: desktopFileManager && selectionMode && desktopCanPaste,

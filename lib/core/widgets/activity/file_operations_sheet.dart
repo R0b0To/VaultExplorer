@@ -269,7 +269,7 @@ class _OperationRow extends ConsumerWidget {
                         size: AppIconSize.small,
                         color: cs.onSurfaceVariant,
                       ),
-                      tooltip: context.l10n.fileOpsCancelTooltip,
+                      tooltip: context.l10n.cancel,
                       onPressed: op.requestCancel,
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
@@ -407,7 +407,7 @@ class _OperationRow extends ConsumerWidget {
               if (isCancelled) ...[
                 const SizedBox(height: 4),
                 Text(
-                  context.l10n.fileOpsCancelledStatusLabel,
+                  context.l10n.statusCancelled,
                   style: textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),

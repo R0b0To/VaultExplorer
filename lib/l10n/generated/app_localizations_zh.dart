@@ -59,9 +59,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfViewerCannotOpenTitle => '无法打开PDF';
 
   @override
-  String get pdfViewerFailedToLoad => '加载PDF失败';
-
-  @override
   String get pdfViewerEditUnavailable => '此文档不支持编辑';
 
   @override
@@ -69,12 +66,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clear => '清除';
-
-  @override
-  String get clipboardVerbMove => '移动';
-
-  @override
-  String get clipboardVerbCopy => '复制';
 
   @override
   String clipboardTooltipInteractive(String verb, int count) {
@@ -124,9 +115,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hashAlgorithmLabel => '哈希算法';
 
   @override
-  String get clipboardVerbMoving => '正在移动';
-
-  @override
   String get clipboardVerbCopying => '正在复制';
 
   @override
@@ -155,12 +143,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noKeyfilesAttached => '未附加密钥文件';
-
-  @override
-  String get completed => '已完成';
-
-  @override
-  String get dismiss => '关闭';
 
   @override
   String multiOpLabel(num count) {
@@ -621,9 +603,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get verbArchive => '压缩';
 
   @override
-  String get verbExtract => '解压';
-
-  @override
   String get verbArchived => '已压缩';
 
   @override
@@ -715,9 +694,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirmPasswordLabel => '确认密码';
-
-  @override
-  String get update => '更新';
 
   @override
   String get setPassword => '设置密码';
@@ -1324,9 +1300,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get unlockContainerLabel => '解锁容器';
-
-  @override
   String get mountContainerTitle => '挂载容器';
 
   @override
@@ -1475,11 +1448,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdfViewerFileEmpty => 'PDF文件为空或无法读取。';
-
-  @override
-  String pdfViewerFailedToInspectSize(String error) {
-    return '检查PDF文件大小失败：$error';
-  }
 
   @override
   String get pdfViewerNoDocumentLoaded => '未加载PDF文档。';
@@ -1657,16 +1625,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readOnlyCantDelete => '容器为只读——无法删除项目。';
-
-  @override
-  String deletedCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已删除$count个项目',
-    );
-    return '$_temp0';
-  }
 
   @override
   String exportedCount(num count) {
@@ -2316,9 +2274,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlockContainerTitle => '解锁容器';
 
   @override
-  String get enableButtonLabel => '启用';
-
-  @override
   String get hiddenVolumeSlotName => '隐藏卷';
 
   @override
@@ -2337,13 +2292,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get folderVaultStorageAccessWarning => '快速存储访问已关闭。文件夹保险库可能变慢。';
 
   @override
-  String get requestingPermission => '正在请求权限…';
-
-  @override
   String get unlockDriveButton => '解锁驱动器';
-
-  @override
-  String get active => '活动';
 
   @override
   String get selectAllAction => '全选';
@@ -2359,9 +2308,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readOnlyContainerTooltip => '只读容器';
-
-  @override
-  String get copyAction => '复制';
 
   @override
   String get moveAction => '移动';
@@ -2395,9 +2341,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exposeAsDocumentProviderMenu => '公开为文档提供程序';
-
-  @override
-  String get copyTooltip => '复制';
 
   @override
   String get searchInThisFolderHint => '在此文件夹中搜索…';
@@ -2523,9 +2466,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorWriteBackFailedMessage => '将文件写回保险库失败。';
 
   @override
-  String get markdownViewerEditTooltip => '编辑';
-
-  @override
   String get markdownViewerPreviewTooltip => '预览';
 
   @override
@@ -2605,9 +2545,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagnosticsCopiedToClipboard => '诊断信息已复制到剪贴板';
-
-  @override
-  String get closeTooltip => '关闭';
 
   @override
   String get diagnosticsErrorLabel => '错误';
@@ -2898,9 +2835,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultInfoBlockCipherLabel => '分组加密算法';
 
   @override
-  String get vaultInfoBlockSizeLabel => '块大小';
-
-  @override
   String get vaultInfoCreatedWithVersionLabel => '创建版本';
 
   @override
@@ -2930,9 +2864,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get verifyPatternTitle => '验证图案';
-
-  @override
-  String get incorrectPasswordError => '密码错误';
 
   @override
   String get verificationFailedError => '验证失败';
@@ -3161,13 +3092,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get fileOpsCancelTooltip => '取消';
-
-  @override
   String get fileOpsDismissTooltip => '关闭';
-
-  @override
-  String get fileOpsCancelledStatusLabel => '已取消';
 
   @override
   String fileOpsItemsFailedLabel(num count) {
@@ -3323,9 +3248,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get playlistScrollVerticalContinuousLabel => '垂直连续';
-
-  @override
-  String get undoTooltip => '撤销';
 
   @override
   String get redoTooltip => '重做';
@@ -4060,11 +3982,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlockMethodSubtitlePin => '输入PIN以解锁';
 
   @override
-  String selectionSummaryCombined(String filePart, String folderPart) {
-    return '$filePart + $folderPart';
-  }
-
-  @override
   String get videoDecoderUnavailableError => '视频解码器不可用——硬件编解码器争用';
 
   @override
@@ -4078,15 +3995,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get verbExport => '导出';
-
-  @override
-  String get verbMove => '移动';
-
-  @override
-  String get verbCopy => '复制';
-
-  @override
-  String get verbDelete => '删除';
 
   @override
   String get verbImported => '已导入';
@@ -4167,9 +4075,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String fileOpNotEnoughSpace(String required, String free) {
     return '空间不足——需要$required，仅剩$free可用';
   }
-
-  @override
-  String get fileOpDiskFullPartialRemoved => '磁盘已满——已移除部分文件';
 
   @override
   String get fileOpMoveFailed => '移动失败';
@@ -4389,9 +4294,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get hashVerifierCancelButton => '取消';
 
   @override
   String hashVerifierBatchProgressLabel(Object current, Object total) {
@@ -4677,9 +4579,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get duplicateFinderSelectAll => '全选';
 
   @override
-  String get duplicateFinderDeselectAll => '取消全选';
-
-  @override
   String get duplicateFinderOriginalLabel => '原始文件';
 
   @override
@@ -4702,9 +4601,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get splitSourceFileLabel => '源文件';
-
-  @override
-  String get splitDestinationFolderLabel => '目标文件夹';
 
   @override
   String get splitChunkSizeLabel => '分块大小';
@@ -4860,9 +4756,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get repairScanButton => '运行诊断扫描';
-
-  @override
-  String get repairChangeTargetButton => '更改目标';
 
   @override
   String get repairDiagnosisHealthy => '未发现问题';
@@ -5454,9 +5347,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultFolderPickerEmptyMessage => '此处没有子文件夹';
 
   @override
-  String get vaultFolderPickerRootLabel => '根目录';
-
-  @override
   String get vaultFolderPickerConfirmRootButton => '选择根文件夹';
 
   @override
@@ -5535,9 +5425,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncCancelCompareButton => '取消';
-
-  @override
   String get vaultSyncInSyncTitle => '已同步';
 
   @override
@@ -5583,9 +5470,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultSyncChangeActionTooltip => '更改同步操作';
-
-  @override
-  String get vaultSyncActionSkip => '跳过';
 
   @override
   String vaultSyncChangesQueuedLabel(Object count) {
@@ -6391,9 +6275,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyDiagnosticsButton => '复制诊断信息';
 
   @override
-  String get closeButton => '关闭';
-
-  @override
   String get hwAcceleratedBadge => '硬件加速';
 
   @override
@@ -6487,9 +6368,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get filesEmptyMessage => '此文件夹为空。';
-
-  @override
-  String get filesCopy => '复制';
 
   @override
   String get filesDeleteFailed => '无法删除';
@@ -7645,9 +7523,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get passwordInterchangeFormatLabel => '文件格式';
 
   @override
-  String get passwordInterchangeMasterPassword => '主密码';
-
-  @override
   String get passwordInterchangeConfirmPassword => '确认密码';
 
   @override
@@ -7996,9 +7871,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorSaveAsDialogTitle => '另存为';
 
   @override
-  String get textEditorSaveAsFileNameLabel => '文件名';
-
-  @override
   String get textEditorSaveAsButton => '另存为';
 
   @override
@@ -8012,9 +7884,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textEditorLivePreviewTitle => '实时预览';
-
-  @override
-  String get textEditorWordWrap => '自动换行';
 
   @override
   String get textEditorReadOnly => '只读';
@@ -8047,9 +7916,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorCustomizeActionsTitle => '自定义操作';
 
   @override
-  String get actionUndo => '撤销';
-
-  @override
   String get actionRedo => '重做';
 
   @override
@@ -8062,13 +7928,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionSelectWord => '选择单词';
 
   @override
-  String get actionCopy => '复制';
-
-  @override
   String get actionCut => '剪切';
-
-  @override
-  String get actionPaste => '粘贴';
 
   @override
   String get actionFind => '查找与替换';
@@ -8174,9 +8034,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorNewFileTooltip => '新建文件';
 
   @override
-  String get textEditorCloseTab => '关闭';
-
-  @override
   String get textEditorCloseOtherTabs => '关闭其他';
 
   @override
@@ -8219,9 +8076,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorMoveHereButton => '移动到此处';
 
   @override
-  String get textEditorDeleteMenuItem => '删除';
-
-  @override
   String textEditorDeleteConfirmTitle(String name) {
     return '删除 $name？';
   }
@@ -8251,9 +8105,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoEditorSplit => '拆分';
-
-  @override
-  String get videoEditorDeleteSegment => '删除';
 
   @override
   String get videoEditorModeKeep => '保留';
@@ -10710,9 +10561,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get masterCredentialPassword => '密码';
 
   @override
-  String get masterCredentialPin => 'PIN';
-
-  @override
   String get masterCredentialPattern => '图案';
 
   @override
@@ -12126,9 +11974,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dropImportOverlayLabel => '松开以导入到此文件夹';
 
   @override
-  String get dropImportUnavailableHere => '只能将文件拖放到保险库文件夹中。';
-
-  @override
   String dropImportSkippedItems(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -12217,9 +12062,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get relocateDeleteOriginal => '副本校验通过后删除原件';
-
-  @override
-  String get relocateMoveButton => '移动';
 
   @override
   String get relocatePhaseCopying => '正在复制并校验保险库…';
@@ -12903,9 +12745,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mountFolderTitle => '挂载文件夹';
-
-  @override
-  String get desktopMountSectionTitle => '系统挂载';
 
   @override
   String get desktopExposeVaultWindowsTitle => '公开为驱动器或文件夹';

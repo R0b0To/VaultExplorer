@@ -262,7 +262,7 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     if (result.abortReason == BatchCryptoAbortReason.authFailure) {
       state = state._copy(
         busy: false,
-        error: l10n.incorrectPasswordError,
+        error: l10n.incorrectPassword,
       );
       return null;
     }

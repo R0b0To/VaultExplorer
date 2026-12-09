@@ -1050,7 +1050,7 @@ class _CustomizeActionsDialogState extends State<_CustomizeActionsDialog> {
 
   (IconData, String) _actionInfo(BuildContext context, String key) {
     return switch (key) {
-      'undo' => (Icons.undo_rounded, context.l10n.actionUndo),
+      'undo' => (Icons.undo_rounded, context.l10n.undo),
       'redo' => (Icons.redo_rounded, context.l10n.actionRedo),
       'cursorLeft' => (
         Icons.keyboard_arrow_left_rounded,
@@ -1065,9 +1065,9 @@ class _CustomizeActionsDialogState extends State<_CustomizeActionsDialog> {
         context.l10n.actionSelectWord,
       ),
       'selectAll' => (Icons.select_all_rounded, context.l10n.actionSelectAll),
-      'copy' => (Icons.content_copy_rounded, context.l10n.actionCopy),
+      'copy' => (Icons.content_copy_rounded, context.l10n.copy),
       'cut' => (Icons.content_cut_rounded, context.l10n.actionCut),
-      'paste' => (Icons.content_paste_rounded, context.l10n.actionPaste),
+      'paste' => (Icons.content_paste_rounded, context.l10n.paste),
       'find' => (Icons.search_rounded, context.l10n.actionFind),
       'wordWrap' => (Icons.wrap_text_rounded, context.l10n.actionWordWrap),
       'goToLine' => (

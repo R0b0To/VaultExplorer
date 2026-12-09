@@ -75,7 +75,7 @@ void main() {
     notifier().setPasswordFilled(true);
     notifier().setConfirmed(true);
     await notifier().submit(password: 'bad', l10n: l10n);
-    expect(read().errorMsg, l10n.incorrectPasswordError);
+    expect(read().errorMsg, l10n.incorrectPassword);
     expect(read().successTick, 0);
     expect(read().isProcessing, isFalse);
   });

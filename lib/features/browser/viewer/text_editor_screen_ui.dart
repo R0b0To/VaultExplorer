@@ -244,7 +244,7 @@ extension _TextEditorUi on _TextEditorScreenState {
                                         : Icons.visibility_outlined,
                                   ),
                                   tooltip: activeTab.showMarkdownPreview
-                                      ? context.l10n.markdownViewerEditTooltip
+                                      ? context.l10n.edit
                                       : context
                                           .l10n
                                           .markdownViewerPreviewTooltip,
@@ -420,7 +420,7 @@ extension _TextEditorUi on _TextEditorScreenState {
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: Text(
-                                            context.l10n.textEditorWordWrap,
+                                            context.l10n.actionWordWrap,
                                           ),
                                         ),
                                         if (_wordWrap)

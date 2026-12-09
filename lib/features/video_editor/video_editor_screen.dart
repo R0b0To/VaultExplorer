@@ -746,7 +746,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      tooltip: l10n.undoTooltip,
+                      tooltip: l10n.undo,
                       icon: const Icon(Icons.undo_rounded),
                       onPressed: editor.canUndo ? editor.undo : null,
                     ),
@@ -806,7 +806,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: Text(l10n.closeTooltip),
+                child: Text(l10n.close),
               ),
             ],
           ),

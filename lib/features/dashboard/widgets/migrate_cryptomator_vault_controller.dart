@@ -94,7 +94,7 @@ class MigrateCryptomatorVault extends _$MigrateCryptomatorVault {
   static String _messageFor(PlatformException e, AppLocalizations l10n) {
     switch (e.code) {
       case 'AUTH_FAIL':
-        return l10n.incorrectPasswordError;
+        return l10n.incorrectPassword;
       case 'VAULT_UNLOCKED':
         return l10n.cryptomatorUpgradeUnlockedError;
       default:

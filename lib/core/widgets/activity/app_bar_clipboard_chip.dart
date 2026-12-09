@@ -38,13 +38,13 @@ class AppBarClipboardButton extends ConsumerWidget {
   String _getVerb(BuildContext context, ClipboardAction action) {
     switch (action) {
       case ClipboardAction.copy:
-        return context.l10n.clipboardVerbCopy;
+        return context.l10n.copy;
       case ClipboardAction.move:
-        return context.l10n.clipboardVerbMove;
+        return context.l10n.moveAction;
       case ClipboardAction.archiveCreate:
         return context.l10n.verbArchive;
       case ClipboardAction.archiveExtract:
-        return context.l10n.verbExtract;
+        return context.l10n.extract;
     }
   }
 

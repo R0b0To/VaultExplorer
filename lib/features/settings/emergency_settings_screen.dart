@@ -525,7 +525,7 @@ class _EmergencySettingsScreenState
                               horizontal: 16,
                             ),
                             title: Text(
-                              context.l10n.panicKitEnableTitle,
+                              context.l10n.sectionPanicKit,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),

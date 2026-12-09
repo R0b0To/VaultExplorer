@@ -105,7 +105,7 @@ class _MusicScopeSheetState extends State<_MusicScopeSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.musicScopeTitle, style: text.titleLarge),
+              Text(l10n.musicModeAction, style: text.titleLarge),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.musicScopeMessage,

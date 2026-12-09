@@ -81,9 +81,9 @@ String storageCategoryLabel(BuildContext context, String category) {
     StorageCategory.images => l10n.storageCategoryImages,
     StorageCategory.videos => l10n.storageCategoryVideos,
     StorageCategory.audio => l10n.storageCategoryAudio,
-    StorageCategory.documents => l10n.storageCategoryDocuments,
+    StorageCategory.documents => l10n.filterDocumentsOption,
     StorageCategory.archives => l10n.storageCategoryArchives,
-    _ => l10n.storageCategoryOther,
+    _ => l10n.mimeTypeOther,
   };
 }
 

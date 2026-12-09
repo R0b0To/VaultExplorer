@@ -215,7 +215,7 @@ class _GalleryFilterSheetState extends State<GalleryFilterSheet> {
       _section('place', l.galleryFilterSectionPlaces, facets.places.where(matchesNeedle).toList(), (_) => true,
           tooltip: (f) => galleryPlaceHint(f.filter as GalleryPlaceFilter, labels)),
       _section('camera', l.galleryFilterSectionCameras, facets.cameras.where(matchesNeedle).toList(), (_) => true),
-      _section('orientation', l.galleryFilterSectionOrientation, facets.orientations, matchesNeedle),
+      _section('orientation', l.orientationLabel, facets.orientations, matchesNeedle),
       _section('rating', l.galleryFilterSectionRating, facets.ratings, matchesNeedle),
       _section('size', l.galleryFilterSectionSize, facets.sizes, matchesNeedle),
       _section('folder', l.galleryFilterSectionFolders, facets.folders.where(matchesNeedle).toList(), (_) => true,
@@ -272,7 +272,7 @@ class _GalleryFilterSheetState extends State<GalleryFilterSheet> {
         ].firstOrNull;
     final months = selectedYear == null ? const <GalleryFacet>[] : (facets.monthsByYear[selectedYear] ?? const []);
     return _titled(
-      context.l10n.galleryFilterSectionDate,
+      context.l10n.sortFieldDate,
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

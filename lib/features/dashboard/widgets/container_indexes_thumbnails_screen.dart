@@ -343,7 +343,7 @@ class _ContainerIndexesThumbnailsScreenState
                             ThumbnailCacheMode.appCache =>
                               context.l10n.galleryMetadataAppStorageOption,
                             ThumbnailCacheMode.inContainer =>
-                              context.l10n.galleryMetadataInVaultOption,
+                              context.l10n.musicIndexInVaultOption,
                             ThumbnailCacheMode.disabled =>
                               mode.getLocalizedLabel(context.l10n),
                           },

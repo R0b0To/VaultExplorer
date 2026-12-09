@@ -723,7 +723,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                                 ctx,
                                 ref,
                               ),
-                              child: Text(ctx.l10n.toolsScreenTitle),
+                              child: Text(ctx.l10n.navBarToolsLabel),
                             ),
                           ),
                           const AdaptiveActionItem.separator(id: 'tools-sep'),

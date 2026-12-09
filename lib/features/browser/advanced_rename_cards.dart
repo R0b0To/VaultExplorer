@@ -541,7 +541,7 @@ class _ScopeAndCaseCard extends ConsumerWidget {
                         children: [
                           Icon(Icons.text_fields_rounded, size: 18, color: cs.primary),
                           const SizedBox(width: 10),
-                          Text(l10n.advancedRenameLowercase),
+                          Text(l10n.dicewareCasingLowercase),
                         ],
                       ),
                     ),
@@ -551,7 +551,7 @@ class _ScopeAndCaseCard extends ConsumerWidget {
                         children: [
                           Icon(Icons.text_fields_rounded, size: 18, color: cs.primary),
                           const SizedBox(width: 10),
-                          Text(l10n.advancedRenameUppercase),
+                          Text(l10n.dicewareCasingUppercase),
                         ],
                       ),
                     ),

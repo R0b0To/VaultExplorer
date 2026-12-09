@@ -383,7 +383,7 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
         return [
           l10n.librarySortTitle,
           l10n.librarySortArtist,
-          l10n.librarySortAlbum,
+          l10n.albumLabel,
           l10n.librarySortLength,
           l10n.librarySortRecentlyAdded,
         ];

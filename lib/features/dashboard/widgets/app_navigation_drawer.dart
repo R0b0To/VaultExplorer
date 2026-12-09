@@ -1442,7 +1442,7 @@ class DrawerFooterStrip extends StatelessWidget {
                   ],
                   button(
                     Icons.settings,
-                    context.l10n.settingsMenuItem,
+                    context.l10n.settingsTooltip,
                     settingsSelected,
                     onSettings,
                   ),

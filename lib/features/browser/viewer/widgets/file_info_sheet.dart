@@ -250,7 +250,7 @@ class _FileInfoSheetState extends ConsumerState<FileInfoSheet> {
                               if (!widget.entry.isDir)
                                 _buildInfoTile(
                                   context,
-                                  context.l10n.sizeLabel,
+                                  context.l10n.sortFieldSize,
                                   '${formatBytes(widget.entry.sizeBytes)} (${widget.entry.sizeBytes} B)',
                                 ),
                               if (widget.entry.isDir)

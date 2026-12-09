@@ -2160,7 +2160,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(ctx.l10n.textEditorNewFolderDialogTitle),
+        title: Text(ctx.l10n.textEditorNewFolderTooltip),
         content: Form(
           key: formKey,
           child: TextFormField(

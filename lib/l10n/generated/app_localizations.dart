@@ -286,12 +286,6 @@ abstract class AppLocalizations {
   /// **'Copying'**
   String get clipboardVerbCopying;
 
-  /// Title of the floating clipboard activity pill
-  ///
-  /// In en, this message translates to:
-  /// **'{verb} {count, plural, =1{1 item} other{{count} items}}'**
-  String clipboardPillTitle(String verb, num count);
-
   /// Appended to the clipboard pill title to show the source container
   ///
   /// In en, this message translates to:
@@ -3860,12 +3854,6 @@ abstract class AppLocalizations {
   /// **'No results'**
   String get textEditorNoMatches;
 
-  /// Label for the button that replaces the current match
-  ///
-  /// In en, this message translates to:
-  /// **'Replace'**
-  String get textEditorReplaceButton;
-
   /// Label for the button that replaces every match
   ///
   /// In en, this message translates to:
@@ -4069,12 +4057,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock Container'**
   String get unlockContainerTitle;
-
-  /// Slot name for VeraCrypt hidden volume during unlock
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden Volume'**
-  String get hiddenVolumeSlotName;
 
   /// Slot name for VeraCrypt standard volume during unlock
   ///
@@ -4285,12 +4267,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filters'**
   String get filtersMenuItem;
-
-  /// Menu item for settings
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsMenuItem;
 
   /// Tooltip for sort options menu button
   ///
@@ -4940,12 +4916,6 @@ abstract class AppLocalizations {
   /// **'Auto-Lock Duration'**
   String get autoLockDurationLabel;
 
-  /// Option meaning the container will never auto-lock
-  ///
-  /// In en, this message translates to:
-  /// **'Never'**
-  String get neverAutoLockOption;
-
   /// Subtitle clarifying that Never exempts this container from the app-wide lock, shown under the Never option in the per-container auto-lock picker dialog
   ///
   /// In en, this message translates to:
@@ -5059,12 +5029,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File System'**
   String get vaultInfoFileSystemLabel;
-
-  /// Row label on the Vault Information screen (VeraCrypt) for whether a hidden volume is present
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden Volume'**
-  String get vaultInfoHiddenVolumeLabel;
 
   /// Row label on the Vault Information screen for whether the current session is read-only
   ///
@@ -6776,18 +6740,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 file could not be read} other{{count} files could not be read}}'**
   String libraryReadFailuresNote(num count);
 
-  /// Heading above an artist's albums
-  ///
-  /// In en, this message translates to:
-  /// **'Albums'**
-  String get libraryArtistAlbumsHeader;
-
-  /// Heading above a list of tracks
-  ///
-  /// In en, this message translates to:
-  /// **'Tracks'**
-  String get libraryArtistTracksHeader;
-
   /// Tooltip of the music library sort button
   ///
   /// In en, this message translates to:
@@ -6805,12 +6757,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Artist'**
   String get librarySortArtist;
-
-  /// Music library sort option
-  ///
-  /// In en, this message translates to:
-  /// **'Album'**
-  String get librarySortAlbum;
 
   /// Music library sort option
   ///
@@ -6854,12 +6800,6 @@ abstract class AppLocalizations {
   /// **'Music mode'**
   String get musicModeAction;
 
-  /// Music mode bar: the normal file listing
-  ///
-  /// In en, this message translates to:
-  /// **'Files'**
-  String get musicModeFiles;
-
   /// Music mode menu item that changes which folders are included
   ///
   /// In en, this message translates to:
@@ -6883,12 +6823,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Index saved encrypted on this device'**
   String get libraryStorageThisDevice;
-
-  /// Title of the sheet where music mode folders are chosen
-  ///
-  /// In en, this message translates to:
-  /// **'Music mode'**
-  String get musicScopeTitle;
 
   /// Message in the music mode folders sheet
   ///
@@ -7448,12 +7382,6 @@ abstract class AppLocalizations {
   /// **'Tools'**
   String get navBarToolsLabel;
 
-  /// AppBar title for the Tools tab
-  ///
-  /// In en, this message translates to:
-  /// **'Tools'**
-  String get toolsScreenTitle;
-
   /// Hint text of the search field on the Tools screen
   ///
   /// In en, this message translates to:
@@ -7585,12 +7513,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Files to Hash'**
   String get hashVerifierFilesLabel;
-
-  /// Count readout under the Compute tab's file list
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No files selected} =1{1 file selected} other{{count} files selected}}'**
-  String hashVerifierFilesQueuedCount(num count);
 
   /// Primary button on the Hash Verifier's Compute tab
   ///
@@ -7903,12 +7825,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check every file in a vault against a loaded manifest'**
   String get hashVerifierVaultActionVerifySubtitle;
-
-  /// Button that scans the loaded manifest's vault and verifies every file it finds against it
-  ///
-  /// In en, this message translates to:
-  /// **'Verify Entire Vault'**
-  String get hashVerifierVaultVerifyButton;
 
   /// Warning shown on Vault > Verify Entire Vault when the loaded manifest is an external/on-device file rather than a vault file
   ///
@@ -8385,20 +8301,8 @@ abstract class AppLocalizations {
   /// Storage Analyzer file-type category
   ///
   /// In en, this message translates to:
-  /// **'Documents'**
-  String get storageCategoryDocuments;
-
-  /// Storage Analyzer file-type category
-  ///
-  /// In en, this message translates to:
   /// **'Archives'**
   String get storageCategoryArchives;
-
-  /// Storage Analyzer file-type category: everything not otherwise classified
-  ///
-  /// In en, this message translates to:
-  /// **'Other'**
-  String get storageCategoryOther;
 
   /// Storage Analyzer tab: treemap of the current folder
   ///
@@ -8727,12 +8631,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keyfile exported to {path}'**
   String keyfileExportSuccessMessage(Object path);
-
-  /// Snackbar shown when exporting a keyfile to device storage fails
-  ///
-  /// In en, this message translates to:
-  /// **'Export failed: {error}'**
-  String keyfileExportFailedMessage(Object error);
 
   /// Snackbar shown after a keyfile is written into a mounted vault
   ///
@@ -10138,12 +10036,6 @@ abstract class AppLocalizations {
   /// **'External Subtitles (.srt/.vtt)'**
   String get externalSubtitlesLabel;
 
-  /// Label for subtitle font size selector
-  ///
-  /// In en, this message translates to:
-  /// **'Size'**
-  String get subtitleSizeLabel;
-
   /// Small subtitle size label
   ///
   /// In en, this message translates to:
@@ -10534,18 +10426,6 @@ abstract class AppLocalizations {
   /// **'No change'**
   String get advancedRenameNoChange;
 
-  /// Case transformation option for lowercase
-  ///
-  /// In en, this message translates to:
-  /// **'lowercase'**
-  String get advancedRenameLowercase;
-
-  /// Case transformation option for uppercase
-  ///
-  /// In en, this message translates to:
-  /// **'UPPERCASE'**
-  String get advancedRenameUppercase;
-
   /// Case transformation option for title case
   ///
   /// In en, this message translates to:
@@ -10792,18 +10672,6 @@ abstract class AppLocalizations {
   /// **'Take photo'**
   String get automationActionTakePhotoLabel;
 
-  /// Automation action label for starting a recording
-  ///
-  /// In en, this message translates to:
-  /// **'Start recording'**
-  String get automationActionStartRecordingLabel;
-
-  /// Automation action label for stopping a recording
-  ///
-  /// In en, this message translates to:
-  /// **'Stop recording'**
-  String get automationActionStopRecordingLabel;
-
   /// Automation action label for starting an audio-only recording
   ///
   /// In en, this message translates to:
@@ -10827,12 +10695,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full Path'**
   String get fullPathLabel;
-
-  /// Label for the file size in the file info sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Size'**
-  String get sizeLabel;
 
   /// Label for the file modification timestamp in the file info sheet
   ///
@@ -11757,12 +11619,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PanicKit Responder'**
   String get sectionPanicKit;
-
-  /// Switch title to enable listening for external PanicKit triggers
-  ///
-  /// In en, this message translates to:
-  /// **'PanicKit Responder'**
-  String get panicKitEnableTitle;
 
   /// Switch subtitle for PanicKit responder
   ///
@@ -13112,12 +12968,6 @@ abstract class AppLocalizations {
   /// **'{done} of {total} files'**
   String autoSyncNotificationProgress(int done, int total);
 
-  /// Section header for Quick Capture settings (Quick Settings tile / home screen shortcut)
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Capture'**
-  String get sectionQuickCapture;
-
   /// List tile title on the main settings screen that opens Quick Capture settings
   ///
   /// In en, this message translates to:
@@ -13129,12 +12979,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick Settings tile and home screen shortcut for capturing straight to a vault'**
   String get quickCaptureSettingsSubtitle;
-
-  /// Switch label to enable/disable the Quick Capture Quick Settings tile
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Settings Tile'**
-  String get quickCaptureTileToggleTitle;
 
   /// Explains what the Quick Capture Quick Settings tile does and its no-unlock-prompt behavior
   ///
@@ -13423,12 +13267,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Storage location \"{name}\" is unavailable or disconnected.'**
   String storageLocationUnavailable(String name);
-
-  /// Vault item type name: a standalone TOTP (2FA) authenticator entry
-  ///
-  /// In en, this message translates to:
-  /// **'Authenticator'**
-  String get vaultItemTypeAuthenticator;
 
   /// Authenticator item field: the service or organization name, e.g. GitHub
   ///
@@ -14204,12 +14042,6 @@ abstract class AppLocalizations {
   /// **'New folder'**
   String get textEditorNewFolderTooltip;
 
-  /// Dialog title when creating a new folder in the editor drawer
-  ///
-  /// In en, this message translates to:
-  /// **'New folder'**
-  String get textEditorNewFolderDialogTitle;
-
   /// Field label for folder name
   ///
   /// In en, this message translates to:
@@ -14576,12 +14408,6 @@ abstract class AppLocalizations {
   /// **'Folders'**
   String get fileSkinFoldersHeader;
 
-  /// Header of the skin options that apply to files
-  ///
-  /// In en, this message translates to:
-  /// **'Files'**
-  String get fileSkinFilesHeader;
-
   /// Header of the skin options that apply to text
   ///
   /// In en, this message translates to:
@@ -14642,23 +14468,11 @@ abstract class AppLocalizations {
   /// **'Default'**
   String get fileSkinIconFamilyDefault;
 
-  /// Icon style choice: solid filled icons
-  ///
-  /// In en, this message translates to:
-  /// **'Filled'**
-  String get fileSkinIconFamilyFilled;
-
   /// Icon style choice: icons with rounded corners
   ///
   /// In en, this message translates to:
   /// **'Rounded'**
   String get fileSkinIconFamilyRounded;
-
-  /// Icon style choice: thin outline icons
-  ///
-  /// In en, this message translates to:
-  /// **'Outlined'**
-  String get fileSkinIconFamilyOutlined;
 
   /// Icon style choice: icons with sharp corners
   ///
@@ -15151,12 +14965,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide'**
   String get hide;
-
-  /// Media viewer toolbar action that opens the picture adjustment sheet (brightness, contrast, etc.)
-  ///
-  /// In en, this message translates to:
-  /// **'Adjustments'**
-  String get mediaViewerActionAdjustments;
 
   /// Title of the bottom sheet with picture adjustment sliders in the media viewer
   ///
@@ -16730,12 +16538,6 @@ abstract class AppLocalizations {
   /// **'Apply'**
   String get skinImportInterfaceApply;
 
-  /// Button to import skins without applying interface settings.
-  ///
-  /// In en, this message translates to:
-  /// **'Skins only'**
-  String get skinImportInterfaceSkip;
-
   /// Confirmation shown after applying imported interface settings.
   ///
   /// In en, this message translates to:
@@ -17245,12 +17047,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume'**
   String get audioRecordingResumeTooltip;
-
-  /// Label shown under the timer while an audio recording is paused
-  ///
-  /// In en, this message translates to:
-  /// **'Paused'**
-  String get audioRecordingPausedLabel;
 
   /// Title of the dialog confirming that an unsaved audio recording will be deleted
   ///
@@ -18626,12 +18422,6 @@ abstract class AppLocalizations {
   /// **'Color'**
   String get imageEditorActionColor;
 
-  /// Image editor action button: select brush stroke or text size
-  ///
-  /// In en, this message translates to:
-  /// **'Size'**
-  String get imageEditorActionSize;
-
   /// Image editor action button: select stroke or text opacity
   ///
   /// In en, this message translates to:
@@ -18799,12 +18589,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop after this long without a touch'**
   String get keepScreenOnImagesIdleTitle;
-
-  /// Picker choice: the screen is kept on for as long as an image is open, with no idle limit
-  ///
-  /// In en, this message translates to:
-  /// **'Never'**
-  String get keepScreenOnImagesIdleNever;
 
   /// Explanation under the Never choice of the image idle time picker: with no limit, a lock that waits for the screen to turn off cannot trigger
   ///
@@ -19075,12 +18859,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Border of the text field being edited.'**
   String get skinTokenBorderFocusHint;
-
-  /// No description provided for @skinTokenChromeTopBar.
-  ///
-  /// In en, this message translates to:
-  /// **'Top bar'**
-  String get skinTokenChromeTopBar;
 
   /// No description provided for @skinTokenChromeTopBarHint.
   ///
@@ -19658,12 +19436,6 @@ abstract class AppLocalizations {
   /// **'Reader settings'**
   String get bookReaderSettingsTitle;
 
-  /// Section heading for page layout options in the EPUB reader settings
-  ///
-  /// In en, this message translates to:
-  /// **'Page'**
-  String get bookReaderPageSection;
-
   /// Section heading for text appearance options in the EPUB reader settings
   ///
   /// In en, this message translates to:
@@ -19934,12 +19706,6 @@ abstract class AppLocalizations {
   /// **'{count} selected'**
   String vaultSyncSelectedCount(num count);
 
-  /// Entry sheet action in Vault Sync: open the file
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get vaultSyncOpenAction;
-
   /// Entry sheet action in Vault Sync: open the copy that lives in one storage. {side} is the storage name
   ///
   /// In en, this message translates to:
@@ -20029,12 +19795,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Folder'**
   String get vaultSyncDetailsFolder;
-
-  /// Status badge: the item exists only in the named storage
-  ///
-  /// In en, this message translates to:
-  /// **'Only in {storage}'**
-  String vaultSyncStatusOnlyIn(String storage);
 
   /// Status badge: the copy in the named storage is newer
   ///
@@ -20528,12 +20288,6 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get galleryFilterSectionType;
 
-  /// Gallery filter sheet section title: year and month
-  ///
-  /// In en, this message translates to:
-  /// **'Date'**
-  String get galleryFilterSectionDate;
-
   /// Gallery filter sheet section title: photo tags (keywords)
   ///
   /// In en, this message translates to:
@@ -20551,12 +20305,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cameras'**
   String get galleryFilterSectionCameras;
-
-  /// Gallery filter sheet section title: landscape, portrait, square
-  ///
-  /// In en, this message translates to:
-  /// **'Orientation'**
-  String get galleryFilterSectionOrientation;
 
   /// Gallery filter sheet section title: star rating
   ///
@@ -21085,12 +20833,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App storage'**
   String get galleryMetadataAppStorageOption;
-
-  /// No description provided for @galleryMetadataInVaultOption.
-  ///
-  /// In en, this message translates to:
-  /// **'Inside vault'**
-  String get galleryMetadataInVaultOption;
 
   /// No description provided for @galleryMetadataSectionHeader.
   ///
@@ -21871,12 +21613,6 @@ abstract class AppLocalizations {
   /// **'Time remaining: {time}'**
   String fileOpWinTimeRemaining(String time);
 
-  /// Shown instead of the time remaining while there is not yet enough progress to estimate it.
-  ///
-  /// In en, this message translates to:
-  /// **'Calculating…'**
-  String get fileOpWinCalculating;
-
   /// Items left in the file operation window, with the size still to go. Example: "Items remaining: 1 (1.93 GB)".
   ///
   /// In en, this message translates to:
@@ -21936,12 +21672,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the recorder'**
   String get backgroundRecordingReturnLabel;
-
-  /// Screen reader label of the stop button on the floating recording bar; stops the recording and saves it
-  ///
-  /// In en, this message translates to:
-  /// **'Stop and save'**
-  String get backgroundRecordingStopLabel;
 
   /// Shown when a new recording is started while another one is still running in the background
   ///
@@ -22158,12 +21888,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo'**
   String get captureInboxPhoto;
-
-  /// Title of a waiting capture that is a video
-  ///
-  /// In en, this message translates to:
-  /// **'Video'**
-  String get captureInboxVideo;
 
   /// Title of a waiting capture whose key is gone
   ///
@@ -22854,12 +22578,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mounted at'**
   String get desktopMountActiveAtLabel;
-
-  /// Action button to reveal an active OS mount point in the system file manager
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get desktopMountOpenAction;
 
   /// Warning shown on desktop when WinFsp or FUSE 3 is not installed or usable
   ///

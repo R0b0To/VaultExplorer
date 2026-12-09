@@ -46,7 +46,7 @@ class AppSkinSettingsScreen extends ConsumerWidget {
           title: context.l10n.skinImportInterfaceTitle,
           message: context.l10n.skinImportInterfaceMessage,
           confirmLabel: context.l10n.skinImportInterfaceApply,
-          cancelLabel: context.l10n.skinImportInterfaceSkip,
+          cancelLabel: context.l10n.skinExportSkinsOnly,
         );
         if (apply && context.mounted) {
           final applied = await ref

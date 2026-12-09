@@ -344,7 +344,7 @@ class DesktopMountControls extends StatelessWidget {
                 ? TextButton.icon(
                     onPressed: onRevealMountPoint,
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: Text(l10n.desktopMountOpenAction),
+                    label: Text(l10n.openAction),
                   )
                 : null,
           )

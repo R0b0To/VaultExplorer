@@ -1581,7 +1581,7 @@ class _AudioCaptureScreenState extends ConsumerState<AudioCaptureScreen>
               child: isPaused
                   ? Center(
                       child: Text(
-                        l10n.audioRecordingPausedLabel,
+                        l10n.diagnosticsStatePaused,
                         style: Theme.of(
                           context,
                         ).textTheme.bodyMedium?.copyWith(color: cs.primary),

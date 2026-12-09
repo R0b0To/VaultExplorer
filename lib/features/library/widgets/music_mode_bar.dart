@@ -307,7 +307,7 @@ class MusicModeBar extends StatelessWidget {
   String _label(BuildContext context, MusicCategory c) {
     final l10n = context.l10n;
     return switch (c) {
-      MusicCategory.files => l10n.musicModeFiles,
+      MusicCategory.files => l10n.filesTabLabel,
       MusicCategory.albums => l10n.libraryTabAlbums,
       MusicCategory.artists => l10n.libraryTabArtists,
       MusicCategory.genres => l10n.libraryTabGenres,

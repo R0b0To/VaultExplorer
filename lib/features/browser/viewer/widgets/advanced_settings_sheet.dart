@@ -1004,7 +1004,7 @@ class _AdvancedSettingsSheetState extends ConsumerState<AdvancedSettingsSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.l10n.subtitleSizeLabel,
+                context.l10n.sortFieldSize,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,

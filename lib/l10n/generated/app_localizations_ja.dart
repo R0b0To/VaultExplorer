@@ -118,16 +118,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get clipboardVerbCopying => 'コピー中';
 
   @override
-  String clipboardPillTitle(String verb, num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のアイテム',
-    );
-    return '$verb $_temp0';
-  }
-
-  @override
   String clipboardFromSourceSuffix(String source) {
     return ' 「$source」から';
   }
@@ -2197,9 +2187,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorNoMatches => '結果なし';
 
   @override
-  String get textEditorReplaceButton => '置換';
-
-  @override
   String get textEditorReplaceAllButton => 'すべて置換';
 
   @override
@@ -2317,9 +2304,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unlockContainerTitle => 'コンテナのロックを解除';
 
   @override
-  String get hiddenVolumeSlotName => '隠しボリューム';
-
-  @override
   String get standardVolumeSlotName => '標準ボリューム';
 
   @override
@@ -2425,9 +2409,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get filtersMenuItem => 'フィルター';
-
-  @override
-  String get settingsMenuItem => '設定';
 
   @override
   String get sortOptionsTooltip => '並べ替えオプション';
@@ -2787,9 +2768,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get autoLockDurationLabel => '自動ロックまでの時間';
 
   @override
-  String get neverAutoLockOption => 'しない';
-
-  @override
   String get neverAutoLockOptionSubtitle => 'アプリがロックされたり画面がオフになったりしても開いたままにします';
 
   @override
@@ -2847,9 +2825,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultInfoFileSystemLabel => 'ファイルシステム';
-
-  @override
-  String get vaultInfoHiddenVolumeLabel => '隠しボリューム';
 
   @override
   String get vaultInfoReadOnlyLabel => '読み取り専用';
@@ -3856,12 +3831,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get libraryArtistAlbumsHeader => 'アルバム';
-
-  @override
-  String get libraryArtistTracksHeader => 'トラック';
-
-  @override
   String get librarySortTooltip => '並べ替え';
 
   @override
@@ -3869,9 +3838,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get librarySortArtist => 'アーティスト';
-
-  @override
-  String get librarySortAlbum => 'アルバム';
 
   @override
   String get librarySortYear => 'リリース年';
@@ -3895,9 +3861,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get musicModeAction => 'ミュージックモード';
 
   @override
-  String get musicModeFiles => 'ファイル';
-
-  @override
   String get musicModeMenuFolders => '音楽フォルダー';
 
   @override
@@ -3908,9 +3871,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get libraryStorageThisDevice => 'インデックスはこの端末に暗号化されて保存されています';
-
-  @override
-  String get musicScopeTitle => 'ミュージックモード';
 
   @override
   String get musicScopeMessage => 'ミュージックモードに含める対象を選択してください。';
@@ -4274,9 +4234,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navBarToolsLabel => 'ツール';
 
   @override
-  String get toolsScreenTitle => 'ツール';
-
-  @override
   String get toolsSearchHint => 'ツールを検索…';
 
   @override
@@ -4342,16 +4299,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hashVerifierFilesLabel => 'ハッシュ化するファイル';
-
-  @override
-  String hashVerifierFilesQueuedCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のファイルを選択中',
-    );
-    return '$_temp0';
-  }
 
   @override
   String hashVerifierComputeButton(num count) {
@@ -4605,9 +4552,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get hashVerifierVaultActionVerifySubtitle =>
       '読み込んだマニフェストと保管庫内のすべてのファイルを照合します';
-
-  @override
-  String get hashVerifierVaultVerifyButton => '保管庫全体を検証';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -4891,13 +4835,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storageCategoryAudio => '音声';
 
   @override
-  String get storageCategoryDocuments => 'ドキュメント';
-
-  @override
   String get storageCategoryArchives => 'アーカイブ';
-
-  @override
-  String get storageCategoryOther => 'その他';
 
   @override
   String get storageAnalyzerTabMap => 'マップ';
@@ -5102,11 +5040,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String keyfileExportSuccessMessage(Object path) {
     return 'キーファイルを$pathにエクスポートしました';
-  }
-
-  @override
-  String keyfileExportFailedMessage(Object error) {
-    return 'エクスポートに失敗しました: $error';
   }
 
   @override
@@ -5920,9 +5853,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get externalSubtitlesLabel => '外部字幕 (.srt/.vtt)';
 
   @override
-  String get subtitleSizeLabel => 'サイズ';
-
-  @override
   String get subtitleSizeSmall => '小';
 
   @override
@@ -6136,12 +6066,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get advancedRenameNoChange => '変更なし';
 
   @override
-  String get advancedRenameLowercase => '小文字';
-
-  @override
-  String get advancedRenameUppercase => '大文字';
-
-  @override
   String get advancedRenameTitleCase => 'タイトルケース';
 
   @override
@@ -6281,12 +6205,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get automationActionTakePhotoLabel => '写真を撮る';
 
   @override
-  String get automationActionStartRecordingLabel => '録画を開始';
-
-  @override
-  String get automationActionStopRecordingLabel => '録画を停止';
-
-  @override
   String get automationActionStartAudioRecordingLabel => '音声録音を開始';
 
   @override
@@ -6297,9 +6215,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fullPathLabel => 'フルパス';
-
-  @override
-  String get sizeLabel => 'サイズ';
 
   @override
   String get modifiedLabel => '更新日時';
@@ -6817,9 +6732,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sectionPanicKit => 'PanicKit レスポンダー';
-
-  @override
-  String get panicKitEnableTitle => 'PanicKit レスポンダー';
 
   @override
   String get panicKitEnableSubtitle =>
@@ -7565,17 +7477,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get sectionQuickCapture => 'クイックキャプチャ';
-
-  @override
   String get quickCaptureSettingsTitle => 'クイックキャプチャ';
 
   @override
   String get quickCaptureSettingsSubtitle =>
       '保管庫へ直接キャプチャするためのクイック設定タイルとホーム画面のショートカット';
-
-  @override
-  String get quickCaptureTileToggleTitle => 'クイック設定タイル';
 
   @override
   String get quickCaptureTileToggleSubtitle =>
@@ -7780,9 +7686,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String storageLocationUnavailable(String name) {
     return 'ストレージの場所「$name」は利用できないか、切断されています。';
   }
-
-  @override
-  String get vaultItemTypeAuthenticator => '認証システム';
 
   @override
   String get fieldIssuer => '発行者';
@@ -8194,9 +8097,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get textEditorNewFolderTooltip => '新規フォルダー';
 
   @override
-  String get textEditorNewFolderDialogTitle => '新規フォルダー';
-
-  @override
   String get textEditorNewFolderFieldLabel => 'フォルダー名';
 
   @override
@@ -8412,9 +8312,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileSkinFoldersHeader => 'フォルダ';
 
   @override
-  String get fileSkinFilesHeader => 'ファイル';
-
-  @override
   String get fileSkinTextHeader => 'テキスト';
 
   @override
@@ -8445,13 +8342,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileSkinIconFamilyDefault => 'デフォルト';
 
   @override
-  String get fileSkinIconFamilyFilled => '塗りつぶし';
-
-  @override
   String get fileSkinIconFamilyRounded => '丸み';
-
-  @override
-  String get fileSkinIconFamilyOutlined => 'アウトライン';
 
   @override
   String get fileSkinIconFamilySharp => 'シャープ';
@@ -8716,9 +8607,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hide => '非表示';
-
-  @override
-  String get mediaViewerActionAdjustments => '調整';
 
   @override
   String get adjustmentsSheetTitle => '調整';
@@ -9566,9 +9454,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skinImportInterfaceApply => '適用';
 
   @override
-  String get skinImportInterfaceSkip => 'スキンのみ';
-
-  @override
   String get skinInterfaceApplied => 'インターフェース設定を適用しました。';
 
   @override
@@ -9853,9 +9738,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get audioRecordingResumeTooltip => '再開';
-
-  @override
-  String get audioRecordingPausedLabel => '一時停止中';
 
   @override
   String get audioRecordingDiscardTitle => '録音を破棄しますか？';
@@ -10623,9 +10505,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get imageEditorActionColor => '色';
 
   @override
-  String get imageEditorActionSize => 'サイズ';
-
-  @override
   String get imageEditorActionOpacity => '不透明度';
 
   @override
@@ -10713,9 +10592,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get keepScreenOnImagesIdleTitle => '操作がない状態がこの時間続いたら解除';
-
-  @override
-  String get keepScreenOnImagesIdleNever => 'しない';
 
   @override
   String get keepScreenOnImagesIdleNeverSubtitle =>
@@ -10854,9 +10730,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get skinTokenBorderFocusHint => '編集中テキストフィールドの枠線。';
-
-  @override
-  String get skinTokenChromeTopBar => 'トップバー';
 
   @override
   String get skinTokenChromeTopBarHint => 'トップバーの塗りつぶし。';
@@ -11150,9 +11023,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get bookReaderSettingsTitle => 'リーダー設定';
 
   @override
-  String get bookReaderPageSection => 'ページ';
-
-  @override
   String get bookReaderTextSection => 'テキスト';
 
   @override
@@ -11306,9 +11176,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOpenAction => '開く';
-
-  @override
   String vaultSyncOpenCopyAction(String side) {
     return '$sideのコピーを開く';
   }
@@ -11370,11 +11237,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultSyncDetailsFolder => 'フォルダ';
-
-  @override
-  String vaultSyncStatusOnlyIn(String storage) {
-    return '$storageのみ';
-  }
 
   @override
   String vaultSyncStatusNewerIn(String storage) {
@@ -11682,9 +11544,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get galleryFilterSectionType => '種類';
 
   @override
-  String get galleryFilterSectionDate => '日付';
-
-  @override
   String get galleryFilterSectionTags => 'タグ';
 
   @override
@@ -11692,9 +11551,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get galleryFilterSectionCameras => 'カメラ';
-
-  @override
-  String get galleryFilterSectionOrientation => '向き';
 
   @override
   String get galleryFilterSectionRating => '評価';
@@ -11992,9 +11848,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get galleryMetadataAppStorageOption => 'App storage';
-
-  @override
-  String get galleryMetadataInVaultOption => 'Inside vault';
 
   @override
   String get galleryMetadataSectionHeader => 'Gallery Metadata Index';
@@ -12457,9 +12310,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get fileOpWinCalculating => '計算中…';
-
-  @override
   String fileOpWinItemsRemaining(int count, String size) {
     return '残りの項目: $count ($size)';
   }
@@ -12493,9 +12343,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backgroundRecordingReturnLabel => 'レコーダーに戻る';
-
-  @override
-  String get backgroundRecordingStopLabel => '停止して保存';
 
   @override
   String get backgroundRecordingBusyMessage =>
@@ -12620,9 +12467,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get captureInboxPhoto => '写真';
-
-  @override
-  String get captureInboxVideo => '動画';
 
   @override
   String get captureInboxUnreadableTitle => '開けません';
@@ -13006,9 +12850,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get desktopMountActiveAtLabel => 'マウント先';
-
-  @override
-  String get desktopMountOpenAction => '開く';
 
   @override
   String desktopMountUnavailableBanner(String reason) {

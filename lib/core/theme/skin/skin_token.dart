@@ -142,7 +142,7 @@ enum SkinToken {
     SkinToken.borderDivider => l10n.skinTokenBorderDivider,
     SkinToken.borderOutline => l10n.skinTokenBorderOutline,
     SkinToken.borderFocus => l10n.skinTokenBorderFocus,
-    SkinToken.chromeTopBar => l10n.skinTokenChromeTopBar,
+    SkinToken.chromeTopBar => l10n.skinTokenGroupChrome,
     SkinToken.chromeOnTopBar => l10n.skinTokenChromeOnTopBar,
     SkinToken.chromeBar => l10n.skinTokenChromeBar,
     SkinToken.accentPrimary => l10n.skinTokenAccentPrimary,

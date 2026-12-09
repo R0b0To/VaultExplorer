@@ -356,7 +356,7 @@ class _VaultSyncEntrySheet extends StatelessWidget {
       ] else if (leftIsFile || rightIsFile)
         SheetOptionTile(
           icon: Icons.open_in_new_rounded,
-          title: context.l10n.vaultSyncOpenAction,
+          title: context.l10n.openAction,
           subtitle: leftIsFile ? names.left : names.right,
           onTap: () => closeThen(
             () => openVaultSyncFile(

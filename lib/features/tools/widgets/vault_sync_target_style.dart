@@ -36,8 +36,8 @@ extension VaultDiffEntryUi on VaultDiffEntry {
   /// (e.g. "Only in Backup", "Newer in My Vault").
   String statusLabel(AppLocalizations l10n, VaultSyncNames names) =>
       switch (status) {
-    VaultDiffStatus.onlyLeft => l10n.vaultSyncStatusOnlyIn(names.left),
-    VaultDiffStatus.onlyRight => l10n.vaultSyncStatusOnlyIn(names.right),
+    VaultDiffStatus.onlyLeft => l10n.vaultSyncFilterOnlyIn(names.left),
+    VaultDiffStatus.onlyRight => l10n.vaultSyncFilterOnlyIn(names.right),
     VaultDiffStatus.leftNewer => l10n.vaultSyncStatusNewerIn(names.left),
     VaultDiffStatus.rightNewer => l10n.vaultSyncStatusNewerIn(names.right),
     VaultDiffStatus.conflicted =>

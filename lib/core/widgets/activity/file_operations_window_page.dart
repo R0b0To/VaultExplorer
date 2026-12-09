@@ -374,7 +374,7 @@ class _OperationCardState extends State<_OperationCard> {
             icon: Icons.schedule_rounded,
             label: etaText,
             tooltip: l10n.fileOpWinTimeRemaining(
-              eta == null ? l10n.fileOpWinCalculating : etaText,
+              eta == null ? l10n.calculatingFolderStats : etaText,
             ),
             style: muted,
           )

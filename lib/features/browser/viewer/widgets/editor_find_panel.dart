@@ -142,7 +142,7 @@ class EditorFindPanel extends StatelessWidget implements PreferredSizeWidget {
                     ),
                     TextButton(
                       onPressed: matchCount > 0 ? controller.replaceMatch : null,
-                      child: Text(context.l10n.textEditorReplaceButton),
+                      child: Text(context.l10n.textEditorReplaceHint),
                     ),
                     TextButton(
                       onPressed: matchCount > 0 ? controller.replaceAllMatches : null,

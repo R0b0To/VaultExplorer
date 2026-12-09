@@ -699,12 +699,12 @@ class _AutomationSettingsScreenState
               onCopy: _copy,
             ),
             _CopyRow(
-              label: l10n.automationActionStartRecordingLabel,
+              label: l10n.audioRecordingStartTooltip,
               value: _actionStartRecording,
               onCopy: _copy,
             ),
             _CopyRow(
-              label: l10n.automationActionStopRecordingLabel,
+              label: l10n.audioRecordingStopTooltip,
               value: _actionStopRecording,
               onCopy: _copy,
             ),

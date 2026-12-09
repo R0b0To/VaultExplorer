@@ -122,17 +122,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get clipboardVerbCopying => 'Kopyalanıyor';
 
   @override
-  String clipboardPillTitle(String verb, num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count öğe',
-      one: '1 öğe',
-    );
-    return '$verb $_temp0';
-  }
-
-  @override
   String clipboardFromSourceSuffix(String source) {
     return ' kaynak: \"$source\"';
   }
@@ -2307,9 +2296,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get textEditorNoMatches => 'Sonuç yok';
 
   @override
-  String get textEditorReplaceButton => 'Değiştir';
-
-  @override
   String get textEditorReplaceAllButton => 'Tümünü değiştir';
 
   @override
@@ -2430,9 +2416,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unlockContainerTitle => 'Kapsayıcının kilidini aç';
 
   @override
-  String get hiddenVolumeSlotName => 'Gizli birim';
-
-  @override
   String get standardVolumeSlotName => 'Standart birim';
 
   @override
@@ -2540,9 +2523,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get filtersMenuItem => 'Filtreler';
-
-  @override
-  String get settingsMenuItem => 'Ayarlar';
 
   @override
   String get sortOptionsTooltip => 'Sıralama seçenekleri';
@@ -2916,9 +2896,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get autoLockDurationLabel => 'Otomatik kilit süresi';
 
   @override
-  String get neverAutoLockOption => 'Asla';
-
-  @override
   String get neverAutoLockOptionSubtitle =>
       'Uygulama kilitlense veya ekran kapansa bile açık kalır';
 
@@ -2981,9 +2958,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get vaultInfoFileSystemLabel => 'Dosya sistemi';
-
-  @override
-  String get vaultInfoHiddenVolumeLabel => 'Gizli birim';
 
   @override
   String get vaultInfoReadOnlyLabel => 'Salt okunur';
@@ -4034,12 +4008,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get libraryArtistAlbumsHeader => 'Albümler';
-
-  @override
-  String get libraryArtistTracksHeader => 'Parçalar';
-
-  @override
   String get librarySortTooltip => 'Sırala';
 
   @override
@@ -4047,9 +4015,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get librarySortArtist => 'Sanatçı';
-
-  @override
-  String get librarySortAlbum => 'Albüm';
 
   @override
   String get librarySortYear => 'Yıl';
@@ -4073,9 +4038,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get musicModeAction => 'Müzik modu';
 
   @override
-  String get musicModeFiles => 'Dosyalar';
-
-  @override
   String get musicModeMenuFolders => 'Müzik klasörleri';
 
   @override
@@ -4087,9 +4049,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get libraryStorageThisDevice =>
       'Dizin bu cihaza şifreli olarak kaydedildi';
-
-  @override
-  String get musicScopeTitle => 'Müzik modu';
 
   @override
   String get musicScopeMessage => 'Müzik modunun neleri kapsayacağını seçin.';
@@ -4464,9 +4423,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navBarToolsLabel => 'Araçlar';
 
   @override
-  String get toolsScreenTitle => 'Araçlar';
-
-  @override
   String get toolsSearchHint => 'Araçlarda ara…';
 
   @override
@@ -4537,18 +4493,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get hashVerifierFilesLabel => 'Özeti alınacak dosyalar';
-
-  @override
-  String hashVerifierFilesQueuedCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dosya seçildi',
-      one: '1 dosya seçildi',
-      zero: 'Dosya seçilmedi',
-    );
-    return '$_temp0';
-  }
 
   @override
   String hashVerifierComputeButton(num count) {
@@ -4820,9 +4764,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get hashVerifierVaultActionVerifySubtitle =>
       'Bir kasadaki her dosyayı yüklü bir manifeste göre denetle';
-
-  @override
-  String get hashVerifierVaultVerifyButton => 'Tüm kasayı doğrula';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -5120,13 +5061,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storageCategoryAudio => 'Ses';
 
   @override
-  String get storageCategoryDocuments => 'Belgeler';
-
-  @override
   String get storageCategoryArchives => 'Arşivler';
-
-  @override
-  String get storageCategoryOther => 'Diğer';
 
   @override
   String get storageAnalyzerTabMap => 'Harita';
@@ -5339,11 +5274,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String keyfileExportSuccessMessage(Object path) {
     return 'Anahtar dosyası şuraya aktarıldı: $path';
-  }
-
-  @override
-  String keyfileExportFailedMessage(Object error) {
-    return 'Dışa aktarma başarısız: $error';
   }
 
   @override
@@ -6183,9 +6113,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get externalSubtitlesLabel => 'Harici altyazılar (.srt/.vtt)';
 
   @override
-  String get subtitleSizeLabel => 'Boyut';
-
-  @override
   String get subtitleSizeSmall => 'S';
 
   @override
@@ -6405,12 +6332,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get advancedRenameNoChange => 'Değişiklik yok';
 
   @override
-  String get advancedRenameLowercase => 'küçük harf';
-
-  @override
-  String get advancedRenameUppercase => 'BÜYÜK HARF';
-
-  @override
   String get advancedRenameTitleCase => 'Baş Harfler Büyük';
 
   @override
@@ -6557,12 +6478,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get automationActionTakePhotoLabel => 'Fotoğraf çek';
 
   @override
-  String get automationActionStartRecordingLabel => 'Kaydı başlat';
-
-  @override
-  String get automationActionStopRecordingLabel => 'Kaydı durdur';
-
-  @override
   String get automationActionStartAudioRecordingLabel => 'Ses kaydını başlat';
 
   @override
@@ -6573,9 +6488,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fullPathLabel => 'Tam yol';
-
-  @override
-  String get sizeLabel => 'Boyut';
 
   @override
   String get modifiedLabel => 'Değiştirilme';
@@ -7132,9 +7044,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sectionPanicKit => 'PanicKit yanıtlayıcısı';
-
-  @override
-  String get panicKitEnableTitle => 'PanicKit yanıtlayıcısı';
 
   @override
   String get panicKitEnableSubtitle =>
@@ -7938,17 +7847,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get sectionQuickCapture => 'Hızlı yakalama';
-
-  @override
   String get quickCaptureSettingsTitle => 'Hızlı yakalama';
 
   @override
   String get quickCaptureSettingsSubtitle =>
       'Doğrudan bir kasaya çekim yapmak için Hızlı Ayarlar karosu ve ana ekran kısayolu';
-
-  @override
-  String get quickCaptureTileToggleTitle => 'Hızlı Ayarlar karosu';
 
   @override
   String get quickCaptureTileToggleSubtitle =>
@@ -8161,9 +8064,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String storageLocationUnavailable(String name) {
     return 'Depolama konumu \"$name\" kullanılamıyor veya bağlı değil.';
   }
-
-  @override
-  String get vaultItemTypeAuthenticator => 'Authenticator';
 
   @override
   String get fieldIssuer => 'Veren';
@@ -8590,9 +8490,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get textEditorNewFolderTooltip => 'Yeni klasör';
 
   @override
-  String get textEditorNewFolderDialogTitle => 'Yeni klasör';
-
-  @override
   String get textEditorNewFolderFieldLabel => 'Klasör adı';
 
   @override
@@ -8816,9 +8713,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fileSkinFoldersHeader => 'Klasörler';
 
   @override
-  String get fileSkinFilesHeader => 'Dosyalar';
-
-  @override
   String get fileSkinTextHeader => 'Metin';
 
   @override
@@ -8850,13 +8744,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fileSkinIconFamilyDefault => 'Varsayılan';
 
   @override
-  String get fileSkinIconFamilyFilled => 'Dolu';
-
-  @override
   String get fileSkinIconFamilyRounded => 'Yuvarlak';
-
-  @override
-  String get fileSkinIconFamilyOutlined => 'Çerçeveli';
 
   @override
   String get fileSkinIconFamilySharp => 'Keskin';
@@ -9133,9 +9021,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get hide => 'Gizle';
-
-  @override
-  String get mediaViewerActionAdjustments => 'Ayarlamalar';
 
   @override
   String get adjustmentsSheetTitle => 'Ayarlamalar';
@@ -10048,9 +9933,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinImportInterfaceApply => 'Uygula';
 
   @override
-  String get skinImportInterfaceSkip => 'Yalnızca temalar';
-
-  @override
   String get skinInterfaceApplied => 'Arayüz ayarları uygulandı.';
 
   @override
@@ -10343,9 +10225,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get audioRecordingResumeTooltip => 'Sürdür';
-
-  @override
-  String get audioRecordingPausedLabel => 'Duraklatıldı';
 
   @override
   String get audioRecordingDiscardTitle => 'Kayıt atılsın mı?';
@@ -11160,9 +11039,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get imageEditorActionColor => 'Renk';
 
   @override
-  String get imageEditorActionSize => 'Boyut';
-
-  @override
   String get imageEditorActionOpacity => 'Opaklık';
 
   @override
@@ -11252,9 +11128,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get keepScreenOnImagesIdleTitle => 'Bu süre dokunulmazsa durdur';
-
-  @override
-  String get keepScreenOnImagesIdleNever => 'Asla';
 
   @override
   String get keepScreenOnImagesIdleNeverSubtitle =>
@@ -11403,9 +11276,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get skinTokenBorderFocusHint => 'Düzenlenen metin alanının kenarlığı.';
-
-  @override
-  String get skinTokenChromeTopBar => 'Üst çubuk';
 
   @override
   String get skinTokenChromeTopBarHint => 'Üst çubuğun dolgusu.';
@@ -11731,9 +11601,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bookReaderSettingsTitle => 'Okuyucu ayarları';
 
   @override
-  String get bookReaderPageSection => 'Sayfa';
-
-  @override
   String get bookReaderTextSection => 'Metin';
 
   @override
@@ -11891,9 +11758,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOpenAction => 'Aç';
-
-  @override
   String vaultSyncOpenCopyAction(String side) {
     return 'Kopyayı şurada aç: $side';
   }
@@ -11958,11 +11822,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get vaultSyncDetailsFolder => 'Klasör';
-
-  @override
-  String vaultSyncStatusOnlyIn(String storage) {
-    return 'Yalnızca şurada: $storage';
-  }
 
   @override
   String vaultSyncStatusNewerIn(String storage) {
@@ -12278,9 +12137,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get galleryFilterSectionType => 'Tür';
 
   @override
-  String get galleryFilterSectionDate => 'Tarih';
-
-  @override
   String get galleryFilterSectionTags => 'Etiketler';
 
   @override
@@ -12288,9 +12144,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get galleryFilterSectionCameras => 'Kameralar';
-
-  @override
-  String get galleryFilterSectionOrientation => 'Yönelim';
 
   @override
   String get galleryFilterSectionRating => 'Puan';
@@ -12596,9 +12449,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get galleryMetadataAppStorageOption => 'Uygulama depolaması';
-
-  @override
-  String get galleryMetadataInVaultOption => 'Kasa içinde';
 
   @override
   String get galleryMetadataSectionHeader => 'Galeri meta veri dizini';
@@ -13080,9 +12930,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get fileOpWinCalculating => 'Hesaplanıyor…';
-
-  @override
   String fileOpWinItemsRemaining(int count, String size) {
     return 'Kalan öğe: $count ($size)';
   }
@@ -13118,9 +12965,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backgroundRecordingReturnLabel => 'Kaydediciye dön';
-
-  @override
-  String get backgroundRecordingStopLabel => 'Durdur ve kaydet';
 
   @override
   String get backgroundRecordingBusyMessage =>
@@ -13250,9 +13094,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get captureInboxPhoto => 'Fotoğraf';
-
-  @override
-  String get captureInboxVideo => 'Video';
 
   @override
   String get captureInboxUnreadableTitle => 'Açılamıyor';
@@ -13661,9 +13502,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get desktopMountActiveAtLabel => 'Bağlandığı yer';
-
-  @override
-  String get desktopMountOpenAction => 'Aç';
 
   @override
   String desktopMountUnavailableBanner(String reason) {

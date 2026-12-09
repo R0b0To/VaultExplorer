@@ -68,7 +68,7 @@ class _ClipboardActivityPillState extends State<ClipboardActivityPill> {
     final fromSuffix = widget.sourceLabel != null
         ? context.l10n.clipboardFromSourceSuffix(widget.sourceLabel!)
         : '';
-    final title = '${context.l10n.clipboardPillTitle(verb, widget.itemCount)}$fromSuffix';
+    final title = '${context.l10n.clipboardHeaderCount(verb, widget.itemCount)}$fromSuffix';
 
     return FloatingPill(
       color: cs.secondaryContainer,

@@ -2010,7 +2010,7 @@ class _DrawShelf extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            context.l10n.imageEditorActionSize,
+                            context.l10n.sortFieldSize,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14,

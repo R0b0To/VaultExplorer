@@ -156,7 +156,7 @@ class FileManagerSkinScreen extends ConsumerWidget {
                               notifier.setSkin(skin.copyWith(folders: s)),
                         ),
                       ),
-                      SectionHeader(l10n.fileSkinFilesHeader),
+                      SectionHeader(l10n.filesTabLabel),
                       SectionCard(
                         children: _itemStyleTiles(
                           context,

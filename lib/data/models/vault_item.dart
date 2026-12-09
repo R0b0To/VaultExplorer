@@ -20,7 +20,7 @@ enum VaultItemType {
         VaultItemType.secureNote => l10n.vaultItemTypeSecureNote,
         VaultItemType.bankAccount => l10n.vaultItemTypeBankAccount,
         VaultItemType.softwareLicense => l10n.vaultItemTypeSoftwareLicense,
-        VaultItemType.authenticator => l10n.vaultItemTypeAuthenticator,
+        VaultItemType.authenticator => l10n.authenticatorScreenTitle,
       };
 
   String get icon => switch (this) {

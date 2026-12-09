@@ -303,7 +303,7 @@ class _RecordingBarState extends State<_RecordingBar> {
             ),
             _BarButton(
               icon: Icons.stop_rounded,
-              label: l10n.backgroundRecordingStopLabel,
+              label: l10n.audioSegmentedStopAction,
               color: Colors.redAccent,
               onPressed: () => unawaited(session.stopAndSave()),
             ),

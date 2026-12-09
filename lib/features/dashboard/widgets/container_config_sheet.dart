@@ -1206,7 +1206,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                 ),
                 zeroOption: SelectOption(
                   value: 0,
-                  label: context.l10n.neverAutoLockOption,
+                  label: context.l10n.resumePlaybackNever,
                   subtitle: context.l10n.neverAutoLockOptionSubtitle,
                 ),
                 currentMinutes: state.autoCloseMins,

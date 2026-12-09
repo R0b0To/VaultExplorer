@@ -36,7 +36,7 @@ bool openToolsWindow(BuildContext context) {
 /// Returns false when native windows are not available; the caller then shows
 /// Settings the way it always has.
 bool openSettingsWindow(BuildContext context) {
-  final title = context.l10n.settingsMenuItem;
+  final title = context.l10n.settingsTooltip;
   return SecondaryWindows.instance.open(
     key: 'app:settings',
     title: title,

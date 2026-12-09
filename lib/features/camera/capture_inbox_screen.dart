@@ -348,7 +348,7 @@ class _CaptureInboxScreenState extends ConsumerState<CaptureInboxScreen> {
                                       !entry.readable
                                           ? l10n.captureInboxUnreadableTitle
                                           : entry.isVideo
-                                          ? l10n.captureInboxVideo
+                                          ? l10n.mimeTypeVideo
                                           : l10n.captureInboxPhoto,
                                       style: textTheme.bodyMedium?.copyWith(
                                         fontWeight: FontWeight.w600,

@@ -13,9 +13,9 @@ enum SkinIconFamily {
 
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
         SkinIconFamily.classic => l10n.fileSkinIconFamilyDefault,
-        SkinIconFamily.filled => l10n.fileSkinIconFamilyFilled,
+        SkinIconFamily.filled => l10n.fileSkinContainerFilled,
         SkinIconFamily.rounded => l10n.fileSkinIconFamilyRounded,
-        SkinIconFamily.outlined => l10n.fileSkinIconFamilyOutlined,
+        SkinIconFamily.outlined => l10n.fileSkinContainerOutlined,
         SkinIconFamily.sharp => l10n.fileSkinIconFamilySharp,
       };
 

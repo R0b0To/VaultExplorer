@@ -245,7 +245,7 @@ class LibraryDetailScreen extends StatelessWidget {
                   AppSpacing.sm,
                 ),
                 child: Text(
-                  l10n.libraryArtistAlbumsHeader,
+                  l10n.libraryTabAlbums,
                   style: text.titleMedium,
                 ),
               ),
@@ -281,7 +281,7 @@ class LibraryDetailScreen extends StatelessWidget {
                   AppSpacing.xs,
                 ),
                 child: Text(
-                  l10n.libraryArtistTracksHeader,
+                  l10n.libraryTabTracks,
                   style: text.titleMedium,
                 ),
               ),

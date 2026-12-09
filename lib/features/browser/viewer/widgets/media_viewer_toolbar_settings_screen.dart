@@ -1153,7 +1153,7 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                           if (minutes == 0)
                             SelectOption<int>(
                               value: 0,
-                              label: l10n.keepScreenOnImagesIdleNever,
+                              label: l10n.resumePlaybackNever,
                               subtitle: l10n.keepScreenOnImagesIdleNeverSubtitle,
                             )
                           else

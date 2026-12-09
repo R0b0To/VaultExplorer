@@ -197,7 +197,7 @@ class VaultInfoScreen extends ConsumerWidget {
           ),
         if (hidden != null)
           _InfoRow(
-            label: context.l10n.vaultInfoHiddenVolumeLabel,
+            label: context.l10n.hiddenVolumeHeader,
             value: _yesNo(context, hidden),
           ),
         if (size != null)

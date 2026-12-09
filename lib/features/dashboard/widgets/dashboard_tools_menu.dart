@@ -190,7 +190,7 @@ class DashboardToolsMenuButton extends ConsumerWidget {
     final l10n = context.l10n;
     return PopupMenuButton<_DashboardTool>(
       icon: const Icon(Icons.handyman_outlined),
-      tooltip: l10n.toolsScreenTitle,
+      tooltip: l10n.navBarToolsLabel,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
          onSelected: (tool) => _openDashboardTool(context, ref, tool),
       itemBuilder: (_) => [

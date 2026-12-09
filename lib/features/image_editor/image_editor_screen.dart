@@ -1149,7 +1149,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
         ),
         _EditorToolActionItem(
           icon: Icons.line_weight_rounded,
-          label: l10n.imageEditorActionSize,
+          label: l10n.sortFieldSize,
           isSelected: _drawShelfTab == _DrawShelfTab.size,
           onTap: () => setState(() => _drawShelfTab = _DrawShelfTab.size),
         ),

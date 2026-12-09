@@ -159,18 +159,6 @@
   "@clipboardVerbCopying": {
     "description": "Progress verb shown while a copy clipboard operation is pending"
   },
-  "clipboardPillTitle": "{verb} {count, plural, =1{1 item} other{{count} items}}",
-  "@clipboardPillTitle": {
-    "description": "Title of the floating clipboard activity pill",
-    "placeholders": {
-      "verb": {
-        "type": "String"
-      },
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "clipboardFromSourceSuffix": " from \"{source}\"",
   "@clipboardFromSourceSuffix": {
     "description": "Appended to the clipboard pill title to show the source container",
@@ -2968,10 +2956,6 @@
   "@textEditorNoMatches": {
     "description": "Shown in the find panel when the current query has zero matches"
   },
-  "textEditorReplaceButton": "Replace",
-  "@textEditorReplaceButton": {
-    "description": "Label for the button that replaces the current match"
-  },
   "textEditorReplaceAllButton": "Replace all",
   "@textEditorReplaceAllButton": {
     "description": "Label for the button that replaces every match"
@@ -3123,10 +3107,6 @@
   "@unlockContainerTitle": {
     "description": "AppBar title when unlocking a known container"
   },
-  "hiddenVolumeSlotName": "Hidden Volume",
-  "@hiddenVolumeSlotName": {
-    "description": "Slot name for VeraCrypt hidden volume during unlock"
-  },
   "standardVolumeSlotName": "Standard Volume",
   "@standardVolumeSlotName": {
     "description": "Slot name for VeraCrypt standard volume during unlock"
@@ -3266,10 +3246,6 @@
   "filtersMenuItem": "Filters",
   "@filtersMenuItem": {
     "description": "Menu item for filters"
-  },
-  "settingsMenuItem": "Settings",
-  "@settingsMenuItem": {
-    "description": "Menu item for settings"
   },
   "sortOptionsTooltip": "Sort options",
   "@sortOptionsTooltip": {
@@ -3753,10 +3729,6 @@
   "@autoLockDurationLabel": {
     "description": "Label for the per-container auto-lock duration option picker"
   },
-  "neverAutoLockOption": "Never",
-  "@neverAutoLockOption": {
-    "description": "Option meaning the container will never auto-lock"
-  },
   "neverAutoLockOptionSubtitle": "Stays open even when the app locks or the screen turns off",
   "@neverAutoLockOptionSubtitle": {
     "description": "Subtitle clarifying that Never exempts this container from the app-wide lock, shown under the Never option in the per-container auto-lock picker dialog"
@@ -3832,10 +3804,6 @@
   "vaultInfoFileSystemLabel": "File System",
   "@vaultInfoFileSystemLabel": {
     "description": "Row label on the Vault Information screen (VeraCrypt/LUKS/BitLocker) for the container's inner filesystem, e.g. FAT32, exFAT, NTFS, ext4"
-  },
-  "vaultInfoHiddenVolumeLabel": "Hidden Volume",
-  "@vaultInfoHiddenVolumeLabel": {
-    "description": "Row label on the Vault Information screen (VeraCrypt) for whether a hidden volume is present"
   },
   "vaultInfoReadOnlyLabel": "Read-Only",
   "@vaultInfoReadOnlyLabel": {
@@ -5149,14 +5117,6 @@
       }
     }
   },
-  "libraryArtistAlbumsHeader": "Albums",
-  "@libraryArtistAlbumsHeader": {
-    "description": "Heading above an artist's albums"
-  },
-  "libraryArtistTracksHeader": "Tracks",
-  "@libraryArtistTracksHeader": {
-    "description": "Heading above a list of tracks"
-  },
   "librarySortTooltip": "Sort",
   "@librarySortTooltip": {
     "description": "Tooltip of the music library sort button"
@@ -5167,10 +5127,6 @@
   },
   "librarySortArtist": "Artist",
   "@librarySortArtist": {
-    "description": "Music library sort option"
-  },
-  "librarySortAlbum": "Album",
-  "@librarySortAlbum": {
     "description": "Music library sort option"
   },
   "librarySortYear": "Year",
@@ -5201,10 +5157,6 @@
   "@musicModeAction": {
     "description": "File manager toolbar action that turns music mode on or off for this location"
   },
-  "musicModeFiles": "Files",
-  "@musicModeFiles": {
-    "description": "Music mode bar: the normal file listing"
-  },
   "musicModeMenuFolders": "Music folders",
   "@musicModeMenuFolders": {
     "description": "Music mode menu item that changes which folders are included"
@@ -5220,10 +5172,6 @@
   "libraryStorageThisDevice": "Index saved encrypted on this device",
   "@libraryStorageThisDevice": {
     "description": "Music mode note: the index is stored encrypted in app storage"
-  },
-  "musicScopeTitle": "Music mode",
-  "@musicScopeTitle": {
-    "description": "Title of the sheet where music mode folders are chosen"
   },
   "musicScopeMessage": "Choose what music mode should include.",
   "@musicScopeMessage": {
@@ -5686,10 +5634,6 @@
   "@navBarToolsLabel": {
     "description": "Bottom navigation bar label for the Tools tab"
   },
-  "toolsScreenTitle": "Tools",
-  "@toolsScreenTitle": {
-    "description": "AppBar title for the Tools tab"
-  },
   "toolsSearchHint": "Search tools…",
   "@toolsSearchHint": {
     "description": "Hint text of the search field on the Tools screen"
@@ -5777,13 +5721,6 @@
   "hashVerifierFilesLabel": "Files to Hash",
   "@hashVerifierFilesLabel": {
     "description": "Label above the file list on the Hash Verifier's Compute tab"
-  },
-  "hashVerifierFilesQueuedCount": "{count, plural, =0{No files selected} =1{1 file selected} other{{count} files selected}}",
-  "@hashVerifierFilesQueuedCount": {
-    "description": "Count readout under the Compute tab's file list",
-    "placeholders": {
-      "count": {}
-    }
   },
   "hashVerifierComputeButton": "{count, plural, =1{Compute Hash} other{Compute {count} Hashes}}",
   "@hashVerifierComputeButton": {
@@ -6057,10 +5994,6 @@
   "hashVerifierVaultActionVerifySubtitle": "Check every file in a vault against a loaded manifest",
   "@hashVerifierVaultActionVerifySubtitle": {
     "description": "Subtitle of the 'check every file in a vault against a manifest' option on the Vault tab's action chooser"
-  },
-  "hashVerifierVaultVerifyButton": "Verify Entire Vault",
-  "@hashVerifierVaultVerifyButton": {
-    "description": "Button that scans the loaded manifest's vault and verifies every file it finds against it"
   },
   "hashVerifierVaultVerifyRequiresVaultManifestMessage": "Verifying a whole vault needs a manifest from inside a vault.",
   "@hashVerifierVaultVerifyRequiresVaultManifestMessage": {
@@ -6416,17 +6349,9 @@
   "@storageCategoryAudio": {
     "description": "Storage Analyzer file-type category"
   },
-  "storageCategoryDocuments": "Documents",
-  "@storageCategoryDocuments": {
-    "description": "Storage Analyzer file-type category"
-  },
   "storageCategoryArchives": "Archives",
   "@storageCategoryArchives": {
     "description": "Storage Analyzer file-type category"
-  },
-  "storageCategoryOther": "Other",
-  "@storageCategoryOther": {
-    "description": "Storage Analyzer file-type category: everything not otherwise classified"
   },
   "storageAnalyzerTabMap": "Map",
   "@storageAnalyzerTabMap": {
@@ -6718,13 +6643,6 @@
     "description": "Snackbar shown after a keyfile is exported to device storage",
     "placeholders": {
       "path": {}
-    }
-  },
-  "keyfileExportFailedMessage": "Export failed: {error}",
-  "@keyfileExportFailedMessage": {
-    "description": "Snackbar shown when exporting a keyfile to device storage fails",
-    "placeholders": {
-      "error": {}
     }
   },
   "keyfileSavedToVaultMessage": "Keyfile saved to {vaultName}: {path}",
@@ -7783,10 +7701,6 @@
   "@externalSubtitlesLabel": {
     "description": "Label for external subtitle files"
   },
-  "subtitleSizeLabel": "Size",
-  "@subtitleSizeLabel": {
-    "description": "Label for subtitle font size selector"
-  },
   "subtitleSizeSmall": "S",
   "@subtitleSizeSmall": {
     "description": "Small subtitle size label"
@@ -8092,14 +8006,6 @@
   "@advancedRenameNoChange": {
     "description": "Case transformation option for no change"
   },
-  "advancedRenameLowercase": "lowercase",
-  "@advancedRenameLowercase": {
-    "description": "Case transformation option for lowercase"
-  },
-  "advancedRenameUppercase": "UPPERCASE",
-  "@advancedRenameUppercase": {
-    "description": "Case transformation option for uppercase"
-  },
   "advancedRenameTitleCase": "Title Case",
   "@advancedRenameTitleCase": {
     "description": "Case transformation option for title case"
@@ -8306,14 +8212,6 @@
   "@automationActionTakePhotoLabel": {
     "description": "Automation action label for taking a photo"
   },
-  "automationActionStartRecordingLabel": "Start recording",
-  "@automationActionStartRecordingLabel": {
-    "description": "Automation action label for starting a recording"
-  },
-  "automationActionStopRecordingLabel": "Stop recording",
-  "@automationActionStopRecordingLabel": {
-    "description": "Automation action label for stopping a recording"
-  },
   "automationActionStartAudioRecordingLabel": "Start audio recording",
   "@automationActionStartAudioRecordingLabel": {
     "description": "Automation action label for starting an audio-only recording"
@@ -8329,10 +8227,6 @@
   "fullPathLabel": "Full Path",
   "@fullPathLabel": {
     "description": "Label for the full path of a file in the file info sheet"
-  },
-  "sizeLabel": "Size",
-  "@sizeLabel": {
-    "description": "Label for the file size in the file info sheet"
   },
   "modifiedLabel": "Modified",
   "@modifiedLabel": {
@@ -9039,10 +8933,6 @@
   "sectionPanicKit": "PanicKit Responder",
   "@sectionPanicKit": {
     "description": "Section header for PanicKit external trigger app settings"
-  },
-  "panicKitEnableTitle": "PanicKit Responder",
-  "@panicKitEnableTitle": {
-    "description": "Switch title to enable listening for external PanicKit triggers"
   },
   "panicKitEnableSubtitle": "Let paired panic apps (e.g. Ripple, Wasted) trigger panic",
   "@panicKitEnableSubtitle": {
@@ -9959,10 +9849,6 @@
       }
     }
   },
-  "sectionQuickCapture": "Quick Capture",
-  "@sectionQuickCapture": {
-    "description": "Section header for Quick Capture settings (Quick Settings tile / home screen shortcut)"
-  },
   "quickCaptureSettingsTitle": "Quick Capture",
   "@quickCaptureSettingsTitle": {
     "description": "List tile title on the main settings screen that opens Quick Capture settings"
@@ -9970,10 +9856,6 @@
   "quickCaptureSettingsSubtitle": "Quick Settings tile and home screen shortcut for capturing straight to a vault",
   "@quickCaptureSettingsSubtitle": {
     "description": "List tile subtitle on the main settings screen describing Quick Capture"
-  },
-  "quickCaptureTileToggleTitle": "Quick Settings Tile",
-  "@quickCaptureTileToggleTitle": {
-    "description": "Switch label to enable/disable the Quick Capture Quick Settings tile"
   },
   "quickCaptureTileToggleSubtitle": "Opens the camera straight from Quick Settings, with no PIN or pattern prompt. You still choose and unlock a vault before saving.",
   "@quickCaptureTileToggleSubtitle": {
@@ -10219,10 +10101,6 @@
         "type": "String"
       }
     }
-  },
-  "vaultItemTypeAuthenticator": "Authenticator",
-  "@vaultItemTypeAuthenticator": {
-    "description": "Vault item type name: a standalone TOTP (2FA) authenticator entry"
   },
   "fieldIssuer": "Issuer",
   "@fieldIssuer": {
@@ -10768,10 +10646,6 @@
   "@textEditorNewFolderTooltip": {
     "description": "Tooltip for new folder button in text editor drawer"
   },
-  "textEditorNewFolderDialogTitle": "New folder",
-  "@textEditorNewFolderDialogTitle": {
-    "description": "Dialog title when creating a new folder in the editor drawer"
-  },
   "textEditorNewFolderFieldLabel": "Folder name",
   "@textEditorNewFolderFieldLabel": {
     "description": "Field label for folder name"
@@ -11065,10 +10939,6 @@
   "@fileSkinFoldersHeader": {
     "description": "Header of the skin options that apply to folders"
   },
-  "fileSkinFilesHeader": "Files",
-  "@fileSkinFilesHeader": {
-    "description": "Header of the skin options that apply to files"
-  },
   "fileSkinTextHeader": "Text",
   "@fileSkinTextHeader": {
     "description": "Header of the skin options that apply to text"
@@ -11109,17 +10979,9 @@
   "@fileSkinIconFamilyDefault": {
     "description": "Icon style choice: the app's original mix of icons"
   },
-  "fileSkinIconFamilyFilled": "Filled",
-  "@fileSkinIconFamilyFilled": {
-    "description": "Icon style choice: solid filled icons"
-  },
   "fileSkinIconFamilyRounded": "Rounded",
   "@fileSkinIconFamilyRounded": {
     "description": "Icon style choice: icons with rounded corners"
-  },
-  "fileSkinIconFamilyOutlined": "Outlined",
-  "@fileSkinIconFamilyOutlined": {
-    "description": "Icon style choice: thin outline icons"
   },
   "fileSkinIconFamilySharp": "Sharp",
   "@fileSkinIconFamilySharp": {
@@ -11397,10 +11259,6 @@
   "hide": "Hide",
   "@hide": {
     "description": "Button label for hiding a storage location section from the sidebar"
-  },
-  "mediaViewerActionAdjustments": "Adjustments",
-  "@mediaViewerActionAdjustments": {
-    "description": "Media viewer toolbar action that opens the picture adjustment sheet (brightness, contrast, etc.)"
   },
   "adjustmentsSheetTitle": "Adjustments",
   "@adjustmentsSheetTitle": {
@@ -11756,10 +11614,6 @@
   "skinImportInterfaceApply": "Apply",
   "@skinImportInterfaceApply": {
     "description": "Button to apply interface settings included in an imported file."
-  },
-  "skinImportInterfaceSkip": "Skins only",
-  "@skinImportInterfaceSkip": {
-    "description": "Button to import skins without applying interface settings."
   },
   "skinInterfaceApplied": "Interface settings applied.",
   "@skinInterfaceApplied": {
@@ -12211,10 +12065,6 @@
   "audioRecordingResumeTooltip": "Resume",
   "@audioRecordingResumeTooltip": {
     "description": "Tooltip of the resume button on the audio recorder while paused"
-  },
-  "audioRecordingPausedLabel": "Paused",
-  "@audioRecordingPausedLabel": {
-    "description": "Label shown under the timer while an audio recording is paused"
   },
   "audioRecordingDiscardTitle": "Discard recording?",
   "@audioRecordingDiscardTitle": {
@@ -13161,10 +13011,6 @@
   "@imageEditorActionColor": {
     "description": "Image editor action button: select drawing or text color"
   },
-  "imageEditorActionSize": "Size",
-  "@imageEditorActionSize": {
-    "description": "Image editor action button: select brush stroke or text size"
-  },
   "imageEditorActionOpacity": "Opacity",
   "@imageEditorActionOpacity": {
     "description": "Image editor action button: select stroke or text opacity"
@@ -13282,10 +13128,6 @@
   "@keepScreenOnImagesIdleTitle": {
     "description": "Title of the picker that sets how long an open image keeps the screen on without a touch; the chosen time (for example 5 minutes) is shown under it"
   },
-  "keepScreenOnImagesIdleNever": "Never",
-  "@keepScreenOnImagesIdleNever": {
-    "description": "Picker choice: the screen is kept on for as long as an image is open, with no idle limit"
-  },
   "keepScreenOnImagesIdleNeverSubtitle": "The screen stays on for as long as an image is open, so a lock that waits for the screen to turn off will not trigger",
   "@keepScreenOnImagesIdleNeverSubtitle": {
     "description": "Explanation under the Never choice of the image idle time picker: with no limit, a lock that waits for the screen to turn off cannot trigger"
@@ -13370,7 +13212,6 @@
   "skinTokenBorderOutlineHint": "Borders of outlined buttons and of unselected option boxes.",
   "skinTokenBorderFocus": "Focus ring",
   "skinTokenBorderFocusHint": "Border of the text field being edited.",
-  "skinTokenChromeTopBar": "Top bar",
   "skinTokenChromeTopBarHint": "Fill of the top bar.",
   "skinTokenChromeOnTopBar": "Top bar text and icons",
   "skinTokenChromeOnTopBarHint": "Title and icon color on the top bar.",
@@ -13498,10 +13339,6 @@
   "bookReaderSettingsTitle": "Reader settings",
   "@bookReaderSettingsTitle": {
     "description": "Title of the EPUB reader appearance and reading settings sheet"
-  },
-  "bookReaderPageSection": "Page",
-  "@bookReaderPageSection": {
-    "description": "Section heading for page layout options in the EPUB reader settings"
   },
   "bookReaderTextSection": "Text",
   "@bookReaderTextSection": {
@@ -13698,10 +13535,6 @@
       }
     }
   },
-  "vaultSyncOpenAction": "Open",
-  "@vaultSyncOpenAction": {
-    "description": "Entry sheet action in Vault Sync: open the file"
-  },
   "vaultSyncOpenCopyAction": "Open copy in {side}",
   "@vaultSyncOpenCopyAction": {
     "description": "Entry sheet action in Vault Sync: open the copy that lives in one storage. {side} is the storage name",
@@ -13797,15 +13630,6 @@
   "vaultSyncDetailsFolder": "Folder",
   "@vaultSyncDetailsFolder": {
     "description": "Entry sheet detail in Vault Sync for a folder (no size)"
-  },
-  "vaultSyncStatusOnlyIn": "Only in {storage}",
-  "@vaultSyncStatusOnlyIn": {
-    "description": "Status badge: the item exists only in the named storage",
-    "placeholders": {
-      "storage": {
-        "type": "String"
-      }
-    }
   },
   "vaultSyncStatusNewerIn": "Newer in {storage}",
   "@vaultSyncStatusNewerIn": {
@@ -14237,10 +14061,6 @@
   "@galleryFilterSectionType": {
     "description": "Gallery filter sheet section title: media type"
   },
-  "galleryFilterSectionDate": "Date",
-  "@galleryFilterSectionDate": {
-    "description": "Gallery filter sheet section title: year and month"
-  },
   "galleryFilterSectionTags": "Tags",
   "@galleryFilterSectionTags": {
     "description": "Gallery filter sheet section title: photo tags (keywords)"
@@ -14252,10 +14072,6 @@
   "galleryFilterSectionCameras": "Cameras",
   "@galleryFilterSectionCameras": {
     "description": "Gallery filter sheet section title: camera models"
-  },
-  "galleryFilterSectionOrientation": "Orientation",
-  "@galleryFilterSectionOrientation": {
-    "description": "Gallery filter sheet section title: landscape, portrait, square"
   },
   "galleryFilterSectionRating": "Rating",
   "@galleryFilterSectionRating": {
@@ -14644,7 +14460,6 @@
   },
   "galleryMetadataUseGlobalDefaultDesc": "Follow the app-wide gallery metadata index storage setting.",
   "galleryMetadataAppStorageOption": "App storage",
-  "galleryMetadataInVaultOption": "Inside vault",
   "galleryMetadataSectionHeader": "Gallery Metadata Index",
   "galleryMetadataUseGlobalDefaultTitle": "Use app-wide gallery index setting",
   "musicIndexSectionHeader": "Music Index",
@@ -15199,10 +15014,6 @@
       }
     }
   },
-  "fileOpWinCalculating": "Calculating…",
-  "@fileOpWinCalculating": {
-    "description": "Shown instead of the time remaining while there is not yet enough progress to estimate it."
-  },
   "fileOpWinItemsRemaining": "Items remaining: {count} ({size})",
   "@fileOpWinItemsRemaining": {
     "description": "Items left in the file operation window, with the size still to go. Example: \"Items remaining: 1 (1.93 GB)\".",
@@ -15255,10 +15066,6 @@
   "backgroundRecordingReturnLabel": "Back to the recorder",
   "@backgroundRecordingReturnLabel": {
     "description": "Screen reader label of the floating recording bar: tapping it returns to the recorder"
-  },
-  "backgroundRecordingStopLabel": "Stop and save",
-  "@backgroundRecordingStopLabel": {
-    "description": "Screen reader label of the stop button on the floating recording bar; stops the recording and saves it"
   },
   "backgroundRecordingBusyMessage": "A recording is already in progress. Stop it before starting another.",
   "@backgroundRecordingBusyMessage": {
@@ -15418,10 +15225,6 @@
   "captureInboxPhoto": "Photo",
   "@captureInboxPhoto": {
     "description": "Title of a waiting capture that is a photo"
-  },
-  "captureInboxVideo": "Video",
-  "@captureInboxVideo": {
-    "description": "Title of a waiting capture that is a video"
   },
   "captureInboxUnreadableTitle": "Can't be opened",
   "@captureInboxUnreadableTitle": {
@@ -15936,10 +15739,6 @@
   "desktopMountActiveAtLabel": "Mounted at",
   "@desktopMountActiveAtLabel": {
     "description": "Label showing the active OS mount point of a currently unlocked vault"
-  },
-  "desktopMountOpenAction": "Open",
-  "@desktopMountOpenAction": {
-    "description": "Action button to reveal an active OS mount point in the system file manager"
   },
   "desktopMountUnavailableBanner": "System mounting unavailable: {reason}",
   "@desktopMountUnavailableBanner": {

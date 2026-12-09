@@ -70,7 +70,7 @@ class KeyfilePassphraseGeneratorScreen extends ConsumerWidget {
       if (context.mounted) {
         showAppSnackBar(
           context,
-          message: context.l10n.keyfileExportFailedMessage(e),
+          message: context.l10n.hashVerifierExportFailedMessage(e),
           tone: AppBannerTone.error,
         );
       }

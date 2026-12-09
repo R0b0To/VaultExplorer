@@ -503,7 +503,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      context.l10n.hashVerifierFilesQueuedCount(state.computeSources.length),
+                      context.l10n.singleFileCryptoFilesQueuedCount(state.computeSources.length),
                       style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -1776,7 +1776,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
               shape: const StadiumBorder(),
             ),
             label: Text(
-              context.l10n.hashVerifierVaultVerifyButton,
+              context.l10n.hashVerifierVaultActionVerifyTitle,
               style: const TextStyle(fontWeight: FontWeight.bold),
               maxLines: 2,
               textAlign: TextAlign.center,

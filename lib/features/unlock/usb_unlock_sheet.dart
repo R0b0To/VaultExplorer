@@ -1011,7 +1011,7 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
     }
     final hashName = hashAlgorithmName(p.hashId);
     final cipherName = p.cipherId != 255 ? cipherAlgorithmName(p.cipherId) : '';
-    final slotName = p.slot == 1 ? context.l10n.hiddenVolumeSlotName : context.l10n.standardVolumeSlotName;
+    final slotName = p.slot == 1 ? context.l10n.hiddenVolumeHeader : context.l10n.standardVolumeSlotName;
     final algo = cipherName.isNotEmpty ? '$hashName + $cipherName' : hashName;
     return context.l10n.veracryptAlgoProgress(algo, slotName);
   }

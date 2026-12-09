@@ -717,7 +717,7 @@ class _EpubReaderScreenState extends ConsumerState<EpubReaderScreen> {
                     ),
                   ),
                 ),
-                SectionHeader(l10n.bookReaderPageSection),
+                SectionHeader(l10n.pdfViewerPageLabel),
                 SectionCard(
                   children: [
                     OptionPickerTile<bool>(

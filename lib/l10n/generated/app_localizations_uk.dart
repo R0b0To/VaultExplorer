@@ -126,19 +126,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get clipboardVerbCopying => 'Копіювання';
 
   @override
-  String clipboardPillTitle(String verb, num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count елементів',
-      many: '$count елементів',
-      few: '$count елементи',
-      one: '1 елемент',
-    );
-    return '$verb $_temp0';
-  }
-
-  @override
   String clipboardFromSourceSuffix(String source) {
     return ' із \"$source\"';
   }
@@ -2344,9 +2331,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get textEditorNoMatches => 'Немає результатів';
 
   @override
-  String get textEditorReplaceButton => 'Замінити';
-
-  @override
   String get textEditorReplaceAllButton => 'Замінити все';
 
   @override
@@ -2468,9 +2452,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get unlockContainerTitle => 'Розблокувати контейнер';
 
   @override
-  String get hiddenVolumeSlotName => 'Прихований том';
-
-  @override
   String get standardVolumeSlotName => 'Стандартний том';
 
   @override
@@ -2578,9 +2559,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get filtersMenuItem => 'Фільтри';
-
-  @override
-  String get settingsMenuItem => 'Налаштування';
 
   @override
   String get sortOptionsTooltip => 'Параметри сортування';
@@ -2955,9 +2933,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get autoLockDurationLabel => 'Час автоблокування';
 
   @override
-  String get neverAutoLockOption => 'Ніколи';
-
-  @override
   String get neverAutoLockOptionSubtitle =>
       'Залишається відкритим, навіть коли програма блокується або вимикається екран';
 
@@ -3022,9 +2997,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultInfoFileSystemLabel => 'Файлова система';
-
-  @override
-  String get vaultInfoHiddenVolumeLabel => 'Прихований том';
 
   @override
   String get vaultInfoReadOnlyLabel => 'Лише для читання';
@@ -4089,12 +4061,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get libraryArtistAlbumsHeader => 'Альбоми';
-
-  @override
-  String get libraryArtistTracksHeader => 'Треки';
-
-  @override
   String get librarySortTooltip => 'Сортування';
 
   @override
@@ -4102,9 +4068,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get librarySortArtist => 'Виконавець';
-
-  @override
-  String get librarySortAlbum => 'Альбом';
 
   @override
   String get librarySortYear => 'Рік';
@@ -4128,9 +4091,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get musicModeAction => 'Музичний режим';
 
   @override
-  String get musicModeFiles => 'Файли';
-
-  @override
   String get musicModeMenuFolders => 'Музичні папки';
 
   @override
@@ -4143,9 +4103,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get libraryStorageThisDevice =>
       'Індекс збережено в зашифрованому вигляді на цьому пристрої';
-
-  @override
-  String get musicScopeTitle => 'Музичний режим';
 
   @override
   String get musicScopeMessage => 'Виберіть, що має включати музичний режим.';
@@ -4531,9 +4488,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get navBarToolsLabel => 'Інструменти';
 
   @override
-  String get toolsScreenTitle => 'Інструменти';
-
-  @override
   String get toolsSearchHint => 'Пошук інструментів…';
 
   @override
@@ -4605,20 +4559,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get hashVerifierFilesLabel => 'Файли для хешування';
-
-  @override
-  String hashVerifierFilesQueuedCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Вибрано $count файлів',
-      many: 'Вибрано $count файлів',
-      few: 'Вибрано $count файли',
-      one: 'Вибрано 1 файл',
-      zero: 'Файли не вибрано',
-    );
-    return '$_temp0';
-  }
 
   @override
   String hashVerifierComputeButton(num count) {
@@ -4910,9 +4850,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get hashVerifierVaultActionVerifySubtitle =>
       'Перевірити всі файли сховища за завантаженим маніфестом';
-
-  @override
-  String get hashVerifierVaultVerifyButton => 'Перевірити все сховище';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -5219,13 +5156,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get storageCategoryAudio => 'Аудіо';
 
   @override
-  String get storageCategoryDocuments => 'Документи';
-
-  @override
   String get storageCategoryArchives => 'Архіви';
-
-  @override
-  String get storageCategoryOther => 'Інше';
 
   @override
   String get storageAnalyzerTabMap => 'Карта';
@@ -5442,11 +5373,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String keyfileExportSuccessMessage(Object path) {
     return 'Ключовий файл експортовано до $path';
-  }
-
-  @override
-  String keyfileExportFailedMessage(Object error) {
-    return 'Помилка експорту: $error';
   }
 
   @override
@@ -6289,9 +6215,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get externalSubtitlesLabel => 'Зовнішні субтитри (.srt/.vtt)';
 
   @override
-  String get subtitleSizeLabel => 'Розмір';
-
-  @override
   String get subtitleSizeSmall => 'S';
 
   @override
@@ -6511,12 +6434,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get advancedRenameNoChange => 'Без змін';
 
   @override
-  String get advancedRenameLowercase => 'малі літери';
-
-  @override
-  String get advancedRenameUppercase => 'ВЕЛИКІ ЛІТЕРИ';
-
-  @override
   String get advancedRenameTitleCase => 'Кожне З Великої';
 
   @override
@@ -6662,12 +6579,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get automationActionTakePhotoLabel => 'Зробити фото';
 
   @override
-  String get automationActionStartRecordingLabel => 'Почати запис';
-
-  @override
-  String get automationActionStopRecordingLabel => 'Зупинити запис';
-
-  @override
   String get automationActionStartAudioRecordingLabel => 'Почати запис аудіо';
 
   @override
@@ -6678,9 +6589,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get fullPathLabel => 'Повний шлях';
-
-  @override
-  String get sizeLabel => 'Розмір';
 
   @override
   String get modifiedLabel => 'Змінено';
@@ -7245,9 +7153,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get sectionPanicKit => 'Служба реагування PanicKit';
-
-  @override
-  String get panicKitEnableTitle => 'Служба реагування PanicKit';
 
   @override
   String get panicKitEnableSubtitle =>
@@ -8069,17 +7974,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get sectionQuickCapture => 'Швидке захоплення';
-
-  @override
   String get quickCaptureSettingsTitle => 'Швидке захоплення';
 
   @override
   String get quickCaptureSettingsSubtitle =>
       'Плитка швидких налаштувань і ярлик на головному екрані для захоплення одразу у сховище';
-
-  @override
-  String get quickCaptureTileToggleTitle => 'Плитка швидких налаштувань';
 
   @override
   String get quickCaptureTileToggleSubtitle =>
@@ -8306,9 +8205,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String storageLocationUnavailable(String name) {
     return 'Місце зберігання \"$name\" недоступне або відключено.';
   }
-
-  @override
-  String get vaultItemTypeAuthenticator => 'Автентифікатор';
 
   @override
   String get fieldIssuer => 'Сервіс';
@@ -8737,9 +8633,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get textEditorNewFolderTooltip => 'Нова папка';
 
   @override
-  String get textEditorNewFolderDialogTitle => 'Нова папка';
-
-  @override
   String get textEditorNewFolderFieldLabel => 'Назва папки';
 
   @override
@@ -8969,9 +8862,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fileSkinFoldersHeader => 'Папки';
 
   @override
-  String get fileSkinFilesHeader => 'Файли';
-
-  @override
   String get fileSkinTextHeader => 'Текст';
 
   @override
@@ -9003,13 +8893,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fileSkinIconFamilyDefault => 'Типовий';
 
   @override
-  String get fileSkinIconFamilyFilled => 'Заповнений';
-
-  @override
   String get fileSkinIconFamilyRounded => 'Округлий';
-
-  @override
-  String get fileSkinIconFamilyOutlined => 'Контурний';
 
   @override
   String get fileSkinIconFamilySharp => 'Гострий';
@@ -9287,9 +9171,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get hide => 'Приховати';
-
-  @override
-  String get mediaViewerActionAdjustments => 'Коригування';
 
   @override
   String get adjustmentsSheetTitle => 'Коригування';
@@ -10207,9 +10088,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinImportInterfaceApply => 'Застосувати';
 
   @override
-  String get skinImportInterfaceSkip => 'Лише теми';
-
-  @override
   String get skinInterfaceApplied => 'Налаштування інтерфейсу застосовано.';
 
   @override
@@ -10504,9 +10382,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get audioRecordingResumeTooltip => 'Відновити';
-
-  @override
-  String get audioRecordingPausedLabel => 'Пауза';
 
   @override
   String get audioRecordingDiscardTitle => 'Відкинути запис?';
@@ -11346,9 +11221,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get imageEditorActionColor => 'Колір';
 
   @override
-  String get imageEditorActionSize => 'Розмір';
-
-  @override
   String get imageEditorActionOpacity => 'Непрозорість';
 
   @override
@@ -11440,9 +11312,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get keepScreenOnImagesIdleTitle =>
       'Зупинити, якщо стільки часу немає дотиків';
-
-  @override
-  String get keepScreenOnImagesIdleNever => 'Ніколи';
 
   @override
   String get keepScreenOnImagesIdleNeverSubtitle =>
@@ -11593,9 +11462,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get skinTokenBorderFocusHint =>
       'Межа текстового поля, що редагується.';
-
-  @override
-  String get skinTokenChromeTopBar => 'Верхня панель';
 
   @override
   String get skinTokenChromeTopBarHint => 'Заливка верхньої панелі.';
@@ -11921,9 +11787,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get bookReaderSettingsTitle => 'Налаштування читача';
 
   @override
-  String get bookReaderPageSection => 'Сторінка';
-
-  @override
   String get bookReaderTextSection => 'Текст';
 
   @override
@@ -12088,9 +11951,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get vaultSyncOpenAction => 'Відкрити';
-
-  @override
   String vaultSyncOpenCopyAction(String side) {
     return 'Відкрити копію в $side';
   }
@@ -12156,11 +12016,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultSyncDetailsFolder => 'Папка';
-
-  @override
-  String vaultSyncStatusOnlyIn(String storage) {
-    return 'Лише в $storage';
-  }
 
   @override
   String vaultSyncStatusNewerIn(String storage) {
@@ -12483,9 +12338,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get galleryFilterSectionType => 'Тип';
 
   @override
-  String get galleryFilterSectionDate => 'Дата';
-
-  @override
   String get galleryFilterSectionTags => 'Теги';
 
   @override
@@ -12493,9 +12345,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get galleryFilterSectionCameras => 'Камери';
-
-  @override
-  String get galleryFilterSectionOrientation => 'Орієнтація';
 
   @override
   String get galleryFilterSectionRating => 'Оцінка';
@@ -12801,9 +12650,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get galleryMetadataAppStorageOption => 'App storage';
-
-  @override
-  String get galleryMetadataInVaultOption => 'Inside vault';
 
   @override
   String get galleryMetadataSectionHeader => 'Gallery Metadata Index';
@@ -13290,9 +13136,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get fileOpWinCalculating => 'Обчислення…';
-
-  @override
   String fileOpWinItemsRemaining(int count, String size) {
     return 'Залишилося елементів: $count ($size)';
   }
@@ -13328,9 +13171,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get backgroundRecordingReturnLabel => 'Повернутися до запису';
-
-  @override
-  String get backgroundRecordingStopLabel => 'Зупинити та зберегти';
 
   @override
   String get backgroundRecordingBusyMessage =>
@@ -13461,9 +13301,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get captureInboxPhoto => 'Фото';
-
-  @override
-  String get captureInboxVideo => 'Відео';
 
   @override
   String get captureInboxUnreadableTitle => 'Не вдається відкрити';
@@ -13874,9 +13711,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get desktopMountActiveAtLabel => 'Змонтовано в';
-
-  @override
-  String get desktopMountOpenAction => 'Відкрити';
 
   @override
   String desktopMountUnavailableBanner(String reason) {

@@ -111,7 +111,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
         title: Text(
-          context.l10n.toolsScreenTitle,
+          context.l10n.navBarToolsLabel,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         // Same compact top-right search box as Dashboard / File Manager /
@@ -172,7 +172,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return Column(
       children: [
         DesktopPageTitleBar(
-          title: context.l10n.toolsScreenTitle,
+          title: context.l10n.navBarToolsLabel,
           trailing: wide
               ? SizedBox(
                   width: 280,

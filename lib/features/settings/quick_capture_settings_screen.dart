@@ -221,7 +221,7 @@ class _QuickCaptureSettingsScreenState
                       vertical: 12,
                     ),
                     children: [
-                      SectionHeader(context.l10n.sectionQuickCapture),
+                      SectionHeader(context.l10n.quickCaptureSettingsTitle),
                       SectionCard(
                         children: [
                           SwitchListTile(
@@ -229,7 +229,7 @@ class _QuickCaptureSettingsScreenState
                               horizontal: 16,
                             ),
                             title: Text(
-                              context.l10n.quickCaptureTileToggleTitle,
+                              context.l10n.panicQuickTileTitle,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),

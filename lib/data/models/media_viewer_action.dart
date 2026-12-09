@@ -85,7 +85,7 @@ enum MediaViewerAction {
         MediaViewerAction.audioTrack => l10n.audioTrackTitle,
         MediaViewerAction.equalizer => l10n.equalizerTitle,
         MediaViewerAction.imageFit => l10n.imageFitModeLabel,
-        MediaViewerAction.adjustments => l10n.mediaViewerActionAdjustments,
+        MediaViewerAction.adjustments => l10n.adjustmentsSheetTitle,
         MediaViewerAction.aspectRatio => l10n.aspectRatioModeLabel,
         MediaViewerAction.slideshowDelay => l10n.slideshowDelayLabel,
         MediaViewerAction.bookmark => l10n.mediaViewerActionBookmark,

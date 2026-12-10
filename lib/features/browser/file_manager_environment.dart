@@ -1,6 +1,7 @@
 import 'dart:ui' show Size, VoidCallback;
 
 import 'package:vaultexplorer/core/windowing/desktop_windowing.dart';
+import 'package:vaultexplorer/core/windowing/vaults_window_launcher.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart'
     show BrowserTabState;
@@ -96,6 +97,12 @@ class FileManagerEnvironment {
     _openWindow = openWindow;
     _openVaultsWindow = openVaultsWindow;
     _openTabWindow = openTabWindow;
+    // core/windowing (the tray's "New window") opens the Vaults window through
+    // this, since it cannot import a feature. It lives exactly as long as the
+    // attachment, and goes through the same checks as any other caller.
+    VaultsWindowLauncher.instance.register(
+      (title) => this.openVaultsWindow(title: title),
+    );
   }
 
   void detach() {
@@ -105,6 +112,7 @@ class FileManagerEnvironment {
     _openWindow = null;
     _openVaultsWindow = null;
     _openTabWindow = null;
+    VaultsWindowLauncher.instance.unregister();
   }
 
   /// Whether "open in new window" should be offered: a desktop platform with

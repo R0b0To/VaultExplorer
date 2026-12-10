@@ -10,9 +10,9 @@ import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/windowing/desktop_tray.dart';
 import 'package:vaultexplorer/core/windowing/desktop_window_policy.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
+import 'package:vaultexplorer/core/windowing/vaults_window_launcher.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart';
 import 'package:vaultexplorer/core/windowing/window_visibility.dart';
-import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 
 const String _kLogTag = 'AppWindows';
 
@@ -152,12 +152,13 @@ class AppWindows extends ChangeNotifier {
   /// window is left as it is (still hidden in the tray, if it is).
   ///
   /// File manager windows can only be opened while the vaults are available to
-  /// them, which is what `FileManagerEnvironment` reports: it is not attached
-  /// while the lock gate (or the decoy) is on screen. A new window must never
-  /// offer the storage past that gate, so then this brings the main window
-  /// forward instead, which is where the person unlocks.
+  /// them, which is what [VaultsWindowLauncher] reports: the file manager's
+  /// environment is not attached (so nothing is registered) while the lock gate
+  /// (or the decoy) is on screen. A new window must never offer the storage
+  /// past that gate, so then this brings the main window forward instead, which
+  /// is where the person unlocks.
   void openNewWindowFromTray() {
-    if (FileManagerEnvironment.instance.openVaultsWindow()) return;
+    if (VaultsWindowLauncher.instance.open()) return;
     showMainWindow();
   }
 

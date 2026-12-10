@@ -102,7 +102,7 @@ import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 import 'package:vaultexplorer/features/browser/widgets/add_item_menu_button.dart';
-import 'package:vaultexplorer/features/browser/widgets/folder_background_context_menu.dart';
+import 'package:vaultexplorer/core/widgets/menus/folder_background_context_menu.dart';
 import 'package:vaultexplorer/features/browser/widgets/vault_listing_notices.dart';
 import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_drag_session.dart';

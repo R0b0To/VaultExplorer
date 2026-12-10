@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/features/browser/widgets/folder_background_context_menu.dart';
+import 'package:vaultexplorer/core/widgets/menus/folder_background_context_menu.dart';
 
 Widget _app({
   required List<Widget> Function(BuildContext) menuBuilder,

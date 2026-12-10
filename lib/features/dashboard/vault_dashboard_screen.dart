@@ -33,7 +33,7 @@ import 'package:vaultexplorer/features/browser/controllers/chrome_bar_slot.dart'
 import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/browser/widgets/external_file_drop_zone.dart';
-import 'package:vaultexplorer/features/browser/widgets/folder_background_context_menu.dart';
+import 'package:vaultexplorer/core/widgets/menus/folder_background_context_menu.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
 import 'package:vaultexplorer/features/dashboard/dashboard_toolbar_actions.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';

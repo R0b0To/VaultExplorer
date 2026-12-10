@@ -754,24 +754,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trayMenuQuit => '終了';
 
   @override
-  String get trayMenuNewWindow => '新しいウィンドウ';
-
-  @override
-  String get sectionMusicPlayer => '音楽プレーヤー';
-
-  @override
-  String get useWaveformTimelineTitle => '波形タイムライン';
-
-  @override
-  String get useWaveformTimelineSubtitle => '音楽プレーヤーのシークバーに曲の波形を表示します。オフにすると通常のスライダーになります。';
-
-  @override
-  String get useAmbientBackgroundTitle => 'アンビエント背景';
-
-  @override
-  String get useAmbientBackgroundSubtitle => 'ジャケット画像から抽出した色で音楽プレーヤーの背景を彩ります。';
-
-  @override
   String get blockScreenshotsTitle => 'スクリーンショットをブロック';
 
   @override
@@ -12923,4 +12905,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mirrorCacheLoadFailed => 'キャッシュ情報を取得できません';
+
+  @override
+  String get trayMenuNewWindow => '新しいウィンドウ';
+
+  @override
+  String get sectionMusicPlayer => '音楽プレーヤー';
+
+  @override
+  String get useWaveformTimelineTitle => '波形タイムライン';
+
+  @override
+  String get useWaveformTimelineSubtitle =>
+      '音楽プレーヤーのシークバーに曲の波形を表示します。オフにすると通常のスライダーになります。';
+
+  @override
+  String get useAmbientBackgroundTitle => 'アンビエント背景';
+
+  @override
+  String get useAmbientBackgroundSubtitle => 'ジャケット画像から抽出した色で音楽プレーヤーの背景を彩ります。';
 }

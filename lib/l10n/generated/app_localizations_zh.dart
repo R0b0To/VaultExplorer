@@ -749,24 +749,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trayMenuQuit => '退出';
 
   @override
-  String get trayMenuNewWindow => '新建窗口';
-
-  @override
-  String get sectionMusicPlayer => '音乐播放器';
-
-  @override
-  String get useWaveformTimelineTitle => '波形时间轴';
-
-  @override
-  String get useWaveformTimelineSubtitle => '在音乐播放器中以曲目的波形作为进度条。关闭后使用普通滑块。';
-
-  @override
-  String get useAmbientBackgroundTitle => '氛围背景';
-
-  @override
-  String get useAmbientBackgroundSubtitle => '用封面图片中的颜色为音乐播放器背景着色。';
-
-  @override
   String get blockScreenshotsTitle => '阻止截屏';
 
   @override
@@ -12700,4 +12682,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mirrorCacheLoadFailed => '无法获取缓存信息';
+
+  @override
+  String get trayMenuNewWindow => '新建窗口';
+
+  @override
+  String get sectionMusicPlayer => '音乐播放器';
+
+  @override
+  String get useWaveformTimelineTitle => '波形时间轴';
+
+  @override
+  String get useWaveformTimelineSubtitle => '在音乐播放器中以曲目的波形作为进度条。关闭后使用普通滑块。';
+
+  @override
+  String get useAmbientBackgroundTitle => '氛围背景';
+
+  @override
+  String get useAmbientBackgroundSubtitle => '用封面图片中的颜色为音乐播放器背景着色。';
 }

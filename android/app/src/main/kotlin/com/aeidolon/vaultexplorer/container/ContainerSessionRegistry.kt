@@ -29,7 +29,14 @@ data class ContainerSession(
     // re-deriving it independently. Null only for sessions predating this
     // field (shouldn't happen in practice; every unlock path sets it).
     var containerFormat: ContainerFormat? = null,
-    val subFolderMounts: MutableMap<String, SubFolderMount> = mutableMapOf(),
+    // Concurrent: written from the method-channel thread (mount/unmount) and
+    // read from Binder threads on every provider call (the exposure gate in
+    // ContainerDocumentsProvider, queryRoots), so a plain LinkedHashMap
+    // could throw ConcurrentModificationException mid-iteration. A skip-list
+    // map rather than ConcurrentHashMap so roots keep a stable order
+    // (by path) instead of hash order.
+    val subFolderMounts: MutableMap<String, SubFolderMount> =
+        java.util.concurrent.ConcurrentSkipListMap(),
     // Persistent, mount-order-independent identity for this vault, handed
     // out as the SAF root ID and folded into every document ID this vault
     // produces (see ContainerDocumentsProvider). Deliberately NOT [volId]:

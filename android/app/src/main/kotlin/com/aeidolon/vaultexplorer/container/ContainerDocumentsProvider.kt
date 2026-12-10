@@ -9,10 +9,12 @@ import android.graphics.BitmapFactory
 import android.graphics.Point
 import android.net.Uri
 import android.os.Build
+import android.os.Binder
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
+import android.os.Process
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import android.provider.DocumentsProvider
@@ -59,6 +61,40 @@ class ContainerDocumentsProvider : DocumentsProvider() {
      *  root-level directory and its contents are hidden. */
     internal fun isReservedCachePath(fatPath: String): Boolean =
         fatPath == THUMBNAIL_CACHE_DIR_NAME || fatPath.startsWith("$THUMBNAIL_CACHE_DIR_NAME/")
+
+    /** True when [fatPath] is currently exposed to other apps: the whole
+     *  vault is exposed, or the path is an exposed folder or inside one
+     *  (see [ProviderExposurePolicy]). */
+    internal fun isPathExposed(session: ContainerSession, fatPath: String): Boolean =
+        ProviderExposurePolicy.isExposed(
+            session.documentProvider,
+            session.subFolderMounts.keys,
+            fatPath,
+        )
+
+    /**
+     * Gate for every call that serves vault content to the caller.
+     *
+     * A persisted URI grant outlives the root entry: an app that picked a
+     * folder keeps its grant after the folder is unmounted, so listing
+     * roots alone does not end its access. Checking here makes Unmount (and
+     * turning off the whole-vault toggle) take effect immediately, and
+     * re-exposing the same folder restores access, because the document
+     * IDs are the same.
+     *
+     * Calls from this app's own process are exempt: the app reads vault
+     * content through this provider itself (see
+     * `ThumbnailHandlers.handleGetApkIcon`), independent of what is
+     * exposed to others. A call that arrives over Binder from another
+     * process carries that process's uid, so it cannot pass as internal.
+     */
+    @Throws(FileNotFoundException::class)
+    private fun requireExposed(session: ContainerSession, fatPath: String) {
+        if (Binder.getCallingUid() == Process.myUid()) return
+        if (!isPathExposed(session, fatPath)) {
+            throw FileNotFoundException("Folder is not exposed to other apps")
+        }
+    }
 
     private val defaultRootProjection = arrayOf(
         DocumentsContract.Root.COLUMN_ROOT_ID,
@@ -313,7 +349,8 @@ class ContainerDocumentsProvider : DocumentsProvider() {
             throw FileNotFoundException("Document $fatPath not found")
         }
 
-        ContainerFileSystem.requireSession(volId)
+        val session = ContainerFileSystem.requireSession(volId)
+        requireExposed(session, fatPath)
         val readOnly = ContainerSessionRegistry.activeSessions[volId]?.readOnly == true
         val isSubfolderRoot =
             ContainerSessionRegistry.activeSessions[volId]?.subFolderMounts?.containsKey(fatPath) == true
@@ -385,7 +422,8 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         }
         val volId         = parent.volId
         val parentFatPath = parent.fatPath
-        ContainerFileSystem.requireSession(volId)
+        val session = ContainerFileSystem.requireSession(volId)
+        requireExposed(session, parentFatPath)
         val readOnly = ContainerSessionRegistry.activeSessions[volId]?.readOnly == true
 
         try {
@@ -426,12 +464,14 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         val parent = DocumentId.parse(parentDocumentId, "parent")
         val volId  = parent.volId
         val parentFatPath = parent.fatPath
-        ContainerFileSystem.requireSession(volId)
+        val session = ContainerFileSystem.requireSession(volId)
+        requireExposed(session, parentFatPath)
         if (ContainerSessionRegistry.activeSessions[volId]?.readOnly == true) {   
             throw FileNotFoundException("Container is mounted read-only")
         }
         
         val fileName  = displayName?.replace("/", "_") ?: throw FileNotFoundException("No file name provided")
+        if (fileName == "." || fileName == "..") throw FileNotFoundException("Invalid file name")
         val cleanPath = if (parentFatPath.isEmpty()) fileName else "$parentFatPath/$fileName"
         val isDirectory = mimeType == DocumentsContract.Document.MIME_TYPE_DIR
 
@@ -482,7 +522,8 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         val doc     = DocumentId.parse(documentId, "document")
         val volId   = doc.volId
         val fatPath = doc.fatPath
-        ContainerFileSystem.requireSession(volId)
+        val session = ContainerFileSystem.requireSession(volId)
+        requireExposed(session, fatPath)
 
         if (ContainerSessionRegistry.activeSessions[volId]?.readOnly == true) {                                        
             throw FileNotFoundException("Container is mounted read-only")
@@ -504,13 +545,15 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         VeLog.d(TAG) { "renameDocument called (docId=$documentId, displayName=$displayName)" }
         val doc = DocumentId.parse(documentId, "document")
         val volId = doc.volId
-        ContainerFileSystem.requireSession(volId)
+        val session = ContainerFileSystem.requireSession(volId)
+        requireExposed(session, doc.fatPath)
 
         if (ContainerSessionRegistry.activeSessions[volId]?.readOnly == true) {                                        
             throw FileNotFoundException("Container is mounted read-only")
         }
 
         val newName = displayName?.replace("/", "_") ?: throw FileNotFoundException("No name provided")
+        if (newName == "." || newName == "..") throw FileNotFoundException("Invalid file name")
 
         val oldFatPath = doc.fatPath
         val parentPath = if (oldFatPath.contains("/")) oldFatPath.substringBeforeLast("/") else ""
@@ -546,6 +589,7 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         if (isReservedCachePath(fatPath)) {
             throw FileNotFoundException("Document $fatPath not found")
         }
+        requireExposed(session, fatPath)
 
         val isWrite = mode?.contains("w") == true || mode?.contains("r+") == true
         if (isWrite && session.readOnly) {                                        
@@ -601,7 +645,8 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         if (isReservedCachePath(fatPath)) {
             throw FileNotFoundException("Document $fatPath not found")
         }
-        ContainerFileSystem.requireSession(volId)
+        val session = ContainerFileSystem.requireSession(volId)
+        requireExposed(session, fatPath)
         signal?.throwIfCanceled()
 
         val displayName = fatPath.substringAfterLast("/")

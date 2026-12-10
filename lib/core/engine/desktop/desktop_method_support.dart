@@ -90,6 +90,12 @@ const Set<String> desktopAndroidOnlyMethods = {
   'safShareFiles',
   'safWriteFileChunk',
 
+  // The SAF mirror's read cache (Settings -> Storage cache, Android only). Desktop has no mirror proxy, and the
+  // settings entry is hidden there; MirrorCacheApi already degrades a null answer to "unavailable".
+  'clearMirrorCache',
+  'getMirrorCacheInfo',
+  'setMirrorCacheLimit',
+
   // Android app-private vault storage and relocation. Desktop vaults use user-selected paths.
   'createAppStorageContainer',
   'createAppStorageFolderVault',

@@ -33,6 +33,7 @@ import 'package:vaultexplorer/core/engine/desktop/dropped_paths.dart';
 import 'package:vaultexplorer/core/utils/listing_job.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
+import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/activity/clipboard_fab.dart';
@@ -91,7 +92,8 @@ import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/services/folder_document_provider_service.dart';
 import 'package:vaultexplorer/features/browser/services/media_scan_service.dart';
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
-import 'package:vaultexplorer/features/browser/viewer/books/comic_pages.dart';
+import 'package:vaultexplorer/features/browser/viewer/books/comic_pages.dart'
+    hide naturalCompare;
 import 'package:vaultexplorer/features/browser/viewer/books/comic_reader_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/books/epub_reader_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/html_viewer_screen.dart';
@@ -2841,6 +2843,45 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     return false;
   }
 
+  /// The folders inside [segment]'s folder, for the menus the breadcrumb
+  /// arrows open: names only, in natural order, hidden ones only while the
+  /// listing shows them. Empty when the folder cannot be listed.
+  Future<List<String>> _breadcrumbChildFolders(PathSegment segment) async {
+    final raw = await ref
+        .read(vaultFileIoApiProvider)
+        .listDirectoryForBrowser(widget.container, segment.fatPath);
+    if (raw == null) return const <String>[];
+    final showHidden = _toolbarConfig.showHiddenFiles;
+    final names = <String>[
+      for (final entry in RawEntry.parseAll(raw))
+        if (entry.isDir && (showHidden || !isHiddenEntryName(entry.name)))
+          entry.name,
+    ];
+    names.sort((a, b) => naturalCompare(a.toLowerCase(), b.toLowerCase()));
+    return names;
+  }
+
+  /// A folder chosen in a breadcrumb arrow's menu. One the person is already
+  /// inside of, or just stepped back out of, is the same as clicking its crumb
+  /// (its listing and scroll position are still remembered); any other opens
+  /// as a new step.
+  void _openBreadcrumbChild(PathSegment parent, String name) {
+    if (!mounted || _disposed) return;
+    final relative = joinPath(name, parent.fatPath);
+    if (relative == _currentDirPath) return;
+    final ancestor = _pathStack.indexWhere((s) => s.fatPath == relative);
+    if (ancestor >= 0 && ancestor < _pathStack.length - 1) {
+      _jumpTo(ancestor);
+      return;
+    }
+    final forward = _forwardStack.indexWhere((s) => s.fatPath == relative);
+    if (forward >= 0) {
+      _navigateForward(forward);
+      return;
+    }
+    unawaited(_navigateToPath(relative, isDir: true));
+  }
+
   void _jumpTo(int index) {
     if (index == _pathStack.length - 1) return;
     exitSelectionMode(ownPane: true);
@@ -4981,6 +5022,16 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                                               onTap: _jumpTo,
                                               forwardStack: _forwardStack,
                                               onForwardTap: _navigateForward,
+                                              // Desktop: the arrows list the folders
+                                              // inside the crumb before them. Not
+                                              // inside an archive, which has no
+                                              // folders to list this way.
+                                              loadChildren:
+                                                  desktopFileManager &&
+                                                      _archiveContext == null
+                                                  ? _breadcrumbChildFolders
+                                                  : null,
+                                              onChildPicked: _openBreadcrumbChild,
                                               rootLabel: _breadcrumbRootLabel,
                                               rootIcon: breadcrumbRootIconFor(widget.container),
                                               edit: _breadcrumbEditConfig(),

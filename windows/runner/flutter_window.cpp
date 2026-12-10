@@ -230,6 +230,7 @@ constexpr UINT kTrayCallbackMessage = WM_APP + 0x54;
 constexpr UINT kTrayIconId = 1;
 constexpr UINT kTrayMenuShow = 1001;
 constexpr UINT kTrayMenuQuit = 1002;
+constexpr UINT kTrayMenuNewWindow = 1003;
 
 // The whole numbers of a list that the Dart side put under [key].
 std::vector<int64_t> ReadIntList(const flutter::EncodableValue* arguments,
@@ -802,6 +803,8 @@ bool FlutterWindow::OnCreate() {
         } else if (method == "trayCreate" || method == "trayUpdate") {
           tray_tooltip_ = ReadWideString(call.arguments(), "tooltip");
           tray_show_label_ = ReadWideString(call.arguments(), "showLabel");
+          tray_new_window_label_ =
+              ReadWideString(call.arguments(), "newWindowLabel");
           tray_quit_label_ = ReadWideString(call.arguments(), "quitLabel");
           result->Success(flutter::EncodableValue(AddOrUpdateTrayIcon()));
         } else if (method == "trayDestroy") {
@@ -1053,6 +1056,12 @@ void FlutterWindow::ShowTrayMenu() {
   HMENU menu = CreatePopupMenu();
   if (menu == nullptr) return;
   AppendMenuW(menu, MF_STRING, kTrayMenuShow, tray_show_label_.c_str());
+  // An older Dart side sends no label for it; the entry is left out then
+  // rather than shown empty.
+  if (!tray_new_window_label_.empty()) {
+    AppendMenuW(menu, MF_STRING, kTrayMenuNewWindow,
+                tray_new_window_label_.c_str());
+  }
   AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   AppendMenuW(menu, MF_STRING, kTrayMenuQuit, tray_quit_label_.c_str());
   SetMenuDefaultItem(menu, kTrayMenuShow, FALSE);
@@ -1068,6 +1077,8 @@ void FlutterWindow::ShowTrayMenu() {
   DestroyMenu(menu);
   if (choice == kTrayMenuShow) {
     SendTrayAction("show");
+  } else if (choice == kTrayMenuNewWindow) {
+    SendTrayAction("newWindow");
   } else if (choice == kTrayMenuQuit) {
     SendTrayAction("quit");
   }

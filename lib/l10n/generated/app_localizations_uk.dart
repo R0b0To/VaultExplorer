@@ -791,6 +791,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get trayMenuQuit => 'Вийти';
 
   @override
+  String get trayMenuNewWindow => 'Нове вікно';
+
+  @override
+  String get sectionMusicPlayer => 'Музичний плеєр';
+
+  @override
+  String get useWaveformTimelineTitle => 'Часова шкала у вигляді хвилі';
+
+  @override
+  String get useWaveformTimelineSubtitle => 'Показує хвилю доріжки як смугу перемотування в музичних плеєрах. Вимкніть, щоб використовувати звичайний повзунок.';
+
+  @override
+  String get useAmbientBackgroundTitle => 'Атмосферний фон';
+
+  @override
+  String get useAmbientBackgroundSubtitle => 'Підфарбовує фон музичних плеєрів кольорами з обкладинки.';
+
+  @override
   String get blockScreenshotsTitle => 'Блокувати знімки екрана';
 
   @override

@@ -15821,5 +15821,29 @@
   "mirrorCacheLoadFailed": "Cache info unavailable",
   "@mirrorCacheLoadFailed": {
     "description": "Shown when the cache information could not be read"
+  },
+  "trayMenuNewWindow": "New window",
+  "@trayMenuNewWindow": {
+    "description": "System tray menu entry that opens another file manager window on the Home page"
+  },
+  "sectionMusicPlayer": "Music player",
+  "@sectionMusicPlayer": {
+    "description": "Settings section header on the Appearance & Interface page for the music player options"
+  },
+  "useWaveformTimelineTitle": "Waveform timeline",
+  "@useWaveformTimelineTitle": {
+    "description": "Settings switch title: draw the track's waveform as the seek bar in the music players"
+  },
+  "useWaveformTimelineSubtitle": "Show the track's waveform as the seek bar in the music players. Turn off for a regular slider.",
+  "@useWaveformTimelineSubtitle": {
+    "description": "Settings switch subtitle for the waveform timeline"
+  },
+  "useAmbientBackgroundTitle": "Ambient background",
+  "@useAmbientBackgroundTitle": {
+    "description": "Settings switch title: tint the music players' background with colors picked from the cover art"
+  },
+  "useAmbientBackgroundSubtitle": "Tint the music players' background with colors from the cover art.",
+  "@useAmbientBackgroundSubtitle": {
+    "description": "Settings switch subtitle for the ambient background"
   }
 }

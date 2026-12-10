@@ -16,6 +16,7 @@ import 'package:vaultexplorer/core/services/memory_pressure_observer.dart';
 import 'package:vaultexplorer/core/services/playback_throttle_controller.dart';
 import 'package:vaultexplorer/core/services/resume_paint_signal.dart';
 import 'package:vaultexplorer/core/services/thumbnail_retry_signal.dart';
+import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
@@ -88,6 +89,8 @@ Future<void> runDeferredStartupWork(ProviderContainer container) async {
     appUseDynamicColorNotifier.value = settings.useDynamicColor;
     appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
     appToastModeNotifier.value = settings.toastMode;
+    appWaveformTimelineNotifier.value = settings.useWaveformTimeline;
+    appAmbientBackgroundNotifier.value = settings.useAmbientBackground;
     SessionOnlyMode.enabled = settings.sessionOnlyVaults;
     DesktopMountPreferences.apply(
       driveLetter: settings.mountDriveLetter,

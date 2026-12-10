@@ -778,6 +778,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trayMenuQuit => 'Beenden';
 
   @override
+  String get trayMenuNewWindow => 'Neues Fenster';
+
+  @override
+  String get sectionMusicPlayer => 'Musikplayer';
+
+  @override
+  String get useWaveformTimelineTitle => 'Wellenform-Zeitleiste';
+
+  @override
+  String get useWaveformTimelineSubtitle => 'Zeigt die Wellenform des Titels als Suchleiste in den Musikplayern. Ausschalten für einen normalen Schieberegler.';
+
+  @override
+  String get useAmbientBackgroundTitle => 'Ambient-Hintergrund';
+
+  @override
+  String get useAmbientBackgroundSubtitle => 'Färbt den Hintergrund der Musikplayer mit Farben aus dem Cover.';
+
+  @override
   String get blockScreenshotsTitle => 'Screenshots blockieren';
 
   @override

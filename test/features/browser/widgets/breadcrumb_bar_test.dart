@@ -236,4 +236,90 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
   });
+
+  group('arrow menus', () {
+    testWidgets('without loadChildren the arrows are plain separators', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(BreadcrumbBar(stack: _stack(), onTap: (_) {})));
+      // Between the three crumbs only: nothing after the last one.
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(2));
+    });
+
+    testWidgets('an arrow lists the folders inside the crumb before it', (
+      tester,
+    ) async {
+      final listed = <String>[];
+      PathSegment? pickedIn;
+      String? pickedName;
+      await tester.pumpWidget(
+        _host(
+          BreadcrumbBar(
+            stack: _stack(),
+            onTap: (_) {},
+            loadChildren: (segment) async {
+              listed.add(segment.fatPath);
+              return const ['Docs', 'Pictures'];
+            },
+            onChildPicked: (segment, name) {
+              pickedIn = segment;
+              pickedName = name;
+            },
+          ),
+        ),
+      );
+      // One arrow after each crumb, the last one included, as in Explorer.
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(3));
+
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded).first);
+      await tester.pumpAndSettle();
+      expect(listed, ['']);
+      expect(find.text('Pictures'), findsOneWidget);
+
+      await tester.tap(find.text('Pictures'));
+      await tester.pumpAndSettle();
+      expect(pickedIn?.fatPath, '');
+      expect(pickedName, 'Pictures');
+      expect(find.text('Pictures'), findsNothing);
+    });
+
+    testWidgets('the last arrow lists the current folder', (tester) async {
+      final listed = <String>[];
+      await tester.pumpWidget(
+        _host(
+          BreadcrumbBar(
+            stack: _stack(),
+            onTap: (_) {},
+            loadChildren: (segment) async {
+              listed.add(segment.fatPath);
+              return const ['2024'];
+            },
+            onChildPicked: (_, _) {},
+          ),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded).last);
+      await tester.pumpAndSettle();
+      expect(listed, ['Docs/Taxes']);
+      expect(find.text('2024'), findsOneWidget);
+    });
+
+    testWidgets('a folder with no folders in it opens no menu', (tester) async {
+      var picked = false;
+      await tester.pumpWidget(
+        _host(
+          BreadcrumbBar(
+            stack: _stack(),
+            onTap: (_) {},
+            loadChildren: (_) async => const <String>[],
+            onChildPicked: (_, _) => picked = true,
+          ),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(PopupMenuItem<String>), findsNothing);
+      expect(picked, isFalse);
+    });
+  });
 }

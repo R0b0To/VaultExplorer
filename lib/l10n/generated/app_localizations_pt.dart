@@ -778,6 +778,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trayMenuQuit => 'Sair';
 
   @override
+  String get trayMenuNewWindow => 'Nova janela';
+
+  @override
+  String get sectionMusicPlayer => 'Reprodutor de música';
+
+  @override
+  String get useWaveformTimelineTitle => 'Linha do tempo em forma de onda';
+
+  @override
+  String get useWaveformTimelineSubtitle => 'Mostra a forma de onda da faixa como barra de busca nos reprodutores de música. Desative para usar um controle deslizante comum.';
+
+  @override
+  String get useAmbientBackgroundTitle => 'Fundo ambiente';
+
+  @override
+  String get useAmbientBackgroundSubtitle => 'Tinge o fundo dos reprodutores de música com as cores da capa.';
+
+  @override
   String get blockScreenshotsTitle => 'Bloquear Capturas de Tela';
 
   @override

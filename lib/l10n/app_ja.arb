@@ -3758,5 +3758,11 @@
   "mirrorCacheLimitSection": "サイズ上限",
   "mirrorCacheLimitAuto": "自動",
   "mirrorCacheLimitAutoSubtitle": "空き容量に合わせて調整",
-  "mirrorCacheLoadFailed": "キャッシュ情報を取得できません"
+  "mirrorCacheLoadFailed": "キャッシュ情報を取得できません",
+  "trayMenuNewWindow": "新しいウィンドウ",
+  "sectionMusicPlayer": "音楽プレーヤー",
+  "useWaveformTimelineTitle": "波形タイムライン",
+  "useWaveformTimelineSubtitle": "音楽プレーヤーのシークバーに曲の波形を表示します。オフにすると通常のスライダーになります。",
+  "useAmbientBackgroundTitle": "アンビエント背景",
+  "useAmbientBackgroundSubtitle": "ジャケット画像から抽出した色で音楽プレーヤーの背景を彩ります。"
 }

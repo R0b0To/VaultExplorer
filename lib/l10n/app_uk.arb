@@ -3758,5 +3758,11 @@
   "mirrorCacheLimitSection": "Ліміт розміру",
   "mirrorCacheLimitAuto": "Автоматично",
   "mirrorCacheLimitAutoSubtitle": "Підлаштовується під вільне місце",
-  "mirrorCacheLoadFailed": "Інформація про кеш недоступна"
+  "mirrorCacheLoadFailed": "Інформація про кеш недоступна",
+  "trayMenuNewWindow": "Нове вікно",
+  "sectionMusicPlayer": "Музичний плеєр",
+  "useWaveformTimelineTitle": "Часова шкала у вигляді хвилі",
+  "useWaveformTimelineSubtitle": "Показує хвилю доріжки як смугу перемотування в музичних плеєрах. Вимкніть, щоб використовувати звичайний повзунок.",
+  "useAmbientBackgroundTitle": "Атмосферний фон",
+  "useAmbientBackgroundSubtitle": "Підфарбовує фон музичних плеєрів кольорами з обкладинки."
 }

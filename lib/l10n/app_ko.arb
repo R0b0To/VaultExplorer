@@ -3758,5 +3758,11 @@
   "mirrorCacheLimitSection": "크기 제한",
   "mirrorCacheLimitAuto": "자동",
   "mirrorCacheLimitAutoSubtitle": "여유 공간에 맞춰 조정",
-  "mirrorCacheLoadFailed": "캐시 정보를 불러올 수 없습니다"
+  "mirrorCacheLoadFailed": "캐시 정보를 불러올 수 없습니다",
+  "trayMenuNewWindow": "새 창",
+  "sectionMusicPlayer": "음악 플레이어",
+  "useWaveformTimelineTitle": "파형 타임라인",
+  "useWaveformTimelineSubtitle": "음악 플레이어의 탐색 막대로 트랙의 파형을 표시합니다. 끄면 일반 슬라이더를 사용합니다.",
+  "useAmbientBackgroundTitle": "앰비언트 배경",
+  "useAmbientBackgroundSubtitle": "앨범 커버의 색상으로 음악 플레이어 배경에 색을 입힙니다."
 }

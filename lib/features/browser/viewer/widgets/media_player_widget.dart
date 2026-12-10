@@ -29,6 +29,7 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/swipe_to_seek_clai
 import 'package:vaultexplorer/features/browser/viewer/widgets/swipe_seek_hud.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/swipe_to_dismiss_layer.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
+import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/audio_ambient_backdrop.dart';
 import 'package:vaultexplorer/features/library/tags/audio_tag_reader.dart';
 import 'package:vaultexplorer/features/library/tags/byte_source.dart';
@@ -1814,7 +1815,15 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
                 if (widget.isAudio && _ambientColors != null)
                   Positioned.fill(
                     child: IgnorePointer(
-                      child: _buildAmbientBackdrop(_ambientColors!),
+                      // The "Ambient background" setting: off leaves the plain
+                      // background, and switching it back on brings the
+                      // colours picked from this cover straight back.
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: appAmbientBackgroundNotifier,
+                        builder: (context, enabled, _) => enabled
+                            ? _buildAmbientBackdrop(_ambientColors!)
+                            : const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 corePlayerWidget,

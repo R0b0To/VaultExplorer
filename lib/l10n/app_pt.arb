@@ -3758,5 +3758,11 @@
   "mirrorCacheLimitSection": "Limite de tamanho",
   "mirrorCacheLimitAuto": "Automático",
   "mirrorCacheLimitAutoSubtitle": "Ajusta-se ao espaço livre",
-  "mirrorCacheLoadFailed": "Informações do cache indisponíveis"
+  "mirrorCacheLoadFailed": "Informações do cache indisponíveis",
+  "trayMenuNewWindow": "Nova janela",
+  "sectionMusicPlayer": "Reprodutor de música",
+  "useWaveformTimelineTitle": "Linha do tempo em forma de onda",
+  "useWaveformTimelineSubtitle": "Mostra a forma de onda da faixa como barra de busca nos reprodutores de música. Desative para usar um controle deslizante comum.",
+  "useAmbientBackgroundTitle": "Fundo ambiente",
+  "useAmbientBackgroundSubtitle": "Tinge o fundo dos reprodutores de música com as cores da capa."
 }

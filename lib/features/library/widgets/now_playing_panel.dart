@@ -12,6 +12,7 @@ import 'package:vaultexplorer/features/browser/viewer/background_playback/backgr
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/models/ab_loop_state.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
+import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/audio_ambient_backdrop.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_player_widget.dart'
     show VideoPlaybackProgress;
@@ -405,19 +406,24 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
   /// drawn in the theme's colours stays readable in a light or a dark theme.
   Widget _ambientBackdrop(Color surface) {
     final colors = widget.handle.ambient;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 700),
-      child: colors == null
-          ? const SizedBox.shrink(key: ValueKey<int>(-1))
-          : ValueListenableBuilder<bool>(
-              key: ValueKey<int>(widget.handle.ambientGen),
-              valueListenable: _host.playing,
-              builder: (context, playing, _) => AudioAmbientBackdrop(
-                colors: colors,
-                isPlaying: playing,
-                surface: surface,
+    // The "Ambient background" setting: off shows the plain panel, and the
+    // colours picked from the cover are kept so that turning it on is instant.
+    return ValueListenableBuilder<bool>(
+      valueListenable: appAmbientBackgroundNotifier,
+      builder: (context, enabled, _) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 700),
+        child: (!enabled || colors == null)
+            ? const SizedBox.shrink(key: ValueKey<int>(-1))
+            : ValueListenableBuilder<bool>(
+                key: ValueKey<int>(widget.handle.ambientGen),
+                valueListenable: _host.playing,
+                builder: (context, playing, _) => AudioAmbientBackdrop(
+                  colors: colors,
+                  isPlaying: playing,
+                  surface: surface,
+                ),
               ),
-            ),
+      ),
     );
   }
 
@@ -1340,18 +1346,27 @@ class _NowPlayingPageState extends State<_NowPlayingPage>
             height: 52,
             child: fade(
               fullFade,
-              AudioWaveformSeekBar(
-                playbackManager: session.playbackManager,
-                videoProgressNotifier: _progress,
-                abLoopNotifier: _noLoop,
-                onShowUIChanged: (_) {},
-                onStartHideTimer: () {},
-                timeColor: cs.onSurface,
-                restColor: cs.onSurface.withValues(alpha: 0.2),
-                fallback: _PlainSeek(
-                  progress: _progress,
-                  controller: () => _controller,
-                ),
+              // The "Waveform timeline" setting: off keeps the plain slider
+              // that shows while the waveform loads.
+              ValueListenableBuilder<bool>(
+                valueListenable: appWaveformTimelineNotifier,
+                builder: (context, useWaveform, _) {
+                  final plainSeek = _PlainSeek(
+                    progress: _progress,
+                    controller: () => _controller,
+                  );
+                  if (!useWaveform) return plainSeek;
+                  return AudioWaveformSeekBar(
+                    playbackManager: session.playbackManager,
+                    videoProgressNotifier: _progress,
+                    abLoopNotifier: _noLoop,
+                    onShowUIChanged: (_) {},
+                    onStartHideTimer: () {},
+                    timeColor: cs.onSurface,
+                    restColor: cs.onSurface.withValues(alpha: 0.2),
+                    fallback: plainSeek,
+                  );
+                },
               ),
             ),
           ),

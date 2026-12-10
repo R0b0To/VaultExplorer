@@ -135,6 +135,16 @@ class BreadcrumbBar extends StatefulWidget implements PreferredSizeWidget {
   final List<PathSegment> forwardStack;
   final ValueChanged<int>? onForwardTap;
 
+  /// Lists the folders inside a crumb's folder (their names), for the menu
+  /// that pressing the arrow after that crumb opens, the way Explorer's
+  /// address bar does. Null (or no [onChildPicked]) leaves the arrows as plain
+  /// separators.
+  final Future<List<String>> Function(PathSegment segment)? loadChildren;
+
+  /// Called with the crumb whose arrow was pressed and the name of the folder
+  /// that was chosen in its menu.
+  final void Function(PathSegment segment, String childName)? onChildPicked;
+
    /// Controls placed before the address field (such as back/forward/refresh
   /// on desktop).
   final Widget? leading;
@@ -151,6 +161,8 @@ class BreadcrumbBar extends StatefulWidget implements PreferredSizeWidget {
     this.backgroundColor,
     this.forwardStack = const [],
     this.onForwardTap,
+    this.loadChildren,
+    this.onChildPicked,
     this.leading,
     this.trailing,
     this.rootLabel,
@@ -550,29 +562,23 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
                     ),
                   ),
                 if (i < widget.stack.length - 1)
-                  Container(
-                    height: 32,
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: Icon(
-                      Icons.chevron_right_rounded,
-                      size: AppIconSize.small,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.5),
-                    ),
+                  _buildSeparator(
+                    owner: widget.stack[i],
+                    next: widget.stack[i + 1],
+                    cs: cs,
+                    alpha: 0.5,
                   ),
               ],
               // Forward history: the folders just stepped back out of, dimmed
               // and still tappable so the person can walk back down.
               for (int f = 0; f < widget.forwardStack.length; f++) ...[
-                Container(
-                  height: 32,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: Icon(
-                    Icons.chevron_right_rounded,
-                    size: AppIconSize.small,
-                    color: cs.onSurfaceVariant.withValues(alpha: 0.28),
-                  ),
+                _buildSeparator(
+                  owner: f == 0
+                      ? widget.stack.last
+                      : widget.forwardStack[f - 1],
+                  next: widget.forwardStack[f],
+                  cs: cs,
+                  alpha: 0.28,
                 ),
                 InkWell(
                   onTap: widget.onForwardTap == null
@@ -594,9 +600,63 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
                   ),
                 ),
               ],
+              // Like Explorer, the last crumb has an arrow too: it lists the
+              // folders inside it, which is the way further down.
+              if (_arrowsOpenMenus && widget.stack.isNotEmpty)
+                _buildSeparator(
+                  owner: widget.forwardStack.isNotEmpty
+                      ? widget.forwardStack.last
+                      : widget.stack.last,
+                  next: null,
+                  cs: cs,
+                  alpha: 0.5,
+                ),
             ],
           ),
         );
+  }
+
+  bool get _arrowsOpenMenus =>
+      widget.loadChildren != null && widget.onChildPicked != null;
+
+  /// The folder name a crumb ends in (what its parent's menu lists it as).
+  static String _childNameOf(PathSegment segment) {
+    final path = segment.fatPath;
+    final slash = path.lastIndexOf('/');
+    return slash < 0 ? path : path.substring(slash + 1);
+  }
+
+  /// The arrow after the crumb of [owner]. A plain separator, or, when the
+  /// bar is given [BreadcrumbBar.loadChildren], a button for the menu of the
+  /// folders inside [owner] with [next] (the crumb that follows, if any) marked.
+  Widget _buildSeparator({
+    required PathSegment owner,
+    required PathSegment? next,
+    required ColorScheme cs,
+    required double alpha,
+  }) {
+    final color = cs.onSurfaceVariant.withValues(alpha: alpha);
+    final load = widget.loadChildren;
+    final pick = widget.onChildPicked;
+    if (load == null || pick == null) {
+      return Container(
+        height: 32,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Icon(
+          Icons.chevron_right_rounded,
+          size: AppIconSize.small,
+          color: color,
+        ),
+      );
+    }
+    return _CrumbArrow(
+      owner: owner,
+      nextName: next == null ? null : _childNameOf(next),
+      color: color,
+      loadChildren: load,
+      onPicked: pick,
+    );
   }
 
   /// Lets the crumbs be scrolled by dragging (and by the mouse wheel) from
@@ -854,6 +914,137 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
                 );
               },
             ),
+    );
+  }
+}
+
+/// The arrow between two crumbs as a button. Pressing it lists the folders
+/// inside the crumb before it in a menu under the arrow (the arrow turns to
+/// point down meanwhile), and choosing one calls [onPicked].
+class _CrumbArrow extends StatefulWidget {
+  const _CrumbArrow({
+    required this.owner,
+    required this.nextName,
+    required this.color,
+    required this.loadChildren,
+    required this.onPicked,
+  });
+
+  /// The crumb the arrow follows; its folder is the one listed.
+  final PathSegment owner;
+
+  /// The folder the path continues into after [owner], marked in the menu.
+  final String? nextName;
+
+  final Color color;
+  final Future<List<String>> Function(PathSegment segment) loadChildren;
+  final void Function(PathSegment segment, String childName) onPicked;
+
+  @override
+  State<_CrumbArrow> createState() => _CrumbArrowState();
+}
+
+class _CrumbArrowState extends State<_CrumbArrow> {
+  /// True from the press until the menu is closed, the listing time included.
+  bool _active = false;
+
+  Future<void> _openMenu() async {
+    if (_active) return;
+    // What the press means is fixed now: the bar can rebuild this arrow for a
+    // different crumb while the listing loads or the menu is open.
+    final owner = widget.owner;
+    final nextName = widget.nextName;
+    final onPicked = widget.onPicked;
+    setState(() => _active = true);
+    List<String> names;
+    try {
+      names = await widget.loadChildren(owner);
+    } catch (_) {
+      names = const <String>[];
+    }
+    if (!mounted) return;
+    final box = context.findRenderObject();
+    final overlay = Overlay.maybeOf(context)?.context.findRenderObject();
+    // A folder with no folders in it has nothing to pick.
+    if (names.isEmpty ||
+        box is! RenderBox ||
+        !box.attached ||
+        overlay is! RenderBox) {
+      setState(() => _active = false);
+      return;
+    }
+    final below = Offset(0, box.size.height);
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        box.localToGlobal(below, ancestor: overlay),
+        box.localToGlobal(
+          box.size.bottomRight(Offset.zero) + below,
+          ancestor: overlay,
+        ),
+      ),
+      Offset.zero & overlay.size,
+    );
+    final cs = Theme.of(context).colorScheme;
+    final picked = await showMenu<String>(
+      context: context,
+      position: position,
+      constraints: const BoxConstraints(minWidth: 168, maxWidth: 360),
+      items: <PopupMenuEntry<String>>[
+        for (final name in names)
+          PopupMenuItem<String>(
+            value: name,
+            height: 36,
+            child: Row(
+              children: [
+                Icon(
+                  name == nextName
+                      ? Icons.folder_open_rounded
+                      : Icons.folder_rounded,
+                  size: AppIconSize.small,
+                  color: name == nextName ? cs.primary : cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: name == nextName
+                        ? TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: cs.primary,
+                          )
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (mounted) setState(() => _active = false);
+    if (picked != null) onPicked(owner, picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: _openMenu,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Container(
+        height: 32,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: AnimatedRotation(
+          turns: _active ? 0.25 : 0,
+          duration: const Duration(milliseconds: 150),
+          child: Icon(
+            Icons.chevron_right_rounded,
+            size: AppIconSize.small,
+            color: widget.color,
+          ),
+        ),
+      ),
     );
   }
 }

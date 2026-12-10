@@ -860,6 +860,8 @@ class _HomeTileGrid extends StatelessWidget {
   }
 }
 
+void _ignoreSecondaryTap(Offset globalPosition) {}
+
 /// One tappable card of the Home page: an icon or widget, a name, an optional
 /// line of detail and an optional usage bar.
 class _HomeTile extends StatelessWidget {
@@ -896,7 +898,9 @@ class _HomeTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return ContextMenuRegion(
-      onOpen: onSecondaryTap,
+      // A tile without a menu of its own still takes the right-click, so the
+      // page's own menu (add a vault) does not open on top of a tile.
+      onOpen: onSecondaryTap ?? _ignoreSecondaryTap,
       child: Material(
         color: cs.onSurface.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),

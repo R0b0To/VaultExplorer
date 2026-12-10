@@ -1340,6 +1340,42 @@ abstract class AppLocalizations {
   /// **'Quit'**
   String get trayMenuQuit;
 
+  /// System tray menu entry that opens another file manager window on the Home page
+  ///
+  /// In en, this message translates to:
+  /// **'New window'**
+  String get trayMenuNewWindow;
+
+  /// Settings section header on the Appearance & Interface page for the music player options
+  ///
+  /// In en, this message translates to:
+  /// **'Music player'**
+  String get sectionMusicPlayer;
+
+  /// Settings switch title: draw the track's waveform as the seek bar in the music players
+  ///
+  /// In en, this message translates to:
+  /// **'Waveform timeline'**
+  String get useWaveformTimelineTitle;
+
+  /// Settings switch subtitle for the waveform timeline
+  ///
+  /// In en, this message translates to:
+  /// **'Show the track\'s waveform as the seek bar in the music players. Turn off for a regular slider.'**
+  String get useWaveformTimelineSubtitle;
+
+  /// Settings switch title: tint the music players' background with colors picked from the cover art
+  ///
+  /// In en, this message translates to:
+  /// **'Ambient background'**
+  String get useAmbientBackgroundTitle;
+
+  /// Settings switch subtitle for the ambient background
+  ///
+  /// In en, this message translates to:
+  /// **'Tint the music players\' background with colors from the cover art.'**
+  String get useAmbientBackgroundSubtitle;
+
   /// Settings toggle title
   ///
   /// In en, this message translates to:

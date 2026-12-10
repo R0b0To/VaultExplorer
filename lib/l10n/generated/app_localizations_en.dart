@@ -772,6 +772,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayMenuQuit => 'Quit';
 
   @override
+  String get trayMenuNewWindow => 'New window';
+
+  @override
+  String get sectionMusicPlayer => 'Music player';
+
+  @override
+  String get useWaveformTimelineTitle => 'Waveform timeline';
+
+  @override
+  String get useWaveformTimelineSubtitle => 'Show the track\'s waveform as the seek bar in the music players. Turn off for a regular slider.';
+
+  @override
+  String get useAmbientBackgroundTitle => 'Ambient background';
+
+  @override
+  String get useAmbientBackgroundSubtitle => 'Tint the music players\' background with colors from the cover art.';
+
+  @override
   String get blockScreenshotsTitle => 'Block Screenshots';
 
   @override

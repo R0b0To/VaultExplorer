@@ -753,6 +753,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trayMenuQuit => '종료';
 
   @override
+  String get trayMenuNewWindow => '새 창';
+
+  @override
+  String get sectionMusicPlayer => '음악 플레이어';
+
+  @override
+  String get useWaveformTimelineTitle => '파형 타임라인';
+
+  @override
+  String get useWaveformTimelineSubtitle => '음악 플레이어의 탐색 막대로 트랙의 파형을 표시합니다. 끄면 일반 슬라이더를 사용합니다.';
+
+  @override
+  String get useAmbientBackgroundTitle => '앰비언트 배경';
+
+  @override
+  String get useAmbientBackgroundSubtitle => '앨범 커버의 색상으로 음악 플레이어 배경에 색을 입힙니다.';
+
+  @override
   String get blockScreenshotsTitle => '스크린샷 차단';
 
   @override

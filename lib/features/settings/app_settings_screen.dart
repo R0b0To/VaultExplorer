@@ -16,6 +16,7 @@ import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
+import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
@@ -3142,6 +3143,64 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                   ref
                       .read(appSettingsControllerProvider.notifier)
                       .updateSettings((s) => s.copyWith(toastMode: v));
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Music player looks. They apply to every music player at once: the
+          // viewer's, the library's Now Playing panel and the mini player.
+          SectionHeader(context.l10n.sectionMusicPlayer),
+          SectionCard(
+            children: [
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.useWaveformTimelineTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.useWaveformTimelineSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.useWaveformTimeline,
+                onChanged: (v) {
+                  // Players already on screen follow at once, no restart.
+                  appWaveformTimelineNotifier.value = v;
+                  ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWith(useWaveformTimeline: v),
+                      );
+                },
+              ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.useAmbientBackgroundTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.useAmbientBackgroundSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.useAmbientBackground,
+                onChanged: (v) {
+                  appAmbientBackgroundNotifier.value = v;
+                  ref
+                      .read(appSettingsControllerProvider.notifier)
+                      .updateSettings(
+                        (s) => s.copyWith(useAmbientBackground: v),
+                      );
                 },
               ),
             ],

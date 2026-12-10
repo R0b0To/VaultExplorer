@@ -30,6 +30,7 @@ import 'package:vaultexplorer/features/browser/services/category_aggregate_scan.
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_pane_scope.dart';
+import 'package:vaultexplorer/features/browser/widgets/cut_item_dim.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drop_target.dart';
 import 'package:vaultexplorer/features/browser/widgets/shortcut_target_preview.dart';
 import 'package:vaultexplorer/features/browser/widgets/item_grab_area.dart';
@@ -773,10 +774,22 @@ class _BrowserItemDragItemState extends State<BrowserItemDragItem> {
   }) {
     final child = widget.child;
     final primary = Theme.of(context).colorScheme.primary;
+    // A cut item is drawn faded until it is pasted or the cut is dropped. Its
+    // place is found the way the drag finds it: a category entry carries its
+    // own full path, any other item is in the folder being listed.
+    final entry = widget.entry;
+    final directory = widget.currentDirectory;
+    final fullPath = entry is CategoryEntry
+        ? entry.path
+        : (directory.isEmpty ? entry.name : '$directory/${entry.name}');
+    final volId = (widget.containerFor?.call(entry) ?? widget.container)?.volId;
     return Stack(
       fit: StackFit.passthrough,
       children: [
-        IgnorePointer(ignoring: locked, child: child),
+        IgnorePointer(
+          ignoring: locked,
+          child: CutItemDim(volId: volId, path: fullPath, child: child),
+        ),
         Positioned.fill(
           child: IgnorePointer(
             child: AnimatedOpacity(

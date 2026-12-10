@@ -807,6 +807,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trayMenuQuit => 'خروج';
 
   @override
+  String get trayMenuNewWindow => 'نافذة جديدة';
+
+  @override
+  String get sectionMusicPlayer => 'مشغّل الموسيقى';
+
+  @override
+  String get useWaveformTimelineTitle => 'الشريط الزمني الموجي';
+
+  @override
+  String get useWaveformTimelineSubtitle => 'عرض الشكل الموجي للمقطوعة كشريط للتقديم في مشغّلات الموسيقى. أوقفه لاستخدام شريط تمرير عادي.';
+
+  @override
+  String get useAmbientBackgroundTitle => 'الخلفية المحيطة';
+
+  @override
+  String get useAmbientBackgroundSubtitle => 'تلوين خلفية مشغّلات الموسيقى بألوان مستخرجة من غلاف الألبوم.';
+
+  @override
   String get blockScreenshotsTitle => 'حظر لقطات الشاشة';
 
   @override

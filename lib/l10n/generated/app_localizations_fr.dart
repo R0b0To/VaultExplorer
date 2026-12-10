@@ -780,6 +780,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trayMenuQuit => 'Quitter';
 
   @override
+  String get trayMenuNewWindow => 'Nouvelle fenêtre';
+
+  @override
+  String get sectionMusicPlayer => 'Lecteur de musique';
+
+  @override
+  String get useWaveformTimelineTitle => 'Barre de progression en forme d\'onde';
+
+  @override
+  String get useWaveformTimelineSubtitle => 'Affiche la forme d\'onde du morceau comme barre de progression dans les lecteurs de musique. Désactivez pour un curseur classique.';
+
+  @override
+  String get useAmbientBackgroundTitle => 'Arrière-plan d\'ambiance';
+
+  @override
+  String get useAmbientBackgroundSubtitle => 'Teinte l\'arrière-plan des lecteurs de musique avec les couleurs de la pochette.';
+
+  @override
   String get blockScreenshotsTitle => 'Bloquer les captures d\'écran';
 
   @override

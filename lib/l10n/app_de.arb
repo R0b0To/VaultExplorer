@@ -3758,5 +3758,11 @@
   "mirrorCacheLimitSection": "Größenlimit",
   "mirrorCacheLimitAuto": "Automatisch",
   "mirrorCacheLimitAutoSubtitle": "Passt sich dem freien Speicher an",
-  "mirrorCacheLoadFailed": "Cache-Info nicht verfügbar"
+  "mirrorCacheLoadFailed": "Cache-Info nicht verfügbar",
+  "trayMenuNewWindow": "Neues Fenster",
+  "sectionMusicPlayer": "Musikplayer",
+  "useWaveformTimelineTitle": "Wellenform-Zeitleiste",
+  "useWaveformTimelineSubtitle": "Zeigt die Wellenform des Titels als Suchleiste in den Musikplayern. Ausschalten für einen normalen Schieberegler.",
+  "useAmbientBackgroundTitle": "Ambient-Hintergrund",
+  "useAmbientBackgroundSubtitle": "Färbt den Hintergrund der Musikplayer mit Farben aus dem Cover."
 }

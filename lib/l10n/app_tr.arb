@@ -3752,5 +3752,11 @@
   "mirrorCacheLimitSection": "Boyut sınırı",
   "mirrorCacheLimitAuto": "Otomatik",
   "mirrorCacheLimitAutoSubtitle": "Boş alana göre ayarlanır",
-  "mirrorCacheLoadFailed": "Önbellek bilgisi kullanılamıyor"
+  "mirrorCacheLoadFailed": "Önbellek bilgisi kullanılamıyor",
+  "trayMenuNewWindow": "Yeni pencere",
+  "sectionMusicPlayer": "Müzik çalar",
+  "useWaveformTimelineTitle": "Dalga biçimi zaman çizelgesi",
+  "useWaveformTimelineSubtitle": "Müzik çalarlarda parçanın dalga biçimini arama çubuğu olarak gösterir. Kapatırsanız normal bir kaydırıcı kullanılır.",
+  "useAmbientBackgroundTitle": "Ortam arka planı",
+  "useAmbientBackgroundSubtitle": "Müzik çalarların arka planını kapak görselindeki renklerle renklendirir."
 }

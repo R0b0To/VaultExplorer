@@ -143,9 +143,17 @@ void main() {
       await tray.apply(enabled: true, locale: const Locale('en'));
 
       platform.report!(TrayAction.show);
+      platform.report!(TrayAction.newWindow);
       platform.report!(TrayAction.quit);
 
-      expect(picked, equals(<TrayAction>[TrayAction.show, TrayAction.quit]));
+      expect(
+        picked,
+        equals(<TrayAction>[
+          TrayAction.show,
+          TrayAction.newWindow,
+          TrayAction.quit,
+        ]),
+      );
     });
   });
 
@@ -155,6 +163,7 @@ void main() {
 
       expect(labels.tooltip, 'VaultExplorer');
       expect(labels.show, 'VaultExplorer anzeigen');
+      expect(labels.newWindow, 'Neues Fenster');
       expect(labels.quit, 'Beenden');
     });
 
@@ -162,6 +171,7 @@ void main() {
       final labels = TrayLabels.forLocale(const Locale('xx'));
 
       expect(labels.show, 'Show VaultExplorer');
+      expect(labels.newWindow, 'New window');
       expect(labels.quit, 'Quit');
     });
   });

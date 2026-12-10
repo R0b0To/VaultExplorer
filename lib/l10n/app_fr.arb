@@ -3758,5 +3758,11 @@
   "mirrorCacheLimitSection": "Limite de taille",
   "mirrorCacheLimitAuto": "Automatique",
   "mirrorCacheLimitAutoSubtitle": "S'adapte à l'espace libre",
-  "mirrorCacheLoadFailed": "Infos du cache indisponibles"
+  "mirrorCacheLoadFailed": "Infos du cache indisponibles",
+  "trayMenuNewWindow": "Nouvelle fenêtre",
+  "sectionMusicPlayer": "Lecteur de musique",
+  "useWaveformTimelineTitle": "Barre de progression en forme d'onde",
+  "useWaveformTimelineSubtitle": "Affiche la forme d'onde du morceau comme barre de progression dans les lecteurs de musique. Désactivez pour un curseur classique.",
+  "useAmbientBackgroundTitle": "Arrière-plan d'ambiance",
+  "useAmbientBackgroundSubtitle": "Teinte l'arrière-plan des lecteurs de musique avec les couleurs de la pochette."
 }

@@ -775,6 +775,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trayMenuQuit => 'Çık';
 
   @override
+  String get trayMenuNewWindow => 'Yeni pencere';
+
+  @override
+  String get sectionMusicPlayer => 'Müzik çalar';
+
+  @override
+  String get useWaveformTimelineTitle => 'Dalga biçimi zaman çizelgesi';
+
+  @override
+  String get useWaveformTimelineSubtitle => 'Müzik çalarlarda parçanın dalga biçimini arama çubuğu olarak gösterir. Kapatırsanız normal bir kaydırıcı kullanılır.';
+
+  @override
+  String get useAmbientBackgroundTitle => 'Ortam arka planı';
+
+  @override
+  String get useAmbientBackgroundSubtitle => 'Müzik çalarların arka planını kapak görselindeki renklerle renklendirir.';
+
+  @override
   String get blockScreenshotsTitle => 'Ekran görüntülerini engelle';
 
   @override

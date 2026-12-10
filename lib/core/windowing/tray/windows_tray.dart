@@ -62,6 +62,7 @@ class WindowsTray implements TrayPlatform {
   Map<String, Object?> _arguments(TrayLabels labels) => <String, Object?>{
     'tooltip': labels.tooltip,
     'showLabel': labels.show,
+    'newWindowLabel': labels.newWindow,
     'quitLabel': labels.quit,
   };
 
@@ -72,6 +73,8 @@ class WindowsTray implements TrayPlatform {
     switch (name) {
       case 'show':
         _onAction?.call(TrayAction.show);
+      case 'newWindow':
+        _onAction?.call(TrayAction.newWindow);
       case 'quit':
         _onAction?.call(TrayAction.quit);
       default:

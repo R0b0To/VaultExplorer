@@ -134,6 +134,8 @@ AppSettings _customSettings() => AppSettings(
   categoryFolderStructure: ['documents'],
   playlistScrollMode: PlaylistScrollMode.verticalPage,
   authenticatorShowNumbers: false,
+  useWaveformTimeline: false,
+  useAmbientBackground: false,
   authenticatorSearchPlacement: AuthenticatorSearchPlacement.top,
   fileManagerSkin: const FileManagerSkin(monospaceNames: true),
   fileManagerFollowsAppSkin: false,
@@ -292,6 +294,29 @@ void main() {
       );
     });
 
+    test('the music player looks are on, and a file without them keeps them on', () {
+      final defaults = AppSettings();
+      expect(defaults.useWaveformTimeline, isTrue);
+      expect(defaults.useAmbientBackground, isTrue);
+
+      // Settings saved before these options existed carry neither key.
+      final legacyJson = AppSettings().toJson()
+        ..remove('useWaveformTimeline')
+        ..remove('useAmbientBackground');
+      final legacy = AppSettings.fromJson(legacyJson);
+      expect(legacy.useWaveformTimeline, isTrue);
+      expect(legacy.useAmbientBackground, isTrue);
+
+      final off = AppSettings.fromJson(
+        AppSettings(
+          useWaveformTimeline: false,
+          useAmbientBackground: false,
+        ).toJson(),
+      );
+      expect(off.useWaveformTimeline, isFalse);
+      expect(off.useAmbientBackground, isFalse);
+    });
+
     test('withConfigurationFrom copies the configuration and only that', () {
       final custom = _customSettings();
       final defaults = AppSettings();
@@ -351,6 +376,8 @@ void main() {
         'predictiveBackAnimations',
         'toastMode',
         'authenticatorShowNumbers',
+        'useWaveformTimeline',
+        'useAmbientBackground',
         'fileManagerSkin',
         'fileManagerFollowsAppSkin',
       ]) {

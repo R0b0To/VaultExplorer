@@ -20,6 +20,7 @@ const String _menuPath = '/MenuBar';
 const int _showItemId = 1;
 const int _separatorItemId = 2;
 const int _quitItemId = 3;
+const int _newWindowItemId = 4;
 
 /// The app icon as the sizes the tray is given, in the byte order the
 /// StatusNotifierItem specification asks for.
@@ -299,7 +300,7 @@ class _ItemObject extends DBusObject {
   }
 }
 
-/// `/MenuBar`: the menu, as `com.canonical.dbusmenu`. Two entries and a
+/// `/MenuBar`: the menu, as `com.canonical.dbusmenu`. Three entries and a
 /// separator, so the layout is the same node every time.
 class _MenuObject extends DBusObject {
   _MenuObject(this.labels, this._onAction) : super(DBusObjectPath(_menuPath));
@@ -323,6 +324,11 @@ class _MenuObject extends DBusObject {
       'enabled': const DBusBoolean(true),
       'visible': const DBusBoolean(true),
     },
+    _newWindowItemId => <String, DBusValue>{
+      'label': DBusString(labels.newWindow),
+      'enabled': const DBusBoolean(true),
+      'visible': const DBusBoolean(true),
+    },
     _separatorItemId => <String, DBusValue>{
       'type': const DBusString('separator'),
       'visible': const DBusBoolean(true),
@@ -337,6 +343,7 @@ class _MenuObject extends DBusObject {
 
   static const List<int> _childIds = <int>[
     _showItemId,
+    _newWindowItemId,
     _separatorItemId,
     _quitItemId,
   ];
@@ -468,6 +475,8 @@ class _MenuObject extends DBusObject {
     switch (id) {
       case _showItemId:
         _onAction(TrayAction.show);
+      case _newWindowItemId:
+        _onAction(TrayAction.newWindow);
       case _quitItemId:
         _onAction(TrayAction.quit);
     }

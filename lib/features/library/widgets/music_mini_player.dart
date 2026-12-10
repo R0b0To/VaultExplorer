@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
+import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/audio_ambient_backdrop.dart';
 import 'package:vaultexplorer/core/diagnostics/stall_diagnostics.dart';
 import 'package:vaultexplorer/features/library/controllers/music_hub.dart';
@@ -221,19 +222,23 @@ class _MiniBarState extends State<_MiniBar> with TickerProviderStateMixin {
   /// while music plays, and fades in and out with the cover.
   Widget _ambientBackdrop(Color surface) {
     final colors = _ambient;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 700),
-      child: colors == null
-          ? const SizedBox.shrink(key: ValueKey<int>(-1))
-          : ValueListenableBuilder<bool>(
-              key: ValueKey<int>(_ambientGen),
-              valueListenable: widget.host.playing,
-              builder: (context, playing, _) => AudioAmbientBackdrop(
-                colors: colors,
-                isPlaying: playing,
-                surface: surface,
+    // The "Ambient background" setting: off leaves the plain bar.
+    return ValueListenableBuilder<bool>(
+      valueListenable: appAmbientBackgroundNotifier,
+      builder: (context, enabled, _) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 700),
+        child: (!enabled || colors == null)
+            ? const SizedBox.shrink(key: ValueKey<int>(-1))
+            : ValueListenableBuilder<bool>(
+                key: ValueKey<int>(_ambientGen),
+                valueListenable: widget.host.playing,
+                builder: (context, playing, _) => AudioAmbientBackdrop(
+                  colors: colors,
+                  isPlaying: playing,
+                  surface: surface,
+                ),
               ),
-            ),
+      ),
     );
   }
 

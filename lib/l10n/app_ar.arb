@@ -3758,5 +3758,11 @@
   "mirrorCacheLimitSection": "حد الحجم",
   "mirrorCacheLimitAuto": "تلقائي",
   "mirrorCacheLimitAutoSubtitle": "يتكيّف مع المساحة الحرة",
-  "mirrorCacheLoadFailed": "معلومات الذاكرة المؤقتة غير متاحة"
+  "mirrorCacheLoadFailed": "معلومات الذاكرة المؤقتة غير متاحة",
+  "trayMenuNewWindow": "نافذة جديدة",
+  "sectionMusicPlayer": "مشغّل الموسيقى",
+  "useWaveformTimelineTitle": "الشريط الزمني الموجي",
+  "useWaveformTimelineSubtitle": "عرض الشكل الموجي للمقطوعة كشريط للتقديم في مشغّلات الموسيقى. أوقفه لاستخدام شريط تمرير عادي.",
+  "useAmbientBackgroundTitle": "الخلفية المحيطة",
+  "useAmbientBackgroundSubtitle": "تلوين خلفية مشغّلات الموسيقى بألوان مستخرجة من غلاف الألبوم."
 }

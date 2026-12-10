@@ -19,6 +19,7 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
+import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart';
@@ -231,6 +232,8 @@ class _DisguiseModeGateState extends ConsumerState<_DisguiseModeGate> {
     appUseDynamicColorNotifier.value = settings.useDynamicColor;
     appPredictiveBackNotifier.value = settings.predictiveBackAnimations;
     appToastModeNotifier.value = settings.toastMode;
+    appWaveformTimelineNotifier.value = settings.useWaveformTimeline;
+    appAmbientBackgroundNotifier.value = settings.useAmbientBackground;
     SessionOnlyMode.enabled = settings.sessionOnlyVaults;
     unawaited(applyCloseToTray(settings.closeToTray));
     DesktopMountPreferences.apply(

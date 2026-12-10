@@ -12,6 +12,7 @@ import 'package:vaultexplorer/core/windowing/desktop_window_policy.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart';
 import 'package:vaultexplorer/core/windowing/window_visibility.dart';
+import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 
 const String _kLogTag = 'AppWindows';
 
@@ -146,6 +147,20 @@ class AppWindows extends ChangeNotifier {
     _policy.mainWindowRequested();
   }
 
+  /// The tray's "New window": opens another file manager window on the Home
+  /// page, the way an Explorer window is opened from its taskbar icon. The main
+  /// window is left as it is (still hidden in the tray, if it is).
+  ///
+  /// File manager windows can only be opened while the vaults are available to
+  /// them, which is what `FileManagerEnvironment` reports: it is not attached
+  /// while the lock gate (or the decoy) is on screen. A new window must never
+  /// offer the storage past that gate, so then this brings the main window
+  /// forward instead, which is where the person unlocks.
+  void openNewWindowFromTray() {
+    if (FileManagerEnvironment.instance.openVaultsWindow()) return;
+    showMainWindow();
+  }
+
   /// Ends the app now, whatever windows are open: the tray's "Quit". Goes the
   /// same way as any other exit, so the desktop clean-up runs (every vault
   /// locks, decrypted "open with" copies are deleted).
@@ -231,6 +246,8 @@ class AppWindows extends ChangeNotifier {
     switch (action) {
       case TrayAction.show:
         showMainWindow();
+      case TrayAction.newWindow:
+        openNewWindowFromTray();
       case TrayAction.quit:
         quitApp();
     }

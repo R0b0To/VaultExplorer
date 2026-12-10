@@ -33,6 +33,7 @@ import 'package:vaultexplorer/features/browser/controllers/chrome_bar_slot.dart'
 import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/browser/widgets/external_file_drop_zone.dart';
+import 'package:vaultexplorer/features/browser/widgets/folder_background_context_menu.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
 import 'package:vaultexplorer/features/dashboard/dashboard_toolbar_actions.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
@@ -1131,6 +1132,42 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     ));
   }
 
+  /// What a right-click on the empty part of the Home page offers: the ways
+  /// of adding a vault that [_showAddOptionsSheet] lists on desktop (there is
+  /// no app storage or USB host there), as a menu at the pointer.
+  List<Widget> _buildAddVaultMenuEntries(BuildContext menuContext) {
+    // A vault is being added or unlocked already: the sheets would stack.
+    if (ref.read(vaultDashboardControllerProvider).actionInFlight) {
+      return const <Widget>[];
+    }
+    final cs = Theme.of(menuContext).colorScheme;
+    final l10n = menuContext.l10n;
+    return <Widget>[
+      MenuItemButton(
+        leadingIcon: Icon(Icons.lock_open_rounded, color: cs.primary),
+        onPressed: () {
+          _showUnlockSheet();
+        },
+        child: Text(l10n.mountExistingContainerTitle),
+      ),
+      if (PlatformFeatures.driveMount)
+        MenuItemButton(
+          leadingIcon: Icon(Icons.storage_rounded, color: cs.tertiary),
+          onPressed: () {
+            _showUsbUnlockSheet();
+          },
+          child: Text(l10n.mountDriveTitle),
+        ),
+      MenuItemButton(
+        leadingIcon: Icon(Icons.add_box_rounded, color: cs.secondary),
+        onPressed: () {
+          _showCreateSheet();
+        },
+        child: Text(l10n.createNewContainerTitle),
+      ),
+    ];
+  }
+
   void _showContainerConfig({
     required String uri,
     required String currentLabel,
@@ -1473,12 +1510,20 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         children: [
           const SyncStatusBanner(),
           Expanded(
-            child: _buildBody(
-              displayItems,
-              state,
-              appSettings,
-              collapsedBookmarkGroupUris:
-                  toolbarSettings.config.collapsedBookmarkGroupUris,
+            // Desktop: a right-click on the empty part of the page offers the
+            // same ways of adding a vault as the add button. Every card and
+            // tile claims its own right-click, so this only opens on a click
+            // none of them took.
+            child: FolderBackgroundContextMenu(
+              enabled: PlatformFeatures.isDesktop,
+              menuBuilder: _buildAddVaultMenuEntries,
+              child: _buildBody(
+                displayItems,
+                state,
+                appSettings,
+                collapsedBookmarkGroupUris:
+                    toolbarSettings.config.collapsedBookmarkGroupUris,
+              ),
             ),
           ),
         ],

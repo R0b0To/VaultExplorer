@@ -325,6 +325,16 @@ class AppSettings {
   QuickActionLockMode quickActionLockMode;
   bool enableAuthenticator;
   bool authenticatorShowNumbers;
+
+  /// Music players draw the track's waveform as their timeline (the ordinary
+  /// seek slider when off). Shared by the viewer's player and the library's
+  /// Now Playing panel.
+  bool useWaveformTimeline;
+
+  /// Music players tint their background with light picked from the cover
+  /// (a plain background when off): the viewer's player, the Now Playing
+  /// panel and the mini player.
+  bool useAmbientBackground;
   AuthenticatorSearchPlacement authenticatorSearchPlacement;
   AppSkinPreset appSkinPreset;
   CustomAppSkin customAppSkin;
@@ -404,6 +414,8 @@ class AppSettings {
     this.quickActionLockMode = QuickActionLockMode.leaveAsFound,
     this.enableAuthenticator = true,
     this.authenticatorShowNumbers = true,
+    this.useWaveformTimeline = true,
+    this.useAmbientBackground = true,
     this.authenticatorSearchPlacement = AuthenticatorSearchPlacement.bottom,
     this.appSkinPreset = AppSkinPreset.defaultSkin,
     this.customAppSkin = const CustomAppSkin(),
@@ -573,6 +585,8 @@ class AppSettings {
     QuickActionLockMode? quickActionLockMode,
     bool? enableAuthenticator,
     bool? authenticatorShowNumbers,
+    bool? useWaveformTimeline,
+    bool? useAmbientBackground,
     AuthenticatorSearchPlacement? authenticatorSearchPlacement,
     AppSkinPreset? appSkinPreset,
     CustomAppSkin? customAppSkin,
@@ -687,6 +701,8 @@ class AppSettings {
       enableAuthenticator: enableAuthenticator ?? this.enableAuthenticator,
       authenticatorShowNumbers:
           authenticatorShowNumbers ?? this.authenticatorShowNumbers,
+      useWaveformTimeline: useWaveformTimeline ?? this.useWaveformTimeline,
+      useAmbientBackground: useAmbientBackground ?? this.useAmbientBackground,
       authenticatorSearchPlacement:
           authenticatorSearchPlacement ?? this.authenticatorSearchPlacement,
       appSkinPreset: appSkinPreset ?? this.appSkinPreset,
@@ -797,6 +813,8 @@ class AppSettings {
               ? 'verticalContinuous'
               : 'horizontal'),
     'authenticatorShowNumbers': authenticatorShowNumbers,
+    'useWaveformTimeline': useWaveformTimeline,
+    'useAmbientBackground': useAmbientBackground,
     'authenticatorSearchPlacement': authenticatorSearchPlacement.toJson(),
     'fileManagerSkin': fileManagerSkin.toJson(),
     'fileManagerFollowsAppSkin': fileManagerFollowsAppSkin,
@@ -892,6 +910,8 @@ class AppSettings {
     toastMode: other.toastMode,
     playlistScrollMode: other.playlistScrollMode,
     authenticatorShowNumbers: other.authenticatorShowNumbers,
+    useWaveformTimeline: other.useWaveformTimeline,
+    useAmbientBackground: other.useAmbientBackground,
     authenticatorSearchPlacement: other.authenticatorSearchPlacement,
     fileManagerSkin: other.fileManagerSkin,
     fileManagerFollowsAppSkin: other.fileManagerFollowsAppSkin,
@@ -1056,6 +1076,8 @@ class AppSettings {
         : QuickActionLockMode.leaveOpen,
     enableAuthenticator: j['enableAuthenticator'] as bool? ?? true,
     authenticatorShowNumbers: j['authenticatorShowNumbers'] as bool? ?? true,
+    useWaveformTimeline: j['useWaveformTimeline'] as bool? ?? true,
+    useAmbientBackground: j['useAmbientBackground'] as bool? ?? true,
     authenticatorSearchPlacement: AuthenticatorSearchPlacement.fromJson(
       j['authenticatorSearchPlacement'] as String?,
     ),

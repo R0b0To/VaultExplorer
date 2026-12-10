@@ -15,6 +15,7 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/media_player_widge
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_action_button.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_volume_control.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/video_scrub_progress_bar.dart';
+import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/features/library/widgets/audio_waveform_seek_bar.dart';
 
 class MediaViewerBottomControls extends StatelessWidget {
@@ -286,15 +287,21 @@ class MediaViewerBottomControls extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               // Music gets its waveform as the timeline; the ordinary slider is
               // the fallback while it loads, for very long files and for files
-              // that cannot be decoded.
+              // that cannot be decoded, and the only timeline when the
+              // "Waveform timeline" setting is off.
               child: isAudio
-                  ? AudioWaveformSeekBar(
-                      playbackManager: playbackManager,
-                      videoProgressNotifier: videoProgressNotifier,
-                      abLoopNotifier: abLoopNotifier,
-                      onShowUIChanged: onShowUIChanged,
-                      onStartHideTimer: onStartHideTimer,
-                      fallback: _scrubBar(),
+                  ? ValueListenableBuilder<bool>(
+                      valueListenable: appWaveformTimelineNotifier,
+                      builder: (context, useWaveform, _) => useWaveform
+                          ? AudioWaveformSeekBar(
+                              playbackManager: playbackManager,
+                              videoProgressNotifier: videoProgressNotifier,
+                              abLoopNotifier: abLoopNotifier,
+                              onShowUIChanged: onShowUIChanged,
+                              onStartHideTimer: onStartHideTimer,
+                              fallback: _scrubBar(),
+                            )
+                          : _scrubBar(),
                     )
                   : _scrubBar(),
             ),

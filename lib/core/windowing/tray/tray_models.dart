@@ -11,6 +11,10 @@ enum TrayAction {
   /// entry).
   show,
 
+  /// Open another file manager window, on the Home page, without touching the
+  /// ones that are open (the main window stays hidden if it is in the tray).
+  newWindow,
+
   /// End the app, whatever windows are open.
   quit,
 }
@@ -22,6 +26,7 @@ class TrayLabels {
   const TrayLabels({
     required this.tooltip,
     required this.show,
+    required this.newWindow,
     required this.quit,
   });
 
@@ -34,6 +39,7 @@ class TrayLabels {
     return TrayLabels(
       tooltip: kTrayTooltip,
       show: l10n.trayMenuShow,
+      newWindow: l10n.trayMenuNewWindow,
       quit: l10n.trayMenuQuit,
     );
   }
@@ -43,6 +49,7 @@ class TrayLabels {
 
   final String tooltip;
   final String show;
+  final String newWindow;
   final String quit;
 
   static AppLocalizations _lookup(Locale locale) {
@@ -59,10 +66,11 @@ class TrayLabels {
       other is TrayLabels &&
       other.tooltip == tooltip &&
       other.show == show &&
+      other.newWindow == newWindow &&
       other.quit == quit;
 
   @override
-  int get hashCode => Object.hash(tooltip, show, quit);
+  int get hashCode => Object.hash(tooltip, show, newWindow, quit);
 }
 
 /// One platform's tray icon and menu (Windows: the notification area; Linux:

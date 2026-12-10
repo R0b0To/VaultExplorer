@@ -51,6 +51,7 @@ class FlutterWindow : public Win32Window {
   UINT tray_taskbar_created_message_ = 0;
   std::wstring tray_tooltip_;
   std::wstring tray_show_label_;
+  std::wstring tray_new_window_label_;
   std::wstring tray_quit_label_;
 
   // Adds the icon, or changes the tooltip of the one that is there. False when

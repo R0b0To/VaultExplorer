@@ -60,32 +60,59 @@ class _PinLockViewState extends State<PinLockView> {
     widget.onPinComplete(_digits);
   }
 
+  /// The same entry from a physical keyboard, number pad included.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent || !widget.enabled) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final character = event.character;
+    if (character != null &&
+        character.length == 1 &&
+        '0123456789'.contains(character)) {
+      _onDigit(character);
+    } else if (key == LogicalKeyboardKey.backspace) {
+      _onBackspace();
+    } else if ((key == LogicalKeyboardKey.enter ||
+            key == LogicalKeyboardKey.numpadEnter) &&
+        _digits.length >= widget.minLength) {
+      _onSubmit();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final activeColor = widget.showError ? cs.error : cs.primary;
     final canSubmit = widget.enabled && _digits.length >= widget.minLength;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Dots / PIN Progress Indicator
-        _DotIndicator(
-          length: _digits.length,
-          minLength: widget.minLength,
-          color: activeColor,
-          inactiveColor: cs.outlineVariant.withValues(alpha: 0.6),
-        ),
-        const SizedBox(height: 32),
-        // Keypad
-        _Keypad(
-          enabled: widget.enabled,
-          onDigit: _onDigit,
-          onBackspace: _onBackspace,
-          onSubmit: canSubmit ? _onSubmit : null,
-          hasDigits: _digits.isNotEmpty,
-        ),
-      ],
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _onKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Dots / PIN Progress Indicator
+          _DotIndicator(
+            length: _digits.length,
+            minLength: widget.minLength,
+            color: activeColor,
+            inactiveColor: cs.outlineVariant.withValues(alpha: 0.6),
+          ),
+          const SizedBox(height: 32),
+          // Keypad
+          _Keypad(
+            enabled: widget.enabled,
+            onDigit: _onDigit,
+            onBackspace: _onBackspace,
+            onSubmit: canSubmit ? _onSubmit : null,
+            hasDigits: _digits.isNotEmpty,
+          ),
+        ],
+      ),
     );
   }
 }

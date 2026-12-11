@@ -27,6 +27,7 @@ class StorageTreemap extends StatefulWidget {
     required this.typeFilter,
     required this.onTap,
     required this.onLongPress,
+    this.onMore,
     required this.onGroupTap,
   });
 
@@ -41,6 +42,7 @@ class StorageTreemap extends StatefulWidget {
   final String? typeFilter;
   final void Function(StorageNode node) onTap;
   final void Function(StorageNode node) onLongPress;
+  final void Function(StorageNode node)? onMore;
 
   /// The lump of "smaller items" was tapped.
   final VoidCallback onGroupTap;
@@ -165,6 +167,9 @@ class _StorageTreemapState extends State<StorageTreemap> {
               composition: comp,
               onTap: () => widget.onTap(node),
               onLongPress: () => widget.onLongPress(node),
+              onSecondaryTap: widget.onMore == null
+                  ? null
+                  : () => widget.onMore!(node),
             );
           }
           children.add(
@@ -203,6 +208,7 @@ class _TreemapTile extends StatelessWidget {
     required this.composition,
     required this.onTap,
     required this.onLongPress,
+    this.onSecondaryTap,
   });
 
   final String label;
@@ -217,6 +223,7 @@ class _TreemapTile extends StatelessWidget {
   final Map<String, int> composition;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
+  final VoidCallback? onSecondaryTap;
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +261,7 @@ class _TreemapTile extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             onLongPress: onLongPress,
+            onSecondaryTap: onSecondaryTap,
             child: Stack(
               fit: StackFit.expand,
               children: [

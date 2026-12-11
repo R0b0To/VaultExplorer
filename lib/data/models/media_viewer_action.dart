@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 enum MediaViewerAction {
@@ -137,6 +138,11 @@ enum MediaViewerAction {
     if (this == MediaViewerAction.editImage ||
         this == MediaViewerAction.imageFit ||
         this == MediaViewerAction.slideshowDelay) {
+      return false;
+    }
+    if (!PlatformFeatures.mediaTrimming &&
+        (this == MediaViewerAction.editVideo ||
+            this == MediaViewerAction.editAudio)) {
       return false;
     }
     // Audio editing is only for audio files; video has its own editor.

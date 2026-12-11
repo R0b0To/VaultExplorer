@@ -10,6 +10,13 @@ import 'package:vaultexplorer/data/models/app_skin_preset.dart';
 import 'package:vaultexplorer/data/models/custom_app_skin.dart';
 import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 
+/// Pill buttons are a touch idiom; a desktop window gets squarer ones.
+OutlinedBorder get _buttonShape => PlatformFeatures.isDesktop
+    ? const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+      )
+    : const StadiumBorder();
+
 abstract final class AppRadius {
   static const sm = 8.0;
   static const md = 12.0;
@@ -569,7 +576,10 @@ ThemeData _buildTheme(
     colorScheme: cs,
     scaffoldBackgroundColor: cs.surface,
     visualDensity: VisualDensity.adaptivePlatformDensity,
-    splashFactory: InkSparkle.splashFactory,
+    // Desktop shows hover and press highlights, without a touch ripple.
+    splashFactory: PlatformFeatures.isDesktop
+        ? NoSplash.splashFactory
+        : InkSparkle.splashFactory,
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
         TargetPlatform.android: CrossfadePageTransitionsBuilder(),
@@ -728,7 +738,7 @@ ThemeData _buildTheme(
           fontWeight: FontWeight.w500,
           letterSpacing: 0.1,
         ),
-        shape: const StadiumBorder(),
+        shape: _buttonShape,
         minimumSize: const Size(0, 48),
       ),
     ),
@@ -738,7 +748,7 @@ ThemeData _buildTheme(
         foregroundColor: tk(SkinToken.actionOnTonal),
         elevation: 0,
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-        shape: const StadiumBorder(),
+        shape: _buttonShape,
         minimumSize: const Size(0, 48),
       ),
     ),
@@ -747,7 +757,7 @@ ThemeData _buildTheme(
         foregroundColor: tk(SkinToken.actionText),
         side: BorderSide(color: tk(SkinToken.borderOutline)),
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-        shape: const StadiumBorder(),
+        shape: _buttonShape,
         minimumSize: const Size(0, 48),
       ),
     ),
@@ -759,7 +769,7 @@ ThemeData _buildTheme(
           fontWeight: FontWeight.w500,
           letterSpacing: 0.1,
         ),
-        shape: const StadiumBorder(),
+        shape: _buttonShape,
         minimumSize: const Size(0, 48),
       ),
     ),

@@ -396,6 +396,21 @@ class BackgroundPlaybackHost {
   /// until it really plays (or this moment passes).
   int _holdPlayingUntilMs = 0;
 
+  /// Level chosen on the desktop player bar; null until it is touched.
+  final ValueNotifier<int?> barVolume = ValueNotifier<int?>(null);
+
+  /// The level [session]'s player should be at.
+  int volumeFor(BackgroundPlaybackSession session) =>
+      barVolume.value ?? (session.isMuted ? 0 : 100);
+
+  void setBarVolume(int volume) {
+    barVolume.value = volume;
+    final controller = _tickController;
+    if (controller != null && !controller.isDisposed) {
+      unawaited(controller.setVolume(volume));
+    }
+  }
+
   /// Whether the library queue was shuffled with [toggleLibraryShuffle].
   final ValueNotifier<bool> libraryShuffled = ValueNotifier<bool>(false);
   List<String>? _unshuffledQueue;
@@ -721,6 +736,8 @@ class BackgroundPlaybackHost {
       _detach(previous);
     }
     _session = session;
+    // A viewer that was muted hands over a muted player.
+    if (session.isMuted) barVolume.value = null;
     _attach(session);
     _publishFloatingSession();
     return true;
@@ -959,7 +976,7 @@ class BackgroundPlaybackHost {
     controller.addListener(_onTick);
     // Every item gets its own native controller, which starts at the default
     // volume: re-apply the mute choice, as the viewer does.
-    unawaited(controller.setVolume(session.isMuted ? 0 : 100));
+    unawaited(controller.setVolume(volumeFor(session)));
     // The same goes for "audio only": it belongs to the player it was set on.
     if (session.floatingPlayer && _audioOnly) {
       unawaited(controller.setAudioOnly(true));

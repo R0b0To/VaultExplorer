@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/adaptive_action_strip.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
@@ -221,8 +222,11 @@ PreferredSizeWidget buildBrowserAppBar(
     final showEditImageOption =
         singleFile && MediaViewerConstants.isImage(selectedItems.first.name);
     final showEditVideoOption =
-        singleFile && MediaViewerConstants.isVideo(selectedItems.first.name);
+        PlatformFeatures.mediaTrimming &&
+        singleFile &&
+        MediaViewerConstants.isVideo(selectedItems.first.name);
     final showEditAudioOption =
+        PlatformFeatures.mediaTrimming &&
         onEditAudio != null &&
         singleFile &&
         MediaViewerConstants.isAudio(selectedItems.first.name);

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:vaultexplorer/core/widgets/layout/adaptive_page_route.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_engine_events.dart';
@@ -3095,7 +3096,18 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                             onOpenSettings: () async {
                               await Navigator.push(
                                 context,
-                                MaterialPageRoute(
+                                PlatformFeatures.isDesktop
+                                    ? adaptivePageRoute<void>(
+                                        context,
+                                        builder: (_) => SkinAreaScope(
+                                          area: SkinArea.settings,
+                                          child:
+                                              const MediaViewerToolbarSettingsScreen(),
+                                        ),
+                                        dialogWidth: 600,
+                                        dialogHeight: 720,
+                                      )
+                                    : MaterialPageRoute(
                                   builder: (_) => SkinAreaScope(
                                     area: SkinArea.settings,
                                     child:

@@ -2,6 +2,8 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/features/library/widgets/desktop_player_bar.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
@@ -57,13 +59,26 @@ class MusicMiniPlayer extends StatelessWidget {
             }
             return ValueListenableBuilder<NativeVideoController?>(
               valueListenable: manager.activeControllerNotifier,
-              builder: (context, controller, _) => _MiniBar(
-                host: host,
-                session: session,
-                controller: controller,
-                path: path,
-                hub: hub,
-                covers: covers,
+              builder: (context, controller, _) => LayoutBuilder(
+                builder: (context, constraints) =>
+                    PlatformFeatures.isDesktop &&
+                        constraints.maxWidth >= DesktopPlayerBar.minWidth
+                    ? DesktopPlayerBar(
+                        host: host,
+                        session: session,
+                        controller: controller,
+                        path: path,
+                        hub: hub,
+                        covers: covers,
+                      )
+                    : _MiniBar(
+                        host: host,
+                        session: session,
+                        controller: controller,
+                        path: path,
+                        hub: hub,
+                        covers: covers,
+                      ),
               ),
             );
           },

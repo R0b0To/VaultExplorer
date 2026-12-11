@@ -349,6 +349,23 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
   // Undo Snapshot History
   // -------------------------------------------------------------------
 
+  Widget _withEditorShortcuts(BuildContext context, Widget child) {
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () {
+          if (_canUndo) _undo();
+        },
+        const SingleActivator(LogicalKeyboardKey.keyS, control: true): () {
+          if (_isDirty) _onSavePressed();
+        },
+        // The PopScope below cancels the tool, or asks before leaving.
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).maybePop(),
+      },
+      child: Focus(autofocus: true, child: child),
+    );
+  }
+
   void _undo() {
     if (_undoStack.isEmpty) {
       if (_annotations.isNotEmpty) {
@@ -1297,7 +1314,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
                     : null,
               );
 
-          return PopScope(
+          return _withEditorShortcuts(context, PopScope(
             canPop: !_isDirty && _controls.activeTool == EditorTool.none,
             onPopInvokedWithResult: (didPop, result) async {
               if (didPop) return;
@@ -1338,7 +1355,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
                       ),
               ),
             )),
-          );
+          ));
         },
       ),
     );

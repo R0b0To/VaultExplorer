@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/menus/context_menu_region.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -105,6 +106,40 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
         message: context.l10n.duplicateFinderDeleteSuccessMessage(deletedCount),
         tone: AppBannerTone.success,
       );
+    }
+  }
+
+  /// Right-click on a file row: the row's two actions as a menu.
+  Future<void> _showFileMenu(Offset at, VaultFileItem item, bool marked) async {
+    final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(
+        overlay.globalToLocal(at) & Size.zero,
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        PopupMenuItem(
+          value: 'preview',
+          child: Text(context.l10n.duplicateFinderPreviewFileTooltip),
+        ),
+        PopupMenuItem(
+          value: 'toggle',
+          child: Text(
+            marked
+                ? context.l10n.advancedRenameDeselect
+                : context.l10n.storageAnalyzerSelectAction,
+          ),
+        ),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'preview') {
+      await _previewFile(item);
+    } else {
+      ref
+          .read(duplicateFinderProvider.notifier)
+          .toggleFileSelection(item.id, !marked);
     }
   }
 
@@ -847,7 +882,9 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
             final isChecked = state.selectedForDeletion[item.id] ?? false;
             final isOriginal = (fileIndex == 0 && !isChecked);
 
-            return Container(
+            return ContextMenuRegion(
+              onOpen: (at) => _showFileMenu(at, item, isChecked),
+              child: Container(
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.25))),
               ),
@@ -913,7 +950,7 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
                   onPressed: () => _previewFile(item),
                 ),
               ),
-            );
+            ));
           }).toList(),
         ),
       ),

@@ -295,6 +295,41 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
     _goTo(_index + (forward ? 1 : -1));
   }
 
+  void _scrollBy(double delta) {
+    if (_mode != 'vertical' || !_verticalController.hasClients) return;
+    final position = _verticalController.position;
+    unawaited(
+      _verticalController.animateTo(
+        (position.pixels + delta).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  /// Arrows follow the reading direction like the tap zones do; Space and
+  /// Page Down always go forward.
+  Map<ShortcutActivator, VoidCallback> get _shortcuts => {
+    const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+        _onEdgeTap(true),
+    const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+        _onEdgeTap(false),
+    const SingleActivator(LogicalKeyboardKey.pageDown): () =>
+        _onEdgeTap(!_rtl),
+    const SingleActivator(LogicalKeyboardKey.space): () => _onEdgeTap(!_rtl),
+    const SingleActivator(LogicalKeyboardKey.pageUp): () => _onEdgeTap(_rtl),
+    const SingleActivator(LogicalKeyboardKey.arrowDown): () => _scrollBy(160),
+    const SingleActivator(LogicalKeyboardKey.arrowUp): () => _scrollBy(-160),
+    const SingleActivator(LogicalKeyboardKey.home): () => _goTo(0),
+    const SingleActivator(LogicalKeyboardKey.end): () =>
+        _goTo(widget.pages.length - 1),
+    const SingleActivator(LogicalKeyboardKey.escape): () =>
+        Navigator.of(context).maybePop(),
+  };
+
   List<int> get _spreadStarts {
     final starts = <int>[0];
     for (var page = 1; page < widget.pages.length; page += 2) {
@@ -880,7 +915,11 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
       );
     }
 
-    return Scaffold(
+    return CallbackShortcuts(
+      bindings: _shortcuts,
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
@@ -1013,6 +1052,8 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
             ),
           ),
         ],
+      ),
+    ),
       ),
     );
   }

@@ -227,6 +227,7 @@ class StorageNodeTile extends StatelessWidget {
       child: InkWell(
         onTap: () => actions.onTap(node, drill),
         onLongPress: () => actions.onLongPress(node),
+        onSecondaryTap: () => actions.onMore(node),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
           child: Row(

@@ -460,10 +460,14 @@ extension _DirectoryMenus on _DirectoryContentViewState {
       onEditImage: (!entry.isDir && MediaViewerConstants.isImage(entry.name))
           ? () => _editImage(entry.name, fullPath)
           : null,
-      onEditVideo: (!entry.isDir && MediaViewerConstants.isVideo(entry.name))
+      onEditVideo: (PlatformFeatures.mediaTrimming &&
+              !entry.isDir &&
+              MediaViewerConstants.isVideo(entry.name))
           ? () => _editVideo(fullPath)
           : null,
-      onEditAudio: (!entry.isDir && MediaViewerConstants.isAudio(entry.name))
+      onEditAudio: (PlatformFeatures.mediaTrimming &&
+              !entry.isDir &&
+              MediaViewerConstants.isAudio(entry.name))
           ? () => _editAudio(fullPath)
           : null,
       onToggleDocProvider: entry.isDir && !widget.container.isLocalStorage

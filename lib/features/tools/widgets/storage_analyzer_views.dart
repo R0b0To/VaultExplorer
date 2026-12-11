@@ -54,6 +54,7 @@ List<Widget> buildStorageMapSlivers(
                 typeFilter: state.typeFilter,
                 onTap: (n) => actions.onTap(n, true),
                 onLongPress: actions.onLongPress,
+                onMore: actions.onMore,
                 onGroupTap: onShowList,
               ),
             ),

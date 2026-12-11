@@ -1,7 +1,7 @@
 # Desktop port (Linux first, Windows next)
 
-Status: **work in progress.** The native engine builds and passes its smoke test on Linux. The Dart
-host is written but has not yet been run inside Flutter. Windows is partly prepared (see below).
+Status: **beta** on Linux and Windows; `build-release.yml` builds and publishes the packages with every release.
+The notes below are the porting log, so some older "not yet" remarks are out of date.
 
 **Honest file-call answers (ABI 17).** The file-level `ve_*` calls answer the same way for a disk container and a folder vault. `ve_list_directory` returns `VE_ERR_FAILED` when the filesystem backend reports a failed listing (it used to turn that into OK with an empty list for a disk container; a folder that does not exist still lists as empty on FAT, and NTFS / ext never report a failure, see `fs_ops.h`), `ve_read_file_chunk` returns OK with no bytes at the end of a file (it used to return `VE_ERR_FAILED` for a disk container), and `ve_get_space_info` returns `VE_ERR_FAILED` when the filesystem cannot report its space (it used to answer OK with 0 / 0, which the import guard in `desktop_transfers.dart` read as "volume full"). On the channel, `listDirectory` now gives `null` for a failed listing and `readFileChunk` gives `null` at the end of a file, as on Android. `ve_smoke_test` checks the end-of-file and missing-file answers on FAT, exFAT, ext4 and NTFS. Operations after unlock report `VE_ERR_FAILED` rather than `VE_ERR_MOUNT_FAILED`; the Dart host only maps `veErrMountFailed` for the unlock calls, so nothing there changed.
 

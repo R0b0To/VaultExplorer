@@ -1,6 +1,6 @@
 ; Inno Setup 6 script for the VaultExplorer Windows installer.
 ;
-; Built by CI (see .github/workflows/build-desktop.yml); to build it by hand:
+; Built by CI (see .github/workflows/build-release.yml); to build it by hand:
 ;   ISCC.exe /DAppVersion=1.66.0 /DBuildDir=<abs path to build\windows\x64\runner\Release> ^
 ;            /DOutputDir=<folder> /DOutputName=VaultExplorer-v1.66.0-windows-x64-setup packaging\windows\installer.iss
 ;

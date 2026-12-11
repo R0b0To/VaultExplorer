@@ -139,7 +139,7 @@ jobs:
 
   # Desktop (dart:ffi) engine: nothing above builds it, so a change to ffi/, volman/, the shared engines or the
   # desktop host could break Linux/Windows without any job noticing. These are the safety net the plan's
-  # Phase 2 (one slot owner in C++) depends on. The Windows app is built by build-desktop.yml (manual); the
+  # Phase 2 (one slot owner in C++) depends on. The Windows app is built by build-release.yml; the
   # Windows engine is cross-compiled by desktop_engine_windows_cross below on every change.
   desktop_engine_linux:
     name: Desktop engine (Linux) - build, smoke test, mounts, app build
@@ -151,7 +151,7 @@ jobs:
         with:
           submodules: recursive
 
-      # Same package set as build-desktop.yml (Flutter's Linux toolchain, libsecret/jsoncpp for
+      # Same package set as the linux job in build-release.yml (Flutter's Linux toolchain, libsecret/jsoncpp for
       # flutter_secure_storage, libmpv for media_kit, libfuse3 so the engine is built WITH OS mounts).
       - name: Install build dependencies
         run: |
@@ -225,7 +225,7 @@ jobs:
   # A build check, not a run: the DLL is compiled and linked, with ve_smoke_test.exe, and its exports and imports
   # are inspected. It catches a POSIX-only call or header creeping into the shared engine, a missing Windows shim,
   # and a regression of the "self-contained, only system DLLs" promise. Running the smoke test needs Windows
-  # (or Wine): copy the two files from the build output, or use build-desktop.yml.
+  # (or Wine): copy the two files from the build output, or use build-release.yml (platforms: desktop).
   desktop_engine_windows_cross:
     name: Desktop engine (Windows, MinGW-w64 cross-build) - compile and link
     runs-on: ubuntu-24.04

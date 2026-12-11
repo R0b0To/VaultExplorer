@@ -1,5 +1,22 @@
 name: Build & Release
 
+# Builds everything the project ships and publishes it as one GitHub release:
+#
+#   Android          VaultExplorer-v<version>-{armeabi,x64,arm64}.apk
+#   Linux   (beta)   VaultExplorer-v<version>-linux-x64.tar.gz             portable: extract, run ./vaultexplorer
+#                    VaultExplorer-v<version>-linux-x64.deb                installer (Debian / Ubuntu and derivatives)
+#   Windows (beta)   VaultExplorer-v<version>-windows-x64-portable.zip     portable: extract, run vaultexplorer.exe
+#                    VaultExplorer-v<version>-windows-x64-setup.exe        installer (per-user or all-users)
+#
+# To release, push a v<version> tag matching pubspec.yaml. Manual runs (Actions -> "Build & Release"):
+#   release      on a v tag: publish that release. On a branch: build only (workflow artifacts, 30 days)
+#   prerelease   publish a GitHub pre-release (Android gets both release and debug APKs)
+#   debug        Android debug APKs, optionally published to the rolling "debug-latest" pre-release
+#
+# F-DROID downloads releases/download/v<version>/VaultExplorer-v<version>-<abi>.apk and compares each APK with its
+# own build of the same commit. Do not rename the APKs, or change how the "android" job builds them, without
+# checking the F-Droid recipe. Its update check also reads *every* git tag unless the recipe filters them.
+
 on:
   push:
     tags:
@@ -14,18 +31,26 @@ on:
           - debug
           - prerelease
         default: release
+      platforms:
+        description: 'What to build (there is no desktop debug build)'
+        type: choice
+        options:
+          - all
+          - android
+          - desktop
+        default: all
       publish_debug:
         description: 'Debug only: publish the APKs to the rolling "debug-latest" pre-release'
         type: boolean
         default: true
       prerelease_tag:
-        description: 'Pre-release tag (only for prerelease; leave empty to auto-use v<version>-pre)'
+        description: 'Pre-release tag (empty = v<version>-pre, or desktop-beta-v<version> for desktop only)'
         type: string
         required: false
         default: ''
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   BUILD_DIR: /tmp/build
@@ -34,8 +59,90 @@ env:
   BUILD_TYPE: ${{ inputs.build_type || 'release' }}
 
 jobs:
-  build:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.plan.outputs.android }}
+      desktop: ${{ steps.plan.outputs.desktop }}
+      publish: ${{ steps.plan.outputs.publish }}
+      tag: ${{ steps.plan.outputs.tag }}
+      title: ${{ steps.plan.outputs.title }}
+      build_number: ${{ steps.plan.outputs.build_number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Decide what to build and publish
+        id: plan
+        env:
+          PLATFORMS: ${{ inputs.platforms || 'all' }}
+          PUBLISH_DEBUG: ${{ inputs.publish_debug }}
+          PRERELEASE_TAG: ${{ inputs.prerelease_tag }}
+        run: |
+          full=$(grep '^version:' pubspec.yaml | sed 's/^version: *//')
+          version=${full%%+*}
+          build_number=${full##*+}
+
+          android=true
+          desktop=true
+          if [[ $PLATFORMS == desktop ]]; then android=false; fi
+          if [[ $PLATFORMS == android || $BUILD_TYPE == debug ]]; then desktop=false; fi
+          if [[ $android == false && $desktop == false ]]; then
+            echo "::error::Nothing to build: there is no desktop debug build."
+            exit 1
+          fi
+
+          publish=
+          tag=
+          title=
+          case $BUILD_TYPE in
+            release)
+              # A release always carries the APKs, so a desktop-only run never publishes one.
+              if [[ $GITHUB_REF == refs/tags/v* && $android == true ]]; then
+                # F-Droid builds the download URL from pubspec.yaml's version, so the tag must agree.
+                if [[ $GITHUB_REF_NAME != "v$version" ]]; then
+                  echo "::error::Tag $GITHUB_REF_NAME does not match pubspec.yaml version $version."
+                  exit 1
+                fi
+                publish=release
+                tag=$GITHUB_REF_NAME
+                title="VaultExplorer $tag"
+              fi
+              ;;
+            prerelease)
+              publish=prerelease
+              default_tag="v$version-pre"
+              if [[ $android == false ]]; then default_tag="desktop-beta-v$version"; fi
+              tag=${PRERELEASE_TAG:-$default_tag}
+              if [[ $tag =~ ^v[0-9.]+$ ]]; then
+                echo "::error::'$tag' is a release tag: a pre-release there would overwrite its APKs."
+                exit 1
+              fi
+              title="VaultExplorer $tag"
+              ;;
+            debug)
+              if [[ $PUBLISH_DEBUG == true ]]; then
+                publish=debug
+                tag=debug-latest
+                title="VaultExplorer debug build (testing only)"
+              fi
+              ;;
+          esac
+
+          {
+            echo "android=$android"
+            echo "desktop=$desktop"
+            echo "publish=$publish"
+            echo "tag=$tag"
+            echo "title=$title"
+            echo "build_number=$build_number"
+          } >> "$GITHUB_OUTPUT"
+
+  android:
     name: Build ${{ inputs.build_type || 'release' }} APK (${{ matrix.flavor }})
+    needs: plan
+    if: needs.plan.outputs.android == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -141,109 +248,341 @@ jobs:
         with:
           name: VaultExplorer-${{ matrix.flavor }}-APK
           path: ${{ env.BUILD_DIR }}/release-apk/*.apk
+          if-no-files-found: error
           retention-days: 30
 
       - name: Upload Dart debug symbols
         uses: actions/upload-artifact@v7
         with:
           name: VaultExplorer-${{ matrix.flavor }}-symbols
-          path: build/symbols/*.symbols
+          path: ${{ env.BUILD_DIR }}/build/symbols/*.symbols
           if-no-files-found: ignore
           retention-days: 30
 
-  release:
-    name: Create GitHub Release
-    needs: build
-    runs-on: ubuntu-latest
+  linux:
+    name: Linux (x64)
+    needs: plan
+    if: needs.plan.outputs.desktop == 'true'
+    timeout-minutes: 120
+    # Pinned, not ubuntu-latest: the glibc / libmpv this is built against decides which distributions the
+    # packages run on, and the .deb's library dependencies are computed from this image.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          # Flutter's Linux toolchain; libsecret/jsoncpp for flutter_secure_storage; libmpv for media_kit;
+          # libfuse3 headers so the engine is built WITH OS mounts; dpkg-dev for dpkg-shlibdeps.
+          sudo apt-get install -y \
+            clang cmake ninja-build pkg-config git perl curl unzip xz-utils zip \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libsecret-1-dev libjsoncpp-dev \
+            libmpv-dev mpv libfuse3-dev zlib1g-dev nasm \
+            dpkg-dev
+
+      - name: Read version from pubspec.yaml
+        run: |
+          full=$(grep '^version:' pubspec.yaml | sed 's/^version: *//')
+          echo "VERSION=${full%%+*}" >> "$GITHUB_ENV"
+          if [[ "$full" == *+* ]]; then echo "BUILD=${full##*+}" >> "$GITHUB_ENV"; else echo "BUILD=" >> "$GITHUB_ENV"; fi
+
+      - name: Set up Flutter (submodule)
+        run: |
+          git -C .flutter fetch --tags
+          echo "$GITHUB_WORKSPACE/.flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Resolve dependencies
+        run: |
+          flutter config --no-analytics
+          flutter pub get --enforce-lockfile
+
+      # The native engine is a separate CMake build that linux/CMakeLists.txt bundles into the app.
+      - name: Build engine library
+        run: |
+          bash scripts/build_desktop_engine.sh
+          if ! grep -q '^VE_FUSE3_INCLUDE_DIR:PATH=/' build/desktop-engine/CMakeCache.txt; then
+            echo "::error::libfuse3 headers were not found, so the engine was built without OS mounts"
+            exit 1
+          fi
+          strip --strip-unneeded build/desktop-engine/libvaultexplorer_engine.so
+
+      - name: Build Linux app
+        run: flutter build linux --release
+
+      - name: Package (portable tar.gz + .deb)
+        run: bash packaging/linux/build_packages.sh build/linux/x64/release/bundle "$VERSION" dist "$BUILD"
+
+      # Installs the .deb with only its *required* dependencies and checks every shared library resolves,
+      # so a wrong Depends line fails here instead of on a user's machine.
+      - name: Verify the .deb installs and links
+        run: |
+          sudo apt-get install -y --no-install-recommends ./dist/*.deb
+          test -x /usr/bin/vaultexplorer
+          missing=$(ldd /opt/vaultexplorer/vaultexplorer /opt/vaultexplorer/lib/*.so | grep 'not found' || true)
+          if [ -n "$missing" ]; then echo "$missing"; echo "::error::unresolved shared libraries"; exit 1; fi
+
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: VaultExplorer-linux-desktop
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  windows:
+    name: Windows (x64)
+    needs: plan
+    if: needs.plan.outputs.desktop == 'true'
+    timeout-minutes: 120
+    # Pinned: windows-latest moved to Visual Studio 2026 in June 2026; Flutter's Windows tooling targets VS 2022.
+    runs-on: windows-2022
+    env:
+      # Only WinFsp's C headers are needed (to build the engine's OS-mount support); the user installs WinFsp
+      # itself to get mounts at run time. The headers are not vendored in this repository.
+      WINFSP_REF: v2.2
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Read version from pubspec.yaml
+        shell: pwsh
+        run: |
+          $full = (Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
+          $parts = $full.Split('+')
+          "VERSION=$($parts[0])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      # The engine's dependencies are fetched with git and some have deeply nested paths.
+      - name: Allow long paths in git
+        run: git config --system core.longpaths true
+
+      - name: Set up Flutter (submodule)
+        shell: pwsh
+        run: |
+          git -C .flutter fetch --tags
+          "$env:GITHUB_WORKSPACE\.flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Resolve dependencies
+        shell: pwsh
+        run: |
+          flutter config --no-analytics
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { throw 'flutter pub get failed' }
+
+      # Same toolchain scripts/build_windows.ps1 uses locally: MSYS2 UCRT64 GCC + CMake + Ninja.
+      - name: Set up MSYS2 UCRT64 toolchain
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-nasm
+            bash
+            make
+            diffutils
+
+      - name: Get WinFsp headers
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'winfsp'
+          git clone --quiet --depth 1 --branch $env:WINFSP_REF https://github.com/winfsp/winfsp.git $dest
+          if ($LASTEXITCODE -ne 0) { throw 'cloning WinFsp failed' }
+          $inc = Join-Path $dest 'inc'
+          if (-not (Test-Path (Join-Path $inc 'fuse3\fuse.h'))) { throw "fuse3/fuse.h not found in $inc" }
+          "WINFSP_INC=$($inc -replace '\\', '/')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build engine DLL
+        shell: pwsh
+        run: |
+          # Resolve Git for Windows before MSYS2 goes on PATH: MSYS2's own git can fail outside an MSYS2 shell,
+          # and the engine's CMake fetches its dependencies with git (same reason build_windows.ps1 passes it).
+          $git = (Get-Command git).Source
+          $msysRoot = '${{ steps.msys2.outputs.msys2-location }}'
+          $ucrtBin = Join-Path $msysRoot 'ucrt64\bin'
+          $msysUsrBin = Join-Path $msysRoot 'usr\bin'
+          $ffmpegBash = Join-Path $msysUsrBin 'bash.exe'
+          $ffmpegMake = Join-Path $msysUsrBin 'make.exe'
+          foreach ($tool in $ffmpegBash, $ffmpegMake, (Join-Path $msysUsrBin 'diff.exe')) {
+            if (-not (Test-Path $tool)) { throw "Required MSYS2 FFmpeg tool not found: $tool" }
+          }
+          $env:PATH = "$ucrtBin;$msysUsrBin;$env:PATH"
+          # A short build path keeps the fetched dependencies well under Windows' 260-character limit.
+          $out = Join-Path $env:RUNNER_TEMP 've-engine'
+
+          cmake -S android/app/src/main/cpp -B $out -G Ninja `
+            -DVAULTEXPLORER_DESKTOP=ON -DCMAKE_BUILD_TYPE=Release `
+            "-DGIT_EXECUTABLE:FILEPATH=$git" "-DVE_WINFSP_INCLUDE_DIR=$env:WINFSP_INC" `
+            "-DVE_BASH_PROGRAM:FILEPATH=$ffmpegBash" "-DVE_MAKE_PROGRAM:FILEPATH=$ffmpegMake" `
+            2>&1 | Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'engine-configure.log')
+          if ($LASTEXITCODE -ne 0) { throw 'engine CMake configure failed' }
+          if (-not (Select-String -Path (Join-Path $env:RUNNER_TEMP 'engine-configure.log') -Pattern 'OS mounts enabled' -Quiet)) {
+            throw 'WinFsp headers were not picked up, so the engine would be built without OS mounts'
+          }
+
+          cmake --build $out --target vaultexplorer
+          if ($LASTEXITCODE -ne 0) { throw 'engine build failed' }
+          if (-not (Test-Path (Join-Path $out 'vaultexplorer_engine.dll'))) { throw 'vaultexplorer_engine.dll was not produced' }
+          "ENGINE_DLL=$(Join-Path $out 'vaultexplorer_engine.dll')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build Windows app
+        shell: pwsh
+        run: |
+          flutter build windows --release
+          if ($LASTEXITCODE -ne 0) { throw 'flutter build windows failed' }
+
+      # The engine DLL is not part of Flutter's own bundle (scripts/build_windows.ps1 copies it the same way).
+      # The Visual C++ runtime is bundled too so the portable zip also runs on a machine that never installed it
+      # (these three DLLs are the ones Flutter's documentation lists for app-local deployment).
+      - name: Assemble the app folder
+        shell: pwsh
+        run: |
+          $rel = 'build\windows\x64\runner\Release'
+          foreach ($f in 'vaultexplorer.exe', 'flutter_windows.dll') {
+            if (-not (Test-Path (Join-Path $rel $f))) { throw "$f missing from $rel" }
+          }
+          Copy-Item $env:ENGINE_DLL $rel
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            $src = Join-Path $env:SystemRoot "System32\$dll"
+            if (-not (Test-Path $src)) { throw "$dll not found in System32" }
+            Copy-Item $src $rel
+          }
+
+      - name: Package portable zip
+        shell: pwsh
+        run: |
+          $rel = (Resolve-Path 'build\windows\x64\runner\Release').Path
+          $name = "VaultExplorer-v$env:VERSION-windows-x64"
+          $dist = Join-Path $PWD 'dist'
+          New-Item -ItemType Directory -Force $dist | Out-Null
+          $stage = Join-Path $env:RUNNER_TEMP "stage\$name"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item (Join-Path $rel '*') $stage -Recurse
+          Copy-Item packaging\windows\README-portable.txt (Join-Path $stage 'README.txt')
+          Compress-Archive -Path $stage -DestinationPath (Join-Path $dist "$name-portable.zip") -CompressionLevel Optimal
+
+      # Inno Setup 6 and 7 both work with packaging/windows/installer.iss and install side by side
+      # ("Inno Setup 6" / "Inno Setup 7"), so find whichever ISCC.exe is present instead of assuming a path.
+      - name: Package installer
+        shell: pwsh
+        run: |
+          function Find-Iscc {
+            Get-ChildItem -Path ${env:ProgramFiles(x86)}, $env:ProgramFiles -Directory -Filter 'Inno Setup*' -ErrorAction SilentlyContinue |
+              ForEach-Object { Join-Path $_.FullName 'ISCC.exe' } |
+              Where-Object { Test-Path $_ } |
+              Sort-Object -Descending |
+              Select-Object -First 1
+          }
+          $iscc = Find-Iscc
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -notin 0, 1641, 3010) { throw 'installing Inno Setup failed' }
+            $iscc = Find-Iscc
+          }
+          if (-not $iscc) { throw 'ISCC.exe (Inno Setup) not found' }
+          Write-Host "Using $iscc"
+
+          $rel = (Resolve-Path 'build\windows\x64\runner\Release').Path
+          $dist = (Resolve-Path 'dist').Path
+          & $iscc "/DAppVersion=$env:VERSION" "/DBuildDir=$rel" "/DOutputDir=$dist" "/DOutputName=VaultExplorer-v$env:VERSION-windows-x64-setup" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compile failed' }
+
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: VaultExplorer-windows-desktop
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publish GitHub release
+    needs: [plan, android, linux, windows]
+    # Waits for the desktop jobs so everything lands in one release, but a failed desktop build never holds back
+    # the APKs. A desktop-only pre-release needs both desktop builds.
     if: >-
-      startsWith(github.ref, 'refs/tags/') ||
-      (github.event_name == 'workflow_dispatch' &&
-       inputs.build_type == 'debug' &&
-       inputs.publish_debug) ||
-      (github.event_name == 'workflow_dispatch' &&
-       inputs.build_type == 'prerelease')
+      !cancelled() && needs.plan.outputs.publish != '' &&
+      (needs.android.result == 'success' ||
+      (needs.android.result == 'skipped' && needs.linux.result == 'success' && needs.windows.result == 'success'))
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Extract Metadata & Changelog Path
-        run: |
-          VERSION=$(grep '^version:' pubspec.yaml | sed 's/^version: //' | cut -d'+' -f1)
-          BUILD_NUMBER=$(grep '^version:' pubspec.yaml | sed 's/^version: //' | cut -d'+' -f2)
-          CHANGELOG_FILE="fastlane/metadata/android/en-US/changelogs/${BUILD_NUMBER}.txt"
-
-          if [ -f "$CHANGELOG_FILE" ]; then
-            echo "CHANGELOG_PATH=$CHANGELOG_FILE" >> $GITHUB_ENV
-          else
-            echo "CHANGELOG_PATH=" >> $GITHUB_ENV
-          fi
-
-          if [ "${{ inputs.build_type }}" = "prerelease" ]; then
-            TAG="${{ inputs.prerelease_tag }}"
-            if [ -z "$TAG" ]; then
-              TAG="v${VERSION}-pre"
-            fi
-            echo "PRERELEASE_TAG=$TAG" >> $GITHUB_ENV
-          fi
-
-      - name: Download all APK artifacts
+      - name: Download APKs
+        if: needs.android.result == 'success'
         uses: actions/download-artifact@v8
         with:
-          path: release-apk
+          path: release-files
           pattern: VaultExplorer-*-APK
           merge-multiple: true
 
-      # --- 1. Full Production Release (Triggered by git tag push v*) ---
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
+      - name: Download desktop packages
+        if: needs.linux.result == 'success' || needs.windows.result == 'success'
+        uses: actions/download-artifact@v8
         with:
-          name: VaultExplorer ${{ github.ref_name }}
-          files: release-apk/*.apk
-          body_path: ${{ env.CHANGELOG_PATH }}
-          generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          path: release-files
+          pattern: VaultExplorer-*-desktop
+          merge-multiple: true
 
-      # --- 2. Manual Pre-release with BOTH Release and Debug APKs ---
-      - name: Create GitHub Pre-release (Release + Debug)
-        if: github.event_name == 'workflow_dispatch' && inputs.build_type == 'prerelease'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ env.PRERELEASE_TAG }}
-          target_commitish: ${{ github.sha }}
-          name: VaultExplorer ${{ env.PRERELEASE_TAG }}
-          prerelease: true
-          make_latest: false
-          body_path: ${{ env.CHANGELOG_PATH }}
-          generate_release_notes: true
-          files: release-apk/*.apk
+      - name: Write release notes
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH: ${{ needs.plan.outputs.publish }}
+          BUILD_NUMBER: ${{ needs.plan.outputs.build_number }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          has() { compgen -G "release-files/$1" > /dev/null; }
 
-      # --- 3. Manual Rolling Debug Only Pre-release (debug-latest) ---
+          if [[ $PUBLISH == debug ]]; then
+            cat > "$notes" <<EOF
+          Debug build for testing, not a release.
+          Branch: \`$GITHUB_REF_NAME\`, commit: \`$GITHUB_SHA\`, run #$GITHUB_RUN_NUMBER.
+          Installs next to the release app and is much larger and slower than it.
+          EOF
+            exit 0
+          fi
+
+          : > "$notes"
+          changelog="fastlane/metadata/android/en-US/changelogs/$BUILD_NUMBER.txt"
+          if [[ -f $changelog ]]; then cat "$changelog" >> "$notes"; fi
+          if has '*-linux-*' || has '*-windows-*'; then
+            printf '\n\n## Desktop (beta)\n\nMost features are ported; expect some rough edges.\n\n' >> "$notes"
+            if has '*-linux-*'; then
+              echo '- **Linux x64:** `.deb` (installer) or `.tar.gz` (portable). Built on Ubuntu 24.04.' >> "$notes"
+            fi
+            if has '*-windows-*'; then
+              echo '- **Windows x64:** `-setup.exe` (installer) or `-portable.zip`. Not code-signed, so SmartScreen may warn.' >> "$notes"
+            fi
+          fi
+
       - name: Remove previous debug pre-release
-        if: github.event_name == 'workflow_dispatch' && inputs.build_type == 'debug'
+        if: needs.plan.outputs.publish == 'debug'
         run: gh release delete debug-latest --cleanup-tag --yes || true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
 
-      - name: Create GitHub Debug Pre-release
-        if: github.event_name == 'workflow_dispatch' && inputs.build_type == 'debug'
+      - name: Create GitHub release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: debug-latest
+          tag_name: ${{ needs.plan.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: VaultExplorer debug build (testing only)
-          body: |
-            Debug build for testing, not a release.
-            Branch: `${{ github.ref_name }}`, commit: `${{ github.sha }}`, run #${{ github.run_number }}.
-            Installs next to the release app and is much larger and slower than it.
-          prerelease: true
-          make_latest: false
-          files: release-apk/*.apk
+          name: ${{ needs.plan.outputs.title }}
+          prerelease: ${{ needs.plan.outputs.publish != 'release' }}
+          make_latest: ${{ needs.plan.outputs.publish == 'release' }}
+          body_path: ${{ runner.temp }}/notes.md
+          generate_release_notes: ${{ needs.plan.outputs.publish != 'debug' }}
+          files: release-files/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

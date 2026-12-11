@@ -4,7 +4,7 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Donate](https://img.shields.io/badge/Ko--Fi-Support%20Project-FF5E5B?style=flat&logo=ko-fi)](https://ko-fi.com/K3K2ND3Y8)
 
-Mount, browse, and manage encrypted containers on Android without a PC. An experimental desktop version for Linux and Windows is also available (see [Install](#install)).
+Mount, browse, and manage encrypted containers on Android without a PC. A beta desktop version for Linux and Windows is also available (see [Install](#install)).
 
 VaultExplorer opens VeraCrypt, LUKS, BitLocker, VHD/VHDX, Cryptomator, gocryptfs, and CryFS volumes. A native C++ engine decrypts in memory where possible, and the app has no internet permission. Operations that need a scratch file (video recording, exports, archive work) use the app's private cache and zero-wipe it afterwards.
 
@@ -97,7 +97,7 @@ The published APKs are signed using a certificate with the following SHA-256 fin
 
 ### Desktop (Linux and Windows)
 
-**Experimental alpha.** Desktop builds are published separately from the Android releases, as pre-releases tagged `desktop-alpha-*`, each as a portable archive or an installer:
+**Beta.** Most features are ported; expect some rough edges. Each [release](https://github.com/R0b0To/VaultExplorer/releases) includes the desktop packages next to the APKs, as a portable archive or an installer:
 
 | | Portable (extract and run) | Installer |
 |---|---|---|
@@ -106,7 +106,7 @@ The published APKs are signed using a certificate with the following SHA-256 fin
 
 "Portable" means nothing has to be installed; settings and saved credentials still live in your user profile. The Linux packages are built on Ubuntu 24.04, so they need Ubuntu 24.04 or a similarly recent distribution (older ones may lack the required glibc). Video playback needs libmpv, and mounting containers in the file manager needs `fuse3` on Linux or [WinFsp](https://winfsp.dev) on Windows. The Windows build is not code-signed, so SmartScreen may warn on first run.
 
-The packages are built by [`build-desktop.yml`](.github/workflows/build-desktop.yml), which is run by hand from the Actions tab (tick *publish* to create the alpha pre-release). If `assets/images/app_icon.png` changes, regenerate the desktop icons with `python3 scripts/generate_desktop_icons.py`.
+The packages are built by [`build-release.yml`](.github/workflows/build-release.yml), together with the APKs, when a `v<version>` tag is pushed. If `assets/images/app_icon.png` changes, regenerate the desktop icons with `python3 scripts/generate_desktop_icons.py`.
 
 ### Build from source
 

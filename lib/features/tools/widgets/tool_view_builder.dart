@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -17,6 +16,10 @@ import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_sheet.da
 import 'package:vaultexplorer/features/tools/widgets/storage_analyzer_screen.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_screen.dart';
 import 'package:vaultexplorer/features/tools/widgets/veracrypt_volume_tools_screen.dart';
+
+/// Builds the Authenticator's tool view. The authenticator feature depends on
+/// tools, so tools cannot import it back: `main()` sets this at start-up.
+WidgetBuilder? authenticatorToolViewBuilder;
 
 /// Builds the widget for [toolType] using unified shared dependencies.
 Widget buildToolView({
@@ -71,7 +74,9 @@ Widget buildToolView({
       tool: VeraCryptVolumeTool.addHidden,
     ),
     ToolType.headerBackup => const HeaderBackupSheet(),
-    ToolType.authenticator => const AuthenticatorScreen(),
+    ToolType.authenticator => Builder(
+      builder: authenticatorToolViewBuilder!,
+    ),
   };
 }
 

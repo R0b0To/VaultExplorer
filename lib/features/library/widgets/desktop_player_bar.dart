@@ -1,17 +1,4 @@
-import 'dart:async' show unawaited;
-import 'dart:ui' show FontFeature;
-
-import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/theme/app_theme.dart';
-import 'package:vaultexplorer/core/utils/format_utils.dart';
-import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
-import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
-import 'package:vaultexplorer/features/library/controllers/music_hub.dart';
-import 'package:vaultexplorer/features/library/widgets/library_cover.dart';
-import 'package:vaultexplorer/features/library/widgets/music_covers.dart';
-import 'package:vaultexplorer/features/library/widgets/now_playing_info.dart';
-import 'package:vaultexplorer/features/library/widgets/now_playing_panel.dart';
+part of 'music_mini_player.dart';
 
 /// The docked player of a wide desktop window: the track on the left,
 /// transport and seeking in the middle, volume on the right. Nothing here

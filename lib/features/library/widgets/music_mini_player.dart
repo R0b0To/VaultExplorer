@@ -1,11 +1,12 @@
 import 'dart:async' show unawaited;
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
-import 'package:vaultexplorer/features/library/widgets/desktop_player_bar.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
@@ -19,6 +20,8 @@ import 'package:vaultexplorer/features/library/widgets/music_covers.dart';
 import 'package:vaultexplorer/features/library/widgets/now_playing_info.dart';
 import 'package:vaultexplorer/features/library/widgets/now_playing_panel.dart';
 import 'package:vaultexplorer/features/library/widgets/smooth_playback_position.dart';
+
+part 'desktop_player_bar.dart';
 
 /// Playback controls for music that keeps playing after its viewer is closed:
 /// what is playing, previous, play or pause, next, stop. Tapping the bar

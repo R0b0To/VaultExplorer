@@ -10,7 +10,7 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
 import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
-import 'package:vaultexplorer/features/tools/widgets/workspace_tool_opener_scope.dart';
+import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.dart';
 
 enum _DashboardTool {
   keyfileGenerator,

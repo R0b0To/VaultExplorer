@@ -14,7 +14,9 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/widgets/desktop_semantics_gate.dart';
 import 'package:vaultexplorer/core/windowing/desktop_windowing.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
+import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
 import 'package:vaultexplorer/features/sync/services/scheduled_sync_background.dart';
+import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
 
 final _scheduledSyncControl = MethodChannel(
   'com.aeidolon.vaultexplorer/scheduled_sync',
@@ -78,6 +80,7 @@ void main() async {
   vaultEngineEvents.addScreenOffListener(sessionLockController.handleScreenOff);
 
   configurePlatformIntegrations(appContainer);
+  authenticatorToolViewBuilder = (_) => const AuthenticatorScreen();
 
   // Linux/Windows: every window of the app, the main one included, is a native
   // window that stands on its own (see DesktopAppHost), so the root is started

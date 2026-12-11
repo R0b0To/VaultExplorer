@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/features/authenticator/authenticator_registry_controller.dart';
-import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 
 /// The detail side of the desktop Authenticator tab: the item's own detail and
 /// edit pages, shown beside the code list in a navigator of their own.
@@ -10,14 +8,15 @@ class AuthenticatorItemPane extends StatefulWidget {
   const AuthenticatorItemPane({
     super.key,
     required this.navigatorKey,
-    required this.entry,
+    required this.itemPageBuilder,
     required this.onPagePopped,
   });
 
   static const itemRouteName = 'authenticator-item';
 
   final GlobalKey<NavigatorState> navigatorKey;
-  final TotpVaultEntry entry;
+  /// Builds the item's detail page.
+  final WidgetBuilder itemPageBuilder;
 
   /// A page in the pane closed; `closed` means the item page itself did.
   final void Function(bool closed) onPagePopped;
@@ -33,7 +32,6 @@ class _AuthenticatorItemPaneState extends State<AuthenticatorItemPane> {
 
   @override
   Widget build(BuildContext context) {
-    final entry = widget.entry;
     return Navigator(
       key: widget.navigatorKey,
       observers: _observers,
@@ -44,11 +42,7 @@ class _AuthenticatorItemPaneState extends State<AuthenticatorItemPane> {
           settings: const RouteSettings(
             name: AuthenticatorItemPane.itemRouteName,
           ),
-          builder: (_) => VaultItemDetailScreen(
-            container: entry.container,
-            item: entry.item,
-            filePath: entry.relativePath,
-          ),
+          builder: widget.itemPageBuilder,
         ),
       ],
     );

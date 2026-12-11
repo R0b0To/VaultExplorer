@@ -56,7 +56,7 @@ import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.d
 import 'package:vaultexplorer/features/share_import/share_import_flow.dart';
 import 'package:vaultexplorer/features/camera/quick_capture_screen.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
-import 'package:vaultexplorer/features/tools/widgets/workspace_tool_opener_scope.dart';
+import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
 
 const _kLogTag = 'MainShell';

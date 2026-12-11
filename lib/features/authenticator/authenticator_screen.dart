@@ -637,7 +637,11 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
                         child: AuthenticatorItemPane(
                           key: ObjectKey(_paneKey),
                           navigatorKey: _paneKey,
-                          entry: open,
+                          itemPageBuilder: (_) => VaultItemDetailScreen(
+                            container: open.container,
+                            item: open.item,
+                            filePath: open.relativePath,
+                          ),
                           onPagePopped: _onPanePopped,
                         ),
                       ),

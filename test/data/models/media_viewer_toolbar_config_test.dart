@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/media_viewer_action.dart';
 import 'package:vaultexplorer/data/models/media_viewer_toolbar_config.dart';
 
@@ -83,6 +84,10 @@ void main() {
   });
 
   group('editAudio action', () {
+    // Trimming is only offered off desktop, and tests run on a desktop host.
+    setUp(() => PlatformFeatures.debugIsDesktopOverride = false);
+    tearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+
     test('is in the default More menu, next to editVideo', () {
       const config = MediaViewerToolbarConfig();
       expect(config.moreMenuActions, contains(MediaViewerAction.editAudio));
@@ -121,6 +126,25 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    test('neither editor is offered on desktop', () {
+      PlatformFeatures.debugIsDesktopOverride = true;
+      for (final action in [
+        MediaViewerAction.editAudio,
+        MediaViewerAction.editVideo,
+      ]) {
+        for (final isAudio in [true, false]) {
+          expect(
+            action.isApplicable(
+              isImage: false,
+              isAudio: isAudio,
+              isPlaylistMode: false,
+            ),
+            isFalse,
+          );
+        }
+      }
     });
 
     test('fromJson adds it to the More menu of a config saved before it existed', () {

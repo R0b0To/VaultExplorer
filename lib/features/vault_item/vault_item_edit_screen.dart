@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -341,6 +343,10 @@ try {
       },
       child: CaptionScaffold(
         appBar: AppBar(
+          // A tool tab's compact header only shows an explicit leading button.
+          leading: ToolTabScope.maybeOf(context) != null
+              ? const BackButton()
+              : null,
           title: Text(
             _isNew
                 ? context.l10n.newTypeTitle(widget.type.label(context.l10n))
@@ -535,7 +541,7 @@ class _FieldInput extends StatelessWidget {
                     onPressed: onCopy,
                     tooltip: context.l10n.copy,
                   ),
-                  if (onScanQr != null)
+                  if (onScanQr != null && !PlatformFeatures.isDesktop)
                     IconButton(
                       icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
                       onPressed: onScanQr,

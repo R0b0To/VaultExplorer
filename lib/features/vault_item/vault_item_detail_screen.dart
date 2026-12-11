@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:vaultexplorer/core/widgets/layout/desktop_panel_route.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
@@ -49,8 +50,9 @@ class VaultItemDetailScreen extends ConsumerWidget {
   ) async {
     final resultPath = await Navigator.push<String?>(
       context,
-      MaterialPageRoute(
-        builder: (_) => VaultItemEditScreen(
+      desktopPanelRoute<String?>(
+        context,
+        (_) => VaultItemEditScreen(
           container: container,
           type: state.item.type,
           existing: state.item,

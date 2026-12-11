@@ -23,7 +23,7 @@ import 'package:vaultexplorer/data/models/vault_list_item.dart';
 import 'package:vaultexplorer/data/models/app_storage_vault_uri.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
+import 'package:vaultexplorer/features/authenticator/open_authenticator.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_name_label.dart';
@@ -1326,12 +1326,7 @@ class AppNavigationDrawer extends ConsumerWidget {
                       ),
                       onTap: () {
                         _closeDrawer(context);
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const AuthenticatorScreen(),
-                          ),
-                        );
+                        openAuthenticator(context);
                       },
                       onLongPress: touchOnlyLongPress(
                         () => showDrawerArrangeSheet(context),

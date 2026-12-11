@@ -1,9 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter/services.dart' show LogicalKeyboardKey, PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/widgets/layout/desktop_panel_route.dart';
+import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
+import 'package:vaultexplorer/features/authenticator/widgets/authenticator_item_pane.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
@@ -43,6 +47,11 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
 
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  final FocusNode _searchFocus = FocusNode();
+
+  /// The item shown beside the list in the desktop tab.
+  TotpVaultEntry? _selected;
+  GlobalKey<NavigatorState> _paneKey = GlobalKey<NavigatorState>();
 
   @override
   void initState() {
@@ -60,6 +69,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -139,8 +149,9 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
   void _open(BuildContext context, TotpVaultEntry entry) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => VaultItemDetailScreen(
+      desktopPanelRoute<void>(
+        context,
+        (_) => VaultItemDetailScreen(
           container: entry.container,
           item: entry.item,
           filePath: entry.relativePath,
@@ -148,6 +159,36 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
       ),
     );
   }
+
+  void _select(TotpVaultEntry entry) {
+    if (_selected?.id == entry.id) return;
+    Route<dynamic>? top;
+    _paneKey.currentState?.popUntil((route) {
+      top = route;
+      return true;
+    });
+    // An editor is open over the item: let it ask before work is thrown away.
+    if (top is PageRoute &&
+        top?.settings.name != AuthenticatorItemPane.itemRouteName) {
+      _paneKey.currentState?.maybePop();
+      return;
+    }
+    setState(() {
+      _selected = entry;
+      _paneKey = GlobalKey<NavigatorState>();
+    });
+  }
+
+  void _onPanePopped(bool closed) {
+    final entry = _selected;
+    if (entry == null) return;
+    // The item was edited or deleted, so the list may be out of date.
+    ref.read(authenticatorRegistryProvider.notifier).refreshContainer(entry.container);
+    if (closed && mounted) setState(() => _selected = null);
+  }
+
+  Future<void> _refresh() =>
+      ref.read(authenticatorRegistryProvider.notifier).refreshAll();
 
   Future<void> _addNew(BuildContext context, List<MountedContainer> mounted) async {
     final writable = mounted.where((c) => !c.readOnly).toList();
@@ -189,7 +230,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
+            if (!PlatformFeatures.isDesktop) ListTile(
               leading: const Icon(Icons.qr_code_scanner_rounded),
               title: Text(context.l10n.scanQrCodeTooltip),
               subtitle: Text(context.l10n.authenticatorScanQrSubtitle),
@@ -215,8 +256,9 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     if (choice == 'import_file') {
       await Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => SkinAreaScope(area: SkinArea.tools, child: PasswordInterchangeScreen(
+        desktopPanelRoute<void>(
+          context,
+          (_) => SkinAreaScope(area: SkinArea.tools, child: PasswordInterchangeScreen(
             mountedContainers: ValueNotifier(mounted),
           )),
         ),
@@ -330,8 +372,9 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
 
     final resultPath = await Navigator.push<String>(
       context,
-      MaterialPageRoute(
-        builder: (_) => VaultItemEditScreen(
+      desktopPanelRoute<String>(
+        context,
+        (_) => VaultItemEditScreen(
           container: target!,
           type: VaultItemType.authenticator,
           currentDirPath: '',
@@ -353,6 +396,8 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
             child: TextField(
               enableIMEPersonalizedLearning: false,
               controller: _searchController,
+              focusNode: _searchFocus,
+              autofocus: PlatformFeatures.isDesktop,
               decoration: InputDecoration(
                 hintText: context.l10n.search,
                 prefixIcon: const Icon(Icons.search_rounded, size: 20),
@@ -402,25 +447,49 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     }
     final orderedVaults = mounted.where((c) => byVault.containsKey(c.volId)).toList();
     final writableMounted = mounted.where((c) => !c.readOnly).toList();
-    final isBottomSearch = settings.authenticatorSearchPlacement == AuthenticatorSearchPlacement.bottom &&
+    // In a desktop tab: header buttons instead of the FAB, search on top.
+    final inTab = PlatformFeatures.isDesktop && ToolTabScope.maybeOf(context) != null;
+    final selected = _selected;
+    // Never keep an item on screen once its vault is locked.
+    if (selected != null &&
+        (!settings.enableAuthenticator ||
+            !mounted.any((c) =>
+                c.volId == selected.container.volId &&
+                c.uri == selected.container.uri))) {
+      _selected = null;
+    }
+    final isBottomSearch = !inTab &&
+        settings.authenticatorSearchPlacement == AuthenticatorSearchPlacement.bottom &&
         registry.hasAnyEntry &&
         settings.enableAuthenticator;
 
-    return CaptionScaffold(
+    final scaffold = CaptionScaffold(
       appBar: AppBar(
         title: Text(context.l10n.authenticatorScreenTitle),
         actions: [
+          if (inTab && writableMounted.isNotEmpty && settings.enableAuthenticator)
+            IconButton(
+              icon: const Icon(Icons.add_rounded),
+              tooltip: context.l10n.authenticatorAddButtonTooltip,
+              onPressed: () => _addNew(context, mounted),
+            ),
+          if (inTab)
+            IconButton(
+              icon: const Icon(Icons.refresh_rounded),
+              tooltip: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+              onPressed: _refresh,
+            ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: context.l10n.settingsTooltip,
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const AuthenticatorSettingsScreen()),
+              desktopPanelRoute<void>(context, (_) => const AuthenticatorSettingsScreen()),
             ),
           ),
         ],
       ),
-      floatingActionButton: (isBottomSearch || writableMounted.isEmpty || !settings.enableAuthenticator)
+      floatingActionButton: (inTab || isBottomSearch || writableMounted.isEmpty || !settings.enableAuthenticator)
           ? null
           : FloatingActionButton(
               tooltip: context.l10n.authenticatorAddButtonTooltip,
@@ -428,9 +497,11 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
               child: const Icon(Icons.add_rounded),
             ),
       body: SafeArea(
-        child: Column(
+        child: LayoutBuilder(builder: (_, constraints) {
+        final split = inTab && constraints.maxWidth >= 760;
+        final list = Column(
           children: [
-            if (settings.authenticatorSearchPlacement == AuthenticatorSearchPlacement.top &&
+            if ((inTab || settings.authenticatorSearchPlacement == AuthenticatorSearchPlacement.top) &&
                 registry.hasAnyEntry &&
                 settings.enableAuthenticator)
               _buildSearchBar(cs),
@@ -493,15 +564,25 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
                               ),
                               for (var i = 0; i < entries.length; i++) ...[
                                 if (i > 0) const SizedBox(height: 10),
-                                TotpCodeTile(
+                                DecoratedBox(
+                                  position: DecorationPosition.foreground,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                                    border: split && _selected?.id == entries[i].id
+                                        ? Border.all(color: cs.primary, width: 2)
+                                        : null,
+                                  ),
+                                  child: TotpCodeTile(
                                   key: ValueKey(entries[i].id),
                                   entry: entries[i],
                                   showNumbers: settings.authenticatorShowNumbers,
                                   onCopy: () => _copy(context, entries[i]),
                                   onCopyNext: () => _copyNext(context, entries[i]),
-                                  onOpen: () => _open(context, entries[i]),
+                                  onOpen: () => split
+                                      ? _select(entries[i])
+                                      : _open(context, entries[i]),
                                   onAdvance: () => _advanceHotp(context, entries[i]),
-                                ),
+                                )),
                               ],
                             ],
                           );
@@ -532,8 +613,49 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
                     : null,
               ),
           ],
-        ),
+        );
+        if (!split) return list;
+        final open = _selected;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: 360, child: list),
+            const VerticalDivider(width: 1),
+            Expanded(
+              child: open == null
+                  ? Center(
+                      child: Icon(
+                        Icons.verified_user_outlined,
+                        size: AppIconSize.hero,
+                        color: cs.outlineVariant,
+                      ),
+                    )
+                  : Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 680),
+                        child: AuthenticatorItemPane(
+                          key: ObjectKey(_paneKey),
+                          navigatorKey: _paneKey,
+                          entry: open,
+                          onPagePopped: _onPanePopped,
+                        ),
+                      ),
+                    ),
+            ),
+          ],
+        );
+        }),
       ),
+    );
+    if (!inTab) return scaffold;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+            _searchFocus.requestFocus,
+        const SingleActivator(LogicalKeyboardKey.f5): _refresh,
+      },
+      child: scaffold,
     );
   }
 }

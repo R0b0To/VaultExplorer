@@ -32,7 +32,8 @@ enum ToolType {
   containerRepair,
   expandVolume,
   addHiddenVolume,
-  headerBackup;
+  headerBackup,
+  authenticator;
 
   IconData get icon => switch (this) {
     ToolType.storageAnalyzer => Icons.pie_chart_rounded,
@@ -48,6 +49,7 @@ enum ToolType {
     ToolType.expandVolume => Icons.unfold_more_rounded,
     ToolType.addHiddenVolume => Icons.visibility_off_rounded,
     ToolType.headerBackup => Icons.settings_backup_restore_rounded,
+    ToolType.authenticator => Icons.verified_user_rounded,
   };
 
   /// Non-localized fallback title for headless tests and serialization defaults.
@@ -65,6 +67,7 @@ enum ToolType {
     ToolType.expandVolume => 'Expand Volume',
     ToolType.addHiddenVolume => 'Add Hidden Volume',
     ToolType.headerBackup => 'Header Backup',
+    ToolType.authenticator => 'Authenticator',
   };
 
   String localizedTitle(AppLocalizations l10n) => switch (this) {
@@ -81,6 +84,7 @@ enum ToolType {
     ToolType.expandVolume => l10n.vcToolsExpandAction,
     ToolType.addHiddenVolume => l10n.toolHiddenInExistingTitle,
     ToolType.headerBackup => l10n.toolHeaderBackupTitle,
+    ToolType.authenticator => l10n.authenticatorScreenTitle,
   };
 }
 

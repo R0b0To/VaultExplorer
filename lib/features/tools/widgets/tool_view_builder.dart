@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -70,6 +71,7 @@ Widget buildToolView({
       tool: VeraCryptVolumeTool.addHidden,
     ),
     ToolType.headerBackup => const HeaderBackupSheet(),
+    ToolType.authenticator => const AuthenticatorScreen(),
   };
 }
 

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/widgets/layout/desktop_panel_route.dart';
 import 'package:vaultexplorer/features/browser/export_to_device.dart';
 import 'package:vaultexplorer/features/browser/metadata/metadata_edit_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -3567,8 +3568,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     _signalActivity();
     final createdPath = await Navigator.push<String?>(
       context,
-      MaterialPageRoute(
-        builder: (_) => VaultItemEditScreen(
+      desktopPanelRoute<String?>(
+        context,
+        (_) => VaultItemEditScreen(
           container: widget.container,
           type: type,
           currentDirPath: _currentDirPath,

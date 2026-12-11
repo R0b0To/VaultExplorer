@@ -202,8 +202,9 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
         if (mounted) {
           await Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => VaultItemDetailScreen(
+            desktopPanelRoute<void>(
+              context,
+              (_) => VaultItemDetailScreen(
                 container: widget.container,
                 item: item,
                 filePath: fullPath,

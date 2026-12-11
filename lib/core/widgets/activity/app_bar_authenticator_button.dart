@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
+import 'package:vaultexplorer/features/authenticator/open_authenticator.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 
 /// App bar action that opens the aggregated [AuthenticatorScreen] whenever
@@ -27,10 +27,7 @@ class AppBarAuthenticatorButton extends ConsumerWidget {
       message: context.l10n.authenticatorAppBarTooltip,
       child: IconButton(
         icon: const Icon(Icons.verified_user_rounded),
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const AuthenticatorScreen()),
-        ),
+        onPressed: () => openAuthenticator(context),
       ),
     );
   }

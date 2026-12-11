@@ -16,6 +16,7 @@ void main() {
   void buildController({
     bool withImmediateOverrideCallback = true,
     bool withScreenLockOnlyCallback = true,
+    bool lockOnLeave = false,
   }) {
     enforceAppLockCalls = 0;
     lockAllMountedContainersCalls = 0;
@@ -41,6 +42,7 @@ void main() {
               }
             : null,
         now: now,
+        locksOnLeave: () => lockOnLeave,
       );
   }
 
@@ -1741,6 +1743,179 @@ void main() {
         expect(enforceAppLockCalls, 1);
         controller.dispose();
       });
+    });
+  });
+
+  group('lock on leave (Immediately containers)', () {
+    test('hidden locks the Immediately containers at once, before any return', () {
+      settings = AppSettings(lockContainersOnScreenLock: false);
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockImmediateOverrideContainersCalls, 1);
+      expect(lockAllMountedContainersCalls, 0);
+      expect(lockScreenLockOnlyContainersCalls, 0);
+      controller.dispose();
+    });
+
+    test('hidden then paused is one departure and one sweep', () {
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.paused);
+
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
+    });
+
+    test('a second departure after coming back locks again', () {
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      // The return sweep is its own, existing lock-on-return.
+      expect(lockImmediateOverrideContainersCalls, 2);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      expect(lockImmediateOverrideContainersCalls, 3);
+      controller.dispose();
+    });
+
+    test('does nothing where lock-on-leave is off (desktop), and still locks on return', () {
+      buildController();
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      expect(lockImmediateOverrideContainersCalls, 0);
+
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
+    });
+
+    test('a transient inactive state (biometric prompt, shade) is not leaving', () {
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.inactive);
+
+      expect(lockImmediateOverrideContainersCalls, 0);
+      controller.dispose();
+    });
+
+    test('does not lock while a picker or other modal operation suppresses auto-lock', () {
+      buildController(lockOnLeave: true);
+      controller.suppressLock();
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockImmediateOverrideContainersCalls, 0);
+      controller.dispose();
+    });
+
+    test('does not lock while a recording holds the vault open', () {
+      buildController(lockOnLeave: true);
+      controller.pauseVaultAutoLock();
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockImmediateOverrideContainersCalls, 0);
+      controller.dispose();
+    });
+
+    test('the app-wide Immediately (a zero timer, the default) keeps locking on return, not on leave', () {
+      settings = AppSettings(autoLockMins: 0, lockContainersOnScreenLock: true);
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockAllMountedContainersCalls, 0);
+      controller.dispose();
+    });
+
+    test('a hand-off to another app lets the departure through, and the return still locks', () {
+      buildController(lockOnLeave: true);
+
+      controller.markExternalHandoff();
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.paused);
+      expect(lockImmediateOverrideContainersCalls, 0);
+
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
+    });
+
+    test('a hand-off is used up by the departure it excused', () {
+      buildController(lockOnLeave: true);
+
+      controller.markExternalHandoff();
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      expect(lockImmediateOverrideContainersCalls, 1);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      expect(lockImmediateOverrideContainersCalls, 2);
+      controller.dispose();
+    });
+
+    test('a cancelled chooser (back in the app without leaving) does not excuse the next departure', () {
+      buildController(lockOnLeave: true);
+
+      controller.markExternalHandoff();
+      controller.handleAppLifecycleState(AppLifecycleState.inactive);
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
+    });
+
+    test('a launch that did not start (hand-off cleared) does not excuse the next departure', () {
+      buildController(lockOnLeave: true);
+
+      controller.reportExternalHandoff(true);
+      controller.reportExternalHandoff(false);
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
+    });
+
+    test('a hand-off mark expires after the grace period', () {
+      var fakeNow = DateTime(2024);
+      now = () => fakeNow;
+      buildController(lockOnLeave: true);
+
+      controller.markExternalHandoff();
+      fakeNow = fakeNow.add(kExternalHandoffGrace + const Duration(seconds: 1));
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
+    });
+
+    test('a hand-off still holds just inside the grace period', () {
+      var fakeNow = DateTime(2024);
+      now = () => fakeNow;
+      buildController(lockOnLeave: true);
+
+      controller.markExternalHandoff();
+      fakeNow = fakeNow.add(kExternalHandoffGrace - const Duration(seconds: 1));
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockImmediateOverrideContainersCalls, 0);
+      controller.dispose();
+    });
+
+    test('screen-off still locks during a hand-off', () {
+      buildController(lockOnLeave: true);
+
+      controller.markExternalHandoff();
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleScreenOff();
+
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
     });
   });
 }

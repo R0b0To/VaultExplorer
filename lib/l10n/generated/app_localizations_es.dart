@@ -13731,4 +13731,27 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'Tiñe el fondo de los reproductores de música con colores de la carátula.';
+
+  @override
+  String get exposureLockConflictTitle =>
+      'Se bloquea antes de que otras apps puedan usarla';
+
+  @override
+  String get exposureLockConflictMessage =>
+      'Una bóveda configurada en «Inmediatamente» se bloquea en cuanto sales de esta app, y las demás apps solo pueden acceder a una bóveda expuesta mientras esta app está en segundo plano. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly =>
+      'Usar «Solo bloqueo de pantalla»';
+
+  @override
+  String get exposureLockConflictKeepImmediately => 'Mantener «Inmediatamente»';
+
+  @override
+  String get exposureLockConflictHint =>
+      'Configurada en «Inmediatamente», esta bóveda se bloquea en cuanto sales de la app, así que otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'Se bloquea cuando bloqueas el ordenador o entra en suspensión, y cuando vuelves a la app tras salir de ella';
 }

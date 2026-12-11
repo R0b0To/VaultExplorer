@@ -13809,4 +13809,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'Teinte l\'arrière-plan des lecteurs de musique avec les couleurs de la pochette.';
+
+  @override
+  String get exposureLockConflictTitle =>
+      'Se verrouille avant que d\'autres applis puissent l\'utiliser';
+
+  @override
+  String get exposureLockConflictMessage =>
+      'Un coffre réglé sur « Immédiatement » se verrouille dès que vous quittez cette appli, et les autres applis ne peuvent accéder à un coffre exposé que tant que cette appli est en arrière-plan. « Verrouillage de l\'écran uniquement » le garde disponible jusqu\'à l\'extinction de l\'écran.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly =>
+      'Utiliser « Verrouillage de l\'écran uniquement »';
+
+  @override
+  String get exposureLockConflictKeepImmediately => 'Garder « Immédiatement »';
+
+  @override
+  String get exposureLockConflictHint =>
+      'Réglé sur « Immédiatement », ce coffre se verrouille dès que vous quittez l\'appli, donc les autres applis ne peuvent pas l\'utiliser. « Verrouillage de l\'écran uniquement » le garde disponible jusqu\'à l\'extinction de l\'écran.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'Se verrouille quand vous verrouillez l\'ordinateur ou qu\'il passe en veille, et quand vous revenez dans l\'appli après l\'avoir quittée';
 }

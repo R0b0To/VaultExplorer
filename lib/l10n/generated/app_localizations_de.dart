@@ -13703,4 +13703,27 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'Färbt den Hintergrund der Musikplayer mit Farben aus dem Cover.';
+
+  @override
+  String get exposureLockConflictTitle =>
+      'Sperrt, bevor andere Apps zugreifen können';
+
+  @override
+  String get exposureLockConflictMessage =>
+      'Ein Tresor mit „Sofort“ wird gesperrt, sobald du diese App verlässt, und andere Apps erreichen einen freigegebenen Tresor nur, solange diese App im Hintergrund läuft. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly =>
+      '„Nur Bildschirmsperre“ verwenden';
+
+  @override
+  String get exposureLockConflictKeepImmediately => '„Sofort“ beibehalten';
+
+  @override
+  String get exposureLockConflictHint =>
+      'Mit „Sofort“ wird dieser Tresor gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'Sperrt, wenn du den Computer sperrst oder er in den Ruhezustand geht, und wenn du nach dem Verlassen zur App zurückkehrst';
 }

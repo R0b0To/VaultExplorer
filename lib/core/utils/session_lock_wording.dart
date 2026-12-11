@@ -11,6 +11,12 @@ extension SessionLockWording on AppLocalizations {
   String get lockAppOnScreenOffSubtitleForPlatform =>
       PlatformFeatures.isDesktop ? lockAppOnSessionLockSubtitle : lockAppOnScreenOffSubtitle;
 
+  /// "Immediately" locks the moment the app is left on Android; on desktop a
+  /// minimised window is not "leaving", so it locks on the computer's own lock
+  /// or sleep and when the person comes back to the app.
+  String get immediateAutoLockOptionSubtitleForPlatform =>
+      PlatformFeatures.isDesktop ? immediateAutoLockOptionSubtitleDesktop : immediateAutoLockOptionSubtitle;
+
   String get screenLockOnlyAutoLockOptionSubtitleForPlatform =>
       PlatformFeatures.isDesktop ? screenLockOnlyAutoLockOptionSubtitleDesktop : screenLockOnlyAutoLockOptionSubtitle;
 }

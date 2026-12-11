@@ -3758,5 +3758,11 @@
   "useWaveformTimelineTitle": "Dalga biçimi zaman çizelgesi",
   "useWaveformTimelineSubtitle": "Müzik çalarlarda parçanın dalga biçimini arama çubuğu olarak gösterir. Kapatırsanız normal bir kaydırıcı kullanılır.",
   "useAmbientBackgroundTitle": "Ortam arka planı",
-  "useAmbientBackgroundSubtitle": "Müzik çalarların arka planını kapak görselindeki renklerle renklendirir."
+  "useAmbientBackgroundSubtitle": "Müzik çalarların arka planını kapak görselindeki renklerle renklendirir.",
+  "exposureLockConflictTitle": "Diğer uygulamalar kullanamadan kilitlenir",
+  "exposureLockConflictMessage": "“Hemen” olarak ayarlanan bir kasa, bu uygulamadan çıktığınız anda kilitlenir ve diğer uygulamalar açığa çıkarılmış bir kasaya yalnızca bu uygulama arka plandayken erişebilir. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.",
+  "exposureLockConflictUseScreenLockOnly": "“Yalnızca ekran kilidi”ni kullan",
+  "exposureLockConflictKeepImmediately": "“Hemen”i koru",
+  "exposureLockConflictHint": "“Hemen” olarak ayarlandığında bu kasa uygulamadan çıkar çıkmaz kilitlenir, bu yüzden diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.",
+  "immediateAutoLockOptionSubtitleDesktop": "Bilgisayarı kilitlediğinizde veya uykuya geçtiğinde ve uygulamadan çıkıp geri döndüğünüzde kilitlenir"
 }

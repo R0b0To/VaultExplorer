@@ -13714,4 +13714,27 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'Colora lo sfondo dei lettori musicali con i colori della copertina.';
+
+  @override
+  String get exposureLockConflictTitle =>
+      'Si blocca prima che altre app possano usarlo';
+
+  @override
+  String get exposureLockConflictMessage =>
+      'Un vault impostato su «Immediatamente» si blocca nel momento in cui esci da questa app, e le altre app possono raggiungere un vault esposto solo mentre questa app è in background. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly =>
+      'Usa «Solo blocco schermo»';
+
+  @override
+  String get exposureLockConflictKeepImmediately => 'Mantieni «Immediatamente»';
+
+  @override
+  String get exposureLockConflictHint =>
+      'Impostato su «Immediatamente», questo vault si blocca appena esci dall\'app, quindi le altre app non possono usarlo. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'Si blocca quando blocchi il computer o va in sospensione, e quando torni all\'app dopo averla lasciata';
 }

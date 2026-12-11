@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/providers/transfer_lock_barrier_provider.dart';
+import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
 import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
 
@@ -48,9 +49,17 @@ VaultEngineEvents vaultEngineEvents(Ref ref) {
 VaultCryptoApi vaultCryptoApi(Ref ref) =>
     VaultCryptoApi(ref.watch(vaultEngineChannelProvider));
 
+/// The file-IO API reports every launch of another app that will read from an
+/// unlocked vault (open with, share, install) to the session lock, so a
+/// container set to "Immediately" -- locked the moment the app is left -- is
+/// kept until the person is back instead of being locked under that app. The
+/// lock controller is read at call time, never held.
 @Riverpod(keepAlive: true)
-VaultFileIoApi vaultFileIoApi(Ref ref) =>
-    VaultFileIoApi(ref.watch(vaultEngineChannelProvider));
+VaultFileIoApi vaultFileIoApi(Ref ref) => VaultFileIoApi(
+  ref.watch(vaultEngineChannelProvider),
+  onExternalHandoff: (pending) =>
+      ref.read(sessionLockControllerProvider).reportExternalHandoff(pending),
+);
 
 @Riverpod(keepAlive: true)
 VaultHashApi vaultHashApi(Ref ref) =>

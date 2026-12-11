@@ -3764,5 +3764,11 @@
   "useWaveformTimelineTitle": "Barre de progression en forme d'onde",
   "useWaveformTimelineSubtitle": "Affiche la forme d'onde du morceau comme barre de progression dans les lecteurs de musique. Désactivez pour un curseur classique.",
   "useAmbientBackgroundTitle": "Arrière-plan d'ambiance",
-  "useAmbientBackgroundSubtitle": "Teinte l'arrière-plan des lecteurs de musique avec les couleurs de la pochette."
+  "useAmbientBackgroundSubtitle": "Teinte l'arrière-plan des lecteurs de musique avec les couleurs de la pochette.",
+  "exposureLockConflictTitle": "Se verrouille avant que d'autres applis puissent l'utiliser",
+  "exposureLockConflictMessage": "Un coffre réglé sur « Immédiatement » se verrouille dès que vous quittez cette appli, et les autres applis ne peuvent accéder à un coffre exposé que tant que cette appli est en arrière-plan. « Verrouillage de l'écran uniquement » le garde disponible jusqu'à l'extinction de l'écran.",
+  "exposureLockConflictUseScreenLockOnly": "Utiliser « Verrouillage de l'écran uniquement »",
+  "exposureLockConflictKeepImmediately": "Garder « Immédiatement »",
+  "exposureLockConflictHint": "Réglé sur « Immédiatement », ce coffre se verrouille dès que vous quittez l'appli, donc les autres applis ne peuvent pas l'utiliser. « Verrouillage de l'écran uniquement » le garde disponible jusqu'à l'extinction de l'écran.",
+  "immediateAutoLockOptionSubtitleDesktop": "Se verrouille quand vous verrouillez l'ordinateur ou qu'il passe en veille, et quand vous revenez dans l'appli après l'avoir quittée"
 }

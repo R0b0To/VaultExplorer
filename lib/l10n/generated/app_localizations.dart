@@ -22710,6 +22710,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tint the music players\' background with colors from the cover art.'**
   String get useAmbientBackgroundSubtitle;
+
+  /// Dialog title: a vault set to Immediately is being exposed to other apps (or a vault that is exposed is being set to Immediately), but it locks before they can use it
+  ///
+  /// In en, this message translates to:
+  /// **'Locks before other apps can use it'**
+  String get exposureLockConflictTitle;
+
+  /// Dialog body explaining why Immediately auto-lock and exposing a vault to other apps (document provider) do not work together, and what Screen Lock Only does instead
+  ///
+  /// In en, this message translates to:
+  /// **'A vault set to “Immediately” locks the moment you leave this app, and other apps can only reach an exposed vault while this app is in the background. “Screen Lock Only” keeps it available until the screen turns off.'**
+  String get exposureLockConflictMessage;
+
+  /// Dialog button: switch the vault's auto-lock to Screen Lock Only so the exposed vault stays available until the screen turns off
+  ///
+  /// In en, this message translates to:
+  /// **'Use Screen Lock Only'**
+  String get exposureLockConflictUseScreenLockOnly;
+
+  /// Dialog button: keep the Immediately auto-lock even though other apps will not be able to use the exposed vault
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Immediately'**
+  String get exposureLockConflictKeepImmediately;
+
+  /// Hint shown under the document provider switch in the vault settings when the vault is exposed to other apps and its auto-lock is Immediately
+  ///
+  /// In en, this message translates to:
+  /// **'Set to “Immediately”, this vault locks as soon as you leave the app, so other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.'**
+  String get exposureLockConflictHint;
+
+  /// Subtitle explaining the Immediately option in the per-container auto-lock picker on desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Locks when you lock your computer or it goes to sleep, and when you return to the app after leaving it'**
+  String get immediateAutoLockOptionSubtitleDesktop;
 }
 
 class _AppLocalizationsDelegate

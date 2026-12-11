@@ -3764,5 +3764,11 @@
   "useWaveformTimelineTitle": "Linha do tempo em forma de onda",
   "useWaveformTimelineSubtitle": "Mostra a forma de onda da faixa como barra de busca nos reprodutores de música. Desative para usar um controle deslizante comum.",
   "useAmbientBackgroundTitle": "Fundo ambiente",
-  "useAmbientBackgroundSubtitle": "Tinge o fundo dos reprodutores de música com as cores da capa."
+  "useAmbientBackgroundSubtitle": "Tinge o fundo dos reprodutores de música com as cores da capa.",
+  "exposureLockConflictTitle": "Bloqueia antes que outros apps possam usá-lo",
+  "exposureLockConflictMessage": "Um cofre definido como «Imediatamente» é bloqueado assim que você sai deste app, e outros apps só alcançam um cofre exposto enquanto este app está em segundo plano. «Apenas bloqueio de tela» o mantém disponível até a tela desligar.",
+  "exposureLockConflictUseScreenLockOnly": "Usar «Apenas bloqueio de tela»",
+  "exposureLockConflictKeepImmediately": "Manter «Imediatamente»",
+  "exposureLockConflictHint": "Definido como «Imediatamente», este cofre é bloqueado assim que você sai do app, então outros apps não podem usá-lo. «Apenas bloqueio de tela» o mantém disponível até a tela desligar.",
+  "immediateAutoLockOptionSubtitleDesktop": "Bloqueia quando você bloqueia o computador ou ele entra em suspensão, e quando você volta ao app depois de sair dele"
 }

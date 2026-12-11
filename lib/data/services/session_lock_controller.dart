@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
@@ -9,6 +10,17 @@ part 'session_lock_controller.g.dart';
 
 const _kLogTag = 'SessionLockController';
 const _kPausedAtStorageKey = 'session_lock_paused_at_v1';
+
+/// How long a [SessionLockController.markExternalHandoff] mark stays valid.
+///
+/// The mark is made just before another app is launched (a chooser or a
+/// directly targeted app), and the app only reaches the background once that
+/// app is actually in front -- which, behind a chooser the person browses for
+/// a while, can take a moment. Generous on purpose: a mark that outlives its
+/// launch is cleared the next time the app comes back to the foreground (a
+/// cancelled chooser does exactly that), so the only cost of a long grace is
+/// a few minutes' worth of "locks on return" instead of "locks on leaving".
+const Duration kExternalHandoffGrace = Duration(minutes: 3);
 
 @Riverpod(keepAlive: true)
 SessionLockController sessionLockController(Ref ref) {
@@ -28,6 +40,8 @@ SessionLockController sessionLockController(Ref ref) {
   ref.onDispose(controller.dispose);
   return controller;
 }
+
+bool _defaultLocksOnLeave() => PlatformFeatures.isAndroid;
 
 /// Arms and fires two independent auto-lock timers, plus two direct actions:
 ///
@@ -54,6 +68,14 @@ SessionLockController sessionLockController(Ref ref) {
 ///   backgrounding event, regardless of either toggle above -- a stronger,
 ///   per-container choice that isn't gated by the app-wide vault-lock
 ///   settings any more than an explicit per-container duration is.
+///   On Android the lock happens the moment the app is *left*
+///   ([_lockOnLeave]), not only when it is next entered: "only open while
+///   I am in the app" is what the option promises, and anything another
+///   app could still read in between -- a document provider -- would
+///   defeat it. A deliberate hand-off ([markExternalHandoff]) holds that
+///   back until the person is back. The app-wide "Immediately" (a zero
+///   timer, which is also the out-of-the-box default) is not touched by
+///   this: it keeps locking on screen-off and on return.
 /// - **Screen-lock-only overrides** ([_lockScreenLockOnlyOverrides])
 ///   unmounts only the containers explicitly configured to "Screen Lock
 ///   Only" (`ContainerRecord.autoCloseScreenLockOnly`), but ONLY on a
@@ -88,6 +110,18 @@ class SessionLockController {
    bool _isMediaPlaying = false;
   bool _ignoreBackgroundUntilResume = false;
   int _suppressLockDepth = 0;
+
+  /// Whether leaving the app locks "Immediately" containers on the spot (see
+  /// [_lockOnLeave]). Android only by default; see [configure].
+  bool Function() _locksOnLeave = _defaultLocksOnLeave;
+
+  /// The lock-on-leave step has already run (or been deliberately skipped)
+  /// for the background period in progress: `hidden` and `paused` both
+  /// arrive for one departure. Reset when the app comes back.
+  bool _leaveLockHandled = false;
+
+  /// When [markExternalHandoff] was last called and not yet used or cleared.
+  DateTime? _externalHandoffMarkedAt;
   int _vaultAutoLockPauseDepth = 0;
 
   /// When the last [pauseVaultAutoLock] hold was released while the app was
@@ -170,6 +204,36 @@ class SessionLockController {
     }
   }
 
+  /// Declares that the app is about to hand a file from an unlocked vault to
+  /// another app that will read it while this one is in the background (open
+  /// with, share, install).
+  ///
+  /// A container set to "Immediately" is locked the moment the app is left
+  /// ([_lockOnLeave]), which would pull the file out from under the other
+  /// app. After this call the next departure is let through instead, and the
+  /// container is locked when the person is back, or when the screen turns
+  /// off, exactly as before that departure counted. The mark is used up by
+  /// that departure; it is dropped if the app returns first (a chooser that
+  /// was cancelled) or if no departure follows within
+  /// [kExternalHandoffGrace].
+  void markExternalHandoff() {
+    _externalHandoffMarkedAt = _now();
+    VeLog.d(_kLogTag, 'markExternalHandoff: next departure will not lock on leave');
+  }
+
+  /// Withdraws a [markExternalHandoff] whose launch did not start another
+  /// app, so the person's next ordinary departure still locks on leave.
+  void clearExternalHandoff() {
+    if (_externalHandoffMarkedAt == null) return;
+    _externalHandoffMarkedAt = null;
+    VeLog.d(_kLogTag, 'clearExternalHandoff: launch did not start, mark dropped');
+  }
+
+  /// [markExternalHandoff] / [clearExternalHandoff] as the single callback
+  /// `VaultFileIoApi` reports its launches to.
+  void reportExternalHandoff(bool pending) =>
+      pending ? markExternalHandoff() : clearExternalHandoff();
+
   /// Suppresses inactivity timers while media is actively playing -- in the
   /// foreground, or in the background (background playback keeps going with
   /// the app minimized or the screen off). See also the resumed branch of
@@ -201,8 +265,10 @@ class SessionLockController {
     Future<void> Function()? lockImmediateOverrideContainers,
     Future<void> Function()? lockScreenLockOnlyContainers,
     DateTime Function()? now,
+    bool Function()? locksOnLeave,
   }) {
     _settings = settings;
+    if (locksOnLeave != null) _locksOnLeave = locksOnLeave;
     _lockAllMountedContainers = lockAllMountedContainers;
     _lockImmediateOverrideContainers = lockImmediateOverrideContainers;
     _lockScreenLockOnlyContainers = lockScreenLockOnlyContainers;
@@ -244,6 +310,37 @@ class SessionLockController {
     }
     VeLog.i(_kLogTag, '_lockImmediateOverrides: locking any Immediately-configured containers');
     unawaited(_lockImmediateOverrideContainers!.call());
+  }
+
+  /// The app was just left (`hidden`/`paused`): locks the containers set to
+  /// "Immediately" right away instead of waiting for the person to come back.
+  ///
+  /// Only those containers, and only where [_locksOnLeave] says so
+  /// (Android). The app-wide "Immediately" is a zero timer that is also the
+  /// default for everyone, so it keeps its lock-on-return behaviour, and a
+  /// desktop window being minimised is not the app being left in this sense.
+  ///
+  /// Skipped, like every other automatic lock, while a recording holds the
+  /// vault ([isVaultAutoLockPaused], inside [_lockImmediateOverrides]) or
+  /// lock is suppressed for a picker (the caller never gets here then). Also
+  /// skipped for a departure that [markExternalHandoff] announced; the
+  /// resumed branch of [handleAppLifecycleState] still locks on return.
+  void _lockOnLeave() {
+    if (_leaveLockHandled) return;
+    _leaveLockHandled = true;
+    if (!_locksOnLeave()) return;
+
+    final markedAt = _externalHandoffMarkedAt;
+    _externalHandoffMarkedAt = null;
+    if (markedAt != null && _now().difference(markedAt) <= kExternalHandoffGrace) {
+      VeLog.i(
+        _kLogTag,
+        '_lockOnLeave: hand-off to another app in progress, '
+        'Immediately-configured containers lock on return instead',
+      );
+      return;
+    }
+    _lockImmediateOverrides();
   }
 
   /// Locks any mounted container explicitly configured to "Screen Lock
@@ -468,8 +565,13 @@ class SessionLockController {
         _persistPausedAt(_pausedAt);
       }
       _cancelTimers();
+      _lockOnLeave();
     } else if (state == AppLifecycleState.resumed) {
       _ignoreBackgroundUntilResume = false;
+      // Back in front: a new departure is a new decision, and an unused
+      // hand-off mark (a cancelled chooser) must not excuse it.
+      _leaveLockHandled = false;
+      _externalHandoffMarkedAt = null;
       if (isLockSuppressed) {
         VeLog.d(_kLogTag, 'handleAppLifecycleState: resumed while lock suppressed, ignoring');
         _pausedAt = null;

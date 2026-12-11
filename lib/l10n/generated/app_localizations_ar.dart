@@ -13725,4 +13725,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'تلوين خلفية مشغّلات الموسيقى بألوان مستخرجة من غلاف الألبوم.';
+
+  @override
+  String get exposureLockConflictTitle =>
+      'يُقفل قبل أن تتمكن التطبيقات الأخرى من استخدامه';
+
+  @override
+  String get exposureLockConflictMessage =>
+      'الخزنة المضبوطة على «فورًا» تُقفل لحظة مغادرتك هذا التطبيق، ولا تستطيع التطبيقات الأخرى الوصول إلى خزنة مكشوفة إلا أثناء بقاء هذا التطبيق في الخلفية. يُبقي «قفل الشاشة فقط» الخزنة متاحة حتى تنطفئ الشاشة.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly =>
+      'استخدام «قفل الشاشة فقط»';
+
+  @override
+  String get exposureLockConflictKeepImmediately => 'الإبقاء على «فورًا»';
+
+  @override
+  String get exposureLockConflictHint =>
+      'عند ضبطها على «فورًا»، تُقفل هذه الخزنة بمجرد مغادرتك التطبيق، لذا لا تستطيع التطبيقات الأخرى استخدامها. يُبقيها «قفل الشاشة فقط» متاحة حتى تنطفئ الشاشة.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'يُقفل عند قفل الكمبيوتر أو دخوله وضع السكون، وعند العودة إلى التطبيق بعد مغادرته';
 }

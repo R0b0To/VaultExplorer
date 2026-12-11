@@ -12700,4 +12700,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get useAmbientBackgroundSubtitle => '用封面图片中的颜色为音乐播放器背景着色。';
+
+  @override
+  String get exposureLockConflictTitle => '会在其他应用使用之前锁定';
+
+  @override
+  String get exposureLockConflictMessage =>
+      '设为“立即”的保险库会在你离开此应用的瞬间锁定，而其他应用只有在此应用处于后台时才能访问已公开的保险库。“仅屏幕锁定”会让它保持可用，直到屏幕熄灭。';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly => '使用“仅屏幕锁定”';
+
+  @override
+  String get exposureLockConflictKeepImmediately => '保持“立即”';
+
+  @override
+  String get exposureLockConflictHint =>
+      '设为“立即”后，此保险库会在你离开应用时立即锁定，因此其他应用无法使用它。“仅屏幕锁定”会让它保持可用，直到屏幕熄灭。';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      '在你锁定电脑或电脑进入睡眠时锁定，并在你离开应用后返回时锁定';
 }

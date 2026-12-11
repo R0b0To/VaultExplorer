@@ -3764,5 +3764,11 @@
   "useWaveformTimelineTitle": "Línea de tiempo con forma de onda",
   "useWaveformTimelineSubtitle": "Muestra la forma de onda de la pista como barra de búsqueda en los reproductores de música. Desactívalo para usar un control deslizante normal.",
   "useAmbientBackgroundTitle": "Fondo ambiental",
-  "useAmbientBackgroundSubtitle": "Tiñe el fondo de los reproductores de música con colores de la carátula."
+  "useAmbientBackgroundSubtitle": "Tiñe el fondo de los reproductores de música con colores de la carátula.",
+  "exposureLockConflictTitle": "Se bloquea antes de que otras apps puedan usarla",
+  "exposureLockConflictMessage": "Una bóveda configurada en «Inmediatamente» se bloquea en cuanto sales de esta app, y las demás apps solo pueden acceder a una bóveda expuesta mientras esta app está en segundo plano. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.",
+  "exposureLockConflictUseScreenLockOnly": "Usar «Solo bloqueo de pantalla»",
+  "exposureLockConflictKeepImmediately": "Mantener «Inmediatamente»",
+  "exposureLockConflictHint": "Configurada en «Inmediatamente», esta bóveda se bloquea en cuanto sales de la app, así que otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.",
+  "immediateAutoLockOptionSubtitleDesktop": "Se bloquea cuando bloqueas el ordenador o entra en suspensión, y cuando vuelves a la app tras salir de ella"
 }

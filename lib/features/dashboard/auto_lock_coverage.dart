@@ -26,11 +26,16 @@ bool locksImmediatelyOnScreenOff(ContainerRecord? record, AppSettings settings) 
 }
 
 /// Whether this container will still be locked according to its policy if the
-/// Flutter engine is released (Light mode), because something native keeps
-/// running does it:
+/// Flutter engine is released (Light mode), because something still does it
+/// once the engine is gone:
 ///  - "Never": nothing to do.
 ///  - a per-container timer: a native alarm (`scheduleContainerAutoClose`).
-///  - "Immediately": locked on backgrounding and on screen-off natively.
+///  - "Immediately": locked by Dart the moment the app is left (the engine is
+///    only released after Light mode's delay, one minute at the very least),
+///    on screen-off by the keep-alive service's receiver, and on swipe-away
+///    by the service itself. A lock Dart could not complete then (a transfer
+///    in the way) is retried a few times while the engine lives, and the
+///    lock-on-return check still runs when the UI is next started.
 ///  - "Screen Lock Only", or an immediate app-wide policy: the keep-alive
 ///    service's own screen-off receiver (see [locksImmediatelyOnScreenOff]).
 ///  - an app-wide lock that is off.

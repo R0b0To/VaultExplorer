@@ -13495,4 +13495,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'Tint the music players\' background with colors from the cover art.';
+
+  @override
+  String get exposureLockConflictTitle => 'Locks before other apps can use it';
+
+  @override
+  String get exposureLockConflictMessage =>
+      'A vault set to “Immediately” locks the moment you leave this app, and other apps can only reach an exposed vault while this app is in the background. “Screen Lock Only” keeps it available until the screen turns off.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly => 'Use Screen Lock Only';
+
+  @override
+  String get exposureLockConflictKeepImmediately => 'Keep Immediately';
+
+  @override
+  String get exposureLockConflictHint =>
+      'Set to “Immediately”, this vault locks as soon as you leave the app, so other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'Locks when you lock your computer or it goes to sleep, and when you return to the app after leaving it';
 }

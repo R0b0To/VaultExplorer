@@ -33,11 +33,35 @@ import 'vault_engine_types.dart';
 /// them work for local storage too, with no changes of their own.
 class VaultFileIoApi {
   final MethodChannel _channel;
+
+  /// Told when this API is about to start another app that reads from an
+  /// unlocked vault while the main app is in the background (`true`), and
+  /// when that launch turned out not to have started (`false`). Wired to the
+  /// session lock so an "Immediately" container, which locks the moment the
+  /// app is left, is not locked under the app that was just opened.
+  final void Function(bool pending)? _onExternalHandoff;
   static const LocalFileIoBackend _local = LocalFileIoBackend();
   static int _archiveWriteSequence = 0;
   static int _replaceWriteSequence = 0;
   static const int _localSourceChunkSize = 4 * 1024 * 1024;
-  const VaultFileIoApi(this._channel);
+  const VaultFileIoApi(
+    this._channel, {
+    void Function(bool pending)? onExternalHandoff,
+  }) : _onExternalHandoff = onExternalHandoff;
+
+  /// Runs [launch], a call that starts another app which will read from the
+  /// vault, around the hand-off notification (see [_onExternalHandoff]).
+  Future<bool> _launchExternal(Future<bool?> Function() launch) async {
+    final hook = _onExternalHandoff;
+    hook?.call(true);
+    var started = false;
+    try {
+      started = await launch() ?? false;
+      return started;
+    } finally {
+      if (!started) hook?.call(false);
+    }
+  }
 
   // ── File I/O ──────────────────────────────────────────────────────────────
 
@@ -84,15 +108,15 @@ class VaultFileIoApi {
         return false;
       }
     }
-    final result = await _channel
-        .invokeMethod<bool>(ChannelMethods.openWithApp, {
-          'filePath': container.uri,
-          'fileName': fileName,
-          'packageName': packageName,
-          'mimeType': mimeType,
-          'requestId': requestId,
-        });
-    return result ?? false;
+    return _launchExternal(
+      () => _channel.invokeMethod<bool>(ChannelMethods.openWithApp, {
+        'filePath': container.uri,
+        'fileName': fileName,
+        'packageName': packageName,
+        'mimeType': mimeType,
+        'requestId': requestId,
+      }),
+    );
   }
 
   /// Hands an APK to the system package installer.
@@ -116,15 +140,23 @@ class VaultFileIoApi {
     MountedContainer container,
     String fileName,
   ) async {
+    // A vault-backed APK is streamed to the installer while this app is in
+    // the background; a plain local file needs no vault session.
+    final hook = container.isLocalStorage ? null : _onExternalHandoff;
+    hook?.call(true);
+    String? result;
     try {
-      return await _channel.invokeMethod<String>(ChannelMethods.installApk, {
+      result = await _channel.invokeMethod<String>(ChannelMethods.installApk, {
         'filePath': container.uri,
         'fileName': fileName,
         'isLocalStorage': container.isLocalStorage,
       });
+      return result;
     } catch (e) {
       logSwallowed('installApk', e, expected: true);
       return null;
+    } finally {
+      if (result != 'started') hook?.call(false);
     }
   }
 
@@ -163,14 +195,15 @@ class VaultFileIoApi {
           });
       return result ?? false;
     }
-    final result = await _channel.invokeMethod<bool>(ChannelMethods.shareFile, {
-      'filePath': container.uri,
-      'fileNames': fileNames,
-      if (directoryPaths.isNotEmpty) 'directoryPaths': directoryPaths,
-      if (directoryPaths.isNotEmpty && skipExtensions.isNotEmpty)
-        'skipExtensions': skipExtensions,
-    });
-    return result ?? false;
+    return _launchExternal(
+      () => _channel.invokeMethod<bool>(ChannelMethods.shareFile, {
+        'filePath': container.uri,
+        'fileNames': fileNames,
+        if (directoryPaths.isNotEmpty) 'directoryPaths': directoryPaths,
+        if (directoryPaths.isNotEmpty && skipExtensions.isNotEmpty)
+          'skipExtensions': skipExtensions,
+      }),
+    );
   }
 
   Future<bool> decryptFile(

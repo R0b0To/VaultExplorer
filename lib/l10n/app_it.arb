@@ -3764,5 +3764,11 @@
   "useWaveformTimelineTitle": "Timeline a forma d'onda",
   "useWaveformTimelineSubtitle": "Mostra la forma d'onda del brano come barra di avanzamento nei lettori musicali. Disattiva per usare un normale cursore.",
   "useAmbientBackgroundTitle": "Sfondo ambientale",
-  "useAmbientBackgroundSubtitle": "Colora lo sfondo dei lettori musicali con i colori della copertina."
+  "useAmbientBackgroundSubtitle": "Colora lo sfondo dei lettori musicali con i colori della copertina.",
+  "exposureLockConflictTitle": "Si blocca prima che altre app possano usarlo",
+  "exposureLockConflictMessage": "Un vault impostato su «Immediatamente» si blocca nel momento in cui esci da questa app, e le altre app possono raggiungere un vault esposto solo mentre questa app è in background. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.",
+  "exposureLockConflictUseScreenLockOnly": "Usa «Solo blocco schermo»",
+  "exposureLockConflictKeepImmediately": "Mantieni «Immediatamente»",
+  "exposureLockConflictHint": "Impostato su «Immediatamente», questo vault si blocca appena esci dall'app, quindi le altre app non possono usarlo. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.",
+  "immediateAutoLockOptionSubtitleDesktop": "Si blocca quando blocchi il computer o va in sospensione, e quando torni all'app dopo averla lasciata"
 }

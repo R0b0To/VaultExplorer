@@ -12925,4 +12925,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get useAmbientBackgroundSubtitle => '앨범 커버의 색상으로 음악 플레이어 배경에 색을 입힙니다.';
+
+  @override
+  String get exposureLockConflictTitle => '다른 앱이 사용하기 전에 잠깁니다';
+
+  @override
+  String get exposureLockConflictMessage =>
+      '\'즉시\'로 설정된 볼트는 이 앱을 떠나는 순간 잠기며, 다른 앱은 이 앱이 백그라운드에 있는 동안에만 공개된 볼트에 접근할 수 있습니다. \'화면 잠금만\'을 사용하면 화면이 꺼질 때까지 계속 사용할 수 있습니다.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly => '\'화면 잠금만\' 사용';
+
+  @override
+  String get exposureLockConflictKeepImmediately => '\'즉시\' 유지';
+
+  @override
+  String get exposureLockConflictHint =>
+      '\'즉시\'로 설정하면 이 볼트는 앱을 떠나자마자 잠기므로 다른 앱에서 사용할 수 없습니다. \'화면 잠금만\'을 사용하면 화면이 꺼질 때까지 계속 사용할 수 있습니다.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      '컴퓨터를 잠그거나 절전 모드로 전환될 때, 그리고 앱을 떠났다가 돌아올 때 잠깁니다';
 }

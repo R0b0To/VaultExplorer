@@ -3764,5 +3764,11 @@
   "useWaveformTimelineTitle": "Wellenform-Zeitleiste",
   "useWaveformTimelineSubtitle": "Zeigt die Wellenform des Titels als Suchleiste in den Musikplayern. Ausschalten für einen normalen Schieberegler.",
   "useAmbientBackgroundTitle": "Ambient-Hintergrund",
-  "useAmbientBackgroundSubtitle": "Färbt den Hintergrund der Musikplayer mit Farben aus dem Cover."
+  "useAmbientBackgroundSubtitle": "Färbt den Hintergrund der Musikplayer mit Farben aus dem Cover.",
+  "exposureLockConflictTitle": "Sperrt, bevor andere Apps zugreifen können",
+  "exposureLockConflictMessage": "Ein Tresor mit „Sofort“ wird gesperrt, sobald du diese App verlässt, und andere Apps erreichen einen freigegebenen Tresor nur, solange diese App im Hintergrund läuft. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.",
+  "exposureLockConflictUseScreenLockOnly": "„Nur Bildschirmsperre“ verwenden",
+  "exposureLockConflictKeepImmediately": "„Sofort“ beibehalten",
+  "exposureLockConflictHint": "Mit „Sofort“ wird dieser Tresor gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.",
+  "immediateAutoLockOptionSubtitleDesktop": "Sperrt, wenn du den Computer sperrst oder er in den Ruhezustand geht, und wenn du nach dem Verlassen zur App zurückkehrst"
 }

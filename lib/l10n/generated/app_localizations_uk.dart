@@ -13787,4 +13787,27 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'Підфарбовує фон музичних плеєрів кольорами з обкладинки.';
+
+  @override
+  String get exposureLockConflictTitle =>
+      'Блокується, перш ніж інші застосунки зможуть його використати';
+
+  @override
+  String get exposureLockConflictMessage =>
+      'Сховище з налаштуванням «Одразу» блокується в ту мить, коли ви виходите із застосунку, а інші застосунки можуть дістатися відкритого сховища, лише поки цей застосунок у фоновому режимі. «Лише блокування екрана» залишає його доступним, доки екран не вимкнеться.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly =>
+      'Використати «Лише блокування екрана»';
+
+  @override
+  String get exposureLockConflictKeepImmediately => 'Залишити «Одразу»';
+
+  @override
+  String get exposureLockConflictHint =>
+      'З налаштуванням «Одразу» це сховище блокується, щойно ви виходите із застосунку, тож інші застосунки не можуть його використовувати. «Лише блокування екрана» залишає його доступним, доки екран не вимкнеться.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'Блокується, коли ви блокуєте комп\'ютер або він переходить у режим сну, а також коли ви повертаєтеся до застосунку після виходу з нього';
 }

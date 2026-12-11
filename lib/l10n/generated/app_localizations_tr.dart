@@ -13578,4 +13578,27 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'Müzik çalarların arka planını kapak görselindeki renklerle renklendirir.';
+
+  @override
+  String get exposureLockConflictTitle =>
+      'Diğer uygulamalar kullanamadan kilitlenir';
+
+  @override
+  String get exposureLockConflictMessage =>
+      '“Hemen” olarak ayarlanan bir kasa, bu uygulamadan çıktığınız anda kilitlenir ve diğer uygulamalar açığa çıkarılmış bir kasaya yalnızca bu uygulama arka plandayken erişebilir. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly =>
+      '“Yalnızca ekran kilidi”ni kullan';
+
+  @override
+  String get exposureLockConflictKeepImmediately => '“Hemen”i koru';
+
+  @override
+  String get exposureLockConflictHint =>
+      '“Hemen” olarak ayarlandığında bu kasa uygulamadan çıkar çıkmaz kilitlenir, bu yüzden diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'Bilgisayarı kilitlediğinizde veya uykuya geçtiğinde ve uygulamadan çıkıp geri döndüğünüzde kilitlenir';
 }

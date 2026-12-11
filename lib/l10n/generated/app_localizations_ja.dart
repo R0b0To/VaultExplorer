@@ -12924,4 +12924,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get useAmbientBackgroundSubtitle => 'ジャケット画像から抽出した色で音楽プレーヤーの背景を彩ります。';
+
+  @override
+  String get exposureLockConflictTitle => '他のアプリが使う前にロックされます';
+
+  @override
+  String get exposureLockConflictMessage =>
+      '「すぐに」に設定したボルトは、このアプリを離れた瞬間にロックされます。公開したボルトに他のアプリがアクセスできるのは、このアプリがバックグラウンドにある間だけです。「画面ロック時のみ」にすると、画面が消えるまで利用可能なままになります。';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly => '「画面ロック時のみ」を使う';
+
+  @override
+  String get exposureLockConflictKeepImmediately => '「すぐに」のままにする';
+
+  @override
+  String get exposureLockConflictHint =>
+      '「すぐに」に設定すると、このボルトはアプリを離れた時点でロックされるため、他のアプリは使用できません。「画面ロック時のみ」にすると、画面が消えるまで利用可能なままになります。';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'コンピューターをロックしたとき、スリープに入ったとき、およびアプリを離れてから戻ったときにロックされます';
 }

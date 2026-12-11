@@ -13696,4 +13696,27 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get useAmbientBackgroundSubtitle =>
       'Tinge o fundo dos reprodutores de música com as cores da capa.';
+
+  @override
+  String get exposureLockConflictTitle =>
+      'Bloqueia antes que outros apps possam usá-lo';
+
+  @override
+  String get exposureLockConflictMessage =>
+      'Um cofre definido como «Imediatamente» é bloqueado assim que você sai deste app, e outros apps só alcançam um cofre exposto enquanto este app está em segundo plano. «Apenas bloqueio de tela» o mantém disponível até a tela desligar.';
+
+  @override
+  String get exposureLockConflictUseScreenLockOnly =>
+      'Usar «Apenas bloqueio de tela»';
+
+  @override
+  String get exposureLockConflictKeepImmediately => 'Manter «Imediatamente»';
+
+  @override
+  String get exposureLockConflictHint =>
+      'Definido como «Imediatamente», este cofre é bloqueado assim que você sai do app, então outros apps não podem usá-lo. «Apenas bloqueio de tela» o mantém disponível até a tela desligar.';
+
+  @override
+  String get immediateAutoLockOptionSubtitleDesktop =>
+      'Bloqueia quando você bloqueia o computador ou ele entra em suspensão, e quando você volta ao app depois de sair dele';
 }

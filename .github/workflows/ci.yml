@@ -80,11 +80,11 @@ jobs:
       - name: flutter pub get
         run: flutter pub get
 
-      - name: ./gradlew testDebugUnitTest
+      - name: ./gradlew :app:testDebugUnitTest
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest --stacktrace
+          ./gradlew :app:testDebugUnitTest --stacktrace
 
       - name: Upload Kotlin test report
         if: always()

@@ -12,7 +12,6 @@ import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/data/services/archive_service.dart';
-import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 
@@ -645,7 +644,7 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
     try {
       final ctx = container.isLocalStorage
           ? await ArchiveService.openLocal(
-              pathOrUri: p.join(container.uri, fullPath),
+              pathOrUri: container.localPathOrUri(fullPath),
               archiveName: archiveName,
               archivePathInContainer: fullPath,
               pathStackEntryIndex: state.pathStack.length,

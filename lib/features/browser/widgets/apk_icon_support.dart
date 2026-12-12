@@ -119,7 +119,7 @@ Future<Uint8List> _fetchApkIconByManualParse({
   try {
     archive = container.isLocalStorage
         ? await ArchiveService.openLocal(
-            pathOrUri: p.join(container.uri, filePath),
+            pathOrUri: container.localPathOrUri(filePath),
             archiveName: p.basename(filePath),
             archivePathInContainer: filePath,
           )

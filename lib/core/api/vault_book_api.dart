@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
@@ -160,26 +159,6 @@ class VaultBookApi {
   final MethodChannel _channel;
   const VaultBookApi(this._channel);
 
-  String _localStoragePath(MountedContainer container, String path) {
-    if (container.isSafStorage) {
-      final root = Uri.parse(container.uri);
-      final childSegments = path
-          .split('/')
-          .where((segment) => segment.isNotEmpty);
-      return root
-          .replace(pathSegments: [...root.pathSegments, ...childSegments])
-          .toString();
-    }
-
-    // Local Storage paths describe the device filesystem, whose separator is
-    // independent of the OS running a Dart test or desktop build.
-    final isWindowsPath = RegExp(
-      r'^(?:[A-Za-z]:[\\/]|\\\\)',
-    ).hasMatch(container.uri);
-    final context = isWindowsPath ? p.windows : p.posix;
-    return context.join(container.uri, path);
-  }
-
   Future<BookOpenResult> open({
     required MountedContainer container,
     required String path,
@@ -188,7 +167,7 @@ class VaultBookApi {
     final args = <String, Object?>{'kind': kind.name};
     if (container.isLocalStorage) {
       // Same raw-path / SAF-URI string the local archive scan takes.
-      args['localPathOrUri'] = _localStoragePath(container, path);
+      args['localPathOrUri'] = container.localPathOrUri(path);
     } else {
       args['volId'] = container.volId;
       args['vaultPath'] = path;
@@ -245,7 +224,7 @@ class VaultBookApi {
     if (container.isLocalStorage) {
       // Exactly what open() sends, so a cover and the reader always resolve the
       // same file (a SAF storage location is a URI, not a joinable path).
-      args['localPathOrUri'] = _localStoragePath(container, path);
+      args['localPathOrUri'] = container.localPathOrUri(path);
     } else {
       args['volId'] = container.volId;
       args['vaultPath'] = path;

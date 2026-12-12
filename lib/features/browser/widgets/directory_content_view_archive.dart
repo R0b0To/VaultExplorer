@@ -483,7 +483,7 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
       while (true) {
         archiveContext = widget.container.isLocalStorage
             ? await ArchiveService.openLocal(
-                pathOrUri: p.join(widget.container.uri, fullPath),
+                pathOrUri: widget.container.localPathOrUri(fullPath),
                 archiveName: entry.name,
                 archivePathInContainer: fullPath,
                 pathStackEntryIndex: _pathStack.length,

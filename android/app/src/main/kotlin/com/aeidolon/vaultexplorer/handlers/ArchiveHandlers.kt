@@ -12,6 +12,7 @@ import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.VaultBackendRegistry
+import com.aeidolon.vaultexplorer.util.LocalFilePaths
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -126,15 +127,14 @@ class ArchiveHandlers(
                         }
                     }
                 } else {
-                    val uri = Uri.parse(filePath)
-                    if (uri.scheme == null || uri.scheme == "file") {
-                        val archiveFile = File(uri.path ?: filePath)
-                        if (!archiveFile.exists()) {
+                    val localArchive = LocalFilePaths.fileOrNull(filePath)
+                    if (localArchive != null) {
+                        if (!localArchive.exists()) {
                             throw java.io.FileNotFoundException("Archive file not found")
                         }
-                        ParcelFileDescriptor.open(archiveFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                        ParcelFileDescriptor.open(localArchive, ParcelFileDescriptor.MODE_READ_ONLY)
                     } else {
-                        val documentUri = activity.safStorageManager.resolveDocumentUriFromTreePath(filePath) ?: uri
+                        val documentUri = activity.safStorageManager.resolveDocumentUriFromTreePath(filePath) ?: Uri.parse(filePath)
                         activity.contentResolver.openFileDescriptor(documentUri, "r")
                             ?: throw java.io.IOException("Could not open archive descriptor")
                     }
@@ -481,12 +481,11 @@ class ArchiveHandlers(
                         }
                         pfd = ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY)
                     } else {
-                        val uri = Uri.parse(filePath)
-                        pfd = if (uri.scheme == null || uri.scheme == "file") {
-                            val path = uri.path ?: filePath
-                            ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY)
+                        val localArchive = LocalFilePaths.fileOrNull(filePath)
+                        pfd = if (localArchive != null) {
+                            ParcelFileDescriptor.open(localArchive, ParcelFileDescriptor.MODE_READ_ONLY)
                         } else {
-                            activity.contentResolver.openFileDescriptor(uri, "r")
+                            activity.contentResolver.openFileDescriptor(Uri.parse(filePath), "r")
                         }
                     }
 
@@ -522,12 +521,11 @@ class ArchiveHandlers(
                     val extractResult = if (!vaultPath.isNullOrEmpty()) {
                         NativeEngine.archiveExtractVaultAllNative(srcVolId!!, vaultPath, destDirPath, subPath, passphrase, opId)
                     } else {
-                        val uri = Uri.parse(filePath)
-                        pfd = if (uri.scheme == null || uri.scheme == "file") {
-                            val path = uri.path ?: filePath
-                            ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY)
+                        val localArchive = LocalFilePaths.fileOrNull(filePath)
+                        pfd = if (localArchive != null) {
+                            ParcelFileDescriptor.open(localArchive, ParcelFileDescriptor.MODE_READ_ONLY)
                         } else {
-                            activity.contentResolver.openFileDescriptor(uri, "r")
+                            activity.contentResolver.openFileDescriptor(Uri.parse(filePath), "r")
                         }
 
                         if (pfd == null) {
@@ -567,12 +565,11 @@ class ArchiveHandlers(
                     }
                     pfd = ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY)
                 } else {
-                    val uri = Uri.parse(filePath)
-                    pfd = if (uri.scheme == null || uri.scheme == "file") {
-                        val path = uri.path ?: filePath
-                        ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY)
+                    val localArchive = LocalFilePaths.fileOrNull(filePath)
+                    pfd = if (localArchive != null) {
+                        ParcelFileDescriptor.open(localArchive, ParcelFileDescriptor.MODE_READ_ONLY)
                     } else {
-                        activity.contentResolver.openFileDescriptor(uri, "r")
+                        activity.contentResolver.openFileDescriptor(Uri.parse(filePath), "r")
                     }
                 }
 
@@ -679,12 +676,11 @@ class ArchiveHandlers(
         ioExecutor.execute {
             var pfd: ParcelFileDescriptor? = null
             try {
-            val uri = Uri.parse(pathOrUri)
-                pfd = if (uri.scheme == null || uri.scheme == "file") {
-                    val path = uri.path ?: pathOrUri
-                    ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY)
+            val localArchive = LocalFilePaths.fileOrNull(pathOrUri)
+                pfd = if (localArchive != null) {
+                    ParcelFileDescriptor.open(localArchive, ParcelFileDescriptor.MODE_READ_ONLY)
                 } else {
-                    val docUri = activity.safStorageManager.resolveDocumentUriFromTreePath(pathOrUri) ?: uri
+                    val docUri = activity.safStorageManager.resolveDocumentUriFromTreePath(pathOrUri) ?: Uri.parse(pathOrUri)
                     activity.contentResolver.openFileDescriptor(docUri, "r")
                 }
 
@@ -719,12 +715,11 @@ class ArchiveHandlers(
         ioExecutor.execute {
             var pfd: ParcelFileDescriptor? = null
             try {
-              val uri = Uri.parse(pathOrUri)
-                pfd = if (uri.scheme == null || uri.scheme == "file") {
-                    val path = uri.path ?: pathOrUri
-                    ParcelFileDescriptor.open(File(path), ParcelFileDescriptor.MODE_READ_ONLY)
+              val localArchive = LocalFilePaths.fileOrNull(pathOrUri)
+                pfd = if (localArchive != null) {
+                    ParcelFileDescriptor.open(localArchive, ParcelFileDescriptor.MODE_READ_ONLY)
                 } else {
-                    val docUri = activity.safStorageManager.resolveDocumentUriFromTreePath(pathOrUri) ?: uri
+                    val docUri = activity.safStorageManager.resolveDocumentUriFromTreePath(pathOrUri) ?: Uri.parse(pathOrUri)
                     activity.contentResolver.openFileDescriptor(docUri, "r")
                 }
 
@@ -877,11 +872,10 @@ class ArchiveHandlers(
                                 ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE,
                             )
                         } else {
-                            val targetUri = Uri.parse(target)
-                            if (targetUri.scheme == "content") {
-                                activity.contentResolver.openFileDescriptor(targetUri, "wt")
+                            if (LocalFilePaths.isContentUri(target)) {
+                                activity.contentResolver.openFileDescriptor(Uri.parse(target), "wt")
                             } else {
-                                val file = File(targetUri.path ?: target)
+                                val file = LocalFilePaths.fileOrNull(target) ?: File(target)
                                 file.parentFile?.mkdirs()
                                 ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
                             }
@@ -927,11 +921,10 @@ class ArchiveHandlers(
                                 ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE,
                             )
                         } else {
-                            val targetUri = Uri.parse(target)
-                            if (targetUri.scheme == "content") {
-                                activity.contentResolver.openFileDescriptor(targetUri, "wt")
+                            if (LocalFilePaths.isContentUri(target)) {
+                                activity.contentResolver.openFileDescriptor(Uri.parse(target), "wt")
                             } else {
-                                val file = File(targetUri.path ?: target)
+                                val file = LocalFilePaths.fileOrNull(target) ?: File(target)
                                 file.parentFile?.mkdirs()
                                 ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
                             }
@@ -1039,11 +1032,10 @@ class ArchiveHandlers(
                         activity.runOnUiThread { result.error("INVALID_ARGS", "Destination path or URI required", null) }
                         return@execute
                     }
-                    val targetUri = Uri.parse(target)
-                    destPfd = if (targetUri.scheme == "content") {
-                        activity.contentResolver.openFileDescriptor(targetUri, "wt")
+                    destPfd = if (LocalFilePaths.isContentUri(target)) {
+                        activity.contentResolver.openFileDescriptor(Uri.parse(target), "wt")
                     } else {
-                        val file = File(targetUri.path ?: target)
+                        val file = LocalFilePaths.fileOrNull(target) ?: File(target)
                         file.parentFile?.mkdirs()
                         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
                     }
@@ -1187,14 +1179,13 @@ class ArchiveHandlers(
                         activity.runOnUiThread { result.error("INVALID_ARGS", "Destination path or URI required", null) }
                         return@execute
                     }
-                    val targetUri = Uri.parse(target)
-                    if (targetUri.scheme == "content") {
+                    if (LocalFilePaths.isContentUri(target)) {
                         activity.runOnUiThread {
                             result.error("UNSUPPORTED", "Split archives can only be written to a folder, not to a content:// file", null)
                         }
                         return@execute
                     }
-                    val file = File(targetUri.path ?: target)
+                    val file = LocalFilePaths.fileOrNull(target) ?: File(target)
                     file.parentFile?.mkdirs()
                     archivePath = file.absolutePath
                 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/filesystem/filesystem_type.dart';
 import 'package:vaultexplorer/core/filesystem/volume_filesystem_registry.dart';
@@ -342,7 +343,10 @@ class VaultDashboardController extends _$VaultDashboardController {
         // stay free.
         final hasLeftover = _autoCloseTimers.containsKey(session.volId) ||
             _autoCloseScheduledAt.containsKey(session.volId);
-        if (hasLeftover || _autoCloseOffSwept.add(session.volId)) {
+        // Not a leftover when it is the native deadline armed on leaving the
+        // app for a container that follows the app-wide timeout.
+        if (!_backgroundLockArmed.containsKey(session.volId) &&
+            (hasLeftover || _autoCloseOffSwept.add(session.volId))) {
           _autoCloseContainerUris[session.volId] = session.uri;
           cancelAutoClose(session.volId);
         }
@@ -616,6 +620,11 @@ class VaultDashboardController extends _$VaultDashboardController {
     final record = state.records[container.uri];
     final mins = record?.autoCloseMins ?? 0;
     if (mins <= 0) {
+      // A container that follows the app-wide timeout has no timer of its own,
+      // but while the app is in the background it carries the native deadline
+      // armed when the app was left; it is withdrawn when the app is back, not
+      // by an unrelated reschedule.
+      if (_backgroundLockArmed.containsKey(container.volId)) return;
       cancelAutoClose(container.volId);
       return;
     }
@@ -697,6 +706,7 @@ class VaultDashboardController extends _$VaultDashboardController {
   }
 
   void cancelAutoClose(int volId) {
+    _backgroundLockArmed.remove(volId);
     _autoCloseTimers[volId]?.cancel();
     _autoCloseTimers.remove(volId);
     _autoCloseScheduledAt.remove(volId);
@@ -709,6 +719,98 @@ class VaultDashboardController extends _$VaultDashboardController {
               deadlineMillis: null,
             ),
       );
+    }
+  }
+
+  // ---- Native lock for the app-wide timeout, while the app is in the background
+
+  static const String _kBackgroundLockUrisKey = 'background_timed_lock_uris_v1';
+
+  /// The containers that carry the native deadline armed by
+  /// [armBackgroundLockDeadlines], by volume id.
+  final Map<int, String> _backgroundLockArmed = {};
+
+  /// Arming and cancelling run one after the other: leaving and coming straight
+  /// back must not let the cancel overtake the arm and strand a deadline.
+  Future<void> _backgroundLockChain = Future<void>.value();
+
+  /// The app was left under an app-wide timeout of [after]: arms a native lock
+  /// that long from now for every mounted container that follows that timeout
+  /// (see `SessionLockController._armBackgroundTimedLock`). Containers with a
+  /// choice of their own keep it: a duration is already a native alarm,
+  /// "Immediately" and "Screen Lock Only" are handled elsewhere, and "Never"
+  /// means never.
+  Future<void> armBackgroundLockDeadlines(Duration after) =>
+      _enqueueBackgroundLock(() => _armBackgroundLockDeadlines(after));
+
+  /// The app is back in front: withdraws what [armBackgroundLockDeadlines]
+  /// armed, including what an earlier engine armed and persisted (Light mode
+  /// releases the UI while the app is away and starts a new one on return).
+  Future<void> cancelBackgroundLockDeadlines() =>
+      _enqueueBackgroundLock(_cancelBackgroundLockDeadlines);
+
+  Future<void> _enqueueBackgroundLock(Future<void> Function() operation) {
+    final next = _backgroundLockChain.then((_) => operation()).catchError((
+      Object error,
+    ) {
+      VeLog.w(_kLogTag, 'Background timed lock bookkeeping failed', error);
+    });
+    _backgroundLockChain = next;
+    return next;
+  }
+
+  Future<void> _armBackgroundLockDeadlines(Duration after) async {
+    if (!ref.mounted) return;
+    final deadlineMillis = DateTime.now().add(after).millisecondsSinceEpoch;
+    final api = ref.read(vaultLifecycleApiProvider);
+    final uris = <String>{..._backgroundLockArmed.values};
+    for (final container in state.mounted) {
+      final record = state.records[container.uri];
+      if (record?.isExemptFromGlobalLock ?? false) continue;
+      _backgroundLockArmed[container.volId] = container.uri;
+      _autoCloseContainerUris[container.volId] = container.uri;
+      uris.add(container.uri);
+      await api.scheduleContainerAutoClose(
+        vaultUri: container.uri,
+        deadlineMillis: deadlineMillis,
+      );
+    }
+    if (uris.isEmpty) return;
+    try {
+      await ref
+          .read(appSecureStorageProvider)
+          .write(key: _kBackgroundLockUrisKey, value: jsonEncode(uris.toList()));
+    } catch (e) {
+      VeLog.w(_kLogTag, 'Could not persist the background lock list', e);
+    }
+  }
+
+  Future<void> _cancelBackgroundLockDeadlines() async {
+    if (!ref.mounted) return;
+    final storage = ref.read(appSecureStorageProvider);
+    final uris = <String>{..._backgroundLockArmed.values};
+    try {
+      final raw = await storage.read(key: _kBackgroundLockUrisKey);
+      if (raw != null) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) uris.addAll(decoded.whereType<String>());
+      }
+    } catch (e) {
+      VeLog.w(_kLogTag, 'Could not read the background lock list', e);
+    }
+    _backgroundLockArmed.clear();
+    if (uris.isEmpty) return;
+    final api = ref.read(vaultLifecycleApiProvider);
+    for (final uri in uris) {
+      // A container that has since been given a timer of its own owns the
+      // alarm under that uri.
+      if ((state.records[uri]?.autoCloseMins ?? 0) > 0) continue;
+      await api.scheduleContainerAutoClose(vaultUri: uri, deadlineMillis: null);
+    }
+    try {
+      await storage.delete(key: _kBackgroundLockUrisKey);
+    } catch (e) {
+      VeLog.w(_kLogTag, 'Could not clear the background lock list', e);
     }
   }
 

@@ -20,16 +20,18 @@ package com.aeidolon.vaultexplorer
  *  - The user comes back to a cold-started UI (Dart navigation state is not
  *    restored), and unsaved Dart-side editor state is gone.
  *  - Most auto-lock paths do not need the engine once it is gone: per-container
- *    timers are native alarms, an "Immediately" (a container's own, or the
+ *    timers are native alarms, the app-wide timeout in minutes is armed as a
+ *    native alarm for the containers that follow it the moment the app is
+ *    left, an "Immediately" (a container's own, or the
  *    app-wide zero timer it follows) is applied by Dart the moment the app is
  *    left (the engine outlives that by at least
  *    [MIN_RELEASE_DELAY_MS]) and again at screen-off and on swipe-away, and the
  *    immediate screen-off policies ("Screen Lock Only", or an app-wide
  *    lock that is "Screen Lock Only"/zero timer) are applied by
  *    VaultKeepAliveService's own screen-off receiver (see [ScreenOffLockPolicy]).
- *    What is left is the app-wide *timed* inactivity lock, a Dart timer, so
- *    Dart vetoes via [updateDartAllows] while a vault is governed by it (see
- *    auto_lock_coverage.dart); USB-backed vaults veto natively because the
+ *    Dart still vetoes via [updateDartAllows] while a mounted vault is not
+ *    covered by any of that (see auto_lock_coverage.dart: in practice one whose
+ *    record is not known); USB-backed vaults veto natively because the
  *    detach receiver belongs to the Activity.
  *
  * Pure on purpose: [blockers] takes a plain [State] so it can be unit-tested

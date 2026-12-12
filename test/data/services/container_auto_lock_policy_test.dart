@@ -55,6 +55,39 @@ void main() {
     });
   });
 
+  group('appWideAutoLockTimeout', () {
+    test('is the timeout when the vault lock is on and set to minutes', () {
+      expect(
+        appWideAutoLockTimeout(AppSettings(autoLockMins: 7, lockContainersOnScreenLock: true)),
+        const Duration(minutes: 7),
+      );
+    });
+
+    test('is null for a zero timer, Screen Lock Only and the vault lock being off', () {
+      expect(appWideAutoLockTimeout(AppSettings(autoLockMins: 0, lockContainersOnScreenLock: true)), isNull);
+      expect(
+        appWideAutoLockTimeout(
+          AppSettings(autoLockMins: 7, lockContainersOnScreenLock: true, autoLockScreenLockOnly: true),
+        ),
+        isNull,
+      );
+      expect(
+        appWideAutoLockTimeout(AppSettings(autoLockMins: 7, lockContainersOnScreenLock: false)),
+        isNull,
+      );
+    });
+
+    test('is never set at the same time as the app-wide Immediately', () {
+      for (final mins in [0, 1, 5, 60]) {
+        final settings = AppSettings(autoLockMins: mins, lockContainersOnScreenLock: true);
+        expect(
+          isAppWideAutoLockImmediate(settings) && appWideAutoLockTimeout(settings) != null,
+          isFalse,
+        );
+      }
+    });
+  });
+
   group('locksWhenAppIsLeft', () {
     test('an explicit "Immediately" always does, whatever the app-wide lock says', () {
       final off = AppSettings(autoLockMins: 0, lockContainersOnScreenLock: false);

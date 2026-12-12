@@ -10,6 +10,19 @@ bool isAppWideAutoLockImmediate(AppSettings settings) =>
     !settings.autoLockScreenLockOnly &&
     settings.autoLockMins == 0;
 
+/// The app-wide timeout when it is a duration in minutes, or `null`: the vault
+/// lock is on, it is not "Screen Lock Only", and the timeout is above zero.
+/// This is the policy that locks "after N minutes of not being used", for the
+/// containers that follow it.
+Duration? appWideAutoLockTimeout(AppSettings settings) {
+  if (!settings.lockContainersOnScreenLock ||
+      settings.autoLockScreenLockOnly ||
+      settings.autoLockMins <= 0) {
+    return null;
+  }
+  return Duration(minutes: settings.autoLockMins);
+}
+
 /// Whether the container is locked the moment the app is left (Android): its
 /// own "Immediately", or no choice of its own while the app-wide lock is
 /// "Immediately". Any other explicit choice (never, screen lock only, a

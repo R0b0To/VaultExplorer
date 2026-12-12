@@ -41,6 +41,15 @@ void configureSessionLock(
         lockScreenLockOnlyContainers: () => container
             .read(vaultDashboardControllerProvider.notifier)
             .lockScreenLockOnlyConfiguredContainers(),
+        // The app-wide timeout in minutes, for the containers that follow it:
+        // armed natively when the app is left so it also locks when the person
+        // never comes back, withdrawn when they do.
+        armBackgroundTimedLock: (after) => container
+            .read(vaultDashboardControllerProvider.notifier)
+            .armBackgroundLockDeadlines(after),
+        cancelBackgroundTimedLock: () => container
+            .read(vaultDashboardControllerProvider.notifier)
+            .cancelBackgroundLockDeadlines(),
         enforceAppLock: enforceAppLock,
       );
 }

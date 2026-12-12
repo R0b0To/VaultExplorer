@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart';
 import 'package:vaultexplorer/features/dashboard/auto_lock_coverage.dart';
 
 ContainerRecord _record({
@@ -151,9 +152,10 @@ void main() {
       );
     });
 
-    test('the app-wide TIMED inactivity lock is the one case that is not covered', () {
-      // A Dart timer, armed on every interaction: it dies with the engine.
-      expect(lockedWithoutEngine(_record(), _appWide(mins: 5)), isFalse);
+    test('the app-wide TIMED lock is covered too: a native deadline is armed when the app is left', () {
+      // Its inactivity timer is a Dart timer and dies with the engine, but the
+      // deadline armed at the moment of leaving does not need one.
+      expect(lockedWithoutEngine(_record(), _appWide(mins: 5)), isTrue);
     });
 
     test('a container with no known record is not covered unless it is definitely safe', () {
@@ -180,7 +182,10 @@ void main() {
           final coveredByScreenOff = lockedWithoutEngine(record, settings) &&
               !record.autoCloseNever &&
               record.autoCloseMins == 0 &&
-              settings.lockContainersOnScreenLock;
+              settings.lockContainersOnScreenLock &&
+              // The timed lock is covered by the deadline armed on leaving, not
+              // by the screen-off receiver.
+              (record.isExemptFromGlobalLock || appWideAutoLockTimeout(settings) == null);
           if (coveredByScreenOff) {
             expect(
               locksImmediatelyOnScreenOff(record, settings),

@@ -5,7 +5,7 @@ import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
-import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart' show isAppWideAutoLockImmediate;
+import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart' show appWideAutoLockTimeout, isAppWideAutoLockImmediate;
 
 part 'session_lock_controller.g.dart';
 
@@ -85,7 +85,11 @@ bool _defaultLocksOnLeave() => PlatformFeatures.isAndroid;
 ///   and [AppSettings.lockContainersOnScreenLock] (screen-off).
 ///   [AppSettings.autoLockScreenLockOnly] switches this from an inactivity
 ///   timer to reacting only to a genuine screen-off signal -- see
-///   [handleScreenOff]/[handleAppLifecycleState]'s use of it.
+///   [handleScreenOff]/[handleAppLifecycleState]'s use of it. The inactivity
+///   timer is a Dart timer that runs while the app is in front; when the app
+///   is left on Android a native deadline of the same length takes over
+///   ([_armBackgroundTimedLock]), so a vault that is not being used locks after
+///   [AppSettings.autoLockMins] whether or not the person ever comes back.
 /// - **Immediate overrides** ([_lockImmediateOverrides]) unmounts only the
 ///   containers explicitly configured to "Immediately"
 ///   (`ContainerRecord.autoCloseImmediately`), on every real screen-off or
@@ -139,6 +143,23 @@ class SessionLockController {
   /// Whether leaving the app locks "Immediately" containers on the spot (see
   /// [_lockOnLeave]). Android only by default; see [configure].
   bool Function() _locksOnLeave = _defaultLocksOnLeave;
+
+  /// Arms, natively, a lock for the containers that follow the app-wide timeout
+  /// in minutes, to fire that long after the app was left; see
+  /// [_armBackgroundTimedLock]. Set by [configure].
+  Future<void> Function(Duration after)? _armBackgroundTimedLockCallback;
+
+  /// Cancels what [_armBackgroundTimedLockCallback] armed. Set by [configure].
+  Future<void> Function()? _cancelBackgroundTimedLockCallback;
+
+  /// The deadline may be armed: this departure armed it, or this is the first
+  /// time the app is in front since the engine started, and an earlier engine
+  /// (Light mode releases the UI while the app is away) could have left one
+  /// behind.
+  bool _backgroundTimedLockMayBeArmed = true;
+
+  /// The current departure already armed (or declined to arm) the deadline.
+  bool _backgroundTimedLockHandled = false;
 
   /// The lock-on-leave step has already run (or been deliberately skipped)
   /// for the background period in progress: `hidden` and `paused` both
@@ -339,9 +360,17 @@ class SessionLockController {
     Future<void> Function()? lockScreenLockOnlyContainers,
     DateTime Function()? now,
     bool Function()? locksOnLeave,
+    Future<void> Function(Duration after)? armBackgroundTimedLock,
+    Future<void> Function()? cancelBackgroundTimedLock,
   }) {
     _settings = settings;
     if (locksOnLeave != null) _locksOnLeave = locksOnLeave;
+    if (armBackgroundTimedLock != null) {
+      _armBackgroundTimedLockCallback = armBackgroundTimedLock;
+    }
+    if (cancelBackgroundTimedLock != null) {
+      _cancelBackgroundTimedLockCallback = cancelBackgroundTimedLock;
+    }
     _lockAllMountedContainers = lockAllMountedContainers;
     _lockImmediateOverrideContainers = lockImmediateOverrideContainers;
     _lockScreenLockOnlyContainers = lockScreenLockOnlyContainers;
@@ -446,6 +475,49 @@ class SessionLockController {
     if (settings != null && isAppWideAutoLockImmediate(settings)) {
       unawaited(performVaultLock());
     }
+  }
+
+  /// The app was just left: for the containers that follow an app-wide timeout
+  /// in minutes, arms a native lock to fire that long from now.
+  ///
+  /// The app-wide timeout is an inactivity timer in the foreground, a Dart
+  /// timer that is cancelled the moment the app goes to the background, so on
+  /// its own it only ever acts when the person comes back or the screen turns
+  /// off. A vault that is no longer in use would stay open for as long as the
+  /// phone sat there with the screen on. The native deadline closes that gap:
+  /// the keep-alive service locks the vault when it passes, with or without a
+  /// Flutter engine, and holds off while a transfer, a playback or a recording
+  /// is using it. It is cancelled when the person is back
+  /// ([_cancelBackgroundTimedLock]).
+  ///
+  /// Armed for every departure that gets this far, hand-offs included: unlike
+  /// "Immediately", a timeout is a bound on how long the vault may sit unused,
+  /// and a file opened elsewhere does not change that. Android only, like
+  /// [_lockOnLeave], since the alarm is native.
+  void _armBackgroundTimedLock() {
+    if (_backgroundTimedLockHandled) return;
+    _backgroundTimedLockHandled = true;
+    final arm = _armBackgroundTimedLockCallback;
+    final settings = _settings?.call();
+    if (arm == null || settings == null || !_locksOnLeave()) return;
+    final timeout = appWideAutoLockTimeout(settings);
+    if (timeout == null) return;
+    _backgroundTimedLockMayBeArmed = true;
+    VeLog.i(_kLogTag, '_armBackgroundTimedLock: native lock in ${timeout.inMinutes}m unless the app is back first');
+    unawaited(arm(timeout));
+  }
+
+  /// The app is in front again: whatever [_armBackgroundTimedLock] armed is no
+  /// longer wanted. Also runs on the first return after the engine started, as
+  /// an earlier engine may have armed something that outlived it.
+  void _cancelBackgroundTimedLock() {
+    _backgroundTimedLockHandled = false;
+    if (!_backgroundTimedLockMayBeArmed) return;
+    _backgroundTimedLockMayBeArmed = false;
+    final cancel = _cancelBackgroundTimedLockCallback;
+    if (cancel == null) return;
+    VeLog.d(_kLogTag, '_cancelBackgroundTimedLock: app is back, cancelling the native lock');
+    unawaited(cancel());
   }
 
   /// No app was reported picked within [kExternalHandoffPickWait] of leaving
@@ -682,11 +754,13 @@ class SessionLockController {
       }
       _cancelTimers();
       _lockOnLeave();
+      _armBackgroundTimedLock();
     } else if (state == AppLifecycleState.resumed) {
       _ignoreBackgroundUntilResume = false;
       // Back in front: a new departure is a new decision, and an unused
       // hand-off mark (a cancelled chooser) must not excuse it.
       _leaveLockHandled = false;
+      _cancelBackgroundTimedLock();
       _externalHandoffMarkedAt = null;
       _externalHandoffAwaitingPick = false;
       _departedAwaitingPick = false;

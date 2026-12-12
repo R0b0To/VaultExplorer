@@ -10,6 +10,8 @@ void main() {
   late int lockAllMountedContainersCalls;
   late int lockImmediateOverrideContainersCalls;
   late int lockScreenLockOnlyContainersCalls;
+  late List<Duration> backgroundLockArmedAfter;
+  late int backgroundLockCancelCalls;
   late SessionLockController controller;
   DateTime Function() now = DateTime.now;
 
@@ -22,6 +24,8 @@ void main() {
     lockAllMountedContainersCalls = 0;
     lockImmediateOverrideContainersCalls = 0;
     lockScreenLockOnlyContainersCalls = 0;
+    backgroundLockArmedAfter = [];
+    backgroundLockCancelCalls = 0;
     controller = SessionLockController(now: now)
       ..configure(
         settings: () => settings,
@@ -43,6 +47,12 @@ void main() {
             : null,
         now: now,
         locksOnLeave: () => lockOnLeave,
+        armBackgroundTimedLock: (after) async {
+          backgroundLockArmedAfter.add(after);
+        },
+        cancelBackgroundTimedLock: () async {
+          backgroundLockCancelCalls++;
+        },
       );
   }
 
@@ -2116,6 +2126,110 @@ void main() {
         expect(lockImmediateOverrideContainersCalls, 0);
         controller.dispose();
       });
+    });
+  });
+
+  group('background timed lock (the app-wide timeout in minutes, while away)', () {
+    AppSettings timed([int mins = 5]) =>
+        AppSettings(autoLockMins: mins, lockContainersOnScreenLock: true);
+
+    test('leaving arms a native lock for the whole timeout, once per departure', () {
+      settings = timed(5);
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.paused);
+
+      expect(backgroundLockArmedAfter, [const Duration(minutes: 5)]);
+      controller.dispose();
+    });
+
+    test('coming back withdraws it, and a second departure arms it again', () {
+      settings = timed(5);
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      expect(backgroundLockCancelCalls, 1);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      expect(backgroundLockArmedAfter.length, 2);
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      expect(backgroundLockCancelCalls, 2);
+      controller.dispose();
+    });
+
+    test('the first return of a fresh engine withdraws what an earlier engine may have armed', () {
+      settings = timed(5);
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      expect(backgroundLockCancelCalls, 1);
+
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+      expect(backgroundLockCancelCalls, 1, reason: 'nothing was armed since');
+      controller.dispose();
+    });
+
+    test('a hand-off to another app still arms it: a timeout bounds how long the vault may sit unused', () {
+      settings = timed(5);
+      buildController(lockOnLeave: true);
+
+      controller.markExternalHandoff();
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(backgroundLockArmedAfter, [const Duration(minutes: 5)]);
+      controller.dispose();
+    });
+
+    test('is not armed for an app-wide Immediately, Screen Lock Only or a vault lock that is off', () {
+      for (final s in [
+        AppSettings(autoLockMins: 0, lockContainersOnScreenLock: true),
+        AppSettings(autoLockMins: 5, lockContainersOnScreenLock: true, autoLockScreenLockOnly: true),
+        AppSettings(autoLockMins: 5, lockContainersOnScreenLock: false),
+      ]) {
+        settings = s;
+        buildController(lockOnLeave: true);
+
+        controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+        expect(backgroundLockArmedAfter, isEmpty, reason: '$s');
+        controller.dispose();
+      }
+    });
+
+    test('is not armed where background locking is off (desktop has no native alarm)', () {
+      settings = timed(5);
+      buildController();
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(backgroundLockArmedAfter, isEmpty);
+      controller.dispose();
+    });
+
+    test('is not armed while a picker suppresses auto-lock, or for a transient inactive state', () {
+      settings = timed(5);
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.inactive);
+      expect(backgroundLockArmedAfter, isEmpty);
+
+      controller.suppressLock();
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      expect(backgroundLockArmedAfter, isEmpty);
+      controller.dispose();
+    });
+
+    test('does not stand in for the lock on leave: a timeout locks nothing at the moment of leaving', () {
+      settings = timed(5);
+      buildController(lockOnLeave: true);
+
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockAllMountedContainersCalls, 0);
+      expect(lockImmediateOverrideContainersCalls, 0);
+      controller.dispose();
     });
   });
 }

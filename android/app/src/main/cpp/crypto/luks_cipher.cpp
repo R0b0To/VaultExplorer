@@ -1,4 +1,5 @@
 #include "luks_cipher.h"
+#include "xts_engine.h"
 #include "xts_tweak.h"
 #include <cstring>
 #include <algorithm>
@@ -59,6 +60,7 @@ bool luksParseCipherString(const std::string& encryption, uint32_t keyBytes, Luk
 bool luksCipherInit(LuksCipherContext& ctx, const LuksCipherSpec& spec,
                     const uint8_t* key, size_t keyLen) {
     ctx.initialized = false;
+    ctx.xts.aesReady = false;   // never keep an engine key from an earlier use of this context
     if (!key || keyLen != spec.keyBytes) return false;
     ctx.spec = spec;
     if (spec.chain == LuksChain::kXts) {
@@ -68,6 +70,8 @@ bool luksCipherInit(LuksCipherContext& ctx, const LuksCipherSpec& spec,
         if (!blockCipherSetKey(ctx.xts.dataKeyEnc, spec.cipher, key, half)) return false;
         if (!blockCipherSetKey(ctx.xts.dataKeyDec, spec.cipher, key, half)) return false;
         if (!blockCipherSetKey(ctx.xts.tweakKey, spec.cipher, key + half, half)) return false;
+        // AES-XTS also gets a key for the bulk engine (data key || tweak key is exactly the layout it takes).
+        ctx.xts.aesReady = (spec.cipher == CipherId::kAes) && xtsengine::setKey(ctx.xts.aes, key, keyLen);
     } else {
         if (!validKeyLen(spec.cipher, keyLen)) return false;
         if (!blockCipherSetKey(ctx.cbcEnc, spec.cipher, key, keyLen)) return false;
@@ -146,6 +150,14 @@ bool luksCipherCrypt(const LuksCipherContext& ctx, bool encrypt, uint64_t iv512S
     if (len == 0 || len % sectorSize != 0) return false;
     const uint64_t step = sectorSize / 512;
     const size_t sectors = len / sectorSize;
+    if (ctx.spec.chain == LuksChain::kXts && ctx.xts.aesReady) {
+        // plain64 tweaks are the full 64-bit counter. "plain" keeps only its low 32 bits, which the engine cannot
+        // express as a counter, so a run that crosses 2^32 takes the generic path below.
+        const uint64_t lastIv = iv512Start + static_cast<uint64_t>(sectors - 1) * step;
+        const bool tweakFits = ctx.spec.iv != LuksIvMode::kPlain || (lastIv >= iv512Start && (lastIv >> 32) == 0);
+        if (tweakFits && xtsengine::cryptStrided(ctx.xts.aes, encrypt, iv512Start, step, sectors, sectorSize, in, out))
+            return true;
+    }
     for (size_t s = 0; s < sectors; s++) {
         const uint64_t iv = iv512Start + static_cast<uint64_t>(s) * step;
         const uint8_t* i = in + s * sectorSize;

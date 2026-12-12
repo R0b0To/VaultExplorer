@@ -473,17 +473,15 @@ bool createLuksContainer(int fd, const char* password, int pim, int64_t sizeByte
             } else {
                 const uint64_t totalSectors = dataAreaLengthBytes / 512;
                 const uint64_t startSectorAbs = info.dataOffsetBytes / 512;
-                const unsigned char ZERO_SECTOR[512] = {0};
                 const size_t batchBufBytes = CREATE_FILL_BATCH * 512;
                 std::unique_ptr<unsigned char[]> batch(new unsigned char[batchBufBytes]);
 
                 for (uint64_t s = 0; s < totalSectors && fillOk; ) {
                     const uint64_t rem = totalSectors - s;
                     const uint64_t count = (rem < CREATE_FILL_BATCH) ? rem : CREATE_FILL_BATCH;
-                    for (uint64_t i = 0; i < count; ++i) {
-                        const uint64_t tweak = (startSectorAbs + s + i) - partitionStartSector;
-                        cascadeEncryptSector(fillCtx, tweak, ZERO_SECTOR, batch.get() + i * 512);
-                    }
+                    std::memset(batch.get(), 0, static_cast<size_t>(count) * 512);   // encrypt zeros in place
+                    cascadeEncryptSectors(fillCtx, (startSectorAbs + s) - partitionStartSector,
+                                          static_cast<size_t>(count), batch.get(), batch.get());
                     const ssize_t want = static_cast<ssize_t>(count * 512);
                     if (pwrite(fd, batch.get(), want, static_cast<off_t>((startSectorAbs + s) * 512)) != want) {
                         fillOk = false;

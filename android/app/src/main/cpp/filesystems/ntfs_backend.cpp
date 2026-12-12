@@ -186,24 +186,12 @@ s64 ntfsPread(ntfs_device* device, void* buffer, s64 count, s64 offset) {
     if (!plaintext) return -1;
 
     if (volume.containerFormat == ContainerFormat::kVeraCrypt) {
-        for (uint32_t i = 0; i < unitCount; ++i) {
-            const uint64_t phys512Sector = (physicalStartByte / 512) + i;
-            const uint64_t tweak = phys512Sector - volume.partitionStartSector;
-            cascadeDecryptSector(volume.cascade, tweak, encrypted + i * 512, plaintext + i * 512);
-        }
-    } else if (luksUnit == 512) {
-        for (uint32_t i = 0; i < unitCount; ++i) {
-            const uint64_t phys512Sector = (physicalStartByte / 512) + i;
-            const uint64_t sectorNum = phys512Sector - volume.partitionStartSector;
-            luksCryptUnit(volume, false, sectorNum, 512, encrypted + i * 512, plaintext + i * 512);
-        }
+        cascadeDecryptSectors(volume.cascade, (physicalStartByte / 512) - volume.partitionStartSector, unitCount,
+                              encrypted, plaintext);
     } else {
-        for (uint32_t i = 0; i < unitCount; ++i) {
-            const uint64_t unitByteOffset = physicalStartByte + static_cast<uint64_t>(i) * luksUnit;
-            const uint64_t phys512Sector = unitByteOffset / 512;
-            const uint64_t sectorTweak = phys512Sector - volume.partitionStartSector;
-            luksCryptUnit(volume, false, sectorTweak, luksUnit, encrypted + i * luksUnit, plaintext + i * luksUnit);
-        }
+        // LUKS: logical sector i has counter firstTweak + i * (luksUnit / 512), in 512-byte units.
+        luksCryptUnits(volume, false, (physicalStartByte / 512) - volume.partitionStartSector, unitCount, luksUnit,
+                       encrypted, plaintext);
     }
 
     std::memcpy(buffer, plaintext + (startByte % luksUnit), byteCount);
@@ -269,24 +257,12 @@ s64 ntfsPwrite(ntfs_device* device, const void* buffer, s64 count, s64 offset) {
             return -1;
         }
         if (volume.containerFormat == ContainerFormat::kVeraCrypt) {
-            for (uint32_t i = 0; i < unitCount; ++i) {
-                const uint64_t phys512Sector = (physicalStartByte / 512) + i;
-                const uint64_t tweak = phys512Sector - volume.partitionStartSector;
-                cascadeDecryptSector(volume.cascade, tweak, encrypted + i * 512, sectors + i * 512);
-            }
-        } else if (luksUnit == 512) {
-            for (uint32_t i = 0; i < unitCount; ++i) {
-                const uint64_t phys512Sector = (physicalStartByte / 512) + i;
-                const uint64_t sectorNum = phys512Sector - volume.partitionStartSector;
-                luksCryptUnit(volume, false, sectorNum, 512, encrypted + i * 512, sectors + i * 512);
-            }
+            cascadeDecryptSectors(volume.cascade, (physicalStartByte / 512) - volume.partitionStartSector, unitCount,
+                                  encrypted, sectors);
         } else {
-            for (uint32_t i = 0; i < unitCount; ++i) {
-                const uint64_t unitByteOffset = physicalStartByte + static_cast<uint64_t>(i) * luksUnit;
-                const uint64_t phys512Sector = unitByteOffset / 512;
-                const uint64_t sectorTweak = phys512Sector - volume.partitionStartSector;
-                luksCryptUnit(volume, false, sectorTweak, luksUnit, encrypted + i * luksUnit, sectors + i * luksUnit);
-            }
+            // LUKS: logical sector i has counter firstTweak + i * (luksUnit / 512), in 512-byte units.
+            luksCryptUnits(volume, false, (physicalStartByte / 512) - volume.partitionStartSector, unitCount, luksUnit,
+                           encrypted, sectors);
         }
     }
 
@@ -296,24 +272,12 @@ s64 ntfsPwrite(ntfs_device* device, const void* buffer, s64 count, s64 offset) {
     if (!encryptedOut) return -1;
 
     if (volume.containerFormat == ContainerFormat::kVeraCrypt) {
-        for (uint32_t i = 0; i < unitCount; ++i) {
-            const uint64_t phys512Sector = (physicalStartByte / 512) + i;
-            const uint64_t tweak = phys512Sector - volume.partitionStartSector;
-            cascadeEncryptSector(volume.cascade, tweak, sectors + i * 512, encryptedOut + i * 512);
-        }
-    } else if (luksUnit == 512) {
-        for (uint32_t i = 0; i < unitCount; ++i) {
-            const uint64_t phys512Sector = (physicalStartByte / 512) + i;
-            const uint64_t sectorNum = phys512Sector - volume.partitionStartSector;
-            luksCryptUnit(volume, true, sectorNum, 512, sectors + i * 512, encryptedOut + i * 512);
-        }
+        cascadeEncryptSectors(volume.cascade, (physicalStartByte / 512) - volume.partitionStartSector, unitCount,
+                              sectors, encryptedOut);
     } else {
-        for (uint32_t i = 0; i < unitCount; ++i) {
-            const uint64_t unitByteOffset = physicalStartByte + static_cast<uint64_t>(i) * luksUnit;
-            const uint64_t phys512Sector = unitByteOffset / 512;
-            const uint64_t sectorTweak = phys512Sector - volume.partitionStartSector;
-            luksCryptUnit(volume, true, sectorTweak, luksUnit, sectors + i * luksUnit, encryptedOut + i * luksUnit);
-        }
+        // LUKS: logical sector i has counter firstTweak + i * (luksUnit / 512), in 512-byte units.
+        luksCryptUnits(volume, true, (physicalStartByte / 512) - volume.partitionStartSector, unitCount, luksUnit,
+                       sectors, encryptedOut);
     }
 
     if (!physicalWrite(volumeId, physicalStartByte, encryptedOut, transferBytes)) return -1;

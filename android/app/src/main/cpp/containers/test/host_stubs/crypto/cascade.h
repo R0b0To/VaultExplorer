@@ -42,3 +42,12 @@ inline void cascadeDecryptSector(const CascadeContext& ctx, uint64_t sector, con
                                  unsigned char out[512]) {
     cascadeEncryptSector(ctx, sector, in, out);   // XOR stream: its own inverse
 }
+inline void cascadeEncryptSectors(const CascadeContext& ctx, uint64_t first, size_t count, const unsigned char* in,
+                                  unsigned char* out) {
+    for (size_t i = 0; i < count; ++i) cascadeEncryptSector(ctx, first + i, in + i * 512, out + i * 512);
+}
+inline void cascadeDecryptSectors(const CascadeContext& ctx, uint64_t first, size_t count, const unsigned char* in,
+                                  unsigned char* out) {
+    for (size_t i = 0; i < count; ++i) cascadeDecryptSector(ctx, first + i, in + i * 512, out + i * 512);
+}
+inline bool cascadeAllLayersBulk(const CascadeContext&) { return false; }

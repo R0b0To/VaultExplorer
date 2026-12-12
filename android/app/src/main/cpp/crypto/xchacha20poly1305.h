@@ -4,8 +4,8 @@
 #include <cstdint>
 
 // XChaCha20-Poly1305 AEAD (draft-irtf-cfrg-xchacha-03 construction over
-// RFC 8439 ChaCha20-Poly1305, via mbedtls_chachapoly for the inner
-// 12-byte-nonce primitive). Shared between crypto/cryfs_block_cipher.cpp
+// RFC 8439 ChaCha20-Poly1305, via vecrypto::chaCha20Poly1305* for the
+// inner 12-byte-nonce primitive). Shared between crypto/cryfs_block_cipher.cpp
 // (CryFS block store, no AAD) and the gocryptfs JNI bridge (AAD = big-endian
 // blockNo || 16-byte fileID, matching gocryptfs's contentenc.concatAD()).
 //

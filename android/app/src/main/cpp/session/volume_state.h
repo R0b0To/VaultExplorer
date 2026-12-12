@@ -137,3 +137,14 @@ inline void luksCryptUnit(const VolumeState& v, bool encrypt, uint64_t sectorNum
         for (uint32_t i = 0; i < unitLen; i++) out[i] = 0;
     }
 }
+
+// The same for [count] consecutive logical sectors of [unitLen] bytes: sector i has counter
+// firstSectorNum + i * (unitLen / 512). One call lets AES-XTS run on the bulk engine.
+inline void luksCryptUnits(const VolumeState& v, bool encrypt, uint64_t firstSectorNum, size_t count, uint32_t unitLen,
+                           const unsigned char* in, unsigned char* out) {
+    if (count == 0) return;
+    const size_t total = count * unitLen;
+    if (!luksCipherCrypt(v.luksCipher, encrypt, firstSectorNum, unitLen, in, out, total)) {
+        for (size_t i = 0; i < total; i++) out[i] = 0;
+    }
+}

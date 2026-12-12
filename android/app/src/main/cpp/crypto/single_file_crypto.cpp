@@ -560,10 +560,7 @@ bool encryptSingleFile(
             size_t sectorCount = (nRead + 511) / 512;
             size_t paddedLen = sectorCount * 512;
             std::memset(clearBuf.data() + nRead, 0, paddedLen - nRead);
-            for (size_t s = 0; s < sectorCount; s++) {
-                uint64_t sectorNum = chunkIndex * 128 + s;
-                cascadeEncryptSector(cascadeCtx, sectorNum, clearBuf.data() + s * 512, encBuf.data() + s * 512);
-            }
+            cascadeEncryptSectors(cascadeCtx, chunkIndex * 128, sectorCount, clearBuf.data(), encBuf.data());
             std::vector<unsigned char> macInput(24 + paddedLen);
             std::memcpy(macInput.data(), fileId, 16);
             for (int b = 0; b < 8; b++) macInput[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
@@ -741,10 +738,7 @@ bool decryptSingleFile(
             int tagDiff = 0;
             for (int i = 0; i < 32; i++) tagDiff |= (expectedChunkMac[i] ^ computedChunkMac[i]);
             if (tagDiff != 0) return false;
-            for (size_t s = 0; s < sectorCount; s++) {
-                uint64_t sectorNum = chunkIndex * 128 + s;
-                cascadeDecryptSector(cascadeCtx, sectorNum, encBuf.data() + s * 512, clearBuf.data() + s * 512);
-            }
+            cascadeDecryptSectors(cascadeCtx, chunkIndex * 128, sectorCount, encBuf.data(), clearBuf.data());
         }
 
         if (pwrite(destFd, clearBuf.data(), wantClear, static_cast<off_t>(bytesWrittenTotal)) != static_cast<ssize_t>(wantClear)) {

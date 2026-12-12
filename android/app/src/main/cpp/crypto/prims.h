@@ -2,7 +2,7 @@
 // (hmac, pbkdf2, aesGcm*, aesCbcDecrypt): HMAC, PBKDF2-HMAC, AES-GCM and AES-CBC on in-memory
 // buffers.
 //
-// Platform-neutral C++ on the mbedtls both builds already link -- no JNI, Android or Flutter
+// Platform-neutral C++ on the BoringSSL back end both builds already link (crypto/ve_crypto.h) -- no JNI, Android or Flutter
 // types -- so a desktop front-end calls exactly the code Android does, and the app's TOTP codes,
 // authenticator-backup imports and Bitwarden check behave identically on every platform.
 //

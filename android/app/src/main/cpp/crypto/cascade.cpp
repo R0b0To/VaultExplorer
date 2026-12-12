@@ -1,50 +1,9 @@
 #include "cascade.h"
 #include "cipher_shim.h"
-#include "xts_tweak.h"
+#include "ve_crypto.h"
+#include "xts_engine.h"
 #include <cstring>
 #include <algorithm>
-
-#if defined(__aarch64__) || defined(_M_ARM64)
-#include <arm_neon.h>
-
-static inline uint8x16_t xts_tweak_step_armv8(uint8x16_t t) {
-    uint64x2_t t64 = vreinterpretq_u64_u8(t);
-    uint64_t low = vgetq_lane_u64(t64, 0);
-    uint64_t high = vgetq_lane_u64(t64, 1);
-
-    uint64_t carry = low >> 63;
-    uint64_t msb = high >> 63;
-
-    uint64x2_t shifted = vcombine_u64(
-        vcreate_u64(low << 1),
-        vcreate_u64((high << 1) | carry)
-    );
-
-    uint8x16_t res = vreinterpretq_u8_u64(shifted);
-    if (msb) {
-        res = vsetq_lane_u8(vgetq_lane_u8(res, 0) ^ 0x87, res, 0);
-    }
-    return res;
-}
-
-static inline uint8x16_t aes_encrypt_block_armv8_inline(uint8x16_t b, const uint8x16_t* rk, int rounds) {
-    for (int i = 0; i < rounds - 1; i++) {
-        b = vaesmcq_u8(vaeseq_u8(b, rk[i]));
-    }
-    b = vaeseq_u8(b, rk[rounds - 1]);
-    b = veorq_u8(b, rk[rounds]);
-    return b;
-}
-
-static inline uint8x16_t aes_decrypt_block_armv8_inline(uint8x16_t b, const uint8x16_t* rk, int rounds) {
-    for (int i = 0; i < rounds - 1; i++) {
-        b = vaesimcq_u8(vaesdq_u8(b, rk[i]));
-    }
-    b = vaesdq_u8(b, rk[rounds - 1]);
-    b = veorq_u8(b, rk[rounds]);
-    return b;
-}
-#endif
 
 CascadeSpec cascadeSpecFor(CascadeId id) {
     CascadeSpec spec;
@@ -144,140 +103,126 @@ bool cascadeSetKeys(CascadeContext& ctx, CascadeId id,
         if (!blockCipherSetKey(ctx.layers[i].dataKeyEnc, cipher, dataKey, cipherKeyBytes)) return false;
         if (!blockCipherSetKey(ctx.layers[i].dataKeyDec, cipher, dataKey, cipherKeyBytes)) return false;
         if (!blockCipherSetKey(ctx.layers[i].tweakKey, cipher, tweakKey, cipherKeyBytes)) return false;
+
+        // AES layers also get a key for the bulk engine (data key || tweak key, as XTS defines it).
+        ctx.layers[i].aesReady = false;
+        if (cipher == CipherId::kAes) {
+            unsigned char xtsKey[2 * 32];
+            std::memcpy(xtsKey, dataKey, cipherKeyBytes);
+            std::memcpy(xtsKey + cipherKeyBytes, tweakKey, cipherKeyBytes);
+            ctx.layers[i].aesReady = xtsengine::setKey(ctx.layers[i].aes, xtsKey, sizeof(xtsKey));
+            vecrypto::zeroize(xtsKey, sizeof(xtsKey));
+        }
     }
 
-    ctx.aesXtsFastPathReady = (ctx.layerCount == 1 && id == CascadeId::kAes);
     ctx.initialized = true;
     return true;
 }
 
-static inline void setTweak(unsigned char* tweak, uint64_t sectorNum) {
-    *reinterpret_cast<uint64_t*>(tweak)   = sectorNum;
-    *reinterpret_cast<uint64_t*>(tweak+8) = 0ULL;
+namespace {
+
+constexpr size_t kSector = 512;
+
+// Sectors per tile. A cascade runs every layer over one tile before moving to the next, so the tile stays in L1/L2
+// between layers instead of being streamed through memory once per layer.
+constexpr size_t kTileSectors = 32;   // 16 KiB
+
+// Scalar tweak update (multiplication by alpha in GF(2^128), little-endian), without a secret-dependent branch.
+inline void mulAlpha(unsigned char T[16]) {
+    uint64_t lo, hi;
+    std::memcpy(&lo, T, 8);
+    std::memcpy(&hi, T + 8, 8);
+    const uint64_t carryLo = lo >> 63;
+    const uint64_t carryHi = hi >> 63;
+    lo = (lo << 1) ^ (0x87 & (0 - carryHi));
+    hi = (hi << 1) | carryLo;
+    std::memcpy(T, &lo, 8);
+    std::memcpy(T + 8, &hi, 8);
 }
 
-void cascadeDecryptSector(const CascadeContext& ctx, uint64_t sectorNumber,
-                           const unsigned char in[512], unsigned char out[512]) {
-#if defined(__aarch64__) || defined(_M_ARM64)
-    if (ctx.aesXtsFastPathReady) {
-        const auto* dataPair = reinterpret_cast<const AesCtxPair*>(ctx.layers[0].dataKeyDec.scheduleStorage);
-        const auto* tweakPair = reinterpret_cast<const AesCtxPair*>(ctx.layers[0].tweakKey.scheduleStorage);
-        const int nr = dataPair->rounds;
-
-        uint64_t secTweak[2] = { sectorNumber, 0 };
-        uint8x16_t T = vld1q_u8(reinterpret_cast<const uint8_t*>(secTweak));
-        T = aes_encrypt_block_armv8_inline(T, tweakPair->arm_enc_rk, nr);
-
-        const uint8_t* inPtr = in;
-        uint8_t* outPtr = out;
-
-        for (int b = 0; b < 32; b++) {
-            uint8x16_t block = vld1q_u8(inPtr);
-            block = veorq_u8(block, T);
-            block = aes_decrypt_block_armv8_inline(block, dataPair->arm_dec_rk, nr);
-            block = veorq_u8(block, T);
-            vst1q_u8(outPtr, block);
-
-            T = xts_tweak_step_armv8(T);
-            inPtr += 16;
-            outPtr += 16;
-        }
-        return;
+// One XTS data unit of any block cipher, one 16-byte block at a time. Each block is read before it is written, so
+// `in` may equal `out`. [tweakValue] is the unit number that becomes the (little-endian) tweak.
+void genericUnit(const XtsLayerKey& layer, bool encrypt, uint64_t tweakValue, size_t unitBytes,
+                 const unsigned char* in, unsigned char* out) {
+    unsigned char tweakBuf[16] = {0};
+    std::memcpy(tweakBuf, &tweakValue, 8);
+    unsigned char T[16], tmp[16];
+    blockCipherEncryptBlock(layer.tweakKey, tweakBuf, T);
+    for (size_t off = 0; off < unitBytes; off += 16) {
+        for (int j = 0; j < 16; j++) tmp[j] = in[off + j] ^ T[j];
+        if (encrypt) blockCipherEncryptBlock(layer.dataKeyEnc, tmp, tmp);
+        else blockCipherDecryptBlock(layer.dataKeyDec, tmp, tmp);
+        for (int j = 0; j < 16; j++) out[off + j] = tmp[j] ^ T[j];
+        mulAlpha(T);
     }
-#endif
+    vecrypto::zeroize(tmp, sizeof(tmp));
+    vecrypto::zeroize(T, sizeof(T));
+}
 
-    unsigned char temp[512];
-    std::memcpy(temp, in, 512);
+// One layer over `count` consecutive units of `unitBytes` each.
+void layerPass(const XtsLayerKey& layer, bool encrypt, uint64_t firstUnit, size_t count, size_t unitBytes,
+               const unsigned char* in, unsigned char* out) {
+    if (layer.aesReady && xtsengine::crypt(layer.aes, encrypt, firstUnit, count, unitBytes, in, out)) return;
+    for (size_t i = 0; i < count; i++)
+        genericUnit(layer, encrypt, firstUnit + i, unitBytes, in + i * unitBytes, out + i * unitBytes);
+}
 
-    for (int i = 0; i < ctx.layerCount; i++) {
-        const XtsLayerKey& layer = ctx.layers[i];
-        unsigned char tweakBuf[16];
-        setTweak(tweakBuf, sectorNumber);
-        unsigned char T[16];
-        blockCipherEncryptBlock(layer.tweakKey, tweakBuf, T);
-        for (int block = 0; block < 32; block++) {
-            unsigned char* blockOut = out + block * 16;
-            const unsigned char* blockIn = temp + block * 16;
-            unsigned char tmp[16];
-            for (int j = 0; j < 16; j++) tmp[j] = blockIn[j] ^ T[j];
-            blockCipherDecryptBlock(layer.dataKeyDec, tmp, tmp);
-            for (int j = 0; j < 16; j++) blockOut[j] = tmp[j] ^ T[j];
-            xtsMultiplyTweak(T);
+void cryptSectors(const CascadeContext& ctx, bool encrypt, uint64_t firstSector, size_t count,
+                  const unsigned char* in, unsigned char* out) {
+    if (!ctx.initialized || ctx.layerCount <= 0 || count == 0 || !in || !out) return;
+    for (size_t s = 0; s < count; s += kTileSectors) {
+        const size_t n = std::min(kTileSectors, count - s);
+        const unsigned char* src = in + s * kSector;
+        unsigned char* dst = out + s * kSector;
+        // VeraCrypt cascades: decrypt applies the layers first to last, encrypt last to first; each layer is a
+        // complete XTS pass over the unit with its own keys.
+        if (encrypt) {
+            for (int i = ctx.layerCount - 1; i >= 0; i--) {
+                layerPass(ctx.layers[i], true, firstSector + s, n, kSector, src, dst);
+                src = dst;
+            }
+        } else {
+            for (int i = 0; i < ctx.layerCount; i++) {
+                layerPass(ctx.layers[i], false, firstSector + s, n, kSector, src, dst);
+                src = dst;
+            }
         }
-        if (i < ctx.layerCount - 1) std::memcpy(temp, out, 512);
     }
+}
+
+}  // namespace
+
+void cascadeEncryptSectors(const CascadeContext& ctx, uint64_t firstSector, size_t count,
+                            const unsigned char* in, unsigned char* out) {
+    cryptSectors(ctx, true, firstSector, count, in, out);
+}
+
+void cascadeDecryptSectors(const CascadeContext& ctx, uint64_t firstSector, size_t count,
+                            const unsigned char* in, unsigned char* out) {
+    cryptSectors(ctx, false, firstSector, count, in, out);
 }
 
 void cascadeEncryptSector(const CascadeContext& ctx, uint64_t sectorNumber,
                            const unsigned char in[512], unsigned char out[512]) {
-#if defined(__aarch64__) || defined(_M_ARM64)
-    if (ctx.aesXtsFastPathReady) {
-        const auto* dataPair = reinterpret_cast<const AesCtxPair*>(ctx.layers[0].dataKeyEnc.scheduleStorage);
-        const auto* tweakPair = reinterpret_cast<const AesCtxPair*>(ctx.layers[0].tweakKey.scheduleStorage);
-        const int nr = dataPair->rounds;
+    cryptSectors(ctx, true, sectorNumber, 1, in, out);
+}
 
-        uint64_t secTweak[2] = { sectorNumber, 0 };
-        uint8x16_t T = vld1q_u8(reinterpret_cast<const uint8_t*>(secTweak));
-        T = aes_encrypt_block_armv8_inline(T, tweakPair->arm_enc_rk, nr);
+void cascadeDecryptSector(const CascadeContext& ctx, uint64_t sectorNumber,
+                           const unsigned char in[512], unsigned char out[512]) {
+    cryptSectors(ctx, false, sectorNumber, 1, in, out);
+}
 
-        const uint8_t* inPtr = in;
-        uint8_t* outPtr = out;
-
-        for (int b = 0; b < 32; b++) {
-            uint8x16_t block = vld1q_u8(inPtr);
-            block = veorq_u8(block, T);
-            block = aes_encrypt_block_armv8_inline(block, dataPair->arm_enc_rk, nr);
-            block = veorq_u8(block, T);
-            vst1q_u8(outPtr, block);
-
-            T = xts_tweak_step_armv8(T);
-            inPtr += 16;
-            outPtr += 16;
-        }
-        return;
-    }
-#endif
-
-    unsigned char temp[512];
-    std::memcpy(temp, in, 512);
-
-    for (int i = ctx.layerCount - 1; i >= 0; i--) {
-        const XtsLayerKey& layer = ctx.layers[i];
-        unsigned char tweakBuf[16];
-        setTweak(tweakBuf, sectorNumber);
-        unsigned char T[16];
-        blockCipherEncryptBlock(layer.tweakKey, tweakBuf, T);
-        for (int block = 0; block < 32; block++) {
-            unsigned char* blockOut = out + block * 16;
-            const unsigned char* blockIn = temp + block * 16;
-            unsigned char tmp[16];
-            for (int j = 0; j < 16; j++) tmp[j] = blockIn[j] ^ T[j];
-            blockCipherEncryptBlock(layer.dataKeyEnc, tmp, tmp);
-            for (int j = 0; j < 16; j++) blockOut[j] = tmp[j] ^ T[j];
-            xtsMultiplyTweak(T);
-        }
-        if (i > 0) std::memcpy(temp, out, 512);
-    }
+bool cascadeAllLayersBulk(const CascadeContext& ctx) {
+    if (!ctx.initialized || ctx.layerCount <= 0) return false;
+    for (int i = 0; i < ctx.layerCount; i++)
+        if (!ctx.layers[i].aesReady) return false;
+    return true;
 }
 
 bool cascadeCryptLuksXtsUnit(const CascadeContext& ctx, bool encrypt, uint64_t sectorNumber,
                              size_t dataLen, const unsigned char* in, unsigned char* out) {
     if (!ctx.initialized || ctx.layerCount != 1 || !in || !out ||
         dataLen < 16 || dataLen % 16 != 0) return false;
-
-    unsigned char tweakSeed[16] = {0};
-    for (int i = 0; i < 8; ++i) {
-        tweakSeed[i] = static_cast<unsigned char>((sectorNumber >> (i * 8)) & 0xFF);
-    }
-    unsigned char tweak[16];
-    blockCipherEncryptBlock(ctx.layers[0].tweakKey, tweakSeed, tweak);
-    for (size_t block = 0; block < dataLen / 16; ++block) {
-        unsigned char tmp[16];
-        for (int i = 0; i < 16; ++i) tmp[i] = in[block * 16 + i] ^ tweak[i];
-        if (encrypt) blockCipherEncryptBlock(ctx.layers[0].dataKeyEnc, tmp, tmp);
-        else blockCipherDecryptBlock(ctx.layers[0].dataKeyDec, tmp, tmp);
-        for (int i = 0; i < 16; ++i) out[block * 16 + i] = tmp[i] ^ tweak[i];
-        xtsMultiplyTweak(tweak);
-    }
+    layerPass(ctx.layers[0], encrypt, sectorNumber, 1, dataLen, in, out);
     return true;
 }

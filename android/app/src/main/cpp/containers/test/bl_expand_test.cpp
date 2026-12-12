@@ -7,12 +7,19 @@
 //   3. with dislocker's own code when compiled in (-DBL_EXPAND_TEST_WITH_DISLOCKER): its crc32() and its
 //      Microsoft-style AES-CCM decrypt_key(), which only succeeds when the MAC matches.
 //
-// Build (from the cpp/ directory; MBEDTLS_DIR = an mbedTLS 3.6 checkout/install, LIB = its static crypto lib):
-//   g++ -std=c++17 -I$MBEDTLS_DIR/include containers/test/bl_expand_test.cpp $LIB -o bl_expand_test
+// bl_expand.h itself runs on crypto/ve_crypto (BoringSSL). The fixtures below are deliberately built with mbedTLS'
+// CCM / SHA-256, an implementation independent of the one under test.
+// Build (from the cpp/ directory; MBEDTLS_DIR = an mbedTLS 3.6 checkout/install, LIB = its static crypto lib,
+// BSSL = a BoringSSL checkout, BSSL_LIBS = its libcrypto.a and libdecrepit.a):
+//   g++ -std=c++20 -I. -I$BSSL/include -I$MBEDTLS_DIR/include containers/test/bl_expand_test.cpp crypto/ve_crypto.cpp
+//       $LIB $BSSL_LIBS -lpthread -o bl_expand_test   (one line)
 // With the dislocker cross-check (DISLOCKER = the fetched upstream tree, OVERLAY = app overlay headers dir):
 //   gcc -c -w -D_GNU_SOURCE -Dcrc32=dis_crc32 -I$DISLOCKER/include -I$MBEDTLS_DIR/include $DISLOCKER/src/encryption/{decrypt,crc32,diffuser,aes-xts}.c
 //   g++ -std=c++17 -DBL_EXPAND_TEST_WITH_DISLOCKER -I$MBEDTLS_DIR/include -I$DISLOCKER/include ... (see CMakeLists.txt)
 #include "../bl_expand.h"
+
+#include "mbedtls/ccm.h"
+#include "mbedtls/sha256.h"
 
 #include <cassert>
 #include <cstdio>

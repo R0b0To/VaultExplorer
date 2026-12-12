@@ -13,6 +13,7 @@
 // (done afterwards with the real key) are the only sectors that decode.
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <memory>
 #include "crypto/cascade.h"
 #include "crypto/user_entropy.h"
@@ -39,14 +40,12 @@ bool fillWithRandomizedKey(CascadeId cipher, int masterKeyLen, uint64_t firstSec
         if (!ok) return false;
     }
 
-    const unsigned char zeroSector[512] = {0};
     std::unique_ptr<unsigned char[]> batch(new unsigned char[static_cast<size_t>(batchSectors) * 512]);
     for (uint64_t done = 0; done < sectorCount;) {
         const uint64_t rem = sectorCount - done;
         const uint64_t count = rem < batchSectors ? rem : batchSectors;
-        for (uint64_t i = 0; i < count; ++i) {
-            cascadeEncryptSector(fillCtx, firstSector + done + i, zeroSector, batch.get() + i * 512);
-        }
+        std::memset(batch.get(), 0, static_cast<size_t>(count) * 512);   // the fill is the encryption of zeros
+        cascadeEncryptSectors(fillCtx, firstSector + done, static_cast<size_t>(count), batch.get(), batch.get());
         if (!sink((firstSector + done) * 512, batch.get(), static_cast<size_t>(count) * 512)) return false;
         done += count;
     }

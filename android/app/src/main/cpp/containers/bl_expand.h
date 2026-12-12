@@ -29,9 +29,7 @@
 #include <functional>
 #include <vector>
 
-#include "mbedtls/ccm.h"
-#include "mbedtls/platform_util.h"
-#include "mbedtls/sha256.h"
+#include "crypto/ve_crypto.h"
 
 enum class BlExpandResult {
     kOk = 0,
@@ -116,7 +114,8 @@ inline uint32_t crc32(const unsigned char* data, size_t len) {
 }
 
 inline bool sha256(const unsigned char* data, size_t len, unsigned char out[32]) {
-    return mbedtls_sha256(data, len, out, 0) == 0;
+    vecrypto::hash(vecrypto::Hash::Sha256, data, len, out);
+    return true;
 }
 
 // One parsed metadata copy: the block followed by the first kValRecordLen bytes of its validation record.
@@ -190,12 +189,9 @@ inline bool checkSeal(const Copy& copy, const unsigned char* vmk, size_t vmkLen,
     const unsigned char* val = copy.raw.data() + copy.blockSize;
     if (rd16(val + kValNestedSizeOff) != 80 || rd16(val + kValNestedRoleOff) != 0 ||
         rd16(val + kValNestedTypeOff) != 5) return false;
-    mbedtls_ccm_context ccm;
-    mbedtls_ccm_init(&ccm);
-    bool ok = mbedtls_ccm_setkey(&ccm, MBEDTLS_CIPHER_ID_AES, vmk, static_cast<unsigned int>(vmkLen * 8)) == 0 &&
-              mbedtls_ccm_auth_decrypt(&ccm, kSealPlainLen, val + kValNonceOff, kNonceLen, nullptr, 0,
-                                       val + kValEncOff, plain, val + kValMacOff, kMacLen) == 0;
-    mbedtls_ccm_free(&ccm);
+    // AES-CCM, 12-byte nonce, 16-byte tag, no AAD (the BitLocker datum shape).
+    const bool ok = vecrypto::aesCcmOpen(vmk, vmkLen, val + kValNonceOff, kNonceLen, nullptr, 0, val + kValEncOff,
+                                         kSealPlainLen, val + kValMacOff, kMacLen, plain);
     if (!ok) return false;
     unsigned char digest[32];
     if (!sha256(copy.raw.data(), copy.blockSize, digest)) return false;
@@ -222,13 +218,8 @@ inline bool rebuildCopy(Copy& copy, const unsigned char* vmk, size_t vmkLen, uin
     wr32(nonce + 8, counter);
 
     unsigned char enc[kSealPlainLen], mac[kMacLen];
-    mbedtls_ccm_context ccm;
-    mbedtls_ccm_init(&ccm);
-    const bool ok = mbedtls_ccm_setkey(&ccm, MBEDTLS_CIPHER_ID_AES, vmk, static_cast<unsigned int>(vmkLen * 8)) == 0 &&
-                    mbedtls_ccm_encrypt_and_tag(&ccm, kSealPlainLen, nonce, kNonceLen, nullptr, 0, plain, enc,
-                                                mac, kMacLen) == 0;
-    mbedtls_ccm_free(&ccm);
-    mbedtls_platform_zeroize(plain, sizeof(plain));
+    const bool ok = vecrypto::aesCcmSeal(vmk, vmkLen, nonce, kNonceLen, nullptr, 0, plain, kSealPlainLen, enc, mac, kMacLen);
+    vecrypto::zeroize(plain, sizeof(plain));
     if (!ok) return false;
 
     std::memcpy(val + kValNonceOff, nonce, kNonceLen);
@@ -296,7 +287,7 @@ inline BlExpandResult blPlanExpand(const unsigned char* vmk, size_t vmkLen, uint
             plan.source = i;
             std::memcpy(plan.plainTemplate, plain, sizeof(plain));
         }
-        mbedtls_platform_zeroize(plain, sizeof(plain));
+        vecrypto::zeroize(plain, sizeof(plain));
     }
     if (plan.source < 0) return BlExpandResult::kInvalidMetadata;
 
@@ -349,7 +340,7 @@ inline BlExpandResult blApplyExpand(const unsigned char* vmk, size_t vmkLen, uin
         unsigned char plain[kSealPlainLen];
         const bool good = loadCopy(io, plan.vol.infoOffsets[i], finalHost, plan.vol, check) && check.crcOk &&
                           checkSeal(check, vmk, vmkLen, plain) && check.volumeSize == newSize;
-        mbedtls_platform_zeroize(plain, sizeof(plain));
+        vecrypto::zeroize(plain, sizeof(plain));
         if (!good) return BlExpandResult::kIoError;
     }
     return BlExpandResult::kOk;

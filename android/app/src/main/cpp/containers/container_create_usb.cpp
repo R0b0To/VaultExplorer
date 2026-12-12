@@ -437,14 +437,12 @@ UsbCreateResult createUsbLuksContainer(int volId, uint64_t startSector, const ch
             } else {
                 const uint64_t totalSectors = dataAreaLengthBytes / 512;
                 const uint64_t startSectorRel = info.dataOffsetBytes / 512;
-                const unsigned char ZERO_SECTOR[512] = {0};
                 std::unique_ptr<unsigned char[]> batch(new unsigned char[CREATE_FILL_BATCH * 512]);
 
                 for (uint64_t s = 0; s < totalSectors && fillOk; ) {
                     const uint64_t count = std::min<uint64_t>(totalSectors - s, CREATE_FILL_BATCH);
-                    for (uint64_t i = 0; i < count; ++i) {
-                        cascadeEncryptSector(fillCtx, s + i, ZERO_SECTOR, batch.get() + i * 512);
-                    }
+                    std::memset(batch.get(), 0, static_cast<size_t>(count) * 512);   // encrypt zeros in place
+                    cascadeEncryptSectors(fillCtx, s, static_cast<size_t>(count), batch.get(), batch.get());
                     const size_t want = static_cast<size_t>(count) * 512;
                     if (!physicalWrite(volId, baseOffset + (startSectorRel + s) * 512, batch.get(), want)) {
                         result = UsbCreateResult::Fail(UsbCreatePhase::kFillData, "USB_FILL_WRITE_FAILED",

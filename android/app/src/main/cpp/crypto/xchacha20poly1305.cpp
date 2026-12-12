@@ -1,6 +1,5 @@
 #include "crypto/xchacha20poly1305.h"
-#include "mbedtls/chachapoly.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include <cstring>
 
 namespace {
@@ -85,21 +84,9 @@ bool xchacha20Poly1305Seal(const uint8_t key[32], const uint8_t nonce24[24],
     uint8_t nonce12[12] = {0};
     std::memcpy(nonce12 + 4, nonce24 + 16, 8);
 
-    mbedtls_chachapoly_context ctx;
-    mbedtls_chachapoly_init(&ctx);
-    bool ok = mbedtls_chachapoly_setkey(&ctx, subkey) == 0;
-    if (ok) {
-        ok = mbedtls_chachapoly_encrypt_and_tag(
-            &ctx, plaintextLen, nonce12,
-            aad, aadLen,
-            plaintext,
-            outCiphertextAndTag,
-            outCiphertextAndTag + plaintextLen
-        ) == 0;
-    }
-
-    mbedtls_chachapoly_free(&ctx);
-    mbedtls_platform_zeroize(subkey, sizeof(subkey));
+    const bool ok = vecrypto::chaCha20Poly1305Seal(subkey, nonce12, aad, aadLen, plaintext, plaintextLen,
+                                                    outCiphertextAndTag, outCiphertextAndTag + plaintextLen);
+    vecrypto::zeroize(subkey, sizeof(subkey));
     return ok;
 }
 
@@ -114,20 +101,7 @@ bool xchacha20Poly1305Open(const uint8_t key[32], const uint8_t nonce24[24],
     uint8_t nonce12[12] = {0};
     std::memcpy(nonce12 + 4, nonce24 + 16, 8);
 
-    mbedtls_chachapoly_context ctx;
-    mbedtls_chachapoly_init(&ctx);
-    bool ok = mbedtls_chachapoly_setkey(&ctx, subkey) == 0;
-    if (ok) {
-        ok = mbedtls_chachapoly_auth_decrypt(
-            &ctx, bodyLen, nonce12,
-            aad, aadLen,
-            tag,
-            ciphertext,
-            outPlaintext
-        ) == 0;
-    }
-
-    mbedtls_chachapoly_free(&ctx);
-    mbedtls_platform_zeroize(subkey, sizeof(subkey));
+    const bool ok = vecrypto::chaCha20Poly1305Open(subkey, nonce12, aad, aadLen, ciphertext, bodyLen, tag, outPlaintext);
+    vecrypto::zeroize(subkey, sizeof(subkey));
     return ok;
 }

@@ -39,15 +39,15 @@ static dis_context_t openCtx(const char* path, const char* pw, off_t offset, boo
 }
 
 static std::string sha(dis_context_t c, uint64_t bytes) {
-    mbedtls_sha256_context s; mbedtls_sha256_init(&s); mbedtls_sha256_starts(&s, 0);
+    vecrypto::HashCtx s(vecrypto::Hash::Sha256);
     std::vector<uint8_t> buf(1 << 20);
     for (uint64_t pos = 0; pos < bytes;) {
         size_t n = (size_t)std::min<uint64_t>(buf.size(), bytes - pos);
         if (dislock(c, buf.data(), (off_t)pos, n) < 0) return "READ-FAILED";
-        mbedtls_sha256_update(&s, buf.data(), n);
+        s.update(buf.data(), n);
         pos += n;
     }
-    unsigned char d[32]; mbedtls_sha256_finish(&s, d); mbedtls_sha256_free(&s);
+    unsigned char d[32]; s.final(d);
     char hex[65]; for (int i = 0; i < 32; i++) std::snprintf(hex + 2 * i, 3, "%02x", d[i]);
     return hex;
 }

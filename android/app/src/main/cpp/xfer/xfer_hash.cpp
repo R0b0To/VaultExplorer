@@ -2,19 +2,19 @@
 
 #include <algorithm>
 
-#include "mbedtls/md.h"
+#include "crypto/ve_crypto.h"
 
 namespace xfer {
 
 namespace {
-mbedtls_md_type_t mdType(HashAlgo a) {
+bool backendHash(HashAlgo a, vecrypto::Hash& out) {
     switch (a) {
-        case HashAlgo::Md5: return MBEDTLS_MD_MD5;
-        case HashAlgo::Sha1: return MBEDTLS_MD_SHA1;
-        case HashAlgo::Sha256: return MBEDTLS_MD_SHA256;
-        case HashAlgo::Sha512: return MBEDTLS_MD_SHA512;
+        case HashAlgo::Md5: out = vecrypto::Hash::Md5; return true;
+        case HashAlgo::Sha1: out = vecrypto::Hash::Sha1; return true;
+        case HashAlgo::Sha256: out = vecrypto::Hash::Sha256; return true;
+        case HashAlgo::Sha512: out = vecrypto::Hash::Sha512; return true;
     }
-    return MBEDTLS_MD_NONE;
+    return false;
 }
 }  // namespace
 
@@ -52,14 +52,17 @@ std::string Digest::hex() const { return toHex(bytes.data(), bytes.size()); }
 
 struct MultiHasher::Ctx {
     HashAlgo algo;
-    mbedtls_md_context_t md;
+    vecrypto::HashCtx md;
     bool ready = false;
-    explicit Ctx(HashAlgo a) : algo(a) {
-        mbedtls_md_init(&md);
-        const mbedtls_md_info_t* info = mbedtls_md_info_from_type(mdType(a));
-        if (info && mbedtls_md_setup(&md, info, 0) == 0 && mbedtls_md_starts(&md) == 0) ready = true;
+    static vecrypto::Hash backend(HashAlgo a) {
+        vecrypto::Hash h = vecrypto::Hash::Sha256;
+        backendHash(a, h);
+        return h;
     }
-    ~Ctx() { mbedtls_md_free(&md); }
+    explicit Ctx(HashAlgo a) : algo(a), md(backend(a)) {
+        vecrypto::Hash h;
+        ready = backendHash(a, h);
+    }
 };
 
 MultiHasher::MultiHasher(const std::vector<HashAlgo>& algos) {
@@ -75,7 +78,7 @@ MultiHasher::~MultiHasher() = default;
 
 void MultiHasher::update(const uint8_t* data, size_t n) {
     if (!ok_ || finished_ || n == 0) return;
-    for (auto& c : ctx_) mbedtls_md_update(&c->md, data, n);
+    for (auto& c : ctx_) c->md.update(data, n);
 }
 
 std::vector<Digest> MultiHasher::finish() {
@@ -86,11 +89,8 @@ std::vector<Digest> MultiHasher::finish() {
     for (auto& c : ctx_) {
         Digest d;
         d.algo = c->algo;
-        d.bytes.resize(mbedtls_md_get_size(mbedtls_md_info_from_ctx(&c->md)));
-        if (mbedtls_md_finish(&c->md, d.bytes.data()) != 0) {
-            ok_ = false;
-            return {};
-        }
+        d.bytes.resize(c->md.size());
+        c->md.final(d.bytes.data());
         out.push_back(std::move(d));
     }
     return out;

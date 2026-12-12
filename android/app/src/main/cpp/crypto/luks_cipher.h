@@ -68,3 +68,8 @@ bool luksCipherCrypt(const LuksCipherContext& ctx, bool encrypt, uint64_t iv512S
                      uint32_t sectorSize, const uint8_t* in, uint8_t* out, size_t len);
 
 void luksCipherWipe(LuksCipherContext& ctx);
+
+// True when luksCipherCrypt runs this context on the bulk AES engine (AES-XTS).
+inline bool luksCipherBulk(const LuksCipherContext& ctx) {
+    return ctx.initialized && ctx.spec.chain == LuksChain::kXts && ctx.xts.aesReady;
+}

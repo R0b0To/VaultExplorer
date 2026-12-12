@@ -8,6 +8,7 @@
 #include <ctime>
 #include <thread>
 #include <future>
+#include <functional>
 #include <vector>
 #include <cstdarg>
 #include <cstdio>
@@ -34,6 +35,7 @@
 #include "backing_flush.h"
 #include "filesystems/stream_handles.h"
 #include "virtual_block_device.h"
+#include "parallel_range.h"
 
 #define LOGI(...) ENGINE_LOG_INFO("VaultExplorer_C++", __VA_ARGS__)
 
@@ -265,6 +267,27 @@ static void parallelCryptoLoop(uint32_t count, WorkFn&& workFn) {
     for (auto& f : futures) f.get();
 }
 
+// Runs rangeFn(begin, end) over [0, count) in contiguous chunks on the thread pool (see io/parallel_range.h). Unlike
+// parallelCryptoLoop this hands a whole range to one call, which is what the bulk crypto engine wants. `minPerChunk` is
+// the smallest range worth a thread: with the engine a 512 KiB range is ~100 us of work, about what waking a pool
+// thread costs, so engine-backed callers pass a larger value than callers on the slow per-block path.
+template <typename RangeFn>
+static void parallelCryptoRange(uint32_t count, uint32_t minPerChunk, RangeFn&& rangeFn) {
+    parallelrange::run(count, minPerChunk, std::thread::hardware_concurrency(),
+                       [](std::function<void()> task) { return ThreadPool::getInstance().enqueue(std::move(task)); },
+                       rangeFn);
+}
+
+// 512-byte units per chunk below which splitting a VeraCrypt read/write over threads does not pay.
+static uint32_t cryptoChunkUnits(const CascadeContext& c) {
+    return cascadeAllLayersBulk(c) ? 1024u /* 512 KiB */ : 256u /* 128 KiB on the per-block path */;
+}
+
+// The same for LUKS, counted in logical sectors of [unitLen] bytes.
+static uint32_t luksChunkUnits(const VolumeState& v, uint32_t unitLen) {
+    return luksCipherBulk(v.luksCipher) ? std::max(1u, (512u << 10) / unitLen) : 256u;
+}
+
 extern "C" DRESULT disk_read(BYTE pdrv, BYTE* buff, LBA_t sector, UINT count) {
     if (pdrv >= MAX_VOLUMES || !volumes[pdrv].dataCtxInitialized)
         return RES_NOTRDY;
@@ -358,24 +381,20 @@ extern "C" DRESULT disk_read(BYTE pdrv, BYTE* buff, LBA_t sector, UINT count) {
             // XTS data units are always 512 bytes, also on 1024/2048/4096-byte-sector
             // volumes (upstream: hostOffset / ENCRYPTION_DATA_UNIT_SIZE), so a logical
             // sector is processed as luksUnit/512 consecutive data units.
-            parallelCryptoLoop(batch.count * (luksUnit / 512), [&](uint32_t i) {
-                const uint64_t phys512Sector = (startByte / 512) + i;
-                const uint64_t tweak = phys512Sector - v.partitionStartSector;
-                cascadeDecryptSector(v.cascade, tweak, encBuf + (i * 512),
-                                     decryptedOut.get() + (i * 512));
-            });
-        } else if (luksUnit == 512) {
-            parallelCryptoLoop(batch.count, [&](uint32_t i) {
-                const uint64_t phys512Sector = (startByte / 512) + i;
-                const uint64_t sectorNum = phys512Sector - v.partitionStartSector;
-                luksCryptUnit(v, false, sectorNum, 512, encBuf + (i * 512), decryptedOut.get() + (i * 512));
+            const uint64_t firstTweak = (startByte / 512) - v.partitionStartSector;
+            parallelCryptoRange(batch.count * (luksUnit / 512), cryptoChunkUnits(v.cascade),
+                                [&](uint32_t b, uint32_t e) {
+                cascadeDecryptSectors(v.cascade, firstTweak + b, e - b, encBuf + (b * 512),
+                                      decryptedOut.get() + (b * 512));
             });
         } else {
-            parallelCryptoLoop(batch.count, [&](uint32_t unitIdx) {
-                const uint64_t unitByteOffset = startByte + (static_cast<uint64_t>(unitIdx) * luksUnit);
-                const uint64_t phys512Sector = unitByteOffset / 512;
-                const uint64_t sectorTweak = phys512Sector - v.partitionStartSector;
-                luksCryptUnit(v, false, sectorTweak, luksUnit, encBuf + (unitIdx * luksUnit), decryptedOut.get() + (unitIdx * luksUnit));
+            // LUKS: logical sector i has tweak counter firstTweak + i * (luksUnit / 512), in 512-byte units.
+            const uint64_t firstTweak = (startByte / 512) - v.partitionStartSector;
+            const uint64_t tweakStep = luksUnit / 512;
+            parallelCryptoRange(batch.count, luksChunkUnits(v, luksUnit), [&](uint32_t b, uint32_t e) {
+                luksCryptUnits(v, false, firstTweak + b * tweakStep, e - b, luksUnit,
+                               encBuf + static_cast<size_t>(b) * luksUnit,
+                               decryptedOut.get() + static_cast<size_t>(b) * luksUnit);
             });
         }
 
@@ -454,23 +473,17 @@ extern "C" DRESULT disk_write(BYTE pdrv, const BYTE* buff, LBA_t sector, UINT co
             // XTS data units are always 512 bytes, also on 1024/2048/4096-byte-sector
             // volumes (upstream: hostOffset / ENCRYPTION_DATA_UNIT_SIZE), so a logical
             // sector is processed as luksUnit/512 consecutive data units.
-            parallelCryptoLoop(batch.count * (luksUnit / 512), [&](uint32_t i) {
-                const uint64_t phys512Sector = (startByte / 512) + i;
-                const uint64_t tweak = phys512Sector - v.partitionStartSector;
-                cascadeEncryptSector(v.cascade, tweak, curBuf + (i * 512), encBuf + (i * 512));
-            });
-        } else if (luksUnit == 512) {
-            parallelCryptoLoop(batch.count, [&](uint32_t i) {
-                const uint64_t phys512Sector = (startByte / 512) + i;
-                const uint64_t sectorNum = phys512Sector - v.partitionStartSector;
-                luksCryptUnit(v, true, sectorNum, 512, curBuf + (i * 512), encBuf + (i * 512));
+            const uint64_t firstTweak = (startByte / 512) - v.partitionStartSector;
+            parallelCryptoRange(batch.count * (luksUnit / 512), cryptoChunkUnits(v.cascade),
+                                [&](uint32_t b, uint32_t e) {
+                cascadeEncryptSectors(v.cascade, firstTweak + b, e - b, curBuf + (b * 512), encBuf + (b * 512));
             });
         } else {
-            parallelCryptoLoop(batch.count, [&](uint32_t unitIdx) {
-                const uint64_t unitByteOffset = startByte + (static_cast<uint64_t>(unitIdx) * luksUnit);
-                const uint64_t phys512Sector = unitByteOffset / 512;
-                const uint64_t sectorTweak = phys512Sector - v.partitionStartSector;
-                luksCryptUnit(v, true, sectorTweak, luksUnit, curBuf + (unitIdx * luksUnit), encBuf + (unitIdx * luksUnit));
+            const uint64_t firstTweak = (startByte / 512) - v.partitionStartSector;
+            const uint64_t tweakStep = luksUnit / 512;
+            parallelCryptoRange(batch.count, luksChunkUnits(v, luksUnit), [&](uint32_t b, uint32_t e) {
+                luksCryptUnits(v, true, firstTweak + b * tweakStep, e - b, luksUnit,
+                               curBuf + static_cast<size_t>(b) * luksUnit, encBuf + static_cast<size_t>(b) * luksUnit);
             });
         }
 

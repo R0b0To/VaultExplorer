@@ -23,9 +23,7 @@ inline VcReadFn vcMakeOuterReader(const CascadeContext* ctx, uint64_t dataOffset
         const uint64_t last = (abs + len + 511) & ~511ull;
         std::vector<unsigned char> enc(static_cast<size_t>(last - first)), dec(enc.size());
         if (!readRaw(first, enc.data(), enc.size())) return false;
-        for (uint64_t o = 0; o < enc.size(); o += 512) {
-            cascadeDecryptSector(*ctx, (first + o) / 512, enc.data() + o, dec.data() + o);
-        }
+        cascadeDecryptSectors(*ctx, first / 512, enc.size() / 512, enc.data(), dec.data());
         std::memcpy(buf, dec.data() + (abs - first), len);
         return true;
     };

@@ -1,32 +1,24 @@
 #include "prims.h"
 
-#include "mbedtls/cipher.h"
-#include "mbedtls/gcm.h"
-#include "mbedtls/md.h"
-#include "mbedtls/pkcs5.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
+
+#include <cstring>
 
 namespace prims {
 
 namespace {
 
-mbedtls_md_type_t mdType(Hash h) {
+bool hashOf(Hash h, vecrypto::Hash& out) {
     switch (h) {
-        case Hash::Sha1: return MBEDTLS_MD_SHA1;
-        case Hash::Sha256: return MBEDTLS_MD_SHA256;
-        case Hash::Sha512: return MBEDTLS_MD_SHA512;
+        case Hash::Sha1: out = vecrypto::Hash::Sha1; return true;
+        case Hash::Sha256: out = vecrypto::Hash::Sha256; return true;
+        case Hash::Sha512: out = vecrypto::Hash::Sha512; return true;
     }
-    return MBEDTLS_MD_NONE;
-}
-
-// mbedtls rejects a null pointer even for a zero-length buffer in some paths.
-const uint8_t* nonNull(const uint8_t* p) {
-    static const uint8_t kNone = 0;
-    return p ? p : &kNone;
+    return false;
 }
 
 void wipe(Bytes& b) {
-    if (!b.empty()) mbedtls_platform_zeroize(b.data(), b.size());
+    if (!b.empty()) vecrypto::zeroize(b.data(), b.size());
 }
 
 struct Failed {
@@ -44,18 +36,6 @@ struct Failed {
         done = true;
         return true;
     }
-};
-
-struct CipherGuard {
-    mbedtls_cipher_context_t c;
-    CipherGuard() { mbedtls_cipher_init(&c); }
-    ~CipherGuard() { mbedtls_cipher_free(&c); }
-};
-
-struct GcmGuard {
-    mbedtls_gcm_context c;
-    GcmGuard() { mbedtls_gcm_init(&c); }
-    ~GcmGuard() { mbedtls_gcm_free(&c); }
 };
 
 constexpr size_t kTag = 16;
@@ -77,10 +57,10 @@ bool hmac(Hash h, const uint8_t* key, size_t keyLen, const uint8_t* data, size_t
     Failed f(out);
     if (!key || keyLen == 0) return false;
     if (!data && dataLen != 0) return false;
-    const mbedtls_md_info_t* info = mbedtls_md_info_from_type(mdType(h));
-    if (!info) return false;
-    Bytes mac(mbedtls_md_get_size(info));
-    if (mbedtls_md_hmac(info, key, keyLen, nonNull(data), dataLen, mac.data()) != 0) return false;
+    vecrypto::Hash vh;
+    if (!hashOf(h, vh)) return false;
+    Bytes mac(vecrypto::hashSize(vh));
+    vecrypto::hmac(vh, key, keyLen, data, dataLen, mac.data());
     out = std::move(mac);
     return f.success();
 }
@@ -90,10 +70,10 @@ bool pbkdf2(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t
     Failed f(out);
     if (!salt || saltLen == 0 || iterations == 0 || outLen == 0 || outLen > 0xFFFFFFFFu) return false;
     if (!pw && pwLen != 0) return false;
+    vecrypto::Hash vh;
+    if (!hashOf(h, vh)) return false;
     Bytes dk(outLen);
-    const int rc = mbedtls_pkcs5_pbkdf2_hmac_ext(mdType(h), nonNull(pw), pwLen, salt, saltLen, iterations,
-                                                  static_cast<uint32_t>(outLen), dk.data());
-    if (rc != 0) {
+    if (!vecrypto::pbkdf2(vh, pw, pwLen, salt, saltLen, iterations, dk.data(), outLen)) {
         wipe(dk);
         return false;
     }
@@ -106,12 +86,11 @@ bool aesGcmSeal(const uint8_t* key, size_t keyLen, const uint8_t* iv, size_t ivL
     Failed f(out);
     if (!key || !validAesKey(keyLen, false) || !iv || ivLen == 0) return false;
     if ((!aad && aadLen != 0) || (!pt && ptLen != 0)) return false;
-    GcmGuard g;
-    if (mbedtls_gcm_setkey(&g.c, MBEDTLS_CIPHER_ID_AES, key, static_cast<unsigned>(keyLen * 8)) != 0) return false;
     Bytes buf(ptLen + kTag);
-    if (mbedtls_gcm_crypt_and_tag(&g.c, MBEDTLS_GCM_ENCRYPT, ptLen, iv, ivLen, nonNull(aad), aadLen, nonNull(pt),
-                                  buf.data(), kTag, buf.data() + ptLen) != 0)
+    if (!vecrypto::aesGcmSeal(key, keyLen, iv, ivLen, aad, aadLen, pt, ptLen, buf.data(), buf.data() + ptLen)) {
+        wipe(buf);
         return false;
+    }
     out = std::move(buf);
     return f.success();
 }
@@ -121,13 +100,10 @@ bool aesGcmOpen(const uint8_t* key, size_t keyLen, const uint8_t* iv, size_t ivL
     Failed f(out);
     if (!key || !validAesKey(keyLen, false) || !iv || ivLen == 0 || !ctAndTag || ctLen < kTag) return false;
     if (!aad && aadLen != 0) return false;
-    GcmGuard g;
-    if (mbedtls_gcm_setkey(&g.c, MBEDTLS_CIPHER_ID_AES, key, static_cast<unsigned>(keyLen * 8)) != 0) return false;
     const size_t ptLen = ctLen - kTag;
     Bytes pt(ptLen);
-    // mbedtls compares the tag in constant time and wipes the output itself when it does not match.
-    if (mbedtls_gcm_auth_decrypt(&g.c, ptLen, iv, ivLen, nonNull(aad), aadLen, ctAndTag + ptLen, kTag, ctAndTag,
-                                 pt.data()) != 0) {
+    // aesGcmOpen compares the tag in constant time and wipes the output itself when it does not match.
+    if (!vecrypto::aesGcmOpen(key, keyLen, iv, ivLen, aad, aadLen, ctAndTag, ptLen, ctAndTag + ptLen, pt.data())) {
         wipe(pt);
         return false;
     }
@@ -144,22 +120,38 @@ bool cbc(bool encrypt, const uint8_t* key, size_t keyLen, const uint8_t* iv, siz
     if (!in && inLen != 0) return false;
     if (!encrypt && (inLen == 0 || inLen % kBlock != 0)) return false;
 
-    const mbedtls_cipher_info_t* info =
-        mbedtls_cipher_info_from_values(MBEDTLS_CIPHER_ID_AES, static_cast<int>(keyLen * 8), MBEDTLS_MODE_CBC);
-    if (!info) return false;
-    CipherGuard g;
-    if (mbedtls_cipher_setup(&g.c, info) != 0) return false;
-    if (mbedtls_cipher_setkey(&g.c, key, static_cast<int>(keyLen * 8), encrypt ? MBEDTLS_ENCRYPT : MBEDTLS_DECRYPT) != 0)
-        return false;
-    if (mbedtls_cipher_set_padding_mode(&g.c, MBEDTLS_PADDING_PKCS7) != 0) return false;
+    vecrypto::AesKey k;
+    if (!(encrypt ? k.setEncrypt(key, keyLen) : k.setDecrypt(key, keyLen))) return false;
+    uint8_t chain[kBlock];
+    std::memcpy(chain, iv, kBlock);
 
-    Bytes buf(inLen + kBlock);   // encryption adds up to one block of padding
-    size_t written = 0;
-    if (mbedtls_cipher_crypt(&g.c, iv, ivLen, nonNull(in), inLen, buf.data(), &written) != 0) {
-        wipe(buf);   // a failed decrypt may have written plaintext before the padding check failed
-        return false;
+    Bytes buf;
+    if (encrypt) {
+        // PKCS#7: always 1..16 bytes of padding, each holding the pad length.
+        const size_t padLen = kBlock - (inLen % kBlock);
+        buf.assign(inLen + padLen, static_cast<uint8_t>(padLen));
+        if (inLen != 0) std::memcpy(buf.data(), in, inLen);
+        vecrypto::aesCbc(k, true, chain, buf.data(), buf.data(), buf.size());
+    } else {
+        buf.resize(inLen);
+        vecrypto::aesCbc(k, false, chain, in, buf.data(), inLen);
+        // Validate and strip the padding without branching on its value: a decryption oracle must not learn
+        // which byte of the padding was wrong.
+        const uint8_t padLen = buf[inLen - 1];
+        size_t bad = (padLen == 0) | (padLen > kBlock);
+        for (size_t i = 0; i < kBlock; ++i) {
+            const size_t inPad = i < padLen;   // byte at inLen-1-i is inside the claimed padding
+            const uint8_t b = inLen > i ? buf[inLen - 1 - i] : 0;
+            bad |= inPad & (b != padLen);
+        }
+        if (bad != 0) {
+            wipe(buf);   // the plaintext was written before the padding check failed
+            vecrypto::zeroize(chain, sizeof(chain));
+            return false;
+        }
+        buf.resize(inLen - padLen);
     }
-    buf.resize(written);
+    vecrypto::zeroize(chain, sizeof(chain));
     out = std::move(buf);
     return f.success();
 }

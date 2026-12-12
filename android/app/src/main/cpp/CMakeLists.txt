@@ -531,6 +531,24 @@ set(NTFS3G_MKNTFS_SOURCE ${ntfs3g_SOURCE_DIR}/ntfsprogs/mkntfs.c)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/filesystems/mkntfs_embedded.c.in ${MKNTFS_EMBEDDED_SOURCE} @ONLY)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/filesystems/mkntfs_embedded.c.in)
 
+# ve_crypto: the engine's crypto facade over BoringSSL (hashes, HMAC/PBKDF2, AES incl. XTS and CCM, AEADs, RNG,
+# secure wipe). It is replacing mbedTLS module by module: a target that has been ported links ve_crypto and no
+# longer needs mbedcrypto. RIPEMD-160 comes from BoringSSL's `decrepit` library (BoringSSL has no EVP_MD for it);
+# only that object file is pulled out of the static archive.
+add_library(ve_crypto STATIC
+        crypto/ve_crypto.cpp
+        # Bulk AES-XTS engine (crypto/xts_engine.h): portable dispatcher + one file per architecture. The x86 and
+        # AArch64 files compile to nothing on other targets; their SIMD kernels use per-function target attributes,
+        # so no extra compiler flags or assembler are needed.
+        crypto/xts_engine.cpp
+        crypto/xts_engine_x86.cpp
+        crypto/xts_engine_arm64.cpp)
+set_target_properties(ve_crypto PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_compile_features(ve_crypto PUBLIC cxx_std_20)
+target_compile_options(ve_crypto PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall> $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wextra>)
+target_include_directories(ve_crypto PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ve_crypto PUBLIC crypto decrepit)
+
 # Folder-vault core (gocryptfs / Cryptomator / CryFS): platform-neutral C++ with
 # no JNI/Android dependency -- the Android app reaches it through
 # jni/foldervault_bridge.cpp, a desktop build can link it as-is (see
@@ -580,7 +598,7 @@ endif()
 target_include_directories(foldervault_core PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${mbedtls_SOURCE_DIR}/include)
-target_link_libraries(foldervault_core PUBLIC mbedcrypto)
+target_link_libraries(foldervault_core PUBLIC mbedcrypto ve_crypto)   # mbedcrypto until fv_crypto & co. are ported
 if(ANDROID)
     # Bulk AEAD through BoringSSL's EVP (what the app used before the move to
     # C++; ARMv8 AES+PMULL) and the user-entropy mixing for creation flows.
@@ -605,7 +623,7 @@ set(VE_FV_LIB foldervault_core)
 # Transfer helpers: content hashing (MD5 / SHA-1 / SHA-256 / SHA-512, several in one pass)
 # and splitting / joining files into numbered parts, on abstract byte sources and sinks.
 # Platform-neutral C++ like foldervault_core and volman_core -- no JNI, Android or Flutter
-# types. xfer_core is pure (it only needs mbedtls and is what volman_core links); xfer_host
+# types. xfer_core is pure (it only needs ve_crypto and is what volman_core links); xfer_host
 # adds the std::filesystem front end (host files and folders) that the desktop C ABI
 # (ffi/ve_xfer.cpp) and Android's splitter bridge (jni/xfer_bridge.cpp) both call.
 add_library(xfer_core STATIC
@@ -614,8 +632,8 @@ add_library(xfer_core STATIC
 set_target_properties(xfer_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_features(xfer_core PUBLIC cxx_std_20)
 target_compile_options(xfer_core PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall> $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wextra>)
-target_include_directories(xfer_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${mbedtls_SOURCE_DIR}/include)
-target_link_libraries(xfer_core PUBLIC mbedcrypto)
+target_include_directories(xfer_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(xfer_core PUBLIC ve_crypto)
 
 add_library(xfer_host STATIC xfer/xfer_host.cpp)
 set_target_properties(xfer_host PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -921,6 +939,7 @@ target_link_libraries(
         ${log-lib}
         ${VE_ZLIB_LIB}
         mbedcrypto
+        ve_crypto
         crypto
         e2fs_ext2fs
         e2fs_com_err
@@ -1131,7 +1150,7 @@ if(NOT ANDROID)
     target_include_directories(cryfs_block_cipher_test PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${mbedtls_SOURCE_DIR}/include)
-    target_link_libraries(cryfs_block_cipher_test mbedcrypto)
+    target_link_libraries(cryfs_block_cipher_test mbedcrypto ve_crypto)   # cryfs_block_cipher.cpp itself is not ported yet
     # User-collected entropy mixing (crypto/user_entropy.cpp): known-answer
     # vectors shared with the JVM-side util/UserEntropy.kt test, plus scoping
     # (nesting, per-thread) behavior.
@@ -1169,16 +1188,18 @@ if(NOT ANDROID)
     add_executable(container_utils_crc32_test containers/test/container_utils_crc32_test.cpp)
     # BitLocker expand core (containers/bl_expand.h): synthetic FVE metadata, rewrite + re-seal checks.
     add_executable(bl_expand_test containers/test/bl_expand_test.cpp)
-    target_include_directories(bl_expand_test PRIVATE ${mbedtls_SOURCE_DIR}/include)
-    target_link_libraries(bl_expand_test mbedcrypto)
+    # The test builds its BitLocker fixtures with mbedTLS' CCM on purpose: an implementation independent of the
+    # header's own (ve_crypto) one. Once mbedTLS leaves the build, the fixtures move to ve_crypto and the CCM
+    # known-answer vectors in ve_crypto_test (generated with OpenSSL) take over that independence.
+    target_include_directories(bl_expand_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${mbedtls_SOURCE_DIR}/include)
+    target_link_libraries(bl_expand_test ve_crypto mbedcrypto)
     list(APPEND VAULTEXPLORER_HOST_TESTS bl_expand_test)
     add_test(NAME bl_expand_test COMMAND bl_expand_test)
     # Disk-image expansion: partition tables (MBR/GPT, in memory) and the legacy-VHD half of the virtual-disk growth
     # (synthetic images). The VHDX growth and the real-BitLocker-in-VHD/VHDX checks are shell scripts that need qemu-img
     # (containers/test/*_qemu_check.sh) and are not part of ctest.
     add_executable(disk_partition_test containers/test/disk_partition_test.cpp)
-    target_include_directories(disk_partition_test PRIVATE ${mbedtls_SOURCE_DIR}/include)
-    target_link_libraries(disk_partition_test mbedcrypto)
+    target_link_libraries(disk_partition_test ve_crypto)   # disk_partition.h -> bl_expand.h -> crypto/ve_crypto.h
     list(APPEND VAULTEXPLORER_HOST_TESTS disk_partition_test)
     add_test(NAME disk_partition_test COMMAND disk_partition_test)
     add_executable(vdisk_vhd_test
@@ -1335,9 +1356,24 @@ if(NOT ANDROID)
     # (test/gen_prims_vectors.py: Python hmac/hashlib + `cryptography`; its RFC 6238 TOTP table is
     # asserted against the RFC), plus the strict input contracts and tamper detection.
     add_executable(prims_test crypto/test/prims_tests.cpp crypto/prims.cpp)
-    target_include_directories(prims_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${mbedtls_SOURCE_DIR}/include)
-    target_link_libraries(prims_test mbedcrypto)
+    target_include_directories(prims_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(prims_test ve_crypto)
     list(APPEND VAULTEXPLORER_HOST_TESTS prims_test)
+
+    # The crypto facade itself (crypto/ve_crypto.cpp): known-answer vectors from independent implementations
+    # (test/gen_ve_crypto_kat.py), structure / tamper / parameter tests, and -- while mbedTLS is still part of the
+    # build -- a differential run against it (`ve_crypto_test --bench` also prints throughput of both).
+    add_executable(ve_crypto_test crypto/test/ve_crypto_test.cpp)
+    target_link_libraries(ve_crypto_test ve_crypto)
+    if(TARGET mbedcrypto)
+        target_compile_definitions(ve_crypto_test PRIVATE VE_WITH_MBEDTLS_ORACLE=1)
+        target_include_directories(ve_crypto_test PRIVATE ${mbedtls_SOURCE_DIR}/include)
+        target_link_libraries(ve_crypto_test mbedcrypto)
+    endif()
+    list(APPEND VAULTEXPLORER_HOST_TESTS ve_crypto_test)
+
+    # Bulk AES-XTS engine and its integration into cascade / LUKS (defines xts_engine_test and cascade_range_test).
+    include(crypto/test/engine_tests.cmake)
 
     # Logging shim of the portable engine (platform/engine_log.h), non-Android path: levels, tags,
     # formatting, truncation, and installing a sink while other threads log.
@@ -1454,6 +1490,7 @@ if(NOT ANDROID)
     add_test(NAME xfer_test COMMAND xfer_test)
     add_test(NAME ve_xfer_test COMMAND ve_xfer_test)
     add_test(NAME prims_test COMMAND prims_test)
+    add_test(NAME ve_crypto_test COMMAND ve_crypto_test)
     add_test(NAME engine_log_test COMMAND engine_log_test)
     add_test(NAME engine_hooks_default_test COMMAND engine_hooks_default_test)
     # The portable engine must not include JNI or Android headers (static check, no compiler needed).

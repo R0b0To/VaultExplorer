@@ -2,7 +2,7 @@
 //
 // The algorithm set and wire names are exactly those of the Kotlin HashVerifierHandlers
 // ("MD5", "SHA-1", "SHA-256", "SHA-512"); digests are rendered as lowercase hex. Built on the
-// mbedtls the folder-vault core already links, so it adds no dependency to either build.
+// crypto facade (crypto/ve_crypto.h) the rest of the engine already links, so it adds no dependency to either build.
 // These are integrity checksums for the user's files -- MD5 and SHA-1 are offered because
 // published checksums still use them, not as security primitives.
 #pragma once
@@ -39,7 +39,7 @@ public:
     MultiHasher(const MultiHasher&) = delete;
     MultiHasher& operator=(const MultiHasher&) = delete;
 
-    bool ok() const { return ok_; }                 // false if the crypto library lacks an algorithm
+    bool ok() const { return ok_; }                 // false if an algorithm is unavailable
     void update(const uint8_t* data, size_t n);
     // The digests in request order. The hasher is finished afterwards.
     std::vector<Digest> finish();

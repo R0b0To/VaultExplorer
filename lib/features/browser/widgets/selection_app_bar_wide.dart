@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/widgets/adaptive_action_strip.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -397,9 +398,12 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
 
     Widget buildActionButton(FileItemAction action, {bool enabled = true}) {
       final desc = describeAction(action, enabled: enabled);
+      final shortcut = action.shortcut;
       return IconButton(
         icon: Icon(desc.icon, color: enabled ? desc.color : null),
-        tooltip: desc.label,
+        tooltip: shortcut == null
+            ? desc.label
+            : withShortcut(desc.label, shortcut),
         onPressed: enabled ? desc.callback : null,
       );
     }

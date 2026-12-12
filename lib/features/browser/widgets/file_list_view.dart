@@ -17,6 +17,7 @@ import 'package:vaultexplorer/features/browser/gallery/gallery_group_index.dart'
 import 'package:vaultexplorer/features/browser/gallery/gallery_layout.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_sliver.dart';
 import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/features/browser/widgets/compact_row_metrics.dart';
 import 'package:vaultexplorer/features/browser/widgets/directory_tile.dart';
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_details_table.dart';
@@ -459,7 +460,8 @@ class FileListViewState extends State<FileListView> {
     if (widget.largeThumbnail) {
       baseContentHeight = (widget.isCompact ? 54.0 : 58.0) * zoom;
     } else {
-      baseContentHeight = (widget.isCompact ? 32.0 : 44.0) * zoom;
+      baseContentHeight =
+          (widget.isCompact ? CompactRowMetrics.content : 44.0) * zoom;
     }
     final scaledTextHeight = effectiveTextScaler.scale(
       widget.isDetailed ? 46.0 : 24.0,
@@ -467,7 +469,8 @@ class FileListViewState extends State<FileListView> {
     final contentHeight = math.max(baseContentHeight, scaledTextHeight);
     final verticalPadding = widget.largeThumbnail
         ? (widget.isCompact ? 12.0 : 16.0) * zoom
-        : (widget.isCompact ? 8.0 : 20.0) * zoom;
+        : (widget.isCompact ? CompactRowMetrics.verticalPadding * 2 : 20.0) *
+            zoom;
     return (contentHeight + verticalPadding + 2.0).roundToDouble();
   }
 

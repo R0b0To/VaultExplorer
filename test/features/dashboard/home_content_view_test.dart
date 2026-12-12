@@ -5,6 +5,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/utils/local_storage_name.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
 import 'package:vaultexplorer/data/models/home_section.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -60,6 +61,10 @@ final _vault = MountedContainer(
 
 const _photosBookmark = VaultBookmark('Photos/Summer', isDir: true);
 
+/// [child] as it is beside the shell's docked sidebar, when [docked].
+Widget _scopeIf(bool docked, Widget child) =>
+    docked ? DockedSidebarScope(child: child) : child;
+
 void main() {
   const vaultsKey = ValueKey('test-vaults-block');
 
@@ -74,6 +79,7 @@ void main() {
     Map<int, VaultMarks> marksByVolId = const {},
     bool hasVaults = true,
     bool searching = false,
+    bool docked = false,
   }) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
@@ -102,15 +108,18 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: HomeContentView(
-              vaults: const SizedBox(key: vaultsKey, height: 40),
-              hasVaults: hasVaults,
-              searching: searching,
-              bookmarkContainers: bookmarkContainers,
-              onOpenBookmark: onOpenBookmark,
-              onOpenLocalStorage: onOpenLocalStorage ?? () {},
-              onOpenStorageLocation: onOpenStorageLocation ?? (_) {},
-              onOpenCategory: onOpenCategory,
+            body: _scopeIf(
+              docked,
+              HomeContentView(
+                vaults: const SizedBox(key: vaultsKey, height: 40),
+                hasVaults: hasVaults,
+                searching: searching,
+                bookmarkContainers: bookmarkContainers,
+                onOpenBookmark: onOpenBookmark,
+                onOpenLocalStorage: onOpenLocalStorage ?? () {},
+                onOpenStorageLocation: onOpenStorageLocation ?? (_) {},
+                onOpenCategory: onOpenCategory,
+              ),
             ),
           ),
         ),
@@ -205,6 +214,64 @@ void main() {
     expect(bookmarkNewTab, isFalse);
     expect(openedCategory, FileCategory.videos);
   });
+
+  testWidgets(
+    'beside a docked sidebar, leaves out the storages and bookmarks it lists',
+    (tester) async {
+      await pumpHome(
+        tester,
+        docked: true,
+        onOpenCategory: (_) {},
+        bookmarkContainers: [_vault],
+        marksByVolId: {
+          _vault.volId: VaultMarks(bookmarks: const [_photosBookmark]),
+        },
+      );
+      final l10n = tester.element(find.byType(HomeContentView)).l10n;
+
+      expect(find.byKey(vaultsKey), findsOneWidget);
+      expect(
+        find.text(l10n.categoriesSectionTitle.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.storageLocationsTitle.toUpperCase()), findsNothing);
+      expect(
+        find.text(l10n.drawerBookmarksSectionTitle.toUpperCase()),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'beside a docked sidebar, keeps them when nothing else would be left',
+    (tester) async {
+      await pumpHome(
+        tester,
+        docked: true,
+        settings: AppSettings(
+          hiddenHomeSections: [
+            HomeSection.vaults.storageKey,
+            HomeSection.categories.storageKey,
+          ],
+        ),
+        onOpenCategory: (_) {},
+        bookmarkContainers: [_vault],
+        marksByVolId: {
+          _vault.volId: VaultMarks(bookmarks: const [_photosBookmark]),
+        },
+      );
+      final l10n = tester.element(find.byType(HomeContentView)).l10n;
+
+      expect(
+        find.text(l10n.storageLocationsTitle.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.drawerBookmarksSectionTitle.toUpperCase()),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('hides sections selected by the user', (tester) async {
     await pumpHome(

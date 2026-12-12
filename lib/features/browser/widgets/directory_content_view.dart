@@ -33,6 +33,7 @@ import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart'
 import 'package:vaultexplorer/core/engine/desktop/dropped_paths.dart';
 import 'package:vaultexplorer/core/utils/listing_job.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
@@ -120,6 +121,7 @@ import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart'
     show kVaultMetaDir;
 import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_grid_view.dart';
+import 'package:vaultexplorer/features/browser/widgets/compact_row_metrics.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_list_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_masonry_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/auto_hide_scroll_host.dart';
@@ -1227,13 +1229,16 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         final effectiveTextScaler = TextScaler.linear(
           textScaler.scale(1.0) * zoom,
         );
-        final baseContentHeight = (isCompact ? 32.0 : 44.0) * zoom;
+        final baseContentHeight =
+            (isCompact ? CompactRowMetrics.content : 44.0) * zoom;
         final scaledTextHeight = effectiveTextScaler.scale(
           isDetailed ? 46.0 : 24.0,
         );
         final contentHeight = math.max(baseContentHeight, scaledTextHeight);
         final itemExtent =
-            contentHeight + (isCompact ? 8.0 : 20.0) * zoom + 2.0;
+            contentHeight +
+            (isCompact ? CompactRowMetrics.verticalPadding * 2 : 20.0) * zoom +
+            2.0;
 
         for (final index in targets) {
           result[index] = (top: index * itemExtent, height: itemExtent);
@@ -1848,7 +1853,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         final canPaste = (hasItems || _hasOsClipboardContent) && !_isReadOnly;
         final button = IconButton(
           icon: const Icon(Icons.content_paste_rounded),
-          tooltip: context.l10n.paste,
+          tooltip: withShortcut(context.l10n.paste, 'Ctrl+V'),
           onPressed: canPaste ? () => unawaited(_paste()) : null,
         );
         if (!PlatformFeatures.isDesktop) return button;
@@ -2608,13 +2613,26 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     if (!_isKeyboardTarget) return false;
     switch (button) {
       case MouseNavButton.forward:
-        if (_forwardStack.isEmpty || isSelectionMode) return false;
-        _navigateForward(0);
+        if (!_canGoForward || isSelectionMode) return false;
+        _goForward();
         return true;
       case MouseNavButton.back:
         // Scoped category views own their back behavior (see _onSystemBack).
         if (_hasScopedCategoryFilter) return false;
-        switch (_resolveBack()) {
+        final action = _resolveBack();
+        // A selection or search closes first; after that a desktop's Back
+        // button returns to the folder visited before, and does nothing when
+        // there is none rather than guessing a folder.
+        if (_usesVisitHistory &&
+            action != BrowserBackAction.exitSelection &&
+            action != BrowserBackAction.clearSearch) {
+          if (_canGoBack) {
+            _goBack();
+            return true;
+          }
+          if (action == BrowserBackAction.navigateUp) return false;
+        }
+        switch (action) {
           case BrowserBackAction.leave:
           case BrowserBackAction.stay:
             // Nothing to go back to; "press again to exit" is for the
@@ -2792,6 +2810,64 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     _sortNotifier.restore(sort.sortBy, sort.sortAscending);
     _clearSearch();
     _loadDirectoryContents(newPath);
+  }
+
+  // ── Back and Forward through the folders visited ─────────────────────────
+
+  /// A desktop file manager's Back returns to the folder visited before,
+  /// wherever the path led. Elsewhere, and inside an archive (which has no
+  /// places of its own to come back to), Back is the folder above and Forward
+  /// the one it just left.
+  bool get _usesVisitHistory => PlatformFeatures.isDesktop && !_nav.inArchive;
+
+  bool get _canGoBack =>
+      _usesVisitHistory ? _nav.canGoBackInHistory : !_atRoot;
+
+  bool get _canGoForward =>
+      _usesVisitHistory ? _nav.canGoForwardInHistory : _forwardStack.isNotEmpty;
+
+  void _goBack() {
+    if (!_canGoBack) return;
+    if (_usesVisitHistory) {
+      _stepHistory(back: true);
+    } else {
+      _navigateUp();
+    }
+  }
+
+  void _goForward() {
+    if (!_canGoForward) return;
+    if (_usesVisitHistory) {
+      _stepHistory(back: false);
+    } else {
+      _navigateForward(0);
+    }
+  }
+
+  void _stepHistory({required bool back}) {
+    final history = back ? _nav.backHistory : _nav.forwardHistory;
+    if (history.isEmpty) return;
+    final target = back ? history.last : history.first;
+    exitSelectionMode(ownPane: true);
+    _navNotifier.withHistoryStep(
+      back: back,
+      navigate: () {
+        // A folder already on the path, or one that going up just left, is
+        // reached with the calls for those, which bring its scroll position
+        // and listing back with it. Any other is opened like a bookmark.
+        final onPath = _pathStack.indexWhere((s) => s.fatPath == target);
+        if (onPath >= 0 && onPath < _pathStack.length - 1) {
+          _jumpTo(onPath);
+          return;
+        }
+        final ahead = _forwardStack.indexWhere((s) => s.fatPath == target);
+        if (ahead >= 0) {
+          _navigateForward(ahead);
+          return;
+        }
+        unawaited(_navigateToPath(target, isDir: true));
+      },
+    );
   }
 
   // ── Breadcrumb bar: root name and editable path ──────────────────────────
@@ -3206,9 +3282,11 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   /// File manager keys: arrows (and Home/End) move the selection, Enter opens
   /// it, Backspace or Alt+Up/Left go up a folder, Ctrl/Cmd+A selects all,
   /// Ctrl/Cmd+C/X/V copy, cut and paste, Delete deletes, F2 renames, Ctrl/Cmd+F
-  /// searches, Ctrl/Cmd+L, Alt+D and F4 edit the path in the breadcrumb bar and
-  /// Escape clears the selection. In the grid and masonry layouts
-  /// Left/Right step through the items; up and down are left alone there.
+  /// searches, Ctrl/Cmd+L, Alt+D and F4 edit the path in the breadcrumb bar,
+  /// Ctrl/Cmd+Shift+N creates a folder, typing letters jumps to the item that
+  /// starts with them and Escape clears the selection. In the grid and masonry
+  /// layouts Left/Right step through the items; up and down are left alone
+  /// there.
   ///
   /// A global handler gated on [_isKeyboardTarget] rather than a focus node,
   /// so only the focused pane reacts and no widget has to hold keyboard focus.
@@ -3245,9 +3323,16 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     if (isRepeat) return false;
 
     if (alt && !primary) {
-      if ((key == LogicalKeyboardKey.arrowLeft ||
-              key == LogicalKeyboardKey.arrowUp) &&
-          !_atRoot) {
+      // Alt+Left and Alt+Right are Back and Forward, Alt+Up the folder above.
+      if (key == LogicalKeyboardKey.arrowLeft && _canGoBack) {
+        _goBack();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.arrowRight && _canGoForward) {
+        _goForward();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.arrowUp && !_atRoot) {
         _navigateUp();
         return true;
       }
@@ -3279,6 +3364,18 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       }
       if (key == LogicalKeyboardKey.keyV && !_isReadOnly) {
         unawaited(_paste());
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyN && shift && _archiveContext == null) {
+        _signalActivity();
+        BrowserDialogs.showCreateFolder(
+          context,
+          container: widget.container,
+          currentDirPath: _currentDirPath,
+          existingEntries: _currentItems,
+          onSuccess: () {},
+          readOnly: _isReadOnly,
+        );
         return true;
       }
       if (key == LogicalKeyboardKey.keyF) {
@@ -3330,7 +3427,45 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       exitSelectionMode(ownPane: true);
       return true;
     }
+    final typed = event.character;
+    if (typed != null) return _selectByTyping(typed);
     return false;
+  }
+
+  /// What has been typed to jump to an item, and when the last letter came.
+  String _typeAhead = '';
+  DateTime? _typeAheadAt;
+
+  /// Type-to-select, as in a file manager: letters typed one after another
+  /// select the first item whose name starts with them, and a pause of a
+  /// second starts over. A space only counts in the middle of a name, so a
+  /// lone Space press is left to whatever else wants it. Returns whether the
+  /// key was used.
+  bool _selectByTyping(String character) {
+    final code = character.runes.isEmpty ? 0 : character.runes.first;
+    // Control characters (and Delete) are keys, not letters.
+    if (code < 0x20 || code == 0x7f) return false;
+    final now = DateTime.now();
+    final last = _typeAheadAt;
+    final typing =
+        last != null && now.difference(last) <= const Duration(seconds: 1);
+    if (character == ' ' && !typing) return false;
+    final prefix = '${typing ? _typeAhead : ''}$character'.toLowerCase();
+
+    final displayed = _displayedItemsForScroll();
+    final index = displayed.indexWhere(
+      (item) => item.name.toLowerCase().startsWith(prefix),
+    );
+    if (index < 0) return false;
+    _typeAhead = prefix;
+    _typeAheadAt = now;
+    _signalActivity();
+    setSelectedItems({displayed[index]});
+    if (selectedFolderCount > 0) {
+      fetchFolderSizes(widget.container, _currentDirPath);
+    }
+    _ensureTilesVisible(displayed, {index}, animate: false, center: false);
+    return true;
   }
 
   /// "Double-click to open": the first click on an item selects it (replacing
@@ -4956,9 +5091,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       final showSidebar = widget.showSidebarButton && useBrowserTabs
           ? navContext.showSidebarAction
           : null;
-      final desktopBackAction = _atRoot
-          ? (!useBrowserTabs ? _handleBackAtRoot : null)
-          : _navigateUp;
+      final VoidCallback? desktopBackAction = _canGoBack
+          ? _goBack
+          : (_atRoot && !useBrowserTabs ? _handleBackAtRoot : null);
       return IconButtonTheme(
         data: const IconButtonThemeData(
           style: ButtonStyle(
@@ -4978,19 +5113,32 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
               ),
             IconButton(
               icon: const Icon(Icons.arrow_back_rounded),
-              tooltip: navContext.l10n.backTooltip,
+              tooltip: withShortcut(navContext.l10n.backTooltip, 'Alt+\u2190'),
               onPressed: desktopBackAction,
             ),
             IconButton(
               icon: const Icon(Icons.arrow_forward_rounded),
-              tooltip: navContext.l10n.forwardTooltip,
-              onPressed: _forwardStack.isEmpty
-                  ? null
-                  : () => _navigateForward(0),
+              tooltip: withShortcut(
+                navContext.l10n.forwardTooltip,
+                'Alt+\u2192',
+              ),
+              onPressed: _canGoForward ? _goForward : null,
             ),
+            if (PlatformFeatures.isDesktop)
+              IconButton(
+                icon: const Icon(Icons.arrow_upward_rounded),
+                tooltip: withShortcut(
+                  navContext.l10n.storageAnalyzerUpOneLevel,
+                  'Alt+\u2191',
+                ),
+                onPressed: _atRoot ? null : _navigateUp,
+              ),
             IconButton(
               icon: const Icon(Icons.refresh_rounded),
-              tooltip: navContext.l10n.refreshListButton,
+              tooltip: withShortcut(
+                navContext.l10n.refreshListButton,
+                'F5',
+              ),
               onPressed: _refreshListing,
             ),
           ],

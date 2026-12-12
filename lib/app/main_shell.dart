@@ -23,6 +23,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
@@ -255,7 +256,8 @@ class _MainShellState extends ConsumerState<MainShell>
 
   /// Keyboard shortcuts for tabs, for a tablet with a keyboard or a desktop
   /// window: Ctrl+T (Cmd+T on macOS) opens Home in a tab, Ctrl+W (Cmd+W)
-  /// closes the tab in front, Ctrl+Tab / Ctrl+Shift+Tab cycle through tabs.
+  /// closes the tab in front, Ctrl+Tab / Ctrl+Shift+Tab cycle through tabs,
+  /// Ctrl+1 to Ctrl+9 jump to one by position and Ctrl+N opens a new window.
   /// They call the same tab actions as the tab strip and do nothing unless
   /// browser tabs are on and the tab pages (not Tools or Settings) are showing.
   ///
@@ -290,6 +292,19 @@ class _MainShellState extends ConsumerState<MainShell>
         _shortcutCloseTab();
         return true;
       }
+      if (key == LogicalKeyboardKey.keyN &&
+          !keyboard.isShiftPressed &&
+          PlatformFeatures.isDesktop) {
+        // The same new window as the tray's, which also keeps it from opening
+        // past the lock gate.
+        AppWindows.instance.openNewWindowFromTray();
+        return true;
+      }
+      final tabNumber = tabNumberOfKey(key);
+      if (tabNumber != null && !keyboard.isShiftPressed) {
+        _shortcutGoToTab(tabNumber);
+        return true;
+      }
     }
     if (keyboard.isControlPressed && key == LogicalKeyboardKey.tab) {
       _shortcutCycleTab(keyboard.isShiftPressed ? -1 : 1);
@@ -320,6 +335,15 @@ class _MainShellState extends ConsumerState<MainShell>
       return;
     }
     _browserWorkspaceActions?.closeTab(activeTabId);
+  }
+
+  void _shortcutGoToTab(int number) {
+    if (!_tabShortcutsActive) return;
+    final state = _browserWorkspaceState;
+    if (state == null) return;
+    final index = tabIndexForNumber(number, state.tabs.length);
+    if (index == null || index == state.activeIndex) return;
+    _browserWorkspaceActions?.activateIndex(index);
   }
 
   void _shortcutCycleTab(int step) {

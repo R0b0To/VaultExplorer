@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/last_pointer.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
@@ -253,6 +254,7 @@ class FileItemActionsSheet extends ConsumerWidget {
             color: spec.color,
             enabled: spec.enabled,
             onTap: spec.onTap,
+            shortcut: _shortcutOf(action),
           ),
         );
         continue;
@@ -264,6 +266,7 @@ class FileItemActionsSheet extends ConsumerWidget {
       final color = spec.enabled
           ? (spec.color ?? cs.onSurface)
           : cs.onSurfaceVariant.withValues(alpha: 0.38);
+      final shortcut = _shortcutOf(action);
       items.add(
         PopupMenuItem<VoidCallback>(
           value: spec.onTap,
@@ -273,13 +276,28 @@ class FileItemActionsSheet extends ConsumerWidget {
             children: [
               Icon(spec.icon, size: 18, color: color),
               const SizedBox(width: 12),
+              // With a shortcut to show, the label takes the row so the keys
+              // line up at the right edge.
               Flexible(
+                fit: shortcut == null ? FlexFit.loose : FlexFit.tight,
                 child: Text(
                   spec.label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: color),
                 ),
               ),
+              if (shortcut != null) ...[
+                const SizedBox(width: 24),
+                Text(
+                  shortcutKeys(shortcut),
+                  style: TextStyle(
+                    color: cs.onSurfaceVariant.withValues(
+                      alpha: spec.enabled ? 1 : 0.38,
+                    ),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -1302,14 +1320,23 @@ class _QuickSpec {
   final bool enabled;
   final Color? color;
 
+  /// The key that does the same on a desktop, shown in the button's tooltip.
+  final String? shortcut;
+
   const _QuickSpec({
     required this.icon,
     required this.label,
     required this.onTap,
     this.enabled = true,
     this.color,
+    this.shortcut,
   });
 }
+
+/// The key that does [action] in the file list, or null where it has none or
+/// there is no keyboard to speak of.
+String? _shortcutOf(FileItemAction action) =>
+    PlatformFeatures.isDesktop ? action.shortcut : null;
 
 /// A menu entry holding a horizontal row of icon-over-label buttons, the
 /// quick actions at the top of the context menu. Choosing one closes the menu
@@ -1361,7 +1388,7 @@ class _MenuQuickButton extends StatelessWidget {
     final color = spec.enabled
         ? (spec.color ?? cs.onSurface)
         : cs.onSurfaceVariant.withValues(alpha: 0.38);
-    return InkWell(
+    final button = InkWell(
       onTap: spec.enabled ? onTap : null,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
@@ -1386,5 +1413,8 @@ class _MenuQuickButton extends StatelessWidget {
         ),
       ),
     );
+    final shortcut = spec.shortcut;
+    if (shortcut == null) return button;
+    return Tooltip(message: withShortcut(spec.label, shortcut), child: button);
   }
 }

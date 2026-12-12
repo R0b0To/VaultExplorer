@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/providers/external_storage_locations_provider
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
 import 'package:vaultexplorer/core/utils/local_storage_name.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/menus/context_menu_region.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/async_thumbnail.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
@@ -168,9 +169,22 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
     final showCategories =
         widget.onOpenCategory != null && categories.isNotEmpty;
 
-    final bookmarksEnabled = !hiddenSections.contains(
-      HomeSection.bookmarks.storageKey,
-    );
+    // Beside a docked sidebar, which already lists the storages and the
+    // bookmarks, Home leaves them out and keeps what the sidebar does not do as
+    // well (the vault cards, the category tiles). They stay if nothing else
+    // would be left on the page.
+    final hasOtherSections =
+        (!hiddenSections.contains(HomeSection.vaults.storageKey) &&
+            widget.hasVaults) ||
+        (!hiddenSections.contains(HomeSection.categories.storageKey) &&
+            showCategories);
+    final sidebarHasIt = DockedSidebarScope.of(context) && hasOtherSections;
+    final skipStorage = sidebarHasIt && settings.showStorageLocationsInDrawer;
+    final skipBookmarks = sidebarHasIt;
+
+    final bookmarksEnabled =
+        !hiddenSections.contains(HomeSection.bookmarks.storageKey) &&
+        !skipBookmarks;
     final bookmarkGroups =
         bookmarksEnabled && widget.bookmarkContainers.isNotEmpty
         ? _collectBookmarkGroups()
@@ -196,6 +210,7 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
             ),
           );
         case HomeSection.storage:
+          if (skipStorage) continue;
           sectionWidgets.add(
             KeyedSubtree(
               key: const ValueKey('home_section_storage'),

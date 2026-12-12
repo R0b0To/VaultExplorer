@@ -8,6 +8,7 @@ import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_image_picker_dialog.dart';
@@ -880,40 +881,84 @@ class _MusicLibraryBodyState extends ConsumerState<MusicLibraryBody> {
       },
     );
     final covers = widget.library.covers;
+    // A desktop gets a table (headings that sort, compact rows); a phone gets
+    // the two-line rows.
+    final desktop = PlatformFeatures.isDesktop;
     return _View(
       tracks.length,
       tracks.isEmpty
           ? _noResults(context)
-          : FastScrollbar(
-              controller: _tracksScroll,
-              child: ListView.builder(
-                key: const PageStorageKey('music-tracks'),
-                controller: _tracksScroll,
-                padding: _listPadding,
-                itemExtent: 72,
-                itemCount: tracks.length,
-                itemBuilder: (context, i) {
-                  final t = tracks[i];
-                  // Draw the album's cover, not the track's own, so every track
-                  // of an album shares one cached picture instead of each
-                  // reading its own.
-                  final album = index.albumOf(t);
-                  return LibraryTrackTile(
-                    track: t,
-                    covers: covers,
-                    coverTrack: album?.coverTrack ?? (t.hasCover ? t : null),
-                    coverGroupKey: album == null ? null : albumCoverKey(album),
-                    sourceLabel: _sourceLabel(t),
-                    onTap: () => playLibraryTracks(
-                      context,
- tabId: widget.tabId,
-                      hub: _hub,
-                      tracks: tracks,
-                      startIndex: i,
+          : LayoutBuilder(
+              builder: (context, box) {
+                // Below this the album column leaves too little for the rest.
+                final showAlbum = box.maxWidth >= 640;
+                final list = FastScrollbar(
+                  controller: _tracksScroll,
+                  child: ListView.builder(
+                    key: const PageStorageKey('music-tracks'),
+                    controller: _tracksScroll,
+                    padding: _listPadding,
+                    itemExtent: desktop ? libraryTrackRowHeight : 72,
+                    itemCount: tracks.length,
+                    itemBuilder: (context, i) {
+                      final t = tracks[i];
+                      // Draw the album's cover, not the track's own, so every
+                      // track of an album shares one cached picture instead of
+                      // each reading its own.
+                      final album = index.albumOf(t);
+                      final coverTrack =
+                          album?.coverTrack ?? (t.hasCover ? t : null);
+                      final coverGroupKey = album == null
+                          ? null
+                          : albumCoverKey(album);
+                      void play() => playLibraryTracks(
+                        context,
+                        tabId: widget.tabId,
+                        hub: _hub,
+                        tracks: tracks,
+                        startIndex: i,
+                      );
+                      return desktop
+                          ? LibraryTrackRow(
+                              track: t,
+                              covers: covers,
+                              coverTrack: coverTrack,
+                              coverGroupKey: coverGroupKey,
+                              sourceLabel: _sourceLabel(t),
+                              showAlbum: showAlbum,
+                              onTap: play,
+                            )
+                          : LibraryTrackTile(
+                              track: t,
+                              covers: covers,
+                              coverTrack: coverTrack,
+                              coverGroupKey: coverGroupKey,
+                              sourceLabel: _sourceLabel(t),
+                              onTap: play,
+                            );
+                    },
+                  ),
+                );
+                if (!desktop) return list;
+                return Column(
+                  children: [
+                    Padding(
+                      padding: _listPadding,
+                      child: LibraryTrackHeader(
+                        sortIndex: _trackSort.index,
+                        descending: _trackDescending,
+                        showAlbum: showAlbum,
+                        // Clicking the heading in use reverses the order.
+                        onSort: (i) => _applySort(
+                          MusicCategory.tracks,
+                          _SortChoice(i == _trackSort.index ? null : i),
+                        ),
+                      ),
                     ),
-                  );
-                },
-              ),
+                    Expanded(child: list),
+                  ],
+                );
+              },
             ),
       () => tracks,
     );

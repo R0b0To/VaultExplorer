@@ -421,6 +421,160 @@ void main() {
       });
     });
 
+    group('visit history (desktop Back / Forward)', () {
+      const docs = RawEntry(name: 'docs', isDir: true, sizeBytes: 0, modifiedSecs: 0);
+      const sub = RawEntry(name: 'sub', isDir: true, sizeBytes: 0, modifiedSecs: 0);
+      const pics = RawEntry(name: 'pics', isDir: true, sizeBytes: 0, modifiedSecs: 0);
+
+      FileBrowserNavigationState read() =>
+          container.read(fileBrowserNavigationProvider(const TabId(1)));
+
+      /// Vault > docs > sub, having come down from the root one step at a time.
+      FileBrowserNavigation docsSub() {
+        final notifier = container.read(fileBrowserNavigationProvider(const TabId(1)).notifier);
+        notifier.initRoot(rootLabel: 'Vault');
+        notifier.enterDirectory(docs, newPath: 'docs');
+        notifier.enterDirectory(sub, newPath: 'docs/sub');
+        return notifier;
+      }
+
+      test('entering a folder files the one left under Back', () {
+        final notifier = container.read(fileBrowserNavigationProvider(const TabId(1)).notifier);
+        notifier.initRoot(rootLabel: 'Vault');
+        expect(read().canGoBackInHistory, isFalse);
+
+        notifier.enterDirectory(docs, newPath: 'docs');
+
+        expect(read().backHistory, ['']);
+        expect(read().forwardHistory, isEmpty);
+        expect(read().canGoBackInHistory, isTrue);
+        expect(read().canGoForwardInHistory, isFalse);
+      });
+
+      test('going up and jumping are visits too', () {
+        final notifier = docsSub();
+        expect(read().backHistory, ['', 'docs']);
+
+        notifier.navigateUp();
+        expect(read().backHistory, ['', 'docs', 'docs/sub']);
+
+        notifier.jumpTo(0);
+        expect(read().backHistory, ['', 'docs', 'docs/sub', 'docs']);
+      });
+
+      test('a path that jumps elsewhere is a visit, and the same folder is not', () {
+        final notifier = docsSub();
+
+        notifier.navigateToPath(_testContainer(1), 'a/b', isDir: true, rootLabel: 'Vault');
+        expect(read().backHistory, ['', 'docs', 'docs/sub']);
+
+        notifier.navigateToPath(_testContainer(1), 'a/b', isDir: true, rootLabel: 'Vault');
+        expect(read().backHistory, ['', 'docs', 'docs/sub']);
+      });
+
+      test('Back and Forward walk the folders visited, in order', () {
+        final notifier = docsSub();
+
+        notifier.withHistoryStep(back: true, navigate: notifier.navigateUp);
+        expect(read().currentDirPath, 'docs');
+        expect(read().backHistory, ['']);
+        expect(read().forwardHistory, ['docs/sub']);
+
+        notifier.withHistoryStep(back: true, navigate: () => notifier.jumpTo(0));
+        expect(read().currentDirPath, '');
+        expect(read().backHistory, isEmpty);
+        expect(read().forwardHistory, ['docs', 'docs/sub']);
+        expect(read().canGoBackInHistory, isFalse);
+
+        notifier.withHistoryStep(back: false, navigate: () => notifier.navigateForward(1));
+        expect(read().currentDirPath, 'docs');
+        expect(read().backHistory, ['']);
+        expect(read().forwardHistory, ['docs/sub']);
+
+        notifier.withHistoryStep(back: false, navigate: () => notifier.navigateForward(1));
+        expect(read().currentDirPath, 'docs/sub');
+        expect(read().backHistory, ['', 'docs']);
+        expect(read().forwardHistory, isEmpty);
+      });
+
+      test('Back is not tied to the path: it returns to a folder reached by a jump', () {
+        final notifier = docsSub();
+        notifier.navigateToPath(_testContainer(1), 'a/b', isDir: true, rootLabel: 'Vault');
+
+        notifier.withHistoryStep(
+          back: true,
+          navigate: () => notifier.navigateToPath(
+            _testContainer(1),
+            'docs/sub',
+            isDir: true,
+            rootLabel: 'Vault',
+          ),
+        );
+
+        expect(read().currentDirPath, 'docs/sub');
+        expect(read().backHistory, ['', 'docs']);
+        expect(read().forwardHistory, ['a/b']);
+      });
+
+      test('a new visit after stepping back forgets Forward', () {
+        final notifier = docsSub();
+        notifier.withHistoryStep(back: true, navigate: notifier.navigateUp);
+        expect(read().forwardHistory, isNotEmpty);
+
+        notifier.enterDirectory(pics, newPath: 'docs/pics');
+
+        expect(read().forwardHistory, isEmpty);
+        expect(read().backHistory, ['', 'docs']);
+      });
+
+      test('a step with nowhere to go does nothing and runs nothing', () {
+        final notifier = container.read(fileBrowserNavigationProvider(const TabId(1)).notifier);
+        notifier.initRoot(rootLabel: 'Vault');
+        var ran = false;
+
+        notifier.withHistoryStep(back: true, navigate: () => ran = true);
+        notifier.withHistoryStep(back: false, navigate: () => ran = true);
+
+        expect(ran, isFalse);
+      });
+
+      test('only the most recent places are kept', () {
+        final notifier = container.read(fileBrowserNavigationProvider(const TabId(1)).notifier);
+        notifier.initRoot(rootLabel: 'Vault');
+
+        for (var i = 0; i < 60; i++) {
+          notifier.enterDirectory(docs, newPath: 'docs');
+          notifier.navigateUp();
+        }
+
+        expect(read().backHistory, hasLength(50));
+      });
+
+      test('an archive is not a place to come back to', () async {
+        final subscription = container.listen(fileBrowserNavigationProvider(const TabId(1)), (_, _) {});
+        final notifier = container.read(fileBrowserNavigationProvider(const TabId(1)).notifier);
+        notifier.initRoot(rootLabel: 'Vault');
+        notifier.enterDirectory(docs, newPath: 'docs');
+        archiveBytesResponse = _testArchiveBytes();
+
+        await notifier.openArchive(_testContainer(1), 'docs/backup.zip', 'backup.zip');
+        expect(read().inArchive, isTrue);
+        expect(read().backHistory, ['']);
+        expect(read().canGoBackInHistory, isFalse);
+
+        var ran = false;
+        notifier.withHistoryStep(back: true, navigate: () => ran = true);
+        expect(ran, isFalse);
+
+        notifier.navigateUp();
+        expect(read().inArchive, isFalse);
+        expect(read().currentDirPath, 'docs');
+        expect(read().backHistory, ['']);
+
+        subscription.close();
+      });
+    });
+
     group('directory loading, error status, space updates', () {
       test('loadDirectoryContents populates currentItems and clears isLoading', () async {
         final subscription = container.listen(fileBrowserNavigationProvider(const TabId(1)), (_, _) {});

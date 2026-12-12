@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
+import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/core/windowing/app_windows.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
@@ -273,8 +275,9 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
     return own != null && volId == own.volId ? own : null;
   }
 
-  /// Ctrl+W and Ctrl+Tab, as in the main window. They are global key
-  /// handlers, so they only answer while this window holds the focus.
+  /// Ctrl+W, Ctrl+Tab, Ctrl+1 to Ctrl+9 and Ctrl+N, as in the main window.
+  /// They are global key handlers, so they only answer while this window holds
+  /// the focus.
   bool _handleShortcutKey(KeyEvent event) {
     if (event is! KeyDownEvent || !mounted) return false;
     if (ModalRoute.of(context)?.isCurrent != true) return false;
@@ -292,6 +295,15 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
       }
       if (key == LogicalKeyboardKey.keyW) {
         _closeActiveTab();
+        return true;
+      }
+      if (key == LogicalKeyboardKey.keyN && !keyboard.isShiftPressed) {
+        AppWindows.instance.openNewWindowFromTray();
+        return true;
+      }
+      final tabNumber = tabNumberOfKey(key);
+      if (tabNumber != null && !keyboard.isShiftPressed) {
+        _goToTab(tabNumber);
         return true;
       }
     }
@@ -312,6 +324,14 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
       return;
     }
     _actions.closeTab(activeTabId);
+  }
+
+  void _goToTab(int number) {
+    if (!_tabsEnabled) return;
+    final state = _state;
+    final index = tabIndexForNumber(number, state.tabs.length);
+    if (index == null || index == state.activeIndex) return;
+    _actions.activateIndex(index);
   }
 
   void _cycleTab(int step) {

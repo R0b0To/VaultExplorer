@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
+import 'package:vaultexplorer/features/browser/widgets/compact_row_metrics.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_details_table.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_name_label.dart';
 import 'package:vaultexplorer/features/browser/widgets/item_grab_area.dart';
@@ -142,7 +143,12 @@ class FileRowShell extends StatelessWidget {
 
   String _columnText(FileDetailColumn col, BuildContext context) =>
       switch (col) {
-        FileDetailColumn.date => formatEntryDate(entry.modifiedSecs, context),
+        // The table has room for the time, so a date is never a bare "Dec 7"
+        // and a time is never a bare "14:32" with no day.
+        FileDetailColumn.date =>
+          tableColumns
+              ? formatEntryDateTime(entry.modifiedSecs, context)
+              : formatEntryDate(entry.modifiedSecs, context),
         FileDetailColumn.size => entry.isDir ? '' : formatBytes(entry.sizeBytes),
         FileDetailColumn.type => _getTypeLabel(entry, context),
       };
@@ -315,7 +321,8 @@ class FileRowShell extends StatelessWidget {
         ? (isCompact
             ? (54.0 * zoomLevel).clamp(36.0, 80.0)
             : (58.0 * zoomLevel).clamp(40.0, 88.0))
-        : ((isCompact ? 32.0 : 44.0) * zoomLevel).clamp(24.0, 64.0);
+        : ((isCompact ? CompactRowMetrics.content : 44.0) * zoomLevel)
+            .clamp(24.0, 64.0);
     final iconActionSize = (AppIconSize.action * zoomLevel).clamp(16.0, 36.0);
     final spinnerSize = largeThumbnail
         ? (24.0 * zoomLevel).clamp(16.0, 36.0)
@@ -339,7 +346,7 @@ class FileRowShell extends StatelessWidget {
             horizontal: 12,
             vertical: (largeThumbnail
                     ? (isCompact ? 6 : 8)
-                    : (isCompact ? 4 : 10)) *
+                    : (isCompact ? CompactRowMetrics.verticalPadding : 10)) *
                 zoomLevel,
           ),
           child: LayoutBuilder(

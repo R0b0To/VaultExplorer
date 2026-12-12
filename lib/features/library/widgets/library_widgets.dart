@@ -347,6 +347,27 @@ class LibraryAlbumTile extends StatelessWidget {
   }
 }
 
+/// Builds a track's row, rebuilding when the track starts or stops being the
+/// one playing in the background session.
+Widget _whenPlaying(
+  LibraryTrack track,
+  Widget Function(bool isPlaying) build,
+) {
+  return ValueListenableBuilder<BackgroundPlaybackSession?>(
+    valueListenable: BackgroundPlaybackHost.instance.activeSession,
+    builder: (context, session, _) {
+      if (session == null) return build(false);
+      return ListenableBuilder(
+        listenable: session.playlist,
+        builder: (context, _) => build(
+          session.container.uri == track.source &&
+              session.playlist.currentFile == track.path,
+        ),
+      );
+    },
+  );
+}
+
 class LibraryTrackTile extends StatelessWidget {
   final LibraryTrack track;
   final MusicCovers covers;
@@ -382,23 +403,10 @@ class LibraryTrackTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<BackgroundPlaybackSession?>(
-      valueListenable: BackgroundPlaybackHost.instance.activeSession,
-      builder: (context, session, _) {
-        if (session == null) return _buildTile(context, isPlaying: false);
-        return ListenableBuilder(
-          listenable: session.playlist,
-          builder: (context, _) => _buildTile(
-            context,
-            isPlaying:
-                session.container.uri == track.source &&
-                session.playlist.currentFile == track.path,
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => _whenPlaying(
+    track,
+    (isPlaying) => _buildTile(context, isPlaying: isPlaying),
+  );
 
   Widget _buildTile(BuildContext context, {required bool isPlaying}) {
     final cs = context.colors;
@@ -515,6 +523,277 @@ class LibraryTrackTile extends StatelessWidget {
                     color: cs.onSurfaceVariant,
                   ),
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Desktop track table ─────────────────────────────────────────────────────
+
+/// The row height of [LibraryTrackRow].
+const double libraryTrackRowHeight = 40;
+
+// One layout for [LibraryTrackHeader] and [LibraryTrackRow], so each heading
+// sits over its column.
+const double _tableCover = 28;
+const double _tableGap = 12;
+const double _tableTimeWidth = 56;
+const int _tableTitleFlex = 5;
+const int _tableTextFlex = 3;
+const EdgeInsets _tablePadding = EdgeInsets.symmetric(horizontal: AppSpacing.md);
+
+/// A track as one compact row of a table (title with a small cover, artist,
+/// album, length) for a desktop, where the phone's two-line row is mostly
+/// empty space. Tapping plays it.
+class LibraryTrackRow extends StatelessWidget {
+  final LibraryTrack track;
+  final MusicCovers covers;
+  final VoidCallback onTap;
+
+  /// As on [LibraryTrackTile].
+  final LibraryTrack? coverTrack;
+  final String? coverGroupKey;
+
+  /// Which container the track is in; shown after the album when the library
+  /// merges more than one.
+  final String? sourceLabel;
+
+  /// Whether there is room for the album column.
+  final bool showAlbum;
+
+  const LibraryTrackRow({
+    super.key,
+    required this.track,
+    required this.covers,
+    required this.onTap,
+    this.coverTrack,
+    this.coverGroupKey,
+    this.sourceLabel,
+    this.showAlbum = true,
+  });
+
+  @override
+  Widget build(BuildContext context) =>
+      _whenPlaying(track, (isPlaying) => _buildRow(context, isPlaying));
+
+  Widget _buildRow(BuildContext context, bool isPlaying) {
+    final cs = context.colors;
+    final body = context.typography.bodyMedium ?? const TextStyle();
+    final muted = body.copyWith(
+      color: isPlaying
+          ? cs.primary.withValues(alpha: 0.86)
+          : cs.onSurfaceVariant,
+    );
+    final artist = track.artists.isEmpty
+        ? context.l10n.libraryUnknownArtist
+        : track.artists.join(', ');
+    final album = [
+      track.album,
+      ?sourceLabel,
+    ].where((part) => part.isNotEmpty).join(' · ');
+    Text cell(String text, TextStyle style) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final radius = BorderRadius.circular(8);
+
+    return Material(
+      color: isPlaying ? cs.primary.withValues(alpha: 0.12) : Colors.transparent,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Padding(
+          padding: _tablePadding,
+          child: Row(
+            children: [
+              Expanded(
+                flex: _tableTitleFlex,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: _tableCover,
+                      height: _tableCover,
+                      child: Stack(
+                        children: [
+                          LibraryCover(
+                            covers: covers,
+                            track: coverTrack ?? track,
+                            groupKey: coverGroupKey,
+                            size: _tableCover,
+                          ),
+                          if (isPlaying)
+                            Positioned.fill(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.5),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: const Icon(
+                                  Icons.graphic_eq_rounded,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: _tableGap),
+                    Expanded(
+                      child: cell(
+                        track.title,
+                        body.copyWith(
+                          color: isPlaying ? cs.primary : cs.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: _tableGap),
+              Expanded(flex: _tableTextFlex, child: cell(artist, muted)),
+              if (showAlbum) ...[
+                const SizedBox(width: _tableGap),
+                Expanded(flex: _tableTextFlex, child: cell(album, muted)),
+              ],
+              const SizedBox(width: _tableGap),
+              SizedBox(
+                width: _tableTimeWidth,
+                child: Text(
+                  libraryDurationLabel(track.durationMs),
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  style: muted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The headings above [LibraryTrackRow]s. Clicking one sorts by it; clicking
+/// the one already in use reverses the order.
+class LibraryTrackHeader extends StatelessWidget {
+  /// The [TrackSort] in use, by index, and whether it runs high to low.
+  final int sortIndex;
+  final bool descending;
+  final bool showAlbum;
+
+  /// Called with the [TrackSort] index of the clicked heading.
+  final ValueChanged<int> onSort;
+
+  const LibraryTrackHeader({
+    super.key,
+    required this.sortIndex,
+    required this.descending,
+    required this.onSort,
+    this.showAlbum = true,
+  });
+
+  Widget _heading(
+    BuildContext context,
+    String label,
+    TrackSort by, {
+    bool end = false,
+  }) {
+    final cs = context.colors;
+    final selected = sortIndex == by.index;
+    return InkWell(
+      onTap: () => onSort(by.index),
+      child: Align(
+        alignment: end ? Alignment.centerRight : Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.typography.labelMedium?.copyWith(
+                  color: selected ? cs.onSurface : cs.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (selected)
+              Icon(
+                descending
+                    ? Icons.arrow_downward_rounded
+                    : Icons.arrow_upward_rounded,
+                size: 14,
+                color: cs.onSurface,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      type: MaterialType.transparency,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: context.colors.outlineVariant.withValues(alpha: 0.5),
+            ),
+          ),
+        ),
+        child: SizedBox(
+          height: 32,
+          child: Padding(
+            padding: _tablePadding,
+            child: Row(
+              children: [
+                Expanded(
+                  flex: _tableTitleFlex,
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: _tableCover + _tableGap,
+                    ),
+                    child: _heading(
+                      context,
+                      l10n.librarySortTitle,
+                      TrackSort.title,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: _tableGap),
+                Expanded(
+                  flex: _tableTextFlex,
+                  child: _heading(
+                    context,
+                    l10n.librarySortArtist,
+                    TrackSort.artist,
+                  ),
+                ),
+                if (showAlbum) ...[
+                  const SizedBox(width: _tableGap),
+                  Expanded(
+                    flex: _tableTextFlex,
+                    child: _heading(context, l10n.albumLabel, TrackSort.album),
+                  ),
+                ],
+                const SizedBox(width: _tableGap),
+                SizedBox(
+                  width: _tableTimeWidth,
+                  child: _heading(
+                    context,
+                    l10n.librarySortLength,
+                    TrackSort.duration,
+                    end: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

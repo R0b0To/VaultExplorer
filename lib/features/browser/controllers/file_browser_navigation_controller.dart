@@ -58,6 +58,17 @@ class FileBrowserNavigationState {
   /// never branches. Never holds an archive root or anything inside one once
   /// that archive has been closed.
   final List<PathSegment> forwardStack;
+
+  /// Folders visited before this one, oldest first, for the desktop Back and
+  /// Forward buttons. Unlike [forwardStack] this follows the person, not the
+  /// path: a bookmark or a typed path that jumps elsewhere is one step too.
+  /// Only real folders are kept; an archive's folders cannot be come back to
+  /// once it is closed.
+  final List<String> backHistory;
+
+  /// Folders that [backHistory] stepped back out of, nearest first. Any new
+  /// visit empties it.
+  final List<String> forwardHistory;
   final List<RawEntry> currentItems;
   final bool preSortedByNameAsc;
   final bool isLoading;
@@ -86,6 +97,8 @@ class FileBrowserNavigationState {
   const FileBrowserNavigationState({
     this.pathStack = const [],
     this.forwardStack = const [],
+    this.backHistory = const [],
+    this.forwardHistory = const [],
     this.currentItems = const [],
     this.preSortedByNameAsc = false,
     this.isLoading = false,
@@ -110,6 +123,14 @@ class FileBrowserNavigationState {
 
   bool get hasForward => forwardStack.isNotEmpty;
 
+  /// Whether the open folder is an archive or inside one.
+  bool get inArchive => pathStack.any((segment) => segment.isArchiveRoot);
+
+  /// Back and Forward through [backHistory] / [forwardHistory]. Neither is
+  /// offered inside an archive, which has no places of its own to return to.
+  bool get canGoBackInHistory => !inArchive && backHistory.isNotEmpty;
+  bool get canGoForwardInHistory => !inArchive && forwardHistory.isNotEmpty;
+
   /// True while this folder's listing is still being read and [currentItems]
   /// holds only the first part of it (a big folder on slow storage).
   bool get isListingPartial =>
@@ -126,6 +147,8 @@ class FileBrowserNavigationState {
   FileBrowserNavigationState copyWith({
     List<PathSegment>? pathStack,
     List<PathSegment>? forwardStack,
+    List<String>? backHistory,
+    List<String>? forwardHistory,
     List<RawEntry>? currentItems,
     bool? preSortedByNameAsc,
     bool? isLoading,
@@ -154,6 +177,8 @@ class FileBrowserNavigationState {
     return FileBrowserNavigationState(
       pathStack: pathStack ?? this.pathStack,
       forwardStack: forwardStack ?? this.forwardStack,
+      backHistory: backHistory ?? this.backHistory,
+      forwardHistory: forwardHistory ?? this.forwardHistory,
       currentItems: currentItems ?? this.currentItems,
       preSortedByNameAsc: preSortedByNameAsc ?? this.preSortedByNameAsc,
       isLoading: isLoading ?? this.isLoading,
@@ -761,6 +786,57 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
     return archiveClosed ? _withoutArchiveSegments(combined) : combined;
   }
 
+  /// The most places [FileBrowserNavigationState.backHistory] remembers.
+  static const int _maxVisitHistory = 50;
+
+  /// Set while [withHistoryStep] runs: where Back / Forward leave the two
+  /// history lists, so that the navigation they perform is not recorded as a
+  /// new visit.
+  ({List<String> back, List<String> forward})? _historyStep;
+
+  /// The folder [s] shows, or null inside an archive (not a place to come back
+  /// to).
+  static String? _placeOf(FileBrowserNavigationState s) =>
+      s.inArchive ? null : s.currentDirPath;
+
+  /// [next] with the visit history brought up to date: moving to another
+  /// folder files the one left under Back and forgets Forward. Every call that
+  /// changes the open folder hands its new state through here.
+  FileBrowserNavigationState _withVisit(FileBrowserNavigationState next) {
+    final step = _historyStep;
+    if (step != null) {
+      return next.copyWith(backHistory: step.back, forwardHistory: step.forward);
+    }
+    final from = _placeOf(state);
+    final to = _placeOf(next);
+    if (from == null || to == null || from == to) return next;
+    final back = [...state.backHistory, from];
+    if (back.length > _maxVisitHistory) back.removeAt(0);
+    return next.copyWith(backHistory: back, forwardHistory: const []);
+  }
+
+  /// Runs [navigate], one of the ordinary navigation calls, as a step through
+  /// the visit history: back to the newest entry of
+  /// [FileBrowserNavigationState.backHistory], or forward to the nearest of
+  /// [FileBrowserNavigationState.forwardHistory]. The folder left moves to the
+  /// opposite list and nothing is recorded as a new visit. Does nothing (and
+  /// does not call [navigate]) when there is no such step.
+  void withHistoryStep({required bool back, required void Function() navigate}) {
+    final here = _placeOf(state);
+    if (here == null) return;
+    final past = state.backHistory;
+    final future = state.forwardHistory;
+    if (back ? past.isEmpty : future.isEmpty) return;
+    _historyStep = back
+        ? (back: past.sublist(0, past.length - 1), forward: [here, ...future])
+        : (back: [...past, here], forward: future.sublist(1));
+    try {
+      navigate();
+    } finally {
+      _historyStep = null;
+    }
+  }
+
   void updateArchiveContext(ArchiveContext archiveContext) {
     if (state.archiveContext == null) return;
     _liveArchiveContext = archiveContext;
@@ -809,14 +885,16 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
     // listed before still starts empty with a spinner.
     final cached = _cachedListing(newPath);
 
-    state = state.copyWith(
-      pathStack: newStack,
-      forwardStack: followsForward ? forward.sublist(1) : const [],
-      currentItems: cached ?? const [],
-      preSortedByNameAsc: false,
-      clearCurrentFilter: true,
-      isLoading: cached == null,
-      layoutMode: layoutMode ?? state.layoutMode,
+    state = _withVisit(
+      state.copyWith(
+        pathStack: newStack,
+        forwardStack: followsForward ? forward.sublist(1) : const [],
+        currentItems: cached ?? const [],
+        preSortedByNameAsc: false,
+        clearCurrentFilter: true,
+        isLoading: cached == null,
+        layoutMode: layoutMode ?? state.layoutMode,
+      ),
     );
   }
 
@@ -838,15 +916,17 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
     // Immediately restore cached items from the parent segment
     final restoredItems = _restorableItems(targetSegment);
 
-    state = state.copyWith(
-      pathStack: newStack,
-      forwardStack: _forwardAfterBack([removed], archiveClosed: closesArchive),
-      currentItems: List<RawEntry>.of(restoredItems),
-      preSortedByNameAsc:
-          targetSegment.items != null && targetSegment.preSortedByNameAsc,
-      clearCurrentFilter: true,
-      isLoading: restoredItems.isEmpty,
-      layoutMode: layoutMode ?? targetSegment.layoutMode ?? state.layoutMode,
+    state = _withVisit(
+      state.copyWith(
+        pathStack: newStack,
+        forwardStack: _forwardAfterBack([removed], archiveClosed: closesArchive),
+        currentItems: List<RawEntry>.of(restoredItems),
+        preSortedByNameAsc:
+            targetSegment.items != null && targetSegment.preSortedByNameAsc,
+        clearCurrentFilter: true,
+        isLoading: restoredItems.isEmpty,
+        layoutMode: layoutMode ?? targetSegment.layoutMode ?? state.layoutMode,
+      ),
     );
 
     return newPath;
@@ -870,15 +950,17 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
     final newPath = targetSegment.fatPath;
     final restoredItems = _restorableItems(targetSegment);
 
-    state = state.copyWith(
-      pathStack: newStack,
-      forwardStack: _forwardAfterBack(removed, archiveClosed: closesArchive),
-      currentItems: List<RawEntry>.of(restoredItems),
-      preSortedByNameAsc:
-          targetSegment.items != null && targetSegment.preSortedByNameAsc,
-      clearCurrentFilter: true,
-      isLoading: restoredItems.isEmpty,
-      layoutMode: layoutMode ?? targetSegment.layoutMode ?? state.layoutMode,
+    state = _withVisit(
+      state.copyWith(
+        pathStack: newStack,
+        forwardStack: _forwardAfterBack(removed, archiveClosed: closesArchive),
+        currentItems: List<RawEntry>.of(restoredItems),
+        preSortedByNameAsc:
+            targetSegment.items != null && targetSegment.preSortedByNameAsc,
+        clearCurrentFilter: true,
+        isLoading: restoredItems.isEmpty,
+        layoutMode: layoutMode ?? targetSegment.layoutMode ?? state.layoutMode,
+      ),
     );
 
     return newPath;
@@ -895,14 +977,16 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
     final target = moved.last;
     final restoredItems = _restorableItems(target);
 
-    state = state.copyWith(
-      pathStack: [...state.pathStack, ...moved],
-      forwardStack: forward.sublist(steps),
-      currentItems: List<RawEntry>.of(restoredItems),
-      preSortedByNameAsc: target.items != null && target.preSortedByNameAsc,
-      clearCurrentFilter: true,
-      isLoading: restoredItems.isEmpty,
-      layoutMode: layoutMode ?? target.layoutMode ?? state.layoutMode,
+    state = _withVisit(
+      state.copyWith(
+        pathStack: [...state.pathStack, ...moved],
+        forwardStack: forward.sublist(steps),
+        currentItems: List<RawEntry>.of(restoredItems),
+        preSortedByNameAsc: target.items != null && target.preSortedByNameAsc,
+        clearCurrentFilter: true,
+        isLoading: restoredItems.isEmpty,
+        layoutMode: layoutMode ?? target.layoutMode ?? state.layoutMode,
+      ),
     );
 
     return target.fatPath;
@@ -944,13 +1028,15 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
         current = current.isEmpty ? seg : '$current/$seg';
         newStack.add(makeOrReuse(seg, current));
       }
-      state = state.copyWith(
-        pathStack: newStack,
-        forwardStack: const [],
-        currentItems: const [],
-        clearCurrentFilter: true,
-        isLoading: true,
-        layoutMode: layoutMode ?? state.layoutMode,
+      state = _withVisit(
+        state.copyWith(
+          pathStack: newStack,
+          forwardStack: const [],
+          currentItems: const [],
+          clearCurrentFilter: true,
+          isLoading: true,
+          layoutMode: layoutMode ?? state.layoutMode,
+        ),
       );
 
       // Preload parent in background so swiping back displays the parent layout immediately
@@ -969,13 +1055,15 @@ class FileBrowserNavigation extends _$FileBrowserNavigation {
           newStack.add(makeOrReuse(seg, current));
         }
       }
-      state = state.copyWith(
-        pathStack: newStack,
-        forwardStack: const [],
-        currentItems: const [],
-        clearCurrentFilter: true,
-        isLoading: true,
-        layoutMode: layoutMode ?? state.layoutMode,
+      state = _withVisit(
+        state.copyWith(
+          pathStack: newStack,
+          forwardStack: const [],
+          currentItems: const [],
+          clearCurrentFilter: true,
+          isLoading: true,
+          layoutMode: layoutMode ?? state.layoutMode,
+        ),
       );
 
       _prefetchParentIfMissing(container);

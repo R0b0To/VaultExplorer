@@ -50,6 +50,16 @@ enum FileItemAction {
     FileItemAction.delete,
   };
 
+  /// The key that does this in the file list on a desktop, written with Ctrl
+  /// for the primary modifier, or null where there is none.
+  String? get shortcut => switch (this) {
+    FileItemAction.rename => 'F2',
+    FileItemAction.copy => 'Ctrl+C',
+    FileItemAction.move => 'Ctrl+X',
+    FileItemAction.delete => 'Del',
+    _ => null,
+  };
+
   /// How many actions the quick row can hold. Each button needs at least
   /// 48dp, so this many still fit on a 360dp-wide phone.
   static const int maxQuickActions = 5;

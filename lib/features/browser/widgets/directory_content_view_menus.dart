@@ -663,7 +663,10 @@ extension _DirectoryMenus on _DirectoryContentViewState {
         ),
         tooltip: searchActive
             ? context.l10n.closeSearchTooltip
-            : context.l10n.searchInThisFolderTooltip,
+            : withShortcut(
+                context.l10n.searchInThisFolderTooltip,
+                'Ctrl+F',
+              ),
         onPressed: () => _toggleOrFocusSearch(searchNotifier),
       ),
       FileManagerAction.add: (context) => AddItemMenuButton(

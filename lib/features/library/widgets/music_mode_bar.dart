@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/features/library/controllers/music_hub.dart';
 import 'package:vaultexplorer/features/library/controllers/music_mode.dart';
 import 'package:vaultexplorer/features/library/data/library_index_store.dart';
@@ -150,6 +151,10 @@ class MusicModeMenuButton extends StatelessWidget {
 /// The dedicated music mode strip, shown at the bottom of the file manager
 /// while the mode is on: switches between library views, toggles the mode off,
 /// shows when a scan is running, and holds the mode's actions.
+///
+/// On a phone the views are five equal icon destinations. On a desktop they
+/// are a slim, left-aligned row of named tabs, so the strip does not stretch
+/// across a wide window and every view can be read at a glance.
 class MusicModeBar extends StatelessWidget {
   final MusicModeEntry entry;
   final MusicHub hub;
@@ -173,14 +178,23 @@ class MusicModeBar extends StatelessWidget {
     this.showMenu = true,
   });
 
+  static const _categories = [
+    MusicCategory.tracks,
+    MusicCategory.albums,
+    MusicCategory.artists,
+    MusicCategory.genres,
+    MusicCategory.folders,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final cs = context.colors;
+    final desktop = PlatformFeatures.isDesktop;
     return SafeArea(
       top: false,
       child: Material(
         color: cs.surfaceContainer,
-        elevation: 3,
+        elevation: desktop ? 0 : 3,
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border(
@@ -190,17 +204,31 @@ class MusicModeBar extends StatelessWidget {
           child: ListenableBuilder(
             listenable: Listenable.merge([entry, hub]),
             builder: (context, _) => SizedBox(
-              height: 64,
+              height: desktop ? 44 : 64,
               child: Row(
                 children: [
-                  for (final category in const [
-                    MusicCategory.tracks,
-                    MusicCategory.albums,
-                    MusicCategory.artists,
-                    MusicCategory.genres,
-                    MusicCategory.folders,
-                  ])
-                    _buildDestination(context, category),
+                  if (desktop)
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final category in _categories)
+                                _buildDesktopTab(context, category),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    for (final category in _categories)
+                      _buildDestination(context, category),
                   MusicModeSwitchButton(
                     musicMode: true,
                     onPressed: onToggleMode,
@@ -211,6 +239,51 @@ class MusicModeBar extends StatelessWidget {
                       hub: hub,
                       onEditFolders: onEditFolders,
                     ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// One view of the library on a desktop: icon and name, the one in use on a
+  /// tinted pill.
+  Widget _buildDesktopTab(BuildContext context, MusicCategory category) {
+    final selected = entry.category == category;
+    final cs = Theme.of(context).colorScheme;
+    final label = _label(context, category);
+    final color = selected ? cs.onSecondaryContainer : cs.onSurfaceVariant;
+    final shape = BorderRadius.circular(8);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Material(
+          color: selected ? cs.secondaryContainer : Colors.transparent,
+          borderRadius: shape,
+          child: InkWell(
+            borderRadius: shape,
+            onTap: () => (onSelectCategory ?? entry.setCategory)(category),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(_icon(category), size: 18, color: color),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: context.typography.labelLarge?.copyWith(
+                      color: color,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -12956,6 +12956,24 @@ abstract class AppLocalizations {
   /// **'Some folders didn\'t fully sync. See a folder\'s Auto-sync settings for details.'**
   String get autoSyncBannerAttention;
 
+  /// Dashboard and file manager banner when the latest sync of one folder needs attention; the folder (with its vault on the dashboard) is named
+  ///
+  /// In en, this message translates to:
+  /// **'{folder} didn\'t fully sync'**
+  String autoSyncAttentionOne(String folder);
+
+  /// Dashboard and file manager banner when the latest sync of several folders needs attention; how many
+  ///
+  /// In en, this message translates to:
+  /// **'Folders not fully synced: {count}'**
+  String autoSyncAttentionMany(int count);
+
+  /// Banner button that opens the Auto-sync settings of the folder whose sync needs attention
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get autoSyncReviewAction;
+
   /// Title of the background notification while folders are being synced (keep generic: no names)
   ///
   /// In en, this message translates to:

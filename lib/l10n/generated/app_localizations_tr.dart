@@ -7839,6 +7839,19 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bazı klasörler tam olarak eşitlenemedi. Ayrıntılar için klasörün Otomatik eşitleme ayarlarına bakın.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return '$folder tam olarak eşitlenemedi';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return 'Tam eşitlenemeyen klasörler: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => 'İncele';
+
+  @override
   String get autoSyncNotificationTitle => 'Klasörler eşitleniyor';
 
   @override

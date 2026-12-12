@@ -1596,6 +1596,13 @@ than take this summary on faith:
   (`sync_rule_editor_sheet.dart`); a run is only shown in the dashboard banner and
   the keep-alive notification once it has files to transfer, and the notification
   text is counts-only because Mask Mode shows it under the disguised identity.
+  A rule whose latest run needs a look (failed files, an unreadable folder,
+  paused deletions) is a `SyncAttentionItem` in `SyncStatus.attentionItems`: the
+  banner names its folder and offers Open (the vault on the dashboard, the
+  folder in the file manager), Review (that folder's rule editor, which lists
+  what went wrong) and Retry. The banner can be dismissed; the coordinator then
+  keeps that rule out of the list until it next syncs cleanly, so a new failure
+  shows again. A dismissal is not saved across restarts.
 - **Transfer recovery: copies and moves are driven by a per-file manifest,
   stop only at file boundaries, and can be resumed.** The logic is pure Dart in
   `lib/data/transfer/` (no Flutter, tested without a device in

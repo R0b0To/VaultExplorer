@@ -9833,6 +9833,28 @@
   "@autoSyncBannerAttention": {
     "description": "Dashboard banner shown when the latest sync of some folder needs the user's attention"
   },
+  "autoSyncAttentionOne": "{folder} didn't fully sync",
+  "@autoSyncAttentionOne": {
+    "description": "Dashboard and file manager banner when the latest sync of one folder needs attention; the folder (with its vault on the dashboard) is named",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "autoSyncAttentionMany": "Folders not fully synced: {count}",
+  "@autoSyncAttentionMany": {
+    "description": "Dashboard and file manager banner when the latest sync of several folders needs attention; how many",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoSyncReviewAction": "Review",
+  "@autoSyncReviewAction": {
+    "description": "Banner button that opens the Auto-sync settings of the folder whose sync needs attention"
+  },
   "autoSyncNotificationTitle": "Syncing folders",
   "@autoSyncNotificationTitle": {
     "description": "Title of the background notification while folders are being synced (keep generic: no names)"

@@ -7342,6 +7342,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoSyncBannerAttention => '部分文件夹未能完全同步。详情请查看该文件夹的自动同步设置。';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return '$folder 未完全同步';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return '未完全同步的文件夹：$count';
+  }
+
+  @override
+  String get autoSyncReviewAction => '查看';
+
+  @override
   String get autoSyncNotificationTitle => '正在同步文件夹';
 
   @override

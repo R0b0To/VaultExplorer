@@ -7913,6 +7913,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Einige Ordner wurden nicht vollständig synchronisiert. Details stehen in den Einstellungen für die automatische Synchronisierung des Ordners.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return '$folder wurde nicht vollständig synchronisiert';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return 'Nicht vollständig synchronisierte Ordner: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => 'Prüfen';
+
+  @override
   String get autoSyncNotificationTitle => 'Ordner werden synchronisiert';
 
   @override

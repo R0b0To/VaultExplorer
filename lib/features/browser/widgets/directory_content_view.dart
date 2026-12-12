@@ -5164,7 +5164,15 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                                         ),
                                       if (!widget.container.isLocalStorage &&
                                           _archiveContext == null)
-                                        const SyncStatusBanner(),
+                                        SyncStatusBanner(
+                                          vault: widget.container,
+                                          onOpen: (item) => unawaited(
+                                            _navigateToPath(
+                                              item.folderPath,
+                                              isDir: true,
+                                            ),
+                                          ),
+                                        ),
 
                                       Expanded(
                                         child: ResizableSplitPane(

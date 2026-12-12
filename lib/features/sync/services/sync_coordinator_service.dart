@@ -130,6 +130,11 @@ class SyncCoordinatorService {
   final Map<String, _VaultSession> _sessions = {};
   final Map<String, MountedContainer> _unlocked = {};
   final Set<String> _explicitSyncRules = <String>{};
+
+  /// Rules (see [SyncAttentionItem.key]) whose warning the user closed. A rule
+  /// comes back off this list when one of its runs completes cleanly, so the
+  /// next failure is shown again.
+  final Set<String> _dismissedAttention = <String>{};
   Timer? _completedLingerTimer;
   int _runningCount = 0;
 
@@ -639,6 +644,9 @@ class SyncCoordinatorService {
     if (report == null) return;
 
     session.lastReports[ruleId] = report;
+    if (report.completedCleanly) {
+      _dismissedAttention.remove('${session.vault.uri}#$ruleId');
+    }
     _refreshAttention();
 
     // Stamp the config only when something changed: live watching runs
@@ -731,7 +739,7 @@ class SyncCoordinatorService {
           doneActions: 0,
           totalActions: 0,
           failedActions: 0,
-          attention: _attentionCount,
+          attentionItems: _attentionItems,
         ),
       );
     }
@@ -751,7 +759,7 @@ class SyncCoordinatorService {
           doneActions: p.doneActions,
           totalActions: p.totalActions,
           failedActions: p.failedActions,
-          attention: _attentionCount,
+          attentionItems: _attentionItems,
         ),
       );
     }
@@ -787,10 +795,36 @@ class SyncCoordinatorService {
 
   // ── status ───────────────────────────────────────────────────────────
 
-  int get _attentionCount => _sessions.values
-      .expand((s) => s.lastReports.values)
-      .where((r) => r.needsAttention)
-      .length;
+  /// Rules whose latest run needs a look and that the user hasn't dismissed.
+  List<SyncAttentionItem> get _attentionItems {
+    final items = <SyncAttentionItem>[];
+    for (final session in _sessions.values) {
+      if (session.locked) continue;
+      final rules = session.config?.rules ?? const <SyncRule>[];
+      for (final rule in rules) {
+        final report = session.lastReports[rule.id];
+        if (report == null) continue;
+        final item = SyncAttentionItem.fromReport(
+          vault: session.vault,
+          ruleId: rule.id,
+          folderPath: rule.vaultRelativePath,
+          report: report,
+        );
+        if (item != null && !_dismissedAttention.contains(item.key)) {
+          items.add(item);
+        }
+      }
+    }
+    return items;
+  }
+
+  /// The user closed the warning for [items]. It stays closed while those
+  /// rules keep failing, and comes back when one fails again after syncing
+  /// cleanly.
+  void dismissAttention(Iterable<SyncAttentionItem> items) {
+    _dismissedAttention.addAll(items.map((i) => i.key));
+    _refreshAttention();
+  }
 
   void _publish(SyncStatus next) {
     _completedLingerTimer?.cancel();
@@ -801,7 +835,7 @@ class SyncCoordinatorService {
   void _publishCompleted(SyncRunReport report, String targetLabel) {
     status.value = SyncStatus(
       running: false,
-      attention: _attentionCount,
+      attentionItems: _attentionItems,
       lastCompletedReport: report,
       lastCompletedTargetLabel: targetLabel,
     );
@@ -809,7 +843,7 @@ class SyncCoordinatorService {
     _completedLingerTimer?.cancel();
     _completedLingerTimer = Timer(const Duration(seconds: 4), () {
       if (!status.value.running) {
-        status.value = SyncStatus(attention: _attentionCount);
+        status.value = SyncStatus(attentionItems: _attentionItems);
         unawaited(_notifier.clear());
       }
     });
@@ -817,13 +851,13 @@ class SyncCoordinatorService {
 
   void _publishIdle() {
     _completedLingerTimer?.cancel();
-    status.value = SyncStatus(attention: _attentionCount);
+    status.value = SyncStatus(attentionItems: _attentionItems);
     unawaited(_notifier.clear());
   }
 
-  /// Updates only the attention count, leaving progress fields alone.
+  /// Updates only the attention items, leaving progress fields alone.
   void _refreshAttention() {
-    status.value = status.value.copyWith(attention: _attentionCount);
+    status.value = status.value.copyWith(attentionItems: _attentionItems);
   }
 
   // ── target resolution ────────────────────────────────────────────────

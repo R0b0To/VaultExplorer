@@ -7469,6 +7469,19 @@ class AppLocalizationsJa extends AppLocalizations {
       '一部のフォルダが完全には同期されませんでした。詳細はフォルダの自動同期設定で確認してください。';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return '$folder は完全には同期されませんでした';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return '完全には同期されていないフォルダ: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => '確認';
+
+  @override
   String get autoSyncNotificationTitle => 'フォルダを同期中';
 
   @override

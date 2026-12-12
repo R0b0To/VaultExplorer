@@ -7914,6 +7914,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Algumas pastas não foram totalmente sincronizadas. Veja os detalhes nas configurações de sincronização automática da pasta.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return 'Sincronização incompleta: $folder';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return 'Pastas não totalmente sincronizadas: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => 'Revisar';
+
+  @override
   String get autoSyncNotificationTitle => 'Sincronizando pastas';
 
   @override

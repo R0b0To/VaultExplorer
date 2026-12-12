@@ -7783,6 +7783,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some folders didn\'t fully sync. See a folder\'s Auto-sync settings for details.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return '$folder didn\'t fully sync';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return 'Folders not fully synced: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => 'Review';
+
+  @override
   String get autoSyncNotificationTitle => 'Syncing folders';
 
   @override

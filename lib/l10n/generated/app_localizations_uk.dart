@@ -7966,6 +7966,19 @@ class AppLocalizationsUk extends AppLocalizations {
       'Деякі папки синхронізовано не повністю. Подробиці — у налаштуваннях автосинхронізації папки.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return '$folder синхронізовано не повністю';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return 'Папки, синхронізовані не повністю: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => 'Переглянути';
+
+  @override
   String get autoSyncNotificationTitle => 'Синхронізація папок';
 
   @override

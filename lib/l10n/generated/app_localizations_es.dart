@@ -7927,6 +7927,19 @@ class AppLocalizationsEs extends AppLocalizations {
       'Algunas carpetas no se sincronizaron por completo. Consulta los ajustes de sincronización automática de la carpeta para ver los detalles.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return '$folder no se sincronizó por completo';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return 'Carpetas no sincronizadas por completo: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => 'Revisar';
+
+  @override
   String get autoSyncNotificationTitle => 'Sincronizando carpetas';
 
   @override

@@ -1508,7 +1508,9 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
       },
       child: Column(
         children: [
-          const SyncStatusBanner(),
+          SyncStatusBanner(
+            onOpen: (item) => unawaited(_openBrowser(item.vault)),
+          ),
           Expanded(
             // Desktop: a right-click on the empty part of the page offers the
             // same ways of adding a vault as the add button. Every card and

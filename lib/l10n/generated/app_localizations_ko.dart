@@ -7460,6 +7460,19 @@ class AppLocalizationsKo extends AppLocalizations {
       '일부 폴더가 완전히 동기화되지 않았습니다. 자세한 내용은 해당 폴더의 자동 동기화 설정을 확인하세요.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return '$folder: 완전히 동기화되지 않음';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return '완전히 동기화되지 않은 폴더: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => '검토';
+
+  @override
   String get autoSyncNotificationTitle => '폴더 동기화 중';
 
   @override

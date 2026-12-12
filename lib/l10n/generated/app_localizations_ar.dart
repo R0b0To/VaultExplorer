@@ -7957,6 +7957,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم تكتمل مزامنة بعض المجلدات. راجع إعدادات المزامنة التلقائية للمجلد للاطلاع على التفاصيل.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return 'لم تكتمل مزامنة $folder';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return 'مجلدات لم تكتمل مزامنتها: $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => 'مراجعة';
+
+  @override
   String get autoSyncNotificationTitle => 'جارٍ مزامنة المجلدات';
 
   @override

@@ -7977,6 +7977,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Certains dossiers ne se sont pas entièrement synchronisés. Voir les paramètres de synchronisation automatique du dossier pour les détails.';
 
   @override
+  String autoSyncAttentionOne(String folder) {
+    return 'Synchronisation incomplète : $folder';
+  }
+
+  @override
+  String autoSyncAttentionMany(int count) {
+    return 'Dossiers pas entièrement synchronisés : $count';
+  }
+
+  @override
+  String get autoSyncReviewAction => 'Examiner';
+
+  @override
   String get autoSyncNotificationTitle => 'Synchronisation des dossiers';
 
   @override

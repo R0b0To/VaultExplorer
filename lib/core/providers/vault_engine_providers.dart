@@ -41,6 +41,10 @@ MethodChannel vaultEngineChannel(Ref ref) => kVaultEngineChannel;
 @Riverpod(keepAlive: true)
 VaultEngineEvents vaultEngineEvents(Ref ref) {
   final events = VaultEngineEvents();
+  // A picked app in any open-with or share chooser tells the session lock the
+  // launch it was told about is under way (read at call time, never held).
+  events.onAppPicked = (requestId, packageName) =>
+      ref.read(sessionLockControllerProvider).confirmExternalHandoffPick();
   events.registerHandler(ref.watch(vaultEngineChannelProvider));
   return events;
 }
@@ -57,8 +61,8 @@ VaultCryptoApi vaultCryptoApi(Ref ref) =>
 @Riverpod(keepAlive: true)
 VaultFileIoApi vaultFileIoApi(Ref ref) => VaultFileIoApi(
   ref.watch(vaultEngineChannelProvider),
-  onExternalHandoff: (pending) =>
-      ref.read(sessionLockControllerProvider).reportExternalHandoff(pending),
+  onExternalHandoff: (event) =>
+      ref.read(sessionLockControllerProvider).reportExternalHandoff(event),
 );
 
 @Riverpod(keepAlive: true)

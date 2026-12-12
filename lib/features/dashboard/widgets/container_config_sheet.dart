@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
+import 'package:vaultexplorer/core/widgets/feedback/exposure_lock_conflict_dialog.dart';
 import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
@@ -19,6 +20,7 @@ import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_delete_after_import_mode.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart';
 import 'package:vaultexplorer/data/services/biometric_enrollment_guard.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
@@ -28,7 +30,6 @@ import 'package:vaultexplorer/features/dashboard/widgets/change_password_screen.
 import 'package:vaultexplorer/features/dashboard/widgets/container_config_controller.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/container_indexes_thumbnails_screen.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/cryptomator_upgrade_tile.dart';
-import 'package:vaultexplorer/features/dashboard/widgets/exposure_lock_conflict_dialog.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/pattern_pin_verify_controller.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/real_password_gate_controller.dart';
@@ -169,6 +170,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
     _pimCtrl = TextEditingController();
     _labelCtrl.addListener(() => setState(() {}));
     _pimCtrl.addListener(() => setState(() {}));
+    unawaited(_loadAppSettings());
 
     Future.microtask(() {
       ref
@@ -1175,18 +1177,38 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
     );
   }
 
+  /// The app-wide lock settings, which decide what "App default" means for
+  /// this vault. Loaded once; they cannot change while this sheet is open.
+  AppSettings? _appSettings;
+
+  Future<void> _loadAppSettings() async {
+    final settings = await ref.read(appSettingsServiceProvider).loadSettings();
+    if (!mounted) return;
+    setState(() => _appSettings = settings);
+  }
+
+  /// Whether choosing [autoCloseMins] makes this vault lock the moment the app
+  /// is left: "Immediately", or "App default" while the app-wide lock is
+  /// "Immediately". Android only; nothing else locks on leaving.
+  bool _locksOnLeave(int autoCloseMins) {
+    if (!PlatformFeatures.isAndroid) return false;
+    if (autoCloseMins == kImmediateAutoLockDuration) return true;
+    final settings = _appSettings;
+    return autoCloseMins == kInheritAutoLockDuration &&
+        settings != null &&
+        isAppWideAutoLockImmediate(settings);
+  }
+
   /// Turns the Android file-provider switch on or off. Turning it on for a
-  /// vault whose auto-lock is "Immediately" first asks how to reconcile the
-  /// two: such a vault locks the moment the app is left, so no other app could
-  /// ever use it (see [showExposureLockConflictDialog]).
+  /// vault that locks the moment the app is left first asks how to reconcile
+  /// the two: no other app could ever use it (see
+  /// [showExposureLockConflictDialog]).
   Future<void> _setDocumentProvider(bool value) async {
     final notifier = ref.read(
       containerConfigControllerProvider(_params).notifier,
     );
     final current = ref.read(containerConfigControllerProvider(_params));
-    if (value &&
-        PlatformFeatures.isAndroid &&
-        current.autoCloseMins == kImmediateAutoLockDuration) {
+    if (value && _locksOnLeave(current.autoCloseMins)) {
       final choice = await showExposureLockConflictDialog(context);
       if (choice == null || !mounted) return;
       if (choice == ExposureLockChoice.useScreenLockOnly) {
@@ -1196,9 +1218,11 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
     notifier.setDocumentProvider(value);
   }
 
-  /// Picking "Immediately" for a vault that is exposed to other apps: the same
-  /// conflict as in [_setDocumentProvider], from the other side.
-  Future<void> _chooseImmediateWhileExposed() async {
+  /// Picking a choice that locks on leaving ([chosen]: "Immediately", or "App
+  /// default" under an app-wide "Immediately") for a vault that is exposed to
+  /// other apps: the same conflict as in [_setDocumentProvider], from the other
+  /// side.
+  Future<void> _chooseLockOnLeaveWhileExposed(int chosen) async {
     final choice = await showExposureLockConflictDialog(context);
     if (choice == null || !mounted) return;
     ref
@@ -1206,7 +1230,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
         .setAutoCloseMins(
           choice == ExposureLockChoice.useScreenLockOnly
               ? kScreenLockOnlyAutoLockDuration
-              : kImmediateAutoLockDuration,
+              : chosen,
         );
   }
 
@@ -1260,10 +1284,8 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                         )
                         .setAutoCloseMins(mins),
                   );
-                } else if (v == kImmediateAutoLockDuration &&
-                    state.documentProvider &&
-                    PlatformFeatures.isAndroid) {
-                  unawaited(_chooseImmediateWhileExposed());
+                } else if (state.documentProvider && _locksOnLeave(v)) {
+                  unawaited(_chooseLockOnLeaveWhileExposed(v));
                 } else {
                   ref
                       .read(containerConfigControllerProvider(_params).notifier)
@@ -1350,9 +1372,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                 value: state.documentProvider,
                 onChanged: (v) => unawaited(_setDocumentProvider(v)),
               ),
-            if (PlatformFeatures.isAndroid &&
-                state.documentProvider &&
-                state.autoCloseMins == kImmediateAutoLockDuration)
+            if (state.documentProvider && _locksOnLeave(state.autoCloseMins))
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(
@@ -1366,7 +1386,9 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        context.l10n.exposureLockConflictHint,
+                        state.autoCloseMins == kImmediateAutoLockDuration
+                            ? context.l10n.exposureLockConflictHint
+                            : context.l10n.exposureLockConflictHintInherited,
                         style: textTheme.bodySmall?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),

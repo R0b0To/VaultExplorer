@@ -5,22 +5,46 @@ import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart' show isAppWideAutoLockImmediate;
 
 part 'session_lock_controller.g.dart';
 
 const _kLogTag = 'SessionLockController';
 const _kPausedAtStorageKey = 'session_lock_paused_at_v1';
 
-/// How long a [SessionLockController.markExternalHandoff] mark stays valid.
-///
-/// The mark is made just before another app is launched (a chooser or a
-/// directly targeted app), and the app only reaches the background once that
-/// app is actually in front -- which, behind a chooser the person browses for
-/// a while, can take a moment. Generous on purpose: a mark that outlives its
-/// launch is cleared the next time the app comes back to the foreground (a
-/// cancelled chooser does exactly that), so the only cost of a long grace is
-/// a few minutes' worth of "locks on return" instead of "locks on leaving".
-const Duration kExternalHandoffGrace = Duration(minutes: 3);
+/// A launch of another app that will read from an unlocked vault while this
+/// one is in the background, as reported to
+/// [SessionLockController.reportExternalHandoff].
+enum ExternalHandoff {
+  /// Another app is being started directly (a remembered "open with" app, the
+  /// package installer). The app is left within moments.
+  direct,
+
+  /// The system chooser is being shown. The person may look at it for a while,
+  /// may pick an app (reported through
+  /// [SessionLockController.confirmExternalHandoffPick]), or may back out or go
+  /// home without picking one.
+  chooser,
+
+  /// The launch did not start anything; whatever was announced is void.
+  withdrawn,
+}
+
+/// How long the person may spend in a chooser before an unanswered
+/// [ExternalHandoff.chooser] lapses.
+const Duration kExternalHandoffChooserGrace = Duration(minutes: 3);
+
+/// From a launch known to be under way (a direct launch, or an app just picked
+/// in a chooser) to this app actually being left. Generous for a slow cold
+/// start of the other app.
+const Duration kExternalHandoffLaunchGrace = Duration(seconds: 60);
+
+/// When the app is left with a chooser still unanswered: how long to wait for
+/// the report of the picked app before concluding the person went home
+/// without choosing one. The report is sent by the system the moment an app is
+/// picked, so it normally precedes or accompanies the departure; this covers
+/// the other order.
+const Duration kExternalHandoffPickWait = Duration(seconds: 3);
 
 @Riverpod(keepAlive: true)
 SessionLockController sessionLockController(Ref ref) {
@@ -74,8 +98,9 @@ bool _defaultLocksOnLeave() => PlatformFeatures.isAndroid;
 ///   app could still read in between -- a document provider -- would
 ///   defeat it. A deliberate hand-off ([markExternalHandoff]) holds that
 ///   back until the person is back. The app-wide "Immediately" (a zero
-///   timer, which is also the out-of-the-box default) is not touched by
-///   this: it keeps locking on screen-off and on return.
+///   timer, which is also the out-of-the-box default) does the same for
+///   the containers that follow it ([isAppWideAutoLockImmediate]): the app
+///   is a sandbox, so when it is not being used it keeps nothing open.
 /// - **Screen-lock-only overrides** ([_lockScreenLockOnlyOverrides])
 ///   unmounts only the containers explicitly configured to "Screen Lock
 ///   Only" (`ContainerRecord.autoCloseScreenLockOnly`), but ONLY on a
@@ -120,8 +145,17 @@ class SessionLockController {
   /// arrive for one departure. Reset when the app comes back.
   bool _leaveLockHandled = false;
 
-  /// When [markExternalHandoff] was last called and not yet used or cleared.
+  /// When a hand-off was last announced ([markExternalHandoff] or the app
+  /// being picked) and not yet used up by a departure or cleared.
   DateTime? _externalHandoffMarkedAt;
+
+  /// The announced hand-off is a chooser nobody has picked from yet.
+  bool _externalHandoffAwaitingPick = false;
+
+  /// The app was left while a chooser was still unanswered; the lock waits for
+  /// the pick report (see [kExternalHandoffPickWait]).
+  bool _departedAwaitingPick = false;
+  Timer? _pickWaitTimer;
   int _vaultAutoLockPauseDepth = 0;
 
   /// When the last [pauseVaultAutoLock] hold was released while the app was
@@ -212,27 +246,66 @@ class SessionLockController {
   /// ([_lockOnLeave]), which would pull the file out from under the other
   /// app. After this call the next departure is let through instead, and the
   /// container is locked when the person is back, or when the screen turns
-  /// off, exactly as before that departure counted. The mark is used up by
-  /// that departure; it is dropped if the app returns first (a chooser that
-  /// was cancelled) or if no departure follows within
-  /// [kExternalHandoffGrace].
-  void markExternalHandoff() {
+  /// off, exactly as before that departure counted.
+  ///
+  /// With [viaChooser] the system chooser is about to be shown and no app is
+  /// known yet: the hold is only taken for real once the pick is reported
+  /// ([confirmExternalHandoffPick]). Going home from the chooser without
+  /// picking therefore locks (a moment after leaving, see
+  /// [kExternalHandoffPickWait]) instead of being waved through.
+  ///
+  /// The mark is used up by the departure it excused. It is dropped if the app
+  /// returns first (a chooser that was cancelled), if the launch did not start
+  /// ([clearExternalHandoff]), or once the grace for its kind has passed
+  /// ([kExternalHandoffChooserGrace], [kExternalHandoffLaunchGrace]).
+  void markExternalHandoff({bool viaChooser = false}) {
     _externalHandoffMarkedAt = _now();
-    VeLog.d(_kLogTag, 'markExternalHandoff: next departure will not lock on leave');
+    _externalHandoffAwaitingPick = viaChooser;
+    VeLog.d(
+      _kLogTag,
+      'markExternalHandoff: viaChooser=$viaChooser, next departure will not lock on leave',
+    );
+  }
+
+  /// The system chooser reported the app the person picked: a launch is under
+  /// way now. Turns an unanswered chooser mark into a firm one, or, if the app
+  /// was already left in the meantime, lets the pending lock-on-leave stand
+  /// down.
+  void confirmExternalHandoffPick() {
+    if (_departedAwaitingPick) {
+      _departedAwaitingPick = false;
+      _pickWaitTimer?.cancel();
+      _pickWaitTimer = null;
+      VeLog.i(_kLogTag, 'confirmExternalHandoffPick: app picked after leaving, lock-on-leave skipped');
+      return;
+    }
+    if (_externalHandoffMarkedAt != null && _externalHandoffAwaitingPick) {
+      _externalHandoffAwaitingPick = false;
+      _externalHandoffMarkedAt = _now();
+      VeLog.d(_kLogTag, 'confirmExternalHandoffPick: app picked, launch under way');
+    }
   }
 
   /// Withdraws a [markExternalHandoff] whose launch did not start another
   /// app, so the person's next ordinary departure still locks on leave.
   void clearExternalHandoff() {
-    if (_externalHandoffMarkedAt == null) return;
+    final had = _externalHandoffMarkedAt != null;
     _externalHandoffMarkedAt = null;
-    VeLog.d(_kLogTag, 'clearExternalHandoff: launch did not start, mark dropped');
+    _externalHandoffAwaitingPick = false;
+    if (had) VeLog.d(_kLogTag, 'clearExternalHandoff: launch did not start, mark dropped');
   }
 
-  /// [markExternalHandoff] / [clearExternalHandoff] as the single callback
-  /// `VaultFileIoApi` reports its launches to.
-  void reportExternalHandoff(bool pending) =>
-      pending ? markExternalHandoff() : clearExternalHandoff();
+  /// The single callback `VaultFileIoApi` reports its launches to.
+  void reportExternalHandoff(ExternalHandoff event) {
+    switch (event) {
+      case ExternalHandoff.direct:
+        markExternalHandoff();
+      case ExternalHandoff.chooser:
+        markExternalHandoff(viaChooser: true);
+      case ExternalHandoff.withdrawn:
+        clearExternalHandoff();
+    }
+  }
 
   /// Suppresses inactivity timers while media is actively playing -- in the
   /// foreground, or in the background (background playback keeps going with
@@ -278,6 +351,8 @@ class SessionLockController {
 
   void dispose() {
     _cancelTimers();
+    _pickWaitTimer?.cancel();
+    _pickWaitTimer = null;
   }
 
   void _cancelTimers() {
@@ -312,35 +387,76 @@ class SessionLockController {
     unawaited(_lockImmediateOverrideContainers!.call());
   }
 
-  /// The app was just left (`hidden`/`paused`): locks the containers set to
-  /// "Immediately" right away instead of waiting for the person to come back.
+  /// The app was just left (`hidden`/`paused`): locks what is set to
+  /// "Immediately" right away instead of waiting for the person to come back
+  /// (see [_lockOnLeaveNow]).
   ///
-  /// Only those containers, and only where [_locksOnLeave] says so
-  /// (Android). The app-wide "Immediately" is a zero timer that is also the
-  /// default for everyone, so it keeps its lock-on-return behaviour, and a
-  /// desktop window being minimised is not the app being left in this sense.
+  /// Only where [_locksOnLeave] says so (Android): a desktop window being
+  /// minimised is not the app being left in this sense.
   ///
   /// Skipped, like every other automatic lock, while a recording holds the
-  /// vault ([isVaultAutoLockPaused], inside [_lockImmediateOverrides]) or
-  /// lock is suppressed for a picker (the caller never gets here then). Also
-  /// skipped for a departure that [markExternalHandoff] announced; the
-  /// resumed branch of [handleAppLifecycleState] still locks on return.
+  /// vault ([isVaultAutoLockPaused], inside [_lockImmediateOverrides] and
+  /// [performVaultLock]) or lock is suppressed for a picker (the caller never
+  /// gets here then). Also skipped for a departure that [markExternalHandoff]
+  /// announced; the resumed branch of [handleAppLifecycleState] still locks on
+  /// return.
   void _lockOnLeave() {
     if (_leaveLockHandled) return;
     _leaveLockHandled = true;
     if (!_locksOnLeave()) return;
 
+    // Consumed by this departure whatever happens next.
     final markedAt = _externalHandoffMarkedAt;
+    final awaitingPick = _externalHandoffAwaitingPick;
     _externalHandoffMarkedAt = null;
-    if (markedAt != null && _now().difference(markedAt) <= kExternalHandoffGrace) {
-      VeLog.i(
-        _kLogTag,
-        '_lockOnLeave: hand-off to another app in progress, '
-        'Immediately-configured containers lock on return instead',
-      );
-      return;
+    _externalHandoffAwaitingPick = false;
+
+    if (markedAt != null) {
+      final grace = awaitingPick ? kExternalHandoffChooserGrace : kExternalHandoffLaunchGrace;
+      if (_now().difference(markedAt) <= grace) {
+        if (!awaitingPick) {
+          VeLog.i(
+            _kLogTag,
+            '_lockOnLeave: hand-off to another app in progress, '
+            'Immediately-configured containers lock on return instead',
+          );
+          return;
+        }
+        // The chooser is still open as far as we know: the person either
+        // picked an app (the system's report is on its way) or went home
+        // without picking. Wait a moment for the report before deciding.
+        _departedAwaitingPick = true;
+        _pickWaitTimer?.cancel();
+        _pickWaitTimer = Timer(kExternalHandoffPickWait, _onPickWaitOver);
+        VeLog.i(_kLogTag, '_lockOnLeave: left with a chooser unanswered, waiting for the pick report');
+        return;
+      }
     }
+    _lockOnLeaveNow();
+  }
+
+  /// The two things that lock when the app is left: the containers with their
+  /// own "Immediately", and -- when the app-wide lock is "Immediately" (a zero
+  /// timer, also the default) -- every container that follows it. The app-wide
+  /// sweep skips containers with a choice of their own, so nothing is locked
+  /// twice.
+  void _lockOnLeaveNow() {
     _lockImmediateOverrides();
+    final settings = _settings?.call();
+    if (settings != null && isAppWideAutoLockImmediate(settings)) {
+      unawaited(performVaultLock());
+    }
+  }
+
+  /// No app was reported picked within [kExternalHandoffPickWait] of leaving
+  /// with a chooser open: nothing was handed off, so lock now.
+  void _onPickWaitOver() {
+    _pickWaitTimer = null;
+    if (!_departedAwaitingPick) return;
+    _departedAwaitingPick = false;
+    if (_pausedAt == null || _ignoreBackgroundUntilResume || isLockSuppressed) return;
+    VeLog.i(_kLogTag, '_onPickWaitOver: no app was picked, locking what is set to Immediately');
+    _lockOnLeaveNow();
   }
 
   /// Locks any mounted container explicitly configured to "Screen Lock
@@ -572,6 +688,10 @@ class SessionLockController {
       // hand-off mark (a cancelled chooser) must not excuse it.
       _leaveLockHandled = false;
       _externalHandoffMarkedAt = null;
+      _externalHandoffAwaitingPick = false;
+      _departedAwaitingPick = false;
+      _pickWaitTimer?.cancel();
+      _pickWaitTimer = null;
       if (isLockSuppressed) {
         VeLog.d(_kLogTag, 'handleAppLifecycleState: resumed while lock suppressed, ignoring');
         _pausedAt = null;

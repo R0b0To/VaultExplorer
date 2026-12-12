@@ -664,7 +664,16 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
             }
             intent.clipData = clipData
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            val chooser = Intent.createChooser(intent, null).apply {
+            // With a request id the chooser reports the app the person picks
+            // back to Dart (`onAppSelected`), which is how the session lock
+            // tells a share that went ahead from a chooser left unanswered.
+            val chooser = OpenWithChooser.build(
+                activity,
+                intent,
+                null,
+                "",
+                call.argument<String>("requestId"),
+            ).apply {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

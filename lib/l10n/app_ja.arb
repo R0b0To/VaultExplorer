@@ -3770,5 +3770,6 @@
   "exposureLockConflictUseScreenLockOnly": "「画面ロック時のみ」を使う",
   "exposureLockConflictKeepImmediately": "「すぐに」のままにする",
   "exposureLockConflictHint": "「すぐに」に設定すると、このボルトはアプリを離れた時点でロックされるため、他のアプリは使用できません。「画面ロック時のみ」にすると、画面が消えるまで利用可能なままになります。",
-  "immediateAutoLockOptionSubtitleDesktop": "コンピューターをロックしたとき、スリープに入ったとき、およびアプリを離れてから戻ったときにロックされます"
+  "immediateAutoLockOptionSubtitleDesktop": "コンピューターをロックしたとき、スリープに入ったとき、およびアプリを離れてから戻ったときにロックされます",
+  "exposureLockConflictHintInherited": "このボルトはアプリ全体の「すぐに」ロック設定に従うため、アプリを離れた時点でロックされ、他のアプリは使用できません。「画面ロック時のみ」にすると、画面が消えるまで利用可能なままになります。"
 }

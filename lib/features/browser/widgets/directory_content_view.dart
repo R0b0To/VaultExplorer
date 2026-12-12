@@ -40,6 +40,7 @@ import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/activity/clipboard_fab.dart';
 import 'package:vaultexplorer/core/widgets/activity/app_bar_transfer_button.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/feedback/exposure_lock_conflict_dialog.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/core/widgets/layout/resizable_split_pane.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
@@ -1523,6 +1524,15 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       _docProviderNotifier.refresh(widget.container);
 
   Future<void> _toggleFolderDocumentProvider(RawEntry entry) async {
+    // A vault set to "Immediately" locks the moment the app is left, which is
+    // when other apps would use the folder: ask how to reconcile the two.
+    if (!await resolveExposureLockConflict(
+      context,
+      ref,
+      containerUri: widget.container.uri,
+    )) {
+      return;
+    }
     final path = _fullPathOf(entry);
     final ok = await _docProviderNotifier.toggle(
       widget.container,
@@ -1555,9 +1565,22 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     }
   }
 
-  Future<void> _setFolderAutoMount(RawEntry entry, bool autoMount) async {
+  /// Remembers (or forgets) the folder for exposure at every unlock. Returns
+  /// whether the choice was applied: turning it on for a vault set to
+  /// "Immediately" first asks how to reconcile the two, and a cancelled
+  /// question leaves things as they were.
+  Future<bool> _setFolderAutoMount(RawEntry entry, bool autoMount) async {
+    if (autoMount &&
+        !await resolveExposureLockConflict(
+          context,
+          ref,
+          containerUri: widget.container.uri,
+        )) {
+      return false;
+    }
     final path = _fullPathOf(entry);
     await _docProviderService.setAutoMount(widget.container, path, autoMount);
+    return true;
   }
 
   Future<void> _showFolderDocumentProviderSheet(RawEntry entry) async {

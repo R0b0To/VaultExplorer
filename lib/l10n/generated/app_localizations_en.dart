@@ -13516,4 +13516,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       'Locks when you lock your computer or it goes to sleep, and when you return to the app after leaving it';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      'This vault follows the app-wide “Immediately” lock, so it locks as soon as you leave the app and other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.';
 }

@@ -30,7 +30,8 @@ bool locksImmediatelyOnScreenOff(ContainerRecord? record, AppSettings settings) 
 /// once the engine is gone:
 ///  - "Never": nothing to do.
 ///  - a per-container timer: a native alarm (`scheduleContainerAutoClose`).
-///  - "Immediately": locked by Dart the moment the app is left (the engine is
+///  - "Immediately" (its own, or the app-wide zero timer the container
+///    follows): locked by Dart the moment the app is left (the engine is
 ///    only released after Light mode's delay, one minute at the very least),
 ///    on screen-off by the keep-alive service's receiver, and on swipe-away
 ///    by the service itself. A lock Dart could not complete then (a transfer

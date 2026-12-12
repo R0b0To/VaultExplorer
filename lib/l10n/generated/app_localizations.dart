@@ -22746,6 +22746,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Locks when you lock your computer or it goes to sleep, and when you return to the app after leaving it'**
   String get immediateAutoLockOptionSubtitleDesktop;
+
+  /// Hint shown under the document provider switch in the vault settings when the vault is exposed to other apps and follows the app default, which is Immediately: it locks the moment the app is left
+  ///
+  /// In en, this message translates to:
+  /// **'This vault follows the app-wide “Immediately” lock, so it locks as soon as you leave the app and other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.'**
+  String get exposureLockConflictHintInherited;
 }
 
 class _AppLocalizationsDelegate

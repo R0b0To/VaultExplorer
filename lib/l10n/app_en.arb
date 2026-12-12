@@ -15869,5 +15869,9 @@
   "immediateAutoLockOptionSubtitleDesktop": "Locks when you lock your computer or it goes to sleep, and when you return to the app after leaving it",
   "@immediateAutoLockOptionSubtitleDesktop": {
     "description": "Subtitle explaining the Immediately option in the per-container auto-lock picker on desktop"
+  },
+  "exposureLockConflictHintInherited": "This vault follows the app-wide “Immediately” lock, so it locks as soon as you leave the app and other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.",
+  "@exposureLockConflictHintInherited": {
+    "description": "Hint shown under the document provider switch in the vault settings when the vault is exposed to other apps and follows the app default, which is Immediately: it locks the moment the app is left"
   }
 }

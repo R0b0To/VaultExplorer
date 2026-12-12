@@ -12945,4 +12945,8 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       'コンピューターをロックしたとき、スリープに入ったとき、およびアプリを離れてから戻ったときにロックされます';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      'このボルトはアプリ全体の「すぐに」ロック設定に従うため、アプリを離れた時点でロックされ、他のアプリは使用できません。「画面ロック時のみ」にすると、画面が消えるまで利用可能なままになります。';
 }

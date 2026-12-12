@@ -13748,4 +13748,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       'يُقفل عند قفل الكمبيوتر أو دخوله وضع السكون، وعند العودة إلى التطبيق بعد مغادرته';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      'تتبع هذه الخزنة قفل «فورًا» العام للتطبيق، لذا تُقفل بمجرد مغادرتك التطبيق ولا تستطيع التطبيقات الأخرى استخدامها. يُبقيها «قفل الشاشة فقط» متاحة حتى تنطفئ الشاشة.';
 }

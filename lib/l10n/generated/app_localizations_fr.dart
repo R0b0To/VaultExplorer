@@ -13832,4 +13832,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       'Se verrouille quand vous verrouillez l\'ordinateur ou qu\'il passe en veille, et quand vous revenez dans l\'appli après l\'avoir quittée';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      'Ce coffre suit le verrouillage « Immédiatement » de toute l\'appli : il se verrouille dès que vous quittez l\'appli et les autres applis ne peuvent pas l\'utiliser. « Verrouillage de l\'écran uniquement » le garde disponible jusqu\'à l\'extinction de l\'écran.';
 }

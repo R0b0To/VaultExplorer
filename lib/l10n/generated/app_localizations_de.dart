@@ -13726,4 +13726,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       'Sperrt, wenn du den Computer sperrst oder er in den Ruhezustand geht, und wenn du nach dem Verlassen zur App zurückkehrst';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      'Dieser Tresor folgt der app-weiten Einstellung „Sofort“ und wird daher gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.';
 }

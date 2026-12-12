@@ -12946,4 +12946,8 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       '컴퓨터를 잠그거나 절전 모드로 전환될 때, 그리고 앱을 떠났다가 돌아올 때 잠깁니다';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      '이 볼트는 앱 전체의 \'즉시\' 잠금 설정을 따르므로 앱을 떠나자마자 잠기고 다른 앱에서 사용할 수 없습니다. \'화면 잠금만\'을 사용하면 화면이 꺼질 때까지 계속 사용할 수 있습니다.';
 }

@@ -16,6 +16,7 @@ import 'package:vaultexplorer/core/utils/vault_symlink.dart';
 import 'package:vaultexplorer/data/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_with_size.dart';
+import 'package:vaultexplorer/data/services/session_lock_controller.dart' show ExternalHandoff;
 import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 
@@ -35,31 +36,40 @@ class VaultFileIoApi {
   final MethodChannel _channel;
 
   /// Told when this API is about to start another app that reads from an
-  /// unlocked vault while the main app is in the background (`true`), and
-  /// when that launch turned out not to have started (`false`). Wired to the
-  /// session lock so an "Immediately" container, which locks the moment the
-  /// app is left, is not locked under the app that was just opened.
-  final void Function(bool pending)? _onExternalHandoff;
+  /// unlocked vault while the main app is in the background, and when that
+  /// launch turned out not to have started. Wired to the session lock so an
+  /// "Immediately" container, which locks the moment the app is left, is not
+  /// locked under the app that was just opened.
+  final void Function(ExternalHandoff event)? _onExternalHandoff;
   static const LocalFileIoBackend _local = LocalFileIoBackend();
   static int _archiveWriteSequence = 0;
   static int _replaceWriteSequence = 0;
   static const int _localSourceChunkSize = 4 * 1024 * 1024;
   const VaultFileIoApi(
     this._channel, {
-    void Function(bool pending)? onExternalHandoff,
+    void Function(ExternalHandoff event)? onExternalHandoff,
   }) : _onExternalHandoff = onExternalHandoff;
+
+  /// A request id for a chooser nobody asked to remember a pick from. Handing
+  /// one to the native launch makes the system report the picked app, which is
+  /// how the session lock tells "picked an app" from "went home".
+  static String _handoffRequestId() =>
+      'handoff-${DateTime.now().microsecondsSinceEpoch}';
 
   /// Runs [launch], a call that starts another app which will read from the
   /// vault, around the hand-off notification (see [_onExternalHandoff]).
-  Future<bool> _launchExternal(Future<bool?> Function() launch) async {
+  Future<bool> _launchExternal(
+    ExternalHandoff kind,
+    Future<bool?> Function() launch,
+  ) async {
     final hook = _onExternalHandoff;
-    hook?.call(true);
+    hook?.call(kind);
     var started = false;
     try {
       started = await launch() ?? false;
       return started;
     } finally {
-      if (!started) hook?.call(false);
+      if (!started) hook?.call(ExternalHandoff.withdrawn);
     }
   }
 
@@ -108,13 +118,18 @@ class VaultFileIoApi {
         return false;
       }
     }
+    // A remembered app is started directly; otherwise the chooser opens and
+    // the session lock needs its pick reported, so it always gets a request id.
+    final viaChooser = packageName == null || packageName.isEmpty;
+    final launchRequestId = requestId ?? (viaChooser ? _handoffRequestId() : null);
     return _launchExternal(
+      viaChooser ? ExternalHandoff.chooser : ExternalHandoff.direct,
       () => _channel.invokeMethod<bool>(ChannelMethods.openWithApp, {
         'filePath': container.uri,
         'fileName': fileName,
         'packageName': packageName,
         'mimeType': mimeType,
-        'requestId': requestId,
+        'requestId': launchRequestId,
       }),
     );
   }
@@ -143,7 +158,7 @@ class VaultFileIoApi {
     // A vault-backed APK is streamed to the installer while this app is in
     // the background; a plain local file needs no vault session.
     final hook = container.isLocalStorage ? null : _onExternalHandoff;
-    hook?.call(true);
+    hook?.call(ExternalHandoff.direct);
     String? result;
     try {
       result = await _channel.invokeMethod<String>(ChannelMethods.installApk, {
@@ -156,7 +171,7 @@ class VaultFileIoApi {
       logSwallowed('installApk', e, expected: true);
       return null;
     } finally {
-      if (result != 'started') hook?.call(false);
+      if (result != 'started') hook?.call(ExternalHandoff.withdrawn);
     }
   }
 
@@ -195,10 +210,13 @@ class VaultFileIoApi {
           });
       return result ?? false;
     }
+    final shareRequestId = _handoffRequestId();
     return _launchExternal(
+      ExternalHandoff.chooser,
       () => _channel.invokeMethod<bool>(ChannelMethods.shareFile, {
         'filePath': container.uri,
         'fileNames': fileNames,
+        'requestId': shareRequestId,
         if (directoryPaths.isNotEmpty) 'directoryPaths': directoryPaths,
         if (directoryPaths.isNotEmpty && skipExtensions.isNotEmpty)
           'skipExtensions': skipExtensions,

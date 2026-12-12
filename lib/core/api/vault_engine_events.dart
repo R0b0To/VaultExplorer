@@ -56,6 +56,12 @@ class VaultEngineEvents {
     return id;
   }
 
+  /// Told whenever the system chooser reports a picked app, whether or not
+  /// anyone is waiting for that request id (see [expectAppSelection]). The
+  /// session lock uses it to tell a person who picked an app from one who went
+  /// home with the chooser open.
+  void Function(String requestId, String packageName)? onAppPicked;
+
   /// Drops the listener registered under [requestId], if it is still waiting.
   void cancelAppSelection(String requestId) {
     _pendingAppPicks.remove(requestId)?.timer.cancel();
@@ -448,6 +454,7 @@ class VaultEngineEvents {
         final pkg = args?['package'] as String?;
         if (requestId != null && requestId.isNotEmpty && pkg != null) {
           deliverAppSelection(requestId, pkg);
+          onAppPicked?.call(requestId, pkg);
         }
       } else if (call.method == 'onUsbContainerDetached') {
         final volId = call.arguments['volId'] as int?;

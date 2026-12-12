@@ -1808,6 +1808,8 @@ class _SecuritySettingsScreenState
                     zeroOption: SelectOption(
                       value: 0,
                       label: context.l10n.immediately,
+                      subtitle:
+                          context.l10n.immediateAutoLockOptionSubtitleForPlatform,
                     ),
                     screenLockOnlyOption: SelectOption(
                       value: kScreenLockOnlyAutoLockDuration,

@@ -3770,5 +3770,6 @@
   "exposureLockConflictUseScreenLockOnly": "Usar «Apenas bloqueio de tela»",
   "exposureLockConflictKeepImmediately": "Manter «Imediatamente»",
   "exposureLockConflictHint": "Definido como «Imediatamente», este cofre é bloqueado assim que você sai do app, então outros apps não podem usá-lo. «Apenas bloqueio de tela» o mantém disponível até a tela desligar.",
-  "immediateAutoLockOptionSubtitleDesktop": "Bloqueia quando você bloqueia o computador ou ele entra em suspensão, e quando você volta ao app depois de sair dele"
+  "immediateAutoLockOptionSubtitleDesktop": "Bloqueia quando você bloqueia o computador ou ele entra em suspensão, e quando você volta ao app depois de sair dele",
+  "exposureLockConflictHintInherited": "Este cofre segue o bloqueio «Imediatamente» de todo o app, então é bloqueado assim que você sai do app e outros apps não podem usá-lo. «Apenas bloqueio de tela» o mantém disponível até a tela desligar."
 }

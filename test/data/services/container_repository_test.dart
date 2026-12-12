@@ -1051,6 +1051,44 @@ void main() {
       expect(await failingRepo.getPassword(newUri), isNull);
     });
   });
+  group('setAutoCloseScreenLockOnly', () {
+    test('switches an Immediately container to Screen Lock Only, persists it and changes nothing else', () async {
+      await repo.save(
+        ContainerRecord(
+          uri: shortUri,
+          label: 'My vault',
+          containerFormat: 'veracrypt',
+          unlockMethod: ContainerUnlockMethod.password,
+          autoCloseImmediately: true,
+          documentProvider: true,
+        ),
+      );
+
+      final updated = await repo.setAutoCloseScreenLockOnly(shortUri);
+
+      expect(updated, isNotNull);
+      expect(updated!.autoCloseScreenLockOnly, isTrue);
+      expect(updated.autoCloseImmediately, isFalse);
+      expect(updated.autoCloseNever, isFalse);
+      expect(updated.autoCloseMins, 0);
+      expect(updated.documentProvider, isTrue);
+      expect(updated.label, 'My vault');
+
+      final reloaded = await ContainerRepository.withCryptoApi(
+        cryptoApi,
+        secureStorage,
+      ).loadAll();
+      final saved = reloaded[shortUri]!;
+      expect(saved.autoCloseScreenLockOnly, isTrue);
+      expect(saved.autoCloseImmediately, isFalse);
+      expect(saved.documentProvider, isTrue);
+    });
+
+    test('leaves an unknown container alone and says so', () async {
+      expect(await repo.setAutoCloseScreenLockOnly(shortUri), isNull);
+    });
+  });
+
 }
 
 class _FailingWriteStorage extends _MemorySecureStorage {

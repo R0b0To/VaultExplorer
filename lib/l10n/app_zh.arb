@@ -3770,5 +3770,6 @@
   "exposureLockConflictUseScreenLockOnly": "使用“仅屏幕锁定”",
   "exposureLockConflictKeepImmediately": "保持“立即”",
   "exposureLockConflictHint": "设为“立即”后，此保险库会在你离开应用时立即锁定，因此其他应用无法使用它。“仅屏幕锁定”会让它保持可用，直到屏幕熄灭。",
-  "immediateAutoLockOptionSubtitleDesktop": "在你锁定电脑或电脑进入睡眠时锁定，并在你离开应用后返回时锁定"
+  "immediateAutoLockOptionSubtitleDesktop": "在你锁定电脑或电脑进入睡眠时锁定，并在你离开应用后返回时锁定",
+  "exposureLockConflictHintInherited": "此保险库遵循应用全局的“立即”锁定设置，因此会在你离开应用时立即锁定，其他应用无法使用它。“仅屏幕锁定”会让它保持可用，直到屏幕熄灭。"
 }

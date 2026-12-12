@@ -13754,4 +13754,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       'Se bloquea cuando bloqueas el ordenador o entra en suspensión, y cuando vuelves a la app tras salir de ella';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      'Esta bóveda sigue el bloqueo «Inmediatamente» de toda la app, así que se bloquea en cuanto sales de la app y otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.';
 }

@@ -38,6 +38,10 @@ const Map<String, dynamic> enMetadataAndValues = {
   '@immediateAutoLockOptionSubtitleDesktop': {
     'description': "Subtitle explaining the Immediately option in the per-container auto-lock picker on desktop",
   },
+  'exposureLockConflictHintInherited': "This vault follows the app-wide “Immediately” lock, so it locks as soon as you leave the app and other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.",
+  '@exposureLockConflictHintInherited': {
+    'description': "Hint shown under the document provider switch in the vault settings when the vault is exposed to other apps and follows the app default, which is Immediately: it locks the moment the app is left",
+  },
 };
 
 /// Add translations for each supported language here.
@@ -50,6 +54,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "الإبقاء على «فورًا»",
     'exposureLockConflictHint': "عند ضبطها على «فورًا»، تُقفل هذه الخزنة بمجرد مغادرتك التطبيق، لذا لا تستطيع التطبيقات الأخرى استخدامها. يُبقيها «قفل الشاشة فقط» متاحة حتى تنطفئ الشاشة.",
     'immediateAutoLockOptionSubtitleDesktop': "يُقفل عند قفل الكمبيوتر أو دخوله وضع السكون، وعند العودة إلى التطبيق بعد مغادرته",
+    'exposureLockConflictHintInherited': "تتبع هذه الخزنة قفل «فورًا» العام للتطبيق، لذا تُقفل بمجرد مغادرتك التطبيق ولا تستطيع التطبيقات الأخرى استخدامها. يُبقيها «قفل الشاشة فقط» متاحة حتى تنطفئ الشاشة.",
   },
   'de': {
     'exposureLockConflictTitle': "Sperrt, bevor andere Apps zugreifen können",
@@ -58,6 +63,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "„Sofort“ beibehalten",
     'exposureLockConflictHint': "Mit „Sofort“ wird dieser Tresor gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.",
     'immediateAutoLockOptionSubtitleDesktop': "Sperrt, wenn du den Computer sperrst oder er in den Ruhezustand geht, und wenn du nach dem Verlassen zur App zurückkehrst",
+    'exposureLockConflictHintInherited': "Dieser Tresor folgt der app-weiten Einstellung „Sofort“ und wird daher gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.",
   },
   'es': {
     'exposureLockConflictTitle': "Se bloquea antes de que otras apps puedan usarla",
@@ -66,6 +72,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "Mantener «Inmediatamente»",
     'exposureLockConflictHint': "Configurada en «Inmediatamente», esta bóveda se bloquea en cuanto sales de la app, así que otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.",
     'immediateAutoLockOptionSubtitleDesktop': "Se bloquea cuando bloqueas el ordenador o entra en suspensión, y cuando vuelves a la app tras salir de ella",
+    'exposureLockConflictHintInherited': "Esta bóveda sigue el bloqueo «Inmediatamente» de toda la app, así que se bloquea en cuanto sales de la app y otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.",
   },
   'fr': {
     'exposureLockConflictTitle': "Se verrouille avant que d'autres applis puissent l'utiliser",
@@ -74,6 +81,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "Garder « Immédiatement »",
     'exposureLockConflictHint': "Réglé sur « Immédiatement », ce coffre se verrouille dès que vous quittez l'appli, donc les autres applis ne peuvent pas l'utiliser. « Verrouillage de l'écran uniquement » le garde disponible jusqu'à l'extinction de l'écran.",
     'immediateAutoLockOptionSubtitleDesktop': "Se verrouille quand vous verrouillez l'ordinateur ou qu'il passe en veille, et quand vous revenez dans l'appli après l'avoir quittée",
+    'exposureLockConflictHintInherited': "Ce coffre suit le verrouillage « Immédiatement » de toute l'appli : il se verrouille dès que vous quittez l'appli et les autres applis ne peuvent pas l'utiliser. « Verrouillage de l'écran uniquement » le garde disponible jusqu'à l'extinction de l'écran.",
   },
   'it': {
     'exposureLockConflictTitle': "Si blocca prima che altre app possano usarlo",
@@ -82,6 +90,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "Mantieni «Immediatamente»",
     'exposureLockConflictHint': "Impostato su «Immediatamente», questo vault si blocca appena esci dall'app, quindi le altre app non possono usarlo. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.",
     'immediateAutoLockOptionSubtitleDesktop': "Si blocca quando blocchi il computer o va in sospensione, e quando torni all'app dopo averla lasciata",
+    'exposureLockConflictHintInherited': "Questo vault segue il blocco «Immediatamente» dell'intera app, quindi si blocca appena esci dall'app e le altre app non possono usarlo. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.",
   },
   'ja': {
     'exposureLockConflictTitle': "他のアプリが使う前にロックされます",
@@ -90,6 +99,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "「すぐに」のままにする",
     'exposureLockConflictHint': "「すぐに」に設定すると、このボルトはアプリを離れた時点でロックされるため、他のアプリは使用できません。「画面ロック時のみ」にすると、画面が消えるまで利用可能なままになります。",
     'immediateAutoLockOptionSubtitleDesktop': "コンピューターをロックしたとき、スリープに入ったとき、およびアプリを離れてから戻ったときにロックされます",
+    'exposureLockConflictHintInherited': "このボルトはアプリ全体の「すぐに」ロック設定に従うため、アプリを離れた時点でロックされ、他のアプリは使用できません。「画面ロック時のみ」にすると、画面が消えるまで利用可能なままになります。",
   },
   'ko': {
     'exposureLockConflictTitle': "다른 앱이 사용하기 전에 잠깁니다",
@@ -98,6 +108,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "'즉시' 유지",
     'exposureLockConflictHint': "'즉시'로 설정하면 이 볼트는 앱을 떠나자마자 잠기므로 다른 앱에서 사용할 수 없습니다. '화면 잠금만'을 사용하면 화면이 꺼질 때까지 계속 사용할 수 있습니다.",
     'immediateAutoLockOptionSubtitleDesktop': "컴퓨터를 잠그거나 절전 모드로 전환될 때, 그리고 앱을 떠났다가 돌아올 때 잠깁니다",
+    'exposureLockConflictHintInherited': "이 볼트는 앱 전체의 '즉시' 잠금 설정을 따르므로 앱을 떠나자마자 잠기고 다른 앱에서 사용할 수 없습니다. '화면 잠금만'을 사용하면 화면이 꺼질 때까지 계속 사용할 수 있습니다.",
   },
   'pt': {
     'exposureLockConflictTitle': "Bloqueia antes que outros apps possam usá-lo",
@@ -106,6 +117,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "Manter «Imediatamente»",
     'exposureLockConflictHint': "Definido como «Imediatamente», este cofre é bloqueado assim que você sai do app, então outros apps não podem usá-lo. «Apenas bloqueio de tela» o mantém disponível até a tela desligar.",
     'immediateAutoLockOptionSubtitleDesktop': "Bloqueia quando você bloqueia o computador ou ele entra em suspensão, e quando você volta ao app depois de sair dele",
+    'exposureLockConflictHintInherited': "Este cofre segue o bloqueio «Imediatamente» de todo o app, então é bloqueado assim que você sai do app e outros apps não podem usá-lo. «Apenas bloqueio de tela» o mantém disponível até a tela desligar.",
   },
   'tr': {
     'exposureLockConflictTitle': "Diğer uygulamalar kullanamadan kilitlenir",
@@ -114,6 +126,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "“Hemen”i koru",
     'exposureLockConflictHint': "“Hemen” olarak ayarlandığında bu kasa uygulamadan çıkar çıkmaz kilitlenir, bu yüzden diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.",
     'immediateAutoLockOptionSubtitleDesktop': "Bilgisayarı kilitlediğinizde veya uykuya geçtiğinde ve uygulamadan çıkıp geri döndüğünüzde kilitlenir",
+    'exposureLockConflictHintInherited': "Bu kasa uygulama genelindeki “Hemen” kilidini izlediği için uygulamadan çıkar çıkmaz kilitlenir ve diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.",
   },
   'uk': {
     'exposureLockConflictTitle': "Блокується, перш ніж інші застосунки зможуть його використати",
@@ -122,6 +135,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "Залишити «Одразу»",
     'exposureLockConflictHint': "З налаштуванням «Одразу» це сховище блокується, щойно ви виходите із застосунку, тож інші застосунки не можуть його використовувати. «Лише блокування екрана» залишає його доступним, доки екран не вимкнеться.",
     'immediateAutoLockOptionSubtitleDesktop': "Блокується, коли ви блокуєте комп'ютер або він переходить у режим сну, а також коли ви повертаєтеся до застосунку після виходу з нього",
+    'exposureLockConflictHintInherited': "Це сховище дотримується загального блокування застосунку «Одразу», тож блокується, щойно ви виходите із застосунку, і інші застосунки не можуть його використовувати. «Лише блокування екрана» залишає його доступним, доки екран не вимкнеться.",
   },
   'zh': {
     'exposureLockConflictTitle': "会在其他应用使用之前锁定",
@@ -130,6 +144,7 @@ const Map<String, Map<String, String>> localizedValues = {
     'exposureLockConflictKeepImmediately': "保持“立即”",
     'exposureLockConflictHint': "设为“立即”后，此保险库会在你离开应用时立即锁定，因此其他应用无法使用它。“仅屏幕锁定”会让它保持可用，直到屏幕熄灭。",
     'immediateAutoLockOptionSubtitleDesktop': "在你锁定电脑或电脑进入睡眠时锁定，并在你离开应用后返回时锁定",
+    'exposureLockConflictHintInherited': "此保险库遵循应用全局的“立即”锁定设置，因此会在你离开应用时立即锁定，其他应用无法使用它。“仅屏幕锁定”会让它保持可用，直到屏幕熄灭。",
   },
 };
 

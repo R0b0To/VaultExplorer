@@ -638,6 +638,25 @@ class ContainerRepository {
     return changed;
   }
 
+  /// Switches the container's explicit auto-lock choice to "Screen Lock Only"
+  /// -- the closest choice that keeps an exposed container available to other
+  /// apps until the screen turns off -- and returns the updated record, or
+  /// null for an unknown container. Nothing else about the record changes.
+  Future<ContainerRecord?> setAutoCloseScreenLockOnly(String uri) async {
+    await _ensureLoaded();
+    final existing = _cache![uri];
+    if (existing == null) return null;
+    final updated = existing.copyWith(
+      autoCloseMins: 0,
+      autoCloseNever: false,
+      autoCloseImmediately: false,
+      autoCloseScreenLockOnly: true,
+    );
+    _cache![uri] = updated;
+    await _persist();
+    return updated;
+  }
+
   Future<void> setFolderExposed(
     String uri,
     String path, {

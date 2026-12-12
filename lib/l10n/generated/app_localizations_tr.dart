@@ -13601,4 +13601,8 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       'Bilgisayarı kilitlediğinizde veya uykuya geçtiğinde ve uygulamadan çıkıp geri döndüğünüzde kilitlenir';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      'Bu kasa uygulama genelindeki “Hemen” kilidini izlediği için uygulamadan çıkar çıkmaz kilitlenir ve diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.';
 }

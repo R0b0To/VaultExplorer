@@ -20,8 +20,9 @@ package com.aeidolon.vaultexplorer
  *  - The user comes back to a cold-started UI (Dart navigation state is not
  *    restored), and unsaved Dart-side editor state is gone.
  *  - Most auto-lock paths do not need the engine once it is gone: per-container
- *    timers are native alarms, a per-container "Immediately" is applied by Dart
- *    the moment the app is left (the engine outlives that by at least
+ *    timers are native alarms, an "Immediately" (a container's own, or the
+ *    app-wide zero timer it follows) is applied by Dart the moment the app is
+ *    left (the engine outlives that by at least
  *    [MIN_RELEASE_DELAY_MS]) and again at screen-off and on swipe-away, and the
  *    immediate screen-off policies ("Screen Lock Only", or an app-wide
  *    lock that is "Screen Lock Only"/zero timer) are applied by

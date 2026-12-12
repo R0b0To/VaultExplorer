@@ -12721,4 +12721,8 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get immediateAutoLockOptionSubtitleDesktop =>
       '在你锁定电脑或电脑进入睡眠时锁定，并在你离开应用后返回时锁定';
+
+  @override
+  String get exposureLockConflictHintInherited =>
+      '此保险库遵循应用全局的“立即”锁定设置，因此会在你离开应用时立即锁定，其他应用无法使用它。“仅屏幕锁定”会让它保持可用，直到屏幕熄灭。';
 }

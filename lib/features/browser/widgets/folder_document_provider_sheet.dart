@@ -10,7 +10,10 @@ enum FolderDocumentProviderAction { unmount }
 class FolderDocumentProviderSheet extends StatefulWidget {
   final String folderName;
   final bool initialAutoMount;
-  final ValueChanged<bool> onAutoMountChanged;
+  /// Applies the new auto-mount choice and says whether it was accepted. A
+  /// refusal (the person backed out of a question asked on the way) puts the
+  /// switch back where it was.
+  final Future<bool> Function(bool value) onAutoMountChanged;
 
   const FolderDocumentProviderSheet({
     super.key,
@@ -23,7 +26,7 @@ class FolderDocumentProviderSheet extends StatefulWidget {
     BuildContext context, {
     required String folderName,
     required bool initialAutoMount,
-    required ValueChanged<bool> onAutoMountChanged,
+    required Future<bool> Function(bool value) onAutoMountChanged,
   }) {
     return showAdaptiveSheet<FolderDocumentProviderAction>(
       context: context,
@@ -87,9 +90,10 @@ class _FolderDocumentProviderSheetState
             title: Text(context.l10n.autoMountWhenUnlocksTitle),
             subtitle: Text(context.l10n.autoMountWhenUnlocksSubtitle),
             value: _autoMount,
-            onChanged: (value) {
+            onChanged: (value) async {
               setState(() => _autoMount = value);
-              widget.onAutoMountChanged(value);
+              final accepted = await widget.onAutoMountChanged(value);
+              if (!accepted && mounted) setState(() => _autoMount = !value);
             },
           ),
           const SizedBox(height: 12),

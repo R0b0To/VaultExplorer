@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/filesystem/filesystem_type.dart';
 import 'package:vaultexplorer/core/filesystem/volume_filesystem_registry.dart';
+import 'package:vaultexplorer/core/providers/container_record_updates_provider.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
 import 'package:vaultexplorer/core/utils/natural_sort.dart';
@@ -14,6 +15,7 @@ import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/core/services/device_capability_service.dart';
 import 'package:vaultexplorer/features/dashboard/auto_lock_coverage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
 import 'package:vaultexplorer/data/services/cross_container_clipboard.dart';
@@ -163,6 +165,16 @@ class VaultDashboardController extends _$VaultDashboardController {
       if (previous != null) {
         VeLog.i(_kLogTag, 'containerRepository instance changed; reloading records');
         loadAll();
+      }
+    });
+
+    // A record changed outside the dashboard (the file browser switching a
+    // container's auto-lock while exposing a folder): the lock logic reads this
+    // snapshot, so take the new record in now rather than at the next reload.
+    ref.listen(containerRecordUpdatesProvider, (previous, next) {
+      // `this.state`: build() declares a local `state` that shadows it here.
+      if (next != null && this.state.records.containsKey(next.uri)) {
+        unawaited(updateContainerRecord(next.uri, next));
       }
     });
 
@@ -444,17 +456,12 @@ class VaultDashboardController extends _$VaultDashboardController {
           .syncBackgroundService(
             enabled: state.appSettings.keepVaultsRunningInBackground,
             lockOnAppBackgroundUris: state.mounted
-                .where((container) {
-                  final record = state.records[container.uri];
-                  final explicitlyImmediate =
-                      record?.autoCloseImmediately == true;
-                  final appDefaultImmediate =
-                      state.appSettings.lockContainersOnScreenLock &&
-                      !state.appSettings.autoLockScreenLockOnly &&
-                      state.appSettings.autoLockMins == 0 &&
-                      !(record?.isExemptFromGlobalLock ?? false);
-                  return explicitlyImmediate || appDefaultImmediate;
-                })
+                .where(
+                  (container) => locksWhenAppIsLeft(
+                    state.records[container.uri],
+                    state.appSettings,
+                  ),
+                )
                 .map((container) => container.uri)
                 .toList(growable: false),
             allowHeadlessUi: allowsHeadlessUi(),
@@ -835,6 +842,18 @@ class VaultDashboardController extends _$VaultDashboardController {
         }
       }
       pending = refused;
+    }
+    if (pending.isNotEmpty) {
+      // Locking quiesces transfers and syncs first, so what is left here is a
+      // failure that lasted (a write still in flight, a USB flush the device
+      // refused). It is retried at the next trigger (screen-off, return) and
+      // can be retried or forced from the vault's own card; say so in the log
+      // rather than leaving a vault mounted without a trace.
+      VeLog.w(
+        _kLogTag,
+        'Policy lock gave up after $_kPolicyLockRetries retries; still mounted: '
+        '${pending.map((c) => c.volId).join(', ')}',
+      );
     }
   }
 

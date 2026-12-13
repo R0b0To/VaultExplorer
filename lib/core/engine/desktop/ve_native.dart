@@ -1038,7 +1038,8 @@ class VeNative {
     final params = calloc<VeUnlockParams>();
     Pointer<Uint8> copyBytes(Uint8List? src) {
       if (src == null) return nullptr;
-      final p = calloc<Uint8>(src.isEmpty ? 1 : src.length);
+      // One extra zeroed byte: the native side may treat password buffers as C strings.
+      final p = calloc<Uint8>(src.length + 1);
       p.asTypedList(src.length).setAll(0, src);
       return p;
     }
@@ -1169,7 +1170,8 @@ class VeNative {
 
     Pointer<Uint8> copyBytes(Uint8List? src) {
       if (src == null) return nullptr;
-      final p = calloc<Uint8>(src.isEmpty ? 1 : src.length);
+      // One extra zeroed byte: the native side may treat password buffers as C strings.
+      final p = calloc<Uint8>(src.length + 1);
       p.asTypedList(src.length).setAll(0, src);
       return p;
     }

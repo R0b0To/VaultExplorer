@@ -29,10 +29,19 @@
 /**
  * Convert an UTF-16 string into a wchar_t string. wchar_t may be defined as
  * UTF-16 or UTF-32, this function doesn't care.
- * The UTF-32 string is supposed to be, at least, utf16_length*2 long.
+ * The wchar_t buffer is supposed to hold, at least, utf16_length/2 wchar_t
+ * (that is what every caller allocates: (utf16_length / 2) * sizeof(wchar_t)).
+ *
+ * VaultExplorer fix, not upstream: the zero-fill below used to be
+ * memset(utf32, 0, utf16_length*2), which is only the buffer's size when
+ * sizeof(wchar_t) == 4 (Android/Linux). Where wchar_t is 2 bytes (Windows)
+ * it wrote utf16_length bytes past the end of the caller's heap block --
+ * and dis_metadata_initialize() reaches this for every "unicode" datum on
+ * every unlock (print_information(L_DEBUG, ...) builds the string before
+ * the log level can filter it out), so each unlock corrupted the heap.
  *
  * @param utf16 An UTF-16 string
- * @param utf16_length The UTF-16 string length
+ * @param utf16_length The UTF-16 string length, in bytes
  * @param utf32 The wchar_t string resulted from the conversion
  * @return TRUE if result can be trusted, FALSE otherwise
  */
@@ -41,10 +50,11 @@ int utf16towchars(uint16_t* utf16, size_t utf16_length, wchar_t* utf32)
 	if(!utf16 || !utf32)
 		return FALSE;
 
-	memset(utf32, 0, utf16_length*2);
+	size_t nb_iter = utf16_length/2;
+
+	memset(utf32, 0, nb_iter * sizeof(wchar_t));
 
 	size_t loop = 0;
-	size_t nb_iter = utf16_length/2;
 
 	for(loop = 0; loop < nb_iter; ++loop)
 		utf32[loop] = utf16[loop];

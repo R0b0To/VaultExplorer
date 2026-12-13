@@ -308,14 +308,31 @@ bool tryDislockerUnlock(IoContext* ioCtx, bool asRecoveryKey,
     dis_setopt(ctx, DIS_OPT_SET_VIRTUAL_IO, &vio);
 
     // Set credential.
+    //
+    // dislocker's setopt strdup()s the credential, so it has to be NUL-terminated, but the caller only
+    // guarantees `credentialLen` valid bytes: the JNI path happens to hand over a GetStringUTFChars
+    // buffer (terminated), while the desktop FFI path (ve_unlock_params.password + password_len) hands
+    // over the caller's buffer as-is. strdup() then ran past the end of it, the password picked up
+    // whatever heap bytes followed, and the unlock failed with "None of the provided decryption mean is
+    // decrypting the keys". Always give dislocker an exactly-sized, terminated copy, and wipe our copy
+    // once dislocker has taken its own.
+    std::string credentialCopy;
+    if (credential != nullptr && credentialLen > 0) {
+        credentialCopy.assign(reinterpret_cast<const char*>(credential), credentialLen);
+    }
+    struct CredentialWipe {
+        std::string& s;
+        ~CredentialWipe() { if (!s.empty()) mbedtls_platform_zeroize(&s[0], s.size()); }
+    } credentialWipe{credentialCopy};
+
     if (asRecoveryKey) {
         int useRp = 1;
         dis_setopt(ctx, DIS_OPT_USE_RECOVERY_PASSWORD, &useRp);
-        dis_setopt(ctx, DIS_OPT_SET_RECOVERY_PASSWORD, credential);
+        dis_setopt(ctx, DIS_OPT_SET_RECOVERY_PASSWORD, credentialCopy.c_str());
     } else {
         int useUp = 1;
         dis_setopt(ctx, DIS_OPT_USE_USER_PASSWORD, &useUp);
-        dis_setopt(ctx, DIS_OPT_SET_USER_PASSWORD, credential);
+        dis_setopt(ctx, DIS_OPT_SET_USER_PASSWORD, credentialCopy.c_str());
     }
 
     if (readOnly) {

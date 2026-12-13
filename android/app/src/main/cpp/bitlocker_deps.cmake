@@ -65,6 +65,27 @@ string(REPLACE "fd < 0" "fd == -1" METADATA_C "${METADATA_C}")
 string(REPLACE "volume_fd < 0" "volume_fd == -1" METADATA_C "${METADATA_C}")
 file(WRITE ${DISLOCKER_SRC}/metadata/metadata.c "${METADATA_C}")
 
+# ── Patch xstd/xstdio.c: dis_stdio_end() must not close stdout/stderr ────
+# dis_initialize() points every log level at stdout (no log file is set) and dis_destroy() ends with
+# dis_stdio_end(), which upstream implements as fclose(fds[L_CRITICAL]) -- i.e. it closed the *process's*
+# stdout after every unlock attempt, successful or not. That is harmless where nobody prints to stdout
+# afterwards (Android), but on Windows the next write to the closed stream (the next unlock attempt's own
+# log lines) hits the CRT's invalid-parameter handler and kills the process. Only close a log *file*
+# dislocker opened itself. The edit is idempotent (the fetched tree is reused across configures) and
+# fails the configure loudly if the pinned upstream text ever changes, rather than silently not applying.
+file(READ ${DISLOCKER_SRC}/xstd/xstdio.c XSTDIO_C)
+if(NOT XSTDIO_C MATCHES "VaultExplorer: never fclose")
+    set(XSTDIO_END_OLD "\tif(verbosity > L_QUIET)\n\t\tfclose(fds[L_CRITICAL]);")
+    set(XSTDIO_END_NEW "\t/* VaultExplorer: never fclose() the process's stdout/stderr (see bitlocker_deps.cmake) */\n\tif(verbosity > L_QUIET && fds[L_CRITICAL] != NULL &&\n\t   fds[L_CRITICAL] != stdout && fds[L_CRITICAL] != stderr)\n\t\tfclose(fds[L_CRITICAL]);")
+    string(FIND "${XSTDIO_C}" "${XSTDIO_END_OLD}" XSTDIO_END_POS)
+    if(XSTDIO_END_POS EQUAL -1)
+        message(FATAL_ERROR "bitlocker_deps.cmake: dis_stdio_end() in the fetched dislocker no longer matches the "
+                            "text this patch expects (xstd/xstdio.c) -- update the patch for the new upstream source.")
+    endif()
+    string(REPLACE "${XSTDIO_END_OLD}" "${XSTDIO_END_NEW}" XSTDIO_C "${XSTDIO_C}")
+    file(WRITE ${DISLOCKER_SRC}/xstd/xstdio.c "${XSTDIO_C}")
+endif()
+
 # ── Library sources (no CLI tools, no FUSE, no Ruby) ────────────────────
 set(DISLOCKER_LIB_SOURCES
     ${DISLOCKER_SRC}/dislocker.c

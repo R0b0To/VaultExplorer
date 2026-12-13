@@ -13827,4 +13827,30 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'Це сховище дотримується загального блокування застосунку «Одразу», тож блокується, щойно ви виходите із застосунку, і інші застосунки не можуть його використовувати. «Лише блокування екрана» залишає його доступним, доки екран не вимкнеться.';
+
+  @override
+  String get sectionReset => 'Скидання';
+
+  @override
+  String get eraseAppDataTitle => 'Стерти всі дані застосунку';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'Видаляє з цього комп’ютера налаштування, збережені паролі та список сховищ. Файли сховищ залишаються.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'Буде видалено налаштування, блокування застосунку, збережені паролі та список сховищ цього облікового запису. Файли сховищ не видаляються. Спершу закрийте всі інші запущені копії VaultExplorer. Після завершення застосунок закриється. Цю дію не можна скасувати.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'Стерти й закрити';
+
+  @override
+  String get eraseAppDataLockFirst =>
+      'Заблокуйте всі сховища, перш ніж стирати дані застосунку.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'Деякі дані не вдалося стерти. Закрийте VaultExplorer і видаліть їх вручну:\n$items';
+  }
 }

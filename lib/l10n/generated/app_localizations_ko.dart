@@ -12963,4 +12963,29 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       '이 볼트는 앱 전체의 \'즉시\' 잠금 설정을 따르므로 앱을 떠나자마자 잠기고 다른 앱에서 사용할 수 없습니다. \'화면 잠금만\'을 사용하면 화면이 꺼질 때까지 계속 사용할 수 있습니다.';
+
+  @override
+  String get sectionReset => '초기화';
+
+  @override
+  String get eraseAppDataTitle => '모든 앱 데이터 지우기';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      '이 컴퓨터에서 설정, 저장된 비밀번호, 보관함 목록을 삭제합니다. 보관함 파일은 유지됩니다.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      '이 사용자 계정의 설정, 앱 잠금, 저장된 비밀번호, 보관함 목록이 삭제됩니다. 보관함 파일은 삭제되지 않습니다. 먼저 실행 중인 다른 VaultExplorer를 모두 종료하세요. 완료되면 앱이 종료됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get eraseAppDataConfirmAction => '지우고 종료';
+
+  @override
+  String get eraseAppDataLockFirst => '앱 데이터를 지우기 전에 모든 보관함을 잠그세요.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return '일부 데이터를 지우지 못했습니다. VaultExplorer를 종료하고 직접 삭제하세요:\n$items';
+  }
 }

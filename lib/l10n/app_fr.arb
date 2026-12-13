@@ -3774,5 +3774,12 @@
   "exposureLockConflictKeepImmediately": "Garder « Immédiatement »",
   "exposureLockConflictHint": "Réglé sur « Immédiatement », ce coffre se verrouille dès que vous quittez l'appli, donc les autres applis ne peuvent pas l'utiliser. « Verrouillage de l'écran uniquement » le garde disponible jusqu'à l'extinction de l'écran.",
   "immediateAutoLockOptionSubtitleDesktop": "Se verrouille quand vous verrouillez l'ordinateur ou qu'il passe en veille, et quand vous revenez dans l'appli après l'avoir quittée",
-  "exposureLockConflictHintInherited": "Ce coffre suit le verrouillage « Immédiatement » de toute l'appli : il se verrouille dès que vous quittez l'appli et les autres applis ne peuvent pas l'utiliser. « Verrouillage de l'écran uniquement » le garde disponible jusqu'à l'extinction de l'écran."
+  "exposureLockConflictHintInherited": "Ce coffre suit le verrouillage « Immédiatement » de toute l'appli : il se verrouille dès que vous quittez l'appli et les autres applis ne peuvent pas l'utiliser. « Verrouillage de l'écran uniquement » le garde disponible jusqu'à l'extinction de l'écran.",
+  "sectionReset": "Réinitialisation",
+  "eraseAppDataTitle": "Effacer toutes les données de l’application",
+  "eraseAppDataSubtitle": "Supprime de cet ordinateur les réglages, les mots de passe enregistrés et la liste des coffres. Les fichiers des coffres sont conservés.",
+  "eraseAppDataConfirmBody": "Les réglages, le verrouillage de l’application, les mots de passe enregistrés et la liste des coffres de ce compte utilisateur seront supprimés. Les fichiers des coffres ne sont pas supprimés. Fermez d’abord toute autre copie de VaultExplorer en cours d’exécution. L’application se ferme ensuite. Cette action est irréversible.",
+  "eraseAppDataConfirmAction": "Effacer et fermer",
+  "eraseAppDataLockFirst": "Verrouillez tous les coffres avant d’effacer les données.",
+  "eraseAppDataFailed": "Certaines données n’ont pas pu être effacées. Fermez VaultExplorer et supprimez-les à la main :\n{items}"
 }

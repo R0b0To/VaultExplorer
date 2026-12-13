@@ -13765,4 +13765,29 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'تتبع هذه الخزنة قفل «فورًا» العام للتطبيق، لذا تُقفل بمجرد مغادرتك التطبيق ولا تستطيع التطبيقات الأخرى استخدامها. يُبقيها «قفل الشاشة فقط» متاحة حتى تنطفئ الشاشة.';
+
+  @override
+  String get sectionReset => 'إعادة الضبط';
+
+  @override
+  String get eraseAppDataTitle => 'مسح كل بيانات التطبيق';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'يحذف الإعدادات وكلمات المرور المحفوظة وقائمة الخزائن من هذا الحاسوب. تبقى ملفات الخزائن.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'سيتم حذف الإعدادات وقفل التطبيق وكلمات المرور المحفوظة وقائمة الخزائن لحساب المستخدم هذا. لا تُحذف ملفات الخزائن. أغلق أولاً أي نسخة أخرى قيد التشغيل من VaultExplorer. يُغلق التطبيق عند الانتهاء. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'مسح وإغلاق';
+
+  @override
+  String get eraseAppDataLockFirst => 'اقفل كل الخزائن قبل مسح بيانات التطبيق.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'تعذّر مسح بعض البيانات. أغلق VaultExplorer وأزلها يدوياً:\n$items';
+  }
 }

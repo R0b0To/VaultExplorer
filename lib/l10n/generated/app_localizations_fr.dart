@@ -13849,4 +13849,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'Ce coffre suit le verrouillage « Immédiatement » de toute l\'appli : il se verrouille dès que vous quittez l\'appli et les autres applis ne peuvent pas l\'utiliser. « Verrouillage de l\'écran uniquement » le garde disponible jusqu\'à l\'extinction de l\'écran.';
+
+  @override
+  String get sectionReset => 'Réinitialisation';
+
+  @override
+  String get eraseAppDataTitle => 'Effacer toutes les données de l’application';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'Supprime de cet ordinateur les réglages, les mots de passe enregistrés et la liste des coffres. Les fichiers des coffres sont conservés.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'Les réglages, le verrouillage de l’application, les mots de passe enregistrés et la liste des coffres de ce compte utilisateur seront supprimés. Les fichiers des coffres ne sont pas supprimés. Fermez d’abord toute autre copie de VaultExplorer en cours d’exécution. L’application se ferme ensuite. Cette action est irréversible.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'Effacer et fermer';
+
+  @override
+  String get eraseAppDataLockFirst =>
+      'Verrouillez tous les coffres avant d’effacer les données.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'Certaines données n’ont pas pu être effacées. Fermez VaultExplorer et supprimez-les à la main :\n$items';
+  }
 }

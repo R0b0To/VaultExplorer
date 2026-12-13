@@ -13771,4 +13771,30 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'Esta bóveda sigue el bloqueo «Inmediatamente» de toda la app, así que se bloquea en cuanto sales de la app y otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.';
+
+  @override
+  String get sectionReset => 'Restablecer';
+
+  @override
+  String get eraseAppDataTitle => 'Borrar todos los datos de la app';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'Elimina de este equipo los ajustes, las contraseñas guardadas y la lista de bóvedas. Los archivos de las bóvedas se conservan.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'Se eliminarán los ajustes, el bloqueo de la app, las contraseñas guardadas y la lista de bóvedas de esta cuenta de usuario. Los archivos de las bóvedas no se eliminan. Cierra antes cualquier otra copia de VaultExplorer en ejecución. La app se cerrará al terminar. No se puede deshacer.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'Borrar y cerrar';
+
+  @override
+  String get eraseAppDataLockFirst =>
+      'Bloquea todas las bóvedas antes de borrar los datos de la app.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'No se pudieron borrar algunos datos. Cierra VaultExplorer y elimínalos a mano:\n$items';
+  }
 }

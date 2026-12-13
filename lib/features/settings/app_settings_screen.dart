@@ -59,6 +59,7 @@ import 'package:vaultexplorer/features/settings/search/settings_search_models.da
 import 'package:vaultexplorer/features/settings/search/settings_search_target.dart';
 import 'package:vaultexplorer/features/settings/search/settings_search_widgets.dart';
 import 'package:vaultexplorer/features/settings/settings_live_refresh.dart';
+import 'package:vaultexplorer/features/settings/widgets/erase_app_data_tile.dart';
 import 'package:vaultexplorer/features/settings/widgets/global_thumbnail_defaults_tiles.dart';
 import 'package:vaultexplorer/features/settings/widgets/light_mode_status_line.dart';
 import 'package:vaultexplorer/features/settings/widgets/settings_detail_frame.dart';
@@ -3521,6 +3522,11 @@ class AdvancedSettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
+          if (PlatformFeatures.isDesktop) ...[
+            const SizedBox(height: 16),
+            SectionHeader(context.l10n.sectionReset),
+            const SectionCard(children: [EraseAppDataTile()]),
+          ],
         ],
       ),
     );

@@ -22770,6 +22770,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This vault follows the app-wide “Immediately” lock, so it locks as soon as you leave the app and other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.'**
   String get exposureLockConflictHintInherited;
+
+  /// Desktop setting that erases all of the app's data
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get sectionReset;
+
+  /// Desktop setting that erases all of the app's data
+  ///
+  /// In en, this message translates to:
+  /// **'Erase all app data'**
+  String get eraseAppDataTitle;
+
+  /// Desktop setting that erases all of the app's data
+  ///
+  /// In en, this message translates to:
+  /// **'Delete settings, saved passwords and the vault list from this computer. Vault files are kept.'**
+  String get eraseAppDataSubtitle;
+
+  /// Desktop setting that erases all of the app's data
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your settings, app lock, saved passwords and vault list for this user account. Vault files are not deleted. Close any other running copy of VaultExplorer first. The app closes when it is done. This cannot be undone.'**
+  String get eraseAppDataConfirmBody;
+
+  /// Desktop setting that erases all of the app's data
+  ///
+  /// In en, this message translates to:
+  /// **'Erase and close'**
+  String get eraseAppDataConfirmAction;
+
+  /// Desktop setting that erases all of the app's data
+  ///
+  /// In en, this message translates to:
+  /// **'Lock all vaults before erasing app data.'**
+  String get eraseAppDataLockFirst;
+
+  /// Desktop setting that erases all of the app's data
+  ///
+  /// In en, this message translates to:
+  /// **'Some data could not be erased. Close VaultExplorer and remove it by hand:\n{items}'**
+  String eraseAppDataFailed(String items);
 }
 
 class _AppLocalizationsDelegate

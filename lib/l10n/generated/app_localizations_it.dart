@@ -13754,4 +13754,30 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'Questo vault segue il blocco «Immediatamente» dell\'intera app, quindi si blocca appena esci dall\'app e le altre app non possono usarlo. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.';
+
+  @override
+  String get sectionReset => 'Ripristino';
+
+  @override
+  String get eraseAppDataTitle => 'Cancella tutti i dati dell’app';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'Elimina da questo computer impostazioni, password salvate ed elenco dei vault. I file dei vault restano.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'Verranno eliminati impostazioni, blocco dell’app, password salvate ed elenco dei vault di questo account utente. I file dei vault non vengono eliminati. Chiudi prima ogni altra copia di VaultExplorer in esecuzione. Al termine l’app si chiude. L’operazione non è reversibile.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'Cancella e chiudi';
+
+  @override
+  String get eraseAppDataLockFirst =>
+      'Blocca tutti i vault prima di cancellare i dati dell’app.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'Non è stato possibile cancellare alcuni dati. Chiudi VaultExplorer e rimuovili a mano:\n$items';
+  }
 }

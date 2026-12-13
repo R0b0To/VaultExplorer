@@ -12962,4 +12962,29 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'このボルトはアプリ全体の「すぐに」ロック設定に従うため、アプリを離れた時点でロックされ、他のアプリは使用できません。「画面ロック時のみ」にすると、画面が消えるまで利用可能なままになります。';
+
+  @override
+  String get sectionReset => 'リセット';
+
+  @override
+  String get eraseAppDataTitle => 'アプリのデータをすべて消去';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'このパソコンから設定、保存したパスワード、保管庫の一覧を削除します。保管庫のファイルは残ります。';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'このユーザーアカウントの設定、アプリロック、保存したパスワード、保管庫の一覧を削除します。保管庫のファイルは削除されません。先に、起動中の他の VaultExplorer をすべて終了してください。完了するとアプリは終了します。この操作は元に戻せません。';
+
+  @override
+  String get eraseAppDataConfirmAction => '消去して終了';
+
+  @override
+  String get eraseAppDataLockFirst => 'アプリのデータを消去する前に、すべての保管庫をロックしてください。';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return '一部のデータを消去できませんでした。VaultExplorer を終了して、手動で削除してください:\n$items';
+  }
 }

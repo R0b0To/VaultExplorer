@@ -15895,5 +15895,38 @@
   "exposureLockConflictHintInherited": "This vault follows the app-wide “Immediately” lock, so it locks as soon as you leave the app and other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.",
   "@exposureLockConflictHintInherited": {
     "description": "Hint shown under the document provider switch in the vault settings when the vault is exposed to other apps and follows the app default, which is Immediately: it locks the moment the app is left"
+  },
+  "sectionReset": "Reset",
+  "@sectionReset": {
+    "description": "Desktop setting that erases all of the app's data"
+  },
+  "eraseAppDataTitle": "Erase all app data",
+  "@eraseAppDataTitle": {
+    "description": "Desktop setting that erases all of the app's data"
+  },
+  "eraseAppDataSubtitle": "Delete settings, saved passwords and the vault list from this computer. Vault files are kept.",
+  "@eraseAppDataSubtitle": {
+    "description": "Desktop setting that erases all of the app's data"
+  },
+  "eraseAppDataConfirmBody": "This deletes your settings, app lock, saved passwords and vault list for this user account. Vault files are not deleted. Close any other running copy of VaultExplorer first. The app closes when it is done. This cannot be undone.",
+  "@eraseAppDataConfirmBody": {
+    "description": "Desktop setting that erases all of the app's data"
+  },
+  "eraseAppDataConfirmAction": "Erase and close",
+  "@eraseAppDataConfirmAction": {
+    "description": "Desktop setting that erases all of the app's data"
+  },
+  "eraseAppDataLockFirst": "Lock all vaults before erasing app data.",
+  "@eraseAppDataLockFirst": {
+    "description": "Desktop setting that erases all of the app's data"
+  },
+  "eraseAppDataFailed": "Some data could not be erased. Close VaultExplorer and remove it by hand:\n{items}",
+  "@eraseAppDataFailed": {
+    "description": "Desktop setting that erases all of the app's data",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
   }
 }

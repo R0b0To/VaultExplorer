@@ -1126,6 +1126,15 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     keywords: ['restore', 'load settings', 'json', 'import'],
   ),
   _e(
+    'advanced.erase_app_data',
+    SettingsDestination.advanced,
+    (l) => l.eraseAppDataTitle,
+    section: (l) => l.sectionReset,
+    details: [(l) => l.eraseAppDataSubtitle],
+    keywords: ['reset', 'clear data', 'delete data', 'factory reset', 'wipe'],
+    available: () => PlatformFeatures.isDesktop,
+  ),
+  _e(
     'advanced.debug_logging',
     SettingsDestination.advanced,
     (l) => l.debugLoggingTitle,

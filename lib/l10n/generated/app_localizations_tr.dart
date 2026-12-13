@@ -13618,4 +13618,30 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'Bu kasa uygulama genelindeki “Hemen” kilidini izlediği için uygulamadan çıkar çıkmaz kilitlenir ve diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.';
+
+  @override
+  String get sectionReset => 'Sıfırlama';
+
+  @override
+  String get eraseAppDataTitle => 'Tüm uygulama verilerini sil';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'Ayarları, kayıtlı parolaları ve kasa listesini bu bilgisayardan siler. Kasa dosyaları korunur.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'Bu kullanıcı hesabının ayarları, uygulama kilidi, kayıtlı parolaları ve kasa listesi silinir. Kasa dosyaları silinmez. Önce çalışan diğer VaultExplorer kopyalarını kapatın. İşlem bitince uygulama kapanır. Bu işlem geri alınamaz.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'Sil ve kapat';
+
+  @override
+  String get eraseAppDataLockFirst =>
+      'Uygulama verilerini silmeden önce tüm kasaları kilitleyin.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'Bazı veriler silinemedi. VaultExplorer’ı kapatıp bunları elle kaldırın:\n$items';
+  }
 }

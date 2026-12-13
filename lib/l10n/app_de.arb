@@ -3774,5 +3774,12 @@
   "exposureLockConflictKeepImmediately": "„Sofort“ beibehalten",
   "exposureLockConflictHint": "Mit „Sofort“ wird dieser Tresor gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.",
   "immediateAutoLockOptionSubtitleDesktop": "Sperrt, wenn du den Computer sperrst oder er in den Ruhezustand geht, und wenn du nach dem Verlassen zur App zurückkehrst",
-  "exposureLockConflictHintInherited": "Dieser Tresor folgt der app-weiten Einstellung „Sofort“ und wird daher gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet."
+  "exposureLockConflictHintInherited": "Dieser Tresor folgt der app-weiten Einstellung „Sofort“ und wird daher gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.",
+  "sectionReset": "Zurücksetzen",
+  "eraseAppDataTitle": "Alle App-Daten löschen",
+  "eraseAppDataSubtitle": "Einstellungen, gespeicherte Passwörter und die Tresorliste von diesem Computer löschen. Tresordateien bleiben erhalten.",
+  "eraseAppDataConfirmBody": "Einstellungen, App-Sperre, gespeicherte Passwörter und die Tresorliste dieses Benutzerkontos werden gelöscht. Tresordateien werden nicht gelöscht. Schließe zuerst jede andere laufende Kopie von VaultExplorer. Danach wird die App geschlossen. Dies kann nicht rückgängig gemacht werden.",
+  "eraseAppDataConfirmAction": "Löschen und schließen",
+  "eraseAppDataLockFirst": "Sperre alle Tresore, bevor du die App-Daten löschst.",
+  "eraseAppDataFailed": "Einige Daten konnten nicht gelöscht werden. Schließe VaultExplorer und entferne sie von Hand:\n{items}"
 }

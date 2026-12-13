@@ -12738,4 +12738,28 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       '此保险库遵循应用全局的“立即”锁定设置，因此会在你离开应用时立即锁定，其他应用无法使用它。“仅屏幕锁定”会让它保持可用，直到屏幕熄灭。';
+
+  @override
+  String get sectionReset => '重置';
+
+  @override
+  String get eraseAppDataTitle => '清除所有应用数据';
+
+  @override
+  String get eraseAppDataSubtitle => '从这台电脑删除设置、已保存的密码和保险库列表。保险库文件会保留。';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      '将删除此用户帐户的设置、应用锁、已保存的密码和保险库列表。保险库文件不会被删除。请先关闭其他正在运行的 VaultExplorer。完成后应用将关闭。此操作无法撤销。';
+
+  @override
+  String get eraseAppDataConfirmAction => '清除并关闭';
+
+  @override
+  String get eraseAppDataLockFirst => '请先锁定所有保险库，再清除应用数据。';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return '部分数据无法清除。请关闭 VaultExplorer 并手动删除：\n$items';
+  }
 }

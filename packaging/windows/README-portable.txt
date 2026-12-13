@@ -12,6 +12,7 @@ Where your data lives
 "Portable" means no installation is required. It does not move your settings: preferences and saved
 vaults/credentials are stored in your Windows user profile, not in this folder. Moving or deleting this
 folder does not touch them, and a second copy of the app on the same Windows account shares them.
+To remove them, use Settings -> Backup & Debug -> Erase all app data.
 
 Windows may show a SmartScreen warning the first time because the program is not code-signed
 ("More info" -> "Run anyway").

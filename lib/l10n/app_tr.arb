@@ -3768,5 +3768,12 @@
   "exposureLockConflictKeepImmediately": "“Hemen”i koru",
   "exposureLockConflictHint": "“Hemen” olarak ayarlandığında bu kasa uygulamadan çıkar çıkmaz kilitlenir, bu yüzden diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.",
   "immediateAutoLockOptionSubtitleDesktop": "Bilgisayarı kilitlediğinizde veya uykuya geçtiğinde ve uygulamadan çıkıp geri döndüğünüzde kilitlenir",
-  "exposureLockConflictHintInherited": "Bu kasa uygulama genelindeki “Hemen” kilidini izlediği için uygulamadan çıkar çıkmaz kilitlenir ve diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar."
+  "exposureLockConflictHintInherited": "Bu kasa uygulama genelindeki “Hemen” kilidini izlediği için uygulamadan çıkar çıkmaz kilitlenir ve diğer uygulamalar onu kullanamaz. “Yalnızca ekran kilidi”, ekran kapanana kadar kasayı kullanılabilir tutar.",
+  "sectionReset": "Sıfırlama",
+  "eraseAppDataTitle": "Tüm uygulama verilerini sil",
+  "eraseAppDataSubtitle": "Ayarları, kayıtlı parolaları ve kasa listesini bu bilgisayardan siler. Kasa dosyaları korunur.",
+  "eraseAppDataConfirmBody": "Bu kullanıcı hesabının ayarları, uygulama kilidi, kayıtlı parolaları ve kasa listesi silinir. Kasa dosyaları silinmez. Önce çalışan diğer VaultExplorer kopyalarını kapatın. İşlem bitince uygulama kapanır. Bu işlem geri alınamaz.",
+  "eraseAppDataConfirmAction": "Sil ve kapat",
+  "eraseAppDataLockFirst": "Uygulama verilerini silmeden önce tüm kasaları kilitleyin.",
+  "eraseAppDataFailed": "Bazı veriler silinemedi. VaultExplorer’ı kapatıp bunları elle kaldırın:\n{items}"
 }

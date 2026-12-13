@@ -72,5 +72,61 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
-; Uninstalling removes only the program files. Settings and saved credentials live in the user's profile and
-; Windows Credential Manager and are deliberately left alone.
+; Uninstalling removes the program files. Settings and saved credentials live in the user's profile; they are kept
+; unless the person answers Yes below. A silent uninstall always keeps them.
+
+[Code]
+function InitializeUninstall(): Boolean;
+begin
+  Result := True;
+  // The running app would hold files open, or write them back. The mutex is created in windows/runner/main.cpp.
+  while CheckForMutexes('VaultExplorerRunning') do
+    if SuppressibleMsgBox('VaultExplorer is still running. Quit it (also from the notification area), then click OK.',
+      mbError, MB_OKCANCEL, IDCANCEL) = IDCANCEL then
+    begin
+      Result := False;
+      Exit;
+    end;
+end;
+
+function RemoveTree(const Path: String): Boolean;
+begin
+  Result := not DirExists(Path) or DelTree(Path, True, True, True);
+end;
+
+// Same places as eraseDesktopData in lib/data/services/desktop_data_reset.dart.
+procedure DeleteUserData();
+var
+  Docs: String;
+  Ok: Boolean;
+begin
+  // The vault list goes first: its key is in the roaming folder, and a list without its key cannot be opened or
+  // replaced. The mnt folder, where vaults are mounted, is never touched.
+  Ok := RemoveTree(ExpandConstant('{localappdata}\VaultExplorer\data'));
+  if Ok then
+  begin
+    Ok := RemoveTree(ExpandConstant('{userappdata}\com.aeidolon\vaultexplorer'));
+    Ok := RemoveTree(ExpandConstant('{localappdata}\VaultExplorer\staging')) and Ok;
+    Docs := ExpandConstant('{userdocs}\');
+    DeleteFile(Docs + 'app_settings.json');
+    DeleteFile(Docs + 'file_manager_toolbar.json');
+    DeleteFile(Docs + 'text_editor_appearance.json');
+    DeleteFile(Docs + 'containers_v2.json');
+    DeleteFile(Docs + 'external_storages.json');
+    // Only succeed when nothing is left inside.
+    RemoveDir(ExpandConstant('{userappdata}\com.aeidolon'));
+    RemoveDir(ExpandConstant('{localappdata}\VaultExplorer'));
+  end;
+  if not Ok then
+    MsgBox('Some data could not be deleted. You can remove it by hand from %APPDATA%\com.aeidolon and ' +
+      '%LOCALAPPDATA%\VaultExplorer\data.', mbError, MB_OK);
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep <> usPostUninstall) or UninstallSilent then
+    Exit;
+  if MsgBox('Also delete your settings, saved passwords and vault list for this Windows account?' + #13#10#13#10 +
+    'Vault files are not deleted. This cannot be undone.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    DeleteUserData();
+end;

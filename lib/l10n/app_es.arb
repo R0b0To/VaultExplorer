@@ -3774,5 +3774,12 @@
   "exposureLockConflictKeepImmediately": "Mantener «Inmediatamente»",
   "exposureLockConflictHint": "Configurada en «Inmediatamente», esta bóveda se bloquea en cuanto sales de la app, así que otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.",
   "immediateAutoLockOptionSubtitleDesktop": "Se bloquea cuando bloqueas el ordenador o entra en suspensión, y cuando vuelves a la app tras salir de ella",
-  "exposureLockConflictHintInherited": "Esta bóveda sigue el bloqueo «Inmediatamente» de toda la app, así que se bloquea en cuanto sales de la app y otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla."
+  "exposureLockConflictHintInherited": "Esta bóveda sigue el bloqueo «Inmediatamente» de toda la app, así que se bloquea en cuanto sales de la app y otras apps no pueden usarla. «Solo bloqueo de pantalla» la mantiene disponible hasta que se apague la pantalla.",
+  "sectionReset": "Restablecer",
+  "eraseAppDataTitle": "Borrar todos los datos de la app",
+  "eraseAppDataSubtitle": "Elimina de este equipo los ajustes, las contraseñas guardadas y la lista de bóvedas. Los archivos de las bóvedas se conservan.",
+  "eraseAppDataConfirmBody": "Se eliminarán los ajustes, el bloqueo de la app, las contraseñas guardadas y la lista de bóvedas de esta cuenta de usuario. Los archivos de las bóvedas no se eliminan. Cierra antes cualquier otra copia de VaultExplorer en ejecución. La app se cerrará al terminar. No se puede deshacer.",
+  "eraseAppDataConfirmAction": "Borrar y cerrar",
+  "eraseAppDataLockFirst": "Bloquea todas las bóvedas antes de borrar los datos de la app.",
+  "eraseAppDataFailed": "No se pudieron borrar algunos datos. Cierra VaultExplorer y elimínalos a mano:\n{items}"
 }

@@ -17,6 +17,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // Initialize OLE/COM STA so drag-and-drop and OLE clipboard work across all views.
   ::OleInitialize(nullptr);
 
+  // Lets the uninstaller (packaging/windows/installer.iss) see that the app is running. Windows releases it on exit.
+  ::CreateMutexW(nullptr, FALSE, L"VaultExplorerRunning");
+
   flutter::DartProject project(L"data");
 
   std::vector<std::string> command_line_arguments =

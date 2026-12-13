@@ -13533,4 +13533,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'This vault follows the app-wide “Immediately” lock, so it locks as soon as you leave the app and other apps can’t use it. “Screen Lock Only” keeps it available until the screen turns off.';
+
+  @override
+  String get sectionReset => 'Reset';
+
+  @override
+  String get eraseAppDataTitle => 'Erase all app data';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'Delete settings, saved passwords and the vault list from this computer. Vault files are kept.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'This deletes your settings, app lock, saved passwords and vault list for this user account. Vault files are not deleted. Close any other running copy of VaultExplorer first. The app closes when it is done. This cannot be undone.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'Erase and close';
+
+  @override
+  String get eraseAppDataLockFirst =>
+      'Lock all vaults before erasing app data.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'Some data could not be erased. Close VaultExplorer and remove it by hand:\n$items';
+  }
 }

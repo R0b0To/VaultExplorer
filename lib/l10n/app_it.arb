@@ -3774,5 +3774,12 @@
   "exposureLockConflictKeepImmediately": "Mantieni «Immediatamente»",
   "exposureLockConflictHint": "Impostato su «Immediatamente», questo vault si blocca appena esci dall'app, quindi le altre app non possono usarlo. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.",
   "immediateAutoLockOptionSubtitleDesktop": "Si blocca quando blocchi il computer o va in sospensione, e quando torni all'app dopo averla lasciata",
-  "exposureLockConflictHintInherited": "Questo vault segue il blocco «Immediatamente» dell'intera app, quindi si blocca appena esci dall'app e le altre app non possono usarlo. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne."
+  "exposureLockConflictHintInherited": "Questo vault segue il blocco «Immediatamente» dell'intera app, quindi si blocca appena esci dall'app e le altre app non possono usarlo. «Solo blocco schermo» lo mantiene disponibile finché lo schermo non si spegne.",
+  "sectionReset": "Ripristino",
+  "eraseAppDataTitle": "Cancella tutti i dati dell’app",
+  "eraseAppDataSubtitle": "Elimina da questo computer impostazioni, password salvate ed elenco dei vault. I file dei vault restano.",
+  "eraseAppDataConfirmBody": "Verranno eliminati impostazioni, blocco dell’app, password salvate ed elenco dei vault di questo account utente. I file dei vault non vengono eliminati. Chiudi prima ogni altra copia di VaultExplorer in esecuzione. Al termine l’app si chiude. L’operazione non è reversibile.",
+  "eraseAppDataConfirmAction": "Cancella e chiudi",
+  "eraseAppDataLockFirst": "Blocca tutti i vault prima di cancellare i dati dell’app.",
+  "eraseAppDataFailed": "Non è stato possibile cancellare alcuni dati. Chiudi VaultExplorer e rimuovili a mano:\n{items}"
 }

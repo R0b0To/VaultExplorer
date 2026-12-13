@@ -13736,4 +13736,30 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'Este cofre segue o bloqueio «Imediatamente» de todo o app, então é bloqueado assim que você sai do app e outros apps não podem usá-lo. «Apenas bloqueio de tela» o mantém disponível até a tela desligar.';
+
+  @override
+  String get sectionReset => 'Redefinir';
+
+  @override
+  String get eraseAppDataTitle => 'Apagar todos os dados do app';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'Exclui deste computador as configurações, as senhas salvas e a lista de cofres. Os arquivos dos cofres são mantidos.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'As configurações, o bloqueio do app, as senhas salvas e a lista de cofres desta conta de usuário serão excluídos. Os arquivos dos cofres não são excluídos. Feche antes qualquer outra cópia do VaultExplorer em execução. O app fecha ao terminar. Não é possível desfazer.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'Apagar e fechar';
+
+  @override
+  String get eraseAppDataLockFirst =>
+      'Bloqueie todos os cofres antes de apagar os dados do app.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'Não foi possível apagar alguns dados. Feche o VaultExplorer e remova-os manualmente:\n$items';
+  }
 }

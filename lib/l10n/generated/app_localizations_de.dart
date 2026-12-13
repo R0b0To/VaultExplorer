@@ -13743,4 +13743,30 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get exposureLockConflictHintInherited =>
       'Dieser Tresor folgt der app-weiten Einstellung „Sofort“ und wird daher gesperrt, sobald du die App verlässt – andere Apps können ihn dann nicht nutzen. „Nur Bildschirmsperre“ hält ihn verfügbar, bis sich der Bildschirm ausschaltet.';
+
+  @override
+  String get sectionReset => 'Zurücksetzen';
+
+  @override
+  String get eraseAppDataTitle => 'Alle App-Daten löschen';
+
+  @override
+  String get eraseAppDataSubtitle =>
+      'Einstellungen, gespeicherte Passwörter und die Tresorliste von diesem Computer löschen. Tresordateien bleiben erhalten.';
+
+  @override
+  String get eraseAppDataConfirmBody =>
+      'Einstellungen, App-Sperre, gespeicherte Passwörter und die Tresorliste dieses Benutzerkontos werden gelöscht. Tresordateien werden nicht gelöscht. Schließe zuerst jede andere laufende Kopie von VaultExplorer. Danach wird die App geschlossen. Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get eraseAppDataConfirmAction => 'Löschen und schließen';
+
+  @override
+  String get eraseAppDataLockFirst =>
+      'Sperre alle Tresore, bevor du die App-Daten löschst.';
+
+  @override
+  String eraseAppDataFailed(String items) {
+    return 'Einige Daten konnten nicht gelöscht werden. Schließe VaultExplorer und entferne sie von Hand:\n$items';
+  }
 }

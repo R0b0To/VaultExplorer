@@ -141,7 +141,7 @@ class PrivateRecordFile {
   }
 
   /// The stored text, or null when nothing has been stored. Throws [PrivateRecordUnavailable] if a sealed record
-  /// exists but its key cannot be fetched at the moment.
+  /// exists but its key cannot be fetched, or the cipher cannot run, at the moment.
   Future<String?> read() => _serialized(() async {
     final file = await _file();
     if (!await file.exists()) return null;
@@ -158,15 +158,25 @@ class PrivateRecordFile {
         iv: base64Decode(envelope['iv'] as String),
         ciphertextAndTag: base64Decode(envelope['ct'] as String),
       );
+    } on FormatException {
+      // A damaged envelope: quarantined below.
     } catch (e) {
+      // The cipher did not run (e.g. the engine library failed to load), which says nothing about the record.
+      // A wrong key or tag does not throw; it answers null.
       debugPrint('$_logTag $name: decrypt failed: $e');
+      throw PrivateRecordUnavailable(name);
     }
     if (plain == null) {
       // The key answered but this record does not open with it: damaged, or copied from another machine or
       // profile. It is moved aside, not deleted, so nothing is lost silently and saving can continue.
       debugPrint('$_logTag $name: sealed record does not open with the stored key, moving it aside');
       try {
-        await file.rename('${file.path}.unreadable');
+        // rename() replaces an existing file, so never reuse the name of an earlier quarantined record.
+        var target = '${file.path}.unreadable';
+        for (var i = 1; await File(target).exists(); i++) {
+          target = '${file.path}.unreadable.$i';
+        }
+        await file.rename(target);
       } on FileSystemException catch (error) {
         VeLog.w(
           'PrivateRecordFile',
@@ -198,9 +208,9 @@ class PrivateRecordFile {
       } catch (e) {
         debugPrint('$_logTag $name: encrypt failed: $e');
       }
-      if (sealed != null) {
-        payload = jsonEncode({_sealedMarker: 1, 'iv': base64Encode(iv), 'ct': base64Encode(sealed)});
-      }
+      // There is a key, so a failed cipher must not fall through to the plain-text fallback below.
+      if (sealed == null) throw PrivateRecordUnavailable(name);
+      payload = jsonEncode({_sealedMarker: 1, 'iv': base64Encode(iv), 'ct': base64Encode(sealed)});
     }
     if (payload == null) {
       if (existingSealed) throw PrivateRecordUnavailable(name);

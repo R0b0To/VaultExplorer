@@ -169,6 +169,45 @@ void main() {
       expect(await _record('vaults', privateDir, keys).read(), '[2]');
     });
 
+    test('a cipher that cannot run leaves the record alone and writes nothing in the clear', () async {
+      await _record('vaults', privateDir, keys).write('[1]');
+      final file = File('${privateDir.path}/vaults.json');
+      final before = file.readAsStringSync();
+      final broken = PrivateRecordFile(
+        'vaults',
+        cryptoApi: _FakeCryptoApi(),
+        directory: () async => privateDir,
+        keyProvider: ({required bool create}) => keys.provide('vaults', create: create),
+        encrypt: ({required Uint8List key, required Uint8List iv, required Uint8List plaintext}) async =>
+            throw StateError('engine not loaded'),
+        decrypt: ({required Uint8List key, required Uint8List iv, required Uint8List ciphertextAndTag}) async =>
+            throw StateError('engine not loaded'),
+      );
+
+      await expectLater(broken.read(), throwsA(isA<PrivateRecordUnavailable>()));
+      await expectLater(broken.write('[2]'), throwsA(isA<PrivateRecordUnavailable>()));
+      expect(file.readAsStringSync(), before);
+      expect(File('${file.path}.unreadable').existsSync(), isFalse);
+
+      file.deleteSync();
+      await expectLater(broken.write('[2]'), throwsA(isA<PrivateRecordUnavailable>()));
+      expect(file.existsSync(), isFalse);
+    });
+
+    test('a second quarantined record does not replace the first', () async {
+      final path = '${privateDir.path}/vaults.json';
+      await _record('vaults', privateDir, keys).write('[1]');
+      final first = File(path).readAsStringSync();
+      keys.keys['vaults'] = Uint8List.fromList(List<int>.filled(32, 9));
+      await _record('vaults', privateDir, keys).read();
+      await _record('vaults', privateDir, keys).write('[2]');
+      keys.keys['vaults'] = Uint8List.fromList(List<int>.filled(32, 5));
+      await _record('vaults', privateDir, keys).read();
+
+      expect(File('$path.unreadable').readAsStringSync(), first);
+      expect(File('$path.unreadable.1').existsSync(), isTrue);
+    });
+
     test('without any usable key store a new record is kept plain in the private folder, then upgraded', () async {
       keys.storing = false;
       await _record('other', privateDir, keys).write('[2]');

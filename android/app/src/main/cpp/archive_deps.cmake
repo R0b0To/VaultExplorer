@@ -217,7 +217,14 @@ set(ENABLE_TEST    OFF CACHE BOOL "" FORCE)
 set(ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
 set(ENABLE_WERROR  OFF CACHE BOOL "" FORCE)
 
+# libarchive calls find_package(OpenSSL). On MinGW, CMake's FindOpenSSL replaces the BoringSSL values pre-seeded
+# above with whatever libcrypto it finds (an MSYS2 install usually has one), and the engine DLL can then end up
+# needing libcrypto-3-x64.dll. Skip the search on Windows; the pre-seeded values are all libarchive needs.
+if(WIN32)
+    set(CMAKE_DISABLE_FIND_PACKAGE_OpenSSL TRUE)
+endif()
 FetchContent_MakeAvailable(libarchive_upstream)
+unset(CMAKE_DISABLE_FIND_PACKAGE_OpenSSL)
 if(WIN32)
     # libarchive's Windows branch does not use the pre-seeded OPENSSL_INCLUDE_DIR; hand it BoringSSL's headers.
     target_include_directories(archive_static PRIVATE ${boringssl_SOURCE_DIR}/include)

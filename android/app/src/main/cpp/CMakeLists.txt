@@ -1029,6 +1029,13 @@ if(VAULTEXPLORER_DESKTOP)
     endif()
     set_target_properties(vaultexplorer PROPERTIES
             OUTPUT_NAME vaultexplorer_engine)
+    if(WIN32)
+        # Fail the build if the DLL picked up a library from the toolchain install (MSYS2).
+        add_custom_command(TARGET vaultexplorer POST_BUILD
+                COMMAND ${CMAKE_COMMAND} "-DOBJDUMP=${CMAKE_OBJDUMP}" "-DDLL=$<TARGET_FILE:vaultexplorer>"
+                        -P "${CMAKE_CURRENT_SOURCE_DIR}/check_dll_imports.cmake"
+                VERBATIM)
+    endif()
 
     # Black-box smoke test: only touches the exported ve_* C ABI, like a dart:ffi host.
     add_executable(ve_smoke_test ffi/test/ve_smoke_test.cpp)

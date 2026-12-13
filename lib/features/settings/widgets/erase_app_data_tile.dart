@@ -9,12 +9,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_engine_binding.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_secure_store.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/providers/app_data_erase_guard.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/data/services/desktop_data_reset.dart';
 import 'package:vaultexplorer/data/services/private_record_file.dart';
-import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
-import 'package:vaultexplorer/features/dashboard/widgets/lock_all_vaults.dart';
 
 /// Desktop only: erases the app's data for this user account, then quits.
 class EraseAppDataTile extends ConsumerWidget {
@@ -22,22 +21,32 @@ class EraseAppDataTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final prepareForErase = ref.watch(appDataErasePreparationProvider);
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return ListTile(
       title: Text(
         context.l10n.eraseAppDataTitle,
-        style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: cs.error),
+        style: textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: cs.error,
+        ),
       ),
       subtitle: Text(
         context.l10n.eraseAppDataSubtitle,
         style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
       ),
-      onTap: () => _erase(context, ref),
+      onTap: prepareForErase == null
+          ? null
+          : () => _erase(context, ref, prepareForErase),
     );
   }
 
-  Future<void> _erase(BuildContext context, WidgetRef ref) async {
+  Future<void> _erase(
+    BuildContext context,
+    WidgetRef ref,
+    PrepareForAppDataErase prepareForErase,
+  ) async {
     final confirmed = await showAppConfirmDialog(
       context,
       title: context.l10n.eraseAppDataTitle,
@@ -47,11 +56,16 @@ class EraseAppDataTile extends ConsumerWidget {
     );
     if (!confirmed || !context.mounted) return;
 
-    // The usual lock path first: it asks about a drive that refused its final write-back.
-    await lockAllVaults(context, ref, ref.read(vaultDashboardControllerProvider).mounted);
+    // The app-level guard uses the usual lock path, including any final
+    // write-back prompt, without making settings depend on the dashboard.
+    final canErase = await prepareForErase(context, ref);
     if (!context.mounted) return;
-    if (ref.read(vaultDashboardControllerProvider).mounted.isNotEmpty) {
-      showAppSnackBar(context, message: context.l10n.eraseAppDataLockFirst, tone: AppBannerTone.warning);
+    if (!canErase) {
+      showAppSnackBar(
+        context,
+        message: context.l10n.eraseAppDataLockFirst,
+        tone: AppBannerTone.warning,
+      );
       return;
     }
 
@@ -60,7 +74,10 @@ class EraseAppDataTile extends ConsumerWidget {
       showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator())),
+        builder: (_) => const PopScope(
+          canPop: false,
+          child: Center(child: CircularProgressIndicator()),
+        ),
       ),
     );
 
@@ -81,8 +98,15 @@ class EraseAppDataTile extends ConsumerWidget {
         canPop: false,
         child: AlertDialog(
           title: Text(dialogContext.l10n.eraseAppDataTitle),
-          content: SelectableText(dialogContext.l10n.eraseAppDataFailed(failed.join('\n'))),
-          actions: [TextButton(onPressed: () => exit(0), child: Text(dialogContext.l10n.close))],
+          content: SelectableText(
+            dialogContext.l10n.eraseAppDataFailed(failed.join('\n')),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => exit(0),
+              child: Text(dialogContext.l10n.close),
+            ),
+          ],
         ),
       ),
     );
@@ -103,7 +127,9 @@ class EraseAppDataTile extends ConsumerWidget {
       debugPrint('[erase-app-data] no documents folder: $e');
     }
     // Only Windows stages inside our own folder. Elsewhere it is the runtime or temp folder.
-    final localAppData = Platform.isWindows ? Platform.environment['LOCALAPPDATA'] : null;
+    final localAppData = Platform.isWindows
+        ? Platform.environment['LOCALAPPDATA']
+        : null;
 
     return eraseDesktopData(
       records: await PrivateRecordFile.defaultDirectory(),

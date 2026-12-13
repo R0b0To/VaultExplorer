@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
@@ -9,6 +11,46 @@ import 'package:vaultexplorer/features/browser/viewer/pip/picture_in_picture_bri
 import 'package:vaultexplorer/features/browser/viewer/pip/picture_in_picture_coordinator.dart';
 import 'package:vaultexplorer/features/browser/viewer/video_playback_manager.dart';
 
+// Swipe down to close. Dragging the window down past the lowest place it can
+// rest in squashes it against that edge; the numbers below are fractions of
+// the window's height.
+const double _maxSquish = 0.7;
+const double _closeSquish = 0.35;
+const double _flingCloseSquish = 0.08;
+const double _flingCloseVelocity = 900;
+const double _pullBackVelocity = 400;
+
+/// How far a drag has squashed the floating window, as a fraction of its
+/// height (0 = not at all, capped at 0.7). The bottom of the window stays on
+/// the lowest edge it may rest on while its top follows the finger.
+///
+/// [dragCenterY] is where the finger puts the window's centre (not held back
+/// by any edge), [height] the window's height and [maxTop] the lowest top
+/// the window may have.
+@visibleForTesting
+double floatingPlayerSquish({
+  required double dragCenterY,
+  required double height,
+  required double maxTop,
+}) {
+  if (height <= 0) return 0;
+  final overshoot = dragCenterY - height / 2 - maxTop;
+  if (overshoot <= 0) return 0;
+  return (overshoot / height).clamp(0.0, _maxSquish).toDouble();
+}
+
+/// Whether letting go of a window squashed by [squish] closes it: squashed
+/// far enough, or squashed a little and flicked down. A pull back up cancels.
+@visibleForTesting
+bool floatingPlayerShouldClose({
+  required double squish,
+  required double velocityY,
+}) {
+  if (velocityY < -_pullBackVelocity) return false;
+  if (squish >= _closeSquish) return true;
+  return squish >= _flingCloseSquish && velocityY > _flingCloseVelocity;
+}
+
 /// The app's own floating video window: what is left of the viewer when it is
 /// closed (back, or swipe down) while a video plays and "floating video player"
 /// is on. The video keeps playing in a small window that can be dragged around
@@ -16,7 +58,9 @@ import 'package:vaultexplorer/features/browser/viewer/video_playback_manager.dar
 ///
 /// Gestures: drag to move (it settles in the nearest corner), pinch to resize
 /// (the size is remembered), tap to show or hide the controls, double-tap the
-/// left or right edge to skip back or forward 10 seconds.
+/// left or right edge to skip back or forward 10 seconds. On Android, drag it
+/// down past the lowest place it rests in and it squashes against that edge;
+/// let go there (or flick down) and it closes.
 ///
 /// Controls, the same as the picture-in-picture window's plus the window's own:
 /// previous / play-pause / next, audio only, expand and close. Audio only stops
@@ -95,6 +139,13 @@ class _FloatingVideoPlayerState extends State<FloatingVideoPlayer> {
   static const Duration _controlsTimeout = Duration(seconds: 3);
   static const Duration _skipStep = Duration(seconds: 10);
 
+  /// How long the window takes to finish flattening once let go to close.
+  static const Duration _closeDuration = Duration(milliseconds: 160);
+
+  /// Android only; the window is not drawn in the app anywhere else.
+  static bool get _swipeDownCloses =>
+      defaultTargetPlatform == TargetPlatform.android;
+
   // What the person chose, kept for the next window too (a session ends, the
   // next video floats in the same corner at the same size).
   static bool _lastAtRight = true;
@@ -129,6 +180,17 @@ class _FloatingVideoPlayerState extends State<FloatingVideoPlayer> {
   Timer? _skipTimer;
 
   bool _stepping = false;
+
+  /// The gesture in progress has had two fingers on the window at some point:
+  /// a pinch is never a swipe to close.
+  bool _pinched = false;
+
+  /// The squash has gone far enough that letting go would close the window;
+  /// only tracked to tick once when it gets there.
+  bool _closeArmed = false;
+
+  /// Let go in the squash: the window is flattening, then playback ends.
+  bool _closing = false;
 
   /// Where the window sits for its first frame when it flies in from the
   /// viewer; null once it has set off (or when it simply appears).
@@ -219,6 +281,80 @@ class _FloatingVideoPlayerState extends State<FloatingVideoPlayer> {
 
   void _close() {
     unawaited(BackgroundPlaybackHost.instance.closeAndWait());
+  }
+
+  /// How squashed the window is with a finger holding its centre at [center]:
+  /// 0 when nothing is dragged, when it is a pinch, or off Android.
+  double _squishFor(Offset? center, double height, double maxTop) {
+    if (center == null || _pinched || !_swipeDownCloses) return 0;
+    return floatingPlayerSquish(
+      dragCenterY: center.dy,
+      height: height,
+      maxTop: maxTop,
+    );
+  }
+
+  void _updateCloseArmed(double height, double maxTop) {
+    final armed = _squishFor(_dragCenter, height, maxTop) >= _closeSquish;
+    if (armed == _closeArmed) return;
+    _closeArmed = armed;
+    if (armed) unawaited(HapticFeedback.selectionClick());
+  }
+
+  /// Let go in the squash: the window flattens the rest of the way, fading,
+  /// and then playback ends.
+  Future<void> _swipeToClose() async {
+    if (_closing) return;
+    _hideTimer?.cancel();
+    setState(() => _closing = true);
+    await Future<void>.delayed(_closeDuration);
+    if (!mounted) return;
+    await BackgroundPlaybackHost.instance.closeAndWait();
+    // The window is normally gone by now. Were it kept up, it must not stay
+    // flat and invisible.
+    if (mounted) {
+      setState(() {
+        _closing = false;
+        _dragCenter = null;
+      });
+    }
+  }
+
+  /// The window squashed against its bottom edge by [squish] (0 = not at all,
+  /// 1 = flat): the top comes down while the bottom stays put, and it fades as
+  /// it goes. Follows the finger while [dragging], springs back once let go,
+  /// and when [closing] finishes flattening.
+  Widget _buildSquish({
+    required double squish,
+    required bool dragging,
+    required bool closing,
+    required Widget child,
+  }) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: squish),
+      duration: closing
+          ? _closeDuration
+          : (dragging ? Duration.zero : _snapDuration),
+      curve: closing ? Curves.easeIn : const Cubic(0.2, 0.9, 0.3, 1.08),
+      // Always in the tree, even at 0, so that the window under it is never
+      // reparented in the middle of a gesture.
+      builder: (context, value, child) => IgnorePointer(
+        ignoring: closing,
+        child: Opacity(
+          opacity: (1 - value * 0.85).clamp(0.0, 1.0).toDouble(),
+          child: Transform(
+            alignment: Alignment.bottomCenter,
+            transform: Matrix4.diagonal3Values(
+              1,
+              (1 - value).clamp(0.02, 1.05).toDouble(),
+              1,
+            ),
+            child: child,
+          ),
+        ),
+      ),
+      child: child,
+    );
   }
 
   /// Previous / next video. One step at a time: a second tap while the first
@@ -427,6 +563,10 @@ class _FloatingVideoPlayerState extends State<FloatingVideoPlayer> {
       height = flight.height;
     }
 
+    // How flat the finger has pushed the window against the bottom edge; flat
+    // all the way once it has been let go of to close.
+    final squish = _closing ? 1.0 : _squishFor(dragCenter, height, maxY);
+
     final showControls = _controlsVisible || !value.isPlaying;
     final windowSize = Size(width, height);
     // What the size is, as a factor of the default, once the screen has had its
@@ -454,92 +594,111 @@ class _FloatingVideoPlayerState extends State<FloatingVideoPlayer> {
           top: top,
           width: width,
           height: height,
-          // Square while it is still the full video, rounding as it shrinks.
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: flight != null ? 0.0 : _cornerRadius),
-            duration: _snapDuration,
-            curve: Curves.easeInOutCubic,
-            builder: (context, radius, child) => Material(
-              key: _windowKey,
-              color: Colors.black,
-              elevation: 10,
-              shadowColor: Colors.black,
-              borderRadius: BorderRadius.circular(radius),
-              clipBehavior: Clip.antiAlias,
-              child: child,
-            ),
-            // One recogniser for both moving and pinching; taps and double
-            // taps are the zones' (below), and they only win when nothing
-            // moves.
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onScaleStart: (_) {
-                _hideTimer?.cancel();
-                setState(() {
-                  _sizeFactor = effectiveFactor;
-                  _scaleStartFactor = effectiveFactor;
-                  _dragCenter = Offset(left + width / 2, top + height / 2);
-                });
-              },
-               onScaleUpdate: (details) {
-                final rawScale = _scaleStartFactor * details.scale;
-                double dampedScale = rawScale;
+          child: _buildSquish(
+            squish: squish,
+            dragging: dragCenter != null,
+            closing: _closing,
+            // Square while it is still the full video, rounding as it shrinks.
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: flight != null ? 0.0 : _cornerRadius),
+              duration: _snapDuration,
+              curve: Curves.easeInOutCubic,
+              builder: (context, radius, child) => Material(
+                key: _windowKey,
+                color: Colors.black,
+                elevation: 10,
+                shadowColor: Colors.black,
+                borderRadius: BorderRadius.circular(radius),
+                clipBehavior: Clip.antiAlias,
+                child: child,
+              ),
+              // One recogniser for both moving and pinching; taps and double
+              // taps are the zones' (below), and they only win when nothing
+              // moves.
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onScaleStart: (details) {
+                  if (details.pointerCount > 1) _pinched = true;
+                  _hideTimer?.cancel();
+                  setState(() {
+                    _sizeFactor = effectiveFactor;
+                    _scaleStartFactor = effectiveFactor;
+                    _dragCenter = Offset(left + width / 2, top + height / 2);
+                  });
+                },
+                onScaleUpdate: (details) {
+                  if (details.pointerCount > 1) _pinched = true;
+                  final rawScale = _scaleStartFactor * details.scale;
+                  double dampedScale = rawScale;
 
-                // Elastic resistance past bounds (rubber-band)
-                if (rawScale < _minSizeFactor) {
-                  dampedScale = _minSizeFactor - (_minSizeFactor - rawScale) * 0.25;
-                } else if (rawScale > _maxSizeFactor) {
-                  dampedScale = _maxSizeFactor + (rawScale - _maxSizeFactor) * 0.25;
-                }
+                  // Elastic resistance past bounds (rubber-band)
+                  if (rawScale < _minSizeFactor) {
+                    dampedScale = _minSizeFactor - (_minSizeFactor - rawScale) * 0.25;
+                  } else if (rawScale > _maxSizeFactor) {
+                    dampedScale = _maxSizeFactor + (rawScale - _maxSizeFactor) * 0.25;
+                  }
 
-                setState(() {
-                  _dragCenter =
-                      (_dragCenter ?? Offset(left + width / 2, top + height / 2)) +
-                      details.focalPointDelta;
-                  _sizeFactor = dampedScale.clamp(0.4, 2.6);
-                });
-              },
-              onScaleEnd: (details) {
-                if (details.pointerCount > 0) return;
-                _finishGesture(
-                  velocity: details.velocity.pixelsPerSecond,
-                  screen: screen,
-                  sizeFactor: _sizeFactor,
-                );
-              },
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Center(
-                    child: AspectRatio(
-                      aspectRatio: aspectRatio,
-                      child: NativeVideoPlayerView(controller: controller),
-                    ),
-                  ),
-                  _buildTapZones(controller),
-                  IgnorePointer(
-                    ignoring: !showControls,
-                    child: AnimatedOpacity(
-                      opacity: showControls ? 1 : 0,
-                      duration: const Duration(milliseconds: 150),
-                      child: _buildControls(
-                        context,
-                        controller,
-                        value,
-                        windowSize,
-                        canPrevious: canPrevious,
-                        canNext: canNext,
+                  setState(() {
+                    _dragCenter =
+                        (_dragCenter ?? Offset(left + width / 2, top + height / 2)) +
+                        details.focalPointDelta;
+                    _sizeFactor = dampedScale.clamp(0.4, 2.6);
+                  });
+                  _updateCloseArmed(height, maxY);
+                },
+                onScaleEnd: (details) {
+                  if (details.pointerCount > 0) return;
+                  final velocity = details.velocity.pixelsPerSecond;
+                  final close = floatingPlayerShouldClose(
+                    squish: _squishFor(_dragCenter, height, maxY),
+                    velocityY: velocity.dy,
+                  );
+                  _pinched = false;
+                  _closeArmed = false;
+                  if (close) {
+                    unawaited(_swipeToClose());
+                    return;
+                  }
+                  _finishGesture(
+                    velocity: velocity,
+                    screen: screen,
+                    sizeFactor: _sizeFactor,
+                  );
+                },
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Center(
+                      child: AspectRatio(
+                        aspectRatio: aspectRatio,
+                        child: NativeVideoPlayerView(controller: controller),
                       ),
                     ),
-                  ),
-                  _buildSkipFeedback(),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: _buildProgress(context, value),
-                  ),
-                ],
+                    _buildTapZones(controller),
+                    IgnorePointer(
+                      ignoring: !showControls,
+                      child: AnimatedOpacity(
+                        opacity: showControls ? 1 : 0,
+                        duration: const Duration(milliseconds: 150),
+                        child: _buildControls(
+                          context,
+                          controller,
+                          value,
+                          windowSize,
+                          canPrevious: canPrevious,
+                          canNext: canNext,
+                        ),
+                      ),
+                    ),
+                    _buildSkipFeedback(),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _buildProgress(context, value),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

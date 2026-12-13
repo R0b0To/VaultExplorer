@@ -2221,14 +2221,18 @@ void main() {
       controller.dispose();
     });
 
-    test('does not stand in for the lock on leave: a timeout locks nothing at the moment of leaving', () {
+    test('a timeout locks nothing that follows it at the moment of leaving', () {
       settings = timed(5);
       buildController(lockOnLeave: true);
 
       controller.handleAppLifecycleState(AppLifecycleState.hidden);
 
+      // The app-wide sweep is what would lock the containers following the
+      // timeout; it must not run on leaving, only the native deadline does.
       expect(lockAllMountedContainersCalls, 0);
-      expect(lockImmediateOverrideContainersCalls, 0);
+      // The sweep for containers with their own "Immediately" runs on every
+      // departure whatever the app-wide policy; it touches only those.
+      expect(lockImmediateOverrideContainersCalls, 1);
       controller.dispose();
     });
   });

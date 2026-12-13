@@ -95,6 +95,18 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     COMPONENT Runtime)
 endif()
 
+# Bundle the desktop engine library for dart:ffi. It is built separately
+# (scripts/build_windows.ps1), so OPTIONAL: CI builds it elsewhere and copies it
+# into the bundle itself.
+set(VE_ENGINE_LIB "${CMAKE_CURRENT_SOURCE_DIR}/../build/desktop-engine-win/vaultexplorer_engine.dll")
+install(FILES "${VE_ENGINE_LIB}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime OPTIONAL)
+install(CODE "
+  if(NOT EXISTS \"${VE_ENGINE_LIB}\")
+    message(WARNING \"vaultexplorer_engine.dll is not built; run scripts/build_windows.ps1\")
+  endif()
+  " COMPONENT Runtime)
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

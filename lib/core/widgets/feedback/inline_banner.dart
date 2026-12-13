@@ -81,79 +81,87 @@ class InlineBanner extends StatelessWidget {
         ),
     };
 
-return Align(
-  alignment: Alignment.center,
-  child: Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    decoration: BoxDecoration(
-      color: bg,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final header = Row(
+      mainAxisSize: MainAxisSize.max, // Allows the row to fill the container width
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.max, // Allows the row to fill the container width
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded( // Takes up all remaining space between icon and trailing
-              child: Text(
-                message,
-                textAlign: TextAlign.center, // Centers the text evenly across the space
-                style: textTheme.bodySmall?.copyWith(
-                  color: fg,
-                  height: 1.3,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+        Expanded( // Takes up all remaining space between icon and trailing
+          child: Text(
+            message,
+            textAlign: TextAlign.center, // Centers the text evenly across the space
+            style: textTheme.bodySmall?.copyWith(
+              color: fg,
+              height: 1.3,
+              fontWeight: FontWeight.w500,
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: 8),
-              trailing!,
-            ],
-            if (onDismiss != null) ...[
-              const SizedBox(width: 4),
-              IconButton(
-                onPressed: onDismiss,
-                tooltip: dismissTooltip,
-                icon: Icon(Icons.close_rounded, size: 18, color: fg),
-                padding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints.tightFor(
-                  width: 32,
-                  height: 32,
-                ),
-              ),
-            ],
-          ],
-        ),
-        if (actions.isNotEmpty)
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 4,
-            children: [
-              for (final action in actions)
-                TextButton(
-                  onPressed: action.onPressed,
-                  style: TextButton.styleFrom(
-                    foregroundColor: fg,
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
-                  child: Text(
-                    action.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
           ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          trailing!,
+        ],
+        if (onDismiss != null) ...[
+          const SizedBox(width: 4),
+          IconButton(
+            onPressed: onDismiss,
+            tooltip: dismissTooltip,
+            icon: Icon(Icons.close_rounded, size: 18, color: fg),
+            padding: EdgeInsets.zero,
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints.tightFor(
+              width: 32,
+              height: 32,
+            ),
+          ),
+        ],
       ],
-    ),
-  ),
-);
+    );
+
+    return Align(
+      alignment: Alignment.center,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        // Without actions the banner is just the header row, as it always was.
+        // A Column here would report a vertical overflow whenever a long
+        // message wraps inside a parent of bounded height, which a Row never
+        // does; only a banner that really stacks actions under the message
+        // needs one.
+        child: actions.isEmpty
+            ? header
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 4,
+                    children: [
+                      for (final action in actions)
+                        TextButton(
+                          onPressed: action.onPressed,
+                          style: TextButton.styleFrom(
+                            foregroundColor: fg,
+                            visualDensity: VisualDensity.compact,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          child: Text(
+                            action.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+      ),
+    );
   }
 }
 

@@ -794,9 +794,15 @@ class AppNavigationDrawer extends ConsumerWidget {
                         4,
                         vaultsExpanded ? 4 : 6,
                       ),
-                      child: Row(
+                      // The label always leaves room for the menu button, shown
+                      // or not, and the button takes the header's height rather
+                      // than adding to it: unlocking the first vault (or locking
+                      // the last) must not resize the header and shift the rows.
+                      child: Stack(
+                        fit: StackFit.passthrough,
                         children: [
-                          Expanded(
+                          Padding(
+                            padding: const EdgeInsets.only(right: 32),
                             child: ContextMenuRegion(
                               onOpen: (_) => showDrawerArrangeSheet(context),
                               child: InkWell(
@@ -841,9 +847,11 @@ class AppNavigationDrawer extends ConsumerWidget {
                             ),
                           ),
                           if (dashboardState.mounted.isNotEmpty)
-                            SizedBox(
-                              width: 32,
-                              height: 32,
+                            Positioned(
+                              top: 0,
+                              bottom: 0,
+                              right: 2,
+                              width: 28,
                               child: PopupMenuButton<String>(
                                 icon: Icon(
                                   Icons.more_vert,
@@ -1653,8 +1661,19 @@ class _DrawerVaultRow extends ConsumerWidget {
                 color: isMounted ? cs.onSurface : cs.onSurfaceVariant,
               ),
             ),
-            trailing: onLock != null
-                ? IconButton(
+            // The lock button is always laid out, and only hidden while the
+            // vault is locked (the lock icon takes its place), so the row's
+            // trailing slot, and with it the room left for the name, is the
+            // same size in both states.
+            trailing: Stack(
+              alignment: Alignment.center,
+              children: [
+                Visibility(
+                  visible: onLock != null,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: IconButton(
                     icon: Icon(
                       Icons.lock_outline_rounded,
                       size: 20,
@@ -1663,15 +1682,16 @@ class _DrawerVaultRow extends ConsumerWidget {
                     tooltip: context.l10n.lockVaultTooltip,
                     visualDensity: VisualDensity.compact,
                     onPressed: onLock,
-                  )
-                : Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: Icon(
-                      Icons.lock_rounded,
-                      size: 16,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.8),
-                    ),
                   ),
+                ),
+                if (onLock == null)
+                  Icon(
+                    Icons.lock_rounded,
+                    size: 16,
+                    color: cs.onSurfaceVariant.withValues(alpha: 0.8),
+                  ),
+              ],
+            ),
             onLongPress: touchOnlyLongPress(() {
               final box = tileContext.findRenderObject() as RenderBox?;
               final pos = box != null

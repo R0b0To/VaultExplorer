@@ -56,6 +56,7 @@ import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
 import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
 import 'package:vaultexplorer/features/share_import/share_import_flow.dart';
 import 'package:vaultexplorer/features/camera/quick_capture_screen.dart';
+import 'package:vaultexplorer/features/tools/widgets/desktop_tools_modal.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
 import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
@@ -1512,7 +1513,23 @@ class _MainShellState extends ConsumerState<MainShell>
         _index == 0 && (!browserContentVisible || dashboardLocationIsActive);
     return WorkspaceToolOpenerScope(
       onOpenToolTab: _openToolTab,
-      onOpenToolsCatalog: () => _onTabTap(1),
+      onOpenToolsCatalog: () {
+        if (PlatformFeatures.isDesktop) {
+          // Desktop: a modal card, like Settings, not a page of its own.
+          unawaited(
+            showDesktopToolsModal(
+              context,
+              mountedContainers: _mountedNotifier,
+              localStorageContainer: _localStorageNotifier,
+              onOpenToolTab: _openToolTab,
+              onOpenInBrowser: _openBrowser,
+              onNavigateTab: _onTabTap,
+            ),
+          );
+        } else {
+          _onTabTap(1);
+        }
+      },
       child: PopScope(
       // Leaving the app from Home takes two backs: the first arms the exit and
       // says so, the second (within the window) lets the system leave. This

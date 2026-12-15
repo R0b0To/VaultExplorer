@@ -46,6 +46,7 @@ import 'package:vaultexplorer/features/dashboard/widgets/lock_all_vaults.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/lock_flush_prompt.dart';
 import 'package:vaultexplorer/features/settings/long_file_name_display_provider.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
+import 'package:vaultexplorer/features/tools/widgets/desktop_tools_modal.dart';
 import 'package:vaultexplorer/core/widgets/menus/context_menu_region.dart';
 
 /// Prompts for All Files Access when a raw-path volume (SD card / USB) is
@@ -611,7 +612,22 @@ class AppNavigationDrawer extends ConsumerWidget {
     final isSettings = currentVolId == null && selectedTabIndex == 2;
 
     void openTools() {
-      if ((docked || PlatformFeatures.isDesktop) && onSelectTab != null) {
+      // Desktop: a modal card, like Settings, not a page of its own.
+      if (PlatformFeatures.isDesktop) {
+        _closeDrawer(context);
+        unawaited(
+          showDesktopToolsModal(
+            context,
+            mountedContainers: ValueNotifier(dashboardState.mounted),
+            localStorageContainer: localStorageNotifier,
+            onOpenToolTab: onOpenToolTab,
+            onOpenInBrowser: onSelectContainer,
+            onNavigateTab: onSelectTab,
+          ),
+        );
+        return;
+      }
+      if (docked && onSelectTab != null) {
         // Inside MainShell, open the Tools catalog in-place so tool clicks
         // create tabs directly in the workspace tab bar.
         _closeDrawer(context);

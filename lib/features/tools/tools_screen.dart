@@ -26,6 +26,11 @@ class ToolsScreen extends StatefulWidget {
   /// is null (e.g. when ToolsScreen is pushed from the drawer).
   final ValueChanged<MountedContainer>? onOpenInBrowser;
 
+  /// Set when Tools is shown in a modal card (desktop): the card gets Settings'
+  /// header (icon, title, search, close) instead of an app bar, and [onClose]
+  /// closes it.
+  final VoidCallback? onClose;
+
   const ToolsScreen({
     super.key,
     required this.mountedContainers,
@@ -33,6 +38,7 @@ class ToolsScreen extends StatefulWidget {
     this.onNavigateTab,
     this.onOpenToolTab,
     this.onOpenInBrowser,
+    this.onClose,
   });
 
   @override
@@ -58,6 +64,17 @@ class _ToolsScreenState extends State<ToolsScreen> {
   String _query = '';
 
   @override
+  void initState() {
+    super.initState();
+    // A launcher: typing filters straight away.
+    if (widget.onClose != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocus.requestFocus();
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     _searchFocus.dispose();
@@ -81,6 +98,99 @@ class _ToolsScreenState extends State<ToolsScreen> {
     final hasShellDrawer =
         !docked && !titleBarMenu && (Scaffold.maybeOf(context)?.hasDrawer ?? false);
     final wide = context.screen.useWideLayout;
+
+    final body = SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final contentWidth = math.min(
+              constraints.maxWidth - _kGridPadding * 2,
+              _kMaxContentWidth,
+            );
+            final columns = ScreenInfo.cardColumnsFor(
+              contentWidth,
+              minTileWidth: _kMinTileWidth,
+              maxColumns: _kMaxColumns,
+            );
+            final multiColumn = columns >= 2;
+            final sections = _sections(context, gridOrder: multiColumn);
+
+            if (sections.isEmpty) {
+              return Column(
+                children: [
+                  if (!wide) _buildBodySearch(context),
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        context.l10n.noResultsTitle,
+                        style: context.typography.bodyLarge?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            return multiColumn
+                ? _buildGridBody(context, sections, columns, contentWidth)
+                : _buildStackedBody(context, sections, showSearch: !wide);
+          },
+        ),
+      );
+
+    // In a modal card: Settings' header, then the catalog.
+    if (widget.onClose != null) {
+      final cs = context.colors;
+      return Scaffold(
+        backgroundColor: cs.surface,
+        body: Column(
+          children: [
+            Container(
+              height: 52,
+              padding: const EdgeInsets.only(left: 20, right: 12),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLow,
+                border: Border(
+                  bottom: BorderSide(
+                    color: cs.outlineVariant.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.construction_rounded, size: 20, color: cs.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      context.l10n.navBarToolsLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.typography.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (wide)
+                    SizedBox(
+                      width: 280,
+                      height: 34,
+                      child: _buildSearchField(context, compact: true),
+                    ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    onPressed: widget.onClose,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
 
     // A page in a Windows window of its own puts its title in the window's
     // title bar and has no app bar; a page pushed over another one keeps a back
@@ -128,45 +238,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
               ]
             : null,
       ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final contentWidth = math.min(
-              constraints.maxWidth - _kGridPadding * 2,
-              _kMaxContentWidth,
-            );
-            final columns = ScreenInfo.cardColumnsFor(
-              contentWidth,
-              minTileWidth: _kMinTileWidth,
-              maxColumns: _kMaxColumns,
-            );
-            final multiColumn = columns >= 2;
-            final sections = _sections(context, gridOrder: multiColumn);
-
-            if (sections.isEmpty) {
-              return Column(
-                children: [
-                  if (!wide) _buildBodySearch(context),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        context.l10n.noResultsTitle,
-                        style: context.typography.bodyLarge?.copyWith(
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            }
-
-            return multiColumn
-                ? _buildGridBody(context, sections, columns, contentWidth)
-                : _buildStackedBody(context, sections, showSearch: !wide);
-          },
-        ),
-      ),
+      body: body,
     );
     if (!titleInCaption) return scaffold;
     return Column(

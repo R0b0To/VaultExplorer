@@ -1082,7 +1082,7 @@
   "@keepVaultsRunningInBackgroundTitle": {
     "description": "Settings toggle title"
   },
-  "keepVaultsRunningInBackgroundSubtitle": "Keep open vaults available in the background, with a notification. Keys stay in memory until locked.",
+  "keepVaultsRunningInBackgroundSubtitle": "Keys stay in memory until locked.",
   "@keepVaultsRunningInBackgroundSubtitle": {
     "description": "Settings toggle subtitle"
   },
@@ -1090,7 +1090,7 @@
   "@lightModeTitle": {
     "description": "Settings toggle title"
   },
-  "lightModeSubtitle": "Frees memory by closing the app's interface once it has been in the background for the chosen time. Reopening takes a moment and unsaved edits are lost. Unlocked vaults stay available to other apps while they are kept running in the background; the status below shows when it can't apply.",
+  "lightModeSubtitle": "Frees memory by closing the app's interface once it has been in the background for the chosen time. Reopening takes a moment and unsaved edits are lost.",
   "@lightModeSubtitle": {
     "description": "Settings toggle subtitle"
   },
@@ -1122,7 +1122,7 @@
   "@memoryProfileTitle": {
     "description": "Settings picker title: how much memory the image/thumbnail caches may use"
   },
-  "memoryProfileSubtitle": "Limits how much memory the image and thumbnail caches may use: up to about 140 MB on Low, 320 MB on Balanced and 620 MB on High. Lower settings free memory but reload images more often. Auto picks a level from your device.",
+  "memoryProfileSubtitle": "Lower settings free memory but reload images more often. Auto picks a level from your device.",
   "@memoryProfileSubtitle": {
     "description": "Settings picker subtitle explaining the memory profiles and their approximate cache ceilings"
   },
@@ -1498,15 +1498,6 @@
   "aboutAppTitle": "About VaultExplorer",
   "@aboutAppTitle": {
     "description": "Settings row title linking to the About screen"
-  },
-  "versionInfoSubtitle": "Version {version} · Open source licenses & details",
-  "@versionInfoSubtitle": {
-    "description": "Settings row subtitle showing the app version",
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
   },
   "failedToSaveSettings": "Failed to save settings",
   "@failedToSaveSettings": {
@@ -1943,10 +1934,6 @@
   "@mountExistingContainerTitle": {
     "description": "Add-vault option title"
   },
-  "mountExistingContainerSubtitle": "Unlock a file container you already have",
-  "@mountExistingContainerSubtitle": {
-    "description": "Add-vault option subtitle"
-  },
   "mountUsbDriveTitle": "Mount USB Drive",
   "@mountUsbDriveTitle": {
     "description": "Title for the USB drive mount sheet"
@@ -1966,10 +1953,6 @@
   "createNewContainerTitle": "Create new container",
   "@createNewContainerTitle": {
     "description": "Add-vault option title"
-  },
-  "createNewContainerSubtitle": "Format a brand-new encrypted vault",
-  "@createNewContainerSubtitle": {
-    "description": "Add-vault option subtitle"
   },
   "lockBeforeRemovingWarning": "Lock the container before removing it.",
   "@lockBeforeRemovingWarning": {
@@ -2120,18 +2103,6 @@
         "type": "String"
       }
     }
-  },
-  "playVideoAudioViewImageInApp": "Play video/audio or view image in-app",
-  "@playVideoAudioViewImageInApp": {
-    "description": "Description of the in-app media viewer option"
-  },
-  "viewEditTextMarkdownCode": "View/edit text, markdown, code",
-  "@viewEditTextMarkdownCode": {
-    "description": "Description of the in-app text editor option"
-  },
-  "sendFileToThirdPartyApp": "Send file to third-party app",
-  "@sendFileToThirdPartyApp": {
-    "description": "Description of the external-app open option"
   },
   "openAsEllipsis": "Open As…",
   "@openAsEllipsis": {
@@ -2895,7 +2866,6 @@
     "description": "Checkbox label for mounting in read-only mode"
   },
   "alwaysOpenReadOnlyLabel": "Always read-only",
-  "alwaysOpenReadOnlySubtitle": "New sessions start read-only.",
   "changePasswordTitle": "Change Password",
   "@changePasswordTitle": {
     "description": "Title for the change password screen/button"
@@ -3761,10 +3731,6 @@
   "@clearThumbnailCacheTitle": {
     "description": "List tile title for the clear-thumbnail-cache action"
   },
-  "removeCachedThumbnailsSubtitle": "Remove cached image and video thumbnails",
-  "@removeCachedThumbnailsSubtitle": {
-    "description": "Subtitle for the clear-thumbnail-cache list tile"
-  },
   "vaultInformationSectionHeader": "Vault Information",
   "@vaultInformationSectionHeader": {
     "description": "Section header in Vault Settings for the new read-only vault-info section"
@@ -3772,10 +3738,6 @@
   "vaultInformationTileTitle": "View Vault Details",
   "@vaultInformationTileTitle": {
     "description": "List tile title that opens the Vault Information screen"
-  },
-  "vaultInformationTileSubtitle": "Cipher, format, and other technical details",
-  "@vaultInformationTileSubtitle": {
-    "description": "List tile subtitle under vaultInformationTileTitle"
   },
   "vaultInfoLocationLabel": "Location",
   "@vaultInfoLocationLabel": {
@@ -4361,10 +4323,6 @@
   "@showPlaylistCarouselLabel": {
     "description": "Toggle label for showing the playlist thumbnail carousel"
   },
-  "showPlaylistCarouselDesc": "Show thumbnail carousel button when viewing media playlists",
-  "@showPlaylistCarouselDesc": {
-    "description": "Toggle description for showing the playlist thumbnail carousel"
-  },
   "pauseLabel": "Pause",
   "@pauseLabel": {
     "description": "Accessibility label for the pause playback button in the media viewer"
@@ -4685,10 +4643,6 @@
   "@reportIssueBugTitle": {
     "description": "Option in the report-an-issue sheet for a general app bug"
   },
-  "reportIssueBugSubtitle": "Something crashed or isn't working right",
-  "@reportIssueBugSubtitle": {
-    "description": "Subtitle for the bug report option in the report-an-issue sheet"
-  },
   "reportIssueContainerTitle": "Container / Vault Problem",
   "@reportIssueContainerTitle": {
     "description": "Option in the report-an-issue sheet for a container/vault-specific problem"
@@ -4700,10 +4654,6 @@
   "reportIssueFeatureTitle": "Feature Request",
   "@reportIssueFeatureTitle": {
     "description": "Option in the report-an-issue sheet for suggesting a feature"
-  },
-  "reportIssueFeatureSubtitle": "Suggest an idea or improvement",
-  "@reportIssueFeatureSubtitle": {
-    "description": "Subtitle for the feature request option in the report-an-issue sheet"
   },
   "reportIssueOtherTitle": "Something Else",
   "@reportIssueOtherTitle": {
@@ -4886,10 +4836,6 @@
   "thumbnailAutoSizeLabel": "Match grid cell size",
   "@thumbnailAutoSizeLabel": {
     "description": "Switch title: generate grid and masonry thumbnails at the on-screen pixel size of each cell"
-  },
-  "thumbnailAutoSizeDescription": "Grid and masonry thumbnails are generated at each cell's on-screen size, so fewer columns give sharper thumbnails. The size below applies everywhere else.",
-  "@thumbnailAutoSizeDescription": {
-    "description": "Switch subtitle explaining automatic thumbnail sizing"
   },
   "thumbnailQualityAutoSummary": "Auto size · {quality}% quality",
   "@thumbnailQualityAutoSummary": {
@@ -5983,17 +5929,9 @@
   "@hashVerifierVaultActionComputeTitle": {
     "description": "Title of the 'hash every file in a vault' option on the Vault tab's action chooser"
   },
-  "hashVerifierVaultActionComputeSubtitle": "Hash every file in a vault",
-  "@hashVerifierVaultActionComputeSubtitle": {
-    "description": "Subtitle of the 'hash every file in a vault' option on the Vault tab's action chooser"
-  },
   "hashVerifierVaultActionVerifyTitle": "Verify Entire Vault",
   "@hashVerifierVaultActionVerifyTitle": {
     "description": "Title of the 'check every file in a vault against a manifest' option on the Vault tab's action chooser"
-  },
-  "hashVerifierVaultActionVerifySubtitle": "Check every file in a vault against a loaded manifest",
-  "@hashVerifierVaultActionVerifySubtitle": {
-    "description": "Subtitle of the 'check every file in a vault against a manifest' option on the Vault tab's action chooser"
   },
   "hashVerifierVaultVerifyRequiresVaultManifestMessage": "Verifying a whole vault needs a manifest from inside a vault.",
   "@hashVerifierVaultVerifyRequiresVaultManifestMessage": {
@@ -6930,10 +6868,6 @@
   "@duplicateFinderIntroTitle": {
     "description": "Title of the idle-state intro card explaining how the duplicate finder works"
   },
-  "duplicateFinderIntroSubtitle": "Detect exact identical content regardless of filenames.",
-  "@duplicateFinderIntroSubtitle": {
-    "description": "Subtitle of the idle-state intro card explaining how the duplicate finder works"
-  },
   "duplicateFinderStagesDescription": "• Stage 1: Size Grouping (Instant metadata walk)\n• Stage 2: Partial Header Check (16 KB SHA-256 header)\n• Stage 3: Full Hash Verification (Exact SHA-256 byte match)",
   "@duplicateFinderStagesDescription": {
     "description": "Bulleted description of the 3 scan stages shown on the idle card"
@@ -7142,10 +7076,6 @@
   "vaultSyncIntroTitle": "Compare Two Folders",
   "@vaultSyncIntroTitle": {
     "description": "Title of the idle-state intro card in Vault Sync before a comparison has run"
-  },
-  "vaultSyncIntroSubtitle": "Pick two folders (vault, device storage or document provider) to see what's missing, modified or newer.",
-  "@vaultSyncIntroSubtitle": {
-    "description": "Intro text on the Vault Sync tool"
   },
   "vaultSyncCompareButton": "Compare",
   "@vaultSyncCompareButton": {
@@ -7659,10 +7589,6 @@
   "@sectionKeyStorageIntegration": {
     "description": "Settings section header for background services, keystore caching, fast storage, and file provider"
   },
-  "sectionMaskMode": "Mask Mode",
-  "@sectionMaskMode": {
-    "description": "Settings section header for decoy disguise mode"
-  },
   "advancedOptionsTitle": "Advanced Options",
   "@advancedOptionsTitle": {
     "description": "Title for the collapsible advanced options card in the unlock sheet"
@@ -7805,17 +7731,9 @@
   "@saveAsNewFileOption": {
     "description": "Save-sheet option: write the edited image to a new file, keeping the original"
   },
-  "saveAsNewFileDescription": "Keeps the original untouched",
-  "@saveAsNewFileDescription": {
-    "description": "Subtitle explaining the save-as-new-file option"
-  },
   "overwriteOriginalOption": "Overwrite original",
   "@overwriteOriginalOption": {
     "description": "Save-sheet option: replace the original file's bytes with the edited image"
-  },
-  "overwriteOriginalDescription": "Replaces the original file",
-  "@overwriteOriginalDescription": {
-    "description": "Subtitle explaining the overwrite-original option"
   },
   "newFileNameLabel": "File name",
   "@newFileNameLabel": {
@@ -9355,12 +9273,10 @@
   "resumePlaybackStartOver": "Start over",
   "resumePlaybackResume": "Resume",
   "pictureInPictureTitle": "Automatic picture-in-picture",
-  "pictureInPictureSubtitle": "Enter picture-in-picture when you leave the app while a video plays",
   "pictureInPictureAction": "Picture-in-picture",
   "mediaViewerActionLockControls": "Lock controls",
   "mediaViewerHoldToUnlock": "Hold to unlock",
   "keepAudioPlayingTitle": "Keep audio playing after closing",
-  "keepAudioPlayingSubtitle": "Keep playing audio in the background; control it from the notification",
   "@mediaPlayerControlsTitle": {
     "description": "Title for media player toolbar customization screen"
   },
@@ -9375,10 +9291,6 @@
   "showProgressBarTitle": "Show Progress Bar (Scrubber)",
   "@showProgressBarTitle": {
     "description": "Switch title to toggle seekbar/scrubber visibility"
-  },
-  "showProgressBarSubtitle": "Timeline slider for videos and audio",
-  "@showProgressBarSubtitle": {
-    "description": "Subtitle explaining timeline slider feature"
   },
   "scrubPreviewStyleTitle": "Scrub Preview Style",
   "@scrubPreviewStyleTitle": {
@@ -9403,10 +9315,6 @@
   "showTransportControlsOnPhotosTitle": "Show Transport Controls on Photos",
   "@showTransportControlsOnPhotosTitle": {
     "description": "Switch title to toggle transport controls on photos"
-  },
-  "showTransportControlsOnPhotosSubtitle": "Enable slideshow controls on images (off for minimalist view)",
-  "@showTransportControlsOnPhotosSubtitle": {
-    "description": "Subtitle explaining slideshow transport controls on images"
   },
   "statusBadgeTitle": "Status Badge",
   "@statusBadgeTitle": {
@@ -9493,17 +9401,9 @@
   "@swipeToSeekTitle": {
     "description": "Title for swipe across screen to seek gesture setting"
   },
-  "swipeToSeekSubtitle": "Swipe horizontally to seek. In playlists, use the navigation buttons to change items.",
-  "@swipeToSeekSubtitle": {
-    "description": "Description for swipe across screen to seek gesture setting"
-  },
   "swipeToDismissTitle": "Swipe to Dismiss",
   "@swipeToDismissTitle": {
     "description": "Title for the swipe-to-dismiss gesture setting in the media viewer"
-  },
-  "swipeToDismissSubtitle": "Swipe down to close the viewer. With a vertical playlist, swipe sideways.",
-  "@swipeToDismissSubtitle": {
-    "description": "Description for the swipe-to-dismiss gesture setting: down for a single item or horizontal playlist, sideways when the playlist scrolls vertically"
   },
   "edgeSwipeBrightnessTitle": "Brightness Swipe Gesture",
   "@edgeSwipeBrightnessTitle": {
@@ -9525,10 +9425,6 @@
   "@edgeSwipeHudTitle": {
     "description": "Title for gesture indicator overlay toggle"
   },
-  "edgeSwipeHudSubtitle": "Display a percentage overlay while swiping",
-  "@edgeSwipeHudSubtitle": {
-    "description": "Description for gesture indicator overlay setting"
-  },
   "edgeSwipeWidthTitle": "Edge Zone Width",
   "@edgeSwipeWidthTitle": {
     "description": "Title for edge detection zone width setting"
@@ -9536,10 +9432,6 @@
   "pinchZoomOutTitle": "Allow Zoom Out",
   "@pinchZoomOutTitle": {
     "description": "Title for setting allowing zoom out below normal size"
-  },
-  "pinchZoomOutSubtitle": "Pinch to shrink the video below its normal size",
-  "@pinchZoomOutSubtitle": {
-    "description": "Description for allow zoom out setting"
   },
   "minZoomTitle": "Minimum Zoom Level",
   "@minZoomTitle": {
@@ -9923,10 +9815,6 @@
   "@lockAppOnScreenOffSubtitle": {
     "description": "Settings toggle subtitle explaining that the lock screen appears immediately when the screen is turned off"
   },
-  "settingsHubSecuritySubtitle": "Master lock, biometrics & auto-lock",
-  "@settingsHubSecuritySubtitle": {
-    "description": "Concise sub-description for the Security & Privacy settings hub card"
-  },
   "settingsHubStorageSubtitle": "Storage access, background service & share sheet",
   "@settingsHubStorageSubtitle": {
     "description": "Concise sub-description for the Key Storage & System Access settings hub card"
@@ -9934,10 +9822,6 @@
   "settingsHubFileHandlingSubtitle": "Auto-open, thumbnails & file associations",
   "@settingsHubFileHandlingSubtitle": {
     "description": "Concise sub-description for the Vault & File Handling settings hub card"
-  },
-  "settingsHubAppearanceSubtitle": "Themes, pure black OLED & language",
-  "@settingsHubAppearanceSubtitle": {
-    "description": "Concise sub-description for the Appearance & Interface settings hub card"
   },
   "settingsHubAdvancedSubtitle": "Settings backup, debug logs & logcat",
   "@settingsHubAdvancedSubtitle": {
@@ -10360,25 +10244,13 @@
   "@textEditorAutoSaveLabel": {
     "description": "Toggle label for enabling automatic saving in the text editor"
   },
-  "textEditorAutoSaveDescription": "Automatically save changes when you stop typing",
-  "@textEditorAutoSaveDescription": {
-    "description": "Toggle description for enabling automatic saving in the text editor"
-  },
   "textEditorShowLineNumbersLabel": "Show line numbers",
   "@textEditorShowLineNumbersLabel": {
     "description": "Toggle label for displaying line numbers in the gutter"
   },
-  "textEditorShowLineNumbersDescription": "Display line numbers along the left edge",
-  "@textEditorShowLineNumbersDescription": {
-    "description": "Description for displaying line numbers in the gutter"
-  },
   "textEditorShowAccessoryBarLabel": "Show keyboard shortcut bar",
   "@textEditorShowAccessoryBarLabel": {
     "description": "Toggle label for displaying the accessory shortcut bar above the keyboard"
-  },
-  "textEditorShowAccessoryBarDescription": "Display symbols and editing tools above soft keyboard",
-  "@textEditorShowAccessoryBarDescription": {
-    "description": "Description for displaying the accessory shortcut bar above the keyboard"
   },
   "textEditorFontSizeLabel": "Font size: {size} pt",
   "@textEditorFontSizeLabel": {
@@ -10457,17 +10329,9 @@
   "@textEditorShowActionsBarLabel": {
     "description": "Label for showing actions row in accessory bar"
   },
-  "textEditorShowActionsBarDescription": "Show shortcut buttons for editor actions",
-  "@textEditorShowActionsBarDescription": {
-    "description": "Description for showing actions row in accessory bar"
-  },
   "textEditorCustomizeActionsLabel": "Customize Action Buttons",
   "@textEditorCustomizeActionsLabel": {
     "description": "Label for customizing action buttons in accessory bar"
-  },
-  "textEditorCustomizeActionsDescription": "Select and reorder editor actions",
-  "@textEditorCustomizeActionsDescription": {
-    "description": "Description for customizing action buttons"
   },
   "textEditorCustomizeActionsTitle": "Customize Actions",
   "@textEditorCustomizeActionsTitle": {
@@ -10619,10 +10483,6 @@
   "textEditorShowStatusBarLabel": "Show status bar",
   "@textEditorShowStatusBarLabel": {
     "description": "Label for the switch toggling the bottom status bar in the text editor"
-  },
-  "textEditorShowStatusBarDescription": "Display line and character counts at the bottom",
-  "@textEditorShowStatusBarDescription": {
-    "description": "Description for the status bar toggle switch in editor appearance settings"
   },
   "textEditorCursorPosition": "Ln {line}, Col {column}",
   "@textEditorCursorPosition": {
@@ -10921,10 +10781,6 @@
   "@videoEditorReplaceOriginal": {
     "description": "Checkbox or option to overwrite the source file with the edited result"
   },
-  "videoEditorReplaceOriginalHint": "The original video will be replaced with the exported cut.",
-  "@videoEditorReplaceOriginalHint": {
-    "description": "Subtitle describing the replace original option"
-  },
   "videoEditorCustomFileName": "Output file name",
   "@videoEditorCustomFileName": {
     "description": "Field label for entering a custom file name during export"
@@ -11098,9 +10954,6 @@
   "@pictureInPictureTitle": {
     "description": "Title of the setting that makes a playing video enter Android picture-in-picture by itself when the app is left"
   },
-  "@pictureInPictureSubtitle": {
-    "description": "Explains the automatic picture-in-picture setting of the media viewer"
-  },
   "@pictureInPictureAction": {
     "description": "Label and tooltip of the media viewer button that puts the video in a picture-in-picture window"
   },
@@ -11112,9 +10965,6 @@
   },
   "@keepAudioPlayingTitle": {
     "description": "Title of the setting that keeps audio playing in the background after the media viewer is closed"
-  },
-  "@keepAudioPlayingSubtitle": {
-    "description": "Explains the keep-audio-playing setting: audio continues and is controlled from the notification"
   },
   "compositeArchiveCarrierBlockingWarning": "Remove the archive to continue. Archives can't be composite carriers because adding a vault can corrupt them.",
   "@compositeArchiveCarrierBlockingWarning": {
@@ -11136,25 +10986,13 @@
   "@tapEdgesToNavigateTitle": {
     "description": "Setting label for tapping the left or right screen edge to change media items."
   },
-  "tapEdgesToNavigateSubtitle": "Tap the left or right edge to show the previous or next media item.",
-  "@tapEdgesToNavigateSubtitle": {
-    "description": "Explains the previous/next media navigation edge tap gesture."
-  },
   "doubleTapPlayPauseTitle": "Double-tap to play/pause",
   "@doubleTapPlayPauseTitle": {
     "description": "Setting label for double-tapping the video or audio screen to play or pause instead of zooming."
   },
-  "doubleTapPlayPauseSubtitle": "Double-tap the middle of the video or audio screen to play or pause instead of zooming. While zoomed, tap the zoom level to reset.",
-  "@doubleTapPlayPauseSubtitle": {
-    "description": "Explains that double-tap plays or pauses and the zoom level chip resets the zoom."
-  },
   "doubleTapSkipTitle": "Double-tap to skip",
   "@doubleTapSkipTitle": {
     "description": "Setting label for double-tapping the left or right side of a video to skip backward or forward."
-  },
-  "doubleTapSkipSubtitle": "Double-tap the left or right side of a video to skip back or forward. Keep tapping to skip further.",
-  "@doubleTapSkipSubtitle": {
-    "description": "Explains that double-tapping the left or right side of a video skips backward or forward, and that repeated taps skip further."
   },
   "doubleTapSkipDurationTitle": "Skip time",
   "@doubleTapSkipDurationTitle": {
@@ -11164,7 +11002,6 @@
   "@loopPlaylistTitle": {
     "description": "Setting label for wrapping playlist navigation from the last item to the first."
   },
-  "loopPlaylistSubtitle": "Return to the first item after the last when playing or navigating the playlist.",
   "showFileNamesInMediaNotificationTitle": "Show file names in media notifications",
   "showFileNamesInMediaNotificationSubtitle": "Displays decrypted file names in the notification, lock screen, and on connected devices.",
   "@showFileNamesInMediaNotificationTitle": {
@@ -11172,9 +11009,6 @@
   },
   "@showFileNamesInMediaNotificationSubtitle": {
     "description": "Explains that enabling this may expose decrypted file names on the notification, lock screen, and connected devices"
-  },
-  "@loopPlaylistSubtitle": {
-    "description": "Explains that playlist navigation and playback advance wrap to the beginning."
   },
   "textEditorEncodingTooltip": "Text encoding",
   "@textEditorEncodingTooltip": {
@@ -11187,10 +11021,6 @@
   "textEditorShowTabBarLabel": "Show editor tabs",
   "@textEditorShowTabBarLabel": {
     "description": "Setting for showing or hiding the open-file tab row in the editor."
-  },
-  "textEditorShowTabBarDescription": "Show or hide tabs for open files. You can still switch files from the sidebar.",
-  "@textEditorShowTabBarDescription": {
-    "description": "Explains that the editor sidebar can still be used to navigate when tabs are hidden."
   },
   "textEditorAutoHideTabBarLabel": "Hide tabs on scroll",
   "@textEditorAutoHideTabBarLabel": {
@@ -11219,7 +11049,6 @@
   "thumbnailFramePositionTitle": "Preferred frame position",
   "volumeBoostHeader": "Volume Boost",
   "volumeBoostTitle": "Enable volume boost",
-  "volumeBoostSubtitle": "Increase quiet video audio above the normal player volume.",
   "volumeBoostGainTitle": "Boost amount",
   "decoderSelectionHeader": "Decoder Selection",
   "videoDecoderTitle": "Video decoder",
@@ -11486,38 +11315,24 @@
   "skinDark": "Dark",
   "skinEditor": "Editor",
   "skinSkinDetails": "Skin details",
-  "skinNameYourSkinAndChooseWhichPaletteToEdit": "Name your skin and choose which palette to edit.",
   "skinSkinName": "Skin name",
   "skinMyCustomSkin": "My Custom Skin",
   "skinLightColors": "Light colors",
   "skinDarkColors": "Dark colors",
   "skinPageAndActions": "Page and actions",
-  "skinTheMainBackgroundTextAndActionColors": "The main background, text, and action colors.",
   "skinAppBar": "App bar",
-  "skinTopBarFillColor": "Top bar fill color.",
   "skinTitleAndIcons": "Title and icons",
-  "skinTopBarTextAndIconColor": "Top bar text and icon color.",
   "skinFloatingActionButton": "Floating action button",
   "skinButtonFill": "Button fill",
-  "skinBackgroundOfTheRoundButton": "Background of the round + button.",
   "skinButtonIcon": "Button icon",
-  "skinIconColorOnTheRoundButton": "Icon color on the round + button.",
   "skinFineTuneAppColors": "Fine tune app colors",
-  "skinAdvancedMaterialColorsForLessCommonElements": "Advanced Material colors for less common elements.",
   "skinStatusAndBookmarkColors": "Status and bookmark colors",
-  "skinColorsForSuccessWarningsErrorsAndBookmarks": "Colors for success, warnings, errors, and bookmarks.",
   "skinTheCustomSkinIsActive971ce3": "The custom skin is active immediately while File Manager and Editor are set to follow the app skin.",
-  "skinCustomColorTapToChangeOrReset": "Custom color — tap to change or reset to default.",
-  "skinTapTheColorCircleToChooseAColor": "Tap the color circle to choose a color.",
   "skinEditorBackground": "Editor background",
-  "skinTheCanvasColorBehindTheCode": "The canvas color behind the code.",
   "skinEditorLineNumbers": "Editor line numbers",
-  "skinTheGutterAndLineNumbersBesideTheCode": "The gutter and line numbers beside the code.",
   "skinEditorTextColor": "Code text color",
   "skinEditorCursor": "Editor cursor",
-  "skinTheInsertionCaretColor": "The insertion caret color.",
   "skinEditorSelectionHighlight": "Editor selection highlight",
-  "skinTheBackgroundUsedToHighlightSelectedCode": "The background used to highlight selected code.",
   "skinEditorKeywords": "Keywords",
   "skinEditorTypes": "Types & classes",
   "skinEditorStrings": "Strings",
@@ -11531,10 +11346,6 @@
   "textEditorCustomizeColorsIndependently": "Customize colors independently",
   "textEditorDefaultFromTheme": "Default (from theme)",
   "skinFileManager": "File manager",
-  "skinFolderAndFileGlyphsTilesAndLabelColors": "Folder and file glyphs, tiles, and label colors.",
-  "@skinFolderAndFileGlyphsTilesAndLabelColors": {
-    "description": "Description of the file manager skin settings for folder and file glyphs, tiles, and label colors."
-  },
   "skinDetailsTextColor": "Details text color",
   "skinUseTheAppSSupportingTextColor": "Use the app’s supporting text color",
   "skinCustomColor": "Custom color",
@@ -11543,10 +11354,8 @@
   "skinIconColorSource": "Icon color source",
   "skinUseTheAppSMainTextColor": "Use the app’s main text color",
   "skinTextEditor": "Text editor",
-  "skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate": "Canvas, gutter, cursor, selection, background, and syntax template.",
   "skinEditorBackgroundTemplate": "Editor background template",
   "skinSyntaxTemplate": "Syntax template",
-  "skinTapTheColorCircleToChooseAColor246981": "Tap the color circle to choose a color",
   "skinDefaultVaultExplorerIcons": "Default Vault Explorer icons",
   "skinSolidIcons": "Solid icons",
   "skinRoundedIcons": "Rounded icons",
@@ -11697,17 +11506,9 @@
   "@apkOpenPackageInstaller": {
     "description": "Choice label in the APK open dialog (and the file-associations list in settings): hand the .apk to the Android package installer"
   },
-  "apkOpenPackageInstallerSubtitle": "Install this app on your device",
-  "@apkOpenPackageInstallerSubtitle": {
-    "description": "Subtitle under the \"Package installer\" choice in the APK open dialog"
-  },
   "apkOpenAsZip": "Open as ZIP",
   "@apkOpenAsZip": {
     "description": "Choice label in the APK open dialog (and the file-associations list in settings): browse the .apk as a ZIP archive"
-  },
-  "apkOpenAsZipSubtitle": "Browse the files inside and extract them",
-  "@apkOpenAsZipSubtitle": {
-    "description": "Subtitle under the \"Open as ZIP\" choice in the APK open dialog"
   },
   "audioEditorEditAction": "Edit audio",
   "@audioEditorEditAction": {
@@ -11758,10 +11559,6 @@
   "audioEditorReplaceOriginal": "Replace original audio",
   "@audioEditorReplaceOriginal": {
     "description": "Switch title (and button label) in the audio editor's export sheet to overwrite the source file"
-  },
-  "audioEditorReplaceOriginalHint": "The original file will be replaced with the exported cut.",
-  "@audioEditorReplaceOriginalHint": {
-    "description": "Explanation under the replace-original switch in the audio editor's export sheet"
   },
   "audioEditorLosslessNote": "Cuts are lossless: audio is copied, not re-encoded. Cuts land on the nearest audio frame, a few milliseconds off. Tags and cover art aren't carried over.",
   "@audioEditorLosslessNote": {
@@ -11878,27 +11675,15 @@
   "@skinEditorPanelBackground": {
     "description": "Custom skin color used behind the text editor sidebar and More Actions menu"
   },
-  "skinEditorPanelBackgroundDescription": "Shared background for the editor sidebar and More Actions menus.",
-  "@skinEditorPanelBackgroundDescription": {
-    "description": "Description of the shared background color used by the editor sidebar and More Actions menus"
-  },
   "skinFollowAppSkin": "Follow app skin",
   "@skinFollowAppSkin": {
     "description": "Setting that makes the file manager follow the selected app skin"
-  },
-  "fileSkinFollowAppSkinDescription": "File and folder styling follows the selected app skin.",
-  "@fileSkinFollowAppSkinDescription": {
-    "description": "Explains that file and folder styling follows the selected app skin"
-  },
-  "fileSkinUseIndependentStylesDescription": "These options set the File Manager’s own style. If it follows App Skin, changing a preset or style below turns off Follow app skin.",
-  "@fileSkinUseIndependentStylesDescription": {
-    "description": "Explains how choosing file manager styles affects the Follow app skin setting"
   },
   "fileSkinManagedByAppSkinTitle": "File manager is following the app skin",
   "@fileSkinManagedByAppSkinTitle": {
     "description": "Title shown when the file manager follows the app skin"
   },
-  "fileSkinManagedByAppSkinDescription": "The preview uses the active App Skin. Changing a preset or style below saves an independent file manager skin and turns off Follow app skin.",
+  "fileSkinManagedByAppSkinDescription": "Changing a preset or style below saves an independent file manager skin and turns off Follow app skin.",
   "@fileSkinManagedByAppSkinDescription": {
     "description": "Explains that the preview follows the active app skin and how changing styles creates an independent file manager skin"
   },
@@ -11906,7 +11691,7 @@
   "@skinFileManagerIndependentTitle": {
     "description": "Title shown when the file manager uses an independent skin"
   },
-  "skinFileManagerIndependentDescription": "Changes to file and folder styles in this App Skin will not appear in File Manager while it uses its own skin. Turn on Follow app skin to apply this App Skin there.",
+  "skinFileManagerIndependentDescription": "Turn on Follow app skin to apply this App Skin there.",
   "@skinFileManagerIndependentDescription": {
     "description": "Explains that app skin changes do not affect the file manager while it uses an independent skin"
   },
@@ -11921,10 +11706,6 @@
   "skinSkinShortcutPresetDescription": "Browse built-in skins or create a custom skin from this look.",
   "@skinSkinShortcutPresetDescription": {
     "description": "Explains the option to browse built-in skins or create a custom skin"
-  },
-  "textEditorUseIndependentAppearanceDescription": "Choose an independent editor background and syntax theme below.",
-  "@textEditorUseIndependentAppearanceDescription": {
-    "description": "Instruction to choose an editor background and syntax theme independent of the app skin"
   },
   "fileSkinComponentStyling": "Component styling",
   "@fileSkinComponentStyling": {
@@ -11990,12 +11771,10 @@
   "@encodingLabel": {
     "description": "How an image's pixel data is stored, such as progressive or lossless"
   },
-  "skinEditorCodeTextColorDescription": "Default text color for plain code. Syntax-highlighted text keeps its own colors.",
   "skinEditorInterfaceText": "Editor interface text",
   "@skinEditorInterfaceText": {
     "description": "Color role for non-code text and icons in the text editor interface"
   },
-  "skinEditorInterfaceTextDescription": "Text and icons in the editor toolbar, sidebar, menus, and status bar.",
   "equalizerTitle": "Equalizer",
   "@equalizerTitle": {
     "description": "Title of the media player equalizer (sheet header, toolbar action and Advanced settings entry)"
@@ -12097,19 +11876,9 @@
     "description": "Body of the dialog confirming that an unsaved audio recording will be deleted"
   },
   "skinAreaDashboard": "Dashboard",
-  "skinAreaDashboardDescription": "The vault list you land on, with its vault cards.",
   "skinAreaDrawer": "Side menu",
-  "skinAreaDrawerDescription": "The slide-out menu with your vaults and shortcuts.",
-  "skinAreaFilesDescription": "The file browser inside an unlocked vault.",
-  "skinAreaEditorDescription": "The toolbar of the text and code editor. Its canvas and syntax colors are set in the editor theme below.",
-  "skinAreaToolsDescription": "The Tools tab and every tool opened from it.",
-  "skinAreaSettingsDescription": "The Settings tab and its sub-pages.",
   "skinSharedPaletteTitle": "Shared palette",
-  "skinSharedPaletteDescription": "Colors every page inherits until it sets its own. Screens without a section of their own, such as unlock and camera, use these directly.",
-  "skinSharedBarDescription": "The top bar of every page that does not set its own.",
-  "skinSharedFabDescription": "The round add button of every page that does not set its own.",
   "skinPagesTitle": "Page colors",
-  "skinPagesDescription": "Each page keeps its own colors. Changing one page never changes another.",
   "skinResetPageColors": "Reset page colors",
   "inPlaceEditDone": "Done",
   "@inPlaceEditDone": {
@@ -12170,10 +11939,6 @@
   "textEditorAutoHideAppBarLabel": "Auto-hide app bar",
   "@textEditorAutoHideAppBarLabel": {
     "description": "Label for toggle in editor appearance settings to hide the app bar while typing"
-  },
-  "textEditorAutoHideAppBarDescription": "Hide the top bar while editing for more space",
-  "@textEditorAutoHideAppBarDescription": {
-    "description": "Description for toggle in editor appearance settings to hide the app bar while typing"
   },
   "textEditorCopyToMenuItem": "Copy to...",
   "@textEditorCopyToMenuItem": {
@@ -12309,10 +12074,6 @@
   "@automationAllowCaptureTitle": {
     "description": "Switch label: lets automation take photos and record video or audio into this vault"
   },
-  "automationAllowCaptureSubtitle": "Photo, video and audio recording",
-  "@automationAllowCaptureSubtitle": {
-    "description": "Switch subtitle listing what the capture opt-in covers"
-  },
   "automationPermissionsSectionHeader": "Permissions",
   "@automationPermissionsSectionHeader": {
     "description": "Section header above the checklist of Android permissions automation needs"
@@ -12434,10 +12195,6 @@
   "resetSizeOnLayoutChangeDesc": "Reset list zoom and grid/masonry columns to their defaults when you switch layouts",
   "@resetSizeOnLayoutChangeDesc": {
     "description": "Toggle description: reset list zoom and grid/masonry column count to their defaults when the layout mode changes"
-  },
-  "thumbnailUseGlobalDefaultDesc": "Follows the thumbnail defaults in App settings, so changes there reach this vault too.",
-  "@thumbnailUseGlobalDefaultDesc": {
-    "description": "Explanation under the Use global default switch in a vault's thumbnail settings"
   },
   "resetVaultThumbnailsTitle": "Reset all vaults to the default",
   "@resetVaultThumbnailsTitle": {
@@ -12850,10 +12607,6 @@
   "@itemActionsMenuTitle": {
     "description": "Title of the settings screen, and of the entry that opens it, for choosing which item actions are shown and their order"
   },
-  "itemActionsMenuDesc": "Choose which actions appear in the item menu and the selection menu, and the order they appear in.",
-  "@itemActionsMenuDesc": {
-    "description": "Explains the item actions settings screen, which controls the actions shown in the item actions sheet and the selection bar menu"
-  },
   "itemActionsQuickRowHeader": "Quick actions row",
   "@itemActionsQuickRowHeader": {
     "description": "Header of the list of quick actions, which the item actions sheet shows as a horizontal row of icon buttons"
@@ -13126,7 +12879,7 @@
   "@floatingPlayerTitle": {
     "description": "Title of the setting that keeps a playing video going in a small floating window inside the app when the media viewer is closed"
   },
-  "floatingPlayerSubtitle": "Closing the player while a video plays keeps it in a small window you can move around. Leaving the app turns it into picture-in-picture, with an audio-only button",
+  "floatingPlayerSubtitle": "Closing the player while a video plays keeps it in a small window you can move around.",
   "@floatingPlayerSubtitle": {
     "description": "Subtitle of the floating video player setting: closing the viewer keeps the video in a movable window, and leaving the app turns it into picture-in-picture with an audio-only button"
   },
@@ -13134,17 +12887,9 @@
   "@keepScreenOnPlaybackTitle": {
     "description": "Title of the media player setting that keeps the screen on while a video or audio file is playing"
   },
-  "keepScreenOnPlaybackSubtitle": "Stops the screen from turning off while a video or audio file is playing. Pausing or closing the player brings the normal screen timeout back",
-  "@keepScreenOnPlaybackSubtitle": {
-    "description": "Subtitle of the setting that keeps the screen on during playback: pausing or closing the player brings the normal screen timeout back"
-  },
   "keepScreenOnImagesTitle": "Keep screen on for images",
   "@keepScreenOnImagesTitle": {
     "description": "Title of the media player setting that keeps the screen on while an image is open"
-  },
-  "keepScreenOnImagesSubtitle": "Keeps the screen on while an image is open, until nothing has been touched for the time set below. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults",
-  "@keepScreenOnImagesSubtitle": {
-    "description": "Subtitle of the setting that keeps the screen on while an image is open: it lets go after the idle time set below the toggle, a running slideshow keeps it on until paused, and it should stay off for anyone relying on the screen timeout to lock their vaults"
   },
   "keepScreenOnImagesIdleTitle": "Stop after this long without a touch",
   "@keepScreenOnImagesIdleTitle": {
@@ -13213,114 +12958,60 @@
   "skinTokenGroupOverlay": "Menus, dialogs and sheets",
   "skinTokenGroupFloating": "Floating elements",
   "skinTokenSurfacePage": "Page background",
-  "skinTokenSurfacePageHint": "The canvas behind everything on this page.",
   "skinTokenSurfaceCard": "Cards and rows",
-  "skinTokenSurfaceCardHint": "Cards, list rows and grouped panels.",
   "skinTokenSurfaceCardActive": "Active card",
-  "skinTokenSurfaceCardActiveHint": "The highlighted card, such as an unlocked vault.",
   "skinTokenSurfaceTile": "Tiles and thumbnails",
-  "skinTokenSurfaceTileHint": "Thumbnail placeholders, icon tiles and code blocks.",
   "skinTokenSurfaceField": "Input fields",
-  "skinTokenSurfaceFieldHint": "Fill of text fields and search bars.",
   "skinTokenContentPrimary": "Main text",
-  "skinTokenContentPrimaryHint": "Titles, names and body text.",
   "skinTokenContentSecondary": "Secondary text",
-  "skinTokenContentSecondaryHint": "Subtitles, details and hints.",
   "skinTokenContentIcon": "Icons",
-  "skinTokenContentIconHint": "Plain icons that are not on a button or bar.",
   "skinTokenBorderDivider": "Dividers",
-  "skinTokenBorderDividerHint": "Thin lines between rows and sections.",
   "skinTokenBorderOutline": "Outlines",
-  "skinTokenBorderOutlineHint": "Borders of outlined buttons and of unselected option boxes.",
   "skinTokenBorderFocus": "Focus ring",
-  "skinTokenBorderFocusHint": "Border of the text field being edited.",
-  "skinTokenChromeTopBarHint": "Fill of the top bar.",
   "skinTokenChromeOnTopBar": "Top bar text and icons",
-  "skinTokenChromeOnTopBarHint": "Title and icon color on the top bar.",
   "skinTokenActionPrimary": "Filled buttons",
-  "skinTokenActionPrimaryHint": "Fill of filled buttons.",
   "skinTokenActionOnPrimary": "Filled button label",
-  "skinTokenActionOnPrimaryHint": "Label and icon on a filled button.",
   "skinTokenActionTonal": "Raised buttons",
-  "skinTokenActionTonalHint": "Fill of raised and tonal buttons.",
   "skinTokenActionOnTonal": "Raised button label",
-  "skinTokenActionOnTonalHint": "Label and icon on a raised button.",
   "skinTokenActionText": "Text and outlined buttons",
-  "skinTokenActionTextHint": "Label color of text buttons, outlined buttons and links.",
   "skinTokenControlActive": "Control on state",
-  "skinTokenControlActiveHint": "Switch track when on, selected checkbox and radio, slider and progress fill.",
   "skinTokenControlOnActive": "Switch thumb and checkmark",
-  "skinTokenControlOnActiveHint": "Thumb of a switch that is on and the tick inside a checkbox.",
   "skinTokenControlTrack": "Control track",
-  "skinTokenControlTrackHint": "Switch track when off and the empty part of sliders and progress bars.",
   "skinTokenControlInactive": "Control off state",
-  "skinTokenControlInactiveHint": "Thumb of a switch that is off and borders of unchecked boxes.",
   "skinTokenChoiceBackground": "Chip",
-  "skinTokenChoiceBackgroundHint": "Fill of unselected chips and segments.",
   "skinTokenChoiceSelected": "Selected chip",
-  "skinTokenChoiceSelectedHint": "Fill of the selected chip or segment.",
   "skinTokenChoiceOnSelected": "Selected chip label",
-  "skinTokenChoiceOnSelectedHint": "Label and icon on the selected chip or segment.",
   "skinTokenChoiceBorder": "Chip border",
-  "skinTokenChoiceBorderHint": "Outline of chips and segmented buttons.",
   "skinTokenSelectionFill": "Selected row",
-  "skinTokenSelectionFillHint": "Selected files and rows, and highlighted icon tiles.",
   "skinTokenSelectionOn": "Selected row text and icons",
-  "skinTokenSelectionOnHint": "Text and icons drawn on a selected row.",
   "skinTokenOverlayMenu": "Menus",
-  "skinTokenOverlayMenuHint": "Popup, dropdown and context menus.",
   "skinTokenOverlayOnMenu": "Menu text",
-  "skinTokenOverlayOnMenuHint": "Text and icons in menus.",
   "skinTokenOverlayDialog": "Dialogs",
-  "skinTokenOverlayDialogHint": "Fill of dialogs.",
   "skinTokenOverlayOnDialog": "Dialog title",
-  "skinTokenOverlayOnDialogHint": "Title text of dialogs.",
   "skinTokenOverlaySheet": "Bottom sheets",
-  "skinTokenOverlaySheetHint": "Fill of bottom sheets.",
   "skinTokenOverlayOnSheet": "Bottom sheet text",
-  "skinTokenOverlayOnSheetHint": "Text and icons in bottom sheets.",
   "skinTokenOverlayScrim": "Dim behind dialogs",
-  "skinTokenOverlayScrimHint": "The darkening behind dialogs and bottom sheets.",
   "skinTokenFloatingFab": "Round add button",
-  "skinTokenFloatingFabHint": "Fill of the round add button.",
   "skinTokenFloatingOnFab": "Round add button icon",
-  "skinTokenFloatingOnFabHint": "Icon on the round add button.",
   "skinTokenFloatingToast": "Message pill",
-  "skinTokenFloatingToastHint": "Fill of the info message that pops up at the bottom.",
   "skinTokenFloatingOnToast": "Message pill text",
-  "skinTokenFloatingOnToastHint": "Text and icon on the info message.",
   "skinTokenFloatingTooltip": "Tooltips",
-  "skinTokenFloatingTooltipHint": "Fill of tooltips.",
   "skinTokenFloatingOnTooltip": "Tooltip text",
-  "skinTokenFloatingOnTooltipHint": "Text in tooltips.",
   "skinTokenGroupAccent": "Accent colors",
   "skinTokenGroupStatus": "Status and errors",
   "skinTokenSurfacePanel": "Panels",
-  "skinTokenSurfacePanelHint": "Cards made from the standard card widget, bookmark bar, grid cells and info sheets.",
   "skinTokenChromeBar": "Bars and tab strips",
-  "skinTokenChromeBarHint": "Action bars, tab strips, selection bar and bottom bars.",
   "skinTokenAccentPrimary": "Accent",
-  "skinTokenAccentPrimaryHint": "Highlights, links in text, small accent icons and badges.",
   "skinTokenAccentSecondary": "Secondary accent",
-  "skinTokenAccentSecondaryHint": "Secondary highlights and tags.",
   "skinTokenAccentTertiary": "Tertiary accent",
-  "skinTokenAccentTertiaryHint": "Tertiary highlights and tags.",
   "skinTokenAccentTertiaryContainer": "Tertiary accent fill",
-  "skinTokenAccentTertiaryContainerHint": "Fill behind tertiary highlights.",
   "skinTokenAccentOnTertiaryContainer": "Tertiary accent fill text",
-  "skinTokenAccentOnTertiaryContainerHint": "Text and icons on the tertiary fill.",
   "skinTokenStatusDanger": "Errors and delete",
-  "skinTokenStatusDangerHint": "Error text, delete actions and error borders.",
   "skinTokenStatusOnDanger": "Text on error color",
-  "skinTokenStatusOnDangerHint": "Text and icons drawn on the error color.",
   "skinTokenStatusDangerContainer": "Error message fill",
-  "skinTokenStatusDangerContainerHint": "Fill of error messages and banners.",
   "skinTokenStatusOnDangerContainer": "Error message text",
-  "skinTokenStatusOnDangerContainerHint": "Text and icons in error messages.",
   "skinTokenStatusInfo": "Info message fill",
-  "skinTokenStatusInfoHint": "Fill of info banners.",
   "skinTokenStatusOnInfo": "Info message text",
-  "skinTokenStatusOnInfoHint": "Text and icons in info banners.",
   "bookReaderOpenFailed": "Couldn't open this book",
   "@bookReaderOpenFailed": {
     "description": "Error shown when a comic or e-book file cannot be opened"
@@ -13446,10 +13137,6 @@
   "@comicReaderModeTwoPageSpread": {
     "description": "Comic reading mode showing two pages side by side"
   },
-  "comicReaderCarouselScrubberSubtitle": "Show page thumbnails above the scrubber",
-  "@comicReaderCarouselScrubberSubtitle": {
-    "description": "Subtitle for the comic reader switch that shows the page thumbnail carousel"
-  },
   "vaultSyncBrowseAllButton": "Browse all items",
   "@vaultSyncBrowseAllButton": {
     "description": "Button in Vault Sync that opens the folder explorer showing every item in both storages"
@@ -13570,17 +13257,9 @@
   "@vaultSyncOpenFolderAction": {
     "description": "Entry sheet action in Vault Sync: browse inside the folder"
   },
-  "vaultSyncOpenFolderSubtitle": "Browse what's inside, in both storages",
-  "@vaultSyncOpenFolderSubtitle": {
-    "description": "Subtitle of the open-folder action in the Vault Sync entry sheet"
-  },
   "vaultSyncShowInFolderAction": "Show in folder",
   "@vaultSyncShowInFolderAction": {
     "description": "Entry sheet action in Vault Sync: open the folder that contains the item"
-  },
-  "vaultSyncShowInFolderSubtitle": "See it next to its neighbours in both storages",
-  "@vaultSyncShowInFolderSubtitle": {
-    "description": "Subtitle of the show-in-folder action in the Vault Sync entry sheet"
   },
   "vaultSyncDeleteFromBothAction": "Delete from both storages",
   "@vaultSyncDeleteFromBothAction": {
@@ -14480,14 +14159,12 @@
   "@galleryMetadataIndexStorageLabel": {
     "description": "Label for the independent storage location of the gallery metadata index."
   },
-  "galleryMetadataUseGlobalDefaultDesc": "Follow the app-wide gallery metadata index storage setting.",
   "galleryMetadataAppStorageOption": "App storage",
   "galleryMetadataSectionHeader": "Gallery Metadata Index",
   "galleryMetadataUseGlobalDefaultTitle": "Use app-wide gallery index setting",
   "musicIndexSectionHeader": "Music Index",
   "musicIndexStorageLabel": "Music index storage",
   "musicIndexUseGlobalDefaultTitle": "Use app-wide music index setting",
-  "musicIndexUseGlobalDefaultDesc": "Follow the app-wide music index storage setting.",
   "musicIndexAppStorageOption": "App storage",
   "musicIndexInVaultOption": "Inside vault",
   "musicIndexHiddenFolderOption": "Hidden folder",
@@ -14631,10 +14308,6 @@
   "indexesAndThumbnailsTitle": "Indexes & thumbnails",
   "@indexesAndThumbnailsTitle": {
     "description": "Settings page title and vault settings entry for thumbnail and index preferences."
-  },
-  "indexesAndThumbnailsSubtitle": "Manage thumbnail storage, gallery metadata, and music index settings.",
-  "@indexesAndThumbnailsSubtitle": {
-    "description": "Subtitle describing the thumbnail, gallery metadata index, and music index settings in the destination page."
   },
   "resetFileManagerSettingsTitle": "Reset file manager settings?",
   "@resetFileManagerSettingsTitle": {
@@ -15061,10 +14734,6 @@
   "@drawerArrangeTitle": {
     "description": "Title of the sheet (and of the Settings row that opens it) where the side menu blocks are put in the order the user wants"
   },
-  "drawerArrangeHint": "Drag the handles to put the side menu's blocks in the order you like. You can also long-press a block's title in the menu to open this.",
-  "@drawerArrangeHint": {
-    "description": "Explanation under the title of the Arrange side menu sheet"
-  },
   "drawerArrangeRestore": "Restore default order",
   "@drawerArrangeRestore": {
     "description": "Button in the Arrange side menu sheet that puts the side menu blocks back in their original order"
@@ -15100,10 +14769,6 @@
   "homeArrangeTitle": "Customize Home",
   "@homeArrangeTitle": {
     "description": "Title for the sheet and setting that controls which sections appear on the Home page and their order"
-  },
-  "homeArrangeHint": "Pick which sections appear on Home and drag to reorder them.",
-  "@homeArrangeHint": {
-    "description": "Helper text in the Home customization sheet"
   },
   "homeArrangeSettingsSubtitle": "Show, hide, and reorder Home page sections",
   "@homeArrangeSettingsSubtitle": {
@@ -15191,7 +14856,7 @@
   "@quickCaptureInboxToggleTitle": {
     "description": "Switch title: offer the encrypted app-storage option when saving a Quick Capture"
   },
-  "quickCaptureInboxToggleSubtitle": "Keep captures encrypted inside the app until you have time to move them to a vault. Nothing is asked of you when you save.",
+  "quickCaptureInboxToggleSubtitle": "Keep captures encrypted inside the app until you have time to move them to a vault.",
   "@quickCaptureInboxToggleSubtitle": {
     "description": "Switch subtitle for the app-storage option"
   },
@@ -15313,7 +14978,7 @@
   "@quickCaptureStashToggleTitle": {
     "description": "Switch title: seal every photo and finished video into app storage right after capture, skipping the review"
   },
-  "quickCaptureStashToggleSubtitle": "No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Undo right after a shot, or delete it later under Waiting captures. Needs app storage turned on.",
+  "quickCaptureStashToggleSubtitle": "No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Needs app storage turned on.",
   "@quickCaptureStashToggleSubtitle": {
     "description": "Switch subtitle explaining capture-and-stash, undo, and that it needs app storage enabled"
   },
@@ -15855,10 +15520,6 @@
   "useWaveformTimelineTitle": "Waveform timeline",
   "@useWaveformTimelineTitle": {
     "description": "Settings switch title: draw the track's waveform as the seek bar in the music players"
-  },
-  "useWaveformTimelineSubtitle": "Show the track's waveform as the seek bar in the music players. Turn off for a regular slider.",
-  "@useWaveformTimelineSubtitle": {
-    "description": "Settings switch subtitle for the waveform timeline"
   },
   "useAmbientBackgroundTitle": "Ambient background",
   "@useAmbientBackgroundTitle": {

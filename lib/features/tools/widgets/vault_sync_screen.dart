@@ -696,12 +696,6 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Text(
-                      context.l10n.vaultSyncIntroSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                   ],
                 ),
               ),

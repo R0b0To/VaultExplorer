@@ -574,7 +574,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
     return [
       _sectionCard(
         title: context.l10n.skinSkinDetails,
-        subtitle: context.l10n.skinNameYourSkinAndChooseWhichPaletteToEdit,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -613,13 +612,9 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
           ),
         ],
       ),
-      _groupHeader(
-        context.l10n.skinSharedPaletteTitle,
-        context.l10n.skinSharedPaletteDescription,
-      ),
+      _groupHeader(context.l10n.skinSharedPaletteTitle),
       _colorRolesSection(
         title: context.l10n.skinPageAndActions,
-        description: context.l10n.skinTheMainBackgroundTextAndActionColors,
         roles: const [
           'surface',
           'onSurface',
@@ -639,40 +634,20 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
       ),
       _componentColorsSection(
         title: context.l10n.skinAppBar,
-        subtitle: context.l10n.skinSharedBarDescription,
         roles: [
-          (
-            'appBarBackground',
-            context.l10n.textEditorBackgroundSectionTitle,
-            context.l10n.skinTopBarFillColor,
-          ),
-          (
-            'appBarForeground',
-            context.l10n.skinTitleAndIcons,
-            context.l10n.skinTopBarTextAndIconColor,
-          ),
+          ('appBarBackground', context.l10n.textEditorBackgroundSectionTitle),
+          ('appBarForeground', context.l10n.skinTitleAndIcons),
         ],
       ),
       _componentColorsSection(
         title: context.l10n.skinFloatingActionButton,
-        subtitle: context.l10n.skinSharedFabDescription,
         roles: [
-          (
-            'fabBackground',
-            context.l10n.skinButtonFill,
-            context.l10n.skinBackgroundOfTheRoundButton,
-          ),
-          (
-            'fabForeground',
-            context.l10n.skinButtonIcon,
-            context.l10n.skinIconColorOnTheRoundButton,
-          ),
+          ('fabBackground', context.l10n.skinButtonFill),
+          ('fabForeground', context.l10n.skinButtonIcon),
         ],
       ),
       _colorRolesSection(
         title: context.l10n.skinFineTuneAppColors,
-        description:
-            context.l10n.skinAdvancedMaterialColorsForLessCommonElements,
         roles: advancedRoles,
         groups: advancedGroups,
         colorFor: _schemeColor,
@@ -686,8 +661,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
       ),
       _colorRolesSection(
         title: context.l10n.skinStatusAndBookmarkColors,
-        description:
-            context.l10n.skinColorsForSuccessWarningsErrorsAndBookmarks,
         roles: appSemanticColorRoles,
         colorFor: _semanticColor,
         onPick: (role) => _pickColor(
@@ -698,10 +671,7 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
           onDefault: () => _clearSemanticColor(role),
         ),
       ),
-      _groupHeader(
-        context.l10n.skinPagesTitle,
-        context.l10n.skinPagesDescription,
-      ),
+      _groupHeader(context.l10n.skinPagesTitle),
       for (final area in SkinArea.values) _areaSection(skin, area),
       const FileManagerSkinModeNotice(),
       _fileManagerSection(
@@ -717,7 +687,7 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
     ];
   }
 
-  Widget _groupHeader(String title, String description) => Padding(
+  Widget _groupHeader(String title) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 12, 4, 10),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -726,13 +696,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
           title,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          description,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -747,7 +710,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
         (_darkColors ? skin.darkAreaColors : skin.lightAreaColors)[area.id];
     return _sectionCard(
       title: area.label(l10n),
-      subtitle: area.description(l10n),
       children: [
         for (final (index, token) in area.tokens.indexed) ...[
           // A heading wherever the group changes, so the page's colors read as
@@ -764,13 +726,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
             ),
           ListTile(
             title: Text(token.label(l10n)),
-            subtitle: Text(
-              skin.areaColorOrNull(area, token, dark: _darkColors) != null
-                  ? l10n.skinCustomColorTapToChangeOrReset
-                  : token.hint(l10n),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
             trailing: _ColorDot(color: _areaTokenColor(area, token)),
             onTap: () => _pickAreaColor(
               area,
@@ -799,20 +754,13 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
 
   Widget _componentColorsSection({
     required String title,
-    required String subtitle,
-    required List<(String, String, String)> roles,
+    required List<(String, String)> roles,
   }) => _sectionCard(
     title: title,
-    subtitle: subtitle,
     children: [
-      for (final (role, label, explanation) in roles)
+      for (final (role, label) in roles)
         ListTile(
           title: Text(label),
-          subtitle: Text(
-            _componentColors().containsKey(role)
-                ? context.l10n.skinCustomColorTapToChangeOrReset
-                : explanation,
-          ),
           trailing: _ColorDot(color: _componentColor(role)),
           onTap: () => _pickColor(
             title: label,
@@ -827,14 +775,12 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
 
   Widget _colorRolesSection({
     required String title,
-    required String description,
     required List<String> roles,
     List<(String, String, List<String>)>? groups,
     required Color Function(String role) colorFor,
     required ValueChanged<String> onPick,
   }) => _sectionCard(
     title: title,
-    subtitle: description,
     children: [
       if (groups == null)
         for (final role in roles) _colorRoleTile(role, colorFor, onPick)
@@ -842,7 +788,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
         for (final group in groups)
           ExpansionTile(
             title: Text(group.$1),
-            subtitle: Text(group.$2),
             children: [
               for (final role in group.$3)
                 _colorRoleTile(role, colorFor, onPick),
@@ -857,12 +802,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
     ValueChanged<String> onPick,
   ) => ListTile(
     title: Text(skinColorRoleCopy(context)[role]?.$1 ?? skinRoleFallbackLabel(role)),
-    subtitle: Text(
-      skinColorRoleCopy(context)[role]?.$2 ??
-          context.l10n.skinTapTheColorCircleToChooseAColor,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-    ),
     trailing: _ColorDot(color: colorFor(role)),
     onTap: () => onPick(role),
   );
@@ -872,7 +811,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
     required bool showIndependentSkinShortcut,
   }) => _sectionCard(
     title: context.l10n.skinFileManager,
-    subtitle: context.l10n.skinFolderAndFileGlyphsTilesAndLabelColors,
     children: [
       _itemStyleEditor(
         context.l10n.fileSkinFoldersHeader,
@@ -940,7 +878,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
             color: Theme.of(context).colorScheme.primary,
           ),
           title: Text(context.l10n.fileSkinScreenTitle),
-          subtitle: Text(context.l10n.fileSkinUseIndependentStylesDescription),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -1014,45 +951,36 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
 
   Widget _editorSection(CustomAppSkin skin) => _sectionCard(
     title: context.l10n.skinTextEditor,
-    subtitle:
-        context.l10n.skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate,
     children: [
       _editorColorTile(
         context.l10n.skinEditorTextColor,
         'foreground',
-        subtitle: context.l10n.skinEditorCodeTextColorDescription,
       ),
       _editorColorTile(
         context.l10n.skinEditorInterfaceText,
         'chromeForeground',
-        subtitle: context.l10n.skinEditorInterfaceTextDescription,
         allowDefault: true,
       ),
       _editorColorTile(
         context.l10n.skinEditorBackground,
         'background',
-        subtitle: context.l10n.skinTheCanvasColorBehindTheCode,
       ),
       _editorColorTile(
         context.l10n.skinEditorPanelBackground,
         'panel',
-        subtitle: context.l10n.skinEditorPanelBackgroundDescription,
         allowDefault: true,
       ),
       _editorColorTile(
         context.l10n.skinEditorLineNumbers,
         'gutter',
-        subtitle: context.l10n.skinTheGutterAndLineNumbersBesideTheCode,
       ),
       _editorColorTile(
         context.l10n.skinEditorCursor,
         'cursor',
-        subtitle: context.l10n.skinTheInsertionCaretColor,
       ),
       _editorColorTile(
         context.l10n.skinEditorSelectionHighlight,
         'selection',
-        subtitle: context.l10n.skinTheBackgroundUsedToHighlightSelectedCode,
       ),
       const Divider(height: 24),
       Padding(
@@ -1119,20 +1047,18 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
   Widget _editorColorTile(
     String title,
     String role, {
-    String? subtitle,
     bool allowDefault = false,
   }) {
     final isCustom = _skin.editorColorOrNull(role, dark: _darkColors) != null;
-    final sub =
-        subtitle ??
-        (allowDefault
-            ? (isCustom
-                  ? context.l10n.skinCustomColor
-                  : context.l10n.textEditorDefaultFromTheme)
-            : context.l10n.skinTapTheColorCircleToChooseAColor246981);
     return ListTile(
       title: Text(title),
-      subtitle: Text(sub),
+      subtitle: allowDefault
+          ? Text(
+              isCustom
+                  ? context.l10n.skinCustomColor
+                  : context.l10n.textEditorDefaultFromTheme,
+            )
+          : null,
       trailing: _ColorDot(color: _editorColor(role)),
       onTap: () => _pickColor(
         title: title,
@@ -1176,7 +1102,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
 
   Widget _sectionCard({
     required String title,
-    required String subtitle,
     required List<Widget> children,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
@@ -1194,13 +1119,6 @@ class _CustomAppSkinScreenState extends ConsumerState<CustomAppSkinScreen> {
                   title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

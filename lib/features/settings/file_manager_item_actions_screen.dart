@@ -23,8 +23,6 @@ class FileManagerItemActionsScreen extends ConsumerWidget {
     final provider = fileManagerToolbarSettingsProvider(containerUri);
     final state = ref.watch(provider);
     final notifier = ref.read(provider.notifier);
-    final cs = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
     final order = state.config.itemActionsOrder;
     final quickSet = state.config.quickItemActions;
@@ -55,15 +53,6 @@ class FileManagerItemActionsScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                  child: Text(
-                    context.l10n.itemActionsMenuDesc,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                ),
                 SectionHeader(
                   '${context.l10n.itemActionsQuickRowHeader} '
                   '(${quickActions.length}/${FileItemAction.maxQuickActions})',

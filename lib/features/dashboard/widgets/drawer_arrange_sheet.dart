@@ -96,13 +96,6 @@ class DrawerSectionsEditor extends ConsumerWidget {
             style: textTheme.titleMedium,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Text(
-            l10n.drawerArrangeHint,
-            style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-          ),
-        ),
         Flexible(
           child: ReorderableListView(
             shrinkWrap: true,

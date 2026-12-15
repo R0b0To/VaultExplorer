@@ -157,10 +157,6 @@ class _VideoExportSheetState extends State<VideoExportSheet> {
             if (!widget.isReadOnly) ...[
               SwitchListTile(
                 title: Text(l10n.videoEditorReplaceOriginal),
-                subtitle: Text(
-                  l10n.videoEditorReplaceOriginalHint,
-                  style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
                 value: _replaceOriginal,
                 onChanged: (val) {
                   setState(() {

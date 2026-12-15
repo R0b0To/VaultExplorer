@@ -1367,7 +1367,7 @@ abstract class AppLocalizations {
   /// Settings toggle subtitle
   ///
   /// In en, this message translates to:
-  /// **'Keep open vaults available in the background, with a notification. Keys stay in memory until locked.'**
+  /// **'Keys stay in memory until locked.'**
   String get keepVaultsRunningInBackgroundSubtitle;
 
   /// Settings toggle title
@@ -1379,7 +1379,7 @@ abstract class AppLocalizations {
   /// Settings toggle subtitle
   ///
   /// In en, this message translates to:
-  /// **'Frees memory by closing the app\'s interface once it has been in the background for the chosen time. Reopening takes a moment and unsaved edits are lost. Unlocked vaults stay available to other apps while they are kept running in the background; the status below shows when it can\'t apply.'**
+  /// **'Frees memory by closing the app\'s interface once it has been in the background for the chosen time. Reopening takes a moment and unsaved edits are lost.'**
   String get lightModeSubtitle;
 
   /// Settings picker label: how long the app stays in the background before Light mode closes its interface
@@ -1427,7 +1427,7 @@ abstract class AppLocalizations {
   /// Settings picker subtitle explaining the memory profiles and their approximate cache ceilings
   ///
   /// In en, this message translates to:
-  /// **'Limits how much memory the image and thumbnail caches may use: up to about 140 MB on Low, 320 MB on Balanced and 620 MB on High. Lower settings free memory but reload images more often. Auto picks a level from your device.'**
+  /// **'Lower settings free memory but reload images more often. Auto picks a level from your device.'**
   String get memoryProfileSubtitle;
 
   /// Memory profile option: pick a level from the device
@@ -1982,12 +1982,6 @@ abstract class AppLocalizations {
   /// **'About VaultExplorer'**
   String get aboutAppTitle;
 
-  /// Settings row subtitle showing the app version
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version} · Open source licenses & details'**
-  String versionInfoSubtitle(String version);
-
   /// Error snackbar when persisting settings fails
   ///
   /// In en, this message translates to:
@@ -2510,12 +2504,6 @@ abstract class AppLocalizations {
   /// **'Mount existing container'**
   String get mountExistingContainerTitle;
 
-  /// Add-vault option subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock a file container you already have'**
-  String get mountExistingContainerSubtitle;
-
   /// Title for the USB drive mount sheet
   ///
   /// In en, this message translates to:
@@ -2545,12 +2533,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create new container'**
   String get createNewContainerTitle;
-
-  /// Add-vault option subtitle
-  ///
-  /// In en, this message translates to:
-  /// **'Format a brand-new encrypted vault'**
-  String get createNewContainerSubtitle;
 
   /// Warning snackbar when trying to remove a currently mounted container
   ///
@@ -2701,24 +2683,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose how to open \"{name}\":'**
   String chooseHowToOpen(String name);
-
-  /// Description of the in-app media viewer option
-  ///
-  /// In en, this message translates to:
-  /// **'Play video/audio or view image in-app'**
-  String get playVideoAudioViewImageInApp;
-
-  /// Description of the in-app text editor option
-  ///
-  /// In en, this message translates to:
-  /// **'View/edit text, markdown, code'**
-  String get viewEditTextMarkdownCode;
-
-  /// Description of the external-app open option
-  ///
-  /// In en, this message translates to:
-  /// **'Send file to third-party app'**
-  String get sendFileToThirdPartyApp;
 
   /// Option label to choose a specific MIME type to open the file as
   ///
@@ -3757,12 +3721,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Always read-only'**
   String get alwaysOpenReadOnlyLabel;
-
-  /// No description provided for @alwaysOpenReadOnlySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New sessions start read-only.'**
-  String get alwaysOpenReadOnlySubtitle;
 
   /// Title for the change password screen/button
   ///
@@ -4964,12 +4922,6 @@ abstract class AppLocalizations {
   /// **'Clear Thumbnail Cache'**
   String get clearThumbnailCacheTitle;
 
-  /// Subtitle for the clear-thumbnail-cache list tile
-  ///
-  /// In en, this message translates to:
-  /// **'Remove cached image and video thumbnails'**
-  String get removeCachedThumbnailsSubtitle;
-
   /// Section header in Vault Settings for the new read-only vault-info section
   ///
   /// In en, this message translates to:
@@ -4981,12 +4933,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View Vault Details'**
   String get vaultInformationTileTitle;
-
-  /// List tile subtitle under vaultInformationTileTitle
-  ///
-  /// In en, this message translates to:
-  /// **'Cipher, format, and other technical details'**
-  String get vaultInformationTileSubtitle;
 
   /// Row label on the Vault Information screen for the vault's file/folder location (its URI, decoded for readability)
   ///
@@ -5750,12 +5696,6 @@ abstract class AppLocalizations {
   /// **'Show Playlist Carousel'**
   String get showPlaylistCarouselLabel;
 
-  /// Toggle description for showing the playlist thumbnail carousel
-  ///
-  /// In en, this message translates to:
-  /// **'Show thumbnail carousel button when viewing media playlists'**
-  String get showPlaylistCarouselDesc;
-
   /// Accessibility label for the pause playback button in the media viewer
   ///
   /// In en, this message translates to:
@@ -6176,12 +6116,6 @@ abstract class AppLocalizations {
   /// **'Bug Report'**
   String get reportIssueBugTitle;
 
-  /// Subtitle for the bug report option in the report-an-issue sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Something crashed or isn\'t working right'**
-  String get reportIssueBugSubtitle;
-
   /// Option in the report-an-issue sheet for a container/vault-specific problem
   ///
   /// In en, this message translates to:
@@ -6199,12 +6133,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feature Request'**
   String get reportIssueFeatureTitle;
-
-  /// Subtitle for the feature request option in the report-an-issue sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Suggest an idea or improvement'**
-  String get reportIssueFeatureSubtitle;
 
   /// Option in the report-an-issue sheet linking to the full GitHub issue template chooser
   ///
@@ -6463,12 +6391,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Match grid cell size'**
   String get thumbnailAutoSizeLabel;
-
-  /// Switch subtitle explaining automatic thumbnail sizing
-  ///
-  /// In en, this message translates to:
-  /// **'Grid and masonry thumbnails are generated at each cell\'s on-screen size, so fewer columns give sharper thumbnails. The size below applies everywhere else.'**
-  String get thumbnailAutoSizeDescription;
 
   /// Summary line when thumbnail size follows the grid cell size instead of a fixed value
   ///
@@ -7808,23 +7730,11 @@ abstract class AppLocalizations {
   /// **'Compute Entire Vault'**
   String get hashVerifierVaultActionComputeTitle;
 
-  /// Subtitle of the 'hash every file in a vault' option on the Vault tab's action chooser
-  ///
-  /// In en, this message translates to:
-  /// **'Hash every file in a vault'**
-  String get hashVerifierVaultActionComputeSubtitle;
-
   /// Title of the 'check every file in a vault against a manifest' option on the Vault tab's action chooser
   ///
   /// In en, this message translates to:
   /// **'Verify Entire Vault'**
   String get hashVerifierVaultActionVerifyTitle;
-
-  /// Subtitle of the 'check every file in a vault against a manifest' option on the Vault tab's action chooser
-  ///
-  /// In en, this message translates to:
-  /// **'Check every file in a vault against a loaded manifest'**
-  String get hashVerifierVaultActionVerifySubtitle;
 
   /// Warning shown on Vault > Verify Entire Vault when the loaded manifest is an external/on-device file rather than a vault file
   ///
@@ -8998,12 +8908,6 @@ abstract class AppLocalizations {
   /// **'3-Stage Byte-Equal Finder'**
   String get duplicateFinderIntroTitle;
 
-  /// Subtitle of the idle-state intro card explaining how the duplicate finder works
-  ///
-  /// In en, this message translates to:
-  /// **'Detect exact identical content regardless of filenames.'**
-  String get duplicateFinderIntroSubtitle;
-
   /// Bulleted description of the 3 scan stages shown on the idle card
   ///
   /// In en, this message translates to:
@@ -9245,12 +9149,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compare Two Folders'**
   String get vaultSyncIntroTitle;
-
-  /// Intro text on the Vault Sync tool
-  ///
-  /// In en, this message translates to:
-  /// **'Pick two folders (vault, device storage or document provider) to see what\'s missing, modified or newer.'**
-  String get vaultSyncIntroSubtitle;
 
   /// Button label to start comparing the two selected vault locations
   ///
@@ -9988,12 +9886,6 @@ abstract class AppLocalizations {
   /// **'Key Storage & System Access'**
   String get sectionKeyStorageIntegration;
 
-  /// Settings section header for decoy disguise mode
-  ///
-  /// In en, this message translates to:
-  /// **'Mask Mode'**
-  String get sectionMaskMode;
-
   /// Title for the collapsible advanced options card in the unlock sheet
   ///
   /// In en, this message translates to:
@@ -10192,23 +10084,11 @@ abstract class AppLocalizations {
   /// **'Save as new file'**
   String get saveAsNewFileOption;
 
-  /// Subtitle explaining the save-as-new-file option
-  ///
-  /// In en, this message translates to:
-  /// **'Keeps the original untouched'**
-  String get saveAsNewFileDescription;
-
   /// Save-sheet option: replace the original file's bytes with the edited image
   ///
   /// In en, this message translates to:
   /// **'Overwrite original'**
   String get overwriteOriginalOption;
-
-  /// Subtitle explaining the overwrite-original option
-  ///
-  /// In en, this message translates to:
-  /// **'Replaces the original file'**
-  String get overwriteOriginalDescription;
 
   /// Text field label for the new file name when saving an edited image as a copy
   ///
@@ -12272,12 +12152,6 @@ abstract class AppLocalizations {
   /// **'Automatic picture-in-picture'**
   String get pictureInPictureTitle;
 
-  /// Explains the automatic picture-in-picture setting of the media viewer
-  ///
-  /// In en, this message translates to:
-  /// **'Enter picture-in-picture when you leave the app while a video plays'**
-  String get pictureInPictureSubtitle;
-
   /// Label and tooltip of the media viewer button that puts the video in a picture-in-picture window
   ///
   /// In en, this message translates to:
@@ -12302,12 +12176,6 @@ abstract class AppLocalizations {
   /// **'Keep audio playing after closing'**
   String get keepAudioPlayingTitle;
 
-  /// Explains the keep-audio-playing setting: audio continues and is controlled from the notification
-  ///
-  /// In en, this message translates to:
-  /// **'Keep playing audio in the background; control it from the notification'**
-  String get keepAudioPlayingSubtitle;
-
   /// Snackbar message when media controls are reset to defaults
   ///
   /// In en, this message translates to:
@@ -12325,12 +12193,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show Progress Bar (Scrubber)'**
   String get showProgressBarTitle;
-
-  /// Subtitle explaining timeline slider feature
-  ///
-  /// In en, this message translates to:
-  /// **'Timeline slider for videos and audio'**
-  String get showProgressBarSubtitle;
 
   /// Setting title for how the video seekbar previews the frame while it is being dragged
   ///
@@ -12367,12 +12229,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show Transport Controls on Photos'**
   String get showTransportControlsOnPhotosTitle;
-
-  /// Subtitle explaining slideshow transport controls on images
-  ///
-  /// In en, this message translates to:
-  /// **'Enable slideshow controls on images (off for minimalist view)'**
-  String get showTransportControlsOnPhotosSubtitle;
 
   /// Switch title for status badge visibility
   ///
@@ -12494,23 +12350,11 @@ abstract class AppLocalizations {
   /// **'Swipe to Seek'**
   String get swipeToSeekTitle;
 
-  /// Description for swipe across screen to seek gesture setting
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe horizontally to seek. In playlists, use the navigation buttons to change items.'**
-  String get swipeToSeekSubtitle;
-
   /// Title for the swipe-to-dismiss gesture setting in the media viewer
   ///
   /// In en, this message translates to:
   /// **'Swipe to Dismiss'**
   String get swipeToDismissTitle;
-
-  /// Description for the swipe-to-dismiss gesture setting: down for a single item or horizontal playlist, sideways when the playlist scrolls vertically
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe down to close the viewer. With a vertical playlist, swipe sideways.'**
-  String get swipeToDismissSubtitle;
 
   /// Title for brightness swipe gesture setting
   ///
@@ -12542,12 +12386,6 @@ abstract class AppLocalizations {
   /// **'Show Gesture Indicator'**
   String get edgeSwipeHudTitle;
 
-  /// Description for gesture indicator overlay setting
-  ///
-  /// In en, this message translates to:
-  /// **'Display a percentage overlay while swiping'**
-  String get edgeSwipeHudSubtitle;
-
   /// Title for edge detection zone width setting
   ///
   /// In en, this message translates to:
@@ -12559,12 +12397,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow Zoom Out'**
   String get pinchZoomOutTitle;
-
-  /// Description for allow zoom out setting
-  ///
-  /// In en, this message translates to:
-  /// **'Pinch to shrink the video below its normal size'**
-  String get pinchZoomOutSubtitle;
 
   /// Title for minimum zoom level setting
   ///
@@ -13052,12 +12884,6 @@ abstract class AppLocalizations {
   /// **'Show the lock screen as soon as the screen turns off'**
   String get lockAppOnScreenOffSubtitle;
 
-  /// Concise sub-description for the Security & Privacy settings hub card
-  ///
-  /// In en, this message translates to:
-  /// **'Master lock, biometrics & auto-lock'**
-  String get settingsHubSecuritySubtitle;
-
   /// Concise sub-description for the Key Storage & System Access settings hub card
   ///
   /// In en, this message translates to:
@@ -13069,12 +12895,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auto-open, thumbnails & file associations'**
   String get settingsHubFileHandlingSubtitle;
-
-  /// Concise sub-description for the Appearance & Interface settings hub card
-  ///
-  /// In en, this message translates to:
-  /// **'Themes, pure black OLED & language'**
-  String get settingsHubAppearanceSubtitle;
 
   /// Concise sub-description for the Backup & Debug settings hub card
   ///
@@ -13640,35 +13460,17 @@ abstract class AppLocalizations {
   /// **'Auto-save'**
   String get textEditorAutoSaveLabel;
 
-  /// Toggle description for enabling automatic saving in the text editor
-  ///
-  /// In en, this message translates to:
-  /// **'Automatically save changes when you stop typing'**
-  String get textEditorAutoSaveDescription;
-
   /// Toggle label for displaying line numbers in the gutter
   ///
   /// In en, this message translates to:
   /// **'Show line numbers'**
   String get textEditorShowLineNumbersLabel;
 
-  /// Description for displaying line numbers in the gutter
-  ///
-  /// In en, this message translates to:
-  /// **'Display line numbers along the left edge'**
-  String get textEditorShowLineNumbersDescription;
-
   /// Toggle label for displaying the accessory shortcut bar above the keyboard
   ///
   /// In en, this message translates to:
   /// **'Show keyboard shortcut bar'**
   String get textEditorShowAccessoryBarLabel;
-
-  /// Description for displaying the accessory shortcut bar above the keyboard
-  ///
-  /// In en, this message translates to:
-  /// **'Display symbols and editing tools above soft keyboard'**
-  String get textEditorShowAccessoryBarDescription;
 
   /// Label for font size slider in editor appearance settings
   ///
@@ -13778,23 +13580,11 @@ abstract class AppLocalizations {
   /// **'Show Actions Row'**
   String get textEditorShowActionsBarLabel;
 
-  /// Description for showing actions row in accessory bar
-  ///
-  /// In en, this message translates to:
-  /// **'Show shortcut buttons for editor actions'**
-  String get textEditorShowActionsBarDescription;
-
   /// Label for customizing action buttons in accessory bar
   ///
   /// In en, this message translates to:
   /// **'Customize Action Buttons'**
   String get textEditorCustomizeActionsLabel;
-
-  /// Description for customizing action buttons
-  ///
-  /// In en, this message translates to:
-  /// **'Select and reorder editor actions'**
-  String get textEditorCustomizeActionsDescription;
 
   /// Title for action customizer dialog
   ///
@@ -13999,12 +13789,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show status bar'**
   String get textEditorShowStatusBarLabel;
-
-  /// Description for the status bar toggle switch in editor appearance settings
-  ///
-  /// In en, this message translates to:
-  /// **'Display line and character counts at the bottom'**
-  String get textEditorShowStatusBarDescription;
 
   /// Cursor line and column position in text editor status bar
   ///
@@ -14366,12 +14150,6 @@ abstract class AppLocalizations {
   /// **'Replace original video'**
   String get videoEditorReplaceOriginal;
 
-  /// Subtitle describing the replace original option
-  ///
-  /// In en, this message translates to:
-  /// **'The original video will be replaced with the exported cut.'**
-  String get videoEditorReplaceOriginalHint;
-
   /// Field label for entering a custom file name during export
   ///
   /// In en, this message translates to:
@@ -14612,35 +14390,17 @@ abstract class AppLocalizations {
   /// **'Tap edges to navigate'**
   String get tapEdgesToNavigateTitle;
 
-  /// Explains the previous/next media navigation edge tap gesture.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the left or right edge to show the previous or next media item.'**
-  String get tapEdgesToNavigateSubtitle;
-
   /// Setting label for double-tapping the video or audio screen to play or pause instead of zooming.
   ///
   /// In en, this message translates to:
   /// **'Double-tap to play/pause'**
   String get doubleTapPlayPauseTitle;
 
-  /// Explains that double-tap plays or pauses and the zoom level chip resets the zoom.
-  ///
-  /// In en, this message translates to:
-  /// **'Double-tap the middle of the video or audio screen to play or pause instead of zooming. While zoomed, tap the zoom level to reset.'**
-  String get doubleTapPlayPauseSubtitle;
-
   /// Setting label for double-tapping the left or right side of a video to skip backward or forward.
   ///
   /// In en, this message translates to:
   /// **'Double-tap to skip'**
   String get doubleTapSkipTitle;
-
-  /// Explains that double-tapping the left or right side of a video skips backward or forward, and that repeated taps skip further.
-  ///
-  /// In en, this message translates to:
-  /// **'Double-tap the left or right side of a video to skip back or forward. Keep tapping to skip further.'**
-  String get doubleTapSkipSubtitle;
 
   /// Label of the slider that sets how many seconds one double-tap skips.
   ///
@@ -14653,12 +14413,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loop playlist'**
   String get loopPlaylistTitle;
-
-  /// Explains that playlist navigation and playback advance wrap to the beginning.
-  ///
-  /// In en, this message translates to:
-  /// **'Return to the first item after the last when playing or navigating the playlist.'**
-  String get loopPlaylistSubtitle;
 
   /// Settings toggle for showing decrypted file names in the media notification and connected media controls
   ///
@@ -14689,12 +14443,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show editor tabs'**
   String get textEditorShowTabBarLabel;
-
-  /// Explains that the editor sidebar can still be used to navigate when tabs are hidden.
-  ///
-  /// In en, this message translates to:
-  /// **'Show or hide tabs for open files. You can still switch files from the sidebar.'**
-  String get textEditorShowTabBarDescription;
 
   /// Setting for automatically hiding the editor tab row while scrolling down.
   ///
@@ -14785,12 +14533,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable volume boost'**
   String get volumeBoostTitle;
-
-  /// No description provided for @volumeBoostSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Increase quiet video audio above the normal player volume.'**
-  String get volumeBoostSubtitle;
 
   /// No description provided for @volumeBoostGainTitle.
   ///
@@ -15848,12 +15590,6 @@ abstract class AppLocalizations {
   /// **'Skin details'**
   String get skinSkinDetails;
 
-  /// No description provided for @skinNameYourSkinAndChooseWhichPaletteToEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Name your skin and choose which palette to edit.'**
-  String get skinNameYourSkinAndChooseWhichPaletteToEdit;
-
   /// No description provided for @skinSkinName.
   ///
   /// In en, this message translates to:
@@ -15884,35 +15620,17 @@ abstract class AppLocalizations {
   /// **'Page and actions'**
   String get skinPageAndActions;
 
-  /// No description provided for @skinTheMainBackgroundTextAndActionColors.
-  ///
-  /// In en, this message translates to:
-  /// **'The main background, text, and action colors.'**
-  String get skinTheMainBackgroundTextAndActionColors;
-
   /// No description provided for @skinAppBar.
   ///
   /// In en, this message translates to:
   /// **'App bar'**
   String get skinAppBar;
 
-  /// No description provided for @skinTopBarFillColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Top bar fill color.'**
-  String get skinTopBarFillColor;
-
   /// No description provided for @skinTitleAndIcons.
   ///
   /// In en, this message translates to:
   /// **'Title and icons'**
   String get skinTitleAndIcons;
-
-  /// No description provided for @skinTopBarTextAndIconColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Top bar text and icon color.'**
-  String get skinTopBarTextAndIconColor;
 
   /// No description provided for @skinFloatingActionButton.
   ///
@@ -15926,23 +15644,11 @@ abstract class AppLocalizations {
   /// **'Button fill'**
   String get skinButtonFill;
 
-  /// No description provided for @skinBackgroundOfTheRoundButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Background of the round + button.'**
-  String get skinBackgroundOfTheRoundButton;
-
   /// No description provided for @skinButtonIcon.
   ///
   /// In en, this message translates to:
   /// **'Button icon'**
   String get skinButtonIcon;
-
-  /// No description provided for @skinIconColorOnTheRoundButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Icon color on the round + button.'**
-  String get skinIconColorOnTheRoundButton;
 
   /// No description provided for @skinFineTuneAppColors.
   ///
@@ -15950,23 +15656,11 @@ abstract class AppLocalizations {
   /// **'Fine tune app colors'**
   String get skinFineTuneAppColors;
 
-  /// No description provided for @skinAdvancedMaterialColorsForLessCommonElements.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced Material colors for less common elements.'**
-  String get skinAdvancedMaterialColorsForLessCommonElements;
-
   /// No description provided for @skinStatusAndBookmarkColors.
   ///
   /// In en, this message translates to:
   /// **'Status and bookmark colors'**
   String get skinStatusAndBookmarkColors;
-
-  /// No description provided for @skinColorsForSuccessWarningsErrorsAndBookmarks.
-  ///
-  /// In en, this message translates to:
-  /// **'Colors for success, warnings, errors, and bookmarks.'**
-  String get skinColorsForSuccessWarningsErrorsAndBookmarks;
 
   /// No description provided for @skinTheCustomSkinIsActive971ce3.
   ///
@@ -15974,41 +15668,17 @@ abstract class AppLocalizations {
   /// **'The custom skin is active immediately while File Manager and Editor are set to follow the app skin.'**
   String get skinTheCustomSkinIsActive971ce3;
 
-  /// No description provided for @skinCustomColorTapToChangeOrReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom color — tap to change or reset to default.'**
-  String get skinCustomColorTapToChangeOrReset;
-
-  /// No description provided for @skinTapTheColorCircleToChooseAColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the color circle to choose a color.'**
-  String get skinTapTheColorCircleToChooseAColor;
-
   /// No description provided for @skinEditorBackground.
   ///
   /// In en, this message translates to:
   /// **'Editor background'**
   String get skinEditorBackground;
 
-  /// No description provided for @skinTheCanvasColorBehindTheCode.
-  ///
-  /// In en, this message translates to:
-  /// **'The canvas color behind the code.'**
-  String get skinTheCanvasColorBehindTheCode;
-
   /// No description provided for @skinEditorLineNumbers.
   ///
   /// In en, this message translates to:
   /// **'Editor line numbers'**
   String get skinEditorLineNumbers;
-
-  /// No description provided for @skinTheGutterAndLineNumbersBesideTheCode.
-  ///
-  /// In en, this message translates to:
-  /// **'The gutter and line numbers beside the code.'**
-  String get skinTheGutterAndLineNumbersBesideTheCode;
 
   /// No description provided for @skinEditorTextColor.
   ///
@@ -16022,23 +15692,11 @@ abstract class AppLocalizations {
   /// **'Editor cursor'**
   String get skinEditorCursor;
 
-  /// No description provided for @skinTheInsertionCaretColor.
-  ///
-  /// In en, this message translates to:
-  /// **'The insertion caret color.'**
-  String get skinTheInsertionCaretColor;
-
   /// No description provided for @skinEditorSelectionHighlight.
   ///
   /// In en, this message translates to:
   /// **'Editor selection highlight'**
   String get skinEditorSelectionHighlight;
-
-  /// No description provided for @skinTheBackgroundUsedToHighlightSelectedCode.
-  ///
-  /// In en, this message translates to:
-  /// **'The background used to highlight selected code.'**
-  String get skinTheBackgroundUsedToHighlightSelectedCode;
 
   /// Label for language keywords syntax element
   ///
@@ -16118,12 +15776,6 @@ abstract class AppLocalizations {
   /// **'File manager'**
   String get skinFileManager;
 
-  /// Description of the file manager skin settings for folder and file glyphs, tiles, and label colors.
-  ///
-  /// In en, this message translates to:
-  /// **'Folder and file glyphs, tiles, and label colors.'**
-  String get skinFolderAndFileGlyphsTilesAndLabelColors;
-
   /// No description provided for @skinDetailsTextColor.
   ///
   /// In en, this message translates to:
@@ -16172,12 +15824,6 @@ abstract class AppLocalizations {
   /// **'Text editor'**
   String get skinTextEditor;
 
-  /// No description provided for @skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate.
-  ///
-  /// In en, this message translates to:
-  /// **'Canvas, gutter, cursor, selection, background, and syntax template.'**
-  String get skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate;
-
   /// No description provided for @skinEditorBackgroundTemplate.
   ///
   /// In en, this message translates to:
@@ -16189,12 +15835,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Syntax template'**
   String get skinSyntaxTemplate;
-
-  /// No description provided for @skinTapTheColorCircleToChooseAColor246981.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the color circle to choose a color'**
-  String get skinTapTheColorCircleToChooseAColor246981;
 
   /// No description provided for @skinDefaultVaultExplorerIcons.
   ///
@@ -16574,23 +16214,11 @@ abstract class AppLocalizations {
   /// **'Package installer'**
   String get apkOpenPackageInstaller;
 
-  /// Subtitle under the "Package installer" choice in the APK open dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Install this app on your device'**
-  String get apkOpenPackageInstallerSubtitle;
-
   /// Choice label in the APK open dialog (and the file-associations list in settings): browse the .apk as a ZIP archive
   ///
   /// In en, this message translates to:
   /// **'Open as ZIP'**
   String get apkOpenAsZip;
-
-  /// Subtitle under the "Open as ZIP" choice in the APK open dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Browse the files inside and extract them'**
-  String get apkOpenAsZipSubtitle;
 
   /// Menu item that opens the audio editor for an audio file
   ///
@@ -16651,12 +16279,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replace original audio'**
   String get audioEditorReplaceOriginal;
-
-  /// Explanation under the replace-original switch in the audio editor's export sheet
-  ///
-  /// In en, this message translates to:
-  /// **'The original file will be replaced with the exported cut.'**
-  String get audioEditorReplaceOriginalHint;
 
   /// Explanation at the bottom of the audio editor's export sheet
   ///
@@ -16742,29 +16364,11 @@ abstract class AppLocalizations {
   /// **'Editor panel background'**
   String get skinEditorPanelBackground;
 
-  /// Description of the shared background color used by the editor sidebar and More Actions menus
-  ///
-  /// In en, this message translates to:
-  /// **'Shared background for the editor sidebar and More Actions menus.'**
-  String get skinEditorPanelBackgroundDescription;
-
   /// Setting that makes the file manager follow the selected app skin
   ///
   /// In en, this message translates to:
   /// **'Follow app skin'**
   String get skinFollowAppSkin;
-
-  /// Explains that file and folder styling follows the selected app skin
-  ///
-  /// In en, this message translates to:
-  /// **'File and folder styling follows the selected app skin.'**
-  String get fileSkinFollowAppSkinDescription;
-
-  /// Explains how choosing file manager styles affects the Follow app skin setting
-  ///
-  /// In en, this message translates to:
-  /// **'These options set the File Manager’s own style. If it follows App Skin, changing a preset or style below turns off Follow app skin.'**
-  String get fileSkinUseIndependentStylesDescription;
 
   /// Title shown when the file manager follows the app skin
   ///
@@ -16775,7 +16379,7 @@ abstract class AppLocalizations {
   /// Explains that the preview follows the active app skin and how changing styles creates an independent file manager skin
   ///
   /// In en, this message translates to:
-  /// **'The preview uses the active App Skin. Changing a preset or style below saves an independent file manager skin and turns off Follow app skin.'**
+  /// **'Changing a preset or style below saves an independent file manager skin and turns off Follow app skin.'**
   String get fileSkinManagedByAppSkinDescription;
 
   /// Title shown when the file manager uses an independent skin
@@ -16787,7 +16391,7 @@ abstract class AppLocalizations {
   /// Explains that app skin changes do not affect the file manager while it uses an independent skin
   ///
   /// In en, this message translates to:
-  /// **'Changes to file and folder styles in this App Skin will not appear in File Manager while it uses its own skin. Turn on Follow app skin to apply this App Skin there.'**
+  /// **'Turn on Follow app skin to apply this App Skin there.'**
   String get skinFileManagerIndependentDescription;
 
   /// Action to select an existing skin or create a new one
@@ -16807,12 +16411,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse built-in skins or create a custom skin from this look.'**
   String get skinSkinShortcutPresetDescription;
-
-  /// Instruction to choose an editor background and syntax theme independent of the app skin
-  ///
-  /// In en, this message translates to:
-  /// **'Choose an independent editor background and syntax theme below.'**
-  String get textEditorUseIndependentAppearanceDescription;
 
   /// Heading for file manager component styling options
   ///
@@ -16910,23 +16508,11 @@ abstract class AppLocalizations {
   /// **'Encoding'**
   String get encodingLabel;
 
-  /// No description provided for @skinEditorCodeTextColorDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Default text color for plain code. Syntax-highlighted text keeps its own colors.'**
-  String get skinEditorCodeTextColorDescription;
-
   /// Color role for non-code text and icons in the text editor interface
   ///
   /// In en, this message translates to:
   /// **'Editor interface text'**
   String get skinEditorInterfaceText;
-
-  /// No description provided for @skinEditorInterfaceTextDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icons in the editor toolbar, sidebar, menus, and status bar.'**
-  String get skinEditorInterfaceTextDescription;
 
   /// Title of the media player equalizer (sheet header, toolbar action and Advanced settings entry)
   ///
@@ -17084,47 +16670,11 @@ abstract class AppLocalizations {
   /// **'Dashboard'**
   String get skinAreaDashboard;
 
-  /// No description provided for @skinAreaDashboardDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The vault list you land on, with its vault cards.'**
-  String get skinAreaDashboardDescription;
-
   /// No description provided for @skinAreaDrawer.
   ///
   /// In en, this message translates to:
   /// **'Side menu'**
   String get skinAreaDrawer;
-
-  /// No description provided for @skinAreaDrawerDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The slide-out menu with your vaults and shortcuts.'**
-  String get skinAreaDrawerDescription;
-
-  /// No description provided for @skinAreaFilesDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The file browser inside an unlocked vault.'**
-  String get skinAreaFilesDescription;
-
-  /// No description provided for @skinAreaEditorDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The toolbar of the text and code editor. Its canvas and syntax colors are set in the editor theme below.'**
-  String get skinAreaEditorDescription;
-
-  /// No description provided for @skinAreaToolsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The Tools tab and every tool opened from it.'**
-  String get skinAreaToolsDescription;
-
-  /// No description provided for @skinAreaSettingsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The Settings tab and its sub-pages.'**
-  String get skinAreaSettingsDescription;
 
   /// No description provided for @skinSharedPaletteTitle.
   ///
@@ -17132,35 +16682,11 @@ abstract class AppLocalizations {
   /// **'Shared palette'**
   String get skinSharedPaletteTitle;
 
-  /// No description provided for @skinSharedPaletteDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Colors every page inherits until it sets its own. Screens without a section of their own, such as unlock and camera, use these directly.'**
-  String get skinSharedPaletteDescription;
-
-  /// No description provided for @skinSharedBarDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The top bar of every page that does not set its own.'**
-  String get skinSharedBarDescription;
-
-  /// No description provided for @skinSharedFabDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'The round add button of every page that does not set its own.'**
-  String get skinSharedFabDescription;
-
   /// No description provided for @skinPagesTitle.
   ///
   /// In en, this message translates to:
   /// **'Page colors'**
   String get skinPagesTitle;
-
-  /// No description provided for @skinPagesDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Each page keeps its own colors. Changing one page never changes another.'**
-  String get skinPagesDescription;
 
   /// No description provided for @skinResetPageColors.
   ///
@@ -17257,12 +16783,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auto-hide app bar'**
   String get textEditorAutoHideAppBarLabel;
-
-  /// Description for toggle in editor appearance settings to hide the app bar while typing
-  ///
-  /// In en, this message translates to:
-  /// **'Hide the top bar while editing for more space'**
-  String get textEditorAutoHideAppBarDescription;
 
   /// Context menu item to copy a file or folder
   ///
@@ -17438,12 +16958,6 @@ abstract class AppLocalizations {
   /// **'Allow camera and microphone capture'**
   String get automationAllowCaptureTitle;
 
-  /// Switch subtitle listing what the capture opt-in covers
-  ///
-  /// In en, this message translates to:
-  /// **'Photo, video and audio recording'**
-  String get automationAllowCaptureSubtitle;
-
   /// Section header above the checklist of Android permissions automation needs
   ///
   /// In en, this message translates to:
@@ -17611,12 +17125,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset list zoom and grid/masonry columns to their defaults when you switch layouts'**
   String get resetSizeOnLayoutChangeDesc;
-
-  /// Explanation under the Use global default switch in a vault's thumbnail settings
-  ///
-  /// In en, this message translates to:
-  /// **'Follows the thumbnail defaults in App settings, so changes there reach this vault too.'**
-  String get thumbnailUseGlobalDefaultDesc;
 
   /// Title of the action that makes every vault follow the app-wide thumbnail default
   ///
@@ -18188,12 +17696,6 @@ abstract class AppLocalizations {
   /// **'Item actions'**
   String get itemActionsMenuTitle;
 
-  /// Explains the item actions settings screen, which controls the actions shown in the item actions sheet and the selection bar menu
-  ///
-  /// In en, this message translates to:
-  /// **'Choose which actions appear in the item menu and the selection menu, and the order they appear in.'**
-  String get itemActionsMenuDesc;
-
   /// Header of the list of quick actions, which the item actions sheet shows as a horizontal row of icon buttons
   ///
   /// In en, this message translates to:
@@ -18575,7 +18077,7 @@ abstract class AppLocalizations {
   /// Subtitle of the floating video player setting: closing the viewer keeps the video in a movable window, and leaving the app turns it into picture-in-picture with an audio-only button
   ///
   /// In en, this message translates to:
-  /// **'Closing the player while a video plays keeps it in a small window you can move around. Leaving the app turns it into picture-in-picture, with an audio-only button'**
+  /// **'Closing the player while a video plays keeps it in a small window you can move around.'**
   String get floatingPlayerSubtitle;
 
   /// Title of the media player setting that keeps the screen on while a video or audio file is playing
@@ -18584,23 +18086,11 @@ abstract class AppLocalizations {
   /// **'Keep screen on while playing'**
   String get keepScreenOnPlaybackTitle;
 
-  /// Subtitle of the setting that keeps the screen on during playback: pausing or closing the player brings the normal screen timeout back
-  ///
-  /// In en, this message translates to:
-  /// **'Stops the screen from turning off while a video or audio file is playing. Pausing or closing the player brings the normal screen timeout back'**
-  String get keepScreenOnPlaybackSubtitle;
-
   /// Title of the media player setting that keeps the screen on while an image is open
   ///
   /// In en, this message translates to:
   /// **'Keep screen on for images'**
   String get keepScreenOnImagesTitle;
-
-  /// Subtitle of the setting that keeps the screen on while an image is open: it lets go after the idle time set below the toggle, a running slideshow keeps it on until paused, and it should stay off for anyone relying on the screen timeout to lock their vaults
-  ///
-  /// In en, this message translates to:
-  /// **'Keeps the screen on while an image is open, until nothing has been touched for the time set below. A running slideshow keeps it on until you pause it. Leave this off if you rely on the screen timeout to lock your vaults'**
-  String get keepScreenOnImagesSubtitle;
 
   /// Title of the picker that sets how long an open image keeps the screen on without a touch; the chosen time (for example 5 minutes) is shown under it
   ///
@@ -18752,23 +18242,11 @@ abstract class AppLocalizations {
   /// **'Page background'**
   String get skinTokenSurfacePage;
 
-  /// No description provided for @skinTokenSurfacePageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The canvas behind everything on this page.'**
-  String get skinTokenSurfacePageHint;
-
   /// No description provided for @skinTokenSurfaceCard.
   ///
   /// In en, this message translates to:
   /// **'Cards and rows'**
   String get skinTokenSurfaceCard;
-
-  /// No description provided for @skinTokenSurfaceCardHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Cards, list rows and grouped panels.'**
-  String get skinTokenSurfaceCardHint;
 
   /// No description provided for @skinTokenSurfaceCardActive.
   ///
@@ -18776,23 +18254,11 @@ abstract class AppLocalizations {
   /// **'Active card'**
   String get skinTokenSurfaceCardActive;
 
-  /// No description provided for @skinTokenSurfaceCardActiveHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The highlighted card, such as an unlocked vault.'**
-  String get skinTokenSurfaceCardActiveHint;
-
   /// No description provided for @skinTokenSurfaceTile.
   ///
   /// In en, this message translates to:
   /// **'Tiles and thumbnails'**
   String get skinTokenSurfaceTile;
-
-  /// No description provided for @skinTokenSurfaceTileHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Thumbnail placeholders, icon tiles and code blocks.'**
-  String get skinTokenSurfaceTileHint;
 
   /// No description provided for @skinTokenSurfaceField.
   ///
@@ -18800,23 +18266,11 @@ abstract class AppLocalizations {
   /// **'Input fields'**
   String get skinTokenSurfaceField;
 
-  /// No description provided for @skinTokenSurfaceFieldHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of text fields and search bars.'**
-  String get skinTokenSurfaceFieldHint;
-
   /// No description provided for @skinTokenContentPrimary.
   ///
   /// In en, this message translates to:
   /// **'Main text'**
   String get skinTokenContentPrimary;
-
-  /// No description provided for @skinTokenContentPrimaryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Titles, names and body text.'**
-  String get skinTokenContentPrimaryHint;
 
   /// No description provided for @skinTokenContentSecondary.
   ///
@@ -18824,23 +18278,11 @@ abstract class AppLocalizations {
   /// **'Secondary text'**
   String get skinTokenContentSecondary;
 
-  /// No description provided for @skinTokenContentSecondaryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Subtitles, details and hints.'**
-  String get skinTokenContentSecondaryHint;
-
   /// No description provided for @skinTokenContentIcon.
   ///
   /// In en, this message translates to:
   /// **'Icons'**
   String get skinTokenContentIcon;
-
-  /// No description provided for @skinTokenContentIconHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Plain icons that are not on a button or bar.'**
-  String get skinTokenContentIconHint;
 
   /// No description provided for @skinTokenBorderDivider.
   ///
@@ -18848,23 +18290,11 @@ abstract class AppLocalizations {
   /// **'Dividers'**
   String get skinTokenBorderDivider;
 
-  /// No description provided for @skinTokenBorderDividerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Thin lines between rows and sections.'**
-  String get skinTokenBorderDividerHint;
-
   /// No description provided for @skinTokenBorderOutline.
   ///
   /// In en, this message translates to:
   /// **'Outlines'**
   String get skinTokenBorderOutline;
-
-  /// No description provided for @skinTokenBorderOutlineHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Borders of outlined buttons and of unselected option boxes.'**
-  String get skinTokenBorderOutlineHint;
 
   /// No description provided for @skinTokenBorderFocus.
   ///
@@ -18872,29 +18302,11 @@ abstract class AppLocalizations {
   /// **'Focus ring'**
   String get skinTokenBorderFocus;
 
-  /// No description provided for @skinTokenBorderFocusHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Border of the text field being edited.'**
-  String get skinTokenBorderFocusHint;
-
-  /// No description provided for @skinTokenChromeTopBarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of the top bar.'**
-  String get skinTokenChromeTopBarHint;
-
   /// No description provided for @skinTokenChromeOnTopBar.
   ///
   /// In en, this message translates to:
   /// **'Top bar text and icons'**
   String get skinTokenChromeOnTopBar;
-
-  /// No description provided for @skinTokenChromeOnTopBarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Title and icon color on the top bar.'**
-  String get skinTokenChromeOnTopBarHint;
 
   /// No description provided for @skinTokenActionPrimary.
   ///
@@ -18902,23 +18314,11 @@ abstract class AppLocalizations {
   /// **'Filled buttons'**
   String get skinTokenActionPrimary;
 
-  /// No description provided for @skinTokenActionPrimaryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of filled buttons.'**
-  String get skinTokenActionPrimaryHint;
-
   /// No description provided for @skinTokenActionOnPrimary.
   ///
   /// In en, this message translates to:
   /// **'Filled button label'**
   String get skinTokenActionOnPrimary;
-
-  /// No description provided for @skinTokenActionOnPrimaryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Label and icon on a filled button.'**
-  String get skinTokenActionOnPrimaryHint;
 
   /// No description provided for @skinTokenActionTonal.
   ///
@@ -18926,23 +18326,11 @@ abstract class AppLocalizations {
   /// **'Raised buttons'**
   String get skinTokenActionTonal;
 
-  /// No description provided for @skinTokenActionTonalHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of raised and tonal buttons.'**
-  String get skinTokenActionTonalHint;
-
   /// No description provided for @skinTokenActionOnTonal.
   ///
   /// In en, this message translates to:
   /// **'Raised button label'**
   String get skinTokenActionOnTonal;
-
-  /// No description provided for @skinTokenActionOnTonalHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Label and icon on a raised button.'**
-  String get skinTokenActionOnTonalHint;
 
   /// No description provided for @skinTokenActionText.
   ///
@@ -18950,23 +18338,11 @@ abstract class AppLocalizations {
   /// **'Text and outlined buttons'**
   String get skinTokenActionText;
 
-  /// No description provided for @skinTokenActionTextHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Label color of text buttons, outlined buttons and links.'**
-  String get skinTokenActionTextHint;
-
   /// No description provided for @skinTokenControlActive.
   ///
   /// In en, this message translates to:
   /// **'Control on state'**
   String get skinTokenControlActive;
-
-  /// No description provided for @skinTokenControlActiveHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch track when on, selected checkbox and radio, slider and progress fill.'**
-  String get skinTokenControlActiveHint;
 
   /// No description provided for @skinTokenControlOnActive.
   ///
@@ -18974,23 +18350,11 @@ abstract class AppLocalizations {
   /// **'Switch thumb and checkmark'**
   String get skinTokenControlOnActive;
 
-  /// No description provided for @skinTokenControlOnActiveHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Thumb of a switch that is on and the tick inside a checkbox.'**
-  String get skinTokenControlOnActiveHint;
-
   /// No description provided for @skinTokenControlTrack.
   ///
   /// In en, this message translates to:
   /// **'Control track'**
   String get skinTokenControlTrack;
-
-  /// No description provided for @skinTokenControlTrackHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch track when off and the empty part of sliders and progress bars.'**
-  String get skinTokenControlTrackHint;
 
   /// No description provided for @skinTokenControlInactive.
   ///
@@ -18998,23 +18362,11 @@ abstract class AppLocalizations {
   /// **'Control off state'**
   String get skinTokenControlInactive;
 
-  /// No description provided for @skinTokenControlInactiveHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Thumb of a switch that is off and borders of unchecked boxes.'**
-  String get skinTokenControlInactiveHint;
-
   /// No description provided for @skinTokenChoiceBackground.
   ///
   /// In en, this message translates to:
   /// **'Chip'**
   String get skinTokenChoiceBackground;
-
-  /// No description provided for @skinTokenChoiceBackgroundHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of unselected chips and segments.'**
-  String get skinTokenChoiceBackgroundHint;
 
   /// No description provided for @skinTokenChoiceSelected.
   ///
@@ -19022,23 +18374,11 @@ abstract class AppLocalizations {
   /// **'Selected chip'**
   String get skinTokenChoiceSelected;
 
-  /// No description provided for @skinTokenChoiceSelectedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of the selected chip or segment.'**
-  String get skinTokenChoiceSelectedHint;
-
   /// No description provided for @skinTokenChoiceOnSelected.
   ///
   /// In en, this message translates to:
   /// **'Selected chip label'**
   String get skinTokenChoiceOnSelected;
-
-  /// No description provided for @skinTokenChoiceOnSelectedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Label and icon on the selected chip or segment.'**
-  String get skinTokenChoiceOnSelectedHint;
 
   /// No description provided for @skinTokenChoiceBorder.
   ///
@@ -19046,23 +18386,11 @@ abstract class AppLocalizations {
   /// **'Chip border'**
   String get skinTokenChoiceBorder;
 
-  /// No description provided for @skinTokenChoiceBorderHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Outline of chips and segmented buttons.'**
-  String get skinTokenChoiceBorderHint;
-
   /// No description provided for @skinTokenSelectionFill.
   ///
   /// In en, this message translates to:
   /// **'Selected row'**
   String get skinTokenSelectionFill;
-
-  /// No description provided for @skinTokenSelectionFillHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected files and rows, and highlighted icon tiles.'**
-  String get skinTokenSelectionFillHint;
 
   /// No description provided for @skinTokenSelectionOn.
   ///
@@ -19070,23 +18398,11 @@ abstract class AppLocalizations {
   /// **'Selected row text and icons'**
   String get skinTokenSelectionOn;
 
-  /// No description provided for @skinTokenSelectionOnHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icons drawn on a selected row.'**
-  String get skinTokenSelectionOnHint;
-
   /// No description provided for @skinTokenOverlayMenu.
   ///
   /// In en, this message translates to:
   /// **'Menus'**
   String get skinTokenOverlayMenu;
-
-  /// No description provided for @skinTokenOverlayMenuHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Popup, dropdown and context menus.'**
-  String get skinTokenOverlayMenuHint;
 
   /// No description provided for @skinTokenOverlayOnMenu.
   ///
@@ -19094,23 +18410,11 @@ abstract class AppLocalizations {
   /// **'Menu text'**
   String get skinTokenOverlayOnMenu;
 
-  /// No description provided for @skinTokenOverlayOnMenuHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icons in menus.'**
-  String get skinTokenOverlayOnMenuHint;
-
   /// No description provided for @skinTokenOverlayDialog.
   ///
   /// In en, this message translates to:
   /// **'Dialogs'**
   String get skinTokenOverlayDialog;
-
-  /// No description provided for @skinTokenOverlayDialogHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of dialogs.'**
-  String get skinTokenOverlayDialogHint;
 
   /// No description provided for @skinTokenOverlayOnDialog.
   ///
@@ -19118,23 +18422,11 @@ abstract class AppLocalizations {
   /// **'Dialog title'**
   String get skinTokenOverlayOnDialog;
 
-  /// No description provided for @skinTokenOverlayOnDialogHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Title text of dialogs.'**
-  String get skinTokenOverlayOnDialogHint;
-
   /// No description provided for @skinTokenOverlaySheet.
   ///
   /// In en, this message translates to:
   /// **'Bottom sheets'**
   String get skinTokenOverlaySheet;
-
-  /// No description provided for @skinTokenOverlaySheetHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of bottom sheets.'**
-  String get skinTokenOverlaySheetHint;
 
   /// No description provided for @skinTokenOverlayOnSheet.
   ///
@@ -19142,23 +18434,11 @@ abstract class AppLocalizations {
   /// **'Bottom sheet text'**
   String get skinTokenOverlayOnSheet;
 
-  /// No description provided for @skinTokenOverlayOnSheetHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icons in bottom sheets.'**
-  String get skinTokenOverlayOnSheetHint;
-
   /// No description provided for @skinTokenOverlayScrim.
   ///
   /// In en, this message translates to:
   /// **'Dim behind dialogs'**
   String get skinTokenOverlayScrim;
-
-  /// No description provided for @skinTokenOverlayScrimHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The darkening behind dialogs and bottom sheets.'**
-  String get skinTokenOverlayScrimHint;
 
   /// No description provided for @skinTokenFloatingFab.
   ///
@@ -19166,23 +18446,11 @@ abstract class AppLocalizations {
   /// **'Round add button'**
   String get skinTokenFloatingFab;
 
-  /// No description provided for @skinTokenFloatingFabHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of the round add button.'**
-  String get skinTokenFloatingFabHint;
-
   /// No description provided for @skinTokenFloatingOnFab.
   ///
   /// In en, this message translates to:
   /// **'Round add button icon'**
   String get skinTokenFloatingOnFab;
-
-  /// No description provided for @skinTokenFloatingOnFabHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Icon on the round add button.'**
-  String get skinTokenFloatingOnFabHint;
 
   /// No description provided for @skinTokenFloatingToast.
   ///
@@ -19190,23 +18458,11 @@ abstract class AppLocalizations {
   /// **'Message pill'**
   String get skinTokenFloatingToast;
 
-  /// No description provided for @skinTokenFloatingToastHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of the info message that pops up at the bottom.'**
-  String get skinTokenFloatingToastHint;
-
   /// No description provided for @skinTokenFloatingOnToast.
   ///
   /// In en, this message translates to:
   /// **'Message pill text'**
   String get skinTokenFloatingOnToast;
-
-  /// No description provided for @skinTokenFloatingOnToastHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icon on the info message.'**
-  String get skinTokenFloatingOnToastHint;
 
   /// No description provided for @skinTokenFloatingTooltip.
   ///
@@ -19214,23 +18470,11 @@ abstract class AppLocalizations {
   /// **'Tooltips'**
   String get skinTokenFloatingTooltip;
 
-  /// No description provided for @skinTokenFloatingTooltipHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of tooltips.'**
-  String get skinTokenFloatingTooltipHint;
-
   /// No description provided for @skinTokenFloatingOnTooltip.
   ///
   /// In en, this message translates to:
   /// **'Tooltip text'**
   String get skinTokenFloatingOnTooltip;
-
-  /// No description provided for @skinTokenFloatingOnTooltipHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text in tooltips.'**
-  String get skinTokenFloatingOnTooltipHint;
 
   /// No description provided for @skinTokenGroupAccent.
   ///
@@ -19250,23 +18494,11 @@ abstract class AppLocalizations {
   /// **'Panels'**
   String get skinTokenSurfacePanel;
 
-  /// No description provided for @skinTokenSurfacePanelHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Cards made from the standard card widget, bookmark bar, grid cells and info sheets.'**
-  String get skinTokenSurfacePanelHint;
-
   /// No description provided for @skinTokenChromeBar.
   ///
   /// In en, this message translates to:
   /// **'Bars and tab strips'**
   String get skinTokenChromeBar;
-
-  /// No description provided for @skinTokenChromeBarHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Action bars, tab strips, selection bar and bottom bars.'**
-  String get skinTokenChromeBarHint;
 
   /// No description provided for @skinTokenAccentPrimary.
   ///
@@ -19274,23 +18506,11 @@ abstract class AppLocalizations {
   /// **'Accent'**
   String get skinTokenAccentPrimary;
 
-  /// No description provided for @skinTokenAccentPrimaryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Highlights, links in text, small accent icons and badges.'**
-  String get skinTokenAccentPrimaryHint;
-
   /// No description provided for @skinTokenAccentSecondary.
   ///
   /// In en, this message translates to:
   /// **'Secondary accent'**
   String get skinTokenAccentSecondary;
-
-  /// No description provided for @skinTokenAccentSecondaryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Secondary highlights and tags.'**
-  String get skinTokenAccentSecondaryHint;
 
   /// No description provided for @skinTokenAccentTertiary.
   ///
@@ -19298,23 +18518,11 @@ abstract class AppLocalizations {
   /// **'Tertiary accent'**
   String get skinTokenAccentTertiary;
 
-  /// No description provided for @skinTokenAccentTertiaryHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tertiary highlights and tags.'**
-  String get skinTokenAccentTertiaryHint;
-
   /// No description provided for @skinTokenAccentTertiaryContainer.
   ///
   /// In en, this message translates to:
   /// **'Tertiary accent fill'**
   String get skinTokenAccentTertiaryContainer;
-
-  /// No description provided for @skinTokenAccentTertiaryContainerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill behind tertiary highlights.'**
-  String get skinTokenAccentTertiaryContainerHint;
 
   /// No description provided for @skinTokenAccentOnTertiaryContainer.
   ///
@@ -19322,23 +18530,11 @@ abstract class AppLocalizations {
   /// **'Tertiary accent fill text'**
   String get skinTokenAccentOnTertiaryContainer;
 
-  /// No description provided for @skinTokenAccentOnTertiaryContainerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icons on the tertiary fill.'**
-  String get skinTokenAccentOnTertiaryContainerHint;
-
   /// No description provided for @skinTokenStatusDanger.
   ///
   /// In en, this message translates to:
   /// **'Errors and delete'**
   String get skinTokenStatusDanger;
-
-  /// No description provided for @skinTokenStatusDangerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Error text, delete actions and error borders.'**
-  String get skinTokenStatusDangerHint;
 
   /// No description provided for @skinTokenStatusOnDanger.
   ///
@@ -19346,23 +18542,11 @@ abstract class AppLocalizations {
   /// **'Text on error color'**
   String get skinTokenStatusOnDanger;
 
-  /// No description provided for @skinTokenStatusOnDangerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icons drawn on the error color.'**
-  String get skinTokenStatusOnDangerHint;
-
   /// No description provided for @skinTokenStatusDangerContainer.
   ///
   /// In en, this message translates to:
   /// **'Error message fill'**
   String get skinTokenStatusDangerContainer;
-
-  /// No description provided for @skinTokenStatusDangerContainerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of error messages and banners.'**
-  String get skinTokenStatusDangerContainerHint;
 
   /// No description provided for @skinTokenStatusOnDangerContainer.
   ///
@@ -19370,35 +18554,17 @@ abstract class AppLocalizations {
   /// **'Error message text'**
   String get skinTokenStatusOnDangerContainer;
 
-  /// No description provided for @skinTokenStatusOnDangerContainerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icons in error messages.'**
-  String get skinTokenStatusOnDangerContainerHint;
-
   /// No description provided for @skinTokenStatusInfo.
   ///
   /// In en, this message translates to:
   /// **'Info message fill'**
   String get skinTokenStatusInfo;
 
-  /// No description provided for @skinTokenStatusInfoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill of info banners.'**
-  String get skinTokenStatusInfoHint;
-
   /// No description provided for @skinTokenStatusOnInfo.
   ///
   /// In en, this message translates to:
   /// **'Info message text'**
   String get skinTokenStatusOnInfo;
-
-  /// No description provided for @skinTokenStatusOnInfoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and icons in info banners.'**
-  String get skinTokenStatusOnInfoHint;
 
   /// Error shown when a comic or e-book file cannot be opened
   ///
@@ -19580,12 +18746,6 @@ abstract class AppLocalizations {
   /// **'Two-page spread'**
   String get comicReaderModeTwoPageSpread;
 
-  /// Subtitle for the comic reader switch that shows the page thumbnail carousel
-  ///
-  /// In en, this message translates to:
-  /// **'Show page thumbnails above the scrubber'**
-  String get comicReaderCarouselScrubberSubtitle;
-
   /// Button in Vault Sync that opens the folder explorer showing every item in both storages
   ///
   /// In en, this message translates to:
@@ -19736,23 +18896,11 @@ abstract class AppLocalizations {
   /// **'Open folder'**
   String get vaultSyncOpenFolderAction;
 
-  /// Subtitle of the open-folder action in the Vault Sync entry sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Browse what\'s inside, in both storages'**
-  String get vaultSyncOpenFolderSubtitle;
-
   /// Entry sheet action in Vault Sync: open the folder that contains the item
   ///
   /// In en, this message translates to:
   /// **'Show in folder'**
   String get vaultSyncShowInFolderAction;
-
-  /// Subtitle of the show-in-folder action in the Vault Sync entry sheet
-  ///
-  /// In en, this message translates to:
-  /// **'See it next to its neighbours in both storages'**
-  String get vaultSyncShowInFolderSubtitle;
 
   /// Delete the item from both compared storages immediately
   ///
@@ -20840,12 +19988,6 @@ abstract class AppLocalizations {
   /// **'Gallery metadata index storage'**
   String get galleryMetadataIndexStorageLabel;
 
-  /// No description provided for @galleryMetadataUseGlobalDefaultDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow the app-wide gallery metadata index storage setting.'**
-  String get galleryMetadataUseGlobalDefaultDesc;
-
   /// No description provided for @galleryMetadataAppStorageOption.
   ///
   /// In en, this message translates to:
@@ -20881,12 +20023,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use app-wide music index setting'**
   String get musicIndexUseGlobalDefaultTitle;
-
-  /// No description provided for @musicIndexUseGlobalDefaultDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow the app-wide music index storage setting.'**
-  String get musicIndexUseGlobalDefaultDesc;
 
   /// No description provided for @musicIndexAppStorageOption.
   ///
@@ -21133,12 +20269,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Indexes & thumbnails'**
   String get indexesAndThumbnailsTitle;
-
-  /// Subtitle describing the thumbnail, gallery metadata index, and music index settings in the destination page.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage thumbnail storage, gallery metadata, and music index settings.'**
-  String get indexesAndThumbnailsSubtitle;
 
   /// Title of the confirmation dialog for resetting file manager settings
   ///
@@ -21649,12 +20779,6 @@ abstract class AppLocalizations {
   /// **'Arrange side menu'**
   String get drawerArrangeTitle;
 
-  /// Explanation under the title of the Arrange side menu sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Drag the handles to put the side menu\'s blocks in the order you like. You can also long-press a block\'s title in the menu to open this.'**
-  String get drawerArrangeHint;
-
   /// Button in the Arrange side menu sheet that puts the side menu blocks back in their original order
   ///
   /// In en, this message translates to:
@@ -21708,12 +20832,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customize Home'**
   String get homeArrangeTitle;
-
-  /// Helper text in the Home customization sheet
-  ///
-  /// In en, this message translates to:
-  /// **'Pick which sections appear on Home and drag to reorder them.'**
-  String get homeArrangeHint;
 
   /// Subtitle for the Customize Home entry in Appearance settings
   ///
@@ -21832,7 +20950,7 @@ abstract class AppLocalizations {
   /// Switch subtitle for the app-storage option
   ///
   /// In en, this message translates to:
-  /// **'Keep captures encrypted inside the app until you have time to move them to a vault. Nothing is asked of you when you save.'**
+  /// **'Keep captures encrypted inside the app until you have time to move them to a vault.'**
   String get quickCaptureInboxToggleSubtitle;
 
   /// Switch title: offer the plain device-folder option when saving a Quick Capture
@@ -22000,7 +21118,7 @@ abstract class AppLocalizations {
   /// Switch subtitle explaining capture-and-stash, undo, and that it needs app storage enabled
   ///
   /// In en, this message translates to:
-  /// **'No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Undo right after a shot, or delete it later under Waiting captures. Needs app storage turned on.'**
+  /// **'No review and no questions: each photo or finished video is sealed into app storage at once, so you can keep shooting. Needs app storage turned on.'**
   String get quickCaptureStashToggleSubtitle;
 
   /// Short confirmation after a capture was stashed in app storage right after the shot; shown with an Undo action
@@ -22710,12 +21828,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waveform timeline'**
   String get useWaveformTimelineTitle;
-
-  /// Settings switch subtitle for the waveform timeline
-  ///
-  /// In en, this message translates to:
-  /// **'Show the track\'s waveform as the seek bar in the music players. Turn off for a regular slider.'**
-  String get useWaveformTimelineSubtitle;
 
   /// Settings switch title: tint the music players' background with colors picked from the cover art
   ///

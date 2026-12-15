@@ -61,6 +61,7 @@ import 'package:vaultexplorer/features/browser/viewer/playlist_swipe_claim.dart'
 import 'package:vaultexplorer/features/browser/viewer/screen_brightness_bridge.dart';
 import 'package:vaultexplorer/features/browser/viewer/video_playback_manager.dart';
 import 'package:vaultexplorer/features/browser/viewer/viewer_keep_awake.dart';
+import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_edge_arrows.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/resume_playback_dialog.dart';
 import 'package:vaultexplorer/features/browser/viewer/video_scrub_preview_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/ab_loop_toast.dart';
@@ -3136,6 +3137,41 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                           ),
                         )
                       else ...[
+                        // Desktop: previous / next at the edges, for a mouse.
+                        // Not for audio (it has its own player controls) nor in
+                        // the scroll modes, where moving on is a scroll.
+                        if (PlatformFeatures.isDesktop &&
+                            _playlistController.playlist.length > 1 &&
+                            !_scrollMode.isContinuous &&
+                            _scrollMode.axis == Axis.horizontal &&
+                            !MediaViewerConstants.isAudio(
+                              _playlistController.currentFile,
+                            ))
+                          Positioned.fill(
+                            top: dockTop,
+                            bottom: dockBottom,
+                            child: fadeDuringDismiss(
+                              ListenableBuilder(
+                                listenable: _playlistController,
+                                builder: (context, _) {
+                                  final index = _playlistController.currentIndex;
+                                  final last =
+                                      _playlistController.playlist.length - 1;
+                                  final loop = _isPlaylistLoopEnabled;
+                                  return MediaViewerEdgeArrows(
+                                    visible: _showUI,
+                                    canPrevious: index > 0 || loop,
+                                    canNext: index < last || loop,
+                                    onPrevious: _navigateToPrev,
+                                    onNext: _navigateToNext,
+                                    previousTooltip:
+                                        context.l10n.previousTooltip,
+                                    nextTooltip: context.l10n.nextTooltip,
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
                         // On a desktop window with its own caption row the top bar
                         // lives in the title bar instead (see build()).
                         if (!_topBarInTitleBar)

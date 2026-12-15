@@ -1,3 +1,4 @@
+import 'package:vaultexplorer/features/settings/widgets/settings_detail_frame.dart';
 import 'package:vaultexplorer/core/utils/local_storage_name.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -295,28 +296,7 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
     // borrow it, or the right half of the window stays empty.
     final inDetailPane = embedded && context.screen.useWideLayout;
 
-    return CaptionScaffold(
-      appBar: AppBar(
-        title: Text(
-          context.l10n.fileManagerSettingsTitle,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.restart_alt_rounded),
-            tooltip: context.l10n.resetToDefaultsTooltip,
-            onPressed: () => _confirmResetToDefaults(context, ref),
-          ),
-          if (onClose != null)
-            IconButton(
-              icon: const Icon(Icons.close),
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              onPressed: onClose,
-            ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: state.loading
+    final pageBody = state.loading
           ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
           : SafeArea(
               child: Align(
@@ -336,7 +316,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                       // ==========================================
                       // 1. TABS & DUAL PANE BROWSING
                       // ==========================================
-                      SectionHeader(context.l10n.browserTabsEnabledTitle),
                       SectionCard(
                         children: [
                           CompactSwitchListTile(
@@ -354,12 +333,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.browserTabsEnabledTitle,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.browserTabsEnabledSubtitle,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -389,12 +362,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.dualPaneEnabledSubtitle,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.vertical_split_rounded,
                               color: useBrowserTabs
@@ -420,12 +387,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.textEditorAutoHideTabBarLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.textEditorAutoHideTabBarDescription,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -472,12 +433,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.appBarAtBottomDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.vertical_align_bottom_rounded,
                               color: cs.primary,
@@ -499,12 +454,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.autoHideAppBarLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.autoHideAppBarDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -530,12 +479,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.autoHideToolbarDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.view_agenda_outlined,
                               color: cs.primary,
@@ -557,12 +500,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.autoHideBreadcrumbBarLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.autoHideBreadcrumbBarDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -588,12 +525,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.showBreadcrumbBarDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.linear_scale_rounded,
                               color: cs.primary,
@@ -615,12 +546,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.showStatsBarLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.showStatsBarDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -688,12 +613,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.rememberPerFolderLayoutDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.folder_special_outlined,
                               color: cs.primary,
@@ -746,12 +665,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.showHiddenFilesDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.visibility_outlined,
                               color: cs.primary,
@@ -773,12 +686,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.showNoMediaFoldersLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.showNoMediaFoldersDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -804,12 +711,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.showFileExtensionsDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.description_outlined,
                               color: cs.primary,
@@ -822,7 +723,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                       // ==========================================
                       // 4. TOOLBAR & SHORTCUTS
                       // ==========================================
-                      SectionHeader(context.l10n.toolbarLayoutSectionHeader),
                       SectionCard(
                         children: [
                           ListTile(
@@ -909,12 +809,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.useFabForToolbarDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.smart_button_rounded,
                               color: cs.primary,
@@ -936,12 +830,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.bottomSelectionBarLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.bottomSelectionBarDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -975,12 +863,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.showBookmarkBarLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.showBookmarkBarDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -1052,12 +934,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.showMediaThumbnailsDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.image_outlined,
                               color: cs.primary,
@@ -1079,12 +955,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.showItemActionsMenuLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.showItemActionsMenuDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -1110,12 +980,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.selectByIconDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.touch_app_outlined,
                               color: cs.primary,
@@ -1137,12 +1001,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.doubleClickToOpenLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.doubleClickToOpenDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -1208,12 +1066,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.showFileNamesLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.showFileNamesDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(
@@ -1319,12 +1171,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.removeCachedThumbnailsSubtitle,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             onTap: () =>
                                 _clearLocalThumbnailCache(context, ref),
                           ),
@@ -1400,12 +1246,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.galleryMetadataClearConfirmMessage,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             onTap: () => _clearLocalGalleryIndex(context, ref),
                           ),
                           ListTile(
@@ -1417,12 +1257,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                               context.l10n.musicIndexClearAction,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.musicIndexClearConfirmMessage,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             onTap: () => _clearLocalMusicIndex(context, ref),
@@ -1529,12 +1363,6 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.autoStartPlaylistModeDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.playlist_play_rounded,
                               color: cs.primary,
@@ -1567,7 +1395,54 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+            );
+
+    // Next to the settings sidebar the page gets the same plain title as the
+    // other categories; an app bar there reads as a page inside a page.
+    if (inDetailPane) {
+      return Scaffold(
+        body: SettingsDetailFrame(
+          title: context.l10n.fileManagerSettingsTitle,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.restart_alt_rounded),
+              tooltip: context.l10n.resetToDefaultsTooltip,
+              onPressed: () => _confirmResetToDefaults(context, ref),
             ),
+            if (onClose != null)
+              IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: onClose,
+              ),
+          ],
+          child: pageBody,
+        ),
+      );
+    }
+
+    return CaptionScaffold(
+      appBar: AppBar(
+        title: Text(
+          context.l10n.fileManagerSettingsTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.restart_alt_rounded),
+            tooltip: context.l10n.resetToDefaultsTooltip,
+            onPressed: () => _confirmResetToDefaults(context, ref),
+          ),
+          if (onClose != null)
+            IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: onClose,
+            ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: pageBody,
     );
   }
 }

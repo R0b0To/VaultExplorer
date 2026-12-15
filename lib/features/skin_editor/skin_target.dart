@@ -72,9 +72,6 @@ final class AreaTokenTarget extends SkinTarget {
   String group(BuildContext context) =>
       '${area.label(context.l10n)} · ${token.group.label(context.l10n)}';
 
-  /// What the token's hint says it controls.
-  String hint(BuildContext context) => token.hint(context.l10n);
-
   @override
   Color inherited(ThemeData base) {
     final tokens = base.extension<AppSkinTokens>();

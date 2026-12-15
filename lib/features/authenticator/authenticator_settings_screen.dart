@@ -68,10 +68,6 @@ class AuthenticatorSettingsScreen extends ConsumerWidget {
                     l10n.authenticatorShowCodesTitle,
                     style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: Text(
-                    l10n.authenticatorShowCodesSubtitle,
-                    style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
                   value: settings.authenticatorShowNumbers,
                   onChanged: (v) =>
                       notifier.updateSettings((s) => s.copyWith(authenticatorShowNumbers: v)),
@@ -105,10 +101,6 @@ class AuthenticatorSettingsScreen extends ConsumerWidget {
                   title: Text(
                     l10n.toolPasswordInterchangeTitle,
                     style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    l10n.toolPasswordInterchangeSubtitle,
-                    style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () {

@@ -761,7 +761,6 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
             ),
             SwitchListTile(
               title: Text(context.l10n.thumbnailCarouselTooltip),
-              subtitle: Text(context.l10n.comicReaderCarouselScrubberSubtitle),
               value: _carouselVisible,
               onChanged: (value) {
                 _toggleCarousel(value);

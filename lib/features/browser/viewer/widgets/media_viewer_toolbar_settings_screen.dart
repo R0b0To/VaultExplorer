@@ -476,7 +476,6 @@ class _MediaViewerToolbarSettingsScreenState
           value: mediaConfig.showProgressBar,
           onChanged: controller.setMediaViewerShowProgressBar,
           title: Text(l10n.showProgressBarTitle),
-          subtitle: Text(l10n.showProgressBarSubtitle),
           secondary: Icon(Icons.linear_scale_rounded, color: cs.primary),
         ),
       );
@@ -533,7 +532,6 @@ class _MediaViewerToolbarSettingsScreenState
           value: mediaConfig.swipeToSeekEnabled,
           onChanged: controller.setMediaViewerSwipeToSeekEnabled,
           title: Text(l10n.swipeToSeekTitle),
-          subtitle: Text(l10n.swipeToSeekSubtitle),
           secondary: Icon(Icons.swipe_rounded, color: cs.primary),
         ),
       );
@@ -564,7 +562,6 @@ class _MediaViewerToolbarSettingsScreenState
           value: mediaConfig.swipeToDismissEnabled,
           onChanged: controller.setMediaViewerSwipeToDismissEnabled,
           title: Text(l10n.swipeToDismissTitle),
-          subtitle: Text(l10n.swipeToDismissSubtitle),
           secondary: Icon(Icons.swipe_down_alt_rounded, color: cs.primary),
         ),
       );
@@ -606,7 +603,6 @@ class _MediaViewerToolbarSettingsScreenState
           value: mediaConfig.volumeBoostEnabled,
           onChanged: controller.setMediaViewerVolumeBoostEnabled,
           title: Text(l10n.volumeBoostTitle),
-          subtitle: Text(l10n.volumeBoostSubtitle),
           secondary: Icon(Icons.volume_up_rounded, color: cs.primary),
         ),
       );
@@ -866,12 +862,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n.showProgressBarSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                     secondary: Icon(
                       Icons.linear_scale_rounded,
                       color: cs.primary,
@@ -925,12 +915,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n.showTransportControlsOnPhotosSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                     secondary: Icon(
                       Icons.slideshow_rounded,
                       color: cs.primary,
@@ -967,12 +951,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n.showPlaylistCarouselDesc,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                     secondary: Icon(
                       Icons.view_carousel_rounded,
                       color: cs.primary,
@@ -986,12 +964,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                       l10n.loopPlaylistTitle,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.loopPlaylistSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     secondary: Icon(
@@ -1040,12 +1012,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n.keepAudioPlayingSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                     secondary: Icon(
                       Icons.headphones_rounded,
                       color: cs.primary,
@@ -1059,12 +1025,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                       l10n.pictureInPictureTitle,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.pictureInPictureSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     secondary: Icon(
@@ -1106,12 +1066,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
-                        l10n.keepScreenOnPlaybackSubtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
                       secondary: Icon(
                         Icons.brightness_high_rounded,
                         color: cs.primary,
@@ -1127,12 +1081,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         l10n.keepScreenOnImagesTitle,
                         style: textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        l10n.keepScreenOnImagesSubtitle,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
                         ),
                       ),
                       secondary: Icon(
@@ -1176,12 +1124,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n.tapEdgesToNavigateSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                     secondary: Icon(
                       Icons.swap_horiz_rounded,
                       color: cs.primary,
@@ -1205,12 +1147,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n.doubleTapPlayPauseSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                     secondary: Icon(
                       Icons.touch_app_rounded,
                       color: cs.primary,
@@ -1224,12 +1160,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                       l10n.doubleTapSkipTitle,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.doubleTapSkipSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     secondary: Icon(
@@ -1290,12 +1220,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n.swipeToSeekSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                     secondary: Icon(Icons.swipe_rounded, color: cs.primary),
                   ),
                   ListTile(
@@ -1330,12 +1254,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                       l10n.swipeToDismissTitle,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.swipeToDismissSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     secondary: Icon(
@@ -1443,12 +1361,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
-                      l10n.edgeSwipeHudSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
                     secondary: Icon(
                       Icons.picture_in_picture_alt_rounded,
                       color: cs.primary,
@@ -1493,12 +1405,6 @@ class MediaViewerPlaybackSettingsScreen extends ConsumerWidget {
                       l10n.pinchZoomOutTitle,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.pinchZoomOutSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     secondary: Icon(
@@ -2343,12 +2249,6 @@ class MediaViewerAdvancedSettingsScreen extends ConsumerWidget {
                       l10n.volumeBoostTitle,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.volumeBoostSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     secondary: Icon(

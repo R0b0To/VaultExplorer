@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/wizard/wizard_window_style.dart';
 
 /// Bold, primary-tinted label introducing a [SectionCard] group.
@@ -16,6 +17,19 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.colors;
     final textTheme = context.typography;
+    // Desktop: a quieter heading, aligned with the edge of the group below.
+    if (PlatformFeatures.isDesktop) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(2, 20, 2, 8),
+        child: Text(
+          title,
+          style: textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: cs.primary,
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
       child: Text(
@@ -58,6 +72,33 @@ class SectionCard extends StatelessWidget {
       );
     }
     final cs = context.colors;
+
+    // Desktop: one outlined group, rows told apart by hairlines. The pinched
+    // Material You cards are a touch idiom; this is how a desktop settings
+    // page groups rows.
+    if (PlatformFeatures.isDesktop) {
+      final outline = cs.outlineVariant.withValues(alpha: 0.6);
+      return Material(
+        color: cs.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: BorderSide(color: outline),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTileTheme(
+          tileColor: Colors.transparent,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) Divider(height: 1, thickness: 1, color: outline),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

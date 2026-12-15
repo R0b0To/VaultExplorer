@@ -7,10 +7,14 @@ class SettingsDetailFrame extends StatelessWidget {
     super.key,
     required this.title,
     required this.child,
+    this.actions = const [],
   });
 
   final String title;
   final Widget child;
+
+  /// Buttons at the end of the title row (a page's reset button, say).
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -24,14 +28,21 @@ class SettingsDetailFrame extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 680),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                  ...actions,
+                ],
               ),
             ),
           ),

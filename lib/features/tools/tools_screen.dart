@@ -415,12 +415,14 @@ class _ToolsScreenState extends State<ToolsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(section.title),
-        if (span == 1)
-          // One or two tools in a single column: the segmented card.
-          SectionCard(
-            children: [for (final r in rows) r.copyWith(compact: true)],
-          )
-        else
+        if (span == 1) ...[
+          // One or two tools in a single column: the same card as every other
+          // tool in the grid, stacked.
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const SizedBox(height: _kGridGap),
+            _ToolCard(row: rows[i].copyWith(compact: true)),
+          ],
+        ] else
           for (var start = 0; start < rows.length; start += span) ...[
             if (start > 0) const SizedBox(height: _kGridGap),
             // IntrinsicHeight keeps every card in a line equally tall, even
@@ -472,7 +474,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.key_rounded,
       title: context.l10n.keyfilePassphraseGeneratorTitle,
-      subtitle: context.l10n.keyfilePassphraseGeneratorSubtitle,
+      keywords: context.l10n.keyfilePassphraseGeneratorSubtitle,
       iconColor: cs.primary,
       onTap: () => _openTool(context, ToolType.keyfileGenerator),
     );
@@ -482,7 +484,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.enhanced_encryption_rounded,
       title: context.l10n.toolSingleFileCryptoTitle,
-      subtitle: context.l10n.toolSingleFileCryptoSubtitle,
+      keywords: context.l10n.toolSingleFileCryptoSubtitle,
       iconColor: cs.secondary,
       onTap: () => _openTool(context, ToolType.fileEncrypt),
     );
@@ -492,7 +494,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.verified_rounded,
       title: context.l10n.toolHashVerifierTitle,
-      subtitle: context.l10n.toolHashVerifierSubtitle,
+      keywords: context.l10n.toolHashVerifierSubtitle,
       iconColor: cs.secondary,
       onTap: () => _openTool(context, ToolType.hashVerifier),
     );
@@ -512,7 +514,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.import_export_rounded,
       title: context.l10n.toolPasswordInterchangeTitle,
-      subtitle: context.l10n.toolPasswordInterchangeSubtitle,
+      keywords: context.l10n.toolPasswordInterchangeSubtitle,
       iconColor: cs.tertiary,
       onTap: () => _openTool(context, ToolType.passwordInterchange),
     );
@@ -522,7 +524,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.pie_chart_rounded,
       title: context.l10n.toolStorageAnalyzerTitle,
-      subtitle: context.l10n.toolStorageAnalyzerSubtitle,
+      keywords: context.l10n.toolStorageAnalyzerSubtitle,
       iconColor: cs.tertiary,
       onTap: () => _openTool(context, ToolType.storageAnalyzer),
     );
@@ -532,7 +534,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.difference_rounded,
       title: context.l10n.toolDuplicateFinderTitle,
-      subtitle: context.l10n.toolDuplicateFinderSubtitle,
+      keywords: context.l10n.toolDuplicateFinderSubtitle,
       iconColor: cs.primary,
       onTap: () => _openTool(context, ToolType.duplicateFinder),
     );
@@ -563,7 +565,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.build_rounded,
       title: context.l10n.toolContainerRepairTitle,
-      subtitle: context.l10n.toolContainerRepairSubtitle,
+      keywords: context.l10n.toolContainerRepairSubtitle,
       iconColor: cs.tertiary,
       onTap: () => _openTool(context, ToolType.containerRepair),
     );
@@ -573,7 +575,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.unfold_more_rounded,
       title: context.l10n.vcToolsExpandAction,
-      subtitle: context.l10n.toolExpandVolumeSubtitle,
+      keywords: context.l10n.toolExpandVolumeSubtitle,
       iconColor: cs.secondary,
       onTap: () => _openTool(context, ToolType.expandVolume),
     );
@@ -583,7 +585,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.visibility_off_rounded,
       title: context.l10n.toolHiddenInExistingTitle,
-      subtitle: context.l10n.toolHiddenInExistingSubtitle,
+      keywords: context.l10n.toolHiddenInExistingSubtitle,
       iconColor: cs.secondary,
       onTap: () => _openTool(context, ToolType.addHiddenVolume),
     );
@@ -593,7 +595,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
     return _ToolRow(
       icon: Icons.settings_backup_restore_rounded,
       title: context.l10n.toolHeaderBackupTitle,
-      subtitle: context.l10n.toolHeaderBackupSubtitle,
+      keywords: context.l10n.toolHeaderBackupSubtitle,
       iconColor: cs.secondary,
       onTap: () => _openTool(context, ToolType.headerBackup),
     );
@@ -614,7 +616,8 @@ class _ToolSection {
     return [
       for (final r in rows)
         if (r.title.toLowerCase().contains(query) ||
-            r.subtitle.toLowerCase().contains(query))
+            (r.subtitle ?? '').toLowerCase().contains(query) ||
+            (r.keywords ?? '').toLowerCase().contains(query))
           r,
     ];
   }
@@ -631,9 +634,14 @@ class _ToolCard extends StatelessWidget {
       color: context.colors.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
-      child: ListTileTheme(
-        tileColor: Colors.transparent,
-        child: row,
+      // A tool without a description is as tall as one with, so the cards in
+      // the grid line up instead of coming in two heights.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 68),
+        child: ListTileTheme(
+          tileColor: Colors.transparent,
+          child: row,
+        ),
       ),
     );
   }
@@ -644,7 +652,12 @@ class _ToolCard extends StatelessWidget {
 class _ToolRow extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String subtitle;
+
+  /// Shown under the title; most tools are clear enough without one.
+  final String? subtitle;
+
+  /// Extra text the tools search matches; never shown.
+  final String? keywords;
   final VoidCallback onTap;
   final Color? iconColor;
   final String? badgeText;
@@ -655,7 +668,8 @@ class _ToolRow extends StatelessWidget {
   const _ToolRow({
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
+    this.keywords,
     required this.onTap,
     this.iconColor,
     this.badgeText,
@@ -666,6 +680,7 @@ class _ToolRow extends StatelessWidget {
         icon: icon,
         title: title,
         subtitle: subtitle,
+        keywords: keywords,
         onTap: onTap,
         iconColor: iconColor,
         badgeText: badgeText,
@@ -677,6 +692,7 @@ class _ToolRow extends StatelessWidget {
     final cs = context.colors;
     final textTheme = context.typography;
     final accent = iconColor ?? cs.primary;
+    final sub = subtitle;
 
     return ListTile(
       contentPadding: EdgeInsets.symmetric(
@@ -712,18 +728,20 @@ class _ToolRow extends StatelessWidget {
           ],
         ],
       ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Text(
-          subtitle,
-          style: textTheme.bodySmall?.copyWith(
-            color: cs.onSurfaceVariant,
-            height: 1.25,
-          ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
+      subtitle: sub == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                sub,
+                style: textTheme.bodySmall?.copyWith(
+                  color: cs.onSurfaceVariant,
+                  height: 1.25,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
       onTap: onTap,
     );
   }

@@ -221,7 +221,6 @@ class _QuickCaptureSettingsScreenState
                       vertical: 12,
                     ),
                     children: [
-                      SectionHeader(context.l10n.quickCaptureSettingsTitle),
                       SectionCard(
                         children: [
                           SwitchListTile(
@@ -253,12 +252,6 @@ class _QuickCaptureSettingsScreenState
                               context.l10n.quickCaptureAddShortcutTitle,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.quickCaptureAddShortcutSubtitle,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             onTap: _requestPinShortcut,

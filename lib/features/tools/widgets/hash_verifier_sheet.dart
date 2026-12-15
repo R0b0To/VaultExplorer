@@ -1027,7 +1027,7 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
     required IconData icon,
     required Color iconColor,
     required String title,
-    required String subtitle,
+    String? subtitle,
     required VoidCallback onTap,
   }) {
     final cs = context.colors;
@@ -1070,13 +1070,15 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -1117,7 +1119,6 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
       icon: Icons.tag_rounded,
       iconColor: cs.primary,
       title: context.l10n.hashVerifierVaultActionComputeTitle,
-      subtitle: context.l10n.hashVerifierVaultActionComputeSubtitle,
       onTap: () => ref
           .read(hashVerifierProvider.notifier)
           .setVaultAction(HashVerifierVaultAction.compute),
@@ -1127,7 +1128,6 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
       icon: Icons.fact_check_outlined,
       iconColor: cs.tertiary,
       title: context.l10n.hashVerifierVaultActionVerifyTitle,
-      subtitle: context.l10n.hashVerifierVaultActionVerifySubtitle,
       onTap: () => ref
           .read(hashVerifierProvider.notifier)
           .setVaultAction(HashVerifierVaultAction.verify),

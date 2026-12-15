@@ -761,15 +761,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keepVaultsRunningInBackgroundTitle => '在后台保持保险库运行';
 
   @override
-  String get keepVaultsRunningInBackgroundSubtitle =>
-      '在后台保持已打开的保险库可用，并显示通知。密钥会留在内存中，直到锁定。';
+  String get keepVaultsRunningInBackgroundSubtitle => '密钥会留在内存中，直到锁定。';
 
   @override
   String get lightModeTitle => '轻量模式（后台释放内存）';
 
   @override
   String get lightModeSubtitle =>
-      '应用在后台停留达到所选时间后，关闭应用界面以释放内存。重新打开需要片刻，未保存的编辑内容将丢失。已解锁的保险库只要在后台保持运行，仍可供其他应用使用；无法生效时，下方状态会显示原因。';
+      '应用在后台停留达到所选时间后，关闭应用界面以释放内存。重新打开需要片刻，未保存的编辑内容将丢失。';
 
   @override
   String get lightModeDelayLabel => '在此时间后关闭界面';
@@ -795,8 +794,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryProfileTitle => '内存使用';
 
   @override
-  String get memoryProfileSubtitle =>
-      '限制图片和缩略图缓存可使用的内存：低档最多约 140 MB，均衡约 320 MB，高档约 620 MB。较低的设置可释放内存，但会更频繁地重新加载图片。自动会根据设备选择档位。';
+  String get memoryProfileSubtitle => '较低的设置可释放内存，但会更频繁地重新加载图片。自动会根据设备选择档位。';
 
   @override
   String get memoryProfileAuto => '自动';
@@ -1082,11 +1080,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutAppTitle => '关于VaultExplorer';
-
-  @override
-  String versionInfoSubtitle(String version) {
-    return '版本 $version · 开源许可证及详细信息';
-  }
 
   @override
   String get failedToSaveSettings => '保存设置失败';
@@ -1396,9 +1389,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mountExistingContainerTitle => '挂载现有容器';
 
   @override
-  String get mountExistingContainerSubtitle => '解锁您已有的文件容器';
-
-  @override
   String get mountUsbDriveTitle => '挂载USB驱动器';
 
   @override
@@ -1412,9 +1402,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get createNewContainerTitle => '创建新容器';
-
-  @override
-  String get createNewContainerSubtitle => '格式化一个全新的加密保险库';
 
   @override
   String get lockBeforeRemovingWarning => '移除容器前请先将其锁定。';
@@ -1520,15 +1507,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String chooseHowToOpen(String name) {
     return '选择打开“$name”的方式：';
   }
-
-  @override
-  String get playVideoAudioViewImageInApp => '在应用内播放视频/音频或查看图片';
-
-  @override
-  String get viewEditTextMarkdownCode => '查看/编辑文本、Markdown、代码';
-
-  @override
-  String get sendFileToThirdPartyApp => '将文件发送到第三方应用';
 
   @override
   String get openAsEllipsis => '打开方式…';
@@ -2097,9 +2075,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get alwaysOpenReadOnlyLabel => '始终只读';
-
-  @override
-  String get alwaysOpenReadOnlySubtitle => '新会话将以只读模式启动。';
 
   @override
   String get changePasswordTitle => '更改密码';
@@ -2741,16 +2716,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clearThumbnailCacheTitle => '清除缩略图缓存';
 
   @override
-  String get removeCachedThumbnailsSubtitle => '移除已缓存的图片和视频缩略图';
-
-  @override
   String get vaultInformationSectionHeader => '保险库信息';
 
   @override
   String get vaultInformationTileTitle => '查看保险库详情';
-
-  @override
-  String get vaultInformationTileSubtitle => '加密算法、格式及其他技术详情';
 
   @override
   String get vaultInfoLocationLabel => '位置';
@@ -3190,9 +3159,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showPlaylistCarouselLabel => '显示播放列表轮播';
 
   @override
-  String get showPlaylistCarouselDesc => '查看媒体播放列表时显示缩略图轮播按钮';
-
-  @override
   String get pauseLabel => '暂停';
 
   @override
@@ -3422,9 +3388,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportIssueBugTitle => '错误报告';
 
   @override
-  String get reportIssueBugSubtitle => '发生崩溃或某些功能无法正常运行';
-
-  @override
   String get reportIssueContainerTitle => '容器／保险库问题';
 
   @override
@@ -3432,9 +3395,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reportIssueFeatureTitle => '功能请求';
-
-  @override
-  String get reportIssueFeatureSubtitle => '提出想法或改进建议';
 
   @override
   String get reportIssueOtherTitle => '其他问题';
@@ -3578,10 +3538,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get thumbnailAutoSizeLabel => '匹配网格单元格大小';
-
-  @override
-  String get thumbnailAutoSizeDescription =>
-      '网格和瀑布流缩略图按每个单元格的屏幕尺寸生成，因此列数越少越清晰。下方尺寸适用于其他所有场合。';
 
   @override
   String thumbnailQualityAutoSummary(int quality) {
@@ -4474,13 +4430,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hashVerifierVaultActionComputeTitle => '计算整个保险库';
 
   @override
-  String get hashVerifierVaultActionComputeSubtitle => '对保险库中的每个文件计算哈希值';
-
-  @override
   String get hashVerifierVaultActionVerifyTitle => '验证整个保险库';
-
-  @override
-  String get hashVerifierVaultActionVerifySubtitle => '将保险库中的每个文件与已加载的清单进行核对';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -5175,9 +5125,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get duplicateFinderIntroTitle => '三阶段字节级完全匹配查找';
 
   @override
-  String get duplicateFinderIntroSubtitle => '无论文件名如何，都能检测出内容完全相同的文件。';
-
-  @override
   String get duplicateFinderStagesDescription =>
       '• 第1阶段：按大小分组（即时元数据扫描）\n• 第2阶段：部分文件头检查（16 KB SHA-256文件头）\n• 第3阶段：完整哈希验证（精确的SHA-256字节匹配）';
 
@@ -5334,10 +5281,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultSyncIntroTitle => '比较两个保险库';
-
-  @override
-  String get vaultSyncIntroSubtitle =>
-      '选择两个文件夹（保险库、设备存储或文档提供程序），查看缺失、已修改或较新的内容。';
 
   @override
   String get vaultSyncCompareButton => '比较';
@@ -5738,9 +5681,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionKeyStorageIntegration => '密钥存储与系统访问';
 
   @override
-  String get sectionMaskMode => '伪装模式';
-
-  @override
   String get advancedOptionsTitle => '高级选项';
 
   @override
@@ -5844,13 +5784,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveAsNewFileOption => '另存为新文件';
 
   @override
-  String get saveAsNewFileDescription => '保留原始文件不变';
-
-  @override
   String get overwriteOriginalOption => '覆盖原文件';
-
-  @override
-  String get overwriteOriginalDescription => '替换原始文件';
 
   @override
   String get newFileNameLabel => '文件名';
@@ -6980,9 +6914,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pictureInPictureTitle => '自动画中画';
 
   @override
-  String get pictureInPictureSubtitle => '播放视频时离开应用将自动进入画中画';
-
-  @override
   String get pictureInPictureAction => '画中画';
 
   @override
@@ -6995,9 +6926,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keepAudioPlayingTitle => '关闭后继续播放音频';
 
   @override
-  String get keepAudioPlayingSubtitle => '在后台继续播放音频，并可通过通知控制';
-
-  @override
   String get mediaControlsResetSuccess => '媒体控制已重置为默认设置';
 
   @override
@@ -7005,9 +6933,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get showProgressBarTitle => '显示进度条（快进快退滑块）';
-
-  @override
-  String get showProgressBarSubtitle => '用于视频和音频的时间轴滑块';
 
   @override
   String get scrubPreviewStyleTitle => '拖动预览样式';
@@ -7026,9 +6951,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get showTransportControlsOnPhotosTitle => '在照片上显示播放控制';
-
-  @override
-  String get showTransportControlsOnPhotosSubtitle => '启用图像幻灯片控制（关闭以使用极简视图）';
 
   @override
   String get statusBadgeTitle => '状态徽章';
@@ -7099,13 +7021,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get swipeToSeekTitle => '滑动快进/快退';
 
   @override
-  String get swipeToSeekSubtitle => '水平滑动可快进或快退。在播放列表中，请使用导航按钮切换项目。';
-
-  @override
   String get swipeToDismissTitle => '滑动关闭';
-
-  @override
-  String get swipeToDismissSubtitle => '向下滑动关闭查看器。播放列表为纵向滚动时，改为向侧边滑动。';
 
   @override
   String get edgeSwipeBrightnessTitle => '边缘滑动调节亮度';
@@ -7123,16 +7039,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edgeSwipeHudTitle => '显示手势指示器';
 
   @override
-  String get edgeSwipeHudSubtitle => '滑动时显示百分比浮层';
-
-  @override
   String get edgeSwipeWidthTitle => '边缘区域宽度';
 
   @override
   String get pinchZoomOutTitle => '允许缩小画面';
-
-  @override
-  String get pinchZoomOutSubtitle => '捏合以将视频缩小至原始尺寸以下';
 
   @override
   String get minZoomTitle => '最小缩放比例';
@@ -7399,16 +7309,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lockAppOnScreenOffSubtitle => '屏幕熄灭时立即显示锁定屏幕';
 
   @override
-  String get settingsHubSecuritySubtitle => '主密码锁定、生物识别及自动锁定';
-
-  @override
   String get settingsHubStorageSubtitle => '存储访问、后台服务及分享菜单';
 
   @override
   String get settingsHubFileHandlingSubtitle => '自动打开、缩略图及文件关联';
-
-  @override
-  String get settingsHubAppearanceSubtitle => '主题、OLED纯黑及语言';
 
   @override
   String get settingsHubAdvancedSubtitle => '设置备份、调试日志及Logcat';
@@ -7749,19 +7653,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorAutoSaveLabel => '自动保存';
 
   @override
-  String get textEditorAutoSaveDescription => '停止输入时自动保存更改';
-
-  @override
   String get textEditorShowLineNumbersLabel => '显示行号';
 
   @override
-  String get textEditorShowLineNumbersDescription => '在左侧边缘显示代码行号';
-
-  @override
   String get textEditorShowAccessoryBarLabel => '显示键盘辅助快捷栏';
-
-  @override
-  String get textEditorShowAccessoryBarDescription => '在软键盘上方显示符号和编辑工具';
 
   @override
   String textEditorFontSizeLabel(int size) {
@@ -7820,13 +7715,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get textEditorShowActionsBarLabel => '显示操作栏';
 
   @override
-  String get textEditorShowActionsBarDescription => '显示编辑器快捷操作按钮栏';
-
-  @override
   String get textEditorCustomizeActionsLabel => '自定义操作按钮';
-
-  @override
-  String get textEditorCustomizeActionsDescription => '选择并重排编辑器快捷操作';
 
   @override
   String get textEditorCustomizeActionsTitle => '自定义操作';
@@ -7937,9 +7826,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textEditorShowStatusBarLabel => '显示状态栏';
-
-  @override
-  String get textEditorShowStatusBarDescription => '在底部显示行数和字符数';
 
   @override
   String textEditorCursorPosition(int line, int column) {
@@ -8156,9 +8042,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoEditorReplaceOriginal => '替换原视频';
 
   @override
-  String get videoEditorReplaceOriginalHint => '原视频将被导出的剪辑内容替换。';
-
-  @override
   String get videoEditorCustomFileName => '输出文件名';
 
   @override
@@ -8280,29 +8163,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tapEdgesToNavigateTitle => '点按屏幕边缘进行导航';
 
   @override
-  String get tapEdgesToNavigateSubtitle => '点按左侧或右侧边缘以显示上一个或下一个媒体项目。';
-
-  @override
   String get doubleTapPlayPauseTitle => '双击播放/暂停';
 
   @override
-  String get doubleTapPlayPauseSubtitle =>
-      '双击视频或音频屏幕中央可播放或暂停，而非缩放。缩放时，点按显示的缩放比例即可重置。';
-
-  @override
   String get doubleTapSkipTitle => '双击跳转';
-
-  @override
-  String get doubleTapSkipSubtitle => '双击视频左侧或右侧可后退或快进。继续点按可跳得更远。';
 
   @override
   String get doubleTapSkipDurationTitle => '跳转时长';
 
   @override
   String get loopPlaylistTitle => '循环播放列表';
-
-  @override
-  String get loopPlaylistSubtitle => '播放或浏览播放列表时，在最后一项之后回到第一项。';
 
   @override
   String get showFileNamesInMediaNotificationTitle => '在媒体通知中显示文件名';
@@ -8319,9 +8189,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textEditorShowTabBarLabel => '显示编辑器标签页';
-
-  @override
-  String get textEditorShowTabBarDescription => '显示或隐藏已打开文件的标签页。你也可以通过侧边栏切换文件。';
 
   @override
   String get textEditorAutoHideTabBarLabel => '滚动时隐藏标签页';
@@ -8367,9 +8234,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get volumeBoostTitle => '启用音量增强';
-
-  @override
-  String get volumeBoostSubtitle => '将视频的微弱音频提高到播放器正常音量以上。';
 
   @override
   String get volumeBoostGainTitle => '增强幅度';
@@ -8920,9 +8784,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinSkinDetails => '皮肤详情';
 
   @override
-  String get skinNameYourSkinAndChooseWhichPaletteToEdit => '命名您的皮肤并选择要编辑的调色板。';
-
-  @override
   String get skinSkinName => '皮肤名称';
 
   @override
@@ -8938,19 +8799,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinPageAndActions => '页面与操作';
 
   @override
-  String get skinTheMainBackgroundTextAndActionColors => '主要背景、文本和操作颜色。';
-
-  @override
   String get skinAppBar => '应用栏';
 
   @override
-  String get skinTopBarFillColor => '顶栏填充颜色。';
-
-  @override
   String get skinTitleAndIcons => '标题和图标';
-
-  @override
-  String get skinTopBarTextAndIconColor => '顶栏文本和图标颜色。';
 
   @override
   String get skinFloatingActionButton => '悬浮操作按钮';
@@ -8959,49 +8811,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinButtonFill => '按钮填充';
 
   @override
-  String get skinBackgroundOfTheRoundButton => '圆形“+”按钮的背景。';
-
-  @override
   String get skinButtonIcon => '按钮图标';
-
-  @override
-  String get skinIconColorOnTheRoundButton => '圆形“+”按钮上的图标颜色。';
 
   @override
   String get skinFineTuneAppColors => '微调应用颜色';
 
   @override
-  String get skinAdvancedMaterialColorsForLessCommonElements =>
-      '用于不常用元素的高级 Material 颜色。';
-
-  @override
   String get skinStatusAndBookmarkColors => '状态和书签颜色';
-
-  @override
-  String get skinColorsForSuccessWarningsErrorsAndBookmarks =>
-      '用于成功、警告、错误和书签的颜色。';
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
       '自定义皮肤立即生效，同时文件管理器和编辑器已设置为沿用应用皮肤。';
 
   @override
-  String get skinCustomColorTapToChangeOrReset => '自定义颜色 — 点击可修改或重置为默认值。';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor => '点按色圈以选择颜色。';
-
-  @override
   String get skinEditorBackground => '编辑器背景';
 
   @override
-  String get skinTheCanvasColorBehindTheCode => '代码背后的画布颜色。';
-
-  @override
   String get skinEditorLineNumbers => '编辑器行号';
-
-  @override
-  String get skinTheGutterAndLineNumbersBesideTheCode => '代码旁边的边槽和行号。';
 
   @override
   String get skinEditorTextColor => '代码文本颜色';
@@ -9010,13 +8836,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinEditorCursor => '编辑器光标';
 
   @override
-  String get skinTheInsertionCaretColor => '插入光标颜色。';
-
-  @override
   String get skinEditorSelectionHighlight => '编辑器选中高亮';
-
-  @override
-  String get skinTheBackgroundUsedToHighlightSelectedCode => '用于高亮所选代码的背景。';
 
   @override
   String get skinEditorKeywords => '关键字';
@@ -9058,9 +8878,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinFileManager => '文件管理器';
 
   @override
-  String get skinFolderAndFileGlyphsTilesAndLabelColors => '文件夹和文件的字形、平铺及标签颜色。';
-
-  @override
   String get skinDetailsTextColor => '详细信息文本颜色';
 
   @override
@@ -9085,17 +8902,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinTextEditor => '文本编辑器';
 
   @override
-  String get skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate =>
-      '画布、边槽、光标、选中项、背景和语法模板。';
-
-  @override
   String get skinEditorBackgroundTemplate => '编辑器背景模板';
 
   @override
   String get skinSyntaxTemplate => '语法模板';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor246981 => '点按色圈以选择颜色';
 
   @override
   String get skinDefaultVaultExplorerIcons => '默认 Vault Explorer 图标';
@@ -9311,13 +9121,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get apkOpenPackageInstaller => '软件包安装程序';
 
   @override
-  String get apkOpenPackageInstallerSubtitle => '将此应用安装到你的设备';
-
-  @override
   String get apkOpenAsZip => '作为 ZIP 打开';
-
-  @override
-  String get apkOpenAsZipSubtitle => '浏览其中的文件并解压';
 
   @override
   String get audioEditorEditAction => '编辑音频';
@@ -9357,9 +9161,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get audioEditorReplaceOriginal => '替换原音频';
-
-  @override
-  String get audioEditorReplaceOriginalHint => '原文件将被导出的剪辑结果替换。';
 
   @override
   String get audioEditorLosslessNote =>
@@ -9414,31 +9215,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinEditorPanelBackground => '编辑器面板背景';
 
   @override
-  String get skinEditorPanelBackgroundDescription => '编辑器侧边栏和更多操作菜单共用的背景。';
-
-  @override
   String get skinFollowAppSkin => '跟随应用皮肤';
-
-  @override
-  String get fileSkinFollowAppSkinDescription => '文件和文件夹样式跟随当前应用皮肤。';
-
-  @override
-  String get fileSkinUseIndependentStylesDescription =>
-      '这些选项用于设置文件管理器自己的样式。如果文件管理器正在跟随应用皮肤，更改下方的预设或样式会关闭“跟随应用皮肤”。';
 
   @override
   String get fileSkinManagedByAppSkinTitle => '文件管理器正在跟随应用皮肤';
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      '预览使用当前应用皮肤。更改下方的预设或样式后，会保存独立的文件管理器皮肤，并关闭“跟随应用皮肤”。';
+      '更改下方的预设或样式后，会保存独立的文件管理器皮肤，并关闭“跟随应用皮肤”。';
 
   @override
   String get skinFileManagerIndependentTitle => '文件管理器使用独立皮肤';
 
   @override
   String get skinFileManagerIndependentDescription =>
-      '文件管理器使用独立皮肤时，此应用皮肤中的文件和文件夹样式更改不会显示在那里。开启“跟随应用皮肤”即可在文件管理器中应用此皮肤。';
+      '开启“跟随应用皮肤”即可在文件管理器中应用此皮肤。';
 
   @override
   String get skinChooseOrCreateSkin => '选择或创建皮肤';
@@ -9449,10 +9240,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get skinSkinShortcutPresetDescription => '浏览内置皮肤，或根据当前外观创建自定义皮肤。';
-
-  @override
-  String get textEditorUseIndependentAppearanceDescription =>
-      '在下方选择独立的编辑器背景和语法主题。';
 
   @override
   String get fileSkinComponentStyling => '组件样式';
@@ -9503,13 +9290,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get encodingLabel => '编码';
 
   @override
-  String get skinEditorCodeTextColorDescription => '普通代码的默认文本颜色。语法高亮文本保留各自的颜色。';
-
-  @override
   String get skinEditorInterfaceText => '编辑器界面文字';
-
-  @override
-  String get skinEditorInterfaceTextDescription => '编辑器工具栏、侧边栏、菜单和状态栏中的文字与图标。';
 
   @override
   String get equalizerTitle => '均衡器';
@@ -9590,45 +9371,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinAreaDashboard => '仪表盘';
 
   @override
-  String get skinAreaDashboardDescription => '打开应用后显示的保险库列表及其卡片。';
-
-  @override
   String get skinAreaDrawer => '侧边菜单';
-
-  @override
-  String get skinAreaDrawerDescription => '包含保险库和快捷方式的侧滑菜单。';
-
-  @override
-  String get skinAreaFilesDescription => '已解锁保险库内的文件浏览器。';
-
-  @override
-  String get skinAreaEditorDescription =>
-      '文本和代码编辑器的工具栏。画布和语法高亮颜色可在下方的编辑器主题中设置。';
-
-  @override
-  String get skinAreaToolsDescription => '“工具”标签页以及从中打开的所有工具。';
-
-  @override
-  String get skinAreaSettingsDescription => '“设置”标签页及其子页面。';
 
   @override
   String get skinSharedPaletteTitle => '共享调色板';
 
   @override
-  String get skinSharedPaletteDescription =>
-      '每个页面在未单独设置时继承的颜色。没有独立设置的屏幕（例如解锁和相机）直接使用这些颜色。';
-
-  @override
-  String get skinSharedBarDescription => '未单独设置的每个页面的顶部栏。';
-
-  @override
-  String get skinSharedFabDescription => '未单独设置的每个页面的圆形添加按钮。';
-
-  @override
   String get skinPagesTitle => '页面颜色';
-
-  @override
-  String get skinPagesDescription => '每个页面保留自己的颜色。修改一个页面绝不会影响其他页面。';
 
   @override
   String get skinResetPageColors => '重置页面颜色';
@@ -9677,9 +9426,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textEditorAutoHideAppBarLabel => '自动隐藏应用栏';
-
-  @override
-  String get textEditorAutoHideAppBarDescription => '编辑时隐藏顶部栏以获得更多空间';
 
   @override
   String get textEditorCopyToMenuItem => '复制到...';
@@ -9775,9 +9521,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get automationAllowCaptureTitle => '允许相机和麦克风捕获';
-
-  @override
-  String get automationAllowCaptureSubtitle => '照片、视频和音频录制';
 
   @override
   String get automationPermissionsSectionHeader => '权限';
@@ -9882,10 +9625,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resetSizeOnLayoutChangeDesc => '切换布局时，将列表缩放和网格/瀑布流列数恢复为默认值';
-
-  @override
-  String get thumbnailUseGlobalDefaultDesc =>
-      '遵循应用设置中的缩略图默认值，因此在那里所做的更改也会应用到此保险库。';
 
   @override
   String get resetVaultThumbnailsTitle => '将所有保险库重置为默认值';
@@ -10195,9 +9934,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get itemActionsMenuTitle => '项目操作';
 
   @override
-  String get itemActionsMenuDesc => '选择在项目菜单和选择菜单中显示哪些操作，以及它们的显示顺序。';
-
-  @override
   String get itemActionsQuickRowHeader => '快捷操作行';
 
   @override
@@ -10401,22 +10137,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get floatingPlayerTitle => '悬浮视频播放器';
 
   @override
-  String get floatingPlayerSubtitle =>
-      '播放视频时关闭播放器，视频会在可拖动的小窗口中继续播放。离开应用后将进入画中画，并提供仅音频按钮';
+  String get floatingPlayerSubtitle => '播放视频时关闭播放器，视频会在可拖动的小窗口中继续播放。';
 
   @override
   String get keepScreenOnPlaybackTitle => '播放时保持屏幕常亮';
 
   @override
-  String get keepScreenOnPlaybackSubtitle =>
-      '视频或音频播放期间，防止屏幕熄灭。暂停或关闭播放器后，恢复系统正常的屏幕超时设置';
-
-  @override
   String get keepScreenOnImagesTitle => '查看图片时保持屏幕常亮';
-
-  @override
-  String get keepScreenOnImagesSubtitle =>
-      '打开图片期间保持屏幕常亮，在下方设置的时间内无触摸则停止。幻灯片播放时会一直常亮，直到暂停。如果你依赖屏幕熄灭来锁定保险库，请保持关闭';
 
   @override
   String get keepScreenOnImagesIdleTitle => '无触摸达到此时长后停止';
@@ -10495,244 +10222,121 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinTokenSurfacePage => '页面背景';
 
   @override
-  String get skinTokenSurfacePageHint => '本页面所有内容背后的画布。';
-
-  @override
   String get skinTokenSurfaceCard => '卡片与行';
-
-  @override
-  String get skinTokenSurfaceCardHint => '卡片、列表行和分组面板。';
 
   @override
   String get skinTokenSurfaceCardActive => '活动卡片';
 
   @override
-  String get skinTokenSurfaceCardActiveHint => '高亮显示的卡片，如已解锁的保管库。';
-
-  @override
   String get skinTokenSurfaceTile => '磁贴与缩略图';
-
-  @override
-  String get skinTokenSurfaceTileHint => '缩略图占位符、图标磁贴和代码块。';
 
   @override
   String get skinTokenSurfaceField => '输入框';
 
   @override
-  String get skinTokenSurfaceFieldHint => '文本输入框和搜索栏的填充色。';
-
-  @override
   String get skinTokenContentPrimary => '主要文本';
-
-  @override
-  String get skinTokenContentPrimaryHint => '标题、名称和正文。';
 
   @override
   String get skinTokenContentSecondary => '次要文本';
 
   @override
-  String get skinTokenContentSecondaryHint => '副标题、详情和提示。';
-
-  @override
   String get skinTokenContentIcon => '图标';
-
-  @override
-  String get skinTokenContentIconHint => '不在按钮或栏上的普通图标。';
 
   @override
   String get skinTokenBorderDivider => '分割线';
 
   @override
-  String get skinTokenBorderDividerHint => '行与部分之间的细线。';
-
-  @override
   String get skinTokenBorderOutline => '轮廓';
-
-  @override
-  String get skinTokenBorderOutlineHint => '轮廓按钮和未选中文本框的边框。';
 
   @override
   String get skinTokenBorderFocus => '聚焦环';
 
   @override
-  String get skinTokenBorderFocusHint => '正在编辑的文本框边框。';
-
-  @override
-  String get skinTokenChromeTopBarHint => '顶栏的填充色。';
-
-  @override
   String get skinTokenChromeOnTopBar => '顶栏文本与图标';
-
-  @override
-  String get skinTokenChromeOnTopBarHint => '顶栏上的标题与图标颜色。';
 
   @override
   String get skinTokenActionPrimary => '填充按钮';
 
   @override
-  String get skinTokenActionPrimaryHint => '填充按钮的背景色。';
-
-  @override
   String get skinTokenActionOnPrimary => '填充按钮标签';
-
-  @override
-  String get skinTokenActionOnPrimaryHint => '填充按钮上的文本和图标。';
 
   @override
   String get skinTokenActionTonal => '突起按钮';
 
   @override
-  String get skinTokenActionTonalHint => '突起和色调按钮的填充色。';
-
-  @override
   String get skinTokenActionOnTonal => '突起按钮标签';
-
-  @override
-  String get skinTokenActionOnTonalHint => '突起按钮上的文本和图标。';
 
   @override
   String get skinTokenActionText => '文本与轮廓按钮';
 
   @override
-  String get skinTokenActionTextHint => '文本按钮、轮廓按钮和链接的文字颜色。';
-
-  @override
   String get skinTokenControlActive => '控件开启状态';
-
-  @override
-  String get skinTokenControlActiveHint => '开启时的开关滑轨、选中的复选框与单选框、滑块与进度条填充色。';
 
   @override
   String get skinTokenControlOnActive => '开关滑块与对勾';
 
   @override
-  String get skinTokenControlOnActiveHint => '开启状态的开关滑块以及复选框内的勾选标记。';
-
-  @override
   String get skinTokenControlTrack => '控件滑轨';
-
-  @override
-  String get skinTokenControlTrackHint => '关闭时的开关滑轨以及滑块和进度条的未填充部分。';
 
   @override
   String get skinTokenControlInactive => '控件关闭状态';
 
   @override
-  String get skinTokenControlInactiveHint => '关闭状态的开关滑块以及未勾选框的边框。';
-
-  @override
   String get skinTokenChoiceBackground => '标签';
-
-  @override
-  String get skinTokenChoiceBackgroundHint => '未选中的标签和分段的填充色。';
 
   @override
   String get skinTokenChoiceSelected => '选中标签';
 
   @override
-  String get skinTokenChoiceSelectedHint => '选中的标签或分段的填充色。';
-
-  @override
   String get skinTokenChoiceOnSelected => '选中标签文本';
-
-  @override
-  String get skinTokenChoiceOnSelectedHint => '选中的标签或分段上的文本与图标。';
 
   @override
   String get skinTokenChoiceBorder => '标签边框';
 
   @override
-  String get skinTokenChoiceBorderHint => '标签和分段按钮的轮廓。';
-
-  @override
   String get skinTokenSelectionFill => '选中行';
-
-  @override
-  String get skinTokenSelectionFillHint => '选中的文件和行，以及高亮的图标磁贴。';
 
   @override
   String get skinTokenSelectionOn => '选中行文本与图标';
 
   @override
-  String get skinTokenSelectionOnHint => '选中行上绘制的文本与图标。';
-
-  @override
   String get skinTokenOverlayMenu => '菜单';
-
-  @override
-  String get skinTokenOverlayMenuHint => '弹窗菜单、下拉菜单和上下文菜单。';
 
   @override
   String get skinTokenOverlayOnMenu => '菜单文本';
 
   @override
-  String get skinTokenOverlayOnMenuHint => '菜单中的文本与图标。';
-
-  @override
   String get skinTokenOverlayDialog => '对话框';
-
-  @override
-  String get skinTokenOverlayDialogHint => '对话框的填充色。';
 
   @override
   String get skinTokenOverlayOnDialog => '对话框标题';
 
   @override
-  String get skinTokenOverlayOnDialogHint => '对话框的标题文本。';
-
-  @override
   String get skinTokenOverlaySheet => '底部工作表';
-
-  @override
-  String get skinTokenOverlaySheetHint => '底部工作表的填充色。';
 
   @override
   String get skinTokenOverlayOnSheet => '底部工作表文本';
 
   @override
-  String get skinTokenOverlayOnSheetHint => '底部工作表中的文本与图标。';
-
-  @override
   String get skinTokenOverlayScrim => '对话框背景遮罩';
-
-  @override
-  String get skinTokenOverlayScrimHint => '对话框和底部工作表背后的变暗遮罩。';
 
   @override
   String get skinTokenFloatingFab => '圆形添加按钮';
 
   @override
-  String get skinTokenFloatingFabHint => '圆形添加按钮的填充色。';
-
-  @override
   String get skinTokenFloatingOnFab => '圆形添加按钮图标';
-
-  @override
-  String get skinTokenFloatingOnFabHint => '圆形添加按钮上的图标。';
 
   @override
   String get skinTokenFloatingToast => '提示条';
 
   @override
-  String get skinTokenFloatingToastHint => '底部弹出的信息提示条的填充色。';
-
-  @override
   String get skinTokenFloatingOnToast => '提示条文本';
-
-  @override
-  String get skinTokenFloatingOnToastHint => '信息提示条上的文本与图标。';
 
   @override
   String get skinTokenFloatingTooltip => '工具提示';
 
   @override
-  String get skinTokenFloatingTooltipHint => '工具提示的填充色。';
-
-  @override
   String get skinTokenFloatingOnTooltip => '工具提示文本';
-
-  @override
-  String get skinTokenFloatingOnTooltipHint => '工具提示中的文本。';
 
   @override
   String get skinTokenGroupAccent => '强调色';
@@ -10744,79 +10348,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skinTokenSurfacePanel => '面板';
 
   @override
-  String get skinTokenSurfacePanelHint => '由标准卡片小部件制成的卡片、书签栏、网格单元格和信息表。';
-
-  @override
   String get skinTokenChromeBar => '栏与标签条';
-
-  @override
-  String get skinTokenChromeBarHint => '操作栏、标签条、选择栏和底部栏。';
 
   @override
   String get skinTokenAccentPrimary => '强调';
 
   @override
-  String get skinTokenAccentPrimaryHint => '高亮、文本中的链接、微型强调图标和角标。';
-
-  @override
   String get skinTokenAccentSecondary => '次要强调';
-
-  @override
-  String get skinTokenAccentSecondaryHint => '次要高亮和标签。';
 
   @override
   String get skinTokenAccentTertiary => '三级强调';
 
   @override
-  String get skinTokenAccentTertiaryHint => '三级高亮和标签。';
-
-  @override
   String get skinTokenAccentTertiaryContainer => '三级强调填充';
-
-  @override
-  String get skinTokenAccentTertiaryContainerHint => '三级高亮背后的填充色。';
 
   @override
   String get skinTokenAccentOnTertiaryContainer => '三级强调填充文本';
 
   @override
-  String get skinTokenAccentOnTertiaryContainerHint => '三级填充上的文本与图标。';
-
-  @override
   String get skinTokenStatusDanger => '错误与删除';
-
-  @override
-  String get skinTokenStatusDangerHint => '错误文本、删除操作和错误边框。';
 
   @override
   String get skinTokenStatusOnDanger => '错误颜色上的文本';
 
   @override
-  String get skinTokenStatusOnDangerHint => '在错误颜色上绘制的文本与图标。';
-
-  @override
   String get skinTokenStatusDangerContainer => '错误信息填充';
-
-  @override
-  String get skinTokenStatusDangerContainerHint => '错误信息和横幅的填充色。';
 
   @override
   String get skinTokenStatusOnDangerContainer => '错误信息文本';
 
   @override
-  String get skinTokenStatusOnDangerContainerHint => '错误信息中的文本与图标。';
-
-  @override
   String get skinTokenStatusInfo => '提示信息填充';
 
   @override
-  String get skinTokenStatusInfoHint => '提示横幅的填充色。';
-
-  @override
   String get skinTokenStatusOnInfo => '提示信息文本';
-
-  @override
-  String get skinTokenStatusOnInfoHint => '提示横幅中的文本与图标。';
 
   @override
   String get bookReaderOpenFailed => '无法打开这本书';
@@ -10909,9 +10474,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get comicReaderModeTwoPageSpread => '双页';
-
-  @override
-  String get comicReaderCarouselScrubberSubtitle => '在滑块上方显示页面缩略图';
 
   @override
   String get vaultSyncBrowseAllButton => '浏览所有项目';
@@ -11008,13 +10570,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get vaultSyncOpenFolderAction => '打开文件夹';
 
   @override
-  String get vaultSyncOpenFolderSubtitle => '在两个存储中浏览其内容';
-
-  @override
   String get vaultSyncShowInFolderAction => '在文件夹中显示';
-
-  @override
-  String get vaultSyncShowInFolderSubtitle => '在两个存储中与其他项目一起查看';
 
   @override
   String get vaultSyncDeleteFromBothAction => '从两个存储中删除';
@@ -11657,10 +11213,6 @@ class AppLocalizationsZh extends AppLocalizations {
       'Gallery metadata index storage';
 
   @override
-  String get galleryMetadataUseGlobalDefaultDesc =>
-      'Follow the app-wide gallery metadata index storage setting.';
-
-  @override
   String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
@@ -11679,10 +11231,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get musicIndexUseGlobalDefaultTitle =>
       'Use app-wide music index setting';
-
-  @override
-  String get musicIndexUseGlobalDefaultDesc =>
-      'Follow the app-wide music index storage setting.';
 
   @override
   String get musicIndexAppStorageOption => 'App storage';
@@ -11825,9 +11373,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get indexesAndThumbnailsTitle => '索引和缩略图';
-
-  @override
-  String get indexesAndThumbnailsSubtitle => '管理缩略图存储、图库元数据和音乐索引。';
 
   @override
   String get resetFileManagerSettingsTitle => '要重置文件管理器设置吗？';
@@ -12125,10 +11670,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get drawerArrangeTitle => '排列侧边菜单';
 
   @override
-  String get drawerArrangeHint =>
-      '拖动手柄，将侧边菜单的各个区块按你喜欢的顺序排列。也可以在菜单中长按某个区块的标题来打开此界面。';
-
-  @override
   String get drawerArrangeRestore => '恢复默认顺序';
 
   @override
@@ -12154,9 +11695,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get homeArrangeTitle => '自定义主页';
-
-  @override
-  String get homeArrangeHint => '选择主页显示的部分，并拖动重新排序。';
 
   @override
   String get homeArrangeSettingsSubtitle => '显示、隐藏并重新排序主页部分';
@@ -12223,8 +11761,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get quickCaptureInboxToggleTitle => '提供应用存储空间选项';
 
   @override
-  String get quickCaptureInboxToggleSubtitle =>
-      '在您有空将捕获内容移入保险库之前，使其在应用内保持加密。保存时不会要求您做任何操作。';
+  String get quickCaptureInboxToggleSubtitle => '在您有空将捕获内容移入保险库之前，使其在应用内保持加密。';
 
   @override
   String get quickCaptureDeviceToggleTitle => '提供设备文件夹选项';
@@ -12315,7 +11852,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      '无需预览，也不再询问：每张照片或拍完的视频都会立即加密保存到应用存储空间，您可以继续拍摄。拍摄后可立即撤销，也可稍后在待处理的捕获中删除。需要开启应用存储空间。';
+      '无需预览，也不再询问：每张照片或拍完的视频都会立即加密保存到应用存储空间，您可以继续拍摄。需要开启应用存储空间。';
 
   @override
   String get quickCaptureStashSavedToast => '已保存到应用存储空间';
@@ -12704,9 +12241,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get useWaveformTimelineTitle => '波形时间轴';
-
-  @override
-  String get useWaveformTimelineSubtitle => '在音乐播放器中以曲目的波形作为进度条。关闭后使用普通滑块。';
 
   @override
   String get useAmbientBackgroundTitle => '氛围背景';

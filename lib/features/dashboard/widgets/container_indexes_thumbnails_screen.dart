@@ -268,12 +268,6 @@ class _ContainerIndexesThumbnailsScreenState
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.removeCachedThumbnailsSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
                 trailing: state.clearingCache
                     ? const SizedBox(
                         width: 20,
@@ -322,12 +316,6 @@ class _ContainerIndexesThumbnailsScreenState
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.galleryMetadataUseGlobalDefaultDesc,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
               ),
               if (!state.useGlobalGalleryMetadata)
                 OptionPickerTile<ThumbnailCacheMode>(
@@ -367,12 +355,6 @@ class _ContainerIndexesThumbnailsScreenState
                   context.l10n.galleryMetadataClearAction,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  context.l10n.galleryMetadataClearConfirmMessage,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 trailing: _clearingGalleryMetadataIndex
@@ -425,12 +407,6 @@ class _ContainerIndexesThumbnailsScreenState
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.musicIndexUseGlobalDefaultDesc,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
               ),
               if (!state.useGlobalMusicIndex)
                 OptionPickerTile<ThumbnailCacheMode>(
@@ -470,12 +446,6 @@ class _ContainerIndexesThumbnailsScreenState
                   context.l10n.musicIndexClearAction,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  context.l10n.musicIndexClearConfirmMessage,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 trailing: _clearingMusicIndex

@@ -421,12 +421,6 @@ class _EmergencySettingsScreenState
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              context.l10n.panicQuickTileSubtitle,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             value: _panicSettings?.quickTileEnabled ?? false,
                             onChanged: (val) async {
                               final ok = await ref
@@ -445,12 +439,6 @@ class _EmergencySettingsScreenState
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: cs.error,
-                              ),
-                            ),
-                            subtitle: Text(
-                              context.l10n.triggerPanicNowSubtitle,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             trailing: const Icon(Icons.chevron_right_rounded),
@@ -517,7 +505,6 @@ class _EmergencySettingsScreenState
                       const SizedBox(height: 16),
 
                       // 3. PANICKIT INTEGRATION
-                      SectionHeader(context.l10n.sectionPanicKit),
                       SectionCard(
                         children: [
                           SwitchListTile(

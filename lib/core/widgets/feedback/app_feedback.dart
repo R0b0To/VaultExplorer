@@ -125,6 +125,51 @@ Future<bool> showAppConfirmDialog(
   final cs = context.colors;
   final resolvedConfirmLabel = confirmLabel ?? context.l10n.confirm;
   final resolvedCancelLabel = cancelLabel ?? context.l10n.cancel;
+  // Desktop: a compact dialog whose buttons look like buttons, with the keyboard
+  // on the safe choice -- Cancel when the action destroys something, so a
+  // stray Enter doesn't delete.
+  if (PlatformFeatures.isDesktop) {
+    final textTheme = context.typography;
+    final desktopResult = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        titleTextStyle: textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: cs.onSurface,
+        ),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: cs.onSurfaceVariant,
+        ),
+        titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
+        contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        title: Text(title),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Text(message),
+        ),
+        actions: [
+          TextButton(
+            autofocus: isDestructive,
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(resolvedCancelLabel),
+          ),
+          FilledButton(
+            autofocus: !isDestructive,
+            style: isDestructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: cs.error,
+                    foregroundColor: cs.onError,
+                  )
+                : null,
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(resolvedConfirmLabel),
+          ),
+        ],
+      ),
+    );
+    return desktopResult ?? false;
+  }
   final result = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(

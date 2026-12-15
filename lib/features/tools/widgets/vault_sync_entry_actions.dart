@@ -323,7 +323,6 @@ class _VaultSyncEntrySheet extends StatelessWidget {
         SheetOptionTile(
           icon: Icons.folder_open_rounded,
           title: context.l10n.vaultSyncOpenFolderAction,
-          subtitle: context.l10n.vaultSyncOpenFolderSubtitle,
           onTap: () => closeThen(onOpenFolder!),
         ),
       if (leftIsFile && rightIsFile) ...[
@@ -372,7 +371,6 @@ class _VaultSyncEntrySheet extends StatelessWidget {
         SheetOptionTile(
           icon: Icons.drive_file_move_rounded,
           title: context.l10n.vaultSyncShowInFolderAction,
-          subtitle: context.l10n.vaultSyncShowInFolderSubtitle,
           onTap: () => closeThen(onShowInFolder!),
         ),
       if (notifier.canApply(entry, EntryAction.copyToRight))

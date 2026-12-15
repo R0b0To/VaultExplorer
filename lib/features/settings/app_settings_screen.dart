@@ -308,7 +308,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
     required IconData icon,
     required Color iconColor,
     required String title,
-    required String subtitle,
+    String subtitle = '',
     required VoidCallback onTap,
     bool selected = false,
   }) {
@@ -376,16 +376,13 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                 Icon(icon, size: 19, color: fg),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Tooltip(
-                    message: label,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: selected ? cs.onPrimaryContainer : cs.onSurface,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      ),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: selected ? cs.onPrimaryContainer : cs.onSurface,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
                 ),
@@ -655,7 +652,6 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                     icon: Icons.shield_rounded,
                     iconColor: cs.primary,
                     title: context.l10n.sectionSecurityPrivacy,
-                    subtitle: context.l10n.settingsHubSecuritySubtitle,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -692,7 +688,6 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                     icon: Icons.tune_rounded,
                     iconColor: Colors.blueAccent,
                     title: context.l10n.fileManagerSettingsTitle,
-                    subtitle: '${context.l10n.browserLayoutSectionHeader}, ${context.l10n.toolbarLayoutSectionHeader}',
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -704,7 +699,6 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                     icon: Icons.palette_rounded,
                     iconColor: Colors.deepPurpleAccent,
                     title: context.l10n.sectionAppearanceInterface,
-                    subtitle: context.l10n.settingsHubAppearanceSubtitle,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -757,7 +751,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                       ),
                     ),
                     subtitle: Text(
-                      context.l10n.versionInfoSubtitle(appVersion),
+                      context.l10n.aboutVersionSubtitle(appVersion),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
@@ -1503,7 +1497,6 @@ class _SecuritySettingsScreenState
         embedded: widget.embedded,
         children: [
           // 1. App Authentication
-          SectionHeader(context.l10n.masterLockTitle),
           SectionCard(
             children: [
               Column(
@@ -1517,14 +1510,6 @@ class _SecuritySettingsScreenState
                       context.l10n.masterLockTitle,
                       style: textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      state.settings.masterLockActive
-                          ? context.l10n.masterPasswordActiveSubtitle
-                          : context.l10n.masterLockInactiveSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
                       ),
                     ),
                     value: state.settings.useMasterPassword,
@@ -1766,7 +1751,6 @@ class _SecuritySettingsScreenState
           ],
 
           // 3. Auto-Lock & Screen Privacy (vault containers)
-          SectionHeader(context.l10n.autoLockContainersTitle),
           SectionCard(
             children: [
               CompactSwitchListTile(
@@ -1775,12 +1759,6 @@ class _SecuritySettingsScreenState
                   context.l10n.autoLockContainersTitle,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  context.l10n.autoLockContainersSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 value: state.settings.lockContainersOnScreenLock,
@@ -1866,14 +1844,6 @@ class _SecuritySettingsScreenState
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  PlatformFeatures.isDesktop
-                      ? context.l10n.blockScreenshotsSubtitleDesktop
-                      : context.l10n.blockScreenshotsSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
                 value: state.settings.blockScreenshots,
                 onChanged: (v) async {
                   await ref
@@ -1920,12 +1890,6 @@ class _SecuritySettingsScreenState
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.closeToTraySubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
                 value: state.settings.closeToTray,
                 onChanged: (v) async {
                   await ref
@@ -1962,7 +1926,6 @@ class _SecuritySettingsScreenState
 
           if (PlatformFeatures.maskMode) ...[
             // 3a. Mask Mode
-            SectionHeader(context.l10n.sectionMaskMode),
             SectionCard(
               children: [
                 CompactSwitchListTile(
@@ -1992,7 +1955,6 @@ class _SecuritySettingsScreenState
 
           if (PlatformFeatures.panicResponder) ...[
             // 3b. Emergency Panic & Duress
-            SectionHeader(context.l10n.emergencyPanicTitle),
             SectionCard(
               children: [
                 ListTile(
@@ -2001,12 +1963,6 @@ class _SecuritySettingsScreenState
                     context.l10n.emergencyPanicTitle,
                     style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(
-                    context.l10n.emergencyPanicSubtitle,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
                     ),
                   ),
                   onTap: () => Navigator.push(
@@ -2024,7 +1980,6 @@ class _SecuritySettingsScreenState
 
           if (PlatformFeatures.quickCapture) ...[
             // 3c. Quick Capture
-            SectionHeader(context.l10n.quickCaptureSettingsTitle),
             SectionCard(
               children: [
                 ListTile(
@@ -2033,12 +1988,6 @@ class _SecuritySettingsScreenState
                     context.l10n.quickCaptureSettingsTitle,
                     style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(
-                    context.l10n.quickCaptureSettingsSubtitle,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
                     ),
                   ),
                   onTap: () => Navigator.push(
@@ -2056,7 +2005,6 @@ class _SecuritySettingsScreenState
 
           if (PlatformFeatures.isAndroid) ...[
             // 3c2. Storage cache (SAF mirror)
-            SectionHeader(context.l10n.mirrorCacheSettingsTitle),
             SectionCard(
               children: [
                 ListTile(
@@ -2087,7 +2035,6 @@ class _SecuritySettingsScreenState
           ],
 
           // 3d. Authenticator (TOTP 2FA)
-          SectionHeader(context.l10n.authenticatorSettingsTitle),
           SectionCard(
             children: [
               CompactSwitchListTile(
@@ -2353,12 +2300,6 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.usbAttachPromptSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
                 value: state.usbAttachPromptEnabled,
                 onChanged: (v) async {
                   final ok = await ref
@@ -2401,12 +2342,6 @@ class StorageServicesSettingsScreen extends ConsumerWidget {
                   context.l10n.shareSheetIntegrationTitle,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  context.l10n.shareSheetIntegrationSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 value: state.shareTargetEnabled,
@@ -2511,14 +2446,6 @@ class FileHandlingSettingsScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  state.settings.autoOpenOnUnlock
-                      ? context.l10n.autoOpenOnUnlockActiveSubtitle
-                      : context.l10n.autoOpenOnUnlockInactiveSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
                 value: state.settings.autoOpenOnUnlock,
                 onChanged: (v) => ref
                     .read(appSettingsControllerProvider.notifier)
@@ -2570,14 +2497,6 @@ class FileHandlingSettingsScreen extends ConsumerWidget {
                   context.l10n.enableJsHtmlTitle,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  state.settings.htmlEnableJavaScript
-                      ? context.l10n.jsEnabledSubtitle
-                      : context.l10n.jsDisabledSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 value: state.settings.htmlEnableJavaScript,
@@ -2875,7 +2794,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
         embedded: embedded,
         children: [
           // Theme & Styling
-          SectionHeader(context.l10n.appThemeLabel),
           SectionCard(
             children: [
               OptionPickerTile<ThemeMode>(
@@ -2911,12 +2829,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                     context.l10n.useMaterialYouTitle,
                     style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(
-                    context.l10n.useMaterialYouSubtitle,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
                     ),
                   ),
                   value: state.settings.useDynamicColor,
@@ -3036,12 +2948,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.homeArrangeSettingsSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
                 trailing: Icon(
                   Icons.drag_indicator_rounded,
                   color: cs.onSurfaceVariant,
@@ -3054,12 +2960,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                   context.l10n.drawerArrangeTitle,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  context.l10n.drawerArrangeSettingsSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 trailing: Icon(
@@ -3101,12 +3001,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                     context.l10n.predictiveBackAnimationsLabel,
                     style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: Text(
-                    context.l10n.predictiveBackAnimationsDesc,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
                     ),
                   ),
                   value: state.settings.predictiveBackAnimations,
@@ -3163,12 +3057,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
                   context.l10n.useWaveformTimelineTitle,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  context.l10n.useWaveformTimelineSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 value: state.settings.useWaveformTimeline,
@@ -3424,12 +3312,6 @@ class AdvancedSettingsScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.exportSettingsSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
                 trailing: state.exportBusy
                     ? SizedBox(
                         width: 20,
@@ -3448,12 +3330,6 @@ class AdvancedSettingsScreen extends ConsumerWidget {
                   context.l10n.importSettingsTitle,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  context.l10n.importSettingsSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 trailing: state.importBusy
@@ -3485,12 +3361,6 @@ class AdvancedSettingsScreen extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.debugLoggingSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
                 value: state.settings.debugLoggingEnabled,
                 onChanged: (val) {
                   VeLog.enabled = val;
@@ -3507,12 +3377,6 @@ class AdvancedSettingsScreen extends ConsumerWidget {
                   context.l10n.logcatTitle,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: Text(
-                  context.l10n.logcatSubtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
                   ),
                 ),
                 onTap: () => Navigator.push(

@@ -791,14 +791,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get keepVaultsRunningInBackgroundSubtitle =>
-      'Açık kasaları bildirimle arka planda kullanılabilir tutar. Anahtarlar kilitlenene kadar bellekte kalır.';
+      'Anahtarlar kilitlenene kadar bellekte kalır.';
 
   @override
   String get lightModeTitle => 'Hafif mod (arka planda belleği boşalt)';
 
   @override
   String get lightModeSubtitle =>
-      'Uygulama seçilen süre boyunca arka planda kaldığında arayüzünü kapatarak bellek boşaltır. Yeniden açmak biraz zaman alır ve kaydedilmemiş düzenlemeler kaybolur. Kilidi açılmış kasalar arka planda açık tutulduğu sürece diğer uygulamalar için kullanılabilir kalır; uygulanamadığında nedenini aşağıdaki durum gösterir.';
+      'Uygulama seçilen süre boyunca arka planda kaldığında arayüzünü kapatarak bellek boşaltır. Yeniden açmak biraz zaman alır ve kaydedilmemiş düzenlemeler kaybolur.';
 
   @override
   String get lightModeDelayLabel => 'Arayüzü şu süre sonra kapat';
@@ -828,7 +828,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get memoryProfileSubtitle =>
-      'Görsel ve küçük resim önbelleklerinin kullanabileceği belleği sınırlar: Düşük seçeneğinde yaklaşık 140 MB, Dengeli seçeneğinde 320 MB ve Yüksek seçeneğinde 620 MB\'a kadar. Düşük ayarlar belleği boşaltır ancak görselleri daha sık yeniden yükler. Otomatik, cihazınıza göre bir düzey seçer.';
+      'Düşük ayarlar belleği boşaltır ancak görselleri daha sık yeniden yükler. Otomatik, cihazınıza göre bir düzey seçer.';
 
   @override
   String get memoryProfileAuto => 'Otomatik';
@@ -1144,11 +1144,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aboutAppTitle => 'VaultExplorer hakkında';
-
-  @override
-  String versionInfoSubtitle(String version) {
-    return 'Sürüm $version · Açık kaynak lisansları ve ayrıntılar';
-  }
 
   @override
   String get failedToSaveSettings => 'Ayarlar kaydedilemedi';
@@ -1483,10 +1478,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mountExistingContainerTitle => 'Mevcut kapsayıcıyı bağla';
 
   @override
-  String get mountExistingContainerSubtitle =>
-      'Sahip olduğunuz bir dosya kapsayıcısının kilidini açın';
-
-  @override
   String get mountUsbDriveTitle => 'USB sürücü bağla';
 
   @override
@@ -1502,10 +1493,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get createNewContainerTitle => 'Yeni kapsayıcı oluştur';
-
-  @override
-  String get createNewContainerSubtitle =>
-      'Sıfırdan yeni bir şifreli kasa biçimlendirin';
 
   @override
   String get lockBeforeRemovingWarning =>
@@ -1616,18 +1603,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String chooseHowToOpen(String name) {
     return 'Şunun için yöntem seçin: \"$name\":';
   }
-
-  @override
-  String get playVideoAudioViewImageInApp =>
-      'Videoyu/sesi uygulama içinde oynat veya görüntüyü göster';
-
-  @override
-  String get viewEditTextMarkdownCode =>
-      'Metin, markdown, kod görüntüle/düzenle';
-
-  @override
-  String get sendFileToThirdPartyApp =>
-      'Dosyayı üçüncü taraf uygulamaya gönder';
 
   @override
   String get openAsEllipsis => 'Şu şekilde aç…';
@@ -2245,9 +2220,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get alwaysOpenReadOnlyLabel => 'Her zaman salt okunur';
-
-  @override
-  String get alwaysOpenReadOnlySubtitle => 'Yeni oturumlar salt okunur başlar.';
 
   @override
   String get changePasswordTitle => 'Parolayı değiştir';
@@ -2923,18 +2895,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get clearThumbnailCacheTitle => 'Küçük resim önbelleğini temizle';
 
   @override
-  String get removeCachedThumbnailsSubtitle =>
-      'Önbelleğe alınmış resim ve video küçük resimlerini kaldır';
-
-  @override
   String get vaultInformationSectionHeader => 'Kasa bilgileri';
 
   @override
   String get vaultInformationTileTitle => 'Kasa ayrıntılarını görüntüle';
-
-  @override
-  String get vaultInformationTileSubtitle =>
-      'Şifre, biçim ve diğer teknik ayrıntılar';
 
   @override
   String get vaultInfoLocationLabel => 'Konum';
@@ -3398,10 +3362,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get showPlaylistCarouselLabel => 'Oynatma listesi şeridini göster';
 
   @override
-  String get showPlaylistCarouselDesc =>
-      'Medya oynatma listelerini görüntülerken küçük resim şeridi düğmesini göster';
-
-  @override
   String get pauseLabel => 'Duraklat';
 
   @override
@@ -3650,9 +3610,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reportIssueBugTitle => 'Hata bildirimi';
 
   @override
-  String get reportIssueBugSubtitle => 'Bir şey çöktü veya düzgün çalışmıyor';
-
-  @override
   String get reportIssueContainerTitle => 'Kapsayıcı / kasa sorunu';
 
   @override
@@ -3661,9 +3618,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportIssueFeatureTitle => 'Özellik isteği';
-
-  @override
-  String get reportIssueFeatureSubtitle => 'Bir fikir veya iyileştirme önerin';
 
   @override
   String get reportIssueOtherTitle => 'Başka bir şey';
@@ -3818,10 +3772,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get thumbnailAutoSizeLabel => 'Izgara hücre boyutuna uydur';
-
-  @override
-  String get thumbnailAutoSizeDescription =>
-      'Izgara ve mozaik küçük resimleri her hücrenin ekrandaki boyutunda üretilir, bu yüzden daha az sütun daha net küçük resim verir. Aşağıdaki boyut diğer her yerde geçerlidir.';
 
   @override
   String thumbnailQualityAutoSummary(int quality) {
@@ -4755,15 +4705,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Tüm kasanın özetini hesapla';
 
   @override
-  String get hashVerifierVaultActionComputeSubtitle =>
-      'Bir kasadaki her dosyanın özetini al';
-
-  @override
   String get hashVerifierVaultActionVerifyTitle => 'Tüm kasayı doğrula';
-
-  @override
-  String get hashVerifierVaultActionVerifySubtitle =>
-      'Bir kasadaki her dosyayı yüklü bir manifeste göre denetle';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -5488,10 +5430,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get duplicateFinderIntroTitle => '3 aşamalı bayt eşitliği bulucu';
 
   @override
-  String get duplicateFinderIntroSubtitle =>
-      'Dosya adlarından bağımsız olarak tamamen aynı içeriği algılar.';
-
-  @override
   String get duplicateFinderStagesDescription =>
       '• 1. Aşama: Boyuta göre gruplama (anlık meta veri taraması)\n• 2. Aşama: Kısmi başlık denetimi (16 KB SHA-256 başlığı)\n• 3. Aşama: Tam özet doğrulaması (tam SHA-256 bayt eşleşmesi)';
 
@@ -5654,10 +5592,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get vaultSyncIntroTitle => 'İki klasörü karşılaştır';
-
-  @override
-  String get vaultSyncIntroSubtitle =>
-      'Eksik, değiştirilmiş veya daha yeni olanları görmek için iki klasör (kasa, cihaz depolaması veya belge sağlayıcı) seçin.';
 
   @override
   String get vaultSyncCompareButton => 'Karşılaştır';
@@ -6085,9 +6019,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Anahtar depolama ve sistem erişimi';
 
   @override
-  String get sectionMaskMode => 'Maske modu';
-
-  @override
   String get advancedOptionsTitle => 'Gelişmiş seçenekler';
 
   @override
@@ -6193,13 +6124,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saveAsNewFileOption => 'Yeni dosya olarak kaydet';
 
   @override
-  String get saveAsNewFileDescription => 'Orijinale dokunmaz';
-
-  @override
   String get overwriteOriginalOption => 'Orijinalin üzerine yaz';
-
-  @override
-  String get overwriteOriginalDescription => 'Orijinal dosyanın yerine geçer';
 
   @override
   String get newFileNameLabel => 'Dosya adı';
@@ -7435,10 +7360,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pictureInPictureTitle => 'Otomatik pencere içinde pencere';
 
   @override
-  String get pictureInPictureSubtitle =>
-      'Video oynarken uygulamadan çıktığınızda pencere içinde pencereye geç';
-
-  @override
   String get pictureInPictureAction => 'Pencere içinde pencere';
 
   @override
@@ -7452,10 +7373,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kapattıktan sonra sesi çalmaya devam ettir';
 
   @override
-  String get keepAudioPlayingSubtitle =>
-      'Sesi arka planda çalmaya devam et; bildirimden kontrol et';
-
-  @override
   String get mediaControlsResetSuccess =>
       'Medya denetimleri varsayılanlara sıfırlandı';
 
@@ -7464,10 +7381,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get showProgressBarTitle => 'İlerleme çubuğunu göster (kaydırıcı)';
-
-  @override
-  String get showProgressBarSubtitle =>
-      'Video ve sesler için zaman çizelgesi kaydırıcısı';
 
   @override
   String get scrubPreviewStyleTitle => 'Kaydırma önizleme stili';
@@ -7489,10 +7402,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get showTransportControlsOnPhotosTitle =>
       'Fotoğraflarda oynatma denetimlerini göster';
-
-  @override
-  String get showTransportControlsOnPhotosSubtitle =>
-      'Resimlerde slayt gösterisi denetimlerini etkinleştir (sade görünüm için kapalı)';
 
   @override
   String get statusBadgeTitle => 'Durum rozeti';
@@ -7569,15 +7478,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get swipeToSeekTitle => 'Kaydırarak ara';
 
   @override
-  String get swipeToSeekSubtitle =>
-      'İleri geri sarmak için yatay kaydırın. Oynatma listelerinde öğeleri değiştirmek için gezinme düğmelerini kullanın.';
-
-  @override
   String get swipeToDismissTitle => 'Kapatmak için kaydır';
-
-  @override
-  String get swipeToDismissSubtitle =>
-      'Görüntüleyiciyi kapatmak için aşağı kaydırın. Dikey oynatma listesinde yana kaydırın.';
 
   @override
   String get edgeSwipeBrightnessTitle => 'Parlaklık kaydırma hareketi';
@@ -7597,17 +7498,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get edgeSwipeHudTitle => 'Hareket göstergesini göster';
 
   @override
-  String get edgeSwipeHudSubtitle => 'Kaydırırken yüzde katmanı göster';
-
-  @override
   String get edgeSwipeWidthTitle => 'Kenar bölgesi genişliği';
 
   @override
   String get pinchZoomOutTitle => 'Uzaklaştırmaya izin ver';
-
-  @override
-  String get pinchZoomOutSubtitle =>
-      'Videoyu normal boyutunun altına küçültmek için çimdikleyin';
 
   @override
   String get minZoomTitle => 'En düşük yakınlaştırma düzeyi';
@@ -7901,19 +7795,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ekran kapanır kapanmaz kilit ekranını göster';
 
   @override
-  String get settingsHubSecuritySubtitle =>
-      'Ana kilit, biyometri ve otomatik kilit';
-
-  @override
   String get settingsHubStorageSubtitle =>
       'Depolama erişimi, arka plan hizmeti ve paylaşım menüsü';
 
   @override
   String get settingsHubFileHandlingSubtitle =>
       'Otomatik açma, küçük resimler ve dosya ilişkilendirmeleri';
-
-  @override
-  String get settingsHubAppearanceSubtitle => 'Temalar, saf siyah OLED ve dil';
 
   @override
   String get settingsHubAdvancedSubtitle =>
@@ -8265,23 +8152,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get textEditorAutoSaveLabel => 'Otomatik kaydet';
 
   @override
-  String get textEditorAutoSaveDescription =>
-      'Yazmayı bıraktığınızda değişiklikleri otomatik kaydet';
-
-  @override
   String get textEditorShowLineNumbersLabel => 'Satır numaralarını göster';
-
-  @override
-  String get textEditorShowLineNumbersDescription =>
-      'Sol kenarda satır numaralarını göster';
 
   @override
   String get textEditorShowAccessoryBarLabel =>
       'Klavye kısayol çubuğunu göster';
-
-  @override
-  String get textEditorShowAccessoryBarDescription =>
-      'Ekran klavyesinin üstünde simgeleri ve düzenleme araçlarını göster';
 
   @override
   String textEditorFontSizeLabel(int size) {
@@ -8343,15 +8218,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get textEditorShowActionsBarLabel => 'Eylem satırını göster';
 
   @override
-  String get textEditorShowActionsBarDescription =>
-      'Düzenleyici eylemleri için kısayol düğmelerini göster';
-
-  @override
   String get textEditorCustomizeActionsLabel => 'Eylem düğmelerini özelleştir';
-
-  @override
-  String get textEditorCustomizeActionsDescription =>
-      'Düzenleyici eylemlerini seçin ve sıralayın';
 
   @override
   String get textEditorCustomizeActionsTitle => 'Eylemleri özelleştir';
@@ -8467,10 +8334,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get textEditorShowStatusBarLabel => 'Durum çubuğunu göster';
-
-  @override
-  String get textEditorShowStatusBarDescription =>
-      'Altta satır ve karakter sayılarını göster';
 
   @override
   String textEditorCursorPosition(int line, int column) {
@@ -8694,10 +8557,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get videoEditorReplaceOriginal => 'Orijinal videonun yerine geç';
 
   @override
-  String get videoEditorReplaceOriginalHint =>
-      'Orijinal video, dışa aktarılan kesimle değiştirilecek.';
-
-  @override
   String get videoEditorCustomFileName => 'Çıktı dosya adı';
 
   @override
@@ -8824,32 +8683,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tapEdgesToNavigateTitle => 'Gezinmek için kenarlara dokun';
 
   @override
-  String get tapEdgesToNavigateSubtitle =>
-      'Önceki veya sonraki medya öğesini göstermek için sol ya da sağ kenara dokunun.';
-
-  @override
   String get doubleTapPlayPauseTitle => 'Oynat/duraklat için çift dokun';
 
   @override
-  String get doubleTapPlayPauseSubtitle =>
-      'Yakınlaştırmak yerine oynatmak veya duraklatmak için video ya da ses ekranının ortasına çift dokunun. Yakınlaştırılmışken sıfırlamak için yakınlaştırma düzeyine dokunun.';
-
-  @override
   String get doubleTapSkipTitle => 'Atlamak için çift dokun';
-
-  @override
-  String get doubleTapSkipSubtitle =>
-      'Geri veya ileri atlamak için bir videonun sol ya da sağ tarafına çift dokunun. Daha fazla atlamak için dokunmaya devam edin.';
 
   @override
   String get doubleTapSkipDurationTitle => 'Atlama süresi';
 
   @override
   String get loopPlaylistTitle => 'Oynatma listesini döngüye al';
-
-  @override
-  String get loopPlaylistSubtitle =>
-      'Oynatma listesinde oynatırken veya gezinirken son öğeden sonra ilk öğeye döner.';
 
   @override
   String get showFileNamesInMediaNotificationTitle =>
@@ -8868,10 +8711,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get textEditorShowTabBarLabel => 'Düzenleyici sekmelerini göster';
-
-  @override
-  String get textEditorShowTabBarDescription =>
-      'Açık dosyalar için sekmeleri göster veya gizle. Dosyaları yine de kenar çubuğundan değiştirebilirsiniz.';
 
   @override
   String get textEditorAutoHideTabBarLabel => 'Kaydırırken sekmeleri gizle';
@@ -8921,10 +8760,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get volumeBoostTitle => 'Ses yükseltmeyi etkinleştir';
-
-  @override
-  String get volumeBoostSubtitle =>
-      'Sessiz video seslerini normal oynatıcı ses düzeyinin üzerine çıkarır.';
 
   @override
   String get volumeBoostGainTitle => 'Yükseltme miktarı';
@@ -9539,10 +9374,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinSkinDetails => 'Tema ayrıntıları';
 
   @override
-  String get skinNameYourSkinAndChooseWhichPaletteToEdit =>
-      'Temanıza ad verin ve hangi paleti düzenleyeceğinizi seçin.';
-
-  @override
   String get skinSkinName => 'Tema adı';
 
   @override
@@ -9558,20 +9389,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinPageAndActions => 'Sayfa ve eylemler';
 
   @override
-  String get skinTheMainBackgroundTextAndActionColors =>
-      'Ana arka plan, metin ve eylem renkleri.';
-
-  @override
   String get skinAppBar => 'Uygulama çubuğu';
 
   @override
-  String get skinTopBarFillColor => 'Üst çubuk dolgu rengi.';
-
-  @override
   String get skinTitleAndIcons => 'Başlık ve simgeler';
-
-  @override
-  String get skinTopBarTextAndIconColor => 'Üst çubuk metin ve simge rengi.';
 
   @override
   String get skinFloatingActionButton => 'Yüzen eylem düğmesi';
@@ -9580,55 +9401,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinButtonFill => 'Düğme dolgusu';
 
   @override
-  String get skinBackgroundOfTheRoundButton =>
-      'Yuvarlak + düğmesinin arka planı.';
-
-  @override
   String get skinButtonIcon => 'Düğme simgesi';
-
-  @override
-  String get skinIconColorOnTheRoundButton =>
-      'Yuvarlak + düğmesindeki simge rengi.';
 
   @override
   String get skinFineTuneAppColors => 'Uygulama renklerine ince ayar';
 
   @override
-  String get skinAdvancedMaterialColorsForLessCommonElements =>
-      'Daha az yaygın öğeler için gelişmiş Material renkleri.';
-
-  @override
   String get skinStatusAndBookmarkColors => 'Durum ve yer imi renkleri';
-
-  @override
-  String get skinColorsForSuccessWarningsErrorsAndBookmarks =>
-      'Başarı, uyarı, hata ve yer imleri için renkler.';
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
       'Özel tema, Dosya Yöneticisi ve Düzenleyici uygulama temasını izleyecek şekilde ayarlıyken hemen etkin olur.';
 
   @override
-  String get skinCustomColorTapToChangeOrReset =>
-      'Özel renk — değiştirmek veya varsayılana sıfırlamak için dokunun.';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor =>
-      'Renk seçmek için renk dairesine dokunun.';
-
-  @override
   String get skinEditorBackground => 'Düzenleyici arka planı';
 
   @override
-  String get skinTheCanvasColorBehindTheCode =>
-      'Kodun arkasındaki tuval rengi.';
-
-  @override
   String get skinEditorLineNumbers => 'Düzenleyici satır numaraları';
-
-  @override
-  String get skinTheGutterAndLineNumbersBesideTheCode =>
-      'Kodun yanındaki oluk ve satır numaraları.';
 
   @override
   String get skinEditorTextColor => 'Kod metni rengi';
@@ -9637,14 +9426,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinEditorCursor => 'Düzenleyici imleci';
 
   @override
-  String get skinTheInsertionCaretColor => 'Ekleme imlecinin rengi.';
-
-  @override
   String get skinEditorSelectionHighlight => 'Düzenleyici seçim vurgusu';
-
-  @override
-  String get skinTheBackgroundUsedToHighlightSelectedCode =>
-      'Seçili kodu vurgulamak için kullanılan arka plan.';
 
   @override
   String get skinEditorKeywords => 'Anahtar sözcükler';
@@ -9689,10 +9471,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinFileManager => 'Dosya yöneticisi';
 
   @override
-  String get skinFolderAndFileGlyphsTilesAndLabelColors =>
-      'Klasör ve dosya simgeleri, karolar ve etiket renkleri.';
-
-  @override
   String get skinDetailsTextColor => 'Ayrıntı metni rengi';
 
   @override
@@ -9719,18 +9497,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinTextEditor => 'Metin düzenleyici';
 
   @override
-  String get skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate =>
-      'Tuval, oluk, imleç, seçim, arka plan ve sözdizimi şablonu.';
-
-  @override
   String get skinEditorBackgroundTemplate => 'Düzenleyici arka plan şablonu';
 
   @override
   String get skinSyntaxTemplate => 'Sözdizimi şablonu';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor246981 =>
-      'Renk seçmek için renk dairesine dokunun';
 
   @override
   String get skinDefaultVaultExplorerIcons =>
@@ -9956,14 +9726,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get apkOpenPackageInstaller => 'Paket yükleyici';
 
   @override
-  String get apkOpenPackageInstallerSubtitle =>
-      'Bu uygulamayı cihazınıza yükleyin';
-
-  @override
   String get apkOpenAsZip => 'ZIP olarak aç';
-
-  @override
-  String get apkOpenAsZipSubtitle => 'İçindeki dosyalara göz atın ve çıkarın';
 
   @override
   String get audioEditorEditAction => 'Sesi düzenle';
@@ -10005,10 +9768,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get audioEditorReplaceOriginal => 'Orijinal sesin yerine geç';
-
-  @override
-  String get audioEditorReplaceOriginalHint =>
-      'Orijinal dosya, dışa aktarılan kesimle değiştirilecek.';
 
   @override
   String get audioEditorLosslessNote =>
@@ -10064,19 +9823,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinEditorPanelBackground => 'Düzenleyici paneli arka planı';
 
   @override
-  String get skinEditorPanelBackgroundDescription =>
-      'Düzenleyici kenar çubuğu ve Diğer Eylemler menüleri için ortak arka plan.';
-
-  @override
   String get skinFollowAppSkin => 'Uygulama temasını izle';
-
-  @override
-  String get fileSkinFollowAppSkinDescription =>
-      'Dosya ve klasör stili seçili uygulama temasını izler.';
-
-  @override
-  String get fileSkinUseIndependentStylesDescription =>
-      'Bu seçenekler Dosya Yöneticisi\'nin kendi stilini belirler. Uygulama Temasını izliyorsa, aşağıdaki bir hazır ayarı veya stili değiştirmek Uygulama temasını izle seçeneğini kapatır.';
 
   @override
   String get fileSkinManagedByAppSkinTitle =>
@@ -10084,7 +9831,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      'Önizleme etkin Uygulama Temasını kullanır. Aşağıdaki bir hazır ayarı veya stili değiştirmek bağımsız bir dosya yöneticisi teması kaydeder ve Uygulama temasını izle seçeneğini kapatır.';
+      'Aşağıdaki bir hazır ayarı veya stili değiştirmek bağımsız bir dosya yöneticisi teması kaydeder ve Uygulama temasını izle seçeneğini kapatır.';
 
   @override
   String get skinFileManagerIndependentTitle =>
@@ -10092,7 +9839,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get skinFileManagerIndependentDescription =>
-      'Bu Uygulama Temasındaki dosya ve klasör stili değişiklikleri, Dosya Yöneticisi kendi temasını kullandığı sürece orada görünmez. Bu Uygulama Temasını oraya uygulamak için Uygulama temasını izle seçeneğini açın.';
+      'Bu Uygulama Temasını oraya uygulamak için Uygulama temasını izle seçeneğini açın.';
 
   @override
   String get skinChooseOrCreateSkin => 'Bir tema seçin veya oluşturun';
@@ -10104,10 +9851,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get skinSkinShortcutPresetDescription =>
       'Yerleşik temalara göz atın veya bu görünümden özel bir tema oluşturun.';
-
-  @override
-  String get textEditorUseIndependentAppearanceDescription =>
-      'Aşağıdan bağımsız bir düzenleyici arka planı ve sözdizimi teması seçin.';
 
   @override
   String get fileSkinComponentStyling => 'Bileşen stili';
@@ -10158,15 +9901,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get encodingLabel => 'Kodlama';
 
   @override
-  String get skinEditorCodeTextColorDescription =>
-      'Düz kod için varsayılan metin rengi. Sözdizimi vurgulu metin kendi renklerini korur.';
-
-  @override
   String get skinEditorInterfaceText => 'Düzenleyici arayüz metni';
-
-  @override
-  String get skinEditorInterfaceTextDescription =>
-      'Düzenleyici araç çubuğu, kenar çubuğu, menüler ve durum çubuğundaki metin ve simgeler.';
 
   @override
   String get equalizerTitle => 'Ekolayzer';
@@ -10250,52 +9985,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinAreaDashboard => 'Pano';
 
   @override
-  String get skinAreaDashboardDescription =>
-      'Açılışta karşılaştığınız kasa listesi ve kasa kartları.';
-
-  @override
   String get skinAreaDrawer => 'Yan menü';
-
-  @override
-  String get skinAreaDrawerDescription =>
-      'Kasalarınızı ve kısayollarınızı içeren kayan menü.';
-
-  @override
-  String get skinAreaFilesDescription =>
-      'Kilidi açık bir kasanın içindeki dosya tarayıcısı.';
-
-  @override
-  String get skinAreaEditorDescription =>
-      'Metin ve kod düzenleyicinin araç çubuğu. Tuval ve sözdizimi renkleri aşağıdaki düzenleyici temasında ayarlanır.';
-
-  @override
-  String get skinAreaToolsDescription =>
-      'Araçlar sekmesi ve ondan açılan her araç.';
-
-  @override
-  String get skinAreaSettingsDescription => 'Ayarlar sekmesi ve alt sayfaları.';
 
   @override
   String get skinSharedPaletteTitle => 'Ortak palet';
 
   @override
-  String get skinSharedPaletteDescription =>
-      'Her sayfanın kendi rengini belirleyene kadar devraldığı renkler. Kilit açma ve kamera gibi kendi bölümü olmayan ekranlar bunları doğrudan kullanır.';
-
-  @override
-  String get skinSharedBarDescription =>
-      'Kendi çubuğunu belirlemeyen her sayfanın üst çubuğu.';
-
-  @override
-  String get skinSharedFabDescription =>
-      'Kendi düğmesini belirlemeyen her sayfanın yuvarlak ekle düğmesi.';
-
-  @override
   String get skinPagesTitle => 'Sayfa renkleri';
-
-  @override
-  String get skinPagesDescription =>
-      'Her sayfa kendi renklerini korur. Bir sayfayı değiştirmek asla diğerini değiştirmez.';
 
   @override
   String get skinResetPageColors => 'Sayfa renklerini sıfırla';
@@ -10346,10 +10042,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get textEditorAutoHideAppBarLabel =>
       'Uygulama çubuğunu otomatik gizle';
-
-  @override
-  String get textEditorAutoHideAppBarDescription =>
-      'Daha fazla alan için düzenleme sırasında üst çubuğu gizle';
 
   @override
   String get textEditorCopyToMenuItem => 'Şuraya kopyala...';
@@ -10449,9 +10141,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get automationAllowCaptureTitle =>
       'Kamera ve mikrofon yakalamasına izin ver';
-
-  @override
-  String get automationAllowCaptureSubtitle => 'Fotoğraf, video ve ses kaydı';
 
   @override
   String get automationPermissionsSectionHeader => 'İzinler';
@@ -10567,10 +10256,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get resetSizeOnLayoutChangeDesc =>
       'Düzen değiştirdiğinizde liste yakınlaştırmasını ve ızgara/mozaik sütun sayısını varsayılana döndür';
-
-  @override
-  String get thumbnailUseGlobalDefaultDesc =>
-      'Uygulama ayarlarındaki küçük resim varsayılanlarını izler, bu yüzden oradaki değişiklikler bu kasaya da ulaşır.';
 
   @override
   String get resetVaultThumbnailsTitle => 'Tüm kasaları varsayılana sıfırla';
@@ -10904,10 +10589,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get itemActionsMenuTitle => 'Öğe eylemleri';
 
   @override
-  String get itemActionsMenuDesc =>
-      'Öğe menüsünde ve seçim menüsünde hangi eylemlerin görüneceğini ve görünme sırasını seçin.';
-
-  @override
   String get itemActionsQuickRowHeader => 'Hızlı eylemler satırı';
 
   @override
@@ -11123,21 +10804,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get floatingPlayerSubtitle =>
-      'Bir video oynarken oynatıcıyı kapatmak, onu taşıyabileceğiniz küçük bir pencerede tutar. Uygulamadan çıkmak onu yalnızca ses düğmeli pencere içinde pencereye dönüştürür';
+      'Bir video oynarken oynatıcıyı kapatmak, onu taşıyabileceğiniz küçük bir pencerede tutar.';
 
   @override
   String get keepScreenOnPlaybackTitle => 'Oynatırken ekranı açık tut';
 
   @override
-  String get keepScreenOnPlaybackSubtitle =>
-      'Bir video veya ses dosyası oynatılırken ekranın kapanmasını engeller. Oynatıcıyı duraklatmak veya kapatmak normal ekran zaman aşımını geri getirir';
-
-  @override
   String get keepScreenOnImagesTitle => 'Resimler için ekranı açık tut';
-
-  @override
-  String get keepScreenOnImagesSubtitle =>
-      'Bir resim açıkken ekranı açık tutar; aşağıda ayarlanan süre boyunca dokunulmazsa durur. Çalışan bir slayt gösterisi, duraklatana kadar ekranı açık tutar. Kasalarınızı kilitlemek için ekran zaman aşımına güveniyorsanız bunu kapalı bırakın';
 
   @override
   String get keepScreenOnImagesIdleTitle => 'Bu süre dokunulmazsa durdur';
@@ -11219,275 +10892,122 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinTokenSurfacePage => 'Sayfa arka planı';
 
   @override
-  String get skinTokenSurfacePageHint =>
-      'Bu sayfadaki her şeyin arkasındaki tuval.';
-
-  @override
   String get skinTokenSurfaceCard => 'Kartlar ve satırlar';
-
-  @override
-  String get skinTokenSurfaceCardHint =>
-      'Kartlar, liste satırları ve gruplanmış paneller.';
 
   @override
   String get skinTokenSurfaceCardActive => 'Etkin kart';
 
   @override
-  String get skinTokenSurfaceCardActiveHint =>
-      'Kilidi açık bir kasa gibi vurgulanan kart.';
-
-  @override
   String get skinTokenSurfaceTile => 'Karolar ve küçük resimler';
-
-  @override
-  String get skinTokenSurfaceTileHint =>
-      'Küçük resim yer tutucuları, simge karoları ve kod blokları.';
 
   @override
   String get skinTokenSurfaceField => 'Giriş alanları';
 
   @override
-  String get skinTokenSurfaceFieldHint =>
-      'Metin alanlarının ve arama çubuklarının dolgusu.';
-
-  @override
   String get skinTokenContentPrimary => 'Ana metin';
-
-  @override
-  String get skinTokenContentPrimaryHint => 'Başlıklar, adlar ve gövde metni.';
 
   @override
   String get skinTokenContentSecondary => 'İkincil metin';
 
   @override
-  String get skinTokenContentSecondaryHint =>
-      'Alt başlıklar, ayrıntılar ve ipuçları.';
-
-  @override
   String get skinTokenContentIcon => 'Simgeler';
-
-  @override
-  String get skinTokenContentIconHint =>
-      'Bir düğmenin veya çubuğun üzerinde olmayan düz simgeler.';
 
   @override
   String get skinTokenBorderDivider => 'Ayırıcılar';
 
   @override
-  String get skinTokenBorderDividerHint =>
-      'Satırlar ve bölümler arasındaki ince çizgiler.';
-
-  @override
   String get skinTokenBorderOutline => 'Çerçeveler';
-
-  @override
-  String get skinTokenBorderOutlineHint =>
-      'Çerçeveli düğmelerin ve seçilmemiş seçenek kutularının kenarlıkları.';
 
   @override
   String get skinTokenBorderFocus => 'Odak halkası';
 
   @override
-  String get skinTokenBorderFocusHint => 'Düzenlenen metin alanının kenarlığı.';
-
-  @override
-  String get skinTokenChromeTopBarHint => 'Üst çubuğun dolgusu.';
-
-  @override
   String get skinTokenChromeOnTopBar => 'Üst çubuk metni ve simgeleri';
-
-  @override
-  String get skinTokenChromeOnTopBarHint =>
-      'Üst çubuktaki başlık ve simge rengi.';
 
   @override
   String get skinTokenActionPrimary => 'Dolu düğmeler';
 
   @override
-  String get skinTokenActionPrimaryHint => 'Dolu düğmelerin dolgusu.';
-
-  @override
   String get skinTokenActionOnPrimary => 'Dolu düğme etiketi';
-
-  @override
-  String get skinTokenActionOnPrimaryHint =>
-      'Dolu bir düğmedeki etiket ve simge.';
 
   @override
   String get skinTokenActionTonal => 'Yükseltilmiş düğmeler';
 
   @override
-  String get skinTokenActionTonalHint =>
-      'Yükseltilmiş ve tonlu düğmelerin dolgusu.';
-
-  @override
   String get skinTokenActionOnTonal => 'Yükseltilmiş düğme etiketi';
-
-  @override
-  String get skinTokenActionOnTonalHint =>
-      'Yükseltilmiş düğmedeki etiket ve simge.';
 
   @override
   String get skinTokenActionText => 'Metin ve çerçeveli düğmeler';
 
   @override
-  String get skinTokenActionTextHint =>
-      'Metin düğmelerinin, çerçeveli düğmelerin ve bağlantıların etiket rengi.';
-
-  @override
   String get skinTokenControlActive => 'Denetim açık durumu';
-
-  @override
-  String get skinTokenControlActiveHint =>
-      'Açık anahtarın izi, seçili onay kutusu ve radyo düğmesi, kaydırıcı ve ilerleme dolgusu.';
 
   @override
   String get skinTokenControlOnActive => 'Anahtar topuzu ve onay işareti';
 
   @override
-  String get skinTokenControlOnActiveHint =>
-      'Açık bir anahtarın topuzu ve onay kutusundaki işaret.';
-
-  @override
   String get skinTokenControlTrack => 'Denetim izi';
-
-  @override
-  String get skinTokenControlTrackHint =>
-      'Kapalı anahtarın izi ile kaydırıcıların ve ilerleme çubuklarının boş kısmı.';
 
   @override
   String get skinTokenControlInactive => 'Denetim kapalı durumu';
 
   @override
-  String get skinTokenControlInactiveHint =>
-      'Kapalı bir anahtarın topuzu ve işaretlenmemiş kutuların kenarlıkları.';
-
-  @override
   String get skinTokenChoiceBackground => 'Çip';
-
-  @override
-  String get skinTokenChoiceBackgroundHint =>
-      'Seçilmemiş çiplerin ve bölümlerin dolgusu.';
 
   @override
   String get skinTokenChoiceSelected => 'Seçili çip';
 
   @override
-  String get skinTokenChoiceSelectedHint =>
-      'Seçili çipin veya bölümün dolgusu.';
-
-  @override
   String get skinTokenChoiceOnSelected => 'Seçili çip etiketi';
-
-  @override
-  String get skinTokenChoiceOnSelectedHint =>
-      'Seçili çipteki veya bölümdeki etiket ve simge.';
 
   @override
   String get skinTokenChoiceBorder => 'Çip kenarlığı';
 
   @override
-  String get skinTokenChoiceBorderHint =>
-      'Çiplerin ve bölümlü düğmelerin çerçevesi.';
-
-  @override
   String get skinTokenSelectionFill => 'Seçili satır';
-
-  @override
-  String get skinTokenSelectionFillHint =>
-      'Seçili dosyalar ve satırlar ile vurgulanan simge karoları.';
 
   @override
   String get skinTokenSelectionOn => 'Seçili satır metni ve simgeleri';
 
   @override
-  String get skinTokenSelectionOnHint =>
-      'Seçili bir satırın üzerine çizilen metin ve simgeler.';
-
-  @override
   String get skinTokenOverlayMenu => 'Menüler';
-
-  @override
-  String get skinTokenOverlayMenuHint =>
-      'Açılır, aşağı açılan ve bağlam menüleri.';
 
   @override
   String get skinTokenOverlayOnMenu => 'Menü metni';
 
   @override
-  String get skinTokenOverlayOnMenuHint => 'Menülerdeki metin ve simgeler.';
-
-  @override
   String get skinTokenOverlayDialog => 'İletişim kutuları';
-
-  @override
-  String get skinTokenOverlayDialogHint => 'İletişim kutularının dolgusu.';
 
   @override
   String get skinTokenOverlayOnDialog => 'İletişim kutusu başlığı';
 
   @override
-  String get skinTokenOverlayOnDialogHint =>
-      'İletişim kutularının başlık metni.';
-
-  @override
   String get skinTokenOverlaySheet => 'Alt sayfalar';
 
   @override
-  String get skinTokenOverlaySheetHint => 'Alt sayfaların dolgusu.';
-
-  @override
   String get skinTokenOverlayOnSheet => 'Alt sayfa metni';
-
-  @override
-  String get skinTokenOverlayOnSheetHint =>
-      'Alt sayfalardaki metin ve simgeler.';
 
   @override
   String get skinTokenOverlayScrim =>
       'İletişim kutularının arkasındaki karartma';
 
   @override
-  String get skinTokenOverlayScrimHint =>
-      'İletişim kutularının ve alt sayfaların arkasındaki koyulaştırma.';
-
-  @override
   String get skinTokenFloatingFab => 'Yuvarlak ekle düğmesi';
-
-  @override
-  String get skinTokenFloatingFabHint => 'Yuvarlak ekle düğmesinin dolgusu.';
 
   @override
   String get skinTokenFloatingOnFab => 'Yuvarlak ekle düğmesi simgesi';
 
   @override
-  String get skinTokenFloatingOnFabHint => 'Yuvarlak ekle düğmesindeki simge.';
-
-  @override
   String get skinTokenFloatingToast => 'İleti hapı';
-
-  @override
-  String get skinTokenFloatingToastHint =>
-      'Altta beliren bilgi iletisinin dolgusu.';
 
   @override
   String get skinTokenFloatingOnToast => 'İleti hapı metni';
 
   @override
-  String get skinTokenFloatingOnToastHint =>
-      'Bilgi iletisindeki metin ve simge.';
-
-  @override
   String get skinTokenFloatingTooltip => 'İpuçları';
 
   @override
-  String get skinTokenFloatingTooltipHint => 'İpuçlarının dolgusu.';
-
-  @override
   String get skinTokenFloatingOnTooltip => 'İpucu metni';
-
-  @override
-  String get skinTokenFloatingOnTooltipHint => 'İpuçlarındaki metin.';
 
   @override
   String get skinTokenGroupAccent => 'Vurgu renkleri';
@@ -11499,90 +11019,41 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skinTokenSurfacePanel => 'Paneller';
 
   @override
-  String get skinTokenSurfacePanelHint =>
-      'Standart kart bileşeninden yapılan kartlar, yer imi çubuğu, ızgara hücreleri ve bilgi sayfaları.';
-
-  @override
   String get skinTokenChromeBar => 'Çubuklar ve sekme şeritleri';
-
-  @override
-  String get skinTokenChromeBarHint =>
-      'Eylem çubukları, sekme şeritleri, seçim çubuğu ve alt çubuklar.';
 
   @override
   String get skinTokenAccentPrimary => 'Vurgu';
 
   @override
-  String get skinTokenAccentPrimaryHint =>
-      'Vurgular, metin içi bağlantılar, küçük vurgu simgeleri ve rozetler.';
-
-  @override
   String get skinTokenAccentSecondary => 'İkincil vurgu';
-
-  @override
-  String get skinTokenAccentSecondaryHint => 'İkincil vurgular ve etiketler.';
 
   @override
   String get skinTokenAccentTertiary => 'Üçüncül vurgu';
 
   @override
-  String get skinTokenAccentTertiaryHint => 'Üçüncül vurgular ve etiketler.';
-
-  @override
   String get skinTokenAccentTertiaryContainer => 'Üçüncül vurgu dolgusu';
-
-  @override
-  String get skinTokenAccentTertiaryContainerHint =>
-      'Üçüncül vurguların arkasındaki dolgu.';
 
   @override
   String get skinTokenAccentOnTertiaryContainer =>
       'Üçüncül vurgu dolgusu metni';
 
   @override
-  String get skinTokenAccentOnTertiaryContainerHint =>
-      'Üçüncül dolgudaki metin ve simgeler.';
-
-  @override
   String get skinTokenStatusDanger => 'Hatalar ve silme';
-
-  @override
-  String get skinTokenStatusDangerHint =>
-      'Hata metni, silme eylemleri ve hata kenarlıkları.';
 
   @override
   String get skinTokenStatusOnDanger => 'Hata rengi üzerindeki metin';
 
   @override
-  String get skinTokenStatusOnDangerHint =>
-      'Hata rengi üzerine çizilen metin ve simgeler.';
-
-  @override
   String get skinTokenStatusDangerContainer => 'Hata iletisi dolgusu';
-
-  @override
-  String get skinTokenStatusDangerContainerHint =>
-      'Hata iletilerinin ve bannerlarının dolgusu.';
 
   @override
   String get skinTokenStatusOnDangerContainer => 'Hata iletisi metni';
 
   @override
-  String get skinTokenStatusOnDangerContainerHint =>
-      'Hata iletilerindeki metin ve simgeler.';
-
-  @override
   String get skinTokenStatusInfo => 'Bilgi iletisi dolgusu';
 
   @override
-  String get skinTokenStatusInfoHint => 'Bilgi bannerlarının dolgusu.';
-
-  @override
   String get skinTokenStatusOnInfo => 'Bilgi iletisi metni';
-
-  @override
-  String get skinTokenStatusOnInfoHint =>
-      'Bilgi bannerlarındaki metin ve simgeler.';
 
   @override
   String get bookReaderOpenFailed => 'Bu kitap açılamadı';
@@ -11675,10 +11146,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get comicReaderModeTwoPageSpread => 'İki sayfa yayılımı';
-
-  @override
-  String get comicReaderCarouselScrubberSubtitle =>
-      'İlerleme çubuğunun üstünde sayfa küçük resimlerini göster';
 
   @override
   String get vaultSyncBrowseAllButton => 'Tüm öğelere göz at';
@@ -11779,15 +11246,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get vaultSyncOpenFolderAction => 'Klasörü aç';
 
   @override
-  String get vaultSyncOpenFolderSubtitle =>
-      'İçindekilere her iki depolamada da göz atın';
-
-  @override
   String get vaultSyncShowInFolderAction => 'Klasörde göster';
-
-  @override
-  String get vaultSyncShowInFolderSubtitle =>
-      'Her iki depolamada komşularının yanında görün';
 
   @override
   String get vaultSyncDeleteFromBothAction => 'Her iki depolamadan sil';
@@ -12457,10 +11916,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Galeri meta veri dizininin depolama konumu';
 
   @override
-  String get galleryMetadataUseGlobalDefaultDesc =>
-      'Uygulama genelindeki galeri meta veri dizini depolama ayarını kullanın.';
-
-  @override
   String get galleryMetadataAppStorageOption => 'Uygulama depolaması';
 
   @override
@@ -12479,10 +11934,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get musicIndexUseGlobalDefaultTitle =>
       'Uygulama genelindeki müzik dizini ayarını kullan';
-
-  @override
-  String get musicIndexUseGlobalDefaultDesc =>
-      'Uygulama genelindeki müzik dizini depolama ayarını kullanın.';
 
   @override
   String get musicIndexAppStorageOption => 'Uygulama depolaması';
@@ -12633,10 +12084,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get indexesAndThumbnailsTitle => 'Dizinler ve küçük resimler';
-
-  @override
-  String get indexesAndThumbnailsSubtitle =>
-      'Küçük resim depolamasını, galeri meta verilerini ve müzik dizini ayarlarını yönetin.';
 
   @override
   String get resetFileManagerSettingsTitle =>
@@ -12956,10 +12403,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get drawerArrangeTitle => 'Yan menüyü düzenle';
 
   @override
-  String get drawerArrangeHint =>
-      'Yan menüdeki bölümleri istediğiniz sıraya koymak için tutamaçları sürükleyin. Bunu açmak için menüdeki bir bölüm başlığına uzun da basabilirsiniz.';
-
-  @override
   String get drawerArrangeRestore => 'Varsayılan sırayı geri yükle';
 
   @override
@@ -12988,10 +12431,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get homeArrangeTitle => 'Ana Sayfayı Özelleştir';
-
-  @override
-  String get homeArrangeHint =>
-      'Ana Sayfada gösterilecek bölümleri seçin ve sürükleyerek sıralayın.';
 
   @override
   String get homeArrangeSettingsSubtitle =>
@@ -13065,7 +12504,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quickCaptureInboxToggleSubtitle =>
-      'Yakalamaları bir kasaya taşıyacak vaktiniz olana kadar uygulama içinde şifreli tutar. Kaydederken sizden hiçbir şey istenmez.';
+      'Yakalamaları bir kasaya taşıyacak vaktiniz olana kadar uygulama içinde şifreli tutar.';
 
   @override
   String get quickCaptureDeviceToggleTitle => 'Cihaz klasörünü sun';
@@ -13162,7 +12601,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      'Önizleme ve soru yok: her fotoğraf ya da bitmiş video anında şifrelenip uygulama depolamasına kaydedilir, böylece çekmeye devam edebilirsiniz. Çekimden hemen sonra geri alabilir veya sonra Bekleyen yakalamalar içinden silebilirsiniz. Uygulama depolamasının açık olması gerekir.';
+      'Önizleme ve soru yok: her fotoğraf ya da bitmiş video anında şifrelenip uygulama depolamasına kaydedilir, böylece çekmeye devam edebilirsiniz. Uygulama depolamasının açık olması gerekir.';
 
   @override
   String get quickCaptureStashSavedToast => 'Uygulama depolamasına kaydedildi';
@@ -13580,10 +13019,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get useWaveformTimelineTitle => 'Dalga biçimi zaman çizelgesi';
-
-  @override
-  String get useWaveformTimelineSubtitle =>
-      'Müzik çalarlarda parçanın dalga biçimini arama çubuğu olarak gösterir. Kapatırsanız normal bir kaydırıcı kullanılır.';
 
   @override
   String get useAmbientBackgroundTitle => 'Ortam arka planı';

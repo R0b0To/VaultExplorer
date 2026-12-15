@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 
 /// One choice in an [OptionPickerTile]'s picker dialog.
 class SelectOption<T> {
@@ -52,6 +53,59 @@ class OptionPickerTile<T> extends StatelessWidget {
       orElse: () => options.first,
     );
 
+    // Desktop: the current choice sits at the right of the row and a click
+    // opens the options right under it. A phone-style dialog for picking one of
+    // a few values is one click and one window too many with a mouse.
+    if (PlatformFeatures.isDesktop) {
+      return ListTile(
+        enabled: enabled,
+        leading: prefixIcon != null
+            ? Icon(prefixIcon, size: AppIconSize.standard, color: cs.primary)
+            : null,
+        title: Text(
+          label,
+          style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        subtitle: subtitle == null
+            ? null
+            : Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Text(
+                  subtitle!,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    height: 1.25,
+                  ),
+                ),
+              ),
+        trailing: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 220),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  currentOption.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.unfold_more_rounded,
+                size: AppIconSize.small,
+                color: cs.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+        onTap: enabled ? () => _showMenu(context) : null,
+      );
+    }
+
     return ListTile(
       enabled: enabled,
       leading: prefixIcon != null
@@ -73,6 +127,80 @@ class OptionPickerTile<T> extends StatelessWidget {
       ),
       onTap: enabled ? () => _showPicker(context) : null,
     );
+  }
+
+  /// Desktop: the options as a menu opening under the row, aligned to its
+  /// right edge (where the current value is).
+  Future<void> _showMenu(BuildContext context) async {
+    final box = context.findRenderObject();
+    final overlay = Overlay.maybeOf(context)?.context.findRenderObject();
+    if (box is! RenderBox ||
+        !box.attached ||
+        overlay is! RenderBox ||
+        options.isEmpty) {
+      _showPicker(context);
+      return;
+    }
+    final right = box.localToGlobal(
+      Offset(box.size.width - 16, box.size.height - 4),
+      ancestor: overlay,
+    );
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(right, right),
+      Offset.zero & overlay.size,
+    );
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final picked = await showMenu<T>(
+      context: context,
+      position: position,
+      constraints: const BoxConstraints(minWidth: 240, maxWidth: 400),
+      items: <PopupMenuEntry<T>>[
+        for (final opt in options)
+          PopupMenuItem<T>(
+            value: opt.value,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 24,
+                  child: opt.value == value
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: AppIconSize.small,
+                          color: cs.primary,
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        opt.label,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: opt.value == value
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                      if (opt.subtitle != null)
+                        Text(
+                          opt.subtitle!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (picked != null) onChanged(picked);
   }
 
   void _showPicker(BuildContext context) {

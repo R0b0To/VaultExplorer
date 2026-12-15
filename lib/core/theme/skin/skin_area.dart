@@ -34,15 +34,6 @@ enum SkinArea {
     SkinArea.settings => l10n.settingsTooltip,
   };
 
-  String description(AppLocalizations l10n) => switch (this) {
-    SkinArea.dashboard => l10n.skinAreaDashboardDescription,
-    SkinArea.drawer => l10n.skinAreaDrawerDescription,
-    SkinArea.files => l10n.skinAreaFilesDescription,
-    SkinArea.editor => l10n.skinAreaEditorDescription,
-    SkinArea.tools => l10n.skinAreaToolsDescription,
-    SkinArea.settings => l10n.skinAreaSettingsDescription,
-  };
-
   /// The colors this page exposes in the skin editor, in display order (grouped
   /// by [SkinToken.group]). Every token a page does not list still resolves
   /// (from the shared palette) but is not editable for that page.

@@ -796,7 +796,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get keepVaultsRunningInBackgroundSubtitle =>
-      'Garder les coffres ouverts disponibles en arrière-plan, avec une notification. Les clés restent en mémoire jusqu\'au verrouillage.';
+      'Les clés restent en mémoire jusqu\'au verrouillage.';
 
   @override
   String get lightModeTitle =>
@@ -804,7 +804,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lightModeSubtitle =>
-      'Libère de la mémoire en fermant l\'interface de l\'application une fois qu\'elle est restée en arrière-plan pendant la durée choisie. La réouverture prend un instant et les modifications non enregistrées sont perdues. Les coffres déverrouillés restent disponibles pour les autres applications tant qu\'ils sont maintenus actifs en arrière-plan ; l\'état ci-dessous indique quand cela ne peut pas s\'appliquer.';
+      'Libère de la mémoire en fermant l\'interface de l\'application une fois qu\'elle est restée en arrière-plan pendant la durée choisie. La réouverture prend un instant et les modifications non enregistrées sont perdues.';
 
   @override
   String get lightModeDelayLabel => 'Fermer l\'interface après';
@@ -833,7 +833,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryProfileSubtitle =>
-      'Limite la mémoire que peuvent utiliser les caches d\'images et de miniatures : jusqu\'à environ 140 Mo en Faible, 320 Mo en Équilibré et 620 Mo en Élevé. Les niveaux plus bas libèrent de la mémoire mais rechargent les images plus souvent. Auto choisit un niveau selon votre appareil.';
+      'Les niveaux plus bas libèrent de la mémoire mais rechargent les images plus souvent. Auto choisit un niveau selon votre appareil.';
 
   @override
   String get memoryProfileAuto => 'Auto';
@@ -1153,11 +1153,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutAppTitle => 'À propos de VaultExplorer';
-
-  @override
-  String versionInfoSubtitle(String version) {
-    return 'Version $version · Licences open source et détails';
-  }
 
   @override
   String get failedToSaveSettings =>
@@ -1499,10 +1494,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mountExistingContainerTitle => 'Monter un conteneur existant';
 
   @override
-  String get mountExistingContainerSubtitle =>
-      'Déverrouiller un conteneur fichier que vous possédez déjà';
-
-  @override
   String get mountUsbDriveTitle => 'Monter une clé USB';
 
   @override
@@ -1518,10 +1509,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get createNewContainerTitle => 'Créer un nouveau conteneur';
-
-  @override
-  String get createNewContainerSubtitle =>
-      'Formater un tout nouveau coffre chiffré';
 
   @override
   String get lockBeforeRemovingWarning =>
@@ -1634,18 +1621,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String chooseHowToOpen(String name) {
     return 'Choisissez comment ouvrir \"$name\" :';
   }
-
-  @override
-  String get playVideoAudioViewImageInApp =>
-      'Lire la vidéo/l\'audio ou afficher l\'image dans l\'application';
-
-  @override
-  String get viewEditTextMarkdownCode =>
-      'Afficher/modifier du texte, markdown, code';
-
-  @override
-  String get sendFileToThirdPartyApp =>
-      'Envoyer le fichier vers une application tierce';
 
   @override
   String get openAsEllipsis => 'Ouvrir en tant que…';
@@ -2275,10 +2250,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get alwaysOpenReadOnlyLabel => 'Toujours en lecture seule';
-
-  @override
-  String get alwaysOpenReadOnlySubtitle =>
-      'Les nouvelles sessions démarrent en lecture seule.';
 
   @override
   String get changePasswordTitle => 'Changer le mot de passe';
@@ -2961,18 +2932,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get clearThumbnailCacheTitle => 'Vider le cache des miniatures';
 
   @override
-  String get removeCachedThumbnailsSubtitle =>
-      'Supprimer les miniatures d\'images et de vidéos mises en cache';
-
-  @override
   String get vaultInformationSectionHeader => 'Informations sur le coffre';
 
   @override
   String get vaultInformationTileTitle => 'Voir les détails du coffre';
-
-  @override
-  String get vaultInformationTileSubtitle =>
-      'Chiffrement, format et autres détails techniques';
 
   @override
   String get vaultInfoLocationLabel => 'Emplacement';
@@ -3453,10 +3416,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher le carrousel de la playlist';
 
   @override
-  String get showPlaylistCarouselDesc =>
-      'Afficher le bouton du carrousel de miniatures lors de la visualisation de playlists multimédias';
-
-  @override
   String get pauseLabel => 'Pause';
 
   @override
@@ -3710,10 +3669,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportIssueBugTitle => 'Rapport de bug';
 
   @override
-  String get reportIssueBugSubtitle =>
-      'Quelque chose a planté ou ne fonctionne pas correctement';
-
-  @override
   String get reportIssueContainerTitle => 'Problème de conteneur / coffre';
 
   @override
@@ -3722,10 +3677,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reportIssueFeatureTitle => 'Demande de fonctionnalité';
-
-  @override
-  String get reportIssueFeatureSubtitle =>
-      'Suggérer une idée ou une amélioration';
 
   @override
   String get reportIssueOtherTitle => 'Autre chose';
@@ -3887,10 +3838,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get thumbnailAutoSizeLabel => 'Adapter à la taille des cellules';
-
-  @override
-  String get thumbnailAutoSizeDescription =>
-      'Les miniatures en grille et en mosaïque sont générées à la taille affichée de chaque cellule ; moins de colonnes donnent donc des miniatures plus nettes. La taille ci-dessous s\'applique partout ailleurs.';
 
   @override
   String thumbnailQualityAutoSummary(int quality) {
@@ -4837,15 +4784,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hashVerifierVaultActionComputeTitle => 'Calculer tout le coffre';
 
   @override
-  String get hashVerifierVaultActionComputeSubtitle =>
-      'Hacher chaque fichier d\'un coffre';
-
-  @override
   String get hashVerifierVaultActionVerifyTitle => 'Vérifier tout le coffre';
-
-  @override
-  String get hashVerifierVaultActionVerifySubtitle =>
-      'Vérifier chaque fichier d\'un coffre par rapport à un manifeste chargé';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -5583,10 +5522,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Détecteur en 3 étapes par correspondance d\'octets';
 
   @override
-  String get duplicateFinderIntroSubtitle =>
-      'Détecte un contenu strictement identique, quel que soit le nom des fichiers.';
-
-  @override
   String get duplicateFinderStagesDescription =>
       '• Étape 1 : regroupement par taille (parcours instantané des métadonnées)\n• Étape 2 : vérification partielle de l\'en-tête (en-tête SHA-256 de 16 Ko)\n• Étape 3 : vérification complète du hachage (correspondance exacte des octets SHA-256)';
 
@@ -5754,10 +5689,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vaultSyncIntroTitle => 'Comparer deux coffres';
-
-  @override
-  String get vaultSyncIntroSubtitle =>
-      'Choisissez deux dossiers (coffre, stockage de l\'appareil ou fournisseur de documents) pour voir ce qui manque, a été modifié ou est plus récent.';
 
   @override
   String get vaultSyncCompareButton => 'Comparer';
@@ -6199,9 +6130,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Stockage des clés et accès système';
 
   @override
-  String get sectionMaskMode => 'Mode Masque';
-
-  @override
   String get advancedOptionsTitle => 'Options avancées';
 
   @override
@@ -6307,13 +6235,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saveAsNewFileOption => 'Enregistrer sous un nouveau fichier';
 
   @override
-  String get saveAsNewFileDescription => 'Conserve l\'original intact';
-
-  @override
   String get overwriteOriginalOption => 'Écraser l\'original';
-
-  @override
-  String get overwriteOriginalDescription => 'Remplace le fichier original';
 
   @override
   String get newFileNameLabel => 'Nom du fichier';
@@ -7564,10 +7486,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pictureInPictureTitle => 'Image dans l’image automatique';
 
   @override
-  String get pictureInPictureSubtitle =>
-      'Passer en image dans l’image en quittant l’application pendant la lecture d’une vidéo';
-
-  @override
   String get pictureInPictureAction => 'Image dans l’image';
 
   @override
@@ -7581,10 +7499,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Continuer la lecture audio après la fermeture';
 
   @override
-  String get keepAudioPlayingSubtitle =>
-      'Continuer la lecture audio en arrière-plan ; commande depuis la notification';
-
-  @override
   String get mediaControlsResetSuccess =>
       'Commandes multimédias réinitialisées par défaut';
 
@@ -7594,10 +7508,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get showProgressBarTitle =>
       'Afficher la barre de progression (scrubber)';
-
-  @override
-  String get showProgressBarSubtitle =>
-      'Curseur temporel pour les vidéos et l’audio';
 
   @override
   String get scrubPreviewStyleTitle => 'Style d’aperçu pendant le glissement';
@@ -7619,10 +7529,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get showTransportControlsOnPhotosTitle =>
       'Afficher les commandes de lecture sur les photos';
-
-  @override
-  String get showTransportControlsOnPhotosSubtitle =>
-      'Activer les commandes de diaporama sur les images (désactiver pour une vue épurée)';
 
   @override
   String get statusBadgeTitle => 'Badge d’état';
@@ -7701,15 +7607,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get swipeToSeekTitle => 'Balayer pour naviguer';
 
   @override
-  String get swipeToSeekSubtitle =>
-      'Balayez horizontalement pour avancer ou reculer. Dans les listes de lecture, utilisez les boutons de navigation pour changer d\'élément.';
-
-  @override
   String get swipeToDismissTitle => 'Balayer pour fermer';
-
-  @override
-  String get swipeToDismissSubtitle =>
-      'Balayez vers le bas pour fermer la visionneuse. Avec une liste de lecture verticale, balayez sur le côté.';
 
   @override
   String get edgeSwipeBrightnessTitle =>
@@ -7730,18 +7628,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get edgeSwipeHudTitle => 'Afficher l\'indicateur de geste';
 
   @override
-  String get edgeSwipeHudSubtitle =>
-      'Afficher un pourcentage en superposition lors du glissement';
-
-  @override
   String get edgeSwipeWidthTitle => 'Largeur de la zone de bord';
 
   @override
   String get pinchZoomOutTitle => 'Autoriser le zoom arrière';
-
-  @override
-  String get pinchZoomOutSubtitle =>
-      'Pincez pour réduire la vidéo en dessous de sa taille normale';
 
   @override
   String get minZoomTitle => 'Niveau de zoom minimum';
@@ -8041,19 +7931,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche l\'écran de verrouillage dès que l\'écran s\'éteint';
 
   @override
-  String get settingsHubSecuritySubtitle =>
-      'Verrouillage principal, biométrie et verrouillage auto';
-
-  @override
   String get settingsHubStorageSubtitle =>
       'Accès au stockage, service en arrière-plan et partage';
 
   @override
   String get settingsHubFileHandlingSubtitle =>
       'Ouverture auto, miniatures et associations de fichiers';
-
-  @override
-  String get settingsHubAppearanceSubtitle => 'Thèmes, noir pur OLED et langue';
 
   @override
   String get settingsHubAdvancedSubtitle =>
@@ -8414,23 +8297,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorAutoSaveLabel => 'Enregistrement automatique';
 
   @override
-  String get textEditorAutoSaveDescription =>
-      'Enregistrer automatiquement les modifications lorsque vous arrêtez de taper';
-
-  @override
   String get textEditorShowLineNumbersLabel => 'Afficher les numéros de ligne';
-
-  @override
-  String get textEditorShowLineNumbersDescription =>
-      'Afficher les numéros de ligne sur le bord gauche';
 
   @override
   String get textEditorShowAccessoryBarLabel =>
       'Afficher la barre de raccourcis';
-
-  @override
-  String get textEditorShowAccessoryBarDescription =>
-      'Afficher les symboles et outils au-dessus du clavier';
 
   @override
   String textEditorFontSizeLabel(int size) {
@@ -8493,16 +8364,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textEditorShowActionsBarLabel => 'Afficher la barre d\'actions';
 
   @override
-  String get textEditorShowActionsBarDescription =>
-      'Afficher les raccourcis d\'actions de l\'éditeur';
-
-  @override
   String get textEditorCustomizeActionsLabel =>
       'Personnaliser les boutons d\'action';
-
-  @override
-  String get textEditorCustomizeActionsDescription =>
-      'Sélectionner et réorganiser les actions de l\'éditeur';
 
   @override
   String get textEditorCustomizeActionsTitle => 'Personnaliser les actions';
@@ -8621,10 +8484,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get textEditorShowStatusBarLabel => 'Afficher la barre d\'état';
-
-  @override
-  String get textEditorShowStatusBarDescription =>
-      'Afficher le nombre de lignes et de caractères en bas';
 
   @override
   String textEditorCursorPosition(int line, int column) {
@@ -8851,10 +8710,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get videoEditorReplaceOriginal => 'Remplacer la vidéo d\'origine';
 
   @override
-  String get videoEditorReplaceOriginalHint =>
-      'La vidéo d\'origine sera remplacée par le découpage exporté.';
-
-  @override
   String get videoEditorCustomFileName => 'Nom du fichier de sortie';
 
   @override
@@ -8981,32 +8836,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tapEdgesToNavigateTitle => 'Toucher les bords pour naviguer';
 
   @override
-  String get tapEdgesToNavigateSubtitle =>
-      'Touchez le bord gauche ou droit pour afficher l’élément précédent ou suivant.';
-
-  @override
   String get doubleTapPlayPauseTitle => 'Double appui pour lecture/pause';
 
   @override
-  String get doubleTapPlayPauseSubtitle =>
-      'Appuyez deux fois au centre de l\'écran vidéo ou audio pour lire ou mettre en pause au lieu de zoomer. En zoom, touchez le niveau de zoom pour le réinitialiser.';
-
-  @override
   String get doubleTapSkipTitle => 'Double appui pour sauter';
-
-  @override
-  String get doubleTapSkipSubtitle =>
-      'Appuyez deux fois sur le côté gauche ou droit d\'une vidéo pour reculer ou avancer. Continuez à appuyer pour sauter plus loin.';
 
   @override
   String get doubleTapSkipDurationTitle => 'Durée du saut';
 
   @override
   String get loopPlaylistTitle => 'Répéter la liste de lecture';
-
-  @override
-  String get loopPlaylistSubtitle =>
-      'Revenir au premier élément après le dernier lors de la lecture ou de la navigation dans la liste de lecture.';
 
   @override
   String get showFileNamesInMediaNotificationTitle =>
@@ -9025,10 +8864,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get textEditorShowTabBarLabel => 'Afficher les onglets de l’éditeur';
-
-  @override
-  String get textEditorShowTabBarDescription =>
-      'Afficher ou masquer les onglets des fichiers ouverts. Vous pouvez toujours changer de fichier depuis la barre latérale.';
 
   @override
   String get textEditorAutoHideTabBarLabel =>
@@ -9079,10 +8914,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get volumeBoostTitle => 'Activer l’amplification du volume';
-
-  @override
-  String get volumeBoostSubtitle =>
-      'Augmenter le son faible des vidéos au-delà du volume normal du lecteur.';
 
   @override
   String get volumeBoostGainTitle => 'Niveau d’amplification';
@@ -9702,10 +9533,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinSkinDetails => 'Détails du thème';
 
   @override
-  String get skinNameYourSkinAndChooseWhichPaletteToEdit =>
-      'Nommez votre thème et choisissez la palette à modifier.';
-
-  @override
   String get skinSkinName => 'Nom du thème';
 
   @override
@@ -9721,22 +9548,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinPageAndActions => 'Page et actions';
 
   @override
-  String get skinTheMainBackgroundTextAndActionColors =>
-      'L\'arrière-plan principal, le texte et les couleurs d\'action.';
-
-  @override
   String get skinAppBar => 'Barre d\'application';
 
   @override
-  String get skinTopBarFillColor =>
-      'Couleur de remplissage de la barre supérieure.';
-
-  @override
   String get skinTitleAndIcons => 'Titre et icônes';
-
-  @override
-  String get skinTopBarTextAndIconColor =>
-      'Couleur du texte et des icônes de la barre supérieure.';
 
   @override
   String get skinFloatingActionButton => 'Bouton d\'action flottant';
@@ -9745,54 +9560,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinButtonFill => 'Remplissage du bouton';
 
   @override
-  String get skinBackgroundOfTheRoundButton => 'Arrière-plan du bouton rond +.';
-
-  @override
   String get skinButtonIcon => 'Icône du bouton';
-
-  @override
-  String get skinIconColorOnTheRoundButton =>
-      'Couleur de l\'icône sur le bouton rond +.';
 
   @override
   String get skinFineTuneAppColors => 'Ajuster les couleurs de l\'application';
 
   @override
-  String get skinAdvancedMaterialColorsForLessCommonElements =>
-      'Couleurs Material avancées pour les éléments moins courants.';
-
-  @override
   String get skinStatusAndBookmarkColors => 'Couleurs de statut et de signet';
-
-  @override
-  String get skinColorsForSuccessWarningsErrorsAndBookmarks =>
-      'Couleurs pour le succès, avertissements, erreurs et signets.';
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
       'Le thème personnalisé est actif immédiatement tandis que le Gestionnaire de fichiers et l\'Éditeur sont configurés pour suivre le thème de l\'application.';
 
   @override
-  String get skinCustomColorTapToChangeOrReset =>
-      'Couleur personnalisée — appuyez pour modifier ou rétablir la valeur par défaut.';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor =>
-      'Appuyez sur le cercle de couleur pour choisir une couleur.';
-
-  @override
   String get skinEditorBackground => 'Arrière-plan de l\'éditeur';
 
   @override
-  String get skinTheCanvasColorBehindTheCode =>
-      'La couleur de la zone de travail derrière le code.';
-
-  @override
   String get skinEditorLineNumbers => 'Numéros de ligne de l\'éditeur';
-
-  @override
-  String get skinTheGutterAndLineNumbersBesideTheCode =>
-      'La marge et les numéros de ligne à côté du code.';
 
   @override
   String get skinEditorTextColor => 'Couleur du texte du code';
@@ -9801,16 +9585,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinEditorCursor => 'Curseur de l\'éditeur';
 
   @override
-  String get skinTheInsertionCaretColor =>
-      'La couleur du curseur d\'insertion.';
-
-  @override
   String get skinEditorSelectionHighlight =>
       'Surlignage de sélection de l\'éditeur';
-
-  @override
-  String get skinTheBackgroundUsedToHighlightSelectedCode =>
-      'L\'arrière-plan utilisé pour surligner le code sélectionné.';
 
   @override
   String get skinEditorKeywords => 'Mots-clés';
@@ -9855,10 +9631,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinFileManager => 'Gestionnaire de fichiers';
 
   @override
-  String get skinFolderAndFileGlyphsTilesAndLabelColors =>
-      'Glyphes, tuiles et couleurs d\'étiquettes des dossiers et fichiers.';
-
-  @override
   String get skinDetailsTextColor => 'Couleur du texte des détails';
 
   @override
@@ -9885,19 +9657,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinTextEditor => 'Éditeur de texte';
 
   @override
-  String get skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate =>
-      'Zone de travail, marge, curseur, sélection, arrière-plan et modèle de syntaxe.';
-
-  @override
   String get skinEditorBackgroundTemplate =>
       'Modèle d\'arrière-plan de l\'éditeur';
 
   @override
   String get skinSyntaxTemplate => 'Modèle de syntaxe';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor246981 =>
-      'Appuyez sur le cercle de couleur pour choisir une couleur';
 
   @override
   String get skinDefaultVaultExplorerIcons =>
@@ -10127,15 +9891,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get apkOpenPackageInstaller => 'Installateur de paquets';
 
   @override
-  String get apkOpenPackageInstallerSubtitle =>
-      'Installer cette application sur votre appareil';
-
-  @override
   String get apkOpenAsZip => 'Ouvrir comme ZIP';
-
-  @override
-  String get apkOpenAsZipSubtitle =>
-      'Parcourir les fichiers qu’il contient et les extraire';
 
   @override
   String get audioEditorEditAction => 'Modifier l\'audio';
@@ -10177,10 +9933,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get audioEditorReplaceOriginal => 'Remplacer l\'audio d\'origine';
-
-  @override
-  String get audioEditorReplaceOriginalHint =>
-      'Le fichier d\'origine sera remplacé par la coupe exportée.';
 
   @override
   String get audioEditorLosslessNote =>
@@ -10237,19 +9989,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Arrière-plan des panneaux de l’éditeur';
 
   @override
-  String get skinEditorPanelBackgroundDescription =>
-      'Arrière-plan commun de la barre latérale et du menu d’actions de l’éditeur.';
-
-  @override
   String get skinFollowAppSkin => 'Suivre le thème de l’application';
-
-  @override
-  String get fileSkinFollowAppSkinDescription =>
-      'L’apparence des fichiers et dossiers suit le thème sélectionné.';
-
-  @override
-  String get fileSkinUseIndependentStylesDescription =>
-      'Ces options définissent le style propre du gestionnaire de fichiers. S’il suit le thème de l’application, modifier un préréglage ou un style ci-dessous désactive « Suivre le thème de l’application ».';
 
   @override
   String get fileSkinManagedByAppSkinTitle =>
@@ -10257,7 +9997,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      'L’aperçu utilise le thème actif de l’application. Toute modification d’un préréglage ou d’un style ci-dessous enregistre un thème indépendant pour le gestionnaire de fichiers et désactive « Suivre le thème de l’application ».';
+      'Toute modification d’un préréglage ou d’un style ci-dessous enregistre un thème indépendant pour le gestionnaire de fichiers et désactive « Suivre le thème de l’application ».';
 
   @override
   String get skinFileManagerIndependentTitle =>
@@ -10265,7 +10005,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get skinFileManagerIndependentDescription =>
-      'Les changements de style des fichiers et dossiers de ce thème ne s’afficheront pas dans le gestionnaire tant qu’il utilisera son propre thème. Activez « Suivre le thème de l’application » pour appliquer ce thème au gestionnaire.';
+      'Activez « Suivre le thème de l’application » pour appliquer ce thème au gestionnaire.';
 
   @override
   String get skinChooseOrCreateSkin => 'Choisir ou créer un thème';
@@ -10277,10 +10017,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get skinSkinShortcutPresetDescription =>
       'Parcourez les thèmes intégrés ou créez un thème personnalisé à partir de cette apparence.';
-
-  @override
-  String get textEditorUseIndependentAppearanceDescription =>
-      'Choisissez ci-dessous un arrière-plan et un thème de syntaxe indépendants pour l’éditeur.';
 
   @override
   String get fileSkinComponentStyling => 'Style des composants';
@@ -10331,15 +10067,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get encodingLabel => 'Encodage';
 
   @override
-  String get skinEditorCodeTextColorDescription =>
-      'Couleur par défaut du texte du code ordinaire. Le texte coloré selon la syntaxe conserve ses propres couleurs.';
-
-  @override
   String get skinEditorInterfaceText => 'Texte de l’interface de l’éditeur';
-
-  @override
-  String get skinEditorInterfaceTextDescription =>
-      'Texte et icônes de la barre d’outils, de la barre latérale, des menus et de la barre d’état de l’éditeur.';
 
   @override
   String get equalizerTitle => 'Égaliseur';
@@ -10423,53 +10151,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinAreaDashboard => 'Tableau de bord';
 
   @override
-  String get skinAreaDashboardDescription =>
-      'La liste des coffres sur laquelle vous arrivez, avec ses cartes de coffre.';
-
-  @override
   String get skinAreaDrawer => 'Menu latéral';
-
-  @override
-  String get skinAreaDrawerDescription =>
-      'Le menu coulissant avec vos coffres et raccourcis.';
-
-  @override
-  String get skinAreaFilesDescription =>
-      'Le navigateur de fichiers à l\'intérieur d\'un coffre déverrouillé.';
-
-  @override
-  String get skinAreaEditorDescription =>
-      'La barre d\'outils de l\'éditeur de texte et de code. Ses couleurs de fond et de syntaxe sont définies dans le thème de l\'éditeur ci-dessous.';
-
-  @override
-  String get skinAreaToolsDescription =>
-      'L\'onglet Outils et chaque outil ouvert depuis celui-ci.';
-
-  @override
-  String get skinAreaSettingsDescription =>
-      'L\'onglet Paramètres et ses sous-pages.';
 
   @override
   String get skinSharedPaletteTitle => 'Palette partagée';
 
   @override
-  String get skinSharedPaletteDescription =>
-      'Couleurs héritées par chaque page tant qu\'elle ne définit pas les siennes. Les écrans sans section dédiée, comme le déverrouillage et l\'appareil photo, les utilisent directement.';
-
-  @override
-  String get skinSharedBarDescription =>
-      'La barre supérieure de chaque page qui ne définit pas la sienne.';
-
-  @override
-  String get skinSharedFabDescription =>
-      'Le bouton rond d\'ajout de chaque page qui ne définit pas le sien.';
-
-  @override
   String get skinPagesTitle => 'Couleurs des pages';
-
-  @override
-  String get skinPagesDescription =>
-      'Chaque page conserve ses propres couleurs. Modifier une page ne modifie jamais les autres.';
 
   @override
   String get skinResetPageColors => 'Réinitialiser les couleurs de la page';
@@ -10520,10 +10208,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get textEditorAutoHideAppBarLabel =>
       'Masquer automatiquement la barre d\'application';
-
-  @override
-  String get textEditorAutoHideAppBarDescription =>
-      'Masquer la barre supérieure pendant l\'édition pour gagner de la place';
 
   @override
   String get textEditorCopyToMenuItem => 'Copier vers...';
@@ -10625,10 +10309,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get automationAllowCaptureTitle =>
       'Autoriser la capture photo et micro';
-
-  @override
-  String get automationAllowCaptureSubtitle =>
-      'Enregistrement photo, vidéo et audio';
 
   @override
   String get automationPermissionsSectionHeader => 'Autorisations';
@@ -10745,10 +10425,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get resetSizeOnLayoutChangeDesc =>
       'Rétablir par défaut le zoom de la liste et les colonnes grille/mosaïque lors d\'un changement de disposition';
-
-  @override
-  String get thumbnailUseGlobalDefaultDesc =>
-      'Suit les valeurs par défaut des miniatures dans les paramètres de l’application ; les modifications faites là-bas s’appliquent donc aussi à ce coffre.';
 
   @override
   String get resetVaultThumbnailsTitle =>
@@ -11089,10 +10765,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get itemActionsMenuTitle => 'Actions de l’élément';
 
   @override
-  String get itemActionsMenuDesc =>
-      'Choisissez les actions qui apparaissent dans le menu de l’élément et dans le menu de sélection, ainsi que leur ordre.';
-
-  @override
   String get itemActionsQuickRowHeader => 'Rangée d’actions rapides';
 
   @override
@@ -11312,22 +10984,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get floatingPlayerSubtitle =>
-      'En fermant le lecteur, la vidéo continue dans une petite fenêtre déplaçable. En quittant l’application, elle passe en image dans l’image, avec un bouton audio seul';
+      'En fermant le lecteur, la vidéo continue dans une petite fenêtre déplaçable.';
 
   @override
   String get keepScreenOnPlaybackTitle =>
       'Garder l’écran allumé pendant la lecture';
 
   @override
-  String get keepScreenOnPlaybackSubtitle =>
-      'Empêche l’écran de s’éteindre pendant la lecture d’une vidéo ou d’un fichier audio. En mettant en pause ou en fermant le lecteur, la mise en veille normale de l’écran reprend';
-
-  @override
   String get keepScreenOnImagesTitle => 'Garder l’écran allumé pour les images';
-
-  @override
-  String get keepScreenOnImagesSubtitle =>
-      'Garde l’écran allumé tant qu’une image est ouverte, jusqu’à ce que le délai réglé ci-dessous s’écoule sans toucher l’écran. Un diaporama en cours le garde allumé jusqu’à sa mise en pause. À laisser désactivé si vous comptez sur la mise en veille de l’écran pour verrouiller vos coffres';
 
   @override
   String get keepScreenOnImagesIdleTitle =>
@@ -11411,277 +11075,122 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinTokenSurfacePage => 'Arrière-plan de la page';
 
   @override
-  String get skinTokenSurfacePageHint =>
-      'La toile de fond derrière tous les éléments de cette page.';
-
-  @override
   String get skinTokenSurfaceCard => 'Cartes et lignes';
-
-  @override
-  String get skinTokenSurfaceCardHint =>
-      'Cartes, lignes de liste et panneaux groupés.';
 
   @override
   String get skinTokenSurfaceCardActive => 'Carte active';
 
   @override
-  String get skinTokenSurfaceCardActiveHint =>
-      'La carte mise en évidence, par exemple un coffre déverrouillé.';
-
-  @override
   String get skinTokenSurfaceTile => 'Tuiles et vignettes';
-
-  @override
-  String get skinTokenSurfaceTileHint =>
-      'Espaces réservés pour vignettes, tuiles d\'icônes et blocs de code.';
 
   @override
   String get skinTokenSurfaceField => 'Champs de saisie';
 
   @override
-  String get skinTokenSurfaceFieldHint =>
-      'Remplissage des champs de texte et des barres de recherche.';
-
-  @override
   String get skinTokenContentPrimary => 'Texte principal';
-
-  @override
-  String get skinTokenContentPrimaryHint => 'Titres, noms et corps de texte.';
 
   @override
   String get skinTokenContentSecondary => 'Texte secondaire';
 
   @override
-  String get skinTokenContentSecondaryHint =>
-      'Sous-titres, détails et indications.';
-
-  @override
   String get skinTokenContentIcon => 'Icônes';
-
-  @override
-  String get skinTokenContentIconHint =>
-      'Icônes simples qui ne sont ni sur un bouton ni sur une barre.';
 
   @override
   String get skinTokenBorderDivider => 'Séparateurs';
 
   @override
-  String get skinTokenBorderDividerHint =>
-      'Lignes fines entre les lignes et les sections.';
-
-  @override
   String get skinTokenBorderOutline => 'Contours';
 
   @override
-  String get skinTokenBorderOutlineHint =>
-      'Bordures des boutons avec contour et des cases d\'option non sélectionnées.';
-
-  @override
   String get skinTokenBorderFocus => 'Anneau de focus';
-
-  @override
-  String get skinTokenBorderFocusHint =>
-      'Bordure du champ de texte en cours de modification.';
-
-  @override
-  String get skinTokenChromeTopBarHint => 'Remplissage de la barre supérieure.';
 
   @override
   String get skinTokenChromeOnTopBar =>
       'Texte et icônes de la barre supérieure';
 
   @override
-  String get skinTokenChromeOnTopBarHint =>
-      'Couleur du titre et des icônes sur la barre supérieure.';
-
-  @override
   String get skinTokenActionPrimary => 'Boutons pleins';
-
-  @override
-  String get skinTokenActionPrimaryHint => 'Remplissage des boutons pleins.';
 
   @override
   String get skinTokenActionOnPrimary => 'Libellé de bouton plein';
 
   @override
-  String get skinTokenActionOnPrimaryHint =>
-      'Libellé et icône sur un bouton plein.';
-
-  @override
   String get skinTokenActionTonal => 'Boutons surélevés';
-
-  @override
-  String get skinTokenActionTonalHint =>
-      'Remplissage des boutons surélevés et tonals.';
 
   @override
   String get skinTokenActionOnTonal => 'Libellé de bouton surélevé';
 
   @override
-  String get skinTokenActionOnTonalHint =>
-      'Libellé et icône sur un bouton surélevé.';
-
-  @override
   String get skinTokenActionText => 'Boutons texte et avec contour';
-
-  @override
-  String get skinTokenActionTextHint =>
-      'Couleur de libellé des boutons texte, boutons avec contour et liens.';
 
   @override
   String get skinTokenControlActive => 'Contrôle à l\'état activé';
 
   @override
-  String get skinTokenControlActiveHint =>
-      'Piste de l\'interrupteur activé, case et bouton radio sélectionnés, remplissage de curseurs et progression.';
-
-  @override
   String get skinTokenControlOnActive => 'Curseur d\'interrupteur et coche';
-
-  @override
-  String get skinTokenControlOnActiveHint =>
-      'Curseur d\'un interrupteur activé et coche dans une case à cocher.';
 
   @override
   String get skinTokenControlTrack => 'Piste de contrôle';
 
   @override
-  String get skinTokenControlTrackHint =>
-      'Piste d\'interrupteur désactivé et zone vide des curseurs et barres de progression.';
-
-  @override
   String get skinTokenControlInactive => 'Contrôle à l\'état désactivé';
-
-  @override
-  String get skinTokenControlInactiveHint =>
-      'Curseur d\'un interrupteur désactivé et bordures des cases non cochées.';
 
   @override
   String get skinTokenChoiceBackground => 'Puce';
 
   @override
-  String get skinTokenChoiceBackgroundHint =>
-      'Remplissage des puces et segments non sélectionnés.';
-
-  @override
   String get skinTokenChoiceSelected => 'Puce sélectionnée';
-
-  @override
-  String get skinTokenChoiceSelectedHint =>
-      'Remplissage de la puce ou du segment sélectionné.';
 
   @override
   String get skinTokenChoiceOnSelected => 'Libellé de puce sélectionnée';
 
   @override
-  String get skinTokenChoiceOnSelectedHint =>
-      'Libellé et icône sur la puce ou le segment sélectionné.';
-
-  @override
   String get skinTokenChoiceBorder => 'Bordure de puce';
-
-  @override
-  String get skinTokenChoiceBorderHint =>
-      'Contour des puces et des boutons segmentés.';
 
   @override
   String get skinTokenSelectionFill => 'Ligne sélectionnée';
 
   @override
-  String get skinTokenSelectionFillHint =>
-      'Fichiers et lignes sélectionnés, et tuiles d\'icônes en surbrillance.';
-
-  @override
   String get skinTokenSelectionOn => 'Texte et icônes de la ligne sélectionnée';
-
-  @override
-  String get skinTokenSelectionOnHint =>
-      'Texte et icônes affichés sur une ligne sélectionnée.';
 
   @override
   String get skinTokenOverlayMenu => 'Menus';
 
   @override
-  String get skinTokenOverlayMenuHint =>
-      'Menus contextuels, déroulants et pop-up.';
-
-  @override
   String get skinTokenOverlayOnMenu => 'Texte du menu';
-
-  @override
-  String get skinTokenOverlayOnMenuHint => 'Texte et icônes dans les menus.';
 
   @override
   String get skinTokenOverlayDialog => 'Boîtes de dialogue';
 
   @override
-  String get skinTokenOverlayDialogHint =>
-      'Remplissage des boîtes de dialogue.';
-
-  @override
   String get skinTokenOverlayOnDialog => 'Titre du dialogue';
-
-  @override
-  String get skinTokenOverlayOnDialogHint =>
-      'Texte du titre des boîtes de dialogue.';
 
   @override
   String get skinTokenOverlaySheet => 'Volets inférieurs';
 
   @override
-  String get skinTokenOverlaySheetHint => 'Remplissage des volets inférieurs.';
-
-  @override
   String get skinTokenOverlayOnSheet => 'Texte du volet inférieur';
-
-  @override
-  String get skinTokenOverlayOnSheetHint =>
-      'Texte et icônes dans les volets inférieurs.';
 
   @override
   String get skinTokenOverlayScrim => 'Assombrissement d\'arrière-plan';
 
   @override
-  String get skinTokenOverlayScrimHint =>
-      'L\'assombrissement derrière les boîtes de dialogue et les volets inférieurs.';
-
-  @override
   String get skinTokenFloatingFab => 'Bouton rond d\'ajout';
-
-  @override
-  String get skinTokenFloatingFabHint => 'Remplissage du bouton rond d\'ajout.';
 
   @override
   String get skinTokenFloatingOnFab => 'Icône du bouton rond d\'ajout';
 
   @override
-  String get skinTokenFloatingOnFabHint => 'Icône sur le bouton rond d\'ajout.';
-
-  @override
   String get skinTokenFloatingToast => 'Bulle de notification';
-
-  @override
-  String get skinTokenFloatingToastHint =>
-      'Remplissage du message d\'information apparaissant en bas.';
 
   @override
   String get skinTokenFloatingOnToast => 'Texte de la bulle de notification';
 
   @override
-  String get skinTokenFloatingOnToastHint =>
-      'Texte et icône sur le message d\'information.';
-
-  @override
   String get skinTokenFloatingTooltip => 'Infobulles';
 
   @override
-  String get skinTokenFloatingTooltipHint => 'Remplissage des infobulles.';
-
-  @override
   String get skinTokenFloatingOnTooltip => 'Texte d\'infobulle';
-
-  @override
-  String get skinTokenFloatingOnTooltipHint => 'Texte dans les infobulles.';
 
   @override
   String get skinTokenGroupAccent => 'Couleurs d\'accentuation';
@@ -11693,95 +11202,43 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skinTokenSurfacePanel => 'Panneaux';
 
   @override
-  String get skinTokenSurfacePanelHint =>
-      'Cartes créées à partir du widget de carte standard, barre de favoris, cellules de grille et volets d\'informations.';
-
-  @override
   String get skinTokenChromeBar => 'Barres et onglets';
-
-  @override
-  String get skinTokenChromeBarHint =>
-      'Barres d\'actions, barres d\'onglets, barre de sélection et barres inférieures.';
 
   @override
   String get skinTokenAccentPrimary => 'Accentuation';
 
   @override
-  String get skinTokenAccentPrimaryHint =>
-      'Mises en évidence, liens dans le texte, petites icônes d\'accentuation et badges.';
-
-  @override
   String get skinTokenAccentSecondary => 'Accentuation secondaire';
 
   @override
-  String get skinTokenAccentSecondaryHint =>
-      'Mises en évidence secondaires et étiquettes.';
-
-  @override
   String get skinTokenAccentTertiary => 'Accentuation tertiaire';
-
-  @override
-  String get skinTokenAccentTertiaryHint =>
-      'Mises en évidence tertiaires et étiquettes.';
 
   @override
   String get skinTokenAccentTertiaryContainer =>
       'Remplissage d\'accentuation tertiaire';
 
   @override
-  String get skinTokenAccentTertiaryContainerHint =>
-      'Remplissage derrière les mises en évidence tertiaires.';
-
-  @override
   String get skinTokenAccentOnTertiaryContainer =>
       'Texte sur remplissage d\'accentuation tertiaire';
-
-  @override
-  String get skinTokenAccentOnTertiaryContainerHint =>
-      'Texte et icônes sur le remplissage tertiaire.';
 
   @override
   String get skinTokenStatusDanger => 'Erreurs et suppression';
 
   @override
-  String get skinTokenStatusDangerHint =>
-      'Texte d\'erreur, actions de suppression et bordures d\'erreur.';
-
-  @override
   String get skinTokenStatusOnDanger => 'Texte sur couleur d\'erreur';
-
-  @override
-  String get skinTokenStatusOnDangerHint =>
-      'Texte et icônes tracés sur la couleur d\'erreur.';
 
   @override
   String get skinTokenStatusDangerContainer =>
       'Remplissage de message d\'erreur';
 
   @override
-  String get skinTokenStatusDangerContainerHint =>
-      'Remplissage des messages d\'erreur et des bannières.';
-
-  @override
   String get skinTokenStatusOnDangerContainer => 'Texte de message d\'erreur';
-
-  @override
-  String get skinTokenStatusOnDangerContainerHint =>
-      'Texte et icônes dans les messages d\'erreur.';
 
   @override
   String get skinTokenStatusInfo => 'Remplissage de message d\'information';
 
   @override
-  String get skinTokenStatusInfoHint =>
-      'Remplissage des bannières d\'information.';
-
-  @override
   String get skinTokenStatusOnInfo => 'Texte de message d\'information';
-
-  @override
-  String get skinTokenStatusOnInfoHint =>
-      'Texte et icônes dans les bannières d\'information.';
 
   @override
   String get bookReaderOpenFailed => 'Impossible d\'ouvrir ce livre';
@@ -11874,10 +11331,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get comicReaderModeTwoPageSpread => 'Double page';
-
-  @override
-  String get comicReaderCarouselScrubberSubtitle =>
-      'Afficher les miniatures des pages au-dessus du curseur';
 
   @override
   String get vaultSyncBrowseAllButton => 'Parcourir tous les éléments';
@@ -11980,15 +11433,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get vaultSyncOpenFolderAction => 'Ouvrir le dossier';
 
   @override
-  String get vaultSyncOpenFolderSubtitle =>
-      'Parcourir le contenu dans les deux stockages';
-
-  @override
   String get vaultSyncShowInFolderAction => 'Afficher dans le dossier';
-
-  @override
-  String get vaultSyncShowInFolderSubtitle =>
-      'Le voir à côté des autres éléments dans les deux stockages';
 
   @override
   String get vaultSyncDeleteFromBothAction => 'Supprimer des deux stockages';
@@ -12666,10 +12111,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gallery metadata index storage';
 
   @override
-  String get galleryMetadataUseGlobalDefaultDesc =>
-      'Follow the app-wide gallery metadata index storage setting.';
-
-  @override
   String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
@@ -12688,10 +12129,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get musicIndexUseGlobalDefaultTitle =>
       'Use app-wide music index setting';
-
-  @override
-  String get musicIndexUseGlobalDefaultDesc =>
-      'Follow the app-wide music index storage setting.';
 
   @override
   String get musicIndexAppStorageOption => 'App storage';
@@ -12842,10 +12279,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get indexesAndThumbnailsTitle => 'Index et miniatures';
-
-  @override
-  String get indexesAndThumbnailsSubtitle =>
-      'Gérez le stockage des miniatures, les métadonnées de la galerie et l’index musical.';
 
   @override
   String get resetFileManagerSettingsTitle =>
@@ -13172,10 +12605,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get drawerArrangeTitle => 'Réorganiser le menu latéral';
 
   @override
-  String get drawerArrangeHint =>
-      'Faites glisser les poignées pour placer les blocs du menu latéral dans l\'ordre souhaité. Vous pouvez aussi appuyer longuement sur le titre d\'un bloc dans le menu pour ouvrir cet écran.';
-
-  @override
   String get drawerArrangeRestore => 'Rétablir l\'ordre par défaut';
 
   @override
@@ -13204,10 +12633,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeArrangeTitle => 'Personnaliser l’accueil';
-
-  @override
-  String get homeArrangeHint =>
-      'Choisissez les sections de l\'accueil et faites-les glisser pour les réorganiser.';
 
   @override
   String get homeArrangeSettingsSubtitle =>
@@ -13283,7 +12708,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quickCaptureInboxToggleSubtitle =>
-      'Garde les captures chiffrées dans l\'application jusqu\'à ce que vous ayez le temps de les déplacer vers un coffre. Rien ne vous est demandé à l\'enregistrement.';
+      'Garde les captures chiffrées dans l\'application jusqu\'à ce que vous ayez le temps de les déplacer vers un coffre.';
 
   @override
   String get quickCaptureDeviceToggleTitle =>
@@ -13381,7 +12806,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      'Sans aperçu ni question : chaque photo ou vidéo terminée est chiffrée et placée aussitôt dans le stockage de l\'application, ce qui vous permet de continuer à filmer. Annulez juste après la prise, ou supprimez-la plus tard dans Captures en attente. Nécessite le stockage de l\'application.';
+      'Sans aperçu ni question : chaque photo ou vidéo terminée est chiffrée et placée aussitôt dans le stockage de l\'application, ce qui vous permet de continuer à filmer. Nécessite le stockage de l\'application.';
 
   @override
   String get quickCaptureStashSavedToast =>
@@ -13811,10 +13236,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get useWaveformTimelineTitle =>
       'Barre de progression en forme d\'onde';
-
-  @override
-  String get useWaveformTimelineSubtitle =>
-      'Affiche la forme d\'onde du morceau comme barre de progression dans les lecteurs de musique. Désactivez pour un curseur classique.';
 
   @override
   String get useAmbientBackgroundTitle => 'Arrière-plan d\'ambiance';

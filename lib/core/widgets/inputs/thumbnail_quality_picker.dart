@@ -134,13 +134,6 @@ class _ThumbnailQualityDialogState extends State<_ThumbnailQualityDialog> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                subtitle: Text(
-                  context.l10n.thumbnailAutoSizeDescription,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    height: 1.25,
-                  ),
-                ),
                 value: _auto,
                 onChanged: (v) {
                   setState(() {

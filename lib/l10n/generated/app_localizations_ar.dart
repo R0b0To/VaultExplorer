@@ -823,14 +823,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get keepVaultsRunningInBackgroundSubtitle =>
-      'إبقاء الخزنات المفتوحة متاحة في الخلفية مع إشعار. تبقى المفاتيح في الذاكرة حتى القفل.';
+      'تبقى المفاتيح في الذاكرة حتى القفل.';
 
   @override
   String get lightModeTitle => 'الوضع الخفيف (تحرير الذاكرة في الخلفية)';
 
   @override
   String get lightModeSubtitle =>
-      'يحرر الذاكرة بإغلاق واجهة التطبيق بعد بقائه في الخلفية للمدة المحددة. تستغرق إعادة الفتح لحظة وتُفقد التعديلات غير المحفوظة. تبقى الخزنات المفتوحة متاحة للتطبيقات الأخرى ما دامت نشطة في الخلفية؛ وتوضح الحالة أدناه متى يتعذر التطبيق.';
+      'يحرر الذاكرة بإغلاق واجهة التطبيق بعد بقائه في الخلفية للمدة المحددة. تستغرق إعادة الفتح لحظة وتُفقد التعديلات غير المحفوظة.';
 
   @override
   String get lightModeDelayLabel => 'إغلاق الواجهة بعد';
@@ -859,7 +859,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get memoryProfileSubtitle =>
-      'يحدّد مقدار الذاكرة التي يمكن أن تستخدمها ذاكرات التخزين المؤقت للصور والصور المصغرة: حتى نحو 140 ميغابايت في الوضع المنخفض، و320 ميغابايت في المتوازن، و620 ميغابايت في المرتفع. تحرر الإعدادات الأقل الذاكرة لكنها تعيد تحميل الصور بشكل أكثر. يختار الوضع التلقائي مستوى مناسبًا لجهازك.';
+      'تحرر الإعدادات الأقل الذاكرة لكنها تعيد تحميل الصور بشكل أكثر. يختار الوضع التلقائي مستوى مناسبًا لجهازك.';
 
   @override
   String get memoryProfileAuto => 'تلقائي';
@@ -1170,11 +1170,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutAppTitle => 'حول VaultExplorer';
-
-  @override
-  String versionInfoSubtitle(String version) {
-    return 'الإصدار $version · تراخيص المصدر المفتوح والتفاصيل';
-  }
 
   @override
   String get failedToSaveSettings => 'فشل حفظ الإعدادات';
@@ -1518,10 +1513,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mountExistingContainerTitle => 'تحميل حاوية موجودة';
 
   @override
-  String get mountExistingContainerSubtitle =>
-      'فتح قفل حاوية ملف تملكها بالفعل';
-
-  @override
   String get mountUsbDriveTitle => 'تحميل محرك USB';
 
   @override
@@ -1536,9 +1527,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get createNewContainerTitle => 'إنشاء حاوية جديدة';
-
-  @override
-  String get createNewContainerSubtitle => 'تهيئة خزنة مشفّرة جديدة تمامًا';
 
   @override
   String get lockBeforeRemovingWarning => 'اقفل الحاوية قبل إزالتها.';
@@ -1656,16 +1644,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String chooseHowToOpen(String name) {
     return 'اختر كيفية فتح \"$name\":';
   }
-
-  @override
-  String get playVideoAudioViewImageInApp =>
-      'تشغيل الفيديو/الصوت أو عرض الصورة داخل التطبيق';
-
-  @override
-  String get viewEditTextMarkdownCode => 'عرض/تعديل النص أو Markdown أو الكود';
-
-  @override
-  String get sendFileToThirdPartyApp => 'إرسال الملف إلى تطبيق خارجي';
 
   @override
   String get openAsEllipsis => 'فتح كـ…';
@@ -2284,10 +2262,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alwaysOpenReadOnlyLabel => 'القراءة فقط دائمًا';
-
-  @override
-  String get alwaysOpenReadOnlySubtitle =>
-      'تبدأ الجلسات الجديدة بوضع القراءة فقط.';
 
   @override
   String get changePasswordTitle => 'تغيير كلمة المرور';
@@ -2968,18 +2942,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clearThumbnailCacheTitle => 'مسح ذاكرة الصور المصغّرة المؤقتة';
 
   @override
-  String get removeCachedThumbnailsSubtitle =>
-      'إزالة الصور المصغّرة المخزَّنة مؤقتًا للصور والفيديوهات';
-
-  @override
   String get vaultInformationSectionHeader => 'معلومات الخزنة';
 
   @override
   String get vaultInformationTileTitle => 'عرض تفاصيل الخزنة';
-
-  @override
-  String get vaultInformationTileSubtitle =>
-      'الشيفرة والتنسيق وتفاصيل تقنية أخرى';
 
   @override
   String get vaultInfoLocationLabel => 'الموقع';
@@ -3466,10 +3432,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showPlaylistCarouselLabel => 'إظهار عرض قائمة التشغيل الدائري';
 
   @override
-  String get showPlaylistCarouselDesc =>
-      'إظهار زر العرض الدائري للصور المصغّرة عند عرض قوائم تشغيل الوسائط';
-
-  @override
   String get pauseLabel => 'إيقاف مؤقت';
 
   @override
@@ -3716,9 +3678,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportIssueBugTitle => 'الإبلاغ عن خلل';
 
   @override
-  String get reportIssueBugSubtitle => 'حدث تعطل أو شيء ما لا يعمل كما ينبغي';
-
-  @override
   String get reportIssueContainerTitle => 'مشكلة في الحاوية / الخزنة';
 
   @override
@@ -3727,9 +3686,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportIssueFeatureTitle => 'طلب ميزة';
-
-  @override
-  String get reportIssueFeatureSubtitle => 'اقترح فكرة أو تحسينًا';
 
   @override
   String get reportIssueOtherTitle => 'شيء آخر';
@@ -3884,10 +3840,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thumbnailAutoSizeLabel => 'مطابقة حجم خلية الشبكة';
-
-  @override
-  String get thumbnailAutoSizeDescription =>
-      'تُنشأ الصور المصغرة في عرضَي الشبكة والمتداخل بحجم كل خلية على الشاشة، لذا تعطي الأعمدة الأقل صورًا أوضح. يُطبَّق الحجم أدناه في كل مكان آخر.';
 
   @override
   String thumbnailQualityAutoSummary(int quality) {
@@ -4872,14 +4824,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hashVerifierVaultActionComputeTitle => 'حساب الخزنة بالكامل';
 
   @override
-  String get hashVerifierVaultActionComputeSubtitle => 'تجزئة كل ملف في الخزنة';
-
-  @override
   String get hashVerifierVaultActionVerifyTitle => 'التحقق من الخزنة بالكامل';
-
-  @override
-  String get hashVerifierVaultActionVerifySubtitle =>
-      'فحص كل ملف في الخزنة مقابل قائمة بيانات محمَّلة';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -5612,10 +5557,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'أداة عثور من 3 مراحل بمطابقة البايتات';
 
   @override
-  String get duplicateFinderIntroSubtitle =>
-      'اكتشاف المحتوى المطابق تمامًا بصرف النظر عن أسماء الملفات.';
-
-  @override
   String get duplicateFinderStagesDescription =>
       '• المرحلة 1: التجميع حسب الحجم (فحص فوري للبيانات الوصفية)\n• المرحلة 2: فحص الرأس الجزئي (رأس SHA-256 بحجم 16 كيلوبايت)\n• المرحلة 3: التحقق الكامل من التجزئة (مطابقة دقيقة للبايتات عبر SHA-256)';
 
@@ -5776,10 +5717,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultSyncIntroTitle => 'مقارنة خزنتين';
-
-  @override
-  String get vaultSyncIntroSubtitle =>
-      'اختر مجلدين (خزنة أو تخزين الجهاز أو موفر مستندات) لمعرفة ما هو مفقود أو معدّل أو أحدث.';
 
   @override
   String get vaultSyncCompareButton => 'مقارنة';
@@ -6205,9 +6142,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تخزين المفاتيح والوصول إلى النظام';
 
   @override
-  String get sectionMaskMode => 'وضع التمويه';
-
-  @override
   String get advancedOptionsTitle => 'خيارات متقدمة';
 
   @override
@@ -6313,13 +6247,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saveAsNewFileOption => 'حفظ كملف جديد';
 
   @override
-  String get saveAsNewFileDescription => 'يحافظ على الملف الأصلي دون تغيير';
-
-  @override
   String get overwriteOriginalOption => 'استبدال الأصل';
-
-  @override
-  String get overwriteOriginalDescription => 'يستبدل الملف الأصلي';
 
   @override
   String get newFileNameLabel => 'اسم الملف';
@@ -7556,10 +7484,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pictureInPictureTitle => 'صورة داخل صورة تلقائيًا';
 
   @override
-  String get pictureInPictureSubtitle =>
-      'الدخول في وضع صورة داخل صورة عند مغادرة التطبيق أثناء تشغيل فيديو';
-
-  @override
   String get pictureInPictureAction => 'صورة داخل صورة';
 
   @override
@@ -7572,10 +7496,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get keepAudioPlayingTitle => 'متابعة تشغيل الصوت بعد الإغلاق';
 
   @override
-  String get keepAudioPlayingSubtitle =>
-      'متابعة تشغيل الصوت في الخلفية والتحكم به من الإشعار';
-
-  @override
   String get mediaControlsResetSuccess =>
       'تمت إعادة ضبط عناصر تحكم الوسائط إلى الإعدادات الافتراضية';
 
@@ -7584,10 +7504,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showProgressBarTitle => 'إظهار شريط التقدم (الممرر)';
-
-  @override
-  String get showProgressBarSubtitle =>
-      'شريط التمرير الزمني لمقاطع الفيديو والصوت';
 
   @override
   String get scrubPreviewStyleTitle => 'نمط المعاينة أثناء السحب';
@@ -7608,10 +7524,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get showTransportControlsOnPhotosTitle =>
       'إظهار عناصر التحكم في العرض على الصور';
-
-  @override
-  String get showTransportControlsOnPhotosSubtitle =>
-      'تمكين عناصر تحكم عرض الشرائح على الصور (عطله لمظهر بسيط)';
 
   @override
   String get statusBadgeTitle => 'شارة الحالة';
@@ -7692,15 +7604,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get swipeToSeekTitle => 'السحب للتقديم والتأخير';
 
   @override
-  String get swipeToSeekSubtitle =>
-      'اسحب أفقيًا للتقديم أو الترجيع. في قوائم التشغيل، استخدم أزرار التنقل لتغيير العناصر.';
-
-  @override
   String get swipeToDismissTitle => 'السحب للإغلاق';
-
-  @override
-  String get swipeToDismissSubtitle =>
-      'اسحب لأسفل لإغلاق العارض. مع قائمة تشغيل عمودية، اسحب جانبيًا.';
 
   @override
   String get edgeSwipeBrightnessTitle => 'إيماءة سحب السطوع';
@@ -7720,17 +7624,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get edgeSwipeHudTitle => 'إظهار مؤشر الإيماءة';
 
   @override
-  String get edgeSwipeHudSubtitle => 'عرض النسبة المئوية أثناء السحب';
-
-  @override
   String get edgeSwipeWidthTitle => 'عرض منطقة الحافة';
 
   @override
   String get pinchZoomOutTitle => 'السماح بالتصغير';
-
-  @override
-  String get pinchZoomOutSubtitle =>
-      'اضغط بإصبعين للتصغير إلى ما دون الحجم الطبيعي';
 
   @override
   String get minZoomTitle => 'الحد الأدنى لمستوى التكبير';
@@ -8019,19 +7916,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'إظهار شاشة القفل بمجرد إيقاف تشغيل الشاشة';
 
   @override
-  String get settingsHubSecuritySubtitle =>
-      'القفل الرئيسي، القياسات الحيوية والقفل التلقائي';
-
-  @override
   String get settingsHubStorageSubtitle =>
       'الوصول إلى التخزين، الخدمة في الخلفية والمشاركة';
 
   @override
   String get settingsHubFileHandlingSubtitle =>
       'الفتح التلقائي، المصغرات وارتباطات الملفات';
-
-  @override
-  String get settingsHubAppearanceSubtitle => 'السمات، أسود OLED النقي واللغة';
 
   @override
   String get settingsHubAdvancedSubtitle =>
@@ -8385,23 +8275,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get textEditorAutoSaveLabel => 'الحفظ التلقائي';
 
   @override
-  String get textEditorAutoSaveDescription =>
-      'حفظ التغييرات تلقائيًا عند التوقف عن الكتابة';
-
-  @override
   String get textEditorShowLineNumbersLabel => 'إظهار أرقام الأسطر';
-
-  @override
-  String get textEditorShowLineNumbersDescription =>
-      'عرض أرقام الأسطر على طول الحافة اليسرى';
 
   @override
   String get textEditorShowAccessoryBarLabel =>
       'إظهار شريط اختصارات لوحة المفاتيح';
-
-  @override
-  String get textEditorShowAccessoryBarDescription =>
-      'عرض الرموز وأدوات التحرير فوق لوحة المفاتيح';
 
   @override
   String textEditorFontSizeLabel(int size) {
@@ -8464,15 +8342,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get textEditorShowActionsBarLabel => 'إظهار شريط الإجراءات';
 
   @override
-  String get textEditorShowActionsBarDescription =>
-      'إظهار أزرار الإجراءات السريعة في المحرر';
-
-  @override
   String get textEditorCustomizeActionsLabel => 'تخصيص أزرار الإجراءات';
-
-  @override
-  String get textEditorCustomizeActionsDescription =>
-      'اختيار وترتيب إجراءات المحرر';
 
   @override
   String get textEditorCustomizeActionsTitle => 'تخصيص الإجراءات';
@@ -8588,10 +8458,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get textEditorShowStatusBarLabel => 'إظهار شريط الحالة';
-
-  @override
-  String get textEditorShowStatusBarDescription =>
-      'عرض عدد الأسطر والأحرف في الأسفل';
 
   @override
   String textEditorCursorPosition(int line, int column) {
@@ -8827,10 +8693,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get videoEditorReplaceOriginal => 'استبدال الفيديو الأصلي';
 
   @override
-  String get videoEditorReplaceOriginalHint =>
-      'سيتم استبدال الفيديو الأصلي بالمقطع المُصدَّر.';
-
-  @override
   String get videoEditorCustomFileName => 'اسم ملف الإخراج';
 
   @override
@@ -8957,32 +8819,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tapEdgesToNavigateTitle => 'انقر على الحواف للتنقل';
 
   @override
-  String get tapEdgesToNavigateSubtitle =>
-      'انقر على الحافة اليسرى أو اليمنى لعرض العنصر السابق أو التالي.';
-
-  @override
   String get doubleTapPlayPauseTitle => 'النقر المزدوج للتشغيل/الإيقاف المؤقت';
 
   @override
-  String get doubleTapPlayPauseSubtitle =>
-      'انقر مرتين على وسط شاشة الفيديو أو الصوت للتشغيل أو الإيقاف المؤقت بدلًا من التكبير. أثناء التكبير، انقر على مستوى التكبير لإعادة الضبط.';
-
-  @override
   String get doubleTapSkipTitle => 'النقر المزدوج للتخطي';
-
-  @override
-  String get doubleTapSkipSubtitle =>
-      'انقر مرتين على الجانب الأيسر أو الأيمن من الفيديو للرجوع أو التقدّم. استمر بالنقر لتخطٍّ أكبر.';
 
   @override
   String get doubleTapSkipDurationTitle => 'مدة التخطي';
 
   @override
   String get loopPlaylistTitle => 'تكرار قائمة التشغيل';
-
-  @override
-  String get loopPlaylistSubtitle =>
-      'العودة إلى العنصر الأول بعد الأخير عند تشغيل قائمة التشغيل أو التنقل فيها.';
 
   @override
   String get showFileNamesInMediaNotificationTitle =>
@@ -9001,10 +8847,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get textEditorShowTabBarLabel => 'إظهار علامات تبويب المحرر';
-
-  @override
-  String get textEditorShowTabBarDescription =>
-      'إظهار أو إخفاء علامات تبويب الملفات المفتوحة. يمكنك التبديل بين الملفات من الشريط الجانبي.';
 
   @override
   String get textEditorAutoHideTabBarLabel =>
@@ -9055,10 +8897,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get volumeBoostTitle => 'تفعيل تعزيز الصوت';
-
-  @override
-  String get volumeBoostSubtitle =>
-      'ارفع مستوى صوت الفيديوهات الخافتة فوق مستوى المشغّل المعتاد.';
 
   @override
   String get volumeBoostGainTitle => 'مقدار التعزيز';
@@ -9664,10 +9502,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinSkinDetails => 'تفاصيل المظهر';
 
   @override
-  String get skinNameYourSkinAndChooseWhichPaletteToEdit =>
-      'قم بتسمية مظهرك واختر لوحة الألوان المراد تعديلها.';
-
-  @override
   String get skinSkinName => 'اسم المظهر';
 
   @override
@@ -9683,21 +9517,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinPageAndActions => 'الصفحة والإجراءات';
 
   @override
-  String get skinTheMainBackgroundTextAndActionColors =>
-      'الخلفية الرئيسية والنص وألوان الإجراءات.';
-
-  @override
   String get skinAppBar => 'شريط التطبيق';
 
   @override
-  String get skinTopBarFillColor => 'لون تعبئة الشريط العلوي.';
-
-  @override
   String get skinTitleAndIcons => 'العنوان والأيقونات';
-
-  @override
-  String get skinTopBarTextAndIconColor =>
-      'لون النص والأيقونات في الشريط العلوي.';
 
   @override
   String get skinFloatingActionButton => 'زر الإجراء العائم';
@@ -9706,54 +9529,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinButtonFill => 'تعبئة الزر';
 
   @override
-  String get skinBackgroundOfTheRoundButton => 'خلفية الزر الدائري +.';
-
-  @override
   String get skinButtonIcon => 'أيقونة الزر';
-
-  @override
-  String get skinIconColorOnTheRoundButton =>
-      'لون الأيقونة على الزر الدائري +.';
 
   @override
   String get skinFineTuneAppColors => 'ضبط دقيق لألوان التطبيق';
 
   @override
-  String get skinAdvancedMaterialColorsForLessCommonElements =>
-      'ألوان Material متقدمة للعناصر الأقل شيوعاً.';
-
-  @override
   String get skinStatusAndBookmarkColors => 'ألوان الحالة والإشارات المرجعية';
-
-  @override
-  String get skinColorsForSuccessWarningsErrorsAndBookmarks =>
-      'ألوان للنجاح والتحذيرات والأخطاء والإشارات المرجعية.';
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
       'يصبح المظهر المخصص نشطاً على الفور بينما تم تعيين مدير الملفات والمحرر لاتباع مظهر التطبيق.';
 
   @override
-  String get skinCustomColorTapToChangeOrReset =>
-      'لون مخصص — انقر للتغيير أو لإعادة التعيين إلى الافتراضي.';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor =>
-      'اضغط على دائرة اللون لاختيار لون.';
-
-  @override
   String get skinEditorBackground => 'خلفية المحرر';
 
   @override
-  String get skinTheCanvasColorBehindTheCode =>
-      'لون اللوحة خلف التعليمات البرمجية.';
-
-  @override
   String get skinEditorLineNumbers => 'أرقام أسطر المحرر';
-
-  @override
-  String get skinTheGutterAndLineNumbersBesideTheCode =>
-      'الهامش وأرقام الأسطر بجوار التعليمات البرمجية.';
 
   @override
   String get skinEditorTextColor => 'لون نص الشيفرة';
@@ -9762,14 +9554,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinEditorCursor => 'مؤشر المحرر';
 
   @override
-  String get skinTheInsertionCaretColor => 'لون علامة الإدراج.';
-
-  @override
   String get skinEditorSelectionHighlight => 'تمييز التحديد في المحرر';
-
-  @override
-  String get skinTheBackgroundUsedToHighlightSelectedCode =>
-      'الخلفية المستخدمة لتمييز التعليمات البرمجية المحددة.';
 
   @override
   String get skinEditorKeywords => 'الكلمات المفتاحية';
@@ -9813,10 +9598,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinFileManager => 'مدير الملفات';
 
   @override
-  String get skinFolderAndFileGlyphsTilesAndLabelColors =>
-      'رموز ومربعات وألوان تسميات المجلدات والملفات.';
-
-  @override
   String get skinDetailsTextColor => 'لون نص التفاصيل';
 
   @override
@@ -9842,18 +9623,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinTextEditor => 'محرر النصوص';
 
   @override
-  String get skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate =>
-      'اللوحة والهامش والمؤشر والتحديد والخلفية وقالب بناء الجملة.';
-
-  @override
   String get skinEditorBackgroundTemplate => 'قالب خلفية المحرر';
 
   @override
   String get skinSyntaxTemplate => 'قالب بناء الجملة';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor246981 =>
-      'اضغط على دائرة اللون لاختيار لون';
 
   @override
   String get skinDefaultVaultExplorerIcons =>
@@ -10077,13 +9850,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get apkOpenPackageInstaller => 'مُثبّت الحزم';
 
   @override
-  String get apkOpenPackageInstallerSubtitle => 'ثبّت هذا التطبيق على جهازك';
-
-  @override
   String get apkOpenAsZip => 'فتح كملف ZIP';
-
-  @override
-  String get apkOpenAsZipSubtitle => 'تصفّح الملفات بداخله واستخراجها';
 
   @override
   String get audioEditorEditAction => 'تحرير الصوت';
@@ -10125,10 +9892,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get audioEditorReplaceOriginal => 'استبدال الصوت الأصلي';
-
-  @override
-  String get audioEditorReplaceOriginalHint =>
-      'سيتم استبدال الملف الأصلي بالمقطع المُصدَّر.';
 
   @override
   String get audioEditorLosslessNote =>
@@ -10184,26 +9947,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinEditorPanelBackground => 'خلفية لوحات المحرر';
 
   @override
-  String get skinEditorPanelBackgroundDescription =>
-      'خلفية مشتركة للشريط الجانبي وقوائم المزيد من الإجراءات في المحرر.';
-
-  @override
   String get skinFollowAppSkin => 'اتباع مظهر التطبيق';
-
-  @override
-  String get fileSkinFollowAppSkinDescription =>
-      'يتبع تنسيق الملفات والمجلدات مظهر التطبيق المحدد.';
-
-  @override
-  String get fileSkinUseIndependentStylesDescription =>
-      'تضبط هذه الخيارات مظهر مدير الملفات الخاص به. إذا كان يتبع مظهر التطبيق، فسيؤدي تغيير إعداد مسبق أو نمط أدناه إلى إيقاف اتباعه.';
 
   @override
   String get fileSkinManagedByAppSkinTitle => 'مدير الملفات يتبع مظهر التطبيق';
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      'تعرض المعاينة مظهر التطبيق النشط. سيؤدي تغيير إعداد مسبق أو أي نمط أدناه إلى حفظ مظهر مستقل لمدير الملفات وإيقاف اتباع مظهر التطبيق.';
+      'سيؤدي تغيير إعداد مسبق أو أي نمط أدناه إلى حفظ مظهر مستقل لمدير الملفات وإيقاف اتباع مظهر التطبيق.';
 
   @override
   String get skinFileManagerIndependentTitle =>
@@ -10211,7 +9962,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get skinFileManagerIndependentDescription =>
-      'لن تظهر تغييرات أنماط الملفات والمجلدات في مظهر التطبيق هذا في مدير الملفات ما دام يستخدم مظهرًا خاصًا به. فعّل اتباع مظهر التطبيق لتطبيق هذا المظهر عليه.';
+      'فعّل اتباع مظهر التطبيق لتطبيق هذا المظهر عليه.';
 
   @override
   String get skinChooseOrCreateSkin => 'اختر مظهرًا أو أنشئه';
@@ -10223,10 +9974,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get skinSkinShortcutPresetDescription =>
       'تصفّح المظاهر المضمنة أو أنشئ مظهرًا مخصصًا من هذا التصميم.';
-
-  @override
-  String get textEditorUseIndependentAppearanceDescription =>
-      'اختر خلفية مستقلة للمحرر وقالب تمييز الصياغة أدناه.';
 
   @override
   String get fileSkinComponentStyling => 'تنسيق المكوّنات';
@@ -10277,15 +10024,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get encodingLabel => 'الترميز';
 
   @override
-  String get skinEditorCodeTextColorDescription =>
-      'لون النص الافتراضي للشيفرة العادية. تحتفظ النصوص المظللة حسب الصياغة بألوانها الخاصة.';
-
-  @override
   String get skinEditorInterfaceText => 'نص واجهة المحرر';
-
-  @override
-  String get skinEditorInterfaceTextDescription =>
-      'النصوص والأيقونات في شريط أدوات المحرر والشريط الجانبي والقوائم وشريط الحالة.';
 
   @override
   String get equalizerTitle => 'المعادل الصوتي';
@@ -10369,52 +10108,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinAreaDashboard => 'لوحة التحكم';
 
   @override
-  String get skinAreaDashboardDescription =>
-      'قائمة الخزائن الرئيسية التي تظهر لك، مع بطاقات الخزائن الخاصة بها.';
-
-  @override
   String get skinAreaDrawer => 'القائمة الجانبية';
-
-  @override
-  String get skinAreaDrawerDescription =>
-      'القائمة المنزلقة التي تحتوي على خزائنك واختصاراتك.';
-
-  @override
-  String get skinAreaFilesDescription => 'متصفح الملفات داخل الخزينة المفتوحة.';
-
-  @override
-  String get skinAreaEditorDescription =>
-      'شريط أدوات محرر النصوص والبرمجة. يتم ضبط ألوان الخلفية وبناء الجملة في سمة المحرر أدناه.';
-
-  @override
-  String get skinAreaToolsDescription =>
-      'علامة تبويب الأدوات وجميع الأدوات المفتوحة منها.';
-
-  @override
-  String get skinAreaSettingsDescription =>
-      'علامة تبويب الإعدادات وصفحاتها الفرعية.';
 
   @override
   String get skinSharedPaletteTitle => 'اللوحة المشتركة';
 
   @override
-  String get skinSharedPaletteDescription =>
-      'الألوان التي ترثها كل صفحة ما لم تحدد ألوانها الخاصة. تستخدمها الشاشات التي ليس لها قسم خاص مثل إلغاء القفل والكاميرا مباشرة.';
-
-  @override
-  String get skinSharedBarDescription =>
-      'الشريط العلوي لكل صفحة لا تحدد شريطها الخاص.';
-
-  @override
-  String get skinSharedFabDescription =>
-      'زر الإضافة الدائري لكل صفحة لا تحدد زرها الخاص.';
-
-  @override
   String get skinPagesTitle => 'ألوان الصفحات';
-
-  @override
-  String get skinPagesDescription =>
-      'تحتفظ كل صفحة بألوانها الخاصة. لا يؤثر تغيير صفحة واحدة على أي صفحة أخرى مطلقاً.';
 
   @override
   String get skinResetPageColors => 'إعادة ضبط ألوان الصفحة';
@@ -10463,10 +10163,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get textEditorAutoHideAppBarLabel => 'إخفاء شريط التطبيق تلقائيًا';
-
-  @override
-  String get textEditorAutoHideAppBarDescription =>
-      'إخفاء الشريط العلوي أثناء التحرير لتوفير مساحة أكبر';
 
   @override
   String get textEditorCopyToMenuItem => 'نسخ إلى...';
@@ -10566,9 +10262,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get automationAllowCaptureTitle =>
       'السماح بالالتقاط عبر الكاميرا والميكروفون';
-
-  @override
-  String get automationAllowCaptureSubtitle => 'تسجيل الصور والفيديو والصوت';
 
   @override
   String get automationPermissionsSectionHeader => 'الأذونات';
@@ -10691,10 +10384,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get resetSizeOnLayoutChangeDesc =>
       'إعادة تكبير القائمة وأعمدة الشبكة/المتداخل إلى القيم الافتراضية عند تبديل التخطيط';
-
-  @override
-  String get thumbnailUseGlobalDefaultDesc =>
-      'يتبع الإعدادات الافتراضية للصور المصغّرة في إعدادات التطبيق، لذا تنطبق التغييرات التي تُجرى هناك على هذه الخزنة أيضًا.';
 
   @override
   String get resetVaultThumbnailsTitle =>
@@ -11037,10 +10726,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get itemActionsMenuTitle => 'إجراءات العنصر';
 
   @override
-  String get itemActionsMenuDesc =>
-      'اختر الإجراءات التي تظهر في قائمة العنصر وقائمة التحديد، وترتيب ظهورها.';
-
-  @override
   String get itemActionsQuickRowHeader => 'صف الإجراءات السريعة';
 
   @override
@@ -11259,21 +10944,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get floatingPlayerSubtitle =>
-      'عند إغلاق المشغّل أثناء تشغيل فيديو، يستمر التشغيل في نافذة صغيرة يمكنك تحريكها. وعند مغادرة التطبيق يتحول إلى صورة داخل صورة مع زر للصوت فقط';
+      'عند إغلاق المشغّل أثناء تشغيل فيديو، يستمر التشغيل في نافذة صغيرة يمكنك تحريكها.';
 
   @override
   String get keepScreenOnPlaybackTitle => 'إبقاء الشاشة مضاءة أثناء التشغيل';
 
   @override
-  String get keepScreenOnPlaybackSubtitle =>
-      'يمنع إطفاء الشاشة أثناء تشغيل فيديو أو ملف صوتي. عند الإيقاف المؤقت أو إغلاق المشغّل تعود مهلة إطفاء الشاشة المعتادة';
-
-  @override
   String get keepScreenOnImagesTitle => 'إبقاء الشاشة مضاءة عند عرض الصور';
-
-  @override
-  String get keepScreenOnImagesSubtitle =>
-      'يُبقي الشاشة مضاءة ما دامت صورة مفتوحة، إلى أن تمر المدة المحددة أدناه دون لمس. ويُبقيها عرض الشرائح الجاري مضاءة حتى إيقافه مؤقتًا. اتركه معطّلًا إذا كنت تعتمد على إطفاء الشاشة لقفل خزناتك';
 
   @override
   String get keepScreenOnImagesIdleTitle => 'التوقف بعد هذه المدة دون لمس';
@@ -11355,270 +11032,121 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinTokenSurfacePage => 'خلفية الصفحة';
 
   @override
-  String get skinTokenSurfacePageHint =>
-      'المساحة الخلفية لجميع العناصر في هذه الصفحة.';
-
-  @override
   String get skinTokenSurfaceCard => 'البطاقات والصفوف';
-
-  @override
-  String get skinTokenSurfaceCardHint =>
-      'البطاقات، وصفوف القوائم، واللوحات المجمعة.';
 
   @override
   String get skinTokenSurfaceCardActive => 'البطاقة النشطة';
 
   @override
-  String get skinTokenSurfaceCardActiveHint =>
-      'البطاقة المميزة، مثل الخزينة غير المقفلة.';
-
-  @override
   String get skinTokenSurfaceTile => 'المربعات والصور المصغرة';
-
-  @override
-  String get skinTokenSurfaceTileHint =>
-      'عناصر الصور المصغرة المؤقتة، ومربعات الأيقونات، وكتل البرمجة.';
 
   @override
   String get skinTokenSurfaceField => 'حقول الإدخال';
 
   @override
-  String get skinTokenSurfaceFieldHint => 'تعبئة حقول النصوص وأشرطة البحث.';
-
-  @override
   String get skinTokenContentPrimary => 'النص الأساسي';
-
-  @override
-  String get skinTokenContentPrimaryHint =>
-      'العناوين، والأسماء، والنص الرئيسي.';
 
   @override
   String get skinTokenContentSecondary => 'النص الثانوي';
 
   @override
-  String get skinTokenContentSecondaryHint =>
-      'العناوين الفرعية، والتفاصيل، والتلميحات.';
-
-  @override
   String get skinTokenContentIcon => 'الأيقونات';
-
-  @override
-  String get skinTokenContentIconHint =>
-      'الأيقونات العادية غير الموجودة على زر أو شريط.';
 
   @override
   String get skinTokenBorderDivider => 'الفواصل';
 
   @override
-  String get skinTokenBorderDividerHint => 'خطوط رفيعة بين الصفوف والأقسام.';
-
-  @override
   String get skinTokenBorderOutline => 'الخطوط الخارجية';
-
-  @override
-  String get skinTokenBorderOutlineHint =>
-      'حدود الأزرار المحددة ومربعات الخيارات غير المحددة.';
 
   @override
   String get skinTokenBorderFocus => 'حلقة التركيز';
 
   @override
-  String get skinTokenBorderFocusHint => 'إطار حقل النص قيد التعديل.';
-
-  @override
-  String get skinTokenChromeTopBarHint => 'تعبئة الشريط العلوي.';
-
-  @override
   String get skinTokenChromeOnTopBar => 'نص وأيقونات الشريط العلوي';
-
-  @override
-  String get skinTokenChromeOnTopBarHint =>
-      'لون العنوان والأيقونات في الشريط العلوي.';
 
   @override
   String get skinTokenActionPrimary => 'الأزرار الممتلئة';
 
   @override
-  String get skinTokenActionPrimaryHint => 'تعبئة الأزرار الممتلئة.';
-
-  @override
   String get skinTokenActionOnPrimary => 'تسمية الزر الممتلئ';
-
-  @override
-  String get skinTokenActionOnPrimaryHint =>
-      'التسمية والأيقونة على الزر الممتلئ.';
 
   @override
   String get skinTokenActionTonal => 'الأزرار البارزة';
 
   @override
-  String get skinTokenActionTonalHint =>
-      'تعبئة الأزرار البارزة والمتناسقة لونياً.';
-
-  @override
   String get skinTokenActionOnTonal => 'تسمية الزر البارز';
-
-  @override
-  String get skinTokenActionOnTonalHint => 'التسمية والأيقونة على الزر البارز.';
 
   @override
   String get skinTokenActionText => 'الأزرار النصية والمحددة';
 
   @override
-  String get skinTokenActionTextHint =>
-      'لون تسمية الأزرار النصية والمحددة والروابط.';
-
-  @override
   String get skinTokenControlActive => 'حالة تشغيل عنصر التحكم';
-
-  @override
-  String get skinTokenControlActiveHint =>
-      'مسار المفتاح عند التشغيل، ومربع الاختيار والزر الدائري المحدد، وتعبئة شريط التمرير والتقدم.';
 
   @override
   String get skinTokenControlOnActive => 'مقبض المفتاح وعلامة الاختيار';
 
   @override
-  String get skinTokenControlOnActiveHint =>
-      'مقبض المفتاح قيد التشغيل وعلامة الصح داخل مربع الاختيار.';
-
-  @override
   String get skinTokenControlTrack => 'مسار عنصر التحكم';
-
-  @override
-  String get skinTokenControlTrackHint =>
-      'مسار المفتاح عند الإيقاف والجزء الفارغ من أشرطة التمرير والتقدم.';
 
   @override
   String get skinTokenControlInactive => 'حالة إيقاف عنصر التحكم';
 
   @override
-  String get skinTokenControlInactiveHint =>
-      'مقبض المفتاح عند إيقافه وحدود المربعات غير المحددة.';
-
-  @override
   String get skinTokenChoiceBackground => 'الشريحة';
-
-  @override
-  String get skinTokenChoiceBackgroundHint =>
-      'تعبئة الشرائح والأقسام غير المحددة.';
 
   @override
   String get skinTokenChoiceSelected => 'الشريحة المحددة';
 
   @override
-  String get skinTokenChoiceSelectedHint => 'تعبئة الشريحة أو القسم المحدد.';
-
-  @override
   String get skinTokenChoiceOnSelected => 'تسمية الشريحة المحددة';
-
-  @override
-  String get skinTokenChoiceOnSelectedHint =>
-      'التسمية والأيقونة على الشريحة أو القسم المحدد.';
 
   @override
   String get skinTokenChoiceBorder => 'إطار الشريحة';
 
   @override
-  String get skinTokenChoiceBorderHint =>
-      'الخط الخارجي للشرائح والأزرار المقسمة.';
-
-  @override
   String get skinTokenSelectionFill => 'الصف المحدد';
-
-  @override
-  String get skinTokenSelectionFillHint =>
-      'الملفات والصفوف المحددة ومربعات الأيقونات البارزة.';
 
   @override
   String get skinTokenSelectionOn => 'نص وأيقونات الصف المحدد';
 
   @override
-  String get skinTokenSelectionOnHint =>
-      'النص والأيقونات المرسومة على صف محدد.';
-
-  @override
   String get skinTokenOverlayMenu => 'القوائم';
-
-  @override
-  String get skinTokenOverlayMenuHint =>
-      'القوائم المنبثقة، والمنسدلة، وقوائم السياق.';
 
   @override
   String get skinTokenOverlayOnMenu => 'نص القائمة';
 
   @override
-  String get skinTokenOverlayOnMenuHint => 'النص والأيقونات في القوائم.';
-
-  @override
   String get skinTokenOverlayDialog => 'مربعات الحوار';
-
-  @override
-  String get skinTokenOverlayDialogHint => 'تعبئة مربعات الحوار.';
 
   @override
   String get skinTokenOverlayOnDialog => 'عنوان مربع الحوار';
 
   @override
-  String get skinTokenOverlayOnDialogHint => 'نص عنوان مربعات الحوار.';
-
-  @override
   String get skinTokenOverlaySheet => 'الصفائح السفلية';
-
-  @override
-  String get skinTokenOverlaySheetHint => 'تعبئة الصفائح السفلية.';
 
   @override
   String get skinTokenOverlayOnSheet => 'نص الصفيحة السفلية';
 
   @override
-  String get skinTokenOverlayOnSheetHint =>
-      'النص والأيقونات في الصفائح السفلية.';
-
-  @override
   String get skinTokenOverlayScrim => 'تعتيم خلفية الحوارات';
-
-  @override
-  String get skinTokenOverlayScrimHint =>
-      'التعتيم خلف مربعات الحوار والصفائح السفلية.';
 
   @override
   String get skinTokenFloatingFab => 'زر الإضافة الدائري';
 
   @override
-  String get skinTokenFloatingFabHint => 'تعبئة زر الإضافة الدائري.';
-
-  @override
   String get skinTokenFloatingOnFab => 'أيقونة زر الإضافة الدائري';
-
-  @override
-  String get skinTokenFloatingOnFabHint => 'الأيقونة على زر الإضافة الدائري.';
 
   @override
   String get skinTokenFloatingToast => 'كبسولة الرسائل';
 
   @override
-  String get skinTokenFloatingToastHint =>
-      'تعبئة رسالة المعلومات المنبثقة في الأسفل.';
-
-  @override
   String get skinTokenFloatingOnToast => 'نص كبسولة الرسائل';
-
-  @override
-  String get skinTokenFloatingOnToastHint =>
-      'النص والأيقونة في رسالة المعلومات.';
 
   @override
   String get skinTokenFloatingTooltip => 'تلميحات الأدوات';
 
   @override
-  String get skinTokenFloatingTooltipHint => 'تعبئة تلميحات الأدوات.';
-
-  @override
   String get skinTokenFloatingOnTooltip => 'نص تلميح الأداة';
-
-  @override
-  String get skinTokenFloatingOnTooltipHint => 'النص في تلميحات الأدوات.';
 
   @override
   String get skinTokenGroupAccent => 'ألوان التمييز';
@@ -11630,90 +11158,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skinTokenSurfacePanel => 'اللوحات';
 
   @override
-  String get skinTokenSurfacePanelHint =>
-      'البطاقات المكونة من عنصر البطاقة القياسي، وشريط الإشارات المرجعية، وخلايا الشبكة، وصفائح المعلومات.';
-
-  @override
   String get skinTokenChromeBar => 'الأشرطة وشرائط علامات التبويب';
-
-  @override
-  String get skinTokenChromeBarHint =>
-      'أشرطة الإجراءات، وشرائط التبويب، وشريط التحديد، والأشرطة السفلية.';
 
   @override
   String get skinTokenAccentPrimary => 'لون التمييز';
 
   @override
-  String get skinTokenAccentPrimaryHint =>
-      'العناصر المميزة، والروابط داخل النصوص، وأيقونات التمييز الصغيرة، والشارات.';
-
-  @override
   String get skinTokenAccentSecondary => 'لون التمييز الثانوي';
-
-  @override
-  String get skinTokenAccentSecondaryHint =>
-      'العناصر المميزة الثانوية والوسوم.';
 
   @override
   String get skinTokenAccentTertiary => 'لون التمييز الثالثي';
 
   @override
-  String get skinTokenAccentTertiaryHint => 'العناصر المميزة والوسوم الثالثية.';
-
-  @override
   String get skinTokenAccentTertiaryContainer => 'تعبئة التمييز الثالثي';
-
-  @override
-  String get skinTokenAccentTertiaryContainerHint =>
-      'التعبئة خلف عناصر التمييز الثالثية.';
 
   @override
   String get skinTokenAccentOnTertiaryContainer => 'نص تعبئة التمييز الثالثي';
 
   @override
-  String get skinTokenAccentOnTertiaryContainerHint =>
-      'النص والأيقونات على تعبئة التمييز الثالثي.';
-
-  @override
   String get skinTokenStatusDanger => 'الأخطاء والحذف';
-
-  @override
-  String get skinTokenStatusDangerHint =>
-      'نصوص الأخطاء، وإجراءات الحذف، وحدود الأخطاء.';
 
   @override
   String get skinTokenStatusOnDanger => 'النص على لون الخطأ';
 
   @override
-  String get skinTokenStatusOnDangerHint =>
-      'النص والأيقونات المعروضة على لون الخطأ.';
-
-  @override
   String get skinTokenStatusDangerContainer => 'تعبئة رسالة الخطأ';
-
-  @override
-  String get skinTokenStatusDangerContainerHint =>
-      'تعبئة رسائل الأخطاء واللافتات.';
 
   @override
   String get skinTokenStatusOnDangerContainer => 'نص رسالة الخطأ';
 
   @override
-  String get skinTokenStatusOnDangerContainerHint =>
-      'النص والأيقونات في رسائل الأخطاء.';
-
-  @override
   String get skinTokenStatusInfo => 'تعبئة رسالة المعلومات';
 
   @override
-  String get skinTokenStatusInfoHint => 'تعبئة لافتات المعلومات.';
-
-  @override
   String get skinTokenStatusOnInfo => 'نص رسالة المعلومات';
-
-  @override
-  String get skinTokenStatusOnInfoHint =>
-      'النص والأيقونات في لافتات المعلومات.';
 
   @override
   String get bookReaderOpenFailed => 'تعذّر فتح هذا الكتاب';
@@ -11806,10 +11284,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get comicReaderModeTwoPageSpread => 'صفحتان متقابلتان';
-
-  @override
-  String get comicReaderCarouselScrubberSubtitle =>
-      'إظهار صور مصغرة للصفحات فوق شريط التمرير';
 
   @override
   String get vaultSyncBrowseAllButton => 'تصفح كل العناصر';
@@ -11919,14 +11393,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultSyncOpenFolderAction => 'فتح المجلد';
 
   @override
-  String get vaultSyncOpenFolderSubtitle => 'تصفح المحتوى في وحدتي التخزين';
-
-  @override
   String get vaultSyncShowInFolderAction => 'إظهار في المجلد';
-
-  @override
-  String get vaultSyncShowInFolderSubtitle =>
-      'عرضه بجانب العناصر الأخرى في وحدتي التخزين';
 
   @override
   String get vaultSyncDeleteFromBothAction => 'حذف من وحدتي التخزين';
@@ -12612,10 +12079,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'Gallery metadata index storage';
 
   @override
-  String get galleryMetadataUseGlobalDefaultDesc =>
-      'Follow the app-wide gallery metadata index storage setting.';
-
-  @override
   String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
@@ -12634,10 +12097,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get musicIndexUseGlobalDefaultTitle =>
       'Use app-wide music index setting';
-
-  @override
-  String get musicIndexUseGlobalDefaultDesc =>
-      'Follow the app-wide music index storage setting.';
 
   @override
   String get musicIndexAppStorageOption => 'App storage';
@@ -12788,10 +12247,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get indexesAndThumbnailsTitle => 'الفهارس والصور المصغّرة';
-
-  @override
-  String get indexesAndThumbnailsSubtitle =>
-      'إدارة تخزين الصور المصغّرة وفهرس بيانات المعرض وفهرس الموسيقى.';
 
   @override
   String get resetFileManagerSettingsTitle =>
@@ -13111,10 +12566,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get drawerArrangeTitle => 'ترتيب القائمة الجانبية';
 
   @override
-  String get drawerArrangeHint =>
-      'اسحب المقابض لوضع كتل القائمة الجانبية بالترتيب الذي تريده. يمكنك أيضًا الضغط مطولًا على عنوان أي كتلة في القائمة لفتح هذه الشاشة.';
-
-  @override
   String get drawerArrangeRestore => 'استعادة الترتيب الافتراضي';
 
   @override
@@ -13142,10 +12593,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeArrangeTitle => 'تخصيص الصفحة الرئيسية';
-
-  @override
-  String get homeArrangeHint =>
-      'اختر أقسام الصفحة الرئيسية واسحبها لإعادة ترتيبها.';
 
   @override
   String get homeArrangeSettingsSubtitle =>
@@ -13218,7 +12665,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickCaptureInboxToggleSubtitle =>
-      'أبقِ اللقطات مشفّرة داخل التطبيق إلى أن يتسع وقتك لنقلها إلى خزنة. لا يُطلب منك شيء عند الحفظ.';
+      'أبقِ اللقطات مشفّرة داخل التطبيق إلى أن يتسع وقتك لنقلها إلى خزنة.';
 
   @override
   String get quickCaptureDeviceToggleTitle => 'عرض مجلد على الجهاز';
@@ -13315,7 +12762,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      'بلا مراجعة وبلا أسئلة: تُحفظ كل صورة أو فيديو منتهٍ في مساحة التطبيق مشفّرةً فورًا، فيمكنك مواصلة التصوير. تراجع بعد اللقطة مباشرة، أو احذفها لاحقًا من اللقطات المنتظرة. يتطلب تفعيل مساحة التطبيق.';
+      'بلا مراجعة وبلا أسئلة: تُحفظ كل صورة أو فيديو منتهٍ في مساحة التطبيق مشفّرةً فورًا، فيمكنك مواصلة التصوير. يتطلب تفعيل مساحة التطبيق.';
 
   @override
   String get quickCaptureStashSavedToast => 'تم الحفظ في مساحة التطبيق';
@@ -13727,10 +13174,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get useWaveformTimelineTitle => 'الشريط الزمني الموجي';
-
-  @override
-  String get useWaveformTimelineSubtitle =>
-      'عرض الشكل الموجي للمقطوعة كشريط للتقديم في مشغّلات الموسيقى. أوقفه لاستخدام شريط تمرير عادي.';
 
   @override
   String get useAmbientBackgroundTitle => 'الخلفية المحيطة';

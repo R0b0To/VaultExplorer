@@ -67,7 +67,6 @@ class OpenWithDialog {
                 icon: Icons.android_rounded,
                 iconColor: cs.primary,
                 title: context.l10n.apkOpenPackageInstaller,
-                subtitle: context.l10n.apkOpenPackageInstallerSubtitle,
                 dense: isLandscape,
                 onTap: () => Navigator.of(context).pop('installer'),
               ),
@@ -75,7 +74,6 @@ class OpenWithDialog {
                 icon: Icons.folder_zip_outlined,
                 iconColor: cs.secondary,
                 title: context.l10n.apkOpenAsZip,
-                subtitle: context.l10n.apkOpenAsZipSubtitle,
                 dense: isLandscape,
                 onTap: () => Navigator.of(context).pop('archive'),
               ),
@@ -213,9 +211,6 @@ class OpenWithDialog {
                 title: isMedia
                     ? context.l10n.fileAssocInAppMediaViewer
                     : context.l10n.fileAssocInAppTextEditor,
-                subtitle: isMedia
-                    ? context.l10n.playVideoAudioViewImageInApp
-                    : context.l10n.viewEditTextMarkdownCode,
                 dense: isLandscape,
                 onTap: () => Navigator.of(context).pop(
                   isMedia ? 'media' : 'editor',
@@ -225,7 +220,6 @@ class OpenWithDialog {
                 icon: Icons.open_in_new_rounded,
                 iconColor: cs.secondary,
                 title: context.l10n.fileAssocExternalApp,
-                subtitle: context.l10n.sendFileToThirdPartyApp,
                 dense: isLandscape,
                 onTap: () => Navigator.of(context).pop('external'),
               ),
@@ -233,7 +227,6 @@ class OpenWithDialog {
                 icon: Icons.app_registration_rounded,
                 iconColor: cs.secondary,
                 title: context.l10n.openAsEllipsis,
-                subtitle: context.l10n.chooseFileTypeToOpenAs,
                 dense: isLandscape,
                 onTap: () => Navigator.of(context).pop('open_as'),
               ),
@@ -523,7 +516,6 @@ class _ActionTile extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.title,
-    required this.subtitle,
     required this.onTap,
     this.dense = false,
   });
@@ -531,7 +523,6 @@ class _ActionTile extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
   final String title;
-  final String subtitle;
   final VoidCallback onTap;
   final bool dense;
 
@@ -565,13 +556,6 @@ class _ActionTile extends StatelessWidget {
                     style: textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: dense ? 14 : null,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                      fontSize: dense ? 12 : null,
                     ),
                   ),
                 ],

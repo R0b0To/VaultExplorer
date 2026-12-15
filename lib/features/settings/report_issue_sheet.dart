@@ -144,7 +144,6 @@ class _ReportIssueSheet extends ConsumerWidget {
           SheetOptionTile(
             icon: Icons.bug_report_rounded,
             title: context.l10n.reportIssueBugTitle,
-            subtitle: context.l10n.reportIssueBugSubtitle,
             onTap: () => _openBugReport(ref, context),
           ),
           SheetOptionTile(
@@ -156,7 +155,6 @@ class _ReportIssueSheet extends ConsumerWidget {
           SheetOptionTile(
             icon: Icons.lightbulb_outline_rounded,
             title: context.l10n.reportIssueFeatureTitle,
-            subtitle: context.l10n.reportIssueFeatureSubtitle,
             onTap: () => _openFeatureRequest(ref, context),
           ),
           SheetOptionTile(

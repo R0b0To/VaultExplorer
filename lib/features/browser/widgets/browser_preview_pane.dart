@@ -109,7 +109,7 @@ class BrowserPreviewPane extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(isBottom ? 12 : 16),
           child: selectedItems.length > 1
-              ? _MultipleSelectionSummary(count: selectedItems.length)
+              ? _MultipleSelectionSummary(entries: selectedItems)
               : entry == null
               ? _EmptyPreview()
               : LayoutBuilder(
@@ -400,25 +400,51 @@ class _EmptyPreview extends StatelessWidget {
 }
 
 class _MultipleSelectionSummary extends StatelessWidget {
-  final int count;
+  final Set<RawEntry> entries;
 
-  const _MultipleSelectionSummary({required this.count});
+  const _MultipleSelectionSummary({required this.entries});
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.checklist_rounded,
-          size: 40,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-        const SizedBox(height: 12),
-        Text(context.l10n.selectionBarSelectedCount(count)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final folders = entries.where((e) => e.isDir).length;
+    final files = entries.length - folders;
+    // Folders have no size of their own here, so the total is the files'.
+    final bytes = entries
+        .where((e) => !e.isDir)
+        .fold<int>(0, (sum, e) => sum + e.sizeBytes);
+    final breakdown = [
+      if (folders > 0) l10n.statsFolderCount(folders),
+      if (files > 0) l10n.statsFileCount(files),
+      if (bytes > 0) formatBytes(bytes),
+    ].join(' · ');
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.checklist_rounded,
+            size: 40,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.selectionBarSelectedCount(entries.length),
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            breakdown,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _DetailRow extends StatelessWidget {

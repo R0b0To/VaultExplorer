@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 
 /// Presents a full-screen page as a centered panel when the window is large.
 ///
@@ -48,6 +49,9 @@ class AdaptiveRouteFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A native window of its own already is the panel: framing the page again
+    // would draw a rounded card inside the window.
+    if (SecondaryWindowScope.maybeOf(context) != null) return child;
     final mq = MediaQuery.of(context);
     if (mq.size.width < minWindowWidth || mq.size.height < minWindowHeight) {
       return child;

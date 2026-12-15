@@ -96,14 +96,6 @@ class FileManagerSkinScreen extends ConsumerWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            subtitle: Text(
-                              appSkinSettings.fileManagerFollowsAppSkin
-                                  ? l10n.fileSkinFollowAppSkinDescription
-                                  : l10n.fileSkinUseIndependentStylesDescription,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                              ),
-                            ),
                             secondary: Icon(
                               Icons.folder_special_outlined,
                               color: cs.primary,
@@ -191,12 +183,6 @@ class FileManagerSkinScreen extends ConsumerWidget {
                               l10n.fileSkinMonospaceLabel,
                               style: textTheme.bodyMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Text(
-                              l10n.fileSkinMonospaceDesc,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: cs.onSurfaceVariant,
                               ),
                             ),
                             secondary: Icon(

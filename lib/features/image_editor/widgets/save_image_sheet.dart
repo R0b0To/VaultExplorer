@@ -151,7 +151,6 @@ class _SaveImageSheetState extends State<SaveImageSheet> {
         SheetOptionTile(
           icon: Icons.note_add_outlined,
           title: l10n.saveAsNewFileOption,
-          subtitle: l10n.saveAsNewFileDescription,
           onTap: () => setState(() => _step = _Step.newFileName),
         ),
         if (widget.allowOverwrite)
@@ -159,7 +158,6 @@ class _SaveImageSheetState extends State<SaveImageSheet> {
             icon: Icons.save_outlined,
             iconColor: context.colors.error,
             title: l10n.overwriteOriginalOption,
-            subtitle: l10n.overwriteOriginalDescription,
             onTap: () => Navigator.of(context).pop(const OverwriteOriginal()),
           ),
       ],

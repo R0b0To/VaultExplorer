@@ -685,7 +685,7 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         context,
         key: 'unlock:${uri ?? 'new'}',
         title: windowTitle,
-        size: uri == null ? const Size(520, 650) : const Size(480, 560),
+        size: uri == null ? const Size(480, 520) : const Size(480, 560),
         builder: (_) => SkinAreaScope(
           area: SkinArea.dashboard,
           child: UnlockSheet(
@@ -1067,7 +1067,6 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
                 icon: Icons.lock_open_rounded,
                 iconColor: cs.primary,
                 title: context.l10n.mountExistingContainerTitle,
-                subtitle: context.l10n.mountExistingContainerSubtitle,
                 onTap: () {
                   Navigator.pop(sheetContext);
                   _showUnlockSheet();
@@ -1119,7 +1118,6 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
                 icon: Icons.add_box_rounded,
                 iconColor: cs.secondary,
                 title: context.l10n.createNewContainerTitle,
-                subtitle: context.l10n.createNewContainerSubtitle,
                 onTap: () {
                   Navigator.pop(sheetContext);
                   _showCreateSheet();

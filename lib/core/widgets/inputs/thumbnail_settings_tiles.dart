@@ -53,7 +53,6 @@ class ThumbnailSettingsTiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = context.colors;
     final textTheme = context.typography;
     final l10n = context.l10n;
     final inherit = useGlobalDefault;
@@ -72,10 +71,6 @@ class ThumbnailSettingsTiles extends StatelessWidget {
               style: textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
-            ),
-            subtitle: Text(
-              l10n.thumbnailUseGlobalDefaultDesc,
-              style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
            
           ),

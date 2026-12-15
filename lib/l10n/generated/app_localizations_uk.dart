@@ -807,14 +807,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get keepVaultsRunningInBackgroundSubtitle =>
-      'Тримати відкриті сховища доступними у фоні зі сповіщенням. Ключі залишаються в пам\'яті до блокування.';
+      'Ключі залишаються в пам\'яті до блокування.';
 
   @override
   String get lightModeTitle => 'Полегшений режим (звільняти пам\'ять у фоні)';
 
   @override
   String get lightModeSubtitle =>
-      'Звільняє пам\'ять, закриваючи інтерфейс програми після того, як вона пробула у фоні вибраний час. Повторне відкриття займає мить, а незбережені зміни буде втрачено. Розблоковані сховища залишаються доступними для інших програм, доки їх тримають відкритими у фоні; статус нижче показує, коли це не може діяти.';
+      'Звільняє пам\'ять, закриваючи інтерфейс програми після того, як вона пробула у фоні вибраний час. Повторне відкриття займає мить, а незбережені зміни буде втрачено.';
 
   @override
   String get lightModeDelayLabel => 'Закривати інтерфейс через';
@@ -843,7 +843,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get memoryProfileSubtitle =>
-      'Обмежує, скільки пам\'яті можуть займати кеші зображень і мініатюр: до близько 140 МБ на «Низькому», 320 МБ на «Збалансованому» та 620 МБ на «Високому». Нижчі значення звільняють пам\'ять, але частіше перезавантажують зображення. «Авто» обирає рівень залежно від пристрою.';
+      'Нижчі значення звільняють пам\'ять, але частіше перезавантажують зображення. «Авто» обирає рівень залежно від пристрою.';
 
   @override
   String get memoryProfileAuto => 'Авто';
@@ -1161,11 +1161,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get aboutAppTitle => 'Про VaultExplorer';
-
-  @override
-  String versionInfoSubtitle(String version) {
-    return 'Версія $version · Ліцензії відкритого коду та деталі';
-  }
 
   @override
   String get failedToSaveSettings => 'Не вдалося зберегти налаштування';
@@ -1505,10 +1500,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get mountExistingContainerTitle => 'Змонтувати наявний контейнер';
 
   @override
-  String get mountExistingContainerSubtitle =>
-      'Відкрити створений раніше файл контейнера';
-
-  @override
   String get mountUsbDriveTitle => 'Змонтувати USB-диск';
 
   @override
@@ -1524,10 +1515,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get createNewContainerTitle => 'Створити новий контейнер';
-
-  @override
-  String get createNewContainerSubtitle =>
-      'Створити абсолютно нове зашифроване сховище';
 
   @override
   String get lockBeforeRemovingWarning =>
@@ -1643,16 +1630,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String chooseHowToOpen(String name) {
     return 'Виберіть спосіб відкриття \"$name\":';
   }
-
-  @override
-  String get playVideoAudioViewImageInApp =>
-      'Переглянути медіа або зображення в програмі';
-
-  @override
-  String get viewEditTextMarkdownCode => 'Переглянути або редагувати текст/код';
-
-  @override
-  String get sendFileToThirdPartyApp => 'Надіслати файл в іншу програму';
 
   @override
   String get openAsEllipsis => 'Відкрити як…';
@@ -2279,10 +2256,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get alwaysOpenReadOnlyLabel => 'Завжди лише для читання';
-
-  @override
-  String get alwaysOpenReadOnlySubtitle =>
-      'Нові сеанси починаються в режимі лише для читання.';
 
   @override
   String get changePasswordTitle => 'Змінити пароль';
@@ -2961,18 +2934,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get clearThumbnailCacheTitle => 'Очистити кеш мініатюр';
 
   @override
-  String get removeCachedThumbnailsSubtitle =>
-      'Видалити кешовані мініатюри зображень та відео';
-
-  @override
   String get vaultInformationSectionHeader => 'Інформація про сховище';
 
   @override
   String get vaultInformationTileTitle => 'Відомості про сховище';
-
-  @override
-  String get vaultInformationTileSubtitle =>
-      'Шифр, формат та інші технічні параметри';
 
   @override
   String get vaultInfoLocationLabel => 'Розташування';
@@ -3447,10 +3412,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get showPlaylistCarouselLabel => 'Показувати карусель списку';
 
   @override
-  String get showPlaylistCarouselDesc =>
-      'Кнопка каруселі мініатюр під час перегляду списку медіа';
-
-  @override
   String get pauseLabel => 'Пауза';
 
   @override
@@ -3701,10 +3662,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get reportIssueBugTitle => 'Повідомлення про помилку';
 
   @override
-  String get reportIssueBugSubtitle =>
-      'Щось аварійно завершилося або працює некоректно';
-
-  @override
   String get reportIssueContainerTitle => 'Проблема зі сховищем / контейнером';
 
   @override
@@ -3713,9 +3670,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get reportIssueFeatureTitle => 'Пропозиція функції';
-
-  @override
-  String get reportIssueFeatureSubtitle => 'Запропонувати ідею чи покращення';
 
   @override
   String get reportIssueOtherTitle => 'Інше';
@@ -3871,10 +3825,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get thumbnailAutoSizeLabel => 'Підлаштовувати під розмір клітинки';
-
-  @override
-  String get thumbnailAutoSizeDescription =>
-      'Мініатюри в режимах сітки та мозаїки створюються за екранним розміром кожної клітинки, тому за меншої кількості стовпців вони чіткіші. Розмір нижче застосовується скрізь в інших місцях.';
 
   @override
   String thumbnailQualityAutoSummary(int quality) {
@@ -4841,15 +4791,7 @@ class AppLocalizationsUk extends AppLocalizations {
       'Обчислити для всього сховища';
 
   @override
-  String get hashVerifierVaultActionComputeSubtitle =>
-      'Обчислити хеш кожного файлу у сховищі';
-
-  @override
   String get hashVerifierVaultActionVerifyTitle => 'Перевірити все сховище';
-
-  @override
-  String get hashVerifierVaultActionVerifySubtitle =>
-      'Перевірити всі файли сховища за завантаженим маніфестом';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -5588,10 +5530,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get duplicateFinderIntroTitle => '3-етапний точний пошук дублікатів';
 
   @override
-  String get duplicateFinderIntroSubtitle =>
-      'Знаходить повністю ідентичні файли незалежно від їхньої назви.';
-
-  @override
   String get duplicateFinderStagesDescription =>
       '• Етап 1: Групування за розміром (миттєвий аналіз метаданих)\n• Етап 2: Перевірка заголовків (16 КБ SHA-256)\n• Етап 3: Повна звірка хешів SHA-256 (100% збіг байтів)';
 
@@ -5754,10 +5692,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultSyncIntroTitle => 'Порівняння двох сховищ';
-
-  @override
-  String get vaultSyncIntroSubtitle =>
-      'Виберіть дві папки (сховище, пам\'ять пристрою або постачальник документів), щоб побачити, що відсутнє, змінено чи новіше.';
 
   @override
   String get vaultSyncCompareButton => 'Порівняти';
@@ -6187,9 +6121,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Зберігання ключів та системний доступ';
 
   @override
-  String get sectionMaskMode => 'Режим маскування';
-
-  @override
   String get advancedOptionsTitle => 'Розширені параметри';
 
   @override
@@ -6295,13 +6226,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get saveAsNewFileOption => 'Зберегти як новий файл';
 
   @override
-  String get saveAsNewFileDescription => 'Оригінал залишається без змін';
-
-  @override
   String get overwriteOriginalOption => 'Перезаписати оригінал';
-
-  @override
-  String get overwriteOriginalDescription => 'Замінює оригінальний файл';
 
   @override
   String get newFileNameLabel => 'Назва файлу';
@@ -7556,10 +7481,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pictureInPictureTitle => 'Автоматична картинка в картинці';
 
   @override
-  String get pictureInPictureSubtitle =>
-      'Переходити в режим «картинка в картинці» під час виходу із застосунку, коли відтворюється відео';
-
-  @override
   String get pictureInPictureAction => 'Картинка в картинці';
 
   @override
@@ -7573,10 +7494,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Продовжувати відтворення аудіо після закриття';
 
   @override
-  String get keepAudioPlayingSubtitle =>
-      'Продовжувати відтворення аудіо у фоні; керування зі сповіщення';
-
-  @override
   String get mediaControlsResetSuccess =>
       'Елементи керування мультимедіа скинуто до стандартних';
 
@@ -7585,9 +7502,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get showProgressBarTitle => 'Показувати шкалу прогресу (скрубер)';
-
-  @override
-  String get showProgressBarSubtitle => 'Шкала часу для відео та аудіо';
 
   @override
   String get scrubPreviewStyleTitle =>
@@ -7610,10 +7524,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get showTransportControlsOnPhotosTitle =>
       'Показувати кнопки відтворення для фотографій';
-
-  @override
-  String get showTransportControlsOnPhotosSubtitle =>
-      'Керування слайд-шоу під час перегляду зображень (вимкніть для мінімалістичного вигляду)';
 
   @override
   String get statusBadgeTitle => 'Значок стану';
@@ -7694,15 +7604,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get swipeToSeekTitle => 'Проведення для перемотування';
 
   @override
-  String get swipeToSeekSubtitle =>
-      'Проведіть пальцем по горизонталі, щоб перемотати. У плейлистах для зміни елемента користуйтеся кнопками навігації.';
-
-  @override
   String get swipeToDismissTitle => 'Свайп для закриття';
-
-  @override
-  String get swipeToDismissSubtitle =>
-      'Проведіть пальцем вниз, щоб закрити переглядач. Якщо плейлист вертикальний, проводьте вбік.';
 
   @override
   String get edgeSwipeBrightnessTitle => 'Свайп для регулювання яскравості';
@@ -7722,18 +7624,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get edgeSwipeHudTitle => 'Показувати індикатор жесту';
 
   @override
-  String get edgeSwipeHudSubtitle =>
-      'Відображати відсоток під час проведення жесту';
-
-  @override
   String get edgeSwipeWidthTitle => 'Ширина крайової зони';
 
   @override
   String get pinchZoomOutTitle => 'Дозволити зменшення масштабу';
-
-  @override
-  String get pinchZoomOutSubtitle =>
-      'Зведіть пальці, щоб зменшити відео нижче звичайного розміру';
 
   @override
   String get minZoomTitle => 'Мінімальний рівень масштабу';
@@ -8029,20 +7923,12 @@ class AppLocalizationsUk extends AppLocalizations {
       'Показувати екран блокування, щойно вимикається екран';
 
   @override
-  String get settingsHubSecuritySubtitle =>
-      'Головне блокування, біометрія та автоблокування';
-
-  @override
   String get settingsHubStorageSubtitle =>
       'Доступ до сховища, фонова служба та меню поширення';
 
   @override
   String get settingsHubFileHandlingSubtitle =>
       'Автоматичне відкриття, мініатюри та асоціації файлів';
-
-  @override
-  String get settingsHubAppearanceSubtitle =>
-      'Теми, глибокий чорний OLED та мова';
 
   @override
   String get settingsHubAdvancedSubtitle =>
@@ -8407,23 +8293,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get textEditorAutoSaveLabel => 'Автозбереження';
 
   @override
-  String get textEditorAutoSaveDescription =>
-      'Автоматично зберігати зміни після завершення введення';
-
-  @override
   String get textEditorShowLineNumbersLabel => 'Показувати номери рядків';
-
-  @override
-  String get textEditorShowLineNumbersDescription =>
-      'Відображати номери рядків уздовж лівого краю';
 
   @override
   String get textEditorShowAccessoryBarLabel =>
       'Показувати панель швидких клавіш';
-
-  @override
-  String get textEditorShowAccessoryBarDescription =>
-      'Відображати символи та інструменти над клавіатурою';
 
   @override
   String textEditorFontSizeLabel(int size) {
@@ -8485,15 +8359,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get textEditorShowActionsBarLabel => 'Показувати рядок дій';
 
   @override
-  String get textEditorShowActionsBarDescription =>
-      'Показувати кнопки швидких дій редактора';
-
-  @override
   String get textEditorCustomizeActionsLabel => 'Налаштувати кнопки дій';
-
-  @override
-  String get textEditorCustomizeActionsDescription =>
-      'Вибір і зміна порядку дій редактора';
 
   @override
   String get textEditorCustomizeActionsTitle => 'Налаштування дій';
@@ -8610,10 +8476,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get textEditorShowStatusBarLabel => 'Показувати рядок стану';
-
-  @override
-  String get textEditorShowStatusBarDescription =>
-      'Показувати кількість рядків і символів унизу';
 
   @override
   String textEditorCursorPosition(int line, int column) {
@@ -8843,10 +8705,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get videoEditorReplaceOriginal => 'Замінити оригінальне відео';
 
   @override
-  String get videoEditorReplaceOriginalHint =>
-      'Оригінальне відео буде замінено експортованим фрагментом.';
-
-  @override
   String get videoEditorCustomFileName => 'Назва вихідного файлу';
 
   @override
@@ -8973,32 +8831,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tapEdgesToNavigateTitle => 'Торкання країв для навігації';
 
   @override
-  String get tapEdgesToNavigateSubtitle =>
-      'Торкніться лівого або правого краю, щоб показати попередній або наступний медіафайл.';
-
-  @override
   String get doubleTapPlayPauseTitle => 'Подвійний дотик для відтворення/паузи';
 
   @override
-  String get doubleTapPlayPauseSubtitle =>
-      'Двічі торкніться середини екрана відео чи аудіо, щоб відтворити або призупинити замість масштабування. У режимі масштабу торкніться рівня масштабу, щоб скинути.';
-
-  @override
   String get doubleTapSkipTitle => 'Подвійний дотик для перемотування';
-
-  @override
-  String get doubleTapSkipSubtitle =>
-      'Двічі торкніться лівого чи правого боку відео, щоб перемотати назад або вперед. Продовжуйте торкатися, щоб перемотати далі.';
 
   @override
   String get doubleTapSkipDurationTitle => 'Тривалість перемотування';
 
   @override
   String get loopPlaylistTitle => 'Повторювати список відтворення';
-
-  @override
-  String get loopPlaylistSubtitle =>
-      'Повертатися до першого елемента після останнього під час відтворення чи навігації плейлистом.';
 
   @override
   String get showFileNamesInMediaNotificationTitle =>
@@ -9017,10 +8859,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get textEditorShowTabBarLabel => 'Показувати вкладки редактора';
-
-  @override
-  String get textEditorShowTabBarDescription =>
-      'Показувати або приховувати вкладки відкритих файлів. Перемикатися між файлами також можна на бічній панелі.';
 
   @override
   String get textEditorAutoHideTabBarLabel =>
@@ -9069,10 +8907,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get volumeBoostTitle => 'Увімкнути підсилення гучності';
-
-  @override
-  String get volumeBoostSubtitle =>
-      'Підсилювати тихий звук відео понад звичайну гучність програвача.';
 
   @override
   String get volumeBoostGainTitle => 'Рівень підсилення';
@@ -9689,10 +9523,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinSkinDetails => 'Параметри теми';
 
   @override
-  String get skinNameYourSkinAndChooseWhichPaletteToEdit =>
-      'Вкажіть назву теми та виберіть палітру для редагування.';
-
-  @override
   String get skinSkinName => 'Назва теми';
 
   @override
@@ -9708,21 +9538,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinPageAndActions => 'Сторінка та дії';
 
   @override
-  String get skinTheMainBackgroundTextAndActionColors =>
-      'Основні кольори фону, тексту та дій.';
-
-  @override
   String get skinAppBar => 'Панель програми';
 
   @override
-  String get skinTopBarFillColor => 'Колір заливки верхньої панелі.';
-
-  @override
   String get skinTitleAndIcons => 'Заголовок і піктограми';
-
-  @override
-  String get skinTopBarTextAndIconColor =>
-      'Колір тексту та піктограм верхньої панелі.';
 
   @override
   String get skinFloatingActionButton => 'Плаваюча кнопка дії';
@@ -9731,53 +9550,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinButtonFill => 'Заливка кнопки';
 
   @override
-  String get skinBackgroundOfTheRoundButton => 'Фон круглої кнопки «+».';
-
-  @override
   String get skinButtonIcon => 'Піктограма кнопки';
-
-  @override
-  String get skinIconColorOnTheRoundButton =>
-      'Колір піктограми на круглій кнопці «+».';
 
   @override
   String get skinFineTuneAppColors => 'Тонке налаштування кольорів програми';
 
   @override
-  String get skinAdvancedMaterialColorsForLessCommonElements =>
-      'Розширені кольори Material для менш поширених елементів.';
-
-  @override
   String get skinStatusAndBookmarkColors => 'Кольори статусу та закладок';
-
-  @override
-  String get skinColorsForSuccessWarningsErrorsAndBookmarks =>
-      'Кольори для успіху, попереджень, помилок і закладок.';
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
       'Власна тема оформлення застосовується негайно, доки Файловий менеджер і Редактор налаштовані наслідувати тему програми.';
 
   @override
-  String get skinCustomColorTapToChangeOrReset =>
-      'Власний колір — торкніться, щоб змінити або скинути до типового.';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor =>
-      'Торкніться колірного кола, щоб вибрати колір.';
-
-  @override
   String get skinEditorBackground => 'Фон редактора';
 
   @override
-  String get skinTheCanvasColorBehindTheCode => 'Колір полотна позаду коду.';
-
-  @override
   String get skinEditorLineNumbers => 'Номери рядків редактора';
-
-  @override
-  String get skinTheGutterAndLineNumbersBesideTheCode =>
-      'Бічна смуга та номери рядків поруч із кодом.';
 
   @override
   String get skinEditorTextColor => 'Колір тексту коду';
@@ -9786,14 +9575,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinEditorCursor => 'Курсор редактора';
 
   @override
-  String get skinTheInsertionCaretColor => 'Колір курсора вставки.';
-
-  @override
   String get skinEditorSelectionHighlight => 'Виділення вибраного в редакторі';
-
-  @override
-  String get skinTheBackgroundUsedToHighlightSelectedCode =>
-      'Фон для виділення вибраного коду.';
 
   @override
   String get skinEditorKeywords => 'Ключові слова';
@@ -9838,10 +9620,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinFileManager => 'Менеджер файлів';
 
   @override
-  String get skinFolderAndFileGlyphsTilesAndLabelColors =>
-      'Значки, плитки та кольори міток папок і файлів.';
-
-  @override
   String get skinDetailsTextColor => 'Колір тексту деталей';
 
   @override
@@ -9868,18 +9646,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinTextEditor => 'Текстовий редактор';
 
   @override
-  String get skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate =>
-      'Полотно, бічна смуга, курсор, виділення, фон та шаблон синтаксису.';
-
-  @override
   String get skinEditorBackgroundTemplate => 'Шаблон фону редактора';
 
   @override
   String get skinSyntaxTemplate => 'Шаблон синтаксису';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor246981 =>
-      'Торкніться колірного кола, щоб вибрати колір';
 
   @override
   String get skinDefaultVaultExplorerIcons =>
@@ -10111,14 +9881,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get apkOpenPackageInstaller => 'Інсталятор пакетів';
 
   @override
-  String get apkOpenPackageInstallerSubtitle =>
-      'Встановити цю програму на пристрій';
-
-  @override
   String get apkOpenAsZip => 'Відкрити як ZIP';
-
-  @override
-  String get apkOpenAsZipSubtitle => 'Переглянути вміст і видобути файли';
 
   @override
   String get audioEditorEditAction => 'Редагувати аудіо';
@@ -10162,10 +9925,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get audioEditorReplaceOriginal => 'Замінити оригінальне аудіо';
-
-  @override
-  String get audioEditorReplaceOriginalHint =>
-      'Оригінальний файл буде замінено експортованим фрагментом.';
 
   @override
   String get audioEditorLosslessNote =>
@@ -10221,19 +9980,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinEditorPanelBackground => 'Фон панелей редактора';
 
   @override
-  String get skinEditorPanelBackgroundDescription =>
-      'Спільний фон бічної панелі та меню додаткових дій редактора.';
-
-  @override
   String get skinFollowAppSkin => 'Використовувати тему програми';
-
-  @override
-  String get fileSkinFollowAppSkinDescription =>
-      'Стиль файлів і папок відповідає вибраній темі програми.';
-
-  @override
-  String get fileSkinUseIndependentStylesDescription =>
-      'Використовуйте наведені нижче параметри значків і кольорів файлового менеджера.';
 
   @override
   String get fileSkinManagedByAppSkinTitle =>
@@ -10241,7 +9988,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      'У попередньому перегляді показано активну тему програми. Зміна набору або стилю нижче збереже окрему тему файлового менеджера й вимкне режим наслідування теми програми.';
+      'Зміна набору або стилю нижче збереже окрему тему файлового менеджера й вимкне режим наслідування теми програми.';
 
   @override
   String get skinFileManagerIndependentTitle =>
@@ -10249,7 +9996,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get skinFileManagerIndependentDescription =>
-      'Зміни стилів файлів і папок у цій темі не відображатимуться у файловому менеджері, доки він використовує власну тему. Увімкніть наслідування теми програми, щоб застосувати тему програми й тут.';
+      'Увімкніть наслідування теми програми, щоб застосувати тему програми й тут.';
 
   @override
   String get skinChooseOrCreateSkin => 'Вибрати або створити тему';
@@ -10261,10 +10008,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get skinSkinShortcutPresetDescription =>
       'Перегляньте вбудовані теми або створіть власну на основі цього вигляду.';
-
-  @override
-  String get textEditorUseIndependentAppearanceDescription =>
-      'Нижче виберіть окремий фон редактора та тему підсвічування синтаксису.';
 
   @override
   String get fileSkinComponentStyling => 'Стиль компонентів';
@@ -10315,15 +10058,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get encodingLabel => 'Кодування';
 
   @override
-  String get skinEditorCodeTextColorDescription =>
-      'Стандартний колір тексту звичайного коду. Підсвічений синтаксисом текст зберігає власні кольори.';
-
-  @override
   String get skinEditorInterfaceText => 'Текст інтерфейсу редактора';
-
-  @override
-  String get skinEditorInterfaceTextDescription =>
-      'Текст та значки на панелі інструментів, бічній панелі, у меню та рядку стану редактора.';
 
   @override
   String get equalizerTitle => 'Еквалайзер';
@@ -10407,53 +10142,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinAreaDashboard => 'Панель керування';
 
   @override
-  String get skinAreaDashboardDescription =>
-      'Список сховищ, до якого ви потрапляєте, з їхніми картками.';
-
-  @override
   String get skinAreaDrawer => 'Бічне меню';
-
-  @override
-  String get skinAreaDrawerDescription =>
-      'Висувне меню зі сховищами та ярликами.';
-
-  @override
-  String get skinAreaFilesDescription =>
-      'Файловий менеджер у розблокованому сховищі.';
-
-  @override
-  String get skinAreaEditorDescription =>
-      'Панель інструментів текстового редактора та редактора коду. Кольори полотна та підсвічування синтаксису задаються в темі редактора нижче.';
-
-  @override
-  String get skinAreaToolsDescription =>
-      'Вкладка «Інструменти» та всі інструменти, відкриті з неї.';
-
-  @override
-  String get skinAreaSettingsDescription =>
-      'Вкладка «Налаштування» та її підсторінки.';
 
   @override
   String get skinSharedPaletteTitle => 'Спільна палітра';
 
   @override
-  String get skinSharedPaletteDescription =>
-      'Кольори, які кожна сторінка успадковує, доки не встановить власні. Екрани без власного розділу, як-от розблокування та камера, використовують їх безпосередньо.';
-
-  @override
-  String get skinSharedBarDescription =>
-      'Верхня панель кожної сторінки, яка не встановлює власну.';
-
-  @override
-  String get skinSharedFabDescription =>
-      'Кругла кнопка додавання кожної сторінки, яка не встановлює власну.';
-
-  @override
   String get skinPagesTitle => 'Кольори сторінок';
-
-  @override
-  String get skinPagesDescription =>
-      'Кожна сторінка зберігає власні кольори. Зміна однієї сторінки ніколи не змінює іншу.';
 
   @override
   String get skinResetPageColors => 'Скинути кольори сторінки';
@@ -10505,10 +10200,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get textEditorAutoHideAppBarLabel =>
       'Автоматично приховувати панель програми';
-
-  @override
-  String get textEditorAutoHideAppBarDescription =>
-      'Приховувати верхню панель під час редагування, щоб було більше місця';
 
   @override
   String get textEditorCopyToMenuItem => 'Копіювати до…';
@@ -10608,9 +10299,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get automationAllowCaptureTitle =>
       'Дозволити зйомку камерою та мікрофоном';
-
-  @override
-  String get automationAllowCaptureSubtitle => 'Запис фото, відео та аудіо';
 
   @override
   String get automationPermissionsSectionHeader => 'Дозволи';
@@ -10735,10 +10423,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get resetSizeOnLayoutChangeDesc =>
       'Скидати масштаб списку й кількість стовпців сітки/мозаїки до типових значень під час зміни вигляду';
-
-  @override
-  String get thumbnailUseGlobalDefaultDesc =>
-      'Дотримується типових налаштувань мініатюр у налаштуваннях програми, тому зміни там застосовуються і до цього сховища.';
 
   @override
   String get resetVaultThumbnailsTitle =>
@@ -11083,10 +10767,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get itemActionsMenuTitle => 'Дії з елементом';
 
   @override
-  String get itemActionsMenuDesc =>
-      'Виберіть, які дії відображаються в меню елемента та в меню вибору, і в якому порядку.';
-
-  @override
   String get itemActionsQuickRowHeader => 'Рядок швидких дій';
 
   @override
@@ -11305,22 +10985,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get floatingPlayerSubtitle =>
-      'Якщо закрити плеєр під час відтворення відео, воно продовжиться в невеликому вікні, яке можна переміщувати. Після виходу із застосунку воно перейде в режим «картинка в картинці» з кнопкою «Лише аудіо»';
+      'Якщо закрити плеєр під час відтворення відео, воно продовжиться в невеликому вікні, яке можна переміщувати.';
 
   @override
   String get keepScreenOnPlaybackTitle =>
       'Не вимикати екран під час відтворення';
 
   @override
-  String get keepScreenOnPlaybackSubtitle =>
-      'Запобігає вимкненню екрана, поки відтворюється відео чи аудіофайл. Після паузи або закриття плеєра знову діє звичайний час очікування екрана';
-
-  @override
   String get keepScreenOnImagesTitle => 'Не вимикати екран для зображень';
-
-  @override
-  String get keepScreenOnImagesSubtitle =>
-      'Не дає екрану вимкнутися, поки відкрито зображення, доки не мине вказаний нижче час без дотиків. Слайд-шоу, що триває, утримує екран увімкненим до паузи. Залиште вимкненим, якщо ви покладаєтеся на вимкнення екрана для блокування сховищ';
 
   @override
   String get keepScreenOnImagesIdleTitle =>
@@ -11403,275 +11075,121 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinTokenSurfacePage => 'Фон сторінки';
 
   @override
-  String get skinTokenSurfacePageHint =>
-      'Полотно за всіма елементами на цій сторінці.';
-
-  @override
   String get skinTokenSurfaceCard => 'Картки та рядки';
-
-  @override
-  String get skinTokenSurfaceCardHint =>
-      'Картки, рядки списку та згруповані панелі.';
 
   @override
   String get skinTokenSurfaceCardActive => 'Активна картка';
 
   @override
-  String get skinTokenSurfaceCardActiveHint =>
-      'Виділена картка, наприклад розблоковане сховище.';
-
-  @override
   String get skinTokenSurfaceTile => 'Плитки та мініатюри';
-
-  @override
-  String get skinTokenSurfaceTileHint =>
-      'Заповнювачі мініатюр, плитки іконок і блоки коду.';
 
   @override
   String get skinTokenSurfaceField => 'Поля вводу';
 
   @override
-  String get skinTokenSurfaceFieldHint =>
-      'Заливка текстових полів і панелей пошуку.';
-
-  @override
   String get skinTokenContentPrimary => 'Основний текст';
-
-  @override
-  String get skinTokenContentPrimaryHint =>
-      'Заголовки, імена та основний текст.';
 
   @override
   String get skinTokenContentSecondary => 'Вторинний текст';
 
   @override
-  String get skinTokenContentSecondaryHint =>
-      'Підзаголовки, деталі та підказки.';
-
-  @override
   String get skinTokenContentIcon => 'Іконки';
-
-  @override
-  String get skinTokenContentIconHint =>
-      'Прості іконки, які не знаходяться на кнопці чи панелі.';
 
   @override
   String get skinTokenBorderDivider => 'Розділювачі';
 
   @override
-  String get skinTokenBorderDividerHint =>
-      'Тонкі лінії між рядками та розділами.';
-
-  @override
   String get skinTokenBorderOutline => 'Контури';
-
-  @override
-  String get skinTokenBorderOutlineHint =>
-      'Межі контурних кнопок і невибраних прапорців.';
 
   @override
   String get skinTokenBorderFocus => 'Кільце фокусу';
 
   @override
-  String get skinTokenBorderFocusHint =>
-      'Межа текстового поля, що редагується.';
-
-  @override
-  String get skinTokenChromeTopBarHint => 'Заливка верхньої панелі.';
-
-  @override
   String get skinTokenChromeOnTopBar => 'Текст та іконки верхньої панелі';
-
-  @override
-  String get skinTokenChromeOnTopBarHint =>
-      'Колір заголовка та іконок на верхній панелі.';
 
   @override
   String get skinTokenActionPrimary => 'Заповнені кнопки';
 
   @override
-  String get skinTokenActionPrimaryHint => 'Заливка заповнених кнопок.';
-
-  @override
   String get skinTokenActionOnPrimary => 'Підпис заповненої кнопки';
-
-  @override
-  String get skinTokenActionOnPrimaryHint =>
-      'Підпис та іконка на заповненій кнопці.';
 
   @override
   String get skinTokenActionTonal => 'Підняті кнопки';
 
   @override
-  String get skinTokenActionTonalHint => 'Заливка піднятих і тональних кнопок.';
-
-  @override
   String get skinTokenActionOnTonal => 'Підпис піднятої кнопки';
-
-  @override
-  String get skinTokenActionOnTonalHint =>
-      'Підпис та іконка на піднятій кнопці.';
 
   @override
   String get skinTokenActionText => 'Текстові та контурні кнопки';
 
   @override
-  String get skinTokenActionTextHint =>
-      'Колір підпису текстових кнопок, контурних кнопок і посилань.';
-
-  @override
   String get skinTokenControlActive => 'Елемент увімкнено';
-
-  @override
-  String get skinTokenControlActiveHint =>
-      'Доріжка перемикача у ввімкненому стані, вибрані прапорці та радіокнопки, заливка повзунка та прогресу.';
 
   @override
   String get skinTokenControlOnActive => 'Повзунок перемикача та галочка';
 
   @override
-  String get skinTokenControlOnActiveHint =>
-      'Повзунок увімкненого перемикача та галочка всередині прапорця.';
-
-  @override
   String get skinTokenControlTrack => 'Доріжка елемента керування';
-
-  @override
-  String get skinTokenControlTrackHint =>
-      'Доріжка вимкненого перемикача та порожня частина повзунків і смуг прогресу.';
 
   @override
   String get skinTokenControlInactive => 'Елемент вимкнено';
 
   @override
-  String get skinTokenControlInactiveHint =>
-      'Повзунок вимкненого перемикача та межі невідмічених прапорців.';
-
-  @override
   String get skinTokenChoiceBackground => 'Чіп';
-
-  @override
-  String get skinTokenChoiceBackgroundHint =>
-      'Заливка невибраних чіпів і сегментів.';
 
   @override
   String get skinTokenChoiceSelected => 'Вибраний чіп';
 
   @override
-  String get skinTokenChoiceSelectedHint =>
-      'Заливка вибраного чіпа або сегмента.';
-
-  @override
   String get skinTokenChoiceOnSelected => 'Підпис вибраного чіпа';
-
-  @override
-  String get skinTokenChoiceOnSelectedHint =>
-      'Підпис та іконка на вибраному чіпі або сегменті.';
 
   @override
   String get skinTokenChoiceBorder => 'Межа чіпа';
 
   @override
-  String get skinTokenChoiceBorderHint =>
-      'Контур чіпів і сегментованих кнопок.';
-
-  @override
   String get skinTokenSelectionFill => 'Вибраний рядок';
-
-  @override
-  String get skinTokenSelectionFillHint =>
-      'Вибрані файли та рядки, а також підсвічені плитки іконок.';
 
   @override
   String get skinTokenSelectionOn => 'Текст та іконки вибраного рядка';
 
   @override
-  String get skinTokenSelectionOnHint =>
-      'Текст та іконки, показані на вибраному рядку.';
-
-  @override
   String get skinTokenOverlayMenu => 'Меню';
-
-  @override
-  String get skinTokenOverlayMenuHint =>
-      'Спливаючі, випадаючі та контекстні меню.';
 
   @override
   String get skinTokenOverlayOnMenu => 'Текст меню';
 
   @override
-  String get skinTokenOverlayOnMenuHint => 'Текст та іконки в меню.';
-
-  @override
   String get skinTokenOverlayDialog => 'Діалоги';
-
-  @override
-  String get skinTokenOverlayDialogHint => 'Заливка діалогових вікон.';
 
   @override
   String get skinTokenOverlayOnDialog => 'Заголовок діалогу';
 
   @override
-  String get skinTokenOverlayOnDialogHint =>
-      'Текст заголовка діалогових вікон.';
-
-  @override
   String get skinTokenOverlaySheet => 'Нижні панелі';
-
-  @override
-  String get skinTokenOverlaySheetHint => 'Заливка нижніх панелей.';
 
   @override
   String get skinTokenOverlayOnSheet => 'Текст нижньої панелі';
 
   @override
-  String get skinTokenOverlayOnSheetHint => 'Текст та іконки в нижніх панелях.';
-
-  @override
   String get skinTokenOverlayScrim => 'Затемнення за діалогами';
-
-  @override
-  String get skinTokenOverlayScrimHint =>
-      'Затемнення позаду діалогів і нижніх панелей.';
 
   @override
   String get skinTokenFloatingFab => 'Кругла кнопка додавання';
 
   @override
-  String get skinTokenFloatingFabHint => 'Заливка круглої кнопки додавання.';
-
-  @override
   String get skinTokenFloatingOnFab => 'Іконка круглої кнопки додавання';
-
-  @override
-  String get skinTokenFloatingOnFabHint =>
-      'Іконка на круглій кнопці додавання.';
 
   @override
   String get skinTokenFloatingToast => 'Плашка сповіщення';
 
   @override
-  String get skinTokenFloatingToastHint =>
-      'Заливка інформаційного повідомлення, що з\'являється знизу.';
-
-  @override
   String get skinTokenFloatingOnToast => 'Текст плашки сповіщення';
-
-  @override
-  String get skinTokenFloatingOnToastHint =>
-      'Текст та іконка на інформаційному повідомленні.';
 
   @override
   String get skinTokenFloatingTooltip => 'Підказки';
 
   @override
-  String get skinTokenFloatingTooltipHint => 'Заливка підказок.';
-
-  @override
   String get skinTokenFloatingOnTooltip => 'Текст підказки';
-
-  @override
-  String get skinTokenFloatingOnTooltipHint => 'Текст у спливаючих підказках.';
 
   @override
   String get skinTokenGroupAccent => 'Акцентні кольори';
@@ -11683,92 +11201,43 @@ class AppLocalizationsUk extends AppLocalizations {
   String get skinTokenSurfacePanel => 'Панелі';
 
   @override
-  String get skinTokenSurfacePanelHint =>
-      'Картки зі стандартного віджета карток, панель закладок, клітинки сітки та інформаційні панелі.';
-
-  @override
   String get skinTokenChromeBar => 'Панелі та смуги вкладок';
-
-  @override
-  String get skinTokenChromeBarHint =>
-      'Панелі дій, смуги вкладок, панель вибору та нижні панелі.';
 
   @override
   String get skinTokenAccentPrimary => 'Акцент';
 
   @override
-  String get skinTokenAccentPrimaryHint =>
-      'Виділення, посилання в тексті, невеликі акцентні іконки та значки.';
-
-  @override
   String get skinTokenAccentSecondary => 'Вторинний акцент';
-
-  @override
-  String get skinTokenAccentSecondaryHint => 'Вторинні виділення та теги.';
 
   @override
   String get skinTokenAccentTertiary => 'Третинний акцент';
 
   @override
-  String get skinTokenAccentTertiaryHint => 'Третинні виділення та теги.';
-
-  @override
   String get skinTokenAccentTertiaryContainer => 'Заливка третинного акценту';
-
-  @override
-  String get skinTokenAccentTertiaryContainerHint =>
-      'Заливка позаду третинних виділень.';
 
   @override
   String get skinTokenAccentOnTertiaryContainer =>
       'Текст заливки третинного акценту';
 
   @override
-  String get skinTokenAccentOnTertiaryContainerHint =>
-      'Текст та іконки на третинній заливці.';
-
-  @override
   String get skinTokenStatusDanger => 'Помилки та видалення';
 
   @override
-  String get skinTokenStatusDangerHint =>
-      'Текст помилки, дії видалення та межі помилок.';
-
-  @override
   String get skinTokenStatusOnDanger => 'Текст на кольорі помилки';
-
-  @override
-  String get skinTokenStatusOnDangerHint =>
-      'Текст та іконки, відображені на кольорі помилки.';
 
   @override
   String get skinTokenStatusDangerContainer =>
       'Заливка повідомлення про помилку';
 
   @override
-  String get skinTokenStatusDangerContainerHint =>
-      'Заливка повідомлень про помилки та банерів.';
-
-  @override
   String get skinTokenStatusOnDangerContainer =>
       'Текст повідомлення про помилку';
-
-  @override
-  String get skinTokenStatusOnDangerContainerHint =>
-      'Текст та іконки в повідомленнях про помилки.';
 
   @override
   String get skinTokenStatusInfo => 'Заливка інформаційного повідомлення';
 
   @override
-  String get skinTokenStatusInfoHint => 'Заливка інформаційних банерів.';
-
-  @override
   String get skinTokenStatusOnInfo => 'Текст інформаційного повідомлення';
-
-  @override
-  String get skinTokenStatusOnInfoHint =>
-      'Текст та іконки в інформаційних банерах.';
 
   @override
   String get bookReaderOpenFailed => 'Не вдалося відкрити цю книгу';
@@ -11862,10 +11331,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get comicReaderModeTwoPageSpread => 'Розворот на дві сторінки';
-
-  @override
-  String get comicReaderCarouselScrubberSubtitle =>
-      'Показувати мініатюри сторінок над повзунком';
 
   @override
   String get vaultSyncBrowseAllButton => 'Переглянути всі елементи';
@@ -11972,14 +11437,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get vaultSyncOpenFolderAction => 'Відкрити папку';
 
   @override
-  String get vaultSyncOpenFolderSubtitle => 'Переглянути вміст в обох сховищах';
-
-  @override
   String get vaultSyncShowInFolderAction => 'Показати в папці';
-
-  @override
-  String get vaultSyncShowInFolderSubtitle =>
-      'Побачити поруч з іншими елементами в обох сховищах';
 
   @override
   String get vaultSyncDeleteFromBothAction => 'Видалити з обох сховищ';
@@ -12658,10 +12116,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Gallery metadata index storage';
 
   @override
-  String get galleryMetadataUseGlobalDefaultDesc =>
-      'Follow the app-wide gallery metadata index storage setting.';
-
-  @override
   String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
@@ -12680,10 +12134,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get musicIndexUseGlobalDefaultTitle =>
       'Use app-wide music index setting';
-
-  @override
-  String get musicIndexUseGlobalDefaultDesc =>
-      'Follow the app-wide music index storage setting.';
 
   @override
   String get musicIndexAppStorageOption => 'App storage';
@@ -12834,10 +12284,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get indexesAndThumbnailsTitle => 'Індекси й мініатюри';
-
-  @override
-  String get indexesAndThumbnailsSubtitle =>
-      'Керуйте зберіганням мініатюр, метаданими галереї та музичним індексом.';
 
   @override
   String get resetFileManagerSettingsTitle =>
@@ -13162,10 +12608,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get drawerArrangeTitle => 'Упорядкувати бічне меню';
 
   @override
-  String get drawerArrangeHint =>
-      'Перетягуйте маркери, щоб розташувати блоки бічного меню в потрібному порядку. Також можна довго утримувати заголовок блока в меню, щоб відкрити цей екран.';
-
-  @override
   String get drawerArrangeRestore => 'Відновити типовий порядок';
 
   @override
@@ -13194,10 +12636,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get homeArrangeTitle => 'Налаштувати головну';
-
-  @override
-  String get homeArrangeHint =>
-      'Виберіть розділи головної сторінки й перетягніть їх, щоб змінити порядок.';
 
   @override
   String get homeArrangeSettingsSubtitle =>
@@ -13272,7 +12710,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get quickCaptureInboxToggleSubtitle =>
-      'Зберігає захоплення зашифрованими в застосунку, доки ви не матимете часу перенести їх до сховища. Під час збереження від вас нічого не вимагається.';
+      'Зберігає захоплення зашифрованими в застосунку, доки ви не матимете часу перенести їх до сховища.';
 
   @override
   String get quickCaptureDeviceToggleTitle => 'Пропонувати папку на пристрої';
@@ -13369,7 +12807,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      'Без перегляду й запитань: кожне фото чи завершене відео одразу шифрується й зберігається в пам\'яті застосунку, тож можна знімати далі. Скасуйте одразу після знімка або видаліть пізніше в розділі Захоплення в очікуванні. Потрібна увімкнена пам\'ять застосунку.';
+      'Без перегляду й запитань: кожне фото чи завершене відео одразу шифрується й зберігається в пам\'яті застосунку, тож можна знімати далі. Потрібна увімкнена пам\'ять застосунку.';
 
   @override
   String get quickCaptureStashSavedToast => 'Збережено в пам\'яті застосунку';
@@ -13789,10 +13227,6 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get useWaveformTimelineTitle => 'Часова шкала у вигляді хвилі';
-
-  @override
-  String get useWaveformTimelineSubtitle =>
-      'Показує хвилю доріжки як смугу перемотування в музичних плеєрах. Вимкніть, щоб використовувати звичайний повзунок.';
 
   @override
   String get useAmbientBackgroundTitle => 'Атмосферний фон';

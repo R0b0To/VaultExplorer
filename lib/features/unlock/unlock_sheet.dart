@@ -12,6 +12,7 @@ import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/core/widgets/container_format_icon.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
@@ -19,6 +20,7 @@ import 'package:vaultexplorer/data/models/container_format.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
+import 'package:vaultexplorer/features/browser/widgets/external_file_drop_zone.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
 import 'package:vaultexplorer/features/unlock/unlock_controller.dart';
@@ -75,6 +77,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
   final _hiddenPimCtrl = TextEditingController();
   final _carrierScrollCtrl = ScrollController();
   final _windowScrollCtrl = ScrollController();
+  final _passwordFocus = FocusNode();
 
   bool _obscure = true;
   bool _hiddenObscure = true;
@@ -152,6 +155,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
     _hiddenPimCtrl.dispose();
     _carrierScrollCtrl.dispose();
     _windowScrollCtrl.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -293,6 +297,15 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
         }
       }
     });
+    // Window: a container that was just picked or dropped is probed first; once
+    // that is done the cursor belongs in the password field.
+    ref.listen(unlockControllerProvider(_params).select((s) => s.checkingContainer), (prev, next) {
+      if (windowed && _isNewMount && prev == true && next == false) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _passwordFocus.requestFocus();
+        });
+      }
+    });
     ref.listen(unlockControllerProvider(_params).select((s) => s.biometricAutoTriggerTick), (prev, next) {
       if (mounted) {
         _suppressLock(() async => ref.read(unlockControllerProvider(_params).notifier).tryBiometric(context.l10n));
@@ -390,10 +403,11 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
     };
 
     final notifier = ref.read(unlockControllerProvider(_params).notifier);
+    // Nothing chosen yet: the picker is a drop target, and there is no password
+    // form to show (it would only sit there disabled).
+    final showDropZone = _isNewMount && state.selectedUri == null;
 
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _closeWindow},
-      child: Scaffold(
+    Widget page = Scaffold(
         backgroundColor: cs.surface,
         body: AutofillGroup(
           // `cancel`, so closing the window never makes the password manager
@@ -416,11 +430,17 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildWindowHeader(context, state, cs, textTheme),
-                        const SizedBox(height: kUnlockWindowGap),
-                        _buildPickerCard(context, state, cs, textTheme, windowed: true),
-                        if (body.isNotEmpty) const SizedBox(height: kUnlockWindowGap),
-                        ...body,
+                        if (_isNewMount) ...[
+                          _buildWindowHeader(context, state, cs, textTheme),
+                          const SizedBox(height: kUnlockWindowGap),
+                        ],
+                        if (showDropZone)
+                          _buildWindowDropZone(context, state, cs, textTheme)
+                        else ...[
+                          _buildPickerCard(context, state, cs, textTheme, windowed: true),
+                          if (body.isNotEmpty) const SizedBox(height: kUnlockWindowGap),
+                          ...body,
+                        ],
                         if (isPassword && state.error != null) ...[
                           const SizedBox(height: kUnlockWindowGap),
                           InlineErrorBanner(state.error!),
@@ -478,31 +498,84 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
             ],
           ),
         ),
-      ),
+    );
+
+    // Where the window draws its own caption row, the title goes there; the
+    // body then starts with the content instead of repeating the title.
+    if (pageTitleBelongsInCaption(context)) {
+      page = Column(
+        children: [
+          DesktopPageTitleBar(title: _isNewMount ? l10n.mountContainerTitle : l10n.unlockContainerTitle),
+          Expanded(child: page),
+        ],
+      );
+    }
+
+    // Containers and vault folders can be dropped anywhere in the window.
+    if (_isNewMount) {
+      page = ExternalFileDropZone(
+        label: l10n.dropVaultOverlayLabel,
+        enabled: !state.loading && !state.checkingContainer,
+        onDropped: (paths) => notifier.selectDropped(paths, l10n),
+        child: page,
+      );
+    }
+
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _closeWindow},
+      child: page,
     );
   }
 
-  /// Title on the left; for a vault that is being added, the container /
-  /// folder-vault switch under it.
+  /// For a vault that is being added: the container / folder-vault switch. The
+  /// title is in the window's title bar.
   Widget _buildWindowHeader(BuildContext context, UnlockState state, ColorScheme cs, TextTheme textTheme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          _isNewMount ? context.l10n.mountContainerTitle : context.l10n.unlockContainerTitle,
-          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        if (_isNewMount) ...[
-          const SizedBox(height: kUnlockWindowGap),
-          _buildVaultKindSegmentedButton(
-            context,
-            state,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kUnlockWindowRadius)),
+    return _buildVaultKindSegmentedButton(
+      context,
+      state,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kUnlockWindowRadius)),
+    );
+  }
+
+  /// The empty picker of a vault that is being added: a place to drop the
+  /// container or vault folder, or to click to browse for it.
+  Widget _buildWindowDropZone(BuildContext context, UnlockState state, ColorScheme cs, TextTheme textTheme) {
+    final l10n = context.l10n;
+    final notifier = ref.read(unlockControllerProvider(_params).notifier);
+    final busy = state.loading || state.checkingContainer;
+    final folder = state.isFolderVault;
+    final radius = BorderRadius.circular(kUnlockWindowRadius);
+    return Material(
+      color: cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: unlockWindowOutline(cs)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: busy ? null : () => _suppressLock(() async => notifier.pickFile(l10n)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(folder ? Icons.drive_folder_upload_rounded : Icons.upload_file_rounded, size: 36, color: cs.primary),
+              const SizedBox(height: 12),
+              Text(
+                l10n.dropVaultOverlayLabel,
+                textAlign: TextAlign.center,
+                style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.tonal(
+                style: unlockWindowButtonStyle(),
+                onPressed: busy ? null : () => _suppressLock(() async => notifier.pickFile(l10n)),
+                child: Text(folder ? l10n.chooseFolderButton : l10n.chooseFileButton),
+              ),
+            ],
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 
@@ -613,6 +686,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
             else
               TextField(
                 controller: _passwordCtrl,
+                focusNode: _passwordFocus,
                 autofillHints: _kPasswordAutofillHints,
                 enabled: canConfigure,
                 // Stay obscured, and block text selection so the real
@@ -1585,10 +1659,6 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
         value: state.readOnly,
         onChanged: canConfigure ? notifier.setReadOnly : null,
         title: Text(context.l10n.readOnlyModeLabel),
-        subtitle: Text(
-          context.l10n.readOnlyModeContainerSubtitle,
-          style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
         secondary: Icon(Icons.visibility_outlined, color: cs.primary, size: 22),
       ),
       if (supportsHiddenVolumeProtection) ...[

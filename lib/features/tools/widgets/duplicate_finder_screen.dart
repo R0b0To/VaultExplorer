@@ -540,10 +540,6 @@ class _DuplicateFinderScreenState extends ConsumerState<DuplicateFinderScreen> {
                       context.l10n.duplicateFinderIntroTitle,
                       style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                     ),
-                    Text(
-                      context.l10n.duplicateFinderIntroSubtitle,
-                      style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
                   ],
                 ),
               ),

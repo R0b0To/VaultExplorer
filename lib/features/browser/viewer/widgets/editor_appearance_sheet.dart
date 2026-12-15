@@ -343,16 +343,6 @@ class _EditorAppearanceScreenState
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
-                        appSkinSettings.editorFollowsAppSkin
-                            ? context.l10n.textEditorFollowAppSkinNotice
-                            : context
-                                  .l10n
-                                  .textEditorUseIndependentAppearanceDescription,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
                       secondary: Icon(Icons.code_rounded, color: cs.primary),
                     ),
                     AppSkinShortcutTile(preset: appSkinSettings.preset),
@@ -625,12 +615,6 @@ class _EditorAppearanceScreenState
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
-                        context.l10n.textEditorShowTabBarDescription,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
                       secondary: Icon(Icons.tab_rounded, color: cs.primary),
                     ),
                    if (prefs.showTabBar)
@@ -644,12 +628,6 @@ class _EditorAppearanceScreenState
                           context.l10n.textEditorAutoHideTabBarLabel,
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          context.l10n.textEditorAutoHideTabBarDescription,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
                           ),
                         ),
                         secondary: Icon(
@@ -670,12 +648,6 @@ class _EditorAppearanceScreenState
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
-                        context.l10n.textEditorAutoHideAppBarDescription,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
                       secondary: Icon(
                         Icons.vertical_align_top_rounded,
                         color: cs.primary,
@@ -693,12 +665,6 @@ class _EditorAppearanceScreenState
                         context.l10n.textEditorShowLineNumbersLabel,
                         style: textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        context.l10n.textEditorShowLineNumbersDescription,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
                         ),
                       ),
                       secondary: Icon(
@@ -746,12 +712,6 @@ class _EditorAppearanceScreenState
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      subtitle: Text(
-                        context.l10n.textEditorShowStatusBarDescription,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
                       secondary: Icon(Icons.dock_rounded, color: cs.primary),
                     ),
 
@@ -766,12 +726,6 @@ class _EditorAppearanceScreenState
                         context.l10n.textEditorShowAccessoryBarLabel,
                         style: textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        context.l10n.textEditorShowAccessoryBarDescription,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
                         ),
                       ),
                       secondary: Icon(
@@ -819,12 +773,6 @@ class _EditorAppearanceScreenState
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          subtitle: Text(
-                            context.l10n.textEditorCustomizeKeyBarDescription,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => _showCustomizeKeyBarDialog(context),
                         ),
@@ -840,12 +788,6 @@ class _EditorAppearanceScreenState
                           context.l10n.textEditorShowActionsBarLabel,
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          context.l10n.textEditorShowActionsBarDescription,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
                           ),
                         ),
                         secondary: Icon(
@@ -865,12 +807,6 @@ class _EditorAppearanceScreenState
                             context.l10n.textEditorCustomizeActionsLabel,
                             style: textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: Text(
-                            context.l10n.textEditorCustomizeActionsDescription,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: cs.onSurfaceVariant,
                             ),
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
@@ -923,12 +859,6 @@ class _EditorAppearanceScreenState
                         context.l10n.textEditorAutoSaveLabel,
                         style: textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        context.l10n.textEditorAutoSaveDescription,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
                         ),
                       ),
                       secondary: Icon(

@@ -211,10 +211,6 @@ class _AudioExportSheetState extends State<AudioExportSheet> {
             if (!widget.isReadOnly) ...[
               SwitchListTile(
                 title: Text(l10n.audioEditorReplaceOriginal),
-                subtitle: Text(
-                  l10n.audioEditorReplaceOriginalHint,
-                  style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
                 value: _replaceOriginal,
                 onChanged: (val) {
                   setState(() {

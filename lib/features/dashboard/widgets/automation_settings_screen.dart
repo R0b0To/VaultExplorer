@@ -450,7 +450,6 @@ class _AutomationSettingsScreenState
           children: [
             SwitchListTile(
               title: Text(l10n.automationAllowCaptureTitle),
-              subtitle: Text(l10n.automationAllowCaptureSubtitle),
               value: state.captureEnabled,
               onChanged: state.savingCapture ? null : _setCaptureEnabled,
             ),

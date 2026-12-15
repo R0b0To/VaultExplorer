@@ -780,10 +780,6 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
             value: state.readOnly,
             onChanged: canConfigure ? notifier.setReadOnly : null,
             title: Text(context.l10n.readOnlyModeLabel),
-            subtitle: Text(
-              context.l10n.readOnlyModeContainerSubtitle,
-              style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
             secondary: Icon(Icons.visibility_outlined, color: cs.primary, size: 22),
           ),
           if (supportsHiddenVolumeProtection) ...[
@@ -909,10 +905,6 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
               }
             : null,
         title: Text(context.l10n.readOnlyModeLabel),
-        subtitle: Text(
-          context.l10n.readOnlyModeContainerSubtitle,
-          style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-        ),
         secondary: Icon(Icons.visibility_outlined, color: cs.primary, size: 22),
       ),
       if (!isKnownLuks && !isKnownBitlocker) ...[

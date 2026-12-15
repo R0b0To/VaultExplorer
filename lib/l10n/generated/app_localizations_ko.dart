@@ -765,15 +765,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keepVaultsRunningInBackgroundTitle => '백그라운드에서 볼트 유지';
 
   @override
-  String get keepVaultsRunningInBackgroundSubtitle =>
-      '열린 볼트를 알림과 함께 백그라운드에서 유지합니다. 키는 잠글 때까지 메모리에 남습니다.';
+  String get keepVaultsRunningInBackgroundSubtitle => '키는 잠글 때까지 메모리에 남습니다.';
 
   @override
   String get lightModeTitle => '라이트 모드(백그라운드에서 메모리 확보)';
 
   @override
   String get lightModeSubtitle =>
-      '앱이 선택한 시간 동안 백그라운드에 있으면 앱의 인터페이스를 닫아 메모리를 확보합니다. 다시 열 때 잠시 걸리며 저장하지 않은 편집 내용은 사라집니다. 잠금 해제된 볼트는 백그라운드에서 유지되는 동안 다른 앱에서 계속 사용할 수 있으며, 적용되지 않을 때는 아래 상태에 이유가 표시됩니다.';
+      '앱이 선택한 시간 동안 백그라운드에 있으면 앱의 인터페이스를 닫아 메모리를 확보합니다. 다시 열 때 잠시 걸리며 저장하지 않은 편집 내용은 사라집니다.';
 
   @override
   String get lightModeDelayLabel => '인터페이스를 닫을 때까지의 시간';
@@ -800,7 +799,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get memoryProfileSubtitle =>
-      '이미지 및 썸네일 캐시가 사용할 수 있는 메모리를 제한합니다. 최대 낮음은 약 140MB, 균형은 약 320MB, 높음은 약 620MB입니다. 낮은 설정은 메모리를 절약하지만 이미지를 더 자주 다시 불러옵니다. 자동은 기기에 맞는 단계를 선택합니다.';
+      '낮은 설정은 메모리를 절약하지만 이미지를 더 자주 다시 불러옵니다. 자동은 기기에 맞는 단계를 선택합니다.';
 
   @override
   String get memoryProfileAuto => '자동';
@@ -1096,11 +1095,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aboutAppTitle => 'VaultExplorer 정보';
-
-  @override
-  String versionInfoSubtitle(String version) {
-    return '버전 $version · 오픈 소스 라이선스 및 세부정보';
-  }
 
   @override
   String get failedToSaveSettings => '설정 저장에 실패했습니다';
@@ -1418,9 +1412,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mountExistingContainerTitle => '기존 컨테이너 마운트';
 
   @override
-  String get mountExistingContainerSubtitle => '이미 가지고 있는 파일 컨테이너의 잠금을 해제합니다';
-
-  @override
   String get mountUsbDriveTitle => 'USB 드라이브 마운트';
 
   @override
@@ -1434,9 +1425,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get createNewContainerTitle => '새 컨테이너 만들기';
-
-  @override
-  String get createNewContainerSubtitle => '완전히 새로운 암호화 볼트를 포맷합니다';
 
   @override
   String get lockBeforeRemovingWarning => '제거하기 전에 컨테이너를 잠그세요.';
@@ -1544,15 +1532,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String chooseHowToOpen(String name) {
     return '\"$name\"을(를) 여는 방법을 선택하세요:';
   }
-
-  @override
-  String get playVideoAudioViewImageInApp => '앱 내에서 동영상/오디오 재생 또는 이미지 보기';
-
-  @override
-  String get viewEditTextMarkdownCode => '텍스트, 마크다운, 코드 보기/편집';
-
-  @override
-  String get sendFileToThirdPartyApp => '파일을 타사 앱으로 전송';
 
   @override
   String get openAsEllipsis => '다른 형식으로 열기…';
@@ -2133,9 +2112,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get alwaysOpenReadOnlyLabel => '항상 읽기 전용';
-
-  @override
-  String get alwaysOpenReadOnlySubtitle => '새 세션은 읽기 전용으로 시작합니다.';
 
   @override
   String get changePasswordTitle => '비밀번호 변경';
@@ -2789,16 +2765,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get clearThumbnailCacheTitle => '썸네일 캐시 지우기';
 
   @override
-  String get removeCachedThumbnailsSubtitle => '캐시된 이미지 및 동영상 썸네일 제거';
-
-  @override
   String get vaultInformationSectionHeader => '볼트 정보';
 
   @override
   String get vaultInformationTileTitle => '볼트 세부정보 보기';
-
-  @override
-  String get vaultInformationTileSubtitle => '암호화 방식, 형식 및 기타 기술 세부정보';
 
   @override
   String get vaultInfoLocationLabel => '위치';
@@ -3245,9 +3215,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showPlaylistCarouselLabel => '재생 목록 캐러셀 표시';
 
   @override
-  String get showPlaylistCarouselDesc => '미디어 재생 목록을 볼 때 썸네일 캐러셀 버튼을 표시합니다';
-
-  @override
   String get pauseLabel => '일시 정지';
 
   @override
@@ -3481,9 +3448,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reportIssueBugTitle => '버그 신고';
 
   @override
-  String get reportIssueBugSubtitle => '충돌이 발생했거나 제대로 작동하지 않음';
-
-  @override
   String get reportIssueContainerTitle => '컨테이너/볼트 문제';
 
   @override
@@ -3491,9 +3455,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reportIssueFeatureTitle => '기능 요청';
-
-  @override
-  String get reportIssueFeatureSubtitle => '아이디어나 개선 사항 제안';
 
   @override
   String get reportIssueOtherTitle => '기타';
@@ -3640,10 +3601,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get thumbnailAutoSizeLabel => '그리드 셀 크기에 맞춤';
-
-  @override
-  String get thumbnailAutoSizeDescription =>
-      '그리드 및 메이슨리 보기의 썸네일은 각 셀의 화면 크기로 생성되므로 열이 적을수록 더 선명합니다. 아래 크기는 그 외의 모든 곳에 적용됩니다.';
 
   @override
   String thumbnailQualityAutoSummary(int quality) {
@@ -4539,14 +4496,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hashVerifierVaultActionComputeTitle => '전체 볼트 계산';
 
   @override
-  String get hashVerifierVaultActionComputeSubtitle => '볼트의 모든 파일을 해시합니다';
-
-  @override
   String get hashVerifierVaultActionVerifyTitle => '전체 볼트 검증';
-
-  @override
-  String get hashVerifierVaultActionVerifySubtitle =>
-      '불러온 매니페스트와 볼트의 모든 파일을 대조합니다';
 
   @override
   String get hashVerifierVaultVerifyRequiresVaultManifestMessage =>
@@ -5244,9 +5194,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get duplicateFinderIntroTitle => '3단계 바이트 일치 검색기';
 
   @override
-  String get duplicateFinderIntroSubtitle => '파일 이름과 관계없이 정확히 동일한 내용을 감지합니다.';
-
-  @override
   String get duplicateFinderStagesDescription =>
       '• 1단계: 크기별 그룹화(즉시 메타데이터 탐색)\n• 2단계: 부분 헤더 확인(16KB SHA-256 헤더)\n• 3단계: 전체 해시 검증(정확한 SHA-256 바이트 일치)';
 
@@ -5404,10 +5351,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get vaultSyncIntroTitle => '두 볼트 비교';
-
-  @override
-  String get vaultSyncIntroSubtitle =>
-      '폴더 두 개(볼트, 기기 저장소 또는 문서 제공자)를 선택하면 누락, 수정, 더 최신인 항목을 확인할 수 있습니다.';
 
   @override
   String get vaultSyncCompareButton => '비교';
@@ -5815,9 +5758,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sectionKeyStorageIntegration => '키 저장소 및 시스템 접근';
 
   @override
-  String get sectionMaskMode => '마스크 모드';
-
-  @override
   String get advancedOptionsTitle => '고급 옵션';
 
   @override
@@ -5921,13 +5861,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saveAsNewFileOption => '새 파일로 저장';
 
   @override
-  String get saveAsNewFileDescription => '원본은 그대로 유지됩니다';
-
-  @override
   String get overwriteOriginalOption => '원본 덮어쓰기';
-
-  @override
-  String get overwriteOriginalDescription => '원본 파일을 대체합니다';
 
   @override
   String get newFileNameLabel => '파일 이름';
@@ -7085,9 +7019,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pictureInPictureTitle => '자동 화면 속 화면';
 
   @override
-  String get pictureInPictureSubtitle => '동영상 재생 중 앱을 나가면 화면 속 화면으로 전환합니다';
-
-  @override
   String get pictureInPictureAction => '화면 속 화면';
 
   @override
@@ -7100,9 +7031,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get keepAudioPlayingTitle => '닫은 후에도 오디오 계속 재생';
 
   @override
-  String get keepAudioPlayingSubtitle => '백그라운드에서 오디오를 계속 재생하고 알림에서 제어합니다';
-
-  @override
   String get mediaControlsResetSuccess => '미디어 컨트롤을 기본값으로 초기화했습니다';
 
   @override
@@ -7110,9 +7038,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get showProgressBarTitle => '진행률 표시줄(스크러버) 표시';
-
-  @override
-  String get showProgressBarSubtitle => '비디오 및 오디오용 타임라인 슬라이더';
 
   @override
   String get scrubPreviewStyleTitle => '탐색 미리보기 스타일';
@@ -7132,10 +7057,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get showTransportControlsOnPhotosTitle => '사진에 탐색 컨트롤 표시';
-
-  @override
-  String get showTransportControlsOnPhotosSubtitle =>
-      '이미지 슬라이드쇼 컨트롤 활성화(미니멀 뷰는 해제)';
 
   @override
   String get statusBadgeTitle => '상태 배지';
@@ -7206,15 +7127,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get swipeToSeekTitle => '스와이프하여 탐색';
 
   @override
-  String get swipeToSeekSubtitle =>
-      '가로로 스와이프해 탐색합니다. 재생목록에서는 탐색 버튼으로 항목을 바꾸세요.';
-
-  @override
   String get swipeToDismissTitle => '스와이프하여 닫기';
-
-  @override
-  String get swipeToDismissSubtitle =>
-      '아래로 스와이프해 뷰어를 닫습니다. 재생목록이 세로로 스크롤되면 옆으로 스와이프하세요.';
 
   @override
   String get edgeSwipeBrightnessTitle => '밝기 조절 스와이프 제스처';
@@ -7232,16 +7145,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get edgeSwipeHudTitle => '제스처 표시기 표시';
 
   @override
-  String get edgeSwipeHudSubtitle => '스와이프하는 동안 화면에 백분율을 표시합니다';
-
-  @override
   String get edgeSwipeWidthTitle => '가장자리 영역 너비';
 
   @override
   String get pinchZoomOutTitle => '축소 허용';
-
-  @override
-  String get pinchZoomOutSubtitle => '핀치 동작으로 동영상을 기본 크기보다 작게 축소합니다';
 
   @override
   String get minZoomTitle => '최소 줌 배율';
@@ -7519,16 +7426,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lockAppOnScreenOffSubtitle => '화면이 꺼지는 즉시 잠금 화면을 표시합니다';
 
   @override
-  String get settingsHubSecuritySubtitle => '마스터 잠금, 생체 인식 및 자동 잠금';
-
-  @override
   String get settingsHubStorageSubtitle => '저장소 접근, 백그라운드 서비스 및 공유 메뉴';
 
   @override
   String get settingsHubFileHandlingSubtitle => '자동 열기, 섬네일 및 파일 연결';
-
-  @override
-  String get settingsHubAppearanceSubtitle => '테마, OLED 트루 블랙 및 언어';
 
   @override
   String get settingsHubAdvancedSubtitle => '설정 백업, 디버그 로그 및 로그캣';
@@ -7873,20 +7774,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get textEditorAutoSaveLabel => '자동 저장';
 
   @override
-  String get textEditorAutoSaveDescription => '입력을 멈추면 변경 사항을 자동으로 저장합니다';
-
-  @override
   String get textEditorShowLineNumbersLabel => '줄 번호 표시';
 
   @override
-  String get textEditorShowLineNumbersDescription => '왼쪽 가장자리에 줄 번호를 표시합니다';
-
-  @override
   String get textEditorShowAccessoryBarLabel => '키보드 단축키 모음 표시';
-
-  @override
-  String get textEditorShowAccessoryBarDescription =>
-      '키보드 위에 기호 및 편집 도구를 표시합니다';
 
   @override
   String textEditorFontSizeLabel(int size) {
@@ -7945,13 +7836,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get textEditorShowActionsBarLabel => '동작 바 표시';
 
   @override
-  String get textEditorShowActionsBarDescription => '편집기 동작 바로가기 버튼 표시';
-
-  @override
   String get textEditorCustomizeActionsLabel => '동작 버튼 맞춤설정';
-
-  @override
-  String get textEditorCustomizeActionsDescription => '편집기 동작 선택 및 순서 변경';
 
   @override
   String get textEditorCustomizeActionsTitle => '동작 맞춤설정';
@@ -8065,9 +7950,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get textEditorShowStatusBarLabel => '상태 표시줄 표시';
-
-  @override
-  String get textEditorShowStatusBarDescription => '하단에 줄 및 문자 수 표시';
 
   @override
   String textEditorCursorPosition(int line, int column) {
@@ -8285,9 +8167,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get videoEditorReplaceOriginal => '원본 동영상 대체';
 
   @override
-  String get videoEditorReplaceOriginalHint => '원본 동영상이 내보낸 컷으로 대체됩니다.';
-
-  @override
   String get videoEditorCustomFileName => '출력 파일 이름';
 
   @override
@@ -8411,32 +8290,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tapEdgesToNavigateTitle => '화면 가장자리를 눌러 이동';
 
   @override
-  String get tapEdgesToNavigateSubtitle =>
-      '왼쪽 또는 오른쪽 가장자리를 눌러 이전 또는 다음 미디어를 표시합니다.';
-
-  @override
   String get doubleTapPlayPauseTitle => '두 번 탭하여 재생/일시정지';
 
   @override
-  String get doubleTapPlayPauseSubtitle =>
-      '동영상·오디오 화면 가운데를 두 번 탭하면 확대 대신 재생/일시정지합니다. 확대 중에는 표시된 배율을 탭하면 초기화됩니다.';
-
-  @override
   String get doubleTapSkipTitle => '두 번 탭하여 건너뛰기';
-
-  @override
-  String get doubleTapSkipSubtitle =>
-      '동영상 왼쪽이나 오른쪽을 두 번 탭하면 뒤로 또는 앞으로 건너뜁니다. 계속 탭하면 더 건너뜁니다.';
 
   @override
   String get doubleTapSkipDurationTitle => '건너뛰기 시간';
 
   @override
   String get loopPlaylistTitle => '재생목록 반복';
-
-  @override
-  String get loopPlaylistSubtitle =>
-      '재생목록을 재생하거나 이동할 때 마지막 항목 다음에 첫 항목으로 돌아갑니다.';
 
   @override
   String get showFileNamesInMediaNotificationTitle => '미디어 알림에 파일 이름 표시';
@@ -8453,10 +8316,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get textEditorShowTabBarLabel => '편집기 탭 표시';
-
-  @override
-  String get textEditorShowTabBarDescription =>
-      '열린 파일의 탭을 표시하거나 숨깁니다. 사이드바에서도 파일을 전환할 수 있습니다.';
 
   @override
   String get textEditorAutoHideTabBarLabel => '스크롤할 때 탭 숨기기';
@@ -8504,9 +8363,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get volumeBoostTitle => '볼륨 부스트 사용';
-
-  @override
-  String get volumeBoostSubtitle => '작은 동영상 오디오를 플레이어의 일반 볼륨보다 높입니다.';
 
   @override
   String get volumeBoostGainTitle => '부스트 크기';
@@ -9070,10 +8926,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinSkinDetails => '스킨 세부정보';
 
   @override
-  String get skinNameYourSkinAndChooseWhichPaletteToEdit =>
-      '스킨 이름을 지정하고 편집할 팔레트를 선택하세요.';
-
-  @override
   String get skinSkinName => '스킨 이름';
 
   @override
@@ -9089,19 +8941,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinPageAndActions => '페이지 및 작업';
 
   @override
-  String get skinTheMainBackgroundTextAndActionColors => '기본 배경, 텍스트 및 작업 색상.';
-
-  @override
   String get skinAppBar => '앱 바';
 
   @override
-  String get skinTopBarFillColor => '상단 바 채우기 색상.';
-
-  @override
   String get skinTitleAndIcons => '제목 및 아이콘';
-
-  @override
-  String get skinTopBarTextAndIconColor => '상단 바 텍스트 및 아이콘 색상.';
 
   @override
   String get skinFloatingActionButton => '플로팅 작업 버튼';
@@ -9110,50 +8953,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinButtonFill => '버튼 채우기';
 
   @override
-  String get skinBackgroundOfTheRoundButton => '둥근 + 버튼의 배경.';
-
-  @override
   String get skinButtonIcon => '버튼 아이콘';
-
-  @override
-  String get skinIconColorOnTheRoundButton => '둥근 + 버튼의 아이콘 색상.';
 
   @override
   String get skinFineTuneAppColors => '앱 색상 미세 조정';
 
   @override
-  String get skinAdvancedMaterialColorsForLessCommonElements =>
-      '덜 일반적인 요소를 위한 고급 Material 색상.';
-
-  @override
   String get skinStatusAndBookmarkColors => '상태 및 북마크 색상';
-
-  @override
-  String get skinColorsForSuccessWarningsErrorsAndBookmarks =>
-      '성공, 경고, 오류 및 북마크 색상.';
 
   @override
   String get skinTheCustomSkinIsActive971ce3 =>
       '파일 관리자 및 편집기가 앱 스킨을 따르도록 설정된 상태에서 맞춤 스킨이 즉시 활성화됩니다.';
 
   @override
-  String get skinCustomColorTapToChangeOrReset =>
-      '사용자 지정 색상 — 탭하여 변경하거나 기본값으로 재설정합니다.';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor => '색상 원을 탭하여 색상을 선택하세요.';
-
-  @override
   String get skinEditorBackground => '편집기 배경';
 
   @override
-  String get skinTheCanvasColorBehindTheCode => '코드 뒤의 캔버스 색상입니다.';
-
-  @override
   String get skinEditorLineNumbers => '편집기 줄 번호';
-
-  @override
-  String get skinTheGutterAndLineNumbersBesideTheCode => '코드 옆의 여백과 줄 번호입니다.';
 
   @override
   String get skinEditorTextColor => '코드 텍스트 색상';
@@ -9162,14 +8978,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinEditorCursor => '편집기 커서';
 
   @override
-  String get skinTheInsertionCaretColor => '삽입 커서 색상입니다.';
-
-  @override
   String get skinEditorSelectionHighlight => '편집기 선택 영역 강조';
-
-  @override
-  String get skinTheBackgroundUsedToHighlightSelectedCode =>
-      '선택한 코드를 강조 표시하는 데 사용되는 배경입니다.';
 
   @override
   String get skinEditorKeywords => '키워드';
@@ -9211,10 +9020,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinFileManager => '파일 관리자';
 
   @override
-  String get skinFolderAndFileGlyphsTilesAndLabelColors =>
-      '폴더 및 파일 글리프, 타일 및 레이블 색상.';
-
-  @override
   String get skinDetailsTextColor => '세부정보 텍스트 색상';
 
   @override
@@ -9239,17 +9044,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinTextEditor => '텍스트 편집기';
 
   @override
-  String get skinCanvasGutterCursorSelectionBackgroundAndSyntaxTemplate =>
-      '캔버스, 여백, 커서, 선택 영역, 배경 및 구문 템플릿.';
-
-  @override
   String get skinEditorBackgroundTemplate => '편집기 배경 템플릿';
 
   @override
   String get skinSyntaxTemplate => '구문 템플릿';
-
-  @override
-  String get skinTapTheColorCircleToChooseAColor246981 => '색상 원을 탭하여 색상 선택';
 
   @override
   String get skinDefaultVaultExplorerIcons => '기본 Vault Explorer 아이콘';
@@ -9468,13 +9266,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get apkOpenPackageInstaller => '패키지 설치 프로그램';
 
   @override
-  String get apkOpenPackageInstallerSubtitle => '이 앱을 기기에 설치합니다';
-
-  @override
   String get apkOpenAsZip => 'ZIP으로 열기';
-
-  @override
-  String get apkOpenAsZipSubtitle => '내부 파일을 둘러보고 압축을 풉니다';
 
   @override
   String get audioEditorEditAction => '오디오 편집';
@@ -9514,9 +9306,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get audioEditorReplaceOriginal => '원본 오디오 대체';
-
-  @override
-  String get audioEditorReplaceOriginalHint => '원본 파일이 내보낸 편집본으로 대체됩니다.';
 
   @override
   String get audioEditorLosslessNote =>
@@ -9571,32 +9360,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinEditorPanelBackground => '편집기 패널 배경';
 
   @override
-  String get skinEditorPanelBackgroundDescription =>
-      '편집기 사이드바와 더보기 작업 메뉴에서 함께 사용하는 배경입니다.';
-
-  @override
   String get skinFollowAppSkin => '앱 스킨 따르기';
-
-  @override
-  String get fileSkinFollowAppSkinDescription => '파일과 폴더 스타일이 선택한 앱 스킨을 따릅니다.';
-
-  @override
-  String get fileSkinUseIndependentStylesDescription =>
-      '이 옵션은 파일 관리자 전용 스타일을 설정합니다. 앱 스킨을 따르는 중에 아래 프리셋이나 스타일을 변경하면 ‘앱 스킨 따르기’가 꺼집니다.';
 
   @override
   String get fileSkinManagedByAppSkinTitle => '파일 관리자가 앱 스킨을 따르고 있습니다';
 
   @override
   String get fileSkinManagedByAppSkinDescription =>
-      '미리보기에는 현재 앱 스킨이 표시됩니다. 아래 프리셋이나 스타일을 변경하면 파일 관리자 전용 스킨이 저장되고 ‘앱 스킨 따르기’가 꺼집니다.';
+      '아래 프리셋이나 스타일을 변경하면 파일 관리자 전용 스킨이 저장되고 ‘앱 스킨 따르기’가 꺼집니다.';
 
   @override
   String get skinFileManagerIndependentTitle => '파일 관리자가 독립 스킨을 사용합니다';
 
   @override
   String get skinFileManagerIndependentDescription =>
-      '이 앱 스킨에서 파일 및 폴더 스타일을 변경해도 파일 관리자가 자체 스킨을 사용하는 동안에는 적용되지 않습니다. 이 앱 스킨을 적용하려면 ‘앱 스킨 따르기’를 켜세요.';
+      '이 앱 스킨을 적용하려면 ‘앱 스킨 따르기’를 켜세요.';
 
   @override
   String get skinChooseOrCreateSkin => '스킨 선택 또는 만들기';
@@ -9608,10 +9386,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get skinSkinShortcutPresetDescription =>
       '기본 제공 스킨을 둘러보거나 현재 모습으로 사용자 지정 스킨을 만듭니다.';
-
-  @override
-  String get textEditorUseIndependentAppearanceDescription =>
-      '아래에서 편집기 전용 배경과 구문 테마를 선택합니다.';
 
   @override
   String get fileSkinComponentStyling => '구성 요소 스타일';
@@ -9662,15 +9436,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get encodingLabel => '인코딩';
 
   @override
-  String get skinEditorCodeTextColorDescription =>
-      '일반 코드의 기본 텍스트 색상입니다. 구문 강조 텍스트는 자체 색상을 유지합니다.';
-
-  @override
   String get skinEditorInterfaceText => '편집기 인터페이스 텍스트';
-
-  @override
-  String get skinEditorInterfaceTextDescription =>
-      '편집기 도구 모음, 사이드바, 메뉴 및 상태 표시줄의 텍스트와 아이콘입니다.';
 
   @override
   String get equalizerTitle => '이퀄라이저';
@@ -9752,46 +9518,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinAreaDashboard => '대시보드';
 
   @override
-  String get skinAreaDashboardDescription => '금고 카드가 표시되는 기본 금고 목록입니다.';
-
-  @override
   String get skinAreaDrawer => '사이드 메뉴';
-
-  @override
-  String get skinAreaDrawerDescription => '금고와 바로가기가 포함된 슬라이드 메뉴입니다.';
-
-  @override
-  String get skinAreaFilesDescription => '잠금 해제된 금고 내부의 파일 탐색기입니다.';
-
-  @override
-  String get skinAreaEditorDescription =>
-      '텍스트 및 코드 편집기의 도구 모음입니다. 캔버스 및 구문 색상은 아래 편집기 테마에서 설정합니다.';
-
-  @override
-  String get skinAreaToolsDescription => '도구 탭 및 도구 탭에서 열린 모든 도구입니다.';
-
-  @override
-  String get skinAreaSettingsDescription => '설정 탭 및 해당 하위 페이지입니다.';
 
   @override
   String get skinSharedPaletteTitle => '공유 팔레트';
 
   @override
-  String get skinSharedPaletteDescription =>
-      '각 페이지가 자체 색상을 설정하기 전까지 상속받는 색상입니다. 잠금 해제, 카메라 등 전용 섹션이 없는 화면에서 직접 사용됩니다.';
-
-  @override
-  String get skinSharedBarDescription => '자체 설정을 하지 않은 모든 페이지의 상단 표시줄입니다.';
-
-  @override
-  String get skinSharedFabDescription => '자체 설정을 하지 않은 모든 페이지의 원형 추가 버튼입니다.';
-
-  @override
   String get skinPagesTitle => '페이지 색상';
-
-  @override
-  String get skinPagesDescription =>
-      '각 페이지는 고유한 색상을 유지합니다. 한 페이지를 변경해도 다른 페이지에는 영향을 주지 않습니다.';
 
   @override
   String get skinResetPageColors => '페이지 색상 재설정';
@@ -9840,9 +9573,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get textEditorAutoHideAppBarLabel => '앱 바 자동 숨기기';
-
-  @override
-  String get textEditorAutoHideAppBarDescription => '편집 중 상단 바를 숨겨 공간을 더 확보합니다';
 
   @override
   String get textEditorCopyToMenuItem => '다음으로 복사...';
@@ -9939,9 +9669,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get automationAllowCaptureTitle => '카메라 및 마이크 촬영 허용';
-
-  @override
-  String get automationAllowCaptureSubtitle => '사진, 동영상 및 오디오 녹음';
 
   @override
   String get automationPermissionsSectionHeader => '권한';
@@ -10049,10 +9776,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get resetSizeOnLayoutChangeDesc =>
       '레이아웃을 바꿀 때 목록 확대와 그리드/메이슨리 열 수를 기본값으로 되돌립니다';
-
-  @override
-  String get thumbnailUseGlobalDefaultDesc =>
-      '앱 설정의 썸네일 기본값을 따르므로 그곳에서 바꾼 내용이 이 볼트에도 적용됩니다.';
 
   @override
   String get resetVaultThumbnailsTitle => '모든 볼트를 기본값으로 재설정';
@@ -10370,9 +10093,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get itemActionsMenuTitle => '항목 작업';
 
   @override
-  String get itemActionsMenuDesc => '항목 메뉴와 선택 메뉴에 표시할 작업과 표시 순서를 선택합니다.';
-
-  @override
   String get itemActionsQuickRowHeader => '빠른 작업 줄';
 
   @override
@@ -10581,21 +10301,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get floatingPlayerSubtitle =>
-      '동영상 재생 중 플레이어를 닫으면 옮길 수 있는 작은 창에서 계속 재생됩니다. 앱을 나가면 화면 속 화면으로 전환되며 오디오 전용 버튼이 표시됩니다';
+      '동영상 재생 중 플레이어를 닫으면 옮길 수 있는 작은 창에서 계속 재생됩니다.';
 
   @override
   String get keepScreenOnPlaybackTitle => '재생 중 화면 켜 두기';
 
   @override
-  String get keepScreenOnPlaybackSubtitle =>
-      '동영상이나 오디오 파일이 재생되는 동안 화면이 꺼지지 않게 합니다. 일시 정지하거나 플레이어를 닫으면 기본 화면 자동 꺼짐 시간이 다시 적용됩니다';
-
-  @override
   String get keepScreenOnImagesTitle => '이미지를 보는 동안 화면 켜 두기';
-
-  @override
-  String get keepScreenOnImagesSubtitle =>
-      '이미지가 열려 있는 동안 화면을 켜 둡니다. 아래에서 설정한 시간 동안 터치가 없으면 해제됩니다. 슬라이드쇼가 실행 중이면 일시 정지할 때까지 켜 둡니다. 화면 꺼짐에 의존해 볼트를 잠그는 경우에는 꺼 두세요';
 
   @override
   String get keepScreenOnImagesIdleTitle => '터치가 없는 상태가 이만큼 지속되면 해제';
@@ -10676,247 +10388,121 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinTokenSurfacePage => '페이지 배경';
 
   @override
-  String get skinTokenSurfacePageHint => '이 페이지의 모든 요소 뒤에 있는 캔버스입니다.';
-
-  @override
   String get skinTokenSurfaceCard => '카드 및 행';
-
-  @override
-  String get skinTokenSurfaceCardHint => '카드, 목록 행 및 그룹화된 패널입니다.';
 
   @override
   String get skinTokenSurfaceCardActive => '활성 카드';
 
   @override
-  String get skinTokenSurfaceCardActiveHint => '잠금 해제된 보관함과 같이 강조 표시된 카드입니다.';
-
-  @override
   String get skinTokenSurfaceTile => '타일 및 썸네일';
-
-  @override
-  String get skinTokenSurfaceTileHint => '썸네일 플레이스홀더, 아이콘 타일 및 코드 블록입니다.';
 
   @override
   String get skinTokenSurfaceField => '입력 필드';
 
   @override
-  String get skinTokenSurfaceFieldHint => '텍스트 필드와 검색창의 채우기 색상입니다.';
-
-  @override
   String get skinTokenContentPrimary => '기본 텍스트';
-
-  @override
-  String get skinTokenContentPrimaryHint => '제목, 이름 및 본문 텍스트입니다.';
 
   @override
   String get skinTokenContentSecondary => '보조 텍스트';
 
   @override
-  String get skinTokenContentSecondaryHint => '부제목, 세부 정보 및 힌트입니다.';
-
-  @override
   String get skinTokenContentIcon => '아이콘';
-
-  @override
-  String get skinTokenContentIconHint => '버튼이나 바에 있지 않은 일반 아이콘입니다.';
 
   @override
   String get skinTokenBorderDivider => '구분선';
 
   @override
-  String get skinTokenBorderDividerHint => '행과 섹션 사이의 얇은 선입니다.';
-
-  @override
   String get skinTokenBorderOutline => '윤곽선';
-
-  @override
-  String get skinTokenBorderOutlineHint => '외곽선 버튼과 선택되지 않은 옵션 상자의 테두리입니다.';
 
   @override
   String get skinTokenBorderFocus => '포커스 링';
 
   @override
-  String get skinTokenBorderFocusHint => '현재 편집 중인 텍스트 필드의 테두리입니다.';
-
-  @override
-  String get skinTokenChromeTopBarHint => '상단 표시줄의 채우기 색상입니다.';
-
-  @override
   String get skinTokenChromeOnTopBar => '상단 표시줄 텍스트 및 아이콘';
-
-  @override
-  String get skinTokenChromeOnTopBarHint => '상단 표시줄의 제목 및 아이콘 색상입니다.';
 
   @override
   String get skinTokenActionPrimary => '채워진 버튼';
 
   @override
-  String get skinTokenActionPrimaryHint => '채워진 버튼의 채우기 색상입니다.';
-
-  @override
   String get skinTokenActionOnPrimary => '채워진 버튼 레이블';
-
-  @override
-  String get skinTokenActionOnPrimaryHint => '채워진 버튼의 레이블과 아이콘입니다.';
 
   @override
   String get skinTokenActionTonal => '돌출형 버튼';
 
   @override
-  String get skinTokenActionTonalHint => '돌출형 및 톤 버튼의 채우기 색상입니다.';
-
-  @override
   String get skinTokenActionOnTonal => '돌출형 버튼 레이블';
-
-  @override
-  String get skinTokenActionOnTonalHint => '돌출형 버튼의 레이블과 아이콘입니다.';
 
   @override
   String get skinTokenActionText => '텍스트 및 외곽선 버튼';
 
   @override
-  String get skinTokenActionTextHint => '텍스트 버튼, 외곽선 버튼 및 링크의 레이블 색상입니다.';
-
-  @override
   String get skinTokenControlActive => '컨트롤 켜짐 상태';
-
-  @override
-  String get skinTokenControlActiveHint =>
-      '켜졌을 때의 스위치 트랙, 선택된 체크박스 및 라디오, 슬라이더 및 진행률 채우기입니다.';
 
   @override
   String get skinTokenControlOnActive => '스위치 손잡이 및 체크 표시';
 
   @override
-  String get skinTokenControlOnActiveHint => '켜진 스위치의 손잡이와 체크박스 내부의 체크 표시입니다.';
-
-  @override
   String get skinTokenControlTrack => '컨트롤 트랙';
-
-  @override
-  String get skinTokenControlTrackHint =>
-      '꺼졌을 때의 스위치 트랙과 슬라이더 및 진행률 표시줄의 빈 부분입니다.';
 
   @override
   String get skinTokenControlInactive => '컨트롤 꺼짐 상태';
 
   @override
-  String get skinTokenControlInactiveHint =>
-      '꺼진 스위치의 손잡이와 선택되지 않은 확인란의 테두리입니다.';
-
-  @override
   String get skinTokenChoiceBackground => '칩';
-
-  @override
-  String get skinTokenChoiceBackgroundHint => '선택되지 않은 칩과 세그먼트의 채우기 색상입니다.';
 
   @override
   String get skinTokenChoiceSelected => '선택된 칩';
 
   @override
-  String get skinTokenChoiceSelectedHint => '선택된 칩 또는 세그먼트의 채우기 색상입니다.';
-
-  @override
   String get skinTokenChoiceOnSelected => '선택된 칩 레이블';
-
-  @override
-  String get skinTokenChoiceOnSelectedHint => '선택된 칩 또는 세그먼트의 레이블과 아이콘입니다.';
 
   @override
   String get skinTokenChoiceBorder => '칩 테두리';
 
   @override
-  String get skinTokenChoiceBorderHint => '칩 및 분할 버튼의 윤곽선입니다.';
-
-  @override
   String get skinTokenSelectionFill => '선택된 행';
-
-  @override
-  String get skinTokenSelectionFillHint => '선택된 파일과 행, 강조 표시된 아이콘 타일입니다.';
 
   @override
   String get skinTokenSelectionOn => '선택된 행 텍스트 및 아이콘';
 
   @override
-  String get skinTokenSelectionOnHint => '선택된 행에 표시되는 텍스트와 아이콘입니다.';
-
-  @override
   String get skinTokenOverlayMenu => '메뉴';
-
-  @override
-  String get skinTokenOverlayMenuHint => '팝업, 드롭다운 및 컨텍스트 메뉴입니다.';
 
   @override
   String get skinTokenOverlayOnMenu => '메뉴 텍스트';
 
   @override
-  String get skinTokenOverlayOnMenuHint => '메뉴의 텍스트와 아이콘입니다.';
-
-  @override
   String get skinTokenOverlayDialog => '대화상자';
-
-  @override
-  String get skinTokenOverlayDialogHint => '대화상자의 채우기 색상입니다.';
 
   @override
   String get skinTokenOverlayOnDialog => '대화상자 제목';
 
   @override
-  String get skinTokenOverlayOnDialogHint => '대화상자의 제목 텍스트입니다.';
-
-  @override
   String get skinTokenOverlaySheet => '하단 시트';
-
-  @override
-  String get skinTokenOverlaySheetHint => '하단 시트의 채우기 색상입니다.';
 
   @override
   String get skinTokenOverlayOnSheet => '하단 시트 텍스트';
 
   @override
-  String get skinTokenOverlayOnSheetHint => '하단 시트의 텍스트와 아이콘입니다.';
-
-  @override
   String get skinTokenOverlayScrim => '대화상자 뒤 어둡게 하기';
-
-  @override
-  String get skinTokenOverlayScrimHint => '대화상자와 하단 시트 뒤의 어두운 배경입니다.';
 
   @override
   String get skinTokenFloatingFab => '원형 추가 버튼';
 
   @override
-  String get skinTokenFloatingFabHint => '원형 추가 버튼의 채우기 색상입니다.';
-
-  @override
   String get skinTokenFloatingOnFab => '원형 추가 버튼 아이콘';
-
-  @override
-  String get skinTokenFloatingOnFabHint => '원형 추가 버튼 위의 아이콘입니다.';
 
   @override
   String get skinTokenFloatingToast => '알림 캡슐';
 
   @override
-  String get skinTokenFloatingToastHint => '하단에 팝업되는 안내 메시지의 채우기 색상입니다.';
-
-  @override
   String get skinTokenFloatingOnToast => '알림 캡슐 텍스트';
-
-  @override
-  String get skinTokenFloatingOnToastHint => '안내 메시지의 텍스트와 아이콘입니다.';
 
   @override
   String get skinTokenFloatingTooltip => '툴팁';
 
   @override
-  String get skinTokenFloatingTooltipHint => '툴팁의 채우기 색상입니다.';
-
-  @override
   String get skinTokenFloatingOnTooltip => '툴팁 텍스트';
-
-  @override
-  String get skinTokenFloatingOnTooltipHint => '툴팁의 텍스트입니다.';
 
   @override
   String get skinTokenGroupAccent => '강조 색상';
@@ -10928,79 +10514,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skinTokenSurfacePanel => '패널';
 
   @override
-  String get skinTokenSurfacePanelHint => '표준 카드 위젯, 북마크 바, 그리드 셀 및 정보 시트입니다.';
-
-  @override
   String get skinTokenChromeBar => '바 및 탭 스트립';
-
-  @override
-  String get skinTokenChromeBarHint => '작업 표시줄, 탭 스트립, 선택 바 및 하단 바입니다.';
 
   @override
   String get skinTokenAccentPrimary => '강조';
 
   @override
-  String get skinTokenAccentPrimaryHint => '하이라이트, 본문 내 링크, 작은 강조 아이콘 및 배지입니다.';
-
-  @override
   String get skinTokenAccentSecondary => '보조 강조';
-
-  @override
-  String get skinTokenAccentSecondaryHint => '보조 하이라이트 및 태그입니다.';
 
   @override
   String get skinTokenAccentTertiary => '3차 강조';
 
   @override
-  String get skinTokenAccentTertiaryHint => '3차 하이라이트 및 태그입니다.';
-
-  @override
   String get skinTokenAccentTertiaryContainer => '3차 강조 채우기';
-
-  @override
-  String get skinTokenAccentTertiaryContainerHint => '3차 하이라이트 배경의 채우기 색상입니다.';
 
   @override
   String get skinTokenAccentOnTertiaryContainer => '3차 강조 채우기 텍스트';
 
   @override
-  String get skinTokenAccentOnTertiaryContainerHint => '3차 채우기 위의 텍스트와 아이콘입니다.';
-
-  @override
   String get skinTokenStatusDanger => '오류 및 삭제';
-
-  @override
-  String get skinTokenStatusDangerHint => '오류 텍스트, 삭제 작업 및 오류 테두리입니다.';
 
   @override
   String get skinTokenStatusOnDanger => '오류 색상 위 텍스트';
 
   @override
-  String get skinTokenStatusOnDangerHint => '오류 색상 위에 표시되는 텍스트와 아이콘입니다.';
-
-  @override
   String get skinTokenStatusDangerContainer => '오류 메시지 채우기';
-
-  @override
-  String get skinTokenStatusDangerContainerHint => '오류 메시지 및 배너의 채우기 색상입니다.';
 
   @override
   String get skinTokenStatusOnDangerContainer => '오류 메시지 텍스트';
 
   @override
-  String get skinTokenStatusOnDangerContainerHint => '오류 메시지 내의 텍스트와 아이콘입니다.';
-
-  @override
   String get skinTokenStatusInfo => '안내 메시지 채우기';
 
   @override
-  String get skinTokenStatusInfoHint => '안내 배너의 채우기 색상입니다.';
-
-  @override
   String get skinTokenStatusOnInfo => '안내 메시지 텍스트';
-
-  @override
-  String get skinTokenStatusOnInfoHint => '안내 배너 내의 텍스트와 아이콘입니다.';
 
   @override
   String get bookReaderOpenFailed => '이 책을 열 수 없습니다';
@@ -11093,9 +10640,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get comicReaderModeTwoPageSpread => '두 페이지 펼침';
-
-  @override
-  String get comicReaderCarouselScrubberSubtitle => '스크러버 위에 페이지 썸네일 표시';
 
   @override
   String get vaultSyncBrowseAllButton => '모든 항목 찾아보기';
@@ -11193,13 +10737,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get vaultSyncOpenFolderAction => '폴더 열기';
 
   @override
-  String get vaultSyncOpenFolderSubtitle => '두 저장소의 내용 찾아보기';
-
-  @override
   String get vaultSyncShowInFolderAction => '폴더에서 보기';
-
-  @override
-  String get vaultSyncShowInFolderSubtitle => '두 저장소에서 주변 항목과 함께 보기';
 
   @override
   String get vaultSyncDeleteFromBothAction => '두 저장소에서 모두 삭제';
@@ -11851,10 +11389,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'Gallery metadata index storage';
 
   @override
-  String get galleryMetadataUseGlobalDefaultDesc =>
-      'Follow the app-wide gallery metadata index storage setting.';
-
-  @override
   String get galleryMetadataAppStorageOption => 'App storage';
 
   @override
@@ -11873,10 +11407,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get musicIndexUseGlobalDefaultTitle =>
       'Use app-wide music index setting';
-
-  @override
-  String get musicIndexUseGlobalDefaultDesc =>
-      'Follow the app-wide music index storage setting.';
 
   @override
   String get musicIndexAppStorageOption => 'App storage';
@@ -12023,10 +11553,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get indexesAndThumbnailsTitle => '인덱스 및 썸네일';
-
-  @override
-  String get indexesAndThumbnailsSubtitle =>
-      '썸네일 저장소, 갤러리 메타데이터 및 음악 인덱스를 관리합니다.';
 
   @override
   String get resetFileManagerSettingsTitle => '파일 관리자 설정을 초기화할까요?';
@@ -12332,10 +11858,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get drawerArrangeTitle => '사이드 메뉴 정렬';
 
   @override
-  String get drawerArrangeHint =>
-      '핸들을 드래그해 사이드 메뉴의 블록을 원하는 순서로 배치하세요. 메뉴에서 블록 제목을 길게 눌러 이 화면을 열 수도 있습니다.';
-
-  @override
   String get drawerArrangeRestore => '기본 순서로 복원';
 
   @override
@@ -12362,9 +11884,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeArrangeTitle => '홈 맞춤설정';
-
-  @override
-  String get homeArrangeHint => '홈에 표시할 섹션을 선택하고 드래그해 순서를 바꾸세요.';
 
   @override
   String get homeArrangeSettingsSubtitle => '홈 화면 섹션 표시, 숨기기 및 순서 변경';
@@ -12435,7 +11954,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quickCaptureInboxToggleSubtitle =>
-      '볼트로 옮길 시간이 생길 때까지 캡처를 앱 안에서 암호화된 상태로 보관합니다. 저장할 때 아무것도 요구하지 않습니다.';
+      '볼트로 옮길 시간이 생길 때까지 캡처를 앱 안에서 암호화된 상태로 보관합니다.';
 
   @override
   String get quickCaptureDeviceToggleTitle => '기기 폴더 옵션 제공';
@@ -12527,7 +12046,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quickCaptureStashToggleSubtitle =>
-      '미리보기도 질문도 없이: 사진이나 촬영을 마친 동영상이 즉시 암호화되어 앱 저장소에 저장되므로 계속 촬영할 수 있습니다. 촬영 직후 실행 취소하거나 나중에 대기 중인 캡처에서 삭제할 수 있습니다. 앱 저장소가 켜져 있어야 합니다.';
+      '미리보기도 질문도 없이: 사진이나 촬영을 마친 동영상이 즉시 암호화되어 앱 저장소에 저장되므로 계속 촬영할 수 있습니다. 앱 저장소가 켜져 있어야 합니다.';
 
   @override
   String get quickCaptureStashSavedToast => '앱 저장소에 저장했습니다';
@@ -12928,10 +12447,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get useWaveformTimelineTitle => '파형 타임라인';
-
-  @override
-  String get useWaveformTimelineSubtitle =>
-      '음악 플레이어의 탐색 막대로 트랙의 파형을 표시합니다. 끄면 일반 슬라이더를 사용합니다.';
 
   @override
   String get useAmbientBackgroundTitle => '앰비언트 배경';

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:file_selector/file_selector.dart' show getDirectoryPath;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/data/models/app_storage_vault_uri.dart';
 import 'package:vaultexplorer/data/models/container_format.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
@@ -36,6 +38,7 @@ import 'package:vaultexplorer/features/dashboard/widgets/real_password_gate_cont
 import 'package:vaultexplorer/features/dashboard/widgets/vault_info_screen.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_relocation_flow.dart';
 import 'package:vaultexplorer/features/sync/ui/sync_rule_editor_sheet.dart';
+import 'package:vaultexplorer/features/unlock/unlock_window_parts.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_pin_verify_sheet.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_setup_sheet.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
@@ -72,6 +75,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
   late final TextEditingController _labelCtrl;
   late final TextEditingController _passwordCtrl;
   late final TextEditingController _pimCtrl;
+  final ScrollController _desktopScroll = ScrollController();
   bool _showPassword = false;
 
   String? _prefillPassword;
@@ -148,10 +152,6 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
             context.l10n.indexesAndThumbnailsTitle,
             style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
-          subtitle: Text(
-            context.l10n.indexesAndThumbnailsSubtitle,
-            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-          ),
           onTap: _openIndexesAndThumbnails,
         ),
       ],
@@ -188,6 +188,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
     _labelCtrl.dispose();
     _passwordCtrl.dispose();
     _pimCtrl.dispose();
+    _desktopScroll.dispose();
     super.dispose();
   }
 
@@ -505,6 +506,22 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
     );
     final toolsSection = _buildToolsSection(context, cs, textTheme);
 
+    if (PlatformFeatures.isDesktop) {
+      return _buildDesktop(
+        context,
+        state,
+        isModified: isModified,
+        canSave: canSave,
+        sections: [
+          generalSection,
+          securitySection,
+          systemSection,
+          const SizedBox(height: 20),
+          indexesAndThumbnailsEntry,
+        ],
+      );
+    }
+
     return AdaptiveRouteFrame(
       child: Scaffold(
       appBar: AppBar(
@@ -693,6 +710,170 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
     ));
   }
 
+  /// The desktop layout, for the settings window (or a page, where native
+  /// windows are unavailable): one column of grouped rows on the window surface,
+  /// the vault's details at the end instead of on a page of their own, and a
+  /// footer with Cancel / Save that only appears once something has changed.
+  Widget _buildDesktop(
+    BuildContext context,
+    ContainerConfigState state, {
+    required bool isModified,
+    required bool canSave,
+    required List<Widget> sections,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final title = widget.uri.startsWith('usb:')
+        ? l10n.usbVaultSettingsTitle
+        : l10n.vaultSettingsTitle;
+    final name = _labelCtrl.text.trim().isEmpty
+        ? widget.currentLabel
+        : _labelCtrl.text.trim();
+    final saveBlocker = (isModified && !canSave)
+        ? (state.needsPatternSetup
+              ? l10n.patternSetupRequiredAboveBeforeSaving
+              : state.needsPinSetup
+              ? l10n.pinSetupRequiredAboveBeforeSaving
+              : l10n.passwordOrCacheDerivedKeyRequiredMessage)
+        : null;
+    void trySave() {
+      if (isModified && canSave && !state.saving) _save(state);
+    }
+
+    Widget page = Scaffold(
+      backgroundColor: cs.surface,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Scrollbar(
+              controller: _desktopScroll,
+              child: SingleChildScrollView(
+                controller: _desktopScroll,
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Which vault this is, and what it is.
+                        Padding(
+                          padding: const EdgeInsets.only(top: 20, bottom: 2),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: cs.primaryContainer,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  ContainerFormat.fromWire(_containerFormat).label.toUpperCase(),
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: cs.onPrimaryContainer,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ...sections,
+                        SectionHeader(l10n.vaultInformationSectionHeader),
+                        VaultInfoDetails(
+                          uri: widget.uri,
+                          containerFormat: _containerFormat,
+                          embedded: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (isModified)
+            UnlockWindowFooter(
+              status: saveBlocker == null
+                  ? null
+                  : Text(
+                      saveBlocker,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: cs.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+              secondary: TextButton(
+                style: unlockWindowButtonStyle(),
+                onPressed: state.saving
+                    ? null
+                    : () => Navigator.of(context).maybePop(),
+                child: Text(l10n.cancel),
+              ),
+              primary: FilledButton(
+                style: unlockWindowButtonStyle(),
+                onPressed: (state.saving || !canSave) ? null : trySave,
+                child: state.saving
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: cs.onPrimary,
+                        ),
+                      )
+                    : Text(
+                        l10n.save,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    // Where the window draws its own caption row, the title goes there and
+    // the page has no bar of its own.
+    if (pageTitleBelongsInCaption(context)) {
+      page = Column(
+        children: [
+          DesktopPageTitleBar(title: title),
+          Expanded(child: page),
+        ],
+      );
+    }
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () =>
+            Navigator.of(context).maybePop(),
+        const SingleActivator(LogicalKeyboardKey.keyS, control: true): trySave,
+        const SingleActivator(LogicalKeyboardKey.keyS, meta: true): trySave,
+      },
+      child: Focus(autofocus: true, child: page),
+    );
+  }
+
   Widget _buildGeneralSection(
     BuildContext context,
     ContainerConfigState state,
@@ -756,6 +937,35 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
         SectionCard(
           children: [
             if (state.settingsLocked) ...[
+              if (PlatformFeatures.isDesktop)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  leading: Icon(
+                    Icons.lock_outline_rounded,
+                    color: cs.onSurfaceVariant,
+                  ),
+                  title: Text(
+                    context.l10n.securityOptionsLockedTitle,
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    context.l10n.authenticateOriginalCredentialsMessage,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  trailing: FilledButton.tonalIcon(
+                    onPressed: () => _authenticateSettings(state),
+                    icon: const Icon(Icons.lock_open_rounded, size: 18),
+                    label: Text(context.l10n.unlockSettingsButton),
+                  ),
+                )
+              else
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Container(
@@ -1301,12 +1511,6 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              subtitle: Text(
-                context.l10n.alwaysOpenReadOnlySubtitle,
-                style: textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
               value: state.alwaysOpenReadOnly,
               onChanged: (value) => ref
                   .read(containerConfigControllerProvider(_params).notifier)
@@ -1512,12 +1716,6 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
                 context.l10n.vaultInformationTileTitle,
                 style: textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                ),
-              ),
-              subtitle: Text(
-                context.l10n.vaultInformationTileSubtitle,
-                style: textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
                 ),
               ),
               onTap: () => Navigator.push(

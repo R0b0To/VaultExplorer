@@ -195,11 +195,6 @@ class AboutScreen extends ConsumerWidget {
                         style: textTheme.bodyMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      subtitle: Text(
-                        context.l10n.aboutWhatsNewSubtitle,
-                        style: textTheme.bodySmall
-                            ?.copyWith(color: cs.onSurfaceVariant),
-                      ),
                       onTap: () => _openUrl(ref, context, _kReleasesUrl),
                     ),
                     ListTile(
@@ -333,11 +328,6 @@ class AboutScreen extends ConsumerWidget {
                         style: textTheme.bodyMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      subtitle: Text(
-                        context.l10n.aboutReportIssueSubtitle,
-                        style: textTheme.bodySmall
-                            ?.copyWith(color: cs.onSurfaceVariant),
-                      ),
                       onTap: () => showReportIssueSheet(context),
                     ),
                     ListTile(
@@ -348,11 +338,6 @@ class AboutScreen extends ConsumerWidget {
                         style: textTheme.bodyMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      subtitle: Text(
-                        context.l10n.aboutContributorsSubtitle,
-                        style: textTheme.bodySmall
-                            ?.copyWith(color: cs.onSurfaceVariant),
-                      ),
                       onTap: () => _openUrl(ref, context, _kContributorsUrl),
                     ),
                     ListTile(
@@ -362,11 +347,6 @@ class AboutScreen extends ConsumerWidget {
                         context.l10n.aboutLicensesTitle,
                         style: textTheme.bodyMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Text(
-                        context.l10n.aboutLicensesSubtitle,
-                        style: textTheme.bodySmall
-                            ?.copyWith(color: cs.onSurfaceVariant),
                       ),
                       onTap: () => _showLicenses(context),
                     ),

@@ -3751,6 +3751,15 @@ class AppLocalizationsTr extends AppLocalizations {
       'İlk 50.000 öğe gösteriliyor — bu klasörde daha fazla dosya var.';
 
   @override
+  String get masonryStyleLabel => 'Mozaik düzeni';
+
+  @override
+  String get masonryStyleRows => 'Hizalı satırlar';
+
+  @override
+  String get masonryStyleColumns => 'Sütunlar';
+
+  @override
   String get gridCornerStyleLabel => 'Küçük resim köşeleri';
 
   @override

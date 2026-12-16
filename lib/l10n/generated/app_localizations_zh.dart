@@ -3517,6 +3517,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get truncatedListingWarning => '正在显示前50,000个项目——此文件夹中还有更多文件。';
 
   @override
+  String get masonryStyleLabel => '瀑布流布局';
+
+  @override
+  String get masonryStyleRows => '两端对齐的行';
+
+  @override
+  String get masonryStyleColumns => '列';
+
+  @override
   String get gridCornerStyleLabel => '缩略图边角';
 
   @override

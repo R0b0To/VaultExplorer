@@ -95,6 +95,14 @@ class ResizableSplitPane extends StatefulWidget {
   /// with an arrow showing which way a tap moves it.
   final bool toggleSecondOnHandleTap;
 
+  /// Horizontal splits only: how much of the first child (and the divider) is
+  /// revealed, 0 (hidden, [second] fills the whole width) to 1 (fully shown).
+  /// The first child keeps its full width and slides out from behind the
+  /// second one rather than being squeezed, and stays mounted (so it keeps its
+  /// state) even at 0. Null, the default, is a plain split with no extra
+  /// wrapping.
+  final Animation<double>? firstReveal;
+
   const ResizableSplitPane({
     super.key,
     required this.axis,
@@ -114,6 +122,7 @@ class ResizableSplitPane extends StatefulWidget {
     this.secondCollapsed,
     this.onSecondCollapsedChanged,
     this.toggleSecondOnHandleTap = false,
+    this.firstReveal,
   });
 
   @override
@@ -301,6 +310,54 @@ class _ResizableSplitPaneState extends State<ResizableSplitPane> {
           onTap: toggleOnTap ? () => _toggleSecond(available) : null,
         );
 
+        final reveal = widget.firstReveal;
+        if (horizontal && reveal != null) {
+          return AnimatedBuilder(
+            animation: reveal,
+            builder: (context, _) {
+              final shown = reveal.value.clamp(0.0, 1.0).toDouble();
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: firstExtent * shown,
+                    // Laid out at its full width and pinned to the right, so
+                    // less of it shows from the left as it slides away; it is
+                    // not clipped, as BleedRight paints over the divider. What
+                    // sticks out is off the window's left edge.
+                    child: Offstage(
+                      offstage: shown <= 0,
+                      child: OverflowBox(
+                        alignment: AlignmentDirectional.centerEnd,
+                        minWidth: firstExtent,
+                        maxWidth: firstExtent,
+                        child: SplitPaneBleed(
+                          extent: widget.dividerExtent,
+                          child: widget.first,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: widget.dividerExtent * shown,
+                    child: ClipRect(
+                      child: Offstage(
+                        offstage: shown <= 0,
+                        child: OverflowBox(
+                          alignment: AlignmentDirectional.centerStart,
+                          minWidth: widget.dividerExtent,
+                          maxWidth: widget.dividerExtent,
+                          child: splitter,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(child: secondChild),
+                ],
+              );
+            },
+          );
+        }
         if (horizontal) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,

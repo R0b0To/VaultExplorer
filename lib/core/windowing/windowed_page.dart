@@ -21,6 +21,9 @@ import 'package:vaultexplorer/core/windowing/window_caption.dart';
 /// to open it itself: a window has its own `Navigator`, so a route pushed
 /// from inside it would end up inside the small window.
 ///
+/// [dismissOnTapOutside] only matters where the page is a dialog: tapping the
+/// dimmed area then closes it (see [adaptivePageRoute]).
+///
 /// The window outlives the page that asked for it. Nothing in [builder] may
 /// hold on to that page's `ref` or `State`; capture the notifiers it needs
 /// first (see `openContainerConfig`).
@@ -34,6 +37,7 @@ Future<bool> pushWindowedPage(
     minWidth: 420,
     minHeight: 420,
   ),
+  bool dismissOnTapOutside = false,
 }) async {
   final windows = SecondaryWindows.instance;
   // The window this page was opened from: the new one is centered over it.
@@ -58,7 +62,11 @@ Future<bool> pushWindowedPage(
   if (!context.mounted) return false;
   await Navigator.push<void>(
     context,
-    adaptivePageRoute<void>(context, builder: builder),
+    adaptivePageRoute<void>(
+      context,
+      builder: builder,
+      dismissOnTapOutside: dismissOnTapOutside,
+    ),
   );
   return false;
 }

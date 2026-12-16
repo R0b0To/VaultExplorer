@@ -3723,6 +3723,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Showing first 50,000 items — this folder has more files.';
 
   @override
+  String get masonryStyleLabel => 'Masonry Layout';
+
+  @override
+  String get masonryStyleRows => 'Justified rows';
+
+  @override
+  String get masonryStyleColumns => 'Columns';
+
+  @override
   String get gridCornerStyleLabel => 'Thumbnail Corners';
 
   @override

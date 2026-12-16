@@ -45,6 +45,7 @@ import 'package:vaultexplorer/core/widgets/feedback/exposure_lock_conflict_dialo
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/core/widgets/layout/resizable_split_pane.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
+import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/data/models/archive_models.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
@@ -1293,10 +1294,13 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                     : _toolbarConfig.masonryColumnsPortrait)
                 .clamp(minCols, maxCols);
         final availableWidth = math.max(1.0, viewportWidth - 20.0);
+        final columnFlow = _toolbarConfig.masonryStyle == MasonryStyle.columns;
+        final minRatio = columnFlow ? 0.5 : 0.4;
+        final maxRatio = columnFlow ? 2.2 : 3.2;
         final spec = GalleryLayoutSpec(
           crossExtent: availableWidth,
           spacing: _toolbarConfig.gridSpacing.toDouble(),
-          flow: GalleryFlow.rows,
+          flow: columnFlow ? GalleryFlow.columns : GalleryFlow.rows,
           columnCount: columns,
           minTileWidth: 72.0,
           sectionGap: 0.0,
@@ -1310,11 +1314,11 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
               ? entry.name
               : '$_currentDirPath/${entry.name}';
           final cached = MediaAspectRatioCache.get(widget.container, fullPath);
-          if (cached != null && cached > 0) return cached.clamp(0.4, 3.2);
+          if (cached != null && cached > 0) return cached.clamp(minRatio, maxRatio);
           if (MediaViewerConstants.isVideo(entry.name)) {
-            return (16.0 / 9.0).clamp(0.4, 3.2);
+            return (16.0 / 9.0).clamp(minRatio, maxRatio);
           }
-          if (isBookWithCover(entry.name)) return (2.0 / 3.0).clamp(0.4, 3.2);
+          if (isBookWithCover(entry.name)) return (2.0 / 3.0).clamp(minRatio, maxRatio);
           return 1.0;
         }
 

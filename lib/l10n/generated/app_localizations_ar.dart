@@ -3819,6 +3819,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتم عرض أول 50,000 عنصر — يحتوي هذا المجلد على ملفات أكثر.';
 
   @override
+  String get masonryStyleLabel => 'تخطيط الشبكة المتدرّجة';
+
+  @override
+  String get masonryStyleRows => 'صفوف متساوية العرض';
+
+  @override
+  String get masonryStyleColumns => 'أعمدة';
+
+  @override
   String get gridCornerStyleLabel => 'زوايا الصور المصغرة';
 
   @override

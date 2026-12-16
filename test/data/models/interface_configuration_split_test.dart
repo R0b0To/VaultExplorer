@@ -13,6 +13,7 @@ import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/grid_aspect_ratio.dart';
 import 'package:vaultexplorer/data/models/grid_corner_style.dart';
+import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/home_section.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/data/models/media_viewer_toolbar_config.dart';
@@ -201,6 +202,7 @@ FileManagerToolbarConfig _customToolbar() {
     showGridFileNames: !d.showGridFileNames,
     gridAspectRatio: _other(GridAspectRatio.values, d.gridAspectRatio),
     gridCornerStyle: _other(GridCornerStyle.values, d.gridCornerStyle),
+    masonryStyle: _other(MasonryStyle.values, d.masonryStyle),
     gridSpacing: d.gridSpacing + 4,
     showListThumbnails: !d.showListThumbnails,
     animatedThumbnails: AnimatedThumbnailMode.gifsAndVideos,

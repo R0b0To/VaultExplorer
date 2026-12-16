@@ -7,7 +7,15 @@ import 'package:vaultexplorer/data/models/container_format.dart';
 /// One tappable card in a row of mutually-exclusive choices.
 ///
 /// Dynamically scales icon and padding down in landscape/compact height screens.
+///
+/// A card that is at least [inlineMinWidth] wide lays out in one line (icon,
+/// title, check mark), about 56 px tall; a narrower one stacks them. Stacked
+/// cards on a tablet, where each is hundreds of pixels wide, were far taller
+/// than their label needed and pushed the rest of the form off the screen.
 class WizardSelectionCard extends StatelessWidget {
+  /// Narrowest a card can be and still use the one-line layout.
+  static const double inlineMinWidth = 170;
+
   final IconData? icon;
   final ContainerFormat? format;
   final String title;
@@ -35,6 +43,31 @@ class WizardSelectionCard extends StatelessWidget {
     final inWindow = WizardWindowStyle.isActive(context);
     final cardRadius = BorderRadius.circular(inWindow ? kWizardWindowRadius : AppRadius.lg);
 
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inline = constraints.maxWidth >= inlineMinWidth;
+        return _buildCard(
+          context,
+          cs,
+          textTheme,
+          isShortScreen: isShortScreen,
+          inWindow: inWindow,
+          cardRadius: cardRadius,
+          inline: inline,
+        );
+      },
+    );
+  }
+
+  Widget _buildCard(
+    BuildContext context,
+    ColorScheme cs,
+    TextTheme textTheme, {
+    required bool isShortScreen,
+    required bool inWindow,
+    required BorderRadius cardRadius,
+    required bool inline,
+  }) {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: Material(
@@ -45,10 +78,12 @@ class WizardSelectionCard extends StatelessWidget {
           child: AnimatedContainer(
             duration: AppMotion.short2,
             curve: AppMotion.standard,
-            padding: EdgeInsets.symmetric(
-              vertical: isShortScreen ? 6 : 8,
-              horizontal: 8,
-            ),
+            padding: inline
+                ? const EdgeInsets.symmetric(vertical: 10, horizontal: 12)
+                : EdgeInsets.symmetric(
+                    vertical: isShortScreen ? 6 : 8,
+                    horizontal: 8,
+                  ),
             decoration: BoxDecoration(
               color: selected
                   ? cs.primaryContainer.withValues(alpha: inWindow ? 0.25 : 0.35)
@@ -61,7 +96,9 @@ class WizardSelectionCard extends StatelessWidget {
                     )
                   : null,
             ),
-            child: Column(
+            child: inline
+                ? _buildInlineContent(cs, textTheme, inWindow)
+                : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
@@ -125,6 +162,68 @@ class WizardSelectionCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// The one-line layout: icon, title (and subtitle) and the check mark.
+  Widget _buildInlineContent(ColorScheme cs, TextTheme textTheme, bool inWindow) {
+    return Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? cs.primaryContainer : cs.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(inWindow ? kWizardWindowRadius : 12),
+          ),
+          child: format != null
+              ? ContainerFormatIcon(
+                  format: format!,
+                  color: selected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+                  size: 20,
+                )
+              : Icon(
+                  icon,
+                  size: 20,
+                  color: selected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+                ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: selected ? cs.primary : cs.onSurface,
+                ),
+              ),
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                    height: 1.2,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Icon(
+          selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+          size: 18,
+          color: selected ? cs.primary : cs.outlineVariant.withValues(alpha: 0.6),
+        ),
+      ],
     );
   }
 }

@@ -3793,6 +3793,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrando los primeros 50 000 elementos — esta carpeta tiene más archivos.';
 
   @override
+  String get masonryStyleLabel => 'Diseño del mosaico';
+
+  @override
+  String get masonryStyleRows => 'Filas justificadas';
+
+  @override
+  String get masonryStyleColumns => 'Columnas';
+
+  @override
   String get gridCornerStyleLabel => 'Esquinas de las miniaturas';
 
   @override

@@ -2,14 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/layout/adaptive_route_frame.dart';
 
-/// A route for a page that is full screen on a phone or small tablet and a
-/// modal dialog on a large window (tablet landscape, desktop).
+/// A route for a page that is full screen on a phone and a modal dialog on a
+/// tablet (either way up) or a desktop window.
 ///
 /// Use it where a `MaterialPageRoute` would push a single-purpose page such as
 /// unlock or mount: on a large window the page opens as a centered panel over
 /// the dimmed screen it came from, so the vault list stays in view, instead of
-/// replacing the whole window. Escape closes it; tapping outside does not,
-/// because a half-typed password is easy to lose.
+/// replacing the whole window. Escape closes it. Tapping outside closes it only
+/// when [dismissOnTapOutside] is set, by a page whose back handling is safe to
+/// run (it still goes through the page's `PopScope`, so a page can refuse).
 ///
 /// [dialogWidth] and [dialogHeight] are the panel's largest size. The page
 /// inside is told it has the panel's size, so a page that switches between one
@@ -21,6 +22,7 @@ Route<T> adaptivePageRoute<T>(
   required WidgetBuilder builder,
   double dialogWidth = 520,
   double dialogHeight = 640,
+  bool dismissOnTapOutside = false,
   RouteSettings? settings,
 }) {
   if (!context.prefersDialogs) {
@@ -29,7 +31,7 @@ Route<T> adaptivePageRoute<T>(
   return DialogRoute<T>(
     context: context,
     settings: settings,
-    barrierDismissible: false,
+    barrierDismissible: dismissOnTapOutside,
     builder: (_) => AdaptiveRouteFrame(
       maxWidth: dialogWidth,
       maxHeight: dialogHeight,

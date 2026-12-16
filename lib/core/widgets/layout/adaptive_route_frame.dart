@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
@@ -47,6 +49,9 @@ class AdaptiveRouteFrame extends StatelessWidget {
 
   static const double _margin = 24;
 
+  /// Shortest the panel gets when the keyboard leaves little room.
+  static const double _minPanelHeight = 240;
+
   @override
   Widget build(BuildContext context) {
     // A native window of its own already is the panel: framing the page again
@@ -59,29 +64,48 @@ class AdaptiveRouteFrame extends StatelessWidget {
 
     final cs = Theme.of(context).colorScheme;
     final availableWidth = mq.size.width - _margin * 2;
-    final availableHeight = mq.size.height - _margin * 2;
     final width = availableWidth < maxWidth ? availableWidth : maxWidth;
-    final height = availableHeight < maxHeight ? availableHeight : maxHeight;
+    // The on-screen keyboard. The panel sits in the room above it and is no
+    // taller than that, instead of staying centered in the whole window with
+    // its lower part hidden behind the keyboard.
+    final keyboard = mq.viewInsets.bottom;
 
-    Widget panel = Center(
-      child: Material(
-        elevation: 3,
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(28),
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: MediaQuery(
-            data: mq.copyWith(
-              size: Size(width, height),
-              padding: EdgeInsets.zero,
-              viewPadding: EdgeInsets.zero,
+    Widget panel = LayoutBuilder(
+      builder: (context, box) {
+        final availableHeight = math.max(
+          _minPanelHeight,
+          box.maxHeight - keyboard - _margin * 2,
+        );
+        final height = availableHeight < maxHeight
+            ? availableHeight
+            : maxHeight;
+        return Padding(
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: Center(
+            child: Material(
+              elevation: 3,
+              color: Theme.of(context).scaffoldBackgroundColor,
+              borderRadius: BorderRadius.circular(28),
+              clipBehavior: Clip.antiAlias,
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: MediaQuery(
+                  data: mq.copyWith(
+                    size: Size(width, height),
+                    padding: EdgeInsets.zero,
+                    viewPadding: EdgeInsets.zero,
+                    // The panel already clears the keyboard; the page inside
+                    // must not shrink for it a second time.
+                    viewInsets: mq.viewInsets.copyWith(bottom: 0),
+                  ),
+                  child: AdaptivePanelScope(child: child),
+                ),
+              ),
             ),
-            child: child,
           ),
-        ),
-      ),
+        );
+      },
     );
     if (showBackdrop) {
       panel = ColoredBox(color: cs.surfaceContainerLowest, child: panel);
@@ -97,4 +121,22 @@ class AdaptiveRouteFrame extends StatelessWidget {
     }
     return panel;
   }
+}
+
+/// Marks a page that [AdaptiveRouteFrame] is showing as a fixed-size panel.
+///
+/// A panel has a set height however short its content is, so a form inside it
+/// should pin its primary action to the panel's bottom edge instead of leaving
+/// it at the end of the scrolling form, where it slips below the fold as soon
+/// as a few more fields appear. Pages that are full screen (a phone, a small
+/// tablet) are not inside one and keep the action at the end of the form.
+class AdaptivePanelScope extends InheritedWidget {
+  const AdaptivePanelScope({super.key, required super.child});
+
+  /// Whether [context] lives inside an [AdaptiveRouteFrame] panel.
+  static bool of(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AdaptivePanelScope>() != null;
+
+  @override
+  bool updateShouldNotify(AdaptivePanelScope oldWidget) => false;
 }

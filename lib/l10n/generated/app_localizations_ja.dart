@@ -3583,6 +3583,15 @@ class AppLocalizationsJa extends AppLocalizations {
       '最初の50,000件を表示しています — このフォルダにはさらに多くのファイルがあります。';
 
   @override
+  String get masonryStyleLabel => 'マソンリーの配置';
+
+  @override
+  String get masonryStyleRows => '行を揃える';
+
+  @override
+  String get masonryStyleColumns => '列';
+
+  @override
   String get gridCornerStyleLabel => 'サムネイルの角';
 
   @override

@@ -375,9 +375,20 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
         onNext: () => _goNext(state, kinds),
         onBackOrExit: () => _goBackOrExit(state),
         errorMessage: state.error,
+        // The first step spreads over two columns on a wide window; every
+        // other step stays one readable column.
+        contentMaxWidth:
+            (currentKind == _WizStep.basics && _twoColumnBasics) ? 1000 : 620,
       ),
     );
   }
+
+  /// Whether the first step has the room (a tablet in landscape, a large
+  /// window) to put the choices on the left and the name and size on the
+  /// right, so that it fits on one screen instead of scrolling.
+  bool get _twoColumnBasics =>
+      SecondaryWindowScope.maybeOf(context) == null &&
+      MediaQuery.sizeOf(context).width >= 840;
 
   Widget _stepContent(
     _WizStep kind,
@@ -405,58 +416,96 @@ class _CreateContainerSheetState extends ConsumerState<CreateContainerSheet> {
     final rowGap = isShortScreen ? 6.0 : 12.0;
     final sectionGap = isShortScreen ? 14.0 : 22.0;
 
+    final prompt = Text(
+      l10n.wizardCreateTypePrompt,
+      style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+    );
+    // What to create, in which format and where it is kept.
+    final choices = <Widget>[
+      Row(
+        children: [
+          Expanded(
+            child: WizardSelectionCard(
+              icon: Icons.folder_zip_rounded,
+              title: l10n.vaultKindContainerFile,
+              selected: !state.isFolderVault,
+              enabled: !state.loading,
+              onTap: () => ref.read(createContainerProvider.notifier).setVaultKind(false),
+            ),
+          ),
+          SizedBox(width: rowGap),
+          Expanded(
+            child: WizardSelectionCard(
+              icon: Icons.folder_shared_rounded,
+              title: l10n.vaultKindFolderVault,
+              selected: state.isFolderVault,
+              enabled: !state.loading,
+              onTap: () => ref.read(createContainerProvider.notifier).setVaultKind(true),
+            ),
+          ),
+        ],
+      ),
+      SizedBox(height: sectionGap),
+      Text(
+        state.isFolderVault ? l10n.vaultFormatLabel : l10n.containerFormatLabel,
+        style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      SizedBox(height: rowGap),
+      state.isFolderVault
+          ? _buildFolderVaultFormatCards(state)
+          : _buildContainerFormatCards(state),
+      if (Platform.isAndroid) ...[
+        SizedBox(height: sectionGap),
+        _buildStorageLocationSection(state, cs, textTheme, rowGap),
+      ],
+    ];
+    // The name, size and the composite-container hint.
+    final details = <Widget>[
+      state.isFolderVault
+          ? _buildFolderVaultBasicInfo(state, cs, textTheme)
+          : _buildContainerBasicInfo(state, cs, textTheme, isShortScreen),
+      if (!state.isFolderVault && state.format == CreateFormat.veracrypt) ...[
+        const SizedBox(height: 16),
+        _buildCompositeContainerHint(cs, textTheme),
+      ],
+    ];
+
+    if (_twoColumnBasics) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          prompt,
+          SizedBox(height: rowGap),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: choices,
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: details,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.wizardCreateTypePrompt,
-          style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-        ),
+        prompt,
         SizedBox(height: rowGap),
-        Row(
-          children: [
-            Expanded(
-              child: WizardSelectionCard(
-                icon: Icons.folder_zip_rounded,
-                title: l10n.vaultKindContainerFile,
-                selected: !state.isFolderVault,
-                enabled: !state.loading,
-                onTap: () => ref.read(createContainerProvider.notifier).setVaultKind(false),
-              ),
-            ),
-            SizedBox(width: rowGap),
-            Expanded(
-              child: WizardSelectionCard(
-                icon: Icons.folder_shared_rounded,
-                title: l10n.vaultKindFolderVault,
-                selected: state.isFolderVault,
-                enabled: !state.loading,
-                onTap: () => ref.read(createContainerProvider.notifier).setVaultKind(true),
-              ),
-            ),
-          ],
-        ),
+        ...choices,
         SizedBox(height: sectionGap),
-        Text(
-          state.isFolderVault ? l10n.vaultFormatLabel : l10n.containerFormatLabel,
-          style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        SizedBox(height: rowGap),
-        state.isFolderVault
-            ? _buildFolderVaultFormatCards(state)
-            : _buildContainerFormatCards(state),
-        if (Platform.isAndroid) ...[
-          SizedBox(height: sectionGap),
-          _buildStorageLocationSection(state, cs, textTheme, rowGap),
-        ],
-        SizedBox(height: sectionGap),
-        state.isFolderVault
-            ? _buildFolderVaultBasicInfo(state, cs, textTheme)
-            : _buildContainerBasicInfo(state, cs, textTheme, isShortScreen),
-        if (!state.isFolderVault && state.format == CreateFormat.veracrypt) ...[
-          const SizedBox(height: 16),
-          _buildCompositeContainerHint(cs, textTheme),
-        ],
+        ...details,
       ],
     );
   }

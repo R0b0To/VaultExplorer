@@ -6,6 +6,7 @@ import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 import 'package:vaultexplorer/data/models/grid_aspect_ratio.dart';
 import 'package:vaultexplorer/data/models/grid_corner_style.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
+import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/playlist_transition_effect.dart';
 import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
@@ -179,6 +180,9 @@ class FileManagerToolbarConfig {
   /// Corner shape of grid/masonry cards (applies to both views).
   final GridCornerStyle gridCornerStyle;
 
+  /// Justified rows or equal-width columns in the masonry layout.
+  final MasonryStyle masonryStyle;
+
   /// Gap between grid/masonry cards in logical px (0 = touching). Applies to
   /// both views.
   final int gridSpacing;
@@ -285,6 +289,7 @@ class FileManagerToolbarConfig {
     this.showGridFileNames = true,
     this.gridAspectRatio = GridAspectRatio.square,
     this.gridCornerStyle = GridCornerStyle.rounded,
+    this.masonryStyle = MasonryStyle.rows,
     this.gridSpacing = defaultGridSpacing,
     this.showListThumbnails = true,
     this.showItemActionsMenu = false,
@@ -350,6 +355,7 @@ class FileManagerToolbarConfig {
     showGridFileNames: true,
     gridAspectRatio: GridAspectRatio.square,
     gridCornerStyle: GridCornerStyle.rounded,
+    masonryStyle: MasonryStyle.rows,
     gridSpacing: defaultGridSpacing,
     // Desktop lists default to plain file icons; thumbnails stay on for
     // phones, and can be turned on from the options menu.
@@ -583,6 +589,7 @@ class FileManagerToolbarConfig {
     bool? showGridFileNames,
     GridAspectRatio? gridAspectRatio,
     GridCornerStyle? gridCornerStyle,
+    MasonryStyle? masonryStyle,
     int? gridSpacing,
     bool? showListThumbnails,
     bool? showItemActionsMenu,
@@ -654,6 +661,7 @@ class FileManagerToolbarConfig {
     showGridFileNames: showGridFileNames ?? this.showGridFileNames,
     gridAspectRatio: gridAspectRatio ?? this.gridAspectRatio,
     gridCornerStyle: gridCornerStyle ?? this.gridCornerStyle,
+    masonryStyle: masonryStyle ?? this.masonryStyle,
     gridSpacing: (gridSpacing ?? this.gridSpacing).clamp(
       minGridSpacing,
       maxGridSpacing,
@@ -727,6 +735,7 @@ class FileManagerToolbarConfig {
     'showGridFileNames',
     'gridAspectRatio',
     'gridCornerStyle',
+    'masonryStyle',
     'gridSpacing',
     'showListThumbnails',
     'showItemActionsMenu',
@@ -864,6 +873,7 @@ class FileManagerToolbarConfig {
     'showGridFileNames': showGridFileNames,
     'gridAspectRatio': gridAspectRatio.toJson(),
     'gridCornerStyle': gridCornerStyle.toJson(),
+    'masonryStyle': masonryStyle.toJson(),
     'gridSpacing': gridSpacing,
     'showListThumbnails': showListThumbnails,
     'showItemActionsMenu': showItemActionsMenu,
@@ -1132,6 +1142,7 @@ class FileManagerToolbarConfig {
       ),
       // Absent in configs saved before these options existed -> the
       // original look (rounded, 8px gaps).
+      masonryStyle: MasonryStyle.fromJson(j['masonryStyle'] as String?),
       gridCornerStyle: GridCornerStyle.fromJson(
         j['gridCornerStyle'] as String?,
       ),

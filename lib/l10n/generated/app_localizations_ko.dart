@@ -3580,6 +3580,15 @@ class AppLocalizationsKo extends AppLocalizations {
       '처음 50,000개 항목을 표시 중입니다 — 이 폴더에는 더 많은 파일이 있습니다.';
 
   @override
+  String get masonryStyleLabel => '매스너리 배치';
+
+  @override
+  String get masonryStyleRows => '양쪽 맞춤 행';
+
+  @override
+  String get masonryStyleColumns => '열';
+
+  @override
   String get gridCornerStyleLabel => '썸네일 모서리';
 
   @override

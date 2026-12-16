@@ -14,6 +14,7 @@ import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
+import 'package:vaultexplorer/core/widgets/layout/adaptive_route_frame.dart';
 import 'package:vaultexplorer/core/widgets/container_format_icon.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/data/models/container_format.dart';
@@ -864,7 +865,14 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
     ColorScheme cs,
     TextTheme textTheme,
   ) {
-    return SingleChildScrollView(
+    // In a dialog panel (tablet, large window) the panel has a fixed height,
+    // so the Unlock button is pinned under the scrolling form instead of
+    // waiting at its end, below the fold once a file is chosen and the PIM,
+    // keyfile and advanced rows appear.
+    final primaryAction = _buildPrimaryActionSection(context, state, credState, cs, textTheme);
+    final pinAction = AdaptivePanelScope.of(context) && primaryAction.isNotEmpty;
+
+    final form = SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Column(
@@ -886,10 +894,26 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
             ),
           ],
           ..._buildQuickUnlockOptionsSection(context, state, credState, cs, textTheme),
-          ..._buildPrimaryActionSection(context, state, credState, cs, textTheme),
+          if (!pinAction) ...primaryAction,
           const SizedBox(height: 16),
         ],
       ),
+    );
+    if (!pinAction) return form;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: form),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: primaryAction,
+          ),
+        ),
+      ],
     );
   }
 

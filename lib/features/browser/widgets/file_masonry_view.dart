@@ -25,6 +25,7 @@ import 'package:vaultexplorer/core/widgets/thumbnail/async_thumbnail.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
+import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
@@ -81,6 +82,9 @@ class FileMasonryView extends ConsumerStatefulWidget {
   final double cornerRadius;
   final double spacing;
   final bool showFileNames;
+
+  /// Justified rows or equal-width columns.
+  final MasonryStyle masonryStyle;
 
   /// Whether file names are captioned with their extension. Off hides it,
   /// except while a search is typed so a match inside it stays visible.
@@ -156,6 +160,7 @@ class FileMasonryView extends ConsumerStatefulWidget {
     this.cornerRadius = 12.0,
     this.spacing = 8.0,
     this.showFileNames = true,
+    this.masonryStyle = MasonryStyle.rows,
     this.showFileExtensions = true,
     this.longFileNameMode = LongFileNameDisplayMode.ellipsizeEnd,
     this.initialColumns = 2,
@@ -239,9 +244,11 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
   }
   /// How the masonry view lays tiles out. [GalleryFlow.rows] is the justified
   /// "mosaic" (every row fills the width, each tile keeps its picture's
-  /// proportions); [GalleryFlow.columns] is the original column-based masonry.
+  /// proportions); [GalleryFlow.columns] is the column-based masonry.
   /// Everything else in this file works for either.
-  static const GalleryFlow _flow = GalleryFlow.rows;
+  GalleryFlow get _flow => widget.masonryStyle == MasonryStyle.columns
+      ? GalleryFlow.columns
+      : GalleryFlow.rows;
 
   MountedContainer _containerOf(RawEntry entry) =>
       widget.containerFor?.call(entry) ?? widget.container;
@@ -262,7 +269,7 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
   // Everything the layout needs, as flat arrays indexed by *display* index (the
   // order tiles appear in: the items themselves, or the date groups'
   // concatenation). Rebuilt when the items change, never per frame.
-  final GalleryLayoutHost _host = GalleryLayoutHost(flow: _flow);
+  late final GalleryLayoutHost _host = GalleryLayoutHost(flow: _flow);
   List<RawEntry> _display = const [];
 
   /// Display index -> index in `widget.items` (null = identical, no grouping).
@@ -352,8 +359,8 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
 
   // Rows can show a wide panorama or a tall portrait without cropping it to
   // death; the column flow always had a tighter range.
-  static double get _minRatio => _flow == GalleryFlow.rows ? 0.4 : 0.5;
-  static double get _maxRatio => _flow == GalleryFlow.rows ? 3.2 : 2.2;
+  double get _minRatio => _flow == GalleryFlow.rows ? 0.4 : 0.5;
+  double get _maxRatio => _flow == GalleryFlow.rows ? 3.2 : 2.2;
   static const _iconRatio = 1.0;
   static const _imageDefaultRatio = 1.0;
   static const _videoDefaultRatio = 16.0 / 9.0;
@@ -486,6 +493,8 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
         _changeColumns(newCols, 1.0);
       }
     }
+    final styleChanged = oldWidget.masonryStyle != widget.masonryStyle;
+    if (styleChanged) _host.flow = _flow;
     if (oldWidget.currentDirPath != widget.currentDirPath ||
         oldWidget.items != widget.items ||
         oldWidget.groupByDate != widget.groupByDate ||
@@ -502,8 +511,10 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
       _rebuildDisplay();
       if (held != null) _holdAnchor(held, previousDisplay);
       _afterDisplayRebuilt();
-    } else if (oldWidget.thumbnailCacheMode != widget.thumbnailCacheMode) {
-      // The caching mode decides whether the media index may be saved.
+    } else if (styleChanged ||
+        oldWidget.thumbnailCacheMode != widget.thumbnailCacheMode) {
+      // The style decides how far a ratio is clamped; the caching mode
+      // whether the media index may be saved.
       _rebuildDisplay();
       _afterDisplayRebuilt();
     } else if (oldWidget.showFileNames != widget.showFileNames ||

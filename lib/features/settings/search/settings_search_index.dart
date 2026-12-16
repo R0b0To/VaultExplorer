@@ -844,6 +844,13 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     keywords: ['square', 'shape', 'grid', 'gallery', 'tile size'],
   ),
   _e(
+    'file_manager.masonry_style',
+    SettingsDestination.fileManager,
+    (l) => l.masonryStyleLabel,
+    section: (l) => l.galleryGridViewSectionHeader,
+    keywords: ['masonry', 'columns', 'rows', 'mosaic', 'staggered', 'pinterest'],
+  ),
+  _e(
     'file_manager.grid_corner_style',
     SettingsDestination.fileManager,
     (l) => l.gridCornerStyleLabel,

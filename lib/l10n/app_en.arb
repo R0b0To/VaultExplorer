@@ -4804,6 +4804,18 @@
   "@truncatedListingWarning": {
     "description": "Warning banner shown above the file list when a folder's listing was capped at the max item count"
   },
+  "masonryStyleLabel": "Masonry Layout",
+  "@masonryStyleLabel": {
+    "description": "Settings label for how the masonry view arranges tiles"
+  },
+  "masonryStyleRows": "Justified rows",
+  "@masonryStyleRows": {
+    "description": "Option: masonry tiles in full-width rows"
+  },
+  "masonryStyleColumns": "Columns",
+  "@masonryStyleColumns": {
+    "description": "Option: masonry tiles in equal-width columns"
+  },
   "gridCornerStyleLabel": "Thumbnail Corners",
   "@gridCornerStyleLabel": {
     "description": "Settings row label for choosing rounded or square corners on grid and masonry thumbnails"

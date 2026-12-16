@@ -686,6 +686,8 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         key: 'unlock:${uri ?? 'new'}',
         title: windowTitle,
         size: uri == null ? const Size(480, 520) : const Size(480, 560),
+        // Tapping the dimmed area closes the dialog like its X does.
+        dismissOnTapOutside: true,
         builder: (_) => SkinAreaScope(
           area: SkinArea.dashboard,
           child: UnlockSheet(
@@ -861,6 +863,10 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
         context,
         adaptivePageRoute(
           context,
+          // Tapping the dimmed area closes it like the X does. Nothing is lost:
+          // the dialog only holds a password the person can type again, and an
+          // unlock in progress still goes through the page's own back handling.
+          dismissOnTapOutside: true,
           builder: (_) => SkinAreaScope(
             area: SkinArea.dashboard,
             child: UsbUnlockSheet(
@@ -1044,7 +1050,12 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      constraints: isLandscape
+      // Half the width keeps a bottom sheet from stretching across a phone held
+      // sideways. It must not apply to the dialog a tablet or desktop gets: the
+      // width it was measured against there is the content area beside the
+      // sidebar, so the dialog came out about 330 px wide with every subtitle
+      // wrapped onto a second line.
+      constraints: isLandscape && !prefersSheetDialog(context)
           ? BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5)
           : null,
       builder: (sheetContext) => AppBottomSheet(

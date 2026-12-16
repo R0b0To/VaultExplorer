@@ -78,7 +78,7 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   int _index = 0;
   late final ProviderContainer _container;
 
@@ -185,6 +185,56 @@ class _MainShellState extends ConsumerState<MainShell>
             (settings) => settings.copyWith(dockedSidebarCollapsed: collapsed),
           ),
     );
+  }
+
+  /// How much of the docked sidebar is showing, 0 (hidden) to 1. It follows
+  /// the "sidebar hidden" setting with a slide, and a finger can drive it
+  /// directly (see [_onSidebarDragUpdate]).
+  late final AnimationController _sidebarReveal = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+    value:
+        ref
+            .read(appSettingsControllerProvider)
+            .settings
+            .dockedSidebarCollapsed
+        ? 0.0
+        : 1.0,
+  );
+
+  /// Slides the sidebar in or out, or jumps when the system asks for no
+  /// animations.
+  void _animateSidebarTo(bool shown) {
+    final target = shown ? 1.0 : 0.0;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _sidebarReveal.value = target;
+      return;
+    }
+    unawaited(_sidebarReveal.animateTo(target, curve: Curves.easeOutCubic));
+  }
+
+  void _onSidebarDragStart(DragStartDetails details) => _sidebarReveal.stop();
+
+  void _onSidebarDragUpdate(DragUpdateDetails details) {
+    // The sidebar and its divider are what the finger moves across.
+    final extent = _dockedSidebarWidth + 8;
+    _sidebarReveal.value = (_sidebarReveal.value + details.delta.dx / extent)
+        .clamp(0.0, 1.0)
+        .toDouble();
+  }
+
+  void _onSidebarDragEnd(DragEndDetails details) {
+    // A flick decides on its own, a slow drag by which half it ended in.
+    final velocity = details.primaryVelocity ?? 0;
+    final shown = velocity.abs() > 400
+        ? velocity > 0
+        : _sidebarReveal.value >= 0.5;
+    final collapsed = ref
+        .read(appSettingsControllerProvider)
+        .settings
+        .dockedSidebarCollapsed;
+    if (collapsed == shown) _toggleDockedSidebar();
+    _animateSidebarTo(shown);
   }
 
   // Cached synchronously while the widget is mounted
@@ -686,6 +736,7 @@ class _MainShellState extends ConsumerState<MainShell>
 
   @override
   void dispose() {
+    _sidebarReveal.dispose();
     FileManagerEnvironment.instance.detach();
     // Closing the main window while file manager windows stay open (Linux and
     // Windows) must not leave them without auto-lock: the keeper takes over the
@@ -1187,6 +1238,17 @@ class _MainShellState extends ConsumerState<MainShell>
     );
     final sidebarShown = docked && !sidebarCollapsed;
     final hasWindowsTitleBar = PlatformFeatures.isWindows;
+    // Slide the sidebar when the setting changes (its hide button, a menu
+    // button in a page, or a swipe that has already ended up here).
+    ref.listen<bool>(
+      appSettingsControllerProvider.select(
+        (state) => state.settings.dockedSidebarCollapsed,
+      ),
+      (previous, collapsed) {
+        if (previous == collapsed) return;
+        _animateSidebarTo(!collapsed);
+      },
+    );
 
     Widget buildDashboardTab({
       bool backPreviewOnly = false,
@@ -1373,34 +1435,72 @@ class _MainShellState extends ConsumerState<MainShell>
         : activeMainTab.volId;
 
     Widget shellBody = appBody;
-    if (sidebarShown) {
+    if (docked) {
+      // The sidebar stays mounted while it is hidden: it slides in and out
+      // instead of popping, the content beside it keeps its state, and on a
+      // touch screen a finger can pull it in from the left edge or push it
+      // away (a mouse has the divider and the toggle buttons instead).
+      final touchSidebar = !PlatformFeatures.isDesktop;
+      Widget sidebar = buildDrawer(
+        docked: true,
+        currentVolId: activeVolId,
+        workspace: _browserWorkspace,
+      );
+      if (touchSidebar) {
+        sidebar = GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragStart: _onSidebarDragStart,
+          onHorizontalDragUpdate: _onSidebarDragUpdate,
+          onHorizontalDragEnd: _onSidebarDragEnd,
+          child: sidebar,
+        );
+      }
       shellBody = LayoutBuilder(
         builder: (context, constraints) {
           final availableWidth = (constraints.maxWidth - 8)
               .clamp(1.0, double.infinity)
               .toDouble();
-          return ResizableSplitPane(
+          final split = ResizableSplitPane(
             axis: Axis.horizontal,
             initialFraction: _dockedSidebarWidth / availableWidth,
             minFirstExtent: 220,
             minSecondExtent: 480,
             maxFirstExtent: 460,
             dividerExtent: 8,
+            firstReveal: _sidebarReveal,
             onFirstExtentChanged: (extent) {
               if (!mounted || (_dockedSidebarWidth - extent).abs() < 0.5) {
                 return;
               }
               setState(() => _dockedSidebarWidth = extent);
             },
-            first: buildDrawer(
-              docked: true,
-              currentVolId: activeVolId,
-              workspace: _browserWorkspace,
-            ),
+            first: sidebar,
             second: DockedContentFrame(
-              consumedWidth: _dockedSidebarWidth + 8,
+              consumedWidth: sidebarShown ? _dockedSidebarWidth + 8 : 0,
+              present: sidebarShown,
               child: appBody,
             ),
+          );
+          if (!touchSidebar) return split;
+          // Start the strip clear of the system's own back-swipe zone.
+          final gestureInset = MediaQuery.systemGestureInsetsOf(context).left;
+          return Stack(
+            children: [
+              Positioned.fill(child: split),
+              if (!sidebarShown)
+                Positioned(
+                  left: gestureInset,
+                  top: 0,
+                  bottom: 0,
+                  width: 28,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onHorizontalDragStart: _onSidebarDragStart,
+                    onHorizontalDragUpdate: _onSidebarDragUpdate,
+                    onHorizontalDragEnd: _onSidebarDragEnd,
+                  ),
+                ),
+            ],
           );
         },
       );

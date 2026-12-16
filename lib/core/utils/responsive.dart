@@ -38,6 +38,29 @@ abstract final class AppBreakpoints {
 
   /// Narrowest a card in an adaptive card grid is allowed to be.
   static const cardGridMinTileWidth = 340.0;
+
+  /// Minimum width of the area a page lives in before Settings shows its
+  /// category list beside the selected category (master / detail) instead of
+  /// as a single list of hubs.
+  ///
+  /// This is deliberately wider than [wideContentMinWidth]: the category list
+  /// takes roughly a third of the area, and the page beside it needs about
+  /// 520 px to stay readable. Beside the docked sidebar a 960 px tablet only
+  /// has ~670 px left, which as three panes truncated every category name and
+  /// squeezed the page to a phone-sized strip.
+  static const settingsTwoPaneMinWidth = 760.0;
+
+  /// A window whose shorter side is at least this wide is a tablet (or an
+  /// unfolded foldable) whichever way it is held. Tablets get focused pages and
+  /// pop-ups as centered dialogs rather than full-screen pages and bottom
+  /// sheets, in portrait as well as landscape.
+  static const tabletShortestSide = 600.0;
+
+  /// Tallest a landscape window may be and still get the compact, phone-style
+  /// landscape layouts (a side action rail instead of a bottom bar, a slim
+  /// app bar). A tablet held in landscape is wider than tall too, but has
+  /// plenty of height, so it keeps the portrait-style chrome.
+  static const compactLandscapeMaxHeight = 520.0;
 }
 
 /// Resolves the window's current size/orientation once per build so every
@@ -103,6 +126,17 @@ class ScreenInfo {
   /// [maxGridColumns].
   int get maxMasonryColumns => useLandscapeLayout ? (width >= 900 ? 9 : 6) : 3;
 
+  /// True when Settings has room to show its categories and the selected
+  /// category side by side; see [AppBreakpoints.settingsTwoPaneMinWidth].
+  bool get useSettingsTwoPane =>
+      width >= AppBreakpoints.settingsTwoPaneMinWidth;
+
+  /// True for a window that is landscape *and* short (a phone on its side):
+  /// the only case where chrome should be squeezed to save vertical space. A
+  /// landscape tablet or desktop window is not compact.
+  bool get isCompactLandscape =>
+      isLandscape && height < AppBreakpoints.compactLandscapeMaxHeight;
+
   /// True when the navigation menu is shown as a permanent sidebar: a
   /// tablet in landscape, an unfolded foldable or a desktop window.
   bool get useDockedSidebar => AppBreakpoints.useDockedSidebarFor(size);
@@ -132,9 +166,12 @@ extension ScreenInfoX on BuildContext {
   /// docked sidebar leaves, so a 1024 px tablet does not flip between the two
   /// presentations depending on where the pop-up was opened. Safe to call from
   /// an event handler: it does not subscribe the caller to rebuilds.
-  bool get prefersDialogs =>
-      getInheritedWidgetOfExactType<DockedSidebarScope>() != null ||
-      AppBreakpoints.useDockedSidebarFor(MediaQuery.sizeOf(this));
+  bool get prefersDialogs {
+    final size = MediaQuery.sizeOf(this);
+    return getInheritedWidgetOfExactType<DockedSidebarScope>() != null ||
+        AppBreakpoints.useDockedSidebarFor(size) ||
+        size.shortestSide >= AppBreakpoints.tabletShortestSide;
+  }
 
   /// Shorthand for `ScreenInfo.of(context)`, mirroring the `context.colors`
   /// / `context.typography` getters in `AppThemeX`.
@@ -163,14 +200,28 @@ extension ScreenInfoX on BuildContext {
 /// Routes pushed on the root navigator are not descendants of the shell, so
 /// they never see it and keep their normal chrome.
 class DockedSidebarScope extends InheritedWidget {
-  const DockedSidebarScope({super.key, required super.child});
+  const DockedSidebarScope({
+    super.key,
+    this.present = true,
+    required super.child,
+  });
+
+  /// Whether the sidebar is showing. A window that can dock the sidebar keeps
+  /// this scope in the tree even while the sidebar is hidden (so the content
+  /// does not rebuild from scratch and the sidebar can slide), and then says
+  /// `false` here.
+  final bool present;
 
   /// Whether [context] lives beside a docked sidebar.
   static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<DockedSidebarScope>() != null;
+      context
+          .dependOnInheritedWidgetOfExactType<DockedSidebarScope>()
+          ?.present ??
+      false;
 
   @override
-  bool updateShouldNotify(DockedSidebarScope oldWidget) => false;
+  bool updateShouldNotify(DockedSidebarScope oldWidget) =>
+      present != oldWidget.present;
 }
 
 /// Lets page chrome bring back a docked sidebar that the person has hidden.

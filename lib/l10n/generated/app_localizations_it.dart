@@ -3777,6 +3777,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Vengono mostrati i primi 50.000 elementi — questa cartella ne contiene altri.';
 
   @override
+  String get masonryStyleLabel => 'Disposizione del mosaico';
+
+  @override
+  String get masonryStyleRows => 'Righe giustificate';
+
+  @override
+  String get masonryStyleColumns => 'Colonne';
+
+  @override
   String get gridCornerStyleLabel => 'Angoli delle miniature';
 
   @override

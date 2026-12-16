@@ -2438,6 +2438,7 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
           thumbnailCacheMode: effectiveThumbnailCacheMode,
           thumbnailQuality: effectiveThumbnailQuality,
           showFileNames: toolbarConfig.showGridFileNames,
+          masonryStyle: toolbarConfig.masonryStyle,
           showFileExtensions: toolbarConfig.showFileExtensions,
           cornerRadius: toolbarConfig.gridCornerStyle.radius,
           spacing: toolbarConfig.gridSpacing.toDouble(),

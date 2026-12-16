@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/widgets/inputs/app_search_field.dart';
 import 'package:vaultexplorer/core/widgets/layout/section_card.dart';
 import 'package:vaultexplorer/features/settings/search/settings_search_models.dart';
 
-/// The pill-shaped "Search settings" field shown above the settings hubs.
+/// The pill-shaped "Search settings" field shown above the settings hubs: the
+/// app's [AppSearchField] with Settings' hint.
 class SettingsSearchField extends StatelessWidget {
   const SettingsSearchField({
     super.key,
@@ -23,56 +25,14 @@ class SettingsSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final borderRadius = BorderRadius.circular(compact ? 10 : 28);
-    const noBorder = BorderSide.none;
-
-    return TextField(
-      enableIMEPersonalizedLearning: false,
+    return AppSearchField(
+      compact: compact,
       controller: controller,
       focusNode: focusNode,
-      style: compact ? Theme.of(context).textTheme.bodyMedium : null,
-      textInputAction: TextInputAction.search,
+      hintText: context.l10n.settingsSearchHint,
+      clearTooltip: context.l10n.settingsSearchClear,
       onChanged: onChanged,
-      onSubmitted: (_) => onSubmitted(),
-      decoration: InputDecoration(
-        hintText: context.l10n.settingsSearchHint,
-        isDense: compact,
-        prefixIcon: Icon(Icons.search_rounded, size: compact ? 18 : null),
-        prefixIconConstraints: compact
-            ? const BoxConstraints(minWidth: 36, minHeight: 36)
-            : null,
-        suffixIconConstraints: compact
-            ? const BoxConstraints(minWidth: 32, minHeight: 32)
-            : null,
-        suffixIcon: ValueListenableBuilder<TextEditingValue>(
-          valueListenable: controller,
-          builder: (context, value, _) {
-            if (value.text.isEmpty) return const SizedBox.shrink();
-            return IconButton(
-              icon: Icon(Icons.close_rounded, size: compact ? 16 : null),
-              tooltip: context.l10n.settingsSearchClear,
-              onPressed: () {
-                controller.clear();
-                onChanged('');
-                focusNode.requestFocus();
-              },
-            );
-          },
-        ),
-        filled: true,
-        fillColor: cs.surfaceContainerHigh,
-        contentPadding: compact
-            ? const EdgeInsets.symmetric(vertical: 8, horizontal: 8)
-            : const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        border: OutlineInputBorder(borderRadius: borderRadius, borderSide: noBorder),
-        enabledBorder:
-            OutlineInputBorder(borderRadius: borderRadius, borderSide: noBorder),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: borderRadius,
-          borderSide: BorderSide(color: cs.primary, width: 1.5),
-        ),
-      ),
+      onSubmitted: onSubmitted,
     );
   }
 }

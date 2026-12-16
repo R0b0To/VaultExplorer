@@ -118,6 +118,53 @@ void main() {
       expect(info.maxGridColumns, 10);
       expect(info.maxMasonryColumns, 9);
     });
+
+    testWidgets('only a short landscape window is compact landscape', (
+      tester,
+    ) async {
+      // A phone on its side: wide, but nowhere near enough height.
+      expect(
+        (await _screenInfoFor(tester, const Size(891, 411))).isCompactLandscape,
+        isTrue,
+      );
+      // A landscape tablet (960 x 600 dp is a common 10 inch tablet) is wider
+      // than tall too, but has the height for portrait-style chrome.
+      expect(
+        (await _screenInfoFor(tester, const Size(960, 600))).isCompactLandscape,
+        isFalse,
+      );
+      expect(
+        (await _screenInfoFor(tester, const Size(1280, 800))).isCompactLandscape,
+        isFalse,
+      );
+      // Portrait is never compact landscape.
+      expect(
+        (await _screenInfoFor(tester, const Size(411, 891))).isCompactLandscape,
+        isFalse,
+      );
+    });
+
+    testWidgets('settings split into two panes only with room for both', (
+      tester,
+    ) async {
+      expect(
+        (await _screenInfoFor(tester, const Size(411, 891))).useSettingsTwoPane,
+        isFalse,
+      );
+      // A 960 dp tablet beside a 288 dp docked sidebar leaves ~670 dp.
+      expect(
+        (await _screenInfoFor(tester, const Size(672, 600))).useSettingsTwoPane,
+        isFalse,
+      );
+      expect(
+        (await _screenInfoFor(tester, const Size(760, 600))).useSettingsTwoPane,
+        isTrue,
+      );
+      expect(
+        (await _screenInfoFor(tester, const Size(1280, 800))).useSettingsTwoPane,
+        isTrue,
+      );
+    });
   });
 
   group('DockedSidebarScope', () {
@@ -148,6 +195,78 @@ void main() {
       );
       expect(outside, isFalse);
       expect(inside, isTrue);
+    });
+  });
+
+  group('AdaptiveRouteFrame and the keyboard', () {
+    testWidgets('keeps the panel in the room above the keyboard', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      const pageKey = ValueKey('page');
+      Size? seen;
+      double? seenKeyboard;
+      Future<void> pumpPage() => tester.pumpWidget(
+        MaterialApp(
+          home: AdaptiveRouteFrame(
+            child: Builder(
+              builder: (context) {
+                seen = MediaQuery.sizeOf(context);
+                seenKeyboard = MediaQuery.viewInsetsOf(context).bottom;
+                return const SizedBox.expand(key: pageKey);
+              },
+            ),
+          ),
+        ),
+      );
+
+      await pumpPage();
+      expect(seen!.height, 752);
+
+      // A 300 px keyboard: the panel shrinks to what is left above it (800 -
+      // 300 - 2 x 24), sits wholly above the keyboard, and the page inside is
+      // told that nothing more covers it.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await pumpPage();
+      await tester.pump();
+      expect(seen!.height, 452);
+      expect(seenKeyboard, 0);
+      final rect = tester.getRect(find.byKey(pageKey));
+      expect(rect.bottom, lessThanOrEqualTo(500));
+    });
+  });
+
+  group('AdaptivePanelScope', () {
+    testWidgets('is only visible to pages shown as a panel', (tester) async {
+      bool? full;
+      bool? panel;
+      Future<void> pumpIn(Size window, void Function(bool) record) async {
+        tester.view.physicalSize = window;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AdaptiveRouteFrame(
+              child: Builder(
+                builder: (context) {
+                  record(AdaptivePanelScope.of(context));
+                  return const SizedBox.expand();
+                },
+              ),
+            ),
+          ),
+        );
+      }
+
+      // Too small to be framed: the page stays full screen.
+      await pumpIn(const Size(411, 891), (v) => full = v);
+      // Large enough to be framed as a panel.
+      await pumpIn(const Size(1280, 800), (v) => panel = v);
+      expect(full, isFalse);
+      expect(panel, isTrue);
     });
   });
 
@@ -340,6 +459,7 @@ void main() {
       tester,
     ) async {
       bool? phone;
+      bool? phoneLandscape;
       bool? tablet;
       bool? desktop;
       bool? beside;
@@ -355,6 +475,10 @@ void main() {
 
       await useWindow(tester, const Size(411, 891));
       await tester.pumpWidget(probe((c) => phone = c.prefersDialogs));
+      // A phone held sideways is still a phone: 411 is its shorter side.
+      await useWindow(tester, const Size(891, 411));
+      await tester.pumpWidget(probe((c) => phoneLandscape = c.prefersDialogs));
+      // A tablet gets dialogs whichever way it is held.
       await useWindow(tester, const Size(800, 1280));
       await tester.pumpWidget(probe((c) => tablet = c.prefersDialogs));
       await useWindow(tester, const Size(1280, 800));
@@ -376,15 +500,16 @@ void main() {
       );
 
       expect(phone, isFalse);
-      expect(tablet, isFalse);
+      expect(phoneLandscape, isFalse);
+      expect(tablet, isTrue);
       expect(desktop, isTrue);
       expect(beside, isTrue);
     });
 
-    testWidgets('adaptivePageRoute: full-screen page on a portrait tablet', (
+    testWidgets('adaptivePageRoute: full-screen page on a phone', (
       tester,
     ) async {
-      await useWindow(tester, const Size(800, 1280));
+      await useWindow(tester, const Size(411, 891));
       late Route<void> route;
       await tester.pumpWidget(
         MaterialApp(
@@ -400,6 +525,36 @@ void main() {
         ),
       );
       expect(route, isA<MaterialPageRoute<void>>());
+    });
+
+    testWidgets('adaptivePageRoute: a dialog on a portrait tablet', (
+      tester,
+    ) async {
+      await useWindow(tester, const Size(800, 1280));
+      late Route<void> route;
+      late Route<void> dismissible;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) {
+              route = adaptivePageRoute<void>(
+                context,
+                builder: (_) => const SizedBox.shrink(),
+              );
+              dismissible = adaptivePageRoute<void>(
+                context,
+                dismissOnTapOutside: true,
+                builder: (_) => const SizedBox.shrink(),
+              );
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(route, isA<DialogRoute<void>>());
+      // Tapping the dimmed area closes the page only when it asked for that.
+      expect((route as DialogRoute<void>).barrierDismissible, isFalse);
+      expect((dismissible as DialogRoute<void>).barrierDismissible, isTrue);
     });
 
     testWidgets('adaptivePageRoute: a sized dialog panel on a large window', (

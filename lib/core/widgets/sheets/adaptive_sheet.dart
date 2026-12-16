@@ -113,9 +113,21 @@ Future<T?> showAdaptiveSheet<T>({
         child: LayoutBuilder(
           builder: (context, box) {
             final media = MediaQuery.of(context);
+            // A dialog is a portrait-shaped surface. In a window about 600 px
+            // high a 560 px dialog is a few pixels wider than the 552 px it
+            // has left, which made every sheet that picks its layout from the
+            // orientation switch to the cramped phone-landscape one. A dialog
+            // that tall has the room for the normal layout, so report it as
+            // just narrower than it is tall (the 1 px is not visible to any
+            // width based decision). A genuinely short dialog stays landscape.
+            final reportedWidth =
+                box.maxWidth > box.maxHeight &&
+                    box.maxHeight >= AppBreakpoints.compactLandscapeMaxHeight
+                ? box.maxHeight - 1
+                : box.maxWidth;
             return MediaQuery(
               data: media.copyWith(
-                size: Size(box.maxWidth, box.maxHeight),
+                size: Size(reportedWidth, box.maxHeight),
                 padding: EdgeInsets.zero,
                 viewPadding: EdgeInsets.zero,
               ),

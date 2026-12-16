@@ -56,6 +56,7 @@ Future<void> showDrawerUnlock({
       await navigator.push<void>(
         adaptivePageRoute<void>(
           context,
+          dismissOnTapOutside: true,
           builder: (_) => SkinAreaScope(
             area: SkinArea.dashboard,
             child: UsbUnlockSheet(
@@ -95,6 +96,7 @@ Future<void> showDrawerUnlock({
             ? context.l10n.unlockContainerTitle
             : '${context.l10n.unlockContainerTitle} – ${record.label}',
         size: const Size(480, 560),
+        dismissOnTapOutside: true,
         builder: (_) => SkinAreaScope(
           area: SkinArea.dashboard,
           child: UnlockSheet(

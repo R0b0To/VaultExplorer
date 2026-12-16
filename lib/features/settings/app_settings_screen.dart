@@ -223,7 +223,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
           )
         : null;
 
-    if (context.screen.useWideLayout) {
+    if (_useTwoPane(context)) {
       // Select the result's hub in the sidebar and open it (and, for a
       // sub-screen, the sub-screen on top of it) in the detail pane.
       setState(() {
@@ -378,7 +378,9 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                 Expanded(
                   child: Text(
                     label,
-                    maxLines: 1,
+                    // Long category names ("Key Storage & System Integration")
+                    // wrap instead of being cut off in the category list.
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: selected ? cs.onPrimaryContainer : cs.onSurface,
@@ -394,8 +396,17 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
     );
   }
 
+  /// Whether the categories are shown beside the selected category's page.
+  ///
+  /// Decided from the width this page actually has (beside a docked sidebar
+  /// that is the window minus the sidebar), not from the window: with less
+  /// than [AppBreakpoints.settingsTwoPaneMinWidth] a single list of hubs that
+  /// opens each category as a page reads better than two cramped panes.
+  bool _useTwoPane(BuildContext context) =>
+      widget.embeddedInModal || context.screen.useSettingsTwoPane;
+
   /// The persistent navigation rail shown beside the detail pane on
-  /// wide/landscape layouts: compact single-line rows, a transparent resting
+  /// wide/landscape layouts: compact rows (two lines at most), a transparent resting
   /// state and a clear tinted fill on the active row. Selecting one swaps the
   /// detail pane in place instead of pushing a full-screen route.
   Widget _buildSidebar() {
@@ -551,15 +562,20 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
     // area, not a pushed route, so the leading button brings the sidebar back
     // instead of going back.
     final showSidebar = context.showSidebarAction;
+    // The shell's scaffold, which owns the drawer. It has to be looked up here,
+    // above this page's own Scaffold: from inside the app bar `Scaffold.of`
+    // finds the page's Scaffold, which has no drawer, so the menu button did
+    // nothing after a rotation from the docked sidebar to the drawer.
+    final shellScaffold = Scaffold.maybeOf(context);
     final hasShellDrawer =
-        !docked && !titleBarMenu && (Scaffold.maybeOf(context)?.hasDrawer ?? false);
+        !docked && !titleBarMenu && (shellScaffold?.hasDrawer ?? false);
 
     // A page in a Windows window of its own puts its title in the window's
     // title bar and has no app bar; a page pushed over another one keeps a back
     // arrow there, a window of its own is closed with the window.
     final titleInCaption = pageTitleBelongsInCaption(context);
     final hideAppBar = titleInCaption || widget.embeddedInModal;
-    final useWide = widget.embeddedInModal || context.screen.useWideLayout;
+    final useWide = _useTwoPane(context);
     final scaffold = Scaffold(
       appBar: hideAppBar ? null : AppBar(
         automaticallyImplyLeading: false,
@@ -576,7 +592,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                 builder: (ctx) => IconButton(
                   icon: const Icon(Icons.menu_rounded),
                   tooltip: ctx.l10n.showSidebarTooltip,
-                  onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  onPressed: () => shellScaffold?.openDrawer(),
                 ),
               )
             : IconButton(
@@ -597,9 +613,9 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Container(
-                          width: (context.screen.width * 0.24).clamp(
-                            210.0,
-                            248.0,
+                          width: (context.screen.width * 0.28).clamp(
+                            232.0,
+                            272.0,
                           ),
                           color: cs.surfaceContainerLow,
                           child: _buildSidebar(),

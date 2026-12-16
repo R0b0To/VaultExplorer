@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/data/services/file_manager_toolbar_service.dart';
+import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/file_item_action.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/data/models/grid_aspect_ratio.dart';
@@ -247,6 +248,9 @@ class FileManagerToolbarSettings extends _$FileManagerToolbarSettings {
 
   Future<void> setGridAspectRatio(GridAspectRatio ratio) =>
       _updateConfig(state.config.copyWith(gridAspectRatio: ratio));
+
+  Future<void> setMasonryStyle(MasonryStyle style) =>
+      _updateConfig(state.config.copyWith(masonryStyle: style));
 
   Future<void> setGridCornerStyle(GridCornerStyle style) =>
       _updateConfig(state.config.copyWith(gridCornerStyle: style));

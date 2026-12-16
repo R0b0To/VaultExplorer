@@ -158,6 +158,7 @@ Widget buildBrowserBody(
       thumbnailCacheMode: thumbnailCacheMode,
       thumbnailQuality: thumbnailQuality,
       showFileNames: toolbarConfig.showGridFileNames,
+      masonryStyle: toolbarConfig.masonryStyle,
       showFileExtensions: toolbarConfig.showFileExtensions,
       cornerRadius: toolbarConfig.gridCornerStyle.radius,
       spacing: toolbarConfig.gridSpacing.toDouble(),

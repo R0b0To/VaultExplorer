@@ -323,7 +323,7 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
                 _buildScanFailedCard(context)
               else if (state.progress.stage == VaultSyncScanStage.idle ||
                   state.progress.stage == VaultSyncScanStage.cancelled)
-                _buildIdleCard(context, state)
+                _buildIdleCard(context, state, wide: isLandscape)
               else if (state.entries.isEmpty)
                 _buildInSyncCard(context, state)
               else ...[
@@ -659,9 +659,31 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
     );
   }
 
-  Widget _buildIdleCard(BuildContext context, VaultSyncState state) {
+  /// The card that starts a comparison. With [wide] room the Compare button
+  /// sits at the end of the title row at its natural width; stretched across
+  /// a tablet the pill ran 900 px edge to edge under a one-line title.
+  Widget _buildIdleCard(
+    BuildContext context,
+    VaultSyncState state, {
+    bool wide = false,
+  }) {
     final cs = context.colors;
     final textTheme = context.typography;
+    final compareButton = FilledButton.icon(
+      onPressed: (state.canCompare && !state.isSyncing)
+          ? () => ref.read(vaultSyncProvider.notifier).startCompare()
+          : null,
+      icon: const Icon(Icons.compare_arrows_rounded, size: 18),
+      style: FilledButton.styleFrom(
+        minimumSize: wide ? const Size(200, 48) : const Size.fromHeight(48),
+        shape: const StadiumBorder(),
+      ),
+      label: Text(
+        context.l10n.vaultSyncCompareButton,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
+    );
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -699,27 +721,13 @@ class _VaultSyncScreenState extends ConsumerState<VaultSyncScreen> {
                   ],
                 ),
               ),
+              if (wide) ...[const SizedBox(width: 16), compareButton],
             ],
           ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: (state.canCompare && !state.isSyncing)
-                  ? () => ref.read(vaultSyncProvider.notifier).startCompare()
-                  : null,
-              icon: const Icon(Icons.compare_arrows_rounded, size: 18),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                shape: const StadiumBorder(),
-              ),
-              label: Text(
-                context.l10n.vaultSyncCompareButton,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
+          if (!wide) ...[
+            const SizedBox(height: 14),
+            SizedBox(width: double.infinity, child: compareButton),
+          ],
         ],
       ),
     );

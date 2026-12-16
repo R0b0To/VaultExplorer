@@ -3817,6 +3817,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affichage des 50 000 premiers éléments — ce dossier en contient davantage.';
 
   @override
+  String get masonryStyleLabel => 'Disposition de la mosaïque';
+
+  @override
+  String get masonryStyleRows => 'Lignes justifiées';
+
+  @override
+  String get masonryStyleColumns => 'Colonnes';
+
+  @override
   String get gridCornerStyleLabel => 'Coins des miniatures';
 
   @override

@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
 import 'package:vaultexplorer/data/models/grid_aspect_ratio.dart';
 import 'package:vaultexplorer/data/models/grid_corner_style.dart';
@@ -1089,6 +1090,23 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
                                   ).notifier,
                                 )
                                 .setGridAspectRatio(v),
+                          ),
+                          OptionPickerTile<MasonryStyle>(
+                            label: context.l10n.masonryStyleLabel,
+                            value: state.config.masonryStyle,
+                            options: MasonryStyle.values.map((style) {
+                              return SelectOption(
+                                value: style,
+                                label: style.getLocalizedLabel(context.l10n),
+                              );
+                            }).toList(),
+                            onChanged: (v) => ref
+                                .read(
+                                  fileManagerToolbarSettingsProvider(
+                                    containerUri,
+                                  ).notifier,
+                                )
+                                .setMasonryStyle(v),
                           ),
                           OptionPickerTile<GridCornerStyle>(
                             label: context.l10n.gridCornerStyleLabel,

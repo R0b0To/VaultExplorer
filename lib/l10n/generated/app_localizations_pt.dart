@@ -3784,6 +3784,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostrando os primeiros 50.000 itens — esta pasta tem mais arquivos.';
 
   @override
+  String get masonryStyleLabel => 'Disposição do mosaico';
+
+  @override
+  String get masonryStyleRows => 'Linhas justificadas';
+
+  @override
+  String get masonryStyleColumns => 'Colunas';
+
+  @override
   String get gridCornerStyleLabel => 'Cantos das miniaturas';
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/core/widgets/wizard/wizard_step_indicator.dart';
@@ -11,9 +12,15 @@ import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 
 /// Full-screen chrome for a linear, multi-step creation wizard.
 ///
-/// In portrait mode, navigation buttons render in a traditional bottom bar.
-/// In landscape mode, the bottom bar disappears and converts into a compact
-/// right-hand sidebar, freeing up 100% of the screen's vertical space for content.
+/// Navigation buttons render in a bottom bar, centred under the form and no
+/// wider than it, on phones in portrait and on every window with room to spare
+/// (a tablet in either orientation).
+/// Only a short landscape window (a phone on its side, see
+/// [AppBreakpoints.compactLandscapeMaxHeight]) turns the bar into a compact
+/// right-hand sidebar, freeing up the screen's vertical space for content. A
+/// landscape tablet is wider than tall as well, but it has the height for the
+/// bottom bar, and the sidebar there only left a form in the middle of two
+/// mostly empty columns.
 ///
 /// In a native desktop window (see `pushWindowedPage`) it is laid out like a
 /// desktop dialog instead: the step title on the left, the form on the plain
@@ -33,6 +40,11 @@ class WizardScaffold extends StatelessWidget {
   final VoidCallback onBackOrExit;
   final String? errorMessage;
 
+  /// Widest the step's form (and the button bar under it) grows. A step that
+  /// lays itself out in columns on a wide window asks for more than the
+  /// default, which suits a single column.
+  final double contentMaxWidth;
+
   const WizardScaffold({
     super.key,
     required this.appBarTitle,
@@ -48,6 +60,7 @@ class WizardScaffold extends StatelessWidget {
     required this.onNext,
     required this.onBackOrExit,
     this.errorMessage,
+    this.contentMaxWidth = 620,
   });
 
   void _handleBackOrExit(BuildContext context) {
@@ -110,7 +123,11 @@ class WizardScaffold extends StatelessWidget {
     }
     final cs = context.colors;
     final size = MediaQuery.sizeOf(context);
-    final isLandscape = size.width > size.height;
+    // "Landscape" here means a window too short for the bottom bar, not just
+    // one that is wider than tall.
+    final isLandscape =
+        size.width > size.height &&
+        size.height < AppBreakpoints.compactLandscapeMaxHeight;
     final counterText = context.l10n.xOfYCounter(currentStep + 1, totalSteps);
 
     return Semantics(
@@ -221,7 +238,7 @@ class WizardScaffold extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 620),
+                      constraints: BoxConstraints(maxWidth: contentMaxWidth),
                       child: stepContent,
                     ),
                   ),
@@ -264,34 +281,42 @@ class WizardScaffold extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 580),
+                constraints: BoxConstraints(maxWidth: contentMaxWidth),
                 child: stepContent,
               ),
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (errorMessage != null) ...[
-                InlineErrorBanner(errorMessage!),
-                const SizedBox(height: 10),
-              ],
-              Row(
+        // The bar is as wide as the form above it, not the window: stretched
+        // across a tablet the two buttons ended up a screen apart.
+        Center(
+          child: ConstrainedBox(
+            // 32 is the bar's own horizontal padding.
+            constraints: BoxConstraints(maxWidth: contentMaxWidth + 32),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: _buildBackButton(context, cs, height: 52),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: _buildNextButton(context, cs, height: 52),
+                  if (errorMessage != null) ...[
+                    InlineErrorBanner(errorMessage!),
+                    const SizedBox(height: 10),
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildBackButton(context, cs, height: 52),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: _buildNextButton(context, cs, height: 52),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ],

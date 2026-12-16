@@ -3786,6 +3786,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die ersten 50.000 Elemente werden angezeigt — dieser Ordner enthält weitere Dateien.';
 
   @override
+  String get masonryStyleLabel => 'Mauerwerk-Layout';
+
+  @override
+  String get masonryStyleRows => 'Bündige Zeilen';
+
+  @override
+  String get masonryStyleColumns => 'Spalten';
+
+  @override
   String get gridCornerStyleLabel => 'Ecken der Miniaturansichten';
 
   @override

@@ -6,7 +6,9 @@ import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
+import 'package:vaultexplorer/core/widgets/inputs/app_search_field.dart';
 import 'package:vaultexplorer/core/widgets/layout/section_card.dart';
 import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
@@ -95,9 +97,18 @@ class _ToolsScreenState extends State<ToolsScreen> {
     // not a pushed route, so the leading button brings the sidebar back
     // instead of going back.
     final showSidebar = context.showSidebarAction;
+    // The shell's scaffold, which owns the drawer. It has to be looked up here,
+    // above this page's own Scaffold: from inside the app bar `Scaffold.of`
+    // finds the page's Scaffold, which has no drawer, so the menu button did
+    // nothing after a rotation from the docked sidebar to the drawer.
+    final shellScaffold = Scaffold.maybeOf(context);
     final hasShellDrawer =
-        !docked && !titleBarMenu && (Scaffold.maybeOf(context)?.hasDrawer ?? false);
+        !docked && !titleBarMenu && (shellScaffold?.hasDrawer ?? false);
     final wide = context.screen.useWideLayout;
+    // The search box lives in a desktop header (window caption, modal card or
+    // app bar); everywhere else, a tablet included, it sits at the top of the
+    // page in the same place and style as Settings' search.
+    final searchInHeader = wide && PlatformFeatures.isDesktop;
 
     final body = SafeArea(
         child: LayoutBuilder(
@@ -117,7 +128,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
             if (sections.isEmpty) {
               return Column(
                 children: [
-                  if (!wide) _buildBodySearch(context),
+                  if (!searchInHeader) _buildBodySearch(context),
                   Expanded(
                     child: Center(
                       child: Text(
@@ -133,8 +144,18 @@ class _ToolsScreenState extends State<ToolsScreen> {
             }
 
             return multiColumn
-                ? _buildGridBody(context, sections, columns, contentWidth)
-                : _buildStackedBody(context, sections, showSearch: !wide);
+                ? _buildGridBody(
+                    context,
+                    sections,
+                    columns,
+                    contentWidth,
+                    showSearch: !searchInHeader,
+                  )
+                : _buildStackedBody(
+                    context,
+                    sections,
+                    showSearch: !searchInHeader,
+                  );
           },
         ),
       );
@@ -171,7 +192,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
                       ),
                     ),
                   ),
-                  if (wide)
+                  if (searchInHeader)
                     SizedBox(
                       width: 280,
                       height: 34,
@@ -212,7 +233,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
                 builder: (ctx) => IconButton(
                   icon: const Icon(Icons.menu_rounded),
                   tooltip: ctx.l10n.showSidebarTooltip,
-                  onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  onPressed: () => shellScaffold?.openDrawer(),
                 ),
               )
             : IconButton(
@@ -226,7 +247,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
         ),
         // Same compact top-right search box as Dashboard / File Manager /
         // Settings. Narrow windows put it above the list instead.
-        actions: wide
+        actions: searchInHeader
             ? [
                 Center(
                   child: SizedBox(
@@ -245,7 +266,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
       children: [
         DesktopPageTitleBar(
           title: context.l10n.navBarToolsLabel,
-          trailing: wide
+          trailing: searchInHeader
               ? SizedBox(
                   width: 280,
                   height: 30,
@@ -272,54 +293,13 @@ class _ToolsScreenState extends State<ToolsScreen> {
   }
 
   Widget _buildSearchField(BuildContext context, {bool compact = false}) {
-    final cs = context.colors;
-    final radius = BorderRadius.circular(compact ? 18 : 28);
-    const noBorder = BorderSide.none;
-
-    return TextField(
-      enableIMEPersonalizedLearning: false,
+    return AppSearchField(
       controller: _searchController,
       focusNode: _searchFocus,
-      textInputAction: TextInputAction.search,
+      hintText: context.l10n.toolsSearchHint,
+      clearTooltip: context.l10n.settingsSearchClear,
+      compact: compact,
       onChanged: _onQueryChanged,
-      textAlignVertical: TextAlignVertical.center,
-      style: compact ? context.typography.bodyMedium : null,
-      decoration: InputDecoration(
-        isDense: true,
-        hintText: context.l10n.toolsSearchHint,
-        prefixIcon: Icon(Icons.search_rounded, size: compact ? 18 : 20),
-        prefixIconConstraints:
-            compact ? const BoxConstraints(minWidth: 34, minHeight: 30) : null,
-        suffixIconConstraints:
-            compact ? const BoxConstraints(minWidth: 30, minHeight: 30) : null,
-        suffixIcon: ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _searchController,
-          builder: (context, value, _) {
-            if (value.text.isEmpty) return const SizedBox.shrink();
-            return IconButton(
-              icon: const Icon(Icons.close_rounded, size: 18),
-              tooltip: context.l10n.settingsSearchClear,
-              onPressed: () {
-                _searchController.clear();
-                _onQueryChanged('');
-                _searchFocus.requestFocus();
-              },
-            );
-          },
-        ),
-        filled: true,
-        fillColor: cs.surfaceContainerHigh,
-        contentPadding: compact
-            ? EdgeInsets.zero
-            : const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-        border: OutlineInputBorder(borderRadius: radius, borderSide: noBorder),
-        enabledBorder:
-            OutlineInputBorder(borderRadius: radius, borderSide: noBorder),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: cs.primary, width: 1.5),
-        ),
-      ),
     );
   }
 
@@ -407,8 +387,9 @@ class _ToolsScreenState extends State<ToolsScreen> {
     BuildContext context,
     List<_ToolSection> sections,
     int columns,
-    double contentWidth,
-  ) {
+    double contentWidth, {
+    bool showSearch = false,
+  }) {
     final cellWidth =
         (contentWidth - _kGridGap * (columns - 1)) / columns;
     double spanWidth(int span) => cellWidth * span + _kGridGap * (span - 1);
@@ -449,6 +430,11 @@ class _ToolsScreenState extends State<ToolsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (showSearch)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _buildSearchField(context),
+                ),
               for (final b in bands) ...[
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -8,6 +8,7 @@ import 'package:vaultexplorer/data/models/file_item_action.dart';
 import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/grid_corner_style.dart';
+import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/thumbnail_settings.dart';
@@ -447,6 +448,20 @@ void main() {
         ThumbnailCacheMode.appCache,
       );
     });
+  });
+
+  test('masonry style round-trips and defaults to justified rows', () {
+    final def = FileManagerToolbarConfig.defaults();
+    expect(def.masonryStyle, MasonryStyle.rows);
+    final json = def.copyWith(masonryStyle: MasonryStyle.columns).toJson();
+    expect(
+      FileManagerToolbarConfig.fromJson(json).masonryStyle,
+      MasonryStyle.columns,
+    );
+    expect(
+      FileManagerToolbarConfig.fromJson(json..remove('masonryStyle')).masonryStyle,
+      MasonryStyle.rows,
+    );
   });
 
   group('FileManagerToolbarConfig grid appearance', () {

@@ -3804,6 +3804,15 @@ class AppLocalizationsUk extends AppLocalizations {
       'Показано перші 50 000 елементів — у цій папці більше файлів.';
 
   @override
+  String get masonryStyleLabel => 'Розташування мозаїки';
+
+  @override
+  String get masonryStyleRows => 'Вирівняні рядки';
+
+  @override
+  String get masonryStyleColumns => 'Стовпці';
+
+  @override
   String get gridCornerStyleLabel => 'Кути мініатюр';
 
   @override

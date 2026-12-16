@@ -6350,6 +6350,24 @@ abstract class AppLocalizations {
   /// **'Showing first 50,000 items — this folder has more files.'**
   String get truncatedListingWarning;
 
+  /// Settings label for how the masonry view arranges tiles
+  ///
+  /// In en, this message translates to:
+  /// **'Masonry Layout'**
+  String get masonryStyleLabel;
+
+  /// Option: masonry tiles in full-width rows
+  ///
+  /// In en, this message translates to:
+  /// **'Justified rows'**
+  String get masonryStyleRows;
+
+  /// Option: masonry tiles in equal-width columns
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get masonryStyleColumns;
+
   /// Settings row label for choosing rounded or square corners on grid and masonry thumbnails
   ///
   /// In en, this message translates to:

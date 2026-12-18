@@ -222,6 +222,24 @@ void main() {
     expect(find.text('VeraCrypt'), findsOneWidget);
     expect(find.text('40%'), findsNothing);
     expect(find.text('60%'), findsOneWidget);
+    final indicator = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(indicator.value, closeTo(0.6, 1e-6));
+  });
+
+  testWidgets('grid usage bar renders immediately at its fill level without animating from zero', (tester) async {
+    await _pump(
+      tester,
+      item: _mounted(),
+      layout: DashboardLayoutMode.grid,
+      onOpen: () {},
+      width: 240,
+    );
+    final indicator = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(indicator.value, closeTo(0.6, 1e-6));
   });
 
   testWidgets(

@@ -22,10 +22,11 @@ void main() {
     required _RouteObserverSpy observer,
     void Function(ToolType toolType, {Map<String, dynamic>? args})?
     onOpenToolTab,
+    VisualDensity? visualDensity,
   }) {
     return ProviderScope(
       child: MaterialApp(
-        theme: ThemeData(platform: platform),
+        theme: ThemeData(platform: platform, visualDensity: visualDensity),
         localizationsDelegates: [
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
@@ -38,6 +39,39 @@ void main() {
           onOpenToolTab: onOpenToolTab,
         ),
       ),
+    );
+  }
+
+  void expectSubtitleLessCardCentered(
+    WidgetTester tester, {
+    required String title,
+    required IconData icon,
+  }) {
+    final titleFinder = find.text(title);
+    expect(titleFinder, findsOneWidget);
+    final cardFinder = find
+        .ancestor(of: titleFinder, matching: find.byType(Material))
+        .first;
+    final iconFinder = find.descendant(
+      of: cardFinder,
+      matching: find.byIcon(icon),
+    );
+    expect(iconFinder, findsOneWidget);
+
+    final cardRect = tester.getRect(cardFinder);
+    final titleRect = tester.getRect(titleFinder);
+    final iconRect = tester.getRect(iconFinder);
+
+    expect(cardRect.height, greaterThanOrEqualTo(68.0));
+    expect(
+      iconRect.center.dy,
+      closeTo(cardRect.center.dy, 0.5),
+      reason: 'Icon for "$title" should be vertically centered in its card',
+    );
+    expect(
+      titleRect.center.dy,
+      closeTo(cardRect.center.dy, 0.5),
+      reason: 'Title for "$title" should be vertically centered in its card',
     );
   }
 
@@ -105,4 +139,73 @@ void main() {
     expect(observer.pushed, hasLength(1));
     expect(find.byType(HashVerifierSheet), findsOneWidget);
   });
+
+  testWidgets(
+    'desktop grid vertically centers subtitle-less tool cards (including beside taller sibling cards)',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        wrapApp(
+          platform: TargetPlatform.windows,
+          visualDensity: VisualDensity.compact,
+          observer: _RouteObserverSpy(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Uniform subtitle-less row (minHeight: 68)
+      expectSubtitleLessCardCentered(
+        tester,
+        title: 'File Checksum & Hash Verifier',
+        icon: Icons.verified_rounded,
+      );
+      expectSubtitleLessCardCentered(
+        tester,
+        title: 'Storage Analyzer',
+        icon: Icons.pie_chart_rounded,
+      );
+      // Mixed row where Split/Join and Composite Container have subtitles and
+      // stretch Check & Repair via IntrinsicHeight.
+      expectSubtitleLessCardCentered(
+        tester,
+        title: 'Check & Repair',
+        icon: Icons.build_rounded,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'landscape orientation vertically centers subtitle-less tool cards',
+    (tester) async {
+      tester.view.physicalSize = const Size(900, 420);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        wrapApp(
+          platform: TargetPlatform.android,
+          observer: _RouteObserverSpy(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expectSubtitleLessCardCentered(
+        tester,
+        title: 'File Checksum & Hash Verifier',
+        icon: Icons.verified_rounded,
+      );
+      expectSubtitleLessCardCentered(
+        tester,
+        title: 'Check & Repair',
+        icon: Icons.build_rounded,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

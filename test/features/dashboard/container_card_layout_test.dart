@@ -53,7 +53,10 @@ void main() {
               ));
 
       expect(find.text(expectedText), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      final indicator = tester.widget<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      );
+      expect(indicator.value, closeTo(0.6, 1e-6));
     },
   );
 

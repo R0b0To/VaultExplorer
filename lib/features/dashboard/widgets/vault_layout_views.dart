@@ -195,34 +195,11 @@ class _UsageBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     if (!entry.isMounted) return SizedBox(height: height);
-    final isLight = cs.brightness == Brightness.light;
-    final track = isLight
-        ? cs.primary.withValues(alpha: 0.12)
-        : cs.onPrimaryContainer.withValues(alpha: 0.15);
-    if (!entry.hasSpace) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(100),
-        child: Container(height: height, color: track),
-      );
-    }
-    final fraction = entry.usedFraction;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(100),
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.0, end: fraction),
-        duration: AppMotion.long1,
-        curve: AppMotion.standard,
-        builder: (context, animated, _) => LinearProgressIndicator(
-          value: animated,
-          minHeight: height,
-          backgroundColor: track,
-          valueColor: AlwaysStoppedAnimation<Color>(
-            vaultUsageBarColor(fraction, cs),
-          ),
-        ),
-      ),
+    return VaultUsageBar(
+      hasSpace: entry.hasSpace,
+      usedFraction: entry.usedFraction,
+      height: height,
     );
   }
 }

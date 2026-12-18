@@ -692,15 +692,7 @@ class _ToolCard extends StatelessWidget {
       color: context.colors.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
-      // A tool without a description is as tall as one with, so the cards in
-      // the grid line up instead of coming in two heights.
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 68),
-        child: ListTileTheme(
-          tileColor: Colors.transparent,
-          child: row,
-        ),
-      ),
+      child: row,
     );
   }
 }
@@ -720,7 +712,7 @@ class _ToolRow extends StatelessWidget {
   final Color? iconColor;
   final String? badgeText;
 
-  /// Tighter vertical padding for the desktop grid.
+  /// Tighter vertical padding and uniform card min-height for the grid.
   final bool compact;
 
   const _ToolRow({
@@ -747,60 +739,89 @@ class _ToolRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final cs = context.colors;
     final textTheme = context.typography;
     final accent = iconColor ?? cs.primary;
     final sub = subtitle;
+    final titleColor = theme.listTileTheme.textColor ?? cs.onSurface;
+    // Grid cards keep a 68dp minimum height so tools without descriptions align
+    // with described ones; using InkWell + Row directly (instead of ListTile,
+    // which pins 1-line content to 56dp/48dp at the top) keeps the icon and
+    // title vertically centered even when stretched by minHeight or row height.
+    final minHeight = compact ? 68.0 : (sub == null ? 64.0 : 72.0);
 
-    return ListTile(
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: compact ? 2 : 4,
-      ),
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        alignment: Alignment.center,
-        child: Icon(icon, size: 20, color: accent),
-      ),
-      title: Row(
-        children: [
-          Flexible(
-            child: Text(
-              title,
-              style: textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.1,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: compact ? 10 : 12,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon, size: 20, color: accent),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: titleColor,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.1,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (badgeText != null) ...[
+                            const SizedBox(width: 8),
+                            _ExperimentalBadge(text: badgeText!),
+                          ],
+                        ],
+                      ),
+                      if (sub != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            sub,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: cs.onSurfaceVariant,
+                              height: 1.25,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          if (badgeText != null) ...[
-            const SizedBox(width: 8),
-            _ExperimentalBadge(text: badgeText!),
-          ],
-        ],
+        ),
       ),
-      subtitle: sub == null
-          ? null
-          : Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
-                sub,
-                style: textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  height: 1.25,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-      onTap: onTap,
     );
   }
 }

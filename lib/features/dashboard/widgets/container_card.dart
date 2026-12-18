@@ -162,6 +162,46 @@ Color vaultUsageBarColor(double fraction, ColorScheme cs) {
   return isLight ? cs.primary.withValues(alpha: 0.6) : cs.primary;
 }
 
+/// Thin rounded usage bar shared by every dashboard vault layout.
+///
+/// Renders directly at [usedFraction] without a sweep-from-zero entrance
+/// animation so revisiting the dashboard never reloads the bar. When
+/// [hasSpace] is false, draws an empty track of the same height.
+class VaultUsageBar extends StatelessWidget {
+  const VaultUsageBar({
+    super.key,
+    required this.hasSpace,
+    required this.usedFraction,
+    this.height = 4,
+  });
+
+  final bool hasSpace;
+  final double usedFraction;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isLight = cs.brightness == Brightness.light;
+    final trackColor = isLight
+        ? cs.primary.withValues(alpha: 0.12)
+        : cs.onPrimaryContainer.withValues(alpha: 0.15);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(100),
+      child: hasSpace
+          ? LinearProgressIndicator(
+              value: usedFraction,
+              minHeight: height,
+              backgroundColor: trackColor,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                vaultUsageBarColor(usedFraction, cs),
+              ),
+            )
+          : Container(height: height, color: trackColor),
+    );
+  }
+}
+
 class ContainerCard extends StatelessWidget {
   final MountedContainer container;
   final ContainerRecord? record;
@@ -183,9 +223,6 @@ class ContainerCard extends StatelessWidget {
     this.borderRadius,
   });
 
-  Color _barColor(double fraction, ColorScheme cs) =>
-      vaultUsageBarColor(fraction, cs);
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -197,37 +234,10 @@ class ContainerCard extends StatelessWidget {
         : 0.0;
     final hasSpace = container.totalSpace > 0;
     final isUsb = container.uri.startsWith('usb:');
-    final Widget progressBar;
-    if (hasSpace) {
-      progressBar = ClipRRect(
-        borderRadius: BorderRadius.circular(100),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0.0, end: usedFraction),
-          duration: AppMotion.long1,
-          curve: AppMotion.standard,
-          builder: (context, animatedFraction, _) => LinearProgressIndicator(
-            value: animatedFraction,
-            minHeight: 4,
-            backgroundColor: isLight
-                ? cs.primary.withValues(alpha: 0.12)
-                : cs.onPrimaryContainer.withValues(alpha: 0.15),
-            valueColor: AlwaysStoppedAnimation<Color>(
-              _barColor(usedFraction, cs),
-            ),
-          ),
-        ),
-      );
-    } else {
-      progressBar = ClipRRect(
-        borderRadius: BorderRadius.circular(100),
-        child: Container(
-          height: 4,
-          color: isLight
-              ? cs.primary.withValues(alpha: 0.12)
-              : cs.onPrimaryContainer.withValues(alpha: 0.15),
-        ),
-      );
-    }
+    final progressBar = VaultUsageBar(
+      hasSpace: hasSpace,
+      usedFraction: usedFraction,
+    );
     final subtitleWidget = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

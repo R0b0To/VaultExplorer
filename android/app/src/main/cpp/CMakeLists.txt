@@ -507,13 +507,14 @@ set(NTFS_3G_SOURCES
 )
 
 # Argon2 SIMD sources for x86 / x86_64. The reference dispatcher (ref.c) calls
-# fill_segment_sse2/avx2 whenever the *compiler* targets x86, so a desktop x86 build needs
-# them exactly like an Android x86 build does (ARM desktop builds fall back to ref.c).
+# fill_segment_sse2/avx2 whenever the *compiler* targets x86, so every non-Android x86
+# build (desktop engine and host tests) needs them just like an Android x86 build does
+# (ARM builds fall back to ref.c).
 set(ARGON2_SIMD_SOURCES)
 set(VE_X86_TARGET OFF)
 if(ANDROID_ABI MATCHES "x86")
     set(VE_X86_TARGET ON)
-elseif(VAULTEXPLORER_DESKTOP AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86|X86|AMD64|amd64|i[3-6]86)")
+elseif(NOT ANDROID AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86|X86|AMD64|amd64|i[3-6]86)")
     set(VE_X86_TARGET ON)
 endif()
 if(VE_X86_TARGET)

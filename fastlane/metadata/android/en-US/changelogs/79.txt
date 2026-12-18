@@ -1,0 +1,33 @@
+### Android
+- **Auto-lock:** "Immediately" now locks the moment you leave the app, not when you come back. Open with, Share and Install are exempt until you return. Timed auto-lock keeps counting while the app is in the background.
+- **Sharing with other apps:** Unmounting a shared folder, or switching sharing off, cuts off apps that already had access straight away. Turning on sharing for a vault set to lock "Immediately" now warns that other apps can't use it, and offers Screen Lock Only.
+- **Storage cache:** New setting that shows the cache size for cloud and external folders, with a limit (Automatic, 64 MB, 256 MB, 1 GB, 2 GB or 4 GB) and a clear button.
+- **SD/USB folder vaults:** New files are written straight to the card, so big imports no longer fill app storage with temporary copies.
+- **Video player:** Swipe down to close the floating player.
+- **Tablets and large screens:** Swipe from the left edge to open or close the sidebar. Sheets open as centered dialogs and Settings uses two panes.
+
+### All platforms
+- **Faster AES volumes:** VeraCrypt, LUKS and BitLocker (XTS) volumes read and write faster, and VeraCrypt and LUKS are faster to create. Serpent, Twofish, Camellia and Kuznyechik are unchanged.
+- **Masonry layout:** New setting in File Manager settings: Justified rows or Columns.
+- **Settings:** Shorter descriptions throughout. Settings and Tools share the same search box.
+- **Auto-sync:** Warnings name the folder with the problem, with Open, Review, Retry and dismiss.
+- **Music player:** Added Waveform timeline and Ambient background toggles.
+- **Fixes:** Turning auto-lock off and on keeps your chosen timeout (it used to reset to 5 minutes). Archives in files or folders with `#` or `%` in the name no longer open the wrong file. The saved vault list is no longer hidden or stored unencrypted if the encryption engine fails to start.
+
+### Desktop (Linux and Windows), now beta
+- **Packages:** Every release now includes Windows (portable zip and installer) and Linux (`.tar.gz` and `.deb`) builds.
+- **Erase all app data:** Settings → Backup & Debug → Reset deletes settings, app lock, saved passwords and the vault list for your account. Vault files are kept. Lock vaults first; the app closes afterwards.
+- **Windows uninstaller:** Asks whether to also delete settings, saved passwords and the vault list. It won't run while the app is open.
+- **BitLocker fixes:** Fixed false "None of the provided decryption mean…" errors and Windows crashes during unlock.
+- **Windows and shortcuts:** New window (Ctrl+N or the tray's New window), Ctrl+1–9 to jump between tabs, Alt+←/→ to go back and forward through visited folders.
+- **Settings and Tools:** Open as a centered window with search. In a small window they fill it below the title bar, and Esc closes a settings sub-page first.
+- **Vault screens:** Vault settings is a full page (Ctrl+S to save, Esc to close). The create wizard is two-column. Drag a vault file or folder onto the mount window; the password field is focused automatically.
+- **Media viewer:** Previous and next arrows at the edges.
+- **Preview pane:** Multi-select shows folder and file counts and the total size.
+- **File manager:** Breadcrumb arrows open a subfolder menu, cut items fade, and menus and tooltips show shortcuts (F2, Ctrl+C, Ctrl+X, Del). Right-click works on empty space in the Vaults page, the duplicate finder and the storage analyzer. Rows and buttons are desktop-style.
+- **Authenticator:** Opens as a tab with list and details side by side. Password items open as a centered panel.
+- **Music:** Docked player bar with volume, a track table and category tabs.
+- **Keyboard:** The PIN screen takes typed digits, the comic reader has navigation keys, and the image editor has Ctrl+Z, Ctrl+S and Esc.
+- **Not supported yet:** Video and audio trimming is hidden on desktop.
+
+SHA256 Signature: `0bde9d3b0ee3f56617d02632c843b1629bf0b2faa4560dff5d26f651dc325f19`

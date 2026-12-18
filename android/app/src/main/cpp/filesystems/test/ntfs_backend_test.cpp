@@ -64,6 +64,8 @@ bool bitlockerRead(int, uint64_t, unsigned char*, size_t) { return false; }
 bool bitlockerWrite(int, uint64_t, const unsigned char*, size_t) { return false; }
 void cascadeEncryptSector(const CascadeContext&, uint64_t, const unsigned char*, unsigned char*) {}
 void cascadeDecryptSector(const CascadeContext&, uint64_t, const unsigned char*, unsigned char*) {}
+void cascadeEncryptSectors(const CascadeContext&, uint64_t, size_t, const unsigned char*, unsigned char*) {}
+void cascadeDecryptSectors(const CascadeContext&, uint64_t, size_t, const unsigned char*, unsigned char*) {}
 bool luksCipherCrypt(const LuksCipherContext&, bool, uint64_t, uint32_t,
                      const unsigned char*, unsigned char*, size_t) { return false; }
 void blockCipherEncryptBlock(const BlockCipherContext&, const unsigned char*, unsigned char*) {}

@@ -1,0 +1,6 @@
+Auto-lock: "Immediately" locks the moment you leave the app; timed locks keep counting in the background.
+Sharing: Unmounting a shared folder cuts other apps off at once. New Storage cache settings.
+Speed: Faster AES volumes (VeraCrypt, LUKS, BitLocker).
+More: Masonry columns option, simpler settings, clearer auto-sync warnings, music player toggles.
+Desktop beta: New window, Tools window, Authenticator tab, Erase all app data, BitLocker unlock fixes.
+Fixes: Archives with # or % in the name.

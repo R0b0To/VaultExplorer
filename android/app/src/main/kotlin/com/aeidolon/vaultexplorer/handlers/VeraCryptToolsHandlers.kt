@@ -8,6 +8,7 @@ import java.util.concurrent.ExecutorService
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.NativeOpSupport
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Desktop-VeraCrypt volume operations on an existing container: volume expansion
@@ -29,7 +30,7 @@ class VeraCryptToolsHandlers(
     fun handleGetContainerSizeInfo(call: MethodCall, result: MethodChannel.Result) {
         val uri = call.argument<String>("uri")
         if (uri.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri is required", null)
+            result.invalidArgs("uri is required")
             return
         }
         ioExecutor.execute {
@@ -61,7 +62,7 @@ class VeraCryptToolsHandlers(
         val initFreeSpace = call.argument<Boolean>("initFreeSpace") ?: true
         val growFileSystem = call.argument<Boolean>("growFileSystem") ?: true
         if (uri.isNullOrEmpty() || newSizeBytes <= 0L || (password.isEmpty() && keyfilePaths.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "uri, newSizeBytes and a password or keyfile are required", null)
+            result.invalidArgs("uri, newSizeBytes and a password or keyfile are required")
             return
         }
         runFileSystemTool(result, uri, keyfilePaths) { pfd, keyfileFds ->
@@ -80,7 +81,7 @@ class VeraCryptToolsHandlers(
         val initFreeSpace = call.argument<Boolean>("initFreeSpace") ?: true
         val growFileSystem = call.argument<Boolean>("growFileSystem") ?: true
         if (uri.isNullOrEmpty() || newSizeBytes <= 0L || (password.isEmpty() && keyfilePaths.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "uri, newSizeBytes and a password or keyfile are required", null)
+            result.invalidArgs("uri, newSizeBytes and a password or keyfile are required")
             return
         }
         runFileSystemTool(result, uri, keyfilePaths) { pfd, keyfileFds ->
@@ -101,7 +102,7 @@ class VeraCryptToolsHandlers(
         val initFreeSpace = call.argument<Boolean>("initFreeSpace") ?: false
         val growFileSystem = call.argument<Boolean>("growFileSystem") ?: true
         if (uri.isNullOrEmpty() || newSizeBytes <= 0L || password.isEmpty()) {
-            result.error("INVALID_ARGS", "uri, newSizeBytes and a password or recovery key are required", null)
+            result.invalidArgs("uri, newSizeBytes and a password or recovery key are required")
             return
         }
         runFileSystemTool(result, uri, null) { pfd, _ ->
@@ -114,7 +115,7 @@ class VeraCryptToolsHandlers(
         val uri = call.argument<String>("uri")
         val password = call.argument<String>("password") ?: ""
         if (uri.isNullOrEmpty() || password.isEmpty()) {
-            result.error("INVALID_ARGS", "uri and a password or recovery key are required", null)
+            result.invalidArgs("uri and a password or recovery key are required")
             return
         }
         runFileSystemTool(result, uri, null) { pfd, _ ->
@@ -131,7 +132,7 @@ class VeraCryptToolsHandlers(
         val hashId = call.argument<Number>("hashId")?.toInt() ?: 255
         val keyfilePaths = call.argument<List<String>>("keyfilePaths")
         if (uri.isNullOrEmpty() || (password.isEmpty() && keyfilePaths.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "uri and a password or keyfile are required", null)
+            result.invalidArgs("uri and a password or keyfile are required")
             return
         }
         runFileSystemTool(result, uri, keyfilePaths) { pfd, keyfileFds ->
@@ -145,7 +146,7 @@ class VeraCryptToolsHandlers(
         val password = call.argument<String>("password") ?: ""
         val keyfilePaths = call.argument<List<String>>("keyfilePaths")
         if (uri.isNullOrEmpty() || (password.isEmpty() && keyfilePaths.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "uri and a password or keyfile are required", null)
+            result.invalidArgs("uri and a password or keyfile are required")
             return
         }
         runFileSystemTool(result, uri, keyfilePaths) { pfd, keyfileFds ->
@@ -193,7 +194,7 @@ class VeraCryptToolsHandlers(
         val hashId = call.argument<Number>("hashId")?.toInt() ?: 255
         val keyfilePaths = call.argument<List<String>>("keyfilePaths")
         if (uri.isNullOrEmpty() || (password.isEmpty() && keyfilePaths.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "uri and a password or keyfile are required", null)
+            result.invalidArgs("uri and a password or keyfile are required")
             return
         }
         ioExecutor.execute {
@@ -237,7 +238,7 @@ class VeraCryptToolsHandlers(
         if (uri.isNullOrEmpty() || hiddenSizeBytes <= 0L ||
             (outerPassword.isEmpty() && outerKeyfilePaths.isNullOrEmpty()) ||
             (hiddenPassword.isEmpty() && hiddenKeyfilePaths.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "uri, hiddenSizeBytes and passwords/keyfiles are required", null)
+            result.invalidArgs("uri, hiddenSizeBytes and passwords/keyfiles are required")
             return
         }
         ioExecutor.execute {

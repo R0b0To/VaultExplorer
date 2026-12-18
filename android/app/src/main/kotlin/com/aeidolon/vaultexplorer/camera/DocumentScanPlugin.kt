@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.exifinterface.media.ExifInterface
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -76,15 +77,15 @@ class DocumentScanPlugin(messenger: BinaryMessenger) : MethodChannel.MethodCallH
         when (call.method) {
             "detect" -> {
                 val bytes = call.argument<ByteArray>("bytes")
-                    ?: return result.error("bad_args", "bytes missing", null)
+                    ?: return result.invalidArgs("bytes missing")
                 runAsync(result) { detect(bytes) }
             }
 
             "process" -> {
                 val bytes = call.argument<ByteArray>("bytes")
-                    ?: return result.error("bad_args", "bytes missing", null)
+                    ?: return result.invalidArgs("bytes missing")
                 val corners = call.argument<List<Double>>("corners")?.takeIf { it.size == 8 }
-                    ?: return result.error("bad_args", "corners must hold 8 numbers", null)
+                    ?: return result.invalidArgs("corners must hold 8 numbers")
                 val filter = (call.argument<Int>("filter") ?: 1).coerceIn(0, 3)
                 val rotation = call.argument<Int>("rotation") ?: 0
                 val maxLongSide = (call.argument<Int>("maxLongSide") ?: 3000).coerceIn(300, 6000)
@@ -94,7 +95,7 @@ class DocumentScanPlugin(messenger: BinaryMessenger) : MethodChannel.MethodCallH
 
             "buildPdf" -> {
                 val pages = call.argument<List<ByteArray>>("pages")
-                if (pages.isNullOrEmpty()) return result.error("bad_args", "pages missing", null)
+                if (pages.isNullOrEmpty()) return result.invalidArgs("pages missing")
                 runAsync(result) { buildPdf(pages) }
             }
 

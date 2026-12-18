@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutorService
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.NativeOpSupport
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.container.ContainerFormat
 import com.aeidolon.vaultexplorer.foldervault.NativeFolderVault
 import com.aeidolon.vaultexplorer.saf.SafDocumentOps
@@ -78,7 +79,7 @@ class HeaderBackupHandlers(
         val uri = call.argument<String>("uri")
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
         if (uri.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri required", null)
+            result.invalidArgs("uri required")
             return
         }
 
@@ -156,7 +157,7 @@ class HeaderBackupHandlers(
         val keyfilePaths = call.argument<List<String>>("keyfilePaths")
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
         if (uri.isNullOrEmpty() || format.isNullOrEmpty() || bytes == null || bytes.isEmpty()) {
-            result.error("INVALID_ARGS", "uri, format, and bytes are required", null)
+            result.invalidArgs("uri, format, and bytes are required")
             return
         }
         val formatOrdinal = containerFormatOrdinalForWire(format)
@@ -217,7 +218,7 @@ class HeaderBackupHandlers(
         val uriStr = call.argument<String>("uri")
         val format = call.argument<String>("format")
         if (uriStr.isNullOrEmpty() || format.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri and format are required", null)
+            result.invalidArgs("uri and format are required")
             return
         }
         val folderFormat = folderVaultFormat(format)
@@ -276,7 +277,7 @@ class HeaderBackupHandlers(
         val format = call.argument<String>("format")
         val bytes = call.argument<ByteArray>("bytes")
         if (uriStr.isNullOrEmpty() || format.isNullOrEmpty() || bytes == null || bytes.isEmpty()) {
-            result.error("INVALID_ARGS", "uri, format, and bytes are required", null)
+            result.invalidArgs("uri, format, and bytes are required")
             return
         }
         val folderFormat = folderVaultFormat(format)

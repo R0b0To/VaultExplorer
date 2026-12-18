@@ -13,6 +13,7 @@ import com.aeidolon.vaultexplorer.SplitFuseCallback
 import com.aeidolon.vaultexplorer.SplitPartInfo
 import com.aeidolon.vaultexplorer.UriNameResolver
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.censorUri
 import com.aeidolon.vaultexplorer.bridge.UsbBlockBridge
 import com.aeidolon.vaultexplorer.cryfs.CryfsVault
 import com.aeidolon.vaultexplorer.cryptomator.CryptomatorVault
@@ -55,7 +56,7 @@ object ContainerLifecycleCore {
     )
 
     /** [UnlockCoreResult.readOnlyReason]: the provider granted read access only. */
-    const val READ_ONLY_REASON_WRITE_NOT_GRANTED = "write_not_granted"
+    const val READ_ONLY_REASON_WRITE_NOT_GRANTED = UnlockOpenPolicy.WRITE_NOT_GRANTED
 
     enum class AuthFailureCode {
         INCORRECT_PASSWORD_OR_INVALID_CONTAINER,
@@ -67,26 +68,6 @@ object ContainerLifecycleCore {
         data class Success(val result: UnlockCoreResult) : UnlockCoreOutcome()
         data class AuthFailure(val code: AuthFailureCode) : UnlockCoreOutcome()
         data class Error(val exception: Exception) : UnlockCoreOutcome()
-    }
-
-    private fun censorUri(rawUri: String?): String {
-        if (rawUri.isNullOrEmpty()) return "<null>"
-        if (rawUri.startsWith("content://")) {
-            return try {
-                val u = Uri.parse(rawUri)
-                val authority = u.authority ?: "unknown"
-                val lastPath = u.lastPathSegment ?: ""
-                val ext = if (lastPath.contains(".")) "." + lastPath.substringAfterLast(".") else ""
-                val isTree = rawUri.contains("/tree/")
-                val isDoc = rawUri.contains("/document/")
-                val kind = if (isTree && isDoc) "tree+doc" else if (isTree) "tree" else "doc"
-                "content://$authority/[$kind${if (ext.isNotEmpty()) "*$ext" else ""}]"
-            } catch (_: Exception) {
-                "content://[REDACTED_URI]"
-            }
-        }
-        val ext = if (rawUri.contains(".")) "." + rawUri.substringAfterLast(".") else ""
-        return "file://[path]/***$ext"
     }
 
     private fun getFileSize(context: Context, uri: Uri): Long {
@@ -231,19 +212,16 @@ object ContainerLifecycleCore {
             val singleUri = parts.firstOrNull()?.uri ?: uri
             val rawFile = if (isSplit) null else UriToPath.getRawFile(context, singleUri)?.takeIf { it.canRead() }
 
-            // Effective mode. Starts as the requested one and is only ever
-            // tightened: if the provider refuses write access we mount
-            // read-only and say so, instead of mounting "writable" and
-            // failing every write with a generic I/O error later.
-            var effectiveReadOnly = readOnly
-            var readOnlyReason: String? = null
+            // How the file is being opened, and the effective mode. The mode starts
+            // as the requested one and is only ever tightened: if the provider
+            // refuses write access we mount read-only and say so, instead of
+            // mounting "writable" and failing every write with a generic I/O error
+            // later. UnlockOpenPolicy holds the rules for each step below.
+            var plan = UnlockOpenPolicy.start(readOnly = readOnly, isSplit = isSplit)
 
             // Set when the direct open of the raw file was refused and we are
             // falling back to the provider (SAF) for the original content URI.
             var rawOpenRefused = false
-            // How the descriptor handed to the native layer was obtained, for the
-            // open-snapshot log line below.
-            var route = "raw-fd"
 
             // Genuine local files: direct-fd fast path. canRead()/canWrite()
             // only reflect access(2), so the open itself is the real test; a
@@ -276,7 +254,6 @@ object ContainerLifecycleCore {
             // descriptors can be read but not pwrite()n -- go through the
             // proxy, where SplitFuseCallback can stage the file locally and
             // upload the updated image on fsync/release.
-            var useSafProxy = isSplit
             // After a refused raw open the provider route must use the content
             // URI and a part without the raw File (which would be refused again).
             val safUri = if (rawOpenRefused) uri else singleUri
@@ -287,24 +264,15 @@ object ContainerLifecycleCore {
                 )
                 when (access) {
                     is SafContainerAccess.Direct -> {
-                        route = "saf-direct"
                         pfd = access.pfd
-                        if (!readOnly && !access.writable) {
-                            effectiveReadOnly = true
-                            readOnlyReason = READ_ONLY_REASON_WRITE_NOT_GRANTED
-                        }
+                        plan = UnlockOpenPolicy.afterDirectProvider(plan, readOnly, writable = access.writable)
                         VeLog.i(TAG) {
                             "Using provider descriptor directly for ${censorUri(uriString)} " +
                                 "(writable=${access.writable})"
                         }
                     }
                     is SafContainerAccess.NeedsProxy -> {
-                        useSafProxy = true
-                        route = "proxy"
-                        if (!readOnly && access.writeDenied) {
-                            effectiveReadOnly = true
-                            readOnlyReason = READ_ONLY_REASON_WRITE_NOT_GRANTED
-                        }
+                        plan = UnlockOpenPolicy.afterProxyProvider(plan, readOnly, writeDenied = access.writeDenied)
                         VeLog.i(TAG) {
                             "Using SAF proxy for single document container ${censorUri(uriString)}: ${access.reason}"
                         }
@@ -315,38 +283,35 @@ object ContainerLifecycleCore {
             // The proxy opens parts "rw" for reads and silently settles for "r" when
             // that is refused, so nothing else would notice a split container whose
             // parts cannot be written: it would mount "writable" and fail every write.
-            if (isSplit) route = "proxy"
-            if (isSplit && !effectiveReadOnly) {
+            if (isSplit) plan = UnlockOpenPolicy.forSplitContainer(plan)
+            if (isSplit && UnlockOpenPolicy.shouldProbeSplitParts(plan)) {
                 val denial = SafContainerProbe.probePartsWritable(context, proxyParts)
                 if (denial != null) {
-                    effectiveReadOnly = true
-                    readOnlyReason = READ_ONLY_REASON_WRITE_NOT_GRANTED
+                    plan = UnlockOpenPolicy.afterSplitPartsDenied(plan)
                     VeLog.diagW(TAG) { "split container parts are not writable ($denial); will mount read-only" }
                 }
             }
 
-            if (effectiveReadOnly && !readOnly && protectHiddenVolume) {
-                // Hidden-volume protection needs a writable mount; silently
-                // dropping it would put the hidden volume at risk.
-                throw IllegalStateException(
-                    "Hidden volume protection requires write access, but the storage provider only granted read access",
-                )
-            }
+            UnlockOpenPolicy.requireWritableMountForHiddenVolume(
+                plan,
+                requestedReadOnly = readOnly,
+                protectHiddenVolume = protectHiddenVolume,
+            )
 
-            if (useSafProxy) {
+            if (plan.useSafProxy) {
                 if (isSplit) {
                     VeLog.i(TAG) { "Auto-detected split container across ${parts.size} parts for ${censorUri(uriString)}" }
                 }
                 val fuseCallback = SplitFuseCallback(
                     context = context,
                     parts = proxyParts,
-                    readOnly = effectiveReadOnly,
+                    readOnly = plan.effectiveReadOnly,
                     onReleased = { ContainerSessionRegistry.removeSession(targetVolId) },
                 )
                 val storageManager = context.getSystemService(StorageManager::class.java)
                 proxyPfd = try {
                     storageManager.openProxyFileDescriptor(
-                        if (effectiveReadOnly) ParcelFileDescriptor.MODE_READ_ONLY else ParcelFileDescriptor.MODE_READ_WRITE,
+                        if (plan.effectiveReadOnly) ParcelFileDescriptor.MODE_READ_ONLY else ParcelFileDescriptor.MODE_READ_WRITE,
                         fuseCallback,
                         fuseHandler,
                     )
@@ -367,15 +332,15 @@ object ContainerLifecycleCore {
             // writable. Reports of "opens fine, writes fail" cannot be diagnosed without it.
             OpenDiagnostics.logOpenSnapshot(
                 tag = TAG,
-                route = route,
+                route = plan.route,
                 scheme = uri.scheme,
                 authority = uri.authority,
                 partCount = parts.size,
                 requestedReadOnly = readOnly,
-                effectiveReadOnly = effectiveReadOnly,
-                readOnlyReason = readOnlyReason,
-                fd = if (useSafProxy) null else pfd.fileDescriptor,
-                file = if (useSafProxy) proxyParts.firstOrNull()?.file else rawFile,
+                effectiveReadOnly = plan.effectiveReadOnly,
+                readOnlyReason = plan.readOnlyReason,
+                fd = if (plan.useSafProxy) null else pfd.fileDescriptor,
+                file = if (plan.useSafProxy) proxyParts.firstOrNull()?.file else rawFile,
                 note = if (rawOpenRefused) "rawOpenRefused" else null,
             )
 
@@ -383,7 +348,7 @@ object ContainerLifecycleCore {
 
             val files = ContainerSessionRegistry.locks[targetVolId].writeLock().withLock {
                 ContainerEngine.unlockFile(
-                    fd, password, pim, targetVolId, cipherId, hashId, preservedKey, keyfileFds, effectiveReadOnly,
+                    fd, password, pim, targetVolId, cipherId, hashId, preservedKey, keyfileFds, plan.effectiveReadOnly,
                     if (protectHiddenVolume) hiddenPassword ?: "" else null,
                     hiddenPim, hiddenCipherId, hiddenHashId, hiddenKeyfileFds,
                     useBackupHeader,
@@ -403,9 +368,7 @@ object ContainerLifecycleCore {
             val computedDisplayName = when {
                 !displayNameOverride.isNullOrEmpty() -> displayNameOverride
                 isSplit -> {
-                    val firstPartName = parts.first().file?.name ?: displayName
-                    Regex("""^(.*)\.(\d+|part\d+)$""", RegexOption.IGNORE_CASE)
-                        .find(firstPartName)?.groupValues?.get(1) ?: firstPartName
+                    UnlockOpenPolicy.splitContainerDisplayName(parts.first().file?.name ?: displayName)
                 }
                 else -> null
             }
@@ -417,7 +380,7 @@ object ContainerLifecycleCore {
                 cachedFilesList = files.toList(),
                 displayName = computedDisplayName,
                 documentProvider = docProvider,
-                readOnly = effectiveReadOnly,
+                readOnly = plan.effectiveReadOnly,
                 containerFormat = resolvedFormat,
             )
             ContainerSessionRegistry.applyAutoMountFolders(targetVolId, autoMountFolders)
@@ -443,8 +406,8 @@ object ContainerLifecycleCore {
                     matchedCipherId = ContainerEngine.matchedCipherId(targetVolId),
                     matchedHashId = ContainerEngine.matchedHashId(targetVolId),
                     partCount = parts.size,
-                    readOnly = effectiveReadOnly,
-                    readOnlyReason = readOnlyReason,
+                    readOnly = plan.effectiveReadOnly,
+                    readOnlyReason = plan.readOnlyReason,
                 )
             )
         } catch (e: Exception) {

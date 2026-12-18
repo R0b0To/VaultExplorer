@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancellation
 import com.aeidolon.vaultexplorer.handlers.SplitJoinHandlers
@@ -18,19 +16,13 @@ object SplitJoinProgressBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-
     @JvmStatic
     fun reportProgress(opId: Int, bytesDone: Long, bytesTotal: Long) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onSplitJoinProgress",
-                mapOf(
-                    "opId" to opId,
-                    "bytesDone" to bytesDone,
-                    "bytesTotal" to bytesTotal,
-                ),
+        DartEvents.post(channel, "onSplitJoinProgress") {
+            mapOf(
+                "opId" to opId,
+                "bytesDone" to bytesDone,
+                "bytesTotal" to bytesTotal,
             )
         }
     }

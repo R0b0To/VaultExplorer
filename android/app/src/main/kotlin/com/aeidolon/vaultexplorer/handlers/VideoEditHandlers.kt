@@ -5,6 +5,7 @@ import android.media.MediaMetadataRetriever
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.bridge.VideoEditProgressBridge
 import com.aeidolon.vaultexplorer.cancellation.VideoEditCancellation
 import com.aeidolon.vaultexplorer.container.ContainerMediaDataSource
@@ -70,7 +71,7 @@ class VideoEditHandlers(
         val includeKeyframes = call.argument<Boolean>("includeKeyframes") ?: true
         val includeDateMetadata = call.argument<Boolean>("includeDateMetadata") ?: false
         if (volId == null || filePath.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "volId and filePath are required", null)
+            result.invalidArgs("volId and filePath are required")
             return
         }
 

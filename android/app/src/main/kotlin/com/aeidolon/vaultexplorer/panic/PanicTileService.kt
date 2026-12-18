@@ -4,15 +4,15 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.annotation.RequiresApi
+import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.VeLog
-import java.util.concurrent.Executors
 
 @RequiresApi(Build.VERSION_CODES.N)
 class PanicTileService : TileService() {
 
     companion object {
         private const val TAG = "PanicTileService"
-        private val tileExecutor = Executors.newSingleThreadExecutor()
+        private val tileExecutor = AppExecutors.singleThread("ve-panic-tile")
     }
 
     override fun onStartListening() {

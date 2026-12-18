@@ -12,6 +12,7 @@ import com.aeidolon.vaultexplorer.PendingActivityResult
 import com.aeidolon.vaultexplorer.RawFileResolver
 import com.aeidolon.vaultexplorer.UriNameResolver
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.automation.AutomationSettings
 import com.aeidolon.vaultexplorer.bridge.SplitJoinProgressBridge
 import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancellation
@@ -217,7 +218,7 @@ class VaultRelocationHandlers(
         val displayName = call.argument<String>("displayName") ?: ""
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
         if (sourceUri.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "sourceUri is required", null)
+            result.invalidArgs("sourceUri is required")
             return
         }
         ioExecutor.execute {
@@ -313,7 +314,7 @@ class VaultRelocationHandlers(
         val displayName = call.argument<String>("displayName") ?: ""
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
         if (sourceUri.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "sourceUri is required", null)
+            result.invalidArgs("sourceUri is required")
             return
         }
         val source = InternalVaultStorage.localFile(activity, sourceUri)
@@ -322,7 +323,7 @@ class VaultRelocationHandlers(
             return
         }
         if (source.isDirectory != isFolder) {
-            result.error("INVALID_ARGS", "isFolderVault does not match what is stored at this location", null)
+            result.invalidArgs("isFolderVault does not match what is stored at this location")
             return
         }
         if (ContainerSessionRegistry.getVolumeIdByUri(sourceUri) != null) {
@@ -493,7 +494,7 @@ class VaultRelocationHandlers(
         val isFolder = call.argument<Boolean>("isFolderVault") ?: false
         val deleteSource = call.argument<Boolean>("deleteSource") ?: false
         if (oldUri.isNullOrEmpty() || newUri.isNullOrEmpty() || oldUri == newUri) {
-            result.error("INVALID_ARGS", "oldUri and newUri are required and must differ", null)
+            result.invalidArgs("oldUri and newUri are required and must differ")
             return
         }
         ioExecutor.execute {
@@ -531,7 +532,7 @@ class VaultRelocationHandlers(
         val uri = call.argument<String>("uri")
         val isFolder = call.argument<Boolean>("isFolderVault") ?: false
         if (uri.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri is required", null)
+            result.invalidArgs("uri is required")
             return
         }
         ioExecutor.execute {
@@ -555,7 +556,7 @@ class VaultRelocationHandlers(
     fun handleDeleteAppStorageVault(call: MethodCall, result: MethodChannel.Result) {
         val uri = call.argument<String>("uri")
         if (uri.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri is required", null)
+            result.invalidArgs("uri is required")
             return
         }
         val file = InternalVaultStorage.localFile(activity, uri)

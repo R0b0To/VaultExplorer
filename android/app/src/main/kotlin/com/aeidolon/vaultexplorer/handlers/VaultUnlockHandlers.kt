@@ -19,6 +19,8 @@ import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.UriNameResolver
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
+import com.aeidolon.vaultexplorer.censorUri
 
 data class UnlockArgs(
     val password: String,
@@ -73,7 +75,7 @@ fun parseUnlockArgs(
     val hiddenKeyfilePaths = call.argument<List<String>>("hiddenVolumeKeyfilePaths")
 
     if (sourceIdentifier == null || password == null) {
-        result.error("INVALID_ARGS", "$sourceIdentifierArgName and password required", null)
+        result.invalidArgs("$sourceIdentifierArgName and password required")
         return null
     }
     // A container may turn out to have no encryption layer at all -- e.g. a
@@ -90,7 +92,7 @@ fun parseUnlockArgs(
     // unlock, and fails with AUTH_FAIL for a real VeraCrypt/LUKS/BitLocker
     // container exactly the way it always has for a wrong password.
     if (protectHiddenVolume && hiddenPassword.isNullOrEmpty() && hiddenKeyfilePaths.isNullOrEmpty()) {
-        result.error("INVALID_ARGS", "hidden volume password or keyfiles required to protect it", null)
+        result.invalidArgs("hidden volume password or keyfiles required to protect it")
         return null
     }
 
@@ -127,26 +129,6 @@ class VaultUnlockHandlers(
     // outlives the Activity (keep-alive service, DocumentsProvider). See SplitFuseThread.
     private val fuseHandler get() = SplitFuseThread.handler
 
-    private fun censorUri(rawUri: String?): String {
-        if (rawUri.isNullOrEmpty()) return "<null>"
-        if (rawUri.startsWith("content://")) {
-            return try {
-                val u = Uri.parse(rawUri)
-                val authority = u.authority ?: "unknown"
-                val lastPath = u.lastPathSegment ?: ""
-                val ext = if (lastPath.contains(".")) "." + lastPath.substringAfterLast(".") else ""
-                val isTree = rawUri.contains("/tree/")
-                val isDoc = rawUri.contains("/document/")
-                val kind = if (isTree && isDoc) "tree+doc" else if (isTree) "tree" else "doc"
-                "content://$authority/[$kind${if (ext.isNotEmpty()) "*$ext" else ""}]"
-            } catch (_: Exception) {
-                "content://[REDACTED_URI]"
-            }
-        }
-        val ext = if (rawUri.contains(".")) "." + rawUri.substringAfterLast(".") else ""
-        return "file://[path]/***$ext"
-    }
-
     /**
      * Cheap, read-only pre-check the unlock UI calls right after a file is
      * picked, before ever showing a password field: true only if [filePath]
@@ -160,7 +142,7 @@ class VaultUnlockHandlers(
    fun handleProbeContainerFormat(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("filePath")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "filePath required", null)
+            result.invalidArgs("filePath required")
             return
         }
         ioExecutor.execute {
@@ -187,7 +169,7 @@ class VaultUnlockHandlers(
     fun handleDetectsAsPlainDiskImage(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("filePath")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "filePath required", null)
+            result.invalidArgs("filePath required")
             return
         }
         ioExecutor.execute {
@@ -331,7 +313,7 @@ class VaultUnlockHandlers(
         val autoMountFolders = call.argument<List<String>>("autoMountFolders")
         val readOnly = call.argument<Boolean>("readOnly") ?: false
         if (uriString == null || (password == null && preservedKey == null)) {
-            result.error("INVALID_ARGS", "filePath and (password or preservedKey) required", null)
+            result.invalidArgs("filePath and (password or preservedKey) required")
             return
         }
         val targetVolId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
@@ -391,7 +373,7 @@ class VaultUnlockHandlers(
         val oldPassword = call.argument<String>("oldPassword")
         val newPassword = call.argument<String>("newPassword")
         if (uriString == null || oldPassword == null || newPassword == null) {
-            result.error("INVALID_ARGS", "filePath, oldPassword and newPassword required", null)
+            result.invalidArgs("filePath, oldPassword and newPassword required")
             return
         }
         ioExecutor.execute {
@@ -417,7 +399,7 @@ class VaultUnlockHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -432,7 +414,7 @@ class VaultUnlockHandlers(
         val uriString = call.argument<String>("filePath")
         val password = call.argument<String>("password")
         if (uriString == null || password == null) {
-            result.error("INVALID_ARGS", "filePath and password required", null)
+            result.invalidArgs("filePath and password required")
             return
         }
         // The migration rewrites the key files under a live session's feet, so it is only legal on a locked
@@ -457,7 +439,7 @@ class VaultUnlockHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -469,7 +451,7 @@ class VaultUnlockHandlers(
     fun handleProbeCryptomatorVault(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("filePath")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         ioExecutor.execute {
@@ -486,7 +468,7 @@ class VaultUnlockHandlers(
     fun handleGetCryptomatorKeyFileBackup(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("uri")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "uri is required", null)
+            result.invalidArgs("uri is required")
             return
         }
         val enabled = try {
@@ -502,7 +484,7 @@ class VaultUnlockHandlers(
         val uriString = call.argument<String>("uri")
         val enabled = call.argument<Boolean>("enabled")
         if (uriString == null || enabled == null) {
-            result.error("INVALID_ARGS", "uri and enabled required", null)
+            result.invalidArgs("uri and enabled required")
             return
         }
         try {
@@ -517,7 +499,7 @@ class VaultUnlockHandlers(
     fun handleClearVaultOpenPreferences(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("uri")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "uri is required", null)
+            result.invalidArgs("uri is required")
             return
         }
         val cleared = try {
@@ -544,7 +526,7 @@ class VaultUnlockHandlers(
     fun handleIsGocryptfsVault(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("uri")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "uri is required", null)
+            result.invalidArgs("uri is required")
             return
         }
         ioExecutor.execute {
@@ -561,7 +543,7 @@ class VaultUnlockHandlers(
     fun handleIsCryfsVault(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("uri")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "uri is required", null)
+            result.invalidArgs("uri is required")
             return
         }
         ioExecutor.execute {
@@ -583,7 +565,7 @@ class VaultUnlockHandlers(
         val volId = call.argument<Number>("volId")?.toInt()
         val path = call.argument<String>("path")
         if (volId == null || path == null) {
-            result.error("INVALID_ARGS", "volId and path required", null)
+            result.invalidArgs("volId and path required")
             return
         }
         ioExecutor.execute {
@@ -593,7 +575,7 @@ class VaultUnlockHandlers(
                 }
                 activity.runOnUiThread { result.success(success) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -601,7 +583,7 @@ class VaultUnlockHandlers(
     fun handleCancelUnlock(call: MethodCall, result: MethodChannel.Result) {
         val volId = call.argument<Number>("volId")?.toInt()
         if (volId == null) {
-            result.error("INVALID_ARGS", "volId required", null)
+            result.invalidArgs("volId required")
             return
         }
         ContainerEngine.requestUnlockCancellation(volId)
@@ -621,7 +603,7 @@ class VaultUnlockHandlers(
         val newKeyfilePaths = call.argument<List<String>>("newKeyfilePaths")
 
         if (uri.isNullOrEmpty() || newPassword.isEmpty()) {
-            result.error("INVALID_ARGS", "uri and newPassword required", null)
+            result.invalidArgs("uri and newPassword required")
             return
         }
 
@@ -639,7 +621,7 @@ class VaultUnlockHandlers(
                 )
                 activity.runOnUiThread { result.success(success) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -652,7 +634,7 @@ class VaultUnlockHandlers(
         val newKeyfilePaths = call.argument<List<String>>("newKeyfilePaths")
 
         if (uri.isNullOrEmpty() || newPassword.isEmpty()) {
-            result.error("INVALID_ARGS", "uri and newPassword required", null)
+            result.invalidArgs("uri and newPassword required")
             return
         }
 
@@ -674,7 +656,7 @@ class VaultUnlockHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -683,7 +665,7 @@ class VaultUnlockHandlers(
         val filePath = call.argument<String>("filePath")
 
         if (filePath == null) {
-            result.error("INVALID_ARGS", "filePath required", null)
+            result.invalidArgs("filePath required")
             return
         }
 
@@ -732,7 +714,7 @@ class VaultUnlockHandlers(
     fun handleLockContainer(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("filePath")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         // Optional: the explicit "lock anyway" choice after a normal lock was refused because a
@@ -754,7 +736,7 @@ class VaultUnlockHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -799,7 +781,7 @@ class VaultUnlockHandlers(
         val docProvider = call.argument<Boolean>("documentProvider") ?: false
 
         if (uriString == null) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)

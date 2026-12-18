@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 
 /**
@@ -21,11 +19,8 @@ object VaultCameraStopRequestedBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-
     @JvmStatic
     fun reportStopRequested(volId: Int) {
-        val ch = channel ?: return
-        mainHandler.post { ch.invokeMethod("onBackgroundRecordingStopRequested", mapOf("volId" to volId)) }
+        DartEvents.post(channel, "onBackgroundRecordingStopRequested") { mapOf("volId" to volId) }
     }
 }

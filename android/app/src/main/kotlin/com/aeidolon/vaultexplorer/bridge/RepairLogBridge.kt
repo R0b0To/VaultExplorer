@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 
 /**
@@ -15,16 +13,8 @@ object RepairLogBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-
     @JvmStatic
     fun reportLog(opId: Int, message: String) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onRepairLog",
-                mapOf("opId" to opId, "message" to message),
-            )
-        }
+        DartEvents.post(channel, "onRepairLog") { mapOf("opId" to opId, "message" to message) }
     }
 }

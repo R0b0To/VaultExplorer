@@ -3,9 +3,9 @@ package com.aeidolon.vaultexplorer.automation
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.handlers.ScheduledSyncHandlers
+import com.aeidolon.vaultexplorer.VeLog
 
 /** Exact-alarm entry point. Android permits this receiver to start the sync foreground service. */
 class ScheduledVaultSyncAlarmReceiver : BroadcastReceiver() {
@@ -32,7 +32,7 @@ class ScheduledVaultSyncAlarmReceiver : BroadcastReceiver() {
         try {
             ContextCompat.startForegroundService(context, serviceIntent)
         } catch (e: Exception) {
-            Log.e("ScheduledVaultSync", "Unable to start scheduled sync service", e)
+            VeLog.diagE("ScheduledVaultSync", e) { "Unable to start scheduled sync service" }
         }
     }
 }

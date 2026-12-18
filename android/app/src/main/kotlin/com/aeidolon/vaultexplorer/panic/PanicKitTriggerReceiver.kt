@@ -4,14 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import java.util.concurrent.Executors
+import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.VeLog
 
 class PanicKitTriggerReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "PanicKit_TriggerReceiver"
-        private val triggerExecutor = Executors.newSingleThreadExecutor()
+        private val triggerExecutor = AppExecutors.singleThread("ve-panic-kit")
     }
 
     override fun onReceive(context: Context, intent: Intent) {

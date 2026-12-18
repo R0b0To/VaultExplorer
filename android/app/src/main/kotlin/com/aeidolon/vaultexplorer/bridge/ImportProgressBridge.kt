@@ -1,39 +1,21 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
-import com.aeidolon.vaultexplorer.automation.VaultAutomationProgress
 
 object ImportProgressBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val tracker = TransferProgressTracker("onImportProgress")
 
-    private val lastReportTimes = java.util.concurrent.ConcurrentHashMap<Int, Long>()
-
-    /** Which opIds currently belong to a tracked import. */
-    private val trackedIds = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
-
+    /** Marks opId as a tracked import. */
     @JvmStatic
     fun begin(opId: Int) {
-        if (opId > 0) trackedIds.add(opId)
+        if (opId > 0) tracker.begin(opId)
     }
 
     @JvmStatic
-    fun isTracking(opId: Int): Boolean = trackedIds.contains(opId)
-
-    private data class LastContext(
-        val done: Int,
-        val total: Int,
-        val currentName: String,
-        val totalBytes: Long,
-    )
-    private val lastContext = java.util.concurrent.ConcurrentHashMap<Int, LastContext>()
-
-    private val chunkBaseline = java.util.concurrent.ConcurrentHashMap<Int, Long>()
-    private val chunkAccumulated = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.atomic.AtomicLong>()
+    fun isTracking(opId: Int): Boolean = tracker.isTracking(opId)
 
     @JvmStatic
     fun reportProgress(
@@ -44,47 +26,19 @@ object ImportProgressBridge {
         transferredBytes: Long = 0L,
         totalBytes: Long = 0L,
     ) {
-        lastContext[opId] = LastContext(done, total, currentName, totalBytes)
-        VaultAutomationProgress.reportAbsoluteBytes(opId, transferredBytes)
-
-        val ch = channel ?: return
-        val now = System.currentTimeMillis()
-        val isTerminal = (done == total && total > 0) || (totalBytes > 0L && transferredBytes >= totalBytes)
-        val lastTime = lastReportTimes[opId] ?: 0L
-
-        if (!isTerminal && (now - lastTime < 50)) {
-            return
-        }
-        lastReportTimes[opId] = now
-
-        mainHandler.post {
-            ch.invokeMethod(
-                "onImportProgress",
-                mapOf(
-                    "opId" to opId,
-                    "done" to done,
-                    "total" to total,
-                    "currentName" to currentName,
-                    "transferredBytes" to transferredBytes,
-                    "totalBytes" to totalBytes,
-                ),
-            )
-        }
+        tracker.reportProgress(channel, opId, done, total, currentName, transferredBytes, totalBytes)
     }
 
+    /** See [TransferProgressTracker.beginFileChunks]. */
     @JvmStatic
     fun beginFileChunks(opId: Int, baselineTransferredBytes: Long) {
-        chunkBaseline[opId] = baselineTransferredBytes
-        chunkAccumulated[opId] = java.util.concurrent.atomic.AtomicLong(0)
+        tracker.beginFileChunks(opId, baselineTransferredBytes)
     }
 
+    /** See [TransferProgressTracker.reportChunk]. */
     @JvmStatic
     fun reportChunk(opId: Int, bytesDelta: Long) {
-        if (bytesDelta <= 0) return
-        val ctx = lastContext[opId] ?: return
-        val accumulated = chunkAccumulated[opId]?.addAndGet(bytesDelta) ?: return
-        val baseline = chunkBaseline[opId] ?: 0L
-        reportProgress(opId, ctx.done, ctx.total, ctx.currentName, baseline + accumulated, ctx.totalBytes)
+        tracker.reportChunk(channel, opId, bytesDelta)
     }
 
     /**
@@ -100,15 +54,12 @@ object ImportProgressBridge {
         val chunks = if (entries.isEmpty()) listOf(emptyList()) else entries.chunked(2000)
         for ((i, chunk) in chunks.withIndex()) {
             val last = i == chunks.size - 1
-            mainHandler.post {
-                ch.invokeMethod(
-                    "onImportPlan",
-                    mapOf(
-                        "opId" to opId,
-                        "itemIndex" to itemIndex,
-                        "entries" to chunk,
-                        "last" to last,
-                    ),
+            DartEvents.post(ch, "onImportPlan") {
+                mapOf(
+                    "opId" to opId,
+                    "itemIndex" to itemIndex,
+                    "entries" to chunk,
+                    "last" to last,
                 )
             }
         }
@@ -154,34 +105,23 @@ object ImportProgressBridge {
             batch = list.toList()
             list.clear()
         }
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod("onImportFilesFinished", mapOf("opId" to opId, "files" to batch))
-        }
+        DartEvents.post(channel, "onImportFilesFinished") { mapOf("opId" to opId, "files" to batch) }
     }
 
     @JvmStatic
     fun clear(opId: Int) {
         fileResults.remove(opId)
         lastFileFlush.remove(opId)
-        trackedIds.remove(opId)
-        lastReportTimes.remove(opId)
-        lastContext.remove(opId)
-        chunkBaseline.remove(opId)
-        chunkAccumulated.remove(opId)
+        tracker.clear(opId)
     }
 
     @JvmStatic
     fun reportSkippedInvalidName(opId: Int, name: String, reasons: List<String>) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onImportItemSkipped",
-                mapOf(
-                    "opId" to opId,
-                    "name" to name,
-                    "reason" to reasons.joinToString("; "),
-                ),
+        DartEvents.post(channel, "onImportItemSkipped") {
+            mapOf(
+                "opId" to opId,
+                "name" to name,
+                "reason" to reasons.joinToString("; "),
             )
         }
     }
@@ -194,17 +134,13 @@ object ImportProgressBridge {
         isDir: Boolean,
         success: Boolean,
     ) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onImportItemFinished",
-                mapOf(
-                    "opId" to opId,
-                    "sourceName" to sourceName,
-                    "resolvedName" to resolvedName,
-                    "isDir" to isDir,
-                    "success" to success,
-                ),
+        DartEvents.post(channel, "onImportItemFinished") {
+            mapOf(
+                "opId" to opId,
+                "sourceName" to sourceName,
+                "resolvedName" to resolvedName,
+                "isDir" to isDir,
+                "success" to success,
             )
         }
     }

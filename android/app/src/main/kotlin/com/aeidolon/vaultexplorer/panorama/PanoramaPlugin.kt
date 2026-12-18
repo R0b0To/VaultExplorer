@@ -6,6 +6,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executors
+import com.aeidolon.vaultexplorer.invalidArgs
 
 private const val CHANNEL = "com.aeidolon.vaultexplorer/panorama"
 
@@ -41,7 +42,7 @@ class PanoramaPlugin(messenger: BinaryMessenger) : MethodChannel.MethodCallHandl
                 val rows = (call.argument<List<*>>("rows"))?.map { (it as Number).toFloat() }?.toFloatArray()
                 val tan = call.argument<Number>("tanHalfLong")?.toDouble()
                 if (rows == null || rows.size < 9 || tan == null) {
-                    result.error("bad_args", "rows (9) and tanHalfLong are required", null)
+                    result.invalidArgs("rows (9) and tanHalfLong are required")
                     return
                 }
                 worker.execute {

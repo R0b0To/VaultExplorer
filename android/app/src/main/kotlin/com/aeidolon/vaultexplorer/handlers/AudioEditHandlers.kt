@@ -9,6 +9,7 @@ import androidx.media3.inspector.MediaExtractorCompat
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.audioedit.AudioSource
 import com.aeidolon.vaultexplorer.audioedit.AudioWaveformExtractor
 import com.aeidolon.vaultexplorer.audioedit.LosslessAudioCutter
@@ -169,7 +170,7 @@ class AudioEditHandlers(
         val filePath = call.argument<String>("filePath")
         val isLocal = call.argument<Boolean>("isLocalStorage") ?: false
         if (volId == null || filePath.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "volId and filePath are required", null)
+            result.invalidArgs("volId and filePath are required")
             return
         }
 
@@ -213,7 +214,7 @@ class AudioEditHandlers(
         val isLocal = call.argument<Boolean>("isLocalStorage") ?: false
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
         if (volId == null || filePath.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "volId and filePath are required", null)
+            result.invalidArgs("volId and filePath are required")
             return
         }
 

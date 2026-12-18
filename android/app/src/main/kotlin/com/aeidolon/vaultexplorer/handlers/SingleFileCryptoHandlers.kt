@@ -16,6 +16,7 @@ import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.UriNameResolver
+import com.aeidolon.vaultexplorer.invalidArgs
 
 class SingleFileCryptoHandlers(
     private val activity: MainActivity,
@@ -121,7 +122,7 @@ class SingleFileCryptoHandlers(
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
 
         if (sourceUriStr == null) {
-            result.error("INVALID_ARGS", "sourceUri is required", null)
+            result.invalidArgs("sourceUri is required")
             return
         }
 
@@ -197,7 +198,7 @@ class SingleFileCryptoHandlers(
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
 
         if (sourceUriStr == null) {
-            result.error("INVALID_ARGS", "sourceUri is required", null)
+            result.invalidArgs("sourceUri is required")
             return
         }
 

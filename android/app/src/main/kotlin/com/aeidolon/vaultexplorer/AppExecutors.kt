@@ -38,6 +38,35 @@ internal object AppExecutors {
     /** Cheap metadata queries (size, listDirectory, symlinks...) from `FileOperationHandlers`. */
     val query: ThreadPoolExecutor = fixedPool(4, "ve-query")
 
+    /**
+     * A strictly serial executor of its own, for work that must run in the order it arrives and is
+     * too specific to share one of the pools above (a receiver's actions, one scrub-preview queue).
+     *
+     * Use it instead of `Executors.newSingleThreadExecutor()` for an executor held in a static field
+     * or by an object that has no teardown: that one keeps its thread, unnamed, for the life of the
+     * process. This one names the thread [name] (so it can be told apart in an ANR trace or thread
+     * dump) and lets it exit after [keepAliveSeconds] of idleness; the next task starts a new one.
+     * Tasks still run one at a time, in submission order, and a task's effects are visible to the
+     * next one whichever thread runs it.
+     *
+     * An owner that does shut its executor down can keep doing so: this is a plain
+     * [ThreadPoolExecutor].
+     */
+    fun singleThread(name: String, keepAliveSeconds: Long = IDLE_KEEP_ALIVE_SECONDS): ThreadPoolExecutor =
+        ThreadPoolExecutor(
+            1, 1,
+            0L, TimeUnit.MILLISECONDS,
+            LinkedBlockingQueue(),
+            // What Executors.defaultThreadFactory() sets, so a task keeps the thread it always had
+            // except for its name.
+            ThreadFactory { r ->
+                Thread(r, name).apply {
+                    isDaemon = false
+                    priority = Thread.NORM_PRIORITY
+                }
+            },
+        ).releaseIdleThreads(keepAliveSeconds)
+
     private fun fixedPool(size: Int, name: String): ThreadPoolExecutor {
         val seq = AtomicInteger()
         return ThreadPoolExecutor(

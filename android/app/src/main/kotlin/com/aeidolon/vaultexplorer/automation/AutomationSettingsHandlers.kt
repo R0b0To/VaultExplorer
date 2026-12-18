@@ -5,6 +5,7 @@ import com.aeidolon.vaultexplorer.container.ContainerLifecycleCore.DirectoryVaul
 import com.aeidolon.vaultexplorer.handlers.ScheduledSyncHandlers
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * MethodChannel-facing wrapper around AutomationSettings, so the Dart
@@ -34,7 +35,7 @@ class AutomationSettingsHandlers(private val context: Context) {
     fun handleGetAutomationVaultConfig(call: MethodCall, result: MethodChannel.Result) {
         val vaultUri = call.argument<String>("vaultUri")
         if (vaultUri == null) {
-            result.error("INVALID_ARGS", "vaultUri is required", null)
+            result.invalidArgs("vaultUri is required")
             return
         }
         result.success(
@@ -52,7 +53,7 @@ class AutomationSettingsHandlers(private val context: Context) {
     fun handleGetAutomationKeyfiles(call: MethodCall, result: MethodChannel.Result) {
         val vaultUri = call.argument<String>("vaultUri")
         if (vaultUri == null) {
-            result.error("INVALID_ARGS", "vaultUri is required", null)
+            result.invalidArgs("vaultUri is required")
             return
         }
         val keyfiles = AutomationSettings.getStoredKeyfiles(context, vaultUri)
@@ -62,7 +63,7 @@ class AutomationSettingsHandlers(private val context: Context) {
     fun handleSetAutomationKeyfiles(call: MethodCall, result: MethodChannel.Result) {
         val vaultUri = call.argument<String>("vaultUri")
         if (vaultUri == null) {
-            result.error("INVALID_ARGS", "vaultUri is required", null)
+            result.invalidArgs("vaultUri is required")
             return
         }
         val paths = call.argument<List<String>>("keyfilePaths")
@@ -73,7 +74,7 @@ class AutomationSettingsHandlers(private val context: Context) {
     fun handleGetAutomationPim(call: MethodCall, result: MethodChannel.Result) {
         val vaultUri = call.argument<String>("vaultUri")
         if (vaultUri == null) {
-            result.error("INVALID_ARGS", "vaultUri is required", null)
+            result.invalidArgs("vaultUri is required")
             return
         }
         val pim = AutomationSettings.getStoredPim(context, vaultUri)
@@ -83,7 +84,7 @@ class AutomationSettingsHandlers(private val context: Context) {
     fun handleSetAutomationPim(call: MethodCall, result: MethodChannel.Result) {
         val vaultUri = call.argument<String>("vaultUri")
         if (vaultUri == null) {
-            result.error("INVALID_ARGS", "vaultUri is required", null)
+            result.invalidArgs("vaultUri is required")
             return
         }
         val pim = call.argument<Int>("pim")
@@ -104,7 +105,7 @@ class AutomationSettingsHandlers(private val context: Context) {
         val vaultUri = call.argument<String>("vaultUri")
         val enabled = call.argument<Boolean>("enabled")
         if (vaultUri == null || enabled == null) {
-            result.error("INVALID_ARGS", "vaultUri and enabled are required", null)
+            result.invalidArgs("vaultUri and enabled are required")
             return
         }
         AutomationSettings.setCaptureEnabled(context, vaultUri, enabled)
@@ -115,13 +116,13 @@ class AutomationSettingsHandlers(private val context: Context) {
         val vaultUri = call.argument<String>("vaultUri")
         val tierName = call.argument<String>("tier")
         if (vaultUri == null || tierName == null) {
-            result.error("INVALID_ARGS", "vaultUri and tier are required", null)
+            result.invalidArgs("vaultUri and tier are required")
             return
         }
         val tier = try {
             AutomationSettings.AutomationTier.valueOf(tierName)
         } catch (e: Exception) {
-            result.error("INVALID_ARGS", "Unknown tier: $tierName", null)
+            result.invalidArgs("Unknown tier: $tierName")
             return
         }
         AutomationSettings.setTier(context, vaultUri, tier, wireFormatToDirectoryFormat(call.argument<String>("format")))
@@ -134,7 +135,7 @@ class AutomationSettingsHandlers(private val context: Context) {
     fun handleSetAutomationPassword(call: MethodCall, result: MethodChannel.Result) {
         val vaultUri = call.argument<String>("vaultUri")
         if (vaultUri == null) {
-            result.error("INVALID_ARGS", "vaultUri is required", null)
+            result.invalidArgs("vaultUri is required")
             return
         }
         val password = call.argument<String>("password")

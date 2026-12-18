@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 
 /**
@@ -23,11 +21,8 @@ object VaultForceLockedBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-
     @JvmStatic
     fun reportLocked(volId: Int) {
-        val ch = channel ?: return
-        mainHandler.post { ch.invokeMethod("onVaultForceLocked", mapOf("volId" to volId)) }
+        DartEvents.post(channel, "onVaultForceLocked") { mapOf("volId" to volId) }
     }
 }

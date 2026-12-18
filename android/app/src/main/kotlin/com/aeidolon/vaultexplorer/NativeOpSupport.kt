@@ -57,7 +57,7 @@ class NativeOpSupport(
         block: (volId: Int) -> T,
     ) {
         if (uriString == null) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
@@ -81,8 +81,20 @@ class NativeOpSupport(
                 if (op != null && value is Boolean && !value) logWriteReturnedFalse(op, volId)
                 activity.runOnUiThread { result.success(value) }
             } catch (e: Exception) {
-                activity.runOnUiThread { dispatchNativeError(e, result) }
+                failOnUi(e, result)
             }
+        }
+    }
+
+    /** Reports [e] to Dart from a background thread (see [dispatchNativeError] for the mapping). */
+    fun failOnUi(e: Exception, result: MethodChannel.Result) {
+        activity.runOnUiThread { dispatchNativeError(e, result) }
+    }
+
+    /** Replies [value] from a background thread, or [errorCode] when a native call returned null. */
+    fun replyOrErrorOnUi(result: MethodChannel.Result, value: Any?, errorCode: String, errorMessage: String) {
+        activity.runOnUiThread {
+            if (value != null) result.success(value) else result.error(errorCode, errorMessage, null)
         }
     }
 
@@ -106,6 +118,10 @@ class NativeOpSupport(
         e is IllegalStateException && e.message?.startsWith("READ_ONLY") == true
 
     fun dispatchNativeError(e: Exception, result: MethodChannel.Result) {
+        if (e is ChannelException) {
+            result.error(e.code, e.message, null)
+            return
+        }
         // Cancellations are user actions. Everything else used to be handed to
         // Dart without a trace on this side; log the code and the exception
         // class/errno only (messages carry paths).

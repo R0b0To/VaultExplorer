@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 import com.aeidolon.vaultexplorer.automation.VaultAutomationProgress
 import java.util.concurrent.ConcurrentHashMap
@@ -35,7 +33,6 @@ object CopyProgressBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
     private const val FLUSH_INTERVAL_MS = 50L
 
     private val pendingBytes = ConcurrentHashMap<Int, AtomicLong>()
@@ -81,14 +78,10 @@ object CopyProgressBridge {
     }
 
     private fun post(opId: Int, bytesDelta: Long) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onCopyProgress",
-                mapOf(
-                    "opId" to opId,
-                    "bytesDelta" to bytesDelta,
-                ),
+        DartEvents.post(channel, "onCopyProgress") {
+            mapOf(
+                "opId" to opId,
+                "bytesDelta" to bytesDelta,
             )
         }
     }

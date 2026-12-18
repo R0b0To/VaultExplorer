@@ -11,6 +11,7 @@ import com.aeidolon.vaultexplorer.panic.PanicTier
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
+import com.aeidolon.vaultexplorer.invalidArgs
 
 class PanicSettingsHandlers(
     private val context: Context,
@@ -38,7 +39,7 @@ class PanicSettingsHandlers(
         val level = call.argument<Int>("level")
         val tier = level?.let { PanicTier.fromLevel(it) }
         if (tier == null) {
-            result.error("INVALID_ARGS", "Valid level (1, 2, 3) required", null)
+            result.invalidArgs("Valid level (1, 2, 3) required")
             return
         }
         PanicSettings.setConfiguredTier(context, tier)
@@ -64,7 +65,7 @@ class PanicSettingsHandlers(
         val level = call.argument<Int>("level")
         val tier = level?.let { PanicTier.fromLevel(it) }
         if (tier == null) {
-            result.error("INVALID_ARGS", "Valid level (1, 2, 3) required", null)
+            result.invalidArgs("Valid level (1, 2, 3) required")
             return
         }
         PanicBootTriggerSettings.setArmedTier(context, tier)

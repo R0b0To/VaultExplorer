@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -59,7 +60,7 @@ class QuickCaptureScratchpadPlugin(
     private fun requireToken(call: MethodCall, result: MethodChannel.Result): String? {
         val token = call.argument<String>("sessionToken")
         if (token == null || !isValidScratchpadToken(token)) {
-            result.error("bad_args", "a valid sessionToken is required", null)
+            result.invalidArgs("a valid sessionToken is required")
             return null
         }
         return token
@@ -102,7 +103,7 @@ class QuickCaptureScratchpadPlugin(
                     val volId = call.argument<Number>("volId")?.toInt()
                     val virtualPath = call.argument<String>("virtualPath")
                     if (volId == null || virtualPath == null) {
-                        result.error("bad_args", "volId and virtualPath are required", null)
+                        result.invalidArgs("volId and virtualPath are required")
                         return
                     }
                     runAndReply(
@@ -230,7 +231,7 @@ class QuickCaptureScratchpadPlugin(
                     val id = call.argument<String>("id")
                     val thumbnail = call.argument<Boolean>("thumbnail") ?: true
                     if (id == null || !isValidInboxId(id)) {
-                        result.error("bad_args", "a valid id is required", null)
+                        result.invalidArgs("a valid id is required")
                         return
                     }
                     // Thumbnails are tiny; a full photo is capped so no request can pull a huge file into the heap.
@@ -244,7 +245,7 @@ class QuickCaptureScratchpadPlugin(
                     val volId = call.argument<Number>("volId")?.toInt()
                     val virtualPath = call.argument<String>("virtualPath")
                     if (id == null || !isValidInboxId(id) || volId == null || virtualPath == null) {
-                        result.error("bad_args", "id, volId and virtualPath are required", null)
+                        result.invalidArgs("id, volId and virtualPath are required")
                         return
                     }
                     runAndReply(
@@ -260,7 +261,7 @@ class QuickCaptureScratchpadPlugin(
                 "inboxDelete" -> {
                     val id = call.argument<String>("id")
                     if (id == null || !isValidInboxId(id)) {
-                        result.error("bad_args", "a valid id is required", null)
+                        result.invalidArgs("a valid id is required")
                         return
                     }
                     runAndReply(result, "inboxDelete", failure = { false }) { CaptureInbox.delete(context.filesDir, id) }
@@ -278,7 +279,7 @@ class QuickCaptureScratchpadPlugin(
                     if (treeUri.isNullOrBlank() || displayName.isNullOrBlank() || mimeType.isNullOrBlank() ||
                         displayName.any { it == '/' || it == '\\' || it == '\u0000' }
                     ) {
-                        result.error("bad_args", "treeUri, a plain displayName and mimeType are required", null)
+                        result.invalidArgs("treeUri, a plain displayName and mimeType are required")
                         return
                     }
                     runAndReply(

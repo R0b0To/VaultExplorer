@@ -13,6 +13,7 @@ import com.aeidolon.vaultexplorer.container.ContainerSession
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.saf.UriToPath
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 
 class CompositeContainerHandlers(
     private val activity: MainActivity,
@@ -55,7 +56,7 @@ class CompositeContainerHandlers(
         val carrierUris = call.argument<List<String>>("carrierUris")
         val safetyMargin = call.argument<Number>("safetyMarginPct")?.toInt() ?: 10
         if (carrierUris.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "carrierUris required", null)
+            result.invalidArgs("carrierUris required")
             return
         }
 
@@ -63,12 +64,9 @@ class CompositeContainerHandlers(
             try {
                 val opened = resolveCarrierDescriptors(carrierUris, readOnly = true)
                 val profile = NativeEngine.profileCarriersNative(opened.paths, opened.fds, safetyMargin)
-                activity.runOnUiThread {
-                    if (profile != null) result.success(profile)
-                    else result.error("PROFILE_FAILED", "Failed profiling carrier files", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, profile, "PROFILE_FAILED", "Failed profiling carrier files")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -92,7 +90,7 @@ class CompositeContainerHandlers(
 
         if (carrierUris.isNullOrEmpty() || payloadOffsets == null || extentLengths == null) {
             userEntropy?.fill(0)
-            result.error("INVALID_ARGS", "carrierUris, payloadOffsets, and extentLengths required", null)
+            result.invalidArgs("carrierUris, payloadOffsets, and extentLengths required")
             return
         }
 
@@ -115,7 +113,7 @@ class CompositeContainerHandlers(
                 )
                 activity.runOnUiThread { result.success(ok) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } finally {
                 userEntropy?.fill(0)
             }
@@ -137,7 +135,7 @@ class CompositeContainerHandlers(
         val autoMountFolders = call.argument<List<String>>("autoMountFolders")
 
         if (carrierUris.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "carrierUris required", null)
+            result.invalidArgs("carrierUris required")
             return
         }
 
@@ -198,7 +196,7 @@ class CompositeContainerHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }

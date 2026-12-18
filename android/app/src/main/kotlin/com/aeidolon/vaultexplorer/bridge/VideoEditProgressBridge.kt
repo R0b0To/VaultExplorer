@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 
 /**
@@ -17,21 +15,15 @@ object VideoEditProgressBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-
     @JvmStatic
     fun reportProgress(opId: Int, outputIndex: Int, outputCount: Int, phase: String, fraction: Float) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onVideoEditProgress",
-                mapOf(
-                    "opId" to opId,
-                    "outputIndex" to outputIndex,
-                    "outputCount" to outputCount,
-                    "phase" to phase,
-                    "fraction" to fraction.toDouble(),
-                ),
+        DartEvents.post(channel, "onVideoEditProgress") {
+            mapOf(
+                "opId" to opId,
+                "outputIndex" to outputIndex,
+                "outputCount" to outputCount,
+                "phase" to phase,
+                "fraction" to fraction.toDouble(),
             )
         }
     }

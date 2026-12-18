@@ -3,14 +3,14 @@ package com.aeidolon.vaultexplorer.automation
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.util.Log
+import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.handlers.ScheduledSyncHandlers
-import java.util.concurrent.Executors
+import com.aeidolon.vaultexplorer.VeLog
 
 /** Restores daily alarms after boot, app replacement, timezone changes, or access grant. */
 class ScheduledVaultSyncRescheduleReceiver : BroadcastReceiver() {
     companion object {
-        private val executor = Executors.newSingleThreadExecutor()
+        private val executor = AppExecutors.singleThread("ve-sync-reschedule")
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -28,7 +28,7 @@ class ScheduledVaultSyncRescheduleReceiver : BroadcastReceiver() {
             try {
                 ScheduledSyncHandlers.rescheduleAll(context)
             } catch (e: Exception) {
-                Log.e("ScheduledVaultSync", "Could not restore scheduled sync alarms", e)
+                VeLog.diagE("ScheduledVaultSync", e) { "Could not restore scheduled sync alarms" }
             } finally {
                 pending.finish()
             }

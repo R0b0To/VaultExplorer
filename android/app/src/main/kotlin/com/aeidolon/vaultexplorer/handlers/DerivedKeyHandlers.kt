@@ -22,6 +22,7 @@ import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * The Keystore-backed "remembered password" feature: derives a container's
@@ -222,18 +223,15 @@ class DerivedKeyHandlers(
     fun handleGetAvifInfo(call: MethodCall, result: MethodChannel.Result) {
         val avifBytes = call.argument<ByteArray>("avifBytes")
         if (avifBytes == null || avifBytes.isEmpty()) {
-            result.error("INVALID_ARGS", "avifBytes required", null)
+            result.invalidArgs("avifBytes required")
             return
         }
         ioExecutor.execute {
             try {
                 val info = NativeEngine.getAvifInfoNative(avifBytes)
-                activity.runOnUiThread {
-                    if (info != null) result.success(info)
-                    else result.error("AVIF_ERROR", "Failed to parse AVIF info", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, info, "AVIF_ERROR", "Failed to parse AVIF info")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } catch (e: Throwable) {
                 reportAvifFailure(e, result)
             }
@@ -244,18 +242,15 @@ class DerivedKeyHandlers(
         val avifBytes = call.argument<ByteArray>("avifBytes")
         val frameIndex = call.argument<Int>("frameIndex") ?: 0
         if (avifBytes == null || avifBytes.isEmpty()) {
-            result.error("INVALID_ARGS", "avifBytes required", null)
+            result.invalidArgs("avifBytes required")
             return
         }
         ioExecutor.execute {
             try {
                 val frameMap = NativeEngine.decodeAvifFrameNative(avifBytes, frameIndex)
-                activity.runOnUiThread {
-                    if (frameMap != null) result.success(frameMap)
-                    else result.error("AVIF_ERROR", "Failed to decode AVIF frame $frameIndex", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, frameMap, "AVIF_ERROR", "Failed to decode AVIF frame $frameIndex")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } catch (e: Throwable) {
                 reportAvifFailure(e, result)
             }
@@ -265,18 +260,15 @@ class DerivedKeyHandlers(
     fun handleDecodeAvif(call: MethodCall, result: MethodChannel.Result) {
         val avifBytes = call.argument<ByteArray>("avifBytes")
         if (avifBytes == null || avifBytes.isEmpty()) {
-            result.error("INVALID_ARGS", "avifBytes required", null)
+            result.invalidArgs("avifBytes required")
             return
         }
         ioExecutor.execute {
             try {
                 val decoded = NativeEngine.decodeAvifNative(avifBytes)
-                activity.runOnUiThread {
-                    if (decoded != null) result.success(decoded)
-                    else result.error("AVIF_ERROR", "Failed to decode AVIF", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, decoded, "AVIF_ERROR", "Failed to decode AVIF")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } catch (e: Throwable) {
                 reportAvifFailure(e, result)
             }
@@ -392,7 +384,7 @@ class DerivedKeyHandlers(
         val keyfilePaths = call.argument<List<String>>("keyfilePaths")
 
         if (filePath == null || password == null) {
-            result.error("INVALID_ARGS", "filePath and password required", null)
+            result.invalidArgs("filePath and password required")
             return
         }
 
@@ -408,7 +400,7 @@ class DerivedKeyHandlers(
                 activity.runOnUiThread { result.success(encoded) }
             } catch (e: Exception) {
                 try { pfd?.close() } catch (_: Exception) {}
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -450,7 +442,7 @@ class DerivedKeyHandlers(
     fun handleSetDerivedKeyExpiry(call: MethodCall, result: MethodChannel.Result) {
         val filePath = call.argument<String>("filePath")
         if (filePath == null) {
-            result.error("INVALID_ARGS", "filePath required", null)
+            result.invalidArgs("filePath required")
             return
         }
         val expiresAtMs = call.argument<Number>("expiresAtMs")?.toLong()
@@ -464,7 +456,7 @@ class DerivedKeyHandlers(
                 expiry.setExpiry(filePath, expiresAtMs, blobAlias)
                 activity.runOnUiThread { result.success(true) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -484,7 +476,7 @@ class DerivedKeyHandlers(
                 val purged = purgeExpiredKeys()
                 activity.runOnUiThread { result.success(purged) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -495,19 +487,16 @@ class DerivedKeyHandlers(
         val iterations = call.argument<Int>("iterations") ?: 200_000
 
         if (password == null || saltBytes == null || saltBytes.isEmpty()) {
-            result.error("INVALID_ARGS", "password and non-empty salt required", null)
+            result.invalidArgs("password and non-empty salt required")
             return
         }
 
         ioExecutor.execute {
             try {
                 val hash = ContainerEngine.hashPassword(password, saltBytes, iterations)
-                activity.runOnUiThread {
-                    if (hash != null) result.success(hash)
-                    else result.error("KDF_FAILED", "PBKDF2 derivation failed", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, hash, "KDF_FAILED", "PBKDF2 derivation failed")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -519,19 +508,16 @@ class DerivedKeyHandlers(
         val outputLen  = call.argument<Int>("outputLen") ?: 32
 
         if (password == null || saltBytes == null || saltBytes.isEmpty()) {
-            result.error("INVALID_ARGS", "password and non-empty salt required", null)
+            result.invalidArgs("password and non-empty salt required")
             return
         }
 
         ioExecutor.execute {
             try {
                 val hash = NativeEngine.hashPasswordSha256Native(password, saltBytes, iterations, outputLen)
-                activity.runOnUiThread {
-                    if (hash != null) result.success(hash)
-                    else result.error("KDF_FAILED", "PBKDF2 SHA-256 derivation failed", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, hash, "KDF_FAILED", "PBKDF2 SHA-256 derivation failed")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -543,19 +529,16 @@ class DerivedKeyHandlers(
         val plaintext = call.argument<ByteArray>("plaintext")
 
         if (key == null || iv == null || plaintext == null) {
-            result.error("INVALID_ARGS", "key, iv, and plaintext required", null)
+            result.invalidArgs("key, iv, and plaintext required")
             return
         }
 
         ioExecutor.execute {
             try {
                 val encrypted = NativeEngine.aesGcmEncryptNative(key, iv, aad, plaintext)
-                activity.runOnUiThread {
-                    if (encrypted != null) result.success(encrypted)
-                    else result.error("CRYPTO_FAILED", "AES-GCM encryption failed", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, encrypted, "CRYPTO_FAILED", "AES-GCM encryption failed")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -567,19 +550,16 @@ class DerivedKeyHandlers(
         val ciphertextAndTag = call.argument<ByteArray>("ciphertextAndTag")
 
         if (key == null || iv == null || ciphertextAndTag == null) {
-            result.error("INVALID_ARGS", "key, iv, and ciphertextAndTag required", null)
+            result.invalidArgs("key, iv, and ciphertextAndTag required")
             return
         }
 
         ioExecutor.execute {
             try {
                 val decrypted = NativeEngine.aesGcmDecryptNative(key, iv, aad, ciphertextAndTag)
-                activity.runOnUiThread {
-                    if (decrypted != null) result.success(decrypted)
-                    else result.error("CRYPTO_FAILED", "AES-GCM decryption failed", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, decrypted, "CRYPTO_FAILED", "AES-GCM decryption failed")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -590,7 +570,7 @@ class DerivedKeyHandlers(
         val ciphertext = call.argument<ByteArray>("ciphertext")
 
         if (key == null || iv == null || ciphertext == null) {
-            result.error("INVALID_ARGS", "key, iv, and ciphertext required", null)
+            result.invalidArgs("key, iv, and ciphertext required")
             return
         }
 
@@ -610,7 +590,7 @@ class DerivedKeyHandlers(
                 val decrypted = cipher.doFinal(ciphertext)
                 activity.runOnUiThread { result.success(decrypted) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -642,7 +622,7 @@ class DerivedKeyHandlers(
         val algorithm = HmacUtil.jcaAlgorithm(hashName)
 
         if (key == null || key.isEmpty() || data == null || algorithm == null) {
-            result.error("INVALID_ARGS", "key (non-empty), data and hash (sha1|sha256|sha512) required", null)
+            result.invalidArgs("key (non-empty), data and hash (sha1|sha256|sha512) required")
             return
         }
 
@@ -660,7 +640,7 @@ class DerivedKeyHandlers(
                 val mac = computeHmac(hashName, algorithm, key, data)
                 activity.runOnUiThread { result.success(mac) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -680,7 +660,7 @@ class DerivedKeyHandlers(
         if (password == null || salt == null || salt.isEmpty() ||
             iterations == null || iterations <= 0 ||
             outputLen == null || outputLen <= 0 || hashKind == 0) {
-            result.error("INVALID_ARGS", "password, salt, iterations, outputLen and hash (sha1|sha256) required", null)
+            result.invalidArgs("password, salt, iterations, outputLen and hash (sha1|sha256) required")
             return
         }
 
@@ -688,12 +668,9 @@ class DerivedKeyHandlers(
             try {
                 val derived = NativeEngine.pbkdf2Native(password, salt, iterations, outputLen, hashKind)
                 password.fill(0)
-                activity.runOnUiThread {
-                    if (derived != null) result.success(derived)
-                    else result.error("KDF_FAILED", "PBKDF2 derivation failed", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, derived, "KDF_FAILED", "PBKDF2 derivation failed")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -710,19 +687,16 @@ class DerivedKeyHandlers(
         val ciphertextAndTag = call.argument<ByteArray>("ciphertextAndTag")
 
         if (key == null || nonce == null || ciphertextAndTag == null) {
-            result.error("INVALID_ARGS", "key, nonce, and ciphertextAndTag required", null)
+            result.invalidArgs("key, nonce, and ciphertextAndTag required")
             return
         }
 
         ioExecutor.execute {
             try {
                 val decrypted = NativeEngine.xchacha20Poly1305OpenNative(key, nonce, aad, ciphertextAndTag)
-                activity.runOnUiThread {
-                    if (decrypted != null) result.success(decrypted)
-                    else result.error("CRYPTO_FAILED", "XChaCha20-Poly1305 decryption failed", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, decrypted, "CRYPTO_FAILED", "XChaCha20-Poly1305 decryption failed")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -737,7 +711,7 @@ class DerivedKeyHandlers(
 
         if (password == null || salt == null || memoryKiB == null || iterations == null ||
             parallelism == null || outputLen == null) {
-            result.error("INVALID_ARGS", "Missing argon2id parameters", null)
+            result.invalidArgs("Missing argon2id parameters")
             return
         }
 
@@ -747,12 +721,9 @@ class DerivedKeyHandlers(
                     password, salt, memoryKiB, iterations, parallelism, outputLen
                 )
                 password.fill(0)
-                activity.runOnUiThread {
-                    if (derived != null) result.success(derived)
-                    else result.error("KDF_FAILED", "Argon2id derivation failed", null)
-                }
+                nativeOps.replyOrErrorOnUi(result, derived, "KDF_FAILED", "Argon2id derivation failed")
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -772,7 +743,7 @@ class DerivedKeyHandlers(
             p == null || dkLen == null ||
             n <= 1 || (n and (n - 1)) != 0 || r <= 0 || p <= 0 || dkLen <= 0 ||
             128L * r * n > 256L * 1024 * 1024) {
-            result.error("INVALID_ARGS", "valid password, salt, n (power of 2), r, p and dkLen required", null)
+            result.invalidArgs("valid password, salt, n (power of 2), r, p and dkLen required")
             return
         }
 
@@ -783,7 +754,7 @@ class DerivedKeyHandlers(
                 password.fill(0)
                 activity.runOnUiThread { result.success(derived) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }

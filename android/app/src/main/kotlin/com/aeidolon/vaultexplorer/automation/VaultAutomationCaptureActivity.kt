@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
+import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.R
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.audiocapture.VaultAudioRecorder
@@ -17,7 +18,6 @@ import com.aeidolon.vaultexplorer.camera.VaultVideoQuality
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.service.VaultAutomationRecordingService
 import java.util.Locale
-import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -42,7 +42,7 @@ class VaultAutomationCaptureActivity : Activity() {
         private const val TAG = "VaultAutomationCaptureActivity"
         const val EXTRA_TRAMPOLINE = "com.aeidolon.vaultexplorer.extra.TRAMPOLINE"
         private const val SAFETY_TIMEOUT_MS = 15_000L
-        private val activityExecutor = Executors.newSingleThreadExecutor()
+        private val activityExecutor = AppExecutors.singleThread("ve-automation-capture")
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())

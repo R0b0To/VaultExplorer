@@ -13,6 +13,7 @@ import java.util.concurrent.ExecutorService
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.MimeTypeHelper
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.share.StorageFolderShareProvider
 
 /**
@@ -86,7 +87,7 @@ class LocalFileHandlers(
     fun handleImportSharedUrisToLocal(call: MethodCall, result: MethodChannel.Result) {
         val destDirPath = call.argument<String>("destDirPath")
         if (destDirPath.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "destDirPath required", null)
+            result.invalidArgs("destDirPath required")
             return
         }
         val uris = LocalIncomingShareBridge.takePendingUris()
@@ -126,7 +127,7 @@ class LocalFileHandlers(
     fun handleGetLocalFileUri(call: MethodCall, result: MethodChannel.Result) {
         val path = call.argument<String>("filePath")
         if (path == null) {
-            result.error("INVALID_ARGS", "filePath required", null)
+            result.invalidArgs("filePath required")
             return
         }
         val file = File(path)
@@ -145,7 +146,7 @@ class LocalFileHandlers(
     fun handleOpenLocalFileWithApp(call: MethodCall, result: MethodChannel.Result) {
         val path = call.argument<String>("filePath")
         if (path == null) {
-            result.error("INVALID_ARGS", "filePath required", null)
+            result.invalidArgs("filePath required")
             return
         }
         val file = File(path)
@@ -195,7 +196,7 @@ class LocalFileHandlers(
         // single zip, since the share sheet can't carry a folder.
         val directoryPaths = call.argument<List<String>>("directoryPaths")?.toSet() ?: emptySet()
         if (paths.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "filePaths required", null)
+            result.invalidArgs("filePaths required")
             return
         }
         try {

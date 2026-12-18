@@ -20,6 +20,7 @@ import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancelledException
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.UriNameResolver
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Container Splitter/Joiner (Tools tab → Split & Join, [ContainerSplitterSheet]
@@ -274,7 +275,7 @@ class SplitJoinHandlers(
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
 
         if (sourceUriStr == null || destinationPath == null || chunkSizeBytes == null || chunkSizeBytes <= 0L) {
-            result.error("INVALID_ARGS", "sourceUri, destinationPath, and a positive chunkSizeBytes are required", null)
+            result.invalidArgs("sourceUri, destinationPath, and a positive chunkSizeBytes are required")
             return
         }
 
@@ -313,7 +314,7 @@ class SplitJoinHandlers(
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
 
         if (firstPartUriStr == null || destinationPath == null) {
-            result.error("INVALID_ARGS", "firstPartUri and destinationPath are required", null)
+            result.invalidArgs("firstPartUri and destinationPath are required")
             return
         }
 
@@ -366,7 +367,7 @@ class SplitJoinHandlers(
     fun handleCancelSplitJoin(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId required", null)
+            result.invalidArgs("opId required")
             return
         }
         SplitJoinCancellation.cancel(opId)

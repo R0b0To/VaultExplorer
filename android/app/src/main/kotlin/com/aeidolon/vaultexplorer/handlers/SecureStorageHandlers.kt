@@ -15,6 +15,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import com.aeidolon.vaultexplorer.MainActivity
+import com.aeidolon.vaultexplorer.invalidArgs
 
 class SecureStorageHandlers(
     private val activity: MainActivity,
@@ -136,7 +137,7 @@ class SecureStorageHandlers(
     fun handleRead(call: MethodCall, result: MethodChannel.Result) {
         val key = call.argument<String>("key")
         if (key == null) {
-            result.error("INVALID_ARGS", "key required", null)
+            result.invalidArgs("key required")
             return
         }
         runOffMainThread(result) {
@@ -149,7 +150,7 @@ class SecureStorageHandlers(
         val key = call.argument<String>("key")
         val value = call.argument<String>("value")
         if (key == null) {
-            result.error("INVALID_ARGS", "key required", null)
+            result.invalidArgs("key required")
             return
         }
         if (value == null) {
@@ -165,7 +166,7 @@ class SecureStorageHandlers(
     fun handleDelete(call: MethodCall, result: MethodChannel.Result) {
         val key = call.argument<String>("key")
         if (key == null) {
-            result.error("INVALID_ARGS", "key required", null)
+            result.invalidArgs("key required")
             return
         }
         runOffMainThread(result) { prefs.edit().remove(key).commit() }
@@ -203,7 +204,7 @@ class SecureStorageHandlers(
     fun handleContainsKey(call: MethodCall, result: MethodChannel.Result) {
         val key = call.argument<String>("key")
         if (key == null) {
-            result.error("INVALID_ARGS", "key required", null)
+            result.invalidArgs("key required")
             return
         }
         // Queued behind any in-flight write so it observes that write.

@@ -12,6 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 import com.aeidolon.vaultexplorer.R
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 
 internal object DisguiseChannelMethods {
     const val GET_MODE = "getMode"
@@ -198,7 +199,7 @@ class DisguiseModeHandlers(
     fun handleSetMode(call: MethodCall, result: MethodChannel.Result) {
         val mode = call.argument<String>("mode")
         if (mode != DisguiseMode.VAULT && mode != DisguiseMode.DECOY) {
-            result.error("INVALID_ARGS", "mode must be \"vault\" or \"decoy\"", null)
+            result.invalidArgs("mode must be \"vault\" or \"decoy\"")
             return
         }
         try {

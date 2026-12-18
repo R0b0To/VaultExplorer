@@ -508,16 +508,6 @@ object CaptureInbox {
         return ScratchpadTransfer.finalizeIntoVault(file, SecretKeySpec(meta.dataKey, "AES"), volId, virtualPath)
     }
 
-    /** Decrypts [id] into [sink] (used for the device-folder export). The entry is left as it was. */
-    internal fun drainTo(filesDir: File, id: String, sink: ChunkSink): Boolean {
-        if (!isValidInboxId(id)) return false
-        val dir = dir(filesDir)
-        val meta = readMeta(dir, id) ?: return false
-        val file = encFile(dir, id)
-        if (!file.isFile) return false
-        return ScratchpadTransfer.decryptAndDrain(file, SecretKeySpec(meta.dataKey, "AES"), sink)
-    }
-
     /** Wipes entry [id] for good. Safe to call for one that is already gone. */
     fun delete(filesDir: File, id: String): Boolean {
         if (!isValidInboxId(id)) return false

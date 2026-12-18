@@ -234,5 +234,27 @@
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/share/FolderZipPipe.kt": 4,
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/share/RawFolderSource.kt": 2,
     "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/share/SafFolderSource.kt": 2
+  },
+  "kotlin_long_function": {
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/JpegDcPreview.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/LocalSplitFuseCallback.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/MainActivity.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/audioedit/AudioReencoder.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/audioedit/AudioWaveformExtractor.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/camera/QuickCaptureScratchpadPlugin.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/camera/VaultCameraPlugin.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/container/ContainerLifecycleCore.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/ArchiveHandlers.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/ImageThumbnailHandlers.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/handlers/VideoThumbnailHandlers.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/panorama/PanoramaStitcher.kt": 4,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/saf/MirrorSyncCoordinator.kt": 1
+  },
+  "kotlin_raw_single_thread_executor": {
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/audiocapture/VaultAudioCapturePlugin.kt": 2,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/camera/VaultHeadlessCameraSession.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/panorama/PanoramaPlugin.kt": 1,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/service/VaultAutomationRecordingService.kt": 2,
+    "android/app/src/main/kotlin/com/aeidolon/vaultexplorer/service/VaultKeepAliveService.kt": 1
   }
 }

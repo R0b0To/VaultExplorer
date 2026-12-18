@@ -29,6 +29,9 @@ jobs:
       - name: Check code boundaries
         run: python3 scripts/check_code_boundaries.py
 
+      - name: Check Dart <-> Android method-channel contract
+        run: python3 scripts/check_channel_contract.py
+
       - name: Check FFI struct layouts (ve_native.dart vs ve_engine.h)
         run: python3 scripts/check_ffi_layout.py
 

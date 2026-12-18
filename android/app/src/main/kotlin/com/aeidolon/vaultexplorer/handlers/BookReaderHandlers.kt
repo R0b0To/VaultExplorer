@@ -5,6 +5,7 @@ import android.os.ParcelFileDescriptor
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.reader.BookByteSource
 import com.aeidolon.vaultexplorer.reader.BookCover
@@ -58,7 +59,7 @@ class BookReaderHandlers(
 
         val isLocal = !localPathOrUri.isNullOrEmpty()
         if (!isLocal && (volId == null || vaultPath.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "volId+vaultPath or localPathOrUri required", null)
+            result.invalidArgs("volId+vaultPath or localPathOrUri required")
             return
         }
 
@@ -101,7 +102,7 @@ class BookReaderHandlers(
                 VeLog.w(TAG) { "bookOpen rejected: ${e.error} (${e.message})" }
                 activity.runOnUiThread { result.success(mapOf("status" to statusFor(e.error))) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } finally {
                 if (!handedOver) runCatching { source?.close() }
             }
@@ -112,7 +113,7 @@ class BookReaderHandlers(
         val token = call.argument<String>("token")
         val name = call.argument<String>("name")
         if (token.isNullOrEmpty() || name.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "token and name required", null)
+            result.invalidArgs("token and name required")
             return
         }
 
@@ -143,7 +144,7 @@ class BookReaderHandlers(
             } catch (e: OutOfMemoryError) {
                 activity.runOnUiThread { result.error("OUT_OF_MEMORY", "Entry is too large to load into memory", null) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -174,7 +175,7 @@ class BookReaderHandlers(
 
         val isLocal = !localPathOrUri.isNullOrEmpty()
         if (!isLocal && (volId == null || vaultPath.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "volId+vaultPath or localPathOrUri required", null)
+            result.invalidArgs("volId+vaultPath or localPathOrUri required")
             return
         }
 
@@ -241,7 +242,7 @@ class BookReaderHandlers(
             } catch (e: OutOfMemoryError) {
                 activity.runOnUiThread { result.error("OUT_OF_MEMORY", "Not enough memory to decode cover", null) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } finally {
                 runCatching { source?.close() }
             }

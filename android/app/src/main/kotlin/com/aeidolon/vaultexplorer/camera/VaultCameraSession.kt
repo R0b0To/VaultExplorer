@@ -226,7 +226,7 @@ class VaultCameraSession(
 
     // Manual controls
     private var awbMode: Int = CaptureRequest.CONTROL_AWB_MODE_AUTO
-    private var effectMode: Int = CaptureRequest.CONTROL_EFFECT_MODE_OFF
+    private val effectMode: Int = CaptureRequest.CONTROL_EFFECT_MODE_OFF
 
     private var flashMode = VaultFlashMode.OFF
     private var minExposureSteps = 0
@@ -1291,19 +1291,6 @@ class VaultCameraSession(
         val mode = if (availableEffects.isEmpty() || effectMode in availableEffects) effectMode
         else CaptureRequest.CONTROL_EFFECT_MODE_OFF
         builder.set(CaptureRequest.CONTROL_EFFECT_MODE, mode)
-    }
-
-    fun setColorEffect(effectStr: String) {
-        runOnCameraThread {
-            effectMode = when (effectStr.lowercase()) {
-                "mono" -> CaptureRequest.CONTROL_EFFECT_MODE_MONO
-                "negative" -> CaptureRequest.CONTROL_EFFECT_MODE_NEGATIVE
-                "sepia" -> CaptureRequest.CONTROL_EFFECT_MODE_SEPIA
-                "solarize" -> CaptureRequest.CONTROL_EFFECT_MODE_SOLARIZE
-                else -> CaptureRequest.CONTROL_EFFECT_MODE_OFF
-            }
-            updateRepeatingRequest()
-        }
     }
 
     private fun applyZoom(builder: CaptureRequest.Builder) {

@@ -26,6 +26,7 @@ import com.aeidolon.vaultexplorer.container.ContainerShareProvider
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.MimeTypeHelper
 import com.aeidolon.vaultexplorer.R
+import com.aeidolon.vaultexplorer.invalidArgs
 
 const val STORAGE_PERMISSION_REQUEST_CODE = 9822
 const val NOTIFICATION_PERMISSION_REQUEST_CODE = 9823
@@ -394,7 +395,7 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
     }
 
     fun handleLaunchUrl(call: MethodCall, result: MethodChannel.Result) {
-        val url = call.argument<String>("url") ?: return result.error("INVALID_ARGS", "url required", null)
+        val url = call.argument<String>("url") ?: return result.invalidArgs("url required")
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             activity.startActivity(intent)
@@ -444,7 +445,7 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
         val fileName = call.argument<String>("fileName")
         val isLocalStorage = call.argument<Boolean>("isLocalStorage") ?: false
         if (uriString == null || fileName == null) {
-            result.error("INVALID_ARGS", "filePath and fileName required", null)
+            result.invalidArgs("filePath and fileName required")
             return
         }
 
@@ -626,7 +627,7 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
         }
         if (directoryPaths.any { it.isBlank() }) {
             // The vault root has no name to archive under.
-            result.error("INVALID_ARGS", "Cannot share the vault root as a folder", null)
+            result.invalidArgs("Cannot share the vault root as a folder")
             return
         }
         try {

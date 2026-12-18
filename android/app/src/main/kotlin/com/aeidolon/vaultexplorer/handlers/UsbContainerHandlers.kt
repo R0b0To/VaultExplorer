@@ -23,6 +23,7 @@ import com.aeidolon.vaultexplorer.container.ContainerSession
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * USB mass-storage container lifecycle: device discovery, permission
@@ -331,7 +332,7 @@ class UsbContainerHandlers(
                 }
             } catch (e: Exception) {
                 UsbBlockBridge.unregister(targetVolId)
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -342,7 +343,7 @@ class UsbContainerHandlers(
         val keyfilePaths = call.argument<List<String>>("keyfilePaths")
         val sizeBytes    = call.argument<Number>("sizeBytes")?.toLong() ?: 0L
         if (deviceName == null || (password.isEmpty() && keyfilePaths.isNullOrEmpty())) {
-            result.error("INVALID_ARGS", "deviceName and password/keyfiles required", null)
+            result.invalidArgs("deviceName and password/keyfiles required")
             return
         }
         val device = usbManager.deviceList[deviceName]
@@ -506,7 +507,7 @@ class UsbContainerHandlers(
                 }
             } catch (e: Exception) {
                 VeLog.e("VaultExplorer_C++", e) { "createUsbContainer[$operationId]: exception" }
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } finally {
                 userEntropy?.fill(0)
                 UsbBlockBridge.unregister(volId)
@@ -541,7 +542,7 @@ class UsbContainerHandlers(
                 val usableBytes = (capacityBytes - partitionStartBytes).coerceAtLeast(0L)
                 activity.runOnUiThread { result.success(usableBytes) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } finally {
                 msd?.close()
             }

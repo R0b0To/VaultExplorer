@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 
 /**
@@ -18,21 +16,15 @@ object AudioEditProgressBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-
     @JvmStatic
     fun reportProgress(opId: Int, outputIndex: Int, outputCount: Int, phase: String, fraction: Float) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onAudioEditProgress",
-                mapOf(
-                    "opId" to opId,
-                    "outputIndex" to outputIndex,
-                    "outputCount" to outputCount,
-                    "phase" to phase,
-                    "fraction" to fraction.toDouble(),
-                ),
+        DartEvents.post(channel, "onAudioEditProgress") {
+            mapOf(
+                "opId" to opId,
+                "outputIndex" to outputIndex,
+                "outputCount" to outputCount,
+                "phase" to phase,
+                "fraction" to fraction.toDouble(),
             )
         }
     }
@@ -45,17 +37,13 @@ object AudioEditProgressBridge {
      */
     @JvmStatic
     fun reportWaveformChunk(opId: Int, start: Int, total: Int, peaksPerSecond: Double, peaks: ByteArray) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onAudioWaveformChunk",
-                mapOf(
-                    "opId" to opId,
-                    "start" to start,
-                    "total" to total,
-                    "peaksPerSecond" to peaksPerSecond,
-                    "peaks" to peaks,
-                ),
+        DartEvents.post(channel, "onAudioWaveformChunk") {
+            mapOf(
+                "opId" to opId,
+                "start" to start,
+                "total" to total,
+                "peaksPerSecond" to peaksPerSecond,
+                "peaks" to peaks,
             )
         }
     }

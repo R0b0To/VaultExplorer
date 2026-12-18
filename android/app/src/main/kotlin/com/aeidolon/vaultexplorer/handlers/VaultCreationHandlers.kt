@@ -23,6 +23,7 @@ import com.aeidolon.vaultexplorer.internalvault.InternalVaultStorage
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.PendingActivityResult
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Vault creation: the ACTION_CREATE_DOCUMENT-based flow for VeraCrypt/LUKS
@@ -205,7 +206,7 @@ class VaultCreationHandlers(
                     }
                 } catch (e: Exception) {
                     deleteIncompleteDocument(destUri)
-                    activity.runOnUiThread { nativeOps.dispatchNativeError(e, res) }
+                    nativeOps.failOnUi(e, res)
                 } finally {
                     stagingFile?.delete()
                     create.userEntropy?.fill(0)
@@ -222,7 +223,7 @@ class VaultCreationHandlers(
         val password = call.argument<String>("password") ?: ""
         val keyfilePaths = call.argument<List<String>>("keyfilePaths")
         if (isMissingCredentials(password, keyfilePaths)) {
-            result.error("INVALID_ARGS", "password or keyfiles required", null)
+            result.invalidArgs("password or keyfiles required")
             return
         }
 
@@ -279,7 +280,7 @@ class VaultCreationHandlers(
         val keyfilePaths = call.argument<List<String>>("keyfilePaths")
         if (isMissingCredentials(password, keyfilePaths)) {
             call.argument<ByteArray>("userEntropy")?.fill(0)
-            result.error("INVALID_ARGS", "password or keyfiles required", null)
+            result.invalidArgs("password or keyfiles required")
             return
         }
         val create = parsePendingCreate(call, name, password, keyfilePaths)
@@ -312,7 +313,7 @@ class VaultCreationHandlers(
                 }
             } catch (e: Exception) {
                 cleanUpAppStorageCreate(store, staging, reserved, published)
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } finally {
                 create.userEntropy?.fill(0)
             }
@@ -335,7 +336,7 @@ class VaultCreationHandlers(
         val blockSize = call.argument<Number>("blockSize")?.toInt() ?: 0
         if (format !in listOf("cryptomator", "gocryptfs", "cryfs") || password.isEmpty()) {
             userEntropy?.fill(0)
-            result.error("INVALID_ARGS", "a known format and a password are required", null)
+            result.invalidArgs("a known format and a password are required")
             return
         }
         ioExecutor.execute {
@@ -431,7 +432,7 @@ class VaultCreationHandlers(
         val userEntropy = call.argument<ByteArray>("userEntropy")
         if (uriString == null || password.isEmpty()) {
             userEntropy?.fill(0)
-            result.error("INVALID_ARGS", "filePath and password required", null)
+            result.invalidArgs("filePath and password required")
             return
         }
         ioExecutor.execute {
@@ -455,7 +456,7 @@ class VaultCreationHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }

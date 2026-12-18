@@ -48,9 +48,18 @@ object VeLog {
         Log.i(tag, msg())
     }
 
-    /** Warning-level counterpart of [diag] (same rules). */
-    inline fun diagW(tag: String, msg: () -> String) {
-        Log.w(tag, msg())
+    /** Warning-level counterpart of [diag] (same rules). Pass the caught [error] for a stack trace. */
+    inline fun diagW(tag: String, error: Throwable? = null, msg: () -> String) {
+        if (error != null) Log.w(tag, msg(), error) else Log.w(tag, msg())
+    }
+
+    /**
+     * Error-level counterpart of [diag] (same rules), for failures that must reach logcat even when
+     * "Debug logging" is off, such as a scheduled sync that runs with no app UI to switch it on.
+     * Pass the caught [error] for a stack trace.
+     */
+    inline fun diagE(tag: String, error: Throwable? = null, msg: () -> String) {
+        if (error != null) Log.e(tag, msg(), error) else Log.e(tag, msg())
     }
 
     /** Error (matches Dart's `VeLog.e`).  Pass the caught [error] for a stack trace in logcat. */

@@ -17,6 +17,7 @@ import com.aeidolon.vaultexplorer.cancellation.HashCancellation
 import com.aeidolon.vaultexplorer.cancellation.HashCancelledException
 import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancellation
 import com.aeidolon.vaultexplorer.MainActivity
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Tools tab -> File Checksum & Hash Verifier ([HashVerifierSheet] on the
@@ -112,7 +113,7 @@ class HashVerifierHandlers(
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
 
         if (uriStr.isNullOrEmpty() || algorithms.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri and a non-empty algorithms list are required", null)
+            result.invalidArgs("uri and a non-empty algorithms list are required")
             return
         }
 
@@ -185,7 +186,7 @@ class HashVerifierHandlers(
     private fun handleHashBytesOneShot(call: MethodCall, result: MethodChannel.Result, algorithm: String) {
         val bytes = call.argument<ByteArray>("bytes")
         if (bytes == null) {
-            result.error("INVALID_ARGS", "bytes is required", null)
+            result.invalidArgs("bytes is required")
             return
         }
 
@@ -214,7 +215,7 @@ class HashVerifierHandlers(
         val opId = call.argument<Number>("opId")?.toInt()
         val algorithms = call.argument<List<String>>("algorithms")
         if (opId == null || algorithms.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "opId and a non-empty algorithms list are required", null)
+            result.invalidArgs("opId and a non-empty algorithms list are required")
             return
         }
         try {
@@ -231,7 +232,7 @@ class HashVerifierHandlers(
         val opId = call.argument<Number>("opId")?.toInt()
         val bytes = call.argument<ByteArray>("bytes")
         if (opId == null || bytes == null) {
-            result.error("INVALID_ARGS", "opId and bytes are required", null)
+            result.invalidArgs("opId and bytes are required")
             return
         }
         val digests = hashSessions[opId]
@@ -253,7 +254,7 @@ class HashVerifierHandlers(
     fun handleFinishHashSession(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId is required", null)
+            result.invalidArgs("opId is required")
             return
         }
         val digests = hashSessions.remove(opId)
@@ -283,7 +284,7 @@ class HashVerifierHandlers(
     fun handleCancelHashCompute(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId required", null)
+            result.invalidArgs("opId required")
             return
         }
         HashCancellation.cancel(opId.toInt())
@@ -301,7 +302,7 @@ class HashVerifierHandlers(
     fun handleReadExternalFileBytes(call: MethodCall, result: MethodChannel.Result) {
         val uriStr = call.argument<String>("uri")
         if (uriStr.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri is required", null)
+            result.invalidArgs("uri is required")
             return
         }
 
@@ -354,7 +355,7 @@ class HashVerifierHandlers(
         val bytes = call.argument<ByteArray>("bytes")
 
         if (fileName.isNullOrEmpty() || bytes == null) {
-            result.error("INVALID_ARGS", "fileName and bytes are required", null)
+            result.invalidArgs("fileName and bytes are required")
             return
         }
 

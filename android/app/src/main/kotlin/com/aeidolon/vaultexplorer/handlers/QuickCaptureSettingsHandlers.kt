@@ -7,6 +7,7 @@ import com.aeidolon.vaultexplorer.quickcapture.QuickCaptureSettings
 import com.aeidolon.vaultexplorer.quickcapture.QuickCaptureShortcuts
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Dart-facing settings + pending-request surface for Quick Capture
@@ -78,7 +79,7 @@ class QuickCaptureSettingsHandlers(private val context: Context) {
     fun handleSetQuickCaptureLastSaveTarget(call: MethodCall, result: MethodChannel.Result) {
         val target = call.argument<String>("target")
         if (target == null) {
-            result.error("bad_args", "target is required", null)
+            result.invalidArgs("target is required")
             return
         }
         QuickCaptureSettings.setLastSaveTarget(context, target)

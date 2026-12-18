@@ -26,6 +26,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import java.util.Calendar
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /** Schedules device-local daily syncs. No password is stored in alarms or work input. */
 class ScheduledSyncHandlers(context: Context) {
@@ -451,7 +452,7 @@ class ScheduledSyncHandlers(context: Context) {
     fun handleIsHeadlessSyncActive(call: MethodCall, result: MethodChannel.Result) {
         val vaultUri = call.argument<String>("vaultUri")
         if (vaultUri.isNullOrBlank()) {
-            result.error("INVALID_ARGS", "vaultUri is required", null)
+            result.invalidArgs("vaultUri is required")
             return
         }
         result.success(ScheduledVaultSyncRunner.isSyncActive(vaultUri))
@@ -462,7 +463,7 @@ class ScheduledSyncHandlers(context: Context) {
         val vaultUri = call.argument<String>("vaultUri")
         val ruleId = call.argument<String>("ruleId")
         if (vaultUri.isNullOrBlank() || ruleId.isNullOrBlank()) {
-            result.error("INVALID_ARGS", "vaultUri and ruleId are required", null)
+            result.invalidArgs("vaultUri and ruleId are required")
             return
         }
 
@@ -514,11 +515,11 @@ class ScheduledSyncHandlers(context: Context) {
         val hour = call.argument<Int>("scheduledHour") ?: 3
         val minute = call.argument<Int>("scheduledMinute") ?: 0
         if (targetUri.isNullOrBlank()) {
-            result.error("INVALID_ARGS", "targetUri is required", null)
+            result.invalidArgs("targetUri is required")
             return
         }
         if (!isValidTime(hour, minute)) {
-            result.error("INVALID_ARGS", "scheduledHour or scheduledMinute is invalid", null)
+            result.invalidArgs("scheduledHour or scheduledMinute is invalid")
             return
         }
 

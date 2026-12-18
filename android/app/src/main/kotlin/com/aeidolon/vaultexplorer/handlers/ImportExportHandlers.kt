@@ -33,6 +33,7 @@ import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.PendingActivityResult
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Bulk import/export between SAF documents on the outside and a mounted
@@ -559,9 +560,8 @@ class ImportExportHandlers(
         return 0L
     }
 
-    /** Container-side counterpart to [countEntriesRecursive]/[countEntriesRaw]
-     *  (which walk an external SAF/raw source for import): counts every leaf
-     *  file under [fatPath] *inside* the container, for export's total. */
+    /** Counts every leaf file under [fatPath] *inside* the container, for export's total
+     *  (an import counts its source with [collectPlan]). */
     private fun countContainerEntriesRecursive(volId: Int, fatPath: String, isDir: Boolean): Int {
         if (!isDir) return 1
         val children = ContainerFileSystem.listDirectory(volId, fatPath) ?: return 0
@@ -574,7 +574,7 @@ class ImportExportHandlers(
         return count
     }
 
-    /** Container-side counterpart to [countBytesRecursive]/[countBytesRaw]. */
+    /** Bytes under [fatPath] inside the container, for export's total. */
     private fun countContainerBytes(volId: Int, fatPath: String, isDir: Boolean): Long =
         if (isDir) ContainerFileSystem.getFolderSize(volId, fatPath) else ContainerFileSystem.getFileSize(volId, fatPath)
 
@@ -587,31 +587,10 @@ class ImportExportHandlers(
      * to fall back to the SAF (ContentResolver) path.
      */
     private fun rawFileFor(uri: Uri): File? = RawFileResolver.getRawFileFromUri(activity, uri)
-    // countEntries/countBytes below are the shared tree-walk shape behind
-    // both the SAF (DocumentFile) and raw-file (File) counting variants --
-    // the two representations don't share a supertype in the Android SDK,
-    // so this is generic over T with three lambdas rather than an interface.
-    // Each pair below (Recursive/Raw) is now a one-line adapter instead of a
-    // duplicated recursive walk.
-    private fun <T> countEntries(node: T, isDirectory: (T) -> Boolean, children: (T) -> List<T>): Int {
-        if (!isDirectory(node)) return 1
-        var count = 0
-        for (child in children(node)) count += countEntries(child, isDirectory, children)
-        return count
-    }
-
-    private fun <T> countBytes(node: T, isDirectory: (T) -> Boolean, children: (T) -> List<T>, length: (T) -> Long): Long {
-        if (!isDirectory(node)) return length(node)
-        var bytes = 0L
-        for (child in children(node)) bytes += countBytes(child, isDirectory, children, length)
-        return bytes
-    }
-
     /** One entry of an import's plan: its path inside the picked item ('' is the item itself). */
     private class PlanEntry(val rel: String, val isDir: Boolean, val size: Long)
 
-    // One walk that gives the plan, the number of files and the bytes (what
-    // countEntries and countBytes each walked separately before). Children
+    // One walk that gives the plan, the number of files and the bytes. Children
     // without a name are left out, as importEntryRecursive leaves them out.
     private fun <T> collectPlan(
         node: T, rel: String, out: MutableList<PlanEntry>,
@@ -649,24 +628,6 @@ class ImportExportHandlers(
             opId, itemIndex, plan.map { listOf<Any>(it.rel, if (it.isDir) 1 else 0, it.size) },
         )
     }
-
-    private fun countEntriesRecursive(srcDoc: DocumentFile): Int =
-        countEntries(srcDoc, { it.isDirectory }, { it.listFiles().toList() })
-
-    private fun countBytesRecursive(srcDoc: DocumentFile): Long =
-        countBytes(srcDoc, { it.isDirectory }, { it.listFiles().toList() }, { it.length() })
-
-    // ── Raw-file fast path (All Files Access) ──────────────────────────────
-    // Mirrors the two functions above but walks java.io.File directly —
-    // no Binder/ContentResolver round trip per node — for the common case
-    // of importing from local external storage with MANAGE_EXTERNAL_STORAGE
-    // granted. Falls back to the SAF versions per-item wherever it isn't.
-
-    private fun countEntriesRaw(file: File): Int =
-        countEntries(file, { it.isDirectory }, { (it.listFiles() ?: emptyArray()).toList() })
-
-    private fun countBytesRaw(file: File): Long =
-        countBytes(file, { it.isDirectory }, { (it.listFiles() ?: emptyArray()).toList() }, { it.length() })
 
     private class ProgressInputStream(
         private val delegate: InputStream,
@@ -1141,7 +1102,7 @@ class ImportExportHandlers(
                         )
                         activity.runOnUiThread { res.success(response) }
                     } catch (e: Exception) {
-                        activity.runOnUiThread { nativeOps.dispatchNativeError(e, res) }
+                        nativeOps.failOnUi(e, res)
                     }
                 }
             } else {
@@ -1225,7 +1186,7 @@ class ImportExportHandlers(
                     }
                     activity.runOnUiThread { res.success(successCount) }
                 } catch (e: Exception) {
-                    activity.runOnUiThread { nativeOps.dispatchNativeError(e, res) }
+                    nativeOps.failOnUi(e, res)
                 }
             }
         } else {
@@ -1340,7 +1301,7 @@ class ImportExportHandlers(
                         }
                     }
                 } catch (e: Exception) {
-                    activity.runOnUiThread { nativeOps.dispatchNativeError(e, res) }
+                    nativeOps.failOnUi(e, res)
                 }
             }
         } else {
@@ -1351,7 +1312,7 @@ class ImportExportHandlers(
     fun handleCancelImport(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId required", null)
+            result.invalidArgs("opId required")
             return
         }
         ImportCancellation.cancel(opId)
@@ -1370,7 +1331,7 @@ class ImportExportHandlers(
     fun handleDeleteImportSources(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId required", null)
+            result.invalidArgs("opId required")
             return
         }
         val recorded = ImportSourceRegistry.takeForDeletion(opId)
@@ -1406,7 +1367,7 @@ class ImportExportHandlers(
     fun handleClearImportSources(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId required", null)
+            result.invalidArgs("opId required")
             return
         }
         ImportSourceRegistry.take(opId)
@@ -1422,7 +1383,7 @@ class ImportExportHandlers(
     fun handlePickImportFiles(call: MethodCall, result: MethodChannel.Result) {
         val containerUriArg = call.argument<String>("filePath")
         if (isMissingContainerUri(containerUriArg)) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         val containerUri = containerUriArg!!
@@ -1466,7 +1427,7 @@ class ImportExportHandlers(
     fun handlePrepareShareImport(call: MethodCall, result: MethodChannel.Result) {
         val containerUriArg = call.argument<String>("filePath")
         if (isMissingContainerUri(containerUriArg)) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         val containerUri = containerUriArg!!
@@ -1487,7 +1448,7 @@ class ImportExportHandlers(
                 val response = buildPickedImportFiles(uris, containerUri, targetDir, volId, caseSensitive)
                 activity.runOnUiThread { result.success(response) }
             } catch (e: Exception) {
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             }
         }
     }
@@ -1506,7 +1467,7 @@ class ImportExportHandlers(
         val pickToken = call.argument<Number>("pickToken")?.toInt()
         val picked = pickToken?.let { pickedFilesByToken.remove(it) }
         if (picked == null) {
-            result.error("INVALID_ARGS", "pickToken is required and must reference a pending pick", null)
+            result.invalidArgs("pickToken is required and must reference a pending pick")
             return
         }
         @Suppress("UNCHECKED_CAST")
@@ -1617,7 +1578,7 @@ class ImportExportHandlers(
                 activity.runOnUiThread { result.success(successCount) }
             } catch (e: Exception) {
                 ImportProgressBridge.flushFileResults(opId)
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } finally {
                 verifications.forEach { it.expectedSha256.fill(0) }
                 ImportCancellation.clear(opId)
@@ -1629,7 +1590,7 @@ class ImportExportHandlers(
     fun handleExportFilesFolder(call: MethodCall, result: MethodChannel.Result) {
         val containerUriArg = call.argument<String>("filePath")
         if (isMissingContainerUri(containerUriArg)) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         val containerUri = containerUriArg!!
@@ -1651,7 +1612,7 @@ class ImportExportHandlers(
     fun handleCancelExport(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId is required", null)
+            result.invalidArgs("opId is required")
             return
         }
         ExportCancellation.cancel(opId)
@@ -1668,7 +1629,7 @@ class ImportExportHandlers(
     fun handlePickImportFolder(call: MethodCall, result: MethodChannel.Result) {
         val containerUriArg = call.argument<String>("filePath")
         if (isMissingContainerUri(containerUriArg)) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         val containerUri = containerUriArg!!
@@ -1698,7 +1659,7 @@ class ImportExportHandlers(
         val pickToken = call.argument<Number>("pickToken")?.toInt()
         val picked = pickToken?.let { pickedFolderByToken.remove(it) }
         if (picked == null) {
-            result.error("INVALID_ARGS", "pickToken is required and must reference a pending pick", null)
+            result.invalidArgs("pickToken is required and must reference a pending pick")
             return
         }
         @Suppress("UNCHECKED_CAST")
@@ -1785,7 +1746,7 @@ class ImportExportHandlers(
                 activity.runOnUiThread { result.success(count) }
             } catch (e: Exception) {
                 ImportProgressBridge.flushFileResults(opId)
-                activity.runOnUiThread { nativeOps.dispatchNativeError(e, result) }
+                nativeOps.failOnUi(e, result)
             } finally {
                 verifications.forEach { it.expectedSha256.fill(0) }
                 ImportCancellation.clear(opId)
@@ -1815,7 +1776,7 @@ class ImportExportHandlers(
         val containerUriArg = call.argument<String>("filePath")
         val sourcePathArg = call.argument<String>("sourcePath")
         if (isMissingContainerOrSource(containerUriArg, sourcePathArg)) {
-            result.error("INVALID_ARGS", "filePath and sourcePath required", null)
+            result.invalidArgs("filePath and sourcePath required")
             return
         }
         val containerUri = containerUriArg!!

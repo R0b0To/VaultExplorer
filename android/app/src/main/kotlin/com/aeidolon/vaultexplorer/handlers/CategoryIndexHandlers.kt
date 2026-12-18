@@ -7,6 +7,7 @@ import android.provider.MediaStore
 import com.aeidolon.vaultexplorer.DirEntryWire
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -56,7 +57,7 @@ class CategoryIndexHandlers(
         val limit = (call.argument<Number>("limit")?.toInt() ?: DEFAULT_LIMIT).coerceIn(1, MAX_LIMIT)
         val includeNoMedia = call.argument<Boolean>("includeNoMedia") ?: false
         if (rootPath.isNullOrEmpty() || extensions == null) {
-            result.error("INVALID_ARGS", "rootPath and extensions are required", null)
+            result.invalidArgs("rootPath and extensions are required")
             return
         }
         ioExecutor.execute {

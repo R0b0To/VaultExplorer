@@ -7,6 +7,7 @@ import java.util.concurrent.ExecutorService
 import com.aeidolon.vaultexplorer.container.ContainerFormat
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeEngine
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Container Utilities → Check & Repair ([ContainerRepairSheet] on the Dart
@@ -31,7 +32,7 @@ class RepairHandlers(
         val uri = call.argument<String>("uri")
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
         if (uri.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri required", null)
+            result.invalidArgs("uri required")
             return
         }
 
@@ -62,7 +63,7 @@ class RepairHandlers(
         val volId = call.argument<Number>("volId")?.toInt()
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
         if (uri.isNullOrEmpty() || format.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri and format required", null)
+            result.invalidArgs("uri and format required")
             return
         }
 
@@ -111,7 +112,7 @@ class RepairHandlers(
         val volId = call.argument<Number>("volId")?.toInt()
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
         if (volId == null) {
-            result.error("INVALID_ARGS", "volId required", null)
+            result.invalidArgs("volId required")
             return
         }
 
@@ -142,7 +143,7 @@ class RepairHandlers(
         val hashId = call.argument<Number>("hashId")?.toInt() ?: 255
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
         if (uri.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri required", null)
+            result.invalidArgs("uri required")
             return
         }
 
@@ -200,7 +201,7 @@ class RepairHandlers(
         val volId = call.argument<Number>("volId")?.toInt()
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
         if (volId == null) {
-            result.error("INVALID_ARGS", "volId required", null)
+            result.invalidArgs("volId required")
             return
         }
 
@@ -233,7 +234,7 @@ class RepairHandlers(
         val volId = call.argument<Number>("volId")?.toInt()
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
         if (uri.isNullOrEmpty() || format.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "uri and format required", null)
+            result.invalidArgs("uri and format required")
             return
         }
 

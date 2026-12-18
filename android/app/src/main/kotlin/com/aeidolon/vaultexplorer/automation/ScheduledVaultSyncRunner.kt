@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
-import android.util.Log
 import androidx.work.Data
 import com.aeidolon.vaultexplorer.container.ContainerLifecycleCore
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
@@ -27,6 +26,7 @@ import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import com.aeidolon.vaultexplorer.VeLog
 
 /** Performs one scheduled sync and always relocks a vault session it opened. */
 class ScheduledVaultSyncRunner(
@@ -132,7 +132,7 @@ class ScheduledVaultSyncRunner(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Scheduled sync execution threw ${e.javaClass.simpleName}: ${e.message}", e)
+            VeLog.diagE(TAG, e) { "Scheduled sync execution threw ${e.javaClass.simpleName}: ${e.message}" }
             return false
         } finally {
             withContext(NonCancellable) {
@@ -147,7 +147,7 @@ class ScheduledVaultSyncRunner(
                 if (ownsVaultSession && ContainerSessionRegistry.getVolumeIdByUri(vaultUri) != null) {
                     val locked = ContainerLifecycleCore.lockContainer(context, vaultUri)
                     if (!locked) {
-                        Log.e(TAG, "Could not lock the vault after scheduled sync")
+                        VeLog.diagE(TAG) { "Could not lock the vault after scheduled sync" }
                     } else if (!ContainerSessionRegistry.hasAnyActiveSessions()) {
                         // The unlock path can start this separate keep-alive service. The
                         // scheduled service owns its own foreground notification, so stop the
@@ -219,7 +219,7 @@ class ScheduledVaultSyncRunner(
                                 if (!success) {
                                     val reason = payload?.get("reason")?.toString()
                                         ?: "The headless sync returned no failure details"
-                                    Log.e(TAG, "Scheduled sync rule failed: $reason")
+                                    VeLog.diagE(TAG) { "Scheduled sync rule failed: $reason" }
                                 }
                                 if (continuation.isActive) continuation.resume(success)
                             }

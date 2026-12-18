@@ -18,6 +18,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
+import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.UriNameResolver
 import com.aeidolon.vaultexplorer.bridge.VaultAutomationUnlockedBridge
@@ -32,7 +33,6 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.Executors
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.panic.PanicManager
 import com.aeidolon.vaultexplorer.panic.PanicSettings
@@ -192,7 +192,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
         // receiver has no Activity to hand work off to the way
         // MainActivity's handlers use its ioExecutor, so it gets its own
         // strictly-serial executor rather than a shared/parallel pool.
-        private val automationExecutor = Executors.newSingleThreadExecutor()
+        private val automationExecutor = AppExecutors.singleThread("ve-automation")
         private val fuseThread = HandlerThread("automation-split-fuse").apply { start() }
         private val fuseHandler = Handler(fuseThread.looper)
 

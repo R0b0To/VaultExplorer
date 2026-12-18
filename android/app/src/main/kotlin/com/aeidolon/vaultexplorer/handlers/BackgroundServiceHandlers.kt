@@ -5,6 +5,7 @@ import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.HeadlessUiPolicy
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.service.VaultKeepAliveService
 import com.aeidolon.vaultexplorer.service.VaultCameraRecordingService
@@ -63,7 +64,7 @@ class BackgroundServiceHandlers(private val activity: MainActivity) {
     fun handleScheduleContainerAutoClose(call: MethodCall, result: MethodChannel.Result) {
         val vaultUri = call.argument<String>("vaultUri")
         if (vaultUri.isNullOrBlank()) {
-            result.error("INVALID_ARGS", "vaultUri is required", null)
+            result.invalidArgs("vaultUri is required")
             return
         }
         val deadlineMillis = call.argument<Number>("deadlineMillis")?.toLong()

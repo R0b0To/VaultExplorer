@@ -15,6 +15,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /** The narrow native file API required by the headless Dart sync runner. */
 internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodCallHandler {
@@ -223,7 +224,7 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
     ) {
         val vaultUri = call.argument<String>("filePath")
         if (vaultUri.isNullOrBlank()) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         val volId = ContainerSessionRegistry.getVolumeIdByUri(vaultUri)
@@ -241,7 +242,7 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
     ) {
         val tree = call.argument<String>("treeUri")
         if (tree.isNullOrBlank()) {
-            result.error("INVALID_ARGS", "treeUri is required", null)
+            result.invalidArgs("treeUri is required")
             return
         }
         val path = call.argument<String>("filePath") ?: call.argument<String>("dirPath") ?: ""

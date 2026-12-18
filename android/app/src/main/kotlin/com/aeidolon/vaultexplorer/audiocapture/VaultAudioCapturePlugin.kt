@@ -9,6 +9,7 @@ import android.os.Looper
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.camera.VaultChunkWriter
 import com.aeidolon.vaultexplorer.camera.VaultVideoRecorder
 import io.flutter.plugin.common.BinaryMessenger
@@ -147,7 +148,7 @@ class VaultAudioCapturePlugin(
                     val endMs = (args["endMs"] as? Number)?.toLong() ?: 0L
                     val file = path?.let { ownedTempFile(it) }
                     if (file == null) {
-                        result.error("bad_args", "path must be a recording temp file", null)
+                        result.invalidArgs("path must be a recording temp file")
                         return
                     }
                     ioExecutor.execute {
@@ -170,7 +171,7 @@ class VaultAudioCapturePlugin(
                     val virtualPath = args["virtualPath"] as? String
                     val file = path?.let { ownedTempFile(it) }
                     if (file == null || volId == null || virtualPath == null) {
-                        result.error("bad_args", "path, volId and virtualPath are required", null)
+                        result.invalidArgs("path, volId and virtualPath are required")
                         return
                     }
                     saveExecutor.execute {

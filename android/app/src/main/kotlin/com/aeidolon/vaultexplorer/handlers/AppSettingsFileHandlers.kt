@@ -8,6 +8,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.PendingActivityResult
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Saves/loads the single small JSON text blob behind Settings ->
@@ -94,7 +95,7 @@ class AppSettingsFileHandlers(
     fun handleExportAppSettingsFile(call: MethodCall, result: MethodChannel.Result) {
         val text = call.argument<String>("contents")
         if (isMissingContents(text)) {
-            result.error("INVALID_ARGS", "contents is required", null)
+            result.invalidArgs("contents is required")
             return
         }
         val fileName = call.argument<String>("fileName") ?: "vaultexplorer_settings.json"

@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutorService
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.PendingActivityResult
 import com.aeidolon.vaultexplorer.UriNameResolver
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Saves in-app Logcat output (see LogcatService/LogcatScreen on the Dart
@@ -79,7 +80,7 @@ class LogExportHandlers(
     fun handleExportLogFile(call: MethodCall, result: MethodChannel.Result) {
         val contents = call.argument<String>("contents")
         if (contents == null) {
-            result.error("INVALID_ARGS", "contents is required", null)
+            result.invalidArgs("contents is required")
             return
         }
         val fileName = call.argument<String>("fileName") ?: "vaultexplorer_logcat.txt"

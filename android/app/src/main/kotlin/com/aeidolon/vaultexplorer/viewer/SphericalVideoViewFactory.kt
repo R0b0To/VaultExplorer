@@ -1,7 +1,6 @@
 package com.aeidolon.vaultexplorer.viewer
 
 import android.content.Context
-import android.util.Log
 import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -16,6 +15,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
+import com.aeidolon.vaultexplorer.VeLog
 
 const val SPHERICAL_VIDEO_VIEW_TYPE = "com.aeidolon.vaultexplorer/spherical_video"
 
@@ -40,7 +40,7 @@ private class SphericalVideoView(
     private val sphere = playerView.videoSurfaceView as SphericalGLSurfaceView
     private val channel = MethodChannel(messenger, "com.aeidolon.vaultexplorer/spherical_video/$viewId")
     private val orientationController = runCatching { SphericalOrientationController(sphere) }
-        .onFailure { Log.w("SphericalVideoView", "Could not enable full-range touch controls", it) }
+        .onFailure { VeLog.diagW("SphericalVideoView", it) { "Could not enable full-range touch controls" } }
         .getOrNull()
     private val root = SphericalTapFrameLayout(context) {
         channel.invokeMethod("tap", null)

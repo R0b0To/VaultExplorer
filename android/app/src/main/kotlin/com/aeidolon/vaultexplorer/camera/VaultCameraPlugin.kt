@@ -24,6 +24,7 @@ import io.flutter.view.TextureRegistry
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.bridge.ImportProgressBridge
 import com.aeidolon.vaultexplorer.cancellation.ImportCancellation
 
@@ -212,11 +213,6 @@ class VaultCameraPlugin(
                     session.setWhiteBalance(mode)
                     result.success(null)
                 }
-                "setColorEffect" -> withSession(call, result) { session, args ->
-                    val effect = args["effect"] as? String ?: "off"
-                    session.setColorEffect(effect)
-                    result.success(null)
-                }
                 "setOrientationDegrees" -> withSession(call, result) { session, args ->
                     val degrees = (args["degrees"] as? Number)?.toInt() ?: 0
                     session.setOrientationDegrees(degrees)
@@ -285,7 +281,7 @@ class VaultCameraPlugin(
                     val virtualPath = args["virtualPath"] as? String
                     val bytes = args["bytes"] as? ByteArray
                     if (volId == null || virtualPath == null || bytes == null) {
-                        result.error("bad_args", "volId, virtualPath and bytes are required", null)
+                        result.invalidArgs("volId, virtualPath and bytes are required")
                         return
                     }
                     val writer = VaultChunkWriter(volId, virtualPath)
@@ -293,17 +289,17 @@ class VaultCameraPlugin(
                     result.success(mapOf("success" to ok))
                 }
                 "takePhoto" -> withSession(call, result) { session, args ->
-                    val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.error("bad_args", "volId required", null)
-                    val path = args["virtualPath"] as? String ?: return@withSession result.error("bad_args", "virtualPath required", null)
+                    val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.invalidArgs("volId required")
+                    val path = args["virtualPath"] as? String ?: return@withSession result.invalidArgs("virtualPath required")
                     session.takePhoto(volId, path) { ok, error ->
                         mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
                     }
                 }
                 "takePhotoToScratchpad" -> withSession(call, result) { session, args ->
                     val scratchpadPath = args["scratchpadPath"] as? String
-                        ?: return@withSession result.error("bad_args", "scratchpadPath required", null)
+                        ?: return@withSession result.invalidArgs("scratchpadPath required")
                     val token = args["sessionToken"] as? String
-                        ?: return@withSession result.error("bad_args", "sessionToken required", null)
+                        ?: return@withSession result.invalidArgs("sessionToken required")
                     val key = ScratchpadKeyStore.get(token)
                         ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
                     session.takePhotoToScratchpad(java.io.File(scratchpadPath), key) { ok, error ->
@@ -311,8 +307,8 @@ class VaultCameraPlugin(
                     }
                 }
                 "startVideoRecording" -> withSession(call, result) { session, args ->
-                    val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.error("bad_args", "volId required", null)
-                    val path = args["virtualPath"] as? String ?: return@withSession result.error("bad_args", "virtualPath required", null)
+                    val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.invalidArgs("volId required")
+                    val path = args["virtualPath"] as? String ?: return@withSession result.invalidArgs("virtualPath required")
                     val segmentSeconds = ((args["segmentSeconds"] as? Number)?.toInt() ?: 0).coerceIn(0, 4 * 60 * 60)
                     val frameRate = ((args["frameRate"] as? Number)?.toInt() ?: 0).coerceIn(0, 240)
                     VeLog.d(TAG) { "startVideoRecording (pathLen=${path.length}, segmentSeconds=$segmentSeconds, frameRate=$frameRate)" }
@@ -340,7 +336,7 @@ class VaultCameraPlugin(
                 }
                 "startVideoRecordingToScratchpad" -> withSession(call, result) { session, args ->
                     val token = (args["sessionToken"] as? String)?.takeIf { isValidScratchpadToken(it) }
-                        ?: return@withSession result.error("bad_args", "valid sessionToken required", null)
+                        ?: return@withSession result.invalidArgs("valid sessionToken required")
                     val key = ScratchpadKeyStore.get(token)
                         ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
                     val frameRate = ((args["frameRate"] as? Number)?.toInt() ?: 0).coerceIn(0, 240)
@@ -395,7 +391,7 @@ class VaultCameraPlugin(
                     val startMs = (args["startMs"] as? Number)?.toLong() ?: 0L
                     val endMs = (args["endMs"] as? Number)?.toLong() ?: 0L
                     if (videoPath == null) {
-                        result.error("bad_args", "videoPath required", null)
+                        result.invalidArgs("videoPath required")
                         return
                     }
                     saveExecutor.execute {
@@ -421,7 +417,7 @@ class VaultCameraPlugin(
                     // be cancelled from the transfer UI.
                     val opId = (args["opId"] as? Number)?.toInt() ?: 0
                     if (volId == null || virtualPath == null || videoPath == null) {
-                        result.error("bad_args", "volId, virtualPath and videoPath required", null)
+                        result.invalidArgs("volId, virtualPath and videoPath required")
                         return
                     }
                     saveExecutor.execute {
@@ -468,7 +464,7 @@ class VaultCameraPlugin(
                     val scratchpadPath = args["scratchpadPath"] as? String
                     val videoPath = args["videoPath"] as? String
                     if (token == null || scratchpadPath == null || videoPath == null) {
-                        result.error("bad_args", "sessionToken, scratchpadPath and videoPath required", null)
+                        result.invalidArgs("sessionToken, scratchpadPath and videoPath required")
                         return
                     }
                     val key = ScratchpadKeyStore.get(token)

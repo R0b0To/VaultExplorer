@@ -3,6 +3,7 @@ package com.aeidolon.vaultexplorer.pdf
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.OpenDiagnostics
 import com.aeidolon.vaultexplorer.MainActivity
+import com.aeidolon.vaultexplorer.invalidArgs
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
@@ -61,7 +62,7 @@ class PdfViewerHandlers(
         val uriString = call.argument<String>("filePath")
         val fileName = call.argument<String>("fileName")
         if (uriString == null || fileName == null) {
-            result.error("INVALID_ARGS", "filePath and fileName (or localUri) required", null)
+            result.invalidArgs("filePath and fileName (or localUri) required")
             return
         }
         val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
@@ -85,7 +86,7 @@ class PdfViewerHandlers(
         val handle = call.argument<Int>("handle")
         val pageIndex = call.argument<Int>("pageIndex")
         if (handle == null || pageIndex == null) {
-            result.error("INVALID_ARGS", "handle and pageIndex required", null)
+            result.invalidArgs("handle and pageIndex required")
             return
         }
         pdfExecutor.execute {
@@ -106,7 +107,7 @@ class PdfViewerHandlers(
         val width = call.argument<Int>("width")
         val height = call.argument<Int>("height")
         if (handle == null || pageIndex == null || width == null || height == null) {
-            result.error("INVALID_ARGS", "handle, pageIndex, width and height required", null)
+            result.invalidArgs("handle, pageIndex, width and height required")
             return
         }
         pdfExecutor.execute {
@@ -122,7 +123,7 @@ class PdfViewerHandlers(
     fun handleClosePdf(call: MethodCall, result: MethodChannel.Result) {
         val handle = call.argument<Int>("handle")
         if (handle == null) {
-            result.error("INVALID_ARGS", "handle required", null)
+            result.invalidArgs("handle required")
             return
         }
         pdfExecutor.execute {
@@ -145,7 +146,7 @@ class PdfViewerHandlers(
         val uriString = call.argument<String>("filePath")
         val fileName = call.argument<String>("fileName")
         if (uriString == null || fileName == null) {
-            result.error("INVALID_ARGS", "filePath and fileName (or localUri) required", null)
+            result.invalidArgs("filePath and fileName (or localUri) required")
             return
         }
         val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)

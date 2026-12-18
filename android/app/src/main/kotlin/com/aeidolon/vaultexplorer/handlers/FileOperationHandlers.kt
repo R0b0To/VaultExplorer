@@ -7,6 +7,7 @@ import com.aeidolon.vaultexplorer.container.ContainerFileSystem
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.NativeOpSupport
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.bridge.CopyProgressBridge
 import com.aeidolon.vaultexplorer.cancellation.CopyCancellation
 
@@ -33,7 +34,7 @@ class FileOperationHandlers(
         // VaultBackend.extractFile's singlePass doc.
         val opId = call.argument<Int>("opId") ?: 0
         if (fileName == null || destPath == null) {
-            result.error("INVALID_ARGS", "fileName and destPath required", null)
+            result.invalidArgs("fileName and destPath required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result) { volId ->
@@ -53,7 +54,7 @@ class FileOperationHandlers(
     fun handleGetFileSize(call: MethodCall, result: MethodChannel.Result) {
         val fileName = call.argument<String>("fileName")
         if (fileName == null) {
-            result.error("INVALID_ARGS", "fileName required", null)
+            result.invalidArgs("fileName required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, executor = queryExecutor, label = "getFileSize") { volId ->
@@ -73,11 +74,11 @@ class FileOperationHandlers(
         val offset    = call.argument<Number>("offset")?.toLong() ?: 0L
         val length    = call.argument<Number>("length")?.toInt() ?: 0
         if (fileName == null) {
-            result.error("INVALID_ARGS", "fileName required", null)
+            result.invalidArgs("fileName required")
             return
         }
         if (length <= 0 || length > MAX_CHUNK_BYTES) {
-            result.error("INVALID_ARGS", "length must be between 1 and $MAX_CHUNK_BYTES bytes", null)
+            result.invalidArgs("length must be between 1 and $MAX_CHUNK_BYTES bytes")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, label = "readFileChunk") { volId ->
@@ -88,7 +89,7 @@ class FileOperationHandlers(
     fun handleGetMediaFileSize(call: MethodCall, result: MethodChannel.Result) {
         val fileName = call.argument<String>("fileName")
         if (fileName == null) {
-            result.error("INVALID_ARGS", "fileName required", null)
+            result.invalidArgs("fileName required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, executor = fullResExecutor) { volId ->
@@ -101,11 +102,11 @@ class FileOperationHandlers(
         val offset    = call.argument<Number>("offset")?.toLong() ?: 0L
         val length    = call.argument<Number>("length")?.toInt() ?: 0
         if (fileName == null) {
-            result.error("INVALID_ARGS", "fileName required", null)
+            result.invalidArgs("fileName required")
             return
         }
         if (length <= 0 || length > MAX_CHUNK_BYTES) {
-            result.error("INVALID_ARGS", "length must be between 1 and $MAX_CHUNK_BYTES bytes", null)
+            result.invalidArgs("length must be between 1 and $MAX_CHUNK_BYTES bytes")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, executor = fullResExecutor) { volId ->
@@ -136,7 +137,7 @@ class FileOperationHandlers(
     fun handleReadVaultSymlink(call: MethodCall, result: MethodChannel.Result) {
         val path = call.argument<String>("path")
         if (path == null) {
-            result.error("INVALID_ARGS", "path required", null)
+            result.invalidArgs("path required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, executor = queryExecutor) { volId ->
@@ -154,7 +155,7 @@ class FileOperationHandlers(
     fun handleCreateDirectory(call: MethodCall, result: MethodChannel.Result) {
         val dirPath = call.argument<String>("dirPath")
         if (dirPath == null) {
-            result.error("INVALID_ARGS", "dirPath required", null)
+            result.invalidArgs("dirPath required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, op = "createDirectory") { volId ->
@@ -167,7 +168,7 @@ class FileOperationHandlers(
         val path = call.argument<String>("path")
         val target = call.argument<String>("target")
         if (path == null || target == null) {
-            result.error("INVALID_ARGS", "path and target required", null)
+            result.invalidArgs("path and target required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result) { volId ->
@@ -179,7 +180,7 @@ class FileOperationHandlers(
         val oldPath = call.argument<String>("oldPath")
         val newPath = call.argument<String>("newPath")
         if (oldPath == null || newPath == null) {
-            result.error("INVALID_ARGS", "oldPath and newPath required", null)
+            result.invalidArgs("oldPath and newPath required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, op = "renameFile") { volId ->
@@ -196,7 +197,7 @@ class FileOperationHandlers(
         // progress callbacks (see CopyProgressBridge / NativeEngine.copyFile).
         val opId = call.argument<Int>("opId") ?: 0
         if (srcPath == null || destPath == null || srcUri == null || destUri == null) {
-            result.error("INVALID_ARGS", "srcPath, destPath, srcUri, and destUri required", null)
+            result.invalidArgs("srcPath, destPath, srcUri, and destUri required")
             return
         }
         nativeOps.runNativeOp(srcUri, result, op = "copyFile") { srcVolId ->
@@ -217,7 +218,7 @@ class FileOperationHandlers(
     fun handleCancelCopy(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId required", null)
+            result.invalidArgs("opId required")
             return
         }
         CopyCancellation.cancel(opId)
@@ -234,7 +235,7 @@ class FileOperationHandlers(
     fun handleClearCopyState(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
-            result.error("INVALID_ARGS", "opId required", null)
+            result.invalidArgs("opId required")
             return
         }
         CopyCancellation.clear(opId)
@@ -248,7 +249,7 @@ class FileOperationHandlers(
         // See handleDecryptFile's identical comment -- always singlePass here.
         val opId = call.argument<Int>("opId") ?: 0
         if (fileName == null || sourcePath == null) {
-            result.error("INVALID_ARGS", "fileName and sourcePath required", null)
+            result.invalidArgs("fileName and sourcePath required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, op = "writeBackFile") { volId ->
@@ -264,7 +265,7 @@ class FileOperationHandlers(
         val fileName = call.argument<String>("fileName")
         val epochSecs = call.argument<Number>("epochSeconds")?.toLong()
         if (fileName == null || epochSecs == null) {
-            result.error("INVALID_ARGS", "fileName and epochSeconds required", null)
+            result.invalidArgs("fileName and epochSeconds required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result) { volId ->
@@ -287,7 +288,7 @@ class FileOperationHandlers(
     fun handleDeleteFile(call: MethodCall, result: MethodChannel.Result) {
         val fileName = call.argument<String>("fileName")
         if (fileName == null) {
-            result.error("INVALID_ARGS", "fileName required", null)
+            result.invalidArgs("fileName required")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, op = "deleteFile") { volId ->
@@ -300,11 +301,11 @@ class FileOperationHandlers(
         val offset   = call.argument<Number>("offset")?.toLong() ?: 0L
         val data     = call.argument<ByteArray>("data")
         if (fileName == null || data == null) {
-            result.error("INVALID_ARGS", "fileName and data required", null)
+            result.invalidArgs("fileName and data required")
             return
         }
         if (data.size > MAX_CHUNK_BYTES) {
-            result.error("INVALID_ARGS", "Chunk too large (max $MAX_CHUNK_BYTES bytes)", null)
+            result.invalidArgs("Chunk too large (max $MAX_CHUNK_BYTES bytes)")
             return
         }
         nativeOps.runNativeOp(call.argument<String>("filePath"), result, op = "writeFileChunk") { volId ->

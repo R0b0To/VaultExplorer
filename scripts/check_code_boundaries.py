@@ -27,7 +27,7 @@ Exits non-zero (and prints every offence) if any of these regress:
    place in the Dart router: the "device lacks the sandboxed viewer" branch.
    Entering it from an error path is the downgrade this rule exists to stop.
 
-Ratcheted rules (7-9 and 11). These already have offenders, so each file may keep the
+Ratcheted rules (7-9, 11 and 12). These already have offenders, so each file may keep the
 count recorded in scripts/code_boundaries_baseline.json but may not exceed it,
 and a file that is not listed may have none. Fixing some is always welcome:
 run `python3 scripts/check_code_boundaries.py --update-baseline` to lower the
@@ -53,6 +53,15 @@ reviewer's agreement and a reason in the change.
     impossible to change, test or delete on its own. Shared types move down into core/, or the
     dependency is inverted (an interface in core, the implementation in the feature).
 
+12. No new Kotlin function longer than KOTLIN_LONG_FUNCTION_LINES lines (ratcheted, like 7-9 and 11). A function
+    that long is several steps in a row; each step gets a name and a test of its own once it is a function.
+    Splitting an existing one lowers the baseline; a new one needs a reviewer's agreement and a reason.
+13. No new `Executors.newSingleThreadExecutor()` in Kotlin (ratcheted, like 7-9, 11 and 12). Use
+    AppExecutors.singleThread("ve-<what-it-is>"): the same serial executor, but its thread has a name in
+    an ANR trace and exits when idle. A plain one held in a static field keeps an unnamed thread for the
+    life of the process. An executor that its owner shuts down in a teardown is fine to leave in the
+    baseline.
+
 The point is to stop the debt re-accumulating, not to be a linter: it uses
 plain regexes, so keep the rules few and obvious.
 """
@@ -62,6 +71,9 @@ import posixpath
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from kotlin_structure import function_spans, strip_comments  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "lib"
@@ -135,7 +147,18 @@ DART_IMPORT = re.compile(r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""", re.M)
 FEATURES_PREFIX = "lib/features/"
 SILENT_DART_CATCH = re.compile(r"\bcatch\s*\(\s*_\s*\)\s*\{\s*(?:return\b[^;]*|continue|break)\s*;\s*\}")
 
+KOTLIN_LONG_FUNCTION_LINES = 200
+KOTLIN_RAW_SINGLE_THREAD = re.compile(r"\bExecutors\.newSingleThreadExecutor\(")
+
 RATCHET_RULES = {
+    "kotlin_raw_single_thread_executor": (
+        "Executors.newSingleThreadExecutor(); use AppExecutors.singleThread(\"ve-<name>\") "
+        "(named thread that exits when idle)"
+    ),
+    "kotlin_long_function": (
+        f"Kotlin function longer than {KOTLIN_LONG_FUNCTION_LINES} lines; split it into named steps "
+        "(and add a test for the step you move)"
+    ),
     "kotlin_empty_catch": (
         "empty catch block in Kotlin; log it (VeLog) or add a comment saying why ignoring it is safe"
     ),
@@ -208,7 +231,14 @@ def ratchet_hits() -> dict:
 
     for path in sorted(ANDROID_MAIN.rglob("*.kt")):
         rel = path.relative_to(ROOT).as_posix()
-        add("kotlin_empty_catch", rel, path.read_text(encoding="utf-8", errors="replace"), KOTLIN_EMPTY_CATCH)
+        text = path.read_text(encoding="utf-8", errors="replace")
+        add("kotlin_empty_catch", rel, text, KOTLIN_EMPTY_CATCH)
+        add("kotlin_raw_single_thread_executor", rel, strip_comments(text), KOTLIN_RAW_SINGLE_THREAD)
+        long_lines = [
+            first for _, first, last in function_spans(text) if last - first + 1 > KOTLIN_LONG_FUNCTION_LINES
+        ]
+        if long_lines:
+            hits["kotlin_long_function"][rel] = long_lines
     return hits
 
 

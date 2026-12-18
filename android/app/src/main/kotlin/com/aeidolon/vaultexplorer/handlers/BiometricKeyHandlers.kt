@@ -16,6 +16,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * "Sentinel" keys that let the app notice when the device's biometrics change.
@@ -154,7 +155,7 @@ class BiometricKeyHandlers(
     private fun runKeystore(call: MethodCall, result: MethodChannel.Result, block: (String) -> Any) {
         val id = call.argument<String>("id")
         if (id.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "id required", null)
+            result.invalidArgs("id required")
             return
         }
         ioExecutor.execute {

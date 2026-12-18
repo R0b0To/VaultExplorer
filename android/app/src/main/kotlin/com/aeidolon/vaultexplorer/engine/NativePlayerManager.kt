@@ -38,6 +38,7 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.ui.PlayerView
+import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.camera.SCRATCHPAD_HANDLE_PREFIX
 import com.aeidolon.vaultexplorer.camera.ScratchpadKeyStore
 import com.aeidolon.vaultexplorer.camera.ScratchpadMediaDataSource
@@ -60,7 +61,6 @@ import io.flutter.view.TextureRegistry
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderManager
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderMode
@@ -205,7 +205,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     // + codec pair is opened once per drag (startScrubPreview) and reused
     // across every position the finger crosses (getScrubPreviewFrame),
     // rather than paying MediaCodec.configure()/start() per frame.
-    private val previewFrameExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val previewFrameExecutor: ExecutorService = AppExecutors.singleThread("ve-scrub-preview")
     // Every request/session-close bumps this; a queued task that finds
     // its own id no longer current when it *starts* (superseded by a
     // newer scrub position before its turn came up) or *finishes*
@@ -1021,7 +1021,7 @@ class NativePlayerManager(private val context: Context) : Player.Listener {
     /** Must only be called on previewFrameExecutor's thread. */
     private fun openPreviewSessionOnPreviewThread(volId: Int, filePath: String, isLocalStorage: Boolean): Boolean {
         // extractor/codec are declared outside the try (mirroring
-        // ThumbnailHandlers.extractVideoFrameSoftware's established
+        // VideoThumbnailHandlers.extractVideoFrameSoftware's established
         // pattern for this exact hazard) so the finally below can
         // release whichever of them got created, however far this got.
         // A first version of this function only released `extractor` in

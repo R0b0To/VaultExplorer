@@ -7,6 +7,7 @@ import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.ContainerSession
 import com.aeidolon.vaultexplorer.container.SubFolderMount
 import com.aeidolon.vaultexplorer.MainActivity
+import com.aeidolon.vaultexplorer.invalidArgs
 
 /**
  * Mounts/unmounts a single folder inside an already-unlocked container as
@@ -28,7 +29,7 @@ class FolderDocumentProviderHandlers(private val activity: MainActivity) {
         val fatPath = call.argument<String>("path")
         val displayName = call.argument<String>("displayName")
         if (uriString == null || fatPath.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "filePath and path are required", null)
+            result.invalidArgs("filePath and path are required")
             return
         }
         val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
@@ -50,7 +51,7 @@ class FolderDocumentProviderHandlers(private val activity: MainActivity) {
         val uriString = call.argument<String>("filePath")
         val fatPath = call.argument<String>("path")
         if (uriString == null || fatPath.isNullOrEmpty()) {
-            result.error("INVALID_ARGS", "filePath and path are required", null)
+            result.invalidArgs("filePath and path are required")
             return
         }
         val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
@@ -63,7 +64,7 @@ class FolderDocumentProviderHandlers(private val activity: MainActivity) {
     fun handleGetMountedContainerFolders(call: MethodCall, result: MethodChannel.Result) {
         val uriString = call.argument<String>("filePath")
         if (uriString == null) {
-            result.error("INVALID_ARGS", "filePath is required", null)
+            result.invalidArgs("filePath is required")
             return
         }
         val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)

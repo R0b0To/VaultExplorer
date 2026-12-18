@@ -9,7 +9,7 @@ import java.io.BufferedInputStream
  * Image-orientation helpers for the thumbnailer: reading the EXIF `Orientation` tag cheaply (JPEG APP1
  * walk, WebP RIFF walk, [ExifInterface] only as a last resort), cheaply ruling out formats that cannot
  * carry EXIF, and applying the resulting [Matrix]. Pure functions over streams and bitmaps -- no
- * dependence on [ThumbnailHandlers] state.
+ * dependence on [ImageThumbnailHandlers] state.
  */
 internal object ImageExif {
     /** Reads the EXIF `Orientation` tag (defaulting to

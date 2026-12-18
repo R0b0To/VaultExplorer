@@ -3,7 +3,7 @@ package com.aeidolon.vaultexplorer.panic
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import java.util.concurrent.Executors
+import com.aeidolon.vaultexplorer.AppExecutors
 import com.aeidolon.vaultexplorer.VeLog
 
 /**
@@ -43,7 +43,7 @@ class PanicBootReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "PanicBootReceiver"
-        private val triggerExecutor = Executors.newSingleThreadExecutor()
+        private val triggerExecutor = AppExecutors.singleThread("ve-panic-boot")
     }
 
     override fun onReceive(context: Context, intent: Intent) {

@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import android.os.Handler
-import android.os.Looper
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -36,8 +34,6 @@ object VaultAutomationUnlockedBridge {
     @Volatile
     var channel: MethodChannel? = null
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-
     @JvmStatic
     fun reportUnlocked(
         volId: Int,
@@ -47,18 +43,14 @@ object VaultAutomationUnlockedBridge {
         readOnly: Boolean,
         files: List<String>,
     ) {
-        val ch = channel ?: return
-        mainHandler.post {
-            ch.invokeMethod(
-                "onVaultAutomationUnlocked",
-                mapOf(
-                    "volId" to volId,
-                    "uri" to uri,
-                    "displayName" to displayName,
-                    "containerFormat" to containerFormat,
-                    "readOnly" to readOnly,
-                    "files" to files,
-                ),
+        DartEvents.post(channel, "onVaultAutomationUnlocked") {
+            mapOf(
+                "volId" to volId,
+                "uri" to uri,
+                "displayName" to displayName,
+                "containerFormat" to containerFormat,
+                "readOnly" to readOnly,
+                "files" to files,
             )
         }
     }
@@ -79,7 +71,7 @@ object VaultAutomationUnlockedBridge {
     fun requestSync(uri: String, timeoutMs: Long): SyncReply? {
         val ch = channel ?: return null
         val reply = CompletableFuture<SyncReply>()
-        mainHandler.post {
+        DartEvents.postToMain {
             ch.invokeMethod(
                 "onVaultAutomationSyncRequested",
                 mapOf("uri" to uri),

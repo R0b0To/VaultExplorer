@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.PowerManager
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -48,17 +49,17 @@ internal fun parseEditExportArgs(call: MethodCall, result: MethodChannel.Result)
     val outputPaths = call.argument<List<String>>("outputPaths")
 
     if (volId == null || filePath.isNullOrEmpty() || rawSegments.isNullOrEmpty() || outputPaths.isNullOrEmpty()) {
-        result.error("INVALID_ARGS", "volId, filePath, segments and outputPaths are required", null)
+        result.invalidArgs("volId, filePath, segments and outputPaths are required")
         return null
     }
     val segments = rawSegments.map { it[0].toLong() to it[1].toLong() }
     if (segments.any { it.second <= it.first }) {
-        result.error("INVALID_ARGS", "Every segment needs an end after its start", null)
+        result.invalidArgs("Every segment needs an end after its start")
         return null
     }
     val groupCount = if (merge) 1 else segments.size
     if (outputPaths.size != groupCount) {
-        result.error("INVALID_ARGS", "Expected $groupCount output path(s), got ${outputPaths.size}", null)
+        result.invalidArgs("Expected $groupCount output path(s), got ${outputPaths.size}")
         return null
     }
     return EditExportArgs(volId, filePath, isLocal, opId, outputPaths, merge, segments)

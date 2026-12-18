@@ -18,7 +18,7 @@ import com.aeidolon.vaultexplorer.releaseIdleThreads
  *
  * Two independent thumbnail pipelines exist in this app, and both can be
  * active at the same moment:
- *  - the in-app pipeline ([com.aeidolon.vaultexplorer.handlers.ThumbnailHandlers],
+ *  - the in-app pipeline ([com.aeidolon.vaultexplorer.handlers.VideoThumbnailHandlers],
  *    reached over the Flutter platform channel for content the app's own
  *    file browser is showing)
  *  - the SAF pipeline ([ContainerDocumentsProvider.openDocumentThumbnail],
@@ -82,7 +82,7 @@ object VideoThumbnailCoordinator {
     val videoDecoderLock = ReentrantLock(true)
 
     /** True while ExoPlayer is actively decoding in-app. Set/cleared from
-     *  `ThumbnailHandlers.handleSetPlaybackActive` — the SAF pipeline only
+     *  `VideoThumbnailHandlers.handleSetPlaybackActive` — the SAF pipeline only
      *  ever reads it, the same way it only ever reads [videoDecoderLock]
      *  (it never drives playback state itself). */
     @Volatile
@@ -128,7 +128,7 @@ object VideoThumbnailCoordinator {
         (Executors.newFixedThreadPool(1) as ThreadPoolExecutor).releaseIdleThreads()
 
     /** Single-thread pool dedicated to the playback-active "gate" probe
-     *  in `ThumbnailHandlers.handleSetPlaybackActive` — deliberately its
+     *  in `VideoThumbnailHandlers.handleSetPlaybackActive` — deliberately its
      *  *own* pool, never [videoExecutor] or [safVideoExecutor].
      *
      *  Those two pools run the actual thumbnail decode work, which on a
@@ -393,8 +393,9 @@ object VideoThumbnailCoordinator {
      * be reused for another timestamp on the very next call rather than
      * torn down and rebuilt.
      *
-     * Moved here (from `ThumbnailHandlers`, which still forwards to this
-     * copy so its own call sites are unchanged) so
+     * Moved here (from `ThumbnailHandlers`, whose video and image halves,
+     * `VideoThumbnailHandlers` and `ImageThumbnailHandlers`, still forward to
+     * this copy so their own call sites are unchanged) so
      * `NativePlayerManager`'s scrub-preview session -- repeated seeks
      * against one long-lived software decoder while the user drags the
      * seekbar -- can drive the same extractor/codec pair this way without

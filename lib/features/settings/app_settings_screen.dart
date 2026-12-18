@@ -79,8 +79,9 @@ class SettingsModalController {
 
 class AppSettingsScreen extends ConsumerStatefulWidget {
   /// When true, omits the outer AppBar so the screen embeds cleanly inside
-  /// [showDesktopSettingsModal] while preserving the wide sidebar + detail
-  /// navigator layout.
+  /// [showDesktopSettingsModal]. The layout follows the width of the modal
+  /// (the sidebar + detail navigator when it is wide enough, the single list
+  /// of hubs otherwise), so it keeps working as the window is resized.
   final bool embeddedInModal;
 
   /// Optional controller allowing a hosting modal dialog to pop stacked detail
@@ -403,7 +404,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
   /// than [AppBreakpoints.settingsTwoPaneMinWidth] a single list of hubs that
   /// opens each category as a page reads better than two cramped panes.
   bool _useTwoPane(BuildContext context) =>
-      widget.embeddedInModal || context.screen.useSettingsTwoPane;
+      context.screen.useSettingsTwoPane;
 
   /// The persistent navigation rail shown beside the detail pane on
   /// wide/landscape layouts: compact rows (two lines at most), a transparent resting

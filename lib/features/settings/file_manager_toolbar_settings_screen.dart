@@ -67,8 +67,8 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
   });
 
   /// Opens the file manager settings the way App settings opens on desktop: a
-  /// centred modal card over the file manager. On mobile or in a narrow window
-  /// it is a full-screen page, as before.
+  /// centred modal card over the file manager, or the whole window under the
+  /// title bar when the window is small. On mobile it is a full-screen page.
   static Future<void> show(
     BuildContext context, {
     String? containerUri,

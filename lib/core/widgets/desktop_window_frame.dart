@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -142,12 +144,182 @@ class DesktopCaptionPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
+/// Height of the caption row that a modal opened from [context] has to leave
+/// uncovered: the Flutter-drawn row of a Windows window without a native title
+/// bar. Zero where the OS draws the title bar outside the app's view.
+double desktopModalCaptionInset(BuildContext context) =>
+    PlatformFeatures.isWindows && !NativeWindowChrome.of(context)
+        ? kDesktopTitleBarHeight
+        : 0;
+
+/// The route behind the centered Settings / Tools cards on a desktop window.
+///
+/// Unlike a plain dialog its barrier and its backdrop blur start under the
+/// window's caption row ([captionInset]), so the row is neither dimmed nor
+/// blurred and still drags the window and takes minimize / maximize / close.
+class DesktopModalRoute<T> extends RawDialogRoute<T> {
+  DesktopModalRoute({
+    required RoutePageBuilder pageBuilder,
+    required this.captionInset,
+    String? barrierLabel,
+    Color barrierColor = const Color(0x6B000000),
+    Duration transitionDuration = const Duration(milliseconds: 180),
+  }) : super(
+         pageBuilder: pageBuilder,
+         barrierDismissible: true,
+         barrierColor: barrierColor,
+         barrierLabel: barrierLabel,
+         transitionDuration: transitionDuration,
+       );
+
+  /// Height of the strip at the top of the window that stays outside the modal.
+  final double captionInset;
+
+  @override
+  Widget buildModalBarrier() => Padding(
+    padding: EdgeInsets.only(top: captionInset),
+    child: super.buildModalBarrier(),
+  );
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    final sigma = 8.0 * curved.value;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (sigma > 0.05)
+          Positioned.fill(
+            top: captionInset,
+            child: IgnorePointer(
+              child: ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+          ),
+        FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
+            child: child,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Space left around a modal card on every side while it floats in the window.
+const double kDesktopModalMargin = 24;
+
+/// A window narrower than this gives a modal card less than 760 px (what the
+/// Settings page needs for its two panes), so the modal fills the window.
+const double kDesktopModalFillBelowWidth = 760 + 2 * kDesktopModalMargin;
+
+/// A window (below its caption row) shorter than this gives a modal card less
+/// than about 510 px, so the modal fills the window.
+const double kDesktopModalFillBelowHeight = 560;
+
+/// Whether a modal in a window of [viewport] has too little room to float as a
+/// card and takes the whole window below its caption row instead.
+bool desktopModalFillsWindow(Size viewport, double captionInset) =>
+    viewport.width < kDesktopModalFillBelowWidth ||
+    viewport.height - captionInset < kDesktopModalFillBelowHeight;
+
+/// The surface of a Settings / Tools modal, sized from the window on every
+/// build so it follows a resize: a rounded card centred in the window (under
+/// the caption row) while there is room around it, and the whole window under
+/// the caption row, edge to edge, once there is not.
+class DesktopModalCard extends StatelessWidget {
+  const DesktopModalCard({
+    super.key,
+    required this.captionInset,
+    required this.maxWidth,
+    required this.maxHeight,
+    required this.child,
+  });
+
+  /// Height of the window's caption row, which the card stays clear of.
+  final double captionInset;
+  final double maxWidth;
+  final double maxHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final viewport = MediaQuery.sizeOf(context);
+    final areaWidth = viewport.width;
+    final areaHeight = math.max(0.0, viewport.height - captionInset);
+    final fill = desktopModalFillsWindow(viewport, captionInset);
+    final width = fill
+        ? areaWidth
+        : math.min(maxWidth, areaWidth - 2 * kDesktopModalMargin);
+    final height = fill
+        ? areaHeight
+        : math.min(maxHeight, areaHeight - 2 * kDesktopModalMargin);
+    return Padding(
+      padding: EdgeInsets.only(top: captionInset),
+      child: Center(
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Material(
+            color: cs.surface,
+            elevation: fill ? 0 : 12,
+            clipBehavior: Clip.antiAlias,
+            shape: fill
+                ? const RoundedRectangleBorder()
+                : RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: cs.outlineVariant),
+                  ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens [builder] as a [DesktopModalRoute] on the root navigator. [builder]
+/// gets the height of the caption row the card must stay clear of.
+Future<T?> showDesktopModal<T>(
+  BuildContext context, {
+  required Widget Function(BuildContext dialogContext, double captionInset)
+  builder,
+}) {
+  final inset = desktopModalCaptionInset(context);
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    DesktopModalRoute<T>(
+      captionInset: inset,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      pageBuilder: (dialogContext, _, _) => builder(dialogContext, inset),
+    ),
+  );
+}
+
 /// Counts the dialogs and bottom sheets that are open on the root navigator.
 class DesktopModalTracker extends NavigatorObserver {
   int openCount = 0;
 
+  /// A [DesktopModalRoute] leaves the caption row uncovered, so it does not
+  /// count: the row takes the drag and the window buttons itself.
   static bool _isModal(Route<dynamic>? route) =>
-      route is RawDialogRoute || route is ModalBottomSheetRoute;
+      (route is RawDialogRoute || route is ModalBottomSheetRoute) &&
+      route is! DesktopModalRoute;
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {

@@ -246,6 +246,11 @@ class _DesktopWindowTitleBarState extends State<DesktopWindowTitleBar> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    // A Settings or Tools card over this page leaves the bar uncovered. Its
+    // tabs and buttons belong to the page underneath, so they stop taking
+    // presses (a press on them drags the window instead), while the drag
+    // areas and the minimize / maximize / close buttons stay live.
+    final coveredByModal = ModalRoute.isCurrentOf(context) == false;
     return Material(
       color: widget.backgroundColor ?? desktopTabStripColor(cs),
       child: SizedBox(
@@ -263,10 +268,16 @@ class _DesktopWindowTitleBarState extends State<DesktopWindowTitleBar> {
                           Positioned.fill(
                             child: _dragRegion(child: const SizedBox.expand()),
                           ),
-                          widget.leading!,
+                          IgnorePointer(
+                            ignoring: coveredByModal,
+                            child: widget.leading!,
+                          ),
                         ],
                       )
-                    : widget.leading!,
+                    : IgnorePointer(
+                        ignoring: coveredByModal,
+                        child: widget.leading!,
+                      ),
               ),
             Expanded(
               child: Stack(
@@ -280,7 +291,10 @@ class _DesktopWindowTitleBarState extends State<DesktopWindowTitleBar> {
                   DesktopWindowTitleBarScope(
                     onDragStart: _startDragging,
                     onDoubleTap: _toggleMaximize,
-                    child: widget.tabs,
+                    child: IgnorePointer(
+                      ignoring: coveredByModal,
+                      child: widget.tabs,
+                    ),
                   ),
                 ],
               ),

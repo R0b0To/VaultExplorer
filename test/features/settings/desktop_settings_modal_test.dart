@@ -178,6 +178,71 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a small desktop window opens the modal over the whole window and follows a resize',
+    (tester) async {
+      tester.view.physicalSize = const Size(520, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final container = ProviderContainer(
+        overrides: [
+          appSettingsControllerProvider.overrideWith(
+            _FakeAppSettingsController.new,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final observer = _RouteObserverSpy();
+      await tester.pumpWidget(
+        buildApp(
+          container: container,
+          platform: TargetPlatform.windows,
+          observer: observer,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Open Settings'));
+      await tester.pumpAndSettle();
+
+      // Still a modal, not a pushed page, and it fills the window.
+      expect(isDesktopSettingsModalOpen, isTrue);
+      Finder card() => find
+          .ancestor(
+            of: find.byType(AppSettingsScreen),
+            matching: find.byType(Material),
+          )
+          .first;
+      // (Windows draws its own 32 px caption row above the modal.)
+      final captionInset = PlatformFeatures.isWindows ? 32.0 : 0.0;
+      expect(tester.getSize(card()), Size(520, 800 - captionInset));
+
+      // The categories are one list; a category opens inside the card, and
+      // Escape steps back out of it before it closes the modal.
+      await tester.tap(find.text('Security & Privacy').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(SecuritySettingsScreen), findsOneWidget);
+      expect(isDesktopSettingsModalOpen, isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byType(SecuritySettingsScreen), findsNothing);
+      expect(isDesktopSettingsModalOpen, isTrue);
+
+      // Growing the window turns it into the floating card.
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(card()), const Size(950, 700));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(isDesktopSettingsModalOpen, isFalse);
+    },
+  );
+
   testWidgets('mobile and narrow screens push full-screen AppSettingsScreen', (
     tester,
   ) async {

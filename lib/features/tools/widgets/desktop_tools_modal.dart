@@ -7,9 +7,10 @@ import 'package:vaultexplorer/features/settings/widgets/desktop_page_modal.dart'
 import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
 
-/// Opens the Tools catalog as a centered modal card on desktop, the way
-/// Settings opens, instead of as a page of its own. On a phone or in a narrow
-/// window it is the full-screen page it has always been.
+/// Opens the Tools catalog as a modal on desktop, the way Settings opens, instead
+/// of as a page of its own: a centered card while the window has room around it,
+/// the whole window under the title bar once it does not. On a phone it is the
+/// full-screen page it has always been.
 ///
 /// The catalog is a launcher: choosing a tool closes the card and opens the
 /// tool through [onOpenToolTab] (a workspace tab). Without it the tool opens
@@ -28,7 +29,7 @@ Future<void> showDesktopToolsModal(
     maxWidth: 1120,
     maxHeight: 640,
     builder: (pageContext, close) {
-      // In the card: close it. Pushed as a page (narrow window): pop it.
+      // In the modal: close it. Pushed as a page (a phone): pop it.
       void leave() {
         if (close != null) {
           close();

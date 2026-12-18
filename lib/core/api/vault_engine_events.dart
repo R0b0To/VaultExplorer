@@ -7,11 +7,11 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/services/cache_coordinator.dart';
 import 'package:vaultexplorer/core/utils/listener_registry.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 import 'vault_engine_types.dart';
 

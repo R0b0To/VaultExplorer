@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// Mirrors PanicTier (Kotlin) by ordinal -- see that enum's own doc
 /// comment for what each level's cascade actually purges (each tier

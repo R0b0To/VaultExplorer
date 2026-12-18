@@ -2,7 +2,7 @@
 // destination of an export), built the same way a storage location is.
 
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 /// The volume id of a folder the person picked. Negative (plain device
 /// storage) and clear of the ranges used by storage locations (-100, -101,

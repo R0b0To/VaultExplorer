@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
-import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 
 /// One complete set of thumbnail preferences: where thumbnails are cached
 /// ([cacheMode]) and how they are rendered ([quality]).

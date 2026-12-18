@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/tools/widgets/storage_analyzer_controller.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations_en.dart';
 

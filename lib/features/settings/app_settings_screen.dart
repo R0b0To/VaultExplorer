@@ -27,7 +27,7 @@ import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/data/models/container_sort_mode.dart';
 import 'package:vaultexplorer/data/models/toast_mode.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
-import 'package:vaultexplorer/data/models/app_skin_preset.dart';
+import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/biometric_enrollment_guard.dart';
 import 'package:vaultexplorer/data/services/password_hasher.dart';
@@ -1778,18 +1778,15 @@ class _SecuritySettingsScreenState
                   ),
                 ),
                 value: state.settings.lockContainersOnScreenLock,
+                // Only turns the lock on or off. The timeout (or "Screen Lock
+                // Only") stays as the person chose it, so switching the lock
+                // back on gives them what they had. Nothing reads either while
+                // the lock is off: see container_auto_lock_policy.dart and
+                // SessionLockController, which both check this switch first.
                 onChanged: (v) => ref
                     .read(appSettingsControllerProvider.notifier)
                     .updateSettings(
-                      (s) => s.copyWith(
-                        lockContainersOnScreenLock: v,
-                        autoLockMins: v && s.autoLockMins == 0
-                            ? 5
-                            : (!v ? 0 : s.autoLockMins),
-                        autoLockScreenLockOnly: !v
-                            ? false
-                            : s.autoLockScreenLockOnly,
-                      ),
+                      (s) => s.copyWith(lockContainersOnScreenLock: v),
                     ),
               ),
               if (state.settings.lockContainersOnScreenLock)

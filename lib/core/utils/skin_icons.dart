@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
-import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 
 /// Every kind of glyph the file manager can show for an entry, independent of
 /// which [SkinIconFamily] draws it.

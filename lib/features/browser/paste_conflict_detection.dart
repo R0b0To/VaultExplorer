@@ -1,4 +1,4 @@
-import 'package:vaultexplorer/data/models/clipboard_item.dart';
+import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/features/browser/widgets/conflict_resolution_sheet.dart';
 
 import 'file_browser_predicates.dart';

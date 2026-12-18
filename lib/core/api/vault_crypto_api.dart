@@ -5,7 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 
 /// Hash functions [VaultCryptoApi.pbkdf2] can run.
 enum Pbkdf2Hash { sha1, sha256 }

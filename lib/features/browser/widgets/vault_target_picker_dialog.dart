@@ -4,7 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 /// Lets the user choose any file or folder in the current Cryptomator vault.
 /// Returns a vault-root-relative path; the caller converts it to a target

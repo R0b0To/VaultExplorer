@@ -1,5 +1,5 @@
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 import 'package:vaultexplorer/features/browser/services/category_walk_policy.dart';
 
 /// Calls one native method with named arguments and returns what it answered.

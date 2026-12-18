@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 typedef OpenPdfResult = ({int handle, int pageCount});
 

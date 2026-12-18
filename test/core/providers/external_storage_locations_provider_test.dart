@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/vault_engine_channel.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
 import 'package:vaultexplorer/data/services/external_storage_repository.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// In-memory stand-in for the JSON file. [saveGate] lets a test park a save
 /// half-way (file not yet updated) to reproduce a refresh racing a write.

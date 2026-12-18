@@ -33,13 +33,13 @@ import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
     show AppBannerTone;
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
-import 'package:vaultexplorer/data/models/clipboard_item.dart';
+import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
-import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
+import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/thumbnail_settings.dart';
 import 'package:vaultexplorer/data/models/vault_marks.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart' show VaultItemType;

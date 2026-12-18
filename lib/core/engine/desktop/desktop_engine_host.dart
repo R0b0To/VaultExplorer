@@ -25,8 +25,8 @@ import 'package:vaultexplorer/core/services/desktop_thumbnail_slots.dart';
 import 'package:vaultexplorer/core/services/playback_playing_signal.dart';
 import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart' show kWindowChannel;
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 import 'book_zip.dart';
 import 'desktop_archive.dart';

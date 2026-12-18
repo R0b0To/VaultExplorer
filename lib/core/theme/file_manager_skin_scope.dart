@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/skin_icons.dart';
-import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 
 /// Font family used for [FileManagerSkin.monospaceNames]. Bundled in
 /// pubspec.yaml and already used by the text editor.

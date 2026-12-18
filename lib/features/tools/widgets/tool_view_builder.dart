@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/composite/presentation/composite_create_sheet.dart';
 import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
 import 'package:vaultexplorer/features/tools/widgets/container_repair_sheet.dart';

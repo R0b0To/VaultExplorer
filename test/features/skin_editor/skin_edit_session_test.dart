@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
-import 'package:vaultexplorer/data/models/custom_app_skin.dart';
+import 'package:vaultexplorer/core/theme/skin/custom_app_skin.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_target.dart';
 

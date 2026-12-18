@@ -23,8 +23,8 @@ import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
     show AppBannerTone;
 import 'package:vaultexplorer/data/models/file_operation.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';

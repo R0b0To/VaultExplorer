@@ -3,7 +3,7 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
-import 'package:vaultexplorer/data/models/file_manager_skin.dart';
+import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_name_label.dart';
 

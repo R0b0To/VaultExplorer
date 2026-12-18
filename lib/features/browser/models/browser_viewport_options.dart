@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
-import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
+import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 
 /// Presentation options a host hands to every directory viewport it builds.
 ///

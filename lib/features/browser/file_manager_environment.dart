@@ -2,7 +2,7 @@ import 'dart:ui' show Size, VoidCallback;
 
 import 'package:vaultexplorer/core/windowing/desktop_windowing.dart';
 import 'package:vaultexplorer/core/windowing/vaults_window_launcher.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart'
     show BrowserTabState;
 

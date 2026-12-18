@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/library/controllers/library_controller.dart';
 import 'package:vaultexplorer/features/library/index/library_index.dart';
 import 'package:vaultexplorer/features/library/index/library_scanner.dart';

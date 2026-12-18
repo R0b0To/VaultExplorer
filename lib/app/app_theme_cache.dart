@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
-import 'package:vaultexplorer/data/models/app_skin_preset.dart';
+import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
 
 /// Remembers the last light and dark [ThemeData] so a rebuild with the same
 /// skin inputs hands `MaterialApp` the identical object (a new-but-equal

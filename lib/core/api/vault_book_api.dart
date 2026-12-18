@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/thumbnail_with_size.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_with_size.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// What a book is opened as. A comic hands back its page list; an e-book hands
 /// back its parsed package (reading order, table of contents, metadata).

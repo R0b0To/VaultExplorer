@@ -3,7 +3,7 @@ import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_selection_controller.dart';
 
 MountedContainer _testContainer(int volId) => MountedContainer(

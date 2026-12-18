@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/api/veracrypt_tool_outcomes.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// A failure of a VeraCrypt volume tool; [message] is already user-readable (it comes from the native layer).
 class VeraCryptToolsException implements Exception {

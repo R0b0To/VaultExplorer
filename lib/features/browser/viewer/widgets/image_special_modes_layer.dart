@@ -6,7 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/metadata/image_metadata_reader.dart';
 import 'package:vaultexplorer/features/browser/metadata/metadata_edit_service.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';

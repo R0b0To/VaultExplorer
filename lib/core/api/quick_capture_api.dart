@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 typedef QuickCaptureSettingsSnapshot = ({bool tileEnabled});
 

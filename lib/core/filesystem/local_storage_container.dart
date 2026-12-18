@@ -1,6 +1,6 @@
 import 'package:path/path.dart' as p;
-import 'package:vaultexplorer/data/models/container_format.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 const int kDecoyLocalVolId = -1;
 const int kExternalStorageBaseVolId = -100;

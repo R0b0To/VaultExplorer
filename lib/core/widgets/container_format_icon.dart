@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/data/models/container_format.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
 
 /// Compact, non-trademarked identifiers for each container/vault format
 /// VaultExplorer can mount — plain initials rather than any project's

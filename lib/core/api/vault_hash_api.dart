@@ -1,6 +1,6 @@
 // Extracted from vault_explorer_api_hash.dart (old mixin) as part of the Riverpod migration, Phase 2.
 import 'package:flutter/services.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 
 import 'vault_engine_types.dart';
 

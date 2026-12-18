@@ -12,8 +12,15 @@ import 'package:flutter/scheduler.dart';
 ///
 /// Writes `vaultexplorer_stall.log` in the system temp folder (the path is
 /// printed to the console once). It never logs file names or paths: only
-/// operation names, durations and counters. On unless it is a release build
-/// (or `--dart-define=VE_STALL_DIAG=true`).
+/// operation names, durations and counters. Off by default in every build
+/// mode; turn it on with `--dart-define=VE_STALL_DIAG=true`, e.g.
+/// `flutter run --profile --dart-define=VE_STALL_DIAG=true`. While it is off
+/// every call below is a no-op, which is also what release builds have always
+/// run.
+///
+/// Remove this file and its call sites (engine_worker_pool.dart,
+/// desktop_media_controls.dart, windows_media_platform.dart,
+/// music_mini_player.dart) once the stall is fixed.
 ///
 /// What the log tells apart:
 ///  * `WATCHDOG: main isolate silent` — a separate isolate noticed that the UI
@@ -34,8 +41,7 @@ import 'package:flutter/scheduler.dart';
 ///  * `media:` / `smtc:` — the system media controls (state changes, commands
 ///    and how late they arrived).
 abstract final class StallDiagnostics {
-  static final bool enabled =
-      !kReleaseMode || const bool.fromEnvironment('VE_STALL_DIAG');
+  static final bool enabled = const bool.fromEnvironment('VE_STALL_DIAG');
 
   static bool _started = false;
   static SendPort? _sink;

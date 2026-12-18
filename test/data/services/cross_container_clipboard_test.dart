@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/data/models/clipboard_item.dart';
+import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/services/cross_container_clipboard.dart';
 
 void main() {

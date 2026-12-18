@@ -1,5 +1,5 @@
 import 'package:vaultexplorer/core/utils/validation_utils.dart';
-import 'package:vaultexplorer/data/models/crypto_algorithms.dart';
+import 'package:vaultexplorer/core/models/crypto_algorithms.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 // The keyfile list helpers moved next to KeyfileRef so the unlock controllers

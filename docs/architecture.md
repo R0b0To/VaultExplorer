@@ -232,6 +232,48 @@ Flutter/Dart UI  ──MethodChannel──▶  MainActivity + *Handlers (Kotlin)
 - **C++** owns the actual cryptographic sessions for block-device formats,
   the on-disk filesystem engines, and all key material for that family.
 
+### 1.1.1 Dart layout and state management
+
+> Proposed conventions, written down from how `lib/` is built today. Adjust them in review.
+
+**Dependency direction.** `lib/` has three layers, and dependencies point down only:
+
+```
+features/  ──▶  data/  ──▶  core/
+```
+
+- `core/` (the engine API, platform wrappers, shared widgets and utilities) imports neither `data/` nor `features/`.
+- `data/` (models, services, repositories) imports `core/`, never `features/`.
+- `features/<a>/` may import `core/` and `data/`. Two features must not import each other in both directions.
+
+`scripts/check_code_boundaries.py` enforces this in CI as ratchets (rules 8, 11 and 14): existing violations are
+recorded in `scripts/code_boundaries_baseline.json` and may only shrink. When you need a type from the layer above,
+move it down (`ChannelMethods` moved from `data/services/vault_engine/` to `core/api/` for this reason), or put an
+interface in the lower layer and the implementation in the upper one.
+
+**State: which tool for what.**
+
+| What | Use | Notes |
+|---|---|---|
+| Wiring: an API, service or repository other code needs | `@riverpod` functional provider (e.g. `vaultCryptoApi`) | A plain `Provider` is fine where one already exists; don't convert it for its own sake. |
+| App- or feature-level state that outlives a screen, is async, or has methods that mutate it | `@riverpod` class `Notifier` (e.g. `FileBrowserSelection`, `UnlockController`) | `keepAlive` only when it must survive with no listeners. |
+| A controller with its own listener lifecycle (playback queue, gallery filter, panorama camera) | `ChangeNotifier`, owned and disposed by whoever creates it, read with `ListenableBuilder` | If it has to live in Riverpod, wrap it as `Raw<T>` (see `fileOperationService`). |
+| One value that a widget subtree reacts to | `ValueNotifier` + `ValueListenableBuilder`, owned by the `State` that created it | Dispose it in that `State`. |
+| Purely visual state of a single widget (hover, expanded, tab index) | `setState` | When a second widget needs it, promote it to one of the rows above. |
+
+Not used, and legacy in Riverpod 3, so don't introduce them: `StateProvider`, `StateNotifierProvider`,
+`ChangeNotifierProvider`.
+
+**Rules for new code.**
+
+- Read providers with `ref.watch` in `build` and `ref.read` in callbacks. `riverpod_lint` is on in
+  `analysis_options.yaml` and flags the common mistakes.
+- Whoever creates a notifier, controller, timer or stream subscription disposes or cancels it.
+- Don't add fields or methods to the very large `State` classes (`directory_content_view.dart`,
+  `media_viewer_screen.dart`, `image_editor_screen.dart`, `text_editor_screen.dart`, `category_content_view.dart`).
+  New behaviour goes in a `Notifier` or controller class that the widget composes. The file browser already has
+  this shape: `FileBrowserSelection`, `FileBrowserSort`, `FileBrowserSearch` and `FileBrowserNavigation`.
+
 ### 1.2 In-vault viewers
 
 Photos, video/audio, PDF, HTML, and text/code are all viewable without

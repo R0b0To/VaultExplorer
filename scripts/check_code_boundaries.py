@@ -27,7 +27,7 @@ Exits non-zero (and prints every offence) if any of these regress:
    place in the Dart router: the "device lacks the sandboxed viewer" branch.
    Entering it from an error path is the downgrade this rule exists to stop.
 
-Ratcheted rules (7-9, 11 and 12). These already have offenders, so each file may keep the
+Ratcheted rules (7-9 and 11-14). These already have offenders, so each file may keep the
 count recorded in scripts/code_boundaries_baseline.json but may not exceed it,
 and a file that is not listed may have none. Fixing some is always welcome:
 run `python3 scripts/check_code_boundaries.py --update-baseline` to lower the
@@ -61,6 +61,12 @@ reviewer's agreement and a reason in the change.
     an ANR trace and exits when idle. A plain one held in a static field keeps an unnamed thread for the
     life of the process. An executor that its owner shuts down in a teardown is fine to leave in the
     baseline.
+14. lib/core does not import lib/data (ratcheted, like 7-9 and 11-13). The dependency runs one way: data/
+    may build on core/ (it does, constantly), but core/ is the foundation and must not reach back up into
+    data/. Every such import is half of a core <-> data cycle, which makes core/ impossible to reuse or
+    test without dragging the services and models in data/ along. Types that core/ needs move down into
+    core/ (as ChannelMethods did, to lib/core/api/channel_methods.dart), or the dependency is inverted
+    (an interface in core/, the implementation in data/).
 
 The point is to stop the debt re-accumulating, not to be a linter: it uses
 plain regexes, so keep the rules few and obvious.
@@ -145,6 +151,7 @@ CORE_DATA_FEATURE_IMPORT = re.compile(
 )
 DART_IMPORT = re.compile(r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""", re.M)
 FEATURES_PREFIX = "lib/features/"
+DATA_PREFIX = "lib/data/"
 SILENT_DART_CATCH = re.compile(r"\bcatch\s*\(\s*_\s*\)\s*\{\s*(?:return\b[^;]*|continue|break)\s*;\s*\}")
 
 KOTLIN_LONG_FUNCTION_LINES = 200
@@ -165,6 +172,10 @@ RATCHET_RULES = {
     "core_data_imports_feature": (
         "lib/core and lib/data must not import lib/features; move the shared type down into core/ "
         "or invert the dependency"
+    ),
+    "core_imports_data": (
+        "lib/core must not import lib/data (data builds on core, never the reverse); move the shared "
+        "type down into core/ or invert the dependency"
     ),
     "feature_import_cycle": (
         "imports a feature that imports this feature back (a dependency cycle); move the shared type "
@@ -221,6 +232,14 @@ def ratchet_hits() -> dict:
     for rel, text in dart_files():
         if rel.startswith(("lib/core/", "lib/data/")):
             add("core_data_imports_feature", rel, text, CORE_DATA_FEATURE_IMPORT)
+        if rel.startswith("lib/core/"):
+            lines = []
+            for m in DART_IMPORT.finditer(text):
+                target = resolve_import(rel, m.group(1))
+                if target is not None and target.startswith(DATA_PREFIX):
+                    lines.append(line_of(text, m.start()))
+            if lines:
+                hits["core_imports_data"][rel] = lines
         add("dart_silent_catch_return", rel, text, SILENT_DART_CATCH)
 
     edges = feature_import_edges()

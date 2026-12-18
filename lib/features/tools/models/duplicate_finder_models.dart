@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 /// Represents a file candidate discovered during a vault scan.
 @immutable

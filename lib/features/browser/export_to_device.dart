@@ -12,9 +12,9 @@ import 'package:vaultexplorer/core/filesystem/picked_folder_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/desktop_thumbnail_slots.dart'
     show isDesktopPlatform;
-import 'package:vaultexplorer/data/models/clipboard_item.dart';
+import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 
 /// Opens the system folder picker (with the auto-lock held off while it is

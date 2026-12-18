@@ -5,9 +5,9 @@ import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/api/vault_archive_api.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/data/models/archive_models.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
 
 /// Stateless service for opening, listing, extracting, and creating archive files
 /// backed by native C++ libarchive engine.

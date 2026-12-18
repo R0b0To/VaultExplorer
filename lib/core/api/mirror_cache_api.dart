@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart'
     show logSwallowed;
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// One size the SAF mirror's read cache can be limited to. [id] is what native
 /// stores; [bytes] is 0 for the automatic option, which adapts to free space.

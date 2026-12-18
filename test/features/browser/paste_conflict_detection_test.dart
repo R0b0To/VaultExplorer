@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/data/models/clipboard_item.dart';
+import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/features/browser/paste_conflict_detection.dart';
 
 void main() {

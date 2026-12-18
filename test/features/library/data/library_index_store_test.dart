@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/library/data/library_index_store.dart';
 import 'package:vaultexplorer/features/library/models/library_track.dart';
 import 'package:vaultexplorer/features/library/models/music_config.dart';

@@ -4,8 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/vault_engine_channel.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 part 'logcat_service.g.dart';
 

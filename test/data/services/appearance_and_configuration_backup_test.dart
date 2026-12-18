@@ -3,13 +3,14 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/quick_capture_api.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
 import 'package:vaultexplorer/core/api/vault_panic_api.dart';
-import 'package:vaultexplorer/data/models/app_skin_preset.dart';
+import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
-import 'package:vaultexplorer/data/models/custom_app_skin.dart';
+import 'package:vaultexplorer/core/theme/skin/custom_app_skin.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/media_viewer_toolbar_config.dart';
@@ -18,7 +19,6 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/file_manager_toolbar_service.dart';
 import 'package:vaultexplorer/data/services/settings_backup_service.dart';
 import 'package:vaultexplorer/data/services/skin_backup_service.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 // Settings -> Export holds everything that was configured (app, file manager,
 // media player and text editor settings, with custom skins on request);

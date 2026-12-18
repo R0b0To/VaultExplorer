@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'dart:developer' as developer;
 
-import 'package:vaultexplorer/data/models/crypto_algorithms.dart';
-import 'package:vaultexplorer/data/models/clipboard_item.dart';
+import 'package:vaultexplorer/core/models/clipboard_item.dart';
+import 'package:vaultexplorer/core/models/crypto_algorithms.dart';
 
 typedef KeyfileRef = ({String uri, String displayName});
 

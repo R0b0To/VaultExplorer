@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
 
 MountedContainer _c(String uri) => MountedContainer(

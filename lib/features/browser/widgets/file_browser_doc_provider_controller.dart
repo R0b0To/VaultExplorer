@@ -16,7 +16,7 @@
 // show, matching TextEditorLoad.save()'s established shape elsewhere in
 // this codebase (return an outcome, let the widget own presentation).
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/services/folder_document_provider_service.dart';
 
 part 'file_browser_doc_provider_controller.g.dart';

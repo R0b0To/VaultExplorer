@@ -1,4 +1,4 @@
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 import 'filesystem_type.dart';
 import 'volume_filesystem_registry.dart';

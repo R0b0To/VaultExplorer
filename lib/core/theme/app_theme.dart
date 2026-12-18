@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/theme/app_skin_tokens.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
+import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
+import 'package:vaultexplorer/core/theme/skin/custom_app_skin.dart';
+import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_colors.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart';
-import 'package:vaultexplorer/data/models/app_skin_preset.dart';
-import 'package:vaultexplorer/data/models/custom_app_skin.dart';
-import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 
 /// Pill buttons are a touch idiom; a desktop window gets squarer ones.
 OutlinedBorder get _buttonShape => PlatformFeatures.isDesktop

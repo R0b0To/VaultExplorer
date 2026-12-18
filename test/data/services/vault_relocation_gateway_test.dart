@@ -1,8 +1,8 @@
 
 import 'package:flutter/services.dart';
 import 'package:test/test.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/vault_storage_api.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 import 'package:vaultexplorer/data/services/vault_relocation_gateway.dart';
 import 'package:vaultexplorer/data/services/vault_relocation_service.dart';
 

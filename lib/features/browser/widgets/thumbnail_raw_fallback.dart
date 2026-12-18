@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/utils/image_dimensions.dart';
 import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 /// Largest file the thumbnail path will read whole as a stand-in for a native
 /// thumbnail.

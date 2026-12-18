@@ -8,7 +8,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
-import 'package:vaultexplorer/data/models/container_format.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/automation_permissions_section.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/automation_settings_controller.dart';
 

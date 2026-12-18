@@ -10,7 +10,7 @@ import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/inputs/app_search_field.dart';
 import 'package:vaultexplorer/core/widgets/layout/section_card.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
 import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
 

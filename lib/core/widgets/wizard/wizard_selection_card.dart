@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/container_format_icon.dart';
 import 'package:vaultexplorer/core/widgets/wizard/wizard_window_style.dart';
-import 'package:vaultexplorer/data/models/container_format.dart';
 
 /// One tappable card in a row of mutually-exclusive choices.
 ///

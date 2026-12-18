@@ -4,10 +4,10 @@ import 'package:flutter/services.dart';
 
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
-import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
-import 'package:vaultexplorer/data/models/thumbnail_with_size.dart';
+import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
+import 'package:vaultexplorer/core/models/thumbnail_with_size.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/features/browser/file_open_dispatch.dart'
     show kComicExtensions;

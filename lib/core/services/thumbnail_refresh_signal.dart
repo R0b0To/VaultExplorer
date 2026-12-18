@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 /// Announces that the bytes behind one file path have changed.
 ///

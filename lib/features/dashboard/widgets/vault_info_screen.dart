@@ -5,8 +5,8 @@ import 'package:vaultexplorer/core/widgets/layout/adaptive_route_frame.dart';
 import 'package:vaultexplorer/core/filesystem/file_size.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
-import 'package:vaultexplorer/data/models/container_format.dart';
-import 'package:vaultexplorer/data/models/crypto_algorithms.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
+import 'package:vaultexplorer/core/models/crypto_algorithms.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_info_controller.dart';
 
 /// Vault Settings' "Vault Information" page: read-only technical details

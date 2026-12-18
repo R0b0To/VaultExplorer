@@ -10,7 +10,7 @@ import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_staging_manager.dart';
 import 'package:vaultexplorer/core/engine/desktop/ve_native.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/full_res_image_cache.dart';
 
 /// Item descriptor passed to [DesktopTransferService] when initiating an

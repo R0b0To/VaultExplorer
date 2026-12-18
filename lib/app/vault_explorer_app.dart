@@ -8,7 +8,7 @@ import 'package:vaultexplorer/app/close_to_tray.dart';
 import 'package:vaultexplorer/app/app_theme_cache.dart';
 import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/widgets/activity/file_operation_windows.dart';
-import 'package:vaultexplorer/data/models/app_skin_preset.dart';
+import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
 import 'package:vaultexplorer/features/browser/viewer/pip/picture_in_picture_layer.dart';
 import 'package:vaultexplorer/features/camera/background/background_capture_layer.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';

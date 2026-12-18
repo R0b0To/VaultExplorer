@@ -1,6 +1,6 @@
 import 'package:vaultexplorer/data/services/container_repository.dart';
 
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 /// Unifies the two "things that can appear in the vault list" — an
 /// actively-mounted [MountedContainer] and a saved-but-locked

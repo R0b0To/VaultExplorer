@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:vaultexplorer/data/models/container_format.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
 
 /// The path a `file://` app-storage vault URI points at, or null if [uri] is
 /// not a local file URI. App storage is the app's own sandbox, so plain

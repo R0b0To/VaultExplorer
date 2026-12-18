@@ -15,7 +15,7 @@ import 'package:vaultexplorer/core/engine/desktop/desktop_method_support.dart';
 //
 // It reads the sources as text because the host cannot be built without the native engine library.
 
-const _registryFile = 'lib/data/services/vault_engine/channel_methods.dart';
+const _registryFile = 'lib/core/api/channel_methods.dart';
 const _hostFile = 'lib/core/engine/desktop/desktop_engine_host.dart';
 const _cryptoFile = 'lib/core/engine/desktop/desktop_crypto.dart';
 

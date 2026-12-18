@@ -7,7 +7,7 @@ import 'package:vaultexplorer/core/api/vault_storage_api.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/validation_utils.dart';
-import 'package:vaultexplorer/data/models/crypto_algorithms.dart';
+import 'package:vaultexplorer/core/models/crypto_algorithms.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/vault_relocation_providers.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/container_wizard_shared.dart';

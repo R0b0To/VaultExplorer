@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
-import 'package:vaultexplorer/data/models/file_manager_skin.dart';
 
 /// All editable Material 3 ColorScheme roles (brightness is selected by the
 /// app and is intentionally not stored as a color).

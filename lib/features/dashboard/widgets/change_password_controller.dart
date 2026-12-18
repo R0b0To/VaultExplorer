@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
-import 'package:vaultexplorer/data/models/container_format.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'change_password_controller.g.dart';

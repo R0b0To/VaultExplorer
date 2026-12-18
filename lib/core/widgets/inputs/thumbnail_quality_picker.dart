@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
-import 'package:vaultexplorer/data/models/thumbnail_quality.dart';
 
 class ThumbnailQualityTile extends StatelessWidget {
   final String label;

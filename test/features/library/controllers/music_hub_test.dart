@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/library/controllers/library_controller.dart';
 import 'package:vaultexplorer/features/library/controllers/music_hub.dart';
 import 'package:vaultexplorer/features/library/data/library_index_store.dart';

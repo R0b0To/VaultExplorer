@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_scope_sheet.dart';
 import 'package:vaultexplorer/features/library/controllers/library_controller.dart';
 import 'package:vaultexplorer/features/library/index/library_scanner.dart';

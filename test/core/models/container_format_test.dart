@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:vaultexplorer/data/models/container_format.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
 
 void main() {
   group('ContainerFormat.fromWire', () {

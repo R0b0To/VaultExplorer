@@ -2,7 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/data/models/crypto_algorithms.dart';
+import 'package:vaultexplorer/core/models/crypto_algorithms.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/create_container_controller.dart';
 
 void main() {

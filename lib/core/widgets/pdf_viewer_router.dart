@@ -7,10 +7,10 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart' show AppBannerTone;
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/widgets/jetpack_pdf_viewer_view.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_base.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_router_controller.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
 
 class PdfViewerRouter extends ConsumerStatefulWidget {
   final MountedContainer? container;

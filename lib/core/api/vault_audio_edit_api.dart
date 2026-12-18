@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 
 /// What the native side learned about an audio file: its length, codec and
 /// whether it can be cut without re-encoding. See `LosslessAudioCutter.probe`

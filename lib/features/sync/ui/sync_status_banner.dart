@@ -6,7 +6,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/sync/services/sync_providers.dart';
 import 'package:vaultexplorer/features/sync/services/sync_status.dart';
 import 'package:vaultexplorer/features/sync/ui/sync_rule_editor_sheet.dart';

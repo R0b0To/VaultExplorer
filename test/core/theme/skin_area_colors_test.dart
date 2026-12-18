@@ -7,8 +7,8 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_colors.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
-import 'package:vaultexplorer/data/models/app_skin_preset.dart';
-import 'package:vaultexplorer/data/models/custom_app_skin.dart';
+import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
+import 'package:vaultexplorer/core/theme/skin/custom_app_skin.dart';
 
 void main() {
   final base = ColorScheme.fromSeed(

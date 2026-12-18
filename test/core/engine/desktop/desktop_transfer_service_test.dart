@@ -8,7 +8,7 @@ import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_staging_manager.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:ve_desktop_transfer/ve_desktop_transfer.dart';
 
 MountedContainer _vaultContainer({int volId = 2}) => MountedContainer(

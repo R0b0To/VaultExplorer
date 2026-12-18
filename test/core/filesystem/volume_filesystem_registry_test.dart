@@ -2,8 +2,8 @@ import 'package:test/test.dart';
 import 'package:vaultexplorer/core/filesystem/filesystem_type.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
 import 'package:vaultexplorer/core/filesystem/volume_filesystem_registry.dart';
-import 'package:vaultexplorer/data/models/container_format.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/container_format.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations_en.dart';
 
 MountedContainer _container({

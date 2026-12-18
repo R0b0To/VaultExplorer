@@ -6,11 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/vault_pdf_api.dart' show PdfPageSize;
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/pdf_render_scale.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_load_controller.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/viewer/zoom_scroll_handoff.dart';
 import 'package:vaultexplorer/features/browser/viewer/zoom_snap_back.dart'
     show kZoomInteractionEndFriction;

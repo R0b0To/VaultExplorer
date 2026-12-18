@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_plan.dart';
 
 /// Why a rule's latest run needs a look. When a run has several reasons, the

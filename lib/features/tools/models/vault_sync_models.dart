@@ -3,7 +3,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 /// What kind of storage one side of a Vault Sync comparison lives on.
 enum VaultSyncTargetKind {

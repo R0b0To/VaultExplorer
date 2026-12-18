@@ -7,7 +7,7 @@ Two directions, both by method *name* (the channels are plain strings, so nothin
 sides together):
 
 1. Every method name Dart sends (a `ChannelMethods` constant in
-   lib/data/services/vault_engine/channel_methods.dart, or a raw `invokeMethod('...')` literal) is
+   lib/core/api/channel_methods.dart, or a raw `invokeMethod('...')` literal) is
    handled somewhere: by the Android Kotlin code, or by the desktop host
    (lib/core/engine/desktop/, windows/, linux/). A name nothing handles fails at runtime with a
    MissingPluginException, which most callers swallow and log.
@@ -34,7 +34,7 @@ from kotlin_structure import bracket_pairs, strip_comments  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "lib"
 KOTLIN_MAIN = ROOT / "android" / "app" / "src" / "main" / "kotlin"
-CHANNEL_METHODS_DART = LIB / "data" / "services" / "vault_engine" / "channel_methods.dart"
+CHANNEL_METHODS_DART = LIB / "core" / "api" / "channel_methods.dart"
 DESKTOP_DART = LIB / "core" / "engine" / "desktop"
 DESKTOP_NATIVE_DIRS = [ROOT / "windows", ROOT / "linux"]
 

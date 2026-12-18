@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/data/models/custom_app_skin.dart';
+import 'package:vaultexplorer/core/theme/skin/custom_app_skin.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_element_inspector.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_inline_color_editor.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_target.dart';

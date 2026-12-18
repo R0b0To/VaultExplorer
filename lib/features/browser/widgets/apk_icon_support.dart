@@ -8,7 +8,7 @@ import 'package:vaultexplorer/core/utils/android_manifest_icon_parser.dart';
 import 'package:vaultexplorer/core/utils/android_resource_table_parser.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/data/models/archive_models.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/archive_service.dart';
 
 /// Thrown when an APK's launcher icon can't be resolved or extracted by

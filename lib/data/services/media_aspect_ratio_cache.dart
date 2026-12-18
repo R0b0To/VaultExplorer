@@ -1,4 +1,4 @@
-import 'package:vaultexplorer/data/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 /// Session-lived cache of each media file's *true* content aspect ratio
 /// (width / height), as reported directly by native -- from

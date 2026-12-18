@@ -13,11 +13,11 @@ import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/utils/vault_symlink.dart';
-import 'package:vaultexplorer/data/models/clipboard_item.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_with_size.dart';
+import 'package:vaultexplorer/core/models/clipboard_item.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
+import 'package:vaultexplorer/core/models/thumbnail_with_size.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart' show ExternalHandoff;
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 
 import 'local_file_io_backend.dart';

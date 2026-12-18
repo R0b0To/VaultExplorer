@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 import 'vault_engine_types.dart';
 
 class VaultCompositeApi {

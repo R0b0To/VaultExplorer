@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/skin_icons.dart';
-import 'package:vaultexplorer/data/models/file_manager_skin.dart';
+import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 
 /// A spread of extensions across every [FileKind], plus a few that get no
 /// dedicated icon (so the fallback is exercised too). The exhaustive sweep

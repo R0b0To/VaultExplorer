@@ -1,14 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/external_storage_repository.dart';
 import 'package:vaultexplorer/data/services/private_record_file.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
 
 /// Thrown by [ExternalStorageLocationsNotifier.promptAndAddLocation] when
 /// the user picked a SAF tree that is this app's own exposed vault (or an

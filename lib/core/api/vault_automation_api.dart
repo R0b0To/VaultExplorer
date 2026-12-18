@@ -1,8 +1,8 @@
 // Extracted from vault_explorer_api_automation.dart (old _AutomationOps mixin) as part of the Riverpod migration, Phase 2.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:vaultexplorer/data/models/mounted_container.dart';
-import 'package:vaultexplorer/data/services/vault_engine/channel_methods.dart';
+import 'package:vaultexplorer/core/api/channel_methods.dart';
+import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 import 'vault_engine_types.dart';

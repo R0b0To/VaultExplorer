@@ -19,8 +19,8 @@ if(VAULTEXPLORER_DESKTOP)
 endif()
 
 # Strip CMAKE_BINARY_DIR (which contains .cxx/release/<hash>) from compiled C/C++ binaries
-add_compile_options("-ffile-prefix-map=${CMAKE_BINARY_DIR}=/build_tree")
-add_compile_options("-ffile-prefix-map=${CMAKE_SOURCE_DIR}=/source_tree")
+add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-ffile-prefix-map=${CMAKE_BINARY_DIR}=/build_tree>)
+add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-ffile-prefix-map=${CMAKE_SOURCE_DIR}=/source_tree>)
 
 # 1. Every third-party source below is fetched through FetchContent. (The crypto engine is BoringSSL, below; the
 #    app no longer builds mbedTLS -- FFmpeg's own bundled copy inside nextlib is a separate matter.)
@@ -39,9 +39,23 @@ endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
-# For x86/x86_64, disable ASM if NASM isn't present to avoid build failure
-if(ANDROID_ABI MATCHES "x86" OR (VAULTEXPLORER_DESKTOP AND WIN32))
+# For x86/x86_64, disable ASM only if NASM isn't present (Windows BoringSSL uses NASM) or on Android x86/x86_64.
+if(ANDROID_ABI MATCHES "x86")
     set(OPENSSL_NO_ASM ON CACHE BOOL "" FORCE)
+elseif(VAULTEXPLORER_DESKTOP AND WIN32)
+    find_program(VE_NASM_PROGRAM nasm HINTS
+            "C:/Tools/msys64/ucrt64/bin"
+            "C:/msys64/ucrt64/bin"
+            "C:/msys2/ucrt64/bin")
+    if(VE_NASM_PROGRAM)
+        set(CMAKE_ASM_NASM_COMPILER "${VE_NASM_PROGRAM}" CACHE FILEPATH "NASM assembler for BoringSSL" FORCE)
+        set(OPENSSL_NO_ASM OFF CACHE BOOL "" FORCE)
+        message(STATUS "BoringSSL: enabling x86/x64 NASM assembly (${VE_NASM_PROGRAM})")
+    else()
+        set(OPENSSL_NO_ASM ON CACHE BOOL "" FORCE)
+        message(WARNING "BoringSSL: nasm not found; falling back to OPENSSL_NO_ASM=ON (slow pure-C crypto on Windows). "
+                        "Install mingw-w64-ucrt-x86_64-nasm for full speed.")
+    endif()
 else()
     set(OPENSSL_NO_ASM OFF CACHE BOOL "" FORCE)
 endif()
@@ -909,13 +923,13 @@ target_link_libraries(
         vaultexplorer
         ${log-lib}
         ${VE_ZLIB_LIB}
+        dislocker_lib
         ve_crypto
         crypto
         e2fs_ext2fs
         e2fs_com_err
         e2fs_uuid
         cjson
-        dislocker_lib
         ${VE_AVIF_LIBS}
         ${ARCHIVE_ENGINE_LIBRARY}
         ${VE_ZXING_LIB}

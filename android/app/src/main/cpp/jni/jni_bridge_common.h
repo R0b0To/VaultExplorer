@@ -38,7 +38,7 @@
 // this codebase throws on a reachable path today (no .at(), no stoi, one
 // throw total, in crypto/thread_pool.h's ThreadPool::enqueue guard), so this
 // is prophylactic rather than a fix for an observed crash. But
-// io/virtual_block_device.cpp's parallelCryptoLoop deliberately propagates
+// io/virtual_block_device.cpp's parallelCryptoRange deliberately propagates
 // worker-thread exceptions via future::get() instead of swallowing them --
 // "fail loud rather than silently corrupt plaintext" -- and today "loud"
 // means undefined behavior at this boundary. These macros make it a real

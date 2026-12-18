@@ -12,8 +12,15 @@
 class ThreadPool {
 public:
     static ThreadPool& getInstance() {
+#ifdef _WIN32
+        // Intentionally leaked on Windows: joining worker threads during
+        // DllMain(DLL_PROCESS_DETACH) deadlocks under the OS loader lock.
+        static ThreadPool* instance = new ThreadPool(std::thread::hardware_concurrency());
+        return *instance;
+#else
         static ThreadPool instance(std::thread::hardware_concurrency());
         return instance;
+#endif
     }
 
     template<class F, class... Args>

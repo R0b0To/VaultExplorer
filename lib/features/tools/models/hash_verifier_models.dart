@@ -14,8 +14,8 @@ import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 /// full-hash pass) and external/on-device files (see
 /// HashVerifierHandlers.kt) -- a standard-library implementation of
 /// exactly these four digests, so there's no reason to route through the
-/// custom mbedtls-backed hash layer in cipher_shim.cpp, which doesn't
-/// cover MD5 at all and only exposes Whirlpool/Streebog/BLAKE2s-256 as a
+/// custom native hash layer in cipher_shim.cpp / ve_crypto, which is geared
+/// toward key derivation and exposes Whirlpool/Streebog/BLAKE2s-256 as a
 /// one-shot (whole-buffer) call unsuited to multi-gigabyte ISOs/backups.
 enum HashAlgorithm {
   md5,

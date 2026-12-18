@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <cstring>
+#include <new>
 
 namespace xtsengine {
 namespace detail {
@@ -193,3 +194,42 @@ bool cryptWithTweak(const AesXtsKey& k, bool encrypt, const uint8_t tweak[16], s
 }
 
 }  // namespace xtsengine
+
+extern "C" {
+
+void* ve_dis_xts_create(const uint8_t* key_material, size_t key_len) {
+    if (!key_material || (key_len != 32 && key_len != 64)) return nullptr;
+    auto* k = new (std::nothrow) xtsengine::AesXtsKey{};
+    if (!k) return nullptr;
+    if (!xtsengine::setKey(*k, key_material, key_len)) {
+        xtsengine::wipe(*k);
+        delete k;
+        return nullptr;
+    }
+    return k;
+}
+
+void ve_dis_xts_free(void* handle) {
+    if (!handle) return;
+    auto* k = static_cast<xtsengine::AesXtsKey*>(handle);
+    xtsengine::wipe(*k);
+    delete k;
+}
+
+int ve_dis_xts_crypt_range(const void* handle, int encrypt, uint64_t first_unit,
+                           size_t n_units, size_t unit_bytes,
+                           const uint8_t* in, uint8_t* out) {
+    if (!handle) return 0;
+    const auto* k = static_cast<const xtsengine::AesXtsKey*>(handle);
+    return xtsengine::crypt(*k, encrypt != 0, first_unit, n_units, unit_bytes, in, out) ? 1 : 0;
+}
+
+int ve_dis_xts_crypt_with_tweak(const void* handle, int encrypt,
+                                const uint8_t tweak[16], size_t unit_bytes,
+                                const uint8_t* in, uint8_t* out) {
+    if (!handle) return 0;
+    const auto* k = static_cast<const xtsengine::AesXtsKey*>(handle);
+    return xtsengine::cryptWithTweak(*k, encrypt != 0, tweak, unit_bytes, in, out) ? 1 : 0;
+}
+
+}  // extern "C"

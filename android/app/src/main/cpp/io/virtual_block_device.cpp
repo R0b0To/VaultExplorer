@@ -244,38 +244,38 @@ static unsigned char* getVolIoBuf(VolumeState& v, size_t neededBytes) {
 extern "C" DSTATUS disk_initialize(BYTE) { return 0; }
 extern "C" DSTATUS disk_status(BYTE)     { return 0; }
 
-template <typename WorkFn>
-static void parallelCryptoLoop(uint32_t count, WorkFn&& workFn) {
-    constexpr uint32_t kMinUnitsForParallel = 256;
-    constexpr uint32_t kMaxChunks = 8;
-    if (count < kMinUnitsForParallel) {
-        for (uint32_t i = 0; i < count; i++) workFn(i);
-        return;
-    }
-    const unsigned hwThreads = std::max(1u, std::thread::hardware_concurrency());
-    const uint32_t numChunks = std::min({static_cast<uint32_t>(hwThreads), kMaxChunks,
-                                          (count + kMinUnitsForParallel - 1) / kMinUnitsForParallel});
-    const uint32_t chunkSize = (count + numChunks - 1) / numChunks;
-    std::vector<std::future<void>> futures;
-    futures.reserve(numChunks);
-    for (uint32_t start = 0; start < count; start += chunkSize) {
-        const uint32_t end = std::min(count, start + chunkSize);
-        futures.push_back(ThreadPool::getInstance().enqueue([&workFn, start, end]() {
-            for (uint32_t i = start; i < end; i++) workFn(i);
-        }));
-    }
-    for (auto& f : futures) f.get();
+// Cached hardware thread count so small per-cluster disk_read/disk_write calls do not
+// re-read /sys/devices/system/cpu/online on every single call.
+static unsigned cachedHwThreads() {
+    static const unsigned hw = (std::max)(1u, std::thread::hardware_concurrency());
+    return hw;
 }
 
-// Runs rangeFn(begin, end) over [0, count) in contiguous chunks on the thread pool (see io/parallel_range.h). Unlike
-// parallelCryptoLoop this hands a whole range to one call, which is what the bulk crypto engine wants. `minPerChunk` is
-// the smallest range worth a thread: with the engine a 512 KiB range is ~100 us of work, about what waking a pool
-// thread costs, so engine-backed callers pass a larger value than callers on the slow per-block path.
+// Runs rangeFn(begin, end) over [0, count) in contiguous chunks on the thread pool (see io/parallel_range.h).
+// `minPerChunk` is the smallest range worth a thread: with the engine a 512 KiB range is ~100 us of work,
+// about what waking a pool thread costs, so engine-backed callers pass a larger value than callers on the
+// slow per-block path.
 template <typename RangeFn>
 static void parallelCryptoRange(uint32_t count, uint32_t minPerChunk, RangeFn&& rangeFn) {
-    parallelrange::run(count, minPerChunk, std::thread::hardware_concurrency(),
+    if (count < 2u * (std::max)(1u, minPerChunk)) {
+        if (count > 0) rangeFn(0u, count);
+        return;
+    }
+    parallelrange::run(count, minPerChunk, cachedHwThreads(),
                        [](std::function<void()> task) { return ThreadPool::getInstance().enqueue(std::move(task)); },
                        rangeFn);
+}
+
+extern "C" void ve_dis_parallel_for(size_t count, size_t min_per_chunk,
+                                    void (*fn)(size_t begin, size_t end, void* ctx),
+                                    void* ctx) {
+    if (!fn || count == 0) return;
+    if (count > UINT32_MAX || min_per_chunk > UINT32_MAX) {
+        fn(0, count, ctx);
+        return;
+    }
+    parallelCryptoRange(static_cast<uint32_t>(count), static_cast<uint32_t>(min_per_chunk),
+                        [fn, ctx](uint32_t b, uint32_t e) { fn(b, e, ctx); });
 }
 
 // 512-byte units per chunk below which splitting a VeraCrypt read/write over threads does not pay.
@@ -375,17 +375,16 @@ extern "C" DRESULT disk_read(BYTE pdrv, BYTE* buff, LBA_t sector, UINT count) {
             return RES_ERROR;
         }
 
-        std::unique_ptr<unsigned char[]> decryptedOut(new unsigned char[totalBytes]);
-
         if (v.containerFormat == ContainerFormat::kVeraCrypt) {
             // XTS data units are always 512 bytes, also on 1024/2048/4096-byte-sector
             // volumes (upstream: hostOffset / ENCRYPTION_DATA_UNIT_SIZE), so a logical
-            // sector is processed as luksUnit/512 consecutive data units.
+            // sector is processed as luksUnit/512 consecutive data units. encBuf is
+            // stackBuf or v.ioBuf (never aliases caller buff / curBuf).
             const uint64_t firstTweak = (startByte / 512) - v.partitionStartSector;
             parallelCryptoRange(batch.count * (luksUnit / 512), cryptoChunkUnits(v.cascade),
                                 [&](uint32_t b, uint32_t e) {
                 cascadeDecryptSectors(v.cascade, firstTweak + b, e - b, encBuf + (b * 512),
-                                      decryptedOut.get() + (b * 512));
+                                      curBuf + (b * 512));
             });
         } else {
             // LUKS: logical sector i has tweak counter firstTweak + i * (luksUnit / 512), in 512-byte units.
@@ -394,15 +393,13 @@ extern "C" DRESULT disk_read(BYTE pdrv, BYTE* buff, LBA_t sector, UINT count) {
             parallelCryptoRange(batch.count, luksChunkUnits(v, luksUnit), [&](uint32_t b, uint32_t e) {
                 luksCryptUnits(v, false, firstTweak + b * tweakStep, e - b, luksUnit,
                                encBuf + static_cast<size_t>(b) * luksUnit,
-                               decryptedOut.get() + static_cast<size_t>(b) * luksUnit);
+                               curBuf + static_cast<size_t>(b) * luksUnit);
             });
         }
 
-        std::memcpy(curBuf, decryptedOut.get(), totalBytes);
-
         {
             std::lock_guard<std::mutex> cacheLock(v.decryptedBlockCacheMutex);
-            v.decryptedBlockCache.put(startByte, totalBytes, decryptedOut.get());
+            v.decryptedBlockCache.put(startByte, totalBytes, curBuf);
         }
     }
     return RES_OK;

@@ -609,6 +609,65 @@ void testGcmChachaTamper() {
     CHECK(buf == ct && std::memcmp(tag, tag2, 16) == 0);
     CHECK(chaCha20Poly1305Open(key.data(), nonce.data(), aad.data(), aad.size(), buf.data(), buf.size(), tag2, buf.data()));
     CHECK(buf == pt);
+
+    // Reusable AesGcmCtx across key lengths, IV lengths, reuse, move, and tamper rejection.
+    {
+        AesGcmCtx uninit;
+        CHECK(!uninit.ready());
+        CHECK(!uninit.seal(nonce.data(), 12, nullptr, 0, pt.data(), pt.size(), ct.data(), tag));
+        for (size_t kl : {16u, 24u, 32u}) {
+            const Bytes gk = rnd(kl);
+            AesGcmCtx ctx;
+            CHECK(ctx.init(gk.data(), kl));
+            CHECK(ctx.ready());
+            AesGcmCtx moved(std::move(ctx));
+            CHECK(!ctx.ready() && moved.ready());
+            for (size_t ivLen : {12u, 16u}) {
+                const Bytes iv = rnd(ivLen);
+                Bytes cOne(pt.size()), cCtx(pt.size()), outCtx(pt.size());
+                uint8_t tOne[16], tCtx[16];
+                CHECK(aesGcmSeal(gk.data(), kl, iv.data(), ivLen, aad.data(), aad.size(), pt.data(), pt.size(), cOne.data(), tOne));
+                CHECK(moved.seal(iv.data(), ivLen, aad.data(), aad.size(), pt.data(), pt.size(), cCtx.data(), tCtx));
+                CHECK(cCtx == cOne && std::memcmp(tCtx, tOne, 16) == 0);
+                CHECK(moved.open(iv.data(), ivLen, aad.data(), aad.size(), cCtx.data(), cCtx.size(), tCtx, outCtx.data()));
+                CHECK(outCtx == pt);
+                cCtx[0] ^= 0x80;
+                std::fill(outCtx.begin(), outCtx.end(), 0x55);
+                CHECK(!moved.open(iv.data(), ivLen, aad.data(), aad.size(), cCtx.data(), cCtx.size(), tCtx, outCtx.data()));
+                for (uint8_t b : outCtx) CHECK(b == 0);
+            }
+        }
+    }
+
+    // Reusable XChaCha20Poly1305Ctx across multiple nonces, AAD, move, and tamper rejection.
+    {
+        XChaCha20Poly1305Ctx uninit;
+        CHECK(!uninit.ready());
+        uint8_t n24[24] = {0};
+        CHECK(!uninit.seal(n24, nullptr, 0, pt.data(), pt.size(), ct.data(), tag));
+        XChaCha20Poly1305Ctx xctx;
+        CHECK(xctx.init(key.data()));
+        CHECK(xctx.ready());
+        XChaCha20Poly1305Ctx moved;
+        moved = std::move(xctx);
+        CHECK(!xctx.ready() && moved.ready());
+        for (int round = 0; round < 4; ++round) {
+            const Bytes rnonce = rnd(24), rpt = rnd(static_cast<size_t>(round * 19)), raad = rnd(static_cast<size_t>(round * 3));
+            Bytes xc(rpt.size()), xo(rpt.size());
+            uint8_t xtag[16];
+            CHECK(moved.seal(rnonce.data(), P(raad), raad.size(), P(rpt), rpt.size(),
+                             xc.empty() ? nullptr : xc.data(), xtag));
+            CHECK(moved.open(rnonce.data(), P(raad), raad.size(), P(xc), xc.size(), xtag,
+                             xo.empty() ? nullptr : xo.data()));
+            CHECK(xo == rpt);
+            if (!xc.empty()) {
+                xc[0] ^= 1;
+                std::fill(xo.begin(), xo.end(), 0x33);
+                CHECK(!moved.open(rnonce.data(), P(raad), raad.size(), P(xc), xc.size(), xtag, xo.data()));
+                for (uint8_t b : xo) CHECK(b == 0);
+            }
+        }
+    }
 }
 
 void testMisc() {

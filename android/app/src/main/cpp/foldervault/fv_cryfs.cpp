@@ -508,21 +508,65 @@ LocalIntegrityState::~LocalIntegrityState() {
 }
 
 void LocalIntegrityState::append(const std::string& key, uint64_t version, bool durable) {
-    std::string line = key + "=" + std::to_string(version) + "\n";
-    std::fwrite(line.data(), 1, line.size(), log_);
+    appendRaw(key + "=" + std::to_string(version) + "\n", 1, durable);
+}
+
+void LocalIntegrityState::appendRaw(const std::string& data, size_t lineCount, bool durable) {
+    std::fwrite(data.data(), 1, data.size(), log_);
     std::fflush(log_);
     if (durable) osFsync(osFileno(log_));
     // Every record is flushed right away, so compaction is only about bounding the log. Rewriting the whole
     // snapshot every 200 records made first reads quadratic in the number of blocks; compacting once the log is as
     // long as the snapshot (never more often than every 200 records) is amortised O(1) per record.
-    if (++pendingLines_ >= std::max<size_t>(200, known_.size() + last_.size())) compact();
+    pendingLines_ += static_cast<int>(lineCount);
+    if (pendingLines_ >= static_cast<int>(std::max<size_t>(200, known_.size() + last_.size()))) compact();
+}
+
+static void appendJsonString(std::string& out, const std::string& s) {
+    out.push_back('"');
+    for (unsigned char c : s) {
+        switch (c) {
+            case '"':  out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            case '\b': out += "\\b"; break;
+            case '\f': out += "\\f"; break;
+            default:
+                if (c < 0x20) { char buf[8]; std::snprintf(buf, sizeof buf, "\\u%04x", c); out += buf; }
+                else out.push_back((char)c);
+        }
+    }
+    out.push_back('"');
 }
 
 void LocalIntegrityState::compact() {
-    json::Value snap = json::Value::object();
-    for (auto& kv : known_) snap.set(kv.first, json::Value::string(std::to_string(kv.second)));
-    for (auto& kv : last_) snap.set("L:" + kv.first.hex(), json::Value::string(std::to_string(kv.second)));
-    writeFileAtomic(dir_ + "/integritydata.snapshot", snap.dump(0));
+    // Keys in known_ and last_ are already unique in their maps; building the JSON object directly avoids
+    // json::Value::set()'s O(N) duplicate scan (which made compact() O(N^2) as the block history grew).
+    std::string out;
+    out.reserve((known_.size() + last_.size()) * 52 + 4);
+    out.push_back('{');
+    bool first = true;
+    for (const auto& kv : known_) {
+        if (!first) out.push_back(',');
+        first = false;
+        appendJsonString(out, kv.first);
+        out += ":\"";
+        out += std::to_string(kv.second);
+        out.push_back('"');
+    }
+    for (const auto& kv : last_) {
+        if (!first) out.push_back(',');
+        first = false;
+        out += "\"L:";
+        out += kv.first.hex();
+        out += "\":\"";
+        out += std::to_string(kv.second);
+        out.push_back('"');
+    }
+    out.push_back('}');
+    writeFileAtomic(dir_ + "/integritydata.snapshot", out);
     std::fclose(log_);
     log_ = osFopen((dir_ + "/integritydata.log").c_str(), "wb");   // truncate
     if (log_) { std::fflush(log_); osFsync(osFileno(log_)); std::fclose(log_); }
@@ -540,12 +584,15 @@ uint64_t LocalIntegrityState::nextVersionForOwnWrite(const BlockId& id, bool dur
     std::string key = keyFor(myClientId_, id);
     uint64_t next = known_[key] + 1;
     known_[key] = next;
-    append(key, next, durable);
+    std::string batch = key + "=" + std::to_string(next) + "\n";
+    size_t lines = 1;
     auto lit = last_.find(id);
     if (lit == last_.end() || lit->second != (uint32_t)myClientId_) {
         last_[id] = (uint32_t)myClientId_;
-        append("L:" + id.hex(), myClientId_, durable);
+        batch += "L:" + id.hex() + "=" + std::to_string(myClientId_) + "\n";
+        lines = 2;
     }
+    appendRaw(batch, lines, durable);
     return next;
 }
 
@@ -568,14 +615,19 @@ std::optional<uint64_t> LocalIntegrityState::checkAndRecordRead(uint64_t writer,
         const bool lastIsOther = lit != last_.end() && lit->second != (uint32_t)writer;
         if (known > version || (lastIsOther && known >= version)) return known;
     }
+    std::string batch;
+    size_t lines = 0;
     if (it == known_.end() || version > it->second) {
         known_[key] = version;
-        append(key, version, false);
+        batch += key + "=" + std::to_string(version) + "\n";
+        ++lines;
     }
     if (lit == last_.end() || lit->second != (uint32_t)writer) {
         last_[id] = (uint32_t)writer;
-        append("L:" + id.hex(), writer, false);
+        batch += "L:" + id.hex() + "=" + std::to_string(writer) + "\n";
+        ++lines;
     }
+    if (lines > 0) appendRaw(batch, lines, false);
     return std::nullopt;
 }
 
@@ -586,7 +638,7 @@ static const uint8_t kEncLayerHeader[2] = {1, 0};
 static constexpr size_t kIntegrityHeader = 2 + 16 + 4 + 8;
 
 BlockStore::BlockStore(Storage& st, CryfsCipherId cipher, const Secret& key, LocalIntegrityState& integ)
-    : st_(st), cipher_(cipher), key_(key), integrity_(integ) {}
+    : st_(st), cipher_(cipher), key_(key), blockCipher_(cipher, key.data(), key.size()), integrity_(integ) {}
 
 bool BlockStore::cacheGet(const BlockId& id, Bytes& out) {
     std::lock_guard<std::mutex> g(cmu_);
@@ -648,7 +700,7 @@ std::optional<Bytes> BlockStore::load(const BlockId& id) {
     if (std::memcmp(raw.data(), kOnDiskHeader, sizeof(kOnDiskHeader)) != 0) return std::nullopt;
     if (std::memcmp(raw.data() + sizeof(kOnDiskHeader), kEncLayerHeader, sizeof(kEncLayerHeader)) != 0) return std::nullopt;
     Bytes plain;
-    if (!cryfsBlockDecrypt(cipher_, key_.data(), key_.size(), raw.data() + prefix, raw.size() - prefix, plain)) return std::nullopt;
+    if (!blockCipher_.decrypt(raw.data() + prefix, raw.size() - prefix, plain)) return std::nullopt;
     if (plain.size() < kIntegrityHeader) return std::nullopt;
     if (readU16LE(plain.data()) != 1) return std::nullopt;
     if (std::memcmp(plain.data() + 2, id.b.data(), 16) != 0) return std::nullopt;
@@ -682,14 +734,12 @@ void BlockStore::store(const BlockId& id, const Bytes& payload, bool isNew) {
     writeU32LE(plain.data() + 18, (uint32_t)integrity_.myClientId());
     writeU64LE(plain.data() + 22, version);
     std::memcpy(plain.data() + kIntegrityHeader, payload.data(), payload.size());
-    Bytes enc = cryfsBlockEncrypt(cipher_, key_.data(), key_.size(), plain.data(), plain.size());
+    uint8_t onDiskPrefix[sizeof(kOnDiskHeader) + sizeof(kEncLayerHeader)];
+    std::memcpy(onDiskPrefix, kOnDiskHeader, sizeof(kOnDiskHeader));
+    std::memcpy(onDiskPrefix + sizeof(kOnDiskHeader), kEncLayerHeader, sizeof(kEncLayerHeader));
+    Bytes onDisk = blockCipher_.encryptWithPrefix(onDiskPrefix, sizeof(onDiskPrefix), plain.data(), plain.size());
     secureZero(plain.data(), plain.size());
-    if (enc.empty()) throw Error(Err::Io, "CryFS block encryption failed");
-    const size_t prefix = sizeof(kOnDiskHeader) + sizeof(kEncLayerHeader);
-    Bytes onDisk(prefix + enc.size());
-    std::memcpy(onDisk.data(), kOnDiskHeader, sizeof(kOnDiskHeader));
-    std::memcpy(onDisk.data() + sizeof(kOnDiskHeader), kEncLayerHeader, sizeof(kEncLayerHeader));
-    std::memcpy(onDisk.data() + prefix, enc.data(), enc.size());
+    if (onDisk.empty()) throw Error(Err::Io, "CryFS block encryption failed");
     // Always the canonical uppercase spelling (what official CryFS reads). A lowercase file from an older build
     // is a *separate* file only on case-sensitive storage -- which is exactly when stat(upper) fails while
     // stat(lower) succeeds -- and is then superseded by this write. On case-insensitive storage both stats hit

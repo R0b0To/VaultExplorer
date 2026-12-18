@@ -4,6 +4,7 @@
 #include "crypto/ve_crypto.h"
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 
 namespace {
 
@@ -228,4 +229,169 @@ long cryfsBlockCleartextSize(CryfsCipherId cipher, size_t ciphertextLen) {
         return static_cast<long>(ciphertextLen - 24 - 16);
     }
     return -1;
+}
+
+struct CryfsBlockCipher::Impl {
+    CryfsCipherId cipher;
+    std::vector<uint8_t> key;
+    vecrypto::AesKey aesKey;
+    vecrypto::XChaCha20Poly1305Ctx xchacha;   // immutable after init; safe for concurrent seal/open
+    mutable std::mutex gcmMu;
+    mutable std::vector<std::unique_ptr<vecrypto::AesGcmCtx>> gcmPool;
+
+    Impl(CryfsCipherId c, const uint8_t* k, size_t kl) : cipher(c) {
+        const size_t keyBits = keyBitsFor(cipher);
+        if (keyBits == 0 || kl * 8 != keyBits || !k) {
+            cipher = CryfsCipherId::kUnknown;
+            return;
+        }
+        key.assign(k, k + kl);
+        if (isCfb(cipher)) {
+            if (!aesKey.setEncrypt(k, kl)) cipher = CryfsCipherId::kUnknown;
+        } else if (cipher == CryfsCipherId::kXChaCha20Poly1305) {
+            if (!xchacha.init(k)) cipher = CryfsCipherId::kUnknown;
+        } else if (isGcm(cipher)) {
+            auto ctx = std::make_unique<vecrypto::AesGcmCtx>();
+            if (!ctx->init(k, kl)) cipher = CryfsCipherId::kUnknown;
+            else gcmPool.push_back(std::move(ctx));
+        }
+    }
+
+    ~Impl() {
+        if (!key.empty()) vecrypto::zeroize(key.data(), key.size());
+    }
+
+    std::unique_ptr<vecrypto::AesGcmCtx> acquireGcm() const {
+        {
+            std::lock_guard<std::mutex> lock(gcmMu);
+            if (!gcmPool.empty()) {
+                auto c = std::move(gcmPool.back());
+                gcmPool.pop_back();
+                return c;
+            }
+        }
+        auto c = std::make_unique<vecrypto::AesGcmCtx>();
+        if (!c->init(key.data(), key.size())) return nullptr;
+        return c;
+    }
+
+    void releaseGcm(std::unique_ptr<vecrypto::AesGcmCtx> c) const {
+        if (!c) return;
+        std::lock_guard<std::mutex> lock(gcmMu);
+        if (gcmPool.size() < 16) gcmPool.push_back(std::move(c));
+    }
+};
+
+CryfsBlockCipher::CryfsBlockCipher(CryfsCipherId cipher, const uint8_t* key, size_t keyLen)
+    : impl_(std::make_unique<Impl>(cipher, key, keyLen)) {}
+
+CryfsBlockCipher::~CryfsBlockCipher() = default;
+
+bool CryfsBlockCipher::ready() const { return impl_->cipher != CryfsCipherId::kUnknown; }
+
+std::vector<uint8_t> CryfsBlockCipher::encryptWithPrefix(const uint8_t* prefix, size_t prefixLen,
+                                                         const uint8_t* plaintext, size_t plaintextLen) const {
+    const CryfsCipherId cipher = impl_->cipher;
+    if (cipher == CryfsCipherId::kUnknown) return {};
+
+    if (cipher == CryfsCipherId::kXChaCha20Poly1305) {
+        constexpr size_t kNonceLen = 24;
+        std::vector<uint8_t> out(prefixLen + kNonceLen + plaintextLen + kTagSize);
+        if (prefixLen > 0) std::memcpy(out.data(), prefix, prefixLen);
+        uint8_t* dst = out.data() + prefixLen;
+        if (!randomBytes(dst, kNonceLen)) return {};
+        if (!impl_->xchacha.seal(dst, nullptr, 0, plaintext, plaintextLen,
+                                 dst + kNonceLen, dst + kNonceLen + plaintextLen)) {
+            return {};
+        }
+        return out;
+    }
+
+    if (isGcm(cipher)) {
+        std::vector<uint8_t> out(prefixLen + kIvSize + plaintextLen + kTagSize);
+        if (prefixLen > 0) std::memcpy(out.data(), prefix, prefixLen);
+        uint8_t* dst = out.data() + prefixLen;
+        if (!randomBytes(dst, kIvSize)) return {};
+        auto ctx = impl_->acquireGcm();
+        if (!ctx) return {};
+        const bool ok = ctx->seal(dst, kIvSize, nullptr, 0, plaintext, plaintextLen,
+                                  dst + kIvSize, dst + kIvSize + plaintextLen);
+        impl_->releaseGcm(std::move(ctx));
+        if (!ok) return {};
+        return out;
+    }
+
+    if (isCfb(cipher)) {
+        std::vector<uint8_t> out(prefixLen + kIvSize + plaintextLen);
+        if (prefixLen > 0) std::memcpy(out.data(), prefix, prefixLen);
+        uint8_t* dst = out.data() + prefixLen;
+        if (!randomBytes(dst, kIvSize)) return {};
+        uint8_t ivCopy[kIvSize];
+        std::memcpy(ivCopy, dst, kIvSize);
+        size_t ivOff = 0;
+        vecrypto::aesCfb128(impl_->aesKey, true, ivOff, ivCopy, plaintext, dst + kIvSize, plaintextLen);
+        vecrypto::zeroize(ivCopy, sizeof(ivCopy));
+        return out;
+    }
+
+    auto enc = cryfsBlockEncrypt(cipher, impl_->key.data(), impl_->key.size(), plaintext, plaintextLen);
+    if (enc.empty()) return {};
+    if (prefixLen == 0) return enc;
+    std::vector<uint8_t> out(prefixLen + enc.size());
+    std::memcpy(out.data(), prefix, prefixLen);
+    std::memcpy(out.data() + prefixLen, enc.data(), enc.size());
+    return out;
+}
+
+bool CryfsBlockCipher::decrypt(const uint8_t* ciphertext, size_t ciphertextLen, std::vector<uint8_t>& out) const {
+    const CryfsCipherId cipher = impl_->cipher;
+    if (cipher == CryfsCipherId::kUnknown) return false;
+
+    if (cipher == CryfsCipherId::kXChaCha20Poly1305) {
+        constexpr size_t kNonceLen = 24;
+        if (ciphertextLen < kNonceLen + kTagSize) return false;
+        const size_t bodyLen = ciphertextLen - kNonceLen - kTagSize;
+        out.resize(bodyLen);
+        if (!impl_->xchacha.open(ciphertext, nullptr, 0, ciphertext + kNonceLen, bodyLen,
+                                 ciphertext + kNonceLen + bodyLen, out.data())) {
+            if (!out.empty()) vecrypto::zeroize(out.data(), out.size());
+            out.clear();
+            return false;
+        }
+        return true;
+    }
+
+    if (isGcm(cipher)) {
+        if (ciphertextLen < kIvSize + kTagSize) return false;
+        const size_t bodyLen = ciphertextLen - kIvSize - kTagSize;
+        out.resize(bodyLen);
+        auto ctx = impl_->acquireGcm();
+        if (!ctx) {
+            out.clear();
+            return false;
+        }
+        const bool ok = ctx->open(ciphertext, kIvSize, nullptr, 0, ciphertext + kIvSize, bodyLen,
+                                  ciphertext + kIvSize + bodyLen, out.data());
+        impl_->releaseGcm(std::move(ctx));
+        if (!ok) {
+            if (!out.empty()) vecrypto::zeroize(out.data(), out.size());
+            out.clear();
+            return false;
+        }
+        return true;
+    }
+
+    if (isCfb(cipher)) {
+        if (ciphertextLen < kIvSize) return false;
+        const size_t bodyLen = ciphertextLen - kIvSize;
+        out.resize(bodyLen);
+        uint8_t ivCopy[kIvSize];
+        std::memcpy(ivCopy, ciphertext, kIvSize);
+        size_t ivOff = 0;
+        vecrypto::aesCfb128(impl_->aesKey, false, ivOff, ivCopy, ciphertext + kIvSize, out.data(), bodyLen);
+        vecrypto::zeroize(ivCopy, sizeof(ivCopy));
+        return true;
+    }
+
+    return cryfsBlockDecrypt(cipher, impl_->key.data(), impl_->key.size(), ciphertext, ciphertextLen, out);
 }

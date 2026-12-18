@@ -39,8 +39,8 @@ import com.aeidolon.vaultexplorer.invalidArgs
  * through `java.security.MessageDigest` here rather than a Dart hashing
  * package -- the same primitive [handleComputeExternalFileHash] and
  * [handleHashBytesSha256] already use. Still no new native (C++/JNI)
- * surface: this stays a JVM built-in, not cipher_shim.cpp's
- * mbedtls-backed layer, which is reserved for password-based key
+ * surface: this stays a JVM built-in, not cipher_shim.cpp / ve_crypto's
+ * PBKDF2 layer, which is reserved for password-based key
  * derivation (a different, salted/iterated primitive -- see
  * `hashPasswordSha256` in DerivedKeyHandlers.kt) and would produce the
  * wrong digest for plain content hashing.

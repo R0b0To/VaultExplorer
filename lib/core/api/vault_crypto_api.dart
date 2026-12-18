@@ -55,7 +55,7 @@ class VaultCryptoApi {
   final MethodChannel _channel;
   const VaultCryptoApi(this._channel);
 
-  /// PBKDF2-SHA512 via the C++ mbedTLS layer.
+  /// PBKDF2-SHA512 via the C++ BoringSSL (`ve_crypto`) layer.
   ///
   /// Returns 64 raw bytes of derived key, or null on failure.
   /// [salt] must be non-empty (16 bytes recommended).
@@ -72,7 +72,7 @@ class VaultCryptoApi {
     return result;
   }
 
-  /// PBKDF2-SHA256 via the C++ mbedTLS layer.
+  /// PBKDF2-SHA256 via the C++ BoringSSL (`ve_crypto`) layer.
   Future<Uint8List?> hashPasswordSha256({
     required String password,
     required Uint8List salt,
@@ -92,7 +92,7 @@ class VaultCryptoApi {
     return result;
   }
 
-  /// AES-GCM encryption via the C++ mbedTLS layer.
+  /// AES-GCM encryption via the C++ BoringSSL (`ve_crypto`) layer.
   Future<Uint8List?> aesGcmEncrypt({
     required Uint8List key,
     required Uint8List iv,
@@ -105,7 +105,7 @@ class VaultCryptoApi {
     return result;
   }
 
-  /// AES-GCM decryption via the C++ mbedTLS layer.
+  /// AES-GCM decryption via the C++ BoringSSL (`ve_crypto`) layer.
   Future<Uint8List?> aesGcmDecrypt({
     required Uint8List key,
     required Uint8List iv,

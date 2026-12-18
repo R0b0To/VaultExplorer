@@ -1021,4 +1021,148 @@ bool chaCha20Poly1305Open(const uint8_t key[32], const uint8_t nonce[12], const 
     return ok;
 }
 
+AesGcmCtx::~AesGcmCtx() {
+    if (ctx_) EVP_CIPHER_CTX_free(static_cast<EVP_CIPHER_CTX*>(ctx_));
+    zeroize(key_, sizeof(key_));
+}
+
+AesGcmCtx::AesGcmCtx(AesGcmCtx&& other) noexcept
+    : ctx_(other.ctx_), cipher_(other.cipher_), keyLen_(other.keyLen_) {
+    std::memcpy(key_, other.key_, sizeof(key_));
+    other.ctx_ = nullptr;
+    other.cipher_ = nullptr;
+    other.keyLen_ = 0;
+    zeroize(other.key_, sizeof(other.key_));
+}
+
+AesGcmCtx& AesGcmCtx::operator=(AesGcmCtx&& other) noexcept {
+    if (this != &other) {
+        if (ctx_) EVP_CIPHER_CTX_free(static_cast<EVP_CIPHER_CTX*>(ctx_));
+        zeroize(key_, sizeof(key_));
+        ctx_ = other.ctx_;
+        cipher_ = other.cipher_;
+        keyLen_ = other.keyLen_;
+        std::memcpy(key_, other.key_, sizeof(key_));
+        other.ctx_ = nullptr;
+        other.cipher_ = nullptr;
+        other.keyLen_ = 0;
+        zeroize(other.key_, sizeof(other.key_));
+    }
+    return *this;
+}
+
+bool AesGcmCtx::init(const uint8_t* key, size_t keyLen) {
+    const EVP_CIPHER* cipher = gcmCipher(keyLen);
+    if (!cipher || !key) return false;
+    if (!ctx_) ctx_ = EVP_CIPHER_CTX_new();
+    if (!ctx_) return false;
+    cipher_ = cipher;
+    std::memcpy(key_, key, keyLen);
+    keyLen_ = keyLen;
+    return true;
+}
+
+bool AesGcmCtx::seal(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t aadLen,
+                     const uint8_t* pt, size_t ptLen, uint8_t* ct, uint8_t tag[16]) {
+    if (!ctx_ || !iv || ivLen == 0 || ivLen > kMaxEvpLen || !tag) return false;
+    if (aadLen > kMaxEvpLen || ptLen > kMaxEvpLen) return false;
+    if ((!aad && aadLen != 0) || (!pt && ptLen != 0) || (!ct && ptLen != 0)) return false;
+    auto* g = static_cast<EVP_CIPHER_CTX*>(ctx_);
+    const auto* cipher = static_cast<const EVP_CIPHER*>(cipher_);
+    int n = 0;
+    bool ok = EVP_EncryptInit_ex(g, cipher, nullptr, nullptr, nullptr) == 1 &&
+              EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_SET_IVLEN, static_cast<int>(ivLen), nullptr) == 1 &&
+              EVP_EncryptInit_ex(g, nullptr, nullptr, key_, iv) == 1;
+    if (ok && aadLen > 0) ok = EVP_EncryptUpdate(g, nullptr, &n, aad, static_cast<int>(aadLen)) == 1;
+    size_t w = 0;
+    if (ok && ptLen > 0) {
+        ok = EVP_EncryptUpdate(g, ct, &n, pt, static_cast<int>(ptLen)) == 1;
+        w = static_cast<size_t>(n);
+    }
+    if (ok) {
+        ok = EVP_EncryptFinal_ex(g, ct ? ct + w : nullptr, &n) == 1;
+        w += static_cast<size_t>(n);
+    }
+    if (ok) ok = w == ptLen && EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_GET_TAG, 16, tag) == 1;
+    return ok;
+}
+
+bool AesGcmCtx::open(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t aadLen,
+                     const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt) {
+    if (!ctx_ || !iv || ivLen == 0 || ivLen > kMaxEvpLen || !tag) return false;
+    if (aadLen > kMaxEvpLen || ctLen > kMaxEvpLen) return false;
+    if ((!aad && aadLen != 0) || (!ct && ctLen != 0) || (!pt && ctLen != 0)) return false;
+    auto* g = static_cast<EVP_CIPHER_CTX*>(ctx_);
+    const auto* cipher = static_cast<const EVP_CIPHER*>(cipher_);
+    int n = 0;
+    bool ok = EVP_DecryptInit_ex(g, cipher, nullptr, nullptr, nullptr) == 1 &&
+              EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_SET_IVLEN, static_cast<int>(ivLen), nullptr) == 1 &&
+              EVP_DecryptInit_ex(g, nullptr, nullptr, key_, iv) == 1;
+    if (ok && aadLen > 0) ok = EVP_DecryptUpdate(g, nullptr, &n, aad, static_cast<int>(aadLen)) == 1;
+    size_t w = 0;
+    if (ok && ctLen > 0) {
+        ok = EVP_DecryptUpdate(g, pt, &n, ct, static_cast<int>(ctLen)) == 1;
+        w = static_cast<size_t>(n);
+    }
+    uint8_t tagCopy[16];
+    std::memcpy(tagCopy, tag, 16);
+    if (ok) ok = EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_SET_TAG, 16, tagCopy) == 1;
+    if (ok) {
+        ok = EVP_DecryptFinal_ex(g, pt ? pt + w : nullptr, &n) == 1;
+        w += static_cast<size_t>(n);
+    }
+    ok = ok && w == ctLen;
+    if (!ok) zeroize(pt, ctLen);
+    return ok;
+}
+
+XChaCha20Poly1305Ctx::~XChaCha20Poly1305Ctx() {
+    if (ctx_) {
+        EVP_AEAD_CTX_free(static_cast<EVP_AEAD_CTX*>(ctx_));
+        ctx_ = nullptr;
+    }
+}
+
+XChaCha20Poly1305Ctx::XChaCha20Poly1305Ctx(XChaCha20Poly1305Ctx&& other) noexcept : ctx_(other.ctx_) {
+    other.ctx_ = nullptr;
+}
+
+XChaCha20Poly1305Ctx& XChaCha20Poly1305Ctx::operator=(XChaCha20Poly1305Ctx&& other) noexcept {
+    if (this != &other) {
+        if (ctx_) EVP_AEAD_CTX_free(static_cast<EVP_AEAD_CTX*>(ctx_));
+        ctx_ = other.ctx_;
+        other.ctx_ = nullptr;
+    }
+    return *this;
+}
+
+bool XChaCha20Poly1305Ctx::init(const uint8_t key[32]) {
+    if (!key) return false;
+    auto* c = EVP_AEAD_CTX_new(EVP_aead_xchacha20_poly1305(), key, 32, 16);
+    if (!c) return false;
+    if (ctx_) EVP_AEAD_CTX_free(static_cast<EVP_AEAD_CTX*>(ctx_));
+    ctx_ = c;
+    return true;
+}
+
+bool XChaCha20Poly1305Ctx::seal(const uint8_t nonce[24], const uint8_t* aad, size_t aadLen,
+                                const uint8_t* pt, size_t ptLen, uint8_t* ct, uint8_t tag[16]) const {
+    if (!ctx_ || !nonce || !tag) return false;
+    if ((!aad && aadLen != 0) || (!pt && ptLen != 0) || (!ct && ptLen != 0)) return false;
+    size_t tagLen = 0;
+    return EVP_AEAD_CTX_seal_scatter(static_cast<const EVP_AEAD_CTX*>(ctx_), ct, tag, &tagLen, 16,
+                                     nonce, 24, nonNull(pt), ptLen, nullptr, 0, nonNull(aad), aadLen) == 1 &&
+           tagLen == 16;
+}
+
+bool XChaCha20Poly1305Ctx::open(const uint8_t nonce[24], const uint8_t* aad, size_t aadLen,
+                                const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt) const {
+    if (!ctx_ || !nonce || !tag) return false;
+    if ((!aad && aadLen != 0) || (!ct && ctLen != 0) || (!pt && ctLen != 0)) return false;
+    const bool ok = EVP_AEAD_CTX_open_gather(static_cast<const EVP_AEAD_CTX*>(ctx_), pt, nonce, 24,
+                                             nonNull(ct), ctLen, tag, 16, nonNull(aad), aadLen) == 1;
+    if (!ok) zeroize(pt, ctLen);
+    return ok;
+}
+
 }  // namespace vecrypto

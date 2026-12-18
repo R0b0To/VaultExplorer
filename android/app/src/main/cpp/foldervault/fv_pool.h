@@ -17,8 +17,15 @@ namespace fv {
 class Pool {
 public:
     static Pool& shared() {
+#ifdef _WIN32
+        // Intentionally leaked on Windows: joining worker threads during
+        // DllMain(DLL_PROCESS_DETACH) deadlocks under the OS loader lock.
+        static Pool* p = new Pool();
+        return *p;
+#else
         static Pool p;
         return p;
+#endif
     }
 
     static bool insideWorker() { return inWorker_(); }

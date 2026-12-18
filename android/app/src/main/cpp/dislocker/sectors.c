@@ -30,42 +30,42 @@
 #include "dislocker/return_values.h"
 #include "dislocker/encryption/decrypt.h"
 #include "dislocker/encryption/encrypt.h"
+#include "dislocker/encryption/encommon.priv.h"
 #include "dislocker/metadata/metadata.h"
 #include "dislocker/inouts/inouts.priv.h"
+#ifdef VE_DISLOCKER_XTS_ENGINE
+#include "dis_accel.h"
+#endif
 
 
-/*
- * Number of thread you want to run for enc/decryption
- * NOTE: FUSE uses its own threads so the FUSE's functions can be called in
- * parallel. Use the environment variable FUSE_MAX_WORKERS to change the
- * FUSE's threads number.
- */
-#define NB_THREAD 0
-// Have a look at sysconf(_SC_NPROCESSORS_ONLN)
-// Note: 512*NB_THREAD shouldn't be more than 2^16 (due to used types)
-
-
-/* Struct we pass to a thread for buffer enc/decryption */
-typedef struct _thread_arg
+/* Struct passed to range workers for contiguous buffer enc/decryption */
+typedef struct _range_arg
 {
-	size_t   nb_loop;
-	uint16_t nb_threads;
-	unsigned int thread_begin;
-
 	uint16_t sector_size;
 	off_t    sector_start;
+	int      use_xts_batch;
 
 	uint8_t* input;
 	uint8_t* output;
 
 	dis_iodata_t* io_data;
-} thread_arg_t;
+} range_arg_t;
 
 
 
 /** Prototype of functions used internally */
-static void* thread_decrypt(void* args);
-static void* thread_encrypt(void* args);
+static void decrypt_range(size_t begin, size_t end, void* params);
+static void encrypt_range(size_t begin, size_t end, void* params);
+static void flush_xts_run(
+	dis_iodata_t* io_data,
+	int encrypt,
+	off_t sector_start,
+	uint16_t sector_size,
+	uint8_t* input,
+	uint8_t* output,
+	size_t run_start,
+	size_t run_end
+);
 static void fix_read_sector_seven(
 	dis_iodata_t* io_data,
 	off_t sector_address,
@@ -108,6 +108,8 @@ int read_decrypt_sectors(
 	// Check parameters
 	if(!io_data || !output)
 		return FALSE;
+	if(nb_read_sector == 0 || sector_size == 0)
+		return TRUE;
 
 
 	size_t   nb_loop = 0;
@@ -115,14 +117,12 @@ int read_decrypt_sectors(
 	uint8_t* input   = dis_malloc(size);
 	off_t    off     = sector_start + io_data->part_off;
 
-	memset(input , 0, size);
-	memset(output, 0, size);
-
 	/* Read the sectors we need */
 	ssize_t read_size = dis_pread(io_data->volume_fd, input, size, off);
 
 	if(read_size <= 0)
 	{
+		memset(output, 0, size);
 		dis_free(input);
 		dis_printf(
 			L_ERROR,
@@ -139,57 +139,29 @@ int read_decrypt_sectors(
 	 * Can this assumption be wrong? I don't think so :)
 	 */
 	nb_loop = (size_t) read_size / sector_size;
+	if(nb_loop < nb_read_sector)
+		memset(output + nb_loop * sector_size, 0, (nb_read_sector - nb_loop) * sector_size);
 
-
-	/* Run threads if compiled with */
-#if NB_THREAD > 0
+	range_arg_t arg;
+	arg.sector_size   = sector_size;
+	arg.sector_start  = sector_start;
+	arg.input         = input;
+	arg.output        = output;
+	arg.io_data       = io_data;
+#ifdef VE_DISLOCKER_XTS_ENGINE
+	arg.use_xts_batch = (io_data->crypt &&
+	                     io_data->crypt->ctx.ve_xts_key != NULL &&
+	                     io_data->crypt->decrypt_fn == decrypt_xts);
 	{
-		/* Threads preparations */
-		pthread_t thread[NB_THREAD];
-		thread_arg_t args[NB_THREAD];
-		unsigned int loop = 0;
-
-		for(loop = 0; loop < NB_THREAD; ++loop)
-		{
-			args[loop].nb_loop       = nb_loop;
-			args[loop].nb_threads    = NB_THREAD;
-			args[loop].thread_begin  = loop;
-			args[loop].sector_size   = sector_size;
-			args[loop].sector_start  = sector_start;
-			args[loop].input         = input;
-			args[loop].output        = output;
-
-			args[loop].io_data       = io_data;
-
-			pthread_create(
-				&thread[loop],
-				NULL,
-				thread_decrypt,
-				(void*) &args[loop]
-			);
-		}
-
-		/* Wait for threads to end */
-		for(loop = 0; loop < NB_THREAD; ++loop)
-			pthread_join(thread[loop], NULL);
+		const size_t min_bytes = arg.use_xts_batch ? (512u * 1024u) : (64u * 1024u);
+		size_t min_per_chunk = min_bytes / sector_size;
+		if(min_per_chunk == 0) min_per_chunk = 1;
+		ve_dis_parallel_for(nb_loop, min_per_chunk, decrypt_range, &arg);
 	}
 #else
-	{
-		thread_arg_t arg;
-		arg.nb_loop       = nb_loop;
-		arg.nb_threads    = 1;
-		arg.thread_begin  = 0;
-		arg.sector_size   = sector_size;
-		arg.sector_start  = sector_start;
-		arg.input         = input;
-		arg.output        = output;
-
-		arg.io_data       = io_data;
-
-	thread_decrypt(&arg);
-	}
+	arg.use_xts_batch = 0;
+	decrypt_range(0, nb_loop, &arg);
 #endif
-
 
 	dis_free(input);
 
@@ -219,65 +191,38 @@ int encrypt_write_sectors(
 	// Check parameter
 	if(!io_data || !input)
 		return FALSE;
+	if(nb_write_sector == 0 || sector_size == 0)
+		return TRUE;
 
-	uint8_t* output = dis_malloc(nb_write_sector * sector_size);
+	const size_t size = nb_write_sector * sector_size;
+	uint8_t* output = dis_malloc(size);
 
-	memset(output , 0, nb_write_sector * sector_size);
-
-	/* Run threads if compiled with */
-#if NB_THREAD > 0
+	range_arg_t arg;
+	arg.sector_size   = sector_size;
+	arg.sector_start  = sector_start;
+	arg.input         = input;
+	arg.output        = output;
+	arg.io_data       = io_data;
+#ifdef VE_DISLOCKER_XTS_ENGINE
+	arg.use_xts_batch = (io_data->crypt &&
+	                     io_data->crypt->ctx.ve_xts_key != NULL &&
+	                     io_data->crypt->encrypt_fn == encrypt_xts);
 	{
-		/* Threads preparations */
-		pthread_t thread[NB_THREAD];
-		thread_arg_t args[NB_THREAD];
-		unsigned int loop = 0;
-
-		for(loop = 0; loop < NB_THREAD; ++loop)
-		{
-			args[loop].nb_loop       = nb_write_sector;
-			args[loop].nb_threads    = NB_THREAD;
-			args[loop].thread_begin  = loop;
-			args[loop].sector_size   = sector_size;
-			args[loop].sector_start  = sector_start;
-			args[loop].input         = input;
-			args[loop].output        = output;
-
-			args[loop].io_data       = io_data;
-
-			pthread_create(
-				&thread[loop],
-				NULL,
-				thread_encrypt,
-				(void*) &args[loop]
-			);
-		}
-
-		/* Wait for threads to end */
-		for(loop = 0; loop < NB_THREAD; ++loop)
-			pthread_join(thread[loop], NULL);
+		const size_t min_bytes = arg.use_xts_batch ? (512u * 1024u) : (64u * 1024u);
+		size_t min_per_chunk = min_bytes / sector_size;
+		if(min_per_chunk == 0) min_per_chunk = 1;
+		ve_dis_parallel_for(nb_write_sector, min_per_chunk, encrypt_range, &arg);
 	}
 #else
-	{
-		thread_arg_t arg;
-		arg.nb_loop       = nb_write_sector;
-		arg.nb_threads    = 1;
-		arg.thread_begin  = 0;
-		arg.sector_size   = sector_size;
-		arg.sector_start  = sector_start;
-		arg.input         = input;
-		arg.output        = output;
-
-		arg.io_data       = io_data;
-
-		thread_encrypt(&arg);
-	}
+	arg.use_xts_batch = 0;
+	encrypt_range(0, nb_write_sector, &arg);
 #endif
 
 	/* Write the sectors we want */
 	ssize_t write_size = dis_pwrite(
 		io_data->volume_fd,
 		output,
-		nb_write_sector * sector_size,
+		size,
 		sector_start + io_data->part_off
 	);
 
@@ -289,54 +234,72 @@ int encrypt_write_sectors(
 }
 
 
-/**
- * Decrypt a sector region according to one or more thread
- *
- * @param params The structure used for thread parameters storage
- */
-static void* thread_decrypt(void* params)
+static void flush_xts_run(
+	dis_iodata_t* io_data,
+	int encrypt,
+	off_t sector_start,
+	uint16_t sector_size,
+	uint8_t* input,
+	uint8_t* output,
+	size_t run_start,
+	size_t run_end)
 {
-	if(!params)
-		return NULL;
+	if(run_end <= run_start)
+		return;
+	const size_t n = run_end - run_start;
+	off_t run_offset = sector_start + (off_t)run_start * sector_size;
+	uint8_t* run_in  = input + run_start * sector_size;
+	uint8_t* run_out = output + run_start * sector_size;
+#ifdef VE_DISLOCKER_XTS_ENGINE
+	if(run_offset >= 0 &&
+	   ve_dis_xts_crypt_range(io_data->crypt->ctx.ve_xts_key, encrypt,
+	                          (uint64_t)run_offset / sector_size, n, sector_size,
+	                          run_in, run_out))
+		return;
+#endif
+	size_t i;
+	for(i = 0; i < n; ++i)
+	{
+		off_t off = run_offset + (off_t)i * sector_size;
+		int ok = encrypt
+			? encrypt_sector(io_data->crypt, run_in + i * sector_size, off, run_out + i * sector_size)
+			: decrypt_sector(io_data->crypt, run_in + i * sector_size, off, run_out + i * sector_size);
+		if(!ok)
+			dis_printf(L_CRITICAL, "%s of sector %#" F_OFF_T " failed!\n",
+			           encrypt ? "Encryption" : "Decryption", off);
+	}
+}
 
-	thread_arg_t* args    = (thread_arg_t*) params;
+
+/**
+ * Decrypt a contiguous sector range [begin, end)
+ */
+static void decrypt_range(size_t begin, size_t end, void* params)
+{
+	if(!params || begin >= end)
+		return;
+
+	range_arg_t* args     = (range_arg_t*)params;
 	dis_iodata_t* io_data = args->io_data;
-
-	off_t    loop         = args->thread_begin;
-	uint16_t step_unit    = args->nb_threads;
 
 	int      hover        = 0;
 	uint16_t version      = dis_metadata_information_version(io_data->metadata);
 	uint16_t sector_size  = args->sector_size;
-	uint16_t step_size    = (uint16_t) (sector_size * step_unit);
 	uint64_t encrypted_volume_total_sectors = io_data->encrypted_volume_size / sector_size;
 
-	off_t    offset       = args->sector_start + sector_size * loop;
-	uint8_t* loop_input   = args->input + sector_size * loop;
-	uint8_t* loop_output  = args->output + sector_size * loop;
+	off_t    offset       = args->sector_start + (off_t)begin * sector_size;
+	uint8_t* loop_input   = args->input + begin * sector_size;
+	uint8_t* loop_output  = args->output + begin * sector_size;
+	size_t   run_start    = end; /* end == no active XTS run */
 
-
-	for( ; loop < (off_t)args->nb_loop;
-	       loop        += step_unit,
-	       offset      += step_size,
-	       loop_input  += step_size,
-	       loop_output += step_size)
+	size_t loop;
+	for(loop = begin; loop < end;
+	    ++loop,
+	    offset      += sector_size,
+	    loop_input  += sector_size,
+	    loop_output += sector_size)
 	{
-		/*
-		 * For BitLocker-encrypted volume with W$ 7/8:
-		 *   - Don't decrypt the firsts sectors whatever might be the case, they
-		 *   are saved elsewhere anyway.
-		 * For these encrypted with W$ Vista:
-		 *   - Change the first sector.
-		 * For both of them:
-		 *   - Zero out the metadata area returned to the user (not the one on
-		 *   the disk, obviously).
-		 *   - Don't decrypt sectors if we're outside the encrypted-volume's
-		 *   size (but still in the volume's size obv). This is needed when the
-		 *   encryption was paused during BitLocker's turn on.
-		 */
-
-		off_t sector_offset = args->sector_start / sector_size + loop;
+		off_t sector_offset = args->sector_start / sector_size + (off_t)loop;
 
 		/* Check for zero out areas */
 		hover = dis_metadata_is_overwritten(
@@ -345,6 +308,11 @@ static void* thread_decrypt(void* params)
 			sector_size);
 		if(hover == DIS_RET_ERROR_METADATA_FILE_OVERWRITE)
 		{
+			if(run_start < end)
+			{
+				flush_xts_run(io_data, 0, args->sector_start, sector_size, args->input, args->output, run_start, loop);
+				run_start = end;
+			}
 			memset(loop_output, 0, sector_size);
 			continue;
 		}
@@ -354,21 +322,21 @@ static void* thread_decrypt(void* params)
 		if(version == V_SEVEN &&
 		   (uint64_t)sector_offset < io_data->nb_backup_sectors)
 		{
-			/*
-			 * The firsts sectors are encrypted in a different place on a
-			 * Windows 7 volume
-			 */
-			fix_read_sector_seven(
-				io_data,
-				offset,
-				loop_input,
-				loop_output
-			);
+			if(run_start < end)
+			{
+				flush_xts_run(io_data, 0, args->sector_start, sector_size, args->input, args->output, run_start, loop);
+				run_start = end;
+			}
+			fix_read_sector_seven(io_data, offset, loop_input, loop_output);
 		}
 		else if(version == V_SEVEN &&
 		       (uint64_t)offset >= io_data->encrypted_volume_size)
 		{
-			/* Do not decrypt when there's nothing to */
+			if(run_start < end)
+			{
+				flush_xts_run(io_data, 0, args->sector_start, sector_size, args->input, args->output, run_start, loop);
+				run_start = end;
+			}
 			dis_printf(L_DEBUG,
 				"  > Copying sector from 0x%" F_OFF_T
 				" (%" F_SIZE_T " bytes)\n",
@@ -376,17 +344,15 @@ static void* thread_decrypt(void* params)
 			);
 			memcpy(loop_output, loop_input, sector_size);
 		}
-		else if(version == V_VISTA && (sector_offset < 16 || sector_offset + 1 == (off_t) encrypted_volume_total_sectors))
+		else if(version == V_VISTA && (sector_offset < 16 || sector_offset + 1 == (off_t)encrypted_volume_total_sectors))
 		{
-			/*
-			 * The firsts sectors are not really encrypted on a Vista volume
-			 */
-			if(sector_offset < 1 || sector_offset + 1 == (off_t) encrypted_volume_total_sectors)
-				fix_read_sector_vista(
-					io_data,
-					loop_input,
-					loop_output
-				);
+			if(run_start < end)
+			{
+				flush_xts_run(io_data, 0, args->sector_start, sector_size, args->input, args->output, run_start, loop);
+				run_start = end;
+			}
+			if(sector_offset < 1 || sector_offset + 1 == (off_t)encrypted_volume_total_sectors)
+				fix_read_sector_vista(io_data, loop_input, loop_output);
 			else
 			{
 				dis_printf(L_DEBUG,
@@ -397,102 +363,86 @@ static void* thread_decrypt(void* params)
 				memcpy(loop_output, loop_input, sector_size);
 			}
 		}
+		else if(args->use_xts_batch)
+		{
+			if(run_start == end) run_start = loop;
+		}
 		else
 		{
-			/* Decrypt the sector */
-			if(!decrypt_sector(
-				io_data->crypt,
-				loop_input,
-				offset,
-				loop_output
-			))
-				dis_printf(L_CRITICAL, "Decryption of sector %#" F_OFF_T
-				                    " failed!\n", offset);
+			if(!decrypt_sector(io_data->crypt, loop_input, offset, loop_output))
+				dis_printf(L_CRITICAL, "Decryption of sector %#" F_OFF_T " failed!\n", offset);
 		}
 	}
 
-	return args->output;
+	if(run_start < end)
+		flush_xts_run(io_data, 0, args->sector_start, sector_size, args->input, args->output, run_start, end);
 }
 
 
 /**
- * Encrypt a sector region according to one or more thread
- *
- * @param params The structure used for thread parameters storage
+ * Encrypt a contiguous sector range [begin, end)
  */
-static void* thread_encrypt(void* params)
+static void encrypt_range(size_t begin, size_t end, void* params)
 {
-	if(!params)
-		return NULL;
+	if(!params || begin >= end)
+		return;
 
-	thread_arg_t* args    = (thread_arg_t*)params;
+	range_arg_t* args     = (range_arg_t*)params;
 	dis_iodata_t* io_data = args->io_data;
 
-	off_t    loop        = args->thread_begin;
-	uint16_t step_unit   = args->nb_threads;
-
-	uint16_t version     = dis_metadata_information_version(io_data->metadata);
-	uint16_t sector_size = args->sector_size;
-	uint16_t step_size   = (uint16_t) (sector_size * step_unit);
+	uint16_t version      = dis_metadata_information_version(io_data->metadata);
+	uint16_t sector_size  = args->sector_size;
 	uint64_t encrypted_volume_total_sectors = io_data->encrypted_volume_size / sector_size;
 
-	uint8_t* loop_input  = args->input + sector_size * loop;
-	uint8_t* loop_output = args->output + sector_size * loop;
-	off_t    offset      = args->sector_start + sector_size * loop;
+	off_t    offset       = args->sector_start + (off_t)begin * sector_size;
+	uint8_t* loop_input   = args->input + begin * sector_size;
+	uint8_t* loop_output  = args->output + begin * sector_size;
+	size_t   run_start    = end; /* end == no active XTS run */
 
-
-	for( ; loop < (off_t)args->nb_loop;
-	       loop        += step_unit,
-	       offset      += step_size,
-	       loop_input  += step_size,
-	       loop_output += step_size)
+	size_t loop;
+	for(loop = begin; loop < end;
+	    ++loop,
+	    offset      += sector_size,
+	    loop_input  += sector_size,
+	    loop_output += sector_size)
 	{
-		/*
-		 * Just encrypt this sector
-		 * Exception: don't encrypt it if the sector wasn't (as in the
-		 * "BitLocker's-volume-encryption-was-paused case described in the
-		 * decryption function above")
-		 */
+		off_t sector_offset = args->sector_start / sector_size + (off_t)loop;
 
-		off_t sector_offset = args->sector_start / sector_size + loop;
-
-		/*
-		 * NOTE: Seven specificities are dealt with earlier in the process
-		 * see dislocker.c:enlock()
-		 */
-		if(version == V_VISTA && (sector_offset < 16 || sector_offset + 1 == (off_t) encrypted_volume_total_sectors))
+		if(version == V_VISTA && (sector_offset < 16 || sector_offset + 1 == (off_t)encrypted_volume_total_sectors))
 		{
-			/*
-			 * The firsts sectors are not really encrypted on a Vista volume
-			 */
-			if(sector_offset < 1 || sector_offset + 1 == (off_t) encrypted_volume_total_sectors)
-				fix_write_sector_vista(
-					io_data,
-					loop_input,
-					loop_output
-				);
+			if(run_start < end)
+			{
+				flush_xts_run(io_data, 1, args->sector_start, sector_size, args->input, args->output, run_start, loop);
+				run_start = end;
+			}
+			if(sector_offset < 1 || sector_offset + 1 == (off_t)encrypted_volume_total_sectors)
+				fix_write_sector_vista(io_data, loop_input, loop_output);
 			else
 				memcpy(loop_output, loop_input, sector_size);
 		}
 		else if(version == V_SEVEN &&
 		       (uint64_t)offset >= io_data->encrypted_volume_size)
 		{
+			if(run_start < end)
+			{
+				flush_xts_run(io_data, 1, args->sector_start, sector_size, args->input, args->output, run_start, loop);
+				run_start = end;
+			}
 			memcpy(loop_output, loop_input, sector_size);
+		}
+		else if(args->use_xts_batch)
+		{
+			if(run_start == end) run_start = loop;
 		}
 		else
 		{
-			if(!encrypt_sector(
-				io_data->crypt,
-				loop_input,
-				offset,
-				loop_output
-			))
-				dis_printf(L_CRITICAL, "Encryption of sector %#" F_OFF_T
-				                    " failed!\n", offset);
+			if(!encrypt_sector(io_data->crypt, loop_input, offset, loop_output))
+				dis_printf(L_CRITICAL, "Encryption of sector %#" F_OFF_T " failed!\n", offset);
 		}
 	}
 
-	return args->input;
+	if(run_start < end)
+		flush_xts_run(io_data, 1, args->sector_start, sector_size, args->input, args->output, run_start, end);
 }
 
 
@@ -540,6 +490,7 @@ static void fix_read_sector_seven(
 
 	if(read_size <= 0)
 	{
+		memset(output, 0, io_data->sector_size);
 		dis_printf(
 			L_ERROR,
 			"Unable to read %#" F_SIZE_T " bytes from %#" F_OFF_T "\n",

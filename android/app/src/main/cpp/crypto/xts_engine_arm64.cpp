@@ -114,7 +114,29 @@ VE_T_ARM_AES static void rangeImpl(const AesXtsKey& k, uint64_t first, uint64_t 
         tw[i] = vld1q_u8(k.tw[i]);
     }
     for (size_t u0 = 0; u0 < nUnits; u0 += 8) {
-        // Tweaks of eight units are independent: compute them together so the AES latency overlaps.
+        const size_t cnt = nUnits - u0 < 8 ? nUnits - u0 : 8;
+        if (cnt == 1) {
+            const uint8x16_t raw = vreinterpretq_u8_u64(vcombine_u64(vcreate_u64(first + u0 * stride), vcreate_u64(0)));
+            const uint8x16_t t0 = encBlock<NR>(raw, tw);
+            unitKernel<NR, ENC>(rk, t0, in + u0 * unitBytes, out + u0 * unitBytes, unitBytes);
+            break;
+        }
+        // Encrypt tweaks in parallel (4-way for short tails/clusters <= 4, 8-way for bulk runs).
+        if (cnt <= 4) {
+            uint8x16_t t[4];
+            for (int i = 0; i < 4; ++i)
+                t[i] = vreinterpretq_u8_u64(vcombine_u64(vcreate_u64(first + (u0 + static_cast<uint64_t>(i)) * stride), vcreate_u64(0)));
+            VE_UNROLL(16)
+            for (int r = 0; r < NR - 1; ++r) {
+                VE_UNROLL(4)
+                for (int i = 0; i < 4; ++i) t[i] = vaesmcq_u8(vaeseq_u8(t[i], tw[r]));
+            }
+            VE_UNROLL(4)
+            for (int i = 0; i < 4; ++i) t[i] = veorq_u8(vaeseq_u8(t[i], tw[NR - 1]), tw[NR]);
+            for (size_t i = 0; i < cnt; ++i)
+                unitKernel<NR, ENC>(rk, t[i], in + (u0 + i) * unitBytes, out + (u0 + i) * unitBytes, unitBytes);
+            break;
+        }
         uint8x16_t t[8];
         for (int i = 0; i < 8; ++i)
             t[i] = vreinterpretq_u8_u64(vcombine_u64(vcreate_u64(first + (u0 + static_cast<uint64_t>(i)) * stride), vcreate_u64(0)));
@@ -125,7 +147,6 @@ VE_T_ARM_AES static void rangeImpl(const AesXtsKey& k, uint64_t first, uint64_t 
         }
         VE_UNROLL(8)
         for (int i = 0; i < 8; ++i) t[i] = veorq_u8(vaeseq_u8(t[i], tw[NR - 1]), tw[NR]);
-        const size_t cnt = nUnits - u0 < 8 ? nUnits - u0 : 8;
         for (size_t i = 0; i < cnt; ++i)
             unitKernel<NR, ENC>(rk, t[i], in + (u0 + i) * unitBytes, out + (u0 + i) * unitBytes, unitBytes);
     }

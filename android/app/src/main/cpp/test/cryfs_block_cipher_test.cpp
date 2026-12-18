@@ -232,6 +232,68 @@ void expectConcurrentEncryptIsSafe() {
            kThreads, kEncryptsPerThread, kThreads * kEncryptsPerThread);
 }
 
+void expectStatefulCipher() {
+    const uint8_t kPrefix[16] = {'c','r','y','f','s',';','b','l','o','c','k',';','0',0,1,0};
+    for (CryfsCipherId c : kAllCiphers) {
+        const auto key = fixedBytes(keyLenFor(c), 0x51);
+        const auto pt = fixedBytes(1536, 0x22);
+        CryfsBlockCipher state(c, key.data(), key.size());
+        CHECK(state.ready());
+
+        const auto onDisk = state.encryptWithPrefix(kPrefix, sizeof(kPrefix), pt.data(), pt.size());
+        CHECK(onDisk.size() == sizeof(kPrefix) + pt.size() + static_cast<size_t>(cryfsCipherOverheadBytes(c)));
+        CHECK(std::memcmp(onDisk.data(), kPrefix, sizeof(kPrefix)) == 0);
+
+        // Stateful decrypt and free cryfsBlockDecrypt must both accept stateful output.
+        std::vector<uint8_t> d1, d2;
+        CHECK(state.decrypt(onDisk.data() + sizeof(kPrefix), onDisk.size() - sizeof(kPrefix), d1));
+        CHECK(cryfsBlockDecrypt(c, key.data(), key.size(), onDisk.data() + sizeof(kPrefix), onDisk.size() - sizeof(kPrefix), d2));
+        CHECK(d1 == pt && d2 == pt);
+
+        // Stateful decrypt must accept free cryfsBlockEncrypt output.
+        const auto freeEnc = cryfsBlockEncrypt(c, key.data(), key.size(), pt.data(), pt.size());
+        std::vector<uint8_t> d3;
+        CHECK(state.decrypt(freeEnc.data(), freeEnc.size(), d3));
+        CHECK(d3 == pt);
+
+        if (isAuthenticated(c)) {
+            auto tampered = onDisk;
+            tampered.back() ^= 0x01;
+            std::vector<uint8_t> dBad;
+            CHECK(!state.decrypt(tampered.data() + sizeof(kPrefix), tampered.size() - sizeof(kPrefix), dBad));
+            CHECK(dBad.empty());
+        }
+    }
+
+    // Invalid key/cipher fails cleanly.
+    const auto k16 = fixedBytes(16, 1);
+    CryfsBlockCipher badLen(CryfsCipherId::kAes256Gcm, k16.data(), k16.size());
+    CHECK(!badLen.ready());
+    CHECK(badLen.encryptWithPrefix(nullptr, 0, k16.data(), k16.size()).empty());
+
+    // Multi-thread concurrent usage on shared CryfsBlockCipher instance (what BlockStore does).
+    for (CryfsCipherId c : {CryfsCipherId::kAes256Gcm, CryfsCipherId::kXChaCha20Poly1305, CryfsCipherId::kAes256Cfb}) {
+        const auto key = fixedBytes(32, 0x77);
+        CryfsBlockCipher shared(c, key.data(), key.size());
+        CHECK(shared.ready());
+        std::vector<std::thread> workers;
+        for (int t = 0; t < 4; ++t) {
+            workers.emplace_back([&, t]() {
+                const auto pt = fixedBytes(32 * 1024, static_cast<uint8_t>(t + 10));
+                for (int i = 0; i < 64; ++i) {
+                    const auto enc = shared.encryptWithPrefix(kPrefix, sizeof(kPrefix), pt.data(), pt.size());
+                    CHECK(enc.size() > sizeof(kPrefix));
+                    std::vector<uint8_t> out;
+                    CHECK(shared.decrypt(enc.data() + sizeof(kPrefix), enc.size() - sizeof(kPrefix), out));
+                    CHECK(out == pt);
+                }
+            });
+        }
+        for (auto& w : workers) w.join();
+    }
+    printf("  [ok] CryfsBlockCipher: prefix/decrypt/cross-compat/tamper/concurrency passed\n");
+}
+
 } // namespace
 
 int main() {
@@ -258,6 +320,7 @@ int main() {
     expectUnknownCipherRejected();
     expectNameMapping();
     expectConcurrentEncryptIsSafe();
+    expectStatefulCipher();
 
     printf("cryfs_block_cipher_test: all assertions passed\n");
     return 0;

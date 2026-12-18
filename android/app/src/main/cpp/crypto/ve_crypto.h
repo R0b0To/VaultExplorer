@@ -245,11 +245,60 @@ bool aesGcmSeal(const uint8_t* key, size_t keyLen, const uint8_t* iv, size_t ivL
 bool aesGcmOpen(const uint8_t* key, size_t keyLen, const uint8_t* iv, size_t ivLen, const uint8_t* aad,
                 size_t aadLen, const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt);
 
+// Reusable AES-GCM context (avoids EVP_CIPHER_CTX allocation and key expansion on every block/chunk).
+// Single-threaded per instance; seal/open are not safe to call concurrently on the same object.
+class AesGcmCtx {
+public:
+    AesGcmCtx() = default;
+    ~AesGcmCtx();
+    AesGcmCtx(const AesGcmCtx&) = delete;
+    AesGcmCtx& operator=(const AesGcmCtx&) = delete;
+    AesGcmCtx(AesGcmCtx&& other) noexcept;
+    AesGcmCtx& operator=(AesGcmCtx&& other) noexcept;
+
+    bool init(const uint8_t* key, size_t keyLen);
+    bool ready() const { return ctx_ != nullptr; }
+    bool seal(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t aadLen,
+              const uint8_t* pt, size_t ptLen, uint8_t* ct, uint8_t tag[16]);
+    bool open(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t aadLen,
+              const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt);
+
+private:
+    void* ctx_ = nullptr;   // EVP_CIPHER_CTX*
+    const void* cipher_ = nullptr;   // const EVP_CIPHER*
+    uint8_t key_[32] = {};
+    size_t keyLen_ = 0;
+};
+
 // ChaCha20-Poly1305 (RFC 8439): 32-byte key, 12-byte nonce, 16-byte detached tag. `ct` may equal `pt`.
 bool chaCha20Poly1305Seal(const uint8_t key[32], const uint8_t nonce[12], const uint8_t* aad, size_t aadLen,
                           const uint8_t* pt, size_t ptLen, uint8_t* ct, uint8_t tag[16]);
 // On failure `pt` is zeroed and false is returned.
 bool chaCha20Poly1305Open(const uint8_t key[32], const uint8_t nonce[12], const uint8_t* aad, size_t aadLen,
                           const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt);
+
+// Reusable XChaCha20-Poly1305 context backed directly by BoringSSL's EVP_aead_xchacha20_poly1305 (32-byte key,
+// 24-byte nonce, 16-byte detached tag). Avoids per-call EVP_AEAD_CTX setup and manual HChaCha20.
+// Single-threaded per instance (EVP_AEAD_CTX_seal_scatter / open_gather are const in BoringSSL, so read-only calls
+// are actually thread-safe once initialized).
+class XChaCha20Poly1305Ctx {
+public:
+    XChaCha20Poly1305Ctx() = default;
+    ~XChaCha20Poly1305Ctx();
+    XChaCha20Poly1305Ctx(const XChaCha20Poly1305Ctx&) = delete;
+    XChaCha20Poly1305Ctx& operator=(const XChaCha20Poly1305Ctx&) = delete;
+    XChaCha20Poly1305Ctx(XChaCha20Poly1305Ctx&& other) noexcept;
+    XChaCha20Poly1305Ctx& operator=(XChaCha20Poly1305Ctx&& other) noexcept;
+
+    bool init(const uint8_t key[32]);
+    bool ready() const { return ctx_ != nullptr; }
+    bool seal(const uint8_t nonce[24], const uint8_t* aad, size_t aadLen,
+              const uint8_t* pt, size_t ptLen, uint8_t* ct, uint8_t tag[16]) const;
+    bool open(const uint8_t nonce[24], const uint8_t* aad, size_t aadLen,
+              const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt) const;
+
+private:
+    void* ctx_ = nullptr;   // EVP_AEAD_CTX*
+};
 
 }  // namespace vecrypto

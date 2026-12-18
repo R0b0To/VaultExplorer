@@ -107,6 +107,7 @@ public:
 private:
     LocalIntegrityState() = default;
     void append(const std::string& key, uint64_t version, bool durable);
+    void appendRaw(const std::string& data, size_t lineCount, bool durable);
     void ingest(const std::string& key, uint64_t value);
     void compact();
     std::string dir_;
@@ -146,6 +147,7 @@ private:
     Storage& st_;
     CryfsCipherId cipher_;
     Secret key_;
+    CryfsBlockCipher blockCipher_;
     LocalIntegrityState& integrity_;
     std::mutex cmu_;
     std::list<BlockId> lru_;

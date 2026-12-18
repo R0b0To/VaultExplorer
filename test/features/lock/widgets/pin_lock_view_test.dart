@@ -8,7 +8,7 @@ import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
 // why), not run against the Flutter toolchain -- please verify with
 // `flutter test` locally.
 //
-// hashPin/verifyPin call through to the native mbedTLS PBKDF2 implementation
+// hashPin/verifyPin call through to the native BoringSSL PBKDF2 implementation
 // via the `com.aeidolon.vaultexplorer/engine` MethodChannel
 // (ChannelMethods.hashPasswordSha256), same as PatternLockView's
 // hashPattern/verifyPattern. There's no real crypto to exercise in a pure

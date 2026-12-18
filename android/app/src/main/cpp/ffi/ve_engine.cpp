@@ -100,7 +100,7 @@ extern "C" VE_API void ve_set_log_callback(void (*cb)(int32_t, const char*, cons
 
 // ── boundary safety ──────────────────────────────────────────────────────
 // A C++ exception must never unwind into Dart/FFI (undefined behavior). The
-// engine does not throw on reachable paths, but parallelCryptoLoop deliberately
+// engine does not throw on reachable paths, but parallelCryptoRange deliberately
 // propagates worker exceptions ("fail loud rather than silently corrupt
 // plaintext"), so convert them to a return code here.
 #define VE_TRY try {

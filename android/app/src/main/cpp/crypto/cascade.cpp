@@ -170,6 +170,11 @@ void layerPass(const XtsLayerKey& layer, bool encrypt, uint64_t firstUnit, size_
 void cryptSectors(const CascadeContext& ctx, bool encrypt, uint64_t firstSector, size_t count,
                   const unsigned char* in, unsigned char* out) {
     if (!ctx.initialized || ctx.layerCount <= 0 || count == 0 || !in || !out) return;
+    if (ctx.layerCount == 1) {
+        // Single layer has no inter-layer cache reuse: hand the whole run to layerPass in one call.
+        layerPass(ctx.layers[0], encrypt, firstSector, count, kSector, in, out);
+        return;
+    }
     for (size_t s = 0; s < count; s += kTileSectors) {
         const size_t n = std::min(kTileSectors, count - s);
         const unsigned char* src = in + s * kSector;

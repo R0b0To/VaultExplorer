@@ -9,7 +9,7 @@ import 'package:vaultexplorer/data/services/password_hasher.dart';
 /// repeated to a fixed 64-byte output. It doesn't need to be
 /// cryptographically meaningful -- it only needs to be a pure function of
 /// (password, salt) so PasswordHasher's own derive/verify/compare logic can
-/// be exercised without the real mbedTLS/JNI layer.
+/// be exercised without the real native/JNI layer.
 class _FakePbkdf2Api extends VaultCryptoApi {
   int callCount = 0;
   bool returnNull = false;

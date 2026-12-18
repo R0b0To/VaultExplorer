@@ -11,6 +11,7 @@
 #include <cstring>
 #include <cstdio>
 #include <algorithm>
+#include <memory>
 #include <vector>
 
 static constexpr size_t KDF_ITERATIONS = 100000;
@@ -456,12 +457,22 @@ bool encryptSingleFile(
     }
 
     CascadeContext cascadeCtx;
-    if (cipherIndex >= 3) {
+    vecrypto::XChaCha20Poly1305Ctx xchachaCtx;
+    vecrypto::AesGcmCtx gcmCtx;
+    std::unique_ptr<vecrypto::Hmac> chunkMac;
+    if (cipherIndex == 0) {
+        if (!xchachaCtx.init(masterKey)) return false;
+    } else if (cipherIndex == 1) {
+        if (!gcmCtx.init(masterKey, 32)) return false;
+    } else if (cipherIndex >= 3) {
         CascadeId cascadeId = static_cast<CascadeId>(cipherIndex - 3);
         CascadeSpec spec = cascadeSpecFor(cascadeId);
         if (!cascadeSetKeys(cascadeCtx, cascadeId, masterKey, spec.layerCount * 64)) {
             return false;
         }
+        chunkMac = std::make_unique<vecrypto::Hmac>(vecrypto::Hash::Sha256, chunkMacKey, 32);
+    } else {
+        chunkMac = std::make_unique<vecrypto::Hmac>(vecrypto::Hash::Sha256, chunkMacKey, 32);
     }
 
     std::vector<unsigned char> clearBuf(CLEAR_CHUNK_SIZE);
@@ -484,10 +495,7 @@ bool encryptSingleFile(
             unsigned char nonce[24] = {0};
             std::memcpy(nonce, fileId, 16);
             for (int b = 0; b < 8; b++) nonce[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            unsigned char aad[24] = {0};
-            std::memcpy(aad, fileId, 16);
-            for (int b = 0; b < 8; b++) aad[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            if (!xchacha20Poly1305Seal(masterKey, nonce, aad, 24, clearBuf.data(), nRead, encBuf.data())) {
+            if (!xchachaCtx.seal(nonce, nonce, 24, clearBuf.data(), nRead, encBuf.data(), encBuf.data() + nRead)) {
                 return false;
             }
             encChunkLen = nRead + 16;
@@ -498,8 +506,7 @@ bool encryptSingleFile(
             unsigned char aad[24] = {0};
             std::memcpy(aad, fileId, 16);
             for (int b = 0; b < 8; b++) aad[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            if (!vecrypto::aesGcmSeal(masterKey, 32, iv, 12, aad, 24, clearBuf.data(), nRead,
-                                      encBuf.data(), encBuf.data() + nRead)) {
+            if (!gcmCtx.seal(iv, 12, aad, 24, clearBuf.data(), nRead, encBuf.data(), encBuf.data() + nRead)) {
                 return false;
             }
             encChunkLen = nRead + 16;
@@ -508,11 +515,13 @@ bool encryptSingleFile(
             size_t paddedLen = sectorCount * 512;
             std::memset(clearBuf.data() + nRead, 0, paddedLen - nRead);
             cascadeEncryptSectors(cascadeCtx, chunkIndex * 128, sectorCount, clearBuf.data(), encBuf.data());
-            std::vector<unsigned char> macInput(24 + paddedLen);
-            std::memcpy(macInput.data(), fileId, 16);
-            for (int b = 0; b < 8; b++) macInput[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            std::memcpy(macInput.data() + 24, encBuf.data(), paddedLen);
-            hmacSha256(chunkMacKey, 32, macInput.data(), macInput.size(), encBuf.data() + paddedLen);
+            unsigned char macPrefix[24];
+            std::memcpy(macPrefix, fileId, 16);
+            for (int b = 0; b < 8; b++) macPrefix[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
+            chunkMac->reset();
+            chunkMac->update(macPrefix, sizeof(macPrefix));
+            chunkMac->update(encBuf.data(), paddedLen);
+            chunkMac->final(encBuf.data() + paddedLen);
             encChunkLen = paddedLen + 32;
         }
 
@@ -607,18 +616,27 @@ bool decryptSingleFile(
     }
 
     CascadeContext cascadeCtx;
-    if (cipherIndex >= 3) {
+    vecrypto::XChaCha20Poly1305Ctx xchachaCtx;
+    vecrypto::AesGcmCtx gcmCtx;
+    std::unique_ptr<vecrypto::Hmac> chunkMac;
+    if (cipherIndex == 0) {
+        if (!xchachaCtx.init(masterKey)) return false;
+    } else if (cipherIndex == 1) {
+        if (!gcmCtx.init(masterKey, 32)) return false;
+    } else if (cipherIndex >= 3) {
         CascadeId cascadeId = static_cast<CascadeId>(cipherIndex - 3);
         CascadeSpec spec = cascadeSpecFor(cascadeId);
         if (!cascadeSetKeys(cascadeCtx, cascadeId, masterKey, spec.layerCount * 64)) {
             return false;
         }
+        chunkMac = std::make_unique<vecrypto::Hmac>(vecrypto::Hash::Sha256, chunkMacKey, 32);
     } else if (cipherIndex == 2) {
         CascadeId cascadeId = static_cast<CascadeId>(0);
         CascadeSpec spec = cascadeSpecFor(cascadeId);
         if (!cascadeSetKeys(cascadeCtx, cascadeId, masterKey, spec.layerCount * 64)) {
             return false;
         }
+        chunkMac = std::make_unique<vecrypto::Hmac>(vecrypto::Hash::Sha256, chunkMacKey, 32);
     }
 
     std::vector<unsigned char> encBuf(CLEAR_CHUNK_SIZE + 64);
@@ -650,10 +668,7 @@ bool decryptSingleFile(
             unsigned char nonce[24] = {0};
             std::memcpy(nonce, fileId, 16);
             for (int b = 0; b < 8; b++) nonce[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            unsigned char aad[24] = {0};
-            std::memcpy(aad, fileId, 16);
-            for (int b = 0; b < 8; b++) aad[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            if (!xchacha20Poly1305Open(masterKey, nonce, aad, 24, encBuf.data(), wantClear, encBuf.data() + wantClear, clearBuf.data())) {
+            if (!xchachaCtx.open(nonce, nonce, 24, encBuf.data(), wantClear, encBuf.data() + wantClear, clearBuf.data())) {
                 return false;
             }
         } else if (cipherIndex == 1) {
@@ -663,19 +678,21 @@ bool decryptSingleFile(
             unsigned char aad[24] = {0};
             std::memcpy(aad, fileId, 16);
             for (int b = 0; b < 8; b++) aad[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            if (!vecrypto::aesGcmOpen(masterKey, 32, iv, 12, aad, 24, encBuf.data(), wantClear,
-                                      encBuf.data() + wantClear, clearBuf.data())) {
+            if (!gcmCtx.open(iv, 12, aad, 24, encBuf.data(), wantClear,
+                             encBuf.data() + wantClear, clearBuf.data())) {
                 return false;
             }
         } else {
             size_t sectorCount = (wantClear + 511) / 512;
             size_t paddedLen = sectorCount * 512;
-            std::vector<unsigned char> macInput(24 + paddedLen);
-            std::memcpy(macInput.data(), fileId, 16);
-            for (int b = 0; b < 8; b++) macInput[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            std::memcpy(macInput.data() + 24, encBuf.data(), paddedLen);
+            unsigned char macPrefix[24];
+            std::memcpy(macPrefix, fileId, 16);
+            for (int b = 0; b < 8; b++) macPrefix[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
             unsigned char computedChunkMac[32];
-            hmacSha256(chunkMacKey, 32, macInput.data(), macInput.size(), computedChunkMac);
+            chunkMac->reset();
+            chunkMac->update(macPrefix, sizeof(macPrefix));
+            chunkMac->update(encBuf.data(), paddedLen);
+            chunkMac->final(computedChunkMac);
             const unsigned char* expectedChunkMac = encBuf.data() + paddedLen;
             int tagDiff = 0;
             for (int i = 0; i < 32; i++) tagDiff |= (expectedChunkMac[i] ^ computedChunkMac[i]);

@@ -1,6 +1,6 @@
 // Key derivation and AEAD decryption for the *encrypted* backups of other
 // authenticator apps (Aegis, andOTP, 2FAS), routed through the app's native
-// C++ engine (BoringSSL / mbedTLS / the bundled scrypt) via [VaultCryptoApi]
+// C++ engine (BoringSSL via ve_crypto + bundled scrypt) via [VaultCryptoApi]
 // -- the same primitives that already open volumes -- rather than a
 // pure-Dart crypto package.
 //

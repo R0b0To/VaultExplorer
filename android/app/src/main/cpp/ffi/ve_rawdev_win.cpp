@@ -85,6 +85,13 @@ OpenResult open(const std::string& path, bool writable, Handle* handle, uint64_t
         if (osError) *osError = ERROR_INVALID_NAME;
         return OpenResult::kFailed;
     }
+    // CreateFileW on a directory without FILE_FLAG_BACKUP_SEMANTICS fails with ERROR_ACCESS_DENIED, which
+    // would be misclassified as kPermission instead of kUnsupported.
+    const DWORD attrs = ::GetFileAttributesW(wpath.c_str());
+    if (attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+        if (osError) *osError = ERROR_INVALID_FUNCTION;
+        return OpenResult::kUnsupported;
+    }
     DWORD access = GENERIC_READ | (writable ? GENERIC_WRITE : 0);
     HANDLE h = ::CreateFileW(wpath.c_str(), access, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
                              FILE_FLAG_WRITE_THROUGH, nullptr);

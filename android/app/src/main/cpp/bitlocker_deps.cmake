@@ -41,6 +41,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     ${DISLOCKER_PATCHES}/config.priv.h
     ${DISLOCKER_PATCHES}/virtual_io.h
     ${DISLOCKER_PATCHES}/vmk_export.h
+    ${DISLOCKER_PATCHES}/backend/dis_accel.h
 )
 file(COPY ${DISLOCKER_PATCHES}/common.c    DESTINATION ${DISLOCKER_SRC})
 file(COPY ${DISLOCKER_PATCHES}/config.c    DESTINATION ${DISLOCKER_SRC})
@@ -84,6 +85,74 @@ if(NOT XSTDIO_C MATCHES "VaultExplorer: never fclose")
     endif()
     string(REPLACE "${XSTDIO_END_OLD}" "${XSTDIO_END_NEW}" XSTDIO_C "${XSTDIO_C}")
     file(WRITE ${DISLOCKER_SRC}/xstd/xstdio.c "${XSTDIO_C}")
+endif()
+
+# ── Patch dislocker XTS path to use VaultExplorer's bulk xtsengine ───────
+# Replaces dislocker's per-block AES-ECB XTS loop (aes-xts.c) with xtsengine
+# (AES-NI / VAES / ARMv8 Crypto) via dis_accel.h. Kept idempotent and loudly
+# failing on upstream mismatch, matching the xstdio.c patch above.
+file(READ ${DISLOCKER_INC}/dislocker/encryption/encommon.priv.h ENCOMMON_PRIV_H)
+if(NOT ENCOMMON_PRIV_H MATCHES "ve_xts_key")
+    set(ENCOMMON_PRIV_OLD "\tAES_CONTEXT TWEAK_D_ctx; /* useless, never used */\n};")
+    set(ENCOMMON_PRIV_NEW "\tAES_CONTEXT TWEAK_D_ctx; /* useless, never used */\n#ifdef VE_DISLOCKER_XTS_ENGINE\n\tvoid* ve_xts_key;\n#endif\n};")
+    string(FIND "${ENCOMMON_PRIV_H}" "${ENCOMMON_PRIV_OLD}" ENCOMMON_PRIV_POS)
+    if(ENCOMMON_PRIV_POS EQUAL -1)
+        message(FATAL_ERROR "bitlocker_deps.cmake: struct _aes_contexts in encommon.priv.h no longer matches expected text.")
+    endif()
+    string(REPLACE "${ENCOMMON_PRIV_OLD}" "${ENCOMMON_PRIV_NEW}" ENCOMMON_PRIV_H "${ENCOMMON_PRIV_H}")
+    file(WRITE ${DISLOCKER_INC}/dislocker/encryption/encommon.priv.h "${ENCOMMON_PRIV_H}")
+endif()
+
+file(READ ${DISLOCKER_SRC}/encryption/encommon.c ENCOMMON_C)
+if(NOT ENCOMMON_C MATCHES "ve_dis_xts_create")
+    set(ENCOMMON_INC_OLD "#include \"ssl_bindings.h\"")
+    set(ENCOMMON_INC_NEW "#include \"ssl_bindings.h\"\n#ifdef VE_DISLOCKER_XTS_ENGINE\n#include \"dis_accel.h\"\n#endif")
+    set(ENCOMMON_X128_OLD "\t\tcase AES_XTS_128:\n\t\t\tAES_SETENC_KEY(&crypt->ctx.FVEK_E_ctx, fvekey, 128);\n\t\t\tAES_SETDEC_KEY(&crypt->ctx.FVEK_D_ctx, fvekey, 128);\n\t\t\tAES_SETENC_KEY(&crypt->ctx.TWEAK_E_ctx, fvekey + 0x10, 128);\n\t\t\tAES_SETDEC_KEY(&crypt->ctx.TWEAK_D_ctx, fvekey + 0x10, 128);\n\t\t\treturn DIS_RET_SUCCESS;")
+    set(ENCOMMON_X128_NEW "\t\tcase AES_XTS_128:\n\t\t\tAES_SETENC_KEY(&crypt->ctx.FVEK_E_ctx, fvekey, 128);\n\t\t\tAES_SETDEC_KEY(&crypt->ctx.FVEK_D_ctx, fvekey, 128);\n\t\t\tAES_SETENC_KEY(&crypt->ctx.TWEAK_E_ctx, fvekey + 0x10, 128);\n\t\t\tAES_SETDEC_KEY(&crypt->ctx.TWEAK_D_ctx, fvekey + 0x10, 128);\n#ifdef VE_DISLOCKER_XTS_ENGINE\n\t\t\tif (crypt->ctx.ve_xts_key) ve_dis_xts_free(crypt->ctx.ve_xts_key);\n\t\t\tcrypt->ctx.ve_xts_key = ve_dis_xts_create(fvekey, 32);\n#endif\n\t\t\treturn DIS_RET_SUCCESS;")
+    set(ENCOMMON_X256_OLD "\t\tcase AES_XTS_256:\n\t\t\tAES_SETENC_KEY(&crypt->ctx.FVEK_E_ctx, fvekey, 256);\n\t\t\tAES_SETDEC_KEY(&crypt->ctx.FVEK_D_ctx, fvekey, 256);\n\t\t\tAES_SETENC_KEY(&crypt->ctx.TWEAK_E_ctx, fvekey + 0x20, 256);\n\t\t\tAES_SETDEC_KEY(&crypt->ctx.TWEAK_D_ctx, fvekey + 0x20, 256);\n\t\t\treturn DIS_RET_SUCCESS;")
+    set(ENCOMMON_X256_NEW "\t\tcase AES_XTS_256:\n\t\t\tAES_SETENC_KEY(&crypt->ctx.FVEK_E_ctx, fvekey, 256);\n\t\t\tAES_SETDEC_KEY(&crypt->ctx.FVEK_D_ctx, fvekey, 256);\n\t\t\tAES_SETENC_KEY(&crypt->ctx.TWEAK_E_ctx, fvekey + 0x20, 256);\n\t\t\tAES_SETDEC_KEY(&crypt->ctx.TWEAK_D_ctx, fvekey + 0x20, 256);\n#ifdef VE_DISLOCKER_XTS_ENGINE\n\t\t\tif (crypt->ctx.ve_xts_key) ve_dis_xts_free(crypt->ctx.ve_xts_key);\n\t\t\tcrypt->ctx.ve_xts_key = ve_dis_xts_create(fvekey, 64);\n#endif\n\t\t\treturn DIS_RET_SUCCESS;")
+    set(ENCOMMON_FREE_OLD "\tAES_FREE(&crypt->ctx.TWEAK_E_ctx);\n\tdis_free(crypt);")
+    set(ENCOMMON_FREE_NEW "\tAES_FREE(&crypt->ctx.TWEAK_E_ctx);\n#ifdef VE_DISLOCKER_XTS_ENGINE\n\tif (crypt->ctx.ve_xts_key) {\n\t\tve_dis_xts_free(crypt->ctx.ve_xts_key);\n\t\tcrypt->ctx.ve_xts_key = NULL;\n\t}\n#endif\n\tdis_free(crypt);")
+    foreach(PAIR "ENCOMMON_INC" "ENCOMMON_X128" "ENCOMMON_X256" "ENCOMMON_FREE")
+        string(FIND "${ENCOMMON_C}" "${${PAIR}_OLD}" _POS)
+        if(_POS EQUAL -1)
+            message(FATAL_ERROR "bitlocker_deps.cmake: encommon.c no longer matches expected text for ${PAIR}.")
+        endif()
+        string(REPLACE "${${PAIR}_OLD}" "${${PAIR}_NEW}" ENCOMMON_C "${ENCOMMON_C}")
+    endforeach()
+    file(WRITE ${DISLOCKER_SRC}/encryption/encommon.c "${ENCOMMON_C}")
+endif()
+
+file(READ ${DISLOCKER_SRC}/encryption/decrypt.c DECRYPT_C)
+if(NOT DECRYPT_C MATCHES "ve_dis_xts_crypt_with_tweak")
+    set(DEC_INC_OLD "#include \"dislocker/encryption/encommon.priv.h\"")
+    set(DEC_INC_NEW "#include \"dislocker/encryption/encommon.priv.h\"\n#ifdef VE_DISLOCKER_XTS_ENGINE\n#include \"dis_accel.h\"\n#endif")
+    set(DEC_XTS_OLD "\tAES_XTS(\n\t\t&ctx->FVEK_D_ctx,\n\t\t&ctx->TWEAK_E_ctx,\n\t\tAES_DECRYPT,\n\t\tsector_size,\n\t\tiv.multi,\n\t\tsector,\n\t\tbuffer\n\t);")
+    set(DEC_XTS_NEW "#ifdef VE_DISLOCKER_XTS_ENGINE\n\tif (ctx->ve_xts_key &&\n\t    ve_dis_xts_crypt_with_tweak(ctx->ve_xts_key, 0, iv.multi, sector_size, sector, buffer))\n\t\treturn;\n#endif\n\tAES_XTS(\n\t\t&ctx->FVEK_D_ctx,\n\t\t&ctx->TWEAK_E_ctx,\n\t\tAES_DECRYPT,\n\t\tsector_size,\n\t\tiv.multi,\n\t\tsector,\n\t\tbuffer\n\t);")
+    foreach(PAIR "DEC_INC" "DEC_XTS")
+        string(FIND "${DECRYPT_C}" "${${PAIR}_OLD}" _POS)
+        if(_POS EQUAL -1)
+            message(FATAL_ERROR "bitlocker_deps.cmake: decrypt.c no longer matches expected text for ${PAIR}.")
+        endif()
+        string(REPLACE "${${PAIR}_OLD}" "${${PAIR}_NEW}" DECRYPT_C "${DECRYPT_C}")
+    endforeach()
+    file(WRITE ${DISLOCKER_SRC}/encryption/decrypt.c "${DECRYPT_C}")
+endif()
+
+file(READ ${DISLOCKER_SRC}/encryption/encrypt.c ENCRYPT_C)
+if(NOT ENCRYPT_C MATCHES "ve_dis_xts_crypt_with_tweak")
+    set(ENC_INC_OLD "#include \"dislocker/encryption/encommon.priv.h\"")
+    set(ENC_INC_NEW "#include \"dislocker/encryption/encommon.priv.h\"\n#ifdef VE_DISLOCKER_XTS_ENGINE\n#include \"dis_accel.h\"\n#endif")
+    set(ENC_XTS_OLD "\tAES_XTS(\n\t\t&ctx->FVEK_E_ctx,\n\t\t&ctx->TWEAK_E_ctx,\n\t\tAES_ENCRYPT,\n\t\tsector_size,\n\t\tiv.multi,\n\t\tsector,\n\t\tbuffer\n\t);")
+    set(ENC_XTS_NEW "#ifdef VE_DISLOCKER_XTS_ENGINE\n\tif (ctx->ve_xts_key &&\n\t    ve_dis_xts_crypt_with_tweak(ctx->ve_xts_key, 1, iv.multi, sector_size, sector, buffer))\n\t\treturn;\n#endif\n\tAES_XTS(\n\t\t&ctx->FVEK_E_ctx,\n\t\t&ctx->TWEAK_E_ctx,\n\t\tAES_ENCRYPT,\n\t\tsector_size,\n\t\tiv.multi,\n\t\tsector,\n\t\tbuffer\n\t);")
+    foreach(PAIR "ENC_INC" "ENC_XTS")
+        string(FIND "${ENCRYPT_C}" "${${PAIR}_OLD}" _POS)
+        if(_POS EQUAL -1)
+            message(FATAL_ERROR "bitlocker_deps.cmake: encrypt.c no longer matches expected text for ${PAIR}.")
+        endif()
+        string(REPLACE "${${PAIR}_OLD}" "${${PAIR}_NEW}" ENCRYPT_C "${ENCRYPT_C}")
+    endforeach()
+    file(WRITE ${DISLOCKER_SRC}/encryption/encrypt.c "${ENCRYPT_C}")
 endif()
 
 # ── Library sources (no CLI tools, no FUSE, no Ruby) ────────────────────
@@ -153,6 +222,7 @@ target_compile_definitions(dislocker_lib PRIVATE
     # Disable core dump restriction (we're in an Android app, not a
     # security-sensitive standalone tool)
     __DIS_CORE_DUMPS
+    VE_DISLOCKER_XTS_ENGINE
     crc32=dis_crc32
 )
 

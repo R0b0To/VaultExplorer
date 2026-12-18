@@ -13296,4 +13296,37 @@ class AppLocalizationsUk extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return 'Деякі дані не вдалося стерти. Закрийте VaultExplorer і видаліть їх вручну:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => 'Встановити як типову папку призначення';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      'Цю папку буде вибрано автоматично наступного разу. Для окремої операції все одно можна вибрати іншу.';
+
+  @override
+  String get defaultFolderBadge => 'Типова';
+
+  @override
+  String get chooseDifferentFolderButton => 'Вибрати іншу папку';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'Використати типову папку: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'Скинути типову';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'Типова папка більше недоступна. Виберіть папку знову.';
+
+  @override
+  String get defaultFolderSheetTitle => 'Папка призначення';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return 'Зберегти в $folder';
+  }
 }

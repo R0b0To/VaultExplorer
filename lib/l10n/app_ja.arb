@@ -3636,5 +3636,14 @@
   "eraseAppDataConfirmBody": "このユーザーアカウントの設定、アプリロック、保存したパスワード、保管庫の一覧を削除します。保管庫のファイルは削除されません。先に、起動中の他の VaultExplorer をすべて終了してください。完了するとアプリは終了します。この操作は元に戻せません。",
   "eraseAppDataConfirmAction": "消去して終了",
   "eraseAppDataLockFirst": "アプリのデータを消去する前に、すべての保管庫をロックしてください。",
-  "eraseAppDataFailed": "一部のデータを消去できませんでした。VaultExplorer を終了して、手動で削除してください:\n{items}"
+  "eraseAppDataFailed": "一部のデータを消去できませんでした。VaultExplorer を終了して、手動で削除してください:\n{items}",
+  "defaultFolderSetTitle": "デフォルトの保存先フォルダに設定",
+  "defaultFolderSetSubtitle": "次回からこのフォルダが自動的に選択されます。1回だけ別のフォルダを選ぶこともできます。",
+  "defaultFolderBadge": "デフォルト",
+  "chooseDifferentFolderButton": "別のフォルダを選択",
+  "useDefaultFolderButton": "デフォルトのフォルダを使用: {folder}",
+  "clearDefaultFolderButton": "デフォルトを解除",
+  "defaultFolderUnavailableMessage": "デフォルトのフォルダは利用できなくなりました。もう一度フォルダを選択してください。",
+  "defaultFolderSheetTitle": "保存先フォルダ",
+  "defaultFolderSheetUseButton": "{folder} に保存"
 }

@@ -13,6 +13,7 @@ import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_file_picker_sheet.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_folder_picker_sheet.dart';
@@ -145,6 +146,29 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
           .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
           .setDestination(result);
     }
+  }
+
+  SingleFileCrypto get _notifier => ref.read(
+        singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier,
+      );
+
+  /// "Set as default destination folder" for the selected device folder, with
+  /// the way back to / away from a saved default. Not shown when the caller
+  /// fixed the selection (a destination handed in from another screen).
+  Widget _buildDefaultFolderOption(SingleFileCryptoState state, {required bool isCompact}) {
+    if (!widget.allowEditingSelection) return const SizedBox.shrink();
+    final dest = state.destination;
+    return DefaultFolderOption(
+      isDefault: state.destinationIsDefault,
+      canSetDefault: dest != null && !dest.isVault,
+      defaultFolderName: state.defaultFolder?.displayName,
+      defaultUnavailable: state.defaultFolderUnavailable,
+      enabled: !state.busy,
+      dense: isCompact,
+      onChanged: (v) => unawaited(_notifier.setDefaultFolderEnabled(v)),
+      onUseDefault: () => _notifier.useDefaultFolder(),
+      onClearDefault: () => unawaited(_notifier.setDefaultFolderEnabled(false)),
+    );
   }
 
   Future<void> _run() async {
@@ -334,12 +358,22 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                 label: l10n.destinationFolderLabel,
                 value: state.destination?.displayName,
                 emptyLabel: l10n.noFolderSelectedLabel,
-                actionLabel:
-                    widget.allowEditingSelection ? l10n.chooseFolderButton : null,
+                trailing: state.destinationIsDefault
+                    ? const DefaultFolderBadge()
+                    : null,
+                actionLabel: widget.allowEditingSelection
+                    ? (state.destinationIsDefault
+                        ? l10n.chooseDifferentFolderButton
+                        : l10n.chooseFolderButton)
+                    : null,
                 onTap: (state.busy || !widget.allowEditingSelection)
                     ? null
                     : _pickDestination,
               ),
+              if (widget.allowEditingSelection) ...[
+                const SizedBox(height: 8),
+                _buildDefaultFolderOption(state, isCompact: false),
+              ],
             ],
           ),
           end: ToolPanel(
@@ -506,6 +540,10 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
           _buildInputFilesCard(state, cs, textTheme, isCompact: false),
           const SizedBox(height: AppSpacing.sm),
           _buildDestinationFolderCard(state, cs, textTheme, isCompact: false),
+          if (widget.allowEditingSelection) ...[
+            const SizedBox(height: AppSpacing.xs),
+            _buildDefaultFolderOption(state, isCompact: true),
+          ],
           const SizedBox(height: AppSpacing.md),
           _buildCryptoParams(state, cs, textTheme, isEncrypt, isCompact: false),
           _buildProgressAndSubmit(state, cs, textTheme, isEncrypt),
@@ -681,9 +719,21 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.l10n.destinationFolderLabel,
-                  style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        context.l10n.destinationFolderLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                    ),
+                    if (state.destinationIsDefault) ...[
+                      const SizedBox(width: 6),
+                      const DefaultFolderBadge(),
+                    ],
+                  ],
                 ),
                 Text(
                   state.destination?.displayName ?? context.l10n.noFolderSelectedLabel,
@@ -705,7 +755,9 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
                 ),
                 onPressed: state.busy ? null : _pickDestination,
                 child: Text(
-                  context.l10n.chooseFolderButton,
+                  state.destinationIsDefault
+                      ? context.l10n.chooseDifferentFolderButton
+                      : context.l10n.chooseFolderButton,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   softWrap: false,

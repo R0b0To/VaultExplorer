@@ -16,6 +16,8 @@ import 'package:vaultexplorer/data/services/password_interchange/password_interc
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/authenticator/widgets/qr_scanner_screen.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolFolderScope;
+import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_folder_picker_sheet.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
@@ -214,8 +216,13 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
   Future<void> _saveAs() async {
     final notifier = ref.read(passwordInterchangeProvider.notifier);
     final format = ref.read(passwordInterchangeProvider).exportFormat;
-    final folder = await ref.read(sessionLockControllerProvider).withLockSuppression(
-      () => ref.read(vaultLifecycleApiProvider).pickExtractFolder(),
+    final folder = await pickToolOutputFolder(
+      context: context,
+      ref: ref,
+      scope: ToolFolderScope.passwordExport,
+      pickFolder: () => ref.read(sessionLockControllerProvider).withLockSuppression(
+        () => ref.read(vaultLifecycleApiProvider).pickExtractFolder(),
+      ),
     );
     if (folder == null || !mounted) return;
     final containerName = ref.read(passwordInterchangeProvider).exportContainer?.displayName ?? 'vault';

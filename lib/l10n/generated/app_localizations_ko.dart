@@ -12512,4 +12512,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return '일부 데이터를 지우지 못했습니다. VaultExplorer를 종료하고 직접 삭제하세요:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => '기본 대상 폴더로 설정';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      '다음부터 이 폴더가 자동으로 선택됩니다. 한 번만 다른 폴더를 선택할 수도 있습니다.';
+
+  @override
+  String get defaultFolderBadge => '기본';
+
+  @override
+  String get chooseDifferentFolderButton => '다른 폴더 선택';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return '기본 폴더 사용: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => '기본값 지우기';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      '기본 폴더를 더 이상 사용할 수 없습니다. 폴더를 다시 선택하세요.';
+
+  @override
+  String get defaultFolderSheetTitle => '대상 폴더';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return '$folder에 저장';
+  }
 }

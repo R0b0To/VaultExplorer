@@ -3636,5 +3636,14 @@
   "eraseAppDataConfirmBody": "As configurações, o bloqueio do app, as senhas salvas e a lista de cofres desta conta de usuário serão excluídos. Os arquivos dos cofres não são excluídos. Feche antes qualquer outra cópia do VaultExplorer em execução. O app fecha ao terminar. Não é possível desfazer.",
   "eraseAppDataConfirmAction": "Apagar e fechar",
   "eraseAppDataLockFirst": "Bloqueie todos os cofres antes de apagar os dados do app.",
-  "eraseAppDataFailed": "Não foi possível apagar alguns dados. Feche o VaultExplorer e remova-os manualmente:\n{items}"
+  "eraseAppDataFailed": "Não foi possível apagar alguns dados. Feche o VaultExplorer e remova-os manualmente:\n{items}",
+  "defaultFolderSetTitle": "Definir como pasta de destino padrão",
+  "defaultFolderSetSubtitle": "Esta pasta será selecionada automaticamente da próxima vez. Você ainda pode escolher outra para uma única operação.",
+  "defaultFolderBadge": "Padrão",
+  "chooseDifferentFolderButton": "Escolher outra pasta",
+  "useDefaultFolderButton": "Usar a pasta padrão: {folder}",
+  "clearDefaultFolderButton": "Limpar padrão",
+  "defaultFolderUnavailableMessage": "A pasta padrão não está mais disponível. Escolha uma pasta novamente.",
+  "defaultFolderSheetTitle": "Pasta de Destino",
+  "defaultFolderSheetUseButton": "Salvar em {folder}"
 }

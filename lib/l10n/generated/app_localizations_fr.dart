@@ -13305,4 +13305,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return 'Certaines données n’ont pas pu être effacées. Fermez VaultExplorer et supprimez-les à la main :\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle =>
+      'Définir comme dossier de destination par défaut';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      'Ce dossier sera sélectionné automatiquement la prochaine fois. Vous pouvez toujours en choisir un autre pour une seule opération.';
+
+  @override
+  String get defaultFolderBadge => 'Par défaut';
+
+  @override
+  String get chooseDifferentFolderButton => 'Choisir un autre dossier';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'Utiliser le dossier par défaut : $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'Effacer le dossier par défaut';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'Le dossier par défaut n’est plus disponible. Choisissez à nouveau un dossier.';
+
+  @override
+  String get defaultFolderSheetTitle => 'Dossier de destination';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return 'Enregistrer dans $folder';
+  }
 }

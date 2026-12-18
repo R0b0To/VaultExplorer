@@ -3636,5 +3636,14 @@
   "eraseAppDataConfirmBody": "سيتم حذف الإعدادات وقفل التطبيق وكلمات المرور المحفوظة وقائمة الخزائن لحساب المستخدم هذا. لا تُحذف ملفات الخزائن. أغلق أولاً أي نسخة أخرى قيد التشغيل من VaultExplorer. يُغلق التطبيق عند الانتهاء. لا يمكن التراجع عن ذلك.",
   "eraseAppDataConfirmAction": "مسح وإغلاق",
   "eraseAppDataLockFirst": "اقفل كل الخزائن قبل مسح بيانات التطبيق.",
-  "eraseAppDataFailed": "تعذّر مسح بعض البيانات. أغلق VaultExplorer وأزلها يدوياً:\n{items}"
+  "eraseAppDataFailed": "تعذّر مسح بعض البيانات. أغلق VaultExplorer وأزلها يدوياً:\n{items}",
+  "defaultFolderSetTitle": "تعيين كمجلد وجهة افتراضي",
+  "defaultFolderSetSubtitle": "سيتم تحديد هذا المجلد تلقائيًا في المرة القادمة. ما زال بإمكانك اختيار مجلد آخر لعملية واحدة.",
+  "defaultFolderBadge": "افتراضي",
+  "chooseDifferentFolderButton": "اختيار مجلد آخر",
+  "useDefaultFolderButton": "استخدام المجلد الافتراضي: {folder}",
+  "clearDefaultFolderButton": "مسح الافتراضي",
+  "defaultFolderUnavailableMessage": "لم يعد المجلد الافتراضي متاحًا. اختر مجلدًا مرة أخرى.",
+  "defaultFolderSheetTitle": "مجلد الوجهة",
+  "defaultFolderSheetUseButton": "حفظ في {folder}"
 }

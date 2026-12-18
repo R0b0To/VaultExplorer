@@ -3636,5 +3636,14 @@
   "eraseAppDataConfirmBody": "Verranno eliminati impostazioni, blocco dell’app, password salvate ed elenco dei vault di questo account utente. I file dei vault non vengono eliminati. Chiudi prima ogni altra copia di VaultExplorer in esecuzione. Al termine l’app si chiude. L’operazione non è reversibile.",
   "eraseAppDataConfirmAction": "Cancella e chiudi",
   "eraseAppDataLockFirst": "Blocca tutti i vault prima di cancellare i dati dell’app.",
-  "eraseAppDataFailed": "Non è stato possibile cancellare alcuni dati. Chiudi VaultExplorer e rimuovili a mano:\n{items}"
+  "eraseAppDataFailed": "Non è stato possibile cancellare alcuni dati. Chiudi VaultExplorer e rimuovili a mano:\n{items}",
+  "defaultFolderSetTitle": "Imposta come cartella di destinazione predefinita",
+  "defaultFolderSetSubtitle": "Questa cartella verrà selezionata automaticamente la prossima volta. Puoi comunque sceglierne un’altra per una singola operazione.",
+  "defaultFolderBadge": "Predefinita",
+  "chooseDifferentFolderButton": "Scegli un’altra cartella",
+  "useDefaultFolderButton": "Usa la cartella predefinita: {folder}",
+  "clearDefaultFolderButton": "Rimuovi predefinita",
+  "defaultFolderUnavailableMessage": "La cartella predefinita non è più disponibile. Scegli di nuovo una cartella.",
+  "defaultFolderSheetTitle": "Cartella di destinazione",
+  "defaultFolderSheetUseButton": "Salva in {folder}"
 }

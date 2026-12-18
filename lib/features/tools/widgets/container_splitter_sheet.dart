@@ -1,5 +1,7 @@
 // File: lib/features/tools/widgets/container_splitter_sheet.dart
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
@@ -11,7 +13,9 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolDefaultFolder;
 import 'package:vaultexplorer/features/tools/widgets/container_splitter_controller.dart';
+import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 
 class ContainerSplitterSheet extends ConsumerStatefulWidget {
   const ContainerSplitterSheet({super.key});
@@ -53,6 +57,33 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
   Future<void> _pickJoinDestination() => _suppressLock(
         () => ref.read(containerSplitterProvider.notifier).pickJoinDestination(),
       );
+
+  /// "Set as default destination folder" for the output folder of [mode], with
+  /// the way back to / away from a saved default.
+  Widget _buildDefaultFolderOption(
+    ContainerSplitterState state,
+    SplitJoinMode mode, {
+    required bool isCompact,
+  }) {
+    final isSplit = mode == SplitJoinMode.split;
+    final ToolDefaultFolder? saved =
+        isSplit ? state.splitDefaultFolder : state.joinDefaultFolder;
+    final hasFolder = isSplit
+        ? (state.destPath != null || state.destTreeUri != null)
+        : (state.joinDestPath != null || state.joinDestTreeUri != null);
+    final notifier = ref.read(containerSplitterProvider.notifier);
+    return DefaultFolderOption(
+      isDefault: isSplit ? state.splitDestinationIsDefault : state.joinDestinationIsDefault,
+      canSetDefault: hasFolder,
+      defaultFolderName: saved?.displayName,
+      defaultUnavailable: isSplit ? state.splitDefaultUnavailable : state.joinDefaultUnavailable,
+      enabled: !state.busy,
+      dense: isCompact,
+      onChanged: (v) => unawaited(notifier.setDefaultFolderEnabled(mode, v)),
+      onUseDefault: () => notifier.useDefaultFolder(mode),
+      onClearDefault: () => unawaited(notifier.setDefaultFolderEnabled(mode, false)),
+    );
+  }
 
   void _closeHost(BuildContext context) {
     final toolTab = ToolTabScope.maybeOf(context);
@@ -227,10 +258,25 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
                 label: l10n.destinationFolderLabel,
                 value: isSplit ? state.destName : state.joinDestName,
                 emptyLabel: l10n.noFolderSelectedLabel,
-                actionLabel: l10n.chooseFolderButton,
+                trailing: (isSplit
+                        ? state.splitDestinationIsDefault
+                        : state.joinDestinationIsDefault)
+                    ? const DefaultFolderBadge()
+                    : null,
+                actionLabel: (isSplit
+                        ? state.splitDestinationIsDefault
+                        : state.joinDestinationIsDefault)
+                    ? l10n.chooseDifferentFolderButton
+                    : l10n.chooseFolderButton,
                 onTap: state.busy
                     ? null
                     : (isSplit ? _pickSplitDestination : _pickJoinDestination),
+              ),
+              const SizedBox(height: 8),
+              _buildDefaultFolderOption(
+                state,
+                isSplit ? SplitJoinMode.split : SplitJoinMode.join,
+                isCompact: false,
               ),
             ],
           ),
@@ -378,10 +424,15 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
         icon: Icons.folder_outlined,
         label: context.l10n.destinationFolderLabel,
         valueLabel: state.destName ?? context.l10n.noFolderSelectedLabel,
-        buttonLabel: context.l10n.chooseFolderButton,
+        buttonLabel: state.splitDestinationIsDefault
+            ? context.l10n.chooseDifferentFolderButton
+            : context.l10n.chooseFolderButton,
+        badge: state.splitDestinationIsDefault ? const DefaultFolderBadge() : null,
         isCompact: isCompact,
         onTap: state.busy ? null : _pickSplitDestination,
       ),
+      const SizedBox(height: 4),
+      _buildDefaultFolderOption(state, SplitJoinMode.split, isCompact: true),
     ];
   }
 
@@ -446,10 +497,15 @@ class _ContainerSplitterSheetState extends ConsumerState<ContainerSplitterSheet>
         icon: Icons.folder_outlined,
         label: context.l10n.destinationFolderLabel,
         valueLabel: state.joinDestName ?? context.l10n.noFolderSelectedLabel,
-        buttonLabel: context.l10n.chooseFolderButton,
+        buttonLabel: state.joinDestinationIsDefault
+            ? context.l10n.chooseDifferentFolderButton
+            : context.l10n.chooseFolderButton,
+        badge: state.joinDestinationIsDefault ? const DefaultFolderBadge() : null,
         isCompact: isCompact,
         onTap: state.busy ? null : _pickJoinDestination,
       ),
+      const SizedBox(height: 4),
+      _buildDefaultFolderOption(state, SplitJoinMode.join, isCompact: true),
     ];
   }
 
@@ -552,6 +608,9 @@ class _PickerRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isCompact;
 
+  /// Small pill after the label (the "Default" folder badge).
+  final Widget? badge;
+
   const _PickerRow({
     required this.icon,
     required this.label,
@@ -559,6 +618,7 @@ class _PickerRow extends StatelessWidget {
     required this.buttonLabel,
     required this.onTap,
     this.isCompact = false,
+    this.badge,
   });
 
   @override
@@ -580,11 +640,18 @@ class _PickerRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (badge != null) ...[const SizedBox(width: 6), badge!],
+                  ],
                 ),
                 Text(
                   valueLabel,

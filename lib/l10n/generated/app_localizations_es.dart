@@ -13229,4 +13229,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return 'No se pudieron borrar algunos datos. Cierra VaultExplorer y elimínalos a mano:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle =>
+      'Establecer como carpeta de destino predeterminada';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      'Esta carpeta se seleccionará automáticamente la próxima vez. Aun así, puedes elegir otra para una sola operación.';
+
+  @override
+  String get defaultFolderBadge => 'Predeterminada';
+
+  @override
+  String get chooseDifferentFolderButton => 'Elegir otra carpeta';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'Usar la carpeta predeterminada: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'Quitar predeterminada';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'La carpeta predeterminada ya no está disponible. Elige una carpeta de nuevo.';
+
+  @override
+  String get defaultFolderSheetTitle => 'Carpeta de destino';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return 'Guardar en $folder';
+  }
 }

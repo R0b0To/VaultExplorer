@@ -18,6 +18,8 @@ import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/hash_operation.dart';
 import 'package:vaultexplorer/features/tools/models/hash_verifier_models.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolFolderScope;
+import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 import 'package:vaultexplorer/features/tools/widgets/hash_verifier_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_file_picker_sheet.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_folder_picker_sheet.dart';
@@ -207,8 +209,13 @@ class _HashVerifierSheetState extends ConsumerState<HashVerifierSheet> {
     if (useDevice == null || !mounted) return;
 
      if (useDevice) {
-      final folder = await _suppressLock(
-        () => ref.read(vaultLifecycleApiProvider).pickExtractFolder(),
+      final folder = await pickToolOutputFolder(
+        context: context,
+        ref: ref,
+        scope: ToolFolderScope.hashManifestExport,
+        pickFolder: () => _suppressLock(
+          () => ref.read(vaultLifecycleApiProvider).pickExtractFolder(),
+        ),
       );
       if (folder == null || !mounted) return;
       try {

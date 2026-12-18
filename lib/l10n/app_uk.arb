@@ -3636,5 +3636,14 @@
   "eraseAppDataConfirmBody": "Буде видалено налаштування, блокування застосунку, збережені паролі та список сховищ цього облікового запису. Файли сховищ не видаляються. Спершу закрийте всі інші запущені копії VaultExplorer. Після завершення застосунок закриється. Цю дію не можна скасувати.",
   "eraseAppDataConfirmAction": "Стерти й закрити",
   "eraseAppDataLockFirst": "Заблокуйте всі сховища, перш ніж стирати дані застосунку.",
-  "eraseAppDataFailed": "Деякі дані не вдалося стерти. Закрийте VaultExplorer і видаліть їх вручну:\n{items}"
+  "eraseAppDataFailed": "Деякі дані не вдалося стерти. Закрийте VaultExplorer і видаліть їх вручну:\n{items}",
+  "defaultFolderSetTitle": "Встановити як типову папку призначення",
+  "defaultFolderSetSubtitle": "Цю папку буде вибрано автоматично наступного разу. Для окремої операції все одно можна вибрати іншу.",
+  "defaultFolderBadge": "Типова",
+  "chooseDifferentFolderButton": "Вибрати іншу папку",
+  "useDefaultFolderButton": "Використати типову папку: {folder}",
+  "clearDefaultFolderButton": "Скинути типову",
+  "defaultFolderUnavailableMessage": "Типова папка більше недоступна. Виберіть папку знову.",
+  "defaultFolderSheetTitle": "Папка призначення",
+  "defaultFolderSheetUseButton": "Зберегти в {folder}"
 }

@@ -11,6 +11,8 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolFolderScope;
+import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 import 'package:vaultexplorer/features/tools/widgets/header_backup_controller.dart';
 
 /// Credentials supplied when unlocking/verifying a header restore.
@@ -80,8 +82,13 @@ class _HeaderBackupSheetState extends ConsumerState<HeaderBackupSheet> {
   }
 
   Future<void> _saveExportedBackup(HeaderBackupFile backup) async {
-    final folder = await _suppressLock(
-      () => ref.read(vaultLifecycleApiProvider).pickExtractFolder(),
+    final folder = await pickToolOutputFolder(
+      context: context,
+      ref: ref,
+      scope: ToolFolderScope.headerBackupExport,
+      pickFolder: () => _suppressLock(
+        () => ref.read(vaultLifecycleApiProvider).pickExtractFolder(),
+      ),
     );
     if (folder == null || !mounted) return;
     final suggestedName = _suggestedFileName(backup);

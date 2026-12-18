@@ -5,6 +5,7 @@ import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/tools/services/keyfile_passphrase_generator_service.dart';
+import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolFolderPick;
 
 part 'keyfile_passphrase_generator_controller.g.dart';
 
@@ -306,11 +307,18 @@ class KeyfilePassphraseGenerator extends _$KeyfilePassphraseGenerator {
     }
   }
 
-  Future<String?> exportKeyfileToStorage() async {
+  /// Writes the generated keyfile into a device folder and returns the saved
+  /// location, or null when nothing was saved. [pickFolder] decides where
+  /// (the screen offers the saved default folder); without it the system
+  /// folder picker is used.
+  Future<String?> exportKeyfileToStorage({
+    Future<ToolFolderPick?> Function()? pickFolder,
+  }) async {
     final bytes = state.generatedKeyfileBytes;
     if (bytes == null) return null;
 
-    final folder = await ref.read(vaultLifecycleApiProvider).pickExtractFolder();
+    final folder = await (pickFolder ??
+        () => ref.read(vaultLifecycleApiProvider).pickExtractFolder())();
     if (folder == null || !ref.mounted) return null;
 
     state = state._copy(isExporting: true);

@@ -3636,5 +3636,14 @@
   "eraseAppDataConfirmBody": "Se eliminarán los ajustes, el bloqueo de la app, las contraseñas guardadas y la lista de bóvedas de esta cuenta de usuario. Los archivos de las bóvedas no se eliminan. Cierra antes cualquier otra copia de VaultExplorer en ejecución. La app se cerrará al terminar. No se puede deshacer.",
   "eraseAppDataConfirmAction": "Borrar y cerrar",
   "eraseAppDataLockFirst": "Bloquea todas las bóvedas antes de borrar los datos de la app.",
-  "eraseAppDataFailed": "No se pudieron borrar algunos datos. Cierra VaultExplorer y elimínalos a mano:\n{items}"
+  "eraseAppDataFailed": "No se pudieron borrar algunos datos. Cierra VaultExplorer y elimínalos a mano:\n{items}",
+  "defaultFolderSetTitle": "Establecer como carpeta de destino predeterminada",
+  "defaultFolderSetSubtitle": "Esta carpeta se seleccionará automáticamente la próxima vez. Aun así, puedes elegir otra para una sola operación.",
+  "defaultFolderBadge": "Predeterminada",
+  "chooseDifferentFolderButton": "Elegir otra carpeta",
+  "useDefaultFolderButton": "Usar la carpeta predeterminada: {folder}",
+  "clearDefaultFolderButton": "Quitar predeterminada",
+  "defaultFolderUnavailableMessage": "La carpeta predeterminada ya no está disponible. Elige una carpeta de nuevo.",
+  "defaultFolderSheetTitle": "Carpeta de destino",
+  "defaultFolderSheetUseButton": "Guardar en {folder}"
 }

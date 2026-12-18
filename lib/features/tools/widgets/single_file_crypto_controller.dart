@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/container_tool_service.dart';
+import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'single_file_crypto_controller.g.dart';
@@ -39,6 +42,20 @@ class SingleFileCryptoState {
   final int? progressDone;
   final int? progressTotal;
 
+  /// The destination folder saved for this tool, if any, usable or not.
+  final ToolDefaultFolder? defaultFolder;
+
+  /// A default is saved but its folder can no longer be written to.
+  final bool defaultFolderUnavailable;
+
+  /// The selected destination is the saved default folder.
+  bool get destinationIsDefault {
+    final dest = destination;
+    final saved = defaultFolder;
+    if (dest == null || saved == null || dest.isVault) return false;
+    return saved.matches(path: dest.externalPath, treeUri: dest.externalTreeUri);
+  }
+
   const SingleFileCryptoState({
     this.direction = CryptoDirection.encrypt,
     this.cipher = StandaloneCipher.xChaCha20Poly1305,
@@ -52,6 +69,8 @@ class SingleFileCryptoState {
     this.currentIndex = 0,
     this.progressDone,
     this.progressTotal,
+    this.defaultFolder,
+    this.defaultFolderUnavailable = false,
   });
 
   SingleFileCryptoState _copy({
@@ -70,6 +89,9 @@ class SingleFileCryptoState {
     int? progressDone,
     int? progressTotal,
     bool resetProgress = false,
+    ToolDefaultFolder? defaultFolder,
+    bool setDefaultFolder = false,
+    bool? defaultFolderUnavailable,
   }) => SingleFileCryptoState(
     direction: direction ?? this.direction,
     cipher: cipher ?? this.cipher,
@@ -83,6 +105,8 @@ class SingleFileCryptoState {
     currentIndex: currentIndex ?? this.currentIndex,
     progressDone: resetProgress ? progressDone : (progressDone ?? this.progressDone),
     progressTotal: resetProgress ? progressTotal : (progressTotal ?? this.progressTotal),
+    defaultFolder: setDefaultFolder ? defaultFolder : (defaultFolder ?? this.defaultFolder),
+    defaultFolderUnavailable: defaultFolderUnavailable ?? this.defaultFolderUnavailable,
   );
 }
 
@@ -94,6 +118,13 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     CryptoDestination? initialDestination,
     CryptoDirection? initialDirection,
   ) {
+    // The saved default folder is read after the first frame of state: it
+    // pre-selects the destination unless the caller already supplied one.
+    unawaited(
+      Future<void>.microtask(
+        () => _loadDefaultFolder(preselect: initialDestination == null),
+      ),
+    );
     return SingleFileCryptoState(
       sources: initialSources != null
           ? List<CryptoSourceItem>.unmodifiable(initialSources)
@@ -165,6 +196,75 @@ class SingleFileCrypto extends _$SingleFileCrypto {
 
   void setDestination(CryptoDestination dest) {
     state = state._copy(setDestination: true, destination: dest, clearError: true);
+  }
+
+  static CryptoDestination _destinationFor(ToolDefaultFolder folder) =>
+      CryptoDestination.external(
+        displayName: folder.displayName,
+        externalPath: folder.path,
+        externalTreeUri: folder.treeUri,
+      );
+
+  Future<void> _loadDefaultFolder({required bool preselect}) async {
+    try {
+      if (!ref.mounted) return;
+      final service = ref.read(toolDefaultFolderServiceProvider);
+      final saved = await service.read(ToolFolderScope.singleFileCrypto);
+      if (saved == null || !ref.mounted) return;
+      final usable = await service.isUsable(saved);
+      if (!ref.mounted) return;
+      state = state._copy(
+        defaultFolder: saved,
+        setDefaultFolder: true,
+        defaultFolderUnavailable: !usable,
+        // Never replaces a folder that is already chosen.
+        destination: (preselect && usable && state.destination == null)
+            ? _destinationFor(saved)
+            : null,
+      );
+    } catch (e) {
+      logSwallowed('SingleFileCrypto._loadDefaultFolder', e);
+    }
+  }
+
+  /// Saves the selected device folder as this tool's default, or forgets the
+  /// saved one. The selected destination stays as it is either way.
+  Future<void> setDefaultFolderEnabled(bool enabled) async {
+    final service = ref.read(toolDefaultFolderServiceProvider);
+    if (enabled) {
+      final dest = state.destination;
+      if (dest == null || dest.isVault) return;
+      final folder = ToolDefaultFolder(
+        path: dest.externalPath,
+        treeUri: dest.externalTreeUri,
+        displayName: dest.displayName,
+      );
+      final saved = await service.save(ToolFolderScope.singleFileCrypto, folder);
+      if (!saved || !ref.mounted) return;
+      state = state._copy(
+        defaultFolder: folder,
+        setDefaultFolder: true,
+        defaultFolderUnavailable: false,
+      );
+    } else {
+      await service.clear(ToolFolderScope.singleFileCrypto);
+      if (!ref.mounted) return;
+      state = state._copy(
+        defaultFolder: null,
+        setDefaultFolder: true,
+        defaultFolderUnavailable: false,
+      );
+    }
+  }
+
+  /// Goes back to the saved default after a different folder was chosen.
+  void useDefaultFolder() {
+    final saved = state.defaultFolder;
+    if (saved == null || state.defaultFolderUnavailable) return;
+    state = state._copy(
+      destination: _destinationFor(saved),
+      clearError: true,
+    );
   }
 
   Future<void> pickKeyfiles() async {

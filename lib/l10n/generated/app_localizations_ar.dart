@@ -13242,4 +13242,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return 'تعذّر مسح بعض البيانات. أغلق VaultExplorer وأزلها يدوياً:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => 'تعيين كمجلد وجهة افتراضي';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      'سيتم تحديد هذا المجلد تلقائيًا في المرة القادمة. ما زال بإمكانك اختيار مجلد آخر لعملية واحدة.';
+
+  @override
+  String get defaultFolderBadge => 'افتراضي';
+
+  @override
+  String get chooseDifferentFolderButton => 'اختيار مجلد آخر';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'استخدام المجلد الافتراضي: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'مسح الافتراضي';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'لم يعد المجلد الافتراضي متاحًا. اختر مجلدًا مرة أخرى.';
+
+  @override
+  String get defaultFolderSheetTitle => 'مجلد الوجهة';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return 'حفظ في $folder';
+  }
 }

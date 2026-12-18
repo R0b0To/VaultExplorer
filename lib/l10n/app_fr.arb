@@ -3636,5 +3636,14 @@
   "eraseAppDataConfirmBody": "Les réglages, le verrouillage de l’application, les mots de passe enregistrés et la liste des coffres de ce compte utilisateur seront supprimés. Les fichiers des coffres ne sont pas supprimés. Fermez d’abord toute autre copie de VaultExplorer en cours d’exécution. L’application se ferme ensuite. Cette action est irréversible.",
   "eraseAppDataConfirmAction": "Effacer et fermer",
   "eraseAppDataLockFirst": "Verrouillez tous les coffres avant d’effacer les données.",
-  "eraseAppDataFailed": "Certaines données n’ont pas pu être effacées. Fermez VaultExplorer et supprimez-les à la main :\n{items}"
+  "eraseAppDataFailed": "Certaines données n’ont pas pu être effacées. Fermez VaultExplorer et supprimez-les à la main :\n{items}",
+  "defaultFolderSetTitle": "Définir comme dossier de destination par défaut",
+  "defaultFolderSetSubtitle": "Ce dossier sera sélectionné automatiquement la prochaine fois. Vous pouvez toujours en choisir un autre pour une seule opération.",
+  "defaultFolderBadge": "Par défaut",
+  "chooseDifferentFolderButton": "Choisir un autre dossier",
+  "useDefaultFolderButton": "Utiliser le dossier par défaut : {folder}",
+  "clearDefaultFolderButton": "Effacer le dossier par défaut",
+  "defaultFolderUnavailableMessage": "Le dossier par défaut n’est plus disponible. Choisissez à nouveau un dossier.",
+  "defaultFolderSheetTitle": "Dossier de destination",
+  "defaultFolderSheetUseButton": "Enregistrer dans {folder}"
 }

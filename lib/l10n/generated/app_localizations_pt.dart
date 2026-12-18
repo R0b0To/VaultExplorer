@@ -13195,4 +13195,37 @@ class AppLocalizationsPt extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return 'Não foi possível apagar alguns dados. Feche o VaultExplorer e remova-os manualmente:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => 'Definir como pasta de destino padrão';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      'Esta pasta será selecionada automaticamente da próxima vez. Você ainda pode escolher outra para uma única operação.';
+
+  @override
+  String get defaultFolderBadge => 'Padrão';
+
+  @override
+  String get chooseDifferentFolderButton => 'Escolher outra pasta';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'Usar a pasta padrão: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'Limpar padrão';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'A pasta padrão não está mais disponível. Escolha uma pasta novamente.';
+
+  @override
+  String get defaultFolderSheetTitle => 'Pasta de Destino';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return 'Salvar em $folder';
+  }
 }

@@ -13204,4 +13204,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return 'Einige Daten konnten nicht gelöscht werden. Schließe VaultExplorer und entferne sie von Hand:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => 'Als Standard-Zielordner festlegen';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      'Dieser Ordner wird beim nächsten Mal automatisch ausgewählt. Für einen einzelnen Vorgang kannst du trotzdem einen anderen wählen.';
+
+  @override
+  String get defaultFolderBadge => 'Standard';
+
+  @override
+  String get chooseDifferentFolderButton => 'Anderen Ordner auswählen';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'Standardordner verwenden: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'Standard entfernen';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'Der Standardordner ist nicht mehr verfügbar. Wähle erneut einen Ordner aus.';
+
+  @override
+  String get defaultFolderSheetTitle => 'Zielordner';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return 'Speichern in $folder';
+  }
 }

@@ -15601,5 +15601,51 @@
         "type": "String"
       }
     }
+  },
+  "defaultFolderSetTitle": "Set as default destination folder",
+  "@defaultFolderSetTitle": {
+    "description": "Switch/checkbox that saves the selected destination folder as the tool's default"
+  },
+  "defaultFolderSetSubtitle": "This folder is selected automatically next time. You can still pick a different one for any single run.",
+  "@defaultFolderSetSubtitle": {
+    "description": "Explains what saving a default destination folder does"
+  },
+  "defaultFolderBadge": "Default",
+  "@defaultFolderBadge": {
+    "description": "Small badge on a destination folder that is the saved default"
+  },
+  "chooseDifferentFolderButton": "Choose a different folder",
+  "@chooseDifferentFolderButton": {
+    "description": "Button to pick another folder for a single run while a default folder is saved"
+  },
+  "useDefaultFolderButton": "Use default folder: {folder}",
+  "@useDefaultFolderButton": {
+    "description": "Button that switches the destination back to the saved default folder",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "clearDefaultFolderButton": "Clear default",
+  "@clearDefaultFolderButton": {
+    "description": "Button that forgets the saved default destination folder"
+  },
+  "defaultFolderUnavailableMessage": "The default folder is no longer available. Choose a folder again.",
+  "@defaultFolderUnavailableMessage": {
+    "description": "Shown when the saved default destination folder can no longer be used"
+  },
+  "defaultFolderSheetTitle": "Destination folder",
+  "@defaultFolderSheetTitle": {
+    "description": "Title of the sheet that asks where an export should be saved"
+  },
+  "defaultFolderSheetUseButton": "Save to {folder}",
+  "@defaultFolderSheetUseButton": {
+    "description": "Option that saves the export to the default folder",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
   }
 }

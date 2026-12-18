@@ -3636,5 +3636,14 @@
   "eraseAppDataConfirmBody": "Einstellungen, App-Sperre, gespeicherte Passwörter und die Tresorliste dieses Benutzerkontos werden gelöscht. Tresordateien werden nicht gelöscht. Schließe zuerst jede andere laufende Kopie von VaultExplorer. Danach wird die App geschlossen. Dies kann nicht rückgängig gemacht werden.",
   "eraseAppDataConfirmAction": "Löschen und schließen",
   "eraseAppDataLockFirst": "Sperre alle Tresore, bevor du die App-Daten löschst.",
-  "eraseAppDataFailed": "Einige Daten konnten nicht gelöscht werden. Schließe VaultExplorer und entferne sie von Hand:\n{items}"
+  "eraseAppDataFailed": "Einige Daten konnten nicht gelöscht werden. Schließe VaultExplorer und entferne sie von Hand:\n{items}",
+  "defaultFolderSetTitle": "Als Standard-Zielordner festlegen",
+  "defaultFolderSetSubtitle": "Dieser Ordner wird beim nächsten Mal automatisch ausgewählt. Für einen einzelnen Vorgang kannst du trotzdem einen anderen wählen.",
+  "defaultFolderBadge": "Standard",
+  "chooseDifferentFolderButton": "Anderen Ordner auswählen",
+  "useDefaultFolderButton": "Standardordner verwenden: {folder}",
+  "clearDefaultFolderButton": "Standard entfernen",
+  "defaultFolderUnavailableMessage": "Der Standardordner ist nicht mehr verfügbar. Wähle erneut einen Ordner aus.",
+  "defaultFolderSheetTitle": "Zielordner",
+  "defaultFolderSheetUseButton": "Speichern in {folder}"
 }

@@ -12515,4 +12515,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return '一部のデータを消去できませんでした。VaultExplorer を終了して、手動で削除してください:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => 'デフォルトの保存先フォルダに設定';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      '次回からこのフォルダが自動的に選択されます。1回だけ別のフォルダを選ぶこともできます。';
+
+  @override
+  String get defaultFolderBadge => 'デフォルト';
+
+  @override
+  String get chooseDifferentFolderButton => '別のフォルダを選択';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'デフォルトのフォルダを使用: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'デフォルトを解除';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'デフォルトのフォルダは利用できなくなりました。もう一度フォルダを選択してください。';
+
+  @override
+  String get defaultFolderSheetTitle => '保存先フォルダ';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return '$folder に保存';
+  }
 }

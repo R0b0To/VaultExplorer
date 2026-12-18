@@ -15,10 +15,14 @@
 // file) since both the controller's state and the widget's UI need it --
 // Dart's `_`-privacy doesn't cross files, same reason VaultInfoLoadState
 // lives in its controller file instead of the screen.
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaultexplorer/core/api/vault_engine_types.dart' show logSwallowed;
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/container_tool_service.dart';
+import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'container_splitter_controller.g.dart';
@@ -45,6 +49,23 @@ class ContainerSplitterState {
   final String? joinDestName;
   final String? joinDestTreeUri;
 
+  /// The folder saved as the default for the split output / the joined
+  /// container, usable or not (see [ToolDefaultFolder]).
+  final ToolDefaultFolder? splitDefaultFolder;
+  final ToolDefaultFolder? joinDefaultFolder;
+
+  /// A saved default whose folder can no longer be written to.
+  final bool splitDefaultUnavailable;
+  final bool joinDefaultUnavailable;
+
+  /// The chosen output folder of the mode is that mode's saved default.
+  bool get splitDestinationIsDefault =>
+      (destPath != null || destTreeUri != null) &&
+      (splitDefaultFolder?.matches(path: destPath, treeUri: destTreeUri) ?? false);
+  bool get joinDestinationIsDefault =>
+      (joinDestPath != null || joinDestTreeUri != null) &&
+      (joinDefaultFolder?.matches(path: joinDestPath, treeUri: joinDestTreeUri) ?? false);
+
   const ContainerSplitterState({
     this.mode = SplitJoinMode.split,
     this.busy = false,
@@ -62,6 +83,10 @@ class ContainerSplitterState {
     this.joinDestPath,
     this.joinDestName,
     this.joinDestTreeUri,
+    this.splitDefaultFolder,
+    this.joinDefaultFolder,
+    this.splitDefaultUnavailable = false,
+    this.joinDefaultUnavailable = false,
   });
 
   ContainerSplitterState _copy({
@@ -85,6 +110,12 @@ class ContainerSplitterState {
     String? joinDestName,
     String? joinDestTreeUri,
     bool setJoinDestination = false,
+    ToolDefaultFolder? splitDefaultFolder,
+    bool setSplitDefaultFolder = false,
+    ToolDefaultFolder? joinDefaultFolder,
+    bool setJoinDefaultFolder = false,
+    bool? splitDefaultUnavailable,
+    bool? joinDefaultUnavailable,
   }) => ContainerSplitterState(
     mode: mode ?? this.mode,
     busy: busy ?? this.busy,
@@ -102,13 +133,135 @@ class ContainerSplitterState {
     joinDestPath: setJoinDestination ? joinDestPath : (joinDestPath ?? this.joinDestPath),
     joinDestName: setJoinDestination ? joinDestName : (joinDestName ?? this.joinDestName),
     joinDestTreeUri: setJoinDestination ? joinDestTreeUri : (joinDestTreeUri ?? this.joinDestTreeUri),
+    splitDefaultFolder: setSplitDefaultFolder ? splitDefaultFolder : (splitDefaultFolder ?? this.splitDefaultFolder),
+    joinDefaultFolder: setJoinDefaultFolder ? joinDefaultFolder : (joinDefaultFolder ?? this.joinDefaultFolder),
+    splitDefaultUnavailable: splitDefaultUnavailable ?? this.splitDefaultUnavailable,
+    joinDefaultUnavailable: joinDefaultUnavailable ?? this.joinDefaultUnavailable,
   );
 }
 
 @riverpod
 class ContainerSplitter extends _$ContainerSplitter {
   @override
-  ContainerSplitterState build() => const ContainerSplitterState();
+  ContainerSplitterState build() {
+    // The saved default folders are read right after build and pre-select
+    // the output folder of each mode.
+    unawaited(Future<void>.microtask(_loadDefaultFolders));
+    return const ContainerSplitterState();
+  }
+
+  static ToolFolderScope _scopeOf(SplitJoinMode mode) =>
+      mode == SplitJoinMode.split
+          ? ToolFolderScope.splitOutput
+          : ToolFolderScope.joinOutput;
+
+  Future<void> _loadDefaultFolders() async {
+    try {
+      for (final mode in SplitJoinMode.values) {
+        if (!ref.mounted) return;
+        final service = ref.read(toolDefaultFolderServiceProvider);
+        final saved = await service.read(_scopeOf(mode));
+        if (saved == null || !ref.mounted) continue;
+        final usable = await service.isUsable(saved);
+        if (!ref.mounted) return;
+        if (mode == SplitJoinMode.split) {
+          final preselect = usable && state.destPath == null && state.destTreeUri == null;
+          state = state._copy(
+            splitDefaultFolder: saved,
+            setSplitDefaultFolder: true,
+            splitDefaultUnavailable: !usable,
+            // Never replaces a folder that is already chosen.
+            destPath: preselect ? saved.path : null,
+            destName: preselect ? saved.displayName : null,
+            destTreeUri: preselect ? saved.treeUri : null,
+          );
+        } else {
+          final preselect =
+              usable && state.joinDestPath == null && state.joinDestTreeUri == null;
+          state = state._copy(
+            joinDefaultFolder: saved,
+            setJoinDefaultFolder: true,
+            joinDefaultUnavailable: !usable,
+            joinDestPath: preselect ? saved.path : null,
+            joinDestName: preselect ? saved.displayName : null,
+            joinDestTreeUri: preselect ? saved.treeUri : null,
+          );
+        }
+      }
+    } catch (e) {
+      logSwallowed('ContainerSplitter._loadDefaultFolders', e);
+    }
+  }
+
+  /// Saves the output folder chosen for [mode] as its default, or forgets the
+  /// saved one. The chosen folder stays as it is either way.
+  Future<void> setDefaultFolderEnabled(SplitJoinMode mode, bool enabled) async {
+    final service = ref.read(toolDefaultFolderServiceProvider);
+    final scope = _scopeOf(mode);
+    final isSplit = mode == SplitJoinMode.split;
+    if (enabled) {
+      final path = isSplit ? state.destPath : state.joinDestPath;
+      final tree = isSplit ? state.destTreeUri : state.joinDestTreeUri;
+      final name = isSplit ? state.destName : state.joinDestName;
+      if (path == null && tree == null) return;
+      final folder = ToolDefaultFolder(
+        path: path,
+        treeUri: tree,
+        displayName: name ?? '',
+      );
+      if (!await service.save(scope, folder) || !ref.mounted) return;
+      state = isSplit
+          ? state._copy(
+              splitDefaultFolder: folder,
+              setSplitDefaultFolder: true,
+              splitDefaultUnavailable: false,
+            )
+          : state._copy(
+              joinDefaultFolder: folder,
+              setJoinDefaultFolder: true,
+              joinDefaultUnavailable: false,
+            );
+    } else {
+      await service.clear(scope);
+      if (!ref.mounted) return;
+      state = isSplit
+          ? state._copy(
+              splitDefaultFolder: null,
+              setSplitDefaultFolder: true,
+              splitDefaultUnavailable: false,
+            )
+          : state._copy(
+              joinDefaultFolder: null,
+              setJoinDefaultFolder: true,
+              joinDefaultUnavailable: false,
+            );
+    }
+  }
+
+  /// Goes back to the saved default after a different folder was chosen.
+  void useDefaultFolder(SplitJoinMode mode) {
+    if (mode == SplitJoinMode.split) {
+      final saved = state.splitDefaultFolder;
+      if (saved == null || state.splitDefaultUnavailable) return;
+      state = state._copy(
+        setSplitDestination: true,
+        destPath: saved.path,
+        destName: saved.displayName,
+        destTreeUri: saved.treeUri,
+        clearError: true,
+      );
+    } else {
+      final saved = state.joinDefaultFolder;
+      if (saved == null || state.joinDefaultUnavailable) return;
+      state = state._copy(
+        setJoinDestination: true,
+        joinDestPath: saved.path,
+        joinDestName: saved.displayName,
+        joinDestTreeUri: saved.treeUri,
+        clearError: true,
+      );
+    }
+  }
 
   void setMode(SplitJoinMode mode) =>
       state = state._copy(mode: mode, clearError: true);

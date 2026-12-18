@@ -12305,4 +12305,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return '部分数据无法清除。请关闭 VaultExplorer 并手动删除：\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => '设为默认目标文件夹';
+
+  @override
+  String get defaultFolderSetSubtitle => '下次将自动选择此文件夹。单次操作时仍可选择其他文件夹。';
+
+  @override
+  String get defaultFolderBadge => '默认';
+
+  @override
+  String get chooseDifferentFolderButton => '选择其他文件夹';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return '使用默认文件夹：$folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => '清除默认';
+
+  @override
+  String get defaultFolderUnavailableMessage => '默认文件夹已不可用，请重新选择文件夹。';
+
+  @override
+  String get defaultFolderSheetTitle => '目标文件夹';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return '保存到 $folder';
+  }
 }

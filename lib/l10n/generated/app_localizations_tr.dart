@@ -13088,4 +13088,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return 'Bazı veriler silinemedi. VaultExplorer’ı kapatıp bunları elle kaldırın:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => 'Varsayılan hedef klasör olarak ayarla';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      'Bu klasör bir sonraki sefer otomatik olarak seçilir. Tek bir işlem için yine de başka bir klasör seçebilirsiniz.';
+
+  @override
+  String get defaultFolderBadge => 'Varsayılan';
+
+  @override
+  String get chooseDifferentFolderButton => 'Başka bir klasör seç';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'Varsayılan klasörü kullan: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'Varsayılanı temizle';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'Varsayılan klasör artık kullanılamıyor. Lütfen yeniden bir klasör seçin.';
+
+  @override
+  String get defaultFolderSheetTitle => 'Hedef klasör';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return 'Şuraya kaydet: $folder';
+  }
 }

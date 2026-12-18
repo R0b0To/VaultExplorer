@@ -21942,6 +21942,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some data could not be erased. Close VaultExplorer and remove it by hand:\n{items}'**
   String eraseAppDataFailed(String items);
+
+  /// Switch/checkbox that saves the selected destination folder as the tool's default
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default destination folder'**
+  String get defaultFolderSetTitle;
+
+  /// Explains what saving a default destination folder does
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is selected automatically next time. You can still pick a different one for any single run.'**
+  String get defaultFolderSetSubtitle;
+
+  /// Small badge on a destination folder that is the saved default
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultFolderBadge;
+
+  /// Button to pick another folder for a single run while a default folder is saved
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a different folder'**
+  String get chooseDifferentFolderButton;
+
+  /// Button that switches the destination back to the saved default folder
+  ///
+  /// In en, this message translates to:
+  /// **'Use default folder: {folder}'**
+  String useDefaultFolderButton(String folder);
+
+  /// Button that forgets the saved default destination folder
+  ///
+  /// In en, this message translates to:
+  /// **'Clear default'**
+  String get clearDefaultFolderButton;
+
+  /// Shown when the saved default destination folder can no longer be used
+  ///
+  /// In en, this message translates to:
+  /// **'The default folder is no longer available. Choose a folder again.'**
+  String get defaultFolderUnavailableMessage;
+
+  /// Title of the sheet that asks where an export should be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Destination folder'**
+  String get defaultFolderSheetTitle;
+
+  /// Option that saves the export to the default folder
+  ///
+  /// In en, this message translates to:
+  /// **'Save to {folder}'**
+  String defaultFolderSheetUseButton(String folder);
 }
 
 class _AppLocalizationsDelegate

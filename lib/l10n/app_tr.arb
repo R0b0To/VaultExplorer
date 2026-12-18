@@ -3630,5 +3630,14 @@
   "eraseAppDataConfirmBody": "Bu kullanıcı hesabının ayarları, uygulama kilidi, kayıtlı parolaları ve kasa listesi silinir. Kasa dosyaları silinmez. Önce çalışan diğer VaultExplorer kopyalarını kapatın. İşlem bitince uygulama kapanır. Bu işlem geri alınamaz.",
   "eraseAppDataConfirmAction": "Sil ve kapat",
   "eraseAppDataLockFirst": "Uygulama verilerini silmeden önce tüm kasaları kilitleyin.",
-  "eraseAppDataFailed": "Bazı veriler silinemedi. VaultExplorer’ı kapatıp bunları elle kaldırın:\n{items}"
+  "eraseAppDataFailed": "Bazı veriler silinemedi. VaultExplorer’ı kapatıp bunları elle kaldırın:\n{items}",
+  "defaultFolderSetTitle": "Varsayılan hedef klasör olarak ayarla",
+  "defaultFolderSetSubtitle": "Bu klasör bir sonraki sefer otomatik olarak seçilir. Tek bir işlem için yine de başka bir klasör seçebilirsiniz.",
+  "defaultFolderBadge": "Varsayılan",
+  "chooseDifferentFolderButton": "Başka bir klasör seç",
+  "useDefaultFolderButton": "Varsayılan klasörü kullan: {folder}",
+  "clearDefaultFolderButton": "Varsayılanı temizle",
+  "defaultFolderUnavailableMessage": "Varsayılan klasör artık kullanılamıyor. Lütfen yeniden bir klasör seçin.",
+  "defaultFolderSheetTitle": "Hedef klasör",
+  "defaultFolderSheetUseButton": "Şuraya kaydet: {folder}"
 }

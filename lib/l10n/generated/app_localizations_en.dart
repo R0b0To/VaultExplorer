@@ -13009,4 +13009,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String eraseAppDataFailed(String items) {
     return 'Some data could not be erased. Close VaultExplorer and remove it by hand:\n$items';
   }
+
+  @override
+  String get defaultFolderSetTitle => 'Set as default destination folder';
+
+  @override
+  String get defaultFolderSetSubtitle =>
+      'This folder is selected automatically next time. You can still pick a different one for any single run.';
+
+  @override
+  String get defaultFolderBadge => 'Default';
+
+  @override
+  String get chooseDifferentFolderButton => 'Choose a different folder';
+
+  @override
+  String useDefaultFolderButton(String folder) {
+    return 'Use default folder: $folder';
+  }
+
+  @override
+  String get clearDefaultFolderButton => 'Clear default';
+
+  @override
+  String get defaultFolderUnavailableMessage =>
+      'The default folder is no longer available. Choose a folder again.';
+
+  @override
+  String get defaultFolderSheetTitle => 'Destination folder';
+
+  @override
+  String defaultFolderSheetUseButton(String folder) {
+    return 'Save to $folder';
+  }
 }

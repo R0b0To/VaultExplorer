@@ -21,11 +21,7 @@
 #include "platform/engine_log.h"
 #include <cJSON.h>
 
-#include "mbedtls/md.h"
-#include "mbedtls/pkcs5.h"
-#include "mbedtls/base64.h"
-#include "mbedtls/aes.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -58,18 +54,13 @@ bool isLuksContainer(const uint8_t* header, size_t len) {
     return std::memcmp(header, LUKS_MAGIC, 6) == 0;
 }
 
-// Base64 decoding helper using mbedtls
+// Base64 decoding helper (padded standard alphabet; an empty result means invalid input)
 static std::vector<uint8_t> base64Decode(const std::string& b64) {
     std::vector<uint8_t> out;
     if (b64.empty()) return out;
+    out.resize(b64.size() / 4 * 3 + 3);
     size_t olen = 0;
-    mbedtls_base64_decode(nullptr, 0, &olen, (const unsigned char*)b64.data(), b64.size());
-    if (olen == 0) {
-        olen = b64.size() * 3 / 4 + 2;
-    }
-    out.resize(olen);
-    int ret = mbedtls_base64_decode(out.data(), out.size(), &olen, (const unsigned char*)b64.data(), b64.size());
-    if (ret != 0) {
+    if (!vecrypto::base64Decode(b64.data(), b64.size(), out.data(), &olen)) {
         out.clear();
     } else {
         out.resize(olen);
@@ -77,45 +68,41 @@ static std::vector<uint8_t> base64Decode(const std::string& b64) {
     return out;
 }
 
-// Map hash spec string to mbedtls digest type
-static mbedtls_md_type_t mapHashSpec(const std::string& hash) {
+// Map a hash spec string to the vecrypto hash that implements it (false: not a hash vecrypto provides)
+static bool mapHashSpec(const std::string& hash, vecrypto::Hash& out) {
     std::string h = hash;
     std::transform(h.begin(), h.end(), h.begin(), ::tolower);
-    if (h == "sha256" || h == "sha-256") return MBEDTLS_MD_SHA256;
-    if (h == "sha512" || h == "sha-512") return MBEDTLS_MD_SHA512;
-    if (h == "sha1" || h == "sha-1") return MBEDTLS_MD_SHA1;
-    if (h == "ripemd160" || h == "ripemd-160") return MBEDTLS_MD_RIPEMD160;
+    using vecrypto::Hash;
+    if (h == "sha256" || h == "sha-256") { out = Hash::Sha256; return true; }
+    if (h == "sha512" || h == "sha-512") { out = Hash::Sha512; return true; }
+    if (h == "sha1" || h == "sha-1") { out = Hash::Sha1; return true; }
+    if (h == "ripemd160" || h == "ripemd-160") { out = Hash::Ripemd160; return true; }
     // cryptsetup/libgcrypt accept these for LUKS2 kdf/af/digest/checksum hashes
-    if (h == "sha224" || h == "sha-224") return MBEDTLS_MD_SHA224;
-    if (h == "sha384" || h == "sha-384") return MBEDTLS_MD_SHA384;
-    if (h == "sha3-224") return MBEDTLS_MD_SHA3_224;
-    if (h == "sha3-256") return MBEDTLS_MD_SHA3_256;
-    if (h == "sha3-384") return MBEDTLS_MD_SHA3_384;
-    if (h == "sha3-512") return MBEDTLS_MD_SHA3_512;
-    return MBEDTLS_MD_NONE;
-}
-
-static size_t getDigestSize(mbedtls_md_type_t mdType) {
-    const mbedtls_md_info_t* mdInfo = mbedtls_md_info_from_type(mdType);
-    return mdInfo ? mbedtls_md_get_size(mdInfo) : 0;
+    if (h == "sha224" || h == "sha-224") { out = Hash::Sha224; return true; }
+    if (h == "sha384" || h == "sha-384") { out = Hash::Sha384; return true; }
+    if (h == "sha3-224") { out = Hash::Sha3_224; return true; }
+    if (h == "sha3-256") { out = Hash::Sha3_256; return true; }
+    if (h == "sha3-384") { out = Hash::Sha3_384; return true; }
+    if (h == "sha3-512") { out = Hash::Sha3_512; return true; }
+    return false;
 }
 
 // ── Hash spec resolution ─────────────────────────────────────────────────
 //
 // LUKS hash names ("sha256", "whirlpool", ...) resolve to one of two
-// disjoint backends: the four hashes mbedTLS provides natively
-// (sha1/sha256/sha512/ripemd160, via mapHashSpec() above), or the three
-// hashes this app implements itself in cipher_shim.cpp for VeraCrypt
+// disjoint backends: the hashes the crypto library provides natively
+// (SHA-1/2/3 and ripemd160 through vecrypto, via mapHashSpec() above), or the
+// three hashes this app implements itself in cipher_shim.cpp for VeraCrypt
 // (whirlpool/streebog/blake2s-256). Real cryptsetup/libgcrypt LUKS1
 // volumes commonly use "whirlpool" in particular — previously only the
-// mbedTLS four were recognized here, so any volume hashed with anything
-// else (most notably whirlpool) failed to unlock outright, on both LUKS1
-// and LUKS2. Every PBKDF2/digest/AF-diffusion call site below should go
+// library's own hashes were recognized here, so any volume hashed with
+// anything else (most notably whirlpool) failed to unlock outright, on both
+// LUKS1 and LUKS2. Every PBKDF2/digest/AF-diffusion call site below should go
 // through this instead of calling mapHashSpec() directly.
-enum class HashBackend { kNone, kMbedtls, kCustom };
+enum class HashBackend { kNone, kVecrypto, kCustom };
 struct DigestSpec {
     HashBackend backend = HashBackend::kNone;
-    mbedtls_md_type_t mbedtlsType = MBEDTLS_MD_NONE;
+    vecrypto::Hash veHash = vecrypto::Hash::Sha256; // meaningful only when backend == kVecrypto
     HashId customId = HashId::kSha512; // meaningful only when backend == kCustom
     size_t digestLen = 0;
 };
@@ -125,11 +112,11 @@ static DigestSpec resolveHashSpec(const std::string& hashSpecIn) {
     std::transform(h.begin(), h.end(), h.begin(), ::tolower);
 
     DigestSpec spec;
-    mbedtls_md_type_t mdType = mapHashSpec(h);
-    if (mdType != MBEDTLS_MD_NONE) {
-        spec.backend = HashBackend::kMbedtls;
-        spec.mbedtlsType = mdType;
-        spec.digestLen = getDigestSize(mdType);
+    vecrypto::Hash veHash;
+    if (mapHashSpec(h, veHash)) {
+        spec.backend = HashBackend::kVecrypto;
+        spec.veHash = veHash;
+        spec.digestLen = vecrypto::hashSize(veHash);
         return spec;
     }
     if (h == "whirlpool") {
@@ -151,17 +138,27 @@ static DigestSpec resolveHashSpec(const std::string& hashSpecIn) {
     return spec;
 }
 
-// Wraps an already-resolved mbedTLS type as a DigestSpec, for the
+// Wraps an already-resolved vecrypto hash as a DigestSpec, for the
 // container-creation paths below — those only ever pass sha256/sha512
 // (LuksCreateParams::hashName is documented as accepting only those two),
 // so they have no need for resolveHashSpec()'s custom-hash branch.
-static DigestSpec digestSpecForMbedtls(mbedtls_md_type_t mdType) {
+static DigestSpec digestSpecForVecrypto(vecrypto::Hash h) {
     DigestSpec spec;
-    if (mdType == MBEDTLS_MD_NONE) return spec;
-    spec.backend = HashBackend::kMbedtls;
-    spec.mbedtlsType = mdType;
-    spec.digestLen = getDigestSize(mdType);
+    spec.backend = HashBackend::kVecrypto;
+    spec.veHash = h;
+    spec.digestLen = vecrypto::hashSize(h);
     return spec;
+}
+
+// Progress-callback hash id, in the numbering the UI knows (HashAlgo in crypto_algorithms.dart mirrors HashId in
+// cipher_shim.h): 0 = SHA-512, 1 = SHA-256, 1000 + HashId for the custom hashes, 255 ("unknown") for the rest.
+static int progressHashId(const DigestSpec& spec) {
+    if (spec.backend == HashBackend::kCustom) return 1000 + static_cast<int>(spec.customId);
+    if (spec.backend == HashBackend::kVecrypto) {
+        if (spec.veHash == vecrypto::Hash::Sha512) return static_cast<int>(HashId::kSha512);
+        if (spec.veHash == vecrypto::Hash::Sha256) return static_cast<int>(HashId::kSha256);
+    }
+    return 255;
 }
 
 // ── Keyslot-area cipher ──────────────────────────────────────────────────
@@ -283,24 +280,14 @@ static int afDiffuse(const DigestSpec& spec, size_t blocklen, uint8_t* block) {
         finallen = digestlen;
     }
 
-    const mbedtls_md_info_t* mdInfo = nullptr;
-    mbedtls_md_context_t ctx;
-    bool mbedtlsInitialized = false;
-
-    if (spec.backend == HashBackend::kMbedtls) {
-        mdInfo = mbedtls_md_info_from_type(spec.mbedtlsType);
-        if (!mdInfo) return -1;
-        
-        mbedtls_md_init(&ctx);
-        if (mbedtls_md_setup(&ctx, mdInfo, 0) != 0) {
-            mbedtls_md_free(&ctx);
-            return -1;
-        }
-        mbedtlsInitialized = true;
+    std::unique_ptr<vecrypto::HashCtx> ctx;
+    if (spec.backend == HashBackend::kVecrypto) {
+        ctx = std::make_unique<vecrypto::HashCtx>(spec.veHash);
     } else if (spec.backend != HashBackend::kCustom) {
         return -1;
     }
 
+    uint8_t digest[64];
     for (uint32_t i = 0; i < hashcount; i++) {
         uint32_t iv = i;
         // Big endian conversion for the IV
@@ -311,27 +298,24 @@ static int afDiffuse(const DigestSpec& spec, size_t blocklen, uint8_t* block) {
         ivBuf[3] = iv         & 0xFF;
 
         size_t chunkLen = (i == (hashcount - 1)) ? finallen : digestlen;
-        uint8_t digest[64];
 
-        if (spec.backend == HashBackend::kMbedtls) {
-            mbedtls_md_starts(&ctx);
-            mbedtls_md_update(&ctx, ivBuf, 4);
-            mbedtls_md_update(&ctx, block + (i * digestlen), chunkLen);
-            mbedtls_md_finish(&ctx, digest);
+        if (ctx) {
+            ctx->reset();
+            ctx->update(ivBuf, 4);
+            ctx->update(block + (i * digestlen), chunkLen);
+            ctx->final(digest);
         } else {
             if (genericHashOneShot(spec.customId, ivBuf, 4,
                                     block + (i * digestlen), chunkLen, digest) == 0) {
+                vecrypto::zeroize(digest, sizeof(digest));
                 return -1;
             }
         }
 
         std::memcpy(block + (i * digestlen), digest, chunkLen);
     }
-    
-    if (mbedtlsInitialized) {
-        mbedtls_md_free(&ctx);
-    }
-    
+    vecrypto::zeroize(digest, sizeof(digest));
+
     return 0;
 }
 
@@ -354,7 +338,7 @@ static int afMerge(const DigestSpec& spec, size_t keySize, uint32_t stripes,
         }
     }
     afXor(keySize, src + (i * keySize), block.get(), dst);
-    mbedtls_platform_zeroize(block.get(), keySize);
+    vecrypto::zeroize(block.get(), keySize);
     return 0;
 }
 
@@ -367,20 +351,10 @@ static bool luksDeriveKdfKey(const DigestSpec& spec,
                              uint8_t* outKey, size_t outKeyLen,
                              std::function<bool()> cancelCheck = nullptr) {
     if (outKeyLen == 0 || outKeyLen > 1024 || iterations == 0) return false;
-    if (spec.backend == HashBackend::kMbedtls) {
-        const mbedtls_md_info_t* mdInfo = mbedtls_md_info_from_type(spec.mbedtlsType);
-        if (!mdInfo) return false;
-
-        mbedtls_md_context_t ctx;
-        mbedtls_md_init(&ctx);
-        if (mbedtls_md_setup(&ctx, mdInfo, 1) != 0) {
-            mbedtls_md_free(&ctx);
-            return false;
-        }
-
-        int ret = mbedtls_pkcs5_pbkdf2_hmac(&ctx, password, passwordLen, salt, saltLen, iterations, outKeyLen, outKey);
-        mbedtls_md_free(&ctx);
-        return ret == 0;
+    if (spec.backend == HashBackend::kVecrypto) {
+        // Blocks run on parallel threads and the cancel callback is polled, whichever hash the keyslot uses.
+        return pbkdf2HmacVe(spec.veHash, password, passwordLen, salt, saltLen, iterations, outKey, outKeyLen,
+                            cancelCheck);
     }
     if (spec.backend == HashBackend::kCustom) {
         return pbkdf2Hmac(spec.customId, password, passwordLen, salt, saltLen, iterations, outKey, outKeyLen, cancelCheck);
@@ -403,7 +377,7 @@ static bool luksVerifyMasterKey(const DigestSpec& spec,
     uint8_t diff = 0;
     for (size_t i = 0; i < expectedDigestLen; i++) diff |= static_cast<uint8_t>(derived[i] ^ expectedDigest[i]);
     bool match = (diff == 0);
-    mbedtls_platform_zeroize(derived.data(), derived.size());
+    vecrypto::zeroize(derived.data(), derived.size());
     return match;
 }
 
@@ -569,11 +543,8 @@ static bool luks1Unlock(const LuksByteReader& reader,
         if (found.load(std::memory_order_acquire) || (cancelCheck && cancelCheck(volId))) return;
 
         if (progressCallback) {
-            // Display-only ID: mbedTLS's own type enum for mbedTLS-backed
-            // hashes, or 1000+HashId for the custom ones (never collide).
-            int displayHashId = (hashDigest.backend == HashBackend::kMbedtls)
-                                     ? static_cast<int>(hashDigest.mbedtlsType)
-                                     : (1000 + static_cast<int>(hashDigest.customId));
+            // Display-only ID, see progressHashId().
+            int displayHashId = progressHashId(hashDigest);
             progressCallback(attemptedCount.fetch_add(1) + 1, activeSlotsCount, displayHashId, 0);
         }
 
@@ -584,7 +555,7 @@ static bool luks1Unlock(const LuksByteReader& reader,
             return;
         }
         if (found.load(std::memory_order_acquire)) {
-            mbedtls_platform_zeroize(slotKey.data(), slotKey.size());
+            vecrypto::zeroize(slotKey.data(), slotKey.size());
             return;
         }
 
@@ -613,10 +584,10 @@ static bool luks1Unlock(const LuksByteReader& reader,
             }
         }
 
-        mbedtls_platform_zeroize(slotKey.data(), slotKey.size());
-        mbedtls_platform_zeroize(afMaterial.data(), afMaterial.size());
-        mbedtls_platform_zeroize(afDecrypted.data(), afDecrypted.size());
-        mbedtls_platform_zeroize(candidateKey.data(), candidateKey.size());
+        vecrypto::zeroize(slotKey.data(), slotKey.size());
+        vecrypto::zeroize(afMaterial.data(), afMaterial.size());
+        vecrypto::zeroize(afDecrypted.data(), afDecrypted.size());
+        vecrypto::zeroize(candidateKey.data(), candidateKey.size());
     };
 
     if (activeSlotIndices.size() <= 1) {
@@ -636,7 +607,7 @@ static bool luks1Unlock(const LuksByteReader& reader,
     }
 
     fillLuks1Info(P, resultMasterKey, outInfo);
-    mbedtls_platform_zeroize(resultMasterKey.data(), resultMasterKey.size());
+    vecrypto::zeroize(resultMasterKey.data(), resultMasterKey.size());
     return true;
 }
 
@@ -719,16 +690,11 @@ static bool luks2ComputeChecksum(const std::string& alg, const uint8_t* bin4096,
     uint8_t bin[kLuks2BinHdrSize];
     std::memcpy(bin, bin4096, sizeof(bin));
     std::memset(bin + 448, 0, 64);                       // csum field
-    if (spec.backend == HashBackend::kMbedtls) {
-        const mbedtls_md_info_t* info = mbedtls_md_info_from_type(spec.mbedtlsType);
-        if (!info) return false;
-        mbedtls_md_context_t ctx;
-        mbedtls_md_init(&ctx);
-        bool ok = mbedtls_md_setup(&ctx, info, 0) == 0 && mbedtls_md_starts(&ctx) == 0 &&
-                  mbedtls_md_update(&ctx, bin, sizeof(bin)) == 0 &&
-                  mbedtls_md_update(&ctx, json, jsonLen) == 0 && mbedtls_md_finish(&ctx, out) == 0;
-        mbedtls_md_free(&ctx);
-        if (!ok) return false;
+    if (spec.backend == HashBackend::kVecrypto) {
+        vecrypto::HashCtx ctx(spec.veHash);
+        ctx.update(bin, sizeof(bin));
+        ctx.update(json, jsonLen);
+        ctx.final(out);
     } else {
         // Custom hashes only offer a two-chunk one-shot; hash header||json in one buffer.
         std::vector<uint8_t> all(sizeof(bin) + jsonLen);
@@ -1102,7 +1068,7 @@ static bool luks2OpenKeyslot(const LuksByteReader& reader, const Luks2Parsed& L,
                              const std::function<bool()>& cancel, std::vector<uint8_t>& masterKeyOut) {
     std::vector<uint8_t> areaKey;
     if (!luks2DeriveAreaKey(ks, password, passwordLen, areaKey, cancel)) return false;
-    if (cancel && cancel()) { mbedtls_platform_zeroize(areaKey.data(), areaKey.size()); return false; }
+    if (cancel && cancel()) { vecrypto::zeroize(areaKey.data(), areaKey.size()); return false; }
 
     std::vector<uint8_t> afMaterial(ks.afPadded), afDecrypted(ks.afPadded);
     std::vector<uint8_t> candidate(ks.volumeKeySize);
@@ -1114,10 +1080,10 @@ static bool luks2OpenKeyslot(const LuksByteReader& reader, const Luks2Parsed& L,
                                   digest.info.salt.size(), digest.info.iterations, digest.info.digest.data(),
                                   digest.info.digest.size());
     if (ok) masterKeyOut = candidate;
-    mbedtls_platform_zeroize(areaKey.data(), areaKey.size());
-    mbedtls_platform_zeroize(afMaterial.data(), afMaterial.size());
-    mbedtls_platform_zeroize(afDecrypted.data(), afDecrypted.size());
-    mbedtls_platform_zeroize(candidate.data(), candidate.size());
+    vecrypto::zeroize(areaKey.data(), areaKey.size());
+    vecrypto::zeroize(afMaterial.data(), afMaterial.size());
+    vecrypto::zeroize(afDecrypted.data(), afDecrypted.size());
+    vecrypto::zeroize(candidate.data(), candidate.size());
     (void)L;
     return ok;
 }
@@ -1175,9 +1141,7 @@ static bool luks2Unlock(const LuksByteReader& reader,
 
         if (progressCallback) {
             const DigestSpec& hs = (ks.info.kdfType == "pbkdf2") ? ks.kdfHash : ks.afHash;
-            int displayHashId = (hs.backend == HashBackend::kMbedtls)
-                                     ? static_cast<int>(hs.mbedtlsType)
-                                     : (1000 + static_cast<int>(hs.customId));
+            int displayHashId = progressHashId(hs);
             progressCallback(attemptedCount.fetch_add(1) + 1, activeSlotsCount, displayHashId, 1);
         }
         // Argon2 can run for a long time: stop it on user cancel and when a
@@ -1193,7 +1157,7 @@ static bool luks2Unlock(const LuksByteReader& reader,
                 resultKey = key;
             }
         }
-        mbedtls_platform_zeroize(key.data(), key.size());
+        vecrypto::zeroize(key.data(), key.size());
     };
 
     if (L.keyslots.size() <= 1) {
@@ -1209,7 +1173,7 @@ static bool luks2Unlock(const LuksByteReader& reader,
     const bool unlocked = found.load(std::memory_order_acquire);
     if (unlocked) {
         luks2FillInfo(L, static_cast<uint32_t>(resultKey.size()), resultKey.data(), resultKey.size(), outInfo);
-        mbedtls_platform_zeroize(resultKey.data(), resultKey.size());
+        vecrypto::zeroize(resultKey.data(), resultKey.size());
     } else if (cancelCheck && cancelCheck(volId)) {
         LOGI("LUKS2: Unlock cancelled");
     }
@@ -1292,14 +1256,8 @@ static std::string generateUuidV4() {
 }
 
 static std::string base64Encode(const uint8_t* data, size_t len) {
-    size_t olen = 0;
-    mbedtls_base64_encode(nullptr, 0, &olen, data, len);
-    std::string out(olen, '\0');
-    size_t actual = 0;
-    if (mbedtls_base64_encode(reinterpret_cast<unsigned char*>(&out[0]), out.size(), &actual, data, len) != 0) {
-        return std::string();
-    }
-    out.resize(actual);
+    std::string out(vecrypto::base64EncodedLen(len), '\0');
+    if (len != 0) vecrypto::base64Encode(data, len, &out[0]);
     return out;
 }
 
@@ -1334,7 +1292,7 @@ static int afSplit(const DigestSpec& spec, size_t keySize, uint32_t stripes,
         }
     }
     afXor(keySize, masterKey, block.get(), dst + (size_t)(stripes - 1) * keySize);
-    mbedtls_platform_zeroize(block.get(), keySize);
+    vecrypto::zeroize(block.get(), keySize);
     return 0;
 }
 
@@ -1347,12 +1305,12 @@ static bool luks1CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
         LOGI("luks1CreateHeader: unsupported cipher %s", params.cipherName.c_str());
         return false;
     }
-    mbedtls_md_type_t mdType = mapHashSpec(params.hashName);
-    if (mdType == MBEDTLS_MD_NONE) {
+    vecrypto::Hash hashAlg;
+    if (!mapHashSpec(params.hashName, hashAlg)) {
         LOGI("luks1CreateHeader: unsupported hash %s", params.hashName.c_str());
         return false;
     }
-    DigestSpec hashDigest = digestSpecForMbedtls(mdType);
+    DigestSpec hashDigest = digestSpecForVecrypto(hashAlg);
 
     constexpr uint32_t keyBytes = 64; // *-xts-plain64, 512-bit key (32B data + 32B tweak) — all 5 supported ciphers
     const uint64_t slot0Offset = kLuks1AlignBytes; // 8 sectors in
@@ -1384,7 +1342,7 @@ static bool luks1CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     uint8_t mkDigest[20];
     if (!luksDeriveKdfKey(hashDigest, masterKey, keyBytes, mkDigestSalt, sizeof(mkDigestSalt),
                               kLuks1MkDigestIter, mkDigest, sizeof(mkDigest))) {
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
 
@@ -1395,14 +1353,14 @@ static bool luks1CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     std::vector<uint8_t> slotKey(keyBytes);
     if (!luksDeriveKdfKey(hashDigest, password, passwordLen, keyslotSalt, sizeof(keyslotSalt),
                               params.pbkdf2Iterations, slotKey.data(), slotKey.size())) {
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
 
     std::vector<uint8_t> afMaterial(afMaterialLen);
     if (afSplit(hashDigest, keyBytes, kLuks1Stripes, masterKey, afMaterial.data()) != 0) {
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
-        mbedtls_platform_zeroize(slotKey.data(), slotKey.size());
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(slotKey.data(), slotKey.size());
         return false;
     }
 
@@ -1416,18 +1374,18 @@ static bool luks1CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     {
         const bool cryptOk = keyslotAreaCrypt(dataCipherId, true, slotKey.data(), slotKey.size(),
                                               afMaterial.data(), afEncrypted.data(), afMaterialLen);
-        mbedtls_platform_zeroize(slotKey.data(), slotKey.size());
-        mbedtls_platform_zeroize(afMaterial.data(), afMaterial.size());
+        vecrypto::zeroize(slotKey.data(), slotKey.size());
+        vecrypto::zeroize(afMaterial.data(), afMaterial.size());
         if (!cryptOk) {
             LOGI("luks1CreateHeader: keyslot AF encryption failed");
-            mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+            vecrypto::zeroize(masterKey, sizeof(masterKey));
             return false;
         }
     }
 
     if (!writer(slot0Offset, afEncrypted.data(), afEncrypted.size())) {
         LOGI("luks1CreateHeader: keyslot write failed");
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
 
@@ -1465,7 +1423,7 @@ static bool luks1CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
 
     if (!writer(0, &phdr, sizeof(phdr))) {
         LOGI("luks1CreateHeader: phdr write failed");
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
 
@@ -1477,7 +1435,7 @@ static bool luks1CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     outInfo.dataSectorSize = 512;
     outInfo.ivTweak = 0;
     outInfo.masterKey.assign(masterKey, masterKey + keyBytes);
-    mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+    vecrypto::zeroize(masterKey, sizeof(masterKey));
     LOGI("luks1CreateHeader: created, dataOffset=%llu", (unsigned long long)payloadOffsetBytes);
     return true;
 }
@@ -1492,12 +1450,12 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
         LOGI("luks2CreateHeader: unsupported cipher %s", params.cipherName.c_str());
         return false;
     }
-    mbedtls_md_type_t digestMd = mapHashSpec(params.hashName);
-    if (digestMd == MBEDTLS_MD_NONE) {
+    vecrypto::Hash digestAlg;
+    if (!mapHashSpec(params.hashName, digestAlg)) {
         LOGI("luks2CreateHeader: unsupported hash %s", params.hashName.c_str());
         return false;
     }
-    DigestSpec digestSpec = digestSpecForMbedtls(digestMd);
+    DigestSpec digestSpec = digestSpecForVecrypto(digestAlg);
 
     constexpr uint32_t keyBytes = 64;           // *-xts-plain64, 512-bit key — all 5 supported ciphers
     constexpr uint32_t keyslotAreaKeyBytes = 64; // keyslot area is always AES-XTS — see doc comment
@@ -1527,12 +1485,12 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     // real cryptsetup — it's a cheap integrity check of the master key
     // (which is only ever reached AFTER the expensive keyslot KDF/AF
     // recovery succeeds), not something worth memory-hardening itself.
-    size_t digestLen = getDigestSize(digestMd);
+    size_t digestLen = vecrypto::hashSize(digestAlg);
     std::vector<uint8_t> digestBuf(digestLen);
     if (!luksDeriveKdfKey(digestSpec, masterKey, keyBytes, digestSalt, sizeof(digestSalt),
                               kLuks2DigestIter, digestBuf.data(), digestBuf.size())) {
         LOGI("luks2CreateHeader: digest derivation failed");
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
 
@@ -1544,14 +1502,13 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
                                   params.argon2MemoryKiB, params.argon2TimeCost, params.argon2Parallelism,
                                   slotKey.data(), slotKey.size());
     } else {
-        mbedtls_md_type_t keyslotMd = mapHashSpec(params.hashName);
-        DigestSpec keyslotSpec = digestSpecForMbedtls(keyslotMd);
+        DigestSpec keyslotSpec = digestSpecForVecrypto(digestAlg);
         kdfOk = luksDeriveKdfKey(keyslotSpec, password, passwordLen, keyslotSalt, sizeof(keyslotSalt),
                                      params.pbkdf2Iterations, slotKey.data(), slotKey.size());
     }
     if (!kdfOk) {
         LOGI("luks2CreateHeader: keyslot KDF failed");
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
 
@@ -1560,31 +1517,27 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     std::vector<uint8_t> afMaterial(afMaterialLen);
     if (afSplit(digestSpec, keyBytes, kLuks2AfStripes, masterKey, afMaterial.data()) != 0) {
         LOGI("luks2CreateHeader: afSplit failed");
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
-        mbedtls_platform_zeroize(slotKey.data(), slotKey.size());
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(slotKey.data(), slotKey.size());
         return false;
     }
 
     std::vector<uint8_t> afEncrypted(afMaterial.size());
     {
-        mbedtls_aes_xts_context xtsCtx;
-        mbedtls_aes_xts_init(&xtsCtx);
-        bool ok = (mbedtls_aes_xts_setkey_enc(&xtsCtx, slotKey.data(), keyslotAreaKeyBytes * 8) == 0);
+        vecrypto::AesXts xtsCtx;
+        bool ok = xtsCtx.setKey(slotKey.data(), keyslotAreaKeyBytes);
         for (size_t sec = 0; ok && sec < afMaterial.size() / 512; sec++) {
             uint8_t tweakBuf[16] = {0};
             for (int b = 0; b < 8; b++) tweakBuf[b] = (sec >> (b * 8)) & 0xFF;
-            if (mbedtls_aes_crypt_xts(&xtsCtx, MBEDTLS_AES_ENCRYPT, 512, tweakBuf,
-                                      afMaterial.data() + sec * 512,
-                                      afEncrypted.data() + sec * 512) != 0) {
+            if (!xtsCtx.crypt(true, tweakBuf, afMaterial.data() + sec * 512, afEncrypted.data() + sec * 512, 512)) {
                 ok = false;
             }
         }
-        mbedtls_aes_xts_free(&xtsCtx);
-        mbedtls_platform_zeroize(slotKey.data(), slotKey.size());
-        mbedtls_platform_zeroize(afMaterial.data(), afMaterial.size());
+        vecrypto::zeroize(slotKey.data(), slotKey.size());
+        vecrypto::zeroize(afMaterial.data(), afMaterial.size());
         if (!ok) {
             LOGI("luks2CreateHeader: keyslot area encryption failed");
-            mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+            vecrypto::zeroize(masterKey, sizeof(masterKey));
             return false;
         }
     }
@@ -1598,14 +1551,14 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
         afEncrypted.resize(static_cast<size_t>(afReservedLen));
         if (afReservedLen > afBytes && !randomBytes(afEncrypted.data() + afBytes, afReservedLen - afBytes)) {
             LOGI("luks2CreateHeader: padding generation failed");
-            mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+            vecrypto::zeroize(masterKey, sizeof(masterKey));
             return false;
         }
     }
 
     if (!writer(keyslotAreaOffset, afEncrypted.data(), afEncrypted.size())) {
         LOGI("luks2CreateHeader: keyslot area write failed");
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
 
@@ -1696,7 +1649,7 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     cJSON_Delete(root);
     if (!jsonText) {
         LOGI("luks2CreateHeader: JSON serialization failed");
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
     size_t jsonTextLen = std::strlen(jsonText);
@@ -1704,7 +1657,7 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
         LOGI("luks2CreateHeader: JSON too large for reserved area (%zu > %llu)",
              jsonTextLen, (unsigned long long)kLuks2JsonAreaSize);
         free(jsonText);
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
     std::vector<uint8_t> jsonArea(kLuks2JsonAreaSize, 0);
@@ -1734,15 +1687,10 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     // Linux `cryptsetup luksDump`/mount will accept these headers.
     auto computeChecksum = [&](Luks2HdrDisk& hdr, const std::vector<uint8_t>& json, uint8_t out[32]) {
         std::memset(hdr.csum, 0, sizeof(hdr.csum));
-        mbedtls_md_context_t ctx;
-        mbedtls_md_init(&ctx);
-        const mbedtls_md_info_t* info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-        mbedtls_md_setup(&ctx, info, 0);
-        mbedtls_md_starts(&ctx);
-        mbedtls_md_update(&ctx, reinterpret_cast<const uint8_t*>(&hdr), sizeof(hdr));
-        mbedtls_md_update(&ctx, json.data(), json.size());
-        mbedtls_md_finish(&ctx, out);
-        mbedtls_md_free(&ctx);
+        vecrypto::HashCtx ctx(vecrypto::Hash::Sha256);
+        ctx.update(&hdr, sizeof(hdr));
+        ctx.update(json.data(), json.size());
+        ctx.final(out);
     };
 
     uint8_t csum1[32], csum2[32];
@@ -1756,7 +1704,7 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
         !writer(kLuks2HdrCopySize, &secondaryHdr, sizeof(secondaryHdr)) ||
         !writer(kLuks2HdrCopySize + kLuks2BinHdrSize, jsonArea.data(), jsonArea.size())) {
         LOGI("luks2CreateHeader: header/JSON write failed");
-        mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+        vecrypto::zeroize(masterKey, sizeof(masterKey));
         return false;
     }
 
@@ -1768,7 +1716,7 @@ static bool luks2CreateHeader(const LuksByteWriter& writer, const uint8_t* passw
     outInfo.dataSectorSize = 512;
     outInfo.ivTweak = 0;
     outInfo.masterKey.assign(masterKey, masterKey + keyBytes);
-    mbedtls_platform_zeroize(masterKey, sizeof(masterKey));
+    vecrypto::zeroize(masterKey, sizeof(masterKey));
     LOGI("luks2CreateHeader: created, cipher=%s, dataOffset=%llu",
          params.cipherName.c_str(), (unsigned long long)dataOffsetBytes);
     return true;
@@ -1897,10 +1845,10 @@ static LuksChangePasswordResult luks1ChangeKeyslotPassword(
                   luksVerifyMasterKey(P.hash, cand.data(), keyBytes, P.phdr.mkDigestSalt, 32, P.mkDigestIter,
                                       P.phdr.mkDigest, 20);
         if (ok) { foundSlot = i; masterKey = cand; }
-        mbedtls_platform_zeroize(slotKey.data(), slotKey.size());
-        mbedtls_platform_zeroize(af.data(), af.size());
-        mbedtls_platform_zeroize(afDec.data(), afDec.size());
-        mbedtls_platform_zeroize(cand.data(), cand.size());
+        vecrypto::zeroize(slotKey.data(), slotKey.size());
+        vecrypto::zeroize(af.data(), af.size());
+        vecrypto::zeroize(afDec.data(), afDec.size());
+        vecrypto::zeroize(cand.data(), cand.size());
     }
     if (foundSlot < 0) return anyActive ? LuksChangePasswordResult::kWrongOldPassword : LuksChangePasswordResult::kError;
 
@@ -1938,9 +1886,9 @@ static LuksChangePasswordResult luks1ChangeKeyslotPassword(
         }
     }
     (void)afLen;
-    mbedtls_platform_zeroize(masterKey.data(), masterKey.size());
-    mbedtls_platform_zeroize(newKey.data(), newKey.size());
-    mbedtls_platform_zeroize(split.data(), split.size());
+    vecrypto::zeroize(masterKey.data(), masterKey.size());
+    vecrypto::zeroize(newKey.data(), newKey.size());
+    vecrypto::zeroize(split.data(), split.size());
     return result;
 }
 
@@ -2042,9 +1990,9 @@ static LuksChangePasswordResult luks2ChangeKeyslotPassword(
             }
         }
     }
-    mbedtls_platform_zeroize(masterKey.data(), masterKey.size());
-    mbedtls_platform_zeroize(areaKey.data(), areaKey.size());
-    mbedtls_platform_zeroize(split.data(), split.size());
+    vecrypto::zeroize(masterKey.data(), masterKey.size());
+    vecrypto::zeroize(areaKey.data(), areaKey.size());
+    vecrypto::zeroize(split.data(), split.size());
     return result;
 }
 

@@ -8,9 +8,7 @@
 #include <memory>
 #include <openssl/aead.h>
 #include <openssl/evp.h>
-#include "mbedtls/md.h"
-#include "mbedtls/pkcs5.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include "crypto/cascade.h"
 #include "crypto/vc_header_layout.h"
 #include "crypto/keyfile_mixing.h"
@@ -30,12 +28,6 @@
 
 #undef min
 #undef max
-
-struct MdContextGuard {
-    mbedtls_md_context_t ctx;
-    MdContextGuard() { mbedtls_md_init(&ctx); }
-    ~MdContextGuard() { mbedtls_md_free(&ctx); }
-};
 
 // -------------------------------------------------------------------------
 // BORINGSSL WRAPPER FOR CIPHER-AGNOSTIC GCM / XCHACHA20 SUPPORT
@@ -267,7 +259,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_deriveKeyMaterialNative(
     if (!ok) return nullptr;
     jbyteArray result = env->NewByteArray(192);
     env->SetByteArrayRegion(result, 0, 192, reinterpret_cast<jbyte*>(dKey));
-    mbedtls_platform_zeroize(dKey, sizeof(dKey));
+    vecrypto::zeroize(dKey, sizeof(dKey));
     return result;
     JNI_CATCH_RETURN(nullptr)
 }
@@ -286,20 +278,15 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_hashPasswordNative(
     jbyteArray result     = nullptr;
     const unsigned int safeIter =
         (iterations > 0) ? static_cast<unsigned int>(iterations) : 200000u;
-    MdContextGuard mdGuard;
-    if (mbedtls_md_setup(&mdGuard.ctx,
-            mbedtls_md_info_from_type(MBEDTLS_MD_SHA512), 1) == 0) {
-        int rc = mbedtls_pkcs5_pbkdf2_hmac(
-            &mdGuard.ctx,
+    if (vecrypto::pbkdf2(
+            vecrypto::Hash::Sha512,
             reinterpret_cast<const unsigned char*>(nativePass), strlen(nativePass),
             reinterpret_cast<const unsigned char*>(saltData), static_cast<size_t>(saltLen),
-            safeIter, 64, out);
-        if (rc == 0) {
-            result = env->NewByteArray(64);
-            env->SetByteArrayRegion(result, 0, 64, reinterpret_cast<jbyte*>(out));
-        }
+            safeIter, out, 64)) {
+        result = env->NewByteArray(64);
+        env->SetByteArrayRegion(result, 0, 64, reinterpret_cast<jbyte*>(out));
     }
-    mbedtls_platform_zeroize(out, sizeof(out));
+    vecrypto::zeroize(out, sizeof(out));
     env->ReleaseStringUTFChars(password, nativePass);
     env->ReleaseByteArrayElements(salt, saltData, JNI_ABORT);
     return result;
@@ -326,17 +313,17 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_argon2idNative(
         out.data(), out.size(), nullptr
     );
 
-    mbedtls_platform_zeroize(pwData, pwLen);
+    vecrypto::zeroize(pwData, pwLen);
     env->ReleaseByteArrayElements(password, pwData, JNI_ABORT);
     env->ReleaseByteArrayElements(salt, saltData, JNI_ABORT);
 
     if (!ok) {
-        mbedtls_platform_zeroize(out.data(), out.size());
+        vecrypto::zeroize(out.data(), out.size());
         return nullptr;
     }
     jbyteArray result = env->NewByteArray(outputLen);
     env->SetByteArrayRegion(result, 0, outputLen, reinterpret_cast<const jbyte*>(out.data()));
-    mbedtls_platform_zeroize(out.data(), out.size());
+    vecrypto::zeroize(out.data(), out.size());
     return result;
     JNI_CATCH_RETURN(nullptr)
 }
@@ -365,7 +352,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_scryptLowMemNative(
     if (!ok) return nullptr;
     jbyteArray result = env->NewByteArray(dkLen);
     env->SetByteArrayRegion(result, 0, dkLen, reinterpret_cast<const jbyte*>(out.data()));
-    mbedtls_platform_zeroize(out.data(), out.size());
+    vecrypto::zeroize(out.data(), out.size());
     return result;
     JNI_CATCH_RETURN(nullptr)
 }
@@ -392,7 +379,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_scryptNative(
     if (!ok) return nullptr;
     jbyteArray result = env->NewByteArray(dkLen);
     env->SetByteArrayRegion(result, 0, dkLen, reinterpret_cast<const jbyte*>(out.data()));
-    mbedtls_platform_zeroize(out.data(), out.size());
+    vecrypto::zeroize(out.data(), out.size());
     return result;
     JNI_CATCH_RETURN(nullptr)
 }
@@ -446,7 +433,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_hashPasswordSha256Native(
     if (!ok) return nullptr;
     jbyteArray result = env->NewByteArray(static_cast<jsize>(out.size()));
     env->SetByteArrayRegion(result, 0, static_cast<jsize>(out.size()), reinterpret_cast<jbyte*>(out.data()));
-    mbedtls_platform_zeroize(out.data(), out.size());
+    vecrypto::zeroize(out.data(), out.size());
     return result;
     JNI_CATCH_RETURN(nullptr)
 }
@@ -485,17 +472,17 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_pbkdf2Native(
         reinterpret_cast<const char*>(pwData), static_cast<size_t>(pwLen),
         reinterpret_cast<const uint8_t*>(saltData), static_cast<size_t>(saltLen),
         static_cast<unsigned>(iterations), md, out.size(), out.data());
-    mbedtls_platform_zeroize(pwData, static_cast<size_t>(pwLen));
+    vecrypto::zeroize(pwData, static_cast<size_t>(pwLen));
     env->ReleaseByteArrayElements(password, pwData, JNI_ABORT);
     env->ReleaseByteArrayElements(salt, saltData, JNI_ABORT);
     if (rc != 1) {
-        mbedtls_platform_zeroize(out.data(), out.size());
+        vecrypto::zeroize(out.data(), out.size());
         return nullptr;
     }
     jbyteArray result = env->NewByteArray(static_cast<jsize>(out.size()));
     env->SetByteArrayRegion(result, 0, static_cast<jsize>(out.size()),
                             reinterpret_cast<jbyte*>(out.data()));
-    mbedtls_platform_zeroize(out.data(), out.size());
+    vecrypto::zeroize(out.data(), out.size());
     return result;
     JNI_CATCH_RETURN(nullptr)
 }
@@ -530,14 +517,14 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_xchacha20Poly1305OpenNative(
     if (aadData) env->ReleaseByteArrayElements(aad, aadData, JNI_ABORT);
     env->ReleaseByteArrayElements(ciphertextAndTag, ctData, JNI_ABORT);
     if (!ok) {
-        mbedtls_platform_zeroize(out.data(), out.size());
+        vecrypto::zeroize(out.data(), out.size());
         return nullptr;
     }
     jbyteArray result = env->NewByteArray(static_cast<jsize>(out.size()));
     if (bodyLen > 0) {
         env->SetByteArrayRegion(result, 0, static_cast<jsize>(out.size()), reinterpret_cast<const jbyte*>(out.data()));
     }
-    mbedtls_platform_zeroize(out.data(), out.size());
+    vecrypto::zeroize(out.data(), out.size());
     return result;
     JNI_CATCH_RETURN(nullptr)
 }

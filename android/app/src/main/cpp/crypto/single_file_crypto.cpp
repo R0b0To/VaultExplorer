@@ -5,10 +5,7 @@
 #include "crypto/os_random.h"
 #include "crypto/xchacha20poly1305.h"
 #include "crypto/utf16le_password.h"
-#include "mbedtls/gcm.h"
-#include "mbedtls/md.h"
-#include "mbedtls/aes.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include <unistd.h>
 #include <sys/stat.h>
 #include <cstring>
@@ -22,8 +19,7 @@ static constexpr size_t CLEAR_CHUNK_SIZE = 64 * 1024;
 static void hmacSha256(const unsigned char* key, size_t keyLen,
                         const unsigned char* input, size_t inputLen,
                         unsigned char outTag[32]) {
-    const mbedtls_md_info_t* mdInfo = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-    mbedtls_md_hmac(mdInfo, key, keyLen, input, inputLen, outTag);
+    vecrypto::hmac(vecrypto::Hash::Sha256, key, keyLen, input, inputLen, outTag);
 }
 
 // Shared with dislocker/encoding.c's toutf16() (BitLocker password prep) --
@@ -41,10 +37,7 @@ static std::vector<unsigned char> utf8ToUtf16Le(const unsigned char* utf8, size_
 }
 
 static void aesCryptDeriveKey(const unsigned char* iv1, const std::vector<unsigned char>& passwordUtf16, unsigned char outKey[32]) {
-    const mbedtls_md_info_t* mdInfo = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-    mbedtls_md_context_t ctx;
-    mbedtls_md_init(&ctx);
-    mbedtls_md_setup(&ctx, mdInfo, 0);
+    vecrypto::HashCtx ctx(vecrypto::Hash::Sha256);
 
     // Initial seed: iv1 (16 bytes) + 16 zero bytes (32 bytes total)
     unsigned char current[32];
@@ -52,16 +45,15 @@ static void aesCryptDeriveKey(const unsigned char* iv1, const std::vector<unsign
     std::memset(current + 16, 0, 16);
 
     for (int i = 0; i < 8192; i++) {
-        mbedtls_md_starts(&ctx);
-        mbedtls_md_update(&ctx, current, 32);
+        ctx.reset();
+        ctx.update(current, 32);
         if (!passwordUtf16.empty()) {
-            mbedtls_md_update(&ctx, passwordUtf16.data(), passwordUtf16.size());
+            ctx.update(passwordUtf16.data(), passwordUtf16.size());
         }
-        mbedtls_md_finish(&ctx, current);
+        ctx.final(current);
     }
-    mbedtls_md_free(&ctx);
     std::memcpy(outKey, current, 32);
-    mbedtls_platform_zeroize(current, sizeof(current));
+    vecrypto::zeroize(current, sizeof(current));
 }
 
 static bool encryptAesCryptFile(
@@ -101,12 +93,12 @@ static bool encryptAesCryptFile(
     std::memcpy(plainIvKey + 16, intKey, 32);
 
     unsigned char cIvKey[48];
-    mbedtls_aes_context aesKeyCtx;
-    mbedtls_aes_init(&aesKeyCtx);
-    mbedtls_aes_setkey_enc(&aesKeyCtx, masterKey, 256);
-    mbedtls_aes_crypt_cbc(&aesKeyCtx, MBEDTLS_AES_ENCRYPT, 48, iv1Copy, plainIvKey, cIvKey);
-    mbedtls_aes_free(&aesKeyCtx);
-    mbedtls_platform_zeroize(plainIvKey, sizeof(plainIvKey));
+    {
+        vecrypto::AesKey aesKeyCtx;
+        aesKeyCtx.setEncrypt(masterKey, 32);
+        vecrypto::aesCbc(aesKeyCtx, true, iv1Copy, plainIvKey, cIvKey, 48);
+    }
+    vecrypto::zeroize(plainIvKey, sizeof(plainIvKey));
 
     unsigned char hmac1Tag[32];
     hmacSha256(masterKey, 32, cIvKey, 48, hmac1Tag);
@@ -124,19 +116,13 @@ static bool encryptAesCryptFile(
     std::memcpy(header + 71, hmac1Tag, 32);
 
     if (pwrite(destFd, header, 103, 0) != 103) {
-        mbedtls_platform_zeroize(intKey, sizeof(intKey));
+        vecrypto::zeroize(intKey, sizeof(intKey));
         return false;
     }
 
-    mbedtls_aes_context aesPayloadCtx;
-    mbedtls_aes_init(&aesPayloadCtx);
-    mbedtls_aes_setkey_enc(&aesPayloadCtx, intKey, 256);
-
-    const mbedtls_md_info_t* sha256Info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-    mbedtls_md_context_t hmacPayloadCtx;
-    mbedtls_md_init(&hmacPayloadCtx);
-    mbedtls_md_setup(&hmacPayloadCtx, sha256Info, 1);
-    mbedtls_md_hmac_starts(&hmacPayloadCtx, intKey, 32);
+    vecrypto::AesKey aesPayloadCtx;
+    aesPayloadCtx.setEncrypt(intKey, 32);
+    vecrypto::Hmac hmacPayloadCtx(vecrypto::Hash::Sha256, intKey, 32);
 
     unsigned char iv0Copy[16];
     std::memcpy(iv0Copy, iv0, 16);
@@ -151,18 +137,14 @@ static bool encryptAesCryptFile(
 
     while (bytesReadTotal < originalFileSize) {
         if (cancelCheck && cancelCheck()) {
-            mbedtls_aes_free(&aesPayloadCtx);
-            mbedtls_md_free(&hmacPayloadCtx);
-            mbedtls_platform_zeroize(intKey, sizeof(intKey));
+            vecrypto::zeroize(intKey, sizeof(intKey));
             return false;
         }
 
         size_t wantRead = static_cast<size_t>(std::min<uint64_t>(CLEAR_CHUNK_SIZE, originalFileSize - bytesReadTotal));
         ssize_t nRead = pread(srcFd, clearBuf.data(), wantRead, static_cast<off_t>(bytesReadTotal));
         if (nRead != static_cast<ssize_t>(wantRead)) {
-            mbedtls_aes_free(&aesPayloadCtx);
-            mbedtls_md_free(&hmacPayloadCtx);
-            mbedtls_platform_zeroize(intKey, sizeof(intKey));
+            vecrypto::zeroize(intKey, sizeof(intKey));
             return false;
         }
 
@@ -172,21 +154,23 @@ static bool encryptAesCryptFile(
         size_t cipherBlockLen = 0;
         if (!isFinal) {
             cipherBlockLen = nRead;
-            mbedtls_aes_crypt_cbc(&aesPayloadCtx, MBEDTLS_AES_ENCRYPT, cipherBlockLen, iv0Copy, clearBuf.data(), encBuf.data());
+            vecrypto::aesCbc(aesPayloadCtx, true, iv0Copy, clearBuf.data(), encBuf.data(), cipherBlockLen);
         } else {
-            size_t padLen = 16 - (nRead % 16);
+            // AES Crypt pads only a partial last block (this is not PKCS#7): a size that is already a
+            // multiple of 16 gets no padding block, and the trailing "size mod 16" byte (0) then means
+            // "the last block is entirely data". Adding a full block here made the decryptor return 16
+            // extra bytes, and for a last chunk of exactly CLEAR_CHUNK_SIZE it wrote past encBuf.
+            size_t padLen = (nRead % 16 == 0) ? 0 : 16 - (nRead % 16);
             cipherBlockLen = nRead + padLen;
             std::memcpy(encBuf.data(), clearBuf.data(), nRead);
             std::memset(encBuf.data() + nRead, static_cast<unsigned char>(padLen), padLen);
-            mbedtls_aes_crypt_cbc(&aesPayloadCtx, MBEDTLS_AES_ENCRYPT, cipherBlockLen, iv0Copy, encBuf.data(), encBuf.data());
+            vecrypto::aesCbc(aesPayloadCtx, true, iv0Copy, encBuf.data(), encBuf.data(), cipherBlockLen);
         }
 
-        mbedtls_md_hmac_update(&hmacPayloadCtx, encBuf.data(), cipherBlockLen);
+        hmacPayloadCtx.update(encBuf.data(), cipherBlockLen);
 
         if (pwrite(destFd, encBuf.data(), cipherBlockLen, static_cast<off_t>(bytesWrittenTotal)) != static_cast<ssize_t>(cipherBlockLen)) {
-            mbedtls_aes_free(&aesPayloadCtx);
-            mbedtls_md_free(&hmacPayloadCtx);
-            mbedtls_platform_zeroize(intKey, sizeof(intKey));
+            vecrypto::zeroize(intKey, sizeof(intKey));
             return false;
         }
         bytesWrittenTotal += cipherBlockLen;
@@ -194,33 +178,18 @@ static bool encryptAesCryptFile(
         if (progressCallback) progressCallback(bytesReadTotal, originalFileSize);
     }
 
-    if (originalFileSize == 0) {
-        std::memset(encBuf.data(), 16, 16);
-        mbedtls_aes_crypt_cbc(&aesPayloadCtx, MBEDTLS_AES_ENCRYPT, 16, iv0Copy, encBuf.data(), encBuf.data());
-        mbedtls_md_hmac_update(&hmacPayloadCtx, encBuf.data(), 16);
-        if (pwrite(destFd, encBuf.data(), 16, static_cast<off_t>(bytesWrittenTotal)) != 16) {
-            mbedtls_aes_free(&aesPayloadCtx);
-            mbedtls_md_free(&hmacPayloadCtx);
-            mbedtls_platform_zeroize(intKey, sizeof(intKey));
-            return false;
-        }
-        bytesWrittenTotal += 16;
-    }
+    // An empty file has no ciphertext blocks at all (size mod 16 = 0, HMAC of nothing), as in the format spec.
 
     unsigned char fs16 = static_cast<unsigned char>(originalFileSize % 16);
     if (pwrite(destFd, &fs16, 1, static_cast<off_t>(bytesWrittenTotal)) != 1) {
-        mbedtls_aes_free(&aesPayloadCtx);
-        mbedtls_md_free(&hmacPayloadCtx);
-        mbedtls_platform_zeroize(intKey, sizeof(intKey));
+        vecrypto::zeroize(intKey, sizeof(intKey));
         return false;
     }
     bytesWrittenTotal += 1;
 
     unsigned char hmac2Tag[32];
-    mbedtls_md_hmac_finish(&hmacPayloadCtx, hmac2Tag);
-    mbedtls_aes_free(&aesPayloadCtx);
-    mbedtls_md_free(&hmacPayloadCtx);
-    mbedtls_platform_zeroize(intKey, sizeof(intKey));
+    hmacPayloadCtx.final(hmac2Tag);
+    vecrypto::zeroize(intKey, sizeof(intKey));
 
     if (pwrite(destFd, hmac2Tag, 32, static_cast<off_t>(bytesWrittenTotal)) != 32) {
         return false;
@@ -289,9 +258,8 @@ static bool decryptAesCryptFile(
     aesCryptDeriveKey(iv1, passwordUtf16, masterKey);
     ScopeZeroize masterKeyGuard(masterKey, sizeof(masterKey));
 
-    const mbedtls_md_info_t* sha256Info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
     unsigned char computedHmac1[32];
-    mbedtls_md_hmac(sha256Info, masterKey, 32, cIvKey, 48, computedHmac1);
+    hmacSha256(masterKey, 32, cIvKey, 48, computedHmac1);
 
     int hmac1Diff = 0;
     for (int i = 0; i < 32; i++) {
@@ -305,49 +273,44 @@ static bool decryptAesCryptFile(
     std::memcpy(iv1Copy, iv1, 16);
     unsigned char plainIvKey[48];
 
-    mbedtls_aes_context aesKeyCtx;
-    mbedtls_aes_init(&aesKeyCtx);
-    mbedtls_aes_setkey_dec(&aesKeyCtx, masterKey, 256);
-    mbedtls_aes_crypt_cbc(&aesKeyCtx, MBEDTLS_AES_DECRYPT, 48, iv1Copy, cIvKey, plainIvKey);
-    mbedtls_aes_free(&aesKeyCtx);
+    {
+        vecrypto::AesKey aesKeyCtx;
+        aesKeyCtx.setDecrypt(masterKey, 32);
+        vecrypto::aesCbc(aesKeyCtx, false, iv1Copy, cIvKey, plainIvKey, 48);
+    }
 
     unsigned char iv0[16];
     unsigned char intKey[32];
     std::memcpy(iv0, plainIvKey, 16);
     std::memcpy(intKey, plainIvKey + 16, 32);
-    mbedtls_platform_zeroize(plainIvKey, sizeof(plainIvKey));
+    vecrypto::zeroize(plainIvKey, sizeof(plainIvKey));
 
     if (totalFileSize < payloadStartOffset + 33) {
-        mbedtls_platform_zeroize(intKey, sizeof(intKey));
+        vecrypto::zeroize(intKey, sizeof(intKey));
         return false;
     }
     uint64_t totalPayloadArea = totalFileSize - payloadStartOffset;
     uint64_t ciphertextLen = totalPayloadArea - 33;
     if (ciphertextLen % 16 != 0) {
-        mbedtls_platform_zeroize(intKey, sizeof(intKey));
+        vecrypto::zeroize(intKey, sizeof(intKey));
         return false;
     }
 
     unsigned char fs16 = 0;
     if (pread(srcFd, &fs16, 1, static_cast<off_t>(payloadStartOffset + ciphertextLen)) != 1) {
-        mbedtls_platform_zeroize(intKey, sizeof(intKey));
+        vecrypto::zeroize(intKey, sizeof(intKey));
         return false;
     }
 
     unsigned char expectedHmac2[32];
     if (pread(srcFd, expectedHmac2, 32, static_cast<off_t>(payloadStartOffset + ciphertextLen + 1)) != 32) {
-        mbedtls_platform_zeroize(intKey, sizeof(intKey));
+        vecrypto::zeroize(intKey, sizeof(intKey));
         return false;
     }
 
-    mbedtls_aes_context aesPayloadCtx;
-    mbedtls_aes_init(&aesPayloadCtx);
-    mbedtls_aes_setkey_dec(&aesPayloadCtx, intKey, 256);
-
-    mbedtls_md_context_t hmacPayloadCtx;
-    mbedtls_md_init(&hmacPayloadCtx);
-    mbedtls_md_setup(&hmacPayloadCtx, sha256Info, 1);
-    mbedtls_md_hmac_starts(&hmacPayloadCtx, intKey, 32);
+    vecrypto::AesKey aesPayloadCtx;
+    aesPayloadCtx.setDecrypt(intKey, 32);
+    vecrypto::Hmac hmacPayloadCtx(vecrypto::Hash::Sha256, intKey, 32);
 
     unsigned char iv0Copy[16];
     std::memcpy(iv0Copy, iv0, 16);
@@ -366,23 +329,19 @@ static bool decryptAesCryptFile(
 
     while (bytesReadTotal < ciphertextLen) {
         if (cancelCheck && cancelCheck()) {
-            mbedtls_aes_free(&aesPayloadCtx);
-            mbedtls_md_free(&hmacPayloadCtx);
-            mbedtls_platform_zeroize(intKey, sizeof(intKey));
+            vecrypto::zeroize(intKey, sizeof(intKey));
             return false;
         }
 
         size_t wantRead = static_cast<size_t>(std::min<uint64_t>(CLEAR_CHUNK_SIZE, ciphertextLen - bytesReadTotal));
         ssize_t nRead = pread(srcFd, encBuf.data(), wantRead, static_cast<off_t>(payloadStartOffset + bytesReadTotal));
         if (nRead != static_cast<ssize_t>(wantRead)) {
-            mbedtls_aes_free(&aesPayloadCtx);
-            mbedtls_md_free(&hmacPayloadCtx);
-            mbedtls_platform_zeroize(intKey, sizeof(intKey));
+            vecrypto::zeroize(intKey, sizeof(intKey));
             return false;
         }
 
-        mbedtls_md_hmac_update(&hmacPayloadCtx, encBuf.data(), wantRead);
-        mbedtls_aes_crypt_cbc(&aesPayloadCtx, MBEDTLS_AES_DECRYPT, wantRead, iv0Copy, encBuf.data(), decBuf.data());
+        hmacPayloadCtx.update(encBuf.data(), wantRead);
+        vecrypto::aesCbc(aesPayloadCtx, false, iv0Copy, encBuf.data(), decBuf.data(), wantRead);
 
         bytesReadTotal += wantRead;
         bool isFinalChunk = (bytesReadTotal == ciphertextLen);
@@ -395,9 +354,7 @@ static bool decryptAesCryptFile(
 
         if (writeLen > 0) {
             if (pwrite(destFd, decBuf.data(), writeLen, static_cast<off_t>(bytesWrittenTotal)) != static_cast<ssize_t>(writeLen)) {
-                mbedtls_aes_free(&aesPayloadCtx);
-                mbedtls_md_free(&hmacPayloadCtx);
-                mbedtls_platform_zeroize(intKey, sizeof(intKey));
+                vecrypto::zeroize(intKey, sizeof(intKey));
                 return false;
             }
             bytesWrittenTotal += writeLen;
@@ -407,11 +364,9 @@ static bool decryptAesCryptFile(
     }
 
     unsigned char computedHmac2[32];
-    mbedtls_md_hmac_finish(&hmacPayloadCtx, computedHmac2);
+    hmacPayloadCtx.final(computedHmac2);
 
-    mbedtls_aes_free(&aesPayloadCtx);
-    mbedtls_md_free(&hmacPayloadCtx);
-    mbedtls_platform_zeroize(intKey, sizeof(intKey));
+    vecrypto::zeroize(intKey, sizeof(intKey));
 
     int hmac2Diff = 0;
     for (int i = 0; i < 32; i++) {
@@ -543,18 +498,10 @@ bool encryptSingleFile(
             unsigned char aad[24] = {0};
             std::memcpy(aad, fileId, 16);
             for (int b = 0; b < 8; b++) aad[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            mbedtls_gcm_context gcm;
-            mbedtls_gcm_init(&gcm);
-            if (mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES, masterKey, 256) != 0) {
-                mbedtls_gcm_free(&gcm);
+            if (!vecrypto::aesGcmSeal(masterKey, 32, iv, 12, aad, 24, clearBuf.data(), nRead,
+                                      encBuf.data(), encBuf.data() + nRead)) {
                 return false;
             }
-            int ret = mbedtls_gcm_crypt_and_tag(&gcm, MBEDTLS_GCM_ENCRYPT, nRead,
-                                                iv, 12, aad, 24,
-                                                clearBuf.data(), encBuf.data(),
-                                                16, encBuf.data() + nRead);
-            mbedtls_gcm_free(&gcm);
-            if (ret != 0) return false;
             encChunkLen = nRead + 16;
         } else {
             size_t sectorCount = (nRead + 511) / 512;
@@ -716,15 +663,10 @@ bool decryptSingleFile(
             unsigned char aad[24] = {0};
             std::memcpy(aad, fileId, 16);
             for (int b = 0; b < 8; b++) aad[16 + b] = static_cast<unsigned char>((chunkIndex >> (56 - b * 8)) & 0xFF);
-            mbedtls_gcm_context gcm;
-            mbedtls_gcm_init(&gcm);
-            if (mbedtls_gcm_setkey(&gcm, MBEDTLS_CIPHER_ID_AES, masterKey, 256) != 0) {
-                mbedtls_gcm_free(&gcm);
+            if (!vecrypto::aesGcmOpen(masterKey, 32, iv, 12, aad, 24, encBuf.data(), wantClear,
+                                      encBuf.data() + wantClear, clearBuf.data())) {
                 return false;
             }
-            int ret = mbedtls_gcm_auth_decrypt(&gcm, wantClear, iv, 12, aad, 24, encBuf.data() + wantClear, 16, encBuf.data(), clearBuf.data());
-            mbedtls_gcm_free(&gcm);
-            if (ret != 0) return false;
         } else {
             size_t sectorCount = (wantClear + 511) / 512;
             size_t paddedLen = sectorCount * 512;

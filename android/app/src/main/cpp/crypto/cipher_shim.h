@@ -11,6 +11,10 @@
 
 #include <openssl/aes.h>
 
+// Forward declaration only (crypto/ve_crypto.h needs BoringSSL-only headers; this one is also built by host tests
+// against whatever <openssl/aes.h> the machine has).
+namespace vecrypto { enum class Hash : uint8_t; }
+
 struct AesCtxPair {
     int rounds = 14;
 #if defined(HAVE_ARM64_AES_INTRINSICS)
@@ -70,6 +74,17 @@ bool pbkdf2Hmac(HashId hash,
                  unsigned int iterations,
                  unsigned char* out, size_t outLen,
                  std::function<bool()> cancelCheck = nullptr);
+
+// PBKDF2-HMAC over any vecrypto hash (LUKS keyslots: SHA-1/2/3 and RIPEMD-160; VeraCrypt's SHA-256/512 go through
+// pbkdf2Hmac above, which calls this). Output blocks are derived on parallel threads (at most one per hardware
+// thread) and every block polls [cancelCheck] every 1024 iterations, same convention as pbkdf2Hmac. On cancel or
+// failure [out] is wiped.
+bool pbkdf2HmacVe(vecrypto::Hash hash,
+                   const unsigned char* password, size_t passwordLen,
+                   const unsigned char* salt, size_t saltLen,
+                   unsigned int iterations,
+                   unsigned char* out, size_t outLen,
+                   const std::function<bool()>& cancelCheck = nullptr);
 
 int iterationsForHash(HashId hash, int clampedPim);
 

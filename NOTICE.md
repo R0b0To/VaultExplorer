@@ -30,7 +30,6 @@ All entries below were checked directly against upstream sources/licenses
 
 | Component | Upstream | License | Pinned | Status |
 |---|---|---|---|---|
-| mbedTLS | Mbed-TLS/mbedtls | Apache-2.0 OR GPL-2.0-or-later (dual, since 3.6.0) | 068ff080 (v3.6.7; was v3.6.0, same LTS branch) | OK |
 | libavif & libgav1 | AOMediaCodec/libavif, chromium/libgav1 | BSD-2-Clause / Apache-2.0 | c5240fc7 / c05bf9be | OK |
 | libyuv (AVIF color-space conversion/scaling, pulled in transitively) | chromium/libyuv | BSD-3-Clause | 644251f2 -- not pinned by this project's own `CMakeLists.txt`; this is the commit libavif's own `cmake/Modules/LocalLibyuv.cmake` fetches when `AVIF_LIBYUV` is set to `LOCAL` (see below) | OK, added -- was previously missing from this table |
 | ChaN's FatFs | stm32duino/FatFs | 1-clause-BSD-equivalent custom notice | cef1acad (4.0.4) | OK |

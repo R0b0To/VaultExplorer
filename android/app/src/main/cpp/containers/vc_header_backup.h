@@ -22,6 +22,7 @@
 #include <functional>
 #include "vc_geometry.h"
 #include "vc_header_build.h"
+#include "crypto/ve_crypto.h"
 
 enum class VcRestoreApplyResult { kOk, kVulnerableKey, kContainerTooSmall, kBuildFailed, kIoError };
 
@@ -56,7 +57,7 @@ inline VcRestoreApplyResult vcApplyRestoredHeader(
     if (!built) r = VcRestoreApplyResult::kBuildFailed;
     else if (!writeAt(primaryOffset, primary, sizeof(primary)) ||
              !writeAt(backupOffset, backup, sizeof(backup))) r = VcRestoreApplyResult::kIoError;
-    mbedtls_platform_zeroize(primary, sizeof(primary));
-    mbedtls_platform_zeroize(backup, sizeof(backup));
+    vecrypto::zeroize(primary, sizeof(primary));
+    vecrypto::zeroize(backup, sizeof(backup));
     return r;
 }

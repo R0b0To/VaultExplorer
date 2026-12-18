@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the whole LUKS compatibility suite. Needs: cryptsetup (>= 2.4), python3 + `cryptography`, libgcrypt20,
-# and VC=/path/to/VeraCrypt/src MBED=/path/to/mbedtls (see Makefile). Fuzz iterations: FUZZ_N (default 250/format).
+# and VC=/path/to/VeraCrypt/src BSSL=/path/to/boringssl [BSSL_BUILD=...] (see Makefile). Fuzz iterations: FUZZ_N (default 250/format).
 set -u
 cd "$(dirname "$0")"
 make -s && make -s asan || { echo "build failed"; exit 2; }

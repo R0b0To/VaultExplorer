@@ -17,9 +17,9 @@ A manifest has one line per entry: `D<TAB>path`, `F<TAB>path<TAB>size<TAB>sha256
 
 ## Running
 
-1. Build `interop_tool` from the repo root (host build; mbedTLS 3.6 needed, see `foldervault/test/` for the source list
+1. Build `interop_tool` from the repo root (host build; BoringSSL needed, see `foldervault/test/` for the source list
    the unit tests use): compile `interop_tool.cpp` together with `foldervault/*.cpp` (except tests), `crypto/{eme,siv,scrypt,
-   xchacha20poly1305,cryfs_block_cipher,cryfs_legacy_ciphers}.cpp`, linked with `libmbedcrypto`.
+   xchacha20poly1305,cryfs_block_cipher,cryfs_legacy_ciphers}.cpp` and `crypto/ve_crypto.cpp`, linked with BoringSSL's `libcrypto.a` and `libdecrepit.a`.
 2. In a checkout of upstream CryFS: copy `upstream_interop_export.rs` to `crates/check/tests/interop_export.rs`, add
    `sha2.workspace = true` under `[dev-dependencies]` of `crates/check/Cargo.toml`, and `cargo build -p cryfs-check`
    plus `cargo test -p cryfs-check --test interop_export --no-run`. Upstream needs Rust 1.95+ and OpenSSL headers.

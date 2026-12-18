@@ -1,7 +1,7 @@
 // Host helper for containers/disk_partition.h; driven by disk_partition_sfdisk_check.sh (needs sfdisk/sgdisk).
 //   disk_partition_tool scan <raw-disk>
 //   disk_partition_tool grow <raw-disk> <newDiskBytes> <startLba>
-// Build (cpp/ dir): g++ -std=c++17 -I<mbedtls include> containers/test/disk_partition_tool.cpp -o disk_partition_tool
+// Build (cpp/ dir): g++ -std=c++17 -I<BoringSSL include> containers/test/disk_partition_tool.cpp -o disk_partition_tool
 #include "../disk_partition.h"
 
 #include <cstdio>

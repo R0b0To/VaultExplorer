@@ -1,6 +1,5 @@
 #include "crypto/eme.h"
-#include "mbedtls/aes.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include <cstring>
 #include <vector>
 
@@ -36,31 +35,22 @@ bool eme_transform(const uint8_t* key, size_t keyLen,
     // schedule is only needed when this call is itself a decrypt; scheduling
     // it unconditionally (as before) wasted a full AES key expansion on
     // every encrypt call.
-    mbedtls_aes_context encCtx;
-    mbedtls_aes_init(&encCtx);
-    if (mbedtls_aes_setkey_enc(&encCtx, key, keyLen * 8) != 0) {
-        mbedtls_aes_free(&encCtx);
-        return false;
-    }
+    vecrypto::AesKey encCtx;
+    if (!encCtx.setEncrypt(key, keyLen)) return false;
 
-    mbedtls_aes_context decCtx;
-    bool haveDecCtx = false;
-    if (!encrypt) {
-        mbedtls_aes_init(&decCtx);
-        if (mbedtls_aes_setkey_dec(&decCtx, key, keyLen * 8) != 0) {
-            mbedtls_aes_free(&encCtx);
-            mbedtls_aes_free(&decCtx);
-            return false;
-        }
-        haveDecCtx = true;
-    }
+    vecrypto::AesKey decCtx;
+    if (!encrypt && !decCtx.setDecrypt(key, keyLen)) return false;
 
-    mbedtls_aes_context* mainCtx = encrypt ? &encCtx : &decCtx;
+    const vecrypto::AesKey& mainCtx = encrypt ? encCtx : decCtx;
+    auto aesBlock = [&](const uint8_t* in16, uint8_t* out16) {
+        if (encrypt) mainCtx.encryptBlock(in16, out16);
+        else         mainCtx.decryptBlock(in16, out16);
+    };
 
     // Tabulate L table: L_0 = 2 * AES-Enc(K, 0)
     uint8_t eZero[16] = {0};
     uint8_t Li[16];
-    mbedtls_aes_crypt_ecb(&encCtx, MBEDTLS_AES_ENCRYPT, eZero, Li);
+    encCtx.encryptBlock(eZero, Li);
 
     // One contiguous buffer instead of a vector-of-vectors: m <= 128 was
     // already enforced above, so this is at most 128*16 = 2048 bytes in a
@@ -81,7 +71,7 @@ bool eme_transform(const uint8_t* key, size_t keyLen,
     uint8_t PPj[16];
     for (size_t j = 0; j < m; j++) {
         xor16(PPj, in + j * 16, LTable.data() + j * 16);
-        mbedtls_aes_crypt_ecb(mainCtx, encrypt ? MBEDTLS_AES_ENCRYPT : MBEDTLS_AES_DECRYPT, PPj, C.data() + j * 16);
+        aesBlock(PPj, C.data() + j * 16);
     }
 
     // MP = (sum PPP_j) ^ tweak
@@ -93,7 +83,7 @@ bool eme_transform(const uint8_t* key, size_t keyLen,
 
     // MC = AES(K, MP)
     uint8_t MC[16];
-    mbedtls_aes_crypt_ecb(mainCtx, encrypt ? MBEDTLS_AES_ENCRYPT : MBEDTLS_AES_DECRYPT, MP, MC);
+    aesBlock(MP, MC);
 
     // M = MP ^ MC
     uint8_t M[16];
@@ -117,27 +107,24 @@ bool eme_transform(const uint8_t* key, size_t keyLen,
 
     // Step 3: CC_j = AES(K, CCC_j); C_j = CC_j ^ L_j
     for (size_t j = 0; j < m; j++) {
-        mbedtls_aes_crypt_ecb(mainCtx, encrypt ? MBEDTLS_AES_ENCRYPT : MBEDTLS_AES_DECRYPT, C.data() + j * 16, C.data() + j * 16);
+        aesBlock(C.data() + j * 16, C.data() + j * 16);
         xor16(out + j * 16, C.data() + j * 16, LTable.data() + j * 16);
     }
-
-    mbedtls_aes_free(&encCtx);
-    if (haveDecCtx) mbedtls_aes_free(&decCtx);
 
     // These are all key-derived or key-adjacent intermediate values (the
     // L-table is AES(K,0) directly); wipe them rather than leaving them on
     // the stack/heap after we're done, consistent with the zeroization
     // discipline used elsewhere in the crypto layer.
-    mbedtls_platform_zeroize(Li, sizeof(Li));
-    mbedtls_platform_zeroize(currentL, sizeof(currentL));
-    mbedtls_platform_zeroize(LTable.data(), LTable.size());
-    mbedtls_platform_zeroize(C.data(), C.size());
-    mbedtls_platform_zeroize(PPj, sizeof(PPj));
-    mbedtls_platform_zeroize(MP, sizeof(MP));
-    mbedtls_platform_zeroize(MC, sizeof(MC));
-    mbedtls_platform_zeroize(M, sizeof(M));
-    mbedtls_platform_zeroize(CCCj, sizeof(CCCj));
-    mbedtls_platform_zeroize(CCC1, sizeof(CCC1));
+    vecrypto::zeroize(Li, sizeof(Li));
+    vecrypto::zeroize(currentL, sizeof(currentL));
+    vecrypto::zeroize(LTable.data(), LTable.size());
+    vecrypto::zeroize(C.data(), C.size());
+    vecrypto::zeroize(PPj, sizeof(PPj));
+    vecrypto::zeroize(MP, sizeof(MP));
+    vecrypto::zeroize(MC, sizeof(MC));
+    vecrypto::zeroize(M, sizeof(M));
+    vecrypto::zeroize(CCCj, sizeof(CCCj));
+    vecrypto::zeroize(CCC1, sizeof(CCC1));
 
     return true;
 }

@@ -12,7 +12,6 @@
 #undef min
 #undef max
 
-#include "mbedtls/platform_util.h"
 #include "container_format.h"
 #include "crypto/cascade.h"
 #include "crypto/luks_cipher.h"

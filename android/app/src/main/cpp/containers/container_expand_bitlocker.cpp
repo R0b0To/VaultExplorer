@@ -35,7 +35,7 @@
 #include "bitlocker_backend.h"
 #include "crypto/keyfile_mixing.h"   // ScopeZeroize
 #include "fs_ops.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include "virtual_block_device.h"    // ensureMounted / unmountVolume
 #include "volume_state.h"
 

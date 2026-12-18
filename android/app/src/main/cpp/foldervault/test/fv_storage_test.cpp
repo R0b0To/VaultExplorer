@@ -5,7 +5,7 @@
 // longer than Windows' MAX_PATH.
 //
 // Build (MinGW or Linux; CMake target foldervault_storage_test): this file + foldervault/*.cpp (the platform's storage) + crypto/{eme,siv,scrypt,
-// xchacha20poly1305,cryfs_block_cipher,cryfs_legacy_ciphers}.cpp, linked with mbedcrypto (and bcrypt on Windows).
+// xchacha20poly1305,cryfs_block_cipher,cryfs_legacy_ciphers}.cpp + crypto/ve_crypto.cpp, linked with BoringSSL (and bcrypt on Windows).
 #include <algorithm>
 #include <atomic>
 #include <chrono>

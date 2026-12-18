@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <unistd.h>
 #include <algorithm>
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 
 static constexpr size_t KEYFILE_POOL_LEGACY_SIZE = 64;
 static constexpr size_t KEYFILE_POOL_SIZE        = 128;
@@ -24,7 +24,7 @@ static constexpr size_t MAX_PASSWORD_LEN = 128;
 struct ScopeZeroize {
     unsigned char* buf; size_t len;
     ScopeZeroize(unsigned char* b, size_t l) : buf(b), len(l) {}
-    ~ScopeZeroize() { mbedtls_platform_zeroize(buf, len); }
+    ~ScopeZeroize() { vecrypto::zeroize(buf, len); }
     ScopeZeroize(const ScopeZeroize&) = delete;
     ScopeZeroize& operator=(const ScopeZeroize&) = delete;
 };
@@ -130,7 +130,7 @@ static inline bool applyKeyfilesToPassword(const int* keyfileFds, int keyfileCou
     }
 
     if (!ok) {
-        mbedtls_platform_zeroize(keyPool, sizeof(keyPool));
+        vecrypto::zeroize(keyPool, sizeof(keyPool));
         return false;
     }
 
@@ -145,6 +145,6 @@ static inline bool applyKeyfilesToPassword(const int* keyfileFds, int keyfileCou
     if (*passwordLen < applyLen)
         *passwordLen = applyLen;
 
-    mbedtls_platform_zeroize(keyPool, sizeof(keyPool));
+    vecrypto::zeroize(keyPool, sizeof(keyPool));
     return true;
 }

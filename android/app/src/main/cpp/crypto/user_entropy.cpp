@@ -7,8 +7,7 @@
 #include <unistd.h>
 #include <vector>
 
-#include "mbedtls/md.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 
 namespace userentropy {
 
@@ -34,7 +33,7 @@ State& state() {
 }
 
 void wipe(State& s) {
-    mbedtls_platform_zeroize(&s, sizeof(s));
+    vecrypto::zeroize(&s, sizeof(s));
 }
 
 bool sha512Parts(const uint8_t* a, size_t aLen,
@@ -42,19 +41,13 @@ bool sha512Parts(const uint8_t* a, size_t aLen,
                  const uint8_t* c, size_t cLen,
                  const uint8_t* d, size_t dLen,
                  uint8_t out[64]) {
-    const mbedtls_md_info_t* info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA512);
-    if (!info) return false;
-    mbedtls_md_context_t ctx;
-    mbedtls_md_init(&ctx);
-    bool ok = mbedtls_md_setup(&ctx, info, 0) == 0 &&
-              mbedtls_md_starts(&ctx) == 0 &&
-              (aLen == 0 || mbedtls_md_update(&ctx, a, aLen) == 0) &&
-              (bLen == 0 || mbedtls_md_update(&ctx, b, bLen) == 0) &&
-              (cLen == 0 || mbedtls_md_update(&ctx, c, cLen) == 0) &&
-              (dLen == 0 || mbedtls_md_update(&ctx, d, dLen) == 0) &&
-              mbedtls_md_finish(&ctx, out) == 0;
-    mbedtls_md_free(&ctx);
-    return ok;
+    vecrypto::HashCtx ctx(vecrypto::Hash::Sha512);
+    if (aLen != 0) ctx.update(a, aLen);
+    if (bLen != 0) ctx.update(b, bLen);
+    if (cLen != 0) ctx.update(c, cLen);
+    if (dLen != 0) ctx.update(d, dLen);
+    ctx.final(out);
+    return true;
 }
 
 // Reads exactly `len` bytes from the OS CSPRNG (see crypto/os_random.h:
@@ -99,7 +92,7 @@ Scope::Scope(const uint8_t* data, size_t len) : saved_(new Saved()) {
     }
     State fresh = {};
     if (!deriveSeed(data, len, fresh.seed)) {
-        // SHA-512 unavailable (cannot happen with the bundled mbedtls). Fall
+        // SHA-512 unavailable (cannot happen with the bundled BoringSSL). Fall
         // back to plain /dev/urandom rather than failing key generation.
         wipe(fresh);
         return;
@@ -155,8 +148,8 @@ bool applyKeystream(uint8_t* buf, size_t len) {
         std::memcpy(s.block, block, sizeof(block));
         s.blockPos = blockPos;
     }
-    mbedtls_platform_zeroize(ks.data(), ks.size());
-    mbedtls_platform_zeroize(block, sizeof(block));
+    vecrypto::zeroize(ks.data(), ks.size());
+    vecrypto::zeroize(block, sizeof(block));
     return ok;
 }
 
@@ -166,7 +159,7 @@ bool fillRandom(uint8_t* buf, size_t len) {
     if (!readUrandom(buf, len)) return false;
     if (!applyKeystream(buf, len)) {
         // Do not hand back output the caller believes is mixed when it is not.
-        mbedtls_platform_zeroize(buf, len);
+        vecrypto::zeroize(buf, len);
         return false;
     }
     return true;

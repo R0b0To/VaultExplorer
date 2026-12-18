@@ -11,7 +11,7 @@
 #include <vector>
 
 // Minimal reimplementation of the boundary-detection predicate, decoupled
-// from mbedtls so this file has zero crypto dependency. If this drifts from
+// from the crypto library so this file has zero crypto dependency. If this drifts from
 // the real tryKeyCandidate's signature check, that's a one-line diff to
 // re-sync — the check itself is just "does byte 510/511 equal 0x55/0xAA".
 static bool isBootSectorSignature(const unsigned char* sector) {

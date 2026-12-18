@@ -3,8 +3,7 @@
 #include "xts_tweak.h"
 #include <cstring>
 #include <algorithm>
-#include "mbedtls/md.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 
 static bool cipherFromName(const std::string& name, CipherId& out) {
     if (name == "aes") { out = CipherId::kAes; return true; }
@@ -78,10 +77,9 @@ bool luksCipherInit(LuksCipherContext& ctx, const LuksCipherSpec& spec,
         if (!blockCipherSetKey(ctx.cbcDec, spec.cipher, key, keyLen)) return false;
         if (spec.iv == LuksIvMode::kEssivSha256) {
             uint8_t salt[32];
-            const mbedtls_md_info_t* md = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-            if (!md || mbedtls_md(md, key, keyLen, salt) != 0) return false;
+            vecrypto::hash(vecrypto::Hash::Sha256, key, keyLen, salt);
             const bool ok = blockCipherSetKey(ctx.essiv, spec.cipher, salt, 32);
-            mbedtls_platform_zeroize(salt, sizeof(salt));
+            vecrypto::zeroize(salt, sizeof(salt));
             if (!ok) return false;
         }
     }
@@ -90,7 +88,7 @@ bool luksCipherInit(LuksCipherContext& ctx, const LuksCipherSpec& spec,
 }
 
 void luksCipherWipe(LuksCipherContext& ctx) {
-    mbedtls_platform_zeroize(&ctx, sizeof(ctx));
+    vecrypto::zeroize(&ctx, sizeof(ctx));
 }
 
 static inline void ivSeed(uint8_t out[16], uint64_t sector, bool low32Only) {

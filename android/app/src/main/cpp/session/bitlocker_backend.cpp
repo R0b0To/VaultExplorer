@@ -27,6 +27,7 @@ extern "C" {
 #include "session_prepare.h"
 #include "vhdx_image.h"
 #include "vhd_image.h"
+#include "crypto/ve_crypto.h"
 
 #define LOGI(...) ENGINE_LOG_INFO("VaultExplorer_BDE", __VA_ARGS__)
 
@@ -322,7 +323,7 @@ bool tryDislockerUnlock(IoContext* ioCtx, bool asRecoveryKey,
     }
     struct CredentialWipe {
         std::string& s;
-        ~CredentialWipe() { if (!s.empty()) mbedtls_platform_zeroize(&s[0], s.size()); }
+        ~CredentialWipe() { if (!s.empty()) vecrypto::zeroize(&s[0], s.size()); }
     } credentialWipe{credentialCopy};
 
     if (asRecoveryKey) {

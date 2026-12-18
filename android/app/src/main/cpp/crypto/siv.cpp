@@ -1,6 +1,5 @@
 #include "crypto/siv.h"
-#include "mbedtls/aes.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include <cstring>
 #include <vector>
 
@@ -22,10 +21,10 @@ static void xorBytes(uint8_t* dst, const uint8_t* src, size_t len) {
     }
 }
 
-static bool aesCmac(mbedtls_aes_context* aesCtx, const uint8_t* msg, size_t msgLen, uint8_t out[16]) {
+static bool aesCmac(const vecrypto::AesKey& aesCtx, const uint8_t* msg, size_t msgLen, uint8_t out[16]) {
     uint8_t zero[16] = {0};
     uint8_t L[16];
-    mbedtls_aes_crypt_ecb(aesCtx, MBEDTLS_AES_ENCRYPT, zero, L);
+    aesCtx.encryptBlock(zero, L);
 
     uint8_t K1[16], K2[16];
     std::memcpy(K1, L, 16);
@@ -56,15 +55,15 @@ static bool aesCmac(mbedtls_aes_context* aesCtx, const uint8_t* msg, size_t msgL
     for (size_t i = 0; i < n - 1; i++) {
         std::memcpy(block, msg + i * 16, 16);
         xorBytes(X, block, 16);
-        mbedtls_aes_crypt_ecb(aesCtx, MBEDTLS_AES_ENCRYPT, X, X);
+        aesCtx.encryptBlock(X, X);
     }
 
     xorBytes(X, mLast.data(), 16);
-    mbedtls_aes_crypt_ecb(aesCtx, MBEDTLS_AES_ENCRYPT, X, out);
+    aesCtx.encryptBlock(X, out);
     return true;
 }
 
-static bool s2v(mbedtls_aes_context* macCtx, const std::vector<std::vector<uint8_t>>& elements, uint8_t out[16]) {
+static bool s2v(const vecrypto::AesKey& macCtx, const std::vector<std::vector<uint8_t>>& elements, uint8_t out[16]) {
     if (elements.empty()) return false;
 
     uint8_t zero[16] = {0};
@@ -102,26 +101,14 @@ bool siv_encrypt(const uint8_t* encKey, size_t encKeyLen,
                  uint8_t* out, size_t outLen) {
     if (outLen != 16 + plaintextLen) return false;
 
-    mbedtls_aes_context macCtx, encCtx;
-    mbedtls_aes_init(&macCtx);
-    mbedtls_aes_init(&encCtx);
-
-    if (mbedtls_aes_setkey_enc(&macCtx, macKey, macKeyLen * 8) != 0 ||
-        mbedtls_aes_setkey_enc(&encCtx, encKey, encKeyLen * 8) != 0) {
-        mbedtls_aes_free(&macCtx);
-        mbedtls_aes_free(&encCtx);
-        return false;
-    }
+    vecrypto::AesKey macCtx, encCtx;
+    if (!macCtx.setEncrypt(macKey, macKeyLen) || !encCtx.setEncrypt(encKey, encKeyLen)) return false;
 
     std::vector<std::vector<uint8_t>> elements = adList;
     elements.push_back(std::vector<uint8_t>(plaintext, plaintext + plaintextLen));
 
     uint8_t SIV[16];
-    if (!s2v(&macCtx, elements, SIV)) {
-        mbedtls_aes_free(&macCtx);
-        mbedtls_aes_free(&encCtx);
-        return false;
-    }
+    if (!s2v(macCtx, elements, SIV)) return false;
 
     std::memcpy(out, SIV, 16);
 
@@ -134,11 +121,9 @@ bool siv_encrypt(const uint8_t* encKey, size_t encKeyLen,
         size_t nc_off = 0;
         uint8_t stream_block[16] = {0};
 
-        mbedtls_aes_crypt_ctr(&encCtx, plaintextLen, &nc_off, Q, stream_block, plaintext, out + 16);
+        vecrypto::aesCtr128(encCtx, nc_off, Q, stream_block, plaintext, out + 16, plaintextLen);
     }
 
-    mbedtls_aes_free(&macCtx);
-    mbedtls_aes_free(&encCtx);
     return true;
 }
 
@@ -149,16 +134,8 @@ bool siv_decrypt(const uint8_t* encKey, size_t encKeyLen,
                  uint8_t* out, size_t outLen) {
     if (ciphertextLen < 16 || outLen != ciphertextLen - 16) return false;
 
-    mbedtls_aes_context macCtx, encCtx;
-    mbedtls_aes_init(&macCtx);
-    mbedtls_aes_init(&encCtx);
-
-    if (mbedtls_aes_setkey_enc(&macCtx, macKey, macKeyLen * 8) != 0 ||
-        mbedtls_aes_setkey_enc(&encCtx, encKey, encKeyLen * 8) != 0) {
-        mbedtls_aes_free(&macCtx);
-        mbedtls_aes_free(&encCtx);
-        return false;
-    }
+    vecrypto::AesKey macCtx, encCtx;
+    if (!macCtx.setEncrypt(macKey, macKeyLen) || !encCtx.setEncrypt(encKey, encKeyLen)) return false;
 
     const uint8_t* embeddedSiv = ciphertext;
     const uint8_t* actualCt = ciphertext + 16;
@@ -173,21 +150,14 @@ bool siv_decrypt(const uint8_t* encKey, size_t encKeyLen,
         size_t nc_off = 0;
         uint8_t stream_block[16] = {0};
 
-        mbedtls_aes_crypt_ctr(&encCtx, ctLen, &nc_off, Q, stream_block, actualCt, out);
+        vecrypto::aesCtr128(encCtx, nc_off, Q, stream_block, actualCt, out, ctLen);
     }
 
     std::vector<std::vector<uint8_t>> elements = adList;
     elements.push_back(std::vector<uint8_t>(out, out + outLen));
 
     uint8_t expectedSiv[16];
-    if (!s2v(&macCtx, elements, expectedSiv)) {
-        mbedtls_aes_free(&macCtx);
-        mbedtls_aes_free(&encCtx);
-        return false;
-    }
-
-    mbedtls_aes_free(&macCtx);
-    mbedtls_aes_free(&encCtx);
+    if (!s2v(macCtx, elements, expectedSiv)) return false;
 
     int diff = 0;
     for (int i = 0; i < 16; i++) {
@@ -199,7 +169,7 @@ bool siv_decrypt(const uint8_t* encKey, size_t encKeyLen,
         // (but unauthenticated) plaintext above. Wipe it rather than leaving
         // it there, so a caller that uses `out` without first checking the
         // return value can't act on tampered data.
-        mbedtls_platform_zeroize(out, outLen);
+        vecrypto::zeroize(out, outLen);
         return false;
     }
     return true;

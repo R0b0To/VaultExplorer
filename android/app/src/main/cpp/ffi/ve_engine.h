@@ -317,7 +317,7 @@ VE_API int32_t ve_read_stream(int32_t vol_id, int64_t handle, int64_t offset,
 VE_API void ve_close_stream(int32_t vol_id, int64_t handle);
 
 /* ---- crypto primitives ------------------------------------------------------
- * The same implementations the Android bridge calls (BoringSSL / mbedTLS / the bundled Argon2 and
+ * The same implementations the Android bridge calls (BoringSSL / the bundled Argon2 and
  * scrypt), exposed for the app's own features: password hashing for app lock and PIN, thumbnail-cache
  * encryption, authenticator-backup import, TOTP. All blocking; run them off the UI thread.
  * Fixed-size outputs are written into a caller buffer; variable-size ones come back in a ve_buffer. */

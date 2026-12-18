@@ -2,6 +2,7 @@
 #include "bitlocker_backend.h"
 #include "containers/vhd_image.h"
 #include "containers/vhdx_image.h"
+#include "crypto/ve_crypto.h"
 
 VolumeState volumes[FF_VOLUMES];
 std::mutex slotAllocMutex;
@@ -57,7 +58,7 @@ void VolumeState::reset() {
     fdWriteBuffer.reset();
 
     if (preservedDerivedKey) {
-        mbedtls_platform_zeroize(preservedDerivedKey, preservedDerivedKeyLen);
+        vecrypto::zeroize(preservedDerivedKey, preservedDerivedKeyLen);
         delete[] preservedDerivedKey;
         preservedDerivedKey = nullptr;
         preservedDerivedKeyLen = 0;

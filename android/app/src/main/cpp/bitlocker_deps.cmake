@@ -128,9 +128,10 @@ target_include_directories(dislocker_lib PUBLIC
     # (stretch_key.h, encommon.priv.h, aes-xts.c) to a bare #include "ssl_bindings.h".
     # Upstream adds this dir via its dislocker_crypto_backend INTERFACE target, which
     # we bypass by not using upstream's CMakeLists -- so add it ourselves.
-    # (Use .../encryption/openssl instead if the backend is ever switched; we use mbedTLS.)
-    ${DISLOCKER_INC}/dislocker/encryption/mbedtls
-    ${mbedtls_SOURCE_DIR}/include
+    # The back end is our own (dislocker/backend/ssl_bindings.h, over BoringSSL's AES_KEY / AES_encrypt /
+    # SHA256), not upstream's mbedtls or openssl one: upstream's OpenSSL back end re-keys an EVP context for every
+    # 16-byte block, which dislocker's XTS / CCM / diffuser emulation calls constantly.
+    ${DISLOCKER_PATCHES}/backend
     # So the patched ntfs/encoding.c can #include "crypto/utf16le_password.h" --
     # the same header crypto/single_file_crypto.cpp uses, for the shared
     # UTF-8 -> UTF-16LE password conversion. Verified against the real
@@ -165,7 +166,7 @@ target_compile_options(dislocker_lib PRIVATE
     -Wno-format
 )
 
-target_link_libraries(dislocker_lib PRIVATE mbedcrypto)
+target_link_libraries(dislocker_lib PRIVATE crypto)   # BoringSSL (AES, SHA-256, OPENSSL_cleanse)
 if(WIN32)
     # O_LARGEFILE is a no-op there (file offsets are already 64-bit); termios / ioctl / select headers are
     # satisfied by the stand-ins in ffi/compat_win (its password-prompt helpers are never called by the engine).

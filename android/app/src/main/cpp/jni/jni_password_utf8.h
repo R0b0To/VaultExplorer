@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 
 // ── Password text -> bytes, exactly as VeraCrypt (and cryptsetup) hash it ────
 // JNI's GetStringUTFChars() returns *modified* UTF-8: every supplementary-plane
@@ -56,12 +56,12 @@ inline char* vcGetPasswordUtf8(JNIEnv* env, jstring s) {
     char* r = new char[out.size() + 1];
     std::memcpy(r, out.data(), out.size());
     r[out.size()] = '\0';
-    if (!out.empty()) mbedtls_platform_zeroize(&out[0], out.size());
+    if (!out.empty()) vecrypto::zeroize(&out[0], out.size());
     return r;
 }
 
 inline void vcReleasePasswordUtf8(const char* p) {
     if (p == nullptr) return;
-    mbedtls_platform_zeroize(const_cast<char*>(p), std::strlen(p));
+    vecrypto::zeroize(const_cast<char*>(p), std::strlen(p));
     delete[] p;
 }

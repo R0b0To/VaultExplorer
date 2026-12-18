@@ -6,13 +6,14 @@ Compiles the **unmodified production sources** (`crypto/luks_header.cpp`, `luks_
 
 ## Run
 
-    # one-time: VeraCrypt sources at the commit pinned in CMakeLists.txt, and mbedTLS 3.6.x built
+    # one-time: VeraCrypt sources and BoringSSL at the commits pinned in CMakeLists.txt; build BoringSSL's
+    # `crypto` and `decrepit` targets (cmake -GNinja -DCMAKE_BUILD_TYPE=Release; ninja crypto decrepit)
     export VC=/path/to/VeraCrypt/src
-    export MBED=/path/to/mbedtls            # needs build/library/libmbedcrypto.a
+    export BSSL=/path/to/boringssl          # headers; libs expected in $BSSL/build (or set BSSL_BUILD)
     ./run_all.sh                            # FUZZ_N=250 (per format) is the default
 
 Needs: `cryptsetup` >= 2.4 (root is not required for file images), `python3-cryptography`, `libgcrypt20`,
-`libcjson-dev`, `libssl-dev`, g++/gcc. No kernel device-mapper is needed (and cryptsetup can then only
+`libcjson-dev`, g++/gcc. No kernel device-mapper is needed (and cryptsetup can then only
 *create* AES volumes; Serpent/Twofish/Camellia are covered by `t_cipher.py` against libgcrypt instead).
 
 ## What each suite proves

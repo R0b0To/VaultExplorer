@@ -7,19 +7,20 @@
 //   3. with dislocker's own code when compiled in (-DBL_EXPAND_TEST_WITH_DISLOCKER): its crc32() and its
 //      Microsoft-style AES-CCM decrypt_key(), which only succeeds when the MAC matches.
 //
-// bl_expand.h itself runs on crypto/ve_crypto (BoringSSL). The fixtures below are deliberately built with mbedTLS'
-// CCM / SHA-256, an implementation independent of the one under test.
-// Build (from the cpp/ directory; MBEDTLS_DIR = an mbedTLS 3.6 checkout/install, LIB = its static crypto lib,
-// BSSL = a BoringSSL checkout, BSSL_LIBS = its libcrypto.a and libdecrepit.a):
-//   g++ -std=c++20 -I. -I$BSSL/include -I$MBEDTLS_DIR/include containers/test/bl_expand_test.cpp crypto/ve_crypto.cpp
-//       $LIB $BSSL_LIBS -lpthread -o bl_expand_test   (one line)
-// With the dislocker cross-check (DISLOCKER = the fetched upstream tree, OVERLAY = app overlay headers dir):
-//   gcc -c -w -D_GNU_SOURCE -Dcrc32=dis_crc32 -I$DISLOCKER/include -I$MBEDTLS_DIR/include $DISLOCKER/src/encryption/{decrypt,crc32,diffuser,aes-xts}.c
-//   g++ -std=c++17 -DBL_EXPAND_TEST_WITH_DISLOCKER -I$MBEDTLS_DIR/include -I$DISLOCKER/include ... (see CMakeLists.txt)
+// bl_expand.h and the fixtures below both run on crypto/ve_crypto (BoringSSL). The independent implementation is
+// dislocker's own CCM (decrypt_key), enabled by BL_EXPAND_TEST_WITH_DISLOCKER, and the CCM known-answer vectors in
+// ve_crypto_test (generated with OpenSSL).
+// Build (from the cpp/ directory; BSSL = a BoringSSL checkout, BSSL_LIBS = its libcrypto.a and libdecrepit.a):
+//   g++ -std=c++20 -I. -I$BSSL/include containers/test/bl_expand_test.cpp crypto/ve_crypto.cpp $BSSL_LIBS -lpthread
+//       -o bl_expand_test   (one line)
+// With the dislocker cross-check (DISLOCKER = the fetched upstream tree; dislocker's crypto back end is
+// dislocker/backend/ssl_bindings.h, BoringSSL-based):
+//   gcc -c -w -D_GNU_SOURCE -Dcrc32=dis_crc32 -I$DISLOCKER/include -Idislocker/backend -I$BSSL/include
+//       $DISLOCKER/src/encryption/{decrypt,crc32,diffuser,aes-xts}.c
+//   g++ -std=c++20 -DBL_EXPAND_TEST_WITH_DISLOCKER -I$DISLOCKER/include ... (see CMakeLists.txt)
 #include "../bl_expand.h"
 
-#include "mbedtls/ccm.h"
-#include "mbedtls/sha256.h"
+#include "crypto/ve_crypto.h"
 
 #include <cassert>
 #include <cstdio>
@@ -70,7 +71,7 @@ static void bindIo(Image& img) {
 }
 
 // Independent construction of one sealed metadata copy (does not call bl_expand.h helpers except for the primitives
-// mbedTLS/CRC, which are verified against dislocker separately).
+// (vecrypto hash / CCM and the CRC), which are verified against dislocker separately).
 static void buildVolume(Image& img, const unsigned char* vmk, uint16_t state = 4, uint64_t volSize = kOld) {
     img.data.assign(kOld, 0xA5);
     unsigned char* vbr = img.data.data();
@@ -111,10 +112,9 @@ static void buildVolume(Image& img, const unsigned char* vmk, uint16_t state = 4
     unsigned char nonce[12];
     for (int i = 0; i < 12; i++) nonce[i] = static_cast<unsigned char>(0x30 + i);
     unsigned char enc[44], mac[16];
-    mbedtls_ccm_context ccm; mbedtls_ccm_init(&ccm);
-    assert(mbedtls_ccm_setkey(&ccm, MBEDTLS_CIPHER_ID_AES, vmk, 256) == 0);
-    assert(mbedtls_ccm_encrypt_and_tag(&ccm, 44, nonce, 12, nullptr, 0, plain, enc, mac, 16) == 0);
-    mbedtls_ccm_free(&ccm);
+    const bool sealed = vecrypto::aesCcmSeal(vmk, 32, nonce, 12, nullptr, 0, plain, 44, enc, mac, 16);
+    assert(sealed);
+    (void)sealed;
     std::memcpy(&val[16], nonce, 12); std::memcpy(&val[28], mac, 16); std::memcpy(&val[44], enc, 44);
     wr32(&val[4], blexp::crc32(block.data(), block.size()));
 
@@ -137,13 +137,9 @@ static bool checkIndependently(const Image& img, int i, const unsigned char* vmk
     if (dis_crc32(b, kBlock) != rd32(v + 4)) return false;           // dislocker's CRC agrees
 #endif
     unsigned char plain[44];
-    mbedtls_ccm_context ccm; mbedtls_ccm_init(&ccm);
-    mbedtls_ccm_setkey(&ccm, MBEDTLS_CIPHER_ID_AES, vmk, 256);
-    const int rc = mbedtls_ccm_auth_decrypt(&ccm, 44, v + 16, 12, nullptr, 0, v + 44, plain, v + 28, 16);
-    mbedtls_ccm_free(&ccm);
-    if (rc != 0) return false;
+    if (!vecrypto::aesCcmOpen(vmk, 32, v + 16, 12, nullptr, 0, v + 44, 44, v + 28, 16, plain)) return false;
     unsigned char digest[32];
-    mbedtls_sha256(b, kBlock, digest, 0);
+    vecrypto::hash(vecrypto::Hash::Sha256, b, kBlock, digest);
     if (std::memcmp(digest, plain + 12, 32) != 0) return false;
 #ifdef BL_EXPAND_TEST_WITH_DISLOCKER
     {   // dislocker's own MS-style CCM decryption must accept the rebuilt record (it verifies the MAC itself)

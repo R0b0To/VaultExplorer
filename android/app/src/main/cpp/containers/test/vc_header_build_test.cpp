@@ -3,8 +3,8 @@
 // the harness notes in the fix README):
 //   g++ -std=c++17 -I<cpp> -I<cpp>/crypto -I<VeraCrypt>/src/Crypto -I<VeraCrypt>/src/Crypto/Argon2/include \
 //       vc_header_build_test.cpp crypto/{cascade,cipher_shim,kdf_table,user_entropy}.cpp \
-//       <VeraCrypt Serpent,Twofish,Camellia,kuznyechik,Whirlpool,Streebog,blake2s,Argon2 objects> \
-//       -lmbedcrypto -lcrypto -lpthread -o vc_header_build_test && ./vc_header_build_test
+//       crypto/ve_crypto.cpp <VeraCrypt Serpent,Twofish,Camellia,kuznyechik,Whirlpool,Streebog,blake2s,Argon2 objects> \
+//       <BoringSSL libdecrepit.a libcrypto.a> -lpthread -o vc_header_build_test && ./vc_header_build_test
 //
 // Pins what upstream requires of every header we write: format version 5,
 // minimum program version 0x010b, and a backup copy that is a SEPARATE

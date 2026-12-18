@@ -9,7 +9,7 @@
 #include <cstring>
 #include <ctime>
 
-#include <mbedtls/platform_util.h>
+#include "crypto/ve_crypto.h"
 
 #include "ve_engine.h"
 #include "ve_mount_internal.h"
@@ -26,7 +26,7 @@ constexpr size_t kReadChunkMax = 8u << 20;       // never ask the engine for mor
 constexpr size_t kNameMax = 255;
 
 void wipe(std::vector<uint8_t>& v) {
-    if (!v.empty()) mbedtls_platform_zeroize(v.data(), v.size());
+    if (!v.empty()) vecrypto::zeroize(v.data(), v.size());
     v.clear();
     v.shrink_to_fit();
 }

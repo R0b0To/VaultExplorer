@@ -11,7 +11,7 @@
 #include <shared_mutex>
 #include <algorithm>
 
-#include <mbedtls/platform_util.h>
+#include "crypto/ve_crypto.h"
 
 #include "session_prepare.h"
 #include "session_guard_jni.h"
@@ -251,7 +251,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_emergencyPurgeNative(
 
         // Zeroize master/preserved key material
         if (vol.preservedDerivedKey != nullptr && vol.preservedDerivedKeyLen > 0) {
-            mbedtls_platform_zeroize(vol.preservedDerivedKey, vol.preservedDerivedKeyLen);
+            vecrypto::zeroize(vol.preservedDerivedKey, vol.preservedDerivedKeyLen);
             delete[] vol.preservedDerivedKey;
             vol.preservedDerivedKey = nullptr;
             vol.preservedDerivedKeyLen = 0;
@@ -259,15 +259,15 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_emergencyPurgeNative(
 
         // Zeroize intermediate sector / I/O buffers
         if (vol.ioBuf != nullptr && vol.ioBufSize > 0) {
-            mbedtls_platform_zeroize(vol.ioBuf.get(), vol.ioBufSize);
+            vecrypto::zeroize(vol.ioBuf.get(), vol.ioBufSize);
         }
 
         // Force-invalidate crypto contexts and caches
-        mbedtls_platform_zeroize(&vol.cascade, sizeof(vol.cascade));
-        mbedtls_platform_zeroize(&vol.luksGenericCascade, sizeof(vol.luksGenericCascade));
+        vecrypto::zeroize(&vol.cascade, sizeof(vol.cascade));
+        vecrypto::zeroize(&vol.luksGenericCascade, sizeof(vol.luksGenericCascade));
         vol.cascade.initialized = false;
         vol.luksGenericCascade.initialized = false;
-        mbedtls_platform_zeroize(&vol.luksCipher, sizeof(vol.luksCipher));
+        vecrypto::zeroize(&vol.luksCipher, sizeof(vol.luksCipher));
         vol.luksCipher.initialized = false;
         vol.dataCtxInitialized = false;
         vol.decryptedBlockCache.clear();

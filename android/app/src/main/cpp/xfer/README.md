@@ -6,7 +6,7 @@ whatever the host has -- a host file, a vault file (`volman/vm_xfer.h`), an Andr
 
 ```
 xfer_io.h       ByteSource / ByteSink / Observer / Result
-xfer_hash.*     MD5, SHA-1, SHA-256, SHA-512, several in one pass (mbedtls)          (xfer_core)
+xfer_hash.*     MD5, SHA-1, SHA-256, SHA-512, several in one pass (ve_crypto)        (xfer_core)
 xfer_split.*    part names, sequence resolution, manifest, splitStream / joinStreams,
                 splitWithManifest (outputs created through a host callback)           (xfer_core)
 xfer_host.*     std::filesystem front end: hashFile, splitFile, joinFiles, joinPartsTo  (xfer_host)

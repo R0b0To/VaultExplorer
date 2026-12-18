@@ -1,7 +1,5 @@
 #include "crypto/scrypt.h"
-#include "mbedtls/md.h"
-#include "mbedtls/pkcs5.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include <cstdlib>
 #include <cstring>
 #include <vector>
@@ -135,17 +133,7 @@ static bool pbkdf2_sha256(const uint8_t* password, size_t passwordLen,
                           const uint8_t* salt, size_t saltLen,
                           uint32_t iterations,
                           uint8_t* out, size_t outLen) {
-    const mbedtls_md_info_t* mdInfo = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-    if (!mdInfo) return false;
-    mbedtls_md_context_t ctx;
-    mbedtls_md_init(&ctx);
-    if (mbedtls_md_setup(&ctx, mdInfo, 1) != 0) {
-        mbedtls_md_free(&ctx);
-        return false;
-    }
-    int ret = mbedtls_pkcs5_pbkdf2_hmac(&ctx, password, passwordLen, salt, saltLen, iterations, outLen, out);
-    mbedtls_md_free(&ctx);
-    return ret == 0;
+    return vecrypto::pbkdf2(vecrypto::Hash::Sha256, password, passwordLen, salt, saltLen, iterations, out, outLen);
 }
 
 static bool scryptImpl(const uint8_t* passphrase, size_t passphraseLen,
@@ -194,11 +182,11 @@ static bool scryptImpl(const uint8_t* passphrase, size_t passphraseLen,
 
     bool ok = pbkdf2_sha256(passphrase, passphraseLen, B.data(), bLen, 1, out, outLen);
 
-    mbedtls_platform_zeroize(V, vLen);
+    vecrypto::zeroize(V, vLen);
     std::free(V);
-    mbedtls_platform_zeroize(B.data(), B.size());
-    mbedtls_platform_zeroize(XY.data(), XY.size());
-    mbedtls_platform_zeroize(TY.data(), TY.size());
+    vecrypto::zeroize(B.data(), B.size());
+    vecrypto::zeroize(XY.data(), XY.size());
+    vecrypto::zeroize(TY.data(), TY.size());
 
     return ok;
 }

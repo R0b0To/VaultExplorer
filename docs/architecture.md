@@ -140,8 +140,8 @@ for a desktop build: the engine's volume I/O is POSIX file-descriptor based (`vo
 `<unistd.h>`), so Windows needs a shim or a port there.
 
 **Transfer helpers** (`cpp/xfer/`). A third platform-neutral library for byte-level work that
-needs no policy: content hashing (MD5 / SHA-1 / SHA-256 / SHA-512, several in one pass, on the
-mbedtls the folder-vault core already links) and splitting / joining files into numbered parts
+needs no policy: content hashing (MD5 / SHA-1 / SHA-256 / SHA-512, several in one pass, on
+`crypto/ve_crypto` (BoringSSL), which the folder-vault core already links) and splitting / joining files into numbered parts
 (`.001`, `.002`, ...; `.NNN` / `.partN` sequence resolution; a best-effort `manifest.json`), on
 abstract byte sources and sinks. `xfer_host` is the `std::filesystem` front end; `volman/vm_xfer`
 reads a vault file as a source and hashes it in one native call. Split / join runs on this code on
@@ -158,7 +158,7 @@ is the portable layer -- a third copy in C++ would add drift, not portability.
 platform channel (`hmac`, `pbkdf2`, `aesGcmEncrypt/Decrypt`, `aesCbcDecrypt`): the Dart `crypto`
 package was replaced by channel calls, so without a native implementation a desktop build cannot
 produce a TOTP code or run Bitwarden's MAC check. `prims` is that implementation as portable C++ on
-the mbedtls both builds already link -- HMAC (SHA-1/256/512), PBKDF2-HMAC, AES-GCM (128/256-bit keys,
+`crypto/ve_crypto` (BoringSSL), which both builds already link -- HMAC (SHA-1/256/512), PBKDF2-HMAC, AES-GCM (128/256-bit keys,
 any non-empty IV, 16-byte tag) and AES-CBC with PKCS#7 padding -- with the handlers' contracts kept
 strict (an empty HMAC key or PBKDF2 salt is refused, never defaulted; AES-192 is not offered for GCM,
 as in the existing native path). Its tests check every primitive against vectors produced by
@@ -214,7 +214,7 @@ Flutter/Dart UI  ──MethodChannel──▶  MainActivity + *Handlers (Kotlin)
                      the C++ foldervault core)
                                               VolumeState[8] (C++)
                                               FatFs / NTFS-3G / libext2fs /
-                                              dislocker / mbedTLS
+                                              dislocker / BoringSSL
 ```
 
 - **Dart** owns UI state, per-container persisted settings
@@ -731,7 +731,7 @@ new code must not violate. Each is traceable to specific enforcement code.
    successfully.
 
 3. **Cryptographic key material is explicitly zeroized, not just freed, on
-   lock.** `VolumeState::reset()` calls `mbedtls_platform_zeroize()` on
+   lock.** `VolumeState::reset()` calls `vecrypto::zeroize()` on
    `preservedDerivedKey` before `delete[]`. Do not reintroduce a plain
    `delete[]` or a Kotlin-side `ByteArray` that isn't wiped when adding new
    preserved-key paths.

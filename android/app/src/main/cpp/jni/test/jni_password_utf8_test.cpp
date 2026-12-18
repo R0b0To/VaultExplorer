@@ -1,5 +1,5 @@
 // Host-side test for jni_password_utf8.h (Java String -> the UTF-8 bytes VeraCrypt hashes):
-//   g++ -std=c++17 -Ijni/test/mock -Ijni jni/test/jni_password_utf8_test.cpp -lmbedcrypto -o t && ./t
+//   g++ -std=c++17 -Ijni/test/mock -Ijni jni/test/jni_password_utf8_test.cpp crypto/ve_crypto.cpp -I. -I$BSSL/include $BSSL_BUILD/libdecrepit.a $BSSL_BUILD/libcrypto.a -lpthread -o t && ./t
 #include "jni_password_utf8.h"
 #include <cassert>
 #include <cstdio>

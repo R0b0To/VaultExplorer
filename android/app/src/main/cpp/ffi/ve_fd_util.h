@@ -12,7 +12,7 @@
 #  include <unistd.h>
 #endif
 
-#include <mbedtls/platform_util.h>
+#include "crypto/ve_crypto.h"
 
 namespace veffi {
 
@@ -46,7 +46,7 @@ public:
         : text_(bytes != nullptr ? reinterpret_cast<const char*>(bytes) : "",
                 bytes != nullptr ? static_cast<size_t>(len) : 0) {}
     ~SecretString() {
-        if (!text_.empty()) mbedtls_platform_zeroize(&text_[0], text_.size());
+        if (!text_.empty()) vecrypto::zeroize(&text_[0], text_.size());
     }
     SecretString(const SecretString&) = delete;
     SecretString& operator=(const SecretString&) = delete;

@@ -15,7 +15,7 @@
 #include "crypto/xts_tweak.h"
 #include "volume_state.h"
 #include "ext_backend.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include "session_prepare.h"
 #include "container_utils.h"
 #include "ff.h"
@@ -168,13 +168,13 @@ UsbCreateResult createUsbContainer(int volId, uint64_t startSector, const char* 
             }
         }
 
-        mbedtls_platform_zeroize(headerKey, sizeof(headerKey));
+        vecrypto::zeroize(headerKey, sizeof(headerKey));
 
         // Backup header = separate salt + KDF run (see vc_header_build.h).
         unsigned char backupSector[VC_FULL_HEADER_SIZE];
         const bool backupBuilt = vcBuildFreshlySaltedHeaderSector(
             body, createCipher, createHash, mixedPassword, mixedPasswordLen, safePim, backupSector);
-        mbedtls_platform_zeroize(body, sizeof(body));
+        vecrypto::zeroize(body, sizeof(body));
         if (!backupBuilt) {
             result = UsbCreateResult::Fail(UsbCreatePhase::kPrepareHeader, "USB_BACKUP_HEADER_BUILD_FAILED",
                                             "Failed to generate the backup volume header");
@@ -295,8 +295,8 @@ UsbCreateResult createUsbContainer(int volId, uint64_t startSector, const char* 
         v.reset();
     }
 
-    mbedtls_platform_zeroize(combinedMasterKey, sizeof(combinedMasterKey));
-    mbedtls_platform_zeroize(salt, sizeof(salt));
+    vecrypto::zeroize(combinedMasterKey, sizeof(combinedMasterKey));
+    vecrypto::zeroize(salt, sizeof(salt));
 
     LOGI("[%s] createUsbContainer: EXIT success=%d", opId, success ? 1 : 0);
     return success ? UsbCreateResult::Ok() : result;
@@ -456,7 +456,7 @@ UsbCreateResult createUsbLuksContainer(int volId, uint64_t startSector, const ch
             }
         }
         if (!fillOk) {
-            mbedtls_platform_zeroize(info.masterKey.data(), info.masterKey.size());
+            vecrypto::zeroize(info.masterKey.data(), info.masterKey.size());
             break;
         }
 
@@ -481,7 +481,7 @@ UsbCreateResult createUsbLuksContainer(int volId, uint64_t startSector, const ch
             }
         }
 
-        mbedtls_platform_zeroize(info.masterKey.data(), info.masterKey.size());
+        vecrypto::zeroize(info.masterKey.data(), info.masterKey.size());
 
         if (!keySetupOk) {
             result = UsbCreateResult::Fail(UsbCreatePhase::kFormatFilesystem, "USB_CASCADE_INIT_FAILED", "Data cipher key setup failed before formatting");
@@ -724,8 +724,8 @@ UsbCreateResult createUsbContainerWithHidden(
                                              clampPim(outerPim), oBackupSector) &&
             vcBuildFreshlySaltedHeaderSector(hBody, hCipher, hHash, mixedHiddenPass, mixedHiddenLen,
                                              clampPim(hiddenPim), hBackupSector);
-        mbedtls_platform_zeroize(oBody, sizeof(oBody));
-        mbedtls_platform_zeroize(hBody, sizeof(hBody));
+        vecrypto::zeroize(oBody, sizeof(oBody));
+        vecrypto::zeroize(hBody, sizeof(hBody));
         if (!backupsBuilt) {
             result = UsbCreateResult::Fail(UsbCreatePhase::kPrepareHeader, "USB_BACKUP_HEADER_BUILD_FAILED",
                                             "Failed to generate the backup volume headers");

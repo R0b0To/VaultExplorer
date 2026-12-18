@@ -12,7 +12,7 @@ project("vaultexplorer")
 # Off by default, so the Android build is exactly what it was.
 option(VAULTEXPLORER_DESKTOP "Build the desktop (dart:ffi) engine library instead of the Android JNI library" OFF)
 if(VAULTEXPLORER_DESKTOP)
-    # Every static dependency (mbedTLS, BoringSSL, libarchive, e2fsprogs bits, ...) is linked
+    # Every static dependency (BoringSSL, libarchive, e2fsprogs bits, ...) is linked
     # into one shared library, so it must all be PIC. The NDK toolchain does this implicitly;
     # a desktop toolchain does not.
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -22,17 +22,9 @@ endif()
 add_compile_options("-ffile-prefix-map=${CMAKE_BINARY_DIR}=/build_tree")
 add_compile_options("-ffile-prefix-map=${CMAKE_SOURCE_DIR}=/source_tree")
 
-# 1. Download mbedTLS (Encryption Engine)
+# 1. Every third-party source below is fetched through FetchContent. (The crypto engine is BoringSSL, below; the
+#    app no longer builds mbedTLS -- FFmpeg's own bundled copy inside nextlib is a separate matter.)
 include(FetchContent)
-FetchContent_Declare(
-        mbedtls
-        GIT_REPOSITORY https://github.com/Mbed-TLS/mbedtls.git
-        GIT_TAG        068ff080b369adfac81509f9b57b2afabaf82dc5 # v3.6.7 (was v3.6.0; same LTS branch, 7 patch releases of security/bugfixes)
-)
-set(ENABLE_TESTING OFF CACHE BOOL "Disable mbedtls tests")
-set(ENABLE_PROGRAMS OFF CACHE BOOL "Disable mbedtls programs")
-FetchContent_MakeAvailable(mbedtls)
-
 
 # Fetch BoringSSL via GitHub ZIP archive (prevents shallow clone failures with commit SHAs)
 FetchContent_Declare(
@@ -109,13 +101,6 @@ if(NOT VAULTEXPLORER_DESKTOP OR (VE_WITH_AVIF AND NOT VE_AVIF_USE_SYSTEM))
     set(AVIF_BUILD_APPS OFF CACHE BOOL "" FORCE)
     set(AVIF_BUILD_TESTS OFF CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(libavif)
-endif()
-
-# Enable ARMv8 Cryptography Extensions ONLY for ARM targets
-if(ANDROID_ABI STREQUAL "arm64-v8a")
-    target_compile_options(mbedcrypto PRIVATE -march=armv8-a+crypto+sha2 -Wno-macro-redefined)
-elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
-    target_compile_options(mbedcrypto PRIVATE -mfpu=neon)
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -532,9 +517,9 @@ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/filesystems/mkntfs_embedded.c.in ${MK
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/filesystems/mkntfs_embedded.c.in)
 
 # ve_crypto: the engine's crypto facade over BoringSSL (hashes, HMAC/PBKDF2, AES incl. XTS and CCM, AEADs, RNG,
-# secure wipe). It is replacing mbedTLS module by module: a target that has been ported links ve_crypto and no
-# longer needs mbedcrypto. RIPEMD-160 comes from BoringSSL's `decrepit` library (BoringSSL has no EVP_MD for it);
-# only that object file is pulled out of the static archive.
+# secure wipe); it replaced mbedTLS, and every native target now links ve_crypto (and BoringSSL's `crypto` through
+# it). RIPEMD-160 comes from BoringSSL's `decrepit` library (BoringSSL has no EVP_MD for it); only that object file
+# is pulled out of the static archive.
 add_library(ve_crypto STATIC
         crypto/ve_crypto.cpp
         # Bulk AES-XTS engine (crypto/xts_engine.h): portable dispatcher + one file per architecture. The x86 and
@@ -595,28 +580,15 @@ if(WIN32)
     target_compile_definitions(foldervault_core PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(foldervault_core PUBLIC bcrypt advapi32)
 endif()
-target_include_directories(foldervault_core PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${mbedtls_SOURCE_DIR}/include)
-target_link_libraries(foldervault_core PUBLIC mbedcrypto ve_crypto)   # mbedcrypto until fv_crypto & co. are ported
+target_include_directories(foldervault_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(foldervault_core PUBLIC ve_crypto)
 if(ANDROID)
-    # Bulk AEAD through BoringSSL's EVP (what the app used before the move to
-    # C++; ARMv8 AES+PMULL) and the user-entropy mixing for creation flows.
-    target_compile_definitions(foldervault_core PRIVATE FV_AEAD_EVP=1 FV_USE_USERENTROPY=1)
-    target_link_libraries(foldervault_core PUBLIC crypto)
+    # The user-entropy mixing for creation flows. (The bulk AEAD is BoringSSL's EVP everywhere: fv_crypto.cpp.)
+    target_compile_definitions(foldervault_core PRIVATE FV_USE_USERENTROPY=1)
 endif()
 if(VAULTEXPLORER_DESKTOP)
     # Same key-generation entropy mixing as Android (crypto/user_entropy.cpp is part of the engine).
     target_compile_definitions(foldervault_core PRIVATE FV_USE_USERENTROPY=1)
-    # Bulk AEAD through BoringSSL's EVP, as on Android. The engine already links BoringSSL, and its AES-NI/PCLMUL
-    # AES-GCM and vectorised XChaCha20-Poly1305 are far faster than mbedTLS' GCM and the portable XChaCha code the
-    # desktop build used until now. Measured on an Intel Xeon (AES-NI, PCLMUL, AVX2), single thread, seal/open of
-    # 4 KiB and 32 KiB chunks: AES-256-GCM ~300-360 MB/s with mbedTLS vs 7-13 GB/s with EVP (25-40x), XChaCha20-
-    # Poly1305 ~390-430 MB/s vs 1.5-2.1 GB/s (4-5x). Both backends give byte-identical ciphertext and tags and
-    # reject tampered data and a wrong AAD alike (checked for AES-128/256-GCM with 12- and 16-byte nonces and
-    # XChaCha20-Poly1305, sizes 0 to 32 KiB), so vaults are interchangeable between them.
-    target_compile_definitions(foldervault_core PRIVATE FV_AEAD_EVP=1)
-    target_link_libraries(foldervault_core PUBLIC crypto)
 endif()
 set(VE_FV_LIB foldervault_core)
 
@@ -897,7 +869,6 @@ target_include_directories(
         ${CMAKE_CURRENT_SOURCE_DIR}/containers
         ${CMAKE_CURRENT_SOURCE_DIR}/filesystems
         ${CMAKE_CURRENT_SOURCE_DIR}/session
-        ${mbedtls_SOURCE_DIR}/include
         ${fatfs_SOURCE_DIR}/src
         ${ntfs3g_SOURCE_DIR}/include
         ${ntfs3g_SOURCE_DIR}/include/ntfs-3g
@@ -938,7 +909,6 @@ target_link_libraries(
         vaultexplorer
         ${log-lib}
         ${VE_ZLIB_LIB}
-        mbedcrypto
         ve_crypto
         crypto
         e2fs_ext2fs
@@ -1057,7 +1027,7 @@ if(VAULTEXPLORER_DESKTOP)
     if(NOT WIN32)
         add_executable(ve_mount_test ffi/test/ve_mount_test.cpp ffi/ve_mount_fs.cpp ffi/ve_mount_places.cpp)
         target_include_directories(ve_mount_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ffi)
-        target_link_libraries(ve_mount_test vaultexplorer mbedcrypto)
+        target_link_libraries(ve_mount_test vaultexplorer)
     endif()
 endif()
 
@@ -1078,7 +1048,6 @@ set_source_files_properties(
 
 if(ANDROID)
     # Global Android flags use -Os for size; keep -O3 on hot crypto/KDF targets and sources.
-    target_compile_options(mbedcrypto PRIVATE -O3)
     target_compile_options(crypto PRIVATE -O3)
     set_property(
             SOURCE
@@ -1154,20 +1123,16 @@ if(NOT ANDROID)
             test/cryfs_block_cipher_test.cpp
             crypto/cryfs_block_cipher.cpp crypto/cryfs_legacy_ciphers.cpp
             crypto/xchacha20poly1305.cpp)
-    target_include_directories(cryfs_block_cipher_test PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}
-            ${mbedtls_SOURCE_DIR}/include)
-    target_link_libraries(cryfs_block_cipher_test mbedcrypto ve_crypto)   # cryfs_block_cipher.cpp itself is not ported yet
+    target_include_directories(cryfs_block_cipher_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(cryfs_block_cipher_test ve_crypto)
     # User-collected entropy mixing (crypto/user_entropy.cpp): known-answer
     # vectors shared with the JVM-side util/UserEntropy.kt test, plus scoping
     # (nesting, per-thread) behavior.
     add_executable(user_entropy_test
             crypto/test/user_entropy_test.cpp
             crypto/user_entropy.cpp)
-    target_include_directories(user_entropy_test PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}
-            ${mbedtls_SOURCE_DIR}/include)
-    target_link_libraries(user_entropy_test mbedcrypto)
+    target_include_directories(user_entropy_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(user_entropy_test ve_crypto)
     # Header-only (crypto/utf16le_password.h is all `static inline`), so no
     # extra .cpp sources or link libraries needed. Regression coverage for
     # the OOB read fixed in dislocker/encoding.c::toutf16() and for the
@@ -1195,11 +1160,10 @@ if(NOT ANDROID)
     add_executable(container_utils_crc32_test containers/test/container_utils_crc32_test.cpp)
     # BitLocker expand core (containers/bl_expand.h): synthetic FVE metadata, rewrite + re-seal checks.
     add_executable(bl_expand_test containers/test/bl_expand_test.cpp)
-    # The test builds its BitLocker fixtures with mbedTLS' CCM on purpose: an implementation independent of the
-    # header's own (ve_crypto) one. Once mbedTLS leaves the build, the fixtures move to ve_crypto and the CCM
-    # known-answer vectors in ve_crypto_test (generated with OpenSSL) take over that independence.
-    target_include_directories(bl_expand_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${mbedtls_SOURCE_DIR}/include)
-    target_link_libraries(bl_expand_test ve_crypto mbedcrypto)
+    # Fixtures and header both run on ve_crypto; the independent CCM implementations are dislocker's own (see the
+    # test's header comment, BL_EXPAND_TEST_WITH_DISLOCKER) and the OpenSSL-generated CCM vectors in ve_crypto_test.
+    target_include_directories(bl_expand_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(bl_expand_test ve_crypto)
     list(APPEND VAULTEXPLORER_HOST_TESTS bl_expand_test)
     add_test(NAME bl_expand_test COMMAND bl_expand_test)
     # Disk-image expansion: partition tables (MBR/GPT, in memory) and the legacy-VHD half of the virtual-disk growth
@@ -1334,7 +1298,7 @@ if(NOT ANDROID)
         list(APPEND FV_CRYPTO_SOURCES crypto/user_entropy.cpp)
     endif()
     add_executable(foldervault_test foldervault/test/fv_tests.cpp ${FV_CRYPTO_SOURCES})
-    target_link_libraries(foldervault_test foldervault_core mbedcrypto)
+    target_link_libraries(foldervault_test foldervault_core)
     # The gocryptfs known-answer vectors are located via an absolute path baked in
     # here, not via __FILE__: the global -ffile-prefix-map above rewrites
     # CMAKE_SOURCE_DIR to /source_tree inside __FILE__, so deriving the path from it
@@ -1342,12 +1306,12 @@ if(NOT ANDROID)
     target_compile_definitions(foldervault_test PRIVATE
             FV_VECTORS_DIR="${CMAKE_CURRENT_LIST_DIR}/foldervault/test/vectors/gocryptfs")
     add_executable(fvcli foldervault/test/fvcli.cpp ${FV_CRYPTO_SOURCES})
-    target_link_libraries(fvcli foldervault_core mbedcrypto)
+    target_link_libraries(fvcli foldervault_core)
     list(APPEND VAULTEXPLORER_HOST_TESTS foldervault_test)
     # The same scenarios on any platform's directory storage (Windows: fv_storage_win.cpp): empty-folder listing,
     # create / find the config / unlock / work / unlock again for all three formats, Unicode and over-long paths.
     add_executable(foldervault_storage_test foldervault/test/fv_storage_test.cpp ${FV_CRYPTO_SOURCES})
-    target_link_libraries(foldervault_storage_test foldervault_core mbedcrypto)
+    target_link_libraries(foldervault_storage_test foldervault_core)
     list(APPEND VAULTEXPLORER_HOST_TESTS foldervault_storage_test)
 
     # Volume manager: slots, streams, copy and close semantics on an in-memory
@@ -1355,7 +1319,7 @@ if(NOT ANDROID)
     # manager (copies between every pair of formats, cancellation, close while
     # calls are in flight).
     add_executable(volman_test volman/test/vm_tests.cpp ${FV_CRYPTO_SOURCES})
-    target_link_libraries(volman_test volman_core foldervault_core mbedcrypto)
+    target_link_libraries(volman_test volman_core foldervault_core)
     list(APPEND VAULTEXPLORER_HOST_TESTS volman_test)
 
     # Crypto primitives behind the channel's hmac / aesCbcDecrypt / ... methods (crypto/prims.cpp):
@@ -1368,15 +1332,11 @@ if(NOT ANDROID)
     list(APPEND VAULTEXPLORER_HOST_TESTS prims_test)
 
     # The crypto facade itself (crypto/ve_crypto.cpp): known-answer vectors from independent implementations
-    # (test/gen_ve_crypto_kat.py), structure / tamper / parameter tests, and -- while mbedTLS is still part of the
-    # build -- a differential run against it (`ve_crypto_test --bench` also prints throughput of both).
+    # (test/gen_ve_crypto_kat.py) and structure / tamper / parameter tests. The differential run against mbedTLS
+    # (-DVE_WITH_MBEDTLS_ORACLE, `--bench` for throughput) is no longer part of the build: see docs/boringssl-migration.md
+    # for the by-hand command when an mbedTLS 3.6 tree is available.
     add_executable(ve_crypto_test crypto/test/ve_crypto_test.cpp)
     target_link_libraries(ve_crypto_test ve_crypto)
-    if(TARGET mbedcrypto)
-        target_compile_definitions(ve_crypto_test PRIVATE VE_WITH_MBEDTLS_ORACLE=1)
-        target_include_directories(ve_crypto_test PRIVATE ${mbedtls_SOURCE_DIR}/include)
-        target_link_libraries(ve_crypto_test mbedcrypto)
-    endif()
     list(APPEND VAULTEXPLORER_HOST_TESTS ve_crypto_test)
 
     # Bulk AES-XTS engine and its integration into cascade / LUKS (defines xts_engine_test and cascade_range_test).
@@ -1416,30 +1376,24 @@ if(NOT ANDROID)
     # gocryptfs / Cryptomator vaults beside it in one VolumeManager: refusal on a locked or
     # read-only volume, end-of-file vs failure, streams, a container locked (and another
     # unlocked into the same slot) behind the manager's back, close() draining.
-    # volume_state.h pulls in crypto/cipher_shim.h (<openssl/aes.h>), so this test is only
-    # registered where those headers exist (libssl-dev); the stub <jni.h> is enough.
-    find_path(VM_OPENSSL_INCLUDE_DIR openssl/aes.h)
-    if(VM_OPENSSL_INCLUDE_DIR)
-        add_executable(volman_block_test
-                volman/test/vm_block_tests.cpp volman/vm_block_volume.cpp ${FV_CRYPTO_SOURCES})
-        # volman/test/ntfs_stub comes first: its volume.h adds ntfs-3g's min()/max() macros to the
-        # stub, so a bare std::min in a TU that sees volume_state.h fails here as it does in the Android build.
-        target_include_directories(volman_block_test PRIVATE
-                ${CMAKE_CURRENT_SOURCE_DIR}/volman/test/ntfs_stub
-                ${CMAKE_CURRENT_SOURCE_DIR}/filesystems/test/host_stubs
-                ${CMAKE_CURRENT_SOURCE_DIR}/session
-                ${CMAKE_CURRENT_SOURCE_DIR}/io
-                ${CMAKE_CURRENT_SOURCE_DIR}/filesystems
-                ${CMAKE_CURRENT_SOURCE_DIR}/containers
-                ${CMAKE_CURRENT_SOURCE_DIR}/crypto
-                ${CMAKE_CURRENT_SOURCE_DIR}/jni
-                ${CMAKE_CURRENT_SOURCE_DIR}/archive
-                ${CMAKE_CURRENT_SOURCE_DIR}/Common
-                ${mbedtls_SOURCE_DIR}/include
-                ${VM_OPENSSL_INCLUDE_DIR})
-        target_link_libraries(volman_block_test volman_core foldervault_core mbedcrypto)
-        list(APPEND VAULTEXPLORER_HOST_TESTS volman_block_test)
-    endif()
+    # volume_state.h pulls in crypto/cipher_shim.h, whose headers (BoringSSL) arrive through foldervault_core -> ve_crypto.
+    add_executable(volman_block_test
+            volman/test/vm_block_tests.cpp volman/vm_block_volume.cpp ${FV_CRYPTO_SOURCES})
+    # volman/test/ntfs_stub comes first: its volume.h adds ntfs-3g's min()/max() macros to the
+    # stub, so a bare std::min in a TU that sees volume_state.h fails here as it does in the Android build.
+    target_include_directories(volman_block_test PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/volman/test/ntfs_stub
+            ${CMAKE_CURRENT_SOURCE_DIR}/filesystems/test/host_stubs
+            ${CMAKE_CURRENT_SOURCE_DIR}/session
+            ${CMAKE_CURRENT_SOURCE_DIR}/io
+            ${CMAKE_CURRENT_SOURCE_DIR}/filesystems
+            ${CMAKE_CURRENT_SOURCE_DIR}/containers
+            ${CMAKE_CURRENT_SOURCE_DIR}/crypto
+            ${CMAKE_CURRENT_SOURCE_DIR}/jni
+            ${CMAKE_CURRENT_SOURCE_DIR}/archive
+            ${CMAKE_CURRENT_SOURCE_DIR}/Common)
+    target_link_libraries(volman_block_test volman_core foldervault_core)
+    list(APPEND VAULTEXPLORER_HOST_TESTS volman_block_test)
 
     set(VAULTEXPLORER_HOST_TESTS
             sector_batching_test

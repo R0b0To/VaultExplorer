@@ -1,5 +1,5 @@
 // Host-side test, no Android toolchain required. From cpp/, all on one line:
-//   g++ -std=c++17 -I. -pthread crypto/test/cryfs_block_cipher_test.cpp crypto/cryfs_block_cipher.cpp crypto/xchacha20poly1305.cpp -o cryfs_block_cipher_test -lmbedcrypto && ./cryfs_block_cipher_test
+//   g++ -std=c++20 -I. -I$BSSL/include -pthread crypto/test/cryfs_block_cipher_test.cpp crypto/cryfs_block_cipher.cpp crypto/cryfs_legacy_ciphers.cpp crypto/xchacha20poly1305.cpp crypto/ve_crypto.cpp $BSSL_BUILD/libdecrepit.a $BSSL_BUILD/libcrypto.a -o cryfs_block_cipher_test && ./cryfs_block_cipher_test
 // (also wired into CMakeLists.txt's `if(NOT ANDROID)` host-test block,
 // alongside kdf_table_test and friends, so `ctest` picks it up too.)
 //

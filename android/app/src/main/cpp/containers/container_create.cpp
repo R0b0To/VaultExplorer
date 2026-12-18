@@ -13,7 +13,7 @@
 #include <vector>
 #include "platform/engine_log.h"
 #include "platform/file_identity.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include "container_format.h"
 #include "container_utils.h"
 #include "vc_geometry.h"
@@ -208,7 +208,7 @@ bool createContainer(int fd, const char* password, int pim, int64_t sizeBytes,
             }
         }
 
-        mbedtls_platform_zeroize(headerKey, sizeof(headerKey));
+        vecrypto::zeroize(headerKey, sizeof(headerKey));
 
         // The backup header is its own encryption of the same header: fresh
         // salt, fresh KDF run (what VeraCrypt does). A byte-identical copy would
@@ -216,7 +216,7 @@ bool createContainer(int fd, const char* password, int pim, int64_t sizeBytes,
         unsigned char backupSector[VC_FULL_HEADER_SIZE];
         const bool backupBuilt = vcBuildFreshlySaltedHeaderSector(
             body, createCipher, createHash, mixedPassword, mixedPasswordLen, safePim, backupSector);
-        mbedtls_platform_zeroize(body, sizeof(body));
+        vecrypto::zeroize(body, sizeof(body));
         if (!backupBuilt) { LOGI("createContainer: backup header generation failed"); break; }
 
         unsigned char hdrSector[VC_FULL_HEADER_SIZE];
@@ -335,8 +335,8 @@ bool createContainer(int fd, const char* password, int pim, int64_t sizeBytes,
         success = true;
     } while (false);
 
-    mbedtls_platform_zeroize(combinedMasterKey, sizeof(combinedMasterKey));
-    mbedtls_platform_zeroize(salt, sizeof(salt));
+    vecrypto::zeroize(combinedMasterKey, sizeof(combinedMasterKey));
+    vecrypto::zeroize(salt, sizeof(salt));
     if (success) fsync(fd);
     close(fd);
     return success;
@@ -492,7 +492,7 @@ bool createLuksContainer(int fd, const char* password, int pim, int64_t sizeByte
         }
 
         if (!fillOk) {
-            mbedtls_platform_zeroize(info.masterKey.data(), info.masterKey.size());
+            vecrypto::zeroize(info.masterKey.data(), info.masterKey.size());
             break;
         }
 
@@ -518,7 +518,7 @@ bool createLuksContainer(int fd, const char* password, int pim, int64_t sizeByte
             }
         }
 
-        mbedtls_platform_zeroize(info.masterKey.data(), info.masterKey.size());
+        vecrypto::zeroize(info.masterKey.data(), info.masterKey.size());
 
         if (!keySetupOk) {
             LOGI("createLuksContainer: data cipher key setup failed");
@@ -705,7 +705,7 @@ static bool createHiddenVolumePhase(int fd, int64_t sizeBytes,
         unsigned char backupSector[VC_FULL_HEADER_SIZE];
         const bool backupBuilt = vcBuildFreshlySaltedHeaderSector(
             body, createCipher, createHash, hiddenMixedPassword, hiddenMixedPasswordLen, clampedPim, backupSector);
-        mbedtls_platform_zeroize(body, sizeof(body));
+        vecrypto::zeroize(body, sizeof(body));
         if (!backupBuilt) { LOGI("createContainerWithHidden: backup header generation failed"); break; }
 
         unsigned char hdrSector[VC_FULL_HEADER_SIZE];
@@ -806,8 +806,8 @@ static bool createHiddenVolumePhase(int fd, int64_t sizeBytes,
         success = true;
     } while (false);
 
-    mbedtls_platform_zeroize(hiddenCombinedMasterKey, sizeof(hiddenCombinedMasterKey));
-    mbedtls_platform_zeroize(hiddenSalt, sizeof(hiddenSalt));
+    vecrypto::zeroize(hiddenCombinedMasterKey, sizeof(hiddenCombinedMasterKey));
+    vecrypto::zeroize(hiddenSalt, sizeof(hiddenSalt));
     if (success) fsync(fd);
     close(fd);
     return success;
@@ -913,7 +913,7 @@ bool changeContainerPassword(int fd,
 
         if (!foundMatch) break;
 
-        mbedtls_platform_zeroize(recoveredKeyMaterial, sizeof(recoveredKeyMaterial));
+        vecrypto::zeroize(recoveredKeyMaterial, sizeof(recoveredKeyMaterial));
 
         // Like upstream (VolumeHeader::EncryptNew writes the current header
         // version on every re-encryption): a header written by an older build of
@@ -983,7 +983,7 @@ bool changeContainerPassword(int fd,
         const bool backupBuilt = vcBuildFreshlySaltedHeaderSector(
             decryptedBody, matchedCipher, newHash, newMixedPassword, newMixedPasswordLen,
             clampedNewPim, backupSector);
-        mbedtls_platform_zeroize(decryptedBody, sizeof(decryptedBody));
+        vecrypto::zeroize(decryptedBody, sizeof(decryptedBody));
         if (!backupBuilt) break;
 
         unsigned char hdrSector[VC_FULL_HEADER_SIZE];
@@ -1106,8 +1106,8 @@ int changeLuksContainerPassword(int fd,
 
     LuksChangePasswordResult result = luksChangeKeyslotPassword(
         fd, oldEffective, oldEffectiveLen, newEffective, newEffectiveLen);
-    if (!oldKeyfileBuf.empty()) mbedtls_platform_zeroize(oldKeyfileBuf.data(), oldKeyfileBuf.size());
-    if (!newKeyfileBuf.empty()) mbedtls_platform_zeroize(newKeyfileBuf.data(), newKeyfileBuf.size());
+    if (!oldKeyfileBuf.empty()) vecrypto::zeroize(oldKeyfileBuf.data(), oldKeyfileBuf.size());
+    if (!newKeyfileBuf.empty()) vecrypto::zeroize(newKeyfileBuf.data(), newKeyfileBuf.size());
     if (result == LuksChangePasswordResult::kSuccess) fsync(fd);
     close(fd);
 
@@ -1228,9 +1228,9 @@ ExpandOutcome expandVeraCryptContainer(int fd, const char* password, int pim, in
             default:                                  outcome = ExpandOutcome::kIoError; break;
         }
     } while (false);
-    mbedtls_platform_zeroize(mixedPassword, sizeof(mixedPassword));
-    mbedtls_platform_zeroize(keyMaterial, sizeof(keyMaterial));
-    mbedtls_platform_zeroize(body, sizeof(body));
+    vecrypto::zeroize(mixedPassword, sizeof(mixedPassword));
+    vecrypto::zeroize(keyMaterial, sizeof(keyMaterial));
+    vecrypto::zeroize(body, sizeof(body));
     close(fd);
     return outcome;
 }
@@ -1326,9 +1326,9 @@ ExpandOutcome growVeraCryptFileSystem(int fd, const char* password, int pim, int
         growFileSystemOfStandardVolume(fd, matchedCipher, body + VC_KEY_OFFSET_MASTER, size, fields.sectorSize, fsReport);
         outcome = ExpandOutcome::kOk;
     } while (false);
-    mbedtls_platform_zeroize(mixedPassword, sizeof(mixedPassword));
-    mbedtls_platform_zeroize(keyMaterial, sizeof(keyMaterial));
-    mbedtls_platform_zeroize(body, sizeof(body));
+    vecrypto::zeroize(mixedPassword, sizeof(mixedPassword));
+    vecrypto::zeroize(keyMaterial, sizeof(keyMaterial));
+    vecrypto::zeroize(body, sizeof(body));
     close(fd);
     return outcome;
 }
@@ -1429,8 +1429,8 @@ static bool fillLuksZeroRange(int fd, uint64_t fileOffset, uint64_t length,
         }
         unit += count;
     }
-    mbedtls_platform_zeroize(plaintext.data(), plaintext.size());
-    mbedtls_platform_zeroize(encrypted.data(), encrypted.size());
+    vecrypto::zeroize(plaintext.data(), plaintext.size());
+    vecrypto::zeroize(encrypted.data(), encrypted.size());
     return true;
 }
 
@@ -1561,7 +1561,7 @@ static bool readLuksKeyfilePassword(const int* keyfileFds, int keyfileCount,
                                keyfileBuf.size() - static_cast<size_t>(total));
         if (n < 0) {
             if (errno == EINTR) continue;
-            mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+            vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
             closeUnusedKeyfileFds(keyfileFds, keyfileCount);
             return false;
         }
@@ -1701,7 +1701,7 @@ ExpandOutcome expandLuksContainer(int fd, const char* password,
 
         const bool fileWasExtendedNow = newFileSize > oldFileSize;
         if (fileWasExtendedNow && ftruncate(fd, static_cast<off_t>(newFileSize)) != 0) {
-            mbedtls_platform_zeroize(&dataCipher, sizeof(dataCipher));
+            vecrypto::zeroize(&dataCipher, sizeof(dataCipher));
             break;
         }
         const uint64_t oldDataEnd = info.dataOffsetBytes + oldDataSize;
@@ -1715,7 +1715,7 @@ ExpandOutcome expandLuksContainer(int fd, const char* password,
                 ftruncate(fd, static_cast<off_t>(oldFileSize));
                 fsync(fd);
             }
-            mbedtls_platform_zeroize(&dataCipher, sizeof(dataCipher));
+            vecrypto::zeroize(&dataCipher, sizeof(dataCipher));
             break;
         }
         if (fsync(fd) != 0) {
@@ -1723,7 +1723,7 @@ ExpandOutcome expandLuksContainer(int fd, const char* password,
                 ftruncate(fd, static_cast<off_t>(oldFileSize));
                 fsync(fd);
             }
-            mbedtls_platform_zeroize(&dataCipher, sizeof(dataCipher));
+            vecrypto::zeroize(&dataCipher, sizeof(dataCipher));
             break;
         }
 
@@ -1734,12 +1734,12 @@ ExpandOutcome expandLuksContainer(int fd, const char* password,
                                              [fd]() { return fsync(fd) == 0; })) {
                 // Never truncate after metadata writes begin: either copy may
                 // now be the newest valid recovery header.
-                mbedtls_platform_zeroize(&dataCipher, sizeof(dataCipher));
+                vecrypto::zeroize(&dataCipher, sizeof(dataCipher));
                 break;
             }
         }
         if (fsync(fd) != 0) {
-            mbedtls_platform_zeroize(&dataCipher, sizeof(dataCipher));
+            vecrypto::zeroize(&dataCipher, sizeof(dataCipher));
             break;
         }
 
@@ -1747,7 +1747,7 @@ ExpandOutcome expandLuksContainer(int fd, const char* password,
         if (growFileSystem && fsReport != nullptr) {
             growFileSystemOfLuksVolume(fd, info, dataCipher, newFileSize, newDataSize, fsReport);
         }
-        mbedtls_platform_zeroize(&dataCipher, sizeof(dataCipher));
+        vecrypto::zeroize(&dataCipher, sizeof(dataCipher));
     } while (false);
 
     close(fd);
@@ -1819,12 +1819,12 @@ ExpandOutcome growLuksFileSystem(int fd, const char* password,
             break;
         }
         if (!fsReport) {
-            mbedtls_platform_zeroize(&dataCipher, sizeof(dataCipher));
+            vecrypto::zeroize(&dataCipher, sizeof(dataCipher));
             break;
         }
         growFileSystemOfLuksVolume(fd, info, dataCipher, fileSize, dataAreaLength, fsReport);
         outcome = ExpandOutcome::kOk;
-        mbedtls_platform_zeroize(&dataCipher, sizeof(dataCipher));
+        vecrypto::zeroize(&dataCipher, sizeof(dataCipher));
     } while (false);
 
     close(fd);

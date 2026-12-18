@@ -2,7 +2,7 @@
 // the last partition, and checks the result with a validator written independently of the production code. The sfdisk /
 // sgdisk cross-check lives in disk_partition_sfdisk_check.sh.
 //
-// Build: g++ -std=c++17 -I<mbedtls include> containers/test/disk_partition_test.cpp -o disk_partition_test
+// Build: g++ -std=c++17 -I<BoringSSL include> containers/test/disk_partition_test.cpp -o disk_partition_test
 #include "../disk_partition.h"
 
 #include <array>

@@ -16,7 +16,7 @@
 #include <unordered_set>
 #include <vector>
 
-#include <mbedtls/platform_util.h>
+#include "crypto/ve_crypto.h"
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
 
@@ -67,7 +67,7 @@ extern "C" VE_API int32_t ve_pbkdf2(int32_t hash, const uint8_t* password, size_
     const int ok = PKCS5_PBKDF2_HMAC(reinterpret_cast<const char*>(password), password_len, salt, salt_len,
                                      iterations, md, out_len, out);
     if (ok != 1) {
-        mbedtls_platform_zeroize(out, out_len);
+        vecrypto::zeroize(out, out_len);
         return VE_ERR_FAILED;
     }
     return VE_OK;
@@ -96,7 +96,7 @@ extern "C" VE_API int32_t ve_scrypt(const uint8_t* password, size_t password_len
     if (!password || !salt || !out || out_len == 0) return VE_ERR_INVALID_ARG;
     VE_TRY
     if (!scrypt_crypto(password, password_len, salt, salt_len, n, r, p, out, out_len)) {
-        mbedtls_platform_zeroize(out, out_len);
+        vecrypto::zeroize(out, out_len);
         return VE_ERR_FAILED;
     }
     return VE_OK;
@@ -111,7 +111,7 @@ extern "C" VE_API int32_t ve_argon2id(const uint8_t* password, size_t password_l
     VE_TRY
     if (!argon2idDeriveKey(password, password_len, salt, salt_len, memory_kib, iterations, parallelism,
                            out, out_len, nullptr)) {
-        mbedtls_platform_zeroize(out, out_len);
+        vecrypto::zeroize(out, out_len);
         return VE_ERR_FAILED;
     }
     return VE_OK;
@@ -168,7 +168,7 @@ extern "C" VE_API int32_t ve_aes_gcm_seal(const uint8_t* key, size_t key_len, co
         total += kTag;
     }
     const bool emitted = ok && emit(buf.data(), total, out);
-    mbedtls_platform_zeroize(buf.data(), buf.size());
+    vecrypto::zeroize(buf.data(), buf.size());
     return emitted ? VE_OK : VE_ERR_FAILED;
     VE_CATCH(VE_ERR_EXCEPTION)
 }
@@ -207,7 +207,7 @@ extern "C" VE_API int32_t ve_aes_gcm_open(const uint8_t* key, size_t key_len, co
         total += static_cast<size_t>(outl);
     }
     const bool emitted = ok && emit(buf.data(), total, out);
-    mbedtls_platform_zeroize(buf.data(), buf.size());
+    vecrypto::zeroize(buf.data(), buf.size());
     return emitted ? VE_OK : VE_ERR_FAILED;
     VE_CATCH(VE_ERR_EXCEPTION)
 }
@@ -237,7 +237,7 @@ extern "C" VE_API int32_t ve_aes_cbc_decrypt(const uint8_t* key, size_t key_len,
         total += static_cast<size_t>(outl);
     }
     const bool emitted = ok && emit(buf.data(), total, out);
-    mbedtls_platform_zeroize(buf.data(), buf.size());
+    vecrypto::zeroize(buf.data(), buf.size());
     return emitted ? VE_OK : VE_ERR_FAILED;
     VE_CATCH(VE_ERR_EXCEPTION)
 }
@@ -259,7 +259,7 @@ extern "C" VE_API int32_t ve_xchacha20poly1305_open(const uint8_t* key, size_t k
     const bool ok = xchacha20Poly1305Open(key, nonce, aad, aad_len, ciphertext_and_tag, body,
                                           ciphertext_and_tag + body, buf.data());
     const bool emitted = ok && emit(buf.data(), body, out);
-    mbedtls_platform_zeroize(buf.data(), buf.size());
+    vecrypto::zeroize(buf.data(), buf.size());
     return emitted ? VE_OK : VE_ERR_FAILED;
     VE_CATCH(VE_ERR_EXCEPTION)
 }

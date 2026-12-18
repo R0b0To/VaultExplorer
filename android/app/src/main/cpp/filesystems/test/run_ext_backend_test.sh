@@ -9,10 +9,10 @@
 #     engine (resize/resize2fs.c, resize/extent.c) and filesystems/ext_resize_glue.c that
 #     extGrowToFit() uses;
 #   - filesystems/ext_backend.cpp itself.
-# Needs: g++, gcc, git (+ network the first time), python3, libssl-dev and libmbedtls-dev
-# (headers only -- volume_state.h pulls in the crypto types), and, for the consistency checks,
+# Needs: g++, gcc, git (+ network the first time), python3 and libssl-dev
+# (the <openssl/aes.h> header only -- volume_state.h pulls in the cipher types), and, for the consistency checks,
 # e2fsprogs (e2fsck, mkfs.ext*).
-#   Debian/Ubuntu: apt-get install g++ git python3 e2fsprogs libssl-dev libmbedtls-dev
+#   Debian/Ubuntu: apt-get install g++ git python3 e2fsprogs libssl-dev
 #
 # Everything else the backend includes that isn't in this repo (FatFs's ff.h and
 # diskio.h, ntfs-3g's volume.h, jni.h, android/log.h) is replaced by the

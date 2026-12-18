@@ -41,7 +41,7 @@ int ve_win_open_utf8(const char* path, int writable, int create);
 #  include <unistd.h>
 #endif
 
-#include <mbedtls/platform_util.h>
+#include "crypto/ve_crypto.h"
 
 #include "container_create.h"
 #include "container_format.h"
@@ -276,7 +276,7 @@ extern "C" VE_API int32_t ve_max_volumes(void) { return FF_VOLUMES; }
 extern "C" VE_API void ve_buffer_free(ve_buffer* buf) {
     if (!buf) return;
     if (buf->data) {
-        mbedtls_platform_zeroize(buf->data, buf->len);  // may hold decrypted content
+        vecrypto::zeroize(buf->data, buf->len);  // may hold decrypted content
         std::free(buf->data);
     }
     buf->data = nullptr;
@@ -550,7 +550,7 @@ extern "C" VE_API int32_t ve_create_container(const ve_create_params* p) {
                                   p->cipher_id, p->hash_id, kf, p->keyfile_count,
                                   p->quick_format != 0);
     }
-    mbedtls_platform_zeroize(pass.data(), pass.size());
+    vecrypto::zeroize(pass.data(), pass.size());
     return okOrFailed(success);
     VE_CATCH(VE_ERR_EXCEPTION)
 }
@@ -581,8 +581,8 @@ extern "C" VE_API int32_t ve_create_container_with_hidden(const ve_create_hidden
         p->outer_keyfile_count > 0 ? p->outer_keyfile_fds : nullptr, p->outer_keyfile_count,
         p->hidden_keyfile_count > 0 ? p->hidden_keyfile_fds : nullptr, p->hidden_keyfile_count,
         p->quick_format != 0);
-    mbedtls_platform_zeroize(outerPass.data(), outerPass.size());
-    mbedtls_platform_zeroize(hiddenPass.data(), hiddenPass.size());
+    vecrypto::zeroize(outerPass.data(), outerPass.size());
+    vecrypto::zeroize(hiddenPass.data(), hiddenPass.size());
     return okOrFailed(success);
     VE_CATCH(VE_ERR_EXCEPTION)
 }
@@ -652,8 +652,8 @@ extern "C" VE_API int32_t ve_change_password(const ve_change_password_params* p)
                                                 p->cipher_id, p->hash_id, oldKf, p->old_keyfile_count, newKf,
                                                 p->new_keyfile_count));
     }
-    mbedtls_platform_zeroize(oldPass.data(), oldPass.size());
-    mbedtls_platform_zeroize(newPass.data(), newPass.size());
+    vecrypto::zeroize(oldPass.data(), oldPass.size());
+    vecrypto::zeroize(newPass.data(), newPass.size());
     return rc;
     VE_CATCH(VE_ERR_EXCEPTION)
 }
@@ -748,7 +748,7 @@ extern "C" VE_API int32_t ve_read_file_chunk(int32_t vol, const char* path, int6
     if (st != vm::Status::Ok) return rcOf(st);
     // End of file is not an error, for any kind of slot: VE_OK with out->len == 0 (out->data stays null).
     const bool ok = emitBuffer(buffer.data(), buffer.size(), out);
-    if (!buffer.empty()) mbedtls_platform_zeroize(buffer.data(), buffer.size());
+    if (!buffer.empty()) vecrypto::zeroize(buffer.data(), buffer.size());
     return ok ? VE_OK : VE_ERR_FAILED;
     VE_CATCH(VE_ERR_EXCEPTION)
 }

@@ -338,7 +338,7 @@ static bool deriveAndValidateHeaderImpl(
         }
 
         if (cancelCheck()) {
-            mbedtls_platform_zeroize(derivedKeyMaterial, sizeof(derivedKeyMaterial));
+            vecrypto::zeroize(derivedKeyMaterial, sizeof(derivedKeyMaterial));
             return;
         }
 
@@ -361,13 +361,13 @@ static bool deriveAndValidateHeaderImpl(
                     resultFields = candidateFields;
                     if (externalAbort) externalAbort->store(true, std::memory_order_release);
                 }
-                mbedtls_platform_zeroize(decH, sizeof(decH));
-                mbedtls_platform_zeroize(derivedKeyMaterial, sizeof(derivedKeyMaterial));
+                vecrypto::zeroize(decH, sizeof(decH));
+                vecrypto::zeroize(derivedKeyMaterial, sizeof(derivedKeyMaterial));
                 combinationsAttempted.fetch_add(1);
                 return;
             }
         }
-        mbedtls_platform_zeroize(derivedKeyMaterial, sizeof(derivedKeyMaterial));
+        vecrypto::zeroize(derivedKeyMaterial, sizeof(derivedKeyMaterial));
         combinationsAttempted.fetch_add(1);
     };
 
@@ -403,7 +403,7 @@ static bool deriveAndValidateHeaderImpl(
     outMatchedCipher = resultCipher;
     outMatchedHash = resultHash;
     outFields = resultFields;
-    mbedtls_platform_zeroize(resultKeyMaterial, sizeof(resultKeyMaterial));
+    vecrypto::zeroize(resultKeyMaterial, sizeof(resultKeyMaterial));
     LOGI("deriveAndValidateHeader: success (cipher=%d hash=%d hidden=%d)",
          static_cast<int>(resultCipher), static_cast<int>(resultHash),
          resultFields.isHiddenVolume() ? 1 : 0);
@@ -489,7 +489,7 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
                               usingPreservedKey ? preservedKey : nullptr,
                               usingPreservedKey ? preservedKeyLen : 0)) {
         close(fd);
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
 
@@ -500,8 +500,8 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
              (unsigned long long)luksInfo.dataSectorSize,
              (unsigned long long)luksInfo.ivTweak, luksInfo.dynamicSize ? 1 : 0,
              (unsigned long long)fileSize);
-        mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         close(fd);
         return false;
     }
@@ -511,8 +511,8 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
                              static_cast<uint32_t>(luksInfo.masterKey.size()), luksSpec)) {
         LOGI("prepareLuksSession(vol=%d): unsupported cipher/mode '%s-%s' with a %zu-byte key", volId,
              luksInfo.cipherName.c_str(), luksInfo.cipherMode.c_str(), luksInfo.masterKey.size());
-        mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         close(fd);
         return false;
     }
@@ -525,16 +525,16 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
     else if (luksInfo.cipherName == "kuznyechik") dataCipher = CascadeId::kKuznyechik;
     else {
         LOGI("prepareLuksSession(vol=%d): unsupported cipher '%s'", volId, luksInfo.cipherName.c_str());
-        mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         close(fd);
         return false;
     }
     int mappedHash = 0; // kSha512, display-only for LUKS
     std::unique_ptr<LuksCipherContext> luksCipherCtx(new LuksCipherContext());
     if (!luksCipherInit(*luksCipherCtx, luksSpec, luksInfo.masterKey.data(), luksInfo.masterKey.size())) {
-        mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         close(fd);
         return false;
     }
@@ -564,7 +564,7 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
         v.dataCtxInitialized = true;
 
         if (v.preservedDerivedKey) {
-            mbedtls_platform_zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
+            vecrypto::zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
             delete[] v.preservedDerivedKey;
         }
         v.preservedDerivedKey = new unsigned char[luksInfo.masterKey.size()];
@@ -572,8 +572,8 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
         v.preservedDerivedKeyLen = luksInfo.masterKey.size();
     }
 
-    mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-    if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+    vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+    if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
 
     LOGI("prepareLuksSession(vol=%d): LUKS%d unlocked, cipher=%s, dataOffset=%llu, keyBytes=%u, "
          "sectorSize=%u, ivTweak=%llu, partitionStartSector=%llu, cachedKey=%d",
@@ -1316,7 +1316,7 @@ bool prepareSession(int fd, const unsigned char* password, size_t passwordLen, i
     {
         std::unique_lock<std::shared_mutex> lock(v.mutex);
         if (v.preservedDerivedKey) {
-            mbedtls_platform_zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
+            vecrypto::zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
             delete[] v.preservedDerivedKey;
         }
         v.preservedDerivedKey = new unsigned char[192];
@@ -1423,7 +1423,7 @@ bool enableHiddenVolumeProtection(
     const bool matched = deriveAndValidateHeader(
         headerSector, mixedPassword, mixedPasswordLen, hiddenPim, hiddenCipherId, hiddenHashId,
         dKey, decH, matchedCipher, matchedHash, fields, volId, nullptr, /*slotId=*/1);
-    mbedtls_platform_zeroize(dKey, sizeof(dKey));
+    vecrypto::zeroize(dKey, sizeof(dKey));
 
     if (!matched) {
         LOGI("enableHiddenVolumeProtection(vol=%d): hidden password/keyfiles did not match", volId);
@@ -1536,7 +1536,7 @@ static bool prepareUsbLuksSession(uint64_t partitionStartSector, uint64_t partit
                               luksInfo, volId, cancelCheck, progressCb,
                               usingPreservedKey ? preservedKey : nullptr,
                               usingPreservedKey ? preservedKeyLen : 0)) {
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
 
@@ -1545,8 +1545,8 @@ static bool prepareUsbLuksSession(uint64_t partitionStartSector, uint64_t partit
                              static_cast<uint32_t>(luksInfo.masterKey.size()), luksSpec)) {
         LOGI("prepareUsbLuksSession(vol=%d): unsupported cipher/mode '%s-%s' with a %zu-byte key", volId,
              luksInfo.cipherName.c_str(), luksInfo.cipherMode.c_str(), luksInfo.masterKey.size());
-        mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
 
@@ -1558,22 +1558,22 @@ static bool prepareUsbLuksSession(uint64_t partitionStartSector, uint64_t partit
     else if (luksInfo.cipherName == "kuznyechik") dataCipher = CascadeId::kKuznyechik;
     else {
         LOGI("prepareUsbLuksSession(vol=%d): unsupported cipher '%s'", volId, luksInfo.cipherName.c_str());
-        mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
     int mappedHash = 0; // kSha512, display-only for LUKS
 
     if (!validLuksSessionGeometry(luksInfo, partitionSizeBytes, baseOffset)) {
         LOGI("prepareUsbLuksSession(vol=%d): invalid segment geometry", volId);
-        mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
     std::unique_ptr<LuksCipherContext> luksCipherCtx(new LuksCipherContext());
     if (!luksCipherInit(*luksCipherCtx, luksSpec, luksInfo.masterKey.data(), luksInfo.masterKey.size())) {
-        mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
 
@@ -1601,7 +1601,7 @@ static bool prepareUsbLuksSession(uint64_t partitionStartSector, uint64_t partit
         v.dataCtxInitialized = true;
 
         if (v.preservedDerivedKey) {
-            mbedtls_platform_zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
+            vecrypto::zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
             delete[] v.preservedDerivedKey;
         }
         v.preservedDerivedKey = new unsigned char[luksInfo.masterKey.size()];
@@ -1609,8 +1609,8 @@ static bool prepareUsbLuksSession(uint64_t partitionStartSector, uint64_t partit
         v.preservedDerivedKeyLen = luksInfo.masterKey.size();
     }
 
-    mbedtls_platform_zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-    if (!keyfileBuf.empty()) mbedtls_platform_zeroize(keyfileBuf.data(), keyfileBuf.size());
+    vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
+    if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
 
     LOGI("prepareUsbLuksSession(vol=%d): LUKS%d unlocked, cipher=%s, dataOffset=%llu, partitionSize=%llu",
          volId, luksInfo.version, luksInfo.cipherName.c_str(),
@@ -1784,7 +1784,7 @@ bool prepareUsbSession(const unsigned char* password, size_t passwordLen, int pi
             }
 
             if (!derivedSuccessfully) {
-                mbedtls_platform_zeroize(dKey, sizeof(dKey));
+                vecrypto::zeroize(dKey, sizeof(dKey));
                 continue;
             }
 
@@ -1792,7 +1792,7 @@ bool prepareUsbSession(const unsigned char* password, size_t passwordLen, int pi
             const unsigned char* masterKeyPtr = &decH[VC_KEY_OFFSET_MASTER];
 
             if (!cascadeSetKeys(candidateCascade, matchedCipher, masterKeyPtr, spec.layerCount * 64)) {
-                mbedtls_platform_zeroize(dKey, sizeof(dKey));
+                vecrypto::zeroize(dKey, sizeof(dKey));
                 continue;
             }
 
@@ -1805,7 +1805,7 @@ bool prepareUsbSession(const unsigned char* password, size_t passwordLen, int pi
             matchedCipherFound = matchedCipher;
             matchedHashFound = matchedHash;
             derivedKeyBytes.assign(dKey, dKey + sizeof(dKey));
-            mbedtls_platform_zeroize(dKey, sizeof(dKey));
+            vecrypto::zeroize(dKey, sizeof(dKey));
             break;
         }
         if (fsFound) break;
@@ -1819,7 +1819,7 @@ bool prepareUsbSession(const unsigned char* password, size_t passwordLen, int pi
         std::unique_lock<std::shared_mutex> lock(v.mutex);
         if (preservedKey == nullptr || preservedKeyLen == 0) {
             if (v.preservedDerivedKey != nullptr) {
-                mbedtls_platform_zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
+                vecrypto::zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
                 delete[] v.preservedDerivedKey;
             }
             v.preservedDerivedKey = new unsigned char[derivedKeyBytes.size()];
@@ -1874,6 +1874,6 @@ bool deriveAndValidateHeader(
     const bool ok = deriveAndValidateHeaderImpl(headerSector, legacy, legacyLen, pim, cipherIdParam, hashIdParam,
                                                 outKeyMaterial, outDecryptedHeader, outMatchedCipher,
                                                 outMatchedHash, outFields, volId, externalAbort, slotId);
-    mbedtls_platform_zeroize(legacy, sizeof(legacy));
+    vecrypto::zeroize(legacy, sizeof(legacy));
     return ok;
 }

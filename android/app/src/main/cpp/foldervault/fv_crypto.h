@@ -1,7 +1,7 @@
 // Cryptographic building blocks for the folder-vault engines.
 //
-// Everything here is a thin, allocation-aware wrapper around mbedTLS (and,
-// optionally, BoringSSL/OpenSSL for the bulk AEAD path -- see FV_AEAD_EVP).
+// Everything here is a thin, allocation-aware wrapper around crypto/ve_crypto
+// (BoringSSL) and, for the bulk AEAD path, BoringSSL's EVP directly.
 // The heavier algorithms the app already had in native code (scrypt, EME,
 // AES-SIV, XChaCha20-Poly1305, the CryFS block cipher) are reused as-is from
 // ../crypto/ instead of being duplicated.
@@ -76,7 +76,7 @@ void aesCtr(const uint8_t* key, size_t keyLen, const uint8_t iv[16], const uint8
 enum class AeadKind { AesGcm, XChaCha20Poly1305 };
 
 // A reusable AEAD key. seal/open are thread-safe: internally a small pool of
-// per-thread cipher contexts is used (mbedTLS/EVP contexts are not
+// per-thread cipher contexts is used (EVP contexts are not
 // re-entrant). Wire layout handled by callers: nonce || ct || 16-byte tag.
 class AeadKey {
 public:

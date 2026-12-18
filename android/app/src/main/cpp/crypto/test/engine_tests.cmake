@@ -1,6 +1,6 @@
 # Host tests for the bulk AES-XTS engine (crypto/xts_engine*) and its use by crypto/cascade and crypto/luks_cipher.
 # Included from CMakeLists.txt's host-test section, so it runs in that scope: it appends to VAULTEXPLORER_HOST_TESTS and
-# expects the ve_crypto target, the VC_* VeraCrypt source variables and (for the second test) mbedcrypto.
+# expects the ve_crypto target and the VC_* VeraCrypt source variables.
 
 # 1. The engine on its own: known-answer vectors, differential tests against vecrypto::AesXts, every kernel the CPU
 #    supports (`xts_engine_test --bench` prints throughput per kernel).
@@ -12,7 +12,7 @@ add_test(NAME xts_engine_test COMMAND xts_engine_test)
 # 2. cascade + LUKS: the range API must equal the original per-sector, per-block algorithm for all 15 cascade ids and
 #    for LUKS XTS (all ciphers, IV modes and sector sizes). cipher_shim.cpp pulls in VeraCrypt's cipher sources, which
 #    are compiled here with the same definitions as the main library.
-if(DEFINED VC_CRYPTO_DIR AND TARGET mbedcrypto)
+if(DEFINED VC_CRYPTO_DIR)
     add_executable(cascade_range_test
             crypto/test/cascade_range_test.cpp
             crypto/cascade.cpp
@@ -38,9 +38,8 @@ if(DEFINED VC_CRYPTO_DIR AND TARGET mbedcrypto)
     target_include_directories(cascade_range_test PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}/crypto
-            ${mbedtls_SOURCE_DIR}/include
             ${VC_SRC_DIR} ${VC_CRYPTO_DIR} ${VC_ARGON2_DIR}/include ${VC_ARGON2_DIR}/src)
-    target_link_libraries(cascade_range_test ve_crypto mbedcrypto)
+    target_link_libraries(cascade_range_test ve_crypto)
     list(APPEND VAULTEXPLORER_HOST_TESTS cascade_range_test)
     add_test(NAME cascade_range_test COMMAND cascade_range_test)
 endif()

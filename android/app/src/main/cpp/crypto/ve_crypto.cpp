@@ -236,18 +236,6 @@ void ccmCtr(const AesKey& k, const CcmParams& p, const uint8_t* nonce, const uin
 
 // ── EVP helpers ─────────────────────────────────────────────────────────────────────────────────
 
-const EVP_MD* nativeMd(Hash h) {
-    switch (h) {
-        case Hash::Md5: return EVP_md5();
-        case Hash::Sha1: return EVP_sha1();
-        case Hash::Sha224: return EVP_sha224();
-        case Hash::Sha256: return EVP_sha256();
-        case Hash::Sha384: return EVP_sha384();
-        case Hash::Sha512: return EVP_sha512();
-        default: return nullptr;   // SHA-3 and RIPEMD-160 have no EVP_MD in BoringSSL
-    }
-}
-
 const EVP_CIPHER* gcmCipher(size_t keyLen) {
     switch (keyLen) {
         case 16: return EVP_aes_128_gcm();
@@ -408,6 +396,87 @@ void hash(Hash h, const void* data, size_t n, uint8_t* out) {
     c.final(out);
 }
 
+// ── Base64 ────────────────────────────────────────────────────────────────────────────────────────
+
+void base64Encode(const uint8_t* in, size_t n, char* out) {
+    static const char kAlpha[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    size_t o = 0, i = 0;
+    for (; i + 3 <= n; i += 3) {
+        const uint32_t v = (uint32_t(in[i]) << 16) | (uint32_t(in[i + 1]) << 8) | in[i + 2];
+        out[o++] = kAlpha[(v >> 18) & 63];
+        out[o++] = kAlpha[(v >> 12) & 63];
+        out[o++] = kAlpha[(v >> 6) & 63];
+        out[o++] = kAlpha[v & 63];
+    }
+    if (n - i == 1) {
+        const uint32_t v = uint32_t(in[i]) << 16;
+        out[o++] = kAlpha[(v >> 18) & 63];
+        out[o++] = kAlpha[(v >> 12) & 63];
+        out[o++] = '=';
+        out[o++] = '=';
+    } else if (n - i == 2) {
+        const uint32_t v = (uint32_t(in[i]) << 16) | (uint32_t(in[i + 1]) << 8);
+        out[o++] = kAlpha[(v >> 18) & 63];
+        out[o++] = kAlpha[(v >> 12) & 63];
+        out[o++] = kAlpha[(v >> 6) & 63];
+        out[o++] = '=';
+    }
+}
+
+namespace {
+bool base64DecodeImpl(const char* in, size_t n, uint8_t* out, size_t* outLen, size_t& o) {
+    uint32_t acc = 0;
+    int quad = 0;          // characters collected in the current group
+    int pad = 0;           // '=' seen (only valid at the very end of the data)
+    for (size_t i = 0; i < n; ++i) {
+        const unsigned char c = static_cast<unsigned char>(in[i]);
+        if (c == ' ') {   // spaces are only allowed after the last data character of the input
+            for (size_t j = i; j < n; ++j) if (in[j] != ' ') return false;
+            break;
+        }
+        if (c == '\n') continue;
+        if (c == '\r') {
+            if (i + 1 < n && in[i + 1] == '\n') continue;
+            return false;
+        }
+        int v;
+        if (c >= 'A' && c <= 'Z') v = c - 'A';
+        else if (c >= 'a' && c <= 'z') v = c - 'a' + 26;
+        else if (c >= '0' && c <= '9') v = c - '0' + 52;
+        else if (c == '+') v = 62;
+        else if (c == '/') v = 63;
+        else if (c == '=') {
+            if (quad < 2 || ++pad > 2) return false;
+            v = 0;
+        } else {
+            return false;
+        }
+        if (pad != 0 && c != '=') return false;   // data after padding
+        acc = (acc << 6) | static_cast<uint32_t>(v);
+        if (++quad == 4) {
+            out[o++] = static_cast<uint8_t>(acc >> 16);
+            if (pad < 2) out[o++] = static_cast<uint8_t>(acc >> 8);
+            if (pad < 1) out[o++] = static_cast<uint8_t>(acc);
+            quad = 0;
+            acc = 0;
+        }
+    }
+    if (quad != 0) return false;
+    *outLen = o;
+    return true;
+}
+}  // namespace
+
+bool base64Decode(const char* in, size_t n, uint8_t* out, size_t* outLen) {
+    if (outLen) *outLen = 0;
+    if (!outLen || (!in && n != 0) || (!out && n != 0)) return false;
+    size_t written = 0;
+    if (base64DecodeImpl(in, n, out, outLen, written)) return true;
+    zeroize(out, written);   // a failed decode leaves nothing behind
+    *outLen = 0;
+    return false;
+}
+
 // ── HMAC / PBKDF2 ─────────────────────────────────────────────────────────────────────────────────
 
 Hmac::Hmac(Hash h, const uint8_t* key, size_t keyLen) : innerStart_(h), outerStart_(h), inner_(h) {
@@ -481,14 +550,232 @@ bool pbkdf2Portable(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt
     return true;
 }
 
+namespace {
+
+// Compression-function descriptions for the SHA-1/2 fast path. `kDigest` is the (possibly truncated) HMAC output
+// size; `Init` selects the right IV for SHA-224/384.
+struct Sha1T {
+    using Ctx = SHA_CTX;
+    using Word = uint32_t;
+    static constexpr size_t kBlock = 64, kDigest = 20, kStateWords = 5;
+    static void init(Ctx* c) { SHA1_Init(c); }
+    static void update(Ctx* c, const void* d, size_t n) { SHA1_Update(c, d, n); }
+    static void final(Ctx* c, uint8_t* out) { SHA1_Final(out, c); }
+    static void transform(Ctx* c, const uint8_t* b) { SHA1_Transform(c, b); }
+};
+struct Sha224T {
+    using Ctx = SHA256_CTX;
+    using Word = uint32_t;
+    static constexpr size_t kBlock = 64, kDigest = 28, kStateWords = 8;
+    static void init(Ctx* c) { SHA224_Init(c); }
+    static void update(Ctx* c, const void* d, size_t n) { SHA224_Update(c, d, n); }
+    static void final(Ctx* c, uint8_t* out) { SHA224_Final(out, c); }
+    static void transform(Ctx* c, const uint8_t* b) { SHA256_Transform(c, b); }
+};
+struct Sha256T {
+    using Ctx = SHA256_CTX;
+    using Word = uint32_t;
+    static constexpr size_t kBlock = 64, kDigest = 32, kStateWords = 8;
+    static void init(Ctx* c) { SHA256_Init(c); }
+    static void update(Ctx* c, const void* d, size_t n) { SHA256_Update(c, d, n); }
+    static void final(Ctx* c, uint8_t* out) { SHA256_Final(out, c); }
+    static void transform(Ctx* c, const uint8_t* b) { SHA256_Transform(c, b); }
+};
+struct Sha384T {
+    using Ctx = SHA512_CTX;
+    using Word = uint64_t;
+    static constexpr size_t kBlock = 128, kDigest = 48, kStateWords = 8;
+    static void init(Ctx* c) { SHA384_Init(c); }
+    static void update(Ctx* c, const void* d, size_t n) { SHA384_Update(c, d, n); }
+    static void final(Ctx* c, uint8_t* out) { SHA384_Final(out, c); }
+    static void transform(Ctx* c, const uint8_t* b) { SHA512_Transform(c, b); }
+};
+struct Sha512T {
+    using Ctx = SHA512_CTX;
+    using Word = uint64_t;
+    static constexpr size_t kBlock = 128, kDigest = 64, kStateWords = 8;
+    static void init(Ctx* c) { SHA512_Init(c); }
+    static void update(Ctx* c, const void* d, size_t n) { SHA512_Update(c, d, n); }
+    static void final(Ctx* c, uint8_t* out) { SHA512_Final(out, c); }
+    static void transform(Ctx* c, const uint8_t* b) { SHA512_Transform(c, b); }
+};
+
+template <class W>
+inline W loadBe(const uint8_t* p) {
+    W v = 0;
+    for (size_t i = 0; i < sizeof(W); ++i) v = static_cast<W>((v << 8) | p[i]);
+    return v;
+}
+template <class W>
+inline void storeBe(uint8_t* p, W v) {
+    for (size_t i = sizeof(W); i-- > 0;) {
+        p[i] = static_cast<uint8_t>(v);
+        v = static_cast<W>(v >> 8);
+    }
+}
+
+// PBKDF2 block on a raw compression function. HMAC(K, m) = H((K^opad) || H((K^ipad) || m)); after the first
+// iteration m is always one digest, so both hashes see exactly one more block whose padding never changes:
+// [digest | 0x80 | zeros | bit length of (blockSize + digest)]. The keyed starting states are the chaining values
+// after the ipad / opad block, so an iteration is: load state, compress, store digest over the block's head,
+// load the other state, compress, store digest, fold it into T.
+template <class T>
+bool pbkdf2BlockSha(const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint32_t blockIndex,
+                    uint32_t iterations, uint8_t* out, CancelPoll cancel, void* cancelCtx) {
+    using Word = typename T::Word;
+    constexpr size_t B = T::kBlock, D = T::kDigest, S = T::kStateWords, W = D / sizeof(Word);
+    static_assert(D % sizeof(Word) == 0 && W <= S, "digest must be a whole number of state words");
+
+    typename T::Ctx c;
+    uint8_t k0[B] = {0};
+    if (pwLen > B) {
+        T::init(&c);
+        T::update(&c, pw, pwLen);
+        T::final(&c, k0);
+    } else if (pwLen != 0) {
+        std::memcpy(k0, pw, pwLen);
+    }
+
+    uint8_t ipad[B], opad[B];
+    for (size_t i = 0; i < B; ++i) {
+        ipad[i] = static_cast<uint8_t>(k0[i] ^ 0x36);
+        opad[i] = static_cast<uint8_t>(k0[i] ^ 0x5c);
+    }
+
+    // U_1 = HMAC(P, salt || INT(blockIndex)) through the ordinary streaming API (arbitrary salt length).
+    const uint8_t be[4] = {static_cast<uint8_t>(blockIndex >> 24), static_cast<uint8_t>(blockIndex >> 16),
+                           static_cast<uint8_t>(blockIndex >> 8), static_cast<uint8_t>(blockIndex)};
+    uint8_t blk[B];
+    std::memset(blk, 0, sizeof(blk));
+    T::init(&c);
+    T::update(&c, ipad, B);
+    if (saltLen != 0) T::update(&c, salt, saltLen);
+    T::update(&c, be, 4);
+    T::final(&c, blk);   // inner digest, D bytes (B >= D)
+    T::init(&c);
+    T::update(&c, opad, B);
+    T::update(&c, blk, D);
+    T::final(&c, blk);   // U_1
+
+    // Keyed chaining values and the constant tail of the padded block.
+    Word innerH[S], outerH[S];
+    T::init(&c);
+    T::transform(&c, ipad);
+    std::memcpy(innerH, c.h, sizeof(innerH));
+    T::init(&c);
+    T::transform(&c, opad);
+    std::memcpy(outerH, c.h, sizeof(outerH));
+
+    Word acc[W];
+    for (size_t w = 0; w < W; ++w) acc[w] = loadBe<Word>(blk + w * sizeof(Word));
+    std::memset(blk + D, 0, B - D);
+    blk[D] = 0x80;
+    const uint64_t bits = static_cast<uint64_t>(B + D) * 8;
+    for (size_t i = 0; i < 8; ++i) blk[B - 1 - i] = static_cast<uint8_t>(bits >> (8 * i));
+
+    bool ok = true;
+    for (uint32_t it = 1; it < iterations; ++it) {
+        if ((it & 0x3FF) == 0 && cancel != nullptr && cancel(cancelCtx)) {
+            ok = false;
+            break;
+        }
+        std::memcpy(c.h, innerH, sizeof(innerH));
+        T::transform(&c, blk);
+        for (size_t w = 0; w < W; ++w) storeBe<Word>(blk + w * sizeof(Word), c.h[w]);
+        std::memcpy(c.h, outerH, sizeof(outerH));
+        T::transform(&c, blk);
+        for (size_t w = 0; w < W; ++w) {
+            storeBe<Word>(blk + w * sizeof(Word), c.h[w]);
+            acc[w] ^= c.h[w];
+        }
+    }
+
+    if (ok) {
+        for (size_t w = 0; w < W; ++w) storeBe<Word>(out + w * sizeof(Word), acc[w]);
+    }
+    zeroize(&c, sizeof(c));
+    zeroize(k0, sizeof(k0));
+    zeroize(ipad, sizeof(ipad));
+    zeroize(opad, sizeof(opad));
+    zeroize(blk, sizeof(blk));
+    zeroize(innerH, sizeof(innerH));
+    zeroize(outerH, sizeof(outerH));
+    zeroize(acc, sizeof(acc));
+    return ok;
+}
+
+bool pbkdf2BlockGeneric(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen,
+                        uint32_t blockIndex, uint32_t iterations, uint8_t* out, CancelPoll cancel, void* cancelCtx) {
+    const size_t hl = hashSize(h);
+    Hmac prf(h, pw, pwLen);
+    uint8_t u[64], t[64];
+    const uint8_t be[4] = {static_cast<uint8_t>(blockIndex >> 24), static_cast<uint8_t>(blockIndex >> 16),
+                           static_cast<uint8_t>(blockIndex >> 8), static_cast<uint8_t>(blockIndex)};
+    prf.update(salt, saltLen);
+    prf.update(be, 4);
+    prf.final(u);
+    std::memcpy(t, u, hl);
+    bool ok = true;
+    for (uint32_t i = 1; i < iterations; ++i) {
+        if ((i & 0x3FF) == 0 && cancel != nullptr && cancel(cancelCtx)) {
+            ok = false;
+            break;
+        }
+        prf.reset();
+        prf.update(u, hl);
+        prf.final(u);
+        for (size_t j = 0; j < hl; ++j) t[j] ^= u[j];
+    }
+    if (ok) std::memcpy(out, t, hl);
+    zeroize(u, sizeof(u));
+    zeroize(t, sizeof(t));
+    return ok;
+}
+
+bool hasShaFastPath(Hash h) {
+    return h == Hash::Sha1 || h == Hash::Sha224 || h == Hash::Sha256 || h == Hash::Sha384 || h == Hash::Sha512;
+}
+
+}  // namespace
+
+bool pbkdf2Block(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint32_t blockIndex,
+                 uint32_t iterations, uint8_t* out, CancelPoll cancel, void* cancelCtx) {
+    if (blockIndex == 0 || iterations == 0 || !out) return false;
+    if ((!pw && pwLen != 0) || (!salt && saltLen != 0)) return false;
+    bool ok;
+    switch (h) {
+        case Hash::Sha1: ok = pbkdf2BlockSha<Sha1T>(pw, pwLen, salt, saltLen, blockIndex, iterations, out, cancel, cancelCtx); break;
+        case Hash::Sha224: ok = pbkdf2BlockSha<Sha224T>(pw, pwLen, salt, saltLen, blockIndex, iterations, out, cancel, cancelCtx); break;
+        case Hash::Sha256: ok = pbkdf2BlockSha<Sha256T>(pw, pwLen, salt, saltLen, blockIndex, iterations, out, cancel, cancelCtx); break;
+        case Hash::Sha384: ok = pbkdf2BlockSha<Sha384T>(pw, pwLen, salt, saltLen, blockIndex, iterations, out, cancel, cancelCtx); break;
+        case Hash::Sha512: ok = pbkdf2BlockSha<Sha512T>(pw, pwLen, salt, saltLen, blockIndex, iterations, out, cancel, cancelCtx); break;
+        default: ok = pbkdf2BlockGeneric(h, pw, pwLen, salt, saltLen, blockIndex, iterations, out, cancel, cancelCtx); break;
+    }
+    if (!ok) zeroize(out, hashSize(h));
+    return ok;
+}
+
 bool pbkdf2(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint32_t iterations,
             uint8_t* out, size_t outLen) {
     if (iterations == 0 || outLen == 0 || !out) return false;
     if ((!pw && pwLen != 0) || (!salt && saltLen != 0)) return false;
-    const EVP_MD* md = nativeMd(h);
-    if (!md) return pbkdf2Portable(h, pw, pwLen, salt, saltLen, iterations, out, outLen);
-    return PKCS5_PBKDF2_HMAC(reinterpret_cast<const char*>(nonNull(pw)), pwLen, nonNull(salt), saltLen, iterations,
-                             md, outLen, out) == 1;
+    if (!hasShaFastPath(h)) return pbkdf2Portable(h, pw, pwLen, salt, saltLen, iterations, out, outLen);
+    const size_t hl = hashSize(h);
+    if (static_cast<uint64_t>(outLen) > 0xFFFFFFFFULL * hl) return false;
+    uint8_t blockOut[64];
+    size_t produced = 0;
+    for (uint32_t block = 1; produced < outLen; ++block) {
+        const size_t n = std::min(hl, outLen - produced);
+        if (n == hl) {
+            if (!pbkdf2Block(h, pw, pwLen, salt, saltLen, block, iterations, out + produced)) return false;
+        } else {
+            if (!pbkdf2Block(h, pw, pwLen, salt, saltLen, block, iterations, blockOut)) return false;
+            std::memcpy(out + produced, blockOut, n);
+            zeroize(blockOut, sizeof(blockOut));
+        }
+        produced += n;
+    }
+    return true;
 }
 
 // ── AES ───────────────────────────────────────────────────────────────────────────────────────────

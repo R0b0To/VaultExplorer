@@ -1,14 +1,9 @@
 #include "crypto/cryfs_block_cipher.h"
 #include "crypto/xchacha20poly1305.h"
 #include "crypto/cryfs_legacy_ciphers.h"
-#include "mbedtls/gcm.h"
-#include "mbedtls/aes.h"
-#include "mbedtls/platform_util.h"
-#include "mbedtls/entropy.h"
-#include "mbedtls/ctr_drbg.h"
+#include "crypto/ve_crypto.h"
 #include <cstdio>
 #include <cstring>
-#include <mutex>
 
 namespace {
 
@@ -16,40 +11,9 @@ constexpr size_t kIvSize = 16;   // == AES block size
 constexpr size_t kTagSize = 16;  // GCM/Poly1305 tag size
 
 
-struct Drbg {
-    mbedtls_entropy_context entropy;
-    mbedtls_ctr_drbg_context ctr_drbg;
-    std::mutex mutex;
-    bool seeded;
-
-    Drbg() : seeded(false) {
-        mbedtls_entropy_init(&entropy);
-        mbedtls_ctr_drbg_init(&ctr_drbg);
-        static const unsigned char kPersonalization[] = "cryfs_block_cipher";
-        seeded = mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy,
-                                        kPersonalization, sizeof(kPersonalization) - 1) == 0;
-    }
-
-    ~Drbg() {
-        mbedtls_ctr_drbg_free(&ctr_drbg);
-        mbedtls_entropy_free(&entropy);
-    }
-};
-
-// C++11 guarantees thread-safe one-time initialization of function-local
-// statics, so no separate init-guard is needed for construction itself --
-// only the per-call mbedtls_ctr_drbg_random() invocation needs the mutex.
-Drbg& drbg() {
-    static Drbg instance;
-    return instance;
-}
-
-bool randomBytes(uint8_t* buf, size_t len) {
-    Drbg& d = drbg();
-    if (!d.seeded) return false;
-    std::lock_guard<std::mutex> lock(d.mutex);
-    return mbedtls_ctr_drbg_random(&d.ctr_drbg, buf, len) == 0;
-}
+// IV / nonce source: BoringSSL's RAND_bytes (thread-safe, per-thread CTR-DRBG seeded from the OS), so there is
+// no process-wide DRBG object or mutex to serialise block writers on any more.
+bool randomBytes(uint8_t* buf, size_t len) { return vecrypto::randomBytes(buf, len); }
 
 // Index into the cryfs_legacy spec table, or -1 for the AES/XChaCha ids.
 int legacyIndex(CryfsCipherId cipher) {
@@ -130,18 +94,8 @@ std::vector<uint8_t> cryfsBlockEncrypt(CryfsCipherId cipher,
         std::vector<uint8_t> out(kIvSize + plaintextLen + kTagSize);
         std::memcpy(out.data(), iv, kIvSize);
 
-        mbedtls_gcm_context ctx;
-        mbedtls_gcm_init(&ctx);
-        bool ok = mbedtls_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, key, static_cast<unsigned>(keyBits)) == 0;
-        if (ok) {
-            ok = mbedtls_gcm_crypt_and_tag(
-                     &ctx, MBEDTLS_GCM_ENCRYPT, plaintextLen,
-                     iv, kIvSize,
-                     nullptr, 0,
-                     plaintext, out.data() + kIvSize,
-                     kTagSize, out.data() + kIvSize + plaintextLen) == 0;
-        }
-        mbedtls_gcm_free(&ctx);
+        const bool ok = vecrypto::aesGcmSeal(key, keyLen, iv, kIvSize, nullptr, 0, plaintext, plaintextLen,
+                                             out.data() + kIvSize, out.data() + kIvSize + plaintextLen);
         if (!ok) return {};
         return out;
     }
@@ -150,18 +104,13 @@ std::vector<uint8_t> cryfsBlockEncrypt(CryfsCipherId cipher,
         std::vector<uint8_t> out(kIvSize + plaintextLen);
         std::memcpy(out.data(), iv, kIvSize);
 
-        mbedtls_aes_context aes;
-        mbedtls_aes_init(&aes);
-        bool ok = mbedtls_aes_setkey_enc(&aes, key, static_cast<unsigned>(keyBits)) == 0;
-        if (ok) {
-            uint8_t ivCopy[kIvSize];
-            std::memcpy(ivCopy, iv, kIvSize);
-            size_t ivOff = 0;
-            ok = mbedtls_aes_crypt_cfb128(&aes, MBEDTLS_AES_ENCRYPT, plaintextLen, &ivOff,
-                                           ivCopy, plaintext, out.data() + kIvSize) == 0;
-        }
-        mbedtls_aes_free(&aes);
-        if (!ok) return {};
+        vecrypto::AesKey aes;
+        if (!aes.setEncrypt(key, keyLen)) return {};
+        uint8_t ivCopy[kIvSize];
+        std::memcpy(ivCopy, iv, kIvSize);
+        size_t ivOff = 0;
+        vecrypto::aesCfb128(aes, true, ivOff, ivCopy, plaintext, out.data() + kIvSize, plaintextLen);
+        vecrypto::zeroize(ivCopy, sizeof(ivCopy));
         return out;
     }
 
@@ -188,7 +137,7 @@ bool cryfsBlockDecrypt(CryfsCipherId cipher,
         out.assign(bodyLen, 0);
         bool ok = xchacha20Poly1305Open(key, nonce24, nullptr, 0, body, bodyLen, tag, out.data());
         if (!ok) {
-            mbedtls_platform_zeroize(out.data(), out.size());
+            vecrypto::zeroize(out.data(), out.size());
             out.clear();
             return false;
         }
@@ -220,20 +169,10 @@ bool cryfsBlockDecrypt(CryfsCipherId cipher,
         const size_t bodyLen = ciphertextLen - kIvSize - kTagSize;
         out.assign(bodyLen, 0);
 
-        mbedtls_gcm_context ctx;
-        mbedtls_gcm_init(&ctx);
-        bool ok = mbedtls_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, key, static_cast<unsigned>(keyBits)) == 0;
-        if (ok) {
-            ok = mbedtls_gcm_auth_decrypt(
-                     &ctx, bodyLen,
-                     ciphertext, kIvSize,
-                     nullptr, 0,
-                     ciphertext + kIvSize + bodyLen, kTagSize,
-                     ciphertext + kIvSize, out.data()) == 0;
-        }
-        mbedtls_gcm_free(&ctx);
+        const bool ok = vecrypto::aesGcmOpen(key, keyLen, ciphertext, kIvSize, nullptr, 0, ciphertext + kIvSize,
+                                             bodyLen, ciphertext + kIvSize + bodyLen, out.data());
         if (!ok) {
-            mbedtls_platform_zeroize(out.data(), out.size());
+            vecrypto::zeroize(out.data(), out.size());
             out.clear();
             return false;
         }
@@ -245,21 +184,16 @@ bool cryfsBlockDecrypt(CryfsCipherId cipher,
         const size_t bodyLen = ciphertextLen - kIvSize;
         out.assign(bodyLen, 0);
 
-        mbedtls_aes_context aes;
-        mbedtls_aes_init(&aes);
-        bool ok = mbedtls_aes_setkey_enc(&aes, key, static_cast<unsigned>(keyBits)) == 0;
-        if (ok) {
-            uint8_t ivCopy[kIvSize];
-            std::memcpy(ivCopy, ciphertext, kIvSize);
-            size_t ivOff = 0;
-            ok = mbedtls_aes_crypt_cfb128(&aes, MBEDTLS_AES_DECRYPT, bodyLen, &ivOff,
-                                           ivCopy, ciphertext + kIvSize, out.data()) == 0;
-        }
-        mbedtls_aes_free(&aes);
-        if (!ok) {
+        vecrypto::AesKey aes;
+        if (!aes.setEncrypt(key, keyLen)) {
             out.clear();
             return false;
         }
+        uint8_t ivCopy[kIvSize];
+        std::memcpy(ivCopy, ciphertext, kIvSize);
+        size_t ivOff = 0;
+        vecrypto::aesCfb128(aes, false, ivOff, ivCopy, ciphertext + kIvSize, out.data(), bodyLen);
+        vecrypto::zeroize(ivCopy, sizeof(ivCopy));
         return true;
     }
 

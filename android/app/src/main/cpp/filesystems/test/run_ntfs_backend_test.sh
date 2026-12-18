@@ -9,10 +9,10 @@
 #     compiled with the config.h CMakeLists.txt generates and the same file list;
 #   - the app's embedded mkntfs, from filesystems/mkntfs_embedded.c.in;
 #   - filesystems/ntfs_backend.cpp itself.
-# Needs: g++, gcc, git (+ network the first time), libssl-dev and libmbedtls-dev
-# (headers only -- volume_state.h pulls in the crypto types), and for the independent
+# Needs: g++, gcc, git (+ network the first time) and libssl-dev
+# (the <openssl/aes.h> header only -- volume_state.h pulls in the cipher types), and for the independent
 # oracles the ntfs-3g tools (ntfsfix, ntfsls, ntfscat).
-#   Debian/Ubuntu: apt-get install g++ git ntfs-3g libssl-dev libmbedtls-dev
+#   Debian/Ubuntu: apt-get install g++ git ntfs-3g libssl-dev
 # FatFs, jni.h and android/log.h are replaced by the stubs in host_stubs/; BitLocker,
 # VHD/VHDX and the cipher cascade by stubs inside the test, since the plain-volume
 # I/O path never reaches them.

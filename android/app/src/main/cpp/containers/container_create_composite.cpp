@@ -258,13 +258,13 @@ CompositeCreateResult createCompositeContainer(
         }
     }
 
-    mbedtls_platform_zeroize(headerKey, sizeof(headerKey));
+    vecrypto::zeroize(headerKey, sizeof(headerKey));
 
     // Backup header = separate salt + KDF run (see vc_header_build.h).
     unsigned char backupSector[VC_FULL_HEADER_SIZE];
     const bool backupBuilt = vcBuildFreshlySaltedHeaderSector(
         body, createCipher, createHash, mixedPassword, mixedPasswordLen, clampPim(pim), backupSector);
-    mbedtls_platform_zeroize(body, sizeof(body));
+    vecrypto::zeroize(body, sizeof(body));
     if (!backupBuilt) {
         return {false, "BACKUP_HEADER_BUILD_FAILED", "Failed to generate backup header", 0};
     }
@@ -369,8 +369,8 @@ CompositeCreateResult createCompositeContainer(
         v.reset();
     }
 
-    mbedtls_platform_zeroize(combinedMasterKey, sizeof(combinedMasterKey));
-    mbedtls_platform_zeroize(salt, sizeof(salt));
+    vecrypto::zeroize(combinedMasterKey, sizeof(combinedMasterKey));
+    vecrypto::zeroize(salt, sizeof(salt));
     return {true, "", "", VOLUME_SIZE};
 }
 
@@ -481,8 +481,8 @@ CompositeUnlockResult prepareCompositeSession(
              (unsigned long long)fields.encryptedAreaStart,
              (unsigned long long)fields.encryptedAreaLength,
              (unsigned long long)(geometryOverflow ? 0 : requiredBytes - totalBytes));
-        mbedtls_platform_zeroize(dKey, sizeof(dKey));
-        mbedtls_platform_zeroize(decH, sizeof(decH));
+        vecrypto::zeroize(dKey, sizeof(dKey));
+        vecrypto::zeroize(decH, sizeof(decH));
         return {false, "COMPOSITE_CARRIERS_INCOMPLETE"};
     }
 
@@ -490,8 +490,8 @@ CompositeUnlockResult prepareCompositeSession(
     CascadeSpec spec = cascadeSpecFor(matchedCipher);
     const unsigned char* masterKeyPtr = &decH[VC_KEY_OFFSET_MASTER];
     if (!cascadeSetKeys(candidateCascade, matchedCipher, masterKeyPtr, spec.layerCount * 64)) {
-        mbedtls_platform_zeroize(dKey, sizeof(dKey));
-        mbedtls_platform_zeroize(decH, sizeof(decH));
+        vecrypto::zeroize(dKey, sizeof(dKey));
+        vecrypto::zeroize(decH, sizeof(decH));
         return {false, "CASCADE_KEY_SETUP_FAILED"};
     }
 
@@ -514,7 +514,7 @@ CompositeUnlockResult prepareCompositeSession(
         v.readOnly = readOnly;
         v.dataCtxInitialized = true;
         if (v.preservedDerivedKey) {
-            mbedtls_platform_zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
+            vecrypto::zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
             delete[] v.preservedDerivedKey;
         }
         v.preservedDerivedKey = new unsigned char[192];

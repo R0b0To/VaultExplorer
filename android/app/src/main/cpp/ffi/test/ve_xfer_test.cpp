@@ -1,7 +1,7 @@
 // Host-side test of the split / join C ABI (ffi/ve_xfer.cpp) over the real xfer/ code and the real file
 // system. The engine hooks the ABI reports through (progress, cancellation) are replaced by recording stubs.
 //
-// g++ -std=c++20 ve_xfer_test.cpp ../ve_xfer.cpp ../../xfer/xfer_host.cpp ../../xfer/xfer_split.cpp ../../xfer/xfer_hash.cpp -I.. -lmbedcrypto -o ve_xfer_test && ./ve_xfer_test
+// g++ -std=c++20 ve_xfer_test.cpp ../ve_xfer.cpp ../../xfer/xfer_host.cpp ../../xfer/xfer_split.cpp ../../xfer/xfer_hash.cpp ../../crypto/ve_crypto.cpp -I.. -I../.. -I$BSSL/include $BSSL_BUILD/libdecrepit.a $BSSL_BUILD/libcrypto.a -lpthread -o ve_xfer_test && ./ve_xfer_test
 #include "../ve_engine.h"
 
 #include <cstdio>

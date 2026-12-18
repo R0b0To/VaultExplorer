@@ -5,7 +5,7 @@
     python3 scripts/check_native_pins.py --upstream   # also report newer upstream tags
 
 The C/C++ libraries pinned in the CMake files (FFmpeg, libwebp, libpng, libarchive,
-xz, ntfs-3g, mbedTLS, ...) parse untrusted files inside an app that holds decrypted
+xz, ntfs-3g, BoringSSL, ...) parse untrusted files inside an app that holds decrypted
 vault data, and Dependabot cannot see them (docs/vendored-packages.md). Offline mode
 is deterministic and needs no network:
 

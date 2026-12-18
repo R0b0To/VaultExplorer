@@ -30,7 +30,7 @@ First-pass comparison with upstream: 2026-12-08, versions plus changelog/commit 
 
 | File | Pins |
 |---|---|
-| `CMakeLists.txt` | mbedTLS v3.6.7, BoringSSL (zip of commit `ef0c072`), libgav1 v0.20.0 (commit `c05bf9b`), libavif (commit `c5240fc`), zxing-cpp v3.1.1, zlib v1.4, FatFs 4.0.4, ntfs-3g 2026.11.30 (commit `76c5f3d`), e2fsprogs v1.47.4, cJSON v1.7.18, VeraCrypt 1.26.29 (primitives only), utf8proc v2.10.0 (desktop engine only, `URL_HASH`-verified) |
+| `CMakeLists.txt` | BoringSSL (zip of commit `ef0c072`), libgav1 v0.20.0 (commit `c05bf9b`), libavif (commit `c5240fc`), zxing-cpp v3.1.1, zlib v1.4, FatFs 4.0.4, ntfs-3g 2026.11.30 (commit `76c5f3d`), e2fsprogs v1.47.4, cJSON v1.7.18, VeraCrypt 1.26.29 (primitives only), utf8proc v2.10.0 (desktop engine only, `URL_HASH`-verified) |
 | `archive_deps.cmake` | bzip2 1.0.8, xz v5.8.5, zstd v1.6.0, libarchive v3.8.11 |
 | `bitlocker_deps.cmake` | dislocker v0.7.4 (commit `21ef6e5`); adapted sources also live in `cpp/dislocker/` |
 | `ffmpeg_deps.cmake` | FFmpeg n9.1 |
@@ -60,7 +60,7 @@ The Flutter SDK is the `.flutter` git submodule, pinned to a commit.
 0. Run `python3 scripts/check_native_pins.py --upstream` (or read the weekly "Native pins report" workflow
    summary) for the list of newer tags. It needs only `git` and network access.
 1. For each item above, read the upstream release notes since the pinned version. Look for security fixes first:
-   libmpv and FFmpeg, libwebp, libpng, libjpeg-turbo, zlib, libarchive, xz, zstd, mbedTLS, BoringSSL, ntfs-3g,
+   libmpv and FFmpeg, libwebp, libpng, libjpeg-turbo, zlib, libarchive, xz, zstd, BoringSSL, ntfs-3g,
    e2fsprogs and dislocker all read untrusted input.
 2. `re_editor`: check whether upstream now contains any of the patches in `PATCHES.md`. Send them upstream or
    drop them as they land.
@@ -82,7 +82,7 @@ version. Treat this as the order in which to do the full review. Rows 1 to 4 hav
 | 2 | libarchive `v3.8.9` | `v3.8.11` (2 newer) | 271 commits; PR titles mention a RAR5 integer overflow, an out-of-bounds write in compress, an ISO9660 boot-image size overflow, an iconv overflow and several use-after-frees (some may be in command-line tools this build does not include) | Re-apply `archive/patches/libarchive-7zip-encryption.patch` and the RAR5 includes next to it; rerun the `native_host_tests` CI job (`archive_engine_test`). The patch step fails configure if it no longer applies |
 | 3 | xz `v5.8.3` | `v5.8.5` (2 newer) | 5.8.4 (2026-09-09): invalid memory access when a decoder is reinitialized after an allocation failure (GHSA-5qpq-xqfv-j9pg, "all versions since 5.0.0"). 5.8.5 (2026-12-03, "includes security fixes"): LZMA2 encoder data corruption that can read before an array when the dictionary is under 64 KiB (GHSA-vhhh-g38j-pr8q), an x86 BCJ filter bug on buffers over 4 GiB (GHSA-6237-3fq8-r2hg), and a buffer overflow when the multithreaded encoder is reinitialized with a different block size | libarchive's xz writer runs single-threaded here (the app sets no `threads` option, although `archive_deps.cmake` enables `HAVE_LZMA_STREAM_ENCODER_MT`), so the multithreaded-encoder fix is probably not reachable. The LZMA2-encoder and BCJ-filter fixes may be, through 7z and tar.xz creation |
 | 4 | zlib `v1.3.1` | `v1.4` (via 1.3.2) | 1.4 (2026-11-04) lists about ten memory-safety fixes: a `gzwrite()` overflow (CVE-2026-85091), a write past the buffer in `inflateGetDictionary()`, a window write overrun after `inflateSync()`, `inflatePrime()`/`deflatePrime()` read and write errors, and minizip vulnerabilities. Pinned by mutable tag | Built only for the Windows desktop engine (`VAULTEXPLORER_DESKTOP AND WIN32`); every other build links the platform's libz, so this pin does not decide Android or Linux. 1.4 changes the CMake build; test the Windows build |
-| 5 | mbedTLS `v3.6.7` | `v3.6.8` (same LTS line, 2026-11-16) | Spectre v1 side-channel fixes in AES/GCM and in non-authenticated ciphers; MD5/SHA-1/SHA-224/SHA-256/RIPEMD-160 give wrong digests when 4 GiB or more is passed in one call; many TLS/X.509 fixes | No TLS or X.509 calls found in the app's own sources, so the TLS items are probably unreachable. Still to check: whether the app's AES paths use mbedTLS or BoringSSL, and the input sizes at the one-shot hash call sites (`luks_cipher.cpp`, `fv_crypto.cpp`, `bl_expand.h`) |
+| 5 | mbedTLS (no longer built) | n/a | The app's own crypto moved to BoringSSL (see `boringssl-migration.md`); only the copy bundled inside nextlib for FFmpeg remains | Nothing to bump here; nextlib's copy follows its own release |
 | 6 | libjpeg-turbo `3.1.4` | `3.2.1` | Fixes are mostly in the TurboJPEG API; this build sets `WITH_TURBOJPEG=OFF` | Low priority. `3.1.90` is a 3.2 beta tag |
 | 7 | cJSON `v1.7.18`, VeraCrypt `1.26.29`, zstd `v1.5.7`, zxing-cpp `v3.1.1`, utf8proc `v2.10.0` | `v1.7.19`, `1.26.31`, `v1.6.0`, `v3.2.1`, `v2.12.0` | Release notes not read | VeraCrypt is used for primitives only; utf8proc is desktop only |
 
@@ -124,8 +124,7 @@ reports, using this tree's own `archive_deps.cmake`, patch and hooks. Not verifi
 and Windows builds; this host used system OpenSSL 3.0, and the tests that need the whole project CMake (it fetched
 libgav1 from googlesource) were not run. Run `native_host_tests` and an Android build before merging.
 
-Not bumped: mbedTLS (its integration could not be tested without the full build), and everything in the table
-from row 5 on.
+Not bumped: everything in the table from row 5 on (mbedTLS is no longer part of the build).
 
 ## Tooling
 

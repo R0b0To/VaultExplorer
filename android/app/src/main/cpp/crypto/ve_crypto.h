@@ -49,9 +49,20 @@ inline bool constantTimeEqual(const void* a, const void* b, size_t n) {
 // Fills `out` from the system CSPRNG. Returns false only for a null buffer with n > 0.
 bool randomBytes(uint8_t* out, size_t n);
 
+// ── Base64 ────────────────────────────────────────────────────────────────────────────────────────
+
+// Standard alphabet (RFC 4648 section 4) with '=' padding, the form LUKS2 JSON and password-manager exports use.
+constexpr size_t base64EncodedLen(size_t n) { return (n + 2) / 3 * 4; }
+// Writes base64EncodedLen(n) characters (no terminator) to `out`.
+void base64Encode(const uint8_t* in, size_t n, char* out);
+// Decodes padded base64. Line breaks ("\n", "\r\n") are skipped and trailing spaces ignored, as mbedTLS did; any
+// other character, a space inside a line, misplaced or excess '=' and an input that is not a whole number of
+// quads all fail. `out` needs room for n / 4 * 3 bytes; the decoded size goes to *outLen (0 on failure).
+bool base64Decode(const char* in, size_t n, uint8_t* out, size_t* outLen);
+
 // ── Hashes ────────────────────────────────────────────────────────────────────────────────────────
 
-enum class Hash {
+enum class Hash : uint8_t {
     Md5,
     Sha1,
     Sha224,
@@ -137,14 +148,25 @@ private:
 // One-shot HMAC into `out` (hashSize(h) bytes).
 void hmac(Hash h, const uint8_t* key, size_t keyLen, const void* data, size_t dataLen, uint8_t* out);
 
-// PBKDF2-HMAC (RFC 8018). Uses BoringSSL's implementation for MD5 and the SHA-1/2 family and the
-// portable one below for SHA-3 and RIPEMD-160. Returns false for iterations == 0 or outLen == 0.
+// PBKDF2-HMAC (RFC 8018). Uses the compression-function fast path (pbkdf2Block) for the SHA-1/2 family and the
+// portable one below for MD5, SHA-3 and RIPEMD-160. Returns false for iterations == 0 or outLen == 0.
 bool pbkdf2(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint32_t iterations,
             uint8_t* out, size_t outLen);
-// The portable implementation on its own (used for the hashes without an EVP_MD, and by the tests to
-// cross-check the native path).
+// The portable implementation on its own (used for the hashes without a compression-function fast path, and by
+// the tests to cross-check the fast one).
 bool pbkdf2Portable(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen,
                     uint32_t iterations, uint8_t* out, size_t outLen);
+
+// Polled by pbkdf2Block every 1024 iterations; returning true aborts the derivation.
+using CancelPoll = bool (*)(void* ctx);
+
+// One PBKDF2-HMAC output block T_blockIndex (RFC 8018), hashSize(h) bytes, so a caller can derive the blocks of a
+// long key on several threads and stop a multi-minute high-iteration derivation (VeraCrypt PIM) when the user
+// cancels. Returns false for bad arguments (blockIndex or iterations == 0) or when `cancel` fired; `out` is then
+// wiped. SHA-1/224/256/384/512 run on the hash's raw compression function with the padding of both HMAC
+// passes prepared once (two compressions per iteration, no context copies); other hashes use the generic Hmac.
+bool pbkdf2Block(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint32_t blockIndex,
+                 uint32_t iterations, uint8_t* out, CancelPoll cancel = nullptr, void* cancelCtx = nullptr);
 
 // ── AES ───────────────────────────────────────────────────────────────────────────────────────────
 

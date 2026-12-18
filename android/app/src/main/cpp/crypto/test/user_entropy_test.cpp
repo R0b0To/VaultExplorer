@@ -1,4 +1,4 @@
-// Host-side test for crypto/user_entropy (needs mbedtls, no Android toolchain):
+// Host-side test for crypto/user_entropy (needs BoringSSL, no Android toolchain):
 // built and run by the "Native host-side tests" CMake target user_entropy_test.
 //
 // The known-answer vectors were generated independently with Python's hashlib

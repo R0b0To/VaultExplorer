@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 
 #include "jni_bridge_common.h"
 #include "jni_utf8.h"
@@ -36,7 +36,7 @@ struct Secret {
         if (env->ExceptionCheck()) ok = false;
     }
     ~Secret() {
-        if (!v.empty()) mbedtls_platform_zeroize(v.data(), v.size());
+        if (!v.empty()) vecrypto::zeroize(v.data(), v.size());
     }
     const uint8_t* data() const { return v.empty() ? nullptr : v.data(); }
     size_t size() const { return v.size(); }
@@ -46,7 +46,7 @@ struct Secret {
 jbyteArray toJava(JNIEnv* env, prims::Bytes& b) {
     jbyteArray r = env->NewByteArray(static_cast<jsize>(b.size()));
     if (r && !b.empty()) env->SetByteArrayRegion(r, 0, static_cast<jsize>(b.size()), reinterpret_cast<const jbyte*>(b.data()));
-    if (!b.empty()) mbedtls_platform_zeroize(b.data(), b.size());
+    if (!b.empty()) vecrypto::zeroize(b.data(), b.size());
     return r;
 }
 

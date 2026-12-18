@@ -11,7 +11,7 @@ struct VolumeState;
 // dislocker), which supports real read-write access via its dis_new()/
 // dis_setopt()/dis_initialize()/dislock()/enlock()/dis_destroy() API. Unlike
 // VeraCrypt/LUKS -- which this app decrypts sector-by-sector inline (see
-// crypto/cascade.h, mbedtls_aes_crypt_xts in vaultexplorer.cpp/
+// crypto/cascade.h, vecrypto::AesXts in vaultexplorer.cpp/
 // ntfs_backend.cpp) -- BitLocker's own decryption (FVEK-derived AES-CBC with
 // the Elephant diffuser, or AES-XTS on newer volumes) is owned entirely by
 // dislocker. This module's job is narrower: give dislocker a real, openable

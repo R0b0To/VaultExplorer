@@ -1,8 +1,6 @@
 #include "cipher_shim.h"
 #include <openssl/aes.h>
-#include "mbedtls/md.h"
-#include "mbedtls/pkcs5.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include "Serpent.h"
 #include "Twofish.h"
 #include "Camellia.h"
@@ -317,124 +315,102 @@ static bool pbkdf2HmacCustom(HashId hash,
 }
 
 // ── Cancellable PBKDF2-HMAC-SHA256/512 (mirrors pbkdf2SingleBlockCustom's
-//    block/iteration structure above, but driven by mbedTLS's own HMAC
-//    primitives instead of the custom Whirlpool/Streebog/Blake2s ones) ──
+//    block/iteration structure above, but driven by vecrypto::pbkdf2Block instead of
+//    the custom Whirlpool/Streebog/Blake2s hashes) ──
 //
-// mbedtls_pkcs5_pbkdf2_hmac() used to be called directly here for these two
-// hashes, running every iteration inside one opaque library call with no
-// way to observe cancelCheck -- unlike every other hash, which already went
-// through pbkdf2HmacCustom's chunked, periodically-cancellable loop. Since
-// SHA-512/SHA-256 are tried first (see deriveAndValidateHeader's tier1) and
-// PIM directly multiplies the iteration count, a cancelled unlock attempt
-// on a high-PIM VeraCrypt volume kept grinding through this call in the
-// background: requestUnlockCancellation() flipped the flag, but nothing
-// ever looked at it until the (possibly minutes-long) mbedTLS call finished
-// on its own -- during which it also held a ThreadPool worker thread, so a
-// subsequent retry's own tier1 workers could stall behind it. This
-// reimplements the same RFC 8018 loop by hand via mbedtls_md_hmac_starts/
-// reset/update/finish, checking cancelCheck every 1024 iterations just
-// like pbkdf2SingleBlockCustom, so it can actually stop. Verified
-// byte-for-byte identical output against mbedtls_pkcs5_pbkdf2_hmac across
-// both hashes, single- and multi-block outLens, and several iteration
-// counts (incl. an exact 1024-multiple boundary) via a host-side test.
-static bool pbkdf2SingleBlockMbedtls(mbedtls_md_type_t mdType,
-                                      const unsigned char* password, size_t passwordLen,
-                                      const unsigned char* salt, size_t saltLen,
-                                      unsigned int block, unsigned int iterations,
-                                      size_t digestSize,
-                                      unsigned char* outBlock, size_t copyLen,
-                                      const std::function<bool()>& cancelCheck,
-                                      std::atomic<bool>* localFailed) {
-    if (saltLen + 4 > 256) return false;
-    unsigned char saltWithIndex[256];
-    std::memcpy(saltWithIndex, salt, saltLen);
-    saltWithIndex[saltLen]     = (block >> 24) & 0xFF;
-    saltWithIndex[saltLen + 1] = (block >> 16) & 0xFF;
-    saltWithIndex[saltLen + 2] = (block >> 8)  & 0xFF;
-    saltWithIndex[saltLen + 3] = block         & 0xFF;
+// A single opaque library call per derivation (which is how the library PBKDF2 was
+// used here originally) cannot observe cancelCheck: on a high-PIM VeraCrypt volume a
+// cancelled unlock kept grinding through it for minutes while holding a ThreadPool
+// worker, so a retry's own tier1 workers could stall behind it. vecrypto::pbkdf2Block
+// polls the cancel callback every 1024 iterations, like pbkdf2SingleBlockCustom does,
+// and runs the iterations on the hash's raw compression function (see ve_crypto.h), which
+// is several times faster than the mbedTLS HMAC loop this replaced.
+struct Pbkdf2CancelCtx {
+    const std::function<bool()>* cancelCheck;
+    std::atomic<bool>* localFailed;
+};
 
-    const mbedtls_md_info_t* mdInfo = mbedtls_md_info_from_type(mdType);
-    if (!mdInfo) return false;
+static bool pbkdf2CancelPoll(void* p) {
+    auto* c = static_cast<Pbkdf2CancelCtx*>(p);
+    return (c->cancelCheck && *c->cancelCheck && (*c->cancelCheck)()) ||
+           c->localFailed->load(std::memory_order_relaxed);
+}
 
-    mbedtls_md_context_t ctx;
-    mbedtls_md_init(&ctx);
-    if (mbedtls_md_setup(&ctx, mdInfo, 1) != 0) {
-        mbedtls_md_free(&ctx);
+static bool pbkdf2SingleBlockSha(vecrypto::Hash hash,
+                                  const unsigned char* password, size_t passwordLen,
+                                  const unsigned char* salt, size_t saltLen,
+                                  unsigned int block, unsigned int iterations,
+                                  unsigned char* outBlock, size_t copyLen,
+                                  const std::function<bool()>& cancelCheck,
+                                  std::atomic<bool>* localFailed) {
+    Pbkdf2CancelCtx cc{&cancelCheck, localFailed};
+    uint8_t T[64];
+    if (!vecrypto::pbkdf2Block(hash, password, passwordLen, salt, saltLen, block, iterations, T,
+                               pbkdf2CancelPoll, &cc)) {
         return false;
     }
-    if (mbedtls_md_hmac_starts(&ctx, password, passwordLen) != 0) {
-        mbedtls_md_free(&ctx);
-        return false;
-    }
-
-    unsigned char U[64];
-    unsigned char T[64];
-
-    bool ok = mbedtls_md_hmac_update(&ctx, saltWithIndex, saltLen + 4) == 0 &&
-              mbedtls_md_hmac_finish(&ctx, U) == 0;
-    if (!ok) { mbedtls_md_free(&ctx); return false; }
-    std::memcpy(T, U, digestSize);
-
-    for (unsigned int iter = 1; iter < iterations && ok; iter++) {
-        if ((iter & 0x3FF) == 0) {
-            if ((cancelCheck && cancelCheck()) ||
-                localFailed->load(std::memory_order_relaxed)) {
-                ok = false;
-                break;
-            }
-        }
-        ok = mbedtls_md_hmac_reset(&ctx) == 0 &&
-             mbedtls_md_hmac_update(&ctx, U, digestSize) == 0 &&
-             mbedtls_md_hmac_finish(&ctx, U) == 0;
-        if (!ok) break;
-        for (size_t i = 0; i < digestSize; i++) T[i] ^= U[i];
-    }
-
-    mbedtls_md_free(&ctx);
-    if (!ok) return false;
     std::memcpy(outBlock, T, copyLen);
+    vecrypto::zeroize(T, sizeof(T));
     return true;
 }
 
-static bool pbkdf2HmacMbedtlsCancellable(mbedtls_md_type_t mdType, size_t digestSize,
-                                          const unsigned char* password, size_t passwordLen,
-                                          const unsigned char* salt, size_t saltLen,
-                                          unsigned int iterations,
-                                          unsigned char* out, size_t outLen,
-                                          const std::function<bool()>& cancelCheck) {
-    if (digestSize == 0 || saltLen + 4 > 256) return false;
+bool pbkdf2HmacVe(vecrypto::Hash hash,
+                   const unsigned char* password, size_t passwordLen,
+                   const unsigned char* salt, size_t saltLen,
+                   unsigned int iterations,
+                   unsigned char* out, size_t outLen,
+                   const std::function<bool()>& cancelCheck) {
+    const size_t digestSize = vecrypto::hashSize(hash);
+    if (digestSize == 0 || outLen == 0 || iterations == 0 || !out) return false;
+    if ((!password && passwordLen != 0) || (!salt && saltLen != 0)) return false;
+    // RFC 8018: dkLen <= (2^32 - 1) * hLen (also keeps blockCount inside unsigned int).
+    if (static_cast<uint64_t>(outLen) > 0xFFFFFFFFULL * digestSize) return false;
 
-    unsigned int blockCount = static_cast<unsigned int>((outLen + digestSize - 1) / digestSize);
+    const unsigned int blockCount = static_cast<unsigned int>((outLen + digestSize - 1) / digestSize);
     std::atomic<bool> localFailed{false};
 
     auto runBlock = [&](unsigned int block) -> bool {
         size_t outOffset = static_cast<size_t>(block - 1) * digestSize;
         size_t copyLen = std::min(digestSize, outLen - outOffset);
-        return pbkdf2SingleBlockMbedtls(mdType, password, passwordLen, salt, saltLen,
-                                         block, iterations, digestSize,
-                                         out + outOffset, copyLen, cancelCheck, &localFailed);
+        return pbkdf2SingleBlockSha(hash, password, passwordLen, salt, saltLen,
+                                     block, iterations,
+                                     out + outOffset, copyLen, cancelCheck, &localFailed);
     };
 
     if (blockCount == 1) {
         return runBlock(1);
     }
 
+    // Blocks are independent, so they are handed out to at most one worker per hardware thread (the caller is
+    // one of them): a 192-byte VeraCrypt key is 3 SHA-512 blocks, a LUKS key of 1 KiB with SHA-1 is 52.
+    unsigned int workers = std::thread::hardware_concurrency();
+    if (workers == 0) workers = 4;
+    workers = std::min(workers, blockCount);
+    std::atomic<unsigned int> nextBlock{1};
+    auto drain = [&]() -> bool {
+        bool ok = true;
+        for (;;) {
+            const unsigned int block = nextBlock.fetch_add(1, std::memory_order_relaxed);
+            if (block > blockCount) break;
+            if (!runBlock(block)) {
+                localFailed.store(true, std::memory_order_relaxed);
+                ok = false;
+                break;
+            }
+        }
+        return ok;
+    };
+
     std::vector<std::future<bool>> futures;
-    futures.reserve(blockCount - 1);
-    for (unsigned int block = 2; block <= blockCount; block++) {
-        futures.push_back(std::async(std::launch::async, [&, block]() -> bool {
-            bool ok = runBlock(block);
-            if (!ok) localFailed.store(true, std::memory_order_relaxed);
-            return ok;
-        }));
+    futures.reserve(workers - 1);
+    for (unsigned int w = 1; w < workers; w++) {
+        futures.push_back(std::async(std::launch::async, drain));
     }
-
-    bool ok = runBlock(1);
-    if (!ok) localFailed.store(true, std::memory_order_relaxed);
-
+    bool ok = drain();
     for (auto& f : futures) {
         ok = f.get() && ok;
     }
+    if (!ok) vecrypto::zeroize(out, outLen);
     return ok;
 }
 
@@ -445,10 +421,8 @@ bool pbkdf2Hmac(HashId hash,
                  unsigned char* out, size_t outLen,
                  std::function<bool()> cancelCheck) {
     if (hash == HashId::kSha512 || hash == HashId::kSha256) {
-        mbedtls_md_type_t mdType = (hash == HashId::kSha512) ? MBEDTLS_MD_SHA512 : MBEDTLS_MD_SHA256;
-        size_t digestSize = (hash == HashId::kSha512) ? 64 : 32;
-        return pbkdf2HmacMbedtlsCancellable(mdType, digestSize, password, passwordLen,
-                                             salt, saltLen, iterations, out, outLen, cancelCheck);
+        return pbkdf2HmacVe(hash == HashId::kSha512 ? vecrypto::Hash::Sha512 : vecrypto::Hash::Sha256,
+                             password, passwordLen, salt, saltLen, iterations, out, outLen, cancelCheck);
     }
 
     return pbkdf2HmacCustom(hash, password, passwordLen, salt, saltLen, iterations, out, outLen, cancelCheck);
@@ -576,7 +550,7 @@ static bool argon2DeriveKeyCancellable(Argon2Variant variant,
     // Treat "abort was raised" as failure regardless of rc, and never hand
     // that digest to the caller.
     if (__atomic_load_n(&abortFlag, __ATOMIC_ACQUIRE) != 0) {
-        mbedtls_platform_zeroize(out, outLen);
+        vecrypto::zeroize(out, outLen);
         return false;
     }
     return rc == ARGON2_OK;

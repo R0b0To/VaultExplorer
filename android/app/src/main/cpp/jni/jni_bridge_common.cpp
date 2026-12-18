@@ -1,7 +1,7 @@
 #include "jni_bridge_common.h"
 
 #include <cstdint>
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 
 std::vector<int> extractKeyfileFds(JNIEnv* env, jintArray arr) {
     std::vector<int> fds;
@@ -25,11 +25,11 @@ ScopedJniUserEntropy::ScopedJniUserEntropy(JNIEnv* env, jbyteArray entropy) {
         // A failed region copy leaves a pending Java exception; clear it and
         // carry on without the extra entropy (urandom alone is still fine).
         env->ExceptionClear();
-        mbedtls_platform_zeroize(copy.data(), copy.size());
+        vecrypto::zeroize(copy.data(), copy.size());
         return;
     }
     scope_ = std::make_unique<userentropy::Scope>(copy.data(), copy.size());
-    mbedtls_platform_zeroize(copy.data(), copy.size());
+    vecrypto::zeroize(copy.data(), copy.size());
 }
 
 ScopedJniUserEntropy::~ScopedJniUserEntropy() = default;

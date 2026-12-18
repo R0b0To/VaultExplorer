@@ -28,7 +28,7 @@
 // which whole-batch caching already captures, since disk_read's own batching
 // is already deterministic for a given (sector, count) request.
 //
-// Deliberately header-only and free of Android/JNI/mbedtls dependencies so
+// Deliberately header-only and free of Android/JNI/crypto-library dependencies so
 // it can be exercised by a host-side g++ test the same way sector_batching.h
 // is (see io/test/decrypted_block_cache_test.cpp) -- eviction-order and
 // invalidation-range bugs in something read-modify-write callers depend on

@@ -11,6 +11,7 @@
 #include "crypto/ve_crypto.h"
 
 #include <chrono>
+#include <tuple>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -20,6 +21,7 @@
 
 #ifdef VE_WITH_MBEDTLS_ORACLE
 #include "mbedtls/aes.h"
+#include "mbedtls/base64.h"
 #include "mbedtls/ccm.h"
 #include "mbedtls/chachapoly.h"
 #include "mbedtls/gcm.h"
@@ -333,6 +335,125 @@ void testHmacReuse() {
     }
 }
 
+// pbkdf2Block: the compression-function fast path against the generic Hmac-based implementation, over key lengths
+// around the HMAC block size (key hashing), salt lengths around the old 256-byte limit, iteration counts around the
+// 1024-iteration cancel poll, and the cancel contract itself.
+struct PollCounter {
+    int polls = 0;
+    int fireAt = 0;   // 0: never
+};
+bool pollCb(void* c) {
+    auto* pc = static_cast<PollCounter*>(c);
+    ++pc->polls;
+    return pc->fireAt != 0 && pc->polls >= pc->fireAt;
+}
+
+void testPbkdf2Block() {
+    const Hash all[] = {Hash::Md5,    Hash::Sha1,     Hash::Sha224,   Hash::Sha256,   Hash::Sha384, Hash::Sha512,
+                        Hash::Sha3_256, Hash::Sha3_512, Hash::Ripemd160};
+    for (Hash h : all) {
+        const size_t hl = hashSize(h);
+        for (size_t pwLen : {0u, 1u, 63u, 64u, 65u, 127u, 128u, 129u, 200u}) {
+            for (size_t saltLen : {0u, 7u, 300u}) {
+                for (uint32_t iters : {1u, 2u, 1024u, 1025u}) {
+                    const Bytes pw = rnd(pwLen), salt = rnd(saltLen);
+                    Bytes ref(2 * hl), blk(hl);
+                    CHECK(pbkdf2Portable(h, P(pw), pw.size(), P(salt), salt.size(), iters, ref.data(), ref.size()));
+                    CHECK(pbkdf2Block(h, P(pw), pw.size(), P(salt), salt.size(), 2, iters, blk.data()));
+                    CHECK_MSG(std::memcmp(blk.data(), ref.data() + hl, hl) == 0,
+                              "pbkdf2Block alg=%d pw=%zu salt=%zu iters=%u", static_cast<int>(h), pwLen, saltLen, iters);
+                    CHECK(pbkdf2Block(h, P(pw), pw.size(), P(salt), salt.size(), 1, iters, blk.data()));
+                    CHECK(std::memcmp(blk.data(), ref.data(), hl) == 0);
+                }
+            }
+        }
+        // Parameter checks.
+        uint8_t o[64];
+        const uint8_t pw[1] = {1}, salt[1] = {2};
+        CHECK(!pbkdf2Block(h, pw, 1, salt, 1, 0, 1, o));        // blocks are numbered from 1
+        CHECK(!pbkdf2Block(h, pw, 1, salt, 1, 1, 0, o));        // zero iterations
+        CHECK(!pbkdf2Block(h, pw, 1, salt, 1, 1, 1, nullptr));
+        CHECK(!pbkdf2Block(h, nullptr, 3, salt, 1, 1, 1, o));
+        CHECK(pbkdf2Block(h, nullptr, 0, nullptr, 0, 1, 1, o));
+        // Cancel contract: polled at iterations 1024, 2048, ... only; a fired poll fails and wipes the output.
+        {
+            PollCounter pc;
+            std::memset(o, 0xAB, sizeof(o));
+            CHECK(pbkdf2Block(h, pw, 1, salt, 1, 1, 1024, o, pollCb, &pc));
+            CHECK(pc.polls == 0);   // 1023 loop iterations run; the first poll is due at iteration 1024
+            CHECK(pbkdf2Block(h, pw, 1, salt, 1, 1, 5000, o, pollCb, &pc));
+            CHECK(pc.polls == 4);   // iterations 1024, 2048, 3072, 4096
+            PollCounter fire;
+            fire.fireAt = 2;
+            std::memset(o, 0xAB, sizeof(o));
+            CHECK(!pbkdf2Block(h, pw, 1, salt, 1, 1, 5000, o, pollCb, &fire));
+            CHECK(fire.polls == 2);
+            for (size_t i = 0; i < hl; ++i) CHECK(o[i] == 0);
+        }
+    }
+}
+
+// Base64: RFC 4648 vectors, round trips, the line-break / trailing-space tolerance LUKS JSON relies on, and the
+// inputs that must be rejected.
+std::string b64(const Bytes& in) {
+    std::string s(base64EncodedLen(in.size()), '\0');
+    base64Encode(P(in), in.size(), s.data());
+    return s;
+}
+bool b64d(const std::string& in, Bytes& out) {
+    out.assign(in.size() / 4 * 3 + 3, 0xEE);
+    size_t n = 0;
+    const bool ok = base64Decode(in.data(), in.size(), out.data(), &n);
+    if (!ok) CHECK(n == 0);
+    out.resize(n);
+    return ok;
+}
+
+void testBase64() {
+    const struct { const char* raw; const char* enc; } kRfc[] = {
+        {"", ""}, {"f", "Zg=="}, {"fo", "Zm8="}, {"foo", "Zm9v"}, {"foob", "Zm9vYg=="}, {"fooba", "Zm9vYmE="}, {"foobar", "Zm9vYmFy"}};
+    for (const auto& v : kRfc) {
+        const Bytes raw(v.raw, v.raw + std::strlen(v.raw));
+        CHECK(b64(raw) == v.enc);
+        Bytes back;
+        CHECK(b64d(v.enc, back));
+        CHECK(back == raw);
+    }
+    for (size_t n = 0; n < 300; ++n) {
+        const Bytes raw = rnd(n);
+        const std::string enc = b64(raw);
+        Bytes back;
+        CHECK(b64d(enc, back) && back == raw);
+        // MIME-style wrapping and trailing spaces decode to the same bytes.
+        std::string wrapped;
+        for (size_t i = 0; i < enc.size(); i += 64) wrapped += enc.substr(i, 64) + ((i / 64) % 2 ? "\r\n" : "\n");
+        CHECK(b64d(wrapped + "  ", back) && back == raw);
+    }
+    // Every byte value survives.
+    Bytes all(256);
+    for (size_t i = 0; i < 256; ++i) all[i] = static_cast<uint8_t>(i);
+    Bytes back;
+    CHECK(b64d(b64(all), back) && back == all);
+    const char* bad[] = {"Zm9v YmFy",   // space inside a line
+                         "Zg=",          // not a whole quad
+                         "Zm9",          // not a whole quad, unpadded
+                         "Zg===",        // too much padding
+                         "=Zg=",         // padding first
+                         "Z===",         // padding after one character
+                         "Zg==Zg==",     // data after padding
+                         "Zm9v\r",       // lone CR
+                         "Zm9v\rYmFy",
+                         "Zm9*",         // outside the alphabet
+                         "Zm9-",         // URL-safe alphabet is not accepted
+                         "Zm9\xC3\xA9",
+                         "Zm9v\0YmFy"};
+    for (const char* b : bad) {
+        const std::string in = (std::strcmp(b, "Zm9v\0YmFy") == 0) ? std::string("Zm9v\0YmFy", 9) : std::string(b);
+        CHECK_MSG(!b64d(in, back), "base64 accepted \"%s\"", b);
+    }
+    CHECK(!base64Decode(nullptr, 4, nullptr, nullptr));
+}
+
 void testPbkdf2Params() {
     uint8_t out[8];
     const uint8_t pw[1] = {1}, salt[1] = {2};
@@ -532,6 +653,23 @@ mbedtls_md_type_t mdOf(Hash h) {
     return MBEDTLS_MD_NONE;
 }
 
+void oracleBase64(int rounds) {
+    for (int r = 0; r < rounds; ++r) {
+        const Bytes raw = rnd(static_cast<size_t>(std::rand() % 400));
+        std::string mine = b64(raw);
+        std::string theirs(mine.size() + 4, '\0');
+        size_t olen = 0;
+        CHECK(mbedtls_base64_encode(reinterpret_cast<unsigned char*>(theirs.data()), theirs.size(), &olen, P(raw), raw.size()) == 0);
+        theirs.resize(olen);
+        CHECK(mine == theirs);
+        Bytes dec(raw.size() + 8);
+        size_t dlen = 0;
+        CHECK(mbedtls_base64_decode(dec.data(), dec.size(), &dlen, reinterpret_cast<const unsigned char*>(mine.data()), mine.size()) == 0);
+        dec.resize(dlen);
+        CHECK(dec == raw);
+    }
+}
+
 void oracleHashHmacPbkdf2(int rounds) {
     for (Hash h : kAllHashes) {
         const mbedtls_md_info_t* info = mbedtls_md_info_from_type(mdOf(h));
@@ -712,6 +850,16 @@ void bench() {
         mbedtls_pkcs5_pbkdf2_hmac_ext(MBEDTLS_MD_SHA512, pw.data(), pw.size(), salt.data(), salt.size(), 200000, 64, o);
         const double b = secondsSince(t0);
         std::printf("  PBKDF2-SHA512, 200000 iters     ve_crypto %7.2f s      mbedTLS %7.2f s\n", a, b);
+        for (auto [alg, mdt, nm] : {std::tuple<Hash, mbedtls_md_type_t, const char*>{Hash::Sha256, MBEDTLS_MD_SHA256, "SHA256"},
+                                    {Hash::Sha1, MBEDTLS_MD_SHA1, "SHA1  "}}) {
+            t0 = std::chrono::steady_clock::now();
+            pbkdf2(alg, pw.data(), pw.size(), salt.data(), salt.size(), 500000, o, 32);
+            const double x = secondsSince(t0);
+            t0 = std::chrono::steady_clock::now();
+            mbedtls_pkcs5_pbkdf2_hmac_ext(mdt, pw.data(), pw.size(), salt.data(), salt.size(), 500000, 32, o);
+            const double y = secondsSince(t0);
+            std::printf("  PBKDF2-%s, 500000 iters    ve_crypto %7.2f s      mbedTLS %7.2f s\n", nm, x, y);
+        }
         t0 = std::chrono::steady_clock::now();
         pbkdf2(Hash::Sha3_256, pw.data(), pw.size(), salt.data(), salt.size(), 50000, o, 32);
         const double c = secondsSince(t0);
@@ -761,6 +909,8 @@ int main(int argc, char** argv) {
     testChunkedHash();
     testHmacReuse();
     testPbkdf2Params();
+    testPbkdf2Block();
+    testBase64();
     testXtsStructure();
     testCcmStructureAndTamper();
     testGcmChachaTamper();
@@ -768,6 +918,7 @@ int main(int argc, char** argv) {
 #ifdef VE_WITH_MBEDTLS_ORACLE
     oracleHashHmacPbkdf2(25);
     oracleAes(300);
+    oracleBase64(200);
     std::printf("  differential run against mbedTLS: done\n");
     if (wantBench) bench();
 #else

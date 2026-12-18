@@ -6,18 +6,12 @@
 #include <future>
 #include <thread>
 
-#include "mbedtls/aes.h"
-#include "mbedtls/gcm.h"
-#include "mbedtls/md.h"
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 
 #include "crypto/scrypt.h"
-#include "crypto/xchacha20poly1305.h"
 
-#if defined(FV_AEAD_EVP)
-#include <openssl/aead.h>   // BoringSSL
+#include <openssl/aead.h>   // BoringSSL: pooled AEAD contexts, see GcmCtx below
 #include <openssl/evp.h>
-#endif
 
 #if defined(FV_USE_USERENTROPY)
 #include "crypto/user_entropy.h"
@@ -92,49 +86,41 @@ Bytes randomKeyBytes(size_t n) {
 
 // ------------------------------------------------------------- hash / mac --
 
-static mbedtls_md_type_t mdType(Md md) {
+static vecrypto::Hash vecryptoHash(Md md) {
     switch (md) {
-        case Md::Sha1: return MBEDTLS_MD_SHA1;
-        case Md::Sha256: return MBEDTLS_MD_SHA256;
-        case Md::Sha384: return MBEDTLS_MD_SHA384;
-        case Md::Sha512: return MBEDTLS_MD_SHA512;
+        case Md::Sha1: return vecrypto::Hash::Sha1;
+        case Md::Sha256: return vecrypto::Hash::Sha256;
+        case Md::Sha384: return vecrypto::Hash::Sha384;
+        case Md::Sha512: return vecrypto::Hash::Sha512;
     }
-    return MBEDTLS_MD_NONE;
+    throw Error(Err::Unsupported, "unknown hash");
 }
 
 Bytes hash(Md md, const uint8_t* data, size_t n) {
-    const mbedtls_md_info_t* info = mbedtls_md_info_from_type(mdType(md));
-    Bytes out(mbedtls_md_get_size(info));
-    if (mbedtls_md(info, data, n, out.data()) != 0) throw Error(Err::Io, "hash failed");
+    const vecrypto::Hash h = vecryptoHash(md);
+    Bytes out(vecrypto::hashSize(h));
+    vecrypto::hash(h, data, n, out.data());
     return out;
 }
 
 Bytes hmac(Md md, const uint8_t* key, size_t keyLen, const uint8_t* data, size_t n) {
-    const mbedtls_md_info_t* info = mbedtls_md_info_from_type(mdType(md));
-    Bytes out(mbedtls_md_get_size(info));
-    if (mbedtls_md_hmac(info, key, keyLen, data, n, out.data()) != 0) throw Error(Err::Io, "hmac failed");
+    const vecrypto::Hash h = vecryptoHash(md);
+    Bytes out(vecrypto::hashSize(h));
+    vecrypto::hmac(h, key, keyLen, data, n, out.data());
     return out;
 }
 
 struct HmacSha256::Impl {
-    mbedtls_md_context_t ctx;
-    Impl() { mbedtls_md_init(&ctx); }
-    ~Impl() { mbedtls_md_free(&ctx); }
+    vecrypto::Hmac mac;
+    Impl(const uint8_t* key, size_t keyLen) : mac(vecrypto::Hash::Sha256, key, keyLen) {}
 };
 
-HmacSha256::HmacSha256(const uint8_t* key, size_t keyLen) : impl_(new Impl) {
-    const mbedtls_md_info_t* info = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
-    if (mbedtls_md_setup(&impl_->ctx, info, 1) != 0 ||
-        mbedtls_md_hmac_starts(&impl_->ctx, key, keyLen) != 0)
-        throw Error(Err::Io, "hmac init failed");
-}
+HmacSha256::HmacSha256(const uint8_t* key, size_t keyLen) : impl_(new Impl(key, keyLen)) {}
 HmacSha256::~HmacSha256() = default;
 void HmacSha256::update(const uint8_t* d, size_t n) {
-    if (n && mbedtls_md_hmac_update(&impl_->ctx, d, n) != 0) throw Error(Err::Io, "hmac update failed");
+    if (n) impl_->mac.update(d, n);
 }
-void HmacSha256::finish(uint8_t out[32]) {
-    if (mbedtls_md_hmac_finish(&impl_->ctx, out) != 0) throw Error(Err::Io, "hmac finish failed");
-}
+void HmacSha256::finish(uint8_t out[32]) { impl_->mac.final(out); }
 
 Secret hkdfSha256(const uint8_t* secret, size_t secretLen, const std::string& info, size_t outLen) {
     constexpr size_t H = 32;
@@ -181,15 +167,13 @@ Secret scryptLowMem(const uint8_t* pass, size_t passLen, const uint8_t* salt, si
 static const uint8_t kRfc3394Iv[8] = {0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0xA6, 0xA6};
 
 struct AesEcb {
-    mbedtls_aes_context ctx;
-    AesEcb(const uint8_t* key, size_t keyLen, bool enc) {
-        mbedtls_aes_init(&ctx);
-        int rc = enc ? mbedtls_aes_setkey_enc(&ctx, key, keyLen * 8) : mbedtls_aes_setkey_dec(&ctx, key, keyLen * 8);
-        if (rc != 0) { mbedtls_aes_free(&ctx); throw Error(Err::Unsupported, "bad AES key length"); }
+    vecrypto::AesKey key;
+    AesEcb(const uint8_t* k, size_t keyLen, bool enc) {
+        if (!(enc ? key.setEncrypt(k, keyLen) : key.setDecrypt(k, keyLen))) throw Error(Err::Unsupported, "bad AES key length");
     }
-    ~AesEcb() { mbedtls_aes_free(&ctx); }
     void block(bool enc, const uint8_t in[16], uint8_t out[16]) {
-        mbedtls_aes_crypt_ecb(&ctx, enc ? MBEDTLS_AES_ENCRYPT : MBEDTLS_AES_DECRYPT, in, out);
+        if (enc) key.encryptBlock(in, out);
+        else key.decryptBlock(in, out);
     }
 };
 
@@ -250,26 +234,22 @@ bool aesKeyUnwrap(const uint8_t* kek, size_t kekLen, const uint8_t* wrapped, siz
 }
 
 void aesCtr(const uint8_t* key, size_t keyLen, const uint8_t iv[16], const uint8_t* in, uint8_t* out, size_t n) {
-    mbedtls_aes_context ctx;
-    mbedtls_aes_init(&ctx);
-    if (mbedtls_aes_setkey_enc(&ctx, key, keyLen * 8) != 0) { mbedtls_aes_free(&ctx); throw Error(Err::Unsupported, "bad AES key length"); }
+    vecrypto::AesKey aes;
+    if (!aes.setEncrypt(key, keyLen)) throw Error(Err::Unsupported, "bad AES key length");
     uint8_t counter[16], stream[16] = {0};
     std::memcpy(counter, iv, 16);
     size_t off = 0;
-    int rc = mbedtls_aes_crypt_ctr(&ctx, n, &off, counter, stream, in, out);
-    mbedtls_aes_free(&ctx);
+    vecrypto::aesCtr128(aes, off, counter, stream, in, out, n);
     secureZero(stream, 16);
-    if (rc != 0) throw Error(Err::Io, "AES-CTR failed");
+    secureZero(counter, 16);
 }
 
 // ------------------------------------------------------------------ AEAD --
 
 namespace {
 
-#if defined(FV_AEAD_EVP)
-// BoringSSL/OpenSSL EVP backend: noticeably faster than mbedTLS' GCM on
-// devices without the ARMv8 PMULL path wired in, and what the app shipped
-// with before this code moved here.
+// BoringSSL EVP backend. The contexts live in AeadKey's pool, so a chunk costs no allocation (the vecrypto
+// one-shot GCM wrappers build a fresh EVP_CIPHER_CTX per call, which matters at 4 KiB chunks).
 struct GcmCtx : AeadKey::Ctx {
     EVP_CIPHER_CTX* ctx;
     const EVP_CIPHER* cipher;
@@ -328,45 +308,6 @@ struct XChaChaCtx : AeadKey::Ctx {
         return EVP_AEAD_CTX_open(&ctx, out, &w, cl - 16, nonce, nl, ct, cl, aad, al) == 1;
     }
 };
-#else
-struct GcmCtx : AeadKey::Ctx {
-    mbedtls_gcm_context ctx;
-    GcmCtx(const uint8_t* k, size_t kl) {
-        mbedtls_gcm_init(&ctx);
-        if ((kl != 16 && kl != 32) || mbedtls_gcm_setkey(&ctx, MBEDTLS_CIPHER_ID_AES, k, (unsigned)kl * 8) != 0) {
-            mbedtls_gcm_free(&ctx);
-            throw Error(Err::Unsupported, "bad AES-GCM key length");
-        }
-    }
-    ~GcmCtx() override { mbedtls_gcm_free(&ctx); }
-    bool seal(const uint8_t* nonce, size_t nl, const uint8_t* aad, size_t al, const uint8_t* pt, size_t pl, uint8_t* out) override {
-        return mbedtls_gcm_crypt_and_tag(&ctx, MBEDTLS_GCM_ENCRYPT, pl, nonce, nl, aad, al, pt, out, 16, out + pl) == 0;
-    }
-    bool open(const uint8_t* nonce, size_t nl, const uint8_t* aad, size_t al, const uint8_t* ct, size_t cl, uint8_t* out) override {
-        if (cl < 16) return false;
-        size_t pl = cl - 16;
-        return mbedtls_gcm_auth_decrypt(&ctx, pl, nonce, nl, aad, al, ct + pl, 16, ct, out) == 0;
-    }
-};
-
-struct XChaChaCtx : AeadKey::Ctx {
-    uint8_t key[32];
-    XChaChaCtx(const uint8_t* k, size_t kl) {
-        if (kl != 32) throw Error(Err::Unsupported, "bad XChaCha20 key");
-        std::memcpy(key, k, 32);
-    }
-    ~XChaChaCtx() override { secureZero(key, 32); }
-    bool seal(const uint8_t* nonce, size_t nl, const uint8_t* aad, size_t al, const uint8_t* pt, size_t pl, uint8_t* out) override {
-        if (nl != 24) return false;
-        return xchacha20Poly1305Seal(key, nonce, aad, al, pt, pl, out);
-    }
-    bool open(const uint8_t* nonce, size_t nl, const uint8_t* aad, size_t al, const uint8_t* ct, size_t cl, uint8_t* out) override {
-        if (nl != 24 || cl < 16) return false;
-        size_t bl = cl - 16;
-        return xchacha20Poly1305Open(key, nonce, aad, al, ct, bl, ct + bl, out);
-    }
-};
-#endif
 
 }  // namespace
 

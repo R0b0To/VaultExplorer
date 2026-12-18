@@ -5,7 +5,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include "container_format.h"
 #include "crypto/luks_header.h"
 #include "crypto/vc_header_layout.h"
@@ -303,8 +303,8 @@ VeraCryptRestoreResult restoreVeraCryptBackupHeaderUnmountedImpl(
             ParsedHeaderFields fields;
             if (deriveAndValidateHeader(primarySector, password, passwordLen, pim, cipherId, hashId,
                                          keyMaterial, decryptedHeader, matchedCipher, matchedHash, fields)) {
-                mbedtls_platform_zeroize(keyMaterial, sizeof(keyMaterial));
-                mbedtls_platform_zeroize(decryptedHeader, sizeof(decryptedHeader));
+                vecrypto::zeroize(keyMaterial, sizeof(keyMaterial));
+                vecrypto::zeroize(decryptedHeader, sizeof(decryptedHeader));
                 anyPrimaryAlreadyHealthy = true;
             }
         }
@@ -328,9 +328,9 @@ VeraCryptRestoreResult restoreVeraCryptBackupHeaderUnmountedImpl(
         const bool verified = deriveAndValidateHeader(backupSector, password, passwordLen, pim, cipherId, hashId,
                                                         keyMaterial, decryptedHeader, matchedCipher, matchedHash,
                                                         fields);
-        mbedtls_platform_zeroize(keyMaterial, sizeof(keyMaterial));
+        vecrypto::zeroize(keyMaterial, sizeof(keyMaterial));
         if (!verified) {
-            mbedtls_platform_zeroize(decryptedHeader, sizeof(decryptedHeader));
+            vecrypto::zeroize(decryptedHeader, sizeof(decryptedHeader));
             rlog(opId, "Backup header slot didn't decrypt/verify under this password -- trying the next slot.");
             continue;
         }
@@ -341,20 +341,20 @@ VeraCryptRestoreResult restoreVeraCryptBackupHeaderUnmountedImpl(
         unsigned char restoredSector[VC_FULL_HEADER_SIZE];
         const bool rebuilt = vcBuildFreshlySaltedHeaderSector(
             decryptedHeader, matchedCipher, matchedHash, password, passwordLen, clampPim(pim), restoredSector);
-        mbedtls_platform_zeroize(decryptedHeader, sizeof(decryptedHeader));
+        vecrypto::zeroize(decryptedHeader, sizeof(decryptedHeader));
         if (!rebuilt) {
-            mbedtls_platform_zeroize(backupSector, sizeof(backupSector));
+            vecrypto::zeroize(backupSector, sizeof(backupSector));
             rlog(opId, "Re-encrypting the restored header failed.");
             return VeraCryptRestoreResult::kIoError;
         }
         if (!pwriteFully(fd, slot.primaryOffset, restoredSector, sizeof(restoredSector))) {
-            mbedtls_platform_zeroize(backupSector, sizeof(backupSector));
-            mbedtls_platform_zeroize(restoredSector, sizeof(restoredSector));
+            vecrypto::zeroize(backupSector, sizeof(backupSector));
+            vecrypto::zeroize(restoredSector, sizeof(restoredSector));
             rlog(opId, "Writing the restored primary header failed (I/O error).");
             return VeraCryptRestoreResult::kIoError;
         }
-        mbedtls_platform_zeroize(backupSector, sizeof(backupSector));
-        mbedtls_platform_zeroize(restoredSector, sizeof(restoredSector));
+        vecrypto::zeroize(backupSector, sizeof(backupSector));
+        vecrypto::zeroize(restoredSector, sizeof(restoredSector));
         LOGI("restoreVeraCryptBackupHeaderUnmounted: primary header restored from backup at slot offset %llu",
              static_cast<unsigned long long>(slot.primaryOffset));
         rlog(opId, "Primary header restored from the verified backup.");
@@ -581,7 +581,7 @@ HeaderRestoreResult restoreContainerHeaderRegionImpl(
                 const bool slotVerified = deriveAndValidateHeader(
                     payload + slotOffset, password, passwordLen, pim, cipherId, hashId,
                     keyMaterial, decryptedHeader, matchedCipher, matchedHash, fields);
-                mbedtls_platform_zeroize(keyMaterial, sizeof(keyMaterial));
+                vecrypto::zeroize(keyMaterial, sizeof(keyMaterial));
                 if (slotVerified) {
                     verified = true;
                     verifiedAsHidden = fields.isHiddenVolume();
@@ -593,7 +593,7 @@ HeaderRestoreResult restoreContainerHeaderRegionImpl(
                                : "Hidden-volume header slot didn't decrypt/verify under this password either.");
             }
             if (!verified) {
-                mbedtls_platform_zeroize(decryptedHeader, sizeof(decryptedHeader));
+                vecrypto::zeroize(decryptedHeader, sizeof(decryptedHeader));
                 rlog(opId, "Backup header didn't decrypt/verify under this password.");
                 return HeaderRestoreResult::kPasswordIncorrect;
             }
@@ -610,7 +610,7 @@ HeaderRestoreResult restoreContainerHeaderRegionImpl(
                 decryptedHeader, matchedCipher, matchedHash, password, passwordLen, pim,
                 verifiedAsHidden, static_cast<uint64_t>(st.st_size),
                 [fd](uint64_t off, const unsigned char* data, size_t len) { return pwriteFully(fd, off, data, len); });
-            mbedtls_platform_zeroize(decryptedHeader, sizeof(decryptedHeader));
+            vecrypto::zeroize(decryptedHeader, sizeof(decryptedHeader));
             if (applied == VcRestoreApplyResult::kOk) {
                 fsync(fd);
                 rlog(opId, "Header restored from the backup file.");

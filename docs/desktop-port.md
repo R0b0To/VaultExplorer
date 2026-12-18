@@ -452,7 +452,7 @@ the icon shows the window.
 
 ## Folder vaults (gocryptfs / Cryptomator / CryFS) -- Linux and Windows
 
-The bulk AEAD (AES-GCM, XChaCha20-Poly1305) runs through BoringSSL's EVP (`FV_AEAD_EVP`, as on Android), not mbedTLS:
+The bulk AEAD (AES-GCM, XChaCha20-Poly1305) runs through BoringSSL's EVP, as on Android (it used to run on mbedTLS; the figures are from that comparison):
 measured on an Intel Xeon with AES-NI / PCLMUL / AVX2, one thread, 4 and 32 KiB chunks, AES-256-GCM went from ~0.3 GB/s to
 7-13 GB/s and XChaCha20-Poly1305 from ~0.4 GB/s to 1.5-2.1 GB/s. Both backends produce byte-identical ciphertext and
 tags (checked for AES-128/256-GCM with 12- and 16-byte nonces and XChaCha20-Poly1305, sizes 0 to 32 KiB, including

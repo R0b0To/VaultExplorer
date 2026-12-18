@@ -16,7 +16,7 @@
 // the tests still run but print a loud SKIP for each fsck check.
 //
 // Build + run (Debian/Ubuntu: apt-get install g++ libext2fs-dev e2fsprogs
-// libssl-dev libmbedtls-dev):
+// libssl-dev):
 //   filesystems/test/run_ext_backend_test.sh
 // The CMake build also registers it (see CMakeLists.txt, host tests block).
 //

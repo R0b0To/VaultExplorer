@@ -25,7 +25,7 @@
 #include <cstdint>
 #include <cstring>
 #include <functional>
-#include "mbedtls/platform_util.h"
+#include "crypto/ve_crypto.h"
 #include "crypto/cascade.h"
 #include "crypto/cipher_shim.h"
 #include "crypto/user_entropy.h"
@@ -112,7 +112,7 @@ inline bool vcBuildFreshlySaltedHeaderSector(const unsigned char* plainBody,
         std::memcpy(outSector, salt, VC_SALT_SIZE);
         std::memcpy(outSector + VC_SALT_SIZE, enc, VC_HEADER_BODY_SIZE);
     }
-    mbedtls_platform_zeroize(headerKey, sizeof(headerKey));
-    mbedtls_platform_zeroize(enc, sizeof(enc));
+    vecrypto::zeroize(headerKey, sizeof(headerKey));
+    vecrypto::zeroize(enc, sizeof(enc));
     return ok;
 }

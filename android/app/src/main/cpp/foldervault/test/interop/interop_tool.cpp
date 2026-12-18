@@ -14,7 +14,7 @@
 #include <chrono>
 #include "foldervault/fv_storage.h"
 #include "foldervault/fv_vault.h"
-#include "mbedtls/sha256.h"
+#include "crypto/ve_crypto.h"
 using namespace fv;
 
 struct MemSource : ByteSource {
@@ -41,7 +41,7 @@ static std::optional<Bytes> get(Vault& v, const std::string& p) {
     return out;
 }
 static std::string sha(const Bytes& b) {
-    uint8_t h[32]; mbedtls_sha256(b.data(), b.size(), h, 0);
+    uint8_t h[32]; vecrypto::hash(vecrypto::Hash::Sha256, b.data(), b.size(), h);
     static const char* d = "0123456789abcdef"; std::string r;
     for (int i = 0; i < 32; i++) { r += d[h[i] >> 4]; r += d[h[i] & 15]; }
     return r;

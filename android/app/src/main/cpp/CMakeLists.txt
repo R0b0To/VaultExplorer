@@ -1347,8 +1347,7 @@ if(NOT ANDROID)
 
     # The crypto facade itself (crypto/ve_crypto.cpp): known-answer vectors from independent implementations
     # (test/gen_ve_crypto_kat.py) and structure / tamper / parameter tests. The differential run against mbedTLS
-    # (-DVE_WITH_MBEDTLS_ORACLE, `--bench` for throughput) is no longer part of the build: see docs/boringssl-migration.md
-    # for the by-hand command when an mbedTLS 3.6 tree is available.
+    # (-DVE_WITH_MBEDTLS_ORACLE, `--bench` for throughput) is optional and no longer part of the build.
     add_executable(ve_crypto_test crypto/test/ve_crypto_test.cpp)
     target_link_libraries(ve_crypto_test ve_crypto)
     list(APPEND VAULTEXPLORER_HOST_TESTS ve_crypto_test)

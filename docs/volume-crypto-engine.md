@@ -83,5 +83,4 @@ mid-range phone before deciding what to do next: if storage or SAF dominates, a 
    same run-time dispatch. arm64: nothing exists upstream; bitsliced Serpent maps well to NEON, Camellia can reuse `AESE` for its
    S-box.
 2. On-device measurement (arm64 big and little cores, armeabi-v7a, which uses the portable kernel today).
-3. Unlock latency is a separate cost centre (PBKDF2 / Argon2 over several PRF candidates, already spread over the thread pool);
-   see `docs/boringssl-migration.md`.
+3. Unlock latency is a separate cost centre (PBKDF2 / Argon2 over several PRF candidates, already spread over the thread pool).

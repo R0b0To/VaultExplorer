@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
@@ -121,12 +122,18 @@ void main() {
 
     await openCard(tester, homeContext);
     await tester.tap(find.text('tab'), warnIfMissed: false);
+    // An ignored tab lets the press fall through to the title bar's drag
+    // region, whose DoubleTapGestureRecognizer leaves a kDoubleTapMinTime
+    // timer pending until kDoubleTapTimeout elapses.
+    await tester.pump(kDoubleTapTimeout);
+    await tester.pumpAndSettle();
     expect(tabTaps, 1);
     expect(find.text('card'), findsOneWidget);
 
     // The window buttons belong to the window, so they stay live.
     expect(find.byTooltip('Close'), findsOneWidget);
     await tester.tap(find.byTooltip('Minimize'));
+    await tester.pumpAndSettle();
     expect(find.text('card'), findsOneWidget);
   });
 

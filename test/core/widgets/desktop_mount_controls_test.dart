@@ -56,16 +56,19 @@ void main() {
     await tester.pump();
     expect(revealed, isTrue);
 
-    // Open mount location picker dialog and pick Drive letter.
+    // Open the mount location menu and pick Drive letter. On desktop the row
+    // shows the current value itself, so match the menu entries, not any text.
+    Finder menuEntry(String label) =>
+        find.widgetWithText(PopupMenuItem<DesktopMountMode>, label);
     await tester.tap(find.text('Mount location'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Use global default'), findsOneWidget);
-    expect(find.text('Automatic'), findsOneWidget);
-    expect(find.text('Drive letter'), findsOneWidget);
-    expect(find.text('Folder'), findsOneWidget);
+    expect(menuEntry('Use global default'), findsOneWidget);
+    expect(menuEntry('Automatic'), findsOneWidget);
+    expect(menuEntry('Drive letter'), findsOneWidget);
+    expect(menuEntry('Folder'), findsOneWidget);
 
-    await tester.tap(find.text('Drive letter'));
+    await tester.tap(menuEntry('Drive letter'));
     await tester.pumpAndSettle();
 
     expect(target.mode, DesktopMountMode.driveLetter);
@@ -75,6 +78,7 @@ void main() {
     // Pick a different letter.
     await tester.tap(find.text('$kDefaultMountDriveLetter:'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('D:'));
     await tester.tap(find.text('D:'));
     await tester.pumpAndSettle();
     expect(target.driveLetter, 'D');
@@ -151,22 +155,12 @@ void main() {
     await tester.tap(find.text('Mount location'));
     await tester.pumpAndSettle();
 
-    final dialog = find.byType(Dialog);
-    expect(
-      find.descendant(of: dialog, matching: find.text('Use global default')),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: dialog, matching: find.text('Automatic')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: dialog, matching: find.text('Drive letter')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: dialog, matching: find.text('Folder')),
-      findsOneWidget,
-    );
+    // On desktop the options are a popup menu under the row.
+    Finder menuEntry(String label) =>
+        find.widgetWithText(PopupMenuItem<DesktopMountMode>, label);
+    expect(menuEntry('Use global default'), findsNothing);
+    expect(menuEntry('Automatic'), findsOneWidget);
+    expect(menuEntry('Drive letter'), findsOneWidget);
+    expect(menuEntry('Folder'), findsOneWidget);
   });
 }

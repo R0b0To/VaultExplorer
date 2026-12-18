@@ -138,7 +138,10 @@ void main() {
       expect(find.text('Delete symbolic link?'), findsOneWidget);
       expect(fileIo.deleted, isEmpty); // nothing happens before the confirmation
 
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.tap(
+        // A FilledButton on desktop, a TextButton on phones: match the label.
+        find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')),
+      );
       await tester.pumpAndSettle();
 
       expect(fileIo.deleted, ['ln']);
@@ -172,7 +175,10 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.delete_outline));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.tap(
+        // A FilledButton on desktop, a TextButton on phones: match the label.
+        find.descendant(of: find.byType(AlertDialog), matching: find.text('Delete')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text("Couldn't delete"), findsOneWidget);

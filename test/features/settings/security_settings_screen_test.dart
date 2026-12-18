@@ -47,7 +47,7 @@ void main() {
     matching: find.text(label),
   );
 
-  testWidgets('shows the desktop rows and leaves the Android-only ones out', (
+  testWidgets('shows the desktop rows and leaves the Android-only one out', (
     tester,
   ) async {
     await pump(tester);
@@ -56,9 +56,10 @@ void main() {
     expect(find.text(l10n.autoLockContainersTitle), findsOneWidget);
     expect(find.text(l10n.sessionOnlyVaultsTitle), findsOneWidget);
     expect(find.text(l10n.closeToTrayTitle), findsOneWidget);
+    // Two-factor authentication is offered on every platform.
+    expect(find.text(l10n.authenticatorEnableTitle), findsOneWidget);
 
     expect(find.text(l10n.cacheDerivedKeysTitle), findsNothing);
-    expect(find.text(l10n.authenticatorEnableTitle), findsNothing);
     // Needs a master credential to exist.
     expect(find.text(l10n.unlockCredentialsLabel), findsNothing);
   });

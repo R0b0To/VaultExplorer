@@ -1858,6 +1858,14 @@ class _SecuritySettingsScreenState
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                subtitle: Text(
+                  PlatformFeatures.isDesktop
+                      ? context.l10n.blockScreenshotsSubtitleDesktop
+                      : context.l10n.blockScreenshotsSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
                 value: state.settings.blockScreenshots,
                 onChanged: (v) async {
                   await ref

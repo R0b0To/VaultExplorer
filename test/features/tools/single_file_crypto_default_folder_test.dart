@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart';
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_controller.dart';
@@ -28,6 +29,14 @@ void main() {
     return c;
   }
 
+  /// The provider is auto-dispose. The tests read it once and then wait for
+  /// the async default-folder load, so without a listener it is disposed in
+  /// between and the load lands on a dead ref (what the widget prevents by
+  /// watching it).
+  void keepAlive<T>(ProviderContainer c, ProviderListenable<T> provider) {
+    c.listen(provider, (_, _) {});
+  }
+
   group('SingleFileCrypto default destination folder', () {
     test('pre-selects the saved default folder when none was handed in', () async {
       service = FakeToolDefaultFolderService(
@@ -35,6 +44,7 @@ void main() {
       );
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, null, null);
+      keepAlive(container, provider);
 
       expect(container.read(provider).destination, isNull, reason: 'read is async');
       await pumpEventQueue();
@@ -52,6 +62,7 @@ void main() {
       );
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, other, null);
+      keepAlive(container, provider);
 
       container.read(provider);
       await pumpEventQueue();
@@ -69,6 +80,7 @@ void main() {
       );
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, null, null);
+      keepAlive(container, provider);
 
       container.read(provider);
       await pumpEventQueue();
@@ -84,6 +96,7 @@ void main() {
       service = FakeToolDefaultFolderService();
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, null, null);
+      keepAlive(container, provider);
 
       container.read(provider);
       await pumpEventQueue();
@@ -96,6 +109,7 @@ void main() {
       service = FakeToolDefaultFolderService();
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, null, null);
+      keepAlive(container, provider);
       final controller = container.read(provider.notifier);
       await pumpEventQueue();
 
@@ -119,6 +133,7 @@ void main() {
       service = FakeToolDefaultFolderService();
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, null, null);
+      keepAlive(container, provider);
       final controller = container.read(provider.notifier);
       await pumpEventQueue();
 
@@ -134,6 +149,7 @@ void main() {
       );
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, null, null);
+      keepAlive(container, provider);
       final controller = container.read(provider.notifier);
       await pumpEventQueue();
 
@@ -155,6 +171,7 @@ void main() {
       );
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, null, null);
+      keepAlive(container, provider);
       final controller = container.read(provider.notifier);
       await pumpEventQueue();
 
@@ -171,6 +188,7 @@ void main() {
       );
       final container = containerWith(service);
       final provider = singleFileCryptoProvider(null, null, null);
+      keepAlive(container, provider);
       final controller = container.read(provider.notifier);
       await pumpEventQueue();
 

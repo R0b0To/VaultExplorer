@@ -5,10 +5,12 @@
 - **SD/USB folder vaults:** New files are written straight to the card, so big imports no longer fill app storage with temporary copies.
 - **Video player:** Swipe down to close the floating player.
 - **Tablets and large screens:** Swipe from the left edge to open or close the sidebar. Sheets open as centered dialogs and Settings uses two panes.
+- **Fixes:** Fixed a crash when unlocking a vault on some Android versions.
 
 ### All platforms
 - **Faster AES volumes:** VeraCrypt, LUKS and BitLocker (XTS) volumes read and write faster, and VeraCrypt and LUKS are faster to create. Serpent, Twofish, Camellia and Kuznyechik are unchanged.
 - **Masonry layout:** New setting in File Manager settings: Justified rows or Columns.
+- **Default folder for Tools:** When a tool asks where to save its output, you can now set that folder as the default and have it picked automatically next time. You can still choose another folder for any single run. Available for file encryption, Split & Join, hash manifests, keyfiles, header backups and password exports.
 - **Settings:** Shorter descriptions throughout. Settings and Tools share the same search box.
 - **Auto-sync:** Warnings name the folder with the problem, with Open, Review, Retry and dismiss.
 - **Music player:** Added Waveform timeline and Ambient background toggles.
@@ -28,6 +30,7 @@
 - **Authenticator:** Opens as a tab with list and details side by side. Password items open as a centered panel.
 - **Music:** Docked player bar with volume, a track table and category tabs.
 - **Keyboard:** The PIN screen takes typed digits, the comic reader has navigation keys, and the image editor has Ctrl+Z, Ctrl+S and Esc.
+- **Linux (X11):** Fixed a graphics error ("BadAccess" from GLX) that could appear when drawing windows. Wayland was not affected.
 - **Not supported yet:** Video and audio trimming is hidden on desktop.
 
 SHA256 Signature: `0bde9d3b0ee3f56617d02632c843b1629bf0b2faa4560dff5d26f651dc325f19`

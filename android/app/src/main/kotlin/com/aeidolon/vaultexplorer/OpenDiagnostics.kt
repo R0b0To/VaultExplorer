@@ -51,16 +51,7 @@ internal object OpenDiagnostics {
     }
 
     /** "RDONLY", "WRONLY", "RDWR", or "?" when the descriptor cannot be queried. */
-    fun fdAccess(fd: FileDescriptor): String = try {
-        when (Os.fcntlInt(fd, OsConstants.F_GETFL, 0) and OsConstants.O_ACCMODE) {
-            OsConstants.O_RDONLY -> "RDONLY"
-            OsConstants.O_WRONLY -> "WRONLY"
-            OsConstants.O_RDWR -> "RDWR"
-            else -> "?"
-        }
-    } catch (_: Exception) {
-        "?"
-    }
+    fun fdAccess(fd: FileDescriptor): String = FdAccessMode.name(FdAccessMode.of(fd))
 
     /** `uid=10234(self|other) mode=660 size=...` for an open descriptor or, failing that, a file. */
     fun ownership(fd: FileDescriptor?, file: File?): String {
@@ -111,6 +102,9 @@ internal object OpenDiagnostics {
             }
         } catch (_: Exception) {
             // Diagnostics must never break an unlock.
+        } catch (_: LinkageError) {
+            // Same, for a platform API that is missing on an older device (NoSuchMethodError is
+            // an Error, so the Exception handler above does not see it).
         }
     }
 }

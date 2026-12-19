@@ -6,6 +6,7 @@ import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import com.aeidolon.vaultexplorer.FdAccessMode
 import com.aeidolon.vaultexplorer.OpenDiagnostics
 import com.aeidolon.vaultexplorer.SplitPartInfo
 import com.aeidolon.vaultexplorer.VeLog
@@ -72,14 +73,14 @@ internal fun classifyOpenFailure(e: Throwable): OpenFailureKind {
  *
  * The probe is deliberately non-destructive: it never writes to the file.
  * Writability is taken from the access mode the provider actually opened the
- * descriptor with (fcntl F_GETFL), not from a trial write, because a trial
+ * descriptor with (F_GETFL, read through [FdAccessMode]), not from a trial write, because a trial
  * write would touch the container's modification time on every unlock and
  * could trigger a re-upload on sync-backed providers.
  */
 internal object SafContainerProbe {
     private const val TAG = "SafContainerProbe"
 
-    private enum class Check { OK, NOT_RANDOM_ACCESS, WRITE_NOT_ALLOWED }
+    private enum class Check { OK, NOT_RANDOM_ACCESS, WRITE_NOT_ALLOWED, ACCESS_UNKNOWN }
 
     fun open(context: Context, uri: Uri, wantWrite: Boolean): SafContainerAccess {
         val resolver = context.contentResolver
@@ -117,6 +118,13 @@ internal object SafContainerProbe {
                     Check.NOT_RANDOM_ACCESS -> {
                         closeQuietly(rw)
                         return SafContainerAccess.NeedsProxy("provider descriptor is not a seekable regular file", false)
+                    }
+                    Check.ACCESS_UNKNOWN -> {
+                        // Could not tell whether the grant is writable. Guessing "writable" would turn a
+                        // read-only grant into a mount where every write fails; guessing "read-only" would
+                        // lock out a perfectly good one. The proxy handles both, so use it.
+                        closeQuietly(rw)
+                        return SafContainerAccess.NeedsProxy("cannot verify the descriptor's access mode", false)
                     }
                 }
             } else if (!writeDenied) {
@@ -187,7 +195,7 @@ internal object SafContainerProbe {
             Os.lseek(fd, 0L, OsConstants.SEEK_CUR)
             if (Os.pread(fd, ByteArray(1), 0, 1, 0L) != 1) return Check.NOT_RANDOM_ACCESS
             if (requireWrite) {
-                val accessMode = Os.fcntlInt(fd, OsConstants.F_GETFL, 0) and OsConstants.O_ACCMODE
+                val accessMode = FdAccessMode.of(pfd) ?: return Check.ACCESS_UNKNOWN
                 if (accessMode != OsConstants.O_RDWR) return Check.WRITE_NOT_ALLOWED
             }
             Check.OK

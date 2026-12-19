@@ -23,6 +23,9 @@ object UriToPath {
 
     fun getRawPath(context: Context, uri: Uri): String? {
         if (uri.scheme == "file") return uri.path
+        // Another Android user's storage (Private Space, work profile) is not
+        // reachable by path from this process; see RawFileResolver.isOtherUserUri.
+        if (RawFileResolver.isOtherUserUri(uri)) return null
         if (DocumentsContract.isTreeUri(uri) || uri.scheme == "content") {
             val docIdRaw = try {
                 if (DocumentsContract.isTreeUri(uri)) {

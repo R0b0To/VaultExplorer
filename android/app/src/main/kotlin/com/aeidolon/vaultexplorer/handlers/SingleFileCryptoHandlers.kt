@@ -46,7 +46,7 @@ class SingleFileCryptoHandlers(
         // 1. If an explicit destination path was provided (and isn't a content:// URI),
         // try raw File I/O if allowed by scoped storage.
         if (!destinationPath.isNullOrEmpty() && !ScopedStorageUtils.isSafUri(destinationPath)) {
-            val canWrite = ScopedStorageUtils.canWriteRawPath(activity, destinationPath)
+            val canWrite = ScopedStorageUtils.canWriteRawDestination(activity, destinationPath, destinationTreeUri)
             if (canWrite) {
                 val destDir = File(destinationPath)
                 if (destDir.exists() || destDir.mkdirs()) {

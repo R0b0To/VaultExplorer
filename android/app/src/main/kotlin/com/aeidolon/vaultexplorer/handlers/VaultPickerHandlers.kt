@@ -510,6 +510,8 @@ class VaultPickerHandlers(
     }
 
     private fun resolveTreeUriToPath(context: android.content.Context, uri: Uri): String? {
+        // A folder picked from the Private Space / a work profile has no path here.
+        if (com.aeidolon.vaultexplorer.RawFileResolver.isOtherUserUri(uri)) return null
         try {
             val docId = if (DocumentsContract.isTreeUri(uri)) {
                 DocumentsContract.getTreeDocumentId(uri)

@@ -19,6 +19,7 @@ import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancellation
 import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancelledException
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeEngine
+import com.aeidolon.vaultexplorer.RawFileResolver
 import com.aeidolon.vaultexplorer.UriNameResolver
 import com.aeidolon.vaultexplorer.invalidArgs
 
@@ -89,13 +90,6 @@ class SplitJoinHandlers(
     }
 
     /**
-     * Delegates to [ScopedStorageUtils.canWriteRawPath] — see that function's
-     * doc comment for the scoped-storage / "All Files Access" rationale.
-     */
-    private fun canWriteRawPath(path: String): Boolean =
-        ScopedStorageUtils.canWriteRawPath(activity, path)
-
-    /**
      * Opens [name] for writing inside the destination folder -- either
      * [destDir] directly (raw fast path, when [canWriteRaw]) or, when raw
      * writes aren't viable under scoped storage, a freshly created
@@ -133,7 +127,7 @@ class SplitJoinHandlers(
 
     /**
      * Resolves the destination folder for a write: [destinationPath] as a
-     * raw [File] when [canWriteRawPath] allows it AND the directory can be
+     * raw [File] when [ScopedStorageUtils.canWriteRawDestination] allows it AND the directory can be
      * created, else a [DocumentFile] tree rooted at [destinationTreeUri] (the
      * SAF fallback used for cloud storage, external storage without "All Files
      * Access", and any other location where raw writes aren't viable).
@@ -143,7 +137,7 @@ class SplitJoinHandlers(
      *     when the Dart side passes the tree URI as the path fallback for cloud
      *     storage providers whose URI has no resolvable local path; routed
      *     directly to the SAF branch.
-     *  2. [canWriteRawPath] returns true but [File.mkdirs] fails (e.g.
+     *  2. [ScopedStorageUtils.canWriteRawDestination] returns true but [File.mkdirs] fails (e.g.
      *     external storage on API < 30 without WRITE_EXTERNAL_STORAGE) — falls
      *     through to [documentTreeUri] if available, so the operation can still
      *     succeed via DocumentFile rather than failing outright.
@@ -157,7 +151,8 @@ class SplitJoinHandlers(
         // the raw-file branch entirely and go straight to SAF.
         val isSafUri = destinationPath.startsWith("content://")
         val destDir = File(destinationPath)
-        val canWriteRaw = !isSafUri && canWriteRawPath(destinationPath)
+        val canWriteRaw = !isSafUri &&
+            ScopedStorageUtils.canWriteRawDestination(activity, destinationPath, destinationTreeUri)
         if (canWriteRaw) {
             if (destDir.exists() || destDir.mkdirs()) {
                 return Triple(destDir, true, null)
@@ -323,8 +318,14 @@ class SplitJoinHandlers(
                 val uri = Uri.parse(firstPartUriStr)
                 val firstFile = UriToPath.getRawFile(activity, uri)
                     ?: throw Exception(
-                        "Couldn't access the picked file directly on disk. " +
-                            "Grant \"All files access\" for this app in system settings and try again."
+                        if (RawFileResolver.isOtherUserUri(uri)) {
+                            // No permission can fix this one: the file belongs to another Android user.
+                            "Joining needs the parts on this profile's storage. Copy them out of the Private " +
+                                "Space (or work profile) first, then pick the first part again."
+                        } else {
+                            "Couldn't access the picked file directly on disk. " +
+                                "Grant \"All files access\" for this app in system settings and try again."
+                        }
                     )
 
                 // When destinationPath is a SAF URI (cloud or external storage

@@ -365,7 +365,7 @@ class HashVerifierHandlers(
                     ScopedStorageUtils.isSafUri(destinationPath)
 
                 val wroteRaw = if (!destinationPath.isNullOrEmpty() && !isSafPath &&
-                    ScopedStorageUtils.canWriteRawPath(activity, destinationPath)
+                    ScopedStorageUtils.canWriteRawDestination(activity, destinationPath, destinationTreeUri)
                 ) {
                     val dir = File(destinationPath)
                     if (dir.exists() || dir.mkdirs()) {

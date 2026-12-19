@@ -1036,7 +1036,11 @@ class ImportExportHandlers(
     ): Map<String, Any?>? {
         val entries = uris.mapNotNull { uri ->
             val doc = DocumentFile.fromSingleUri(activity, uri) ?: return@mapNotNull null
-            val raw = rawFileFor(uri)
+            // An import source already exists. If the resolved raw path doesn't, the
+            // docId->path mapping was wrong for this URI (e.g. another Android user's
+            // storage): read it through the ContentResolver instead of failing later
+            // with ENOENT in FileInputStream.
+            val raw = rawFileFor(uri)?.takeIf { it.exists() }
             val name = raw?.name ?: doc.name ?: return@mapNotNull null
             VeLog.d("VaultExplorer_Import") {
                 if (raw != null) {
@@ -1214,7 +1218,8 @@ class ImportExportHandlers(
             )
             val srcRoot = DocumentFile.fromTreeUri(activity, treeUri)
             if (srcRoot != null) {
-                val rawRoot = rawFileFor(treeUri)
+                // Same reasoning as the file pick: a source folder must exist.
+                val rawRoot = rawFileFor(treeUri)?.takeIf { it.isDirectory }
                 VeLog.d("VaultExplorer_Import") {
                     if (rawRoot != null) {
                         "IMPORT_SOURCE_PATH name=${rawRoot.name} path=RAW file=${rawRoot.absolutePath}"

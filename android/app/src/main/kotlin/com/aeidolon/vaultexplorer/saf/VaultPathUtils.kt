@@ -87,6 +87,7 @@ object VaultPathUtils {
             return File(path)
         }
         if (uri.scheme == "content") {
+            if (com.aeidolon.vaultexplorer.RawFileResolver.isOtherUserUri(uri)) return null
             val docId = try {
                 DocumentsContract.getTreeDocumentId(uri)
             } catch (_: Exception) {

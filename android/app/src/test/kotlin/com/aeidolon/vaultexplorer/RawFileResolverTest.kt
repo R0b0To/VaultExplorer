@@ -3,8 +3,10 @@ package com.aeidolon.vaultexplorer
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -57,5 +59,34 @@ class RawFileResolverTest {
     fun `non-file non-content scheme resolves to null`() {
         val resolved = RawFileResolver.getRawFileFromUri(context, android.net.Uri.parse("https://example.com/x"))
         assertNull(resolved)
+    }
+
+    // What the system picker returns for a file in the Private Space (user 12 here):
+    // the owning user id sits in front of the authority, the document id is still
+    // "primary:<path>", but the path lives in /storage/emulated/12, not ours.
+    private val privateSpaceDoc = android.net.Uri.parse(
+        "content://12@com.android.externalstorage.documents/document/primary%3ADownload%2Ffoo.pdf"
+    )
+
+    @Test
+    fun `document of another Android user is recognised from the user id in the authority`() {
+        assertTrue(RawFileResolver.isOtherUserUri(privateSpaceDoc))
+    }
+
+    @Test
+    fun `ordinary content and file uris do not belong to another user`() {
+        val ownDoc = android.net.Uri.parse(
+            "content://com.android.externalstorage.documents/document/primary%3ADownload%2Ffoo.pdf"
+        )
+        assertFalse(RawFileResolver.isOtherUserUri(ownDoc))
+        assertFalse(RawFileResolver.isOtherUserUri(android.net.Uri.parse("content://media/external/file/42")))
+        assertFalse(RawFileResolver.isOtherUserUri(android.net.Uri.parse("file:///storage/emulated/0/Download/foo.pdf")))
+    }
+
+    @Test
+    fun `another users document never resolves to a raw File`() {
+        // Mapping primary:Download/foo.pdf onto this user's /storage/emulated/0 would open the
+        // wrong file (or none: ENOENT), so the caller has to fall back to the ContentResolver.
+        assertNull(RawFileResolver.getRawFileFromUri(context, privateSpaceDoc))
     }
 }

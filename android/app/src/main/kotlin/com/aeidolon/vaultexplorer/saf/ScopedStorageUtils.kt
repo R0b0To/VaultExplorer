@@ -39,6 +39,26 @@ object ScopedStorageUtils {
     }
 
     /**
+     * [canWriteRawPath] for a destination that arrives as a (path, tree URI) pair
+     * from the system folder picker, which is how every tool hands one over.
+     *
+     * The raw [path] must not be used when its tree URI belongs to another
+     * Android user (a folder picked from the Private Space or a work profile):
+     * the path then names the *current* user's storage -- an old pick can still
+     * have one saved with it -- so writing there, and `mkdirs()` creating the
+     * missing folder, would put the output in the wrong profile. Such a
+     * destination is written through the tree URI only.
+     */
+    fun canWriteRawDestination(context: Context, path: String, destinationTreeUri: String?): Boolean {
+        if (!destinationTreeUri.isNullOrEmpty() &&
+            com.aeidolon.vaultexplorer.RawFileResolver.isOtherUserUri(Uri.parse(destinationTreeUri))
+        ) {
+            return false
+        }
+        return canWriteRawPath(context, path)
+    }
+
+    /**
      * Returns true when [path] looks like a SAF content URI rather than a
      * filesystem path — used to detect the cloud-storage fallback where the
      * Dart side passes the tree URI as the [destinationPath] because no

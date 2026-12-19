@@ -47,7 +47,11 @@ internal object FdAccessMode {
         } catch (_: Exception) {
             null
         } finally {
-            try { dup.close() } catch (_: Exception) {}
+            try {
+                dup.close()
+            } catch (_: Exception) {
+                // Best-effort close of the temporary dup; nothing was written through it and of() never throws.
+            }
         }
     }
 

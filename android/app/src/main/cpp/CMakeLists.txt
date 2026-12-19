@@ -1241,6 +1241,15 @@ if(NOT ANDROID)
     target_link_libraries(archive_create_options_test ${ARCHIVE_ENGINE_LIBRARY})
     list(APPEND VAULTEXPLORER_HOST_TESTS archive_create_options_test)
 
+    # Regressions found by archive/bench/archive_bench.cpp: names containing ".." skipped by extract-all, and the
+    # passphrase probe decoding a whole solid 7z while listing it.
+    add_executable(archive_scan_regression_test
+            archive/test/archive_scan_regression_test.cpp
+            archive/archive_engine.cpp)
+    target_include_directories(archive_scan_regression_test PRIVATE ${ARCHIVE_ENGINE_INCLUDE_DIRS})
+    target_link_libraries(archive_scan_regression_test ${ARCHIVE_ENGINE_LIBRARY})
+    list(APPEND VAULTEXPLORER_HOST_TESTS archive_scan_regression_test)
+
     add_executable(archive_split_test
             archive/test/archive_split_test.cpp
             archive/archive_engine.cpp

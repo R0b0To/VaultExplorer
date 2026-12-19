@@ -15,6 +15,9 @@ namespace {
 constexpr size_t kSequentialChunkSize = 256 * 1024;
 constexpr size_t kPostSeekChunkSize = 8 * 1024;
 
+// How many bytes of an encrypted entry the passphrase check reads.
+constexpr size_t kPassphraseProbeBytes = 64;
+
 // ── zstd trailing-padding tolerance ─────────────────────────────────────
 //
 // libarchive pads the final write block with zeros even after a compression
@@ -107,6 +110,19 @@ uint64_t effectiveArchiveSize(const ArchiveStreamSource& src) {
         pos += want;
     }
     return off;
+}
+
+// True when some '/'-separated component of `path` is exactly "..". Names that merely contain two dots
+// ("notes..v2.txt", "wait...txt", "..hidden") are ordinary file names and must not be mistaken for traversal.
+bool hasParentComponent(const std::string& path) {
+    size_t start = 0;
+    while (start <= path.size()) {
+        size_t end = path.find('/', start);
+        if (end == std::string::npos) end = path.size();
+        if (end - start == 2 && path[start] == '.' && path[start + 1] == '.') return true;
+        start = end + 1;
+    }
+    return false;
 }
 
 struct CallbackState {
@@ -259,6 +275,51 @@ ArchiveEntryInfo buildEntryInfo(struct archive_entry* entry, int32_t index) {
     return info;
 }
 
+// Checks `passphrase` against the first bytes of entry `targetIndex` on a handle of its own.
+//
+// Doing this while the listing is still in progress is expensive for a solid 7z: reading from a folder starts its
+// decoder, and from then on every later entry in that folder has to be decoded just to be skipped, so listing an
+// encrypted solid archive decompressed all of it. A fresh handle costs one more key derivation but leaves the
+// listing pass a pure header walk.
+ArchiveOpenStatus probeEntryPassphrase(const ArchiveStreamSource& source, int32_t targetIndex,
+                                       const std::string& passphrase, std::string* errorMessage) {
+    CallbackState state(source);
+    struct archive* a = archive_read_new();
+    ArchiveOpenStatus status = ArchiveOpenStatus::Ok;
+    if (openArchiveWithCallbacks(a, state, passphrase) != ARCHIVE_OK) {
+        status = state.ioErrorSeen ? ArchiveOpenStatus::IoError : classifyFailure(a, true);
+        *errorMessage = archiveErrorAt(a, "scan/passphrase probe open", "failed to open archive");
+        archive_read_free(a);
+        return status;
+    }
+    struct archive_entry* entry = nullptr;
+    bool found = false;
+    for (int32_t index = 0;; ++index) {
+        const int r = archive_read_next_header(a, &entry);
+        if (r == ARCHIVE_EOF) break;
+        if (r != ARCHIVE_OK && r != ARCHIVE_WARN) {
+            status = state.ioErrorSeen ? ArchiveOpenStatus::IoError : classifyFailure(a, true);
+            *errorMessage = archiveErrorAt(a, "scan/passphrase probe header", "failed to read header");
+            archive_read_free(a);
+            return status;
+        }
+        if (index == targetIndex) {
+            found = true;
+            break;
+        }
+        archive_read_data_skip(a);
+    }
+    if (found) {
+        uint8_t probe[kPassphraseProbeBytes];
+        if (archive_read_data(a, probe, sizeof(probe)) < 0) {
+            status = state.ioErrorSeen ? ArchiveOpenStatus::IoError : classifyFailure(a, true);
+            *errorMessage = archiveErrorAt(a, "scan/encrypted-entry probe", "incorrect passphrase");
+        }
+    }
+    archive_read_free(a);
+    return status;
+}
+
 }  // namespace
 
 ArchiveIndexResult archiveScanEntries(const ArchiveStreamSource& source, const std::string& passphrase) {
@@ -276,6 +337,7 @@ ArchiveIndexResult archiveScanEntries(const ArchiveStreamSource& source, const s
 
     int32_t nonDirectoryCount = 0;
     bool passphraseVerified = false;
+    int32_t deferredProbeIndex = -1;  // 7z: entry to check the passphrase against once the listing is done
     struct archive_entry* entry = nullptr;
     int32_t index = 0;
     for (;;) {
@@ -319,9 +381,14 @@ ArchiveIndexResult archiveScanEntries(const ArchiveStreamSource& source, const s
             // Probe only when validating a supplied passphrase. A zero-byte
             // entry has nothing to decrypt, so keep scanning for a non-empty
             // encrypted entry that can validate it.
-            if (!deferPassphrase &&
+            if (!deferPassphrase && formatFamily == ARCHIVE_FORMAT_7ZIP &&
                 archive_entry_size_is_set(entry) && archive_entry_size(entry) > 0) {
-                uint8_t probe[64];
+                // Checked on a fresh handle after the loop (see probeEntryPassphrase).
+                deferredProbeIndex = index;
+                passphraseVerified = true;
+            } else if (!deferPassphrase &&
+                archive_entry_size_is_set(entry) && archive_entry_size(entry) > 0) {
+                uint8_t probe[kPassphraseProbeBytes];
                 const la_ssize_t n = archive_read_data(a, probe, sizeof(probe));
                 if (n < 0) {
                     result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
@@ -351,6 +418,16 @@ ArchiveIndexResult archiveScanEntries(const ArchiveStreamSource& source, const s
         formatFamily == ARCHIVE_FORMAT_7ZIP;
     result.isSolid = formatCanBeSolid && nonDirectoryCount > 1;
     archive_read_free(a);
+
+    if (result.status == ArchiveOpenStatus::Ok && deferredProbeIndex >= 0) {
+        std::string probeMessage;
+        const ArchiveOpenStatus probe = probeEntryPassphrase(source, deferredProbeIndex, passphrase, &probeMessage);
+        if (probe != ArchiveOpenStatus::Ok) {
+            result.status = probe;
+            result.errorMessage = probeMessage;
+            result.entries.clear();
+        }
+    }
     return result;
 }
 
@@ -584,7 +661,7 @@ ArchiveBulkExtractResult archiveExtractAll(
         // Zip-slip traversal defense. "." is the archive's own root record
         // (ISO 9660 lists one): it is the destination itself, and handing it
         // to makeDir would ask a vault filesystem to create a folder named ".".
-        if (entryPath.empty() || entryPath == "." || entryPath.find("..") != std::string::npos || entryPath.find(':') != std::string::npos) {
+        if (entryPath.empty() || entryPath == "." || hasParentComponent(entryPath) || entryPath.find(':') != std::string::npos) {
             archive_read_data_skip(a);
             continue;
         }

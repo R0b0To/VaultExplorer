@@ -53,6 +53,9 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 # System-level dependencies.
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+# libepoxy: used by runner/my_application.cc for the X11 GLX/EGL workaround. It is
+# already a dependency of GTK3 and of the Flutter engine, so nothing new to install.
+pkg_check_modules(EPOXY REQUIRED IMPORTED_TARGET epoxy)
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")

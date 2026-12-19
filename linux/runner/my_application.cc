@@ -2,6 +2,7 @@
 
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
+#include <epoxy/egl.h>
 #include <gdk/gdkx.h>
 #endif
 
@@ -39,9 +40,84 @@ static void set_window_icon(GtkWindow* window) {
   gtk_window_set_icon_name(window, APPLICATION_ID);
 }
 
+#ifdef GDK_WINDOWING_X11
+// Workaround for "BadAccess (attempt to access private resource denied)
+// ... request_code (GLX) minor_code 26" on X11, which works fine on Wayland.
+//
+// On X11 GDK draws through a GLX context on the GTK thread, while the Flutter
+// engine (3.50.x) makes its own EGL contexts current on that same thread when
+// it sets up and tears down a view's compositor. The runner's own view clears
+// its EGL context straight after realize, but a view created through the
+// windowing API (WindowController / runWidget, as DesktopAppHost does for
+// every window, the main one included) is not the implicit view and never
+// does. libglvnd then loses track of which API owns the thread, and the next
+// glXMakeContextCurrent issued by GDK's paint is rejected by the X server.
+//
+// The two helpers below undo that on the GTK thread:
+//  * before every paint of a toplevel, drop any EGL context left current;
+//  * when a widget inside an FlView is realized, drop GDK's GLX context, for
+//    the opposite order (EGL made current while a GLX context is current).
+//
+// Remove once the app builds with a Flutter release that contains
+// flutter/flutter#198295 ("[Linux] Remove the platform OpenGL context").
+// See flutter/flutter#186577, #196708, #196709, #169470.
+static void clear_egl_context_before_paint(GdkFrameClock* /*clock*/,
+                                           gpointer /*user_data*/) {
+  if (eglGetCurrentContext() != EGL_NO_CONTEXT) {
+    eglMakeCurrent(eglGetCurrentDisplay(), EGL_NO_SURFACE, EGL_NO_SURFACE,
+                   EGL_NO_CONTEXT);
+  }
+}
+
+// Emission hook for GtkWidget::realize. GLib runs it after the class handler.
+static gboolean clear_gl_contexts_on_realize(GSignalInvocationHint* /*hint*/,
+                                             guint /*n_params*/,
+                                             const GValue* params,
+                                             gpointer /*user_data*/) {
+  GtkWidget* widget = GTK_WIDGET(g_value_get_object(&params[0]));
+  if (widget == nullptr) {
+    return TRUE;
+  }
+  if (GTK_IS_WINDOW(widget)) {
+    GdkFrameClock* clock = gtk_widget_get_frame_clock(widget);
+    if (clock != nullptr) {
+      // Realizing the same window twice must not stack up handlers.
+      g_signal_handlers_disconnect_by_func(
+          clock, reinterpret_cast<gpointer>(clear_egl_context_before_paint),
+          nullptr);
+      g_signal_connect(clock, "before-paint",
+                       G_CALLBACK(clear_egl_context_before_paint), nullptr);
+    }
+  }
+  if (gtk_widget_get_ancestor(widget, fl_view_get_type()) != nullptr) {
+    gdk_gl_context_clear_current();
+  }
+  return TRUE;  // Keep the hook installed.
+}
+
+// Installs the hook once, and only when GTK is running on X11.
+static void install_x11_gl_workaround() {
+  static gboolean installed = FALSE;
+  if (installed) {
+    return;
+  }
+  GdkDisplay* display = gdk_display_get_default();
+  if (display == nullptr || !GDK_IS_X11_DISPLAY(display)) {
+    return;
+  }
+  g_signal_add_emission_hook(g_signal_lookup("realize", GTK_TYPE_WIDGET), 0,
+                             clear_gl_contexts_on_realize, nullptr, nullptr);
+  installed = TRUE;
+}
+#endif  // GDK_WINDOWING_X11
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+#ifdef GDK_WINDOWING_X11
+  // Before any window or FlView exists, so every later realize is covered.
+  install_x11_gl_workaround();
+#endif
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   set_window_icon(window);

@@ -39,25 +39,43 @@ endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
-# For x86/x86_64, disable ASM only if NASM isn't present (Windows BoringSSL uses NASM) or on Android x86/x86_64.
-if(ANDROID_ABI MATCHES "x86")
-    set(OPENSSL_NO_ASM ON CACHE BOOL "" FORCE)
-elseif(VAULTEXPLORER_DESKTOP AND WIN32)
+# BoringSSL's assembly is what makes AES, AES-GCM and SHA-2 fast. Without it AES is portable constant-time C (~30x slower,
+# no AES-NI), AES-GCM has no PCLMUL path (~100 MB/s instead of ~14 GB/s) and PBKDF2 / ChaCha lose their SIMD kernels.
+# mbedTLS used AES-NI on x86, so a no-asm build is a regression for everything that is not AES-XTS volume I/O.
+#   * Linux and Android (arm64, armv7, x86, x86_64): GNU-style .S files, assembled by the toolchain's own clang / gcc.
+#   * Windows x86-64 (the MinGW-w64 desktop engine): BoringSSL ships NASM output only, so NASM must be installed
+#     (MSYS2: pacman -S mingw-w64-ucrt-x86_64-nasm; Debian/Ubuntu: apt install nasm). Configuring without it is an error
+#     rather than a silent slow build; -DVE_ALLOW_SLOW_CRYPTO=ON accepts the slowdown explicitly (it also tells
+#     ve_crypto_test not to demand assembly).
+option(VE_ALLOW_SLOW_CRYPTO "Build BoringSSL without assembly where NASM is missing (several times slower AES/GCM/SHA)" OFF)
+set(OPENSSL_NO_ASM OFF CACHE BOOL "" FORCE)
+if(VAULTEXPLORER_DESKTOP AND WIN32)
     find_program(VE_NASM_PROGRAM nasm HINTS
             "C:/Tools/msys64/ucrt64/bin"
             "C:/msys64/ucrt64/bin"
             "C:/msys2/ucrt64/bin")
     if(VE_NASM_PROGRAM)
         set(CMAKE_ASM_NASM_COMPILER "${VE_NASM_PROGRAM}" CACHE FILEPATH "NASM assembler for BoringSSL" FORCE)
-        set(OPENSSL_NO_ASM OFF CACHE BOOL "" FORCE)
         message(STATUS "BoringSSL: enabling x86/x64 NASM assembly (${VE_NASM_PROGRAM})")
-    else()
+    elseif(VE_ALLOW_SLOW_CRYPTO)
         set(OPENSSL_NO_ASM ON CACHE BOOL "" FORCE)
-        message(WARNING "BoringSSL: nasm not found; falling back to OPENSSL_NO_ASM=ON (slow pure-C crypto on Windows). "
-                        "Install mingw-w64-ucrt-x86_64-nasm for full speed.")
+        message(WARNING "BoringSSL: nasm not found; building WITHOUT assembly (VE_ALLOW_SLOW_CRYPTO=ON). AES-GCM, AES-CBC/CTR and "
+                        "SHA-2 will be several times slower than with NASM.")
+    else()
+        message(FATAL_ERROR "NASM is required to build BoringSSL's x86-64 Windows assembly (without it AES-GCM is ~100x slower "
+                            "and every other AES mode ~30x). Install it (MSYS2: pacman -S mingw-w64-ucrt-x86_64-nasm; "
+                            "Debian/Ubuntu: apt install nasm) or pass -DVE_ALLOW_SLOW_CRYPTO=ON to accept a slow build.")
     endif()
-else()
-    set(OPENSSL_NO_ASM OFF CACHE BOOL "" FORCE)
+endif()
+if(VE_ALLOW_SLOW_CRYPTO)
+    add_compile_definitions(VE_ALLOW_SLOW_CRYPTO=1)   # the crypto tests then stop demanding BoringSSL's assembly
+endif()
+if(ANDROID_ABI STREQUAL "x86")
+    # BoringSSL's 32-bit x86 assembly #errors without SSE2 ("x86 assembly requires SSE2"). Every x86 Android device has it
+    # (the ABI baseline is SSSE3), but the compiler default is not guaranteed to enable it, so say so explicitly.
+    foreach(lang C CXX ASM)
+        set(CMAKE_${lang}_FLAGS "${CMAKE_${lang}_FLAGS} -msse2")
+    endforeach()
 endif()
 
 FetchContent_MakeAvailable(boringssl)

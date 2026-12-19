@@ -246,6 +246,20 @@ jobs:
       - name: Cross-build the engine DLL and ve_smoke_test.exe
         run: bash scripts/build_desktop_engine_windows.sh
 
+      # The engine's crypto is only fast with BoringSSL's assembly (CMakeLists.txt refuses to configure a Windows
+      # build without NASM, but guard the result too): the static library must contain the AES-NI / PCLMUL kernels.
+      - name: Check BoringSSL was built with assembly
+        run: |
+          lib=$(find build/desktop-engine-win -name libcrypto.a | head -n 1)
+          test -n "$lib" || { echo "::error::BoringSSL libcrypto.a not found in the build tree"; exit 1; }
+          for sym in aes_hw_encrypt aes_hw_ctr32_encrypt_blocks gcm_gmult_clmul; do
+            if ! x86_64-w64-mingw32-nm "$lib" | grep -qE " T $sym\$"; then
+              echo "::error::$lib has no $sym: BoringSSL was built without assembly, AES-GCM would be ~100x slower"
+              exit 1
+            fi
+          done
+          echo "BoringSSL assembly present in $lib"
+
       - name: Inspect the DLL
         run: |
           dll=build/desktop-engine-win/vaultexplorer_engine.dll

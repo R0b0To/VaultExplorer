@@ -1,6 +1,7 @@
 #include "crypto/ve_crypto.h"
 
 #include <openssl/aead.h>
+#include <openssl/crypto.h>
 #include <openssl/cipher.h>
 #include <openssl/digest.h>
 #include <openssl/evp.h>
@@ -395,6 +396,8 @@ void hash(Hash h, const void* data, size_t n, uint8_t* out) {
     c.update(data, n);
     c.final(out);
 }
+
+bool hasAssembly() { return CRYPTO_has_asm() != 0; }
 
 // ── Base64 ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1021,15 +1024,23 @@ bool chaCha20Poly1305Open(const uint8_t key[32], const uint8_t nonce[12], const 
     return ok;
 }
 
-AesGcmCtx::~AesGcmCtx() {
-    if (ctx_) EVP_CIPHER_CTX_free(static_cast<EVP_CIPHER_CTX*>(ctx_));
+void AesGcmCtx::release() {
+    if (enc_.ctx) EVP_CIPHER_CTX_free(static_cast<EVP_CIPHER_CTX*>(enc_.ctx));
+    if (dec_.ctx) EVP_CIPHER_CTX_free(static_cast<EVP_CIPHER_CTX*>(dec_.ctx));
+    enc_ = Dir{};
+    dec_ = Dir{};
     zeroize(key_, sizeof(key_));
+    cipher_ = nullptr;
+    keyLen_ = 0;
 }
 
+AesGcmCtx::~AesGcmCtx() { release(); }
+
 AesGcmCtx::AesGcmCtx(AesGcmCtx&& other) noexcept
-    : ctx_(other.ctx_), cipher_(other.cipher_), keyLen_(other.keyLen_) {
+    : enc_(other.enc_), dec_(other.dec_), cipher_(other.cipher_), keyLen_(other.keyLen_) {
     std::memcpy(key_, other.key_, sizeof(key_));
-    other.ctx_ = nullptr;
+    other.enc_ = Dir{};
+    other.dec_ = Dir{};
     other.cipher_ = nullptr;
     other.keyLen_ = 0;
     zeroize(other.key_, sizeof(other.key_));
@@ -1037,13 +1048,14 @@ AesGcmCtx::AesGcmCtx(AesGcmCtx&& other) noexcept
 
 AesGcmCtx& AesGcmCtx::operator=(AesGcmCtx&& other) noexcept {
     if (this != &other) {
-        if (ctx_) EVP_CIPHER_CTX_free(static_cast<EVP_CIPHER_CTX*>(ctx_));
-        zeroize(key_, sizeof(key_));
-        ctx_ = other.ctx_;
+        release();
+        enc_ = other.enc_;
+        dec_ = other.dec_;
         cipher_ = other.cipher_;
         keyLen_ = other.keyLen_;
         std::memcpy(key_, other.key_, sizeof(key_));
-        other.ctx_ = nullptr;
+        other.enc_ = Dir{};
+        other.dec_ = Dir{};
         other.cipher_ = nullptr;
         other.keyLen_ = 0;
         zeroize(other.key_, sizeof(other.key_));
@@ -1054,25 +1066,52 @@ AesGcmCtx& AesGcmCtx::operator=(AesGcmCtx&& other) noexcept {
 bool AesGcmCtx::init(const uint8_t* key, size_t keyLen) {
     const EVP_CIPHER* cipher = gcmCipher(keyLen);
     if (!cipher || !key) return false;
-    if (!ctx_) ctx_ = EVP_CIPHER_CTX_new();
-    if (!ctx_) return false;
+    release();
+    EVP_CIPHER_CTX* e = EVP_CIPHER_CTX_new();
+    EVP_CIPHER_CTX* d = EVP_CIPHER_CTX_new();
+    if (!e || !d) {
+        if (e) EVP_CIPHER_CTX_free(e);
+        if (d) EVP_CIPHER_CTX_free(d);
+        return false;
+    }
+    enc_.ctx = e;
+    dec_.ctx = d;
     cipher_ = cipher;
     std::memcpy(key_, key, keyLen);
     keyLen_ = keyLen;
     return true;
 }
 
+// Makes `d` ready for one message with this IV. The first use of a direction (and the first after a failure) loads the
+// key; afterwards only the IV is replaced, which BoringSSL handles without touching the key schedule / GHASH table.
+bool AesGcmCtx::prepare(Dir& d, bool encrypt, const uint8_t* iv, size_t ivLen) {
+    auto* g = static_cast<EVP_CIPHER_CTX*>(d.ctx);
+    const auto* cipher = static_cast<const EVP_CIPHER*>(cipher_);
+    auto init = [&](const EVP_CIPHER* c, const uint8_t* k, const uint8_t* v) {
+        return (encrypt ? EVP_EncryptInit_ex(g, c, nullptr, k, v) : EVP_DecryptInit_ex(g, c, nullptr, k, v)) == 1;
+    };
+    bool ok;
+    if (!d.keyed) {
+        ok = init(cipher, nullptr, nullptr) &&
+             EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_SET_IVLEN, static_cast<int>(ivLen), nullptr) == 1 &&
+             init(nullptr, key_, iv);
+    } else {
+        ok = d.ivLen == ivLen || EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_SET_IVLEN, static_cast<int>(ivLen), nullptr) == 1;
+        ok = ok && init(nullptr, nullptr, iv);
+    }
+    d.keyed = ok;
+    if (ok) d.ivLen = ivLen;
+    return ok;
+}
+
 bool AesGcmCtx::seal(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t aadLen,
                      const uint8_t* pt, size_t ptLen, uint8_t* ct, uint8_t tag[16]) {
-    if (!ctx_ || !iv || ivLen == 0 || ivLen > kMaxEvpLen || !tag) return false;
+    if (!ready() || !iv || ivLen == 0 || ivLen > kMaxEvpLen || !tag) return false;
     if (aadLen > kMaxEvpLen || ptLen > kMaxEvpLen) return false;
     if ((!aad && aadLen != 0) || (!pt && ptLen != 0) || (!ct && ptLen != 0)) return false;
-    auto* g = static_cast<EVP_CIPHER_CTX*>(ctx_);
-    const auto* cipher = static_cast<const EVP_CIPHER*>(cipher_);
+    auto* g = static_cast<EVP_CIPHER_CTX*>(enc_.ctx);
     int n = 0;
-    bool ok = EVP_EncryptInit_ex(g, cipher, nullptr, nullptr, nullptr) == 1 &&
-              EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_SET_IVLEN, static_cast<int>(ivLen), nullptr) == 1 &&
-              EVP_EncryptInit_ex(g, nullptr, nullptr, key_, iv) == 1;
+    bool ok = prepare(enc_, true, iv, ivLen);
     if (ok && aadLen > 0) ok = EVP_EncryptUpdate(g, nullptr, &n, aad, static_cast<int>(aadLen)) == 1;
     size_t w = 0;
     if (ok && ptLen > 0) {
@@ -1084,20 +1123,18 @@ bool AesGcmCtx::seal(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t
         w += static_cast<size_t>(n);
     }
     if (ok) ok = w == ptLen && EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_GET_TAG, 16, tag) == 1;
+    if (!ok) enc_.keyed = false;
     return ok;
 }
 
 bool AesGcmCtx::open(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t aadLen,
                      const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt) {
-    if (!ctx_ || !iv || ivLen == 0 || ivLen > kMaxEvpLen || !tag) return false;
+    if (!ready() || !iv || ivLen == 0 || ivLen > kMaxEvpLen || !tag) return false;
     if (aadLen > kMaxEvpLen || ctLen > kMaxEvpLen) return false;
     if ((!aad && aadLen != 0) || (!ct && ctLen != 0) || (!pt && ctLen != 0)) return false;
-    auto* g = static_cast<EVP_CIPHER_CTX*>(ctx_);
-    const auto* cipher = static_cast<const EVP_CIPHER*>(cipher_);
+    auto* g = static_cast<EVP_CIPHER_CTX*>(dec_.ctx);
     int n = 0;
-    bool ok = EVP_DecryptInit_ex(g, cipher, nullptr, nullptr, nullptr) == 1 &&
-              EVP_CIPHER_CTX_ctrl(g, EVP_CTRL_AEAD_SET_IVLEN, static_cast<int>(ivLen), nullptr) == 1 &&
-              EVP_DecryptInit_ex(g, nullptr, nullptr, key_, iv) == 1;
+    bool ok = prepare(dec_, false, iv, ivLen);
     if (ok && aadLen > 0) ok = EVP_DecryptUpdate(g, nullptr, &n, aad, static_cast<int>(aadLen)) == 1;
     size_t w = 0;
     if (ok && ctLen > 0) {
@@ -1112,7 +1149,10 @@ bool AesGcmCtx::open(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t
         w += static_cast<size_t>(n);
     }
     ok = ok && w == ctLen;
-    if (!ok) zeroize(pt, ctLen);
+    if (!ok) {
+        dec_.keyed = false;
+        zeroize(pt, ctLen);
+    }
     return ok;
 }
 

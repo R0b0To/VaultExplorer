@@ -78,8 +78,18 @@ foreach ($root in $msysRoots) {
 if (-not $ucrtBin) {
     throw @"
 MSYS2 UCRT64 tools were not found. Install MSYS2 UCRT64 with:
-  pacman -S --needed mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-gcc git make diffutils
+  pacman -S --needed mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm git make diffutils
 Then rerun this script, or pass -Msys2Root with your MSYS2 install folder.
+"@
+}
+
+# NASM assembles BoringSSL's x86-64 Windows kernels (AES-NI / PCLMUL / SHA); without it the crypto is several times slower and
+# CMake refuses to configure the engine.
+if (-not (Test-Path (Join-Path $ucrtBin 'nasm.exe'))) {
+    throw @"
+NASM was not found in $ucrtBin. BoringSSL needs it for its x86-64 assembly (AES-GCM is ~100x slower without). Install it with:
+  & '$msysRoot\usr\bin\bash.exe' -lc 'pacman -S --needed mingw-w64-ucrt-x86_64-nasm'
+Then rerun this script.
 "@
 }
 

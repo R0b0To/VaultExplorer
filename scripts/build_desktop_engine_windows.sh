@@ -7,10 +7,11 @@
 # Needs: cmake (>= 3.22), ninja, git, network access (CMake fetches the engine's third-party sources),
 #   sudo apt install g++-mingw-w64-x86-64-posix gcc-mingw-w64-x86-64-posix        # the "posix" thread model
 #   sudo apt install wine64                                                        # optional: run the test
-#   sudo apt install nasm                                                          # optional: libjpeg-turbo SIMD (JPEG thumbnails)
+#   sudo apt install nasm                                                          # REQUIRED: BoringSSL's Windows assembly (AES-NI, PCLMUL, SHA;
+#                                                                                  # without it CMake refuses to configure) and libjpeg-turbo SIMD
 # Output: <output-dir>/vaultexplorer_engine.dll  (self-contained: only system DLLs are imported)
 #         <output-dir>/ve_smoke_test.exe
-# Building ON Windows instead? Use the MSYS2 UCRT64 shell (pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja}
+# Building ON Windows instead? Use the MSYS2 UCRT64 shell (pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,nasm}
 # git) and run the same two cmake commands below without the toolchain file.
 # Extra CMake options go in VE_CMAKE_ARGS, e.g. VE_CMAKE_ARGS="-DVE_AVIF_USE_SYSTEM=ON" to use the machine's libavif
 # (Debian/Ubuntu: libavif-dev) instead of building libgav1 + libavif, which needs chromium.googlesource.com, or

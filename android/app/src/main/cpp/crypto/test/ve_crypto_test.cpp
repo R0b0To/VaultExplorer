@@ -454,6 +454,15 @@ void testBase64() {
     CHECK(!base64Decode(nullptr, 4, nullptr, nullptr));
 }
 
+// BoringSSL must have been built with its assembly kernels on every x86 / ARM target: without them AES-GCM runs ~100x
+// slower (see CMakeLists.txt, VE_ALLOW_SLOW_CRYPTO). A build that opted into that explicitly skips the check.
+void testHasAssembly() {
+#if !defined(VE_ALLOW_SLOW_CRYPTO) && (defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86) || \
+                                       defined(__aarch64__) || defined(_M_ARM64) || defined(__arm__))
+    CHECK_MSG(hasAssembly(), "BoringSSL was built without assembly (OPENSSL_NO_ASM): AES/GCM/SHA are several times slower");
+#endif
+}
+
 void testPbkdf2Params() {
     uint8_t out[8];
     const uint8_t pw[1] = {1}, salt[1] = {2};
@@ -635,6 +644,43 @@ void testGcmChachaTamper() {
                 std::fill(outCtx.begin(), outCtx.end(), 0x55);
                 CHECK(!moved.open(iv.data(), ivLen, aad.data(), aad.size(), cCtx.data(), cCtx.size(), tCtx, outCtx.data()));
                 for (uint8_t b : outCtx) CHECK(b == 0);
+            }
+        }
+    }
+
+    // AesGcmCtx keeps its key between calls and only re-initialises the IV: a long random mix of seal / open, IV lengths,
+    // AAD and message sizes (including empty ones), rejected tags in between, must stay identical to the one-shot API.
+    {
+        for (size_t kl : {16u, 32u}) {
+            const Bytes gk = rnd(kl);
+            AesGcmCtx ctx;
+            CHECK(ctx.init(gk.data(), kl));
+            const size_t ivLens[] = {1, 12, 16, 12, 33, 12};
+            const size_t sizes[] = {0, 1, 15, 16, 17, 100, 4096};
+            for (int round = 0; round < 300; ++round) {
+                const size_t ivLen = ivLens[static_cast<size_t>(rnd(1)[0]) % 6];
+                const size_t n = sizes[static_cast<size_t>(rnd(1)[0]) % 7];
+                const size_t aadN = static_cast<size_t>(rnd(1)[0]) % 40;
+                const Bytes iv = rnd(ivLen), msg = rnd(n), ad = rnd(aadN);
+                Bytes cRef(n), cCtx(n), back(n);
+                uint8_t tRef[16], tCtx[16];
+                CHECK(aesGcmSeal(gk.data(), kl, iv.data(), ivLen, P(ad), aadN, P(msg), n, n ? cRef.data() : nullptr, tRef));
+                if (rnd(1)[0] & 1) {
+                    CHECK(ctx.seal(iv.data(), ivLen, P(ad), aadN, P(msg), n, n ? cCtx.data() : nullptr, tCtx));
+                    CHECK(cCtx == cRef && std::memcmp(tCtx, tRef, 16) == 0);
+                    CHECK(ctx.open(iv.data(), ivLen, P(ad), aadN, P(cCtx), n, tCtx, n ? back.data() : nullptr));
+                    CHECK(back == msg);
+                } else {
+                    // open something the one-shot API sealed, then a forged tag (must fail and not poison the next call)
+                    CHECK(ctx.open(iv.data(), ivLen, P(ad), aadN, P(cRef), n, tRef, n ? back.data() : nullptr));
+                    CHECK(back == msg);
+                    uint8_t bad[16];
+                    std::memcpy(bad, tRef, 16);
+                    bad[round % 16] ^= 0x01;
+                    std::fill(back.begin(), back.end(), 0x77);
+                    CHECK(!ctx.open(iv.data(), ivLen, P(ad), aadN, P(cRef), n, bad, n ? back.data() : nullptr));
+                    for (uint8_t b : back) CHECK(b == 0);
+                }
             }
         }
     }
@@ -970,6 +1016,7 @@ int main(int argc, char** argv) {
     testPbkdf2Params();
     testPbkdf2Block();
     testBase64();
+    testHasAssembly();
     testXtsStructure();
     testCcmStructureAndTamper();
     testGcmChachaTamper();

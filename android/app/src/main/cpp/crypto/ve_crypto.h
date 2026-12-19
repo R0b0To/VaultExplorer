@@ -49,6 +49,11 @@ inline bool constantTimeEqual(const void* a, const void* b, size_t n) {
 // Fills `out` from the system CSPRNG. Returns false only for a null buffer with n > 0.
 bool randomBytes(uint8_t* out, size_t n);
 
+// True when BoringSSL was built with its assembly kernels (AES-NI / PCLMUL / SHA extensions, NEON / ARMv8 crypto).
+// Without them AES is portable C, ~30x slower, and AES-GCM ~100x slower; CMakeLists.txt refuses such a build unless
+// -DVE_ALLOW_SLOW_CRYPTO=ON, and ve_crypto_test fails when this is false on an x86 / ARM target.
+bool hasAssembly();
+
 // ── Base64 ────────────────────────────────────────────────────────────────────────────────────────
 
 // Standard alphabet (RFC 4648 section 4) with '=' padding, the form LUKS2 JSON and password-manager exports use.
@@ -245,7 +250,10 @@ bool aesGcmSeal(const uint8_t* key, size_t keyLen, const uint8_t* iv, size_t ivL
 bool aesGcmOpen(const uint8_t* key, size_t keyLen, const uint8_t* iv, size_t ivLen, const uint8_t* aad,
                 size_t aadLen, const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt);
 
-// Reusable AES-GCM context (avoids EVP_CIPHER_CTX allocation and key expansion on every block/chunk).
+// Reusable AES-GCM context. Each direction (seal / open) is keyed once, on first use: the AES key schedule and the GHASH
+// table then stay in the EVP context and every later call only re-initialises the IV, with no allocation and no key
+// expansion (worth +25% at 4 KiB chunks and +60% at 1 KiB over the one-shot aesGcmSeal/Open; the gap closes by 32 KiB).
+// After any failed call (including a rejected tag) that direction is simply re-keyed on its next use.
 // Single-threaded per instance; seal/open are not safe to call concurrently on the same object.
 class AesGcmCtx {
 public:
@@ -257,14 +265,22 @@ public:
     AesGcmCtx& operator=(AesGcmCtx&& other) noexcept;
 
     bool init(const uint8_t* key, size_t keyLen);
-    bool ready() const { return ctx_ != nullptr; }
+    bool ready() const { return cipher_ != nullptr; }
     bool seal(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t aadLen,
               const uint8_t* pt, size_t ptLen, uint8_t* ct, uint8_t tag[16]);
     bool open(const uint8_t* iv, size_t ivLen, const uint8_t* aad, size_t aadLen,
               const uint8_t* ct, size_t ctLen, const uint8_t tag[16], uint8_t* pt);
 
 private:
-    void* ctx_ = nullptr;   // EVP_CIPHER_CTX*
+    struct Dir {
+        void* ctx = nullptr;   // EVP_CIPHER_CTX*
+        size_t ivLen = 0;      // IV length currently configured on ctx
+        bool keyed = false;    // key schedule loaded and ctx usable with an IV-only re-init
+    };
+    bool prepare(Dir& d, bool encrypt, const uint8_t* iv, size_t ivLen);
+    void release();
+
+    Dir enc_, dec_;
     const void* cipher_ = nullptr;   // const EVP_CIPHER*
     uint8_t key_[32] = {};
     size_t keyLen_ = 0;

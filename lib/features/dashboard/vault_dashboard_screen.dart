@@ -247,8 +247,23 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _toolbarActions!.addVault.value = showAddOptionsSheet;
+      // Home is rebuilt when the person comes back from a vault's tab, and the
+      // space figures it would show are from the last time they were read.
+      _refreshMountedSpace();
     });
     _toolbarActions!.searchQuery.addListener(_onSearchQueryChanged);
+  }
+
+  /// Whether Home was the focused tab on the previous build, to spot the
+  /// moment it becomes focused again (see [build]).
+  bool? _wasActive;
+
+  void _refreshMountedSpace() {
+    unawaited(
+      ref
+          .read(vaultDashboardControllerProvider.notifier)
+          .refreshAllContainerSpace(),
+    );
   }
 
   bool get _isSearchFiltering =>
@@ -1491,6 +1506,16 @@ class VaultDashboardState extends ConsumerState<VaultDashboard>
                   (ownTabId == null ? tab.isDashboard : tab.tabId == ownTabId),
             ),
           );
+    // Coming back to Home from another tab: the vaults' used/free bars were
+    // read before whatever changed them, so read them again.
+    if (!widget.backPreviewOnly) {
+      if (dashboardIsActive && _wasActive == false) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _refreshMountedSpace();
+        });
+      }
+      _wasActive = dashboardIsActive;
+    }
     // In a hosted tab the shell owns a fixed app bar, so dashboard scrolling
     // never collapses or resizes it. Standalone mode retains its old behavior.
     final autoHideAppBar =

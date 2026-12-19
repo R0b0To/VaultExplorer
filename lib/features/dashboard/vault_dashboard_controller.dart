@@ -433,13 +433,20 @@ class VaultDashboardController extends _$VaultDashboardController {
 
   Future<void> handleRefresh() async {
     await loadAll();
-    await Future.wait(
-      List<MountedContainer>.from(
-        state.mounted,
-      ).map((c) => refreshContainerSpace(c.volId)),
-    );
+    await refreshAllContainerSpace();
     await checkAutoCloseTimeouts();
   }
+
+  /// Re-reads total/free space for every unlocked vault.
+  ///
+  /// The numbers on Home are a snapshot, so anything that changes them while
+  /// Home is not on screen (deleting or adding files from a vault's tab) has
+  /// to be picked up again when Home comes back.
+  Future<void> refreshAllContainerSpace() => Future.wait(
+    List<MountedContainer>.from(
+      state.mounted,
+    ).map((c) => refreshContainerSpace(c.volId)),
+  );
 
   void _syncSecureScreen() {
     final secureScreenPolicy = ref.read(secureScreenPolicyProvider);
@@ -1226,6 +1233,10 @@ class VaultDashboardController extends _$VaultDashboardController {
           ref.mounted) {
         final currentIdx = state.mounted.indexWhere((c) => c.volId == volId);
         if (currentIdx != -1) {
+          final current = state.mounted[currentIdx];
+          if (current.totalSpace == space[0] && current.freeSpace == space[1]) {
+            return;
+          }
           final newMounted = List<MountedContainer>.from(state.mounted);
           newMounted[currentIdx] = container.copyWith(
             totalSpace: space[0],

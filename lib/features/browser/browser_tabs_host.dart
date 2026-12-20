@@ -333,6 +333,20 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
   BrowserTabs get _workspaceActions =>
       ref.read(browserTabsProvider(_workspace).notifier);
 
+  /// The page of the single pager that shows the tab in front, kept inside the
+  /// pages that exist.
+  int _activePageIndex() {
+    final state = _workspaceState;
+    if (state.tabs.isEmpty) return 0;
+    return state.activeIndex.clamp(0, state.tabs.length - 1);
+  }
+
+  /// Whether exactly one pager is attached to [_pageController] and so can be
+  /// asked where it is or told to move. While the pager is being rebuilt in
+  /// another place, the new one attaches before the old one lets go, and for
+  /// that frame the controller holds two positions: asking it then throws.
+  bool get _pagerAttached => _pageController.positions.length == 1;
+
   /// What the tabs have contributed to the window chrome. Held alive for the
   /// lifetime of this shell; viewports reach the same instance through the
   /// provider.
@@ -354,6 +368,14 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     // pager's spring to come fully to rest.
     _pageController = SettleTouchPageController(
       initialPage: initialState.activeIndex,
+      // The workspace decides which tab is in front, never the pager: a page
+      // remembered by the route's PageStorage (shared with the panes' pagers,
+      // which have no storage key of their own) could only disagree with it.
+      keepPage: false,
+      // A pager rebuilt later (the window resized across a layout breakpoint)
+      // opens on the tab that is in front now, not the one that was at the
+      // moment this shell was made.
+      startPage: _activePageIndex,
     );
     _chromeSubscription = ref.listenManual<BrowserChromeHub>(
       browserChromeProvider(_workspace),
@@ -474,7 +496,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
         next.tabs.isNotEmpty &&
         next.activeIndex >= 0;
     if (_isPureTabReorder(previous, next) || tabsShrank) {
-      if (_pageController.hasClients) {
+      if (_pagerAttached) {
         final target = next.activeIndex;
         final current = _pageController.page;
         if (current == null || (current - target).abs() > 0.01) {
@@ -555,7 +577,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
   void _schedulePageSync() {
     if (_workspaceState.tabs.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_pageController.hasClients) return;
+      if (!mounted || !_pagerAttached) return;
       final state = _workspaceState;
       if (state.tabs.isEmpty) return;
       final target = state.activeIndex;
@@ -1580,7 +1602,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     _loopingPane = null;
     if (index < 0 || index >= state.tabs.length) return;
     if (index == state.activeIndex) return;
-    if (!_pageController.hasClients) {
+    if (!_pagerAttached) {
       _workspaceActions.activateIndex(index);
       return;
     }
@@ -3051,7 +3073,16 @@ class _PaneTabPagerState extends State<_PaneTabPager> {
   void initState() {
     super.initState();
     final index = _indexOf(widget.tabs, widget.shownTabId);
-    _controller = SettleTouchPageController(initialPage: index < 0 ? 0 : index);
+    _controller = SettleTouchPageController(
+      initialPage: index < 0 ? 0 : index,
+      // Both panes' pagers would otherwise share one remembered page (see the
+      // single pager), and the workspace is what says which tab each shows.
+      keepPage: false,
+      startPage: () {
+        final shown = _indexOf(widget.tabs, widget.shownTabId);
+        return shown < 0 ? 0 : shown;
+      },
+    );
   }
 
   @override

@@ -76,5 +76,41 @@ void main() {
 
       expect(scrolled, 0.0);
     });
+
+    testWidgets('a pager attached later starts where startPage says', (
+      tester,
+    ) async {
+      // The shell's pager is rebuilt when the window is resized across a
+      // layout breakpoint. It has to open on the tab that is in front by then,
+      // not on the page the controller was created with.
+      var inFront = 0;
+      final pager = SettleTouchPageController(
+        keepPage: false,
+        startPage: () => inFront,
+      );
+      addTearDown(pager.dispose);
+
+      Widget host(Key key) => MaterialApp(
+        home: Scaffold(
+          body: PageView(
+            key: key,
+            controller: pager,
+            children: const [Text('zero'), Text('one'), Text('two')],
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(host(const ValueKey('first pager')));
+      expect(pager.page, 0.0);
+
+      inFront = 2;
+      // A different key makes this a new PageView, as a rebuilt tree would.
+      await tester.pumpWidget(host(const ValueKey('rebuilt pager')));
+      await tester.pump();
+
+      expect(pager.positions, hasLength(1));
+      expect(pager.page, 2.0);
+      expect(find.text('two'), findsOneWidget);
+    });
   });
 }

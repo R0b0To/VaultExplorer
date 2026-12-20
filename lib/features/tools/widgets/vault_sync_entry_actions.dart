@@ -14,6 +14,7 @@ import 'package:vaultexplorer/features/browser/viewer/html_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 import 'package:vaultexplorer/features/tools/models/vault_sync_models.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_controller.dart';
@@ -79,6 +80,8 @@ Future<void> openVaultSyncFile(
     viewer = PdfViewerScreen(container: container, filePath: path);
   } else if (action is OpenInHtmlViewer) {
     viewer = HtmlViewerScreen(container: container, filePath: path);
+  } else if (action is OpenInRtfViewer) {
+    viewer = RtfViewerScreen(container: container, filePath: path);
   } else if (action is OpenInEditor || _kTextExtensions.contains(ext)) {
     viewer = TextEditorScreen(container: container, filePath: path);
   }

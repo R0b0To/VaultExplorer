@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_body_view.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
@@ -17,6 +18,9 @@ class ArchiveFileViewer extends StatelessWidget {
     final ext = fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
     final isImage = MediaViewerConstants.isImage(fileName);
     final isText = const {'txt', 'md', 'csv', 'json', 'xml'}.contains(ext);
+    // RTF is drawn by the same widget a vault file gets; it takes bytes, so an
+    // archive entry needs no staging file.
+    final isRtf = ext == 'rtf';
 
     // On a desktop window the back arrow and file name go into the window's
     // title bar instead of a second bar under it.
@@ -33,6 +37,8 @@ class ArchiveFileViewer extends StatelessWidget {
       // other previews are small and stay centred.
       body: isImage
           ? _ZoomableArchiveImage(bytes: bytes)
+          : isRtf
+          ? RtfBytesView(bytes: bytes, fileName: fileName)
           : Center(child: _buildContent(context, isText)),
     );
   }

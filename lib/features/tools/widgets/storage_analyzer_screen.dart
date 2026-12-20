@@ -48,6 +48,7 @@ import 'package:vaultexplorer/features/browser/viewer/html_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 import 'package:vaultexplorer/features/tools/widgets/storage_analyzer_controller.dart';
@@ -470,6 +471,12 @@ class _StorageAnalyzerScreenState extends ConsumerState<StorageAnalyzerScreen> {
       }.contains(extension)) {
         await _pushItemViewer(
           TextEditorScreen(container: container, filePath: node.path),
+        );
+        return;
+      }
+      if (extension == 'rtf') {
+        await _pushItemViewer(
+          RtfViewerScreen(container: container, filePath: node.path),
         );
         return;
       }

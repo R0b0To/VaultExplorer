@@ -216,7 +216,7 @@ void main() {
   });
 
   testWidgets(
-    'beside a docked sidebar, leaves out the storages and bookmarks it lists',
+    'beside a docked sidebar, leaves out the bookmarks it lists but keeps the storages',
     (tester) async {
       await pumpHome(
         tester,
@@ -234,7 +234,10 @@ void main() {
         find.text(l10n.categoriesSectionTitle.toUpperCase()),
         findsOneWidget,
       );
-      expect(find.text(l10n.storageLocationsTitle.toUpperCase()), findsNothing);
+      expect(
+        find.text(l10n.storageLocationsTitle.toUpperCase()),
+        findsOneWidget,
+      );
       expect(
         find.text(l10n.drawerBookmarksSectionTitle.toUpperCase()),
         findsNothing,
@@ -243,7 +246,7 @@ void main() {
   );
 
   testWidgets(
-    'beside a docked sidebar, keeps them when nothing else would be left',
+    'beside a docked sidebar, keeps the bookmarks when nothing else would be left',
     (tester) async {
       await pumpHome(
         tester,

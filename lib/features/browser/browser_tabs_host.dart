@@ -638,6 +638,10 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     BuildContext context,
     TabId tabId, {
     bool showSidebarButton = true,
+
+    /// False when the window's navigation row has the search (see
+    /// [BrowserTabsShell.hostsNavRow]); the toolbar then has no box of its own.
+    bool showSearch = true,
   }) {
     final scheme = Theme.of(context).colorScheme;
     final toolbar = ref.read(dashboardToolbarActionsProvider).forTab(tabId);
@@ -805,17 +809,19 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                     size: 40,
                   ),
                   const SizedBox(width: 8),
-                  SizedBox(
-                    width: searchWidth,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: _DashboardSearchBox(
-                        key: ValueKey<TabId>(tabId),
-                        query: toolbar.searchQuery,
+                  if (showSearch) ...[
+                    SizedBox(
+                      width: searchWidth,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: _DashboardSearchBox(
+                          key: ValueKey<TabId>(tabId),
+                          query: toolbar.searchQuery,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 8),
+                  ],
                 ],
               );
             },
@@ -2144,7 +2150,11 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                   tabStripSlot,
                 // Below the strip, where a storage's breadcrumb row sits.
                 if (dashboardChrome && !dualPaneForTabStrip)
-                  _buildDesktopDashboardChrome(context, activeTabId!),
+                  _buildDesktopDashboardChrome(
+                    context,
+                    activeTabId!,
+                    showSearch: !navRowHoisted,
+                  ),
                 Expanded(
                   child: NotificationListener<FastScrollbarDragNotification>(
                     onNotification: _onScrollbarDrag,

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
@@ -99,6 +100,60 @@ class BreadcrumbEditConfig {
   final String cancelTooltip;
 }
 
+/// Puts a search button at the end of a [BreadcrumbBar]. Pressing it turns the
+/// crumbs into a search box in the same area (the way the path turns into a
+/// text field when edited); closing it brings the crumbs back.
+///
+/// The screen owns the search: [active] and [query] say what it is doing, and
+/// the callbacks change it.
+class BreadcrumbSearchConfig {
+  const BreadcrumbSearchConfig({
+    required this.active,
+    required this.query,
+    required this.focusNode,
+    required this.onOpen,
+    required this.onChanged,
+    required this.onClose,
+    this.hintText = '',
+    this.tooltip = '',
+    this.closeTooltip = '',
+    this.isSearching = false,
+    this.isDeepSearch = false,
+    this.onDeepSearchToggle,
+  });
+
+  /// Whether the search box replaces the crumbs.
+  final bool active;
+
+  /// What the search is for. When it changes from outside (a folder change
+  /// cleared it, say) the box follows.
+  final String query;
+
+  /// Focus of the search box. The bar focuses it when the search opens, and
+  /// closes an empty search when the box loses focus.
+  final FocusNode focusNode;
+
+  /// The search button was pressed.
+  final VoidCallback onOpen;
+  final ValueChanged<String> onChanged;
+
+  /// The close button or Escape: the screen ends the search and clears it.
+  final VoidCallback onClose;
+
+  final String hintText;
+
+  /// Accessibility label and tooltip of the search button.
+  final String tooltip;
+  final String closeTooltip;
+
+  /// A scan of the subfolders is running.
+  final bool isSearching;
+
+  /// "Search subfolders" toggle, shown only when [onDeepSearchToggle] is set.
+  final bool isDeepSearch;
+  final ValueChanged<bool>? onDeepSearchToggle;
+}
+
 /// Lets a screen open the bar's editor from outside (Ctrl+L, Alt+D, F4).
 class BreadcrumbBarController {
   _BreadcrumbBarState? _state;
@@ -128,6 +183,10 @@ class BreadcrumbBar extends StatefulWidget implements PreferredSizeWidget {
   /// Turns on editing the path as text. Null leaves the bar read-only.
   final BreadcrumbEditConfig? edit;
   final BreadcrumbBarController? controller;
+
+  /// Adds a search button inside the bar that swaps the crumbs for a search
+  /// box. Null leaves the bar without search.
+  final BreadcrumbSearchConfig? search;
 
   /// Segments below the current folder that were just stepped back out of,
   /// nearest first. Shown dimmed after the current segment; tapping one calls
@@ -169,6 +228,7 @@ class BreadcrumbBar extends StatefulWidget implements PreferredSizeWidget {
     this.rootIcon,
     this.edit,
     this.controller,
+    this.search,
   });
 
   @override
@@ -199,6 +259,17 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
   ValueChanged<bool>? _setDrawerDragBlocked;
   final Set<int> _blockingPointers = <int>{};
 
+  // The search box that replaces the crumbs.
+  late final TextEditingController _searchController = TextEditingController(
+    text: widget.search?.query ?? '',
+  );
+  FocusNode? _searchFocusAttached;
+  bool _searchHadFocus = false;
+
+  /// Ctrl+L was pressed while searching: the search closes first and the path
+  /// editor opens once the crumbs are back.
+  bool _pendingPathEdit = false;
+
   // Editing the path as text.
   final TextEditingController _editController = TextEditingController();
   final FocusNode _editFocus = FocusNode();
@@ -216,6 +287,7 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
     super.initState();
     widget.controller?._state = this;
     _editFocus.addListener(_onEditFocusChanged);
+    _attachSearchFocus(widget.search?.focusNode);
     _lastStackLength = widget.stack.length;
     _lastTailPath = widget.stack.isNotEmpty ? widget.stack.last.fatPath : '';
     _lastForwardLength = widget.forwardStack.length;
@@ -244,6 +316,7 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
       }
       widget.controller?._state = this;
     }
+    _didUpdateSearch(oldWidget.search);
     // The path stopped being editable (an archive was opened, say) while the
     // field was open: drop back to the crumbs.
     if (widget.edit == null && _editing) {
@@ -313,11 +386,82 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
     });
   }
 
+  // ── Searching in place of the crumbs ─────────────────────────────────────
+
+  void _attachSearchFocus(FocusNode? node) {
+    if (identical(node, _searchFocusAttached)) return;
+    _searchFocusAttached?.removeListener(_onSearchFocusChanged);
+    _searchFocusAttached = node;
+    _searchHadFocus = false;
+    node?.addListener(_onSearchFocusChanged);
+  }
+
+  /// Clicking away from an empty search box closes it, so the crumbs come
+  /// back. A box with a query stays: it is still filtering the folder.
+  void _onSearchFocusChanged() {
+    final node = _searchFocusAttached;
+    final search = widget.search;
+    if (node == null || search == null) return;
+    if (node.hasFocus) {
+      _searchHadFocus = true;
+      return;
+    }
+    if (!_searchHadFocus) return;
+    _searchHadFocus = false;
+    if (search.active && _searchController.text.isEmpty) search.onClose();
+  }
+
+  void _didUpdateSearch(BreadcrumbSearchConfig? old) {
+    final search = widget.search;
+    _attachSearchFocus(search?.focusNode);
+    if (search == null) return;
+    // Follow a query changed from elsewhere, but never rewrite what the
+    // person is typing: that would reset the caret.
+    if (search.query != _searchController.text) {
+      _searchController.value = TextEditingValue(
+        text: search.query,
+        selection: TextSelection.collapsed(offset: search.query.length),
+      );
+    }
+    final wasActive = old?.active ?? false;
+    if (search.active && !wasActive) {
+      // The path editor and the search box never show together.
+      _editing = false;
+      _busy = false;
+      _rejected = false;
+      // Not `autofocus`: that is ignored while another node (the file list)
+      // has focus, which is exactly the Ctrl+F case.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final current = widget.search;
+        if (mounted && current != null && current.active) {
+          current.focusNode.requestFocus();
+        }
+      });
+    } else if (!search.active && wasActive) {
+      _searchHadFocus = false;
+      // The crumbs' scroll view was gone while searching, so it comes back at
+      // the start; put the current folder back in view.
+      _scrollToEnd(animated: false);
+      if (_pendingPathEdit) {
+        _pendingPathEdit = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _startEditing();
+        });
+      }
+    }
+  }
+
   // ── Editing the path as text ─────────────────────────────────────────────
 
   void _startEditing() {
     final edit = widget.edit;
     if (edit == null || _editing || !mounted) return;
+    final search = widget.search;
+    if (search != null && search.active) {
+      _pendingPathEdit = true;
+      search.onClose();
+      return;
+    }
     _editController.value = TextEditingValue(
       text: edit.pathText,
       // Everything selected, so typing replaces the path and Ctrl+C copies it.
@@ -444,6 +588,8 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
     _editFocus.removeListener(_onEditFocusChanged);
     _editFocus.dispose();
     _editController.dispose();
+    _searchFocusAttached?.removeListener(_onSearchFocusChanged);
+    _searchController.dispose();
     _hold?.cancel();
     _drag?.cancel();
     _scrollController.dispose();
@@ -815,19 +961,158 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
     );
   }
 
+  /// The search button at the end of the bar.
+  Widget _buildSearchButton(ColorScheme cs, BreadcrumbSearchConfig search) {
+    return IconButton(
+      icon: const Icon(Icons.search_rounded),
+      iconSize: 18,
+      color: cs.onSurfaceVariant,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+      tooltip: search.tooltip.isEmpty ? null : search.tooltip,
+      onPressed: search.onOpen,
+    );
+  }
+
+  /// The search box that takes the place of the crumbs: the query, a spinner
+  /// while the subfolders are scanned, the subfolder toggle and a close button.
+  Widget _buildSearchField(
+    ColorScheme cs,
+    TextTheme textTheme,
+    BreadcrumbSearchConfig search,
+  ) {
+    const buttonConstraints = BoxConstraints.tightFor(width: 28, height: 28);
+    return Row(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 10, right: 2),
+          child: Icon(
+            Icons.search_rounded,
+            size: 18,
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+        Expanded(
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent &&
+                  event.logicalKey == LogicalKeyboardKey.escape) {
+                search.onClose();
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            },
+            child: TextField(
+              controller: _searchController,
+              focusNode: search.focusNode,
+              autocorrect: false,
+              enableSuggestions: false,
+              enableIMEPersonalizedLearning: false,
+              textAlignVertical: TextAlignVertical.center,
+              style: textTheme.labelLarge?.copyWith(
+                color: cs.onSurface,
+                fontWeight: FontWeight.w500,
+              ),
+              onChanged: search.onChanged,
+              decoration: InputDecoration(
+                hintText: search.hintText,
+                hintStyle: textTheme.labelLarge?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                isCollapsed: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+            ),
+          ),
+        ),
+        if (search.isSearching)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: cs.primary,
+              ),
+            ),
+          ),
+        // Inside the field's tap region and out of the focus: pressing them
+        // is not "clicking away", which would close an empty search before
+        // the press lands.
+        if (search.onDeepSearchToggle != null)
+          TextFieldTapRegion(
+            child: ExcludeFocus(
+              child: Tooltip(
+                message: search.isDeepSearch
+                    ? context.l10n.deepSearchEnabledTooltip
+                    : context.l10n.deepSearchDisabledTooltip,
+                child: IconButton(
+                  icon: Icon(
+                    search.isDeepSearch
+                        ? Icons.account_tree_rounded
+                        : Icons.account_tree_outlined,
+                  ),
+                  iconSize: 16,
+                  color: search.isDeepSearch
+                      ? cs.primary
+                      : cs.onSurfaceVariant,
+                  padding: EdgeInsets.zero,
+                  constraints: buttonConstraints,
+                  onPressed: () =>
+                      search.onDeepSearchToggle!(!search.isDeepSearch),
+                ),
+              ),
+            ),
+          ),
+        TextFieldTapRegion(
+          child: ExcludeFocus(
+            child: IconButton(
+              icon: const Icon(Icons.close_rounded),
+              iconSize: 16,
+              color: cs.onSurfaceVariant,
+              padding: EdgeInsets.zero,
+              constraints: buttonConstraints,
+              tooltip: search.closeTooltip.isEmpty ? null : search.closeTooltip,
+              onPressed: search.onClose,
+            ),
+          ),
+        ),
+        const SizedBox(width: 2),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final edit = widget.edit;
-    final editing = _editing && edit != null;
+    final search = widget.search;
+    final searching = search != null && search.active;
+    final editing = !searching && _editing && edit != null;
 
     // Styled like a browser's address bar: a rounded field that the path sits
     // inside, always pinned to the left. It gets an outline while it is being
-    // edited.
+    // edited or searched in; the search button sits at its end.
     Widget content;
-    if (editing) {
+    if (searching) {
+      content = _buildSearchField(cs, textTheme, search);
+    } else if (editing) {
       content = _buildEditor(cs, textTheme, edit);
+    } else if (search != null) {
+      content = Row(
+        children: [
+          Expanded(child: _buildCrumbs(cs, textTheme)),
+          _buildSearchButton(cs, search),
+          const SizedBox(width: 2),
+        ],
+      );
     } else {
       content = _buildCrumbs(cs, textTheme);
     }
@@ -840,6 +1125,8 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
         borderRadius: BorderRadius.circular(8),
         border: editing
             ? Border.all(color: _rejected ? cs.error : cs.primary, width: 1.5)
+            : searching
+            ? Border.all(color: cs.primary, width: 1.5)
             : null,
       ),
       child: content,
@@ -852,8 +1139,8 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: pathField,
     );
-    if (!editing) field = _withDragScroll(field);
-    if (edit != null && !editing) {
+    if (!editing && !searching) field = _withDragScroll(field);
+    if (edit != null && !editing && !searching) {
       // Every part of the address field that is not a crumb link opens the
       // editor: the empty space after the path, the current folder, and the
       // field margins. Kept on the field itself so leading nav buttons and the

@@ -169,18 +169,16 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
     final showCategories =
         widget.onOpenCategory != null && categories.isNotEmpty;
 
-    // Beside a docked sidebar, which already lists the storages and the
-    // bookmarks, Home leaves them out and keeps what the sidebar does not do as
-    // well (the vault cards, the category tiles). They stay if nothing else
-    // would be left on the page.
+    // Beside a docked sidebar, which already lists the bookmarks, Home leaves
+    // them out and keeps what the sidebar does not do as well (the vault
+    // cards, the storage tiles with their usage, the category tiles). They stay
+    // if nothing else would be left on the page.
     final hasOtherSections =
         (!hiddenSections.contains(HomeSection.vaults.storageKey) &&
             widget.hasVaults) ||
         (!hiddenSections.contains(HomeSection.categories.storageKey) &&
             showCategories);
-    final sidebarHasIt = DockedSidebarScope.of(context) && hasOtherSections;
-    final skipStorage = sidebarHasIt && settings.showStorageLocationsInDrawer;
-    final skipBookmarks = sidebarHasIt;
+    final skipBookmarks = DockedSidebarScope.of(context) && hasOtherSections;
 
     final bookmarksEnabled =
         !hiddenSections.contains(HomeSection.bookmarks.storageKey) &&
@@ -210,7 +208,6 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
             ),
           );
         case HomeSection.storage:
-          if (skipStorage) continue;
           sectionWidgets.add(
             KeyedSubtree(
               key: const ValueKey('home_section_storage'),

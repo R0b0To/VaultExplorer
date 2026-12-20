@@ -128,7 +128,6 @@ import 'package:vaultexplorer/features/browser/widgets/file_masonry_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/auto_hide_scroll_host.dart';
 import 'package:vaultexplorer/features/browser/widgets/bookmark_bar.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_preview_pane.dart';
-import 'package:vaultexplorer/features/browser/widgets/address_search_field.dart';
 import 'package:vaultexplorer/features/browser/widgets/bottom_search_bar.dart';
 import 'package:vaultexplorer/features/browser/widgets/breadcrumb_bar.dart';
 import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
@@ -639,9 +638,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
 
   bool get _searchActive => _search.active;
 
-  /// Desktop search box beside the breadcrumb path. Set from build() (it
-  /// depends on the layout), read by the shortcut and the toolbar's search
-  /// action so they focus that box instead of opening the bottom search bar.
+  /// Desktop search box in the breadcrumb row. Set from build() (it depends
+  /// on the layout), read by the shortcut and the toolbar's search action so
+  /// they open that box instead of the bottom search bar.
   final FocusNode _desktopSearchFocus = FocusNode();
   bool _desktopInlineSearch = false;
 
@@ -649,6 +648,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   /// desktop, otherwise toggle the bottom search bar.
   void _toggleOrFocusSearch(FileBrowserSearch notifier) {
     if (_desktopInlineSearch) {
+      // Opens the search box in the breadcrumb row if it is closed, and puts
+      // the cursor in it.
+      if (!_searchActive) notifier.toggleActive();
       _desktopSearchFocus.requestFocus();
       return;
     }
@@ -4714,7 +4716,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
             ? appBarToolbarConfig.copyWith(
                 hidden: FileManagerAction.values.toSet(),
               )
-            : (desktopFileManager && selectionMode && desktopInlineSearch)
+            : (desktopFileManager && desktopInlineSearch)
             ? appBarToolbarConfig.copyWith(
                 hidden: {
                   ...appBarToolbarConfig.hidden,
@@ -5168,15 +5170,28 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     final breadcrumbEdit = _toolbarConfig.showBreadcrumbBar
         ? _breadcrumbEditConfig()
         : null;
-    final inlineSearchField = desktopInlineSearch
-        ? AddressSearchField(
-            focusNode: _desktopSearchFocus,
+    // Search lives in the breadcrumb row: its button swaps the crumbs for the
+    // search box, in the same place.
+    final breadcrumbSearch = desktopInlineSearch
+        ? BreadcrumbSearchConfig(
+            active: _searchActive,
             query: _searchQuery,
+            focusNode: _desktopSearchFocus,
             hintText: _isDeepSearch
                 ? context.l10n.searchInSubfoldersHint
                 : context.l10n.searchInThisFolderHint,
+            tooltip: withShortcut(
+              context.l10n.searchInThisFolderTooltip,
+              'Ctrl+F',
+            ),
+            closeTooltip: context.l10n.closeSearchTooltip,
+            onOpen: () {
+              if (mounted) _toggleOrFocusSearch(_searchNotifier);
+            },
             onChanged: _onInlineSearchChanged,
-            onClear: () => setState(_clearSearch),
+            onClose: () {
+              if (mounted) _clearSearch();
+            },
             isSearching: _isSearchingSubfolders,
             isDeepSearch: _isDeepSearch,
             onDeepSearchToggle: _onDeepSearchToggled,
@@ -5201,7 +5216,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       edit: breadcrumbEdit,
       controller: _breadcrumbController,
       leading: desktopFileManager ? buildDesktopNavControls(navContext) : null,
-      trailing: inlineSearchField,
+      search: breadcrumbSearch,
       // On desktop this is the navigation row the selected tab flows into.
       backgroundColor: desktopFileManager
           ? Theme.of(navContext).colorScheme.surfaceContainer

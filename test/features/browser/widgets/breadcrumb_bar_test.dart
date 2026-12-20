@@ -322,4 +322,129 @@ void main() {
       expect(picked, isFalse);
     });
   });
+
+  group('search in the bar', () {
+    Widget searchHost({
+      required FocusNode focus,
+      required bool Function() isActive,
+      required String Function() query,
+      required VoidCallback onOpen,
+      required ValueChanged<String> onChanged,
+      required VoidCallback onClose,
+    }) => MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            BreadcrumbBar(
+              stack: _stack(),
+              onTap: (_) {},
+              rootLabel: 'V',
+              search: BreadcrumbSearchConfig(
+                active: isActive(),
+                query: query(),
+                focusNode: focus,
+                hintText: 'Find',
+                onOpen: onOpen,
+                onChanged: onChanged,
+                onClose: onClose,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('the button swaps the crumbs for a search box, and back', (
+      tester,
+    ) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      var active = false;
+      var query = '';
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            return searchHost(
+              focus: focus,
+              isActive: () => active,
+              query: () => query,
+              onOpen: () => setState(() => active = true),
+              onChanged: (value) => setState(() => query = value),
+              onClose: () => setState(() {
+                active = false;
+                query = '';
+              }),
+            );
+          },
+        ),
+      );
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Docs'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.search_rounded));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Docs'), findsNothing);
+      expect(focus.hasFocus, isTrue);
+
+      await tester.enterText(find.byType(TextField), 'tax');
+      await tester.pump();
+      expect(query, 'tax');
+
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pump();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Docs'), findsOneWidget);
+    });
+
+    testWidgets('escape closes the search', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      var closed = 0;
+      await tester.pumpWidget(
+        searchHost(
+          focus: focus,
+          isActive: () => true,
+          query: () => '',
+          onOpen: () {},
+          onChanged: (_) {},
+          onClose: () => closed++,
+        ),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(closed, 1);
+    });
+
+    testWidgets('leaving an empty search closes it, a query keeps it', (
+      tester,
+    ) async {
+      Future<int> leave(WidgetTester tester, String query) async {
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        var closed = 0;
+        await tester.pumpWidget(
+          searchHost(
+            focus: focus,
+            isActive: () => true,
+            query: () => query,
+            onOpen: () {},
+            onChanged: (_) {},
+            onClose: () => closed++,
+          ),
+        );
+        focus.requestFocus();
+        await tester.pump();
+        focus.unfocus();
+        await tester.pump();
+        return closed;
+      }
+
+      expect(await leave(tester, ''), 1);
+      expect(await leave(tester, 'tax'), 0);
+    });
+  });
 }

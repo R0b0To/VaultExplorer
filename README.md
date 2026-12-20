@@ -89,10 +89,10 @@ Most features are ported, though some rough edges remain. Packages are available
 
 | Platform | Portable | Installer |
 |---|---|---|
-| **Linux x64** | `.tar.gz` (run `./vaultexplorer`) | `.deb` (`sudo apt install ./VaultExplorer-*.deb`) |
+| **Linux x64** | `.tar.gz` (run `./vaultexplorer`) or `.AppImage` (`chmod +x` it, then run it) | `.deb` (`sudo apt install ./VaultExplorer-*.deb`) or, for Fedora, `.rpm` (`sudo dnf install ./VaultExplorer-*.rpm`) |
 | **Windows x64** | `-portable.zip` (run `vaultexplorer.exe`) | `-setup.exe` |
 
-*Notes:* Linux builds target Ubuntu 24.04 or newer. Video playback requires `libmpv`; mounting vaults in your system file manager requires `fuse3` (Linux) or [WinFsp](https://winfsp.dev) (Windows). Windows builds aren't code-signed, so SmartScreen may warn on first run.
+*Notes:* The Linux `.deb`, `.tar.gz` and `.AppImage` are built on Ubuntu 24.04, so they need Ubuntu 24.04 or newer, or a distribution with a comparable glibc; the `.rpm` is built on the Fedora release named in its file name (`.fc45.rpm`). The AppImage and the `.tar.gz` use the system's GTK 3, libsecret and libmpv. If the AppImage does not start because FUSE is missing, run it with `--appimage-extract-and-run`. Video playback requires `libmpv`; mounting vaults in your system file manager requires `fuse3` (Linux) or [WinFsp](https://winfsp.dev) (Windows). Windows builds aren't code-signed, so SmartScreen may warn on first run.
 
 ### Build from source
 Requires Android SDK 26+, Java 21, and CMake 3.18+ (Gradle installs NDK r28c automatically).

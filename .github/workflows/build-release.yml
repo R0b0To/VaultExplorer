@@ -4,7 +4,9 @@ name: Build & Release
 #
 #   Android          VaultExplorer-v<version>-{armeabi,x64,arm64}.apk
 #   Linux   (beta)   VaultExplorer-v<version>-linux-x64.tar.gz             portable: extract, run ./vaultexplorer
+#                    VaultExplorer-v<version>-linux-x64.AppImage           portable: one file, chmod +x and run
 #                    VaultExplorer-v<version>-linux-x64.deb                installer (Debian / Ubuntu and derivatives)
+#                    VaultExplorer-v<version>-linux-x64.fc<N>.rpm          installer (Fedora; built in a Fedora container)
 #   Windows (beta)   VaultExplorer-v<version>-windows-x64-portable.zip     portable: extract, run vaultexplorer.exe
 #                    VaultExplorer-v<version>-windows-x64-setup.exe        installer (per-user or all-users)
 #
@@ -326,10 +328,119 @@ jobs:
           missing=$(ldd /opt/vaultexplorer/vaultexplorer /opt/vaultexplorer/lib/*.so | grep 'not found' || true)
           if [ -n "$missing" ]; then echo "$missing"; echo "::error::unresolved shared libraries"; exit 1; fi
 
+      # One file for any distribution with a new enough glibc (the build machine's: Ubuntu 24.04 -> 2.39). It is the same
+      # bundle as the .tar.gz plus the few libraries a distribution does not ship by default; see build_appimage.sh.
+      - name: Package AppImage
+        run: bash packaging/linux/build_appimage.sh build/linux/x64/release/bundle "$VERSION" dist
+
+      # Unpacks the AppImage (no FUSE needed) and checks its entry point, desktop file and icon are there and that every
+      # shared library resolves. The runner has the build dependencies installed, so this catches bundling mistakes,
+      # not a missing system package.
+      - name: Verify the AppImage
+        run: |
+          appimage=(dist/*.AppImage)
+          rm -rf squashfs-root
+          "./${appimage[0]}" --appimage-extract > /dev/null
+          app="$PWD/squashfs-root/usr/lib/vaultexplorer"
+          test -x squashfs-root/AppRun
+          test -f squashfs-root/com.aeidolon.vaultexplorer.desktop
+          test -f squashfs-root/com.aeidolon.vaultexplorer.png
+          test -x "$app/vaultexplorer"
+          export LD_LIBRARY_PATH="$app/lib:$app/appimage-libs"
+          missing=$(ldd "$app/vaultexplorer" "$app"/lib/*.so | grep 'not found' || true)
+          if [ -n "$missing" ]; then echo "$missing"; echo "::error::unresolved shared libraries"; exit 1; fi
+
       - name: Upload Linux packages
         uses: actions/upload-artifact@v7
         with:
           name: VaultExplorer-linux-desktop
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  # The .rpm is built in a Fedora container instead of being repackaged from the Ubuntu bundle: rpmbuild computes the
+  # package's library requirements from the ELF files, and Fedora's sonames (libjsoncpp.so.26, ...) are not Ubuntu's.
+  # It repeats the engine and app build of the "linux" job; keep the two in step.
+  linux_rpm:
+    name: Linux (x64, Fedora RPM)
+    needs: plan
+    if: needs.plan.outputs.desktop == 'true'
+    timeout-minutes: 120
+    runs-on: ubuntu-24.04
+    # Pinned, not fedora:latest: the release the bundle is built on decides what the package's requirements are named.
+    container: fedora:45
+    steps:
+      - name: Install git
+        run: dnf install -y git
+
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          # Flutter's Linux toolchain; libsecret/jsoncpp for flutter_secure_storage; libmpv for media_kit; libfuse3
+          # headers so the engine is built WITH OS mounts; rpm-build (+ redhat-rpm-config) for the package.
+          pkgs=(
+            clang cmake ninja-build pkgconf-pkg-config gcc-c++ binutils make perl curl unzip xz zip which file
+            gtk3-devel xz-devel libsecret-devel jsoncpp-devel libepoxy-devel
+            mpv mpv-devel fuse3 fuse3-devel zlib-devel nasm
+            rpm-build redhat-rpm-config
+          )
+          if ! dnf install -y "${pkgs[@]}"; then
+            # mpv is not in every Fedora's own repositories; RPM Fusion Free carries it.
+            echo "::warning::A package was not found in Fedora's repositories; retrying with RPM Fusion Free"
+            dnf install -y "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm"
+            dnf install -y "${pkgs[@]}"
+          fi
+          # The workspace is owned by another user than the container's root.
+          git config --global --add safe.directory '*'
+
+      - name: Read version from pubspec.yaml
+        run: |
+          full=$(grep '^version:' pubspec.yaml | sed 's/^version: *//')
+          echo "VERSION=${full%%+*}" >> "$GITHUB_ENV"
+          if [[ "$full" == *+* ]]; then echo "BUILD=${full##*+}" >> "$GITHUB_ENV"; else echo "BUILD=" >> "$GITHUB_ENV"; fi
+
+      - name: Set up Flutter (submodule)
+        run: |
+          git -C .flutter fetch --tags
+          echo "$GITHUB_WORKSPACE/.flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Resolve dependencies
+        run: |
+          flutter config --no-analytics
+          flutter pub get --enforce-lockfile
+
+      - name: Build engine library
+        run: |
+          bash scripts/build_desktop_engine.sh
+          if ! grep -q '^VE_FUSE3_INCLUDE_DIR:PATH=/' build/desktop-engine/CMakeCache.txt; then
+            echo "::error::libfuse3 headers were not found, so the engine was built without OS mounts"
+            exit 1
+          fi
+          strip --strip-unneeded build/desktop-engine/libvaultexplorer_engine.so
+
+      - name: Build Linux app
+        run: flutter build linux --release
+
+      - name: Package (rpm)
+        run: bash packaging/linux/build_rpm.sh build/linux/x64/release/bundle "$VERSION" dist "$BUILD"
+
+      # Installs the .rpm without its weak dependencies and checks every shared library resolves, so a wrong
+      # requirement fails here instead of on a user's machine.
+      - name: Verify the .rpm installs and links
+        run: |
+          dnf install -y --setopt=install_weak_deps=False ./dist/*.rpm
+          test -x /usr/bin/vaultexplorer
+          missing=$(ldd /opt/vaultexplorer/vaultexplorer /opt/vaultexplorer/lib/*.so | grep 'not found' || true)
+          if [ -n "$missing" ]; then echo "$missing"; echo "::error::unresolved shared libraries"; exit 1; fi
+
+      - name: Upload Fedora package
+        uses: actions/upload-artifact@v7
+        with:
+          name: VaultExplorer-linux-rpm-desktop
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -506,9 +617,10 @@ jobs:
 
   publish:
     name: Publish GitHub release
-    needs: [plan, android, linux, windows]
+    needs: [plan, android, linux, linux_rpm, windows]
     # Waits for the desktop jobs so everything lands in one release, but a failed desktop build never holds back
-    # the APKs. A desktop-only pre-release needs both desktop builds.
+    # the APKs. A desktop-only pre-release needs the Ubuntu and Windows builds; the Fedora RPM is a bonus and a
+    # failed one only leaves the .rpm out.
     if: >-
       !cancelled() && needs.plan.outputs.publish != '' &&
       (needs.android.result == 'success' ||
@@ -529,7 +641,7 @@ jobs:
           merge-multiple: true
 
       - name: Download desktop packages
-        if: needs.linux.result == 'success' || needs.windows.result == 'success'
+        if: needs.linux.result == 'success' || needs.linux_rpm.result == 'success' || needs.windows.result == 'success'
         uses: actions/download-artifact@v8
         with:
           path: release-files
@@ -559,7 +671,16 @@ jobs:
           if has '*-linux-*' || has '*-windows-*'; then
             printf '\n\n## Desktop (beta)\n\nMost features are ported; expect some rough edges.\n\n' >> "$notes"
             if has '*-linux-*'; then
-              echo '- **Linux x64:** `.deb` (installer) or `.tar.gz` (portable). Built on Ubuntu 24.04.' >> "$notes"
+              linux='`.deb` (Debian / Ubuntu)'
+              built='Built on Ubuntu 24.04.'
+              if has '*.rpm'; then
+                rpms=(release-files/*.rpm)
+                fc=$(basename "${rpms[0]}" | grep -oE 'fc[0-9]+' | head -n 1)
+                linux="$linux, "'`.rpm` (Fedora)'
+                built="Built on Ubuntu 24.04 (the "'`.rpm`'" on Fedora ${fc#fc})."
+              fi
+              if has '*.AppImage'; then linux="$linux, "'`.AppImage` (any distribution)'; fi
+              echo "- **Linux x64:** $linux or "'`.tar.gz` (portable). '"$built" >> "$notes"
             fi
             if has '*-windows-*'; then
               echo '- **Windows x64:** `-setup.exe` (installer) or `-portable.zip`. Not code-signed, so SmartScreen may warn.' >> "$notes"

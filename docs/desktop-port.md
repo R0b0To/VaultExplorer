@@ -206,6 +206,37 @@ On first run expect some rough edges: methods the desktop host does not implemen
 and are logged once in debug builds as `[desktop-engine] not implemented yet: <method>`. Paste
 those lines back and they become the to-do list.
 
+## Linux packages
+
+`build-release.yml` publishes four Linux packages. They are all made from the same bundle (`flutter build linux --release`)
+by scripts in `packaging/linux/`, which take `<bundle-dir> <version> <out-dir> [build-number]` and can be run locally:
+
+| Package | Script | Built in job | Notes |
+|---|---|---|---|
+| `.tar.gz`, `.deb` | `build_packages.sh` | `linux` (Ubuntu 24.04) | The `.deb`'s dependencies come from `dpkg-shlibdeps`. |
+| `.AppImage` | `build_appimage.sh` | `linux` (Ubuntu 24.04) | One file, nothing installed. |
+| `.rpm` | `build_rpm.sh`, `vaultexplorer.spec` | `linux_rpm` (`fedora:45` container) | Named `...-linux-x64.fc45.rpm`. |
+
+- **Why the RPM has its own job.** `rpmbuild` computes the package's library requirements from the bundle's ELF files, so they
+  name the sonames of the release the bundle was built on (`libjsoncpp.so.26` on Fedora, `.so.25` on Ubuntu). The job repeats
+  the engine and app build of the `linux` job: keep the two in step. The container image is pinned; moving to a newer Fedora is
+  a deliberate change, and the release notes read the release from the file name.
+- **AppImage contents.** Like the `.tar.gz` it uses the system's GTK 3, GLib, libsecret and libmpv. It carries only the
+  libraries the bundle needs that a distribution does not install by default (those matching `VE_APPIMAGE_EXTRA_LIBS`, default
+  jsoncpp), in `usr/lib/vaultexplorer/appimage-libs`, which `AppRun` puts on `LD_LIBRARY_PATH`. The glibc of the build machine
+  is the floor; the script prints the glibc version the bundle needs. `appimagetool` is downloaded once, pinned by version and
+  SHA-256. No update information is embedded unless `APPIMAGE_UPDATE_INFO` is set.
+- **OS mounts and raw drives.** Neither format is sandboxed, so they are not blocked the way they are in a Flatpak (not yet
+  tested with the AppImage on a real desktop).
+- **Not shipped.** A Flatpak would drop OS mounts and raw drives (see `docs/os-mounts.md`) and needs every engine dependency
+  declared for an offline build.
+
+Local build, for example in a Fedora toolbox with the build dependencies installed:
+
+    scripts/build_desktop_engine.sh && flutter build linux --release
+    bash packaging/linux/build_rpm.sh build/linux/x64/release/bundle 1.66.0 dist 67
+    bash packaging/linux/build_appimage.sh build/linux/x64/release/bundle 1.66.0 dist
+
 ## Windows
 
 Status: the engine builds as a self-contained `vaultexplorer_engine.dll` and **passes the full engine smoke

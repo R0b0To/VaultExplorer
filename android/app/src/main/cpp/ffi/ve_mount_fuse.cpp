@@ -18,6 +18,7 @@
 
 #include "ve_engine.h"
 #include "ve_mount_internal.h"
+#include "ve_mount_registry.h"
 
 #include <algorithm>
 #include <atomic>
@@ -33,39 +34,6 @@
 #include <string>
 #include <thread>
 #include <vector>
-
-extern "C" void ve_log_dispatch(int prio, const char* tag, const char* message);
-
-namespace {
-
-std::mutex gErrMu;
-std::string gLastError;
-
-void setLastError(const std::string& msg) {
-    std::lock_guard<std::mutex> g(gErrMu);
-    gLastError = msg;
-    ve_log_dispatch(5, "VaultExplorer_mount", msg.c_str());
-}
-}  // namespace
-
-void ve_mount_set_error(const std::string& message) { setLastError(message); }
-
-namespace {
-
-void copyOut(const std::string& s, char* buf, size_t cap) {
-    if (!buf || cap == 0) return;
-    const size_t n = std::min(s.size(), cap - 1);
-    std::memcpy(buf, s.data(), n);
-    buf[n] = '\0';
-}
-
-}  // namespace
-
-extern "C" VE_API int32_t ve_mount_last_error(char* buf, size_t cap) {
-    std::lock_guard<std::mutex> g(gErrMu);
-    copyOut(gLastError, buf, cap);
-    return static_cast<int32_t>(gLastError.size());
-}
 
 #if defined(VE_HAVE_FUSE3) && !defined(_WIN32)
 
@@ -185,26 +153,11 @@ bool inPath(const char* exe) {
 
 // ── one mount ───────────────────────────────────────────────────────────────────────────────────────
 
-struct Mount {
-    int64_t id = 0;
-    int32_t vol = -1;
-    std::string mountPoint;
-    std::unique_ptr<vemount::MountFs> fs;
+struct Mount : vemount::MountBase {
     struct fuse* fuse = nullptr;
-    std::thread loop;
-    std::atomic<bool> unmountRequested{false};
-    std::atomic<bool> loopEnded{false};
-    std::atomic<bool> probeSeen{false};
-    std::atomic<bool> reaped{false};
     uid_t uid = 0;
     gid_t gid = 0;
 };
-
-std::mutex gMu;
-std::map<int64_t, std::shared_ptr<Mount>> gMounts;
-std::atomic<int64_t> gNextId{1};
-std::mutex gCbMu;
-void (*gCallback)(int64_t, int32_t) = nullptr;
 
 Mount* current() { return static_cast<Mount*>(gApi.fnContext()->private_data); }
 
@@ -492,26 +445,6 @@ int runFusermount(const std::vector<std::string>& args, int timeoutMs, std::stri
     return exited && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
-std::string sanitizeName(const char* name) {
-    std::string out = name && *name ? name : "VaultExplorer";
-    for (char& c : out) {
-        const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' ||
-                        c == '_' || c == '-' || c == '.';
-        if (!ok) c = '_';
-    }
-    if (out.size() > 64) out.resize(64);
-    return out;
-}
-
-void fireCallback(int64_t id, int32_t event) {
-    void (*cb)(int64_t, int32_t) = nullptr;
-    {
-        std::lock_guard<std::mutex> g(gCbMu);
-        cb = gCallback;
-    }
-    if (cb) cb(id, event);
-}
-
 // Validates (and if needed prepares) the directory a mount will cover. Returns "" or a reason.
 std::string prepareMountPoint(const std::string& mp) {
     if (mp.empty() || mp[0] != '/') return "mount point must be an absolute path";
@@ -565,7 +498,7 @@ int32_t unmountOne(const std::shared_ptr<Mount>& m, bool force) {
             if (!force) {
                 m->unmountRequested.store(false);
                 const bool busy = err.find("busy") != std::string::npos || err.find("Busy") != std::string::npos;
-                setLastError(busy ? "the vault is in use (files are open)" : "fusermount3 failed: " + err);
+                ve_mount_set_error(busy ? "the vault is in use (files are open)" : "fusermount3 failed: " + err);
                 return busy ? VE_ERR_BUSY : VE_ERR_FAILED;
             }
             // Forced: stop the loop, wake it with a harmless request, and let libfuse lazily detach.
@@ -595,14 +528,15 @@ int32_t unmountOne(const std::shared_ptr<Mount>& m, bool force) {
     m->fuse = nullptr;
     m->reaped.store(true);
     vemount::placesRemove(m->mountPoint);
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        gMounts.erase(m->id);
-    }
+    vemount::removeMount(m->id);
     return VE_OK;
 }
 
 }  // namespace
+
+int32_t vemount::unmountBackend(const std::shared_ptr<vemount::MountBase>& m, bool force) {
+    return unmountOne(std::static_pointer_cast<Mount>(m), force);
+}
 
 // ── public C ABI ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -612,7 +546,7 @@ extern "C" VE_API int32_t ve_mount_supported(char* reason_buf, size_t reason_cap
     if (!gApi.lib) reason = gApiError;
     else if (!inPath("fusermount3")) reason = "fusermount3 not found (install the 'fuse3' package)";
     else if (access("/dev/fuse", R_OK | W_OK) != 0) reason = "/dev/fuse is not accessible (is the fuse kernel module available?)";
-    copyOut(reason, reason_buf, reason_cap);
+    vemount::copyOut(reason, reason_buf, reason_cap);
     return reason.empty() ? 1 : 0;
 }
 
@@ -622,25 +556,20 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
     if (!mountPointUtf8 || !outId) return VE_ERR_INVALID_ARG;
     char reason[256];
     if (!ve_mount_supported(reason, sizeof(reason))) {
-        setLastError(reason);
+        ve_mount_set_error(reason);
         return VE_ERR_UNSUPPORTED;
     }
     static std::once_flag staleOnce;
     std::call_once(staleOnce, []() { vemount::placesCleanStale(); });  // sidebar entries from a crashed run
     bool fv = false, ci = false, ro = false;
     if (!ve_internal_vol_traits(vol, &fv, &ci, &ro)) return VE_ERR_NOT_UNLOCKED;
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        for (auto& kv : gMounts) {
-            if (kv.second->vol == vol && kv.second->mountPoint == mountPointUtf8) {
-                setLastError("this vault is already mounted there");
-                return VE_ERR_INVALID_ARG;
-            }
-        }
+    if (vemount::mountExists(mountPointUtf8, vol)) {
+        ve_mount_set_error("this vault is already mounted there");
+        return VE_ERR_INVALID_ARG;
     }
     const std::string prep = prepareMountPoint(mountPointUtf8);
     if (!prep.empty()) {
-        setLastError(prep);
+        ve_mount_set_error(prep);
         return VE_ERR_INVALID_ARG;
     }
 
@@ -650,7 +579,7 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
     if (opts && opts->max_buffer_mb > 0) fo.maxBufferBytes = static_cast<uint64_t>(opts->max_buffer_mb) << 20;
 
     auto m = std::make_shared<Mount>();
-    m->id = gNextId.fetch_add(1);
+    m->id = vemount::nextMountId();
     m->vol = vol;
     m->mountPoint = mountPointUtf8;
     while (m->mountPoint.size() > 1 && m->mountPoint.back() == '/') m->mountPoint.pop_back();
@@ -658,7 +587,7 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
     m->gid = getgid();
     m->fs = std::make_unique<vemount::MountFs>(vol, fo);
 
-    std::string optStr = "fsname=VaultExplorer:" + sanitizeName(opts ? opts->volume_name : nullptr) +
+    std::string optStr = "fsname=VaultExplorer:" + vemount::sanitizeVolumeName(opts ? opts->volume_name : nullptr, 64) +
                          ",subtype=vaultexplorer,auto_unmount,attr_timeout=2,entry_timeout=2,negative_timeout=1";
     if (fo.readOnly) optStr += ",ro";
     if (opts && opts->allow_other) optStr += ",allow_other";
@@ -672,24 +601,21 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
     m->fuse = gApi.fnNew(&args, &ops, sizeof(ops), m.get());
     gApi.fnOptFreeArgs(&args);
     if (!m->fuse) {
-        setLastError("fuse_new failed (unsupported mount options?)");
+        ve_mount_set_error("fuse_new failed (unsupported mount options?)");
         return VE_ERR_MOUNT_FAILED;
     }
     if (gApi.fnMount(m->fuse, m->mountPoint.c_str()) != 0) {
         gApi.fnDestroy(m->fuse);
         m->fuse = nullptr;
-        setLastError("mounting failed (FUSE refused the mount; for allow_other, enable user_allow_other in /etc/fuse.conf)");
+        ve_mount_set_error("mounting failed (FUSE refused the mount; for allow_other, enable user_allow_other in /etc/fuse.conf)");
         return VE_ERR_MOUNT_FAILED;
     }
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        gMounts[m->id] = m;
-    }
+    vemount::addMount(m);
     Mount* raw = m.get();
     m->loop = std::thread([raw]() {
         gApi.fnLoop(raw->fuse);
         raw->loopEnded.store(true);
-        if (!raw->unmountRequested.load()) fireCallback(raw->id, 1);  // ejected from outside
+        if (!raw->unmountRequested.load()) vemount::fireMountCallback(raw->id, 1);  // ejected from outside
     });
 
     // Probe: mounted-but-not-serving looks mounted. Wait until the kernel has really asked us something.
@@ -700,7 +626,7 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
         if (!m->probeSeen.load()) std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
     if (!m->probeSeen.load()) {
-        setLastError("the mount did not start serving requests");
+        ve_mount_set_error("the mount did not start serving requests");
         unmountOne(m, true);
         return VE_ERR_MOUNT_FAILED;
     }
@@ -710,66 +636,6 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
     return VE_OK;
 }
 
-extern "C" VE_API int32_t ve_unmount(int64_t id, int32_t force) {
-    std::shared_ptr<Mount> m;
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        auto it = gMounts.find(id);
-        if (it == gMounts.end()) return VE_OK;  // already gone
-        m = it->second;
-    }
-    return unmountOne(m, force != 0);
-}
-
-extern "C" VE_API int32_t ve_list_mounts(ve_buffer* out) {
-    if (!out) return VE_ERR_INVALID_ARG;
-    out->data = nullptr;
-    out->len = 0;
-    std::vector<std::string> rows;
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        for (auto& kv : gMounts) {
-            const auto& m = kv.second;
-            rows.push_back(std::to_string(m->id) + "|" + std::to_string(m->vol) + "|" +
-                           (m->loopEnded.load() ? "ended" : "active") + "|" + m->mountPoint);
-        }
-    }
-    std::vector<uint8_t> packed;
-    auto putU32 = [&](uint32_t v) {
-        for (int i = 0; i < 4; ++i) packed.push_back(static_cast<uint8_t>(v >> (8 * i)));
-    };
-    putU32(static_cast<uint32_t>(rows.size()));
-    for (auto& r : rows) {
-        putU32(static_cast<uint32_t>(r.size()));
-        packed.insert(packed.end(), r.begin(), r.end());
-    }
-    out->data = static_cast<uint8_t*>(std::malloc(packed.size()));
-    if (!out->data) return VE_ERR_FAILED;
-    std::memcpy(out->data, packed.data(), packed.size());
-    out->len = packed.size();
-    return VE_OK;
-}
-
-extern "C" VE_API void ve_set_mount_callback(void (*cb)(int64_t, int32_t)) {
-    std::lock_guard<std::mutex> g(gCbMu);
-    gCallback = cb;
-}
-
-void ve_internal_unmount_volume(int32_t vol) {
-    std::vector<std::shared_ptr<Mount>> mine;
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        for (auto& kv : gMounts) {
-            if (kv.second->vol == vol) mine.push_back(kv.second);
-        }
-    }
-    for (auto& m : mine) {
-        // Locking is an explicit, security-relevant action: try the polite way, then do not let open files
-        // keep the keys alive.
-        if (unmountOne(m, false) == VE_ERR_BUSY) unmountOne(m, true);
-    }
-}
-
 #elif defined(_WIN32) && defined(VE_HAVE_WINFSP)
 // The Windows glue (WinFsp) lives in ve_mount_winfsp.cpp and provides the same ABI.
 
@@ -777,9 +643,9 @@ void ve_internal_unmount_volume(int32_t vol) {
 
 extern "C" VE_API int32_t ve_mount_supported(char* reason_buf, size_t reason_cap) {
 #if defined(_WIN32)
-    copyOut("this build has no WinFsp support (WinFsp headers were missing at build time)", reason_buf, reason_cap);
+    vemount::copyOut("this build has no WinFsp support (WinFsp headers were missing at build time)", reason_buf, reason_cap);
 #else
-    copyOut("this engine was built without FUSE support: install the libfuse3 development package "
+    vemount::copyOut("this engine was built without FUSE support: install the libfuse3 development package "
             "(Debian/Ubuntu/KDE neon: libfuse3-dev; Fedora/openSUSE: fuse3-devel; Arch: fuse3) and rebuild the "
             "engine with scripts/build_desktop_engine.sh",
             reason_buf, reason_cap);
@@ -790,15 +656,10 @@ extern "C" VE_API int32_t ve_mount(int32_t, const char*, const ve_mount_options*
     if (out_id) *out_id = 0;
     char reason[256];
     ve_mount_supported(reason, sizeof(reason));
-    setLastError(reason);
+    ve_mount_set_error(reason);
     return VE_ERR_UNSUPPORTED;
 }
-extern "C" VE_API int32_t ve_unmount(int64_t, int32_t) { return VE_OK; }
-extern "C" VE_API int32_t ve_list_mounts(ve_buffer* out) {
-    if (out) { out->data = nullptr; out->len = 0; }
-    return VE_OK;
-}
-extern "C" VE_API void ve_set_mount_callback(void (*)(int64_t, int32_t)) {}
-void ve_internal_unmount_volume(int32_t) {}
+// Nothing is ever mounted in this build, so the shared table stays empty and this is never reached.
+int32_t vemount::unmountBackend(const std::shared_ptr<vemount::MountBase>&, bool) { return VE_OK; }
 
 #endif

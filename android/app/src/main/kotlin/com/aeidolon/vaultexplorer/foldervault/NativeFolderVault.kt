@@ -137,7 +137,6 @@ internal object NativeFolderVault {
     @JvmStatic external fun nativeBeginBatchDelete(handle: Long)
     @JvmStatic external fun nativeEndBatchDelete(handle: Long)
     @JvmStatic external fun nativeInvalidateCache(handle: Long, path: String)
-    @JvmStatic external fun nativeSpaceInfo(handle: Long): LongArray?
 
     /** Flat triples: key, kind ("s" | "i" | "b"), value. */
     @JvmStatic external fun nativeInfo(handle: Long): Array<String>?

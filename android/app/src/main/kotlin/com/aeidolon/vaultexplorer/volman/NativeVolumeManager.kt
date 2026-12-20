@@ -38,8 +38,6 @@ internal object NativeVolumeManager {
     /** The folder vault behind a [com.aeidolon.vaultexplorer.foldervault.NativeFolderVault] handle into manager slot [volId]; the session is shared, not copied. */
     @JvmStatic external fun nativeAttachFolderVault(volId: Int, handle: Long, tag: String): Boolean
 
-    @JvmStatic external fun nativeIsAttached(volId: Int, tag: String): Boolean
-
     /**
      * One file between two attached volumes, through memory only. Replaces the destination; a failed
      * or cancelled copy removes what it created. Progress and cancellation follow [opId] (0 = untracked),

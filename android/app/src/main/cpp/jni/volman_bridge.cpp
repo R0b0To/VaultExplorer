@@ -112,15 +112,6 @@ VM_JNI(jboolean, nativeAttachFolderVault)(JNIEnv* env, jclass, jint volId, jlong
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
-// Does manager slot `volId` hold a live volume attached with this tag?
-VM_JNI(jboolean, nativeIsAttached)(JNIEnv* env, jclass, jint volId, jstring tag) {
-    JNI_TRY
-    if (volId < 0 || volId >= MAX_VOLUMES) return JNI_FALSE;
-    vm::VolumeManager& m = manager();
-    return (m.isUnlocked(volId) && m.tagOf(volId) == jniStringToUtf8(env, tag)) ? JNI_TRUE : JNI_FALSE;
-    JNI_CATCH_RETURN(JNI_FALSE)
-}
-
 // Copies one file between two attached volumes (any families, the same volume allowed), through
 // memory only -- no temp file for any pair. Replaces the destination; a copy that fails or is
 // cancelled deletes what it created under `dstPath`. Progress and cancellation follow `opId`

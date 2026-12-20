@@ -433,6 +433,62 @@ static bool validLuksSessionGeometry(const LuksVolumeInfo& info,
     return true;
 }
 
+// Closes [fd] on every failure path; release() once the VolumeState owns it.
+struct FdCloser {
+    int fd;
+    explicit FdCloser(int f) : fd(f) {}
+    ~FdCloser() { if (fd >= 0) close(fd); }
+    void release() { fd = -1; }
+    FdCloser(const FdCloser&) = delete;
+    FdCloser& operator=(const FdCloser&) = delete;
+};
+
+// The data cipher a LUKS header names, as the cascade the sector code runs.
+static bool luksCascadeIdForName(const std::string& cipherName, CascadeId& out) {
+    if (cipherName == "aes") out = CascadeId::kAes;
+    else if (cipherName == "serpent") out = CascadeId::kSerpent;
+    else if (cipherName == "twofish") out = CascadeId::kTwofish;
+    else if (cipherName == "camellia") out = CascadeId::kCamellia;
+    else if (cipherName == "kuznyechik") out = CascadeId::kKuznyechik;
+    else return false;
+    return true;
+}
+
+// Fills the VolumeState of an unlocked LUKS volume; the caller holds v.mutex exclusively and has already set
+// where the bytes come from (fd + fileSize, or the USB source). [baseOffset] is where the LUKS container starts on
+// the device (0 for a file), [sourceBytes] the size from there to the end of the source. Hands over (and wipes)
+// [cipherCtx] and keeps a copy of the master key for the "remember" fast path.
+static void fillLuksVolumeState(VolumeState& v, const LuksVolumeInfo& info, CascadeId dataCipher,
+                                LuksCipherContext& cipherCtx, uint64_t baseOffset, uint64_t sourceBytes,
+                                bool readOnly) {
+    v.dataOffset = baseOffset + info.dataOffsetBytes;
+    v.luksSectorSize = (info.dataSectorSize >= 512) ? info.dataSectorSize : 512;
+    const uint64_t availableDataBytes = sourceBytes - info.dataOffsetBytes;
+    v.dataAreaLengthBytes = info.dynamicSize
+        ? (availableDataBytes / v.luksSectorSize) * v.luksSectorSize
+        : info.dataSizeBytes;
+    v.isHiddenVolume = false;
+    v.matchedCipherId = static_cast<int>(dataCipher);
+    v.matchedHashId = 0;  // kSha512, display-only for LUKS
+    v.luksCipher = cipherCtx;
+    luksCipherWipe(cipherCtx);
+    v.readOnly = readOnly;
+
+    const uint64_t segmentStartSector = (baseOffset + info.dataOffsetBytes) / 512;
+    v.partitionStartSector = segmentStartSector - info.ivTweak;
+
+    v.containerFormat = info.version == 1 ? ContainerFormat::kLuks1 : ContainerFormat::kLuks2;
+    v.dataCtxInitialized = true;
+
+    if (v.preservedDerivedKey) {
+        vecrypto::zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
+        delete[] v.preservedDerivedKey;
+    }
+    v.preservedDerivedKey = new unsigned char[info.masterKey.size()];
+    memcpy(v.preservedDerivedKey, info.masterKey.data(), info.masterKey.size());
+    v.preservedDerivedKeyLen = info.masterKey.size();
+}
+
 static bool prepareLuksSession(int fd, const unsigned char* password, size_t passwordLen, int volId,
                                 const unsigned char* preservedKey, size_t preservedKeyLen,
                                 const int* keyfileFds, int keyfileCount,
@@ -441,31 +497,24 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
     if (fd < 0) { closeUnusedKeyfileFds(keyfileFds, keyfileCount); return false; }
 
     VolumeState& v = volumes[volId];
+    FdCloser fdGuard(fd);   // every early return below closes the file; released once the volume owns it
 
     std::vector<unsigned char> keyfileBuf;
     const unsigned char* effectivePassword = password;
     size_t effectivePasswordLen = passwordLen;
 
-    if (keyfileCount > 0 && keyfileFds != nullptr && keyfileFds[0] >= 0) {
-        constexpr size_t kMaxKeyfileBytes = 1024 * 1024;
-        keyfileBuf.resize(kMaxKeyfileBytes);
-        ssize_t total = 0, n;
-        while (total < static_cast<ssize_t>(kMaxKeyfileBytes) &&
-               (n = read(keyfileFds[0], keyfileBuf.data() + total, kMaxKeyfileBytes - total)) > 0) {
-            total += n;
-        }
-        keyfileBuf.resize(total > 0 ? total : 0);
-        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
-        if (keyfileBuf.empty()) {
+    switch (readFirstKeyfileAndClose(keyfileFds, keyfileCount, keyfileBuf)) {
+        case KeyfileRead::Empty:
             LOGI("prepareLuksSession(vol=%d): keyfile unreadable or empty", volId);
-            close(fd);
             return false;
-        }
-        effectivePassword = keyfileBuf.data();
-        effectivePasswordLen = keyfileBuf.size();
-    } else {
-        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        case KeyfileRead::Ok:
+            effectivePassword = keyfileBuf.data();
+            effectivePasswordLen = keyfileBuf.size();
+            break;
+        case KeyfileRead::None:
+            break;
     }
+    ScopeZeroize keyfileWipe(keyfileBuf.data(), keyfileBuf.size());
 
     uint64_t fileSize = 0;
     struct stat st;
@@ -488,10 +537,9 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
                               luksInfo, volId, cancelCheck, progressCb,
                               usingPreservedKey ? preservedKey : nullptr,
                               usingPreservedKey ? preservedKeyLen : 0)) {
-        close(fd);
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
+    ScopeZeroize masterKeyWipe(luksInfo.masterKey.data(), luksInfo.masterKey.size());
 
     if (!validLuksSessionGeometry(luksInfo, fileSize, 0)) {
         LOGI("prepareLuksSession(vol=%d): invalid segment geometry offset=%llu size=%llu sector=%llu iv_tweak=%llu dynamic=%d file=%llu",
@@ -500,9 +548,6 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
              (unsigned long long)luksInfo.dataSectorSize,
              (unsigned long long)luksInfo.ivTweak, luksInfo.dynamicSize ? 1 : 0,
              (unsigned long long)fileSize);
-        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
-        close(fd);
         return false;
     }
 
@@ -511,69 +556,26 @@ static bool prepareLuksSession(int fd, const unsigned char* password, size_t pas
                              static_cast<uint32_t>(luksInfo.masterKey.size()), luksSpec)) {
         LOGI("prepareLuksSession(vol=%d): unsupported cipher/mode '%s-%s' with a %zu-byte key", volId,
              luksInfo.cipherName.c_str(), luksInfo.cipherMode.c_str(), luksInfo.masterKey.size());
-        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
-        close(fd);
         return false;
     }
 
     CascadeId dataCipher;
-    if (luksInfo.cipherName == "aes") dataCipher = CascadeId::kAes;
-    else if (luksInfo.cipherName == "serpent") dataCipher = CascadeId::kSerpent;
-    else if (luksInfo.cipherName == "twofish") dataCipher = CascadeId::kTwofish;
-    else if (luksInfo.cipherName == "camellia") dataCipher = CascadeId::kCamellia;
-    else if (luksInfo.cipherName == "kuznyechik") dataCipher = CascadeId::kKuznyechik;
-    else {
+    if (!luksCascadeIdForName(luksInfo.cipherName, dataCipher)) {
         LOGI("prepareLuksSession(vol=%d): unsupported cipher '%s'", volId, luksInfo.cipherName.c_str());
-        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
-        close(fd);
         return false;
     }
-    int mappedHash = 0; // kSha512, display-only for LUKS
     std::unique_ptr<LuksCipherContext> luksCipherCtx(new LuksCipherContext());
     if (!luksCipherInit(*luksCipherCtx, luksSpec, luksInfo.masterKey.data(), luksInfo.masterKey.size())) {
-        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
-        close(fd);
         return false;
     }
 
     {
         std::unique_lock<std::shared_mutex> lock(v.mutex);
         v.fd = fd;
-        v.dataOffset = luksInfo.dataOffsetBytes;
-        v.luksSectorSize = (luksInfo.dataSectorSize >= 512) ? luksInfo.dataSectorSize : 512;
-        const uint64_t availableDataBytes = fileSize - luksInfo.dataOffsetBytes;
-        v.dataAreaLengthBytes = luksInfo.dynamicSize
-            ? (availableDataBytes / v.luksSectorSize) * v.luksSectorSize
-            : luksInfo.dataSizeBytes;
-        v.isHiddenVolume = false;
         v.fileSize = fileSize;
-        v.matchedCipherId = static_cast<int>(dataCipher);
-        v.matchedHashId = mappedHash;
-        v.luksCipher = *luksCipherCtx;
-        luksCipherWipe(*luksCipherCtx);
-        v.readOnly = readOnly;
-        
-        const uint64_t segmentStartSector = luksInfo.dataOffsetBytes / 512;
-        v.partitionStartSector = segmentStartSector - luksInfo.ivTweak;
-        
-        v.containerFormat = luksInfo.version == 1
-            ? ContainerFormat::kLuks1 : ContainerFormat::kLuks2;
-        v.dataCtxInitialized = true;
-
-        if (v.preservedDerivedKey) {
-            vecrypto::zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
-            delete[] v.preservedDerivedKey;
-        }
-        v.preservedDerivedKey = new unsigned char[luksInfo.masterKey.size()];
-        memcpy(v.preservedDerivedKey, luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        v.preservedDerivedKeyLen = luksInfo.masterKey.size();
+        fillLuksVolumeState(v, luksInfo, dataCipher, *luksCipherCtx, 0, fileSize, readOnly);
     }
-
-    vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-    if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
+    fdGuard.release();
 
     LOGI("prepareLuksSession(vol=%d): LUKS%d unlocked, cipher=%s, dataOffset=%llu, keyBytes=%u, "
          "sectorSize=%u, ivTweak=%llu, partitionStartSector=%llu, cachedKey=%d",
@@ -1495,25 +1497,18 @@ static bool prepareUsbLuksSession(uint64_t partitionStartSector, uint64_t partit
     const unsigned char* effectivePassword = password;
     size_t effectivePasswordLen = passwordLen;
 
-    if (keyfileCount > 0 && keyfileFds != nullptr && keyfileFds[0] >= 0) {
-        constexpr size_t kMaxKeyfileBytes = 1024 * 1024;
-        keyfileBuf.resize(kMaxKeyfileBytes);
-        ssize_t total = 0, n;
-        while (total < static_cast<ssize_t>(kMaxKeyfileBytes) &&
-               (n = read(keyfileFds[0], keyfileBuf.data() + total, kMaxKeyfileBytes - total)) > 0) {
-            total += n;
-        }
-        keyfileBuf.resize(total > 0 ? total : 0);
-        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
-        if (keyfileBuf.empty()) {
+    switch (readFirstKeyfileAndClose(keyfileFds, keyfileCount, keyfileBuf)) {
+        case KeyfileRead::Empty:
             LOGI("prepareUsbLuksSession(vol=%d): keyfile unreadable or empty", volId);
             return false;
-        }
-        effectivePassword = keyfileBuf.data();
-        effectivePasswordLen = keyfileBuf.size();
-    } else {
-        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        case KeyfileRead::Ok:
+            effectivePassword = keyfileBuf.data();
+            effectivePasswordLen = keyfileBuf.size();
+            break;
+        case KeyfileRead::None:
+            break;
     }
+    ScopeZeroize keyfileWipe(keyfileBuf.data(), keyfileBuf.size());
 
     const uint64_t baseOffset = partitionStartSector * 512;
     auto readMutex = std::make_shared<std::mutex>();
@@ -1536,44 +1531,30 @@ static bool prepareUsbLuksSession(uint64_t partitionStartSector, uint64_t partit
                               luksInfo, volId, cancelCheck, progressCb,
                               usingPreservedKey ? preservedKey : nullptr,
                               usingPreservedKey ? preservedKeyLen : 0)) {
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
+    ScopeZeroize masterKeyWipe(luksInfo.masterKey.data(), luksInfo.masterKey.size());
 
     LuksCipherSpec luksSpec;
     if (!luksParseCipherSpec(luksInfo.cipherName, luksInfo.cipherMode,
                              static_cast<uint32_t>(luksInfo.masterKey.size()), luksSpec)) {
         LOGI("prepareUsbLuksSession(vol=%d): unsupported cipher/mode '%s-%s' with a %zu-byte key", volId,
              luksInfo.cipherName.c_str(), luksInfo.cipherMode.c_str(), luksInfo.masterKey.size());
-        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
 
     CascadeId dataCipher;
-    if (luksInfo.cipherName == "aes") dataCipher = CascadeId::kAes;
-    else if (luksInfo.cipherName == "serpent") dataCipher = CascadeId::kSerpent;
-    else if (luksInfo.cipherName == "twofish") dataCipher = CascadeId::kTwofish;
-    else if (luksInfo.cipherName == "camellia") dataCipher = CascadeId::kCamellia;
-    else if (luksInfo.cipherName == "kuznyechik") dataCipher = CascadeId::kKuznyechik;
-    else {
+    if (!luksCascadeIdForName(luksInfo.cipherName, dataCipher)) {
         LOGI("prepareUsbLuksSession(vol=%d): unsupported cipher '%s'", volId, luksInfo.cipherName.c_str());
-        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
-    int mappedHash = 0; // kSha512, display-only for LUKS
 
     if (!validLuksSessionGeometry(luksInfo, partitionSizeBytes, baseOffset)) {
         LOGI("prepareUsbLuksSession(vol=%d): invalid segment geometry", volId);
-        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
     std::unique_ptr<LuksCipherContext> luksCipherCtx(new LuksCipherContext());
     if (!luksCipherInit(*luksCipherCtx, luksSpec, luksInfo.masterKey.data(), luksInfo.masterKey.size())) {
-        vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
         return false;
     }
 
@@ -1581,36 +1562,8 @@ static bool prepareUsbLuksSession(uint64_t partitionStartSector, uint64_t partit
         std::unique_lock<std::shared_mutex> lock(v.mutex);
         v.isUsbSource = true;
         v.fd = -1;
-        v.dataOffset = baseOffset + luksInfo.dataOffsetBytes;
-        v.luksSectorSize = (luksInfo.dataSectorSize >= 512) ? luksInfo.dataSectorSize : 512;
-        const uint64_t availableDataBytes = partitionSizeBytes - luksInfo.dataOffsetBytes;
-        v.dataAreaLengthBytes = luksInfo.dynamicSize
-            ? (availableDataBytes / v.luksSectorSize) * v.luksSectorSize
-            : luksInfo.dataSizeBytes;
-        v.isHiddenVolume = false;
-        v.matchedCipherId = static_cast<int>(dataCipher);
-        v.matchedHashId = mappedHash;
-        v.luksCipher = *luksCipherCtx;
-        luksCipherWipe(*luksCipherCtx);
-        v.readOnly = readOnly;
-
-        const uint64_t segmentStartSector = (baseOffset + luksInfo.dataOffsetBytes) / 512;
-        v.partitionStartSector = segmentStartSector - luksInfo.ivTweak;
-
-        v.containerFormat = luksInfo.version == 1 ? ContainerFormat::kLuks1 : ContainerFormat::kLuks2;
-        v.dataCtxInitialized = true;
-
-        if (v.preservedDerivedKey) {
-            vecrypto::zeroize(v.preservedDerivedKey, v.preservedDerivedKeyLen);
-            delete[] v.preservedDerivedKey;
-        }
-        v.preservedDerivedKey = new unsigned char[luksInfo.masterKey.size()];
-        memcpy(v.preservedDerivedKey, luksInfo.masterKey.data(), luksInfo.masterKey.size());
-        v.preservedDerivedKeyLen = luksInfo.masterKey.size();
+        fillLuksVolumeState(v, luksInfo, dataCipher, *luksCipherCtx, baseOffset, partitionSizeBytes, readOnly);
     }
-
-    vecrypto::zeroize(luksInfo.masterKey.data(), luksInfo.masterKey.size());
-    if (!keyfileBuf.empty()) vecrypto::zeroize(keyfileBuf.data(), keyfileBuf.size());
 
     LOGI("prepareUsbLuksSession(vol=%d): LUKS%d unlocked, cipher=%s, dataOffset=%llu, partitionSize=%llu",
          volId, luksInfo.version, luksInfo.cipherName.c_str(),

@@ -803,6 +803,7 @@ if(VAULTEXPLORER_DESKTOP)
             ffi/ve_xfer.cpp
             ffi/ve_composite.cpp
             ffi/ve_mount_fs.cpp
+            ffi/ve_mount_registry.cpp
             ffi/ve_mount_fuse.cpp
             ffi/ve_raw_device.cpp)  # raw disks / partitions (BitLocker, VeraCrypt, LUKS) behind the USB hooks
     if(WIN32)

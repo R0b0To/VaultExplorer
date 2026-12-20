@@ -96,9 +96,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_nativeRunMountedVolumeFilesystemChe
 // Packs {result code, format ordinal (0xFF if unrecognized/I-O-error),
 // region length (8 bytes, big-endian), payload bytes...} into one
 // jbyteArray -- simpler on this side than building a JNI HashMap for three
-// small fields plus a variable-length payload. Mirrors the
-// std::vector<uint8_t>-to-jbyteArray convention crypto_bridge.cpp's
-// cryfsEncryptBlockNative already uses. HeaderBackupHandlers.kt unpacks
+// small fields plus a variable-length payload. HeaderBackupHandlers.kt unpacks
 // it: byte[0]=result code, byte[1]=format ordinal, bytes[2..9]=region
 // length, bytes[10..]=payload.
 extern "C" JNIEXPORT jbyteArray JNICALL

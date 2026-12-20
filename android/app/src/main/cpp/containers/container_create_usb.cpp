@@ -127,45 +127,15 @@ UsbCreateResult createUsbContainer(int volId, uint64_t startSector, const char* 
         const uint64_t DATA_SIZE = VOLUME_SIZE - (2 * VC_DATA_AREA_OFFSET);
 
         unsigned char body[VC_HEADER_BODY_SIZE];
-        memset(body, 0, sizeof(body));
-        vcStampHeaderPreamble(body);
-
-        for (int i = 7; i >= 0; --i) body[VC_HDR_OFF_VOLUME_SIZE + (7 - i)] = (DATA_SIZE >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i) body[VC_HDR_OFF_KEY_SCOPE_START + (7 - i)] = (VC_DATA_AREA_OFFSET >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i) body[VC_HDR_OFF_KEY_SCOPE_SIZE + (7 - i)] = (DATA_SIZE >> (i * 8)) & 0xFF;
-
-        vcPutBE32(body + VC_HDR_OFF_SECTOR_SIZE, sectorSize);   // the drive's logical sector size, like desktop
-
-        memcpy(&body[VC_KEY_OFFSET_MASTER], combinedMasterKey, masterKeyLen);
-        uint32_t keyCrc = container_crc32(&body[VC_KEY_OFFSET_MASTER], VC_HDR_KEY_CRC_COVERAGE_LEN);
-        body[VC_HDR_OFF_KEY_CRC] = (keyCrc >> 24) & 0xFF; body[VC_HDR_OFF_KEY_CRC + 1] = (keyCrc >> 16) & 0xFF;
-        body[VC_HDR_OFF_KEY_CRC + 2] = (keyCrc >> 8) & 0xFF; body[VC_HDR_OFF_KEY_CRC + 3] = (keyCrc) & 0xFF;
-
-        uint32_t hdrCrc = container_crc32(body, VC_HDR_CRC_COVERAGE_LEN);
-        body[VC_HDR_OFF_HEADER_CRC] = (hdrCrc >> 24) & 0xFF; body[VC_HDR_OFF_HEADER_CRC + 1] = (hdrCrc >> 16) & 0xFF;
-        body[VC_HDR_OFF_HEADER_CRC + 2] = (hdrCrc >> 8) & 0xFF; body[VC_HDR_OFF_HEADER_CRC + 3] = (hdrCrc) & 0xFF;
+        vcBuildHeaderBody(body, {.volumeSize = DATA_SIZE, .keyScopeStart = VC_DATA_AREA_OFFSET, .keyScopeSize = DATA_SIZE,
+                                 .sectorSize = sectorSize,   // the drive's logical sector size, like desktop
+                                 .masterKey = combinedMasterKey, .masterKeyLen = static_cast<size_t>(masterKeyLen)});
 
         unsigned char encBody[VC_HEADER_BODY_SIZE];
-        {
-            CascadeContext hdrCtx;
-            if (!cascadeSetKeys(hdrCtx, createCipher, headerKey, masterKeyLen)) {
-                result = UsbCreateResult::Fail(UsbCreatePhase::kPrepareHeader, "USB_CASCADE_INIT_FAILED", "Cipher initialization failed for header");
-                break;
-            }
-            std::memcpy(encBody, body, VC_HEADER_BODY_SIZE);
-            for (int layer = cSpec.layerCount - 1; layer >= 0; layer--) {
-                const XtsLayerKey& lk = hdrCtx.layers[layer];
-                unsigned char T[16] = {0};
-                blockCipherEncryptBlock(lk.tweakKey, T, T);
-                for (int blk = 0; blk < 28; blk++) {
-                    unsigned char* bp = encBody + blk * 16;
-                    unsigned char tmp[16];
-                    for (int j = 0; j < 16; j++) tmp[j] = bp[j] ^ T[j];
-                    blockCipherEncryptBlock(lk.dataKeyEnc, tmp, tmp);
-                    for (int j = 0; j < 16; j++) bp[j] = tmp[j] ^ T[j];
-                    xtsMultiplyTweak(T);
-                }
-            }
+        std::memcpy(encBody, body, VC_HEADER_BODY_SIZE);
+        if (!vcEncryptHeaderBody(createCipher, headerKey, encBody)) {
+            result = UsbCreateResult::Fail(UsbCreatePhase::kPrepareHeader, "USB_CASCADE_INIT_FAILED", "Cipher initialization failed for header");
+            break;
         }
 
         vecrypto::zeroize(headerKey, sizeof(headerKey));
@@ -319,23 +289,15 @@ UsbCreateResult createUsbLuksContainer(int volId, uint64_t startSector, const ch
     const unsigned char* effectivePassword = reinterpret_cast<const unsigned char*>(password);
     size_t effectivePasswordLen = strlen(password);
 
-    if (keyfileCount > 0 && keyfileFds != nullptr && keyfileFds[0] >= 0) {
-        constexpr size_t kMaxKeyfileBytes = 1024 * 1024;
-        keyfileBuf.resize(kMaxKeyfileBytes);
-        ssize_t total = 0, n;
-        while (total < static_cast<ssize_t>(kMaxKeyfileBytes) &&
-               (n = read(keyfileFds[0], keyfileBuf.data() + total, kMaxKeyfileBytes - total)) > 0) {
-            total += n;
-        }
-        keyfileBuf.resize(total > 0 ? total : 0);
-        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
-        if (keyfileBuf.empty()) {
+    switch (readFirstKeyfileAndClose(keyfileFds, keyfileCount, keyfileBuf)) {
+        case KeyfileRead::Empty:
             return UsbCreateResult::Fail(UsbCreatePhase::kValidate, "USB_KEYFILE_MIX_FAILED", "Keyfile was unreadable or empty");
-        }
-        effectivePassword = keyfileBuf.data();
-        effectivePasswordLen = keyfileBuf.size();
-    } else {
-        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        case KeyfileRead::Ok:
+            effectivePassword = keyfileBuf.data();
+            effectivePasswordLen = keyfileBuf.size();
+            break;
+        case KeyfileRead::None:
+            break;
     }
 
     if (effectivePasswordLen == 0) {
@@ -649,70 +611,30 @@ UsbCreateResult createUsbContainerWithHidden(
 
         // --- Generate Outer Header (Field 28 left as 0 for plausible deniability) ---
         unsigned char oBody[VC_HEADER_BODY_SIZE];
-        memset(oBody, 0, sizeof(oBody));
-        vcStampHeaderPreamble(oBody);
-        for (int i = 7; i >= 0; --i) oBody[VC_HDR_OFF_VOLUME_SIZE + (7 - i)] = (OUTER_DATA_SIZE >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i) oBody[VC_HDR_OFF_KEY_SCOPE_START + (7 - i)] = (VC_DATA_AREA_OFFSET >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i) oBody[VC_HDR_OFF_KEY_SCOPE_SIZE + (7 - i)] = (OUTER_DATA_SIZE >> (i * 8)) & 0xFF;
-        vcPutBE32(oBody + VC_HDR_OFF_SECTOR_SIZE, sectorSize);
-        memcpy(&oBody[VC_KEY_OFFSET_MASTER], oMasterKey, oMasterKeyLen);
-        uint32_t oKeyCrc = container_crc32(&oBody[VC_KEY_OFFSET_MASTER], VC_HDR_KEY_CRC_COVERAGE_LEN);
-        oBody[VC_HDR_OFF_KEY_CRC] = (oKeyCrc >> 24) & 0xFF; oBody[VC_HDR_OFF_KEY_CRC + 1] = (oKeyCrc >> 16) & 0xFF;
-        oBody[VC_HDR_OFF_KEY_CRC + 2] = (oKeyCrc >> 8) & 0xFF; oBody[VC_HDR_OFF_KEY_CRC + 3] = (oKeyCrc) & 0xFF;
-        uint32_t oHdrCrc = container_crc32(oBody, VC_HDR_CRC_COVERAGE_LEN);
-        oBody[VC_HDR_OFF_HEADER_CRC] = (oHdrCrc >> 24) & 0xFF; oBody[VC_HDR_OFF_HEADER_CRC + 1] = (oHdrCrc >> 16) & 0xFF;
-        oBody[VC_HDR_OFF_HEADER_CRC + 2] = (oHdrCrc >> 8) & 0xFF; oBody[VC_HDR_OFF_HEADER_CRC + 3] = (oHdrCrc) & 0xFF;
+        vcBuildHeaderBody(oBody, {.volumeSize = OUTER_DATA_SIZE, .keyScopeStart = VC_DATA_AREA_OFFSET,
+                                  .keyScopeSize = OUTER_DATA_SIZE, .sectorSize = sectorSize,
+                                  .masterKey = oMasterKey, .masterKeyLen = static_cast<size_t>(oMasterKeyLen)});
 
         unsigned char oEncBody[VC_HEADER_BODY_SIZE];
-        {
-            CascadeContext ctx;
-            cascadeSetKeys(ctx, oCipher, oHeaderKey, oMasterKeyLen);
-            memcpy(oEncBody, oBody, VC_HEADER_BODY_SIZE);
-            for (int layer = oSpec.layerCount - 1; layer >= 0; layer--) {
-                unsigned char T[16] = {0}; blockCipherEncryptBlock(ctx.layers[layer].tweakKey, T, T);
-                for (int blk = 0; blk < 28; blk++) {
-                    unsigned char* bp = oEncBody + blk * 16;
-                    unsigned char tmp[16]; for (int j=0; j<16; j++) tmp[j] = bp[j] ^ T[j];
-                    blockCipherEncryptBlock(ctx.layers[layer].dataKeyEnc, tmp, tmp);
-                    for (int j=0; j<16; j++) bp[j] = tmp[j] ^ T[j];
-                    xtsMultiplyTweak(T);
-                }
-            }
+        std::memcpy(oEncBody, oBody, VC_HEADER_BODY_SIZE);
+        if (!vcEncryptHeaderBody(oCipher, oHeaderKey, oEncBody)) {
+            result = UsbCreateResult::Fail(UsbCreatePhase::kPrepareHeader, "USB_CASCADE_INIT_FAILED", "Cipher initialization failed for header");
+            break;
         }
 
         // --- Generate Hidden Header ---
         // SPEC FIX: Populate Field 28 (hiddenVolSize) so Windows/Linux VeraCrypt can mount it!
         unsigned char hBody[VC_HEADER_BODY_SIZE];
-        memset(hBody, 0, sizeof(hBody));
-        vcStampHeaderPreamble(hBody);
-        for (int i = 7; i >= 0; --i) hBody[VC_HDR_OFF_HIDDEN_VOL_SIZE + (7 - i)] = (HIDDEN_DATA_SIZE >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i) hBody[VC_HDR_OFF_VOLUME_SIZE + (7 - i)] = (HIDDEN_DATA_SIZE >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i) hBody[VC_HDR_OFF_KEY_SCOPE_START + (7 - i)] = (HIDDEN_AREA_START >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i) hBody[VC_HDR_OFF_KEY_SCOPE_SIZE + (7 - i)] = (HIDDEN_DATA_SIZE >> (i * 8)) & 0xFF;
-        vcPutBE32(hBody + VC_HDR_OFF_SECTOR_SIZE, sectorSize);
-        memcpy(&hBody[VC_KEY_OFFSET_MASTER], hMasterKey, hMasterKeyLen);
-        uint32_t hKeyCrc = container_crc32(&hBody[VC_KEY_OFFSET_MASTER], VC_HDR_KEY_CRC_COVERAGE_LEN);
-        hBody[VC_HDR_OFF_KEY_CRC] = (hKeyCrc >> 24) & 0xFF; hBody[VC_HDR_OFF_KEY_CRC + 1] = (hKeyCrc >> 16) & 0xFF;
-        hBody[VC_HDR_OFF_KEY_CRC + 2] = (hKeyCrc >> 8) & 0xFF; hBody[VC_HDR_OFF_KEY_CRC + 3] = (hKeyCrc) & 0xFF;
-        uint32_t hHdrCrc = container_crc32(hBody, VC_HDR_CRC_COVERAGE_LEN);
-        hBody[VC_HDR_OFF_HEADER_CRC] = (hHdrCrc >> 24) & 0xFF; hBody[VC_HDR_OFF_HEADER_CRC + 1] = (hHdrCrc >> 16) & 0xFF;
-        hBody[VC_HDR_OFF_HEADER_CRC + 2] = (hHdrCrc >> 8) & 0xFF; hBody[VC_HDR_OFF_HEADER_CRC + 3] = (hHdrCrc) & 0xFF;
+        vcBuildHeaderBody(hBody, {.hiddenVolumeSize = HIDDEN_DATA_SIZE, .volumeSize = HIDDEN_DATA_SIZE,
+                                  .keyScopeStart = HIDDEN_AREA_START, .keyScopeSize = HIDDEN_DATA_SIZE,
+                                  .sectorSize = sectorSize,
+                                  .masterKey = hMasterKey, .masterKeyLen = static_cast<size_t>(hMasterKeyLen)});
 
         unsigned char hEncBody[VC_HEADER_BODY_SIZE];
-        {
-            CascadeContext ctx;
-            cascadeSetKeys(ctx, hCipher, hHeaderKey, hMasterKeyLen);
-            memcpy(hEncBody, hBody, VC_HEADER_BODY_SIZE);
-            for (int layer = hSpec.layerCount - 1; layer >= 0; layer--) {
-                unsigned char T[16] = {0}; blockCipherEncryptBlock(ctx.layers[layer].tweakKey, T, T);
-                for (int blk = 0; blk < 28; blk++) {
-                    unsigned char* bp = hEncBody + blk * 16;
-                    unsigned char tmp[16]; for (int j=0; j<16; j++) tmp[j] = bp[j] ^ T[j];
-                    blockCipherEncryptBlock(ctx.layers[layer].dataKeyEnc, tmp, tmp);
-                    for (int j=0; j<16; j++) bp[j] = tmp[j] ^ T[j];
-                    xtsMultiplyTweak(T);
-                }
-            }
+        std::memcpy(hEncBody, hBody, VC_HEADER_BODY_SIZE);
+        if (!vcEncryptHeaderBody(hCipher, hHeaderKey, hEncBody)) {
+            result = UsbCreateResult::Fail(UsbCreatePhase::kPrepareHeader, "USB_CASCADE_INIT_FAILED", "Cipher initialization failed for header");
+            break;
         }
         
         // Backup copies get their own salts and KDF runs. Identical hidden

@@ -75,63 +75,6 @@ void setMessage(ve_buffer* out, const std::string& msg) {
     emitBuffer(reinterpret_cast<const uint8_t*>(msg.data()), msg.size(), out);
 }
 
-// A name decrypted from a vault is attacker-influenced bytes: make it safe to hand to a UTF-8 decoder
-// (control characters become '_', every malformed byte '?'). Mirrors what the block-device listing does.
-void sanitizeUtf8(std::string& s) {
-    std::string out;
-    out.reserve(s.size());
-    const size_t n = s.size();
-    for (size_t i = 0; i < n;) {
-        const unsigned char c = static_cast<unsigned char>(s[i]);
-        size_t len = 0;
-        if (c < 0x80) len = 1;
-        else if (c >= 0xC2 && c <= 0xDF) len = 2;
-        else if (c >= 0xE0 && c <= 0xEF) len = 3;
-        else if (c >= 0xF0 && c <= 0xF4) len = 4;
-        bool ok = len != 0 && i + len <= n;
-        for (size_t k = 1; ok && k < len; ++k) ok = (static_cast<unsigned char>(s[i + k]) & 0xC0) == 0x80;
-        if (ok && len == 3) {  // overlongs and surrogates
-            const unsigned char c1 = static_cast<unsigned char>(s[i + 1]);
-            if ((c == 0xE0 && c1 < 0xA0) || (c == 0xED && c1 >= 0xA0)) ok = false;
-        }
-        if (ok && len == 4) {
-            const unsigned char c1 = static_cast<unsigned char>(s[i + 1]);
-            if ((c == 0xF0 && c1 < 0x90) || (c == 0xF4 && c1 >= 0x90)) ok = false;
-        }
-        if (!ok) {
-            out.push_back('?');
-            ++i;
-        } else if (len == 1 && (c < 32 || c == 127)) {
-            out.push_back('_');
-            ++i;
-        } else {
-            out.append(s, i, len);
-            i += len;
-        }
-    }
-    s.swap(out);
-}
-
-// Same shape as DirEntryWire.encode(): kind|size|mtimeSeconds|name (kind: F file, D folder, L symlink, LD symlink to a
-// folder -- the link kinds only ever come out of listSymlinks, never out of list)
-std::string wireEntry(const fv::DirEntry& e) {
-    std::string name = e.name;
-    sanitizeUtf8(name);
-    return std::string(e.isSymlink ? (e.isDir ? "LD|" : "L|") : e.isDir ? "D|" : "F|") + std::to_string(e.isDir ? 0 : e.size) + "|" +
-           std::to_string(e.mtimeMs / 1000) + "|" + name;
-}
-
-int32_t packEntries(const std::vector<fv::DirEntry>& es, ve_buffer* out) {
-    std::vector<uint8_t> packed;
-    putU32(packed, static_cast<uint32_t>(es.size()));
-    for (const auto& e : es) {
-        const std::string w = wireEntry(e);
-        putU32(packed, static_cast<uint32_t>(w.size()));
-        packed.insert(packed.end(), w.begin(), w.end());
-    }
-    return emitBuffer(packed.data(), packed.size(), out) ? VE_OK : VE_ERR_FAILED;
-}
-
 void fvLog(fv::LogLevel level, const char* tag, const std::string& msg) {
     if (!ve_log_enabled()) return;
     const int prio = level == fv::LogLevel::Debug ? 3 : level == fv::LogLevel::Info ? 4 : level == fv::LogLevel::Warn ? 5 : 6;

@@ -341,8 +341,6 @@ internal object NativeEngine {
     @JvmStatic external fun readStream(streamPtr: Long, offset: Long, outBuffer: ByteArray, length: Int, volId: Int): Int
     @JvmStatic external fun closeStream(streamPtr: Long, volId: Int)
 
-    @JvmStatic external fun cryfsEncryptBlockNative(cipherId: Int, key: ByteArray, plaintext: ByteArray): ByteArray?
-
     @JvmStatic
     external fun nativeDiagnoseContainerFile(fd: Int, opId: Int = -1): IntArray?
 

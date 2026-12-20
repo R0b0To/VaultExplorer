@@ -385,32 +385,6 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_scryptNative(
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_cryfsEncryptBlockNative(
-        JNIEnv* env, jobject,
-        jint cipherId, jbyteArray key, jbyteArray plaintext) {
-    JNI_TRY
-    if (!key || !plaintext || cipherId < 0) return nullptr;
-    jsize keyLen = env->GetArrayLength(key);
-    jsize ptLen = env->GetArrayLength(plaintext);
-    jbyte* keyData = env->GetByteArrayElements(key, nullptr);
-    jbyte* ptData = ptLen > 0 ? env->GetByteArrayElements(plaintext, nullptr) : nullptr;
-    std::vector<uint8_t> out = cryfsBlockEncrypt(
-        static_cast<CryfsCipherId>(cipherId),
-        reinterpret_cast<const uint8_t*>(keyData), static_cast<size_t>(keyLen),
-        reinterpret_cast<const uint8_t*>(ptData), static_cast<size_t>(ptLen)
-    );
-    env->ReleaseByteArrayElements(key, keyData, JNI_ABORT);
-    if (ptData) env->ReleaseByteArrayElements(plaintext, ptData, JNI_ABORT);
-    if (out.empty() && ptLen != 0) return nullptr;
-    jbyteArray result = env->NewByteArray(out.size());
-    if (!out.empty()) {
-        env->SetByteArrayRegion(result, 0, out.size(), reinterpret_cast<const jbyte*>(out.data()));
-    }
-    return result;
-    JNI_CATCH_RETURN(nullptr)
-}
-
-extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_hashPasswordSha256Native(
         JNIEnv* env, jobject,
         jstring password, jbyteArray salt, jint iterations, jint outputLen) {

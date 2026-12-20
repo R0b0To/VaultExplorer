@@ -27,8 +27,6 @@ inline uint32_t sha3Rate(Hash h) {
     }
 }
 
-inline bool isSha3(Hash h) { return sha3Rate(h) != 0; }
-
 // ── Keccak-f[1600] ──────────────────────────────────────────────────────────────────────────────
 
 inline uint64_t rotl64(uint64_t x, int n) { return (x << n) | (x >> (64 - n)); }

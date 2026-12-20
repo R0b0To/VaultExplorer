@@ -56,6 +56,11 @@ inline void vcPutBE32(unsigned char* p, uint32_t v) {
     p[2] = static_cast<unsigned char>(v >> 8);  p[3] = static_cast<unsigned char>(v);
 }
 
+inline void vcPutBE64(unsigned char* p, uint64_t v) {
+    vcPutBE32(p, static_cast<uint32_t>(v >> 32));
+    vcPutBE32(p + 4, static_cast<uint32_t>(v));
+}
+
 // "VERA" + header format version + minimum program version, at the start of
 // the decrypted 448-byte header body.
 inline void vcStampHeaderPreamble(unsigned char* body) {
@@ -64,6 +69,34 @@ inline void vcStampHeaderPreamble(unsigned char* body) {
     body[VC_HDR_OFF_VERSION + 1]          = static_cast<unsigned char>(VC_HEADER_FORMAT_VERSION & 0xFF);
     body[VC_HDR_OFF_REQUIRED_VERSION]     = static_cast<unsigned char>(VC_MIN_PROGRAM_VERSION >> 8);
     body[VC_HDR_OFF_REQUIRED_VERSION + 1] = static_cast<unsigned char>(VC_MIN_PROGRAM_VERSION & 0xFF);
+}
+
+// What differs between the header bodies this app writes; everything else (preamble, the two CRCs, the layout)
+// is fixed. A normal or outer volume leaves hiddenVolumeSize at 0 -- it must stay zero there, or the outer
+// header would give away that a hidden volume exists.
+struct VcHeaderFields {
+    uint64_t hiddenVolumeSize = 0;   // only a hidden volume's own header sets this
+    uint64_t volumeSize = 0;         // size of the data area the header describes
+    uint64_t keyScopeStart = 0;      // byte offset in the container where the encrypted area starts
+    uint64_t keyScopeSize = 0;
+    uint32_t sectorSize = 512;
+    const unsigned char* masterKey = nullptr;
+    size_t masterKeyLen = 0;
+};
+
+// Builds the plaintext VC_HEADER_BODY_SIZE-byte header body (not yet encrypted): preamble, sizes, master key
+// and both checksums.
+inline void vcBuildHeaderBody(unsigned char* body, const VcHeaderFields& f) {
+    std::memset(body, 0, VC_HEADER_BODY_SIZE);
+    vcStampHeaderPreamble(body);
+    vcPutBE64(body + VC_HDR_OFF_HIDDEN_VOL_SIZE, f.hiddenVolumeSize);
+    vcPutBE64(body + VC_HDR_OFF_VOLUME_SIZE, f.volumeSize);
+    vcPutBE64(body + VC_HDR_OFF_KEY_SCOPE_START, f.keyScopeStart);
+    vcPutBE64(body + VC_HDR_OFF_KEY_SCOPE_SIZE, f.keyScopeSize);
+    vcPutBE32(body + VC_HDR_OFF_SECTOR_SIZE, f.sectorSize);
+    std::memcpy(body + VC_KEY_OFFSET_MASTER, f.masterKey, f.masterKeyLen);
+    vcPutBE32(body + VC_HDR_OFF_KEY_CRC, vcCrc32(body + VC_KEY_OFFSET_MASTER, VC_HDR_KEY_CRC_COVERAGE_LEN));
+    vcPutBE32(body + VC_HDR_OFF_HEADER_CRC, vcCrc32(body, VC_HDR_CRC_COVERAGE_LEN));
 }
 
 // XTS-encrypts a decrypted header body (VC_HEADER_BODY_SIZE bytes) in place as

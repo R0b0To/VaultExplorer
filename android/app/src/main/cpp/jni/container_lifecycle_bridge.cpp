@@ -12,6 +12,7 @@
 #include "crypto/keyfile_mixing.h"
 
 #include "jni_bridge_common.h"
+#include "jni_map.h"
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_createContainerNative(
@@ -104,58 +105,17 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_createContainerWithHiddenNative(
 // only when !success). NativeEngine.createUsbContainerNative's doc comment
 // documents this shape for the Kotlin side.
 static jobject buildUsbCreateResultMap(JNIEnv* env, const UsbCreateResult& r) {
-    jclass mapClass = env->FindClass("java/util/HashMap");
-    jmethodID mapInit = env->GetMethodID(mapClass, "<init>", "()V");
-    jmethodID mapPut = env->GetMethodID(mapClass, "put",
-        "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
-    jobject result = env->NewObject(mapClass, mapInit);
-
-    jclass boolClass = env->FindClass("java/lang/Boolean");
-    jmethodID boolInit = env->GetMethodID(boolClass, "<init>", "(Z)V");
-    jclass longClass = env->FindClass("java/lang/Long");
-    jmethodID longInit = env->GetMethodID(longClass, "<init>", "(J)V");
-    jclass intClass = env->FindClass("java/lang/Integer");
-    jmethodID intInit = env->GetMethodID(intClass, "<init>", "(I)V");
-
-    auto putBool = [&](const char* key, bool value) {
-        jstring k = env->NewStringUTF(key);
-        jobject boxed = env->NewObject(boolClass, boolInit, static_cast<jboolean>(value));
-        env->CallObjectMethod(result, mapPut, k, boxed);
-        env->DeleteLocalRef(k);
-        env->DeleteLocalRef(boxed);
-    };
-    auto putLong = [&](const char* key, int64_t value) {
-        jstring k = env->NewStringUTF(key);
-        jobject boxed = env->NewObject(longClass, longInit, static_cast<jlong>(value));
-        env->CallObjectMethod(result, mapPut, k, boxed);
-        env->DeleteLocalRef(k);
-        env->DeleteLocalRef(boxed);
-    };
-    auto putInt = [&](const char* key, int value) {
-        jstring k = env->NewStringUTF(key);
-        jobject boxed = env->NewObject(intClass, intInit, static_cast<jint>(value));
-        env->CallObjectMethod(result, mapPut, k, boxed);
-        env->DeleteLocalRef(k);
-        env->DeleteLocalRef(boxed);
-    };
-    auto putString = [&](const char* key, const std::string& value) {
-        jstring k = env->NewStringUTF(key);
-        jstring v = env->NewStringUTF(value.c_str());
-        env->CallObjectMethod(result, mapPut, k, v);
-        env->DeleteLocalRef(k);
-        env->DeleteLocalRef(v);
-    };
-
-    putBool("success", r.success);
-    putString("phase", usbCreatePhaseName(r.phase));
+    JavaMap result(env);
+    result.putBool("success", r.success);
+    result.putString("phase", usbCreatePhaseName(r.phase));
     if (!r.success) {
-        putString("errorCode", r.errorCode);
-        putString("errorMessage", r.errorMessage);
-        putLong("offsetBytes", static_cast<int64_t>(r.offsetBytes));
-        putLong("sector", static_cast<int64_t>(r.sector));
-        putInt("sectorCount", static_cast<int>(r.sectorCount));
+        result.putString("errorCode", r.errorCode);
+        result.putString("errorMessage", r.errorMessage);
+        result.putLong("offsetBytes", static_cast<int64_t>(r.offsetBytes));
+        result.putLong("sector", static_cast<int64_t>(r.sector));
+        result.putInt("sectorCount", static_cast<int>(r.sectorCount));
     }
-    return result;
+    return result.get();
 }
 
 extern "C" JNIEXPORT jobject JNICALL

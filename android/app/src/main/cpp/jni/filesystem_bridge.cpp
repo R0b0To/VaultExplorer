@@ -13,74 +13,10 @@
 #include "jni_callbacks.h"
 
 #include "jni_bridge_common.h"
+#include "jni_utf8.h"
+#include "jni_map.h"
 
 static constexpr size_t MAX_CHUNK_SIZE = 64 * 1024 * 1024;  // 64 MB per JNI read/write call
-
-// Symlink targets can contain supplementary Unicode characters. Use real
-// UTF-16/UTF-8 conversion here rather than JNI's modified UTF-8 helpers.
-static std::string jniStringToUtf8(JNIEnv* env, jstring value) {
-    if (!value) return {};
-    const jchar* chars = env->GetStringChars(value, nullptr);
-    if (!chars) return {};
-    const jsize length = env->GetStringLength(value);
-    std::string out;
-    out.reserve(static_cast<size_t>(length) * 3);
-    for (jsize i = 0; i < length; ++i) {
-        uint32_t cp = chars[i];
-        if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < length &&
-            chars[i + 1] >= 0xDC00 && chars[i + 1] <= 0xDFFF) {
-            cp = 0x10000 + ((cp - 0xD800) << 10) + (chars[++i] - 0xDC00);
-        } else if (cp >= 0xD800 && cp <= 0xDFFF) {
-            cp = 0xFFFD;
-        }
-        if (cp < 0x80) out.push_back(static_cast<char>(cp));
-        else if (cp < 0x800) {
-            out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        } else if (cp < 0x10000) {
-            out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        } else {
-            out.push_back(static_cast<char>(0xF0 | (cp >> 18)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        }
-    }
-    env->ReleaseStringChars(value, chars);
-    return out;
-}
-
-static jstring jniUtf8ToString(JNIEnv* env, const std::string& value) {
-    std::vector<jchar> chars;
-    chars.reserve(value.size());
-    size_t i = 0;
-    while (i < value.size()) {
-        const uint8_t c = static_cast<uint8_t>(value[i]);
-        uint32_t cp = 0xFFFD;
-        size_t count = 1;
-        if (c < 0x80) cp = c;
-        else if ((c & 0xE0) == 0xC0 && i + 1 < value.size()) {
-            cp = ((c & 0x1F) << 6) | (static_cast<uint8_t>(value[i + 1]) & 0x3F); count = 2;
-        } else if ((c & 0xF0) == 0xE0 && i + 2 < value.size()) {
-            cp = ((c & 0x0F) << 12) | ((static_cast<uint8_t>(value[i + 1]) & 0x3F) << 6) |
-                 (static_cast<uint8_t>(value[i + 2]) & 0x3F); count = 3;
-        } else if ((c & 0xF8) == 0xF0 && i + 3 < value.size()) {
-            cp = ((c & 0x07) << 18) | ((static_cast<uint8_t>(value[i + 1]) & 0x3F) << 12) |
-                 ((static_cast<uint8_t>(value[i + 2]) & 0x3F) << 6) |
-                 (static_cast<uint8_t>(value[i + 3]) & 0x3F); count = 4;
-        }
-        i += count;
-        if (cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) cp = 0xFFFD;
-        if (cp >= 0x10000) {
-            cp -= 0x10000;
-            chars.push_back(static_cast<jchar>(0xD800 + (cp >> 10)));
-            chars.push_back(static_cast<jchar>(0xDC00 + (cp & 0x3FF)));
-        } else chars.push_back(static_cast<jchar>(cp));
-    }
-    return env->NewString(chars.data(), static_cast<jsize>(chars.size()));
-}
 
 extern "C" JNIEXPORT jobjectArray JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_listDirectory(
@@ -135,7 +71,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_listSymlinks(
             jclass stringClass = env->FindClass("java/lang/String");
             result = env->NewObjectArray(static_cast<jsize>(entries.size()), stringClass, nullptr);
             for (size_t i = 0; result && i < entries.size(); ++i) {
-                jstring entry = jniUtf8ToString(env, entries[i]);
+                jstring entry = jniStringFromUtf8(env, entries[i]);
                 env->SetObjectArrayElement(result, static_cast<jsize>(i), entry);
                 env->DeleteLocalRef(entry);
             }
@@ -158,7 +94,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_readSymlink(
         std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
         if (!ensureMounted(volId) || !fsReadSymlink(volId, path, target)) return nullptr;
     }
-    return jniUtf8ToString(env, target);
+    return jniStringFromUtf8(env, target);
     JNI_CATCH_RETURN(nullptr)
 }
 
@@ -587,67 +523,27 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_getVaultInfo(
         }
     }
 
-    jclass mapClass = env->FindClass("java/util/HashMap");
-    jmethodID mapInit = env->GetMethodID(mapClass, "<init>", "()V");
-    jmethodID mapPut = env->GetMethodID(mapClass, "put",
-        "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
-    jobject result = env->NewObject(mapClass, mapInit);
+    JavaMap result(env);
 
-    jclass intClass = env->FindClass("java/lang/Integer");
-    jmethodID intInit = env->GetMethodID(intClass, "<init>", "(I)V");
-    jclass longClass = env->FindClass("java/lang/Long");
-    jmethodID longInit = env->GetMethodID(longClass, "<init>", "(J)V");
-    jclass boolClass = env->FindClass("java/lang/Boolean");
-    jmethodID boolInit = env->GetMethodID(boolClass, "<init>", "(Z)V");
-
-    auto putInt = [&](const char* key, int value) {
-        jstring k = env->NewStringUTF(key);
-        jobject boxed = env->NewObject(intClass, intInit, static_cast<jint>(value));
-        env->CallObjectMethod(result, mapPut, k, boxed);
-        env->DeleteLocalRef(k);
-        env->DeleteLocalRef(boxed);
-    };
-    auto putLong = [&](const char* key, int64_t value) {
-        jstring k = env->NewStringUTF(key);
-        jobject boxed = env->NewObject(longClass, longInit, static_cast<jlong>(value));
-        env->CallObjectMethod(result, mapPut, k, boxed);
-        env->DeleteLocalRef(k);
-        env->DeleteLocalRef(boxed);
-    };
-    auto putBool = [&](const char* key, bool value) {
-        jstring k = env->NewStringUTF(key);
-        jobject boxed = env->NewObject(boolClass, boolInit, static_cast<jboolean>(value));
-        env->CallObjectMethod(result, mapPut, k, boxed);
-        env->DeleteLocalRef(k);
-        env->DeleteLocalRef(boxed);
-    };
-    auto putString = [&](const char* key, const std::string& value) {
-        jstring k = env->NewStringUTF(key);
-        jstring v = env->NewStringUTF(value.c_str());
-        env->CallObjectMethod(result, mapPut, k, v);
-        env->DeleteLocalRef(k);
-        env->DeleteLocalRef(v);
-    };
-
-    putBool("readOnly", readOnly);
-    putLong("volumeSizeBytes", static_cast<int64_t>(volumeSize));
+    result.putBool("readOnly", readOnly);
+    result.putLong("volumeSizeBytes", static_cast<int64_t>(volumeSize));
     // All three formats below are block-device-backed ("file containers"),
     // so an inner filesystem is always meaningful -- unlike the folder-vault
     // formats (Cryptomator/gocryptfs/CryFS), which store individual
     // encrypted files directly and have no such thing.
-    if (!fileSystemLabel.empty()) putString("fileSystem", fileSystemLabel);
+    if (!fileSystemLabel.empty()) result.putString("fileSystem", fileSystemLabel);
 
     switch (format) {
         case ContainerFormat::kVeraCrypt:
-            putInt("cipherId", cipherId);
-            putInt("hashId", hashId);
-            putBool("hiddenVolume", isHidden);
+            result.putInt("cipherId", cipherId);
+            result.putInt("hashId", hashId);
+            result.putBool("hiddenVolume", isHidden);
             break;
         case ContainerFormat::kLuks1:
         case ContainerFormat::kLuks2:
-            putInt("luksVersion", format == ContainerFormat::kLuks1 ? 1 : 2);
-            putInt("cipherId", cipherId);
-            putInt("sectorSize", static_cast<int>(sectorSize));
+            result.putInt("luksVersion", format == ContainerFormat::kLuks1 ? 1 : 2);
+            result.putInt("cipherId", cipherId);
+            result.putInt("sectorSize", static_cast<int>(sectorSize));
             break;
         case ContainerFormat::kBitLocker:
             // This app's dislocker-backed BitLocker support (see
@@ -657,7 +553,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_getVaultInfo(
             break;
     }
 
-    return result;
+    return result.get();
 
     JNI_CATCH_RETURN(nullptr)
 }

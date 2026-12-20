@@ -22,6 +22,7 @@
 #undef DIR
 #include "virtual_block_device.h"
 #include "jni_bridge_common.h"
+#include "jni_map.h"
 #include "jni_callbacks.h"
 
 // ── Helper Functions & Builders ────────────────────────────────────────
@@ -252,187 +253,52 @@ static ArchiveStreamSource vaultArchiveSource(int volId, const std::string& vaul
     return single;
 }
 
-static jobject buildEntryInfoMap(JNIEnv* env, jclass mapClass, jmethodID mapInit, jmethodID mapPut,
-                                 jclass longClass, jmethodID longInit, jclass boolClass, jmethodID boolInit,
-                                 jclass intClass, jmethodID intInit, const ArchiveEntryInfo& entry) {
-    jobject map = env->NewObject(mapClass, mapInit);
-
-    auto putString = [&](const char* k, const std::string& v) {
-        jstring jk = env->NewStringUTF(k);
-        jstring jv = env->NewStringUTF(v.c_str());
-        env->CallObjectMethod(map, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-    auto putLong = [&](const char* k, uint64_t v) {
-        jstring jk = env->NewStringUTF(k);
-        jobject jv = env->NewObject(longClass, longInit, static_cast<jlong>(v));
-        env->CallObjectMethod(map, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-    auto putBool = [&](const char* k, bool v) {
-        jstring jk = env->NewStringUTF(k);
-        jobject jv = env->NewObject(boolClass, boolInit, static_cast<jboolean>(v));
-        env->CallObjectMethod(map, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-    auto putInt = [&](const char* k, int32_t v) {
-        jstring jk = env->NewStringUTF(k);
-        jobject jv = env->NewObject(intClass, intInit, static_cast<jint>(v));
-        env->CallObjectMethod(map, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-
-    putString("path", entry.path);
-    putLong("uncompressedSize", entry.uncompressedSize);
-    putLong("compressedSize", entry.compressedSize);
-    putLong("modTimeEpochSeconds", static_cast<uint64_t>(entry.modTimeEpochSeconds));
-    putBool("isEncrypted", entry.isEncrypted);
-    putBool("isDirectory", entry.isDirectory);
-    putInt("index", entry.index);
-
-    return map;
+static jobject buildEntryInfoMap(JNIEnv* env, const ArchiveEntryInfo& entry) {
+    JavaMap map(env);
+    map.putString("path", entry.path);
+    map.putLong("uncompressedSize", entry.uncompressedSize);
+    map.putLong("compressedSize", entry.compressedSize);
+    map.putLong("modTimeEpochSeconds", static_cast<int64_t>(entry.modTimeEpochSeconds));
+    map.putBool("isEncrypted", entry.isEncrypted);
+    map.putBool("isDirectory", entry.isDirectory);
+    map.putInt("index", entry.index);
+    return map.get();
 }
 
 static jobject buildIndexResultMap(JNIEnv* env, const ArchiveIndexResult& result) {
     logArchiveFailure("scan", result.status, result.errorMessage);
-    jclass mapClass = env->FindClass("java/util/HashMap");
-    jmethodID mapInit = env->GetMethodID(mapClass, "<init>", "()V");
-    jmethodID mapPut = env->GetMethodID(mapClass, "put",
-        "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
-
-    jclass listClass = env->FindClass("java/util/ArrayList");
-    jmethodID listInit = env->GetMethodID(listClass, "<init>", "(I)V");
-    jmethodID listAdd = env->GetMethodID(listClass, "add", "(Ljava/lang/Object;)Z");
-
-    jclass intClass = env->FindClass("java/lang/Integer");
-    jmethodID intInit = env->GetMethodID(intClass, "<init>", "(I)V");
-    jclass longClass = env->FindClass("java/lang/Long");
-    jmethodID longInit = env->GetMethodID(longClass, "<init>", "(J)V");
-    jclass boolClass = env->FindClass("java/lang/Boolean");
-    jmethodID boolInit = env->GetMethodID(boolClass, "<init>", "(Z)V");
-
-    jobject resMap = env->NewObject(mapClass, mapInit);
-    jobject entriesList = env->NewObject(listClass, listInit, static_cast<jint>(result.entries.size()));
-
+    JavaMap resMap(env);
+    JavaList entriesList(env, static_cast<jsize>(result.entries.size()));
     for (const auto& e : result.entries) {
-        jobject eMap = buildEntryInfoMap(env, mapClass, mapInit, mapPut, longClass, longInit, boolClass, boolInit, intClass, intInit, e);
-        env->CallBooleanMethod(entriesList, listAdd, eMap);
+        jobject eMap = buildEntryInfoMap(env, e);
+        entriesList.add(eMap);
         env->DeleteLocalRef(eMap);
     }
-
-    auto putInt = [&](const char* k, int v) {
-        jstring jk = env->NewStringUTF(k);
-        jobject jv = env->NewObject(intClass, intInit, v);
-        env->CallObjectMethod(resMap, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-    auto putBool = [&](const char* k, bool v) {
-        jstring jk = env->NewStringUTF(k);
-        jobject jv = env->NewObject(boolClass, boolInit, static_cast<jboolean>(v));
-        env->CallObjectMethod(resMap, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-    auto putString = [&](const char* k, const std::string& v) {
-        jstring jk = env->NewStringUTF(k);
-        jstring jv = env->NewStringUTF(v.c_str());
-        env->CallObjectMethod(resMap, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-
-    putInt("status", static_cast<int>(result.status));
-    putBool("isSolid", result.isSolid);
-    putBool("isSevenZip", result.isSevenZip);
-    putString("errorMessage", result.errorMessage);
-
-    jstring kEntries = env->NewStringUTF("entries");
-    env->CallObjectMethod(resMap, mapPut, kEntries, entriesList);
-    env->DeleteLocalRef(kEntries);
-    env->DeleteLocalRef(entriesList);
-
-    return resMap;
+    resMap.putInt("status", static_cast<int>(result.status));
+    resMap.putBool("isSolid", result.isSolid);
+    resMap.putBool("isSevenZip", result.isSevenZip);
+    resMap.putString("errorMessage", result.errorMessage);
+    resMap.putObject("entries", entriesList.get());
+    env->DeleteLocalRef(entriesList.get());
+    return resMap.get();
 }
 
 static jobject buildExtractResultMap(JNIEnv* env, const ArchiveExtractResult& result) {
     logArchiveFailure("extract", result.status, result.errorMessage);
-    jclass mapClass = env->FindClass("java/util/HashMap");
-    jmethodID mapInit = env->GetMethodID(mapClass, "<init>", "()V");
-    jmethodID mapPut = env->GetMethodID(mapClass, "put",
-        "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
-    jclass intClass = env->FindClass("java/lang/Integer");
-    jmethodID intInit = env->GetMethodID(intClass, "<init>", "(I)V");
-
-    jobject resMap = env->NewObject(mapClass, mapInit);
-
-    auto putInt = [&](const char* k, int v) {
-        jstring jk = env->NewStringUTF(k);
-        jobject jv = env->NewObject(intClass, intInit, v);
-        env->CallObjectMethod(resMap, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-    auto putString = [&](const char* k, const std::string& v) {
-        jstring jk = env->NewStringUTF(k);
-        jstring jv = env->NewStringUTF(v.c_str());
-        env->CallObjectMethod(resMap, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-
-    putInt("status", static_cast<int>(result.status));
-    putString("errorMessage", result.errorMessage);
-
-    if (result.status == ArchiveOpenStatus::Ok) {
-        jbyteArray bytes = env->NewByteArray(static_cast<jsize>(result.data.size()));
-        env->SetByteArrayRegion(bytes, 0, static_cast<jsize>(result.data.size()),
-                                 reinterpret_cast<const jbyte*>(result.data.data()));
-        jstring kData = env->NewStringUTF("data");
-        env->CallObjectMethod(resMap, mapPut, kData, bytes);
-        env->DeleteLocalRef(kData);
-        env->DeleteLocalRef(bytes);
-    }
-
-    return resMap;
+    JavaMap resMap(env);
+    resMap.putInt("status", static_cast<int>(result.status));
+    resMap.putString("errorMessage", result.errorMessage);
+    if (result.status == ArchiveOpenStatus::Ok) resMap.putBytes("data", result.data.data(), result.data.size());
+    return resMap.get();
 }
 
 static jobject buildBulkExtractResultMap(JNIEnv* env, const ArchiveBulkExtractResult& result) {
     logArchiveFailure("extract-all", result.status, result.errorMessage);
-    jclass mapClass = env->FindClass("java/util/HashMap");
-    jmethodID mapInit = env->GetMethodID(mapClass, "<init>", "()V");
-    jmethodID mapPut = env->GetMethodID(mapClass, "put",
-        "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
-
-    jclass intClass = env->FindClass("java/lang/Integer");
-    jmethodID intInit = env->GetMethodID(intClass, "<init>", "(I)V");
-
-    jobject resMap = env->NewObject(mapClass, mapInit);
-
-    auto putInt = [&](const char* k, int v) {
-        jstring jk = env->NewStringUTF(k);
-        jobject jv = env->NewObject(intClass, intInit, v);
-        env->CallObjectMethod(resMap, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-    auto putString = [&](const char* k, const std::string& v) {
-        jstring jk = env->NewStringUTF(k);
-        jstring jv = env->NewStringUTF(v.c_str());
-        env->CallObjectMethod(resMap, mapPut, jk, jv);
-        env->DeleteLocalRef(jk);
-        env->DeleteLocalRef(jv);
-    };
-
-    putInt("status", static_cast<int>(result.status));
-    putInt("extractedCount", result.extractedCount);
-    putString("errorMessage", result.errorMessage);
-
-    return resMap;
+    JavaMap resMap(env);
+    resMap.putInt("status", static_cast<int>(result.status));
+    resMap.putInt("extractedCount", result.extractedCount);
+    resMap.putString("errorMessage", result.errorMessage);
+    return resMap.get();
 }
 
 // ── In-Vault Archive Scan ──────────────────────────────────────────────

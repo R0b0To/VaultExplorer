@@ -20,6 +20,7 @@
 
 #include "ve_engine.h"
 #include "ve_mount_internal.h"
+#include "ve_mount_registry.h"
 
 #if defined(_WIN32) && defined(VE_HAVE_WINFSP)
 
@@ -154,36 +155,12 @@ namespace {
 
 // ── one mount ───────────────────────────────────────────────────────────────────────────────────────
 
-struct Mount {
-    int64_t id = 0;
-    int32_t vol = -1;
-    std::string mountPoint;  // UTF-8: "X:" or a directory path
+struct Mount : vemount::MountBase {
     bool readOnly = false;
-    std::unique_ptr<vemount::MountFs> fs;
     struct fuse3* fuse = nullptr;
-    std::thread loop;
-    std::atomic<bool> unmountRequested{false};
-    std::atomic<bool> loopEnded{false};
-    std::atomic<bool> probeSeen{false};
-    std::atomic<bool> reaped{false};
 };
 
-std::mutex gMu;
-std::map<int64_t, std::shared_ptr<Mount>> gMounts;
-std::atomic<int64_t> gNextId{1};
-std::mutex gCbMu;
-void (*gCallback)(int64_t, int32_t) = nullptr;
-
 Mount* current() { return static_cast<Mount*>(fuse3_get_context()->private_data); }
-
-void fireCallback(int64_t id, int32_t event) {
-    void (*cb)(int64_t, int32_t) = nullptr;
-    {
-        std::lock_guard<std::mutex> g(gCbMu);
-        cb = gCallback;
-    }
-    if (cb) cb(id, event);
-}
 
 void fillStat(const Mount* m, const vemount::Attr& a, struct fuse_stat* st) {
     std::memset(st, 0, sizeof(*st));
@@ -420,17 +397,6 @@ std::string prepareMountPoint(std::string& mp) {
     return "";
 }
 
-std::string sanitizeName(const char* name) {
-    std::string out = name && *name ? name : "VaultExplorer";
-    for (char& c : out) {
-        const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' ||
-                        c == '_' || c == '-' || c == '.';
-        if (!ok) c = '_';
-    }
-    if (out.size() > 32) out.resize(32);  // WinFsp volume labels are short
-    return out;
-}
-
 // Tears one mount down. force=false refuses (VE_ERR_BUSY) while files are open.
 int32_t unmountOne(const std::shared_ptr<Mount>& m, bool force) {
     if (m->reaped.load()) return VE_OK;
@@ -454,25 +420,22 @@ int32_t unmountOne(const std::shared_ptr<Mount>& m, bool force) {
     fuse3_destroy(m->fuse);
     m->fuse = nullptr;
     m->reaped.store(true);
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        gMounts.erase(m->id);
-    }
+    vemount::removeMount(m->id);
     return VE_OK;
 }
 
 }  // namespace
+
+int32_t vemount::unmountBackend(const std::shared_ptr<vemount::MountBase>& m, bool force) {
+    return unmountOne(std::static_pointer_cast<Mount>(m), force);
+}
 
 // ── public C ABI ─────────────────────────────────────────────────────────────────────────────────────
 
 extern "C" VE_API int32_t ve_mount_supported(char* reason_buf, size_t reason_cap) {
     std::call_once(gOnce, loadModule);
     const std::string reason = gModule ? std::string() : gLoadError;
-    if (reason_buf && reason_cap > 0) {
-        const size_t n = std::min(reason.size(), reason_cap - 1);
-        std::memcpy(reason_buf, reason.data(), n);
-        reason_buf[n] = '\0';
-    }
+    vemount::copyOut(reason, reason_buf, reason_cap);
     return reason.empty() ? 1 : 0;
 }
 
@@ -494,14 +457,9 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
         ve_mount_set_error(prep);
         return VE_ERR_INVALID_ARG;
     }
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        for (auto& kv : gMounts) {
-            if (kv.second->mountPoint == mp) {
-                ve_mount_set_error("something is already mounted there");
-                return VE_ERR_INVALID_ARG;
-            }
-        }
+    if (vemount::mountExists(mp)) {
+        ve_mount_set_error("something is already mounted there");
+        return VE_ERR_INVALID_ARG;
     }
 
     vemount::FsOptions fo;
@@ -510,7 +468,7 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
     if (opts && opts->max_buffer_mb > 0) fo.maxBufferBytes = static_cast<uint64_t>(opts->max_buffer_mb) << 20;
 
     auto m = std::make_shared<Mount>();
-    m->id = gNextId.fetch_add(1);
+    m->id = vemount::nextMountId();
     m->vol = vol;
     m->mountPoint = mp;
     m->readOnly = fo.readOnly;
@@ -518,7 +476,7 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
 
     // uid/gid -1: files belong to whoever mounted it; volname is the label Explorer shows.
     std::string optStr = "uid=-1,gid=-1,FileSystemName=VaultExplorer,volname=" +
-                         sanitizeName(opts ? opts->volume_name : nullptr) + ",attr_timeout=2";
+                         vemount::sanitizeVolumeName(opts ? opts->volume_name : nullptr, 32) + ",attr_timeout=2";  // WinFsp labels are short
     struct fuse_args args = FUSE_ARGS_INIT(0, nullptr);
     fuse_opt_add_arg(&args, "vaultexplorer");
     fuse_opt_add_arg(&args, "-o");
@@ -537,15 +495,12 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
         ve_mount_set_error("WinFsp refused the mount (is the drive letter or folder already in use?)");
         return VE_ERR_MOUNT_FAILED;
     }
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        gMounts[m->id] = m;
-    }
+    vemount::addMount(m);
     Mount* raw = m.get();
     m->loop = std::thread([raw]() {
         fuse3_loop(raw->fuse);
         raw->loopEnded.store(true);
-        if (!raw->unmountRequested.load()) fireCallback(raw->id, 1);  // detached from outside
+        if (!raw->unmountRequested.load()) vemount::fireMountCallback(raw->id, 1);  // detached from outside
     });
 
     // Probe: wait until the file system has really been asked something.
@@ -561,64 +516,6 @@ extern "C" VE_API int32_t ve_mount(int32_t vol, const char* mountPointUtf8, cons
     }
     *outId = m->id;
     return VE_OK;
-}
-
-extern "C" VE_API int32_t ve_unmount(int64_t id, int32_t force) {
-    std::shared_ptr<Mount> m;
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        auto it = gMounts.find(id);
-        if (it == gMounts.end()) return VE_OK;  // already gone
-        m = it->second;
-    }
-    return unmountOne(m, force != 0);
-}
-
-extern "C" VE_API int32_t ve_list_mounts(ve_buffer* out) {
-    if (!out) return VE_ERR_INVALID_ARG;
-    out->data = nullptr;
-    out->len = 0;
-    std::vector<std::string> rows;
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        for (auto& kv : gMounts) {
-            const auto& m = kv.second;
-            rows.push_back(std::to_string(m->id) + "|" + std::to_string(m->vol) + "|" +
-                           (m->loopEnded.load() ? "ended" : "active") + "|" + m->mountPoint);
-        }
-    }
-    std::vector<uint8_t> packed;
-    auto putU32 = [&](uint32_t v) {
-        for (int i = 0; i < 4; ++i) packed.push_back(static_cast<uint8_t>(v >> (8 * i)));
-    };
-    putU32(static_cast<uint32_t>(rows.size()));
-    for (auto& r : rows) {
-        putU32(static_cast<uint32_t>(r.size()));
-        packed.insert(packed.end(), r.begin(), r.end());
-    }
-    out->data = static_cast<uint8_t*>(std::malloc(packed.size()));
-    if (!out->data) return VE_ERR_FAILED;
-    std::memcpy(out->data, packed.data(), packed.size());
-    out->len = packed.size();
-    return VE_OK;
-}
-
-extern "C" VE_API void ve_set_mount_callback(void (*cb)(int64_t, int32_t)) {
-    std::lock_guard<std::mutex> g(gCbMu);
-    gCallback = cb;
-}
-
-void ve_internal_unmount_volume(int32_t vol) {
-    std::vector<std::shared_ptr<Mount>> mine;
-    {
-        std::lock_guard<std::mutex> g(gMu);
-        for (auto& kv : gMounts) {
-            if (kv.second->vol == vol) mine.push_back(kv.second);
-        }
-    }
-    for (auto& m : mine) {
-        if (unmountOne(m, false) == VE_ERR_BUSY) unmountOne(m, true);  // locking must not leave keys alive
-    }
 }
 
 #endif  // _WIN32 && VE_HAVE_WINFSP

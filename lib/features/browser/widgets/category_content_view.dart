@@ -514,7 +514,9 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
               // `.nomedia` means "not for browsing" for media; documents are
               // not media, so a marker does not hide them.
               respectNoMedia: widget.category != FileCategory.documents,
-              indexLookup: deep
+              // A deep rescan walks, because MediaStore may not know about a
+              // change; an index that reads the folders itself cannot be stale.
+              indexLookup: deep && !deviceIndex.mediaIsAuthoritative
                   ? null
                   : () => deviceIndex.lookup(
                       _deviceKey(b, showHidden, showNoMedia),
@@ -522,6 +524,7 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
                       matches: matches,
                       isHidden: isHiddenEntryName,
                       skipDirectory: skipDeviceCategoryFolder,
+                      respectNoMedia: widget.category != FileCategory.documents,
                     ),
               seed: seeds[b.source.volId],
               roots: roots,

@@ -13275,4 +13275,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String defaultFolderSheetUseButton(String folder) {
     return 'حفظ في $folder';
   }
+
+  @override
+  String get qrImportDialogTitle => 'استيراد رمز QR';
+
+  @override
+  String get qrImportDialogHint =>
+      'اختر صورة لرمز QR، أو الصق لقطة شاشة بالضغط على Ctrl+V.';
+
+  @override
+  String get qrImportChoosePicture => 'اختيار صورة…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'لصق من الحافظة';
+
+  @override
+  String get qrImportReading => 'جارٍ قراءة الصورة…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'لم يُعثر على رمز QR في هذه الصورة. جرّب صورة أوضح أو أكبر.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'لا يمكن قراءة هذا النوع من الصور. استخدم PNG أو JPEG أو WebP.';
+
+  @override
+  String get qrImportClipboardEmpty => 'الحافظة لا تحتوي على صورة.';
+
+  @override
+  String get qrImportFailed => 'تعذّرت قراءة هذه الصورة.';
+
+  @override
+  String get qrImportPictureTypes => 'الصور';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'من صورة أو من الحافظة: رمز واحد أو رمز QR لنقل Google Authenticator';
 }

@@ -3639,5 +3639,16 @@
   "clearDefaultFolderButton": "Varsayılanı temizle",
   "defaultFolderUnavailableMessage": "Varsayılan klasör artık kullanılamıyor. Lütfen yeniden bir klasör seçin.",
   "defaultFolderSheetTitle": "Hedef klasör",
-  "defaultFolderSheetUseButton": "Şuraya kaydet: {folder}"
+  "defaultFolderSheetUseButton": "Şuraya kaydet: {folder}",
+  "qrImportDialogTitle": "QR kodunu içe aktar",
+  "qrImportDialogHint": "QR kodunun bir resmini seçin veya Ctrl+V ile bir ekran görüntüsü yapıştırın.",
+  "qrImportChoosePicture": "Resim seç…",
+  "qrImportPasteFromClipboard": "Panodan yapıştır",
+  "qrImportReading": "Resim okunuyor…",
+  "qrImportNoCodeFound": "Bu resimde QR kodu bulunamadı. Daha net veya daha büyük bir resim deneyin.",
+  "qrImportUnsupportedPicture": "Bu tür bir resim okunamıyor. PNG, JPEG veya WebP kullanın.",
+  "qrImportClipboardEmpty": "Panoda resim yok.",
+  "qrImportFailed": "Bu resim okunamadı.",
+  "qrImportPictureTypes": "Resimler",
+  "authenticatorImportQrSubtitleDesktop": "Bir resimden veya panodan: tek bir kod ya da Google Authenticator aktarım QR kodu"
 }

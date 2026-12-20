@@ -17,7 +17,7 @@ import 'package:vaultexplorer/core/filesystem/name_validation.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/services/password_interchange/google_auth_migration_codec.dart';
-import 'package:vaultexplorer/features/authenticator/widgets/qr_scanner_screen.dart';
+import 'package:vaultexplorer/features/authenticator/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
 
 import '../../core/filesystem/filesystem_type.dart';
@@ -59,10 +59,7 @@ class _VaultItemEditScreenState extends ConsumerState<VaultItemEditScreen> {
   bool _wasDirty = false;
 
    Future<void> _scanQrCode() async {
-    final scannedUri = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-    );
+    final scannedUri = await scanQrCode(context);
     if (scannedUri == null || !mounted) return;
 
 try {
@@ -541,7 +538,7 @@ class _FieldInput extends StatelessWidget {
                     onPressed: onCopy,
                     tooltip: context.l10n.copy,
                   ),
-                  if (onScanQr != null && !PlatformFeatures.isDesktop)
+                  if (onScanQr != null && PlatformFeatures.qrScan)
                     IconButton(
                       icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
                       onPressed: onScanQr,

@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "Limpar padrão",
   "defaultFolderUnavailableMessage": "A pasta padrão não está mais disponível. Escolha uma pasta novamente.",
   "defaultFolderSheetTitle": "Pasta de Destino",
-  "defaultFolderSheetUseButton": "Salvar em {folder}"
+  "defaultFolderSheetUseButton": "Salvar em {folder}",
+  "qrImportDialogTitle": "Importar código QR",
+  "qrImportDialogHint": "Escolha uma imagem do código QR ou cole uma captura de tela com Ctrl+V.",
+  "qrImportChoosePicture": "Escolher imagem…",
+  "qrImportPasteFromClipboard": "Colar da área de transferência",
+  "qrImportReading": "Lendo a imagem…",
+  "qrImportNoCodeFound": "Nenhum código QR foi encontrado nessa imagem. Tente uma mais nítida ou maior.",
+  "qrImportUnsupportedPicture": "Esse tipo de imagem não pode ser lido. Use PNG, JPEG ou WebP.",
+  "qrImportClipboardEmpty": "A área de transferência não contém uma imagem.",
+  "qrImportFailed": "Não foi possível ler essa imagem.",
+  "qrImportPictureTypes": "Imagens",
+  "authenticatorImportQrSubtitleDesktop": "De uma imagem ou da área de transferência: um código único ou um QR code de transferência do Google Authenticator"
 }

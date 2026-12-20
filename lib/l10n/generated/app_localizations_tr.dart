@@ -13121,4 +13121,41 @@ class AppLocalizationsTr extends AppLocalizations {
   String defaultFolderSheetUseButton(String folder) {
     return 'Şuraya kaydet: $folder';
   }
+
+  @override
+  String get qrImportDialogTitle => 'QR kodunu içe aktar';
+
+  @override
+  String get qrImportDialogHint =>
+      'QR kodunun bir resmini seçin veya Ctrl+V ile bir ekran görüntüsü yapıştırın.';
+
+  @override
+  String get qrImportChoosePicture => 'Resim seç…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'Panodan yapıştır';
+
+  @override
+  String get qrImportReading => 'Resim okunuyor…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'Bu resimde QR kodu bulunamadı. Daha net veya daha büyük bir resim deneyin.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'Bu tür bir resim okunamıyor. PNG, JPEG veya WebP kullanın.';
+
+  @override
+  String get qrImportClipboardEmpty => 'Panoda resim yok.';
+
+  @override
+  String get qrImportFailed => 'Bu resim okunamadı.';
+
+  @override
+  String get qrImportPictureTypes => 'Resimler';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'Bir resimden veya panodan: tek bir kod ya da Google Authenticator aktarım QR kodu';
 }

@@ -26,7 +26,7 @@ import 'package:vaultexplorer/features/authenticator/authenticator_settings_scre
 import 'package:vaultexplorer/features/authenticator/widgets/totp_code_tile.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
-import 'package:vaultexplorer/features/authenticator/widgets/qr_scanner_screen.dart';
+import 'package:vaultexplorer/features/authenticator/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
@@ -230,10 +230,16 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!PlatformFeatures.isDesktop) ListTile(
+            if (PlatformFeatures.qrScan) ListTile(
               leading: const Icon(Icons.qr_code_scanner_rounded),
-              title: Text(context.l10n.scanQrCodeTooltip),
-              subtitle: Text(context.l10n.authenticatorScanQrSubtitle),
+              title: Text(
+                PlatformFeatures.isDesktop ? context.l10n.qrImportDialogTitle : context.l10n.scanQrCodeTooltip,
+              ),
+              subtitle: Text(
+                PlatformFeatures.isDesktop
+                    ? context.l10n.authenticatorImportQrSubtitleDesktop
+                    : context.l10n.authenticatorScanQrSubtitle,
+              ),
               onTap: () => Navigator.pop(sheetContext, 'scan'),
             ),
             ListTile(
@@ -268,10 +274,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     }
 
     if (choice == 'scan') {
-      var currentQr = await Navigator.push<String>(
-        context,
-        MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-      );
+      var currentQr = await scanQrCode(context);
       if (currentQr == null || !context.mounted) return;
 
       while (currentQr != null && currentQr.trim().startsWith('otpauth-migration://')) {
@@ -315,10 +318,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
               cancelLabel: context.l10n.close,
             );
             if (scanNext && context.mounted) {
-              currentQr = await Navigator.push<String>(
-                context,
-                MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-              );
+              currentQr = await scanQrCode(context);
               continue;
             }
           }

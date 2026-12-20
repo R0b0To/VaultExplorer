@@ -16,6 +16,7 @@ import '../api/vault_lifecycle_api.dart';
 import '../api/vault_local_share_api.dart';
 import '../api/vault_panic_api.dart';
 import '../api/vault_pdf_api.dart';
+import '../api/vault_qr_api.dart';
 import '../api/vault_repair_api.dart';
 import '../api/vault_split_join_api.dart';
 import '../api/vault_composite_api.dart';
@@ -81,6 +82,10 @@ VaultLifecycleApi vaultLifecycleApi(Ref ref) => VaultLifecycleApi(
 @Riverpod(keepAlive: true)
 VaultPdfApi vaultPdfApi(Ref ref) =>
     VaultPdfApi(ref.watch(vaultEngineChannelProvider));
+
+@Riverpod(keepAlive: true)
+VaultQrApi vaultQrApi(Ref ref) =>
+    VaultQrApi(ref.watch(vaultEngineChannelProvider));
 
 @Riverpod(keepAlive: true)
 VaultRepairApi vaultRepairApi(Ref ref) =>

@@ -20,9 +20,12 @@
 #include <mutex>
 #include <new>
 #include <string>
+#include <vector>
 
 #include "../imaging/avif_decode.h"
 #include "../imaging/heic_decode.h"
+#include "../imaging/qr_decode.h"
+#include "../imaging/qr_image.h"
 #include "../imaging/thumb.h"
 #include "../imaging/video_thumb.h"
 
@@ -330,6 +333,91 @@ extern "C" VE_API int32_t ve_video_thumbnail_file(const char* host_path_utf8, in
 }
 
 extern "C" VE_API int32_t ve_video_thumbnails_available(void) { return veimg::videoThumbnailsAvailable() ? 1 : 0; }
+
+// ---- QR codes (ABI 21) ---------------------------------------------------------------------------------------
+//
+// imaging/qr_image.cpp does the work (the thumbnailer's decoders, then ZXing); this only says where the bytes come
+// from and turns the answer into a code and a ve_buffer.
+namespace {
+
+void wipeString(std::string& s) {
+    volatile char* p = s.empty() ? nullptr : &s[0];
+    for (size_t i = 0; p && i < s.size(); ++i) p[i] = 0;
+}
+
+int32_t qrToCode(veqr::ImageStatus st) {
+    switch (st) {
+        case veqr::ImageStatus::kOk: return VE_OK;
+        case veqr::ImageStatus::kNoCode: return VE_ERR_NO_CODE;
+        case veqr::ImageStatus::kUnsupported: return VE_ERR_UNSUPPORTED;
+        case veqr::ImageStatus::kTooLarge: return VE_ERR_TOO_LARGE;
+        case veqr::ImageStatus::kNoMemory: return VE_ERR_NO_MEMORY;
+        case veqr::ImageStatus::kFailed:
+        case veqr::ImageStatus::kIoError: break;
+    }
+    return VE_ERR_FAILED;
+}
+
+int32_t runQr(veimg::ByteSource& src, ve_buffer* out) {
+    const auto started = std::chrono::steady_clock::now();
+    std::string text;
+    veqr::ImageReport rep;
+    const int32_t rc = qrToCode(veqr::decodeImage(src, static_cast<uint64_t>(kDefaultMaxSourceBytes), text, &rep));
+    if (rc != VE_OK) {
+        wipeString(text);
+        traceLine("[ve-qr] rc=" + std::to_string(rc) + " looks=" + std::to_string(rep.passes) + " " +
+                  std::to_string(msSince(started)) + "ms");
+        return rc;
+    }
+    auto* mem = static_cast<uint8_t*>(std::malloc(text.size()));
+    if (!mem) {
+        wipeString(text);
+        return VE_ERR_NO_MEMORY;
+    }
+    std::memcpy(mem, text.data(), text.size());
+    out->data = mem;
+    out->len = text.size();
+    wipeString(text);
+    traceLine("[ve-qr] ok looks=" + std::to_string(rep.passes) + " " + std::to_string(msSince(started)) + "ms " +
+              std::to_string(rep.sourceWidth) + "x" + std::to_string(rep.sourceHeight) + "->" +
+              std::to_string(rep.lastWidth) + "x" + std::to_string(rep.lastHeight));
+    return VE_OK;
+}
+
+}  // namespace
+
+extern "C" VE_API int32_t ve_qr_available(void) { return veqr::available() ? 1 : 0; }
+
+extern "C" VE_API int32_t ve_qr_decode_file(const char* host_path_utf8, ve_buffer* text_out) {
+    if (!text_out) return VE_ERR_INVALID_ARG;
+    text_out->data = nullptr;
+    text_out->len = 0;
+    if (!host_path_utf8) return VE_ERR_INVALID_ARG;
+    try {
+        HostSource src{std::string(host_path_utf8)};
+        if (!src.ok() || src.size() <= 0) return VE_ERR_FAILED;
+        return runQr(src, text_out);
+    } catch (const std::bad_alloc&) {
+        return VE_ERR_NO_MEMORY;
+    } catch (...) {
+        return VE_ERR_EXCEPTION;
+    }
+}
+
+extern "C" VE_API int32_t ve_qr_decode_mem(const uint8_t* data, size_t len, ve_buffer* text_out) {
+    if (!text_out) return VE_ERR_INVALID_ARG;
+    text_out->data = nullptr;
+    text_out->len = 0;
+    if (!data || len == 0) return VE_ERR_INVALID_ARG;
+    try {
+        veimg::MemorySource src{data, len};
+        return runQr(src, text_out);
+    } catch (const std::bad_alloc&) {
+        return VE_ERR_NO_MEMORY;
+    } catch (...) {
+        return VE_ERR_EXCEPTION;
+    }
+}
 
 // ---- AVIF and HEIC decoding (ABI 18, 19) -----------------------------------------------------------------------
 // The decoding is imaging/avif_decode.* (libavif behind it) or imaging/heic_decode.* (FFmpeg's HEVC decoder). This is the handle table: an id for each parsed file, a

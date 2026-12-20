@@ -12545,4 +12545,40 @@ class AppLocalizationsKo extends AppLocalizations {
   String defaultFolderSheetUseButton(String folder) {
     return '$folder에 저장';
   }
+
+  @override
+  String get qrImportDialogTitle => 'QR 코드 가져오기';
+
+  @override
+  String get qrImportDialogHint => 'QR 코드 이미지를 선택하거나 Ctrl+V로 스크린샷을 붙여넣으세요.';
+
+  @override
+  String get qrImportChoosePicture => '이미지 선택…';
+
+  @override
+  String get qrImportPasteFromClipboard => '클립보드에서 붙여넣기';
+
+  @override
+  String get qrImportReading => '이미지를 읽는 중…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      '이 이미지에서 QR 코드를 찾지 못했습니다. 더 선명하거나 더 큰 이미지를 사용해 보세요.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      '이 형식의 이미지는 읽을 수 없습니다. PNG, JPEG 또는 WebP를 사용하세요.';
+
+  @override
+  String get qrImportClipboardEmpty => '클립보드에 이미지가 없습니다.';
+
+  @override
+  String get qrImportFailed => '이 이미지를 읽을 수 없습니다.';
+
+  @override
+  String get qrImportPictureTypes => '이미지';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      '이미지 또는 클립보드에서: 단일 코드 또는 Google Authenticator 이전용 QR 코드';
 }

@@ -13263,4 +13263,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String defaultFolderSheetUseButton(String folder) {
     return 'Guardar en $folder';
   }
+
+  @override
+  String get qrImportDialogTitle => 'Importar código QR';
+
+  @override
+  String get qrImportDialogHint =>
+      'Elige una imagen del código QR o pega una captura de pantalla con Ctrl+V.';
+
+  @override
+  String get qrImportChoosePicture => 'Elegir imagen…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'Pegar del portapapeles';
+
+  @override
+  String get qrImportReading => 'Leyendo la imagen…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'No se encontró ningún código QR en esa imagen. Prueba con una más nítida o más grande.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'No se puede leer ese tipo de imagen. Usa PNG, JPEG o WebP.';
+
+  @override
+  String get qrImportClipboardEmpty =>
+      'El portapapeles no contiene una imagen.';
+
+  @override
+  String get qrImportFailed => 'No se pudo leer esa imagen.';
+
+  @override
+  String get qrImportPictureTypes => 'Imágenes';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'Desde una imagen o el portapapeles: un código individual o un código QR de transferencia de Google Authenticator';
 }

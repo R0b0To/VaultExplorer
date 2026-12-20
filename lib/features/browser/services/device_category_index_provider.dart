@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/services/app_cache_encryption.dart';
 import 'package:vaultexplorer/features/browser/file_browser_predicates.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
@@ -28,11 +29,14 @@ final deviceCategoryIndexProvider = Provider<DeviceCategoryIndex>((ref) {
   final channel = ref.watch(vaultEngineChannelProvider);
   final crypto = ref.watch(vaultCryptoApiProvider);
   return DeviceCategoryIndex(
-    // The platform's file index is Android's MediaStore.
-    media: Platform.isAndroid
+    // The platform's file index is Android's MediaStore. The desktop has none, so
+    // the engine's native tree scan stands in for it behind the same call (it
+    // reads the folders itself, hence authoritative: an empty answer is final).
+    media: Platform.isAndroid || PlatformFeatures.isDesktop
         ? CategoryMediaIndexApi(
             (method, arguments) =>
                 channel.invokeMethod<Object?>(method, arguments),
+            authoritative: PlatformFeatures.isDesktop,
           )
         : null,
     store: DeviceCategoryIndexStore(

@@ -38,7 +38,7 @@ All entries below were checked directly against upstream sources/licenses
 | dislocker (BitLocker) | Aorimn/dislocker | GPL-2.0-or-later | 38dab031 | OK |
 | cJSON | DaveGamble/cJSON | MIT | acc76239 (v1.7.18) | OK |
 | utf8proc (Unicode NFC for Cryptomator file names in the **desktop engine only**, `ffi/ve_nfc.cpp`; Android uses `java.text.Normalizer`) | JuliaStrings/utf8proc | MIT, plus the Unicode data-file license for the bundled tables (both permissive; full text in the upstream `LICENSE.md`) | v2.10.0, tarball pinned by SHA-256 `6f4f1b63...f136` in `CMakeLists.txt` | OK, added -- needs the license text shipped with desktop builds (see Distribution notes) |
-| ZXing-C++ (offline QR/barcode decoding, `jni/qr_bridge.cpp`) | zxing-cpp/zxing-cpp | Apache-2.0 | 287c85df (v3.1.1); readers only, writers/examples disabled in `CMakeLists.txt` | OK, added -- was previously missing from this table |
+| ZXing-C++ (offline QR/barcode decoding, `imaging/qr_decode.cpp`: Android's camera path and the desktop's picture import) | zxing-cpp/zxing-cpp | Apache-2.0 | 287c85df (v3.1.1); readers only, writers/examples disabled in `CMakeLists.txt` | OK, added -- was previously missing from this table |
 | libarchive (archive/ZIP/7-Zip/RAR/TAR browser engine, `archive/`) | libarchive/libarchive | BSD-2-Clause | 27cbc782 (v3.8.9) | OK |
 | bzip2 (libarchive filter) | libarchive/bzip2 | bzip2 license (BSD-style permissive) | tag `bzip2-1.0.8` | OK |
 | xz / liblzma (libarchive filter) | tukaani-project/xz | 0BSD | 4b73f2ec (v5.8.3) | OK |

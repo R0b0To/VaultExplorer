@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "Скинути типову",
   "defaultFolderUnavailableMessage": "Типова папка більше недоступна. Виберіть папку знову.",
   "defaultFolderSheetTitle": "Папка призначення",
-  "defaultFolderSheetUseButton": "Зберегти в {folder}"
+  "defaultFolderSheetUseButton": "Зберегти в {folder}",
+  "qrImportDialogTitle": "Імпорт QR-коду",
+  "qrImportDialogHint": "Виберіть зображення QR-коду або вставте знімок екрана за допомогою Ctrl+V.",
+  "qrImportChoosePicture": "Вибрати зображення…",
+  "qrImportPasteFromClipboard": "Вставити з буфера обміну",
+  "qrImportReading": "Читання зображення…",
+  "qrImportNoCodeFound": "На цьому зображенні не знайдено QR-коду. Спробуйте чіткіше або більше зображення.",
+  "qrImportUnsupportedPicture": "Цей тип зображення неможливо прочитати. Використовуйте PNG, JPEG або WebP.",
+  "qrImportClipboardEmpty": "У буфері обміну немає зображення.",
+  "qrImportFailed": "Не вдалося прочитати це зображення.",
+  "qrImportPictureTypes": "Зображення",
+  "authenticatorImportQrSubtitleDesktop": "З зображення або буфера обміну: окремий код або QR-код перенесення Google Authenticator"
 }

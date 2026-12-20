@@ -1,43 +1,23 @@
 #include <jni.h>
-#include <string>
-#include "ReadBarcode.h"
-#include "ImageView.h"
-#include "ReaderOptions.h"
 
+#include <string>
+
+#include "imaging/qr_decode.h"
+
+// Live camera frames. The ZXing options (and the desktop's picture import) live in imaging/qr_decode.cpp, so the two
+// front-ends cannot drift apart; this file only moves the Y plane across the JNI boundary.
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_aeidolon_vaultexplorer_camera_VaultCameraSession_nativeScanQrCode(
     JNIEnv* env, jobject /* this */,
     jbyteArray yPlaneBytes, jint width, jint height, jint rowStride, jint rotationDegrees) {
-    
+
     jbyte* buffer = env->GetByteArrayElements(yPlaneBytes, nullptr);
     if (!buffer) return nullptr;
 
-    try {
-        ZXing::ImageView image(
-            reinterpret_cast<const uint8_t*>(buffer),
-            width,
-            height,
-            ZXing::ImageFormat::Lum,
-            rowStride
-        );
+    std::string text;
+    const bool found = veqr::decodeGray(reinterpret_cast<const uint8_t*>(buffer), width, height, rowStride,
+                                        rotationDegrees, veqr::Effort::kLive, text);
+    env->ReleaseByteArrayElements(yPlaneBytes, buffer, JNI_ABORT);
 
-        auto options = ZXing::ReaderOptions()
-            .formats(ZXing::BarcodeFormat::QRCode)
-            .tryRotate(true)
-            .tryHarder(false)
-            .isPure(false);
-
-        auto rotated = image.rotated(rotationDegrees);
-        auto barcodes = ZXing::ReadBarcodes(rotated, options);
-
-        env->ReleaseByteArrayElements(yPlaneBytes, buffer, JNI_ABORT);
-
-        if (!barcodes.empty() && barcodes.front().isValid() && !barcodes.front().text().empty()) {
-            return env->NewStringUTF(barcodes.front().text().c_str());
-        }
-    } catch (...) {
-        env->ReleaseByteArrayElements(yPlaneBytes, buffer, JNI_ABORT);
-    }
-
-    return nullptr;
+    return found ? env->NewStringUTF(text.c_str()) : nullptr;
 }

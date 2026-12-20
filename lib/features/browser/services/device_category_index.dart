@@ -60,6 +60,10 @@ class DeviceCategoryIndex {
   /// The platform's file index; null where there is none (the walk is used).
   final CategoryMediaIndexApi? media;
 
+  /// Whether [media] reads the folders itself (the desktop's native tree scan),
+  /// so a rescan can ask it again instead of walking: it cannot be stale.
+  bool get mediaIsAuthoritative => media?.authoritative ?? false;
+
   /// Where results survive a restart; null keeps them in memory only.
   final DeviceCategoryIndexStore? store;
 
@@ -92,16 +96,22 @@ class DeviceCategoryIndex {
   /// platform's file index, with the same visibility rules a walk applies
   /// ([isHidden], [skipDirectory]); null when the walk has to do it.
   ///
-  /// Null is also the answer when the index finds nothing or when hidden files
-  /// are shown: an empty answer is far more often "the index does not cover
+  /// Null is also the answer when the index finds nothing (unless it is
+  /// [CategoryMediaIndexApi.authoritative]) or when hidden files are shown: an
+  /// empty answer from MediaStore is far more often "the index does not cover
   /// these files" than "there are none", and the index knows nothing about
   /// hidden-folder rules, so in both cases only a walk can be trusted.
+  ///
+  /// [respectNoMedia] is what a walk of this category would pass to
+  /// `CategoryScanner.respectNoMedia`: false for documents, which a `.nomedia`
+  /// marker does not hide.
   Future<CategoryIndexHit?> lookup(
     DeviceCategoryIndexKey key, {
     required List<String> extensions,
     required bool Function(String fileName) matches,
     required bool Function(String name) isHidden,
     bool Function(String dirPath)? skipDirectory,
+    bool respectNoMedia = true,
   }) async {
     final api = media;
     // The platform media index leaves `.nomedia` folders out, so it cannot
@@ -112,6 +122,7 @@ class DeviceCategoryIndex {
       extensions: extensions,
       // One more than allowed, to tell "exactly the limit" from "more".
       limit: maxResults + 1,
+      respectNoMedia: respectNoMedia,
     );
     if (rows == null) return null;
     final entries = filterCategoryIndexRows(
@@ -121,7 +132,12 @@ class DeviceCategoryIndex {
       showHidden: false,
       skipDirectory: skipDirectory,
     );
-    if (entries.isEmpty) return null;
+    if (entries.isEmpty) {
+      // A platform index that does not cover everything says "none" for files
+      // it never saw, so only a walk can be trusted; one that read the folders
+      // itself means it.
+      return api.authoritative ? const CategoryIndexHit(<RawEntry>[]) : null;
+    }
     final over = rows.truncated || entries.length > maxResults;
     return CategoryIndexHit(
       over ? entries.sublist(0, maxResults) : entries,

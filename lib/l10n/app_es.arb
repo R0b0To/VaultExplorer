@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "Quitar predeterminada",
   "defaultFolderUnavailableMessage": "La carpeta predeterminada ya no está disponible. Elige una carpeta de nuevo.",
   "defaultFolderSheetTitle": "Carpeta de destino",
-  "defaultFolderSheetUseButton": "Guardar en {folder}"
+  "defaultFolderSheetUseButton": "Guardar en {folder}",
+  "qrImportDialogTitle": "Importar código QR",
+  "qrImportDialogHint": "Elige una imagen del código QR o pega una captura de pantalla con Ctrl+V.",
+  "qrImportChoosePicture": "Elegir imagen…",
+  "qrImportPasteFromClipboard": "Pegar del portapapeles",
+  "qrImportReading": "Leyendo la imagen…",
+  "qrImportNoCodeFound": "No se encontró ningún código QR en esa imagen. Prueba con una más nítida o más grande.",
+  "qrImportUnsupportedPicture": "No se puede leer ese tipo de imagen. Usa PNG, JPEG o WebP.",
+  "qrImportClipboardEmpty": "El portapapeles no contiene una imagen.",
+  "qrImportFailed": "No se pudo leer esa imagen.",
+  "qrImportPictureTypes": "Imágenes",
+  "authenticatorImportQrSubtitleDesktop": "Desde una imagen o el portapapeles: un código individual o un código QR de transferencia de Google Authenticator"
 }

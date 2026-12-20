@@ -116,9 +116,6 @@ const Set<String> desktopAndroidOnlyMethods = {
   'getApkIcon',
   'installApk',
   'onTrimMemory',
-  // Android's MediaStore index. A null answer is the documented "walk the folders instead" signal
-  // (category_media_index_api.dart), which is exactly what desktop needs.
-  'queryCategoryIndex',
   // Keystore-backed biometric sentinel key. On desktop BiometricKeyStatus.fromWire(null) maps to `error`,
   // which never sets `requiresRevert`, so desktop cannot trigger a credential reset.
   'biometricKeyStatus',

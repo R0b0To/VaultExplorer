@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 20 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 22 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -59,6 +59,7 @@ extern "C" {
 #define VE_ERR_DEVICE_OPEN 14        /* anything else: not a disk or image, already open in another slot, I/O error */
 #define VE_ERR_TOO_LARGE 15          /* refused by a size guard (e.g. ve_image_thumbnail: the picture is too big to decode) */
 #define VE_ERR_NO_MEMORY 16          /* ran out of memory (ve_image_thumbnail) */
+#define VE_ERR_NO_CODE 17            /* the picture was read but holds no QR code (ve_qr_decode_*) */
 
 /* ---- library info / logging -------------------------------------------- */
 VE_API int32_t ve_abi_version(void);
@@ -831,6 +832,51 @@ VE_API int32_t ve_image_thumbnail_file(const char* host_path_utf8, int32_t targe
                                        int32_t preserve_alpha, int64_t max_source_bytes, ve_buffer* out, int32_t* info);
 VE_API int32_t ve_image_thumbnail_mem(const uint8_t* data, size_t len, int32_t target_size, int32_t quality,
                                       int32_t preserve_alpha, ve_buffer* out, int32_t* info);
+
+/* ---- QR codes (ABI 21) --------------------------------------------------------------------------------------
+ * Reads the first QR code of a picture: a JPEG, PNG or WebP (the same decoders as the image thumbnails, so a big
+ * screenshot costs about as much as a small one), flattened to luminance and read by ZXing-C++. The first look is at
+ * most 2048 px on the longest side; a second look at up to 4096 px only when the first found nothing and the picture
+ * is bigger. Inverted codes (dark-mode pages) and rotated ones are read. Nothing is written anywhere.
+ *   ve_qr_available     1 when this engine can read QR codes (a build made without ZXing answers 0)
+ *   ve_qr_decode_file   a picture file on the host (UTF-8 path)
+ *   ve_qr_decode_mem    a picture already in memory (the clipboard)
+ * On VE_OK *text_out holds the code's text (UTF-8, NOT terminated) and may be a secret (a TOTP seed): free it with
+ * ve_buffer_free, which wipes it. Results: VE_OK; VE_ERR_NO_CODE (a picture, but no QR code in it); VE_ERR_UNSUPPORTED
+ * (not a JPEG / PNG / WebP, an animated WebP, a CMYK JPEG, or no ZXing in this build); VE_ERR_TOO_LARGE;
+ * VE_ERR_NO_MEMORY; VE_ERR_INVALID_ARG; otherwise VE_ERR_FAILED (missing, unreadable or corrupt). *text_out is empty
+ * on every failure. Thread-safe; run it in a worker isolate. */
+VE_API int32_t ve_qr_available(void);
+VE_API int32_t ve_qr_decode_file(const char* host_path_utf8, ve_buffer* text_out);
+VE_API int32_t ve_qr_decode_mem(const uint8_t* data, size_t len, ve_buffer* text_out);
+
+/* ---- Tree scan (ABI 22) -------------------------------------------------------------------------------------
+ * Every file with one of the given extensions under a folder, in one call: the desktop's counterpart of Android's
+ * MediaStore query for the category and gallery views of Local Storage. A few threads list folders at once; the size
+ * and date come with the directory read where the OS allows (Windows), otherwise from one fstatat per MATCH.
+ *   root_utf8      the folder to scan (an absolute path; it is never pruned itself)
+ *   extensions     file extensions wanted, '\n'-separated, no dot (compared case-insensitively); null or "" = every file
+ *   pruned_names   folder names never entered, at any depth, '\n'-separated, compared lower-cased (null = none)
+ *   skipped_paths  folders never entered, by path from the root ('/'-separated, '\n'-separated list; null = none)
+ *   flags          VE_TREE_SCAN_SKIP_HIDDEN: names with a leading '.' and the system folders (lost+found, System
+ *                  Volume Information, $RECYCLE.BIN, found.NNN ...) are left out, files and folders alike;
+ *                  VE_TREE_SCAN_RESPECT_NOMEDIA: a folder holding a `.nomedia` file is left out with everything under it
+ *   max_results    stop once this many files are held (0 = 50001); max_folders  folders listed at most (0 = 500000)
+ *   threads        folders listed at once (0 = min(cores, 6))
+ *   op_id          0, or an id registered with ve_op_register: ve_op_cancel(op_id) stops the scan (VE_ERR_CANCELLED)
+ *   entries_out    VE_OK: the files in the directory-entry wire format, `F|<size>|<modified, Unix seconds>|<path from
+ *                  the root>`, each followed by a NUL byte, in no particular order. Free with ve_buffer_free.
+ *   stats_out      null or 4 x int64: [folders listed, folders that could not be listed, 1 if the scan stopped at a
+ *                  limit (there may be more), files returned]
+ * Symbolic links are never followed or listed (on Windows only real links count: OneDrive placeholders are files);
+ * names that are not valid UTF-8 or hold a control character are skipped. Results: VE_OK; VE_ERR_FAILED (the root is
+ * missing, not a folder, or cannot be listed); VE_ERR_CANCELLED; VE_ERR_INVALID_ARG; VE_ERR_NO_MEMORY.
+ * Thread-safe; run it in a worker isolate. */
+#define VE_TREE_SCAN_SKIP_HIDDEN 1
+#define VE_TREE_SCAN_RESPECT_NOMEDIA 2
+VE_API int32_t ve_tree_scan(const char* root_utf8, const char* extensions, const char* pruned_names,
+                            const char* skipped_paths, uint32_t flags, uint32_t max_results, uint32_t max_folders,
+                            uint32_t threads, int32_t op_id, ve_buffer* entries_out, int64_t* stats_out);
 
 /* ---- AVIF decoding (ABI 18) ---------------------------------------------------------------------------
  * Decodes an AVIF picture or animation (libavif; the same container and codecs as Android's bridge) to 8-bit RGBA

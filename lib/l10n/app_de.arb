@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "Standard entfernen",
   "defaultFolderUnavailableMessage": "Der Standardordner ist nicht mehr verfügbar. Wähle erneut einen Ordner aus.",
   "defaultFolderSheetTitle": "Zielordner",
-  "defaultFolderSheetUseButton": "Speichern in {folder}"
+  "defaultFolderSheetUseButton": "Speichern in {folder}",
+  "qrImportDialogTitle": "QR-Code importieren",
+  "qrImportDialogHint": "Wähle ein Bild des QR-Codes oder füge einen Screenshot mit Strg+V ein.",
+  "qrImportChoosePicture": "Bild auswählen …",
+  "qrImportPasteFromClipboard": "Aus der Zwischenablage einfügen",
+  "qrImportReading": "Bild wird gelesen …",
+  "qrImportNoCodeFound": "In diesem Bild wurde kein QR-Code gefunden. Versuche ein schärferes oder größeres Bild.",
+  "qrImportUnsupportedPicture": "Dieser Bildtyp kann nicht gelesen werden. Verwende PNG, JPEG oder WebP.",
+  "qrImportClipboardEmpty": "Die Zwischenablage enthält kein Bild.",
+  "qrImportFailed": "Dieses Bild konnte nicht gelesen werden.",
+  "qrImportPictureTypes": "Bilder",
+  "authenticatorImportQrSubtitleDesktop": "Aus einem Bild oder der Zwischenablage: ein einzelner Code oder ein Google-Authenticator-Übertragungs-QR-Code"
 }

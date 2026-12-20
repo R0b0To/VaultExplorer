@@ -14,7 +14,7 @@ import 'package:vaultexplorer/data/services/password_interchange/password_format
 import 'package:vaultexplorer/data/services/password_interchange/password_format_registry.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_interchange_service.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/authenticator/widgets/qr_scanner_screen.dart';
+import 'package:vaultexplorer/features/authenticator/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolFolderScope;
 import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
@@ -561,10 +561,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
   }
 
   Future<void> _scanQrCodeImport() async {
-    final scanned = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-    );
+    final scanned = await scanQrCode(context);
     if (scanned == null || scanned.trim().isEmpty || !mounted) return;
     await ref.read(passwordInterchangeProvider.notifier).loadFromQrCode(scanned);
   }

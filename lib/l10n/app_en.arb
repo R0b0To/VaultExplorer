@@ -15647,5 +15647,49 @@
         "type": "String"
       }
     }
+  },
+  "qrImportDialogTitle": "Import QR code",
+  "@qrImportDialogTitle": {
+    "description": "Desktop: title of the dialog (and of the Authenticator add-menu entry) for getting a 2FA QR code out of a picture instead of scanning it with a camera"
+  },
+  "qrImportDialogHint": "Choose a picture of the QR code, or paste a screenshot with Ctrl+V.",
+  "@qrImportDialogHint": {
+    "description": "Desktop: explains the QR import dialog; the picture can be a file or a screenshot on the clipboard (Ctrl+V pastes it)"
+  },
+  "qrImportChoosePicture": "Choose picture…",
+  "@qrImportChoosePicture": {
+    "description": "Desktop: button in the QR import dialog that opens a file picker for a picture of the QR code"
+  },
+  "qrImportPasteFromClipboard": "Paste from clipboard",
+  "@qrImportPasteFromClipboard": {
+    "description": "Desktop: button in the QR import dialog that reads a picture (a screenshot, or a picture file copied in the file manager) from the clipboard"
+  },
+  "qrImportReading": "Reading the picture…",
+  "@qrImportReading": {
+    "description": "Desktop: shown while the QR import dialog decodes the picture"
+  },
+  "qrImportNoCodeFound": "No QR code was found in that picture. Try a sharper or larger one.",
+  "@qrImportNoCodeFound": {
+    "description": "Desktop: error in the QR import dialog when the picture was read but holds no QR code"
+  },
+  "qrImportUnsupportedPicture": "That kind of picture can’t be read. Use a PNG, JPEG or WebP.",
+  "@qrImportUnsupportedPicture": {
+    "description": "Desktop: error in the QR import dialog when the picture is not a PNG, JPEG or WebP"
+  },
+  "qrImportClipboardEmpty": "The clipboard doesn’t hold a picture.",
+  "@qrImportClipboardEmpty": {
+    "description": "Desktop: error in the QR import dialog when the clipboard has no picture to read"
+  },
+  "qrImportFailed": "That picture couldn’t be read.",
+  "@qrImportFailed": {
+    "description": "Desktop: error in the QR import dialog when the picture is damaged or unreadable"
+  },
+  "qrImportPictureTypes": "Pictures",
+  "@qrImportPictureTypes": {
+    "description": "Desktop: name of the file-type filter (PNG, JPEG, WebP) in the QR import file picker"
+  },
+  "authenticatorImportQrSubtitleDesktop": "From a picture or the clipboard: a single code or a Google Authenticator transfer QR code",
+  "@authenticatorImportQrSubtitleDesktop": {
+    "description": "Desktop: subtitle of the Authenticator add-menu entry that imports a QR code from a picture or the clipboard"
   }
 }

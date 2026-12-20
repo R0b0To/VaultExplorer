@@ -138,7 +138,16 @@ endif()
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-if(NOT VAULTEXPLORER_DESKTOP)  # ZXing is only used by jni/qr_bridge.cpp
+# ZXing-C++ reads QR codes for imaging/qr_decode.cpp: Android's live camera path (jni/qr_bridge.cpp) and the desktop's
+# "import a QR code from a picture" (ve_qr_decode_*). -DVE_WITH_QR=OFF builds the desktop engine without it (every
+# ve_qr_* call then answers VE_ERR_UNSUPPORTED and the app hides the import).
+option(VE_WITH_QR "Desktop engine: read QR codes from pictures (ZXing-C++)" ON)
+if(NOT VAULTEXPLORER_DESKTOP OR VE_WITH_QR)
+    set(VE_HAVE_QR ON)
+else()
+    set(VE_HAVE_QR OFF)
+endif()
+if(VE_HAVE_QR)
     # 1z. ZXing-C++ (Lightweight offline barcode/QR decoder)
     FetchContent_Declare(
         zxing_cpp
@@ -152,7 +161,7 @@ if(NOT VAULTEXPLORER_DESKTOP)  # ZXing is only used by jni/qr_bridge.cpp
     set(ZXING_C_API OFF CACHE BOOL "" FORCE)
     set(ZXING_UNIT_TESTS OFF CACHE BOOL "" FORCE)
     set(ZXING_BLACKBOX_TESTS OFF CACHE BOOL "" FORCE)
-    # qr_bridge.cpp only decodes QRCode; skip 1D/Aztec/DataMatrix/MaxiCode/PDF417 decoders.
+    # qr_decode.cpp only decodes QRCode; skip 1D/Aztec/DataMatrix/MaxiCode/PDF417 decoders.
     set(ZXING_ENABLE_1D OFF CACHE BOOL "" FORCE)
     set(ZXING_ENABLE_AZTEC OFF CACHE BOOL "" FORCE)
     set(ZXING_ENABLE_DATAMATRIX OFF CACHE BOOL "" FORCE)
@@ -576,6 +585,12 @@ target_link_libraries(ve_crypto PUBLIC crypto decrepit)
 # Windows: fv_storage.cpp is POSIX-only (opendir/fstatat/statvfs/utimensat), so Windows builds foldervault/fv_storage_win.cpp
 # instead -- the same Storage interface (PosixStorage) on the Win32 API, UTF-16 and \\?\ paths. The rest of the core
 # is platform-neutral.
+# The tree scan's one-folder reader is per OS (treescan/dir_reader_*.cpp), the same split as fv_storage above.
+if(WIN32)
+    set(VE_TREESCAN_READER treescan/dir_reader_win.cpp)
+else()
+    set(VE_TREESCAN_READER treescan/dir_reader_posix.cpp)
+endif()
 set(VE_FV_LIB "")
 set(VE_VOLMAN_LIB "")
 if(WIN32)
@@ -746,6 +761,7 @@ set(VE_ENGINE_SOURCES
         archive/archive_engine.cpp
         archive/archive_split.cpp
         jni/qr_bridge.cpp
+        imaging/qr_decode.cpp
         docscan/doc_scan.cpp
         docscan/doc_pdf.cpp
         jni/docscan_bridge.cpp
@@ -778,6 +794,10 @@ if(VAULTEXPLORER_DESKTOP)
             ffi/ve_nfc.cpp
             ffi/ve_archive.cpp
             ffi/ve_image.cpp
+            imaging/qr_image.cpp  # the thumbnailer's decoders feeding ZXing (ve_qr_decode_*)
+            ffi/ve_treescan.cpp   # ve_tree_scan: every file of a kind under a folder, the desktop's media index
+            treescan/tree_scan.cpp
+            ${VE_TREESCAN_READER}
             ffi/ve_repair.cpp
             ffi/ve_tools.cpp
             ffi/ve_xfer.cpp
@@ -888,8 +908,10 @@ if(VAULTEXPLORER_DESKTOP)
     target_include_directories(vaultexplorer BEFORE PRIVATE
             ${CMAKE_CURRENT_SOURCE_DIR}/ffi/compat)
     target_include_directories(vaultexplorer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ffi ${VE_ZLIB_INCLUDE_DIRS})
-else()
+endif()
+if(VE_HAVE_QR)
     target_include_directories(vaultexplorer PRIVATE ${zxing_cpp_SOURCE_DIR}/core/src)
+    set_source_files_properties(imaging/qr_decode.cpp PROPERTIES COMPILE_DEFINITIONS VE_HAVE_QR)
 endif()
 
 target_include_directories(
@@ -929,13 +951,17 @@ endif()
 target_compile_features(vaultexplorer PRIVATE cxx_std_20)
 
 # Same link order as before for Android (avif/libgav1 between dislocker and the
-# archive engine, ZXing last); the desktop build simply has none of the three.
+# archive engine, ZXing last). The desktop build links AVIF through ve_imaging, and ZXing here unless it was
+# built without QR support.
 if(VAULTEXPLORER_DESKTOP)
     set(VE_AVIF_LIBS "")
-    set(VE_ZXING_LIB "")
 else()
     set(VE_AVIF_LIBS avif libgav1_static)
+endif()
+if(VE_HAVE_QR)
     set(VE_ZXING_LIB ZXing::ZXing)
+else()
+    set(VE_ZXING_LIB "")
 endif()
 
 target_link_libraries(
@@ -1289,6 +1315,29 @@ if(NOT ANDROID)
         target_link_libraries(thumb_test ${VE_JPEG_LIB} ${VE_PNG_LIB} webp Threads::Threads)
         add_dependencies(thumb_test libjpeg_turbo_ep)
         list(APPEND VAULTEXPLORER_HOST_TESTS thumb_test)
+    endif()
+
+    # Tree scan (treescan/): the category-scan rules, limits, cancel, odd names, and a randomized comparison against a
+    # plain std::filesystem walk. Compiles its sources into itself, like thumb_test.
+    if(VAULTEXPLORER_DESKTOP)
+        add_executable(tree_scan_test treescan/test/tree_scan_test.cpp treescan/tree_scan.cpp ${VE_TREESCAN_READER})
+        target_include_directories(tree_scan_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+        target_link_libraries(tree_scan_test Threads::Threads)
+        list(APPEND VAULTEXPLORER_HOST_TESTS tree_scan_test)
+    endif()
+
+    # QR reading (imaging/qr_decode.cpp + ffi/ve_image.cpp's ve_qr_decode_*): fixtures made by
+    # imaging/test/make_qr_fixtures.py (JPEG, PNG, WebP, big screenshots with a small code, inverted, rotated, transparent,
+    # no code, damaged), the live and still efforts, many threads. Compiles thumb.cpp into itself like thumb_test.
+    if(VAULTEXPLORER_DESKTOP AND VE_HAVE_QR AND TARGET ve_png)
+        add_executable(qr_test imaging/test/qr_test.cpp imaging/qr_image.cpp imaging/qr_decode.cpp imaging/thumb.cpp)
+        target_include_directories(qr_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${VE_IMAGING_INCLUDE_DIRS}
+                                   ${zxing_cpp_SOURCE_DIR}/core/src)
+        target_compile_definitions(qr_test PRIVATE VE_HAVE_QR
+                                   VE_QR_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/imaging/test/fixtures_qr")
+        target_link_libraries(qr_test ${VE_JPEG_LIB} ${VE_PNG_LIB} ${VE_WEBP_DECODER_LIB} ZXing::ZXing Threads::Threads)
+        add_dependencies(qr_test libjpeg_turbo_ep)
+        list(APPEND VAULTEXPLORER_HOST_TESTS qr_test)
     endif()
 
     # Native video thumbnails (imaging/video_thumb.cpp): every container and codec of the minimal FFmpeg build,

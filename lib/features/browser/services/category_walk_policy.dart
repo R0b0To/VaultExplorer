@@ -27,9 +27,14 @@ const Set<String> kCategoryPrunedFolderNames = {
 };
 
 /// Android keeps these two off limits to other apps; listing them only costs
-/// time. [dirPath] is relative to the storage root.
+/// time. Paths are relative to the storage root. A native scan is handed the
+/// same list (see `CategoryMediaIndexApi.query`), so it prunes what a walk does.
+const List<String> kCategorySkippedFolderPaths = ['Android/data', 'Android/obb'];
+
+/// Whether [dirPath] (relative to the storage root) is one of
+/// [kCategorySkippedFolderPaths].
 bool skipPrivateAndroidFolders(String dirPath) =>
-    dirPath == 'Android/data' || dirPath == 'Android/obb';
+    kCategorySkippedFolderPaths.contains(dirPath);
 
 /// Whether the folder at [dirPath] (relative to the storage root) is one of
 /// [kCategoryPrunedFolderNames].

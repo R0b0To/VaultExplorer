@@ -13329,4 +13329,41 @@ class AppLocalizationsUk extends AppLocalizations {
   String defaultFolderSheetUseButton(String folder) {
     return 'Зберегти в $folder';
   }
+
+  @override
+  String get qrImportDialogTitle => 'Імпорт QR-коду';
+
+  @override
+  String get qrImportDialogHint =>
+      'Виберіть зображення QR-коду або вставте знімок екрана за допомогою Ctrl+V.';
+
+  @override
+  String get qrImportChoosePicture => 'Вибрати зображення…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'Вставити з буфера обміну';
+
+  @override
+  String get qrImportReading => 'Читання зображення…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'На цьому зображенні не знайдено QR-коду. Спробуйте чіткіше або більше зображення.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'Цей тип зображення неможливо прочитати. Використовуйте PNG, JPEG або WebP.';
+
+  @override
+  String get qrImportClipboardEmpty => 'У буфері обміну немає зображення.';
+
+  @override
+  String get qrImportFailed => 'Не вдалося прочитати це зображення.';
+
+  @override
+  String get qrImportPictureTypes => 'Зображення';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'З зображення або буфера обміну: окремий код або QR-код перенесення Google Authenticator';
 }

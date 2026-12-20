@@ -31,6 +31,7 @@ import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
 import 'book_zip.dart';
 import 'desktop_archive.dart';
 import 'desktop_books.dart';
+import 'desktop_category_index.dart';
 import 'desktop_composite.dart';
 import 'desktop_crypto.dart';
 import 'desktop_external.dart';
@@ -44,6 +45,7 @@ import 'desktop_method_support.dart';
 import 'desktop_mount_preferences.dart';
 import 'desktop_mounts.dart';
 import 'desktop_native_thumbnails.dart';
+import 'desktop_qr.dart';
 import 'desktop_repair.dart';
 import 'desktop_secure_store.dart';
 import 'desktop_storage.dart';
@@ -161,6 +163,16 @@ class DesktopEngineHost {
 
   /// Checksum tool + digest sessions (see desktop_hash.dart).
   late final DesktopHash _hash = DesktopHash(pool);
+  late final DesktopQr _qr = DesktopQr(pool);
+
+  /// Every file of a kind under a storage root, for the category and gallery views: the native tree scan answers what
+  /// Android's MediaStore answers (see desktop_category_index.dart).
+  late final DesktopCategoryIndex _categoryIndex = DesktopCategoryIndex(
+    pool: pool,
+    registerOp: (opId) => _nativeLocal.opRegister(opId, veOpCopy),
+    unregisterOp: (opId) => _nativeLocal.opUnregister(opId),
+    cancelOp: (opId) => _nativeLocal.opCancel(opId),
+  );
 
   /// Hashing / KDF / AEAD primitives backed by the native engine (see desktop_crypto.dart).
   late final DesktopCrypto _crypto = DesktopCrypto(pool);
@@ -630,6 +642,14 @@ class DesktopEngineHost {
         return _avifFrame(args);
       case ChannelMethods.decodeAvif:
         return _avifAll(args);
+
+      // ── QR codes in pictures (the desktop has no camera scan) ──
+      case ChannelMethods.queryCategoryIndex:
+        return _categoryIndex.query(args);
+      case ChannelMethods.decodeQrImage:
+        return _qr.decode(args);
+      case ChannelMethods.isQrImageImportAvailable:
+        return _qr.isAvailable();
 
       // ── comic reader (.cbz) ──
       case ChannelMethods.bookOpen:

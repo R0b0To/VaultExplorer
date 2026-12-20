@@ -168,7 +168,7 @@ through libmpv. The native thumbnailers have host tests:
     build/desktop-engine/thumb_test                                                              # images
     build/desktop-engine/video_thumb_test android/app/src/main/cpp/imaging/test/fixtures         # videos
 
-All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 37 `ctest` entries, `avif_test` among them when the engine has AVIF and `heic_test` when it has FFmpeg) build and run in
+All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 39 `ctest` entries, `avif_test` among them when the engine has AVIF, `heic_test` when it has FFmpeg, `qr_test` when it has ZXing and `tree_scan_test` always) build and run in
 the desktop configuration too:
 
     cmake --build build/desktop-engine --target host_tests
@@ -634,6 +634,79 @@ host -> DesktopImages (desktop_images.dart)
   thumbnails (`DesktopImages`), the viewer (`NativeAvifWidget`) and the image editor, on the desktop only, because
   Android's platform decoders already read HEIC. A HEIC over 8 MiB gets the viewer's downscaled preview like any large
   picture. `-DVE_WITH_FFMPEG=OFF` builds without it (`ve_avif_open` answers unsupported for a HEIC).
+
+### QR codes in pictures
+
+Android adds a 2FA code (or a Google Authenticator transfer code, or a password export) by scanning it live with the
+camera. The desktop has no camera path, so the same three places take a **picture** of the code instead: a file, or a
+screenshot on the clipboard (Ctrl+V in the dialog). `scanQrCode` (`features/authenticator/widgets/qr_code_source.dart`)
+is the one entry point; Android still pushes `QrScannerScreen`, the desktop shows `QrImageImportDialog`.
+`PlatformFeatures.qrScan` replaces the three `!isDesktop` hides, and the Google Authenticator multi-code loop works
+unchanged (the person picks the next picture each time).
+
+- ABI 21: `ve_qr_available` / `ve_qr_decode_file` / `ve_qr_decode_mem` (`ffi/ve_image.cpp`), channel methods
+  `decodeQrImage` / `isQrImageImportAvailable` (`DesktopQr`, `VaultQrApi`), worker ops `qrAvailable` (quick) and
+  `qrDecodeFile` / `qrDecodeMem` (the long group: a 4K screenshot can take 100 ms). `VE_ERR_NO_CODE` (17) is "a picture, but
+  no QR code in it".
+- No decoding on the UI isolate, no re-encode, nothing written to disk. `imaging/qr_image.cpp` runs the thumbnailer's own
+  decoders (`veimg::decodeRaw`: a JPEG is shrunk inside its DCT, a PNG box-filtered row by row, a WebP scaled in libwebp),
+  flattens to luminance (a transparent pixel is laid over white, so a black-on-transparent code is not a black picture) and
+  hands it to ZXing. **Two looks at most**: the picture shrunk to 2048 px on its longest side, and only when that finds
+  nothing and the picture is bigger, a second look at up to 4096 px (a small code inside a big screenshot). Typical
+  pictures read in 1-2 ms, a 4K PNG screenshot in about 65 ms (nearly all of it the PNG decode) and a 4K screenshot whose
+  code needs the second look in about 125 ms (measured on the host with `qr_test`).
+- One set of ZXing options for both front-ends: `imaging/qr_decode.cpp` (`veqr::decodeGray`, `Effort::kLive` for camera
+  frames, exactly the options Android always used; `Effort::kStill` for a picture adds the finer search, inverted codes
+  (dark-mode pages) and downscaled retries). Android's `jni/qr_bridge.cpp` now only moves the Y plane across JNI.
+- `-DVE_WITH_QR=OFF` builds the desktop engine without ZXing (`ve_qr_available` answers 0, every decode answers
+  unsupported). The Android build always has it.
+- Tests: `imaging/test/qr_test.cpp` (16 fixtures from `make_qr_fixtures.py`: PNG / JPEG / WebP, a long export-style
+  payload, inverted, turned, transparent, a blurred and noisy photo of a screen, 4K screenshots with a big and a tiny code, no
+  code, GIF, truncated, not an image; the live effort and bad arguments; the size guard; an empty source; 8 threads at
+  once; run under ASan / UBSan / TSan), `test/core/api/vault_qr_api_test.dart`, `test/core/engine/desktop/desktop_qr_test.dart`.
+- Not done: scanning a region of the screen, a webcam, dropping a picture onto the dialog, AVIF / HEIC / BMP / GIF
+  pictures (answer "that kind of picture can't be read"; a BMP on the clipboard is already turned into a PNG by the
+  clipboard plugin).
+
+### Category and gallery scans of Local Storage (the native tree scan)
+
+On Android a category view (Images, Videos, Audio, Documents, Gallery) of phone storage asks MediaStore for every match
+in one query (`queryCategoryIndex`, `CategoryMediaIndexApi`, `DeviceCategoryIndex.lookup`). The desktop has no OS index,
+so it used to fall back to a Dart walk: `Directory.list` per folder on the UI isolate, an awaited `stat` per matching
+file, a `F|size|mtime|name` string built and parsed per entry. The same call is now answered by the engine:
+
+- ABI 22: `ve_tree_scan` (`ffi/ve_treescan.cpp`) over `treescan/tree_scan.cpp`, channel method `queryCategoryIndex`
+  (`DesktopCategoryIndex`), worker op `treeScan`. The provider gives the desktop a `CategoryMediaIndexApi` marked
+  `authoritative`, so the rest of the category view (seed from the last result, fresh answer, remember) is unchanged.
+- **Where the time goes**: a few threads (default `min(cores, 6)`, the same bound as `categoryScanMaxConcurrency`) list
+  folders at once from a depth-first stack, so memory is the open path, not the tree. The directory read carries what is
+  needed: Windows (`FindFirstFileExW`, `FIND_FIRST_EX_LARGE_FETCH`) returns size and last-write time with every entry, so a
+  match costs nothing extra; POSIX (`readdir`) uses `d_type` and spends one `fstatat` on a *match* only, never on a file
+  the extension list rejects. Nothing runs on the UI isolate and no string is built or parsed per entry beyond the answer
+  (the wire lines are cut in the worker isolate). Measured on the host (`VE_TREESCAN_BENCH=1`, one core, warm cache): 128 000
+  matching files among 160 000 in 4 051 folders in about 160 ms; the Dart walk it replaces could not be measured here.
+- **Same rules as the walk**, passed from the one Dart source of truth (`category_walk_policy.dart`): pruned folder names
+  (`kCategoryPrunedFolderNames`), skipped paths (`kCategorySkippedFolderPaths`), the hidden-name rule
+  (`isHiddenSingleName`, including the system folders and `found.NNN`), `.nomedia` (not for Documents, never for the root),
+  symlinks neither followed nor listed (Windows: only real links; OneDrive placeholders are files), names that are not valid
+  UTF-8 or hold a control character skipped. Dart still filters the rows afterwards (`filterCategoryIndexRows`), so a
+  difference could only ever leave a file *out*, never show a wrong one.
+- **Authoritative**: MediaStore answering "nothing" usually means "I do not know those files", so `lookup` answers null and
+  a walk runs; the scan reads the folders itself, so an empty answer is final (an empty hit, no second walk), and a
+  pull-to-refresh asks it again instead of walking (it cannot be stale). A root that cannot be listed answers null: the walk
+  takes over and reports it as it always did. "Show hidden files" and "show `.nomedia` folders" still use the walk
+  (`lookup` bails on them, as before); the engine already takes `skipHidden` / `respectNoMedia` as flags, so serving those
+  natively is a Dart-only follow-up.
+- **Cancellation**: the host registers an op id (`ve_op_register`) per scan and cancels it with `ve_op_cancel`; a newer
+  question for the same root supersedes the one still running. Leaving the view does not cancel yet (the lookup closure has
+  no token), so an abandoned scan runs to its end.
+- Limits: 50 001 results (the caller's `maxResults + 1`), 500 000 folders, depth 64; a scan that stops at one says so
+  (`truncated`).
+- Tests: `treescan/test/tree_scan_test.cpp` (the rules one by one, the limits, cancel, links, odd names, bad roots, 25
+  random trees compared with a plain `std::filesystem` walk, repeated scans on one thread; clean under ASan / UBSan / TSan),
+  `test/core/engine/desktop/desktop_category_index_test.dart`, and the authoritative cases in
+  `test/features/browser/device_category_index_test.dart` / `category_media_index_test.dart`. The Windows reader is
+  compiles and links with MinGW but has not been executed (no Windows machine or working Wine was available).
 
 ### Video thumbnails
 

@@ -12336,4 +12336,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String defaultFolderSheetUseButton(String folder) {
     return '保存到 $folder';
   }
+
+  @override
+  String get qrImportDialogTitle => '导入二维码';
+
+  @override
+  String get qrImportDialogHint => '选择二维码图片，或按 Ctrl+V 粘贴截图。';
+
+  @override
+  String get qrImportChoosePicture => '选择图片…';
+
+  @override
+  String get qrImportPasteFromClipboard => '从剪贴板粘贴';
+
+  @override
+  String get qrImportReading => '正在读取图片…';
+
+  @override
+  String get qrImportNoCodeFound => '在该图片中未找到二维码。请换一张更清晰或更大的图片。';
+
+  @override
+  String get qrImportUnsupportedPicture => '无法读取这种类型的图片。请使用 PNG、JPEG 或 WebP。';
+
+  @override
+  String get qrImportClipboardEmpty => '剪贴板中没有图片。';
+
+  @override
+  String get qrImportFailed => '无法读取该图片。';
+
+  @override
+  String get qrImportPictureTypes => '图片';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      '来自图片或剪贴板：单个二维码或 Google Authenticator 迁移二维码';
 }

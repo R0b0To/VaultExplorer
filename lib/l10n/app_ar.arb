@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "مسح الافتراضي",
   "defaultFolderUnavailableMessage": "لم يعد المجلد الافتراضي متاحًا. اختر مجلدًا مرة أخرى.",
   "defaultFolderSheetTitle": "مجلد الوجهة",
-  "defaultFolderSheetUseButton": "حفظ في {folder}"
+  "defaultFolderSheetUseButton": "حفظ في {folder}",
+  "qrImportDialogTitle": "استيراد رمز QR",
+  "qrImportDialogHint": "اختر صورة لرمز QR، أو الصق لقطة شاشة بالضغط على Ctrl+V.",
+  "qrImportChoosePicture": "اختيار صورة…",
+  "qrImportPasteFromClipboard": "لصق من الحافظة",
+  "qrImportReading": "جارٍ قراءة الصورة…",
+  "qrImportNoCodeFound": "لم يُعثر على رمز QR في هذه الصورة. جرّب صورة أوضح أو أكبر.",
+  "qrImportUnsupportedPicture": "لا يمكن قراءة هذا النوع من الصور. استخدم PNG أو JPEG أو WebP.",
+  "qrImportClipboardEmpty": "الحافظة لا تحتوي على صورة.",
+  "qrImportFailed": "تعذّرت قراءة هذه الصورة.",
+  "qrImportPictureTypes": "الصور",
+  "authenticatorImportQrSubtitleDesktop": "من صورة أو من الحافظة: رمز واحد أو رمز QR لنقل Google Authenticator"
 }

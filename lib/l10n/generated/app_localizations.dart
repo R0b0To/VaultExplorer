@@ -21996,6 +21996,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save to {folder}'**
   String defaultFolderSheetUseButton(String folder);
+
+  /// Desktop: title of the dialog (and of the Authenticator add-menu entry) for getting a 2FA QR code out of a picture instead of scanning it with a camera
+  ///
+  /// In en, this message translates to:
+  /// **'Import QR code'**
+  String get qrImportDialogTitle;
+
+  /// Desktop: explains the QR import dialog; the picture can be a file or a screenshot on the clipboard (Ctrl+V pastes it)
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a picture of the QR code, or paste a screenshot with Ctrl+V.'**
+  String get qrImportDialogHint;
+
+  /// Desktop: button in the QR import dialog that opens a file picker for a picture of the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Choose picture…'**
+  String get qrImportChoosePicture;
+
+  /// Desktop: button in the QR import dialog that reads a picture (a screenshot, or a picture file copied in the file manager) from the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Paste from clipboard'**
+  String get qrImportPasteFromClipboard;
+
+  /// Desktop: shown while the QR import dialog decodes the picture
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the picture…'**
+  String get qrImportReading;
+
+  /// Desktop: error in the QR import dialog when the picture was read but holds no QR code
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code was found in that picture. Try a sharper or larger one.'**
+  String get qrImportNoCodeFound;
+
+  /// Desktop: error in the QR import dialog when the picture is not a PNG, JPEG or WebP
+  ///
+  /// In en, this message translates to:
+  /// **'That kind of picture can’t be read. Use a PNG, JPEG or WebP.'**
+  String get qrImportUnsupportedPicture;
+
+  /// Desktop: error in the QR import dialog when the clipboard has no picture to read
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard doesn’t hold a picture.'**
+  String get qrImportClipboardEmpty;
+
+  /// Desktop: error in the QR import dialog when the picture is damaged or unreadable
+  ///
+  /// In en, this message translates to:
+  /// **'That picture couldn’t be read.'**
+  String get qrImportFailed;
+
+  /// Desktop: name of the file-type filter (PNG, JPEG, WebP) in the QR import file picker
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get qrImportPictureTypes;
+
+  /// Desktop: subtitle of the Authenticator add-menu entry that imports a QR code from a picture or the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'From a picture or the clipboard: a single code or a Google Authenticator transfer QR code'**
+  String get authenticatorImportQrSubtitleDesktop;
 }
 
 class _AppLocalizationsDelegate

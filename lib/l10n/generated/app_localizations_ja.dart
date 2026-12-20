@@ -12548,4 +12548,41 @@ class AppLocalizationsJa extends AppLocalizations {
   String defaultFolderSheetUseButton(String folder) {
     return '$folder に保存';
   }
+
+  @override
+  String get qrImportDialogTitle => 'QRコードをインポート';
+
+  @override
+  String get qrImportDialogHint =>
+      'QRコードの画像を選択するか、Ctrl+V でスクリーンショットを貼り付けてください。';
+
+  @override
+  String get qrImportChoosePicture => '画像を選択…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'クリップボードから貼り付け';
+
+  @override
+  String get qrImportReading => '画像を読み取っています…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'この画像にQRコードが見つかりませんでした。より鮮明な画像、または大きな画像をお試しください。';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'この種類の画像は読み取れません。PNG、JPEG、WebP を使用してください。';
+
+  @override
+  String get qrImportClipboardEmpty => 'クリップボードに画像がありません。';
+
+  @override
+  String get qrImportFailed => 'この画像を読み取れませんでした。';
+
+  @override
+  String get qrImportPictureTypes => '画像';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      '画像またはクリップボードから：単一のコード、または Google Authenticator の移行用QRコード';
 }

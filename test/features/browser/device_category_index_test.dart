@@ -341,6 +341,80 @@ void main() {
       expect(await lookup(index), isNull);
     });
 
+    group('an authoritative index (the desktop\'s native tree scan)', () {
+      CategoryMediaIndexApi authoritative(
+        Future<Object?> Function(String, Map<String, Object?>) fn,
+      ) => CategoryMediaIndexApi(fn, authoritative: true);
+
+      test('an empty answer is final: an empty hit, not "walk"', () async {
+        final index = DeviceCategoryIndex(
+          media: authoritative((m, a) async => {'entries': <String>[]}),
+        );
+        final hit = await lookup(index);
+        expect(hit, isNotNull);
+        expect(hit.entries, isEmpty);
+        expect(hit.limitReached, isFalse);
+      });
+
+      test('everything filtered away is final too', () async {
+        final index = DeviceCategoryIndex(
+          media: authoritative(
+            (m, a) async => {
+              'entries': ['F|1|1|Android/data/x/d.jpg', 'F|1|1|.h/h.jpg'],
+            },
+          ),
+        );
+        final hit = await lookup(index);
+        expect(hit, isNotNull);
+        expect(hit.entries, isEmpty);
+      });
+
+      test('a scan that cannot answer (null) still means "walk"', () async {
+        final index = DeviceCategoryIndex(
+          media: authoritative((m, a) async => null),
+        );
+        expect(await lookup(index), isNull);
+      });
+
+      test('hidden files shown still means "walk" (the scan leaves hidden names out)', () async {
+        var asked = false;
+        final index = DeviceCategoryIndex(
+          media: authoritative((m, a) async {
+            asked = true;
+            return {'entries': ['F|1|1|a.jpg']};
+          }),
+        );
+        expect(await lookup(index, showHidden: true), isNull);
+        expect(asked, isFalse);
+      });
+
+      test('reports that a rescan can ask it again', () {
+        expect(DeviceCategoryIndex(media: authoritative((m, a) async => null)).mediaIsAuthoritative, isTrue);
+        expect(DeviceCategoryIndex(media: api((m, a) async => null)).mediaIsAuthoritative, isFalse);
+        expect(DeviceCategoryIndex().mediaIsAuthoritative, isFalse);
+      });
+    });
+
+    test('the .nomedia choice and the walk rules travel with the question', () async {
+      Map<String, Object?>? sent;
+      final index = DeviceCategoryIndex(
+        media: api((m, a) async {
+          sent = a;
+          return {'entries': ['F|1|1|a.jpg']};
+        }),
+      );
+      await index.lookup(
+        const DeviceCategoryIndexKey(rootPath: '/r', categoryKey: 'documents', showHidden: false),
+        extensions: const ['pdf'],
+        matches: (n) => true,
+        isHidden: _isHidden,
+        respectNoMedia: false,
+      );
+      expect(sent!['respectNoMedia'], isFalse);
+      expect(sent!['prunedFolderNames'], containsAll(['node_modules', 'cache']));
+      expect(sent!['skippedFolderPaths'], ['Android/data', 'Android/obb']);
+    });
+
     test('everything filtered away also means "walk"', () async {
       final index = DeviceCategoryIndex(
         media: api(

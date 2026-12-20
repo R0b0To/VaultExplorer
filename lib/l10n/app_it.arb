@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "Rimuovi predefinita",
   "defaultFolderUnavailableMessage": "La cartella predefinita non è più disponibile. Scegli di nuovo una cartella.",
   "defaultFolderSheetTitle": "Cartella di destinazione",
-  "defaultFolderSheetUseButton": "Salva in {folder}"
+  "defaultFolderSheetUseButton": "Salva in {folder}",
+  "qrImportDialogTitle": "Importa codice QR",
+  "qrImportDialogHint": "Scegli un’immagine del codice QR oppure incolla uno screenshot con Ctrl+V.",
+  "qrImportChoosePicture": "Scegli immagine…",
+  "qrImportPasteFromClipboard": "Incolla dagli appunti",
+  "qrImportReading": "Lettura dell’immagine…",
+  "qrImportNoCodeFound": "Nessun codice QR trovato in questa immagine. Prova con una più nitida o più grande.",
+  "qrImportUnsupportedPicture": "Questo tipo di immagine non può essere letto. Usa PNG, JPEG o WebP.",
+  "qrImportClipboardEmpty": "Gli appunti non contengono un’immagine.",
+  "qrImportFailed": "Impossibile leggere questa immagine.",
+  "qrImportPictureTypes": "Immagini",
+  "authenticatorImportQrSubtitleDesktop": "Da un’immagine o dagli appunti: un singolo codice o un codice QR di trasferimento di Google Authenticator"
 }

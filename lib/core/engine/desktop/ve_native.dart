@@ -14,7 +14,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 20;
+const int kVeAbiVersion = 22;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -35,6 +35,9 @@ const int veErrDeviceBusy = 13;
 const int veErrDeviceOpen = 14;
 const int veErrTooLarge = 15; // refused by a size guard (image thumbnails)
 const int veErrNoMemory = 16; // ran out of memory (image thumbnails)
+const int veTreeScanSkipHidden = 1; // ve_tree_scan flags
+const int veTreeScanRespectNoMedia = 2;
+const int veErrNoCode = 17; // the picture was read, but holds no QR code (ve_qr_decode_*)
 
 // Folder-vault formats for ve_fv_* (VE_FV_*), and the container-format codes an unlocked folder-vault
 // slot reports (VE_FORMAT_*, see veFormatWireName).
@@ -685,6 +688,24 @@ class VeNative {
       _lib.lookupFunction<
           Int32 Function(Pointer<Uint8>, Size, Int32, Int32, Int32, Pointer<VeBuffer>, Pointer<Int32>),
           int Function(Pointer<Uint8>, int, int, int, int, Pointer<VeBuffer>, Pointer<Int32>)>('ve_image_thumbnail_mem');
+
+  // QR codes (ABI 21): ve_qr_available / ve_qr_decode_file / ve_qr_decode_mem (ve_engine.h).
+  late final int Function() _qrAvailable =
+      _lib.lookupFunction<Int32 Function(), int Function()>('ve_qr_available');
+  late final int Function(Pointer<Utf8>, Pointer<VeBuffer>) _qrDecodeFile = _lib.lookupFunction<
+      Int32 Function(Pointer<Utf8>, Pointer<VeBuffer>),
+      int Function(Pointer<Utf8>, Pointer<VeBuffer>)>('ve_qr_decode_file');
+  late final int Function(Pointer<Uint8>, int, Pointer<VeBuffer>) _qrDecodeMem = _lib.lookupFunction<
+      Int32 Function(Pointer<Uint8>, Size, Pointer<VeBuffer>),
+      int Function(Pointer<Uint8>, int, Pointer<VeBuffer>)>('ve_qr_decode_mem');
+
+  // Tree scan (ABI 22): ve_tree_scan (ve_engine.h).
+  late final int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int, int, int, int, int,
+      Pointer<VeBuffer>, Pointer<Int64>) _treeScan = _lib.lookupFunction<
+      Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Uint32, Uint32, Uint32, Uint32,
+          Int32, Pointer<VeBuffer>, Pointer<Int64>),
+      int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int, int, int, int, int,
+          Pointer<VeBuffer>, Pointer<Int64>)>('ve_tree_scan');
 
   // AVIF decoding (ABI 18): ve_avif_available / ve_avif_open / ve_avif_frame / ve_avif_close (ve_engine.h).
   late final int Function() _avifAvailable =
@@ -2195,6 +2216,68 @@ class VeNative {
         (ptr, len) => _imageCall((b, info) =>
             _imageThumbnailMem(ptr, len, targetSize, quality, preserveAlpha ? 1 : 0, b, info)),
       );
+
+  // ── Tree scan (ABI 22) ──────────────────────────────────────────────────
+  // Every file with one of [extensions] under [root], in one blocking call (run it on a worker isolate). Returns the
+  // result code, the files in the directory-entry wire format (`F|size|mtime|path`, each followed by a NUL byte, in no
+  // particular order) and [folders listed, folders that could not be listed, 1 if it stopped at a limit, files].
+  // rc: veOk; veErrFailed (the root is missing, not a folder or cannot be listed); veErrCancelled (opCancel(opId)
+  // after opRegister(opId)); veErrInvalidArg; veErrNoMemory. opId 0 = not cancellable.
+  (int, Uint8List?, List<int>) treeScan(
+    String root, {
+    required List<String> extensions,
+    List<String> prunedNames = const [],
+    List<String> skippedPaths = const [],
+    bool skipHidden = true,
+    bool respectNoMedia = true,
+    int maxResults = 0,
+    int maxFolders = 0,
+    int threads = 0,
+    int opId = 0,
+  }) {
+    final flags = (skipHidden ? veTreeScanSkipHidden : 0) | (respectNoMedia ? veTreeScanRespectNoMedia : 0);
+    final stats = calloc<Int64>(4);
+    final exts = extensions.join('\n').toNativeUtf8();
+    final pruned = prunedNames.join('\n').toNativeUtf8();
+    final skipped = skippedPaths.join('\n').toNativeUtf8();
+    try {
+      final (rc, bytes) = _withUtf8(
+        root,
+        (r) => _withBuffer((b) => _treeScan(r, exts, pruned, skipped, flags, maxResults, maxFolders, threads, opId, b, stats)),
+      );
+      return (rc, bytes, [for (var i = 0; i < 4; i++) stats[i]]);
+    } finally {
+      calloc.free(exts);
+      calloc.free(pruned);
+      calloc.free(skipped);
+      calloc.free(stats);
+    }
+  }
+
+  // ── QR codes (ABI 21) ───────────────────────────────────────────────────
+  // rc: veOk (the text is the code's); veErrNoCode (a picture, but no QR code in it); veErrUnsupported (not a JPEG,
+  // PNG or WebP, or an engine built without ZXing); veErrTooLarge; veErrNoMemory; veErrInvalidArg; otherwise
+  // veErrFailed (missing, unreadable or corrupt). The text can be a secret (a TOTP seed): the native copy is wiped
+  // by the buffer free, and the Dart-side bytes are zeroed once decoded; the String itself is the caller's to drop.
+
+  /// Whether this engine can read QR codes at all.
+  bool get qrAvailable => _qrAvailable() != 0;
+
+  (int, String?) _qrText((int, Uint8List?) r) {
+    final (rc, bytes) = r;
+    if (rc != veOk || bytes == null) return (rc, null);
+    final text = utf8.decode(bytes, allowMalformed: true);
+    bytes.fillRange(0, bytes.length, 0);
+    return (rc, text);
+  }
+
+  /// Reads the first QR code of the picture file at [hostPath].
+  (int, String?) qrDecodeFile(String hostPath) =>
+      _qrText(_withUtf8(hostPath, (p) => _withBuffer((b) => _qrDecodeFile(p, b))));
+
+  /// Reads the first QR code of a picture that is already in memory (the clipboard).
+  (int, String?) qrDecodeMem(Uint8List data) =>
+      _qrText(_withBytes(data, (ptr, len) => _withBuffer((b) => _qrDecodeMem(ptr, len, b))));
 
   // ── AVIF and HEIC decoding (ABI 18, 19) ─────────────────────────────────
   // rc: veOk; veErrUnsupported when this engine was built without libavif (a HEIC: without FFmpeg); veErrInvalidArg (no bytes, an unknown

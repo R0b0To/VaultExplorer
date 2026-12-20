@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "デフォルトを解除",
   "defaultFolderUnavailableMessage": "デフォルトのフォルダは利用できなくなりました。もう一度フォルダを選択してください。",
   "defaultFolderSheetTitle": "保存先フォルダ",
-  "defaultFolderSheetUseButton": "{folder} に保存"
+  "defaultFolderSheetUseButton": "{folder} に保存",
+  "qrImportDialogTitle": "QRコードをインポート",
+  "qrImportDialogHint": "QRコードの画像を選択するか、Ctrl+V でスクリーンショットを貼り付けてください。",
+  "qrImportChoosePicture": "画像を選択…",
+  "qrImportPasteFromClipboard": "クリップボードから貼り付け",
+  "qrImportReading": "画像を読み取っています…",
+  "qrImportNoCodeFound": "この画像にQRコードが見つかりませんでした。より鮮明な画像、または大きな画像をお試しください。",
+  "qrImportUnsupportedPicture": "この種類の画像は読み取れません。PNG、JPEG、WebP を使用してください。",
+  "qrImportClipboardEmpty": "クリップボードに画像がありません。",
+  "qrImportFailed": "この画像を読み取れませんでした。",
+  "qrImportPictureTypes": "画像",
+  "authenticatorImportQrSubtitleDesktop": "画像またはクリップボードから：単一のコード、または Google Authenticator の移行用QRコード"
 }

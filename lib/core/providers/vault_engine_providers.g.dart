@@ -348,6 +348,47 @@ final class VaultPdfApiProvider
 
 String _$vaultPdfApiHash() => r'e39ed6656d23d5614f9e6783b43b1ade087c0d56';
 
+@ProviderFor(vaultQrApi)
+final vaultQrApiProvider = VaultQrApiProvider._();
+
+final class VaultQrApiProvider
+    extends $FunctionalProvider<VaultQrApi, VaultQrApi, VaultQrApi>
+    with $Provider<VaultQrApi> {
+  VaultQrApiProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'vaultQrApiProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$vaultQrApiHash();
+
+  @$internal
+  @override
+  $ProviderElement<VaultQrApi> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  VaultQrApi create(Ref ref) {
+    return vaultQrApi(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VaultQrApi value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VaultQrApi>(value),
+    );
+  }
+}
+
+String _$vaultQrApiHash() => r'0000000000000000000000000000000000000000';
+
 @ProviderFor(vaultRepairApi)
 final vaultRepairApiProvider = VaultRepairApiProvider._();
 

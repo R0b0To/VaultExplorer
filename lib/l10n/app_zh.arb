@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "清除默认",
   "defaultFolderUnavailableMessage": "默认文件夹已不可用，请重新选择文件夹。",
   "defaultFolderSheetTitle": "目标文件夹",
-  "defaultFolderSheetUseButton": "保存到 {folder}"
+  "defaultFolderSheetUseButton": "保存到 {folder}",
+  "qrImportDialogTitle": "导入二维码",
+  "qrImportDialogHint": "选择二维码图片，或按 Ctrl+V 粘贴截图。",
+  "qrImportChoosePicture": "选择图片…",
+  "qrImportPasteFromClipboard": "从剪贴板粘贴",
+  "qrImportReading": "正在读取图片…",
+  "qrImportNoCodeFound": "在该图片中未找到二维码。请换一张更清晰或更大的图片。",
+  "qrImportUnsupportedPicture": "无法读取这种类型的图片。请使用 PNG、JPEG 或 WebP。",
+  "qrImportClipboardEmpty": "剪贴板中没有图片。",
+  "qrImportFailed": "无法读取该图片。",
+  "qrImportPictureTypes": "图片",
+  "authenticatorImportQrSubtitleDesktop": "来自图片或剪贴板：单个二维码或 Google Authenticator 迁移二维码"
 }

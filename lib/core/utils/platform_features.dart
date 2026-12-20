@@ -164,6 +164,11 @@ abstract final class PlatformFeatures {
   /// Microphone voice recorder.
   static bool get audioRecorder => isAndroid;
 
+  /// Getting a QR code into the app (a TOTP code, a Google Authenticator transfer code, a password export). Android
+  /// scans it live through the camera; the desktop reads it out of a picture (a file, or a screenshot on the
+  /// clipboard) with the engine: `scanQrCode` in `qr_code_source.dart` picks the way.
+  static bool get qrScan => isAndroid || isDesktop;
+
   // ── Viewers ───────────────────────────────────────────────────────────────
 
   /// The in-app HTML viewer. It is an Android WebView platform view (`AndroidView`), which does not exist on

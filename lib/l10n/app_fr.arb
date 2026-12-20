@@ -3645,5 +3645,16 @@
   "clearDefaultFolderButton": "Effacer le dossier par défaut",
   "defaultFolderUnavailableMessage": "Le dossier par défaut n’est plus disponible. Choisissez à nouveau un dossier.",
   "defaultFolderSheetTitle": "Dossier de destination",
-  "defaultFolderSheetUseButton": "Enregistrer dans {folder}"
+  "defaultFolderSheetUseButton": "Enregistrer dans {folder}",
+  "qrImportDialogTitle": "Importer un code QR",
+  "qrImportDialogHint": "Choisissez une image du code QR, ou collez une capture d’écran avec Ctrl+V.",
+  "qrImportChoosePicture": "Choisir une image…",
+  "qrImportPasteFromClipboard": "Coller depuis le presse-papiers",
+  "qrImportReading": "Lecture de l’image…",
+  "qrImportNoCodeFound": "Aucun code QR n’a été trouvé dans cette image. Essayez-en une plus nette ou plus grande.",
+  "qrImportUnsupportedPicture": "Ce type d’image ne peut pas être lu. Utilisez un PNG, JPEG ou WebP.",
+  "qrImportClipboardEmpty": "Le presse-papiers ne contient pas d’image.",
+  "qrImportFailed": "Cette image n’a pas pu être lue.",
+  "qrImportPictureTypes": "Images",
+  "authenticatorImportQrSubtitleDesktop": "Depuis une image ou le presse-papiers : un code unique ou un code QR de transfert Google Authenticator"
 }

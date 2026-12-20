@@ -169,6 +169,12 @@ if(VE_HAVE_QR)
     set(ZXING_ENABLE_PDF417 OFF CACHE BOOL "" FORCE)
     set(ZXING_ENABLE_QRCODE ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(zxing_cpp)
+    # MinGW + GCC 16: ZXing's -Os objects expect std::string members from libstdc++.a, which the static link of the
+    # engine DLL does not find ("undefined reference to ...basic_string(basic_string&&)"). See the header for the cause.
+    if(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 16)
+        target_compile_options(ZXing PRIVATE
+            "$<$<COMPILE_LANGUAGE:CXX>:-include${CMAKE_CURRENT_SOURCE_DIR}/platform/ve_no_extern_string.h>")
+    endif()
 endif()
 
 # 1a. Archive engine (libarchive + its compression filters) -- see

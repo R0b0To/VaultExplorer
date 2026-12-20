@@ -73,7 +73,7 @@ class DrawerCategoriesSection extends ConsumerWidget {
               () => showDrawerArrangeSheet(context, includeVaults: includeVaults),
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               child: Text(
                 l10n.categoriesSectionTitle.toUpperCase(),
                 style: textTheme.labelSmall?.copyWith(

@@ -300,7 +300,7 @@ class _DrawerBookmarksSectionState
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    // Same tinted panel as the vaults, storage and categories sections, with
+    // Flat group like the vaults, storage and categories sections, with
     // the title laid out like the categories one.
     return DrawerGroup(
       children: [
@@ -313,7 +313,7 @@ class _DrawerBookmarksSectionState
               () => showDrawerArrangeSheet(context),
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               child: Text(
                 context.l10n.drawerBookmarksSectionTitle.toUpperCase(),
                 style: textTheme.labelSmall?.copyWith(

@@ -49,6 +49,7 @@ import 'package:vaultexplorer/features/browser/widgets/adaptive_browser_app_bar.
 import 'package:vaultexplorer/features/browser/widgets/browser_app_bar_factory.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_new_tab_sheet.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_tab_strip.dart';
+import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
 import 'package:vaultexplorer/features/browser/widgets/category_content_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/directory_content_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
@@ -154,6 +155,12 @@ class BrowserTabsShell extends ConsumerStatefulWidget {
   final bool externallyHostedTabStrip;
   final ValueChanged<double>? onDualPaneSplitFractionChanged;
 
+  /// True when the window around this shell shows the navigation row (back /
+  /// forward / path / search) of the folder in front above its sidebar, from
+  /// [BrowserChromeHub.navRow]. The shell then leaves it out of the folder
+  /// pages, except in dual pane, where each pane keeps a row of its own.
+  final bool hostsNavRow;
+
   const BrowserTabsShell({
     super.key,
     this.initialContainer,
@@ -174,6 +181,7 @@ class BrowserTabsShell extends ConsumerStatefulWidget {
     this.restoredWorkspace,
     this.externallyHostedTabStrip = false,
     this.onDualPaneSplitFractionChanged,
+    this.hostsNavRow = false,
   });
 
   @override
@@ -1087,6 +1095,20 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
   /// Tells the tab engine whether the layout can show two panes. The width
   /// that decides this is only known while building, so it is published from a
   /// frame callback; only a change is worth one.
+  bool? _publishedNavRowHoisted;
+
+  /// Tells the window (through the chrome hub) whether it shows the navigation
+  /// row. Told after the frame, since the window rebuilds from it.
+  void _publishNavRowHoisted(bool hoisted) {
+    if (_publishedNavRowHoisted == hoisted) return;
+    _publishedNavRowHoisted = hoisted;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _publishedNavRowHoisted == hoisted) {
+        _chrome.setNavRowHoisted(hoisted);
+      }
+    });
+  }
+
   void _publishSplitAvailable(bool available) {
     if (_requestedSplitAvailable == available) return;
     _requestedSplitAvailable = available;
@@ -1866,6 +1888,11 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
       ),
     );
     final dualPaneForTabStrip = splitAvailable && paneTabIds != null;
+    // The folder's navigation row lives in the window, above the sidebar,
+    // except side by side, where each pane has its own.
+    final navRowHoisted =
+        widget.hostsNavRow && desktopFileManagerChrome && !dualPaneForTabStrip;
+    _publishNavRowHoisted(navRowHoisted);
     // Side by side, each pane swipes between its own tabs, and a swipe is
     // about the pane it starts in, whichever pane was used last. Only the left
     // pane's first tab hands its right swipe to the side menu: that is the
@@ -1954,7 +1981,9 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
           : regularChromeHeight;
       final desktopSubChromeHeight = desktopDashboardChrome
           ? 40.0
-          : (desktopFileManagerChrome && activeTab.isFolder ? 80.0 : 0.0);
+          : (desktopFileManagerChrome && activeTab.isFolder
+                ? (navRowHoisted ? 40.0 : 80.0)
+                : 0.0);
       final totalTopChromeHeight = topChromeHeight + desktopSubChromeHeight;
       return MediaQuery.paddingOf(context).top +
           (appBarAtBottom && !desktopFileManagerChrome
@@ -2409,7 +2438,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
         backGestureInsetLeft: systemBackGestureInsetLeft < 24
             ? 24
             : systemBackGestureInsetLeft,
-        child: shell,
+        child: HoistedNavRowScope(hoisted: navRowHoisted, child: shell),
       ),
     );
   }

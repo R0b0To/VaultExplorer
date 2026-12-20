@@ -755,6 +755,7 @@ class AppNavigationDrawer extends ConsumerWidget {
                   // Long-press (touch) or right-click (desktop) customizes
                   // which sections appear on the Home page and their order.
                   DrawerGroup(
+                    divider: false,
                     children: [
                       ContextMenuRegion(
                         onOpen: (_) => showHomeArrangeSheet(context),
@@ -1434,50 +1435,44 @@ class DrawerFooterStrip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-          child: SizedBox(
-            height: 46,
-            child: DecoratedBox(
-            // Same soft surface as the groups above, so the two buttons read
-            // as a footer of the menu rather than loose icons in the corner.
-            decoration: BoxDecoration(
-              color: cs.onSurface.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(14),
-            ),
-             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (onTools != null) ...[
-                    button(
-                      Icons.apps_rounded,
-                      context.l10n.navBarToolsLabel,
-                      toolsSelected,
-                      onTools!,
-                    ),
-                    const SizedBox(width: 16),
-                  ],
-                  button(
-                    Icons.settings,
-                    context.l10n.settingsTooltip,
-                    settingsSelected,
-                    onSettings,
-                  ),
-                  if (onDualPane != null) ...[
-                    const SizedBox(width: 16),
-                    button(
-                      Icons.vertical_split_rounded,
-                      context.l10n.dualPaneEnabledTitle,
-                      dualPaneSelected,
-                      onDualPane!,
-                    ),
-                  ],
-                ],
-              ),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Divider(
+            height: 1,
+            thickness: 1,
+            color: cs.outlineVariant.withValues(alpha: 0.5),
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (onTools != null) ...[
+                button(
+                  Icons.apps_rounded,
+                  context.l10n.navBarToolsLabel,
+                  toolsSelected,
+                  onTools!,
+                ),
+                const SizedBox(width: 16),
+              ],
+              button(
+                Icons.settings,
+                context.l10n.settingsTooltip,
+                settingsSelected,
+                onSettings,
+              ),
+              if (onDualPane != null) ...[
+                const SizedBox(width: 16),
+                button(
+                  Icons.vertical_split_rounded,
+                  context.l10n.dualPaneEnabledTitle,
+                  dualPaneSelected,
+                  onDualPane!,
+                ),
+              ],
+            ],
           ),
         ),
       ],
@@ -1747,12 +1742,12 @@ class DriveUsageBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: 5),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(2),
         child: LinearProgressIndicator(
           value: fraction,
-          minHeight: 5,
+          minHeight: 3,
           color: fraction >= 0.9 ? cs.error : cs.primary,
           backgroundColor: cs.surfaceContainerHighest,
         ),

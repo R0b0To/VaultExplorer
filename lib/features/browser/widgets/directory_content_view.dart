@@ -131,6 +131,7 @@ import 'package:vaultexplorer/features/browser/widgets/browser_preview_pane.dart
 import 'package:vaultexplorer/features/browser/widgets/address_search_field.dart';
 import 'package:vaultexplorer/features/browser/widgets/bottom_search_bar.dart';
 import 'package:vaultexplorer/features/browser/widgets/breadcrumb_bar.dart';
+import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
 import 'package:vaultexplorer/features/browser/widgets/breadcrumb_path_codec.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_app_bar_builder.dart';
 import 'package:vaultexplorer/features/browser/widgets/category_content_view.dart';
@@ -2879,6 +2880,10 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   final BreadcrumbBarController _breadcrumbController =
       BreadcrumbBarController();
 
+  /// What this tab shows in the window's navigation row when the window hosts
+  /// it above the sidebar (see [HoistedNavRowScope]).
+  final BrowserNavRowSlot _navRowSlot = BrowserNavRowSlot();
+
   /// Name of the storage the path starts from: the vault's name, the device
   /// storage's name or the drive. Replaces the home icon the bar used to show.
   String get _breadcrumbRootLabel => widget.container.displayName;
@@ -5150,6 +5155,70 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       );
     }
 
+    // The breadcrumb row: nav buttons, path and search box. On desktop with
+    // tabs the window shows it above its sidebar, so the sidebar opens under
+    // it and only the file area moves; elsewhere (dual pane included) it is
+    // the first row of the page. What depends on this page's own context is
+    // worked out here, so the row never reads it after the page is gone.
+    final hoistNavRow =
+        desktopFileManager &&
+        _toolbarConfig.showBreadcrumbBar &&
+        !_toolbarConfig.autoHideBreadcrumbBar &&
+        HoistedNavRowScope.of(context);
+    final breadcrumbEdit = _toolbarConfig.showBreadcrumbBar
+        ? _breadcrumbEditConfig()
+        : null;
+    final inlineSearchField = desktopInlineSearch
+        ? AddressSearchField(
+            focusNode: _desktopSearchFocus,
+            query: _searchQuery,
+            hintText: _isDeepSearch
+                ? context.l10n.searchInSubfoldersHint
+                : context.l10n.searchInThisFolderHint,
+            onChanged: _onInlineSearchChanged,
+            onClear: () => setState(_clearSearch),
+            isSearching: _isSearchingSubfolders,
+            isDeepSearch: _isDeepSearch,
+            onDeepSearchToggle: _onDeepSearchToggled,
+          )
+        : null;
+    Widget buildBreadcrumbRow(BuildContext navContext) => BreadcrumbBar(
+      // A row shown by the window is told apart per tab, so switching tabs
+      // never carries a half-edited path or the scroll over to another tab.
+      key: hoistNavRow ? ValueKey<TabId>(widget.tabId) : null,
+      stack: _pathStack,
+      onTap: _jumpTo,
+      forwardStack: _forwardStack,
+      onForwardTap: _navigateForward,
+      // Desktop: the arrows list the folders inside the crumb before them.
+      // Not inside an archive, which has no folders to list this way.
+      loadChildren: desktopFileManager && _archiveContext == null
+          ? _breadcrumbChildFolders
+          : null,
+      onChildPicked: _openBreadcrumbChild,
+      rootLabel: _breadcrumbRootLabel,
+      rootIcon: breadcrumbRootIconFor(widget.container),
+      edit: breadcrumbEdit,
+      controller: _breadcrumbController,
+      leading: desktopFileManager ? buildDesktopNavControls(navContext) : null,
+      trailing: inlineSearchField,
+      // On desktop this is the navigation row the selected tab flows into.
+      backgroundColor: desktopFileManager
+          ? Theme.of(navContext).colorScheme.surfaceContainer
+          : null,
+    );
+    final WidgetBuilder? hoistedNavRow = hoistNavRow
+        ? (navContext) => IgnorePointer(
+            ignoring: dragLocked,
+            child: buildBreadcrumbRow(navContext),
+          )
+        : null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _navRowSlot.content.value = hoistedNavRow;
+      _chrome.setNavRow(widget.tabId, _navRowSlot.build);
+    });
+
     final Widget browserBody = Stack(
       children: [
         SafeArea(
@@ -5190,65 +5259,11 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                                 child: AutoHideScrollHost(
                                   enabled: _toolbarConfig.autoHideBreadcrumbBar,
                                   resetKey: _currentDirPath,
-                                bar: _toolbarConfig.showBreadcrumbBar
+                                bar: _toolbarConfig.showBreadcrumbBar && !hoistNavRow
                                       ? IgnorePointer(
                                           ignoring: dragLocked,
                                           child: Builder(
-                                            builder: (navContext) => BreadcrumbBar(
-                                              stack: _pathStack,
-                                              onTap: _jumpTo,
-                                              forwardStack: _forwardStack,
-                                              onForwardTap: _navigateForward,
-                                              // Desktop: the arrows list the folders
-                                              // inside the crumb before them. Not
-                                              // inside an archive, which has no
-                                              // folders to list this way.
-                                              loadChildren:
-                                                  desktopFileManager &&
-                                                      _archiveContext == null
-                                                  ? _breadcrumbChildFolders
-                                                  : null,
-                                              onChildPicked: _openBreadcrumbChild,
-                                              rootLabel: _breadcrumbRootLabel,
-                                              rootIcon: breadcrumbRootIconFor(widget.container),
-                                              edit: _breadcrumbEditConfig(),
-                                              controller: _breadcrumbController,
-                                              leading: desktopFileManager
-                                                  ? buildDesktopNavControls(navContext)
-                                                  : null,
-                                              trailing: desktopInlineSearch
-                                                  ? AddressSearchField(
-                                                      focusNode:
-                                                          _desktopSearchFocus,
-                                                      query: _searchQuery,
-                                                      hintText: _isDeepSearch
-                                                          ? context
-                                                                .l10n
-                                                                .searchInSubfoldersHint
-                                                          : context
-                                                                .l10n
-                                                                .searchInThisFolderHint,
-                                                      onChanged:
-                                                          _onInlineSearchChanged,
-                                                      onClear: () => setState(
-                                                        _clearSearch,
-                                                      ),
-                                                      isSearching:
-                                                          _isSearchingSubfolders,
-                                                      isDeepSearch:
-                                                          _isDeepSearch,
-                                                      onDeepSearchToggle:
-                                                          _onDeepSearchToggled,
-                                                    )
-                                                  : null,
-                                              // On desktop this is the navigation row
-                                              // the selected tab flows into.
-                                              backgroundColor: desktopFileManager
-                                                  ? Theme.of(context)
-                                                        .colorScheme
-                                                        .surfaceContainer
-                                                  : null,
-                                            ),
+                                            builder: buildBreadcrumbRow,
                                           ),
                                         )
                                       : null,

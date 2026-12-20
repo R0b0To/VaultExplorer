@@ -18,6 +18,7 @@ import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/core/widgets/layout/docked_content_frame.dart';
 import 'package:vaultexplorer/core/widgets/layout/resizable_split_pane.dart';
+import 'package:vaultexplorer/core/widgets/desktop_tabs_row.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
@@ -44,6 +45,7 @@ import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_navigation_controller.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_new_tab_sheet.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_title_bar_tabs.dart';
+import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/browser/file_manager_window.dart';
 import 'package:vaultexplorer/features/dashboard/drawer_unlock_flow.dart';
@@ -1238,6 +1240,12 @@ class _MainShellState extends ConsumerState<MainShell>
     );
     final sidebarShown = docked && !sidebarCollapsed;
     final hasWindowsTitleBar = PlatformFeatures.isWindows;
+    // The row with the sidebar toggle and the tabs, across the top of the
+    // window: the Windows caption row, or a plain row on the other desktops.
+    // The sidebar and the navigation row sit under it, so the sidebar opens
+    // and closes without anything above it moving.
+    final hasTabsRow =
+        hasWindowsTitleBar || (PlatformFeatures.isDesktop && tabsEnabled);
     // Slide the sidebar when the setting changes (its hide button, a menu
     // button in a page, or a swipe that has already ended up here).
     ref.listen<bool>(
@@ -1314,9 +1322,7 @@ class _MainShellState extends ConsumerState<MainShell>
           : ref.read(browserTabsProvider(workspace).notifier);
        return AppNavigationDrawer(
         docked: docked,
-        onHideSidebar: (docked && !hasWindowsTitleBar)
-            ? _toggleDockedSidebar
-            : null,
+        onHideSidebar: (docked && !hasTabsRow) ? _toggleDockedSidebar : null,
         currentVolId: currentVolId,
         categoryTabActive:
             workspace != null &&
@@ -1387,8 +1393,9 @@ class _MainShellState extends ConsumerState<MainShell>
                       buildDrawer(currentVolId: volId, workspace: workspace),
             closeRouteWhenEmpty: false,
             includeDashboardTab: true,
-            externallyHostedTabStrip: PlatformFeatures.isWindows,
-            onDualPaneSplitFractionChanged: PlatformFeatures.isWindows
+            externallyHostedTabStrip: PlatformFeatures.isDesktop,
+            hostsNavRow: PlatformFeatures.isDesktop,
+            onDualPaneSplitFractionChanged: PlatformFeatures.isDesktop
                 ? (fraction) => _dualPaneSplitFraction.value = fraction
                 : null,
             restoredWorkspace: _restoredBrowserWorkspace,
@@ -1513,7 +1520,14 @@ class _MainShellState extends ConsumerState<MainShell>
         tabsEnabled &&
         workspace != null &&
         browserTabsState != null;
-    final titleBarLeadingWidth = sidebarShown ? _dockedSidebarWidth + 8 : 48.0;
+    // The toggle sits at the far left of the tab row. Side by side, the first
+    // pane's tabs line up with its pane, which starts after the sidebar, so the
+    // row's leading area is as wide as the sidebar then (and without tabs,
+    // where there is no navigation row to span).
+    final splitPanes = browserTabsState?.isSplit ?? false;
+    final titleBarLeadingWidth = sidebarShown && (splitPanes || !tabsEnabled)
+        ? _dockedSidebarWidth + 8
+        : 48.0;
     final Widget shellTitleTabs = !showWorkspaceTabs
         ? const SizedBox.shrink()
         : BrowserTitleBarTabs(
@@ -1522,51 +1536,65 @@ class _MainShellState extends ConsumerState<MainShell>
             splitFraction: _dualPaneSplitFraction,
             onNewTab: _openNewBrowserTab,
             onDuplicate: _duplicateBrowserTab,
+            trailingWidth: hasWindowsTitleBar
+                ? kDesktopTitleBarTrailingWidth
+                : 0.0,
           );
-    final Widget? windowsTitleBar = hasWindowsTitleBar
+    final Widget sidebarToggle = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(
+        width: 48,
+        height: 32,
+        child: Builder(
+          builder: (buttonContext) => IconButton(
+            icon: Icon(
+              sidebarShown ? Icons.menu_open_rounded : Icons.menu_rounded,
+              size: 18,
+            ),
+            tooltip: sidebarShown
+                ? buttonContext.l10n.hideSidebarTooltip
+                : buttonContext.l10n.showSidebarTooltip,
+            onPressed: docked
+                ? _toggleDockedSidebar
+                : () => Scaffold.of(buttonContext).openDrawer(),
+            style: IconButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(32, 32),
+              maximumSize: const Size(32, 32),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+        ),
+      ),
+    );
+    final Widget? tabsRow = hasWindowsTitleBar
         ? DesktopWindowTitleBar(
             height: 32,
             tabs: shellTitleTabs,
             leadingWidth: titleBarLeadingWidth,
-            leadingDraggable: sidebarShown,
-            leading: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SizedBox(
-                width: 48,
-                height: 32,
-                child: Builder(
-                  builder: (buttonContext) => IconButton(
-                    icon: Icon(
-                      sidebarShown
-                          ? Icons.menu_open_rounded
-                          : Icons.menu_rounded,
-                      size: 18,
-                    ),
-                    tooltip: sidebarShown
-                        ? buttonContext.l10n.hideSidebarTooltip
-                        : buttonContext.l10n.showSidebarTooltip,
-                    onPressed: docked
-                        ? _toggleDockedSidebar
-                        : () => Scaffold.of(buttonContext).openDrawer(),
-                    style: IconButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(32, 32),
-                      maximumSize: const Size(32, 32),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            leadingDraggable: titleBarLeadingWidth > 48,
+            leading: sidebarToggle,
+          )
+        : hasTabsRow
+        ? DesktopTabsRow(
+            leadingWidth: titleBarLeadingWidth,
+            leading: sidebarToggle,
+            tabs: shellTitleTabs,
           )
         : null;
+    // Between the tab row and the sidebar: the breadcrumb row of the folder in
+    // front (see [DesktopNavRowHost]).
+    final Widget? navRow = PlatformFeatures.isDesktop && tabsEnabled
+        ? DesktopNavRowHost(workspace: workspace, visible: showWorkspaceTabs)
+        : null;
 
-    final Widget scaffoldBody = windowsTitleBar == null
+    final Widget scaffoldBody = tabsRow == null
         ? shellBody
         : Column(
             children: [
-              windowsTitleBar,
+              tabsRow,
+              ?navRow,
               Expanded(child: shellBody),
             ],
           );
@@ -1577,7 +1605,7 @@ class _MainShellState extends ConsumerState<MainShell>
     final Widget scaffold = DockedSidebarToggle(
       collapsed: docked && sidebarCollapsed,
       onToggle: _toggleDockedSidebar,
-      hostedInTitleBar: hasWindowsTitleBar,
+      hostedInTitleBar: hasTabsRow,
       child: Scaffold(
         key: _scaffoldKey,
         onDrawerChanged: _onScaffoldDrawerChanged,

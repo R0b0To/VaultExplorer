@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/windowing/app_windows.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
+import 'package:vaultexplorer/core/widgets/desktop_tabs_row.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
@@ -34,6 +35,7 @@ import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_new_tab_sheet.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_title_bar_tabs.dart';
+import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
 import 'package:vaultexplorer/features/dashboard/drawer_unlock_flow.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_screen.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/app_navigation_drawer.dart';
@@ -129,15 +131,9 @@ OpenedTabWindow? openFileManagerWindowForTab(TabWindowRequest request) {
 }
 
 /// Where a new window's first tab will start, before the window has been
-/// built: after the sidebar when the window is wide enough to dock one (it may
-/// have been collapsed, which only the window knows), else after the menu
-/// button. The tab strip starts with the flare that tabs lean into.
-double _guessTabLeft(Size? size) {
-  final docked = AppBreakpoints.useDockedSidebarFor(
-    size ?? const Size(1100, 760),
-  );
-  return (docked ? AppBreakpoints.dockedSidebarWidth + 8 : 48.0) + 8;
-}
+/// built: after the sidebar toggle at the left of the tab row, whatever the
+/// sidebar is doing. The tab strip starts with the flare that tabs lean into.
+double _guessTabLeft(Size? size) => 48.0 + 8;
 
 bool _openFileManagerWindow({
   required String title,
@@ -626,15 +622,28 @@ Widget _buildSidebar({
     // with the tabs in it, across the whole width (sidebar included).
     final customCaption =
         PlatformFeatures.isWindows && !NativeWindowChrome.of(context);
-    // Where the first tab starts: in the caption row after the sidebar (or the
-    // menu button), or at the edge of the strip below a native title bar. The
-    // strip begins with the flare that tabs lean into.
-    _tabLeft = (customCaption ? (sidebarShown ? _sidebarWidth + 8 : 48.0) : 0) + 8;
     final tabsEnabled = ref.watch(
       appSettingsControllerProvider.select(
         (state) => state.settings.useBrowserTabs,
       ),
     );
+    // The row across the top of the window with the sidebar toggle and the
+    // tabs: the caption row, or a plain row in a window that kept its native
+    // title bar. The navigation row and the sidebar sit under it.
+    final hasTabsRow = customCaption || tabsEnabled;
+    final splitPanes = ref.watch(
+      browserTabsProvider(_workspace).select((state) => state.isSplit),
+    );
+    // The toggle sits at the far left of the row. Side by side, the first
+    // pane's tabs line up with its pane, which starts after the sidebar, so
+    // the row's leading area is as wide as the sidebar then (and without tabs,
+    // where there is no navigation row to span).
+    final leadingWidth = sidebarShown && (splitPanes || !tabsEnabled)
+        ? _sidebarWidth + 8
+        : 48.0;
+    // Where the first tab starts, as worked out by the latest build. The strip
+    // begins with the flare that tabs lean into.
+    _tabLeft = (hasTabsRow ? leadingWidth : 0) + 8;
     // The sidebar highlights the storage of the tab in front.
     final activeVolId = ref.watch(
       browserTabsProvider(_workspace).select((state) {
@@ -660,12 +669,12 @@ Widget _buildSidebar({
               : (workspace, volId) => _buildSidebar(currentVolId: volId),
           closeRouteWhenEmpty: false,
           homeBuilder: _buildVaultsPage,
-          // The caption row below is where the tabs go, so that they line up
-          // with the sidebar.
-          externallyHostedTabStrip: customCaption,
-          onDualPaneSplitFractionChanged: customCaption
-              ? (fraction) => _dualPaneSplitFraction.value = fraction
-              : null,
+          // The row above is where the tabs go, and the navigation row of the
+          // folder in front goes under it, both across the sidebar.
+          externallyHostedTabStrip: true,
+          hostsNavRow: tabsEnabled,
+          onDualPaneSplitFractionChanged: (fraction) =>
+              _dualPaneSplitFraction.value = fraction,
           onEmpty: entry?.close,
         ),
       ),
@@ -692,7 +701,7 @@ Widget _buildSidebar({
           first: _buildSidebar(
               docked: true,
               currentVolId: activeVolId,
-              hasTitleBar: customCaption,
+              hasTitleBar: hasTabsRow,
             ),
             second: DockedContentFrame(
               consumedWidth: _sidebarWidth + 8,
@@ -703,51 +712,61 @@ Widget _buildSidebar({
       );
     }
 
-    final Widget? titleBar = customCaption
+    final Widget sidebarToggle = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(
+        width: 48,
+        height: 32,
+        child: Builder(
+          builder: (buttonContext) => IconButton(
+            icon: Icon(
+              sidebarShown ? Icons.menu_open_rounded : Icons.menu_rounded,
+              size: 18,
+            ),
+            tooltip: sidebarShown
+                ? buttonContext.l10n.hideSidebarTooltip
+                : buttonContext.l10n.showSidebarTooltip,
+            onPressed: docked
+                ? _toggleSidebar
+                : () => Scaffold.of(buttonContext).openDrawer(),
+            style: IconButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(32, 32),
+              maximumSize: const Size(32, 32),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+        ),
+      ),
+    );
+    final Widget tabsContent = tabsEnabled
+        ? BrowserTitleBarTabs(
+            workspace: _workspace,
+            docked: sidebarShown,
+            splitFraction: _dualPaneSplitFraction,
+            onNewTab: _openNewTab,
+            onDuplicate: _duplicateTab,
+            trailingWidth: customCaption ? kDesktopTitleBarTrailingWidth : 0.0,
+          )
+        : const SizedBox.shrink();
+    final Widget? tabsRow = customCaption
         ? DesktopWindowTitleBar(
             height: 32,
-            tabs: tabsEnabled
-                ? BrowserTitleBarTabs(
-                    workspace: _workspace,
-                    docked: sidebarShown,
-                    splitFraction: _dualPaneSplitFraction,
-                    onNewTab: _openNewTab,
-                    onDuplicate: _duplicateTab,
-                  )
-                : const SizedBox.shrink(),
-            leadingWidth: sidebarShown ? _sidebarWidth + 8 : 48.0,
-            leadingDraggable: sidebarShown,
-            leading: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SizedBox(
-                width: 48,
-                height: 32,
-                child: Builder(
-                  builder: (buttonContext) => IconButton(
-                    icon: Icon(
-                      sidebarShown
-                          ? Icons.menu_open_rounded
-                          : Icons.menu_rounded,
-                      size: 18,
-                    ),
-                    tooltip: sidebarShown
-                        ? buttonContext.l10n.hideSidebarTooltip
-                        : buttonContext.l10n.showSidebarTooltip,
-                    onPressed: docked
-                        ? _toggleSidebar
-                        : () => Scaffold.of(buttonContext).openDrawer(),
-                    style: IconButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(32, 32),
-                      maximumSize: const Size(32, 32),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            tabs: tabsContent,
+            leadingWidth: leadingWidth,
+            leadingDraggable: leadingWidth > 48,
+            leading: sidebarToggle,
           )
+        : tabsEnabled
+        ? DesktopTabsRow(
+            leadingWidth: leadingWidth,
+            leading: sidebarToggle,
+            tabs: tabsContent,
+          )
+        : null;
+    final Widget? navRow = tabsEnabled
+        ? DesktopNavRowHost(workspace: _workspace)
         : null;
 
     // Always in the tree, so the Scaffold keeps its place when the window is
@@ -756,16 +775,17 @@ Widget _buildSidebar({
     final Widget layout = DockedSidebarToggle(
       collapsed: docked && sidebarCollapsed,
       onToggle: _toggleSidebar,
-      hostedInTitleBar: customCaption,
+      hostedInTitleBar: hasTabsRow,
       child: Scaffold(
         key: _scaffoldKey,
         resizeToAvoidBottomInset: false,
         drawer: docked ? null : _buildSidebar(currentVolId: activeVolId),
-        body: titleBar == null
+        body: tabsRow == null
             ? body
             : Column(
                 children: [
-                  titleBar,
+                  tabsRow,
+                  ?navRow,
                   Expanded(child: body),
                 ],
               ),

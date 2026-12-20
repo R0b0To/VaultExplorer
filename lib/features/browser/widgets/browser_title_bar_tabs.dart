@@ -21,6 +21,7 @@ class BrowserTitleBarTabs extends ConsumerWidget {
     required this.splitFraction,
     required this.onNewTab,
     required this.onDuplicate,
+    this.trailingWidth = kDesktopTitleBarTrailingWidth,
   });
 
   final BrowserTabsConfig workspace;
@@ -28,6 +29,10 @@ class BrowserTitleBarTabs extends ConsumerWidget {
   final ValueListenable<double> splitFraction;
   final VoidCallback onNewTab;
   final ValueChanged<BrowserTabState> onDuplicate;
+
+  /// Width of what follows the tabs in their row (the caption buttons of a
+  /// custom title bar; none in a plain tab row).
+  final double trailingWidth;
 
   Widget _strip({TabPane? pane}) => BrowserTabStrip(
     workspaceConfig: workspace,
@@ -49,9 +54,7 @@ class BrowserTitleBarTabs extends ConsumerWidget {
         builder: (context, fraction, _) {
           final paneSplitInset = docked ? 0.0 : 48.0;
           final pageWidth =
-              constraints.maxWidth +
-              kDesktopTitleBarTrailingWidth +
-              paneSplitInset;
+              constraints.maxWidth + trailingWidth + paneSplitInset;
           final firstExtent =
               (fraction * (pageWidth - 8) - paneSplitInset)
                   .clamp(

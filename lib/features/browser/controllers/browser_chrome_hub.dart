@@ -13,6 +13,12 @@ PreferredSizeWidget _buildDashboardAppBar(BuildContext context) =>
 final BrowserAppBarFactory dashboardBrowserAppBarFactory =
     _buildDashboardAppBar;
 
+/// Builds the navigation row (back / forward / up / refresh, the path and the
+/// search box) of one tab, for a desktop window that shows it above its
+/// sidebar. Like [BrowserAppBarFactory], it runs with the context of the
+/// window that displays the row, never the tab's own.
+typedef BrowserNavRowBuilder = Widget Function(BuildContext context);
+
 /// The window chrome that is visible right now, assembled from what each tab
 /// has contributed.
 ///
@@ -44,6 +50,9 @@ class BrowserChromeHub {
       ValueNotifier<BrowserAppBarFactory?>(null);
   final ValueNotifier<Widget?> _floatingAction = ValueNotifier<Widget?>(null);
   final ValueNotifier<Widget?> _bottomBar = ValueNotifier<Widget?>(null);
+  final ValueNotifier<BrowserNavRowBuilder?> _navRow =
+      ValueNotifier<BrowserNavRowBuilder?>(null);
+  final ValueNotifier<bool> _navRowHoisted = ValueNotifier<bool>(false);
   final ValueNotifier<Set<TabId>> _visibleTabs = ValueNotifier<Set<TabId>>(
     const <TabId>{},
   );
@@ -52,6 +61,7 @@ class BrowserChromeHub {
   final Map<TabId, BrowserAppBarFactory?> _selectionAppBars = {};
   final Map<TabId, Widget?> _floatingActions = {};
   final Map<TabId, Widget?> _bottomBars = {};
+  final Map<TabId, BrowserNavRowBuilder> _navRows = {};
 
   TabId? _activeTabId;
   bool _disposed = false;
@@ -65,6 +75,16 @@ class BrowserChromeHub {
 
   ValueListenable<Widget?> get floatingAction => _floatingAction;
   ValueListenable<Widget?> get bottomBar => _bottomBar;
+
+  /// Navigation row of the active folder tab, for a window that hosts it
+  /// above its sidebar (see [navRowHoisted]). Null while the active tab is
+  /// not a folder, and until the folder tab has published its row.
+  ValueListenable<BrowserNavRowBuilder?> get navRow => _navRow;
+
+  /// Whether the browser leaves the navigation row to the window around it.
+  /// False in dual pane, where every pane keeps a row of its own, and while
+  /// the window does not host one.
+  ValueListenable<bool> get navRowHoisted => _navRowHoisted;
 
   /// Tabs on screen in addition to the active one (the second pane in
   /// dual-pane browsing); empty otherwise.
@@ -105,6 +125,17 @@ class BrowserChromeHub {
     _visibleTabs.value = Set<TabId>.unmodifiable(tabs);
   }
 
+  void setNavRow(TabId tabId, BrowserNavRowBuilder builder) {
+    if (_disposed) return;
+    _navRows[tabId] = builder;
+    if (_activeTabId == tabId) _navRow.value = builder;
+  }
+
+  void setNavRowHoisted(bool hoisted) {
+    if (_disposed || _navRowHoisted.value == hoisted) return;
+    _navRowHoisted.value = hoisted;
+  }
+
   void setBottomBar(TabId tabId, Widget? bottomBar) {
     if (_disposed) return;
     _bottomBars[tabId] = bottomBar;
@@ -121,6 +152,7 @@ class BrowserChromeHub {
     _selectionAppBars.removeWhere((id, _) => !live.contains(id));
     _floatingActions.removeWhere((id, _) => !live.contains(id));
     _bottomBars.removeWhere((id, _) => !live.contains(id));
+    _navRows.removeWhere((id, _) => !live.contains(id));
     if (_visibleTabs.value.any((id) => !live.contains(id))) {
       _visibleTabs.value = Set<TabId>.unmodifiable(
         _visibleTabs.value.where(live.contains),
@@ -154,6 +186,15 @@ class BrowserChromeHub {
     _bottomBar.value = (activeTabId == null || next.activeTab?.isTool == true)
         ? null
         : _bottomBars[activeTabId];
+    final activeTab = next.activeTab;
+    if (activeTab == null || !activeTab.isFolder) {
+      _navRow.value = null;
+    } else {
+      // Keep the current row until the new tab has published its own, as
+      // with the app bar: a gap would make the row flicker.
+      final nextNavRow = _navRows[activeTabId];
+      if (nextNavRow != null) _navRow.value = nextNavRow;
+    }
   }
 
   BrowserAppBarFactory? _selectionAppBarFor(TabId? activeTabId) {
@@ -178,11 +219,14 @@ class BrowserChromeHub {
     _selectionAppBar.dispose();
     _floatingAction.dispose();
     _bottomBar.dispose();
+    _navRow.dispose();
+    _navRowHoisted.dispose();
     _visibleTabs.dispose();
     _appBars.clear();
     _selectionAppBars.clear();
     _floatingActions.clear();
     _bottomBars.clear();
+    _navRows.clear();
   }
 }
 

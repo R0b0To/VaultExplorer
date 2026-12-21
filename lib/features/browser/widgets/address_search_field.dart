@@ -118,8 +118,14 @@ class _AddressSearchFieldState extends State<AddressSearchField> {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  isDense: true,
+                  isCollapsed: true,
+                  filled: false,
                   contentPadding: EdgeInsets.zero,
+                  // Desktop themes are visually compact, and the decoration
+                  // applies that as a negative vertical inset: with no padding
+                  // to take it from, the text ended up 4px below the middle of
+                  // this 32px box.
+                  visualDensity: VisualDensity.standard,
                 ),
               ),
             ),

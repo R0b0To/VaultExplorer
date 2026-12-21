@@ -328,8 +328,8 @@ jobs:
           missing=$(ldd /opt/vaultexplorer/vaultexplorer /opt/vaultexplorer/lib/*.so | grep 'not found' || true)
           if [ -n "$missing" ]; then echo "$missing"; echo "::error::unresolved shared libraries"; exit 1; fi
 
-      # One file for any distribution with a new enough glibc (the build machine's: Ubuntu 24.04 -> 2.39). It is the same
-      # bundle as the .tar.gz plus the few libraries a distribution does not ship by default; see build_appimage.sh.
+      # One file for any distribution new enough (the build machine's glibc and libstdc++ are the floor: Ubuntu 24.04). It
+      # is the same bundle as the .tar.gz plus any libraries a distribution does not ship by default; see build_appimage.sh.
       - name: Package AppImage
         run: bash packaging/linux/build_appimage.sh build/linux/x64/release/bundle "$VERSION" dist
 
@@ -347,7 +347,8 @@ jobs:
           test -f squashfs-root/com.aeidolon.vaultexplorer.png
           test -x "$app/vaultexplorer"
           export LD_LIBRARY_PATH="$app/lib:$app/appimage-libs"
-          missing=$(ldd "$app/vaultexplorer" "$app"/lib/*.so | grep 'not found' || true)
+          # libjvm.so: libdartjni.so links the JDK it was built with, which only this runner has; the app never needs it.
+          missing=$(ldd "$app/vaultexplorer" "$app"/lib/*.so | grep 'not found' | grep -v 'libjvm.so' || true)
           if [ -n "$missing" ]; then echo "$missing"; echo "::error::unresolved shared libraries"; exit 1; fi
 
       - name: Upload Linux packages
@@ -434,7 +435,11 @@ jobs:
         run: |
           dnf install -y --setopt=install_weak_deps=False ./dist/*.rpm
           test -x /usr/bin/vaultexplorer
-          missing=$(ldd /opt/vaultexplorer/vaultexplorer /opt/vaultexplorer/lib/*.so | grep 'not found' || true)
+          # The plugins' build-time RUNPATH points into this checkout and at the runner's JDK, so look the bundled
+          # libraries up in /opt/vaultexplorer/lib instead, like the app does, and ignore libjvm.so (libdartjni.so
+          # links the JDK it was built with; the app never needs it and the package does not require it).
+          export LD_LIBRARY_PATH=/opt/vaultexplorer/lib
+          missing=$(ldd /opt/vaultexplorer/vaultexplorer /opt/vaultexplorer/lib/*.so | grep 'not found' | grep -v 'libjvm.so' || true)
           if [ -n "$missing" ]; then echo "$missing"; echo "::error::unresolved shared libraries"; exit 1; fi
 
       - name: Upload Fedora package

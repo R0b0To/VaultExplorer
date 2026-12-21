@@ -13,8 +13,8 @@
 # libraries the bundle needs that a distribution does not install by default: those whose file name matches
 # VE_APPIMAGE_EXTRA_LIBS (default: jsoncpp). They go next to the app and are put on LD_LIBRARY_PATH by AppRun.
 #
-# Run it on the oldest distribution the AppImage should work on: the glibc of the build machine is the floor
-# (CI builds on Ubuntu 24.04, glibc 2.39). The script prints the glibc version the bundle actually needs.
+# Run it on the oldest distribution the AppImage should work on: the glibc and libstdc++ of the build machine are the
+# floor (CI builds on Ubuntu 24.04). The script prints the glibc and libstdc++ versions the bundle actually needs.
 #
 # Needs: bash, curl (the first time), sha256sum, ldd, and objdump (optional, for the glibc report). appimagetool is
 # downloaded once (pinned version, SHA-256 checked) into ~/.cache/vaultexplorer; no FUSE is needed to run it.
@@ -131,13 +131,15 @@ find "$APPDIR" -type d -exec chmod 0755 {} +
 find "$APPDIR" -type f ! -perm /111 -exec chmod 0644 {} +
 find "$APPDIR" -type f -perm /111 -exec chmod 0755 {} +
 
-# What the bundle needs from the system, for the report below.
-glibc="unknown"
+# What the bundle needs from the system, for the report below: the newest glibc and libstdc++ symbol versions it uses.
+glibc="unknown"; glibcxx="unknown"
 if command -v objdump >/dev/null; then
   # objdump exits non-zero for files without dynamic symbols (the Dart snapshot, libapp.so), so ignore its status.
-  glibc="$({ find "$BUNDLE" -type f \( -name "$BIN" -o -name '*.so' -o -name '*.so.*' \) -print0 \
-    | xargs -0 -r -n1 objdump -T 2>/dev/null || true; } | { grep -o 'GLIBC_[0-9][0-9.]*' || true; } | sort -Vu | tail -n 1 | sed 's/^GLIBC_//')"
-  glibc="${glibc:-unknown}"
+  dynsyms="$({ find "$BUNDLE" -type f \( -name "$BIN" -o -name '*.so' -o -name '*.so.*' \) -print0 \
+    | xargs -0 -r -n1 objdump -T 2>/dev/null || true; })"
+  newest() { { grep -o "$1_[0-9][0-9.]*" <<<"$dynsyms" || true; } | sort -Vu | tail -n 1; }
+  glibc="$(newest GLIBC | sed 's/^GLIBC_//')"; glibc="${glibc:-unknown}"
+  glibcxx="$(newest GLIBCXX | sed 's/^GLIBCXX_//')"; glibcxx="${glibcxx:-unknown}"
 fi
 
 # ---------------------------------------------------------------- AppImage
@@ -150,5 +152,5 @@ if [[ -n "${APPIMAGE_UPDATE_INFO:-}" ]]; then ARGS+=(--updateinformation "$APPIM
 chmod 0755 "$OUT/$BASENAME.AppImage"
 
 echo "==> done"
-echo "    needs glibc >= $glibc on the machine it runs on (the build machine's glibc is the floor)"
+echo "    needs glibc >= $glibc and libstdc++ with GLIBCXX_$glibcxx on the machine it runs on"
 ls -lh "$OUT/$BASENAME.AppImage"

@@ -223,8 +223,8 @@ by scripts in `packaging/linux/`, which take `<bundle-dir> <version> <out-dir> [
   a deliberate change, and the release notes read the release from the file name.
 - **AppImage contents.** Like the `.tar.gz` it uses the system's GTK 3, GLib, libsecret and libmpv. It carries only the
   libraries the bundle needs that a distribution does not install by default (those matching `VE_APPIMAGE_EXTRA_LIBS`, default
-  jsoncpp), in `usr/lib/vaultexplorer/appimage-libs`, which `AppRun` puts on `LD_LIBRARY_PATH`. The glibc of the build machine
-  is the floor; the script prints the glibc version the bundle needs. `appimagetool` is downloaded once, pinned by version and
+  jsoncpp), in `usr/lib/vaultexplorer/appimage-libs`, which `AppRun` puts on `LD_LIBRARY_PATH`. The glibc and libstdc++ of the build
+  machine are the floor; the script prints the versions the bundle needs (for 1.75.0: glibc 2.38, libstdc++ from GCC 13). `appimagetool` is downloaded once, pinned by version and
   SHA-256. No update information is embedded unless `APPIMAGE_UPDATE_INFO` is set.
 - **OS mounts and raw drives.** Neither format is sandboxed, so they are not blocked the way they are in a Flatpak (not yet
   tested with the AppImage on a real desktop).

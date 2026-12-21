@@ -76,6 +76,10 @@ find "$STAGE" -type f -perm /111 -exec chmod 0755 {} +
 # "." is left unescaped on purpose (it only matches slightly more), "+" is the one character that would break it.
 PRIVATE_LIBS="$(cd "$STAGE/opt/$BIN/lib" && find . -type f -name '*.so*' -printf '%f\n' | sort -u | sed 's/+/[+]/g' | paste -sd'|')"
 [[ -n "$PRIVATE_LIBS" ]] || { echo "error: no libraries found in $BUNDLE/lib" >&2; exit 1; }
+# libdartjni.so (the Dart JNI helper) links libjvm.so, found through the build machine's JDK. The app never needs a JVM on
+# Linux (the .deb does not depend on one either), and a requirement for libjvm.so would make the package uninstallable
+# without a JDK. rpmbuild would otherwise list it, so filter it like the private libraries.
+PRIVATE_LIBS="$PRIVATE_LIBS|libjvm[.]so"
 
 # ---------------------------------------------------------------- .rpm
 echo "==> .rpm"

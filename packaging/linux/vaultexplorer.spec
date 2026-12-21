@@ -36,11 +36,11 @@ Release:        %{ve_release}%{?dist}
 Summary:        Encrypted container explorer (VeraCrypt, LUKS, BitLocker and more)
 License:        GPL-3.0-or-later
 URL:            https://github.com/R0b0To/VaultExplorer
-# Library requirements (GTK 3, libsecret, ...) are generated from the ELF files in the bundle.
+# Library requirements (GTK 3, libsecret, libmpv.so.2, ...) are generated from the ELF files in the bundle. libmpv is
+# one of them: the video plugin links it, so the app does not start without it.
 Requires:       hicolor-icon-theme
-# libmpv is loaded at run time (video and audio playback), fuse3 for mounting containers in the file manager, and a
-# Secret Service keyring is where saved vaults and credentials are stored.
-Recommends:     mpv-libs
+# fuse3 is for mounting containers in the file manager (loaded at run time); a Secret Service keyring is where saved
+# vaults and credentials are stored.
 Recommends:     fuse3
 Recommends:     (gnome-keyring or kf6-kwallet or kf5-kwallet)
 
@@ -48,7 +48,7 @@ Recommends:     (gnome-keyring or kf6-kwallet or kf5-kwallet)
 VaultExplorer opens and manages VeraCrypt, LUKS, BitLocker, VHD/VHDX, Cryptomator, gocryptfs and CryFS
 volumes. A native engine decrypts in memory where possible and the app never uses the network.
 
-Recommended: libmpv for video and audio playback, fuse3 to mount containers in the file manager, and a
+Requires libmpv (video and audio playback). Recommended: fuse3 to mount containers in the file manager, and a
 Secret Service keyring (GNOME Keyring or KWallet), where saved vaults and credentials are stored.
 
 %prep

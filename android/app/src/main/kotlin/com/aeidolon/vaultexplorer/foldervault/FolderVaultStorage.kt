@@ -11,6 +11,7 @@ import com.aeidolon.vaultexplorer.saf.MirrorPullEvents
 import com.aeidolon.vaultexplorer.saf.MirrorSyncCoordinator
 import com.aeidolon.vaultexplorer.saf.VaultDocumentOps
 import com.aeidolon.vaultexplorer.saf.VaultPathUtils
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -292,7 +293,7 @@ class SafFolderVaultStorage(
     // already gave a cold mirror file a placeholder of the real length, so this
     // no longer downloads the whole file to answer "how big is it".
     override fun ensureContentReady(path: String) {
-        try { resolve(path)?.let { ops.ensureSizeKnown(it) } } catch (_: Exception) {}
+        quietly { resolve(path)?.let { ops.ensureSizeKnown(it) } }
     }
 
     override fun openRead(path: String, hint: String): Int = try {
@@ -379,7 +380,7 @@ class SafFolderVaultStorage(
     }
 
     override fun invalidateAll() {
-        try { ops.invalidateAll() } catch (_: Exception) {}
+        quietly { ops.invalidateAll() }
         nodes.clear()
     }
 

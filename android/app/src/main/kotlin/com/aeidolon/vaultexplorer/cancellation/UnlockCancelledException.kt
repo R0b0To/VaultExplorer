@@ -1,6 +1,4 @@
 package com.aeidolon.vaultexplorer.cancellation
-import com.aeidolon.vaultexplorer.container.ContainerEngine
-import com.aeidolon.vaultexplorer.MainActivity
 
 /**
  * Thrown across the JNI boundary (see throwUnlockCancelledException() in

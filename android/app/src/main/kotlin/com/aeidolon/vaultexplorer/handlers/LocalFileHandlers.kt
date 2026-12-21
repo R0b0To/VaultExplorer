@@ -1,11 +1,13 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import com.aeidolon.vaultexplorer.bridge.LocalIncomingShareBridge
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -35,6 +37,13 @@ class LocalFileHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("openLocalFileWithApp", ::handleOpenLocalFileWithApp)
+        router.route("getLocalFileUri", ::handleGetLocalFileUri)
+        router.route("shareLocalFile", ::handleShareLocalFile)
+    }
+
     companion object {
         private const val TAG = "LocalFileHandlers"
     }
@@ -119,7 +128,7 @@ class LocalFileHandlers(
                 }
             } finally {
                 val response = mapOf("savedCount" to savedCount, "failedCount" to failedCount)
-                activity.runOnUiThread { result.success(response) }
+                result.successOnUi(activity, response)
             }
         }
     }

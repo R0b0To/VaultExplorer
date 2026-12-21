@@ -2,6 +2,7 @@ package com.aeidolon.vaultexplorer
 
 import android.content.Context
 import androidx.documentfile.provider.DocumentFile
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
@@ -55,7 +56,7 @@ object SecureFileWipe {
             }
         } catch (e: Exception) {
             VeLog.w(TAG, e) { "secureDeleteFile failed" }
-            try { file.delete() } catch (_: Exception) {}
+            quietly { file.delete() }
             false
         }
     }
@@ -93,7 +94,7 @@ object SecureFileWipe {
         if (rawFile != null && rawFile.exists() && rawFile.canWrite()) {
             val ok = secureDeleteFile(rawFile)
             if (ok) {
-                try { doc.delete() } catch (_: Exception) {}
+                quietly { doc.delete() }
                 return true
             }
         }
@@ -158,7 +159,7 @@ object SecureFileWipe {
             doc.delete()
         } catch (e: Exception) {
             VeLog.w(TAG, e) { "secureDeleteSafDocument failed for $uri" }
-            try { doc.delete() } catch (_: Exception) {}
+            quietly { doc.delete() }
             false
         }
     }
@@ -180,7 +181,7 @@ object SecureFileWipe {
         if (rawDir != null && rawDir.exists() && rawDir.isDirectory && rawDir.canWrite()) {
             val ok = secureDeleteRawTree(rawDir)
             if (ok) {
-                try { doc.delete() } catch (_: Exception) {}
+                quietly { doc.delete() }
                 return true
             }
         }
@@ -194,7 +195,7 @@ object SecureFileWipe {
             doc.delete() && allOk
         } catch (e: Exception) {
             VeLog.w(TAG, e) { "secureDeleteSafTree failed on ${doc.uri}" }
-            try { doc.delete() } catch (_: Exception) {}
+            quietly { doc.delete() }
             false
         }
     }

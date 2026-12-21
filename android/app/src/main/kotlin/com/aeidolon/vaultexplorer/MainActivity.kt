@@ -15,7 +15,6 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.EventChannel
 import java.util.concurrent.ThreadPoolExecutor
 import com.aeidolon.vaultexplorer.handlers.OpenWithChooser
-import android.net.Uri
 import com.aeidolon.vaultexplorer.bridge.CopyProgressBridge
 import com.aeidolon.vaultexplorer.bridge.ExportProgressBridge
 import com.aeidolon.vaultexplorer.bridge.HashProgressBridge
@@ -78,316 +77,6 @@ import com.aeidolon.vaultexplorer.handlers.DisguiseChannelMethods
 import com.aeidolon.vaultexplorer.handlers.STORAGE_PERMISSION_REQUEST_CODE
 import com.aeidolon.vaultexplorer.handlers.NOTIFICATION_PERMISSION_REQUEST_CODE
 import com.aeidolon.vaultexplorer.handlers.AUTOMATION_PERMISSION_REQUEST_CODE
-
-private object ChannelMethods {
-    const val GET_LOCAL_FILE_URI        = "getLocalFileUri"
-    const val PICK_CONTAINER            = "pickContainer"
-    const val PICK_KEYFILES             = "pickKeyfiles"
-    const val PICK_CRYPTO_FILES         = "pickCryptoFiles"
-    const val PICK_ARCHIVE_FILE         = "pickArchiveFile"
-    const val PICK_EXTRACT_FOLDER       = "pickExtractFolder"
-    const val CREATE_CONTAINER          = "createContainer"
-    const val CREATE_USB_CONTAINER      = "createUsbContainer"
-    const val GET_USB_DEVICE_CAPACITY   = "getUsbDeviceCapacity"
-    const val UNLOCK_CONTAINER          = "unlockContainer"
-    const val DETECTS_AS_PLAIN_DISK_IMAGE = "detectsAsPlainDiskImage"
-    const val PROBE_CONTAINER_FORMAT    = "probeContainerFormat"
-    const val LOCK_CONTAINER            = "lockContainer"
-    const val SYNC_BACKGROUND_SERVICE   = "syncBackgroundService"
-    const val GET_LIGHT_MODE_STATUS     = "getLightModeStatus"
-    const val SCHEDULE_CONTAINER_AUTO_CLOSE = "scheduleContainerAutoClose"
-    const val SCHEDULE_VAULT_SYNC       = "scheduleVaultSync"
-    const val CAN_SCHEDULE_EXACT_ALARMS = "canScheduleExactAlarms"
-    const val REQUEST_EXACT_ALARM_ACCESS = "requestExactAlarmAccess"
-    const val IS_HEADLESS_SYNC_ACTIVE   = "isHeadlessSyncActive"
-    const val RESOLVE_RAW_STORAGE_PATH  = "resolveRawStoragePath"
-    const val UPDATE_BACKGROUND_SERVICE_PROGRESS = "updateBackgroundServiceProgress"
-    const val GET_MIRROR_PUSH_ACTIVITY = "getMirrorPushActivity"
-    const val GET_MIRROR_CACHE_INFO = "getMirrorCacheInfo"
-    const val SET_MIRROR_CACHE_LIMIT = "setMirrorCacheLimit"
-    const val CLEAR_MIRROR_CACHE = "clearMirrorCache"
-    const val SET_NOTIFICATION_LOCALE = "setNotificationLocale"
-    const val START_BACKGROUND_RECORDING = "startBackgroundRecording"
-    const val STOP_BACKGROUND_RECORDING = "stopBackgroundRecording"
-    const val DECRYPT_FILE              = "decryptFile"
-    const val EXPORT_FILE               = "exportFileToStorage"
-    const val EXPORT_FILES_FOLDER       = "exportFilesToFolder"
-    const val IMPORT_FILE               = "importFile"
-    const val IMPORT_FOLDER             = "importFolder"
-    const val PICK_IMPORT_FILES         = "pickImportFiles"
-    const val PICK_IMPORT_FOLDER        = "pickImportFolder"
-    const val CANCEL_PICKED_IMPORT      = "cancelPickedImport"
-    const val EXPORT_APP_SETTINGS_FILE  = "exportAppSettingsFile"
-    const val IMPORT_APP_SETTINGS_FILE  = "importAppSettingsFile"
-    const val EXPORT_LOG_FILE           = "exportLogFile"
-    const val CANCEL_IMPORT             = "cancelImport"
-    const val CANCEL_EXPORT             = "cancelExport"
-    const val DELETE_IMPORT_SOURCES     = "deleteImportSources"
-    const val CLEAR_IMPORT_SOURCES      = "clearImportSources"
-    const val GET_FILE_SIZE             = "getFileSize"
-    const val READ_FILE_CHUNK           = "readFileChunk"
-    const val GET_MEDIA_FILE_SIZE       = "getMediaFileSize"
-    const val HAS_ALL_FILES_ACCESS      = "hasAllFilesAccess"
-    const val REQUEST_ALL_FILES_ACCESS  = "requestAllFilesAccess"
-    const val HAS_OVERLAY_PERMISSION    = "hasOverlayPermission"
-    const val REQUEST_OVERLAY_PERMISSION = "requestOverlayPermission"
-    const val HAS_UNRESTRICTED_BATTERY  = "hasUnrestrictedBattery"
-    const val OPEN_BATTERY_SETTINGS     = "openBatterySettings"
-    const val REQUEST_NOTIFICATION_PERMISSION = "requestNotificationPermission"
-    const val GET_AUTOMATION_PERMISSION_STATUS = "getAutomationPermissionStatus"
-    const val REQUEST_AUTOMATION_PERMISSION = "requestAutomationPermission"
-    const val OPEN_APP_SETTINGS         = "openAppSettings"
-    const val READ_MEDIA_FILE_CHUNK     = "readMediaFileChunk"
-    const val WRITE_BACK_FILE           = "writeBackFile"
-    const val GET_SPACE_INFO            = "getSpaceInfo"
-    const val GET_VAULT_INFO            = "getVaultInfo"
-    const val LIST_DIRECTORY            = "listDirectory"
-    const val LIST_VAULT_SYMLINKS       = "listVaultSymlinks"
-    const val READ_VAULT_SYMLINK        = "readVaultSymlink"
-    const val GET_HIDDEN_ENTRY_COUNT    = "getHiddenEntryCount"
-    const val CREATE_DIRECTORY          = "createDirectory"
-    const val CREATE_VAULT_SYMLINK      = "createVaultSymlink"
-    const val RENAME_FILE               = "renameFile"
-    const val COPY_FILE                 = "copyFile"
-    const val CANCEL_COPY               = "cancelCopy"
-    const val CLEAR_COPY_STATE          = "clearCopyState"
-    const val DELETE_FILE               = "deleteFile"
-    const val OPEN_WITH_APP             = "openWithApp"
-    const val INSTALL_APK               = "installApk"
-    const val SHARE_FILE                = "shareFile"
-    const val GET_VIDEO_THUMBNAIL       = "getVideoThumbnail"
-    const val GET_IMAGE_THUMBNAIL       = "getImageThumbnail"
-    const val GET_IMAGE_THUMBNAIL_WITH_SIZE = "getImageThumbnailWithSize"
-    const val PROBE_IMAGE_DIMENSIONS    = "probeImageDimensions"
-    const val GET_VIDEO_THUMBNAIL_WITH_SIZE = "getVideoThumbnailWithSize"
-    const val GET_APK_ICON              = "getApkIcon"
-    const val ENCODE_IMAGE              = "encodeImage"
-    const val SET_PLAYBACK_ACTIVE       = "setPlaybackActive"
-    const val GET_FOLDER_SIZE           = "getFolderSize"
-    const val HASH_PASSWORD             = "hashPassword"
-    const val HASH_PASSWORD_SHA256      = "hashPasswordSha256"
-    const val AES_GCM_ENCRYPT           = "aesGcmEncrypt"
-    const val AES_GCM_DECRYPT           = "aesGcmDecrypt"
-    const val AES_CBC_DECRYPT           = "aesCbcDecrypt"
-    const val PBKDF2                    = "pbkdf2"
-    const val HMAC                      = "hmac"
-    const val SCRYPT                    = "scrypt"
-    const val ARGON2ID                  = "argon2id"
-    const val XCHACHA20_POLY1305_OPEN   = "xchacha20Poly1305Open"
-    const val READ_SECURE               = "readSecure"
-    const val WRITE_SECURE              = "writeSecure"
-    const val DELETE_SECURE             = "deleteSecure"
-    const val GET_AUTOMATION_TOKEN            = "getAutomationToken"
-    const val REGENERATE_AUTOMATION_TOKEN     = "regenerateAutomationToken"
-    const val GET_AUTOMATION_VAULT_CONFIG     = "getAutomationVaultConfig"
-    const val SET_AUTOMATION_TIER             = "setAutomationTier"
-    const val SET_AUTOMATION_PASSWORD         = "setAutomationPassword"
-    const val GET_AUTOMATION_KEYFILES         = "getAutomationKeyfiles"
-    const val SET_AUTOMATION_KEYFILES         = "setAutomationKeyfiles"
-    const val GET_AUTOMATION_PIM              = "getAutomationPim"
-    const val SET_AUTOMATION_PIM              = "setAutomationPim"
-    const val SET_AUTOMATION_CAPTURE_ENABLED  = "setAutomationCaptureEnabled"
-    const val DELETE_ALL_SECURE         = "deleteAllSecure"
-    const val READ_ALL_SECURE           = "readAllSecure"
-    const val CONTAINS_KEY_SECURE       = "containsKeySecure"
-    const val DERIVE_DERIVED_KEY        = "deriveDerivedKey"
-    const val STORE_DERIVED_KEY         = "storeDerivedKey"
-    const val LOAD_DERIVED_KEY          = "loadDerivedKey"
-    const val CLEAR_DERIVED_KEY         = "clearDerivedKey"
-    const val SET_DERIVED_KEY_EXPIRY    = "setDerivedKeyExpiry"
-    const val GET_DERIVED_KEY_EXPIRY    = "getDerivedKeyExpiry"
-    const val PURGE_EXPIRED_DERIVED_KEYS = "purgeExpiredDerivedKeys"
-    const val BIOMETRIC_KEY_CREATE      = "biometricKeyCreate"
-    const val BIOMETRIC_KEY_STATUS      = "biometricKeyStatus"
-    const val BIOMETRIC_KEY_DELETE      = "biometricKeyDelete"
-    const val WRITE_FILE_CHUNK          = "writeFileChunk"
-    const val BEGIN_BATCH_WRITE         = "beginBatchWrite"
-    const val END_BATCH_WRITE           = "endBatchWrite"
-    const val BEGIN_BATCH_DELETE        = "beginBatchDelete"
-    const val END_BATCH_DELETE          = "endBatchDelete"
-    const val SET_SECURE_SCREEN         = "setSecureScreen"
-    const val SET_DEBUG_LOGGING         = "setDebugLogging"
-    const val SET_RECENTS_SNAPSHOT_BLOCKED = "setRecentsSnapshotBlocked"
-    const val NOTIFY_RESUMED_FRAME_PAINTED = "notifyResumedFramePainted"
-    const val SET_SENSITIVE_CLIPBOARD_TEXT = "setSensitiveClipboardText"
-    const val CLEAR_SENSITIVE_CLIPBOARD_TEXT = "clearSensitiveClipboardText"
-    const val UPDATE_CONTAINER_SETTINGS = "updateContainerSettings"
-    const val GET_ACTIVE_CONTAINER_SESSIONS = "getActiveContainerSessions"
-    const val LIST_USB_DEVICES          = "listUsbDevices"
-    const val REQUEST_USB_PERMISSION    = "requestUsbPermission"
-    const val UNLOCK_USB_CONTAINER      = "unlockUsbContainer"
-    const val DOCUMENT_EXISTS           = "documentExists"
-    const val WARM_CONTAINER            = "warmContainer"
-    const val CANCEL_UNLOCK             = "cancelUnlock"
-    const val CHANGE_CONTAINER_PASSWORD = "changeContainerPassword"
-    const val CHANGE_LUKS_CONTAINER_PASSWORD = "changeLuksContainerPassword"
-    const val SET_LAST_MODIFIED_TIME    = "setLastModifiedTime"
-    const val PICK_CRYPTOMATOR_VAULT    = "pickCryptomatorVault"
-    const val UNLOCK_CRYPTOMATOR_VAULT  = "unlockCryptomatorVault"
-    const val CREATE_CRYPTOMATOR_VAULT  = "createCryptomatorVault"
-    const val CHANGE_CRYPTOMATOR_VAULT_PASSWORD = "changeCryptomatorVaultPassword"
-    const val MIGRATE_CRYPTOMATOR_VAULT = "migrateCryptomatorVault"
-    const val PROBE_CRYPTOMATOR_VAULT = "probeCryptomatorVault"
-    const val GET_CRYPTOMATOR_KEY_FILE_BACKUP = "getCryptomatorKeyFileBackup"
-    const val SET_CRYPTOMATOR_KEY_FILE_BACKUP = "setCryptomatorKeyFileBackup"
-    const val CLEAR_VAULT_OPEN_PREFERENCES = "clearVaultOpenPreferences"
-    const val PICK_GOCRYPTFS_VAULT      = "pickGocryptfsVault"
-    const val UNLOCK_GOCRYPTFS_VAULT    = "unlockGocryptfsVault"
-    const val CREATE_GOCRYPTFS_VAULT    = "createGocryptfsVault"
-    const val CHANGE_GOCRYPTFS_VAULT_PASSWORD = "changeGocryptfsVaultPassword"
-    const val FINISH_WRITE              = "finishWrite"
-    const val IS_GOCRYPTFS_VAULT        = "isGocryptfsVault"
-    const val PICK_CRYFS_VAULT          = "pickCryfsVault"
-    const val UNLOCK_CRYFS_VAULT        = "unlockCryfsVault"
-    const val CREATE_CRYFS_VAULT        = "createCryfsVault"
-    const val CHANGE_CRYFS_VAULT_PASSWORD = "changeCryfsVaultPassword"
-    const val IS_CRYFS_VAULT            = "isCryfsVault"
-    const val MOUNT_CONTAINER_FOLDER    = "mountContainerFolder"
-    const val UNMOUNT_CONTAINER_FOLDER  = "unmountContainerFolder"
-    const val GET_MOUNTED_CONTAINER_FOLDERS = "getMountedContainerFolders"
-    const val GET_DEVICE_CAPABILITY_PROFILE = "getDeviceCapabilityProfile"
-    const val GET_AVIF_INFO = "getAvifInfo"
-    const val DECODE_AVIF_FRAME = "decodeAvifFrame"
-    const val DECODE_AVIF = "decodeAvif"
-    const val SET_KEEP_SCREEN_ON = "setKeepScreenOn"
-    const val LAUNCH_URL = "launchUrl"
-    const val GET_APP_VERSION = "getAppVersion"
-    const val GET_ANDROID_SDK_INT = "getAndroidSdkInt"
-    const val SPLIT_CONTAINER = "splitContainer"
-    const val JOIN_CONTAINER = "joinContainer"
-    const val CANCEL_SPLIT_JOIN = "cancelSplitJoin"
-    const val GET_APP_STORAGE_INFO = "getAppStorageInfo"
-    const val CREATE_APP_STORAGE_CONTAINER = "createAppStorageContainer"
-    const val CREATE_APP_STORAGE_FOLDER_VAULT = "createAppStorageFolderVault"
-    const val RELOCATE_TO_APP_STORAGE = "relocateToAppStorage"
-    const val RELOCATE_FROM_APP_STORAGE = "relocateFromAppStorage"
-    const val FINALIZE_RELOCATION = "finalizeRelocation"
-    const val DISCARD_RELOCATION_COPY = "discardRelocationCopy"
-    const val DELETE_APP_STORAGE_VAULT = "deleteAppStorageVault"
-    const val VIDEO_EDIT_PROBE = "videoEditProbe"
-    const val VIDEO_EDIT_EXPORT = "videoEditExport"
-    const val CANCEL_VIDEO_EDIT = "cancelVideoEdit"
-    const val AUDIO_EDIT_PROBE = "audioEditProbe"
-    const val AUDIO_EDIT_WAVEFORM = "audioEditWaveform"
-    const val AUDIO_EDIT_EXPORT = "audioEditExport"
-    const val CANCEL_AUDIO_EDIT = "cancelAudioEdit"
-    const val UNLOCK_SPLIT_CONTAINER = "unlockSplitContainer"
-    const val ENCRYPT_SINGLE_FILE = "encryptSingleFile"
-    const val DECRYPT_SINGLE_FILE = "decryptSingleFile"
-    const val COMPUTE_EXTERNAL_FILE_HASH = "computeExternalFileHash"
-    const val CANCEL_HASH_COMPUTE       = "cancelHashCompute"
-    const val READ_EXTERNAL_FILE_BYTES  = "readExternalFileBytes"
-    const val WRITE_EXTERNAL_FILE_BYTES = "writeExternalFileBytes"
-    const val HASH_BYTES_SHA256         = "hashBytesSha256"
-    const val HASH_BYTES_MD5 = "hashBytesMd5"
-    const val BEGIN_HASH_SESSION = "beginHashSession"
-    const val UPDATE_HASH_SESSION = "updateHashSession"
-    const val FINISH_HASH_SESSION = "finishHashSession"
-    const val DISCARD_HASH_SESSION = "discardHashSession"
-    const val DIAGNOSE_UNMOUNTED_CONTAINER_FILE = "diagnoseUnmountedContainerFile"
-    const val DIAGNOSE_MOUNTED_VOLUME_FILESYSTEM = "diagnoseMountedVolumeFilesystem"
-    const val RESTORE_BACKUP_HEADER_UNMOUNTED = "restoreBackupHeaderUnmounted"
-    const val RUN_MOUNTED_VOLUME_FILESYSTEM_CHECK = "runMountedVolumeFilesystemCheck"
-    const val PICK_FOLDER_VAULT_FOR_REPAIR = "pickFolderVaultForRepair"
-    const val CHECK_FOLDER_VAULT = "checkFolderVault"
-    const val OPEN_PDF = "openPdf"
-    const val GET_PDF_PAGE_SIZE = "getPdfPageSize"
-    const val RENDER_PDF_PAGE = "renderPdfPage"
-    const val CLOSE_PDF = "closePdf"
-    const val IS_JETPACK_PDF_VIEWER_SUPPORTED = "isJetpackPdfViewerSupported"
-    const val REGISTER_JETPACK_PDF_SESSION = "registerJetpackPdfSession"
-    const val REVOKE_JETPACK_PDF_SESSION = "revokeJetpackPdfSession"
-    const val PRINT_PDF = "printPdf"
-    const val REPAIR_FOLDER_VAULT = "repairFolderVault"
-    const val EXPORT_CONTAINER_HEADER = "exportContainerHeader"
-    const val RESTORE_CONTAINER_HEADER_REGION = "restoreContainerHeaderRegion"
-    const val GET_CONTAINER_SIZE_INFO = "getContainerSizeInfo"
-    const val EXPAND_VERACRYPT_CONTAINER = "expandVeraCryptContainer"
-    const val EXPAND_LUKS_CONTAINER = "expandLuksContainer"
-    const val GROW_VERACRYPT_FILE_SYSTEM = "growVeraCryptFileSystem"
-    const val GROW_LUKS_FILE_SYSTEM = "growLuksFileSystem"
-    const val EXPAND_BITLOCKER_CONTAINER = "expandBitLockerContainer"
-    const val GROW_BITLOCKER_FILE_SYSTEM = "growBitLockerFileSystem"
-    const val ANALYZE_HIDDEN_VOLUME_HOST = "analyzeHiddenVolumeHost"
-    const val CREATE_HIDDEN_VOLUME_IN_EXISTING = "createHiddenVolumeInExisting"
-    const val RESOLVE_FOLDER_VAULT_CONFIG_FILE = "resolveFolderVaultConfigFile"
-    const val RESTORE_FOLDER_VAULT_CONFIG = "restoreFolderVaultConfig"
-    const val OPEN_LOCAL_FILE_WITH_APP = "openLocalFileWithApp"
-    const val SHARE_LOCAL_FILE = "shareLocalFile"
-    const val QUERY_CATEGORY_INDEX = "queryCategoryIndex"
-    const val ARCHIVE_SCAN_VAULT = "archiveScanVault"
-    const val ARCHIVE_EXTRACT_VAULT_ENTRY = "archiveExtractVaultEntry"
-    const val ARCHIVE_EXTRACT_VAULT_ALL = "archiveExtractVaultAll"
-    const val ARCHIVE_SCAN_LOCAL = "archiveScanLocal"
-    const val ARCHIVE_EXTRACT_LOCAL_ENTRY = "archiveExtractLocalEntry"
-    const val ARCHIVE_STAGE_BROWSE_ENTRY = "archiveStageBrowseEntry"
-    const val ARCHIVE_DISCARD_BROWSE_FILE = "archiveDiscardBrowseFile"
-    const val ARCHIVE_CREATE = "archiveCreate"
-
-    // In-app comic (.cbz) / e-book (.epub) readers (see BookReaderHandlers).
-    const val BOOK_OPEN = "bookOpen"
-    const val BOOK_READ_ENTRY = "bookReadEntry"
-    const val BOOK_COVER = "bookCover"
-    const val BOOK_CLOSE = "bookClose"
-    const val PROFILE_CARRIERS = "profileCarriers"
-    const val CREATE_COMPOSITE_CONTAINER = "createCompositeContainer"
-    const val UNLOCK_COMPOSITE_CONTAINER = "unlockCompositeContainer"
-
-    // Android Share Sheet integration (see ShareIntentHandlers).
-    const val SET_SHARE_TARGET_ENABLED = "setShareTargetEnabled"
-    const val IS_SHARE_TARGET_ENABLED = "isShareTargetEnabled"
-    const val SET_USB_ATTACH_PROMPT_ENABLED = "setUsbAttachPromptEnabled"
-    const val IS_USB_ATTACH_PROMPT_ENABLED = "isUsbAttachPromptEnabled"
-    const val CHECK_PENDING_SHARE_REQUEST = "checkPendingShareRequest"
-    const val CANCEL_PENDING_SHARE_REQUEST = "cancelPendingShareRequest"
-    const val RETURN_TO_SHARING_APP = "returnToSharingApp"
-    const val PREPARE_SHARE_IMPORT = "prepareShareImport"
-
-    // Quick Capture (Quick Settings tile / pinned shortcut) integration
-    const val CHECK_PENDING_QUICK_CAPTURE_REQUEST = "checkPendingQuickCaptureRequest"
-    const val GET_QUICK_CAPTURE_SETTINGS = "getQuickCaptureSettings"
-    const val SET_QUICK_CAPTURE_TILE_ENABLED = "setQuickCaptureTileEnabled"
-    const val GET_QUICK_CAPTURE_SAVE_TARGETS = "getQuickCaptureSaveTargets"
-    const val SET_QUICK_CAPTURE_SAVE_TARGETS = "setQuickCaptureSaveTargets"
-    const val SET_QUICK_CAPTURE_LAST_SAVE_TARGET = "setQuickCaptureLastSaveTarget"
-    const val SET_QUICK_CAPTURE_SAVE_BEHAVIOR = "setQuickCaptureSaveBehavior"
-    const val REQUEST_PIN_QUICK_CAPTURE_SHORTCUT = "requestPinQuickCaptureShortcut"
-
-    // Panic, PanicKit & Emergency Tile integration
-    const val GET_PANIC_SETTINGS = "getPanicSettings"
-    const val SET_PANIC_TIER = "setPanicTier"
-    const val SET_PANIC_LEVEL2_SHREDS_APP_VAULTS = "setPanicLevel2ShredsAppVaults"
-    const val SET_QUICK_TILE_ENABLED = "setQuickTileEnabled"
-    const val GET_PANIC_KIT_STATUS = "getPanicKitStatus"
-    const val SET_PANIC_KIT_ENABLED = "setPanicKitEnabled"
-    const val SET_PANIC_KIT_PAIRING_ENFORCEMENT = "setPanicKitPairingEnforcement"
-    const val UNPAIR_PANIC_KIT = "unpairPanicKit"
-    const val TRIGGER_PANIC = "triggerPanic"
-    const val GET_PANIC_BOOT_TRIGGER_SETTINGS = "getPanicBootTriggerSettings"
-    const val SET_PANIC_BOOT_TRIGGER_TIER = "setPanicBootTriggerTier"
-   const val SET_PANIC_BOOT_TRIGGER_ARMED = "setPanicBootTriggerArmed"
-
-    // Document Providers & SAF Storage
-    const val SAF_LIST_DIRECTORY        = "safListDirectory"
-    const val SAF_CAN_LIST_DIRECTORY    = "safCanListDirectory"
-    const val SAF_CHECK_TREE_ACCESS     = "safCheckTreeAccess"
-    const val SAF_GET_FILE_SIZE         = "safGetFileSize"
-    const val SAF_READ_FILE_CHUNK       = "safReadFileChunk"
-    const val SAF_WRITE_FILE_CHUNK      = "safWriteFileChunk"
-    const val SAF_CREATE_FILE           = "safCreateFile"
-    const val SAF_CREATE_DIRECTORY      = "safCreateDirectory"
-    const val SAF_RENAME_FILE           = "safRenameFile"
-    const val SAF_MOVE_FILE             = "safMoveFile"
-    const val SAF_DELETE_FILE           = "safDeleteFile"
-    const val SAF_GET_SPACE_INFO        = "safGetSpaceInfo"
-    const val SAF_OPEN_WITH_APP         = "safOpenWithApp"
-    const val SAF_SHARE_FILES           = "safShareFiles"
-    const val SAF_GET_DOCUMENT_URI      = "safGetDocumentUri"
-    const val SAF_COPY_FILE             = "safCopyFile"
-    const val SAF_COPY_VAULT_FILE       = "safCopyVaultFile"
-    const val SAF_GET_REAL_PATH         = "safGetRealPath"
-    const val GET_STORAGE_VOLUMES       = "getStorageVolumes"
-}
 
 open class MainActivity : FlutterFragmentActivity() {
     companion object {
@@ -502,6 +191,7 @@ open class MainActivity : FlutterFragmentActivity() {
      private val panicSettingsHandlers = PanicSettingsHandlers(this, ioExecutor)
     private val quickCaptureSettingsHandlers = QuickCaptureSettingsHandlers(this)
     internal val safStorageManager by lazy { com.aeidolon.vaultexplorer.saf.SafStorageManager(this) }
+    private val safChannelHandlers = com.aeidolon.vaultexplorer.handlers.SafChannelHandlers(this, ioExecutor)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(R.style.NormalTheme)
@@ -896,6 +586,70 @@ open class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    /** Every engine-channel method: the core routes below plus each handler group's own table. */
+    private fun buildChannelRouter(): ChannelRouter = ChannelRouter().also { router ->
+        registerCoreRoutes(router)
+        safChannelHandlers.registerRoutes(router)
+        systemHandlers.registerRoutes(router)
+        localFileHandlers.registerRoutes(router)
+        categoryIndexHandlers.registerRoutes(router)
+        usbHandlers.registerRoutes(router)
+        vaultPickerHandlers.registerRoutes(router)
+        vaultCreationHandlers.registerRoutes(router)
+        vaultUnlockHandlers.registerRoutes(router)
+        importExportHandlers.registerRoutes(router)
+        derivedKeyHandlers.registerRoutes(router)
+        biometricKeyHandlers.registerRoutes(router)
+        secureStorageHandlers.registerRoutes(router)
+        automationSettingsHandlers.registerRoutes(router)
+        thumbnailHandlers.registerRoutes(router)
+        backgroundServiceHandlers.registerRoutes(router)
+        scheduledSyncHandlers.registerRoutes(router)
+        mirrorCacheHandlers.registerRoutes(router)
+        cameraRecordingServiceHandlers.registerRoutes(router)
+        fileOperationHandlers.registerRoutes(router)
+        appSettingsFileHandlers.registerRoutes(router)
+        logExportHandlers.registerRoutes(router)
+        splitJoinHandlers.registerRoutes(router)
+        vaultRelocationHandlers.registerRoutes(router)
+        videoEditHandlers.registerRoutes(router)
+        audioEditHandlers.registerRoutes(router)
+        singleFileCryptoHandlers.registerRoutes(router)
+        hashVerifierHandlers.registerRoutes(router)
+        folderDocumentProviderHandlers.registerRoutes(router)
+        repairHandlers.registerRoutes(router)
+        pdfViewerHandlers.registerRoutes(router)
+        archiveHandlers.registerRoutes(router)
+        bookReaderHandlers.registerRoutes(router)
+        headerBackupHandlers.registerRoutes(router)
+        veraCryptToolsHandlers.registerRoutes(router)
+        compositeHandlers.registerRoutes(router)
+        shareIntentHandlers.registerRoutes(router)
+        quickCaptureSettingsHandlers.registerRoutes(router)
+        panicSettingsHandlers.registerRoutes(router)
+    }
+
+    private fun registerCoreRoutes(router: ChannelRouter) {
+        router.route("setDebugLogging") { call, result ->
+            VeLog.enabled = call.argument<Boolean>("enabled") == true
+            VeLog.w("MainActivity") {
+                "Debug logging native gate enabled=${VeLog.enabled}"
+            }
+            result.success(null)
+        }
+        router.route("notifyResumedFramePainted") { _, result ->
+            privacyCurtain.onResumedFramePainted()
+            result.success(true)
+        }
+        router.route("getLightModeStatus") { _, result -> result.success(lightModeStatus()) }
+        router.route("getMirrorPushActivity") { _, result ->
+            result.success(mapOf("activeCount" to MirrorPushEvents.snapshot().activeCount))
+        }
+        router.route("getDeviceCapabilityProfile") { call, result ->
+            DeviceCapabilityProfiler.handleGetDeviceCapabilityProfile(this, call, result)
+        }
+    }
+
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         TextEncodingChannel.register(flutterEngine.dartExecutor.binaryMessenger)
@@ -1076,528 +830,7 @@ open class MainActivity : FlutterFragmentActivity() {
 
         registerReceiverCompat(chooserReceiver, filter, exported = true)
 
-        channel.setMethodCallHandler { call, result ->
-            when (call.method) {
-                ChannelMethods.SET_DEBUG_LOGGING -> {
-                    VeLog.enabled = call.argument<Boolean>("enabled") == true
-                    VeLog.w("MainActivity") {
-                        "Debug logging native gate enabled=${VeLog.enabled}"
-                    }
-                    result.success(null)
-                }
-                ChannelMethods.SET_SECURE_SCREEN -> systemHandlers.handleSetSecureScreen(call, result)
-                ChannelMethods.SET_RECENTS_SNAPSHOT_BLOCKED -> systemHandlers.handleSetRecentsSnapshotBlocked(call, result)
-                ChannelMethods.NOTIFY_RESUMED_FRAME_PAINTED -> { privacyCurtain.onResumedFramePainted(); result.success(true) }
-                ChannelMethods.SET_SENSITIVE_CLIPBOARD_TEXT -> systemHandlers.handleSetSensitiveClipboardText(call, result)
-                ChannelMethods.CLEAR_SENSITIVE_CLIPBOARD_TEXT -> systemHandlers.handleClearSensitiveClipboardText(call, result)
-                ChannelMethods.HAS_ALL_FILES_ACCESS -> systemHandlers.handleHasAllFilesAccess(call, result)
-                ChannelMethods.REQUEST_ALL_FILES_ACCESS -> systemHandlers.handleRequestAllFilesAccess(call, result)
-                ChannelMethods.HAS_OVERLAY_PERMISSION -> systemHandlers.handleHasOverlayPermission(call, result)
-                ChannelMethods.REQUEST_OVERLAY_PERMISSION -> systemHandlers.handleRequestOverlayPermission(call, result)
-                ChannelMethods.HAS_UNRESTRICTED_BATTERY -> systemHandlers.handleHasUnrestrictedBattery(call, result)
-                ChannelMethods.OPEN_BATTERY_SETTINGS -> systemHandlers.handleOpenBatterySettings(call, result)
-                ChannelMethods.REQUEST_NOTIFICATION_PERMISSION -> systemHandlers.handleRequestNotificationPermission(call, result)
-                ChannelMethods.GET_AUTOMATION_PERMISSION_STATUS -> systemHandlers.handleGetAutomationPermissionStatus(call, result)
-                ChannelMethods.REQUEST_AUTOMATION_PERMISSION -> systemHandlers.handleRequestAutomationPermission(call, result)
-                ChannelMethods.OPEN_APP_SETTINGS -> systemHandlers.handleOpenAppSettings(call, result)
-                ChannelMethods.OPEN_LOCAL_FILE_WITH_APP -> localFileHandlers.handleOpenLocalFileWithApp(call, result)
-                ChannelMethods.GET_LOCAL_FILE_URI -> localFileHandlers.handleGetLocalFileUri(call, result)
-                ChannelMethods.SHARE_LOCAL_FILE -> localFileHandlers.handleShareLocalFile(call, result)
-                ChannelMethods.QUERY_CATEGORY_INDEX -> categoryIndexHandlers.handleQueryCategoryIndex(call, result)
-                ChannelMethods.LIST_USB_DEVICES -> usbHandlers.handleListUsbDevices(call, result)
-                ChannelMethods.REQUEST_USB_PERMISSION -> usbHandlers.handleRequestUsbPermission(call, result)
-                ChannelMethods.UNLOCK_USB_CONTAINER -> usbHandlers.handleUnlockUsbContainer(call, result)
-                ChannelMethods.PICK_CONTAINER -> vaultPickerHandlers.handlePickContainer(call, result)
-                ChannelMethods.PICK_CRYPTOMATOR_VAULT -> vaultPickerHandlers.handlePickCryptomatorVault(call, result)
-                ChannelMethods.PICK_GOCRYPTFS_VAULT -> vaultPickerHandlers.handlePickGocryptfsVault(call, result)
-                ChannelMethods.PICK_CRYFS_VAULT -> vaultPickerHandlers.handlePickCryfsVault(call, result)
-                ChannelMethods.PICK_KEYFILES -> vaultPickerHandlers.handlePickKeyfiles(call, result)
-                ChannelMethods.PICK_CRYPTO_FILES -> vaultPickerHandlers.handlePickCryptoFiles(call, result)
-                ChannelMethods.PICK_ARCHIVE_FILE -> vaultPickerHandlers.handlePickArchiveFile(call, result)
-                ChannelMethods.PICK_EXTRACT_FOLDER -> vaultPickerHandlers.handlePickExtractFolder(call, result)
-                ChannelMethods.CREATE_CONTAINER -> vaultCreationHandlers.handleCreateContainer(call, result)
-                ChannelMethods.CREATE_USB_CONTAINER -> usbHandlers.handleCreateUsbContainer(call, result)
-                ChannelMethods.GET_USB_DEVICE_CAPACITY -> usbHandlers.handleGetUsbDeviceCapacity(call, result)
-                ChannelMethods.UNLOCK_CONTAINER -> vaultUnlockHandlers.handleUnlockContainer(call, result)
-                ChannelMethods.UNLOCK_SPLIT_CONTAINER -> vaultUnlockHandlers.handleUnlockContainer(call, result)
-                ChannelMethods.DETECTS_AS_PLAIN_DISK_IMAGE -> vaultUnlockHandlers.handleDetectsAsPlainDiskImage(call, result)
-                ChannelMethods.PROBE_CONTAINER_FORMAT -> vaultUnlockHandlers.handleProbeContainerFormat(call, result)
-                ChannelMethods.UNLOCK_CRYPTOMATOR_VAULT -> vaultUnlockHandlers.handleUnlockCryptomatorVault(call, result)
-                ChannelMethods.UNLOCK_GOCRYPTFS_VAULT -> vaultUnlockHandlers.handleUnlockGocryptfsVault(call, result)
-                ChannelMethods.UNLOCK_CRYFS_VAULT -> vaultUnlockHandlers.handleUnlockCryfsVault(call, result)
-                ChannelMethods.CREATE_CRYPTOMATOR_VAULT -> vaultCreationHandlers.handleCreateCryptomatorVault(call, result)
-                ChannelMethods.CHANGE_CRYPTOMATOR_VAULT_PASSWORD -> vaultUnlockHandlers.handleChangeCryptomatorVaultPassword(call, result)
-                ChannelMethods.MIGRATE_CRYPTOMATOR_VAULT -> vaultUnlockHandlers.handleMigrateCryptomatorVault(call, result)
-                ChannelMethods.PROBE_CRYPTOMATOR_VAULT -> vaultUnlockHandlers.handleProbeCryptomatorVault(call, result)
-                ChannelMethods.GET_CRYPTOMATOR_KEY_FILE_BACKUP -> vaultUnlockHandlers.handleGetCryptomatorKeyFileBackup(call, result)
-                ChannelMethods.SET_CRYPTOMATOR_KEY_FILE_BACKUP -> vaultUnlockHandlers.handleSetCryptomatorKeyFileBackup(call, result)
-                ChannelMethods.CLEAR_VAULT_OPEN_PREFERENCES -> vaultUnlockHandlers.handleClearVaultOpenPreferences(call, result)
-                ChannelMethods.CREATE_GOCRYPTFS_VAULT -> vaultCreationHandlers.handleCreateGocryptfsVault(call, result)
-                ChannelMethods.CHANGE_GOCRYPTFS_VAULT_PASSWORD -> vaultUnlockHandlers.handleChangeGocryptfsVaultPassword(call, result)
-                ChannelMethods.IS_GOCRYPTFS_VAULT -> vaultUnlockHandlers.handleIsGocryptfsVault(call, result)
-                ChannelMethods.CREATE_CRYFS_VAULT -> vaultCreationHandlers.handleCreateCryfsVault(call, result)
-                ChannelMethods.CHANGE_CRYFS_VAULT_PASSWORD -> vaultUnlockHandlers.handleChangeCryfsVaultPassword(call, result)
-                ChannelMethods.IS_CRYFS_VAULT -> vaultUnlockHandlers.handleIsCryfsVault(call, result)
-                ChannelMethods.FINISH_WRITE -> vaultUnlockHandlers.handleFinishWrite(call, result)
-                ChannelMethods.CANCEL_UNLOCK -> vaultUnlockHandlers.handleCancelUnlock(call, result)
-                ChannelMethods.CANCEL_IMPORT -> importExportHandlers.handleCancelImport(call, result)
-                ChannelMethods.DELETE_IMPORT_SOURCES -> importExportHandlers.handleDeleteImportSources(call, result)
-                ChannelMethods.CLEAR_IMPORT_SOURCES -> importExportHandlers.handleClearImportSources(call, result)
-                ChannelMethods.CHANGE_CONTAINER_PASSWORD -> vaultUnlockHandlers.handleChangeContainerPassword(call, result)
-                ChannelMethods.CHANGE_LUKS_CONTAINER_PASSWORD -> vaultUnlockHandlers.handleChangeLuksContainerPassword(call, result)
-                ChannelMethods.DERIVE_DERIVED_KEY -> derivedKeyHandlers.handleDeriveDerivedKey(call, result)
-                ChannelMethods.DOCUMENT_EXISTS -> vaultUnlockHandlers.handleDocumentExists(call, result)
-                ChannelMethods.WARM_CONTAINER -> vaultUnlockHandlers.handleWarmContainer(call, result)
-                ChannelMethods.STORE_DERIVED_KEY -> derivedKeyHandlers.handleStoreDerivedKey(call, result)
-                ChannelMethods.LOAD_DERIVED_KEY -> derivedKeyHandlers.handleLoadDerivedKey(call, result)
-                ChannelMethods.CLEAR_DERIVED_KEY -> derivedKeyHandlers.handleClearDerivedKey(call, result)
-                ChannelMethods.SET_DERIVED_KEY_EXPIRY -> derivedKeyHandlers.handleSetDerivedKeyExpiry(call, result)
-                ChannelMethods.GET_DERIVED_KEY_EXPIRY -> derivedKeyHandlers.handleGetDerivedKeyExpiry(call, result)
-                ChannelMethods.PURGE_EXPIRED_DERIVED_KEYS -> derivedKeyHandlers.handlePurgeExpiredDerivedKeys(call, result)
-                ChannelMethods.BIOMETRIC_KEY_CREATE -> biometricKeyHandlers.handleCreate(call, result)
-                ChannelMethods.BIOMETRIC_KEY_STATUS -> biometricKeyHandlers.handleStatus(call, result)
-                ChannelMethods.BIOMETRIC_KEY_DELETE -> biometricKeyHandlers.handleDelete(call, result)
-                ChannelMethods.HASH_PASSWORD -> derivedKeyHandlers.handleHashPassword(call, result)
-                ChannelMethods.HASH_PASSWORD_SHA256 -> derivedKeyHandlers.handleHashPasswordSha256(call, result)
-                ChannelMethods.AES_GCM_ENCRYPT -> derivedKeyHandlers.handleAesGcmEncrypt(call, result)
-                ChannelMethods.AES_GCM_DECRYPT -> derivedKeyHandlers.handleAesGcmDecrypt(call, result)
-                ChannelMethods.AES_CBC_DECRYPT -> derivedKeyHandlers.handleAesCbcDecrypt(call, result)
-                ChannelMethods.PBKDF2 -> derivedKeyHandlers.handlePbkdf2(call, result)                
-                ChannelMethods.HMAC -> derivedKeyHandlers.handleHmac(call, result)
-                ChannelMethods.SCRYPT -> derivedKeyHandlers.handleScrypt(call, result)
-                 ChannelMethods.ARGON2ID -> derivedKeyHandlers.handleArgon2id(call, result)
-                ChannelMethods.XCHACHA20_POLY1305_OPEN -> derivedKeyHandlers.handleXchacha20Poly1305Open(call, result)
-                ChannelMethods.READ_SECURE -> secureStorageHandlers.handleRead(call, result)
-                ChannelMethods.WRITE_SECURE -> secureStorageHandlers.handleWrite(call, result)
-                ChannelMethods.DELETE_SECURE -> secureStorageHandlers.handleDelete(call, result)
-                ChannelMethods.DELETE_ALL_SECURE -> secureStorageHandlers.handleDeleteAll(call, result)
-                ChannelMethods.READ_ALL_SECURE -> secureStorageHandlers.handleReadAll(call, result)
-                ChannelMethods.CONTAINS_KEY_SECURE -> secureStorageHandlers.handleContainsKey(call, result)
-                ChannelMethods.GET_AUTOMATION_TOKEN -> automationSettingsHandlers.handleGetAutomationToken(call, result)
-                ChannelMethods.REGENERATE_AUTOMATION_TOKEN -> automationSettingsHandlers.handleRegenerateAutomationToken(call, result)
-                ChannelMethods.GET_AUTOMATION_VAULT_CONFIG -> automationSettingsHandlers.handleGetAutomationVaultConfig(call, result)
-                ChannelMethods.SET_AUTOMATION_TIER -> automationSettingsHandlers.handleSetAutomationTier(call, result)
-                ChannelMethods.SET_AUTOMATION_PASSWORD -> automationSettingsHandlers.handleSetAutomationPassword(call, result)
-                ChannelMethods.GET_AUTOMATION_KEYFILES -> automationSettingsHandlers.handleGetAutomationKeyfiles(call, result)
-                ChannelMethods.SET_AUTOMATION_KEYFILES -> automationSettingsHandlers.handleSetAutomationKeyfiles(call, result)
-                ChannelMethods.GET_AUTOMATION_PIM -> automationSettingsHandlers.handleGetAutomationPim(call, result)
-                ChannelMethods.SET_AUTOMATION_PIM -> automationSettingsHandlers.handleSetAutomationPim(call, result)
-                ChannelMethods.SET_AUTOMATION_CAPTURE_ENABLED -> automationSettingsHandlers.handleSetAutomationCaptureEnabled(call, result)
-                ChannelMethods.GET_VIDEO_THUMBNAIL -> thumbnailHandlers.handleGetVideoThumbnail(call, result)
-                ChannelMethods.GET_IMAGE_THUMBNAIL -> thumbnailHandlers.handleGetImageThumbnail(call, result)
-                ChannelMethods.GET_IMAGE_THUMBNAIL_WITH_SIZE -> thumbnailHandlers.handleGetImageThumbnailWithSize(call, result)
-                ChannelMethods.PROBE_IMAGE_DIMENSIONS -> thumbnailHandlers.handleProbeImageDimensions(call, result)
-                ChannelMethods.GET_VIDEO_THUMBNAIL_WITH_SIZE -> thumbnailHandlers.handleGetVideoThumbnailWithSize(call, result)
-                ChannelMethods.GET_APK_ICON -> thumbnailHandlers.handleGetApkIcon(call, result)
-                ChannelMethods.ENCODE_IMAGE -> thumbnailHandlers.handleEncodeImage(call, result)
-                ChannelMethods.SET_PLAYBACK_ACTIVE -> thumbnailHandlers.handleSetPlaybackActive(call, result)
-                ChannelMethods.LOCK_CONTAINER -> vaultUnlockHandlers.handleLockContainer(call, result)
-                ChannelMethods.SYNC_BACKGROUND_SERVICE -> backgroundServiceHandlers.handleSyncBackgroundService(call, result)
-                ChannelMethods.GET_LIGHT_MODE_STATUS -> result.success(lightModeStatus())
-                ChannelMethods.SCHEDULE_CONTAINER_AUTO_CLOSE ->
-                    backgroundServiceHandlers.handleScheduleContainerAutoClose(call, result)
-                ChannelMethods.SCHEDULE_VAULT_SYNC -> scheduledSyncHandlers.handleSchedule(call, result)
-                ChannelMethods.CAN_SCHEDULE_EXACT_ALARMS ->
-                    scheduledSyncHandlers.handleCanScheduleExactAlarms(result)
-                ChannelMethods.REQUEST_EXACT_ALARM_ACCESS ->
-                    scheduledSyncHandlers.handleRequestExactAlarmAccess(result)
-                ChannelMethods.IS_HEADLESS_SYNC_ACTIVE ->
-                    scheduledSyncHandlers.handleIsHeadlessSyncActive(call, result)
-                ChannelMethods.RESOLVE_RAW_STORAGE_PATH -> {
-                    val rawUri = call.argument<String>("uri")
-                    if (rawUri.isNullOrBlank()) {
-                        result.invalidArgs("uri is required")
-                    } else {
-                        val resolved = com.aeidolon.vaultexplorer.saf.UriToPath.getRawPath(
-                            this,
-                            Uri.parse(rawUri),
-                        )
-                        result.success(resolved)
-                    }
-                }
-                ChannelMethods.UPDATE_BACKGROUND_SERVICE_PROGRESS -> backgroundServiceHandlers.handleUpdateProgress(call, result)
-                ChannelMethods.GET_MIRROR_PUSH_ACTIVITY -> result.success(
-                    mapOf("activeCount" to MirrorPushEvents.snapshot().activeCount),
-                )
-                ChannelMethods.GET_MIRROR_CACHE_INFO -> mirrorCacheHandlers.handleGetInfo(result)
-                ChannelMethods.SET_MIRROR_CACHE_LIMIT -> mirrorCacheHandlers.handleSetLimit(call, result)
-                ChannelMethods.CLEAR_MIRROR_CACHE -> mirrorCacheHandlers.handleClear(result)
-                ChannelMethods.SET_NOTIFICATION_LOCALE -> backgroundServiceHandlers.handleSetNotificationLocale(call, result)
-                ChannelMethods.START_BACKGROUND_RECORDING -> cameraRecordingServiceHandlers.handleStartBackgroundRecording(call, result)
-                ChannelMethods.STOP_BACKGROUND_RECORDING -> cameraRecordingServiceHandlers.handleStopBackgroundRecording(call, result)
-                ChannelMethods.UPDATE_CONTAINER_SETTINGS -> vaultUnlockHandlers.handleUpdateContainerSettings(call, result)
-                ChannelMethods.GET_ACTIVE_CONTAINER_SESSIONS -> vaultUnlockHandlers.handleGetActiveContainerSessions(call, result)
-                ChannelMethods.DECRYPT_FILE -> fileOperationHandlers.handleDecryptFile(call, result)
-                ChannelMethods.GET_FILE_SIZE -> fileOperationHandlers.handleGetFileSize(call, result)
-                ChannelMethods.GET_FOLDER_SIZE -> fileOperationHandlers.handleGetFolderSize(call, result)
-                ChannelMethods.READ_FILE_CHUNK -> fileOperationHandlers.handleReadFileChunk(call, result)
-                ChannelMethods.GET_MEDIA_FILE_SIZE -> fileOperationHandlers.handleGetMediaFileSize(call, result)
-                ChannelMethods.READ_MEDIA_FILE_CHUNK -> fileOperationHandlers.handleReadMediaFileChunk(call, result)
-                ChannelMethods.LIST_DIRECTORY -> fileOperationHandlers.handleListDirectory(call, result)
-                ChannelMethods.LIST_VAULT_SYMLINKS -> fileOperationHandlers.handleListVaultSymlinks(call, result)
-                ChannelMethods.READ_VAULT_SYMLINK -> fileOperationHandlers.handleReadVaultSymlink(call, result)
-                ChannelMethods.GET_HIDDEN_ENTRY_COUNT -> fileOperationHandlers.handleGetHiddenEntryCount(call, result)
-                ChannelMethods.CREATE_DIRECTORY -> fileOperationHandlers.handleCreateDirectory(call, result)
-                ChannelMethods.CREATE_VAULT_SYMLINK -> fileOperationHandlers.handleCreateVaultSymlink(call, result)
-                ChannelMethods.RENAME_FILE -> fileOperationHandlers.handleRenameFile(call, result)
-                ChannelMethods.COPY_FILE -> fileOperationHandlers.handleCopyFile(call, result)
-                ChannelMethods.CANCEL_COPY -> fileOperationHandlers.handleCancelCopy(call, result)
-                ChannelMethods.CLEAR_COPY_STATE -> fileOperationHandlers.handleClearCopyState(call, result)
-                ChannelMethods.WRITE_BACK_FILE -> fileOperationHandlers.handleWriteBackFile(call, result)
-                ChannelMethods.SET_LAST_MODIFIED_TIME -> fileOperationHandlers.handleSetLastModifiedTime(call, result)
-                ChannelMethods.GET_SPACE_INFO -> fileOperationHandlers.handleGetSpaceInfo(call, result)
-     ChannelMethods.SAF_LIST_DIRECTORY -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val dirPath = call.argument<String>("dirPath") ?: ""
-                    val refresh = call.argument<Boolean>("refresh") ?: false
-                    ioExecutor.execute {
-                        val entries = safStorageManager.listDirectory(treeUri, dirPath, refresh)
-                        val list = entries.map { it.toWire() }
-                        runOnUiThread { result.success(list) }
-                    }
-                }
-                ChannelMethods.SAF_CHECK_TREE_ACCESS -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    VeLog.w("MainActivity") {
-                        "safCheckTreeAccess dispatched: authority=${treeUri.authority}"
-                    }
-                    ioExecutor.execute {
-                        val accessible = safStorageManager.isTreeAccessible(treeUri)
-                        runOnUiThread { result.success(accessible) }
-                    }
-                }
-                ChannelMethods.SAF_CAN_LIST_DIRECTORY -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val dirPath = call.argument<String>("dirPath") ?: ""
-                    ioExecutor.execute {
-                        val readable = safStorageManager.canListDirectory(treeUri, dirPath)
-                        runOnUiThread { result.success(readable) }
-                    }
-                }
-                ChannelMethods.SAF_GET_FILE_SIZE -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePath = call.argument<String>("filePath") ?: ""
-                    ioExecutor.execute {
-                        val size = safStorageManager.getFileSize(treeUri, filePath)
-                        runOnUiThread { result.success(size) }
-                    }
-                }
-             ChannelMethods.SAF_READ_FILE_CHUNK -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePath = call.argument<String>("filePath") ?: ""
-                    val offset = (call.argument<Number>("offset") ?: 0).toLong()
-                    val length = call.argument<Int>("length") ?: 0
-                    ioExecutor.execute {
-                        try {
-                            val bytes = safStorageManager.readFileChunk(treeUri, filePath, offset, length)
-                            runOnUiThread { result.success(bytes) }
-                        } catch (t: Throwable) {
-                            VeLog.e("MainActivity", t) { "SAF_READ_FILE_CHUNK failed: ${t.message}" }
-                            if (t is OutOfMemoryError) System.gc()
-                            runOnUiThread { result.success(null) }
-                        }
-                    }
-                }
-                ChannelMethods.SAF_WRITE_FILE_CHUNK -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePath = call.argument<String>("filePath") ?: ""
-                    val offset = (call.argument<Number>("offset") ?: 0).toLong()
-                    val data = call.argument<ByteArray>("data") ?: byteArrayOf()
-                    ioExecutor.execute {
-                        val ok = safStorageManager.writeFileChunk(treeUri, filePath, offset, data)
-                        runOnUiThread { result.success(ok) }
-                    }
-                }
-                ChannelMethods.SAF_CREATE_FILE -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePath = call.argument<String>("filePath") ?: ""
-                    val mimeType = call.argument<String>("mimeType")
-                    ioExecutor.execute {
-                        val ok = safStorageManager.createFile(treeUri, filePath, mimeType)
-                        runOnUiThread { result.success(ok) }
-                    }
-                }
-                ChannelMethods.SAF_CREATE_DIRECTORY -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val parentPath = call.argument<String>("parentPath") ?: ""
-                    val dirName = call.argument<String>("dirName") ?: ""
-                    ioExecutor.execute {
-                        val ok = safStorageManager.createDirectory(treeUri, parentPath, dirName)
-                        runOnUiThread { result.success(ok) }
-                    }
-                }
-                ChannelMethods.SAF_RENAME_FILE -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePath = call.argument<String>("filePath") ?: ""
-                    val newName = call.argument<String>("newName") ?: ""
-                    ioExecutor.execute {
-                        val ok = safStorageManager.renameFile(treeUri, filePath, newName)
-                        runOnUiThread { result.success(ok) }
-                    }
-                }
-                ChannelMethods.SAF_MOVE_FILE -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val sourcePath = call.argument<String>("sourcePath") ?: ""
-                    val destPath = call.argument<String>("destPath") ?: ""
-                    ioExecutor.execute {
-                        val ok = safStorageManager.moveFile(treeUri, sourcePath, destPath)
-                        runOnUiThread { result.success(ok) }
-                    }
-                }
-                ChannelMethods.SAF_DELETE_FILE -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePath = call.argument<String>("filePath") ?: ""
-                    ioExecutor.execute {
-                        val ok = safStorageManager.deleteRecursively(treeUri, filePath)
-                        runOnUiThread { result.success(ok) }
-                    }
-                }
-                ChannelMethods.SAF_GET_SPACE_INFO -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    ioExecutor.execute {
-                        val space = safStorageManager.getSpaceInfo(treeUri)
-                        runOnUiThread { result.success(space) }
-                    }
-                }
-                ChannelMethods.SAF_OPEN_WITH_APP -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePath = call.argument<String>("filePath") ?: ""
-                    val mimeType = call.argument<String>("mimeType")
-                    val packageName = call.argument<String>("packageName")
-                    val requestId = call.argument<String>("requestId")
-                    val ok = safStorageManager.openWithApp(treeUri, filePath, mimeType, packageName, requestId)
-                    result.success(ok)
-                }
-                ChannelMethods.SAF_SHARE_FILES -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePaths = call.argument<List<String>>("filePaths") ?: emptyList()
-                    val directoryPaths = call.argument<List<String>>("directoryPaths")?.toSet() ?: emptySet()
-                    val ok = safStorageManager.shareFiles(treeUri, filePaths, directoryPaths)
-                    result.success(ok)
-                }
-                ChannelMethods.SAF_GET_DOCUMENT_URI -> {
-                    val treeUri = Uri.parse(call.argument<String>("treeUri") ?: "")
-                    val filePath = call.argument<String>("filePath") ?: ""
-                    val docUri = safStorageManager.getDocumentUri(treeUri, filePath)
-                    result.success(docUri?.toString())
-                }
-                ChannelMethods.SAF_COPY_FILE -> {
-                    val srcTreeUri = call.argument<String>("srcTreeUri")?.let { Uri.parse(it) }
-                    val srcPath = call.argument<String>("srcPath") ?: ""
-                    val destTreeUri = call.argument<String>("destTreeUri")?.let { Uri.parse(it) }
-                    val destPath = call.argument<String>("destPath") ?: ""
-                    ioExecutor.execute {
-                        // Anything thrown on this thread is uncaught and takes the
-                        // whole app down; a failed copy is just a `false`.
-                        val ok = try {
-                            safStorageManager.copyFile(srcTreeUri, srcPath, destTreeUri, destPath)
-                        } catch (t: Throwable) {
-                            VeLog.e("MainActivity", t) { "SAF_COPY_FILE failed: ${t.message}" }
-                            false
-                        }
-                        runOnUiThread { result.success(ok) }
-                    }
-                }
-                ChannelMethods.SAF_COPY_VAULT_FILE -> {
-                    val srcVolId = call.argument<Int>("srcVolId") ?: -1
-                    val srcPath = call.argument<String>("srcPath") ?: ""
-                    val destTreeUri = Uri.parse(call.argument<String>("destTreeUri") ?: "")
-                    val destPath = call.argument<String>("destPath") ?: ""
-                    val opId = call.argument<Int>("opId") ?: 0
-                    ioExecutor.execute {
-                        val ok = try {
-                            if (srcVolId < 0 || destPath.isEmpty()) false
-                            else com.aeidolon.vaultexplorer.container.ContainerFileSystem
-                                .copyFileToSafStorage(
-                                    srcVolId,
-                                    srcPath,
-                                    destTreeUri,
-                                    destPath,
-                                    safStorageManager,
-                                    opId,
-                                )
-                        } catch (t: Throwable) {
-                            VeLog.e("MainActivity", t) { "SAF_COPY_VAULT_FILE failed: ${t.message}" }
-                            false
-                        } finally {
-                            if (opId > 0) CopyProgressBridge.flushPending(opId)
-                        }
-                        runOnUiThread { result.success(ok) }
-                    }
-                }
-                ChannelMethods.SAF_GET_REAL_PATH -> {
-                    val treeUri = call.argument<String>("treeUri")?.let { Uri.parse(it) }
-                    val path = call.argument<String>("path") ?: ""
-                    ioExecutor.execute {
-                        val real = try {
-                            safStorageManager.getRealPath(treeUri, path)
-                        } catch (_: Throwable) {
-                            null
-                        }
-                        runOnUiThread { result.success(real) }
-                    }
-                }
-                ChannelMethods.GET_STORAGE_VOLUMES -> {
-                    ioExecutor.execute {
-                        val volumes = try {
-                            safStorageManager.getStorageVolumes()
-                        } catch (_: Throwable) {
-                            emptyList<Map<String, Any?>>()
-                        }
-                        runOnUiThread { result.success(volumes) }
-                    }
-                }
-                ChannelMethods.GET_VAULT_INFO -> fileOperationHandlers.handleGetVaultInfo(call, result)
-                ChannelMethods.DELETE_FILE -> fileOperationHandlers.handleDeleteFile(call, result)
-                ChannelMethods.OPEN_WITH_APP -> systemHandlers.handleOpenWithApp(call, result)
-                ChannelMethods.INSTALL_APK -> systemHandlers.handleInstallApk(call, result)
-                ChannelMethods.SHARE_FILE -> systemHandlers.handleShareFile(call, result)
-                ChannelMethods.SET_KEEP_SCREEN_ON -> systemHandlers.handleSetKeepScreenOn(call, result)
-                ChannelMethods.LAUNCH_URL -> systemHandlers.handleLaunchUrl(call, result)
-                ChannelMethods.GET_APP_VERSION -> systemHandlers.handleGetAppVersion(call, result)
-                ChannelMethods.GET_ANDROID_SDK_INT -> systemHandlers.handleGetAndroidSdkInt(call, result)
-                ChannelMethods.IMPORT_FILE -> importExportHandlers.handleImportFile(call, result)
-                ChannelMethods.EXPORT_FILES_FOLDER -> importExportHandlers.handleExportFilesFolder(call, result)
-                ChannelMethods.CANCEL_EXPORT -> importExportHandlers.handleCancelExport(call, result)
-                ChannelMethods.IMPORT_FOLDER -> importExportHandlers.handleImportFolder(call, result)
-                ChannelMethods.PICK_IMPORT_FILES -> importExportHandlers.handlePickImportFiles(call, result)
-                ChannelMethods.PICK_IMPORT_FOLDER -> importExportHandlers.handlePickImportFolder(call, result)
-                ChannelMethods.CANCEL_PICKED_IMPORT -> importExportHandlers.handleCancelPickedImport(call, result)
-                ChannelMethods.EXPORT_FILE -> importExportHandlers.handleExportFile(call, result)
-                ChannelMethods.EXPORT_APP_SETTINGS_FILE -> appSettingsFileHandlers.handleExportAppSettingsFile(call, result)
-                ChannelMethods.IMPORT_APP_SETTINGS_FILE -> appSettingsFileHandlers.handleImportAppSettingsFile(call, result)
-                ChannelMethods.EXPORT_LOG_FILE -> logExportHandlers.handleExportLogFile(call, result)
-                ChannelMethods.SPLIT_CONTAINER -> splitJoinHandlers.handleSplitContainer(call, result)
-                ChannelMethods.JOIN_CONTAINER -> splitJoinHandlers.handleJoinContainer(call, result)
-                ChannelMethods.CANCEL_SPLIT_JOIN -> splitJoinHandlers.handleCancelSplitJoin(call, result)
-                ChannelMethods.GET_APP_STORAGE_INFO -> vaultRelocationHandlers.handleGetAppStorageInfo(call, result)
-                ChannelMethods.CREATE_APP_STORAGE_CONTAINER -> vaultCreationHandlers.handleCreateAppStorageContainer(call, result)
-                ChannelMethods.CREATE_APP_STORAGE_FOLDER_VAULT -> vaultCreationHandlers.handleCreateAppStorageFolderVault(call, result)
-                ChannelMethods.RELOCATE_TO_APP_STORAGE -> vaultRelocationHandlers.handleRelocateToAppStorage(call, result)
-                ChannelMethods.RELOCATE_FROM_APP_STORAGE -> vaultRelocationHandlers.handleRelocateFromAppStorage(call, result)
-                ChannelMethods.FINALIZE_RELOCATION -> vaultRelocationHandlers.handleFinalizeRelocation(call, result)
-                ChannelMethods.DISCARD_RELOCATION_COPY -> vaultRelocationHandlers.handleDiscardRelocationCopy(call, result)
-                ChannelMethods.DELETE_APP_STORAGE_VAULT -> vaultRelocationHandlers.handleDeleteAppStorageVault(call, result)
-                ChannelMethods.VIDEO_EDIT_PROBE -> videoEditHandlers.handleProbe(call, result)
-                ChannelMethods.VIDEO_EDIT_EXPORT -> videoEditHandlers.handleExport(call, result)
-                ChannelMethods.CANCEL_VIDEO_EDIT -> videoEditHandlers.handleCancel(call, result)
-                ChannelMethods.AUDIO_EDIT_PROBE -> audioEditHandlers.handleProbe(call, result)
-                ChannelMethods.AUDIO_EDIT_WAVEFORM -> audioEditHandlers.handleWaveform(call, result)
-                ChannelMethods.AUDIO_EDIT_EXPORT -> audioEditHandlers.handleExport(call, result)
-                ChannelMethods.CANCEL_AUDIO_EDIT -> audioEditHandlers.handleCancel(call, result)
-                ChannelMethods.ENCRYPT_SINGLE_FILE -> singleFileCryptoHandlers.handleEncryptSingleFile(call, result)
-                ChannelMethods.DECRYPT_SINGLE_FILE -> singleFileCryptoHandlers.handleDecryptSingleFile(call, result)
-                ChannelMethods.COMPUTE_EXTERNAL_FILE_HASH -> hashVerifierHandlers.handleComputeExternalFileHash(call, result)
-                ChannelMethods.CANCEL_HASH_COMPUTE -> hashVerifierHandlers.handleCancelHashCompute(call, result)
-                ChannelMethods.READ_EXTERNAL_FILE_BYTES -> hashVerifierHandlers.handleReadExternalFileBytes(call, result)
-                ChannelMethods.WRITE_EXTERNAL_FILE_BYTES -> hashVerifierHandlers.handleWriteExternalFileBytes(call, result)
-                ChannelMethods.HASH_BYTES_SHA256 -> hashVerifierHandlers.handleHashBytesSha256(call, result)
-                ChannelMethods.HASH_BYTES_MD5 -> hashVerifierHandlers.handleHashBytesMd5(call, result)
-                ChannelMethods.BEGIN_HASH_SESSION -> hashVerifierHandlers.handleBeginHashSession(call, result)
-                ChannelMethods.UPDATE_HASH_SESSION -> hashVerifierHandlers.handleUpdateHashSession(call, result)
-                ChannelMethods.FINISH_HASH_SESSION -> hashVerifierHandlers.handleFinishHashSession(call, result)
-                ChannelMethods.DISCARD_HASH_SESSION -> hashVerifierHandlers.handleDiscardHashSession(call, result)
-                ChannelMethods.WRITE_FILE_CHUNK -> fileOperationHandlers.handleWriteFileChunk(call, result)
-                ChannelMethods.BEGIN_BATCH_WRITE -> fileOperationHandlers.handleBeginBatchWrite(call, result)
-                ChannelMethods.END_BATCH_WRITE -> fileOperationHandlers.handleEndBatchWrite(call, result)
-                ChannelMethods.BEGIN_BATCH_DELETE -> fileOperationHandlers.handleBeginBatchDelete(call, result)
-                ChannelMethods.END_BATCH_DELETE -> fileOperationHandlers.handleEndBatchDelete(call, result)
-                ChannelMethods.MOUNT_CONTAINER_FOLDER -> folderDocumentProviderHandlers.handleMountContainerFolder(call, result)
-                ChannelMethods.UNMOUNT_CONTAINER_FOLDER -> folderDocumentProviderHandlers.handleUnmountContainerFolder(call, result)
-                ChannelMethods.GET_MOUNTED_CONTAINER_FOLDERS -> folderDocumentProviderHandlers.handleGetMountedContainerFolders(call, result)
-                ChannelMethods.GET_DEVICE_CAPABILITY_PROFILE -> DeviceCapabilityProfiler.handleGetDeviceCapabilityProfile(this, call, result)
-                ChannelMethods.GET_AVIF_INFO -> derivedKeyHandlers.handleGetAvifInfo(call, result)
-                ChannelMethods.DECODE_AVIF_FRAME -> derivedKeyHandlers.handleDecodeAvifFrame(call, result)
-                ChannelMethods.DECODE_AVIF -> derivedKeyHandlers.handleDecodeAvif(call, result)
-                ChannelMethods.DIAGNOSE_UNMOUNTED_CONTAINER_FILE -> repairHandlers.handleDiagnoseUnmountedContainerFile(call, result)
-                ChannelMethods.DIAGNOSE_MOUNTED_VOLUME_FILESYSTEM -> repairHandlers.handleDiagnoseMountedVolumeFilesystem(call, result)
-                ChannelMethods.RESTORE_BACKUP_HEADER_UNMOUNTED -> repairHandlers.handleRestoreBackupHeaderUnmounted(call, result)
-                ChannelMethods.RUN_MOUNTED_VOLUME_FILESYSTEM_CHECK -> repairHandlers.handleRunMountedVolumeFilesystemCheck(call, result)
-                ChannelMethods.PICK_FOLDER_VAULT_FOR_REPAIR -> vaultPickerHandlers.handlePickFolderVaultForRepair(call, result)
-                ChannelMethods.CHECK_FOLDER_VAULT -> repairHandlers.handleCheckFolderVault(call, result)
-                ChannelMethods.OPEN_PDF -> pdfViewerHandlers.handleOpenPdf(call, result)
-                ChannelMethods.GET_PDF_PAGE_SIZE -> pdfViewerHandlers.handleGetPdfPageSize(call, result)
-                ChannelMethods.RENDER_PDF_PAGE -> pdfViewerHandlers.handleRenderPdfPage(call, result)
-                ChannelMethods.CLOSE_PDF -> pdfViewerHandlers.handleClosePdf(call, result)
-                ChannelMethods.IS_JETPACK_PDF_VIEWER_SUPPORTED -> pdfViewerHandlers.handleIsJetpackPdfViewerSupported(result)
-                ChannelMethods.REGISTER_JETPACK_PDF_SESSION -> pdfViewerHandlers.handleRegisterJetpackPdfSession(call, result)
-                ChannelMethods.REVOKE_JETPACK_PDF_SESSION -> pdfViewerHandlers.handleRevokeJetpackPdfSession(call, result)
-                ChannelMethods.PRINT_PDF -> pdfViewerHandlers.handlePrintPdf(call, result)
-                ChannelMethods.REPAIR_FOLDER_VAULT -> repairHandlers.handleRepairFolderVault(call, result)
-                ChannelMethods.ARCHIVE_SCAN_VAULT -> archiveHandlers.handleArchiveScanVault(call, result)
-                ChannelMethods.ARCHIVE_EXTRACT_VAULT_ENTRY -> archiveHandlers.handleArchiveExtractVaultEntry(call, result)
-                ChannelMethods.ARCHIVE_EXTRACT_VAULT_ALL -> archiveHandlers.handleArchiveExtractVaultAll(call, result)
-                ChannelMethods.ARCHIVE_SCAN_LOCAL -> archiveHandlers.handleArchiveScanLocal(call, result)
-                ChannelMethods.ARCHIVE_EXTRACT_LOCAL_ENTRY -> archiveHandlers.handleArchiveExtractLocalEntry(call, result)
-                ChannelMethods.ARCHIVE_STAGE_BROWSE_ENTRY -> archiveHandlers.handleArchiveStageBrowseEntry(call, result)
-                ChannelMethods.ARCHIVE_DISCARD_BROWSE_FILE -> archiveHandlers.handleArchiveDiscardBrowseFile(call, result)
-                ChannelMethods.ARCHIVE_CREATE -> archiveHandlers.handleArchiveCreate(call, result)
-                ChannelMethods.BOOK_OPEN -> bookReaderHandlers.handleBookOpen(call, result)
-                ChannelMethods.BOOK_READ_ENTRY -> bookReaderHandlers.handleBookReadEntry(call, result)
-                ChannelMethods.BOOK_COVER -> bookReaderHandlers.handleBookCover(call, result)
-                ChannelMethods.BOOK_CLOSE -> bookReaderHandlers.handleBookClose(call, result)
-                ChannelMethods.EXPORT_CONTAINER_HEADER -> headerBackupHandlers.handleExportContainerHeader(call, result)
-                ChannelMethods.GET_CONTAINER_SIZE_INFO -> veraCryptToolsHandlers.handleGetContainerSizeInfo(call, result)
-                ChannelMethods.EXPAND_VERACRYPT_CONTAINER -> veraCryptToolsHandlers.handleExpandContainer(call, result)
-                ChannelMethods.EXPAND_LUKS_CONTAINER -> veraCryptToolsHandlers.handleExpandLuksContainer(call, result)
-                ChannelMethods.GROW_VERACRYPT_FILE_SYSTEM -> veraCryptToolsHandlers.handleGrowFileSystem(call, result)
-                ChannelMethods.GROW_LUKS_FILE_SYSTEM -> veraCryptToolsHandlers.handleGrowLuksFileSystem(call, result)
-                ChannelMethods.EXPAND_BITLOCKER_CONTAINER -> veraCryptToolsHandlers.handleExpandBitLockerContainer(call, result)
-                ChannelMethods.GROW_BITLOCKER_FILE_SYSTEM -> veraCryptToolsHandlers.handleGrowBitLockerFileSystem(call, result)
-                ChannelMethods.ANALYZE_HIDDEN_VOLUME_HOST -> veraCryptToolsHandlers.handleAnalyzeHiddenHost(call, result)
-                ChannelMethods.CREATE_HIDDEN_VOLUME_IN_EXISTING -> veraCryptToolsHandlers.handleCreateHiddenInExisting(call, result)
-                ChannelMethods.RESTORE_CONTAINER_HEADER_REGION ->
-                    headerBackupHandlers.handleRestoreContainerHeaderRegion(call, result)
-                ChannelMethods.RESOLVE_FOLDER_VAULT_CONFIG_FILE ->
-                    headerBackupHandlers.handleResolveFolderVaultConfigFile(call, result)
-                ChannelMethods.RESTORE_FOLDER_VAULT_CONFIG ->
-                    headerBackupHandlers.handleRestoreFolderVaultConfig(call, result)
-                ChannelMethods.PROFILE_CARRIERS -> compositeHandlers.handleProfileCarriers(call, result)
-                ChannelMethods.CREATE_COMPOSITE_CONTAINER -> compositeHandlers.handleCreateCompositeContainer(call, result)
-                ChannelMethods.UNLOCK_COMPOSITE_CONTAINER -> compositeHandlers.handleUnlockCompositeContainer(call, result)
-                ChannelMethods.SET_SHARE_TARGET_ENABLED -> shareIntentHandlers.handleSetShareTargetEnabled(call, result)
-                ChannelMethods.IS_SHARE_TARGET_ENABLED -> shareIntentHandlers.handleIsShareTargetEnabled(call, result)
-                ChannelMethods.SET_USB_ATTACH_PROMPT_ENABLED -> usbHandlers.handleSetAttachPromptEnabled(call, result)
-                ChannelMethods.IS_USB_ATTACH_PROMPT_ENABLED -> usbHandlers.handleIsAttachPromptEnabled(call, result)
-                ChannelMethods.CHECK_PENDING_SHARE_REQUEST -> shareIntentHandlers.handleCheckPendingShareRequest(call, result)
-                ChannelMethods.CANCEL_PENDING_SHARE_REQUEST -> shareIntentHandlers.handleCancelPendingShareRequest(call, result)
-                ChannelMethods.CHECK_PENDING_QUICK_CAPTURE_REQUEST ->
-                    quickCaptureSettingsHandlers.handleCheckPendingQuickCaptureRequest(call, result)
-                ChannelMethods.GET_QUICK_CAPTURE_SETTINGS ->
-                    quickCaptureSettingsHandlers.handleGetQuickCaptureSettings(call, result)
-                ChannelMethods.SET_QUICK_CAPTURE_TILE_ENABLED ->
-                    quickCaptureSettingsHandlers.handleSetQuickCaptureTileEnabled(call, result)
-                ChannelMethods.GET_QUICK_CAPTURE_SAVE_TARGETS ->
-                    quickCaptureSettingsHandlers.handleGetQuickCaptureSaveTargets(call, result)
-                ChannelMethods.SET_QUICK_CAPTURE_SAVE_TARGETS ->
-                    quickCaptureSettingsHandlers.handleSetQuickCaptureSaveTargets(call, result)
-                ChannelMethods.SET_QUICK_CAPTURE_SAVE_BEHAVIOR ->
-                    quickCaptureSettingsHandlers.handleSetQuickCaptureSaveBehavior(call, result)
-                ChannelMethods.SET_QUICK_CAPTURE_LAST_SAVE_TARGET ->
-                    quickCaptureSettingsHandlers.handleSetQuickCaptureLastSaveTarget(call, result)
-                ChannelMethods.REQUEST_PIN_QUICK_CAPTURE_SHORTCUT ->
-                    quickCaptureSettingsHandlers.handleRequestPinQuickCaptureShortcut(call, result)
-                ChannelMethods.RETURN_TO_SHARING_APP -> shareIntentHandlers.handleReturnToSharingApp(call, result)
-                ChannelMethods.PREPARE_SHARE_IMPORT -> importExportHandlers.handlePrepareShareImport(call, result)
-                ChannelMethods.GET_PANIC_SETTINGS -> panicSettingsHandlers.handleGetPanicSettings(call, result)
-                ChannelMethods.SET_PANIC_TIER -> panicSettingsHandlers.handleSetPanicTier(call, result)
-                ChannelMethods.SET_PANIC_LEVEL2_SHREDS_APP_VAULTS ->
-                    panicSettingsHandlers.handleSetPanicLevel2ShredsAppVaults(call, result)
-                ChannelMethods.SET_QUICK_TILE_ENABLED -> panicSettingsHandlers.handleSetQuickTileEnabled(call, result)
-                ChannelMethods.GET_PANIC_KIT_STATUS -> panicSettingsHandlers.handleGetPanicKitStatus(call, result)
-                ChannelMethods.SET_PANIC_KIT_ENABLED -> panicSettingsHandlers.handleSetPanicKitEnabled(call, result)
-                ChannelMethods.SET_PANIC_KIT_PAIRING_ENFORCEMENT ->
-                    panicSettingsHandlers.handleSetPanicKitPairingEnforcement(call, result)
-                ChannelMethods.UNPAIR_PANIC_KIT -> panicSettingsHandlers.handleUnpairPanicKit(call, result)
-                ChannelMethods.TRIGGER_PANIC -> panicSettingsHandlers.handleTriggerPanic(call, result)
-                ChannelMethods.GET_PANIC_BOOT_TRIGGER_SETTINGS ->
-                    panicSettingsHandlers.handleGetPanicBootTriggerSettings(call, result)
-                ChannelMethods.SET_PANIC_BOOT_TRIGGER_TIER ->
-                    panicSettingsHandlers.handleSetPanicBootTriggerTier(call, result)
-                ChannelMethods.SET_PANIC_BOOT_TRIGGER_ARMED ->
-                    panicSettingsHandlers.handleSetPanicBootTriggerArmed(call, result)
-                else -> result.notImplemented()
-            }
-        }
+        val router = buildChannelRouter()
+        channel.setMethodCallHandler { call, result -> router.dispatch(call, result) }
     }
 }

@@ -1,10 +1,14 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.documentfile.provider.DocumentFile
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.saf.ScopedStorageUtils
 import com.aeidolon.vaultexplorer.saf.UriToPath
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -23,6 +27,12 @@ class SingleFileCryptoHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("encryptSingleFile", ::handleEncryptSingleFile)
+        router.route("decryptSingleFile", ::handleDecryptSingleFile)
+    }
+
     private fun dispatchError(e: Exception, result: MethodChannel.Result) {
         if (e is SplitJoinCancelledException) {
             result.error("CANCELLED", e.message, null)
@@ -164,7 +174,7 @@ class SingleFileCryptoHandlers(
                 if (ok) {
                     // false tells Dart the encrypted copy exists but the original was not fully overwritten.
                     val originalGone = !deleteOriginalAfter || wipeOriginal(srcRawFile, srcUri)
-                    activity.runOnUiThread { result.success(originalGone) }
+                    result.successOnUi(activity, originalGone)
                 } else {
                     if (SplitJoinCancellation.isCancelled(opId)) {
                         createdDestFile?.delete()
@@ -173,7 +183,7 @@ class SingleFileCryptoHandlers(
                     }
                     createdDestFile?.delete()
                     createdDestDoc?.delete()
-                    activity.runOnUiThread { result.error("CRYPTO_ERROR", "Encryption failed", null) }
+                    result.errorOnUi(activity, "CRYPTO_ERROR", "Encryption failed", null)
                 }
             } catch (e: Exception) {
                 if (SplitJoinCancellation.isCancelled(opId)) {
@@ -182,8 +192,8 @@ class SingleFileCryptoHandlers(
                 }
                 activity.runOnUiThread { dispatchError(e, result) }
             } finally {
-                try { srcPfd?.close() } catch (_: Exception) {}
-                try { destPfd?.close() } catch (_: Exception) {}
+                quietly { srcPfd?.close() }
+                quietly { destPfd?.close() }
                 SplitJoinCancellation.clear(opId)
             }
         }
@@ -242,24 +252,22 @@ class SingleFileCryptoHandlers(
                 )
 
                 if (ok) {
-                    activity.runOnUiThread { result.success(true) }
+                    result.successOnUi(activity, true)
                 } else {
                     createdDestFile?.delete()
                     createdDestDoc?.delete()
                     if (SplitJoinCancellation.isCancelled(opId)) {
                         throw SplitJoinCancelledException("Decryption cancelled")
                     }
-                    activity.runOnUiThread {
-                        result.error("AUTH_FAIL", "Incorrect password or keyfiles, or corrupted file", null)
-                    }
+                    result.errorOnUi(activity, "AUTH_FAIL", "Incorrect password or keyfiles, or corrupted file", null)
                 }
             } catch (e: Exception) {
                 createdDestFile?.delete()
                 createdDestDoc?.delete()
                 activity.runOnUiThread { dispatchError(e, result) }
             } finally {
-                try { srcPfd?.close() } catch (_: Exception) {}
-                try { destPfd?.close() } catch (_: Exception) {}
+                quietly { srcPfd?.close() }
+                quietly { destPfd?.close() }
                 SplitJoinCancellation.clear(opId)
             }
         }

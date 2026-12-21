@@ -12,6 +12,7 @@ import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
 import android.os.storage.StorageManager
 import android.provider.OpenableColumns
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.FileNotFoundException
 import java.io.IOException
 import com.aeidolon.vaultexplorer.DocumentId
@@ -327,11 +328,11 @@ class ContainerShareProvider : ContentProvider() {
                     }
 
                 override fun close() {
-                    try {
+                    quietly {
                         ContainerFileSystem.withReadLock(volId) {
                             ContainerFileSystem.closeStream(volId, ptr)
                         }
-                    } catch (_: Exception) {}
+                    }
                 }
             }
         }

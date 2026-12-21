@@ -87,247 +87,22 @@ class QuickCaptureScratchpadPlugin(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         try {
             when (call.method) {
-                "openSession" -> {
-                    val token = ScratchpadKeyStore.createSession()
-                    ownedTokens.add(token)
-                    val file = ScratchpadTransfer.scratchpadFile(context.cacheDir, token)
-                    result.success(
-                        mapOf(
-                            "sessionToken" to token,
-                            "scratchpadPath" to file.absolutePath,
-                        )
-                    )
-                }
-                "finalizeSession" -> {
-                    val token = requireToken(call, result) ?: return
-                    val volId = call.argument<Number>("volId")?.toInt()
-                    val virtualPath = call.argument<String>("virtualPath")
-                    if (volId == null || virtualPath == null) {
-                        result.invalidArgs("volId and virtualPath are required")
-                        return
-                    }
-                    runAndReply(
-                        result, "finalizeSession",
-                        failure = { e -> mapOf("success" to false, "error" to (e.message ?: "vault write failed")) },
-                    ) {
-                        val key = ScratchpadKeyStore.get(token)
-                        if (key == null) {
-                            VeLog.w(TAG) { "finalizeSession: no key for token (expired or already discarded)" }
-                            mapOf("success" to false, "error" to "session expired")
-                        } else {
-                            val file = ScratchpadTransfer.scratchpadFile(context.cacheDir, token)
-                            // Writes only. The scratchpad and its key stay until Dart
-                            // calls "discardSession" after finishWrite has succeeded.
-                            val ok = ScratchpadTransfer.finalizeIntoVault(file, key, volId, virtualPath)
-                            mapOf("success" to ok, "error" to if (ok) null else "vault write failed")
-                        }
-                    }
-                }
-                "discardSession" -> {
-                    val token = requireToken(call, result) ?: return
-                    // Forgetting the key is what makes the capture unrecoverable,
-                    // and it is instant, so reply right after it: the zero-fill of
-                    // a large file (hygiene on top of that) must not hold up the
-                    // save screen.
-                    ScratchpadKeyStore.forget(token)
-                    ownedTokens.remove(token)
-                    result.success(null)
-                    ioExecutor.execute {
-                        try {
-                            ScratchpadTransfer.wipeFiles(context.cacheDir, token)
-                        } catch (e: Exception) {
-                            VeLog.w(TAG, e) { "discardSession: wiping the scratchpad failed" }
-                        }
-                    }
-                }
-                "trimSession" -> {
-                    val token = requireToken(call, result) ?: return
-                    val startMs = call.argument<Number>("startMs")?.toLong() ?: 0L
-                    val endMs = call.argument<Number>("endMs")?.toLong() ?: 0L
-                    runAndReply(
-                        result, "trimSession",
-                        failure = { e -> mapOf("success" to false, "error" to (e.message ?: "trim failed")) },
-                    ) {
-                        val key = ScratchpadKeyStore.get(token)
-                        if (key == null) {
-                            mapOf("success" to false, "error" to "session expired")
-                        } else {
-                            val durationMs = ScratchpadVideoOps.trim(context.cacheDir, token, key, startMs, endMs)
-                            if (durationMs != null) {
-                                mapOf("success" to true, "durationMs" to durationMs)
-                            } else {
-                                mapOf("success" to false, "error" to "trim failed")
-                            }
-                        }
-                    }
-                }
-                "scratchpadSize" -> {
-                    val token = requireToken(call, result) ?: return
-                    result.success(ScratchpadVideoOps.plaintextSize(context.cacheDir, token))
-                }
-                "scratchpadFrame" -> {
-                    val token = requireToken(call, result) ?: return
-                    val timeUs = call.argument<Number>("timeUs")?.toLong() ?: 0L
-                    val targetSize = call.argument<Number>("targetSize")?.toInt() ?: 100
-                    val quality = call.argument<Number>("quality")?.toInt() ?: 50
-                    runAndReply(result, "scratchpadFrame", failure = { null }) {
-                        val key = ScratchpadKeyStore.get(token)
-                        if (key == null) null
-                        else ScratchpadVideoOps.frameJpeg(context.cacheDir, token, key, timeUs, targetSize, quality)
-                    }
-                }
-                "saveToInbox" -> {
-                    // Seals a capture into the app-storage inbox: no vault, no
-                    // unlock. A scratchpad video is adopted (moved, key sealed),
-                    // a photo arrives as bytes, a plain-file video (a recording
-                    // that could not be encrypted) is sealed and wiped.
-                    val kind = call.argument<String>("kind")
-                    val token = call.argument<String>("sessionToken")
-                    val photoBytes = call.argument<ByteArray>("photoBytes")
-                    val videoPath = call.argument<String>("videoPath")
-                    val thumbnail = call.argument<ByteArray>("thumbnail")
-                    val durationMs = call.argument<Number>("durationMs")?.toLong() ?: 0L
-                    runAndReply(
-                        result, "saveToInbox",
-                        failure = { e -> mapOf("success" to false, "error" to (e.message ?: "inbox save failed")) },
-                    ) {
-                        val now = System.currentTimeMillis()
-                        val id = when {
-                            kind == "photo" && photoBytes != null ->
-                                CaptureInbox.savePhoto(context.filesDir, photoBytes, thumbnail, now)
-                            kind == "video" && token != null && isValidScratchpadToken(token) ->
-                                CaptureInbox.adoptScratchpad(
-                                    context.filesDir, context.cacheDir, token, thumbnail, durationMs, now,
-                                )?.also { ownedTokens.remove(token) }
-                            kind == "video" && videoPath != null ->
-                                CaptureInbox.saveVideoFile(
-                                    context.filesDir, context.cacheDir, File(videoPath), thumbnail, durationMs, now,
-                                )
-                            else -> null
-                        }
-                        if (id != null) mapOf("success" to true, "id" to id)
-                        else mapOf("success" to false, "error" to "inbox save failed")
-                    }
-                }
-                "inboxList" -> {
-                    runAndReply(result, "inboxList", failure = { emptyList<Map<String, Any?>>() }) {
-                        CaptureInbox.list(context.filesDir).map { e ->
-                            mapOf(
-                                "id" to e.id,
-                                "kind" to e.kind,
-                                "createdAtMs" to e.createdAtMs,
-                                "durationMs" to e.durationMs,
-                                "sizeBytes" to e.sizeBytes,
-                                "hasThumbnail" to e.hasThumbnail,
-                                "readable" to e.readable,
-                            )
-                        }
-                    }
-                }
+                "openSession" -> handleOpenSession(result)
+                "finalizeSession" -> handleFinalizeSession(call, result)
+                "discardSession" -> handleDiscardSession(call, result)
+                "trimSession" -> handleTrimSession(call, result)
+                "scratchpadSize" -> handleScratchpadSize(call, result)
+                "scratchpadFrame" -> handleScratchpadFrame(call, result)
+                "saveToInbox" -> handleSaveToInbox(call, result)
+                "inboxList" -> handleInboxList(result)
                 "inboxCount" -> {
                     runAndReply(result, "inboxCount", failure = { 0 }) { CaptureInbox.count(context.filesDir) }
                 }
-                "inboxPayload" -> {
-                    val id = call.argument<String>("id")
-                    val thumbnail = call.argument<Boolean>("thumbnail") ?: true
-                    if (id == null || !isValidInboxId(id)) {
-                        result.invalidArgs("a valid id is required")
-                        return
-                    }
-                    // Thumbnails are tiny; a full photo is capped so no request can pull a huge file into the heap.
-                    val cap = if (thumbnail) 2L * 1024 * 1024 else 64L * 1024 * 1024
-                    runAndReply(result, "inboxPayload", failure = { null }) {
-                        CaptureInbox.readPayload(context.filesDir, id, thumbnail, cap)
-                    }
-                }
-                "inboxFinalize" -> {
-                    val id = call.argument<String>("id")
-                    val volId = call.argument<Number>("volId")?.toInt()
-                    val virtualPath = call.argument<String>("virtualPath")
-                    if (id == null || !isValidInboxId(id) || volId == null || virtualPath == null) {
-                        result.invalidArgs("id, volId and virtualPath are required")
-                        return
-                    }
-                    runAndReply(
-                        result, "inboxFinalize",
-                        failure = { e -> mapOf("success" to false, "error" to (e.message ?: "vault write failed")) },
-                    ) {
-                        // Writes only; the entry stays until Dart has run the
-                        // vault's finishWrite and calls "inboxDelete".
-                        val ok = CaptureInbox.finalizeIntoVault(context.filesDir, id, volId, virtualPath)
-                        mapOf("success" to ok, "error" to if (ok) null else "vault write failed")
-                    }
-                }
-                "inboxDelete" -> {
-                    val id = call.argument<String>("id")
-                    if (id == null || !isValidInboxId(id)) {
-                        result.invalidArgs("a valid id is required")
-                        return
-                    }
-                    runAndReply(result, "inboxDelete", failure = { false }) { CaptureInbox.delete(context.filesDir, id) }
-                }
-                "saveToDeviceFolder" -> {
-                    // The one plaintext save of Quick Capture (see DeviceFolderSaver).
-                    // Writes only: a scratchpad and its key stay until Dart has seen
-                    // success and discards the session.
-                    val treeUri = call.argument<String>("treeUri")
-                    val displayName = call.argument<String>("displayName")
-                    val mimeType = call.argument<String>("mimeType")
-                    val token = call.argument<String>("sessionToken")
-                    val photoBytes = call.argument<ByteArray>("photoBytes")
-                    val videoPath = call.argument<String>("videoPath")
-                    if (treeUri.isNullOrBlank() || displayName.isNullOrBlank() || mimeType.isNullOrBlank() ||
-                        displayName.any { it == '/' || it == '\\' || it == '\u0000' }
-                    ) {
-                        result.invalidArgs("treeUri, a plain displayName and mimeType are required")
-                        return
-                    }
-                    runAndReply(
-                        result, "saveToDeviceFolder",
-                        failure = { e -> mapOf("success" to false, "error" to (e.message ?: "device save failed")) },
-                    ) {
-                        val ok = when {
-                            photoBytes != null ->
-                                DeviceFolderSaver.writeBytes(context, treeUri, displayName, mimeType, photoBytes)
-                            token != null && isValidScratchpadToken(token) -> {
-                                val key = ScratchpadKeyStore.get(token)
-                                if (key == null) {
-                                    false
-                                } else {
-                                    DeviceFolderSaver.writeScratchpad(
-                                        context, treeUri, displayName, mimeType,
-                                        ScratchpadTransfer.scratchpadFile(context.cacheDir, token), key,
-                                    )
-                                }
-                            }
-                            videoPath != null -> {
-                                val file = File(videoPath)
-                                val inCache = try {
-                                    file.canonicalPath.startsWith(context.cacheDir.canonicalPath + File.separator)
-                                } catch (e: Exception) {
-                                    false
-                                }
-                                inCache && file.isFile &&
-                                    DeviceFolderSaver.writePlainFile(context, treeUri, displayName, mimeType, file)
-                            }
-                            else -> false
-                        }
-                        mapOf("success" to ok, "error" to if (ok) null else "device save failed")
-                    }
-                }
-                "showToast" -> {
-                    val message = call.argument<String>("message") ?: ""
-                    if (message.isNotEmpty()) {
-                        mainHandler.post {
-                            android.widget.Toast.makeText(
-                                context.applicationContext,
-                                message,
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                    result.success(null)
-                }
+                "inboxPayload" -> handleInboxPayload(call, result)
+                "inboxFinalize" -> handleInboxFinalize(call, result)
+                "inboxDelete" -> handleInboxDelete(call, result)
+                "saveToDeviceFolder" -> handleSaveToDeviceFolder(call, result)
+                "showToast" -> handleShowToast(call, result)
                 else -> result.notImplemented()
             }
         } catch (e: Exception) {
@@ -335,6 +110,258 @@ class QuickCaptureScratchpadPlugin(
             result.error("quick_capture_error", e.message, null)
         }
     }
+
+    private fun handleOpenSession(result: MethodChannel.Result) {
+        val token = ScratchpadKeyStore.createSession()
+        ownedTokens.add(token)
+        val file = ScratchpadTransfer.scratchpadFile(context.cacheDir, token)
+        result.success(
+            mapOf(
+                "sessionToken" to token,
+                "scratchpadPath" to file.absolutePath,
+            )
+        )
+    }
+
+    private fun handleFinalizeSession(call: MethodCall, result: MethodChannel.Result) {
+        val token = requireToken(call, result) ?: return
+        val volId = call.argument<Number>("volId")?.toInt()
+        val virtualPath = call.argument<String>("virtualPath")
+        if (volId == null || virtualPath == null) {
+            result.invalidArgs("volId and virtualPath are required")
+            return
+        }
+        runAndReply(
+            result, "finalizeSession",
+            failure = { e -> mapOf("success" to false, "error" to (e.message ?: "vault write failed")) },
+        ) {
+            val key = ScratchpadKeyStore.get(token)
+            if (key == null) {
+                VeLog.w(TAG) { "finalizeSession: no key for token (expired or already discarded)" }
+                mapOf("success" to false, "error" to "session expired")
+            } else {
+                val file = ScratchpadTransfer.scratchpadFile(context.cacheDir, token)
+                // Writes only. The scratchpad and its key stay until Dart
+                // calls "discardSession" after finishWrite has succeeded.
+                val ok = ScratchpadTransfer.finalizeIntoVault(file, key, volId, virtualPath)
+                mapOf("success" to ok, "error" to if (ok) null else "vault write failed")
+            }
+        }
+    }
+
+    private fun handleDiscardSession(call: MethodCall, result: MethodChannel.Result) {
+        val token = requireToken(call, result) ?: return
+        // Forgetting the key is what makes the capture unrecoverable,
+        // and it is instant, so reply right after it: the zero-fill of
+        // a large file (hygiene on top of that) must not hold up the
+        // save screen.
+        ScratchpadKeyStore.forget(token)
+        ownedTokens.remove(token)
+        result.success(null)
+        ioExecutor.execute {
+            try {
+                ScratchpadTransfer.wipeFiles(context.cacheDir, token)
+            } catch (e: Exception) {
+                VeLog.w(TAG, e) { "discardSession: wiping the scratchpad failed" }
+            }
+        }
+    }
+
+    private fun handleTrimSession(call: MethodCall, result: MethodChannel.Result) {
+        val token = requireToken(call, result) ?: return
+        val startMs = call.argument<Number>("startMs")?.toLong() ?: 0L
+        val endMs = call.argument<Number>("endMs")?.toLong() ?: 0L
+        runAndReply(
+            result, "trimSession",
+            failure = { e -> mapOf("success" to false, "error" to (e.message ?: "trim failed")) },
+        ) {
+            val key = ScratchpadKeyStore.get(token)
+            if (key == null) {
+                mapOf("success" to false, "error" to "session expired")
+            } else {
+                val durationMs = ScratchpadVideoOps.trim(context.cacheDir, token, key, startMs, endMs)
+                if (durationMs != null) {
+                    mapOf("success" to true, "durationMs" to durationMs)
+                } else {
+                    mapOf("success" to false, "error" to "trim failed")
+                }
+            }
+        }
+    }
+
+    private fun handleScratchpadSize(call: MethodCall, result: MethodChannel.Result) {
+        val token = requireToken(call, result) ?: return
+        result.success(ScratchpadVideoOps.plaintextSize(context.cacheDir, token))
+    }
+
+    private fun handleScratchpadFrame(call: MethodCall, result: MethodChannel.Result) {
+        val token = requireToken(call, result) ?: return
+        val timeUs = call.argument<Number>("timeUs")?.toLong() ?: 0L
+        val targetSize = call.argument<Number>("targetSize")?.toInt() ?: 100
+        val quality = call.argument<Number>("quality")?.toInt() ?: 50
+        runAndReply(result, "scratchpadFrame", failure = { null }) {
+            val key = ScratchpadKeyStore.get(token)
+            if (key == null) null
+            else ScratchpadVideoOps.frameJpeg(context.cacheDir, token, key, timeUs, targetSize, quality)
+        }
+    }
+
+    private fun handleSaveToInbox(call: MethodCall, result: MethodChannel.Result) {
+        // Seals a capture into the app-storage inbox: no vault, no
+        // unlock. A scratchpad video is adopted (moved, key sealed),
+        // a photo arrives as bytes, a plain-file video (a recording
+        // that could not be encrypted) is sealed and wiped.
+        val kind = call.argument<String>("kind")
+        val token = call.argument<String>("sessionToken")
+        val photoBytes = call.argument<ByteArray>("photoBytes")
+        val videoPath = call.argument<String>("videoPath")
+        val thumbnail = call.argument<ByteArray>("thumbnail")
+        val durationMs = call.argument<Number>("durationMs")?.toLong() ?: 0L
+        runAndReply(
+            result, "saveToInbox",
+            failure = { e -> mapOf("success" to false, "error" to (e.message ?: "inbox save failed")) },
+        ) {
+            val now = System.currentTimeMillis()
+            val id = when {
+                kind == "photo" && photoBytes != null ->
+                    CaptureInbox.savePhoto(context.filesDir, photoBytes, thumbnail, now)
+                kind == "video" && token != null && isValidScratchpadToken(token) ->
+                    CaptureInbox.adoptScratchpad(
+                        context.filesDir, context.cacheDir, token, thumbnail, durationMs, now,
+                    )?.also { ownedTokens.remove(token) }
+                kind == "video" && videoPath != null ->
+                    CaptureInbox.saveVideoFile(
+                        context.filesDir, context.cacheDir, File(videoPath), thumbnail, durationMs, now,
+                    )
+                else -> null
+            }
+            if (id != null) mapOf("success" to true, "id" to id)
+            else mapOf("success" to false, "error" to "inbox save failed")
+        }
+    }
+
+    private fun handleInboxList(result: MethodChannel.Result) {
+        runAndReply(result, "inboxList", failure = { emptyList<Map<String, Any?>>() }) {
+            CaptureInbox.list(context.filesDir).map { e ->
+                mapOf(
+                    "id" to e.id,
+                    "kind" to e.kind,
+                    "createdAtMs" to e.createdAtMs,
+                    "durationMs" to e.durationMs,
+                    "sizeBytes" to e.sizeBytes,
+                    "hasThumbnail" to e.hasThumbnail,
+                    "readable" to e.readable,
+                )
+            }
+        }
+    }
+
+    private fun handleInboxPayload(call: MethodCall, result: MethodChannel.Result) {
+        val id = call.argument<String>("id")
+        val thumbnail = call.argument<Boolean>("thumbnail") ?: true
+        if (id == null || !isValidInboxId(id)) {
+            result.invalidArgs("a valid id is required")
+            return
+        }
+        // Thumbnails are tiny; a full photo is capped so no request can pull a huge file into the heap.
+        val cap = if (thumbnail) 2L * 1024 * 1024 else 64L * 1024 * 1024
+        runAndReply(result, "inboxPayload", failure = { null }) {
+            CaptureInbox.readPayload(context.filesDir, id, thumbnail, cap)
+        }
+    }
+
+    private fun handleInboxFinalize(call: MethodCall, result: MethodChannel.Result) {
+        val id = call.argument<String>("id")
+        val volId = call.argument<Number>("volId")?.toInt()
+        val virtualPath = call.argument<String>("virtualPath")
+        if (id == null || !isValidInboxId(id) || volId == null || virtualPath == null) {
+            result.invalidArgs("id, volId and virtualPath are required")
+            return
+        }
+        runAndReply(
+            result, "inboxFinalize",
+            failure = { e -> mapOf("success" to false, "error" to (e.message ?: "vault write failed")) },
+        ) {
+            // Writes only; the entry stays until Dart has run the
+            // vault's finishWrite and calls "inboxDelete".
+            val ok = CaptureInbox.finalizeIntoVault(context.filesDir, id, volId, virtualPath)
+            mapOf("success" to ok, "error" to if (ok) null else "vault write failed")
+        }
+    }
+
+    private fun handleInboxDelete(call: MethodCall, result: MethodChannel.Result) {
+        val id = call.argument<String>("id")
+        if (id == null || !isValidInboxId(id)) {
+            result.invalidArgs("a valid id is required")
+            return
+        }
+        runAndReply(result, "inboxDelete", failure = { false }) { CaptureInbox.delete(context.filesDir, id) }
+    }
+
+    private fun handleSaveToDeviceFolder(call: MethodCall, result: MethodChannel.Result) {
+        // The one plaintext save of Quick Capture (see DeviceFolderSaver).
+        // Writes only: a scratchpad and its key stay until Dart has seen
+        // success and discards the session.
+        val treeUri = call.argument<String>("treeUri")
+        val displayName = call.argument<String>("displayName")
+        val mimeType = call.argument<String>("mimeType")
+        val token = call.argument<String>("sessionToken")
+        val photoBytes = call.argument<ByteArray>("photoBytes")
+        val videoPath = call.argument<String>("videoPath")
+        if (treeUri.isNullOrBlank() || displayName.isNullOrBlank() || mimeType.isNullOrBlank() ||
+            displayName.any { it == '/' || it == '\\' || it == '\u0000' }
+        ) {
+            result.invalidArgs("treeUri, a plain displayName and mimeType are required")
+            return
+        }
+        runAndReply(
+            result, "saveToDeviceFolder",
+            failure = { e -> mapOf("success" to false, "error" to (e.message ?: "device save failed")) },
+        ) {
+            val ok = when {
+                photoBytes != null ->
+                    DeviceFolderSaver.writeBytes(context, treeUri, displayName, mimeType, photoBytes)
+                token != null && isValidScratchpadToken(token) -> {
+                    val key = ScratchpadKeyStore.get(token)
+                    if (key == null) {
+                        false
+                    } else {
+                        DeviceFolderSaver.writeScratchpad(
+                            context, treeUri, displayName, mimeType,
+                            ScratchpadTransfer.scratchpadFile(context.cacheDir, token), key,
+                        )
+                    }
+                }
+                videoPath != null -> {
+                    val file = File(videoPath)
+                    val inCache = try {
+                        file.canonicalPath.startsWith(context.cacheDir.canonicalPath + File.separator)
+                    } catch (e: Exception) {
+                        false
+                    }
+                    inCache && file.isFile &&
+                        DeviceFolderSaver.writePlainFile(context, treeUri, displayName, mimeType, file)
+                }
+                else -> false
+            }
+            mapOf("success" to ok, "error" to if (ok) null else "device save failed")
+        }
+    }
+
+    private fun handleShowToast(call: MethodCall, result: MethodChannel.Result) {
+        val message = call.argument<String>("message") ?: ""
+        if (message.isNotEmpty()) {
+            mainHandler.post {
+                android.widget.Toast.makeText(
+                    context.applicationContext,
+                    message,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+        result.success(null)
+    }
+
 
     /**
      * The Flutter engine is going away, and with it every handle Dart held:

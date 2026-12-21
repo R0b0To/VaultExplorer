@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,6 +31,12 @@ class AppSettingsFileHandlers(
     private val pendingResult: PendingActivityResult,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("exportAppSettingsFile", ::handleExportAppSettingsFile)
+        router.route("importAppSettingsFile", ::handleImportAppSettingsFile)
+    }
+
     companion object {
         /**
          * True if no `contents` string was supplied for an export call.

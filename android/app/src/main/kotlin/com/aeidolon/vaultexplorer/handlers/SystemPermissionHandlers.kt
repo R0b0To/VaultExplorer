@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -33,6 +34,31 @@ const val NOTIFICATION_PERMISSION_REQUEST_CODE = 9823
 const val AUTOMATION_PERMISSION_REQUEST_CODE = 9824
 
 class SystemPermissionHandlers(private val activity: MainActivity) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("setSecureScreen", ::handleSetSecureScreen)
+        router.route("setRecentsSnapshotBlocked", ::handleSetRecentsSnapshotBlocked)
+        router.route("setSensitiveClipboardText", ::handleSetSensitiveClipboardText)
+        router.route("clearSensitiveClipboardText", ::handleClearSensitiveClipboardText)
+        router.route("hasAllFilesAccess", ::handleHasAllFilesAccess)
+        router.route("requestAllFilesAccess", ::handleRequestAllFilesAccess)
+        router.route("hasOverlayPermission", ::handleHasOverlayPermission)
+        router.route("requestOverlayPermission", ::handleRequestOverlayPermission)
+        router.route("hasUnrestrictedBattery", ::handleHasUnrestrictedBattery)
+        router.route("openBatterySettings", ::handleOpenBatterySettings)
+        router.route("requestNotificationPermission", ::handleRequestNotificationPermission)
+        router.route("getAutomationPermissionStatus", ::handleGetAutomationPermissionStatus)
+        router.route("requestAutomationPermission", ::handleRequestAutomationPermission)
+        router.route("openAppSettings", ::handleOpenAppSettings)
+        router.route("openWithApp", ::handleOpenWithApp)
+        router.route("installApk", ::handleInstallApk)
+        router.route("shareFile", ::handleShareFile)
+        router.route("setKeepScreenOn", ::handleSetKeepScreenOn)
+        router.route("launchUrl", ::handleLaunchUrl)
+        router.route("getAppVersion", ::handleGetAppVersion)
+        router.route("getAndroidSdkInt", ::handleGetAndroidSdkInt)
+    }
+
     var userWantsSecureScreen = false
         private set
 

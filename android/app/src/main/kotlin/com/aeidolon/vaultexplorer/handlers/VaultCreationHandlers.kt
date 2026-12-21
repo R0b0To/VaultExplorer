@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -7,6 +8,8 @@ import android.os.ParcelFileDescriptor
 import android.system.Os
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -38,6 +41,16 @@ class VaultCreationHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("createContainer", ::handleCreateContainer)
+        router.route("createCryptomatorVault", ::handleCreateCryptomatorVault)
+        router.route("createGocryptfsVault", ::handleCreateGocryptfsVault)
+        router.route("createCryfsVault", ::handleCreateCryfsVault)
+        router.route("createAppStorageContainer", ::handleCreateAppStorageContainer)
+        router.route("createAppStorageFolderVault", ::handleCreateAppStorageFolderVault)
+    }
+
     companion object {
         /**
          * True if neither a password nor any keyfiles were supplied for a
@@ -174,7 +187,7 @@ class VaultCreationHandlers(
     }
 
     private fun deleteIncompleteDocument(uri: Uri) {
-        try { DocumentFile.fromSingleUri(activity, uri)?.delete() } catch (_: Exception) {}
+        quietly { DocumentFile.fromSingleUri(activity, uri)?.delete() }
     }
 
     private val createContainerLauncher = activity.registerForActivityResult(
@@ -301,7 +314,7 @@ class VaultCreationHandlers(
                     published = true
                     InternalVaultStorage.uriString(claimed)
                 }
-                activity.runOnUiThread { result.success(mapOf("success" to true, "uri" to uri)) }
+                result.successOnUi(activity, mapOf("success" to true, "uri" to uri))
             } catch (e: InsufficientSpaceException) {
                 cleanUpAppStorageCreate(store, staging, reserved, published)
                 activity.runOnUiThread {
@@ -382,7 +395,7 @@ class VaultCreationHandlers(
                     published = true
                     InternalVaultStorage.uriString(claimed)
                 }
-                activity.runOnUiThread { result.success(mapOf("success" to true, "uri" to uri)) }
+                result.successOnUi(activity, mapOf("success" to true, "uri" to uri))
             } catch (e: InsufficientSpaceException) {
                 cleanUpAppStorageCreate(store, staging, reserved, published)
                 activity.runOnUiThread {

@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.automation
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.Context
 import com.aeidolon.vaultexplorer.container.ContainerLifecycleCore.DirectoryVaultFormat
 import com.aeidolon.vaultexplorer.handlers.ScheduledSyncHandlers
@@ -23,6 +24,19 @@ import com.aeidolon.vaultexplorer.invalidArgs
  * password back out.
  */
 class AutomationSettingsHandlers(private val context: Context) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("getAutomationToken", ::handleGetAutomationToken)
+        router.route("regenerateAutomationToken", ::handleRegenerateAutomationToken)
+        router.route("getAutomationVaultConfig", ::handleGetAutomationVaultConfig)
+        router.route("setAutomationTier", ::handleSetAutomationTier)
+        router.route("setAutomationPassword", ::handleSetAutomationPassword)
+        router.route("getAutomationKeyfiles", ::handleGetAutomationKeyfiles)
+        router.route("setAutomationKeyfiles", ::handleSetAutomationKeyfiles)
+        router.route("getAutomationPim", ::handleGetAutomationPim)
+        router.route("setAutomationPim", ::handleSetAutomationPim)
+        router.route("setAutomationCaptureEnabled", ::handleSetAutomationCaptureEnabled)
+    }
 
     fun handleGetAutomationToken(call: MethodCall, result: MethodChannel.Result) {
         result.success(mapOf("token" to AutomationSettings.getOrCreateToken(context)))

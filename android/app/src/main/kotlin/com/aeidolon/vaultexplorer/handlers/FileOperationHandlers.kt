@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
@@ -15,6 +16,36 @@ class FileOperationHandlers(
     private val nativeOps: NativeOpSupport,
     private val fullResExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("decryptFile", ::handleDecryptFile)
+        router.route("getFileSize", ::handleGetFileSize)
+        router.route("getFolderSize", ::handleGetFolderSize)
+        router.route("readFileChunk", ::handleReadFileChunk)
+        router.route("getMediaFileSize", ::handleGetMediaFileSize)
+        router.route("readMediaFileChunk", ::handleReadMediaFileChunk)
+        router.route("listDirectory", ::handleListDirectory)
+        router.route("listVaultSymlinks", ::handleListVaultSymlinks)
+        router.route("readVaultSymlink", ::handleReadVaultSymlink)
+        router.route("getHiddenEntryCount", ::handleGetHiddenEntryCount)
+        router.route("createDirectory", ::handleCreateDirectory)
+        router.route("createVaultSymlink", ::handleCreateVaultSymlink)
+        router.route("renameFile", ::handleRenameFile)
+        router.route("copyFile", ::handleCopyFile)
+        router.route("cancelCopy", ::handleCancelCopy)
+        router.route("clearCopyState", ::handleClearCopyState)
+        router.route("writeBackFile", ::handleWriteBackFile)
+        router.route("setLastModifiedTime", ::handleSetLastModifiedTime)
+        router.route("getSpaceInfo", ::handleGetSpaceInfo)
+        router.route("getVaultInfo", ::handleGetVaultInfo)
+        router.route("deleteFile", ::handleDeleteFile)
+        router.route("writeFileChunk", ::handleWriteFileChunk)
+        router.route("beginBatchWrite", ::handleBeginBatchWrite)
+        router.route("endBatchWrite", ::handleEndBatchWrite)
+        router.route("beginBatchDelete", ::handleBeginBatchDelete)
+        router.route("endBatchDelete", ::handleEndBatchDelete)
+    }
+
     companion object {
         const val MAX_CHUNK_BYTES = 64 * 1024 * 1024  // 64 MB
     }

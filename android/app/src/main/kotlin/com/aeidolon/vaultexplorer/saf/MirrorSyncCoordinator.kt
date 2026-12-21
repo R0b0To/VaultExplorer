@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -334,7 +335,7 @@ class MirrorSyncCoordinator(
                 return existing
             }
             registry.forgetContent(key)
-            try { existing.deleteRecursively() } catch (_: Exception) {}
+            quietly { existing.deleteRecursively() }
         }
         val mirrored = File(mirroredParent, expectedName)
         // Some SAF providers (Google Drive's in particular) can hand back a
@@ -973,9 +974,9 @@ class MirrorSyncCoordinator(
                     } else if (!registry.hasContent(childKey) && !registry.hasPendingLocalWrite(childKey)) {
                         // Cold file (not yet downloaded): set placeholder length so the UI previews real size
                         if (mirrored.length() != realLength && realLength > 0L) {
-                            try {
+                            quietly {
                                 java.io.RandomAccessFile(mirrored, "rw").use { it.setLength(realLength) }
-                            } catch (_: Exception) {}
+                            }
                         }
                     }
                     // Keep mirror timestamp synchronized with SAF's timestamp

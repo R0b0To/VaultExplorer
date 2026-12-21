@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -12,6 +13,7 @@ import com.aeidolon.vaultexplorer.PendingActivityResult
 import com.aeidolon.vaultexplorer.RawFileResolver
 import com.aeidolon.vaultexplorer.UriNameResolver
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.automation.AutomationSettings
 import com.aeidolon.vaultexplorer.bridge.SplitJoinProgressBridge
@@ -33,6 +35,7 @@ import com.aeidolon.vaultexplorer.internalvault.TreeCopier
 import com.aeidolon.vaultexplorer.internalvault.VaultNode
 import com.aeidolon.vaultexplorer.internalvault.WritableDir
 import com.aeidolon.vaultexplorer.saf.SafDocumentOps
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -73,6 +76,16 @@ class VaultRelocationHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("getAppStorageInfo", ::handleGetAppStorageInfo)
+        router.route("relocateToAppStorage", ::handleRelocateToAppStorage)
+        router.route("relocateFromAppStorage", ::handleRelocateFromAppStorage)
+        router.route("finalizeRelocation", ::handleFinalizeRelocation)
+        router.route("discardRelocationCopy", ::handleDiscardRelocationCopy)
+        router.route("deleteAppStorageVault", ::handleDeleteAppStorageVault)
+    }
+
     companion object {
         private const val TAG = "VaultRelocation"
 
@@ -152,7 +165,7 @@ class VaultRelocationHandlers(
                     ),
                 )
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("APP_STORAGE_ERROR", e.message ?: e.toString(), null) }
+                result.errorOnUi(activity, "APP_STORAGE_ERROR", e.message ?: e.toString(), null)
             }
         }
     }
@@ -409,7 +422,7 @@ class VaultRelocationHandlers(
             }
             reply(res, payload)
         } catch (e: Exception) {
-            try { destroyOnFailure?.invoke() } catch (_: Exception) {}
+            quietly { destroyOnFailure?.invoke() }
             if (e !is RelocationCancelledException && e !is Refused) {
                 VeLog.w(TAG, e) { "relocateFromAppStorage failed" }
             }
@@ -466,7 +479,7 @@ class VaultRelocationHandlers(
             } else {
                 val fresh = SafDocumentOps(activity)
                 fresh.listChildren(doc!!).forEach { child ->
-                    try { fresh.deleteRecursively(child) } catch (_: Exception) {}
+                    quietly { fresh.deleteRecursively(child) }
                 }
             }
         }
@@ -577,7 +590,7 @@ class VaultRelocationHandlers(
                 }
                 reply(result, deleted)
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message ?: e.toString(), null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message ?: e.toString(), null)
             }
         }
     }

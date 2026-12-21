@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -64,6 +65,15 @@ class ShareIntentHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("setShareTargetEnabled", ::handleSetShareTargetEnabled)
+        router.route("isShareTargetEnabled", ::handleIsShareTargetEnabled)
+        router.route("checkPendingShareRequest", ::handleCheckPendingShareRequest)
+        router.route("cancelPendingShareRequest", ::handleCancelPendingShareRequest)
+        router.route("returnToSharingApp", ::handleReturnToSharingApp)
+    }
+
     companion object {
         private const val ALIAS_SHARE_TARGET = "com.aeidolon.vaultexplorer.ShareTargetAlias"
         private const val ALIAS_SHARE_TARGET_DECOY = "com.aeidolon.vaultexplorer.ShareTargetDecoyAlias"

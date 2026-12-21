@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -30,6 +31,14 @@ import com.aeidolon.vaultexplorer.invalidArgs
 
 /** Schedules device-local daily syncs. No password is stored in alarms or work input. */
 class ScheduledSyncHandlers(context: Context) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("scheduleVaultSync", ::handleSchedule)
+        router.route("canScheduleExactAlarms") { _, result -> handleCanScheduleExactAlarms(result) }
+        router.route("requestExactAlarmAccess") { _, result -> handleRequestExactAlarmAccess(result) }
+        router.route("isHeadlessSyncActive", ::handleIsHeadlessSyncActive)
+    }
+
     private val appContext = context.applicationContext
 
     companion object {

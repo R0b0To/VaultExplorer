@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +18,22 @@ class PanicSettingsHandlers(
     private val context: Context,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("getPanicSettings", ::handleGetPanicSettings)
+        router.route("setPanicTier", ::handleSetPanicTier)
+        router.route("setPanicLevel2ShredsAppVaults", ::handleSetPanicLevel2ShredsAppVaults)
+        router.route("setQuickTileEnabled", ::handleSetQuickTileEnabled)
+        router.route("getPanicKitStatus", ::handleGetPanicKitStatus)
+        router.route("setPanicKitEnabled", ::handleSetPanicKitEnabled)
+        router.route("setPanicKitPairingEnforcement", ::handleSetPanicKitPairingEnforcement)
+        router.route("unpairPanicKit", ::handleUnpairPanicKit)
+        router.route("triggerPanic", ::handleTriggerPanic)
+        router.route("getPanicBootTriggerSettings", ::handleGetPanicBootTriggerSettings)
+        router.route("setPanicBootTriggerTier", ::handleSetPanicBootTriggerTier)
+        router.route("setPanicBootTriggerArmed", ::handleSetPanicBootTriggerArmed)
+    }
+
     private val mainHandler = Handler(Looper.getMainLooper())
 
     fun handleGetPanicSettings(call: MethodCall, result: MethodChannel.Result) {

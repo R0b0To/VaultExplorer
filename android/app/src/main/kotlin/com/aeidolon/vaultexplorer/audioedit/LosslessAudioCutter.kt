@@ -6,6 +6,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.os.Build
+import com.aeidolon.vaultexplorer.util.GrowableSampleBuffer
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -441,7 +442,7 @@ object LosslessAudioCutter {
             if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
                 maxInput = maxOf(maxInput, format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE))
             }
-            var buffer = ByteBuffer.allocateDirect(maxInput)
+            val samples = GrowableSampleBuffer(maxInput, MAX_SAMPLE_BUFFER)
 
             // Presentation-time offset of the segment being written, so joined segments run back to back.
             var offsetUs = 0L
@@ -484,18 +485,7 @@ object LosslessAudioCutter {
 
                     // Compressed frames before the start (the seek lands at or before it) are skipped unread.
                     if (pcm != null || ts >= startUs) {
-                        var size = -1
-                        while (true) {
-                            try {
-                                buffer.clear()
-                                size = extractor.readSampleData(buffer, 0)
-                                break
-                            } catch (e: IllegalArgumentException) {
-                                // Sample bigger than the buffer: grow and retry.
-                                if (buffer.capacity() >= MAX_SAMPLE_BUFFER) throw e
-                                buffer = ByteBuffer.allocateDirect(buffer.capacity() * 2)
-                            }
-                        }
+                        val size = samples.readSample { extractor.readSampleData(it, 0) }
                         if (size < 0) break
 
                         if (pcm != null) {
@@ -509,13 +499,13 @@ object LosslessAudioCutter {
                                 windowEndFrame,
                             )
                             if (slice != null) {
-                                activeSink.write(buffer, slice.first, slice.second - slice.first, 0L, true)
+                                activeSink.write(samples.buffer, slice.first, slice.second - slice.first, 0L, true)
                                 wroteAny = true
                             }
                         } else {
                             val rel = ts - startUs
                             val isKey = (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC) != 0
-                            activeSink.write(buffer, 0, size, rel + offsetUs, isKey)
+                            activeSink.write(samples.buffer, 0, size, rel + offsetUs, isKey)
                             wroteAny = true
                             if (rel > lastRelUs) lastRelUs = rel
                             if (prevTsUs >= 0 && ts > prevTsUs) frameDurUs = ts - prevTsUs

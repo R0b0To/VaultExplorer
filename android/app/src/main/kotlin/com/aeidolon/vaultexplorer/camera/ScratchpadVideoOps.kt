@@ -5,6 +5,7 @@ import android.graphics.Matrix
 import android.media.MediaExtractor
 import android.media.MediaMetadataRetriever
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.crypto.SecretKey
@@ -56,7 +57,7 @@ object ScratchpadVideoOps {
                 extractor.setDataSource(source)
                 VaultVideoRecorder.muxTrimmedRange(extractor, plain, startMs, endMs)
             } finally {
-                try { extractor.release() } catch (_: Exception) {}
+                quietly { extractor.release() }
                 try { source.close() } catch (_: Exception) {}
             }
             val durationMs = readDurationMs(plain)
@@ -101,7 +102,7 @@ object ScratchpadVideoOps {
             VeLog.w(TAG, e) { "could not read trimmed duration" }
             0L
         } finally {
-            try { retriever.release() } catch (_: Exception) {}
+            quietly { retriever.release() }
         }
     }
 
@@ -156,8 +157,8 @@ object ScratchpadVideoOps {
             null
         } finally {
             frame?.let { if (!it.isRecycled) it.recycle() }
-            try { retriever.release() } catch (_: Exception) {}
-            try { source?.close() } catch (_: Exception) {}
+            quietly { retriever.release() }
+            quietly { source?.close() }
         }
     }
 }

@@ -22,13 +22,14 @@ import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.common.C
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
-import com.aeidolon.vaultexplorer.container.ContainerDocumentsProvider
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.ContainerMediaDataSource
 import com.aeidolon.vaultexplorer.container.VideoThumbnailCoordinator
@@ -174,7 +175,7 @@ class VideoThumbnailHandlers(
                             "${DECODER_GATE_TIMEOUT_MS}ms (likely a slow/cloud thumbnail decode in flight); proceeding anyway"
                     }
                 }
-                activity.runOnUiThread { result.success(null) }
+                result.successOnUi(activity, null)
             }
         } else {
             isPlaybackActive = false
@@ -971,11 +972,9 @@ class VideoThumbnailHandlers(
                         val bytes = thumb["bytes"] as ByteArray
                         val w = thumb["width"] as Int
                         val h = thumb["height"] as Int
-                        activity.runOnUiThread {
-                            result.success(onFrame(VideoFrameResult(bytes, w, h)))
-                        }
+                        result.successOnUi(activity, onFrame(VideoFrameResult(bytes, w, h)))
                     } else {
-                        activity.runOnUiThread { result.error("FRAME_FAILED", "Failed to extract SAF video frame", null) }
+                        result.errorOnUi(activity, "FRAME_FAILED", "Failed to extract SAF video frame", null)
                     }
                     return@execute
                 }
@@ -985,24 +984,20 @@ class VideoThumbnailHandlers(
                 if (isLocalStorage) {
                     val file = if (fileName.startsWith("/")) java.io.File(fileName) else java.io.File(uriString, fileName)
                     if (!file.exists()) {
-                        activity.runOnUiThread {
-                            result.error("NOT_FOUND", "Local file not found", null)
-                        }
+                        result.errorOnUi(activity, "NOT_FOUND", "Local file not found", null)
                         return@execute
                     }
                     localFile = file
                 } else {
                     volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
                         ?: run {
-                            activity.runOnUiThread {
-                                result.error("NOT_MOUNTED", "Container not mounted", null)
-                            }
+                            result.errorOnUi(activity, "NOT_MOUNTED", "Container not mounted", null)
                             return@execute
                         }
                 }
 
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-                    activity.runOnUiThread { result.error("UNSUPPORTED_OS", "Requires Android 6.0+", null) }
+                    result.errorOnUi(activity, "UNSUPPORTED_OS", "Requires Android 6.0+", null)
                     return@execute
                 }
 
@@ -1021,9 +1016,9 @@ class VideoThumbnailHandlers(
                 }
 
                 if (frameResult != null) {
-                    activity.runOnUiThread { result.success(onFrame(frameResult)) }
+                    result.successOnUi(activity, onFrame(frameResult))
                 } else {
-                    activity.runOnUiThread { result.error("FRAME_FAILED", "Failed to extract frame", null) }
+                    result.errorOnUi(activity, "FRAME_FAILED", "Failed to extract frame", null)
                 }
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)

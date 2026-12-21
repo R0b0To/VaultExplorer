@@ -35,93 +35,23 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
             "getFileSize" -> vaultCall(call, result) { volId ->
                 ContainerFileSystem.getFileSize(volId, requiredString(call, "fileName"))
             }
-            "readFileChunk" -> vaultCall(call, result) { volId ->
-                ContainerFileSystem.readFileChunk(
-                    volId,
-                    requiredString(call, "fileName"),
-                    number(call, "offset").toLong(),
-                    number(call, "length").toInt(),
-                )
-            }
-            "writeFileChunk" -> vaultCall(call, result) { volId ->
-                ContainerFileSystem.writeFileChunk(
-                    volId,
-                    requiredString(call, "fileName"),
-                    number(call, "offset").toLong(),
-                    call.argument<ByteArray>("data") ?: error("data is required"),
-                )
-            }
-            "finishWrite" -> run(result) {
-                ContainerFileSystem.finishWrite(
-                    number(call, "volId").toInt(),
-                    requiredString(call, "path"),
-                )
-            }
-            "listDirectory" -> vaultCall(call, result) { volId ->
-                val path = call.argument<String>("dirPath") ?: ""
-                if (call.argument<Boolean>("refresh") == true) {
-                    ContainerFileSystem.invalidateCache(volId, path)
-                }
-                ContainerFileSystem.listDirectory(volId, path)?.toList()
-            }
+            "readFileChunk" -> handleReadFileChunk(call, result)
+            "writeFileChunk" -> handleWriteFileChunk(call, result)
+            "finishWrite" -> handleFinishWrite(call, result)
+            "listDirectory" -> handleListDirectory(call, result)
             "createDirectory" -> vaultCall(call, result) { volId ->
                 ContainerFileSystem.createDirectory(volId, requiredString(call, "dirPath"))
             }
-            "renameFile" -> vaultCall(call, result) { volId ->
-                ContainerFileSystem.renameFile(
-                    volId,
-                    requiredString(call, "oldPath"),
-                    requiredString(call, "newPath"),
-                )
-            }
+            "renameFile" -> handleRenameFile(call, result)
             "deleteFile" -> vaultCall(call, result) { volId ->
                 ContainerFileSystem.deleteFile(volId, requiredString(call, "fileName"))
             }
-            "setLastModifiedTime" -> vaultCall(call, result) { volId ->
-                ContainerFileSystem.setLastModifiedTime(
-                    volId,
-                    requiredString(call, "fileName"),
-                    number(call, "epochSeconds").toLong(),
-                )
-            }
-            "writeBackFile" -> vaultCall(call, result) { volId ->
-                ContainerFileSystem.writeBackFile(
-                    volId,
-                    requiredString(call, "fileName"),
-                    requiredString(call, "sourcePath"),
-                    number(call, "opId", 0).toInt(),
-                )
-            }
-            "decryptFile" -> vaultCall(call, result) { volId ->
-                ContainerFileSystem.extractToFile(
-                    volId,
-                    requiredString(call, "fileName"),
-                    requiredString(call, "destPath"),
-                    number(call, "opId", 0).toInt(),
-                    singlePass = true,
-                )
-            }
-            "copyFile" -> run(result) {
-                val srcVol = ContainerSessionRegistry.getVolumeIdByUri(requiredString(call, "srcUri"))
-                    ?: error("Source vault is not mounted")
-                val destVol = ContainerSessionRegistry.getVolumeIdByUri(requiredString(call, "destUri"))
-                    ?: error("Destination vault is not mounted")
-                ContainerFileSystem.copyFile(
-                    srcVol,
-                    requiredString(call, "srcPath"),
-                    destVol,
-                    requiredString(call, "destPath"),
-                    number(call, "opId", 0).toInt(),
-                )
-            }
-            "cancelCopy" -> run(result) {
-                CopyCancellation.cancel(number(call, "opId").toInt())
-                true
-            }
-            "clearCopyState" -> run(result) {
-                CopyCancellation.clear(number(call, "opId").toInt())
-                true
-            }
+            "setLastModifiedTime" -> handleSetLastModifiedTime(call, result)
+            "writeBackFile" -> handleWriteBackFile(call, result)
+            "decryptFile" -> handleDecryptFile(call, result)
+            "copyFile" -> handleCopyFile(call, result)
+            "cancelCopy" -> handleCancelCopy(call, result)
+            "clearCopyState" -> handleClearCopyState(call, result)
             "safCanListDirectory" -> safCall(call, result) { tree, path ->
                 saf.canListDirectory(tree, path)
             }
@@ -129,93 +59,249 @@ internal class ScheduledSyncFileBridge(context: Context) : MethodChannel.MethodC
                 saf.listDirectory(tree, path, call.argument<Boolean>("refresh") == true).map { it.toWire() }
             }
             "safGetFileSize" -> safCall(call, result) { tree, path -> saf.getFileSize(tree, path) }
-            "safReadFileChunk" -> safCall(call, result) { tree, path ->
-                saf.readFileChunk(
-                    tree,
-                    path,
-                    number(call, "offset").toLong(),
-                    number(call, "length").toInt(),
-                )
-            }
-            "safWriteFileChunk" -> safCall(call, result) { tree, path ->
-                saf.writeFileChunk(
-                    tree,
-                    path,
-                    number(call, "offset").toLong(),
-                    call.argument<ByteArray>("data") ?: error("data is required"),
-                )
-            }
-            "safCreateDirectory" -> run(result) {
-                saf.createDirectory(
-                    Uri.parse(requiredString(call, "treeUri")),
-                    call.argument<String>("parentPath") ?: "",
-                    requiredString(call, "dirName"),
-                )
-            }
-            "safRenameFile" -> run(result) {
-                saf.renameFile(
-                    Uri.parse(requiredString(call, "treeUri")),
-                    requiredString(call, "filePath"),
-                    requiredString(call, "newName"),
-                )
-            }
-            "safDeleteFile" -> run(result) {
-                saf.deleteRecursively(
-                    Uri.parse(requiredString(call, "treeUri")),
-                    requiredString(call, "filePath"),
-                )
-            }
-            "beginHashSession" -> run(result) {
-                val opId = number(call, "opId").toInt()
-                val algorithms = call.argument<List<String>>("algorithms") ?: error("algorithms are required")
-                require(algorithms == listOf("SHA-256")) { "Scheduled sync only supports SHA-256" }
-                hashSessions[opId] = MessageDigest.getInstance("SHA-256")
-                null
-            }
-            "updateHashSession" -> run(result) {
-                val digest = hashSessions[number(call, "opId").toInt()] ?: error("Hash session is missing")
-                digest.update(call.argument<ByteArray>("bytes") ?: error("bytes are required"))
-                null
-            }
-            "finishHashSession" -> run(result) {
-                val opId = number(call, "opId").toInt()
-                val digest = hashSessions.remove(opId) ?: error("Hash session is missing")
-                mapOf("SHA-256" to digest.digest().joinToString("") { "%02x".format(it) })
-            }
-            "discardHashSession" -> run(result) {
-                hashSessions.remove(number(call, "opId").toInt())
-                null
-            }
-            "getSyncTargetBinding" -> run(result) {
-                ScheduledSyncHandlers.getSyncTargetBinding(
-                    appContext,
-                    requiredString(call, "vaultUri"),
-                    requiredString(call, "ruleId"),
-                )
-            }
+            "safReadFileChunk" -> handleSafReadFileChunk(call, result)
+            "safWriteFileChunk" -> handleSafWriteFileChunk(call, result)
+            "safCreateDirectory" -> handleSafCreateDirectory(call, result)
+            "safRenameFile" -> handleSafRenameFile(call, result)
+            "safDeleteFile" -> handleSafDeleteFile(call, result)
+            "beginHashSession" -> handleBeginHashSession(call, result)
+            "updateHashSession" -> handleUpdateHashSession(call, result)
+            "finishHashSession" -> handleFinishHashSession(call, result)
+            "discardHashSession" -> handleDiscardHashSession(call, result)
+            "getSyncTargetBinding" -> handleGetSyncTargetBinding(call, result)
             "getMountedVolumeId" -> run(result) {
                 ContainerSessionRegistry.getVolumeIdByUri(requiredString(call, "vaultUri"))
             }
             "getRawPath" -> run(result) {
-                UriToPath.getRawPath(
-                    appContext,
-                    Uri.parse(requiredString(call, "uri")),
-                )
+                UriToPath.getRawPath(Uri.parse(requiredString(call, "uri")))
             }
-            "updateAutomationSyncProgress" -> run(result) {
-                val progress = call.argument<Number>("progress")?.toInt()
-                VaultAutomationProgress.updateProgress(
-                    opId = number(call, "opId").toInt(),
-                    text = requiredString(call, "text"),
-                    progress = progress,
-                    max = number(call, "max", 1000).toInt(),
-                    indeterminate = call.argument<Boolean>("indeterminate") ?: (progress == null),
-                )
-                null
-            }
+            "updateAutomationSyncProgress" -> handleUpdateAutomationSyncProgress(call, result)
             else -> result.notImplemented()
         }
     }
+
+    private fun handleReadFileChunk(call: MethodCall, result: MethodChannel.Result) {
+        vaultCall(call, result) { volId ->
+            ContainerFileSystem.readFileChunk(
+                volId,
+                requiredString(call, "fileName"),
+                number(call, "offset").toLong(),
+                number(call, "length").toInt(),
+            )
+        }
+    }
+
+    private fun handleWriteFileChunk(call: MethodCall, result: MethodChannel.Result) {
+        vaultCall(call, result) { volId ->
+            ContainerFileSystem.writeFileChunk(
+                volId,
+                requiredString(call, "fileName"),
+                number(call, "offset").toLong(),
+                call.argument<ByteArray>("data") ?: error("data is required"),
+            )
+        }
+    }
+
+    private fun handleFinishWrite(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            ContainerFileSystem.finishWrite(
+                number(call, "volId").toInt(),
+                requiredString(call, "path"),
+            )
+        }
+    }
+
+    private fun handleListDirectory(call: MethodCall, result: MethodChannel.Result) {
+        vaultCall(call, result) { volId ->
+            val path = call.argument<String>("dirPath") ?: ""
+            if (call.argument<Boolean>("refresh") == true) {
+                ContainerFileSystem.invalidateCache(volId, path)
+            }
+            ContainerFileSystem.listDirectory(volId, path)?.toList()
+        }
+    }
+
+    private fun handleRenameFile(call: MethodCall, result: MethodChannel.Result) {
+        vaultCall(call, result) { volId ->
+            ContainerFileSystem.renameFile(
+                volId,
+                requiredString(call, "oldPath"),
+                requiredString(call, "newPath"),
+            )
+        }
+    }
+
+    private fun handleSetLastModifiedTime(call: MethodCall, result: MethodChannel.Result) {
+        vaultCall(call, result) { volId ->
+            ContainerFileSystem.setLastModifiedTime(
+                volId,
+                requiredString(call, "fileName"),
+                number(call, "epochSeconds").toLong(),
+            )
+        }
+    }
+
+    private fun handleWriteBackFile(call: MethodCall, result: MethodChannel.Result) {
+        vaultCall(call, result) { volId ->
+            ContainerFileSystem.writeBackFile(
+                volId,
+                requiredString(call, "fileName"),
+                requiredString(call, "sourcePath"),
+                number(call, "opId", 0).toInt(),
+            )
+        }
+    }
+
+    private fun handleDecryptFile(call: MethodCall, result: MethodChannel.Result) {
+        vaultCall(call, result) { volId ->
+            ContainerFileSystem.extractToFile(
+                volId,
+                requiredString(call, "fileName"),
+                requiredString(call, "destPath"),
+                number(call, "opId", 0).toInt(),
+                singlePass = true,
+            )
+        }
+    }
+
+    private fun handleCopyFile(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            val srcVol = ContainerSessionRegistry.getVolumeIdByUri(requiredString(call, "srcUri"))
+                ?: error("Source vault is not mounted")
+            val destVol = ContainerSessionRegistry.getVolumeIdByUri(requiredString(call, "destUri"))
+                ?: error("Destination vault is not mounted")
+            ContainerFileSystem.copyFile(
+                srcVol,
+                requiredString(call, "srcPath"),
+                destVol,
+                requiredString(call, "destPath"),
+                number(call, "opId", 0).toInt(),
+            )
+        }
+    }
+
+    private fun handleCancelCopy(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            CopyCancellation.cancel(number(call, "opId").toInt())
+            true
+        }
+    }
+
+    private fun handleClearCopyState(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            CopyCancellation.clear(number(call, "opId").toInt())
+            true
+        }
+    }
+
+    private fun handleSafReadFileChunk(call: MethodCall, result: MethodChannel.Result) {
+        safCall(call, result) { tree, path ->
+            saf.readFileChunk(
+                tree,
+                path,
+                number(call, "offset").toLong(),
+                number(call, "length").toInt(),
+            )
+        }
+    }
+
+    private fun handleSafWriteFileChunk(call: MethodCall, result: MethodChannel.Result) {
+        safCall(call, result) { tree, path ->
+            saf.writeFileChunk(
+                tree,
+                path,
+                number(call, "offset").toLong(),
+                call.argument<ByteArray>("data") ?: error("data is required"),
+            )
+        }
+    }
+
+    private fun handleSafCreateDirectory(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            saf.createDirectory(
+                Uri.parse(requiredString(call, "treeUri")),
+                call.argument<String>("parentPath") ?: "",
+                requiredString(call, "dirName"),
+            )
+        }
+    }
+
+    private fun handleSafRenameFile(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            saf.renameFile(
+                Uri.parse(requiredString(call, "treeUri")),
+                requiredString(call, "filePath"),
+                requiredString(call, "newName"),
+            )
+        }
+    }
+
+    private fun handleSafDeleteFile(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            saf.deleteRecursively(
+                Uri.parse(requiredString(call, "treeUri")),
+                requiredString(call, "filePath"),
+            )
+        }
+    }
+
+    private fun handleBeginHashSession(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            val opId = number(call, "opId").toInt()
+            val algorithms = call.argument<List<String>>("algorithms") ?: error("algorithms are required")
+            require(algorithms == listOf("SHA-256")) { "Scheduled sync only supports SHA-256" }
+            hashSessions[opId] = MessageDigest.getInstance("SHA-256")
+            null
+        }
+    }
+
+    private fun handleUpdateHashSession(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            val digest = hashSessions[number(call, "opId").toInt()] ?: error("Hash session is missing")
+            digest.update(call.argument<ByteArray>("bytes") ?: error("bytes are required"))
+            null
+        }
+    }
+
+    private fun handleFinishHashSession(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            val opId = number(call, "opId").toInt()
+            val digest = hashSessions.remove(opId) ?: error("Hash session is missing")
+            mapOf("SHA-256" to digest.digest().joinToString("") { "%02x".format(it) })
+        }
+    }
+
+    private fun handleDiscardHashSession(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            hashSessions.remove(number(call, "opId").toInt())
+            null
+        }
+    }
+
+    private fun handleGetSyncTargetBinding(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            ScheduledSyncHandlers.getSyncTargetBinding(
+                appContext,
+                requiredString(call, "vaultUri"),
+                requiredString(call, "ruleId"),
+            )
+        }
+    }
+
+    private fun handleUpdateAutomationSyncProgress(call: MethodCall, result: MethodChannel.Result) {
+        run(result) {
+            val progress = call.argument<Number>("progress")?.toInt()
+            VaultAutomationProgress.updateProgress(
+                opId = number(call, "opId").toInt(),
+                text = requiredString(call, "text"),
+                progress = progress,
+                max = number(call, "max", 1000).toInt(),
+                indeterminate = call.argument<Boolean>("indeterminate") ?: (progress == null),
+            )
+            null
+        }
+    }
+
 
     private fun vaultCall(
         call: MethodCall,

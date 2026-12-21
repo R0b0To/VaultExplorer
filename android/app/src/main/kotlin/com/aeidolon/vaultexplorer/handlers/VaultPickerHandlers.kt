@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -16,6 +17,7 @@ import androidx.documentfile.provider.DocumentFile
 import com.aeidolon.vaultexplorer.container.ContainerDocumentsProvider
 import com.aeidolon.vaultexplorer.saf.SafFolderGrants
 import com.aeidolon.vaultexplorer.saf.UriToPath
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -45,6 +47,19 @@ class VaultPickerHandlers(
     private val pendingResult: PendingActivityResult,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("pickContainer", ::handlePickContainer)
+        router.route("pickCryptomatorVault", ::handlePickCryptomatorVault)
+        router.route("pickGocryptfsVault", ::handlePickGocryptfsVault)
+        router.route("pickCryfsVault", ::handlePickCryfsVault)
+        router.route("pickKeyfiles", ::handlePickKeyfiles)
+        router.route("pickCryptoFiles", ::handlePickCryptoFiles)
+        router.route("pickArchiveFile", ::handlePickArchiveFile)
+        router.route("pickExtractFolder", ::handlePickExtractFolder)
+        router.route("pickFolderVaultForRepair", ::handlePickFolderVaultForRepair)
+    }
+
     // Decides which system picker write-needing picks go to; see its doc
     // comment for why HyperOS 3 needs the AOSP picker.
     private val router = SystemPickerRouter(activity)
@@ -132,7 +147,7 @@ class VaultPickerHandlers(
             val treeIntent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
                 // Best-effort hint to open at the file's own location;
                 // providers are free to ignore this.
-                try { putExtra(DocumentsContract.EXTRA_INITIAL_URI, fileUri) } catch (_: Exception) {}
+                quietly { putExtra(DocumentsContract.EXTRA_INITIAL_URI, fileUri) }
             }
             try {
                 pickParentFolderForSplitLauncher.launch(treeIntent)
@@ -391,7 +406,7 @@ class VaultPickerHandlers(
         if (activityResult.resultCode == Activity.RESULT_OK && data?.data != null) {
             val uri = data.data!!
             ioExecutor.execute {
-                val path = UriToPath.getRawPath(activity, uri)
+                val path = UriToPath.getRawPath(uri)
                 val name = UriNameResolver.resolve(activity.contentResolver, uri)
                 activity.runOnUiThread {
                     res.success(mapOf("path" to path, "displayName" to name))
@@ -463,7 +478,7 @@ class VaultPickerHandlers(
                 return@registerRoutedPickerLauncher
             }
             ioExecutor.execute {
-                var path = UriToPath.getRawPath(activity, uri)
+                var path = UriToPath.getRawPath(uri)
                 if (path.isNullOrEmpty()) {
                     path = resolveTreeUriToPath(activity, uri)
                 }

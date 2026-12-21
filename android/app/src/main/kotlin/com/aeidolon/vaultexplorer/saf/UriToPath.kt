@@ -21,7 +21,7 @@ object UriToPath {
         return RawFileResolver.getRawFileFromUri(context, uri)
     }
 
-    fun getRawPath(context: Context, uri: Uri): String? {
+    fun getRawPath(uri: Uri): String? {
         if (uri.scheme == "file") return uri.path
         // Another Android user's storage (Private Space, work profile) is not
         // reachable by path from this process; see RawFileResolver.isOtherUserUri.

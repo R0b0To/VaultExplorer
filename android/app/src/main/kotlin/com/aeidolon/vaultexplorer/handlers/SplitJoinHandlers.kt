@@ -1,9 +1,12 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import com.aeidolon.vaultexplorer.saf.ScopedStorageUtils
 import com.aeidolon.vaultexplorer.saf.UriToPath
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -65,6 +68,13 @@ class SplitJoinHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("splitContainer", ::handleSplitContainer)
+        router.route("joinContainer", ::handleJoinContainer)
+        router.route("cancelSplitJoin", ::handleCancelSplitJoin)
+    }
+
     /**
      * Opens [uri] for reading, returning the stream alongside its byte
      * length (-1 if undeterminable). Prefers a raw [FileInputStream] when a
@@ -292,11 +302,11 @@ class SplitJoinHandlers(
                 // already-imported files); the native splitter has removed the unfinished one.
                 throwUnlessOk(code, host, "Split")
 
-                activity.runOnUiThread { result.success(null) }
+                result.successOnUi(activity, null)
             } catch (e: Exception) {
                 activity.runOnUiThread { dispatchSplitJoinError(e, result) }
             } finally {
-                try { inputToClose?.close() } catch (_: Exception) {}
+                quietly { inputToClose?.close() }
                 SplitJoinCancellation.clear(opId)
             }
         }
@@ -356,7 +366,7 @@ class SplitJoinHandlers(
                 val code = NativeEngine.xferJoinNative(firstFile.path, outputFileName, outputPath, host, opId)
                 throwUnlessOk(code, host, "Join")
 
-                activity.runOnUiThread { result.success(null) }
+                result.successOnUi(activity, null)
             } catch (e: Exception) {
                 activity.runOnUiThread { dispatchSplitJoinError(e, result) }
             } finally {

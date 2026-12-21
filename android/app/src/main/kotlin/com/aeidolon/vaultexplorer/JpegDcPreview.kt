@@ -190,6 +190,14 @@ object JpegDcPreview {
     private fun decodeInternal(src: Source, targetSize: Int): Preview? {
         if (src.read() != 0xFF || src.read() != 0xD8) return null
 
+        val header = readHeader(src) ?: return null
+        val layout = layoutFor(header, targetSize) ?: return null
+        if (!decodeScan(src, header, layout)) return null // scan ended before every MCU was decoded
+        return Preview(layout.out.toArgb(), layout.out.outW, layout.out.outH)
+    }
+
+    /** What the segments before the first scan tell the decoder. Each `read*` returns false for a segment this decoder cannot use. */
+    private class Header {
         val quantDc = IntArray(4) // DC quantiser (first value) per table id
         val huffDc = arrayOfNulls<Huffman>(4)
         var restartInterval = 0
@@ -197,11 +205,111 @@ object JpegDcPreview {
         var width = 0
         var height = 0
         var components: Array<Component>? = null
-        var scanComponents: IntArray? = null // component indices in scan order
-        var scanTables: IntArray? = null
+        var scanOrder: IntArray? = null // component indices in scan order
+        var scanTables: IntArray? = null // DC Huffman table id per scan component
         var pointTransform = 0
 
-        segments@ while (true) {
+        fun readQuantTables(seg: ByteArray): Boolean {
+            var j = 0
+            while (j < seg.size) {
+                val precision = (seg[j].toInt() and 0xFF) shr 4
+                val id = seg[j].toInt() and 0x0F
+                j++
+                if (id > 3) return false
+                if (precision == 0) {
+                    if (j + 64 > seg.size) return false
+                    quantDc[id] = seg[j].toInt() and 0xFF
+                    j += 64
+                } else {
+                    if (j + 128 > seg.size) return false
+                    quantDc[id] = ((seg[j].toInt() and 0xFF) shl 8) or (seg[j + 1].toInt() and 0xFF)
+                    j += 128
+                }
+            }
+            return true
+        }
+
+        fun readHuffmanTables(seg: ByteArray): Boolean {
+            var j = 0
+            while (j < seg.size) {
+                if (j + 17 > seg.size) return false
+                val tableClass = (seg[j].toInt() and 0xFF) shr 4
+                val id = seg[j].toInt() and 0x0F
+                j++
+                val counts = IntArray(16) { seg[j + it].toInt() and 0xFF }
+                j += 16
+                val total = counts.sum()
+                if (j + total > seg.size) return false
+                val symbols = IntArray(total) { seg[j + it].toInt() and 0xFF }
+                j += total
+                if (tableClass == 0 && id <= 3) huffDc[id] = Huffman(counts, symbols)
+            }
+            return true
+        }
+
+        fun readRestartInterval(seg: ByteArray): Boolean {
+            if (seg.size < 2) return false
+            restartInterval = ((seg[0].toInt() and 0xFF) shl 8) or (seg[1].toInt() and 0xFF)
+            return true
+        }
+
+        fun readAdobe(seg: ByteArray) {
+            if (seg.size >= 12 && seg[0].toInt() == 0x41 && seg[1].toInt() == 0x64) { // "Ad"obe
+                adobeTransform = seg[11].toInt() and 0xFF
+            }
+        }
+
+        /** SOF2: progressive, Huffman. */
+        fun readFrame(seg: ByteArray): Boolean {
+            if (seg.size < 6 || seg[0].toInt() != 8) return false
+            height = ((seg[1].toInt() and 0xFF) shl 8) or (seg[2].toInt() and 0xFF)
+            width = ((seg[3].toInt() and 0xFF) shl 8) or (seg[4].toInt() and 0xFF)
+            val count = seg[5].toInt() and 0xFF
+            if ((count != 1 && count != 3) || seg.size < 6 + 3 * count) return false
+            components = Array(count) { c ->
+                val hv = seg[7 + 3 * c].toInt() and 0xFF
+                Component(
+                    id = seg[6 + 3 * c].toInt() and 0xFF,
+                    h = hv shr 4,
+                    v = hv and 0x0F,
+                    quantId = seg[8 + 3 * c].toInt() and 0xFF,
+                )
+            }
+            return true
+        }
+
+        /** SOS: the first scan is the one we decode. */
+        fun readScan(seg: ByteArray): Boolean {
+            val frame = components ?: return false
+            if (seg.isEmpty()) return false
+            val ns = seg[0].toInt() and 0xFF
+            if (ns != frame.size || seg.size < 4 + 2 * ns) return false
+            val order = IntArray(ns)
+            val tables = IntArray(ns)
+            for (c in 0 until ns) {
+                val id = seg[1 + 2 * c].toInt() and 0xFF
+                val index = frame.indexOfFirst { it.id == id }
+                if (index < 0) return false
+                order[c] = index
+                tables[c] = (seg[2 + 2 * c].toInt() and 0xFF) shr 4
+                if (tables[c] > 3) return false
+            }
+            val ss = seg[1 + 2 * ns].toInt() and 0xFF
+            val se = seg[2 + 2 * ns].toInt() and 0xFF
+            val approx = seg[3 + 2 * ns].toInt() and 0xFF
+            // Only a first (Ah = 0) DC scan over every component.
+            if (ss != 0 || se != 0 || (approx shr 4) != 0) return false
+            pointTransform = approx and 0x0F
+            scanOrder = order
+            scanTables = tables
+            return true
+        }
+    }
+
+    /** Reads segments up to and including the first SOS, or returns null when the file is not one this decoder handles. */
+    private fun readHeader(src: Source): Header? {
+        val header = Header()
+        while (true) {
             var b = src.read()
             while (b != 0xFF) {
                 if (b < 0) return null
@@ -216,197 +324,171 @@ object JpegDcPreview {
             if (length < 2) return null
             val seg = src.readFully(length - 2)
 
-            when (marker) {
-                0xDB -> { // DQT
-                    var j = 0
-                    while (j < seg.size) {
-                        val precision = (seg[j].toInt() and 0xFF) shr 4
-                        val id = seg[j].toInt() and 0x0F
-                        j++
-                        if (id > 3) return null
-                        if (precision == 0) {
-                            if (j + 64 > seg.size) return null
-                            quantDc[id] = seg[j].toInt() and 0xFF
-                            j += 64
-                        } else {
-                            if (j + 128 > seg.size) return null
-                            quantDc[id] = ((seg[j].toInt() and 0xFF) shl 8) or (seg[j + 1].toInt() and 0xFF)
-                            j += 128
-                        }
-                    }
-                }
-                0xC4 -> { // DHT
-                    var j = 0
-                    while (j < seg.size) {
-                        if (j + 17 > seg.size) return null
-                        val tableClass = (seg[j].toInt() and 0xFF) shr 4
-                        val id = seg[j].toInt() and 0x0F
-                        j++
-                        val counts = IntArray(16) { seg[j + it].toInt() and 0xFF }
-                        j += 16
-                        val total = counts.sum()
-                        if (j + total > seg.size) return null
-                        val symbols = IntArray(total) { seg[j + it].toInt() and 0xFF }
-                        j += total
-                        if (tableClass == 0 && id <= 3) huffDc[id] = Huffman(counts, symbols)
-                    }
-                }
-                0xDD -> { // DRI
-                    if (seg.size < 2) return null
-                    restartInterval = ((seg[0].toInt() and 0xFF) shl 8) or (seg[1].toInt() and 0xFF)
-                }
-                0xEE -> { // APP14 Adobe
-                    if (seg.size >= 12 && seg[0].toInt() == 0x41 && seg[1].toInt() == 0x64) { // "Ad"obe
-                        adobeTransform = seg[11].toInt() and 0xFF
-                    }
-                }
-                0xC2 -> { // SOF2: progressive, Huffman
-                    if (seg.size < 6 || seg[0].toInt() != 8) return null
-                    height = ((seg[1].toInt() and 0xFF) shl 8) or (seg[2].toInt() and 0xFF)
-                    width = ((seg[3].toInt() and 0xFF) shl 8) or (seg[4].toInt() and 0xFF)
-                    val count = seg[5].toInt() and 0xFF
-                    if ((count != 1 && count != 3) || seg.size < 6 + 3 * count) return null
-                    components = Array(count) { c ->
-                        val hv = seg[7 + 3 * c].toInt() and 0xFF
-                        Component(
-                            id = seg[6 + 3 * c].toInt() and 0xFF,
-                            h = hv shr 4,
-                            v = hv and 0x0F,
-                            quantId = seg[8 + 3 * c].toInt() and 0xFF,
-                        )
-                    }
-                }
-                0xC0, 0xC1, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF -> return null
-                0xDA -> { // SOS: the first scan is the one we decode
-                    val frame = components ?: return null
-                    if (seg.isEmpty()) return null
-                    val ns = seg[0].toInt() and 0xFF
-                    if (ns != frame.size || seg.size < 4 + 2 * ns) return null
-                    val order = IntArray(ns)
-                    val tables = IntArray(ns)
-                    for (c in 0 until ns) {
-                        val id = seg[1 + 2 * c].toInt() and 0xFF
-                        val index = frame.indexOfFirst { it.id == id }
-                        if (index < 0) return null
-                        order[c] = index
-                        tables[c] = (seg[2 + 2 * c].toInt() and 0xFF) shr 4
-                        if (tables[c] > 3) return null
-                    }
-                    val ss = seg[1 + 2 * ns].toInt() and 0xFF
-                    val se = seg[2 + 2 * ns].toInt() and 0xFF
-                    val approx = seg[3 + 2 * ns].toInt() and 0xFF
-                    // Only a first (Ah = 0) DC scan over every component.
-                    if (ss != 0 || se != 0 || (approx shr 4) != 0) return null
-                    pointTransform = approx and 0x0F
-                    scanComponents = order
-                    scanTables = tables
-                    break@segments
-                }
+            val usable = when (marker) {
+                0xDB -> header.readQuantTables(seg)
+                0xC4 -> header.readHuffmanTables(seg)
+                0xDD -> header.readRestartInterval(seg)
+                0xEE -> { header.readAdobe(seg); true }
+                0xC2 -> header.readFrame(seg)
+                0xC0, 0xC1, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF -> false // not progressive Huffman
+                0xDA -> return if (header.readScan(seg)) header else null
+                else -> true
             }
+            if (!usable) return null
+        }
+    }
+
+    /** Box-filters 1/8-scale pixels (a [w8] x [h8] grid) into the output grid, [k] of them per output pixel in each direction. */
+    private class Accumulator(val w8: Int, val h8: Int, private val k: Int) {
+        val outW = (w8 + k - 1) / k
+        val outH = (h8 + k - 1) / k
+        private val sumR = IntArray(outW * outH)
+        private val sumG = IntArray(outW * outH)
+        private val sumB = IntArray(outW * outH)
+
+        fun add(x8: Int, y8: Int, r: Int, g: Int, b: Int) {
+            val o = (y8 / k) * outW + (x8 / k)
+            sumR[o] += r.coerceIn(0, 255)
+            sumG[o] += g.coerceIn(0, 255)
+            sumB[o] += b.coerceIn(0, 255)
         }
 
-        val frame = components ?: return null
-        val order = scanComponents ?: return null
-        val tables = scanTables ?: return null
+        fun toArgb(): IntArray {
+            val argb = IntArray(outW * outH)
+            for (oy in 0 until outH) {
+                val rows = minOf(k, h8 - oy * k)
+                for (ox in 0 until outW) {
+                    val n = rows * minOf(k, w8 - ox * k)
+                    val o = oy * outW + ox
+                    argb[o] = (0xFF shl 24) or
+                        ((sumR[o] / n) shl 16) or
+                        ((sumG[o] / n) shl 8) or
+                        (sumB[o] / n)
+                }
+            }
+            return argb
+        }
+    }
+
+    /** The frame geometry, the scan's DC Huffman tables and the output grid, validated against the [Header]. */
+    private class Layout(
+        val frame: Array<Component>,
+        val order: IntArray,
+        val dcTables: List<Huffman>,
+        val hMax: Int,
+        val vMax: Int,
+        val mcuCols: Int,
+        val mcuRows: Int,
+        val out: Accumulator,
+    )
+
+    private fun layoutFor(header: Header, targetSize: Int): Layout? {
+        val frame = header.components ?: return null
+        val order = header.scanOrder ?: return null
+        val tables = header.scanTables ?: return null
+        val width = header.width
+        val height = header.height
         if (width <= 0 || height <= 0) return null
         for (c in frame) if (c.h !in 1..4 || c.v !in 1..4 || c.quantId > 3) return null
         val dcTables = ArrayList<Huffman>(order.size)
-        for (n in order.indices) dcTables.add(huffDc[tables[n]] ?: return null)
+        for (n in order.indices) dcTables.add(header.huffDc[tables[n]] ?: return null)
 
         val hMax = frame.maxOf { it.h }
         val vMax = frame.maxOf { it.v }
-        val mcuCols = (width + 8 * hMax - 1) / (8 * hMax)
-        val mcuRows = (height + 8 * vMax - 1) / (8 * vMax)
         val w8 = (width + 7) / 8
         val h8 = (height + 7) / 8
-
         // Integer box factor: keep the result at least targetSize on its long side.
         val k = maxOf(1, maxOf(w8, h8) / targetSize)
-        val outW = (w8 + k - 1) / k
-        val outH = (h8 + k - 1) / k
-        val sumR = IntArray(outW * outH)
-        val sumG = IntArray(outW * outH)
-        val sumB = IntArray(outW * outH)
+        return Layout(
+            frame, order, dcTables, hMax, vMax,
+            mcuCols = (width + 8 * hMax - 1) / (8 * hMax),
+            mcuRows = (height + 8 * vMax - 1) / (8 * vMax),
+            out = Accumulator(w8, h8, k),
+        )
+    }
 
+    /** Decodes the DC scan MCU by MCU into [Layout.out]. False if the data ends before every MCU was decoded. */
+    private fun decodeScan(src: Source, header: Header, layout: Layout): Boolean {
+        val frame = layout.frame
         val bits = Bits(src)
         val pred = IntArray(frame.size)
         val samples = Array(frame.size) { IntArray(frame[it].h * frame[it].v) }
-        val isYcc = frame.size == 3 && adobeTransform != 0
+        val isYcc = frame.size == 3 && header.adobeTransform != 0
         val vals = IntArray(3)
 
         var mcuIndex = 0
-        for (my in 0 until mcuRows) {
-            for (mx in 0 until mcuCols) {
-                if (restartInterval > 0 && mcuIndex > 0 && mcuIndex % restartInterval == 0) {
+        for (my in 0 until layout.mcuRows) {
+            for (mx in 0 until layout.mcuCols) {
+                if (header.restartInterval > 0 && mcuIndex > 0 && mcuIndex % header.restartInterval == 0) {
                     bits.restart()
                     pred.fill(0)
                 }
                 mcuIndex++
 
-                for (n in order.indices) {
-                    val ci = order[n]
+                readMcuSamples(bits, header, layout, pred, samples)
+                if (bits.overran()) return false
+
+                paintMcu(layout, samples, vals, isYcc, my, mx)
+            }
+        }
+        return true
+    }
+
+    /** Entropy-decodes one MCU's DC coefficients and turns each into its block's flat sample value. */
+    private fun readMcuSamples(bits: Bits, header: Header, layout: Layout, pred: IntArray, samples: Array<IntArray>) {
+        for (n in layout.order.indices) {
+            val ci = layout.order[n]
+            val comp = layout.frame[ci]
+            val q = header.quantDc[comp.quantId]
+            for (blk in 0 until comp.h * comp.v) {
+                val t = bits.decode(layout.dcTables[n])
+                if (t > 16) throw FormatException("bad DC category")
+                var diff = 0
+                if (t > 0) {
+                    diff = bits.receive(t)
+                    if (diff < (1 shl (t - 1))) diff += (-1 shl t) + 1
+                }
+                pred[ci] += diff
+                // IDCT of a DC-only block: every sample is DC / 8, level-shifted.
+                samples[ci][blk] = (((pred[ci] shl header.pointTransform) * q + 4) shr 3) + 128
+            }
+        }
+    }
+
+    /** Colour-converts one decoded MCU and folds its 8x8-block pixels into the output grid. */
+    private fun paintMcu(layout: Layout, samples: Array<IntArray>, vals: IntArray, isYcc: Boolean, my: Int, mx: Int) {
+        val frame = layout.frame
+        val hMax = layout.hMax
+        val vMax = layout.vMax
+        val out = layout.out
+        for (py in 0 until vMax) {
+            val y8 = my * vMax + py
+            if (y8 >= out.h8) break
+            for (px in 0 until hMax) {
+                val x8 = mx * hMax + px
+                if (x8 >= out.w8) break
+                for (ci in frame.indices) {
                     val comp = frame[ci]
-                    val q = quantDc[comp.quantId]
-                    for (blk in 0 until comp.h * comp.v) {
-                        val t = bits.decode(dcTables[n])
-                        if (t > 16) throw FormatException("bad DC category")
-                        var diff = 0
-                        if (t > 0) {
-                            diff = bits.receive(t)
-                            if (diff < (1 shl (t - 1))) diff += (-1 shl t) + 1
-                        }
-                        pred[ci] += diff
-                        // IDCT of a DC-only block: every sample is DC / 8, level-shifted.
-                        samples[ci][blk] = (((pred[ci] shl pointTransform) * q + 4) shr 3) + 128
-                    }
+                    vals[ci] = samples[ci][(py * comp.v / vMax) * comp.h + (px * comp.h / hMax)]
                 }
-                if (bits.overran()) return null // scan ended before every MCU was decoded
-
-                for (py in 0 until vMax) {
-                    val y8 = my * vMax + py
-                    if (y8 >= h8) break
-                    for (px in 0 until hMax) {
-                        val x8 = mx * hMax + px
-                        if (x8 >= w8) break
-                        for (ci in frame.indices) {
-                            val comp = frame[ci]
-                            vals[ci] = samples[ci][(py * comp.v / vMax) * comp.h + (px * comp.h / hMax)]
-                        }
-                        var r: Int
-                        var g: Int
-                        var b: Int
-                        if (frame.size == 1) {
-                            r = vals[0]; g = r; b = r
-                        } else if (isYcc) {
-                            val cb = vals[1] - 128
-                            val cr = vals[2] - 128
-                            r = vals[0] + ((91881 * cr) shr 16)
-                            g = vals[0] - ((22554 * cb + 46802 * cr) shr 16)
-                            b = vals[0] + ((116130 * cb) shr 16)
-                        } else {
-                            r = vals[0]; g = vals[1]; b = vals[2]
-                        }
-                        val o = (y8 / k) * outW + (x8 / k)
-                        sumR[o] += r.coerceIn(0, 255)
-                        sumG[o] += g.coerceIn(0, 255)
-                        sumB[o] += b.coerceIn(0, 255)
-                    }
-                }
+                toRgb(vals, frame.size, isYcc)
+                out.add(x8, y8, vals[0], vals[1], vals[2])
             }
         }
+    }
 
-        val argb = IntArray(outW * outH)
-        for (oy in 0 until outH) {
-            val rows = minOf(k, h8 - oy * k)
-            for (ox in 0 until outW) {
-                val n = rows * minOf(k, w8 - ox * k)
-                val o = oy * outW + ox
-                argb[o] = (0xFF shl 24) or
-                    ((sumR[o] / n) shl 16) or
-                    ((sumG[o] / n) shl 8) or
-                    (sumB[o] / n)
-            }
+    /** Converts the component values in [vals] to R, G, B in place (not yet clamped). */
+    private fun toRgb(vals: IntArray, components: Int, isYcc: Boolean) {
+        if (components == 1) {
+            vals[1] = vals[0]
+            vals[2] = vals[0]
+        } else if (isYcc) {
+            val y = vals[0]
+            val cb = vals[1] - 128
+            val cr = vals[2] - 128
+            vals[0] = y + ((91881 * cr) shr 16)
+            vals[1] = y - ((22554 * cb + 46802 * cr) shr 16)
+            vals[2] = y + ((116130 * cb) shr 16)
         }
-        return Preview(argb, outW, outH)
     }
 }

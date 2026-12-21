@@ -13,19 +13,21 @@ import android.os.Environment
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import androidx.exifinterface.media.ExifInterface
+import com.aeidolon.vaultexplorer.util.ImageExif.applyExifOrientation
+import com.aeidolon.vaultexplorer.util.ImageExif.exifOrientationMatrix
 import com.aeidolon.vaultexplorer.ImageDecodeGuard
 import com.aeidolon.vaultexplorer.MimeTypeHelper
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.container.VideoThumbnailCoordinator
 import com.aeidolon.vaultexplorer.handlers.OpenWithChooser
 import com.aeidolon.vaultexplorer.share.StorageFolderShareProvider
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.nio.ByteBuffer
-import java.nio.channels.FileChannel
 import java.util.concurrent.ConcurrentHashMap
 
 data class SafEntry(
@@ -1482,33 +1484,6 @@ class SafStorageManager(private val context: Context) {
         return Bitmap.createScaledBitmap(src, dstW, dstH, true)
     }
 
-    private fun exifOrientationMatrix(orientation: Int): Matrix {
-        val matrix = Matrix()
-        when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
-            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
-            ExifInterface.ORIENTATION_TRANSPOSE -> {
-                matrix.postRotate(90f)
-                matrix.postScale(-1f, 1f)
-            }
-            ExifInterface.ORIENTATION_TRANSVERSE -> {
-                matrix.postRotate(270f)
-                matrix.postScale(-1f, 1f)
-            }
-        }
-        return matrix
-    }
-
-    private fun applyExifOrientation(src: Bitmap, matrix: Matrix): Bitmap {
-        if (matrix.isIdentity) return src
-        val rotated = Bitmap.createBitmap(src, 0, 0, src.width, src.height, matrix, true)
-        if (rotated != src) src.recycle()
-        return rotated
-    }
-
     fun openWithApp(
         treeUri: Uri,
         relativePath: String,
@@ -1713,7 +1688,7 @@ class SafStorageManager(private val context: Context) {
             null
         }
         if (outStream == null) {
-            try { inStream.close() } catch (_: Exception) {}
+            quietly { inStream.close() }
             return false
         }
 

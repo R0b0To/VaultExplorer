@@ -9,12 +9,12 @@ import android.system.ErrnoException
 import android.system.OsConstants
 import com.aeidolon.vaultexplorer.saf.SafFolderGrants
 import com.aeidolon.vaultexplorer.saf.UriToPath
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
 import java.util.concurrent.atomic.AtomicInteger
-import com.aeidolon.vaultexplorer.handlers.VaultPickerHandlers
 
 data class SplitPartInfo(
     val uri: Uri,
@@ -47,125 +47,117 @@ object SafSplitResolver {
         }
     }
 
+    /**
+     * Finds every part of the split container whose first part is [firstUri], or an empty list when
+     * it is not split. Tries, in order: a raw file path, a persisted tree grant over the parent
+     * folder, a listing of the parent folder, and probing neighbouring document ids.
+     */
     fun resolveParts(context: Context, firstUri: Uri, displayName: String): List<SplitPartInfo> {
-        val rawFile = UriToPath.getRawFile(context, firstUri)
-        VeLog.i("VaultExplorer_C++") { "SafSplitResolver: resolving parts" }
-        if (rawFile != null) {
-            val localParts = SplitPartResolver.resolvePartSequence(rawFile)
-            VeLog.i("VaultExplorer_C++") { "SafSplitResolver: local resolvePartSequence found ${localParts.size} part(s)" }
-            if (localParts.size > 1) {
-                return localParts.map { SplitPartInfo(Uri.fromFile(it), it.length(), it) }
-            }
-            // Not actually split -- resolvePartSequence returns just the
-            // file itself when its name doesn't match the ".NNN"/".partN"
-            // shape, or when the shape matches but no sibling exists (see
-            // its own doc comment). We already have a raw File for it at
-            // this point though, so hand that straight back as a single
-            // raw part instead of falling through to the SAF-only
-            // strategies below. Previously this raw resolution was
-            // discarded right here for every plain, unsplit container:
-            // this whole branch only ever returned on `size > 1`, so the
-            // single-part case fell through to `return emptyList()` a few
-            // lines down -- and VaultUnlockHandlers' `.ifEmpty {}` fallback
-            // has no way to recover a rawFile once that happens, so it
-            // rebuilds the part from the SAF uri alone. That forced every
-            // ordinary single-file container onto the slower SAF
-            // (ContentResolver pread/pwrite) path even when raw access was
-            // available the whole time.
-            if (localParts.size == 1) {
-                val f = localParts[0]
-                return listOf(SplitPartInfo(Uri.fromFile(f), f.length(), f))
-            }
-        }
+        VeLog.i(TAG) { "SafSplitResolver: resolving parts" }
+        resolveLocalParts(context, firstUri)?.let { return it }
 
         val fileName = if (displayName.isNotEmpty()) displayName else firstUri.lastPathSegment ?: ""
-        val match = partSuffixRegex.find(fileName)
-        if (match == null) return emptyList()
+        val naming = parsePartNaming(fileName) ?: return emptyList()
 
-        val base = match.groupValues[1]
+        resolveViaTreeGrant(context, firstUri, naming)?.let { return it }
+        val listed = resolveViaParentListing(context, firstUri, naming)
+        if (listed.size > 1) return listed
+        resolveByProbing(context, firstUri, fileName, naming)?.let { return it }
+
+        VeLog.i(TAG) { "SafSplitResolver: all strategies exhausted, no split detected" }
+        return emptyList()
+    }
+
+    private const val TAG = "VaultExplorer_C++"
+
+    /**
+     * Local containers resolve through a raw File: no SAF ACL is involved at all. An unsplit file
+     * comes back as a single raw part rather than falling through to the SAF-only strategies, which
+     * would force every ordinary container onto the slower ContentResolver pread/pwrite path even
+     * though raw access was available the whole time.
+     */
+    private fun resolveLocalParts(context: Context, firstUri: Uri): List<SplitPartInfo>? {
+        val rawFile = UriToPath.getRawFile(context, firstUri) ?: return null
+        val localParts = SplitPartResolver.resolvePartSequence(rawFile)
+        VeLog.i(TAG) { "SafSplitResolver: local resolvePartSequence found ${localParts.size} part(s)" }
+        if (localParts.isEmpty()) return null
+        return localParts.map { SplitPartInfo(Uri.fromFile(it), it.length(), it) }
+    }
+
+    /** How the parts of one container are named: `base.001`, `base.part1`, ... */
+    private class PartNaming(private val base: String, private val isPartWord: Boolean, private val padWidth: Int) {
+        fun nameOf(n: Int): String = when {
+            isPartWord && padWidth > 0 -> "$base.part%0${padWidth}d".format(n)
+            isPartWord -> "$base.part$n"
+            padWidth > 0 -> "$base.%0${padWidth}d".format(n)
+            else -> "$base.$n"
+        }
+    }
+
+    private fun parsePartNaming(fileName: String): PartNaming? {
+        val match = partSuffixRegex.find(fileName) ?: return null
         val suffix = match.groupValues[2]
         val isPartWord = suffix.startsWith("part", ignoreCase = true)
-        val padWidth = if (isPartWord) suffix.substring(4).length else suffix.length
+        return PartNaming(match.groupValues[1], isPartWord, if (isPartWord) suffix.substring(4).length else suffix.length)
+    }
 
-        fun formatName(n: Int): String {
-            return if (isPartWord) {
-                if (padWidth > 0) "$base.part%0${padWidth}d".format(n) else "$base.part$n"
-            } else {
-                if (padWidth > 0) "$base.%0${padWidth}d".format(n) else "$base.$n"
+    /** The run of entries named part 0 (or 1 when there is no part 0), 1, 2, ... in [byName] (lowercased names), up to the first gap. */
+    private fun <V> collectSequence(naming: PartNaming, byName: Map<String, V>): List<V> {
+        var n = if (byName.containsKey(naming.nameOf(0).lowercase())) 0 else 1
+        val found = mutableListOf<V>()
+        while (true) {
+            found.add(byName[naming.nameOf(n).lowercase()] ?: break)
+            n++
+        }
+        return found
+    }
+
+    /** Lowercased display name -> (document id, size) for each child listed under [childrenUri]. */
+    private fun queryChildren(context: Context, childrenUri: Uri): Map<String, Pair<String, Long>> {
+        val byName = mutableMapOf<String, Pair<String, Long>>()
+        context.contentResolver.query(
+            childrenUri,
+            arrayOf(
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_SIZE,
+            ),
+            null, null, null,
+        )?.use { cursor ->
+            val idIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            val nameIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            val sizeIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+            while (cursor.moveToNext()) {
+                val cId = if (idIdx >= 0) cursor.getString(idIdx) else null ?: continue
+                val cName = if (nameIdx >= 0) cursor.getString(nameIdx) else null ?: continue
+                val cSize = if (sizeIdx >= 0 && !cursor.isNull(sizeIdx)) cursor.getLong(sizeIdx) else 0L
+                byName[cName.lowercase()] = cId to cSize
             }
         }
+        return byName
+    }
 
-        val parts = mutableListOf<SplitPartInfo>()
-
-        // Strategy 0: use a persisted tree-level grant covering this
-        // file's parent folder, if one exists (obtained via the
-        // ACTION_OPEN_DOCUMENT_TREE follow-up prompt in
-        // VaultPickerHandlers.pickContainerLauncher the first time a
-        // cloud-hosted split part is picked -- see SafFolderGrants).
-        // Queries within that tree, backed by real tree permission, so it
-        // works against providers (Round-Sync/rclone, Drive, pCloud, ...)
-        // that correctly enforce per-document SAF scoping and silently
-        // reject Strategy 1/2's permission-less guesses -- which is why
-        // local containers always worked (no SAF ACL involved at all, see
-        // the rawFile branch above) while cloud ones didn't.
-        //
-        // Two ways to land on a tree here, tried in order:
-        //  (a) an explicit recorded mapping for this exact file (see
-        //      SafFolderGrants.recordTreeForFile) -- the picker guarantees
-        //      the user chose *this file's own* containing folder, so the
-        //      tree's own root doc ID IS the parent; no doc-ID relationship
-        //      between file and folder is needed, which is the only thing
-        //      that works for providers with fully opaque doc IDs (Drive's
-        //      doc IDs share no structure with their parent folder's).
-        //  (b) the doc-ID-prefix heuristic, for providers that happen to
-        //      use path-shaped doc IDs (Round-Sync/rclone-style mounts)
-        //      even without ever having explicitly recorded a grant for
-        //      this exact file -- here we still need to compute the real
-        //      parentDocId since the matched tree may be an ancestor
-        //      folder rather than the immediate parent.
+    /**
+     * Strategy 0: a persisted tree-level grant covering this file's parent folder (obtained via the
+     * ACTION_OPEN_DOCUMENT_TREE follow-up prompt in VaultPickerHandlers.pickContainerLauncher the
+     * first time a cloud-hosted split part is picked; see SafFolderGrants). Queries within that tree
+     * are backed by real tree permission, so they work against providers (Round-Sync/rclone, Drive,
+     * pCloud, ...) that enforce per-document SAF scoping and reject the permission-less guesses of
+     * the later strategies. Two ways to land on a tree, tried in order:
+     *  (a) an explicit mapping recorded for this exact file (SafFolderGrants.recordTreeForFile): the
+     *      picker guarantees the user chose this file's own folder, so the tree's root doc id IS the
+     *      parent. This is the only thing that works for providers with fully opaque doc ids.
+     *  (b) the doc-id-prefix heuristic, for providers with path-shaped doc ids: the matched tree may
+     *      be an ancestor, so the real parent doc id is computed.
+     * Returns the parts when more than one is found, otherwise null.
+     */
+    private fun resolveViaTreeGrant(context: Context, firstUri: Uri, naming: PartNaming): List<SplitPartInfo>? {
         try {
             val recordedTreeUri = SafFolderGrants.findRecordedTreeUri(context, firstUri)
-
-            fun queryChildrenAndMatch(treeUri: Uri, parentDocId: String): List<SplitPartInfo> {
-                val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId)
-                val byName = mutableMapOf<String, Pair<Uri, Long>>()
-                context.contentResolver.query(
-                    childrenUri,
-                    arrayOf(
-                        DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                        DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                        DocumentsContract.Document.COLUMN_SIZE,
-                    ),
-                    null, null, null,
-                )?.use { cursor ->
-                    val idIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                    val nameIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                    val sizeIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
-                    while (cursor.moveToNext()) {
-                        val cId = if (idIdx >= 0) cursor.getString(idIdx) else null ?: continue
-                        val cName = if (nameIdx >= 0) cursor.getString(nameIdx) else null ?: continue
-                        val cSize = if (sizeIdx >= 0 && !cursor.isNull(sizeIdx)) cursor.getLong(sizeIdx) else 0L
-                        byName[cName.lowercase()] = DocumentsContract.buildDocumentUriUsingTree(treeUri, cId) to cSize
-                    }
-                }
-                VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy0: children returned ${byName.size} entries" }
-                if (byName.isEmpty()) return emptyList()
-
-                val startN = if (byName.containsKey(formatName(0).lowercase())) 0 else 1
-                var n = startN
-                val found = mutableListOf<SplitPartInfo>()
-                while (true) {
-                    val (partUri, partSize) = byName[formatName(n).lowercase()] ?: break
-                    found.add(SplitPartInfo(partUri, partSize, null))
-                    n++
-                }
-                return found
-            }
-
             if (recordedTreeUri != null) {
                 val rootDocId = DocumentsContract.getTreeDocumentId(recordedTreeUri)
-                val found = queryChildrenAndMatch(recordedTreeUri, rootDocId)
-                VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy0 (recorded): matched ${found.size} part(s)" }
+                val found = partsInTree(context, recordedTreeUri, rootDocId, naming)
+                VeLog.i(TAG) { "SafSplitResolver Strategy0 (recorded): matched ${found.size} part(s)" }
                 if (found.size > 1) return found
             }
 
@@ -173,97 +165,78 @@ object SafSplitResolver {
             if (prefixTreeUri != null && prefixTreeUri != recordedTreeUri) {
                 val parentDocId = parentDocumentId(firstUri)
                 if (parentDocId != null) {
-                    val found = queryChildrenAndMatch(prefixTreeUri, parentDocId)
-                    VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy0 (prefix): matched ${found.size} part(s)" }
+                    val found = partsInTree(context, prefixTreeUri, parentDocId, naming)
+                    VeLog.i(TAG) { "SafSplitResolver Strategy0 (prefix): matched ${found.size} part(s)" }
                     if (found.size > 1) return found
                 }
             }
         } catch (_: Exception) {
+            // The provider refused the tree query: fall through to the next strategy.
         }
+        return null
+    }
 
-        // Strategy 1: Query SAF parent directory for sibling document URIs
-        try {
+    private fun partsInTree(context: Context, treeUri: Uri, parentDocId: String, naming: PartNaming): List<SplitPartInfo> {
+        val byName = queryChildren(context, DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId))
+        VeLog.i(TAG) { "SafSplitResolver Strategy0: children returned ${byName.size} entries" }
+        return collectSequence(naming, byName).map { (docId, size) ->
+            SplitPartInfo(DocumentsContract.buildDocumentUriUsingTree(treeUri, docId), size, null)
+        }
+    }
+
+    /** Strategy 1: list the parent folder through the file's own authority. Possibly empty. */
+    private fun resolveViaParentListing(context: Context, firstUri: Uri, naming: PartNaming): List<SplitPartInfo> {
+        val parts: List<SplitPartInfo> = try {
             val parentDocId = parentDocumentId(firstUri)
-            if (parentDocId != null) {
+            if (parentDocId == null) {
+                emptyList()
+            } else {
                 val childrenUri = DocumentsContract.buildChildDocumentsUri(firstUri.authority, parentDocId)
-                val projection = arrayOf(
-                    DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                    DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                    DocumentsContract.Document.COLUMN_SIZE,
-                )
-                val mapByName = mutableMapOf<String, Pair<String, Long>>()
-                context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
-                    val idIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                    val nameIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                    val sizeIdx = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
-                    while (cursor.moveToNext()) {
-                        val cId = if (idIdx >= 0) cursor.getString(idIdx) else null ?: continue
-                        val cName = if (nameIdx >= 0) cursor.getString(nameIdx) else null ?: continue
-                        val cSize = if (sizeIdx >= 0 && !cursor.isNull(sizeIdx)) cursor.getLong(sizeIdx) else 0L
-                        mapByName[cName.lowercase()] = cId to cSize
-                    }
-                }
-                VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy1: children query returned ${mapByName.size} entries" }
-
-                if (mapByName.isNotEmpty()) {
-                    val startN = if (mapByName.containsKey(formatName(0).lowercase())) 0 else 1
-                    var n = startN
-                    while (true) {
-                        val nameToLook = formatName(n).lowercase()
-                        val found = mapByName[nameToLook] ?: break
-                        val childUri = DocumentsContract.buildDocumentUri(firstUri.authority, found.first)
-                        parts.add(SplitPartInfo(childUri, found.second, null))
-                        n++
-                    }
+                val byName = queryChildren(context, childrenUri)
+                VeLog.i(TAG) { "SafSplitResolver Strategy1: children query returned ${byName.size} entries" }
+                collectSequence(naming, byName).map { (docId, size) ->
+                    SplitPartInfo(DocumentsContract.buildDocumentUri(firstUri.authority, docId), size, null)
                 }
             }
         } catch (_: Exception) {
+            emptyList() // The provider refused the listing: fall through to probing.
         }
+        VeLog.i(TAG) { "SafSplitResolver Strategy1: matched ${parts.size} part(s)" }
+        return parts
+    }
 
-        VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy1: matched ${parts.size} part(s)" }
-        if (parts.size > 1) return parts
-
-        // Strategy 2: Probe candidate document URIs by document ID pattern
+    /** Strategy 2: probe candidate document URIs built from the document id. Returns the parts when more than one is found. */
+    private fun resolveByProbing(context: Context, firstUri: Uri, fileName: String, naming: PartNaming): List<SplitPartInfo>? {
         try {
             val docId = DocumentsContract.getDocumentId(firstUri)
-            VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy2: docId probed (hasSeparators=${docId.contains("/") || docId.contains(":")})" }
-            if (docId.contains("/") || docId.contains(":")) {
-                fun buildCandidateUri(n: Int): Uri {
-                    val targetName = formatName(n)
-                    val newDocId = docId.replace(fileName, targetName)
-                    return DocumentsContract.buildDocumentUri(firstUri.authority, newDocId)
-                }
+            VeLog.i(TAG) { "SafSplitResolver Strategy2: docId probed (hasSeparators=${docId.contains("/") || docId.contains(":")})" }
+            if (!docId.contains("/") && !docId.contains(":")) return null
 
-                fun getPartSize(u: Uri): Long? {
-                    return try {
-                        context.contentResolver.openAssetFileDescriptor(u, "r")?.use { afd ->
-                            if (afd.length >= 0) afd.length else null
-                        }
-                    } catch (_: Exception) {
-                        null
-                    }
-                }
+            fun candidateUri(n: Int): Uri =
+                DocumentsContract.buildDocumentUri(firstUri.authority, docId.replace(fileName, naming.nameOf(n)))
 
-                val start0Uri = buildCandidateUri(0)
-                val start0Size = getPartSize(start0Uri)
-                val startN = if (start0Size != null) 0 else 1
-                var n = startN
-                val probedParts = mutableListOf<SplitPartInfo>()
-                while (true) {
-                    val candUri = buildCandidateUri(n)
-                    val size = getPartSize(candUri) ?: break
-                    probedParts.add(SplitPartInfo(candUri, size, null))
-                    n++
+            fun partSize(u: Uri): Long? = try {
+                context.contentResolver.openAssetFileDescriptor(u, "r")?.use { afd ->
+                    if (afd.length >= 0) afd.length else null
                 }
-                VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy2: probed ${probedParts.size} part(s)" }
-                if (probedParts.size > 1) return probedParts
+            } catch (_: Exception) {
+                null
             }
-        } catch (e: Exception) {
-            VeLog.i("VaultExplorer_C++") { "SafSplitResolver Strategy2: threw ${e.javaClass.simpleName}: ${e.message}" }
-        }
 
-        VeLog.i("VaultExplorer_C++") { "SafSplitResolver: all strategies exhausted, no split detected" }
-        return emptyList()
+            var n = if (partSize(candidateUri(0)) != null) 0 else 1
+            val probed = mutableListOf<SplitPartInfo>()
+            while (true) {
+                val candUri = candidateUri(n)
+                val size = partSize(candUri) ?: break
+                probed.add(SplitPartInfo(candUri, size, null))
+                n++
+            }
+            VeLog.i(TAG) { "SafSplitResolver Strategy2: probed ${probed.size} part(s)" }
+            if (probed.size > 1) return probed
+        } catch (e: Exception) {
+            VeLog.i(TAG) { "SafSplitResolver Strategy2: threw ${e.javaClass.simpleName}: ${e.message}" }
+        }
+        return null
     }
 }
 
@@ -564,7 +537,7 @@ class SplitFuseCallback(
                 val reason = if (stream == null) "no open stream yet" else "backward seek pos=$pos desiredPos=$offsetInPart"
                 "PART_STREAM_OPEN part=$index reason=$reason uri=${parts[index].uri}"
             }
-            try { stream?.close() } catch (_: Exception) {}
+            quietly { stream?.close() }
             stream = context.contentResolver.openInputStream(parts[index].uri)
                 ?: fail("could not open part $index as a stream")
             pos = 0L
@@ -682,7 +655,7 @@ class SplitFuseCallback(
         val existing = openRafs[index]
         if (existing != null) {
             if (!forWrite || openForWrite[index]) return existing
-            try { existing.close() } catch (_: Exception) {}
+            quietly { existing.close() }
             openRafs[index] = null
             openForWrite[index] = false
         }
@@ -721,7 +694,7 @@ class SplitFuseCallback(
         val existing = openPfds[index]
         if (existing != null) {
             if (!forWrite || openForWrite[index]) return existing
-            try { existing.close() } catch (_: Exception) {}
+            quietly { existing.close() }
             openPfds[index] = null
             openForWrite[index] = false
         }
@@ -900,10 +873,10 @@ class SplitFuseCallback(
     @Synchronized
     override fun onFsync() {
         for (raf in openRafs) {
-            try { raf?.fd?.sync() } catch (_: Exception) {}
+            quietly { raf?.fd?.sync() }
         }
         for (pfd in openPfds) {
-            try { pfd?.fileDescriptor?.sync() } catch (_: Exception) {}
+            quietly { pfd?.fileDescriptor?.sync() }
         }
         // Local rw mirrors only ever touch the on-device cache file above
         // -- they still need an explicit upload to actually reach the
@@ -918,13 +891,13 @@ class SplitFuseCallback(
     override fun onRelease() {
         val mirrorsFlushed = flushDirtyMirrors()
         for (raf in openRafs) {
-            try { raf?.close() } catch (_: Exception) {}
+            quietly { raf?.close() }
         }
         for (pfd in openPfds) {
-            try { pfd?.close() } catch (_: Exception) {}
+            quietly { pfd?.close() }
         }
         for (stream in partStreams) {
-            try { stream?.close() } catch (_: Exception) {}
+            quietly { stream?.close() }
         }
         openRafs.fill(null)
         openPfds.fill(null)

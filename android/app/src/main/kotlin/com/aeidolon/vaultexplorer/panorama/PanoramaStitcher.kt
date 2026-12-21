@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.util.ImageExif
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Callable
@@ -68,10 +69,11 @@ object PanoramaStitcher {
             BitmapFactory.Options().apply { inSampleSize = sample },
         ) ?: return null
 
-        val matrix = Matrix()
-        if (explicitRotationDegrees != null) {
-            val rot = ((explicitRotationDegrees % 360) + 360) % 360
-            if (rot != 0) matrix.postRotate(rot.toFloat())
+        val matrix = if (explicitRotationDegrees != null) {
+            Matrix().apply {
+                val rot = ((explicitRotationDegrees % 360) + 360) % 360
+                if (rot != 0) postRotate(rot.toFloat())
+            }
         } else {
             val orientation = try {
                 ExifInterface(ByteArrayInputStream(bytes))
@@ -79,28 +81,9 @@ object PanoramaStitcher {
             } catch (_: Exception) {
                 ExifInterface.ORIENTATION_NORMAL
             }
-            when (orientation) {
-                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
-                ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
-                ExifInterface.ORIENTATION_TRANSPOSE -> {
-                    matrix.postRotate(90f)
-                    matrix.postScale(-1f, 1f)
-                }
-                ExifInterface.ORIENTATION_TRANSVERSE -> {
-                    matrix.postRotate(270f)
-                    matrix.postScale(-1f, 1f)
-                }
-            }
+            ImageExif.exifOrientationMatrix(orientation)
         }
-        var bmp = decoded
-        if (!matrix.isIdentity) {
-            val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true)
-            if (rotated !== bmp) bmp.recycle()
-            bmp = rotated
-        }
+        var bmp = ImageExif.applyExifOrientation(decoded, matrix)
         val longSide = max(bmp.width, bmp.height)
         if (longSide > STORE_LONG_SIDE) {
             val scale = STORE_LONG_SIDE.toFloat() / longSide

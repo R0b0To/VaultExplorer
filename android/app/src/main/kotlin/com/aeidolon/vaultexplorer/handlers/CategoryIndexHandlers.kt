@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.ContentResolver
 import android.os.Build
 import android.os.Bundle
@@ -8,6 +9,7 @@ import com.aeidolon.vaultexplorer.DirEntryWire
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.invalidArgs
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -44,6 +46,11 @@ class CategoryIndexHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("queryCategoryIndex", ::handleQueryCategoryIndex)
+    }
+
     companion object {
         private const val TAG = "CategoryIndexHandlers"
         private const val DEFAULT_LIMIT = 50_000
@@ -67,7 +74,7 @@ class CategoryIndexHandlers(
                 VeLog.w(TAG, e) { "category index query failed: ${e.message}" }
                 null
             }
-            activity.runOnUiThread { result.success(response) }
+            result.successOnUi(activity, response)
         }
     }
 

@@ -1,8 +1,11 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.internalvault.InternalVaultStorage
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
@@ -52,6 +55,14 @@ class HeaderBackupHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("exportContainerHeader", ::handleExportContainerHeader)
+        router.route("restoreContainerHeaderRegion", ::handleRestoreContainerHeaderRegion)
+        router.route("resolveFolderVaultConfigFile", ::handleResolveFolderVaultConfigFile)
+        router.route("restoreFolderVaultConfig", ::handleRestoreFolderVaultConfig)
+    }
+
     /** The folder-vault format a wire name denotes ([NativeFolderVault.GOCRYPTFS] ...), or null. */
     private fun folderVaultFormat(wire: String): Int? = NativeFolderVault.formatFromWire(wire).takeIf { it >= 0 }
 
@@ -119,7 +130,7 @@ class HeaderBackupHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message, null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message, null)
             }
         }
     }
@@ -200,7 +211,7 @@ class HeaderBackupHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message, null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message, null)
             }
         }
     }
@@ -259,7 +270,7 @@ class HeaderBackupHandlers(
                     )
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message ?: e.toString(), null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message ?: e.toString(), null)
             }
         }
     }
@@ -292,7 +303,7 @@ class HeaderBackupHandlers(
                 // Password-free structural check by the native core (cpp/foldervault/fv_formats.h).
                 val invalidReason: String? = NativeFolderVault.validateConfig(folderFormat, bytes)
                 if (invalidReason != null) {
-                    activity.runOnUiThread { result.error("BACKUP_INVALID", invalidReason, null) }
+                    result.errorOnUi(activity, "BACKUP_INVALID", invalidReason, null)
                     return@execute
                 }
 
@@ -315,7 +326,7 @@ class HeaderBackupHandlers(
                     } finally {
                         tmp.delete()
                     }
-                    activity.runOnUiThread { result.success(null) }
+                    result.successOnUi(activity, null)
                     return@execute
                 }
                 val root = DocumentFile.fromTreeUri(activity, Uri.parse(uriStr))
@@ -326,9 +337,9 @@ class HeaderBackupHandlers(
                     ?: throw Exception("Could not create \"$fileName\" in the vault folder")
                 saf.writeWhole(doc, bytes)
 
-                activity.runOnUiThread { result.success(null) }
+                result.successOnUi(activity, null)
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message ?: e.toString(), null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message ?: e.toString(), null)
             }
         }
     }

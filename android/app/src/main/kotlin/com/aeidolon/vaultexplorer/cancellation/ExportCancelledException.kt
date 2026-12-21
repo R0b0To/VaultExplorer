@@ -1,5 +1,4 @@
 package com.aeidolon.vaultexplorer.cancellation
-import com.aeidolon.vaultexplorer.MainActivity
 
 /**
  * Thrown from exportEntryRecursive()/exportEntryRecursiveRaw() when

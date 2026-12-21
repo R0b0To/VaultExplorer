@@ -1,6 +1,7 @@
 package com.aeidolon.vaultexplorer.container
 
 import android.net.Uri
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.FileNotFoundException
 import com.aeidolon.vaultexplorer.PerfLog
 import com.aeidolon.vaultexplorer.VeLog
@@ -166,10 +167,7 @@ object ContainerFileSystem {
         // clears the destination before copying, so this only ever removes
         // what this attempt created.) It then retries with its own chunked
         // loop, which also never touches disk.
-        try {
-            deleteFile(destVolId, destPath)
-        } catch (_: Exception) {
-        }
+        quietly { deleteFile(destVolId, destPath) }
         return false
     }
 

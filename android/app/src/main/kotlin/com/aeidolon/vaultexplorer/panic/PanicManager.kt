@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
+import com.aeidolon.vaultexplorer.util.quietly
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.withLock
@@ -196,25 +197,18 @@ object PanicManager {
             }
         }
         if (volIds.isNotEmpty()) {
-            try {
+            quietly {
                 context.contentResolver.notifyChange(
                     DocumentsContract.buildRootsUri(CONTAINER_DOCUMENTS_AUTHORITY), null,
                 )
-            } catch (_: Exception) {
             }
         }
         return locked
     }
 
     private fun cancelBackgroundWork(context: Context) {
-        try {
-            context.stopService(Intent(context, VaultKeepAliveService::class.java))
-        } catch (_: Exception) {
-        }
-        try {
-            context.stopService(Intent(context, VaultAutomationRecordingService::class.java))
-        } catch (_: Exception) {
-        }
+        quietly { context.stopService(Intent(context, VaultKeepAliveService::class.java)) }
+        quietly { context.stopService(Intent(context, VaultAutomationRecordingService::class.java)) }
     }
 
     private fun finishForegroundActivity() {

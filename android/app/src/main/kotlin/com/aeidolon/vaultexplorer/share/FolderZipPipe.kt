@@ -3,6 +3,7 @@ package com.aeidolon.vaultexplorer.share
 import android.os.ParcelFileDescriptor
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.container.FolderZipWriter
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -59,13 +60,13 @@ object FolderZipPipe {
                 out.close()
             } catch (e: FolderZipWriter.AbortedException) {
                 VeLog.d(TAG) { "folder share aborted" }
-                try { writeSide.closeWithError("Folder share aborted") } catch (_: Exception) {}
+                quietly { writeSide.closeWithError("Folder share aborted") }
             } catch (e: Exception) {
                 // Includes the receiver hanging up mid-stream (EPIPE) -- an
                 // ordinary cancel, not worth more than a debug line. Paths
                 // are left out of the message on purpose.
                 VeLog.d(TAG) { "folder share stopped: ${e.javaClass.simpleName}" }
-                try { writeSide.closeWithError(e.message ?: "Folder archive failed") } catch (_: Exception) {}
+                quietly { writeSide.closeWithError(e.message ?: "Folder archive failed") }
             } finally {
                 onFinished()
             }
@@ -74,8 +75,8 @@ object FolderZipPipe {
         try {
             thread.start()
         } catch (e: Throwable) {
-            try { writeSide.close() } catch (_: Exception) {}
-            try { readSide.close() } catch (_: Exception) {}
+            quietly { writeSide.close() }
+            quietly { readSide.close() }
             onFinished()
             throw FileNotFoundException("Could not start the folder archive")
         }

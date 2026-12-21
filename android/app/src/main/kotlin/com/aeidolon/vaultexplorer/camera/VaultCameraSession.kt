@@ -23,6 +23,7 @@ import android.hardware.camera2.params.MeteringRectangle
 import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
 import android.media.ExifInterface
+import com.aeidolon.vaultexplorer.util.ImageExif
 import android.media.Image
 import android.media.ImageReader
 import android.media.MediaCodec
@@ -35,6 +36,7 @@ import android.os.SystemClock
 import android.util.Range
 import android.util.Size
 import android.view.Surface
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.view.TextureRegistry
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -537,7 +539,7 @@ class VaultCameraSession(
                 analysisReader = null
                 previewSurface?.release()
                 previewSurface = null
-                try { textureEntry.release() } catch (_: Exception) {}
+                quietly { textureEntry.release() }
                 bgThread.quitSafely()
             }
         }
@@ -619,7 +621,7 @@ class VaultCameraSession(
             then()
             return
         }
-        try { captureSession?.close() } catch (_: Exception) {}
+        quietly { captureSession?.close() }
         captureSession = null
         videoRecorder?.releaseEncoder()
         videoRecorder = null
@@ -683,8 +685,8 @@ class VaultCameraSession(
     /** Common teardown when the device goes away underneath us (disconnect / error). */
     private fun releaseAfterDeviceLoss(device: CameraDevice) {
         dropStillFlow("camera unavailable")
-        try { captureSession?.close() } catch (_: Exception) {}
-        try { videoRecorder?.releaseEncoder() } catch (_: Exception) {}
+        quietly { captureSession?.close() }
+        quietly { videoRecorder?.releaseEncoder() }
         captureSession = null
         videoRecorder = null
          isRecording = false
@@ -700,7 +702,7 @@ class VaultCameraSession(
         recordingHasSnapshot = false
         recordingChunkWriter = null
         torchForFlash = false
-        try { device.close() } catch (_: Exception) {}
+        quietly { device.close() }
         cameraDevice = null
     }
 
@@ -914,7 +916,7 @@ class VaultCameraSession(
         val stateCallback = object : CameraCaptureSession.StateCallback() {
             override fun onConfigured(session: CameraCaptureSession) {
                 if (cameraDevice !== device) {
-                    try { session.close() } catch (_: Exception) {}
+                    quietly { session.close() }
                     return
                 }
                 captureSession = session
@@ -923,7 +925,7 @@ class VaultCameraSession(
             }
 
             override fun onConfigureFailed(session: CameraCaptureSession) {
-                try { session.close() } catch (_: Exception) {}
+                quietly { session.close() }
                 if (withSnapshot && retryRecordingWithoutSnapshot("configuration failed")) return
                 onSessionFailed("session configuration failed")
             }
@@ -1924,30 +1926,7 @@ class VaultCameraSession(
                             ExifInterface.TAG_ORIENTATION,
                             ExifInterface.ORIENTATION_NORMAL
                         )
-                        val matrix = Matrix()
-                        when (orientation) {
-                            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-                            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-                            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-                            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
-                            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
-                            ExifInterface.ORIENTATION_TRANSPOSE -> {
-                                matrix.postRotate(90f)
-                                matrix.postScale(-1f, 1f)
-                            }
-                            ExifInterface.ORIENTATION_TRANSVERSE -> {
-                                matrix.postRotate(270f)
-                                matrix.postScale(-1f, 1f)
-                            }
-                        }
-
-                        val orientedBmp = if (!matrix.isIdentity) {
-                            val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true)
-                            if (rotated !== bmp) bmp.recycle()
-                            rotated
-                        } else {
-                            bmp
-                        }
+                        val orientedBmp = ImageExif.applyExifOrientation(bmp, ImageExif.exifOrientationMatrix(orientation))
 
                         val thumb = ThumbnailUtils.extractThumbnail(orientedBmp, 160, 160)
                         val stream = ByteArrayOutputStream()
@@ -2190,10 +2169,10 @@ class VaultCameraSession(
             recordingHasSnapshot = false
             videoRecorder = null
             recordingChunkWriter = null
-            try {
+            quietly {
                 captureSession?.stopRepeating()
                 captureSession?.abortCaptures()
-            } catch (_: Exception) {}
+            }
             // For a segmented recording every earlier part has been queued in
             // finishedSegments by the time this returns, and the result is the
             // length of the last part (the file at tempFilePath) only.
@@ -2319,10 +2298,10 @@ class VaultCameraSession(
             recordingHasSnapshot = false
             videoRecorder = null
             recordingChunkWriter = null
-            try {
+            quietly {
                 captureSession?.stopRepeating()
                 captureSession?.abortCaptures()
-            } catch (_: Exception) {}
+            }
             val result = recorder.requestStop()
             val ok = recorder.writeTo(writer)
             recorder.releaseEncoder()

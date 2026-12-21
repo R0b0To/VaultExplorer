@@ -24,6 +24,7 @@ import com.aeidolon.vaultexplorer.handlers.DerivedKeyHandlers
 import com.aeidolon.vaultexplorer.saf.SafContainerAccess
 import com.aeidolon.vaultexplorer.saf.SafContainerProbe
 import com.aeidolon.vaultexplorer.saf.UriToPath
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import kotlin.concurrent.withLock
 
@@ -47,16 +48,13 @@ object ContainerLifecycleCore {
         /**
          * The mode the container was actually mounted in. Differs from the
          * requested one when the storage provider refused write access (see
-         * [READ_ONLY_REASON_WRITE_NOT_GRANTED]); the container is then
+         * [UnlockOpenPolicy.WRITE_NOT_GRANTED]); the container is then
          * mounted read-only so the UI can say so, rather than claiming to be
          * writable while every write fails.
          */
         val readOnly: Boolean = false,
         val readOnlyReason: String? = null,
     )
-
-    /** [UnlockCoreResult.readOnlyReason]: the provider granted read access only. */
-    const val READ_ONLY_REASON_WRITE_NOT_GRANTED = UnlockOpenPolicy.WRITE_NOT_GRANTED
 
     enum class AuthFailureCode {
         INCORRECT_PASSWORD_OR_INVALID_CONTAINER,
@@ -412,7 +410,7 @@ object ContainerLifecycleCore {
             )
         } catch (e: Exception) {
             if (proxyPfd != null) runCatching { proxyPfd.close() }
-            try { pfd?.close() } catch (_: Exception) {}
+            quietly { pfd?.close() }
             VeLog.e(TAG, e) { "unlockContainer encountered exception for ${censorUri(uriString)} (volId=$targetVolId)" }
             UnlockCoreOutcome.Error(e)
         }

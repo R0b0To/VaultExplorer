@@ -1,11 +1,14 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
 import com.aeidolon.vaultexplorer.RawFileResolver
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -50,6 +53,22 @@ class ImportExportHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("cancelImport", ::handleCancelImport)
+        router.route("deleteImportSources", ::handleDeleteImportSources)
+        router.route("clearImportSources", ::handleClearImportSources)
+        router.route("importFile", ::handleImportFile)
+        router.route("exportFilesToFolder", ::handleExportFilesFolder)
+        router.route("cancelExport", ::handleCancelExport)
+        router.route("importFolder", ::handleImportFolder)
+        router.route("pickImportFiles", ::handlePickImportFiles)
+        router.route("pickImportFolder", ::handlePickImportFolder)
+        router.route("cancelPickedImport", ::handleCancelPickedImport)
+        router.route("exportFileToStorage", ::handleExportFile)
+        router.route("prepareShareImport", ::handlePrepareShareImport)
+    }
+
     private data class ImportVerification(val path: String, val expectedSha256: ByteArray)
 
    private data class ImportedItemReport(
@@ -766,7 +785,7 @@ class ImportExportHandlers(
                     } catch (e: Exception) {
                         wroteDirectly = false
                     } finally {
-                        try { pfd?.close() } catch (e: Exception) {}
+                        quietly { pfd?.close() }
                     }
 
                     if (wroteDirectly) {
@@ -1284,7 +1303,7 @@ class ImportExportHandlers(
                         if (ok && rawDest.exists()) {
                             val modifiedSecs = containerModifiedSecs(pending.volId, pending.sourcePath)
                             if (modifiedSecs > 0L) {
-                                try { rawDest.setLastModified(modifiedSecs * 1000L) } catch (_: Exception) {}
+                                quietly { rawDest.setLastModified(modifiedSecs * 1000L) }
                             }
                         }
                         activity.runOnUiThread { res.success(ok && rawDest.exists()) }
@@ -1364,7 +1383,7 @@ class ImportExportHandlers(
                     // Best-effort — skip and keep going.
                 }
             }
-            activity.runOnUiThread { result.success(deleted) }
+            result.successOnUi(activity, deleted)
         }
     }
 
@@ -1451,7 +1470,7 @@ class ImportExportHandlers(
         ioExecutor.execute {
             try {
                 val response = buildPickedImportFiles(uris, containerUri, targetDir, volId, caseSensitive)
-                activity.runOnUiThread { result.success(response) }
+                result.successOnUi(activity, response)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -1580,7 +1599,7 @@ class ImportExportHandlers(
                     "IMPORT_FILES done opId=$opId successCount=$successCount totalMs=${System.currentTimeMillis() - opStart}"
                 }
                 ImportProgressBridge.flushFileResults(opId)
-                activity.runOnUiThread { result.success(successCount) }
+                result.successOnUi(activity, successCount)
             } catch (e: Exception) {
                 ImportProgressBridge.flushFileResults(opId)
                 nativeOps.failOnUi(e, result)
@@ -1686,14 +1705,14 @@ class ImportExportHandlers(
                 val issues = FilesystemNameValidator.validate(picked.folderName, fsKind)
                 if (issues.isNotEmpty()) {
                     ImportProgressBridge.reportSkippedInvalidName(opId, picked.folderName, issues)
-                    activity.runOnUiThread { result.success(0) }
+                    result.successOnUi(activity, 0)
                     return@execute
                 }
                 val folderName = resolveImportName(
                     picked.volId, picked.targetDir, picked.folderName, conflictPlan, picked.caseSensitive,
                 )
                 if (folderName == null) {
-                    activity.runOnUiThread { result.success(0) }
+                    result.successOnUi(activity, 0)
                     return@execute
                 }
                 val targetFatPath = if (picked.targetDir.isEmpty()) folderName else "${picked.targetDir}/$folderName"
@@ -1748,7 +1767,7 @@ class ImportExportHandlers(
                     ImportSourceRegistry.markVerifiedForDeletion(opId)
                 }
                 ImportProgressBridge.flushFileResults(opId)
-                activity.runOnUiThread { result.success(count) }
+                result.successOnUi(activity, count)
             } catch (e: Exception) {
                 ImportProgressBridge.flushFileResults(opId)
                 nativeOps.failOnUi(e, result)

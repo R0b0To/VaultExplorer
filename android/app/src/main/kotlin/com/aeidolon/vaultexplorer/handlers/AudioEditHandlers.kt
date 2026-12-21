@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.media.MediaExtractor
 import android.net.Uri
 import androidx.media3.datasource.DataSource
@@ -9,6 +10,7 @@ import androidx.media3.inspector.MediaExtractorCompat
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.audioedit.AudioSource
 import com.aeidolon.vaultexplorer.audioedit.AudioWaveformExtractor
@@ -21,6 +23,7 @@ import com.aeidolon.vaultexplorer.cancellation.AudioEditCancellation
 import com.aeidolon.vaultexplorer.container.ContainerMediaDataSource
 import com.aeidolon.vaultexplorer.engine.AiffAwareExtractorsFactory
 import com.aeidolon.vaultexplorer.engine.VaultMedia3DataSourceFactory
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -52,6 +55,14 @@ class AudioEditHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("audioEditProbe", ::handleProbe)
+        router.route("audioEditWaveform", ::handleWaveform)
+        router.route("audioEditExport", ::handleExport)
+        router.route("cancelAudioEdit", ::handleCancel)
+    }
+
     private companion object {
         const val TAG = "AudioEditHandlers"
         const val TEMP_PREFIX = "vx_vid_aud_cut_"
@@ -192,10 +203,10 @@ class AudioEditHandlers(
                     "unsupportedReason" to probe.unsupportedReason,
                     "canCompress" to probe.canCompress,
                 )
-                activity.runOnUiThread { result.success(map) }
+                result.successOnUi(activity, map)
             } catch (e: Exception) {
                 VeLog.w(TAG, e) { "audioEditProbe failed" }
-                activity.runOnUiThread { result.error("PROBE_FAILED", e.message ?: "Could not read this audio file", null) }
+                result.errorOnUi(activity, "PROBE_FAILED", e.message ?: "Could not read this audio file", null)
             }
         }
     }
@@ -236,12 +247,12 @@ class AudioEditHandlers(
                     "peaksPerSecond" to waveform.peaksPerSecond,
                     "complete" to waveform.complete,
                 )
-                activity.runOnUiThread { result.success(map) }
+                result.successOnUi(activity, map)
             } catch (e: AudioWaveformExtractor.CancelledException) {
-                activity.runOnUiThread { result.error("CANCELLED", "Waveform cancelled", null) }
+                result.errorOnUi(activity, "CANCELLED", "Waveform cancelled", null)
             } catch (e: Exception) {
                 VeLog.w(TAG, e) { "audioEditWaveform failed" }
-                activity.runOnUiThread { result.error("WAVEFORM_FAILED", e.message ?: "Could not read the waveform", null) }
+                result.errorOnUi(activity, "WAVEFORM_FAILED", e.message ?: "Could not read the waveform", null)
             } finally {
                 AudioEditCancellation.clear(opId)
             }
@@ -314,7 +325,7 @@ class AudioEditHandlers(
                 }
 
                 val payload = hashMapOf<String, Any?>("outputPaths" to outputPaths)
-                activity.runOnUiThread { result.success(payload) }
+                result.successOnUi(activity, payload)
             } catch (e: Exception) {
                 EditExportSupport.rollBack(args, created)
                 EditExportSupport.replyFailure(

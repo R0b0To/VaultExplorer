@@ -9,6 +9,7 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.view.Surface
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.io.FileInputStream
 import java.io.RandomAccessFile
@@ -159,7 +160,7 @@ class VaultVideoRecorder(
                                 raf.write(zeros, 0, writeLen)
                                 remaining -= writeLen
                             }
-                            try { raf.fd.sync() } catch (_: Exception) {}
+                            quietly { raf.fd.sync() }
                         }
                     }
                     true
@@ -183,7 +184,7 @@ class VaultVideoRecorder(
                 }
             } catch (e: Exception) {
                 VeLog.w(TAG, e) { "secureDeleteFile failed" }
-                try { file.delete() } catch (_: Exception) {}
+                quietly { file.delete() }
                 false
             }
         }
@@ -233,7 +234,7 @@ class VaultVideoRecorder(
                 secureDeleteFile(destFile)
                 return sourcePath
             } finally {
-                try { extractor.release() } catch (_: Exception) {}
+                quietly { extractor.release() }
             }
         }
 
@@ -282,7 +283,7 @@ class VaultVideoRecorder(
                     if (!indexMap.containsKey(i)) continue
                     val dstIndex = indexMap[i]!!
                     for (t in 0 until trackCount) {
-                        try { extractor.unselectTrack(t) } catch (_: Exception) {}
+                        quietly { extractor.unselectTrack(t) }
                     }
                     extractor.selectTrack(i)
                     extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
@@ -308,7 +309,7 @@ class VaultVideoRecorder(
 
                 muxer.stop()
             } finally {
-                try { muxer?.release() } catch (_: Exception) {}
+                quietly { muxer?.release() }
             }
         }
     }
@@ -561,10 +562,10 @@ class VaultVideoRecorder(
      */
     fun releaseRecorderOnly() {
         engine?.release()
-        try {
+        quietly {
             mediaRecorder?.reset()
             mediaRecorder?.release()
-        } catch (_: Exception) {}
+        }
         mediaRecorder = null
         inputSurface = null
     }

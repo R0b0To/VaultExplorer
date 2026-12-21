@@ -5,6 +5,7 @@ import android.media.MediaCodecInfo
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import com.aeidolon.vaultexplorer.util.GrowableSampleBuffer
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -246,7 +247,7 @@ object AudioReencoder {
             }
 
             val info = MediaCodec.BufferInfo()
-            var sample = ByteBuffer.allocateDirect(INITIAL_SAMPLE_BUFFER)
+            val samples = GrowableSampleBuffer(INITIAL_SAMPLE_BUFFER, MAX_SAMPLE_BUFFER)
             var lastPermille = -1
 
             for ((segIndex, requested) in ranges.withIndex()) {
@@ -286,24 +287,14 @@ object AudioReencoder {
                         if (isCancelled()) throw LosslessAudioCutter.CutCancelledException()
                         if (extractor.sampleTrackIndex < 0) break
                         val ts = extractor.sampleTime
-                        var size = -1
-                        while (true) {
-                            try {
-                                sample.clear()
-                                size = extractor.readSampleData(sample, 0)
-                                break
-                            } catch (e: IllegalArgumentException) {
-                                if (sample.capacity() >= MAX_SAMPLE_BUFFER) throw e
-                                sample = ByteBuffer.allocateDirect(sample.capacity() * 2)
-                            }
-                        }
+                        val size = samples.readSample { extractor.readSampleData(it, 0) }
                         if (size < 0) break
                         val bytesPerFrame = AudioEditMath.bytesPerSample(encoding)!! * channels
                         val chunkStartFrame = AudioEditMath.usToFrame(ts, sampleRate)
                         val winStart = AudioEditMath.usToFrame(startUs, sampleRate)
                         val winEnd = if (toEnd) Long.MAX_VALUE else AudioEditMath.usToFrame(endUs, sampleRate)
                         if (chunkStartFrame >= winEnd) break
-                        encodeSlice(sample, 0, chunkStartFrame, size / bytesPerFrame, winStart, winEnd)
+                        encodeSlice(samples.buffer, 0, chunkStartFrame, size / bytesPerFrame, winStart, winEnd)
                         wrote = true
                         report(ts)
                         extractor.advance()

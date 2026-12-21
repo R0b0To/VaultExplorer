@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,6 +37,11 @@ class LogExportHandlers(
     private val pendingResult: PendingActivityResult,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("exportLogFile", ::handleExportLogFile)
+    }
+
     private var pendingLogText: String? = null
     private var pendingFileName: String = "vaultexplorer_logcat.txt"
 

@@ -1,10 +1,14 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.security.keystore.UserNotAuthenticatedException
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.security.KeyStore
@@ -51,6 +55,13 @@ class BiometricKeyHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("biometricKeyCreate", ::handleCreate)
+        router.route("biometricKeyStatus", ::handleStatus)
+        router.route("biometricKeyDelete", ::handleDelete)
+    }
+
     private val androidKeyStore: KeyStore by lazy {
         KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     }
@@ -95,10 +106,7 @@ class BiometricKeyHandlers(
             true
         } catch (e: Exception) {
             VeLog.w(TAG, e) { "Could not create biometric sentinel key" }
-            try {
-                if (androidKeyStore.containsAlias(alias)) androidKeyStore.deleteEntry(alias)
-            } catch (cleanup: Exception) {
-            }
+            quietly { if (androidKeyStore.containsAlias(alias)) androidKeyStore.deleteEntry(alias) }
             false
         }
     }
@@ -161,9 +169,9 @@ class BiometricKeyHandlers(
         ioExecutor.execute {
             try {
                 val value = block(id)
-                activity.runOnUiThread { result.success(value) }
+                result.successOnUi(activity, value)
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("BIOMETRIC_KEY_ERROR", e.message, null) }
+                result.errorOnUi(activity, "BIOMETRIC_KEY_ERROR", e.message, null)
             }
         }
     }

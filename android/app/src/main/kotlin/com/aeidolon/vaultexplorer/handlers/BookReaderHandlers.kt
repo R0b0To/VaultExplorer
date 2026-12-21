@@ -1,10 +1,12 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeOpSupport
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.reader.BookByteSource
@@ -17,6 +19,7 @@ import com.aeidolon.vaultexplorer.reader.FileByteSource
 import com.aeidolon.vaultexplorer.reader.VaultByteSource
 import com.aeidolon.vaultexplorer.reader.ZipEntryInfo
 import com.aeidolon.vaultexplorer.reader.ZipReader
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -47,6 +50,14 @@ class BookReaderHandlers(
     private val imageExecutor: ExecutorService,
     private val thumbnails: ThumbnailHandlers,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("bookOpen", ::handleBookOpen)
+        router.route("bookReadEntry", ::handleBookReadEntry)
+        router.route("bookCover", ::handleBookCover)
+        router.route("bookClose", ::handleBookClose)
+    }
+
     private companion object {
         const val TAG = "BookReaderHandlers"
     }
@@ -71,13 +82,13 @@ class BookReaderHandlers(
                     openLocalSource(localPathOrUri!!)
                 } else {
                     if (!ContainerSessionRegistry.isUnlocked(volId!!)) {
-                        activity.runOnUiThread { result.error("NOT_MOUNTED", "Container not mounted", null) }
+                        result.errorOnUi(activity, "NOT_MOUNTED", "Container not mounted", null)
                         return@execute
                     }
                     VaultByteSource(volId, vaultPath!!)
                 }
                 if (source == null) {
-                    activity.runOnUiThread { result.error("FILE_NOT_FOUND", "Could not open file", null) }
+                    result.errorOnUi(activity, "FILE_NOT_FOUND", "Could not open file", null)
                     return@execute
                 }
 
@@ -97,10 +108,10 @@ class BookReaderHandlers(
                         "encrypted" to files.any { it.isEncrypted },
                     )
                 }
-                activity.runOnUiThread { result.success(reply) }
+                result.successOnUi(activity, reply)
             } catch (e: BookFormatException) {
                 VeLog.w(TAG) { "bookOpen rejected: ${e.error} (${e.message})" }
-                activity.runOnUiThread { result.success(mapOf("status" to statusFor(e.error))) }
+                result.successOnUi(activity, mapOf("status" to statusFor(e.error)))
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             } finally {
@@ -121,12 +132,12 @@ class BookReaderHandlers(
             try {
                 val session = BookSessions.get(token)
                 if (session == null) {
-                    activity.runOnUiThread { result.error("NO_SESSION", "Book is not open", null) }
+                    result.errorOnUi(activity, "NO_SESSION", "Book is not open", null)
                     return@execute
                 }
                 val entry = session.directory.find(name)
                 if (entry == null) {
-                    activity.runOnUiThread { result.error("BOOK_NOT_FOUND", "No such entry", null) }
+                    result.errorOnUi(activity, "BOOK_NOT_FOUND", "No such entry", null)
                     return@execute
                 }
                 val bytes = ZipReader.readEntry(session.source, entry)
@@ -140,9 +151,9 @@ class BookReaderHandlers(
                     }
                 }
             } catch (e: BookFormatException) {
-                activity.runOnUiThread { result.error("BOOK_${e.error.name}", e.message, null) }
+                result.errorOnUi(activity, "BOOK_${e.error.name}", e.message, null)
             } catch (e: OutOfMemoryError) {
-                activity.runOnUiThread { result.error("OUT_OF_MEMORY", "Entry is too large to load into memory", null) }
+                result.errorOnUi(activity, "OUT_OF_MEMORY", "Entry is too large to load into memory", null)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -186,13 +197,13 @@ class BookReaderHandlers(
                     openLocalSource(localPathOrUri!!)
                 } else {
                     if (!ContainerSessionRegistry.isUnlocked(volId!!)) {
-                        activity.runOnUiThread { result.error("NOT_MOUNTED", "Container not mounted", null) }
+                        result.errorOnUi(activity, "NOT_MOUNTED", "Container not mounted", null)
                         return@execute
                     }
                     VaultByteSource(volId, vaultPath!!)
                 }
                 if (source == null) {
-                    activity.runOnUiThread { result.error("FILE_NOT_FOUND", "Could not open file", null) }
+                    result.errorOnUi(activity, "FILE_NOT_FOUND", "Could not open file", null)
                     return@execute
                 }
 
@@ -203,7 +214,7 @@ class BookReaderHandlers(
                     BookCover.comicCoverCandidates(directory)
                 }
                 if (candidates.isEmpty()) {
-                    activity.runOnUiThread { result.error("BOOK_NO_COVER", "Book has no cover image", null) }
+                    result.errorOnUi(activity, "BOOK_NO_COVER", "Book has no cover image", null)
                     return@execute
                 }
 
@@ -220,7 +231,7 @@ class BookReaderHandlers(
                             "width" to thumb.sourceWidth,
                             "height" to thumb.sourceHeight,
                         )
-                        activity.runOnUiThread { result.success(reply) }
+                        result.successOnUi(activity, reply)
                         return@execute
                     } catch (e: BookFormatException) {
                         failure = e
@@ -234,13 +245,13 @@ class BookReaderHandlers(
                     else -> "BOOK_NO_COVER" to "Book has no usable cover image"
                 }
                 VeLog.w(TAG) { "bookCover failed: $code ($message)" }
-                activity.runOnUiThread { result.error(code, message, null) }
+                result.errorOnUi(activity, code, message, null)
             } catch (e: BookFormatException) {
                 // The directory itself was unreadable (not a ZIP, encrypted,
                 // corrupt): a plain failure, not worth a log line per tile.
-                activity.runOnUiThread { result.error("BOOK_${e.error.name}", e.message, null) }
+                result.errorOnUi(activity, "BOOK_${e.error.name}", e.message, null)
             } catch (e: OutOfMemoryError) {
-                activity.runOnUiThread { result.error("OUT_OF_MEMORY", "Not enough memory to decode cover", null) }
+                result.errorOnUi(activity, "OUT_OF_MEMORY", "Not enough memory to decode cover", null)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             } finally {

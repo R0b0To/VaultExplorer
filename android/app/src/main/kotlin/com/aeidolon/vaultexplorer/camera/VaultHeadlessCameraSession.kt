@@ -18,6 +18,7 @@ import android.util.Size
 import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -499,11 +500,11 @@ class VaultHeadlessCameraSession(private val context: Context) {
             if (closed) return@runOnCameraThread
             closed = true
             bgHandler.removeCallbacksAndMessages(null)
-            try { captureSession?.close() } catch (_: Exception) {}
+            quietly { captureSession?.close() }
             val deviceToClose = cameraDevice
-            try { deviceToClose?.close() } catch (_: Exception) {}
-            try { jpegReader?.close() } catch (_: Exception) {}
-            try { videoRecorder?.releaseEncoder() } catch (_: Exception) {}
+            quietly { deviceToClose?.close() }
+            quietly { jpegReader?.close() }
+            quietly { videoRecorder?.releaseEncoder() }
             captureSession = null
             cameraDevice = null
             jpegReader = null

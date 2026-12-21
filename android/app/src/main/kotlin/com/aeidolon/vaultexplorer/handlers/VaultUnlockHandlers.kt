@@ -1,8 +1,10 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
+import com.aeidolon.vaultexplorer.successOnUi
 import java.util.Base64
 import androidx.documentfile.provider.DocumentFile
 import io.flutter.plugin.common.MethodCall
@@ -124,6 +126,36 @@ class VaultUnlockHandlers(
     private val nativeOps: NativeOpSupport,
     private val derivedKeyHandlers: DerivedKeyHandlers,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("unlockContainer", ::handleUnlockContainer)
+        router.route("unlockSplitContainer", ::handleUnlockContainer)
+        router.route("detectsAsPlainDiskImage", ::handleDetectsAsPlainDiskImage)
+        router.route("probeContainerFormat", ::handleProbeContainerFormat)
+        router.route("unlockCryptomatorVault", ::handleUnlockCryptomatorVault)
+        router.route("unlockGocryptfsVault", ::handleUnlockGocryptfsVault)
+        router.route("unlockCryfsVault", ::handleUnlockCryfsVault)
+        router.route("changeCryptomatorVaultPassword", ::handleChangeCryptomatorVaultPassword)
+        router.route("migrateCryptomatorVault", ::handleMigrateCryptomatorVault)
+        router.route("probeCryptomatorVault", ::handleProbeCryptomatorVault)
+        router.route("getCryptomatorKeyFileBackup", ::handleGetCryptomatorKeyFileBackup)
+        router.route("setCryptomatorKeyFileBackup", ::handleSetCryptomatorKeyFileBackup)
+        router.route("clearVaultOpenPreferences", ::handleClearVaultOpenPreferences)
+        router.route("changeGocryptfsVaultPassword", ::handleChangeGocryptfsVaultPassword)
+        router.route("isGocryptfsVault", ::handleIsGocryptfsVault)
+        router.route("changeCryfsVaultPassword", ::handleChangeCryfsVaultPassword)
+        router.route("isCryfsVault", ::handleIsCryfsVault)
+        router.route("finishWrite", ::handleFinishWrite)
+        router.route("cancelUnlock", ::handleCancelUnlock)
+        router.route("changeContainerPassword", ::handleChangeContainerPassword)
+        router.route("changeLuksContainerPassword", ::handleChangeLuksContainerPassword)
+        router.route("documentExists", ::handleDocumentExists)
+        router.route("warmContainer", ::handleWarmContainer)
+        router.route("lockContainer", ::handleLockContainer)
+        router.route("updateContainerSettings", ::handleUpdateContainerSettings)
+        router.route("getActiveContainerSessions", ::handleGetActiveContainerSessions)
+    }
+
     // Process-scoped, not Activity-scoped: the proxy file descriptor behind an
     // unlocked SAF-backed container is served on this thread, and that container
     // outlives the Activity (keep-alive service, DocumentsProvider). See SplitFuseThread.
@@ -160,9 +192,7 @@ class VaultUnlockHandlers(
             } finally {
                 runCatching { pfd?.close() }
             }
-            activity.runOnUiThread {
-                result.success(format)
-            }
+            result.successOnUi(activity, format)
         }
     }
 
@@ -187,9 +217,7 @@ class VaultUnlockHandlers(
             } finally {
                 runCatching { pfd?.close() }
             }
-            activity.runOnUiThread {
-                result.success(isPlain)
-            }
+            result.successOnUi(activity, isPlain)
         }
     }
 
@@ -460,7 +488,7 @@ class VaultUnlockHandlers(
             } catch (_: Exception) {
                 0
             }
-            activity.runOnUiThread { result.success(code) }
+            result.successOnUi(activity, code)
         }
     }
 
@@ -536,7 +564,7 @@ class VaultUnlockHandlers(
             } catch (_: Exception) {
                 false
             }
-            activity.runOnUiThread { result.success(isVault) }
+            result.successOnUi(activity, isVault)
         }
     }
 
@@ -553,7 +581,7 @@ class VaultUnlockHandlers(
             } catch (_: Exception) {
                 false
             }
-            activity.runOnUiThread { result.success(isVault) }
+            result.successOnUi(activity, isVault)
         }
     }
 
@@ -573,7 +601,7 @@ class VaultUnlockHandlers(
                 val success = ContainerSessionRegistry.locks[volId].writeLock().withLock {
                     ContainerEngine.finishWrite(path, volId)
                 }
-                activity.runOnUiThread { result.success(success) }
+                result.successOnUi(activity, success)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -619,7 +647,7 @@ class VaultUnlockHandlers(
                     oldPim, newPim, cipherId, hashId,
                     oldKfFds, newKfFds, newHashId
                 )
-                activity.runOnUiThread { result.success(success) }
+                result.successOnUi(activity, success)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -689,7 +717,7 @@ class VaultUnlockHandlers(
                 false
             }
             VeLog.i("VaultExplorer_SAF") { "handleDocumentExists: uri=${censorUri(filePath)} => exists=$exists" }
-            activity.runOnUiThread { result.success(exists) }
+            result.successOnUi(activity, exists)
         }
     }
 

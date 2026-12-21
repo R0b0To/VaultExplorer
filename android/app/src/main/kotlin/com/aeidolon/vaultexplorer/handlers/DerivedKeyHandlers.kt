@@ -1,11 +1,15 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.security.KeyStore
@@ -51,6 +55,30 @@ class DerivedKeyHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("deriveDerivedKey", ::handleDeriveDerivedKey)
+        router.route("storeDerivedKey", ::handleStoreDerivedKey)
+        router.route("loadDerivedKey", ::handleLoadDerivedKey)
+        router.route("clearDerivedKey", ::handleClearDerivedKey)
+        router.route("setDerivedKeyExpiry", ::handleSetDerivedKeyExpiry)
+        router.route("getDerivedKeyExpiry", ::handleGetDerivedKeyExpiry)
+        router.route("purgeExpiredDerivedKeys", ::handlePurgeExpiredDerivedKeys)
+        router.route("hashPassword", ::handleHashPassword)
+        router.route("hashPasswordSha256", ::handleHashPasswordSha256)
+        router.route("aesGcmEncrypt", ::handleAesGcmEncrypt)
+        router.route("aesGcmDecrypt", ::handleAesGcmDecrypt)
+        router.route("aesCbcDecrypt", ::handleAesCbcDecrypt)
+        router.route("pbkdf2", ::handlePbkdf2)
+        router.route("hmac", ::handleHmac)
+        router.route("scrypt", ::handleScrypt)
+        router.route("argon2id", ::handleArgon2id)
+        router.route("xchacha20Poly1305Open", ::handleXchacha20Poly1305Open)
+        router.route("getAvifInfo", ::handleGetAvifInfo)
+        router.route("decodeAvifFrame", ::handleDecodeAvifFrame)
+        router.route("decodeAvif", ::handleDecodeAvif)
+    }
+
     /** Marker/config file names checked, in order, when [filePath] turns out
      *  to be a folder-vault tree URI rather than a single document. Their
      *  contents are small and unique per vault (they embed the KDF salt
@@ -285,9 +313,7 @@ class DerivedKeyHandlers(
      */
     private fun reportAvifFailure(e: Throwable, result: MethodChannel.Result) {
         VeLog.w("VaultExplorer_AVIF", e) { "AVIF native call failed" }
-        activity.runOnUiThread {
-            result.error("AVIF_ERROR", e.message ?: e.javaClass.simpleName, null)
-        }
+        result.errorOnUi(activity, "AVIF_ERROR", e.message ?: e.javaClass.simpleName, null)
     }
 
     /** Called cross-domain by [VaultUnlockHandlers] and [UsbContainerHandlers]
@@ -397,9 +423,9 @@ class DerivedKeyHandlers(
                 val fd = pfd.detachFd()
                 val derived = ContainerEngine.deriveKeyMaterial(fd, password, pim, cipherId, hashId, keyfileFds)
                 val encoded = derived?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
-                activity.runOnUiThread { result.success(encoded) }
+                result.successOnUi(activity, encoded)
             } catch (e: Exception) {
-                try { pfd?.close() } catch (_: Exception) {}
+                quietly { pfd?.close() }
                 nativeOps.failOnUi(e, result)
             }
         }
@@ -454,7 +480,7 @@ class DerivedKeyHandlers(
                     null
                 }
                 expiry.setExpiry(filePath, expiresAtMs, blobAlias)
-                activity.runOnUiThread { result.success(true) }
+                result.successOnUi(activity, true)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -474,7 +500,7 @@ class DerivedKeyHandlers(
         ioExecutor.execute {
             try {
                 val purged = purgeExpiredKeys()
-                activity.runOnUiThread { result.success(purged) }
+                result.successOnUi(activity, purged)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -580,7 +606,7 @@ class DerivedKeyHandlers(
                 // answers with a success: on any refusal -- or without the library -- the JCA path
                 // below runs unchanged, and it is what reports a bad key / padding to Dart.
                 NativePrims.aesCbcDecrypt(key, iv, ciphertext)?.let { plain ->
-                    activity.runOnUiThread { result.success(plain) }
+                    result.successOnUi(activity, plain)
                     return@execute
                 }
                 val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
@@ -588,7 +614,7 @@ class DerivedKeyHandlers(
                 val ivSpec = javax.crypto.spec.IvParameterSpec(iv)
                 cipher.init(Cipher.DECRYPT_MODE, keySpec, ivSpec)
                 val decrypted = cipher.doFinal(ciphertext)
-                activity.runOnUiThread { result.success(decrypted) }
+                result.successOnUi(activity, decrypted)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -638,7 +664,7 @@ class DerivedKeyHandlers(
         ioExecutor.execute {
             try {
                 val mac = computeHmac(hashName, algorithm, key, data)
-                activity.runOnUiThread { result.success(mac) }
+                result.successOnUi(activity, mac)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -752,7 +778,7 @@ class DerivedKeyHandlers(
                 val derived = com.aeidolon.vaultexplorer.crypto.Scrypt.scrypt(
                     password, salt, n, r, dkLen, p)
                 password.fill(0)
-                activity.runOnUiThread { result.success(derived) }
+                result.successOnUi(activity, derived)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }

@@ -1,9 +1,12 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.security.KeyStore
@@ -20,6 +23,16 @@ import com.aeidolon.vaultexplorer.invalidArgs
 class SecureStorageHandlers(
     private val activity: MainActivity,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("readSecure", ::handleRead)
+        router.route("writeSecure", ::handleWrite)
+        router.route("deleteSecure", ::handleDelete)
+        router.route("deleteAllSecure", ::handleDeleteAll)
+        router.route("readAllSecure", ::handleReadAll)
+        router.route("containsKeySecure", ::handleContainsKey)
+    }
+
     private val KEY_ALIAS = "vaultexplorer_app_secure_storage_key"
     private val PREFS_NAME = "vaultexplorer_app_secure_storage"
 
@@ -45,9 +58,9 @@ class SecureStorageHandlers(
         storageExecutor.execute {
             try {
                 val value = block()
-                activity.runOnUiThread { result.success(value) }
+                result.successOnUi(activity, value)
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("SECURE_STORAGE_ERROR", e.message, null) }
+                result.errorOnUi(activity, "SECURE_STORAGE_ERROR", e.message, null)
             }
         }
     }

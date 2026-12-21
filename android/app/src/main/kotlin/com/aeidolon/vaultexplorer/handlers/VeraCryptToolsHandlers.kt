@@ -1,7 +1,10 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import android.system.Os
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
@@ -23,6 +26,19 @@ class VeraCryptToolsHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("getContainerSizeInfo", ::handleGetContainerSizeInfo)
+        router.route("expandVeraCryptContainer", ::handleExpandContainer)
+        router.route("expandLuksContainer", ::handleExpandLuksContainer)
+        router.route("growVeraCryptFileSystem", ::handleGrowFileSystem)
+        router.route("growLuksFileSystem", ::handleGrowLuksFileSystem)
+        router.route("expandBitLockerContainer", ::handleExpandBitLockerContainer)
+        router.route("growBitLockerFileSystem", ::handleGrowBitLockerFileSystem)
+        router.route("analyzeHiddenVolumeHost", ::handleAnalyzeHiddenHost)
+        router.route("createHiddenVolumeInExisting", ::handleCreateHiddenInExisting)
+    }
+
     /**
      * Current size of the picked container file and the free space on the storage holding it, so the expand screen
      * can show what the new size is relative to. freeBytes is null when the file system can't report it.
@@ -44,9 +60,9 @@ class VeraCryptToolsHandlers(
                     }.getOrNull()
                     mapOf("sizeBytes" to it.statSize, "freeBytes" to free)
                 }
-                activity.runOnUiThread { result.success(info) }
+                result.successOnUi(activity, info)
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message, null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message, null)
             }
         }
     }
@@ -180,7 +196,7 @@ class VeraCryptToolsHandlers(
                     )
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message, null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message, null)
             }
         }
     }
@@ -213,7 +229,7 @@ class VeraCryptToolsHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message, null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message, null)
             }
         }
     }
@@ -252,9 +268,9 @@ class VeraCryptToolsHandlers(
                     hiddenPassword, hiddenPim, hiddenFileSystem, hiddenSizeBytes,
                     hiddenCipherId, hiddenHashId, hiddenKeyfileFds, quickFormat, userEntropy,
                 )
-                activity.runOnUiThread { result.success(mapOf("outcome" to outcome)) }
+                result.successOnUi(activity, mapOf("outcome" to outcome))
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message, null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message, null)
             }
         }
     }

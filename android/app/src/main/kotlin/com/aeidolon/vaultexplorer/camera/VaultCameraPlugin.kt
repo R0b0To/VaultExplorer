@@ -101,442 +101,539 @@ class VaultCameraPlugin(
             when (call.method) {
                 "hasPermissions" -> result.success(hasCameraPermissions())
                 "getDisplayRotation" -> result.success(currentDisplayRotation())
-                "requestPermissions" -> {
-                    ActivityCompat.requestPermissions(
-                        activity,
-                        arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
-                        CAMERA_PERMISSION_REQUEST_CODE,
-                    )
-                    result.success(null)
-                }
-                "open" -> {
-                    if (!hasCameraPermissions()) {
-                        return result.error("permission_denied", "Camera/microphone permission not granted", null)
-                    }
-                    val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
-                    val cameraId = args["cameraId"] as? String
-                        ?: pickDefaultCameraId(args["facing"] as? String ?: "back")
-                        ?: return result.error("no_camera", "No camera matches request", null)
-                    val quality = parseQuality(args["quality"] as? String)
-                    val photoRes = parsePhotoResolution(args["photoResolution"] as? String)
-
-                    val id = nextId.getAndIncrement()
-                    val session = VaultCameraSession(context, textureRegistry) { event ->
-                        mainHandler.post { eventSinks[id]?.success(event) }
-                    }
-                    sessions[id] = session
-                    val eventChannel = EventChannel(messenger, EVENT_CHANNEL_PREFIX + id)
-                    eventChannel.setStreamHandler(object : EventChannel.StreamHandler {
-                        override fun onListen(arguments: Any?, sink: EventChannel.EventSink) { eventSinks[id] = sink }
-                        override fun onCancel(arguments: Any?) { eventSinks[id] = null }
-                    })
-                    eventChannels[id] = eventChannel
-
-                   val scanMode = (args["scanMode"] as? Boolean) ?: false
-                    val scanDocument = (args["scanKind"] as? String) == "document"
-                    session.open(cameraId, quality, photoRes) { ok, error ->
-                        if (ok && scanMode) {
-                            session.setScanMode(true, document = scanDocument)
-                        }
-                        mainHandler.post {
-                            if (ok) {
-                                VeLog.d(TAG) { "open: ok camera=$cameraId preview=${session.previewWidth}x${session.previewHeight} sensorOrientation=${session.sensorOrientationDegrees}" }
-                                result.success(mapOf(
-                                    "sessionId" to id,
-                                    "textureId" to session.textureId,
-                                    "cameraId" to session.currentCameraId,
-                                    "zoomMin" to session.currentZoomMin.toDouble(),
-                                    "zoomMax" to session.currentZoomMax.toDouble(),
-                                    "minExposureEv" to session.currentMinExposureEv,
-                                    "maxExposureEv" to session.currentMaxExposureEv,
-                                    "previewWidth" to session.previewWidth,
-                                    "previewHeight" to session.previewHeight,
-                                    "sensorOrientation" to session.sensorOrientationDegrees,
-                                    "lenses" to listCameraLenses(cameraManager).map { it.toMap() },
-                                    "lensStops" to listCameraLensStops(cameraManager).map { it.toMap() },
-                                    "hasFlash" to session.hasFlash,
-                                    "intrinsicZoomRatio" to session.intrinsicZoomRatio.toDouble(),
-                                    "photoResolutions" to session.photoResolutions,
-                                    "videoQualities" to session.videoQualities,
-                                    "videoFrameRates" to session.videoFrameRates,
-                                    "currentPhotoResolution" to session.currentPhotoResolution,
-                                    "currentVideoResolution" to session.currentVideoResolution,
-                                ))
-                            } else {
-                                VeLog.e(TAG) { "open: failed camera=$cameraId error=$error" }
-                                sessions.remove(id)
-                                eventChannels.remove(id)?.setStreamHandler(null)
-                                eventSinks.remove(id)
-                                result.error("open_failed", error, null)
-                            }
-                        }
-                    }
-                }
-                "setZoom" -> withSession(call, result) { session, args ->
-                    val zoom = (args["zoom"] as? Number)?.toFloat() ?: 1f
-                    session.setZoom(zoom)
-                    result.success(null)
-                }
-                "setFlash" -> withSession(call, result) { session, args ->
-                    val mode = when (args["mode"] as? String) {
-                        "auto" -> VaultFlashMode.AUTO
-                        "on" -> VaultFlashMode.ON
-                        "torch" -> VaultFlashMode.TORCH
-                        else -> VaultFlashMode.OFF
-                    }
-                    session.setFlash(mode)
-                    result.success(null)
-                }
-                "setExposureOffset" -> withSession(call, result) { session, args ->
-                    val ev = (args["ev"] as? Number)?.toDouble() ?: 0.0
-                    session.setExposureOffsetEv(ev)
-                    result.success(null)
-                }
-                "setFocusAndExposurePoint" -> withSession(call, result) { session, args ->
-                    val nx = (args["x"] as? Number)?.toFloat() ?: 0.5f
-                    val ny = (args["y"] as? Number)?.toFloat() ?: 0.5f
-                    session.setFocusAndExposurePoint(nx, ny)
-                    result.success(null)
-                }
-                "resetFocusAndExposure" -> withSession(call, result) { session, _ ->
-                    session.resetFocusAndExposure()
-                    result.success(null)
-                }
-                "setScanMode" -> withSession(call, result) { session, args ->
-                    val enable = (args["enable"] as? Boolean) ?: false
-                    val document = (args["kind"] as? String) == "document"
-                    session.setScanMode(enable, document = document)
-                    result.success(null)
-                }
-                "setWhiteBalance" -> withSession(call, result) { session, args ->
-                    val mode = args["mode"] as? String ?: "auto"
-                    session.setWhiteBalance(mode)
-                    result.success(null)
-                }
-                "setOrientationDegrees" -> withSession(call, result) { session, args ->
-                    val degrees = (args["degrees"] as? Number)?.toInt() ?: 0
-                    session.setOrientationDegrees(degrees)
-                    result.success(null)
-                }
-                  "capturePhoto" -> withSession(call, result) { session, args ->
-                    val aspectRatio = (args["aspectRatio"] as? Number)
-                        ?.toFloat()
-                        ?.takeIf { it.isFinite() && it > 0f }
-                    val orientationDegrees = (args["orientationDegrees"] as? Number)
-                        ?.toInt()
-                        ?.let { ((it % 360) + 360) % 360 }
-                    val forPanorama = args["panorama"] as? Boolean ?: false
-                    if (forPanorama) {
-                        session.capturePanoramaPhoto(orientationDegrees) { ok, bytes, rotDeg, pose, motionRad, error ->
-                            mainHandler.post {
-                                if (ok && bytes != null) {
-                                    PanoramaStore.setPending(bytes, rotDeg)
-                                    result.success(
-                                        mapOf<String, Any?>(
-                                            "success" to true,
-                                            "pose" to pose?.map { it.toDouble() },
-                                            "motionRad" to motionRad?.toDouble(),
-                                        )
-                                    )
-                                } else {
-                                    result.success(mapOf<String, Any?>("success" to false, "error" to error))
-                                }
-                            }
-                        }
-                    } else {
-                        session.capturePhoto(aspectRatio, orientationDegrees) { ok, bytes, thumbBytes, error ->
-                            mainHandler.post {
-                                if (ok && bytes != null) {
-                                    result.success(
-                                        mapOf<String, Any?>(
-                                            "success" to true,
-                                            "bytes" to bytes,
-                                            "thumbnail" to thumbBytes,
-                                        )
-                                    )
-                                } else {
-                                    result.success(mapOf<String, Any?>("success" to false, "error" to error))
-                                }
-                            }
-                        }
-                    }
-                }
-                "setPanoramaMode" -> withSession(call, result) { session, args ->
-                    val enabled = args["enabled"] as? Boolean ?: false
-                    session.setPanoramaMode(enabled) {
-                        mainHandler.post { result.success(null) }
-                    }
-                }
-                "setPanoramaCaptureActive" -> withSession(call, result) { session, args ->
-                    val active = args["active"] as? Boolean ?: false
-                    session.setPanoramaCaptureActive(active)
-                    result.success(null)
-                }
+                "requestPermissions" -> handleRequestPermissions(result)
+                "open" -> handleOpen(call, result)
+                "setZoom" -> handleSetZoom(call, result)
+                "setFlash" -> handleSetFlash(call, result)
+                "setExposureOffset" -> handleSetExposureOffset(call, result)
+                "setFocusAndExposurePoint" -> handleSetFocusAndExposurePoint(call, result)
+                "resetFocusAndExposure" -> handleResetFocusAndExposure(call, result)
+                "setScanMode" -> handleSetScanMode(call, result)
+                "setWhiteBalance" -> handleSetWhiteBalance(call, result)
+                "setOrientationDegrees" -> handleSetOrientationDegrees(call, result)
+                "capturePhoto" -> handleCapturePhoto(call, result)
+                "setPanoramaMode" -> handleSetPanoramaMode(call, result)
+                "setPanoramaCaptureActive" -> handleSetPanoramaCaptureActive(call, result)
                 "getFieldOfView" -> withSession(call, result) { session, _ ->
                     result.success(session.fieldOfViewHalfTangent())
                 }
-                "savePhotoToVault" -> {
-                    val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
-                    val volId = (args["volId"] as? Number)?.toInt()
-                    val virtualPath = args["virtualPath"] as? String
-                    val bytes = args["bytes"] as? ByteArray
-                    if (volId == null || virtualPath == null || bytes == null) {
-                        result.invalidArgs("volId, virtualPath and bytes are required")
-                        return
-                    }
-                    val writer = VaultChunkWriter(volId, virtualPath)
-                    val ok = writer.write(bytes) && writer.finish()
-                    result.success(mapOf("success" to ok))
-                }
-                "takePhoto" -> withSession(call, result) { session, args ->
-                    val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.invalidArgs("volId required")
-                    val path = args["virtualPath"] as? String ?: return@withSession result.invalidArgs("virtualPath required")
-                    session.takePhoto(volId, path) { ok, error ->
-                        mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
-                    }
-                }
-                "takePhotoToScratchpad" -> withSession(call, result) { session, args ->
-                    val scratchpadPath = args["scratchpadPath"] as? String
-                        ?: return@withSession result.invalidArgs("scratchpadPath required")
-                    val token = args["sessionToken"] as? String
-                        ?: return@withSession result.invalidArgs("sessionToken required")
-                    val key = ScratchpadKeyStore.get(token)
-                        ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
-                    session.takePhotoToScratchpad(java.io.File(scratchpadPath), key) { ok, error ->
-                        mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
-                    }
-                }
-                "startVideoRecording" -> withSession(call, result) { session, args ->
-                    val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.invalidArgs("volId required")
-                    val path = args["virtualPath"] as? String ?: return@withSession result.invalidArgs("virtualPath required")
-                    val segmentSeconds = ((args["segmentSeconds"] as? Number)?.toInt() ?: 0).coerceIn(0, 4 * 60 * 60)
-                    val frameRate = ((args["frameRate"] as? Number)?.toInt() ?: 0).coerceIn(0, 240)
-                    VeLog.d(TAG) { "startVideoRecording (pathLen=${path.length}, segmentSeconds=$segmentSeconds, frameRate=$frameRate)" }
-                    session.startRecording(volId, path, segmentSeconds, frameRate) { ok, error ->
-                        // Read here, on the camera thread, where the session state lives.
-                        val snapshotAvailable = ok && session.snapshotWhileRecordingAvailable
-                        mainHandler.post {
-                            VeLog.d(TAG) { "startVideoRecording result: ok=$ok error=$error snapshots=$snapshotAvailable" }
-                            result.success(
-                                mapOf(
-                                    "success" to ok,
-                                    "error" to error,
-                                    "snapshotAvailable" to snapshotAvailable,
-                                )
-                            )
-                        }
-                    }
-                }
-                "takeVideoSegments" -> withSession(call, result) { session, _ ->
-                    result.success(
-                        session.takeVideoSegments().map {
-                            mapOf<String, Any?>("path" to it.path, "durationMs" to it.durationMs)
-                        }
-                    )
-                }
-                "startVideoRecordingToScratchpad" -> withSession(call, result) { session, args ->
-                    val token = (args["sessionToken"] as? String)?.takeIf { isValidScratchpadToken(it) }
-                        ?: return@withSession result.invalidArgs("valid sessionToken required")
-                    val key = ScratchpadKeyStore.get(token)
-                        ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
-                    val frameRate = ((args["frameRate"] as? Number)?.toInt() ?: 0).coerceIn(0, 240)
-                    VeLog.d(TAG) { "startVideoRecordingToScratchpad (frameRate=$frameRate)" }
-                    // The file is always the session's canonical scratchpad (what
-                    // finalize, trim and discard all look for), never a path
-                    // taken from the Dart side.
-                    val scratchpadFile = ScratchpadTransfer.scratchpadFile(context.cacheDir, token)
-                    session.startRecordingToScratchpad(scratchpadFile, key, token, frameRate) { ok, error ->
-                        // Read here, on the camera thread, where the session state lives.
-                        val snapshotAvailable = ok && session.snapshotWhileRecordingAvailable
-                        mainHandler.post {
-                            VeLog.d(TAG) { "startVideoRecordingToScratchpad result: ok=$ok error=$error snapshots=$snapshotAvailable" }
-                            result.success(
-                                mapOf(
-                                    "success" to ok,
-                                    "error" to error,
-                                    "snapshotAvailable" to snapshotAvailable,
-                                )
-                            )
-                        }
-                    }
-                }
-                "pauseVideoRecording" -> withSession(call, result) { session, _ ->
-                    session.pauseRecording { ok, error ->
-                        mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
-                    }
-                }
-                "resumeVideoRecording" -> withSession(call, result) { session, _ ->
-                    session.resumeRecording { ok, error ->
-                        mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
-                    }
-                }
-                   "stopVideoRecordingForReview" -> withSession(call, result) { session, _ ->
-                    session.stopRecordingForReview { ok, videoPath, durationMs, thumbBytes, error ->
-                        mainHandler.post {
-                            result.success(
-                                mapOf<String, Any?>(
-                                    "success" to ok,
-                                    "videoPath" to videoPath,
-                                    "durationMs" to durationMs,
-                                    "thumbnail" to thumbBytes,
-                                    "error" to error,
-                                )
-                            )
-                        }
-                    }
-                }
-                 "trimVideo" -> {
-                    val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
-                    val videoPath = args["videoPath"] as? String
-                    val startMs = (args["startMs"] as? Number)?.toLong() ?: 0L
-                    val endMs = (args["endMs"] as? Number)?.toLong() ?: 0L
-                    if (videoPath == null) {
-                        result.invalidArgs("videoPath required")
-                        return
-                    }
-                    saveExecutor.execute {
-                        val trimmedPath = try {
-                            VaultVideoRecorder.trimVideo(videoPath, startMs, endMs)
-                        } catch (e: Exception) {
-                            VeLog.e(TAG, e) { "trimVideo failed" }
-                            videoPath
-                        }
-                        mainHandler.post {
-                            result.success(mapOf<String, Any?>("videoPath" to trimmedPath))
-                        }
-                    }
-                }
-                "saveVideoToVault" -> {
-                    val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
-                    val volId = (args["volId"] as? Number)?.toInt()
-                    val virtualPath = args["virtualPath"] as? String
-                    val videoPath = args["videoPath"] as? String
-                    // Optional: the FileOperation id of a tracked background
-                    // save. When present, progress is reported through the
-                    // regular import-progress channel and the operation can
-                    // be cancelled from the transfer UI.
-                    val opId = (args["opId"] as? Number)?.toInt() ?: 0
-                    if (volId == null || virtualPath == null || videoPath == null) {
-                        result.invalidArgs("volId, virtualPath and videoPath required")
-                        return
-                    }
-                    saveExecutor.execute {
-                        var ok = false
-                        var cancelled = false
-                        try {
-                            // Keep the review copy until Dart has successfully
-                            // finalized the vault write. If the write or
-                            // finalization fails, Dart decides what to do with it.
-                            val file = java.io.File(videoPath)
-                            val writer = VaultChunkWriter(volId, virtualPath)
-                            if (opId > 0) {
-                                val name = virtualPath.substringAfterLast('/')
-                                val total = file.length()
-                                ImportProgressBridge.begin(opId)
-                                ImportProgressBridge.reportProgress(opId, 0, 1, name, 0L, total)
-                                ImportProgressBridge.beginFileChunks(opId, 0L)
-                                val sink = TrackedChunkSink(writer, opId)
-                                ok = VaultVideoRecorder.streamFileToSink(file, sink)
-                                cancelled = sink.cancelled
-                                if (ok) {
-                                    ImportProgressBridge.reportProgress(opId, 1, 1, name, total, total)
-                                }
-                            } else {
-                                ok = VaultVideoRecorder.streamFileToSink(file, writer)
-                            }
-                        } catch (e: Exception) {
-                            VeLog.e(TAG, e) { "saveVideoToVault failed" }
-                            ok = false
-                        } finally {
-                            if (opId > 0) {
-                                ImportProgressBridge.clear(opId)
-                                ImportCancellation.clear(opId)
-                            }
-                        }
-                        mainHandler.post {
-                            result.success(mapOf<String, Any?>("success" to ok, "cancelled" to cancelled))
-                        }
-                    }
-                }
-                "saveVideoToScratchpad" -> {
-                    val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
-                    val token = args["sessionToken"] as? String
-                    val scratchpadPath = args["scratchpadPath"] as? String
-                    val videoPath = args["videoPath"] as? String
-                    if (token == null || scratchpadPath == null || videoPath == null) {
-                        result.invalidArgs("sessionToken, scratchpadPath and videoPath required")
-                        return
-                    }
-                    val key = ScratchpadKeyStore.get(token)
-                    if (key == null) {
-                        result.error("no_such_session", "Scratchpad session expired", null)
-                        return
-                    }
-                    saveExecutor.execute {
-                        val source = java.io.File(videoPath)
-                        val ok = try {
-                            // Always the session's canonical scratchpad, whatever path Dart sent.
-                            ScratchpadTransfer.encryptFile(
-                                source,
-                                ScratchpadTransfer.scratchpadFile(context.cacheDir, token),
-                                key,
-                                token,
-                            )
-                        } catch (e: Exception) {
-                            VeLog.e(TAG, e) { "saveVideoToScratchpad failed" }
-                            false
-                        }
-                        // The plaintext goes only once its ciphertext is complete; a
-                        // failed encryption must not cost the only copy.
-                        if (ok) VaultVideoRecorder.secureDeleteFile(source)
-                        mainHandler.post { result.success(mapOf<String, Any?>("success" to ok)) }
-                    }
-                }
-                "discardVideo" -> {
-                    val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
-                    val videoPath = args["videoPath"] as? String
-                    if (videoPath == null) {
-                        result.success(null)
-                        return
-                    }
-                    // The zero-fill of a long recording is as slow as writing
-                    // it, so it runs on the save thread too.
-                    saveExecutor.execute {
-                        try {
-                            val scratchpadToken = scratchpadTokenOf(videoPath)
-                            if (scratchpadToken != null) {
-                                // An encrypted Quick Capture video: wipe it and forget its key.
-                                ScratchpadTransfer.destroy(context.cacheDir, scratchpadToken)
-                            } else if (!videoPath.startsWith(SCRATCHPAD_HANDLE_PREFIX)) {
-                                VaultVideoRecorder.secureDeleteFile(java.io.File(videoPath))
-                            }
-                        } catch (e: Exception) {
-                            VeLog.w(TAG, e) { "discardVideo failed" }
-                        }
-                        mainHandler.post { result.success(null) }
-                    }
-                }
-                "stopVideoRecording" -> withSession(call, result) { session, _ ->
-                    VeLog.d(TAG) { "stopVideoRecording" }
-                    session.stopRecording { ok, durationMs, error ->
-                        mainHandler.post {
-                            VeLog.d(TAG) { "stopVideoRecording result: ok=$ok durationMs=$durationMs error=$error" }
-                            result.success(mapOf("success" to ok, "durationMs" to durationMs, "error" to error))
-                        }
-                    }
-                }
-                "close" -> {
-                    val args = call.arguments as Map<*, *>
-                    val id = (args["sessionId"] as? Number)?.toLong()
-                    if (id != null) disposeSession(id)
-                    result.success(null)
-                }
+                "savePhotoToVault" -> handleSavePhotoToVault(call, result)
+                "takePhoto" -> handleTakePhoto(call, result)
+                "takePhotoToScratchpad" -> handleTakePhotoToScratchpad(call, result)
+                "startVideoRecording" -> handleStartVideoRecording(call, result)
+                "takeVideoSegments" -> handleTakeVideoSegments(call, result)
+                "startVideoRecordingToScratchpad" -> handleStartVideoRecordingToScratchpad(call, result)
+                "pauseVideoRecording" -> handlePauseVideoRecording(call, result)
+                "resumeVideoRecording" -> handleResumeVideoRecording(call, result)
+                "stopVideoRecordingForReview" -> handleStopVideoRecordingForReview(call, result)
+                "trimVideo" -> handleTrimVideo(call, result)
+                "saveVideoToVault" -> handleSaveVideoToVault(call, result)
+                "saveVideoToScratchpad" -> handleSaveVideoToScratchpad(call, result)
+                "discardVideo" -> handleDiscardVideo(call, result)
+                "stopVideoRecording" -> handleStopVideoRecording(call, result)
+                "close" -> handleClose(call, result)
                 else -> result.notImplemented()
             }
         } catch (e: Exception) {
             result.error("camera_error", e.message, null)
         }
     }
+
+    private fun handleRequestPermissions(result: MethodChannel.Result) {
+        ActivityCompat.requestPermissions(
+            activity,
+            arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
+            CAMERA_PERMISSION_REQUEST_CODE,
+        )
+        result.success(null)
+    }
+
+    private fun handleOpen(call: MethodCall, result: MethodChannel.Result) {
+        if (!hasCameraPermissions()) {
+            return result.error("permission_denied", "Camera/microphone permission not granted", null)
+        }
+        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+        val cameraId = args["cameraId"] as? String
+            ?: pickDefaultCameraId(args["facing"] as? String ?: "back")
+            ?: return result.error("no_camera", "No camera matches request", null)
+        val quality = parseQuality(args["quality"] as? String)
+        val photoRes = parsePhotoResolution(args["photoResolution"] as? String)
+
+        val id = nextId.getAndIncrement()
+        val session = VaultCameraSession(context, textureRegistry) { event ->
+            mainHandler.post { eventSinks[id]?.success(event) }
+        }
+        sessions[id] = session
+        val eventChannel = EventChannel(messenger, EVENT_CHANNEL_PREFIX + id)
+        eventChannel.setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, sink: EventChannel.EventSink) { eventSinks[id] = sink }
+            override fun onCancel(arguments: Any?) { eventSinks[id] = null }
+        })
+        eventChannels[id] = eventChannel
+
+        val scanMode = (args["scanMode"] as? Boolean) ?: false
+        val scanDocument = (args["scanKind"] as? String) == "document"
+        session.open(cameraId, quality, photoRes) { ok, error ->
+            if (ok && scanMode) {
+                session.setScanMode(true, document = scanDocument)
+            }
+            mainHandler.post {
+                if (ok) {
+                    VeLog.d(TAG) { "open: ok camera=$cameraId preview=${session.previewWidth}x${session.previewHeight} sensorOrientation=${session.sensorOrientationDegrees}" }
+                    result.success(mapOf(
+                        "sessionId" to id,
+                        "textureId" to session.textureId,
+                        "cameraId" to session.currentCameraId,
+                        "zoomMin" to session.currentZoomMin.toDouble(),
+                        "zoomMax" to session.currentZoomMax.toDouble(),
+                        "minExposureEv" to session.currentMinExposureEv,
+                        "maxExposureEv" to session.currentMaxExposureEv,
+                        "previewWidth" to session.previewWidth,
+                        "previewHeight" to session.previewHeight,
+                        "sensorOrientation" to session.sensorOrientationDegrees,
+                        "lenses" to listCameraLenses(cameraManager).map { it.toMap() },
+                        "lensStops" to listCameraLensStops(cameraManager).map { it.toMap() },
+                        "hasFlash" to session.hasFlash,
+                        "intrinsicZoomRatio" to session.intrinsicZoomRatio.toDouble(),
+                        "photoResolutions" to session.photoResolutions,
+                        "videoQualities" to session.videoQualities,
+                        "videoFrameRates" to session.videoFrameRates,
+                        "currentPhotoResolution" to session.currentPhotoResolution,
+                        "currentVideoResolution" to session.currentVideoResolution,
+                    ))
+                } else {
+                    VeLog.e(TAG) { "open: failed camera=$cameraId error=$error" }
+                    sessions.remove(id)
+                    eventChannels.remove(id)?.setStreamHandler(null)
+                    eventSinks.remove(id)
+                    result.error("open_failed", error, null)
+                }
+            }
+        }
+    }
+
+    private fun handleSetZoom(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val zoom = (args["zoom"] as? Number)?.toFloat() ?: 1f
+            session.setZoom(zoom)
+            result.success(null)
+        }
+    }
+
+    private fun handleSetFlash(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val mode = when (args["mode"] as? String) {
+                "auto" -> VaultFlashMode.AUTO
+                "on" -> VaultFlashMode.ON
+                "torch" -> VaultFlashMode.TORCH
+                else -> VaultFlashMode.OFF
+            }
+            session.setFlash(mode)
+            result.success(null)
+        }
+    }
+
+    private fun handleSetExposureOffset(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val ev = (args["ev"] as? Number)?.toDouble() ?: 0.0
+            session.setExposureOffsetEv(ev)
+            result.success(null)
+        }
+    }
+
+    private fun handleSetFocusAndExposurePoint(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val nx = (args["x"] as? Number)?.toFloat() ?: 0.5f
+            val ny = (args["y"] as? Number)?.toFloat() ?: 0.5f
+            session.setFocusAndExposurePoint(nx, ny)
+            result.success(null)
+        }
+    }
+
+    private fun handleResetFocusAndExposure(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, _ ->
+            session.resetFocusAndExposure()
+            result.success(null)
+        }
+    }
+
+    private fun handleSetScanMode(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val enable = (args["enable"] as? Boolean) ?: false
+            val document = (args["kind"] as? String) == "document"
+            session.setScanMode(enable, document = document)
+            result.success(null)
+        }
+    }
+
+    private fun handleSetWhiteBalance(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val mode = args["mode"] as? String ?: "auto"
+            session.setWhiteBalance(mode)
+            result.success(null)
+        }
+    }
+
+    private fun handleSetOrientationDegrees(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val degrees = (args["degrees"] as? Number)?.toInt() ?: 0
+            session.setOrientationDegrees(degrees)
+            result.success(null)
+        }
+    }
+
+    private fun handleCapturePhoto(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+          val aspectRatio = (args["aspectRatio"] as? Number)
+              ?.toFloat()
+              ?.takeIf { it.isFinite() && it > 0f }
+          val orientationDegrees = (args["orientationDegrees"] as? Number)
+              ?.toInt()
+              ?.let { ((it % 360) + 360) % 360 }
+          val forPanorama = args["panorama"] as? Boolean ?: false
+          if (forPanorama) {
+              session.capturePanoramaPhoto(orientationDegrees) { ok, bytes, rotDeg, pose, motionRad, error ->
+                  mainHandler.post {
+                      if (ok && bytes != null) {
+                          PanoramaStore.setPending(bytes, rotDeg)
+                          result.success(
+                              mapOf<String, Any?>(
+                                  "success" to true,
+                                  "pose" to pose?.map { it.toDouble() },
+                                  "motionRad" to motionRad?.toDouble(),
+                              )
+                          )
+                      } else {
+                          result.success(mapOf<String, Any?>("success" to false, "error" to error))
+                      }
+                  }
+              }
+          } else {
+              session.capturePhoto(aspectRatio, orientationDegrees) { ok, bytes, thumbBytes, error ->
+                  mainHandler.post {
+                      if (ok && bytes != null) {
+                          result.success(
+                              mapOf<String, Any?>(
+                                  "success" to true,
+                                  "bytes" to bytes,
+                                  "thumbnail" to thumbBytes,
+                              )
+                          )
+                      } else {
+                          result.success(mapOf<String, Any?>("success" to false, "error" to error))
+                      }
+                  }
+              }
+          }
+        }
+    }
+
+    private fun handleSetPanoramaMode(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val enabled = args["enabled"] as? Boolean ?: false
+            session.setPanoramaMode(enabled) {
+                mainHandler.post { result.success(null) }
+            }
+        }
+    }
+
+    private fun handleSetPanoramaCaptureActive(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val active = args["active"] as? Boolean ?: false
+            session.setPanoramaCaptureActive(active)
+            result.success(null)
+        }
+    }
+
+    private fun handleSavePhotoToVault(call: MethodCall, result: MethodChannel.Result) {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+        val volId = (args["volId"] as? Number)?.toInt()
+        val virtualPath = args["virtualPath"] as? String
+        val bytes = args["bytes"] as? ByteArray
+        if (volId == null || virtualPath == null || bytes == null) {
+            result.invalidArgs("volId, virtualPath and bytes are required")
+            return
+        }
+        val writer = VaultChunkWriter(volId, virtualPath)
+        val ok = writer.write(bytes) && writer.finish()
+        result.success(mapOf("success" to ok))
+    }
+
+    private fun handleTakePhoto(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.invalidArgs("volId required")
+            val path = args["virtualPath"] as? String ?: return@withSession result.invalidArgs("virtualPath required")
+            session.takePhoto(volId, path) { ok, error ->
+                mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
+            }
+        }
+    }
+
+    private fun handleTakePhotoToScratchpad(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val scratchpadPath = args["scratchpadPath"] as? String
+                ?: return@withSession result.invalidArgs("scratchpadPath required")
+            val token = args["sessionToken"] as? String
+                ?: return@withSession result.invalidArgs("sessionToken required")
+            val key = ScratchpadKeyStore.get(token)
+                ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
+            session.takePhotoToScratchpad(java.io.File(scratchpadPath), key) { ok, error ->
+                mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
+            }
+        }
+    }
+
+    private fun handleStartVideoRecording(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.invalidArgs("volId required")
+            val path = args["virtualPath"] as? String ?: return@withSession result.invalidArgs("virtualPath required")
+            val segmentSeconds = ((args["segmentSeconds"] as? Number)?.toInt() ?: 0).coerceIn(0, 4 * 60 * 60)
+            val frameRate = ((args["frameRate"] as? Number)?.toInt() ?: 0).coerceIn(0, 240)
+            VeLog.d(TAG) { "startVideoRecording (pathLen=${path.length}, segmentSeconds=$segmentSeconds, frameRate=$frameRate)" }
+            session.startRecording(volId, path, segmentSeconds, frameRate) { ok, error ->
+                // Read here, on the camera thread, where the session state lives.
+                val snapshotAvailable = ok && session.snapshotWhileRecordingAvailable
+                mainHandler.post {
+                    VeLog.d(TAG) { "startVideoRecording result: ok=$ok error=$error snapshots=$snapshotAvailable" }
+                    result.success(
+                        mapOf(
+                            "success" to ok,
+                            "error" to error,
+                            "snapshotAvailable" to snapshotAvailable,
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    private fun handleTakeVideoSegments(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, _ ->
+            result.success(
+                session.takeVideoSegments().map {
+                    mapOf<String, Any?>("path" to it.path, "durationMs" to it.durationMs)
+                }
+            )
+        }
+    }
+
+    private fun handleStartVideoRecordingToScratchpad(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, args ->
+            val token = (args["sessionToken"] as? String)?.takeIf { isValidScratchpadToken(it) }
+                ?: return@withSession result.invalidArgs("valid sessionToken required")
+            val key = ScratchpadKeyStore.get(token)
+                ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
+            val frameRate = ((args["frameRate"] as? Number)?.toInt() ?: 0).coerceIn(0, 240)
+            VeLog.d(TAG) { "startVideoRecordingToScratchpad (frameRate=$frameRate)" }
+            // The file is always the session's canonical scratchpad (what
+            // finalize, trim and discard all look for), never a path
+            // taken from the Dart side.
+            val scratchpadFile = ScratchpadTransfer.scratchpadFile(context.cacheDir, token)
+            session.startRecordingToScratchpad(scratchpadFile, key, token, frameRate) { ok, error ->
+                // Read here, on the camera thread, where the session state lives.
+                val snapshotAvailable = ok && session.snapshotWhileRecordingAvailable
+                mainHandler.post {
+                    VeLog.d(TAG) { "startVideoRecordingToScratchpad result: ok=$ok error=$error snapshots=$snapshotAvailable" }
+                    result.success(
+                        mapOf(
+                            "success" to ok,
+                            "error" to error,
+                            "snapshotAvailable" to snapshotAvailable,
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    private fun handlePauseVideoRecording(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, _ ->
+            session.pauseRecording { ok, error ->
+                mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
+            }
+        }
+    }
+
+    private fun handleResumeVideoRecording(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, _ ->
+            session.resumeRecording { ok, error ->
+                mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
+            }
+        }
+    }
+
+    private fun handleStopVideoRecordingForReview(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, _ ->
+         session.stopRecordingForReview { ok, videoPath, durationMs, thumbBytes, error ->
+             mainHandler.post {
+                 result.success(
+                     mapOf<String, Any?>(
+                         "success" to ok,
+                         "videoPath" to videoPath,
+                         "durationMs" to durationMs,
+                         "thumbnail" to thumbBytes,
+                         "error" to error,
+                     )
+                 )
+             }
+         }
+        }
+    }
+
+    private fun handleTrimVideo(call: MethodCall, result: MethodChannel.Result) {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+        val videoPath = args["videoPath"] as? String
+        val startMs = (args["startMs"] as? Number)?.toLong() ?: 0L
+        val endMs = (args["endMs"] as? Number)?.toLong() ?: 0L
+        if (videoPath == null) {
+            result.invalidArgs("videoPath required")
+            return
+        }
+        saveExecutor.execute {
+            val trimmedPath = try {
+                VaultVideoRecorder.trimVideo(videoPath, startMs, endMs)
+            } catch (e: Exception) {
+                VeLog.e(TAG, e) { "trimVideo failed" }
+                videoPath
+            }
+            mainHandler.post {
+                result.success(mapOf<String, Any?>("videoPath" to trimmedPath))
+            }
+        }
+    }
+
+    private fun handleSaveVideoToVault(call: MethodCall, result: MethodChannel.Result) {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+        val volId = (args["volId"] as? Number)?.toInt()
+        val virtualPath = args["virtualPath"] as? String
+        val videoPath = args["videoPath"] as? String
+        // Optional: the FileOperation id of a tracked background
+        // save. When present, progress is reported through the
+        // regular import-progress channel and the operation can
+        // be cancelled from the transfer UI.
+        val opId = (args["opId"] as? Number)?.toInt() ?: 0
+        if (volId == null || virtualPath == null || videoPath == null) {
+            result.invalidArgs("volId, virtualPath and videoPath required")
+            return
+        }
+        saveExecutor.execute {
+            var ok = false
+            var cancelled = false
+            try {
+                // Keep the review copy until Dart has successfully
+                // finalized the vault write. If the write or
+                // finalization fails, Dart decides what to do with it.
+                val file = java.io.File(videoPath)
+                val writer = VaultChunkWriter(volId, virtualPath)
+                if (opId > 0) {
+                    val name = virtualPath.substringAfterLast('/')
+                    val total = file.length()
+                    ImportProgressBridge.begin(opId)
+                    ImportProgressBridge.reportProgress(opId, 0, 1, name, 0L, total)
+                    ImportProgressBridge.beginFileChunks(opId, 0L)
+                    val sink = TrackedChunkSink(writer, opId)
+                    ok = VaultVideoRecorder.streamFileToSink(file, sink)
+                    cancelled = sink.cancelled
+                    if (ok) {
+                        ImportProgressBridge.reportProgress(opId, 1, 1, name, total, total)
+                    }
+                } else {
+                    ok = VaultVideoRecorder.streamFileToSink(file, writer)
+                }
+            } catch (e: Exception) {
+                VeLog.e(TAG, e) { "saveVideoToVault failed" }
+                ok = false
+            } finally {
+                if (opId > 0) {
+                    ImportProgressBridge.clear(opId)
+                    ImportCancellation.clear(opId)
+                }
+            }
+            mainHandler.post {
+                result.success(mapOf<String, Any?>("success" to ok, "cancelled" to cancelled))
+            }
+        }
+    }
+
+    private fun handleSaveVideoToScratchpad(call: MethodCall, result: MethodChannel.Result) {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+        val token = args["sessionToken"] as? String
+        val scratchpadPath = args["scratchpadPath"] as? String
+        val videoPath = args["videoPath"] as? String
+        if (token == null || scratchpadPath == null || videoPath == null) {
+            result.invalidArgs("sessionToken, scratchpadPath and videoPath required")
+            return
+        }
+        val key = ScratchpadKeyStore.get(token)
+        if (key == null) {
+            result.error("no_such_session", "Scratchpad session expired", null)
+            return
+        }
+        saveExecutor.execute {
+            val source = java.io.File(videoPath)
+            val ok = try {
+                // Always the session's canonical scratchpad, whatever path Dart sent.
+                ScratchpadTransfer.encryptFile(
+                    source,
+                    ScratchpadTransfer.scratchpadFile(context.cacheDir, token),
+                    key,
+                    token,
+                )
+            } catch (e: Exception) {
+                VeLog.e(TAG, e) { "saveVideoToScratchpad failed" }
+                false
+            }
+            // The plaintext goes only once its ciphertext is complete; a
+            // failed encryption must not cost the only copy.
+            if (ok) VaultVideoRecorder.secureDeleteFile(source)
+            mainHandler.post { result.success(mapOf<String, Any?>("success" to ok)) }
+        }
+    }
+
+    private fun handleDiscardVideo(call: MethodCall, result: MethodChannel.Result) {
+        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+        val videoPath = args["videoPath"] as? String
+        if (videoPath == null) {
+            result.success(null)
+            return
+        }
+        // The zero-fill of a long recording is as slow as writing
+        // it, so it runs on the save thread too.
+        saveExecutor.execute {
+            try {
+                val scratchpadToken = scratchpadTokenOf(videoPath)
+                if (scratchpadToken != null) {
+                    // An encrypted Quick Capture video: wipe it and forget its key.
+                    ScratchpadTransfer.destroy(context.cacheDir, scratchpadToken)
+                } else if (!videoPath.startsWith(SCRATCHPAD_HANDLE_PREFIX)) {
+                    VaultVideoRecorder.secureDeleteFile(java.io.File(videoPath))
+                }
+            } catch (e: Exception) {
+                VeLog.w(TAG, e) { "discardVideo failed" }
+            }
+            mainHandler.post { result.success(null) }
+        }
+    }
+
+    private fun handleStopVideoRecording(call: MethodCall, result: MethodChannel.Result) {
+        withSession(call, result) { session, _ ->
+            VeLog.d(TAG) { "stopVideoRecording" }
+            session.stopRecording { ok, durationMs, error ->
+                mainHandler.post {
+                    VeLog.d(TAG) { "stopVideoRecording result: ok=$ok durationMs=$durationMs error=$error" }
+                    result.success(mapOf("success" to ok, "durationMs" to durationMs, "error" to error))
+                }
+            }
+        }
+    }
+
+    private fun handleClose(call: MethodCall, result: MethodChannel.Result) {
+        val args = call.arguments as Map<*, *>
+        val id = (args["sessionId"] as? Number)?.toLong()
+        if (id != null) disposeSession(id)
+        result.success(null)
+    }
+
 
     private inline fun withSession(call: MethodCall, result: MethodChannel.Result, block: (VaultCameraSession, Map<*, *>) -> Unit) {
         val args = call.arguments as? Map<*, *>

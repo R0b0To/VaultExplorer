@@ -83,7 +83,7 @@ class ScheduledVaultSyncRunner(
         val volId = ContainerSessionRegistry.getVolumeIdByUri(vaultUri) ?: return false
         val lock = vaultSyncLocks.computeIfAbsent(vaultUri) { Mutex() }
         return lock.withLock {
-            val vaultRawPath = UriToPath.getRawPath(context, Uri.parse(vaultUri))
+            val vaultRawPath = UriToPath.getRawPath(Uri.parse(vaultUri))
             runHeadlessFlutter(
                 mapOf(
                     "mode" to "autoSyncOnUnlock",
@@ -110,8 +110,8 @@ class ScheduledVaultSyncRunner(
             ownsVaultSession = true
             val volId = ContainerSessionRegistry.getVolumeIdByUri(vaultUri) ?: return false
             val targetUri = inputData.getString(ScheduledVaultSyncWorker.KEY_TARGET_URI).orEmpty()
-            val vaultRawPath = UriToPath.getRawPath(context, Uri.parse(vaultUri))
-            val targetRawPath = UriToPath.getRawPath(context, Uri.parse(targetUri))
+            val vaultRawPath = UriToPath.getRawPath(Uri.parse(vaultUri))
+            val targetRawPath = UriToPath.getRawPath(Uri.parse(targetUri))
 
             return runHeadlessFlutter(
                 mapOf(

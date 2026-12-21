@@ -1,8 +1,12 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.saf.ScopedStorageUtils
 import com.aeidolon.vaultexplorer.saf.UriToPath
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
@@ -49,6 +53,20 @@ class HashVerifierHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("computeExternalFileHash", ::handleComputeExternalFileHash)
+        router.route("cancelHashCompute", ::handleCancelHashCompute)
+        router.route("readExternalFileBytes", ::handleReadExternalFileBytes)
+        router.route("writeExternalFileBytes", ::handleWriteExternalFileBytes)
+        router.route("hashBytesSha256", ::handleHashBytesSha256)
+        router.route("hashBytesMd5", ::handleHashBytesMd5)
+        router.route("beginHashSession", ::handleBeginHashSession)
+        router.route("updateHashSession", ::handleUpdateHashSession)
+        router.route("finishHashSession", ::handleFinishHashSession)
+        router.route("discardHashSession", ::handleDiscardHashSession)
+    }
+
     private val readBufferSize = 256 * 1024
     private val maxManifestBytes = 32L * 1024 * 1024
 
@@ -142,7 +160,7 @@ class HashVerifierHandlers(
                 for (i in algorithms.indices) {
                     out[algorithms[i]] = digests[i].digest().toHex()
                 }
-                activity.runOnUiThread { result.success(out) }
+                result.successOnUi(activity, out)
             } catch (e: Exception) {
                 activity.runOnUiThread {
                     if (e is HashCancelledException) {
@@ -152,7 +170,7 @@ class HashVerifierHandlers(
                     }
                 }
             } finally {
-                try { streamToClose?.close() } catch (_: Exception) {}
+                quietly { streamToClose?.close() }
                 HashCancellation.clear(opId)
             }
         }
@@ -194,9 +212,9 @@ class HashVerifierHandlers(
             try {
                 val digest = MessageDigest.getInstance(algorithm).digest(bytes)
                 val hex = digest.toHex()
-                activity.runOnUiThread { result.success(hex) }
+                result.successOnUi(activity, hex)
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("HASH_ERROR", e.message ?: e.toString(), null) }
+                result.errorOnUi(activity, "HASH_ERROR", e.message ?: e.toString(), null)
             }
         }
     }
@@ -242,7 +260,7 @@ class HashVerifierHandlers(
         }
         ioExecutor.execute {
             for (digest in digests.values) digest.update(bytes)
-            activity.runOnUiThread { result.success(null) }
+            result.successOnUi(activity, null)
         }
     }
 
@@ -323,10 +341,10 @@ class HashVerifierHandlers(
                         }
                         out.write(buffer, 0, n)
                     }
-                    activity.runOnUiThread { result.success(out.toByteArray()) }
+                    result.successOnUi(activity, out.toByteArray())
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message ?: e.toString(), null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message ?: e.toString(), null)
             }
         }
     }
@@ -390,9 +408,9 @@ class HashVerifierHandlers(
                         ?: throw Exception("Could not open \"$fileName\" for writing")
                 }
 
-                activity.runOnUiThread { result.success(null) }
+                result.successOnUi(activity, null)
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", e.message ?: e.toString(), null) }
+                result.errorOnUi(activity, "IO_ERROR", e.message ?: e.toString(), null)
             }
         }
     }

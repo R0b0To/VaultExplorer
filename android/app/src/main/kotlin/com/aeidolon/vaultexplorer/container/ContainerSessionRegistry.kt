@@ -1,5 +1,4 @@
 package com.aeidolon.vaultexplorer.container
-import com.aeidolon.vaultexplorer.handlers.VaultUnlockHandlers
 
 /**
  * A single folder inside a container that has been exposed as its own

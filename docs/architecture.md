@@ -1274,10 +1274,16 @@ but it is not part of this method-call handler and does not require one.
 ### 5.3 Kotlin-internal facades (not exposed to Dart directly)
 
 - **`ContainerEngine`** — format-neutral Tier-1/Tier-2 facade (§3.3). This is
-  the API every new file-operation or lifecycle feature should target, not
-  `NativeEngine` directly.
-- **`NativeEngine`** — raw 1:1 JNI shim. App code must use `ContainerEngine`,
-  never this object directly. Two call tiers: **Tier 1** (session
+  the API every new volume file-operation or lifecycle feature should target,
+  not `NativeEngine` directly.
+- **`NativeEngine`** — raw 1:1 JNI shim. Volume operations (unlock, create,
+  per-volume I/O, lock) go through `ContainerEngine`. Stand-alone native
+  subsystems that have no per-format dispatch to centralize call their own
+  `NativeEngine` functions directly from the one handler that owns them: the
+  archive engine, the crypto primitives, header repair and backup, container
+  expansion, composite containers, the USB transport, and the panic and
+  memory-trim hooks. Wrapping those in the facade would only add forwarders.
+  Two call tiers: **Tier 1** (session
   establishment: takes a real fd + password + PIM) and **Tier 2**
   (stateless, `volId`-only; the C++ side throws
   `IllegalStateException("NOT_UNLOCKED: ...")` via `requireActiveSession` if

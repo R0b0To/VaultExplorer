@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.Context
 import com.aeidolon.vaultexplorer.bridge.QuickCaptureBridge
 import com.aeidolon.vaultexplorer.camera.DeviceFolderSaver
@@ -15,6 +16,17 @@ import com.aeidolon.vaultexplorer.invalidArgs
  * bridge/QuickCaptureBridge.kt). Mirrors PanicSettingsHandlers' shape.
  */
 class QuickCaptureSettingsHandlers(private val context: Context) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("checkPendingQuickCaptureRequest", ::handleCheckPendingQuickCaptureRequest)
+        router.route("getQuickCaptureSettings", ::handleGetQuickCaptureSettings)
+        router.route("setQuickCaptureTileEnabled", ::handleSetQuickCaptureTileEnabled)
+        router.route("getQuickCaptureSaveTargets", ::handleGetQuickCaptureSaveTargets)
+        router.route("setQuickCaptureSaveTargets", ::handleSetQuickCaptureSaveTargets)
+        router.route("setQuickCaptureSaveBehavior", ::handleSetQuickCaptureSaveBehavior)
+        router.route("setQuickCaptureLastSaveTarget", ::handleSetQuickCaptureLastSaveTarget)
+        router.route("requestPinQuickCaptureShortcut", ::handleRequestPinQuickCaptureShortcut)
+    }
 
     fun handleCheckPendingQuickCaptureRequest(call: MethodCall, result: MethodChannel.Result) {
         result.success(QuickCaptureBridge.takePending())

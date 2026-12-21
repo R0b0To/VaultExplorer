@@ -215,12 +215,13 @@ by scripts in `packaging/linux/`, which take `<bundle-dir> <version> <out-dir> [
 |---|---|---|---|
 | `.tar.gz`, `.deb` | `build_packages.sh` | `linux` (Ubuntu 24.04) | The `.deb`'s dependencies come from `dpkg-shlibdeps`. |
 | `.AppImage` | `build_appimage.sh` | `linux` (Ubuntu 24.04) | One file, nothing installed. |
-| `.rpm` | `build_rpm.sh`, `vaultexplorer.spec` | `linux_rpm` (`fedora:45` container) | Named `...-linux-x64.fc45.rpm`. |
+| `.rpm` | `build_rpm.sh`, `vaultexplorer.spec` | `linux_rpm` (`fedora:44` container) | Named `...-linux-x64.fc44.rpm`; installs on Fedora 44 and newer. |
 
 - **Why the RPM has its own job.** `rpmbuild` computes the package's library requirements from the bundle's ELF files, so they
   name the sonames of the release the bundle was built on (`libjsoncpp.so.26` on Fedora, `.so.25` on Ubuntu). The job repeats
-  the engine and app build of the `linux` job: keep the two in step. The container image is pinned; moving to a newer Fedora is
-  a deliberate change, and the release notes read the release from the file name.
+  the engine and app build of the `linux` job: keep the two in step. The container image is pinned to the oldest supported Fedora,
+  because the build machine's glibc is the package's floor: a first build on Fedora 45 required glibc 2.44 and would not install
+  on Fedora 44. Move it up only when the older release goes end of life; the release notes read the release from the file name.
 - **AppImage contents.** Like the `.tar.gz` it uses the system's GTK 3, GLib, libsecret and libmpv. It carries only the
   libraries the bundle needs that a distribution does not install by default (those matching `VE_APPIMAGE_EXTRA_LIBS`, default
   jsoncpp), in `usr/lib/vaultexplorer/appimage-libs`, which `AppRun` puts on `LD_LIBRARY_PATH`. The glibc and libstdc++ of the build

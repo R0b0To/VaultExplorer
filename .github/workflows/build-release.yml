@@ -368,8 +368,10 @@ jobs:
     if: needs.plan.outputs.desktop == 'true'
     timeout-minutes: 120
     runs-on: ubuntu-24.04
-    # Pinned, not fedora:latest: the release the bundle is built on decides what the package's requirements are named.
-    container: fedora:45
+    # Pinned, not fedora:latest, and the OLDEST supported Fedora: the release the bundle is built on decides what the
+    # package requires, glibc included. A first build on Fedora 45 needed glibc 2.44 (new libm symbol versions such as
+    # cosh and sinh) and could not be installed on Fedora 44. Move this up only when the older release goes end of life.
+    container: fedora:44
     steps:
       - name: Install git
         run: dnf install -y git

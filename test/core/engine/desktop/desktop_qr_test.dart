@@ -42,7 +42,10 @@ void main() {
       final pool = _ScriptedPool((op, args) => [veOk, 'otpauth://totp/A?secret=B']);
       final r = await DesktopQr(pool).decode({'path': '/home/me/shot.png'});
       expect(r, {'status': 'ok', 'text': 'otpauth://totp/A?secret=B'});
-      expect(pool.calls.single, ('qrDecodeFile', ['/home/me/shot.png']));
+      // Compared field by field: a record holding a list is only `==` to another record holding the *same* list
+      // object, so matching the whole record can never pass.
+      expect(pool.calls.single.$1, 'qrDecodeFile');
+      expect(pool.calls.single.$2, ['/home/me/shot.png']);
     });
 
     test('bytes go to the memory op', () async {

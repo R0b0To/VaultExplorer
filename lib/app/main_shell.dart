@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/app/desktop_session_keeper.dart';
+import 'package:vaultexplorer/app/home_nav_row.dart';
 import 'package:vaultexplorer/app/session_lock_wiring.dart';
 import 'package:vaultexplorer/core/api/quick_capture_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
@@ -1586,7 +1587,11 @@ class _MainShellState extends ConsumerState<MainShell>
     // Between the tab row and the sidebar: the breadcrumb row of the folder in
     // front (see [DesktopNavRowHost]).
     final Widget? navRow = PlatformFeatures.isDesktop && tabsEnabled
-        ? DesktopNavRowHost(workspace: workspace, visible: showWorkspaceTabs)
+        ? DesktopNavRowHost(
+            workspace: workspace,
+            visible: showWorkspaceTabs,
+            homeRowBuilder: buildHomeNavRow,
+          )
         : null;
 
     final Widget scaffoldBody = tabsRow == null

@@ -35,6 +35,7 @@ import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_new_tab_sheet.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_title_bar_tabs.dart';
+import 'package:vaultexplorer/app/home_nav_row.dart';
 import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
 import 'package:vaultexplorer/features/dashboard/drawer_unlock_flow.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_screen.dart';
@@ -766,7 +767,10 @@ Widget _buildSidebar({
           )
         : null;
     final Widget? navRow = tabsEnabled
-        ? DesktopNavRowHost(workspace: _workspace)
+        ? DesktopNavRowHost(
+            workspace: _workspace,
+            homeRowBuilder: buildHomeNavRow,
+          )
         : null;
 
     // Always in the tree, so the Scaffold keeps its place when the window is

@@ -410,7 +410,7 @@ static std::shared_ptr<const ArchiveFileStore> makeFolderVaultStore(const std::s
         const auto v = weak.lock();
         if (!v || v->closed() || offset > static_cast<uint64_t>(INT64_MAX)) return -1;
         constexpr size_t kMaxRequest = 8u * 1024 * 1024;
-        const int want = static_cast<int>(std::min(length, kMaxRequest));
+        const int want = static_cast<int>((std::min)(length, kMaxRequest));
         const int64_t t0 = stats ? archive_trace::nowUs() : 0;
         auto chunk = v->readFileChunk(path, static_cast<int64_t>(offset), want);
         if (stats) {
@@ -422,7 +422,7 @@ static std::shared_ptr<const ArchiveFileStore> makeFolderVaultStore(const std::s
             }
         }
         if (!chunk) return -1;
-        const size_t n = std::min(chunk->size(), static_cast<size_t>(want));
+        const size_t n = (std::min)(chunk->size(), static_cast<size_t>(want));
         if (n > 0) std::memcpy(dest, chunk->data(), n);
         if (stats) stats->bytes.fetch_add(n, std::memory_order_relaxed);
         if (!chunk->empty()) fv::secureZero(chunk->data(), chunk->size());

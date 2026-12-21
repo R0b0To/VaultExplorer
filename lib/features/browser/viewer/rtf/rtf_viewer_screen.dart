@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/features/browser/viewer/close_on_container_lock.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_body_view.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_find_bar.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 
 /// Files larger than this are not loaded: the whole document is held in
@@ -39,6 +40,7 @@ class _RtfViewerScreenState extends ConsumerState<RtfViewerScreen>
     with CloseOnContainerLock<RtfViewerScreen> {
   Uint8List? _bytes;
   bool _failed = false;
+  final RtfFindController _find = RtfFindController();
 
   @override
   int get watchedVolId => widget.container.volId;
@@ -55,6 +57,7 @@ class _RtfViewerScreenState extends ConsumerState<RtfViewerScreen>
   @override
   void dispose() {
     stopClosingOnContainerLock();
+    _find.dispose();
     super.dispose();
   }
 
@@ -116,11 +119,16 @@ class _RtfViewerScreenState extends ConsumerState<RtfViewerScreen>
     } else if (bytes == null) {
       body = const Center(child: CircularProgressIndicator(strokeWidth: 2.5));
     } else {
-      body = RtfBytesView(bytes: bytes, fileName: _fileName);
+      body = RtfBytesView(bytes: bytes, fileName: _fileName, findController: _find);
     }
     return CaptionScaffold(
       title: Text(_fileName, overflow: TextOverflow.ellipsis),
       actions: [
+        IconButton(
+          icon: const Icon(Icons.search_rounded),
+          tooltip: context.l10n.textEditorFindTooltip,
+          onPressed: bytes == null ? null : _find.open,
+        ),
         IconButton(
           icon: const Icon(Icons.edit_note_rounded),
           tooltip: context.l10n.fileAssocInAppTextEditor,

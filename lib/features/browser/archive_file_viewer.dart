@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_body_view.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_find_bar.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
@@ -20,7 +21,7 @@ class ArchiveFileViewer extends StatelessWidget {
     final isText = const {'txt', 'md', 'csv', 'json', 'xml'}.contains(ext);
     // RTF is drawn by the same widget a vault file gets; it takes bytes, so an
     // archive entry needs no staging file.
-    final isRtf = ext == 'rtf';
+    if (ext == 'rtf') return _ArchiveRtfScreen(bytes: bytes, fileName: fileName);
 
     // On a desktop window the back arrow and file name go into the window's
     // title bar instead of a second bar under it.
@@ -37,8 +38,6 @@ class ArchiveFileViewer extends StatelessWidget {
       // other previews are small and stay centred.
       body: isImage
           ? _ZoomableArchiveImage(bytes: bytes)
-          : isRtf
-          ? RtfBytesView(bytes: bytes, fileName: fileName)
           : Center(child: _buildContent(context, isText)),
     );
   }
@@ -78,6 +77,46 @@ class ArchiveFileViewer extends StatelessWidget {
           style: TextStyle(color: Colors.grey[600]),
         ),
       ],
+    );
+  }
+}
+
+/// An `.rtf` entry: the document, with a find button in the bar (it is a
+/// screen of its own because the find bar has state to keep).
+class _ArchiveRtfScreen extends StatefulWidget {
+  const _ArchiveRtfScreen({required this.bytes, required this.fileName});
+
+  final Uint8List bytes;
+  final String fileName;
+
+  @override
+  State<_ArchiveRtfScreen> createState() => _ArchiveRtfScreenState();
+}
+
+class _ArchiveRtfScreenState extends State<_ArchiveRtfScreen> {
+  final RtfFindController _find = RtfFindController();
+
+  @override
+  void dispose() {
+    _find.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CaptionScaffold(
+      appBar: AppBar(
+        title: Text(widget.fileName),
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search_rounded),
+            tooltip: context.l10n.textEditorFindTooltip,
+            onPressed: _find.open,
+          ),
+        ],
+      ),
+      body: RtfBytesView(bytes: widget.bytes, fileName: widget.fileName, findController: _find),
     );
   }
 }

@@ -1549,7 +1549,7 @@ class _MainShellState extends ConsumerState<MainShell>
         child: Builder(
           builder: (buttonContext) => IconButton(
             icon: Icon(
-              sidebarShown ? Icons.menu_open_rounded : Icons.menu_rounded,
+              Icons.menu_rounded,
               size: 18,
             ),
             tooltip: sidebarShown

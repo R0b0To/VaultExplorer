@@ -630,6 +630,46 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
     });
 
+    testWidgets('showAdaptiveSheet: the dialog leaves the room a drag handle '
+        'would have given above the content', (tester) async {
+      PlatformFeatures.debugIsDesktopOverride = true;
+      addTearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
+      await useWindow(tester, const Size(1280, 800));
+
+      Future<double> gapAbove({required bool handle}) async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showAdaptiveSheet<void>(
+                    context: context,
+                    showDragHandle: handle,
+                    builder: (_) => const SizedBox(
+                      key: Key('body'),
+                      height: 120,
+                      width: double.infinity,
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        final surface = tester.getRect(
+          find.descendant(of: find.byType(Dialog), matching: find.byType(Material)).first,
+        );
+        return tester.getRect(find.byKey(const Key('body'))).top - surface.top;
+      }
+
+      expect(await gapAbove(handle: true), kAdaptiveSheetDialogTopGap);
+      expect(await gapAbove(handle: false), 0);
+    });
+
     testWidgets('showAdaptiveSheet: a desktop OS gets a dialog even in a small '
         'window, and the content sees the dialog size', (tester) async {
       PlatformFeatures.debugIsDesktopOverride = true;

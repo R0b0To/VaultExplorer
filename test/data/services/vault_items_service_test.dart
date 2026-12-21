@@ -20,6 +20,7 @@ class _FakeEngineState {
   bool failWriteFileChunk = false;
   bool failFinishWrite = false;
   bool failRenameFile = false;
+  Object? throwOnDelete;
   final List<String> calls = [];
 
   _FakeEngineState([Map<String, Uint8List>? initial]) : files = initial ?? {};
@@ -61,8 +62,8 @@ class _FakeFileIoApi extends VaultFileIoApi {
   @override
   Future<bool> deleteFile(MountedContainer container, String fileName) async {
     state.calls.add('delete:$fileName');
-    state.files.remove(fileName);
-    return true;
+    if (state.throwOnDelete case final Object error) throw error;
+    return state.files.remove(fileName) != null;
   }
 
   @override
@@ -263,5 +264,47 @@ void main() {
         expect(strandedJson['title'], 'Updated');
       },
     );
+  });
+
+  test('a new item whose final rename fails leaves no temporary file behind', () async {
+    final state = _FakeEngineState()..failRenameFile = true;
+    final saved = await _service(state).saveItem(_container(), 'items/new.json', _item());
+    expect(saved, isFalse);
+    expect(state.files, isEmpty);
+  });
+
+  group('trySaveItem says why a save failed', () {
+    Future<VaultItemSaveFailure?> save(_FakeEngineState state) =>
+        _service(state).trySaveItem(_container(), 'items/bank.json', _item(title: 'Secret Title'));
+
+    test('returns null on success', () async {
+      expect(await save(_FakeEngineState()), isNull);
+    });
+
+    test('names the failed step', () async {
+      expect((await save(_FakeEngineState()..failWriteFileChunk = true))!.step, VaultItemSaveStep.write);
+      expect((await save(_FakeEngineState()..failFinishWrite = true))!.step, VaultItemSaveStep.commit);
+      expect((await save(_FakeEngineState()..failRenameFile = true))!.step, VaultItemSaveStep.replace);
+    });
+
+    test('carries the engine error code of an exception, and explains read-only', () async {
+      final failure = await save(
+        _FakeEngineState()..throwOnDelete = PlatformException(code: 'READ_ONLY', message: 'items/bank.json'),
+      );
+      expect(failure!.code, 'READ_ONLY');
+      expect(failure.message, contains('read-only'));
+    });
+
+    test('never repeats the item title, its path or the exception text', () async {
+      for (final state in [
+        _FakeEngineState()..failWriteFileChunk = true,
+        _FakeEngineState()..throwOnDelete = PlatformException(code: 'X', message: 'Secret Title at items/bank.json'),
+        _FakeEngineState()..throwOnDelete = StateError('Secret Title at items/bank.json'),
+      ]) {
+        final message = (await save(state))!.message;
+        expect(message, isNot(contains('Secret Title')));
+        expect(message, isNot(contains('bank.json')));
+      }
+    });
   });
 }

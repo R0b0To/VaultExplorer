@@ -1,19 +1,101 @@
 #include "archive_engine.h"
 #include "archive_engine_internal.h"
+#include "archive_trace.h"
 
 #include <archive.h>
 #include <archive_entry.h>
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <ctime>
 #include <cstring>
+#include <unordered_map>
 #include <utility>
+
+// Defined by the libarchive patch (archive/patches/libarchive-7zip-encryption.patch) and also reached from the
+// RAR5 decryption spliced into libarchive: told when a passphrase-to-key derivation starts and ends. See
+// kdfTraceHook below.
+extern "C" {
+extern void (*archive_ve_kdf_trace)(int kind, int phase, unsigned cycles_power);
+}
 
 namespace {
 
+// ── Trace support (archive_trace.h) ─────────────────────────────────────
+
+// Receives the key derivations libarchive runs while it opens or reads an encrypted archive: 7zAES hashes the
+// passphrase 2^cycles times and RAR5 runs a PBKDF2 chain of 2^cycles rounds, on every new handle. Installed once at
+// load and gated by archive_trace::enabled(), so switching the setting never rewrites a pointer another thread may
+// be reading.
+void kdfTraceHook(int kind, int phase, unsigned cyclesPower) {
+    if (!archive_trace::enabled()) return;
+    thread_local int64_t startedUs = 0;
+    const char* name = kind == 7 ? "7zAES" : kind == 5 ? "RAR5" : "?";
+    switch (phase) {
+        case 0:
+            startedUs = archive_trace::nowUs();
+            break;
+        case 1:
+        case 2:
+            if (startedUs != 0) {
+                ARCHIVE_TRACE("kdf %s cycles=2^%u %s in %.1fms", name, cyclesPower,
+                              phase == 1 ? "derived" : "FAILED",
+                              archive_trace::ms(archive_trace::nowUs() - startedUs));
+                startedUs = 0;
+            }
+            break;
+        case 3:
+            ARCHIVE_TRACE("kdf %s cycles=2^%u key reused within the same handle", name, cyclesPower);
+            break;
+        default:
+            break;
+    }
+}
+
+[[maybe_unused]] const bool kKdfHookInstalled = [] {
+    archive_ve_kdf_trace = kdfTraceHook;
+    return true;
+}();
+
+// Runs `fn` when it goes out of scope, but only if tracing was on when the operation began. Lets an operation with
+// many early returns write its one summary line without touching every return.
+template <class F>
+class AtExit {
+public:
+    AtExit(bool on, F fn) : on_(on), fn_(std::move(fn)) {}
+    ~AtExit() {
+        if (on_) fn_();
+    }
+    AtExit(const AtExit&) = delete;
+    AtExit& operator=(const AtExit&) = delete;
+
+private:
+    bool on_;
+    F fn_;
+};
+
+constexpr double kMiB = 1024.0 * 1024.0;
+
+// "reads=12(<=8KiB:9) read=0.40MiB read_ms=3.2(max 1.1) seeks=10 skips=2 skip=0.10MiB"
+std::string describeIo(const archive_trace::IoStats& io) {
+    char buf[256];
+    std::snprintf(buf, sizeof buf,
+                  "reads=%llu(<=8KiB:%llu) read=%.2fMiB read_ms=%.1f(max %.1f) seeks=%llu skips=%llu skip=%.2fMiB",
+                  static_cast<unsigned long long>(io.reads), static_cast<unsigned long long>(io.smallReads),
+                  static_cast<double>(io.readBytes) / kMiB, archive_trace::ms(io.readUs),
+                  archive_trace::ms(io.maxReadUs), static_cast<unsigned long long>(io.seeks),
+                  static_cast<unsigned long long>(io.skips), static_cast<double>(io.skipBytes) / kMiB);
+    return buf;
+}
+
+
 constexpr size_t kSequentialChunkSize = 256 * 1024;
 constexpr size_t kPostSeekChunkSize = 8 * 1024;
+// archiveExtractAll hands decoded data to the destination in pieces of up to this size unless the caller asks for
+// another (ArchiveExtractOptions::writeBufferBytes). 4x the decode chunk: a vault takes its volume lock, seeks and
+// updates metadata once per piece, so fewer, larger pieces cost less for the same bytes.
+constexpr size_t kBulkWriteBufferSize = 1024 * 1024;
 
 // How many bytes of an encrypted entry the passphrase check reads.
 constexpr size_t kPassphraseProbeBytes = 64;
@@ -132,6 +214,9 @@ struct CallbackState {
     bool positionJustJumped = false;
     std::vector<uint8_t> buffer;
     bool ioErrorSeen = false;
+    // Whether this operation is traced (decided once, when it begins) and what libarchive asked of the source.
+    const bool trace = archive_trace::enabled();
+    archive_trace::IoStats io;
 
     explicit CallbackState(const ArchiveStreamSource& src)
         : source(&src), size(effectiveArchiveSize(src)) {
@@ -149,7 +234,17 @@ la_ssize_t readCallback(struct archive*, void* clientData, const void** outBuffe
     const size_t chunkSize = state->positionJustJumped ? kPostSeekChunkSize : kSequentialChunkSize;
     state->positionJustJumped = false;
     const size_t wanted = static_cast<size_t>(std::min<uint64_t>(remaining, chunkSize));
+    const int64_t readStartedUs = state->trace ? archive_trace::nowUs() : 0;
     const int64_t got = state->source->read(state->position, state->buffer.data(), wanted);
+    if (state->trace) {
+        const int64_t us = archive_trace::nowUs() - readStartedUs;
+        archive_trace::IoStats& io = state->io;
+        ++io.reads;
+        if (got > 0) io.readBytes += static_cast<uint64_t>(got);
+        io.readUs += us;
+        io.maxReadUs = std::max(io.maxReadUs, us);
+        if (wanted <= kPostSeekChunkSize) ++io.smallReads;
+    }
     if (got < 0) {
         state->ioErrorSeen = true;
         *outBuffer = nullptr;
@@ -167,6 +262,10 @@ la_int64_t skipCallback(struct archive*, void* clientData, la_int64_t request) {
     const uint64_t skipped = std::min<uint64_t>(remaining, static_cast<uint64_t>(request));
     state->position += skipped;
     state->positionJustJumped = true;
+    if (state->trace) {
+        ++state->io.skips;
+        state->io.skipBytes += skipped;
+    }
     return static_cast<la_int64_t>(skipped);
 }
 
@@ -185,6 +284,7 @@ la_int64_t seekCallback(struct archive*, void* clientData, la_int64_t offset, in
     }
     state->position = static_cast<uint64_t>(target);
     state->positionJustJumped = true;
+    if (state->trace) ++state->io.seeks;
     return static_cast<la_int64_t>(state->position);
 }
 
@@ -275,6 +375,35 @@ ArchiveEntryInfo buildEntryInfo(struct archive_entry* entry, int32_t index) {
     return info;
 }
 
+// Trace of one single-entry extraction. libarchive cannot jump to an entry, so every call opens the archive again
+// and walks the headers from the first one: `walk` is that walk (headers plus getting past each earlier entry's data,
+// which for a solid 7z / RAR means decoding it), `data` is the entry itself, `sink` the part of `data` spent inside
+// the caller's write callback.
+struct EntryTrace {
+    int64_t openUs = 0;
+    int64_t hdrUs = 0;
+    int64_t skipUs = 0;
+    int64_t dataUs = 0;
+    int64_t sinkUs = 0;
+    int32_t entriesPassed = 0;  // entries libarchive walked past before reaching the target
+    uint64_t bytesOut = 0;
+    uint64_t chunks = 0;
+    archive_trace::IoStats ioAtTarget;  // source I/O spent before the target's data began
+};
+
+void logEntryExtract(const char* op, int32_t targetIndex, ArchiveOpenStatus status, const EntryTrace& t,
+                     int64_t totalUs, const archive_trace::IoStats& io) {
+    ARCHIVE_TRACE(
+        "%s idx=%d status=%d total=%.1fms open=%.1fms walk=%.1fms(entries_passed=%d hdr=%.1fms skip=%.1fms) "
+        "data=%.1fms(sink=%.1fms) out_bytes=%llu chunks=%llu | before_data: reads=%llu read_ms=%.1f | %s",
+        op, targetIndex, static_cast<int>(status), archive_trace::ms(totalUs), archive_trace::ms(t.openUs),
+        archive_trace::ms(t.hdrUs + t.skipUs), t.entriesPassed, archive_trace::ms(t.hdrUs),
+        archive_trace::ms(t.skipUs), archive_trace::ms(t.dataUs), archive_trace::ms(t.sinkUs),
+        static_cast<unsigned long long>(t.bytesOut), static_cast<unsigned long long>(t.chunks),
+        static_cast<unsigned long long>(t.ioAtTarget.reads), archive_trace::ms(t.ioAtTarget.readUs),
+        describeIo(io).c_str());
+}
+
 // Checks `passphrase` against the first bytes of entry `targetIndex` on a handle of its own.
 //
 // Doing this while the listing is still in progress is expensive for a solid 7z: reading from a folder starts its
@@ -326,8 +455,31 @@ ArchiveIndexResult archiveScanEntries(const ArchiveStreamSource& source, const s
     ArchiveIndexResult result;
     CallbackState state(source);
 
+    // Trace: where a listing spends its time. `hdr_first` is the first header (for a ZIP that is where the
+    // central directory is read), `hdr_rest` the others, `skip` the time libarchive needs to get past each
+    // entry's data (decoding it, for a solid 7z / RAR), `probe` the extra handle that checks a passphrase.
+    const bool trace = state.trace;
+    const archive_trace::Timer totalTimer(trace);
+    int64_t openUs = 0, headersUs = 0, firstHeaderUs = 0, skipUs = 0, probeUs = 0;
+    uint64_t readsAfterFirstHeader = 0;
+    char formatName[64] = "";
+    AtExit traceSummary(trace, [&] {
+        ARCHIVE_TRACE(
+            "scan fmt=%s entries=%zu solid=%d status=%d total=%.1fms open=%.1fms hdr_first=%.1fms "
+            "hdr_rest=%.1fms skip=%.1fms probe=%.1fms | reads_before_1st_entry=%llu %s",
+            formatName, result.entries.size(), result.isSolid ? 1 : 0, static_cast<int>(result.status),
+            archive_trace::ms(totalTimer.us()), archive_trace::ms(openUs), archive_trace::ms(firstHeaderUs),
+            archive_trace::ms(headersUs - firstHeaderUs), archive_trace::ms(skipUs), archive_trace::ms(probeUs),
+            static_cast<unsigned long long>(readsAfterFirstHeader), describeIo(state.io).c_str());
+    });
+
     struct archive* a = archive_read_new();
-    if (openArchiveWithCallbacks(a, state, passphrase) != ARCHIVE_OK) {
+    int openRc;
+    {
+        archive_trace::Accum openTime(trace, openUs);
+        openRc = openArchiveWithCallbacks(a, state, passphrase);
+    }
+    if (openRc != ARCHIVE_OK) {
         result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                           : classifyFailure(a, !passphrase.empty());
         result.errorMessage = archiveErrorAt(a, "scan/open", "failed to open archive");
@@ -341,7 +493,15 @@ ArchiveIndexResult archiveScanEntries(const ArchiveStreamSource& source, const s
     struct archive_entry* entry = nullptr;
     int32_t index = 0;
     for (;;) {
-        const int r = archive_read_next_header(a, &entry);
+        int r;
+        {
+            archive_trace::Accum headerTime(trace, headersUs);
+            r = archive_read_next_header(a, &entry);
+        }
+        if (trace && index == 0) {
+            firstHeaderUs = headersUs;
+            readsAfterFirstHeader = state.io.reads;
+        }
         if (r == ARCHIVE_EOF) {
             result.status = ArchiveOpenStatus::Ok;
             break;
@@ -401,7 +561,12 @@ ArchiveIndexResult archiveScanEntries(const ArchiveStreamSource& source, const s
         }
 
         result.entries.push_back(std::move(info));
-        if (rar5SkipFailed(a, archive_read_data_skip(a))) {
+        int skipRc;
+        {
+            archive_trace::Accum skipTime(trace, skipUs);
+            skipRc = archive_read_data_skip(a);
+        }
+        if (rar5SkipFailed(a, skipRc)) {
             result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                               : classifyFailure(a, !passphrase.empty());
             result.errorMessage = archiveErrorAt(a, "scan/skip", "failed to skip entry data");
@@ -417,11 +582,19 @@ ArchiveIndexResult archiveScanEntries(const ArchiveStreamSource& source, const s
         formatFamily == ARCHIVE_FORMAT_RAR_V5 ||
         formatFamily == ARCHIVE_FORMAT_7ZIP;
     result.isSolid = formatCanBeSolid && nonDirectoryCount > 1;
+    if (trace) {
+        const char* name = archive_format_name(a);
+        std::snprintf(formatName, sizeof formatName, "%s", name ? name : "?");
+    }
     archive_read_free(a);
 
     if (result.status == ArchiveOpenStatus::Ok && deferredProbeIndex >= 0) {
         std::string probeMessage;
-        const ArchiveOpenStatus probe = probeEntryPassphrase(source, deferredProbeIndex, passphrase, &probeMessage);
+        ArchiveOpenStatus probe;
+        {
+            archive_trace::Accum probeTime(trace, probeUs);
+            probe = probeEntryPassphrase(source, deferredProbeIndex, passphrase, &probeMessage);
+        }
         if (probe != ArchiveOpenStatus::Ok) {
             result.status = probe;
             result.errorMessage = probeMessage;
@@ -440,8 +613,20 @@ ArchiveExtractResult archiveExtractEntry(const ArchiveStreamSource& source, int3
     }
 
     CallbackState state(source);
+    const bool trace = state.trace;
+    const archive_trace::Timer totalTimer(trace);
+    EntryTrace tr;
+    AtExit traceSummary(trace, [&] {
+        logEntryExtract("extract-entry", targetIndex, result.status, tr, totalTimer.us(), state.io);
+    });
+
     struct archive* a = archive_read_new();
-    if (openArchiveWithCallbacks(a, state, passphrase) != ARCHIVE_OK) {
+    int openRc;
+    {
+        archive_trace::Accum openTime(trace, tr.openUs);
+        openRc = openArchiveWithCallbacks(a, state, passphrase);
+    }
+    if (openRc != ARCHIVE_OK) {
         result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                           : classifyFailure(a, !passphrase.empty());
         result.errorMessage = archiveErrorAt(a, "extract/open", "failed to open archive");
@@ -453,7 +638,11 @@ ArchiveExtractResult archiveExtractEntry(const ArchiveStreamSource& source, int3
     int32_t index = 0;
     bool found = false;
     for (;;) {
-        const int r = archive_read_next_header(a, &entry);
+        int r;
+        {
+            archive_trace::Accum headerTime(trace, tr.hdrUs);
+            r = archive_read_next_header(a, &entry);
+        }
         if (r == ARCHIVE_EOF) {
             break;
         }
@@ -468,7 +657,12 @@ ArchiveExtractResult archiveExtractEntry(const ArchiveStreamSource& source, int3
             found = true;
             break;
         }
-        if (rar5SkipFailed(a, archive_read_data_skip(a))) {
+        int skipRc;
+        {
+            archive_trace::Accum skipTime(trace, tr.skipUs);
+            skipRc = archive_read_data_skip(a);
+        }
+        if (rar5SkipFailed(a, skipRc)) {
             result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                               : classifyFailure(a, !passphrase.empty());
             result.errorMessage = archiveErrorAt(a, "extract/skip", "failed to skip entry data");
@@ -477,6 +671,8 @@ ArchiveExtractResult archiveExtractEntry(const ArchiveStreamSource& source, int3
         }
         ++index;
     }
+    tr.entriesPassed = index;
+    tr.ioAtTarget = state.io;
 
     if (!found) {
         result.status = ArchiveOpenStatus::IoError;
@@ -491,9 +687,17 @@ ArchiveExtractResult archiveExtractEntry(const ArchiveStreamSource& source, int3
 
     std::vector<uint8_t> chunk(kSequentialChunkSize);
     for (;;) {
-        const la_ssize_t n = archive_read_data(a, chunk.data(), chunk.size());
+        la_ssize_t n;
+        {
+            archive_trace::Accum dataTime(trace, tr.dataUs);
+            n = archive_read_data(a, chunk.data(), chunk.size());
+        }
         if (n == 0) {
             break;
+        }
+        if (n > 0) {
+            ++tr.chunks;
+            tr.bytesOut += static_cast<uint64_t>(n);
         }
         if (n < 0) {
             ArchiveOpenStatus status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
@@ -533,8 +737,20 @@ ArchiveExtractResult archiveExtractEntryToSink(
     }
 
     CallbackState state(source);
+    const bool trace = state.trace;
+    const archive_trace::Timer totalTimer(trace);
+    EntryTrace tr;
+    AtExit traceSummary(trace, [&] {
+        logEntryExtract("extract-to-sink", targetIndex, result.status, tr, totalTimer.us(), state.io);
+    });
+
     struct archive* a = archive_read_new();
-    if (openArchiveWithCallbacks(a, state, passphrase) != ARCHIVE_OK) {
+    int openRc;
+    {
+        archive_trace::Accum openTime(trace, tr.openUs);
+        openRc = openArchiveWithCallbacks(a, state, passphrase);
+    }
+    if (openRc != ARCHIVE_OK) {
         result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                           : classifyFailure(a, !passphrase.empty());
         result.errorMessage = archiveErrorAt(a, "extract-to-sink/open", "failed to open archive");
@@ -546,7 +762,11 @@ ArchiveExtractResult archiveExtractEntryToSink(
     int32_t index = 0;
     bool found = false;
     for (;;) {
-        const int r = archive_read_next_header(a, &entry);
+        int r;
+        {
+            archive_trace::Accum headerTime(trace, tr.hdrUs);
+            r = archive_read_next_header(a, &entry);
+        }
         if (r == ARCHIVE_EOF) break;
         if (r != ARCHIVE_OK && r != ARCHIVE_WARN) {
             result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
@@ -559,7 +779,12 @@ ArchiveExtractResult archiveExtractEntryToSink(
             found = true;
             break;
         }
-        if (rar5SkipFailed(a, archive_read_data_skip(a))) {
+        int skipRc;
+        {
+            archive_trace::Accum skipTime(trace, tr.skipUs);
+            skipRc = archive_read_data_skip(a);
+        }
+        if (rar5SkipFailed(a, skipRc)) {
             result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                               : classifyFailure(a, !passphrase.empty());
             result.errorMessage = archiveErrorAt(a, "extract-to-sink/skip", "failed to skip entry data");
@@ -568,6 +793,8 @@ ArchiveExtractResult archiveExtractEntryToSink(
         }
         ++index;
     }
+    tr.entriesPassed = index;
+    tr.ioAtTarget = state.io;
 
     if (!found) {
         result.errorMessage = "no entry at index " + std::to_string(targetIndex);
@@ -577,8 +804,16 @@ ArchiveExtractResult archiveExtractEntryToSink(
 
     std::vector<uint8_t> chunk(kSequentialChunkSize);
     for (;;) {
-        const la_ssize_t n = archive_read_data(a, chunk.data(), chunk.size());
+        la_ssize_t n;
+        {
+            archive_trace::Accum dataTime(trace, tr.dataUs);
+            n = archive_read_data(a, chunk.data(), chunk.size());
+        }
         if (n == 0) break;
+        if (n > 0) {
+            ++tr.chunks;
+            tr.bytesOut += static_cast<uint64_t>(n);
+        }
         if (n < 0) {
             ArchiveOpenStatus status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                                         : classifyFailure(a, !passphrase.empty());
@@ -591,7 +826,12 @@ ArchiveExtractResult archiveExtractEntryToSink(
             archive_read_free(a);
             return result;
         }
-        if (!writeChunk(chunk.data(), static_cast<size_t>(n))) {
+        bool written;
+        {
+            archive_trace::Accum sinkTime(trace, tr.sinkUs);
+            written = writeChunk(chunk.data(), static_cast<size_t>(n));
+        }
+        if (!written) {
             result.errorMessage = "failed to write extracted entry";
             archive_read_free(a);
             return result;
@@ -610,12 +850,59 @@ ArchiveBulkExtractResult archiveExtractAll(
     std::function<bool(const std::string& dirPath)> makeDir,
     std::function<bool(const std::string& filePath, uint64_t offset, const uint8_t* data, size_t length)> writeFileChunk,
     std::function<bool(int32_t count, const std::string& currentPath)> progressCallback,
-    std::function<void(const std::string& relPath, int64_t modTimeEpochSeconds)> setModifiedTime
+    std::function<void(const std::string& relPath, int64_t modTimeEpochSeconds)> setModifiedTime,
+    const ArchiveExtractOptions* options
 ) {
     ArchiveBulkExtractResult result;
     CallbackState state(source);
+
+    // Selection mode: entry index -> position in options->selectedDestPaths.
+    const bool selecting = options && !options->selectedIndices.empty();
+    if (selecting && options->selectedIndices.size() != options->selectedDestPaths.size()) {
+        // Never guess a pairing, and never fall back to extracting everything when the caller asked for a few.
+        result.status = ArchiveOpenStatus::IoError;
+        result.errorMessage = "invalid selection: indices and destinations differ in number";
+        return result;
+    }
+    std::unordered_map<int32_t, size_t> selectionPos;
+    if (selecting) {
+        selectionPos.reserve(options->selectedIndices.size());
+        for (size_t i = 0; i < options->selectedIndices.size(); ++i) {
+            selectionPos.emplace(options->selectedIndices[i], i);  // a repeated index keeps its first destination
+        }
+    }
+    size_t selectionLeft = selectionPos.size();
+
+    // Trace: one pass over the archive, so the split that matters is decode (`decode` minus the source's
+    // `read_ms` is pure decompress / decrypt) against what the caller's callbacks cost (directory creation, file
+    // writes, progress, timestamps: in the vault that is where the volume lock and the encrypted writes are).
+    const bool trace = state.trace;
+    const archive_trace::Timer totalTimer(trace);
+    int64_t openUs = 0, hdrUs = 0, skipUs = 0, decodeUs = 0, mkdirUs = 0, writeUs = 0, progressUs = 0, mtimeUs = 0;
+    uint64_t mkdirCalls = 0, writeCalls = 0, progressCalls = 0, mtimeCalls = 0;
+    uint64_t dirsSeen = 0, filteredOut = 0, bytesOut = 0;
+    AtExit traceSummary(trace, [&] {
+        ARCHIVE_TRACE(
+            "extract-all status=%d files=%d dirs=%llu filtered=%llu out=%.2fMiB total=%.1fms open=%.1fms "
+            "hdr=%.1fms skip=%.1fms decode=%.1fms selected=%zu | callbacks: mkdir=%llu/%.1fms "
+            "write=%llu/%.1fms progress=%llu/%.1fms mtime=%llu/%.1fms | %s",
+            static_cast<int>(result.status), result.extractedCount, static_cast<unsigned long long>(dirsSeen),
+            static_cast<unsigned long long>(filteredOut), static_cast<double>(bytesOut) / kMiB,
+            archive_trace::ms(totalTimer.us()), archive_trace::ms(openUs), archive_trace::ms(hdrUs),
+            archive_trace::ms(skipUs), archive_trace::ms(decodeUs), selectionPos.size(),
+            static_cast<unsigned long long>(mkdirCalls), archive_trace::ms(mkdirUs),
+            static_cast<unsigned long long>(writeCalls), archive_trace::ms(writeUs),
+            static_cast<unsigned long long>(progressCalls), archive_trace::ms(progressUs),
+            static_cast<unsigned long long>(mtimeCalls), archive_trace::ms(mtimeUs), describeIo(state.io).c_str());
+    });
+
     struct archive* a = archive_read_new();
-    if (openArchiveWithCallbacks(a, state, passphrase) != ARCHIVE_OK) {
+    int openRc;
+    {
+        archive_trace::Accum openTime(trace, openUs);
+        openRc = openArchiveWithCallbacks(a, state, passphrase);
+    }
+    if (openRc != ARCHIVE_OK) {
         result.status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                           : classifyFailure(a, !passphrase.empty());
         result.errorMessage = archiveErrorAt(a, "extract-all/open", "failed to open archive");
@@ -627,15 +914,22 @@ ArchiveBulkExtractResult archiveExtractAll(
     while (!prefix.empty() && (prefix.front() == '/' || prefix.front() == '\\')) prefix.erase(prefix.begin());
     while (!prefix.empty() && (prefix.back() == '/' || prefix.back() == '\\')) prefix.pop_back();
 
-    std::vector<uint8_t> chunk(kSequentialChunkSize);
+    // One buffer serves as both the decode target and the write piece (see kBulkWriteBufferSize).
+    std::vector<uint8_t> chunk(options && options->writeBufferBytes ? options->writeBufferBytes
+                                                                    : kBulkWriteBufferSize);
     struct archive_entry* entry = nullptr;
 
     // Folders with a recorded time, applied after the last entry (see the header).
     std::vector<std::pair<std::string, int64_t>> dirTimes;
     bool reachedEnd = false;
+    int32_t headerIndex = 0;  // position among the headers, the `index` of a scan
 
     for (;;) {
-        const int r = archive_read_next_header(a, &entry);
+        int r;
+        {
+            archive_trace::Accum headerTime(trace, hdrUs);
+            r = archive_read_next_header(a, &entry);
+        }
         if (r == ARCHIVE_EOF) {
             result.status = ArchiveOpenStatus::Ok;
             reachedEnd = true;
@@ -647,6 +941,7 @@ ArchiveBulkExtractResult archiveExtractAll(
             result.errorMessage = archiveErrorAt(a, "extract-all/header", "failed to read header");
             break;
         }
+        const int32_t entryIndex = headerIndex++;
 
         const char* utf8Path = archive_entry_pathname_utf8(entry);
         const char* rawPath = archive_entry_pathname(entry);
@@ -661,25 +956,61 @@ ArchiveBulkExtractResult archiveExtractAll(
         // Zip-slip traversal defense. "." is the archive's own root record
         // (ISO 9660 lists one): it is the destination itself, and handing it
         // to makeDir would ask a vault filesystem to create a folder named ".".
-        if (entryPath.empty() || entryPath == "." || hasParentComponent(entryPath) || entryPath.find(':') != std::string::npos) {
+        // Gets libarchive past the current entry's data without keeping it (decoded, for a solid archive).
+        const auto skipData = [&] {
+            archive_trace::Accum skipTime(trace, skipUs);
             archive_read_data_skip(a);
+        };
+
+        if (entryPath.empty() || entryPath == "." || hasParentComponent(entryPath) || entryPath.find(':') != std::string::npos) {
+            skipData();
             continue;
         }
 
-        // Filter by prefix if specified
-        if (!prefix.empty()) {
+        // Only the selected entries when the caller named them, otherwise filter by prefix if specified.
+        size_t selectedPos = 0;
+        bool lastSelected = false;
+        if (selecting) {
+            const auto found = selectionPos.find(entryIndex);
+            if (found == selectionPos.end()) {
+                ++filteredOut;
+                skipData();
+                continue;
+            }
+            selectedPos = found->second;
+            lastSelected = (--selectionLeft == 0);
+        } else if (!prefix.empty()) {
             if (entryPath != prefix && entryPath.rfind(prefix + "/", 0) != 0) {
-                archive_read_data_skip(a);
+                ++filteredOut;
+                skipData();
                 continue;
             }
         }
 
         std::string relPath = entryPath;
-        if (!prefix.empty() && relPath.rfind(prefix + "/", 0) == 0) {
+        if (selecting) {
+            // The destination comes from the caller, so it gets the same traversal defense as an archive path.
+            relPath = options->selectedDestPaths[selectedPos];
+            for (char& c : relPath) {
+                if (c == '\\') c = '/';
+            }
+            while (!relPath.empty() && relPath.front() == '/') relPath.erase(relPath.begin());
+            while (!relPath.empty() && relPath.back() == '/') relPath.pop_back();
+            if (relPath.empty() || relPath == "." || hasParentComponent(relPath) ||
+                relPath.find(':') != std::string::npos) {
+                skipData();
+                if (lastSelected) {
+                    result.status = ArchiveOpenStatus::Ok;
+                    reachedEnd = true;
+                    break;
+                }
+                continue;
+            }
+        } else if (!prefix.empty() && relPath.rfind(prefix + "/", 0) == 0) {
             relPath = relPath.substr(prefix.length() + 1);
         } else if (relPath == prefix) {
             if (archive_entry_filetype(entry) == AE_IFDIR) {
-                archive_read_data_skip(a);
+                skipData();
                 continue;
             }
         }
@@ -692,12 +1023,22 @@ ArchiveBulkExtractResult archiveExtractAll(
         const bool isDir = archive_entry_filetype(entry) == AE_IFDIR;
         if (isDir) {
             if (makeDir && !relPath.empty()) {
-                makeDir(relPath);
+                ++dirsSeen;
+                ++mkdirCalls;
+                {
+                    archive_trace::Accum mkdirTime(trace, mkdirUs);
+                    makeDir(relPath);
+                }
                 // Recorded even when makeDir answered false: the folder may already exist (a file entry listed
                 // before it created the path), and a time that cannot be set is ignored anyway.
                 if (setModifiedTime && entryMtime > 0) dirTimes.emplace_back(relPath, entryMtime);
             }
-            archive_read_data_skip(a);
+            skipData();
+            if (lastSelected) {
+                result.status = ArchiveOpenStatus::Ok;
+                reachedEnd = true;
+                break;
+            }
             continue;
         }
 
@@ -705,12 +1046,21 @@ ArchiveBulkExtractResult archiveExtractAll(
         bool writeSuccess = true;
 
         if (writeFileChunk) {
+            ++writeCalls;
+            archive_trace::Accum writeTime(trace, writeUs);
             writeFileChunk(relPath, 0, nullptr, 0);
         }
 
+        // Decoded data is gathered up to the buffer size and written in one piece: archive_read_data often returns
+        // less than asked for (one deflate block, one LZMA output window), and a destination call per such piece
+        // costs a lock and a seek each.
+        size_t fill = 0;
         for (;;) {
-            const la_ssize_t n = archive_read_data(a, chunk.data(), chunk.size());
-            if (n == 0) break;
+            la_ssize_t n;
+            {
+                archive_trace::Accum decodeTime(trace, decodeUs);
+                n = archive_read_data(a, chunk.data() + fill, chunk.size() - fill);
+            }
             if (n < 0) {
                 ArchiveOpenStatus status = state.ioErrorSeen ? ArchiveOpenStatus::IoError
                                                             : classifyFailure(a, !passphrase.empty());
@@ -723,15 +1073,31 @@ ArchiveBulkExtractResult archiveExtractAll(
                 writeSuccess = false;
                 break;
             }
-            if (writeFileChunk) {
-                if (!writeFileChunk(relPath, fileOffset, chunk.data(), static_cast<size_t>(n))) {
-                    result.status = ArchiveOpenStatus::IoError;
-                    result.errorMessage = "failed to write extracted file";
-                    writeSuccess = false;
-                    break;
+            const bool atEnd = (n == 0);
+            fill += static_cast<size_t>(n);
+            bytesOut += static_cast<uint64_t>(n);
+            if (fill == chunk.size() || (atEnd && fill > 0)) {
+                if (writeFileChunk) {
+                    bool chunkWritten;
+                    {
+                        ++writeCalls;
+                        archive_trace::Accum writeTime(trace, writeUs);
+                        chunkWritten = writeFileChunk(relPath, fileOffset, chunk.data(), fill);
+                    }
+                    if (!chunkWritten) {
+                        const bool noSpace = options && options->writeFailedForSpace &&
+                                             options->writeFailedForSpace(fill);
+                        result.status = noSpace ? ArchiveOpenStatus::NoSpace : ArchiveOpenStatus::IoError;
+                        result.errorMessage = noSpace ? "not enough space at the destination"
+                                                      : "failed to write extracted file";
+                        writeSuccess = false;
+                        break;
+                    }
                 }
+                fileOffset += fill;
+                fill = 0;
             }
-            fileOffset += static_cast<uint64_t>(n);
+            if (atEnd) break;
         }
 
         if (!writeSuccess) {
@@ -740,13 +1106,29 @@ ArchiveBulkExtractResult archiveExtractAll(
 
         result.extractedCount++;
         if (progressCallback) {
-            if (!progressCallback(result.extractedCount, relPath)) {
+            bool keepGoing;
+            {
+                ++progressCalls;
+                archive_trace::Accum progressTime(trace, progressUs);
+                keepGoing = progressCallback(result.extractedCount, relPath);
+            }
+            if (!keepGoing) {
                 result.status = ArchiveOpenStatus::Ok;
                 break;
             }
         }
         // The file is complete here, so its time is not overwritten by a later write.
-        if (setModifiedTime && entryMtime > 0) setModifiedTime(relPath, entryMtime);
+        if (setModifiedTime && entryMtime > 0) {
+            ++mtimeCalls;
+            archive_trace::Accum mtimeTime(trace, mtimeUs);
+            setModifiedTime(relPath, entryMtime);
+        }
+        // Everything the caller selected has been written: the rest of the archive is not needed.
+        if (lastSelected) {
+            result.status = ArchiveOpenStatus::Ok;
+            reachedEnd = true;
+            break;
+        }
     }
 
     // Deepest folder first: a child's time is set before its parent's.
@@ -755,12 +1137,22 @@ ArchiveBulkExtractResult archiveExtractAll(
         std::stable_sort(dirTimes.begin(), dirTimes.end(), [&](const auto& x, const auto& y) {
             return depth(x.first) > depth(y.first);
         });
-        for (const auto& d : dirTimes) setModifiedTime(d.first, d.second);
+        for (const auto& d : dirTimes) {
+            ++mtimeCalls;
+            archive_trace::Accum mtimeTime(trace, mtimeUs);
+            setModifiedTime(d.first, d.second);
+        }
     }
 
     archive_read_free(a);
     return result;
 }
+
+void archiveTraceSetEnabled(bool enabled) {
+    archive_trace::flag().store(enabled, std::memory_order_relaxed);
+}
+
+bool archiveTraceEnabled() { return archive_trace::enabled(); }
 
 // ── Write Implementation ───────────────────────────────────────────────
 

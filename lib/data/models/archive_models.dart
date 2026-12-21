@@ -6,7 +6,11 @@ enum ArchiveOpenStatus {
   unsupportedFormat,
   passphraseRequired,
   wrongPassphrase,
-  ioError;
+  ioError,
+
+  /// The destination ran out of room while extracting (the engine's status 5). Only bulk extraction reports it.
+  /// Unlike [ioError] it is final: trying the rest of the archive file by file would fail the same way.
+  noSpace;
 
   static ArchiveOpenStatus fromInt(int value) {
     switch (value) {
@@ -18,6 +22,8 @@ enum ArchiveOpenStatus {
         return ArchiveOpenStatus.passphraseRequired;
       case 3:
         return ArchiveOpenStatus.wrongPassphrase;
+      case 5:
+        return ArchiveOpenStatus.noSpace;
       default:
         return ArchiveOpenStatus.ioError;
     }
@@ -431,6 +437,37 @@ class ArchiveEntryStageResult {
 }
 
 @immutable
+/// An extraction stopped because the destination has no room left. Thrown by `ArchiveService`'s bulk routes so
+/// the caller can report it and stop, instead of retrying every remaining file (each of which would fail again).
+/// What was written before the volume filled up stays.
+class ArchiveNoSpaceException implements Exception {
+  const ArchiveNoSpaceException(this.message, {this.extractedCount = 0});
+
+  final String message;
+
+  /// Files that were complete before the destination filled up.
+  final int extractedCount;
+
+  @override
+  String toString() => message;
+}
+
+/// A native extraction pass that failed after it had started writing, or for a reason a retry cannot change (a wrong
+/// passphrase, an unsupported format). Thrown by `ArchiveService` so the caller reports it, instead of redoing the
+/// whole job one file at a time: that route reopens the archive and the destination for every file, which turned a
+/// failure seconds into the pass into minutes of repeated work. What was written before the failure stays.
+class ArchiveExtractException implements Exception {
+  const ArchiveExtractException(this.message, {this.extractedCount = 0});
+
+  final String message;
+
+  /// Files that were complete when the pass stopped.
+  final int extractedCount;
+
+  @override
+  String toString() => message;
+}
+
 class ArchiveBulkExtractResult {
   final ArchiveOpenStatus status;
   final int extractedCount;

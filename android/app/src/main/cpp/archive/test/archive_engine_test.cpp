@@ -869,6 +869,249 @@ int main() {
         printf("out-of-range index: ok\n");
     }
 
+    // --- Bulk extraction pieces: decoded data is gathered into large writes instead of one write per decoder
+    // return, and the destination sees the bytes in order with contiguous offsets. ---
+    {
+        std::string big;
+        big.reserve(3 * 1024 * 1024 + 5);
+        uint32_t seed = 12345;
+        for (size_t i = 0; i < 3 * 1024 * 1024 + 5; ++i) {
+            seed = seed * 1664525u + 1013904223u;
+            big.push_back(static_cast<char>(seed >> 24));
+        }
+        // buildZip()'s in-memory buffer is 1 MiB, too small for this payload: go through the engine's own writer.
+        const auto zipBytes = buildViaEngine(ArchiveFormat::Zip, {{"big.bin", big}, {"empty.txt", ""}});
+
+        const auto run = [&](size_t bufferBytes, std::vector<size_t>& sizes, std::string& out, bool& sawEmptyCreate) {
+            ArchiveExtractOptions options;
+            options.writeBufferBytes = bufferBytes;
+            uint64_t expectedOffset = 0;
+            const auto r = archiveExtractAll(
+                sourceOver(zipBytes), "", "", [](const std::string&) { return true; },
+                [&](const std::string& path, uint64_t offset, const uint8_t* data, size_t length) {
+                    if (path == "empty.txt") sawEmptyCreate = true;
+                    if (path != "big.bin" || !data) return true;
+                    assert(offset == expectedOffset);
+                    expectedOffset += length;
+                    sizes.push_back(length);
+                    out.append(reinterpret_cast<const char*>(data), length);
+                    return true;
+                },
+                nullptr, nullptr, &options);
+            assert(r.status == ArchiveOpenStatus::Ok);
+            assert(r.extractedCount == 2);
+        };
+
+        std::vector<size_t> sizes;
+        std::string out;
+        bool sawEmptyCreate = false;
+        run(0, sizes, out, sawEmptyCreate);
+        assert(out == big);
+        assert(sawEmptyCreate);
+        // 3 MiB + 5 bytes at the 1 MiB default: three full pieces, then the remainder.
+        assert(sizes.size() == 4);
+        assert(sizes[0] == 1024 * 1024 && sizes[1] == 1024 * 1024 && sizes[2] == 1024 * 1024 && sizes[3] == 5);
+
+        sizes.clear();
+        out.clear();
+        run(64 * 1024, sizes, out, sawEmptyCreate);
+        assert(out == big);
+        for (size_t i = 0; i + 1 < sizes.size(); ++i) assert(sizes[i] == 64 * 1024);
+        assert(sizes.back() <= 64 * 1024);
+        printf("extract-all: writes are coalesced to the buffer size, in order: ok\n");
+    }
+
+    // --- Extract a selection by entry index: only those entries, each under the destination the caller chose, in
+    // one pass; the run stops after the last one instead of decoding the rest. ---
+    {
+        const auto zipBytes = buildZip({{"a.txt", "alpha"}, {"b.txt", "bravo"}, {"c.txt", "charlie"}, {"d.txt", "delta"}},
+                                       "", /*includeDir=*/true);
+        const auto scan = archiveScanEntries(sourceOver(zipBytes));
+        assert(scan.status == ArchiveOpenStatus::Ok);
+        const auto indexOf = [&](const std::string& path) {
+            for (const auto& e : scan.entries) {
+                // A folder is listed as "docs/".
+                const std::string listed = e.isDirectory && !e.path.empty() && e.path.back() == '/'
+                                               ? e.path.substr(0, e.path.size() - 1)
+                                               : e.path;
+                if (listed == path) return e.index;
+            }
+            assert(false && "entry not found");
+            return int32_t{-1};
+        };
+
+        std::vector<std::pair<std::string, std::string>> written;
+        std::vector<std::string> dirs;
+        std::vector<std::string> mtimes;
+        int progressCalls = 0;
+        const auto extract = [&](const std::vector<int32_t>& indices, const std::vector<std::string>& dests,
+                                 const std::function<bool(size_t)>& spaceProbe = nullptr) {
+            written.clear();
+            dirs.clear();
+            ArchiveExtractOptions options;
+            options.selectedIndices = indices;
+            options.selectedDestPaths = dests;
+            options.writeFailedForSpace = spaceProbe;
+            return archiveExtractAll(
+                sourceOver(zipBytes), "", "ignored-when-selecting",
+                [&dirs](const std::string& d) {
+                    dirs.push_back(d);
+                    return true;
+                },
+                [&written](const std::string& path, uint64_t, const uint8_t* data, size_t length) {
+                    if (data) {
+                        if (written.empty() || written.back().first != path) written.emplace_back(path, "");
+                        written.back().second.append(reinterpret_cast<const char*>(data), length);
+                    }
+                    return true;
+                },
+                [&progressCalls](int32_t, const std::string&) {
+                    ++progressCalls;
+                    return true;
+                },
+                nullptr, &options);
+        };
+
+        // Two files out of order in the archive's own order, remapped into folders the archive does not have.
+        auto r = extract({indexOf("d.txt"), indexOf("b.txt")}, {"out/sub/D.txt", "out/B.txt"});
+        assert(r.status == ArchiveOpenStatus::Ok);
+        assert(r.extractedCount == 2);
+        assert(written.size() == 2);
+        // Written in archive order (b before d), each to its own destination.
+        assert(written[0].first == "out/B.txt" && written[0].second == "bravo");
+        assert(written[1].first == "out/sub/D.txt" && written[1].second == "delta");
+        printf("extract-all: selection by index, remapped destinations: ok\n");
+
+        // A folder in the selection is created (not its contents), and counted as a created folder, not a file.
+        r = extract({indexOf("docs"), indexOf("a.txt")}, {"renamed-docs", "renamed-docs/a.txt"});
+        assert(r.status == ArchiveOpenStatus::Ok);
+        assert(r.extractedCount == 1);
+        assert(std::find(dirs.begin(), dirs.end(), "renamed-docs") != dirs.end());
+        assert(written.size() == 1 && written[0].first == "renamed-docs/a.txt" && written[0].second == "alpha");
+        printf("extract-all: selected folder is created, contents are not implied: ok\n");
+
+        // A repeated index is one entry (its first destination), and still ends the run after it.
+        progressCalls = 0;
+        r = extract({indexOf("c.txt"), indexOf("c.txt")}, {"first.txt", "second.txt"});
+        assert(r.status == ArchiveOpenStatus::Ok);
+        assert(r.extractedCount == 1 && progressCalls == 1);
+        assert(written.size() == 1 && written[0].first == "first.txt" && written[0].second == "charlie");
+        printf("extract-all: repeated index extracts once: ok\n");
+
+        // A destination that climbs out of the target (or names a drive/stream) is dropped, the others still go.
+        r = extract({indexOf("a.txt"), indexOf("b.txt"), indexOf("c.txt"), indexOf("d.txt")},
+                    {"../evil.txt", "ok/b.txt", "C:/x.txt", "a/../../d.txt"});
+        assert(r.status == ArchiveOpenStatus::Ok);
+        assert(r.extractedCount == 1);
+        assert(written.size() == 1 && written[0].first == "ok/b.txt");
+        printf("extract-all: traversal in a caller destination is rejected: ok\n");
+
+        // Index and destination lists of different length are an error, never "extract everything".
+        {
+            ArchiveExtractOptions options;
+            options.selectedIndices = {indexOf("a.txt")};
+            int writes = 0;
+            const auto bad = archiveExtractAll(
+                sourceOver(zipBytes), "", "", [](const std::string&) { return true; },
+                [&writes](const std::string&, uint64_t, const uint8_t*, size_t) {
+                    ++writes;
+                    return true;
+                },
+                nullptr, nullptr, &options);
+            assert(bad.status == ArchiveOpenStatus::IoError);
+            assert(bad.extractedCount == 0 && writes == 0);
+        }
+        printf("extract-all: unpaired selection is refused: ok\n");
+    }
+
+    // --- The selection run stops reading once the last selected entry is written. A tar is read front to back,
+    // so the number of bytes the source was asked for is how far the run went (opening it also peeks at the end
+    // of the file, which is why this counts bytes rather than the farthest offset). ---
+    {
+        std::string noise;
+        uint32_t seed = 987;
+        for (size_t i = 0; i < 2 * 1024 * 1024; ++i) {
+            seed = seed * 1664525u + 1013904223u;
+            noise.push_back(static_cast<char>(seed >> 24));
+        }
+        const auto tarBytes = buildViaEngine(ArchiveFormat::Tar, {{"first.txt", "one"}, {"second.txt", "two"}, {"big.bin", noise}});
+        const auto scan = archiveScanEntries(sourceOver(tarBytes));
+        assert(scan.status == ArchiveOpenStatus::Ok);
+        int32_t firstIndex = -1;
+        for (const auto& e : scan.entries) {
+            if (e.path == "first.txt") firstIndex = e.index;
+        }
+        assert(firstIndex >= 0);
+
+        uint64_t totalRead = 0;
+        ArchiveStreamSource tracking = sourceOver(tarBytes);
+        const auto innerRead = tracking.read;
+        tracking.read = [&](uint64_t offset, uint8_t* dest, size_t length) -> int64_t {
+            const int64_t n = innerRead(offset, dest, length);
+            if (n > 0) totalRead += static_cast<uint64_t>(n);
+            return n;
+        };
+
+        ArchiveExtractOptions options;
+        options.selectedIndices = {firstIndex};
+        options.selectedDestPaths = {"x/one.txt"};
+        std::string got;
+        const auto r = archiveExtractAll(
+            tracking, "", "", [](const std::string&) { return true; },
+            [&got](const std::string&, uint64_t, const uint8_t* data, size_t length) {
+                if (data) got.append(reinterpret_cast<const char*>(data), length);
+                return true;
+            },
+            nullptr, nullptr, &options);
+        assert(r.status == ArchiveOpenStatus::Ok);
+        assert(got == "one");
+        assert(totalRead < tarBytes.size() / 2);
+        printf("extract-all: selection stops before the rest of the archive is read: ok\n");
+    }
+
+    // --- A write that fails because the destination is full ends the run with NoSpace (the caller decides that
+    // from its own free-space query); any other failed write stays an IoError. Either way nothing after the failed
+    // file is attempted. ---
+    {
+        const auto zipBytes = buildZip({{"a.txt", "alpha"}, {"b.txt", "bravo"}, {"c.txt", "charlie"}}, "", false);
+        const auto run = [&](bool full, bool withProbe, int& writes, size_t* probedLength) {
+            ArchiveExtractOptions options;
+            if (withProbe) {
+                options.writeFailedForSpace = [&](size_t length) {
+                    if (probedLength) *probedLength = length;
+                    return full;
+                };
+            }
+            writes = 0;
+            return archiveExtractAll(
+                sourceOver(zipBytes), "", "", [](const std::string&) { return true; },
+                [&writes](const std::string& path, uint64_t, const uint8_t* data, size_t) {
+                    if (!data) return true;
+                    ++writes;
+                    return path != "b.txt";  // the second file does not fit
+                },
+                nullptr, nullptr, &options);
+        };
+        int writes = 0;
+        size_t probed = 0;
+        auto r = run(true, true, writes, &probed);
+        assert(r.status == ArchiveOpenStatus::NoSpace);
+        assert(static_cast<int>(r.status) == 5);
+        assert(r.extractedCount == 1);   // a.txt only
+        assert(writes == 2);             // a.txt, then the failing b.txt; c.txt was never tried
+        assert(probed == 5);             // the probe is told the size of the piece that did not fit
+        assert(!r.errorMessage.empty());
+
+        r = run(false, true, writes, nullptr);  // probe says "not a space problem"
+        assert(r.status == ArchiveOpenStatus::IoError);
+        assert(writes == 2);
+
+        r = run(true, false, writes, nullptr);  // no probe at all
+        assert(r.status == ArchiveOpenStatus::IoError);
+        assert(writes == 2);
+        printf("extract-all: out-of-space write ends the run as NoSpace, other failures stay IoError: ok\n");
+    }
+
     printf("archive_engine_test: all assertions passed\n");
     return 0;
 }

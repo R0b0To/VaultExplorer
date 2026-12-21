@@ -358,18 +358,33 @@ internal object NativeEngine {
     @JvmStatic
     external fun nativeRunMountedVolumeFilesystemCheck(volId: Int, opId: Int = -1): Boolean
     
+    /**
+     * Turns the archive engine's opt-in timing lines (logcat tag `VE_PERF`, prefix `[archive-native]`) on or off.
+     * Driven by the "Debug logging" setting, together with [VeLog.enabled].
+     */
+    @JvmStatic external fun archiveTraceSetEnabledNative(enabled: Boolean)
     @JvmStatic external fun archiveScanVaultNative(volId: Int, vaultPath: String, passphrase: String?): Map<String, Any>?
     @JvmStatic external fun archiveExtractVaultEntryNative(volId: Int, vaultPath: String, targetIndex: Int, passphrase: String?): Map<String, Any>?
     @JvmStatic external fun archiveExtractVaultAllNative(
-        volId: Int, vaultPath: String, destDirPath: String, subPath: String?, passphrase: String?, opId: Int
+        volId: Int, vaultPath: String, destDirPath: String, subPath: String?, passphrase: String?, opId: Int,
+        entryIndices: IntArray?, destRelPaths: Array<String>?
     ): Map<String, Any>?
+    /**
+     * Opens the archive at [vaultPath] inside the folder vault behind [vaultHandle] (the handle of
+     * `NativeVaultSession`) for the engine to read in place. The returned number (always <= -2) is passed to the
+     * `archive*Fd*` functions where a file descriptor goes, and released with [archiveCloseFolderVaultInputNative].
+     * -1 when the vault is closed or the path is not a file; callers then copy the archive out instead.
+     */
+    @JvmStatic external fun archiveOpenFolderVaultInputNative(vaultHandle: Long, vaultPath: String): Int
+    @JvmStatic external fun archiveCloseFolderVaultInputNative(fd: Int)
     @JvmStatic external fun archiveScanFdNative(fd: Int, passphrase: String?): Map<String, Any>?
     @JvmStatic external fun archiveExtractFdEntryNative(fd: Int, targetIndex: Int, passphrase: String?): Map<String, Any>?
     @JvmStatic external fun archiveExtractFdEntryToFdNative(
         sourceFd: Int, targetIndex: Int, passphrase: String?, destFd: Int
     ): Map<String, Any>?
     @JvmStatic external fun archiveExtractFdToVaultNative(
-        fd: Int, destVolId: Int, destDirPath: String, subPath: String?, passphrase: String?, opId: Int
+        fd: Int, destVolId: Int, destDirPath: String, subPath: String?, passphrase: String?, opId: Int,
+        entryIndices: IntArray?, destRelPaths: Array<String>?
     ): Map<String, Any>?
 
     @JvmStatic external fun archiveCreateVaultToFdNative(
@@ -409,7 +424,8 @@ internal object NativeEngine {
     ): Boolean
     
     @JvmStatic external fun archiveExtractFdToLocalDirNative(
-        fd: Int, destDirPath: String, subPath: String?, passphrase: String?, opId: Int
+        fd: Int, destDirPath: String, subPath: String?, passphrase: String?, opId: Int,
+        entryIndices: IntArray?, destRelPaths: Array<String>?
     ): Map<String, Any>?
 
             /** See repair_bridge.cpp's doc comment for the packed return shape. */

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 #include <functional>
@@ -23,6 +24,10 @@ enum class ArchiveOpenStatus {
     PassphraseRequired,
     WrongPassphrase,
     IoError,
+    /// A write to the destination failed because it has no room left. Only reported by archiveExtractAll, and only
+    /// when the caller's ArchiveExtractOptions::writeFailedForSpace says so. The value (5) is part of the
+    /// channel protocol (Dart's ArchiveOpenStatus.fromInt); IoError stays 4.
+    NoSpace,
 };
 
 struct ArchiveIndexResult {
@@ -62,6 +67,27 @@ struct ArchiveBulkExtractResult {
     std::string errorMessage;
 };
 
+/// Optional refinements of archiveExtractAll. All of them are off by default (a null pointer is the plain call).
+struct ArchiveExtractOptions {
+    /// When non-empty, only the entries at these indices are extracted (an entry's index is its position among
+    /// the archive's headers, the same `index` archiveScanEntries reports), each under the path at the same
+    /// position in [selectedDestPaths] (relative to the destination, '/'-separated). `subPathPrefix` is then
+    /// ignored. Folders in the selection are created; their contents are not implied: select every file. The run
+    /// ends as soon as the last selected entry has been written, so a selection near the start of a large archive
+    /// does not decode the rest of it.
+    std::vector<int32_t> selectedIndices;
+    std::vector<std::string> selectedDestPaths;
+
+    /// Called after writeFileChunk returned false for a piece of [length] bytes. Returns true when the destination
+    /// is out of space: the run then ends with ArchiveOpenStatus::NoSpace instead of IoError, so the caller can
+    /// stop instead of trying again file by file.
+    std::function<bool(size_t length)> writeFailedForSpace;
+
+    /// Decoded data reaches writeFileChunk in pieces of up to this many bytes (0 = 1 MiB). Larger pieces mean
+    /// fewer calls (each one a lock, a seek and a metadata update in a vault) for the same bytes.
+    size_t writeBufferBytes = 0;
+};
+
 /// [setModifiedTime], when given, is how an extracted entry gets the modification time stored in the archive
 /// instead of the time it was written. [relPath] is the same path that [makeDir] / [writeFileChunk] received.
 ///  - A file: called once it is complete (after [progressCallback] accepted it), so a destination that only makes a
@@ -77,7 +103,8 @@ ArchiveBulkExtractResult archiveExtractAll(
     std::function<bool(const std::string& dirPath)> makeDir,
     std::function<bool(const std::string& filePath, uint64_t offset, const uint8_t* data, size_t length)> writeFileChunk,
     std::function<bool(int32_t count, const std::string& currentPath)> progressCallback = nullptr,
-    std::function<void(const std::string& relPath, int64_t modTimeEpochSeconds)> setModifiedTime = nullptr
+    std::function<void(const std::string& relPath, int64_t modTimeEpochSeconds)> setModifiedTime = nullptr,
+    const ArchiveExtractOptions* options = nullptr
 );
 
 // ── Archive Creation (Compression / Packaging) ──────────────────────────
@@ -278,3 +305,38 @@ ArchivePartSetStatus archiveOpenPartSet(const std::string& fileName,
 // True when `fileName` is named like a part of a split archive (see above),
 // i.e. archiveOpenPartSet() might treat it as one.
 bool archiveIsSplitPartName(const std::string& fileName);
+
+// ── Archives in a store that is read by path and offset ─────────────────
+//
+// A folder vault (gocryptfs, Cryptomator, CryFS) is neither a file descriptor nor a block volume, but its session
+// can return any byte range of any file it holds. This names that capability so the engine can decode an archive in
+// place; without it the host had to copy the WHOLE archive out of the vault before every listing and every
+// extraction. The host fills it in (the Android bridge does so over the vault session); tests use memory.
+//
+// The callbacks may be called from the thread that runs the engine, one at a time per source; they must not touch
+// the engine. Paths are exactly what the host's own file API takes, '/'-separated.
+struct ArchiveFileStore {
+    // Size of the file at `path`; -1 when it does not exist or is not a file.
+    std::function<int64_t(const std::string& path)> fileSize;
+    // Reads up to `length` bytes at `offset` into `dest`: the count read (0 at end of file), or -1 on error.
+    std::function<int64_t(const std::string& path, uint64_t offset, uint8_t* dest, size_t length)> read;
+    // Names (no directories) of the files in folder `dir` ("" is the root). False when it cannot be listed.
+    // Only used to look for the other parts of a split archive; a plain archive never lists anything.
+    std::function<bool(const std::string& dir, std::vector<std::string>* names)> listFiles;
+};
+
+// Opens the archive at `path` as a source for archiveScanEntries / archiveExtract*. When the name is part of a split
+// archive the source covers the whole set (see archiveOpenPartSet); an incomplete set puts its message into
+// `partSetError` (when given) and the single file is returned, like the other openers. The source holds its own
+// reference to `store`, so it stays usable after the caller lets go. False when `path` is not a file in the store.
+bool archiveOpenFromStore(const std::shared_ptr<const ArchiveFileStore>& store, const std::string& path,
+                          ArchiveStreamSource* out, std::string* partSetError = nullptr);
+
+// ── Diagnostics ─────────────────────────────────────────────────────────
+
+// Turns the archive timing logs on or off (see archive_trace.h). Off by default; the app switches it with its
+// "Debug logging" setting, and VE_ARCHIVE_TRACE=1 in the environment starts it on for host tests. While on, each
+// listing, extraction, split-set lookup and key derivation writes one `[archive-native]` line under the `VE_PERF`
+// log tag. Never logs paths, file names or passphrases.
+void archiveTraceSetEnabled(bool enabled);
+bool archiveTraceEnabled();

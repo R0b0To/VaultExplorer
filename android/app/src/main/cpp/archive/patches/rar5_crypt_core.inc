@@ -48,6 +48,14 @@ static void r5c_cleanse(void* p, size_t n) {
 }
 
 /*
+ * Optional key-derivation trace hook, defined next to the 7zAES patch's own
+ * use of it (archive_read_support_format_7zip.c). NULL unless the engine
+ * installs one. kind 5 = RAR5; phase 0 = derivation starts, 1 = finished,
+ * 2 = failed, 3 = the key of an earlier file of this handle was reused.
+ */
+extern void (*archive_ve_kdf_trace)(int kind, int phase, unsigned cycles_power);
+
+/*
  * RAR5 key schedule. One PBKDF2-HMAC-SHA256 chain (salt || 00000001) is
  * evaluated for 2^lg + 32 iterations and the running XOR is sampled:
  *   after 2^lg      iterations -> AES-256 key
@@ -120,13 +128,21 @@ static int r5c_unlock(struct archive_read* a, struct rar5* rar5,
 	    (check12 == NULL || memcmp(c->cache_check, check12, 8) == 0)) {
 		memcpy(key, c->cache_key, 32);
 		memcpy(hash_key, c->cache_hash_key, 32);
+		if(archive_ve_kdf_trace != NULL)
+			archive_ve_kdf_trace(5, 3, lg);
 		return R5C_UNLOCK_OK;
 	}
 
 	__archive_read_reset_passphrase(a);
 	while((pass = __archive_read_next_passphrase(a)) != NULL) {
+		int derived;
 		tried++;
-		if(!r5c_derive(pass, salt, lg, k, hk, ck)) {
+		if(archive_ve_kdf_trace != NULL)
+			archive_ve_kdf_trace(5, 0, lg);
+		derived = r5c_derive(pass, salt, lg, k, hk, ck);
+		if(archive_ve_kdf_trace != NULL)
+			archive_ve_kdf_trace(5, derived ? 1 : 2, lg);
+		if(!derived) {
 			r5c_cleanse(k, sizeof(k));
 			r5c_cleanse(hk, sizeof(hk));
 			return R5C_UNLOCK_ERROR;

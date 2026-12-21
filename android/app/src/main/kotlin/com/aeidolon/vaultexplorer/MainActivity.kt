@@ -632,6 +632,12 @@ open class MainActivity : FlutterFragmentActivity() {
     private fun registerCoreRoutes(router: ChannelRouter) {
         router.route("setDebugLogging") { call, result ->
             VeLog.enabled = call.argument<Boolean>("enabled") == true
+            // The portable archive engine has its own switch; same setting, same moment.
+            try {
+                NativeEngine.archiveTraceSetEnabledNative(VeLog.enabled)
+            } catch (_: UnsatisfiedLinkError) {
+                // Native library not loaded (or an older build): Kotlin/Dart tracing still works.
+            }
             VeLog.w("MainActivity") {
                 "Debug logging native gate enabled=${VeLog.enabled}"
             }

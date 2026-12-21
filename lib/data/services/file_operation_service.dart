@@ -1599,6 +1599,25 @@ class FileOperationService extends ChangeNotifier {
         manifest.setPhase(TransferPhase.running);
       }
       onOperationChanged();
+      // Not enough room: say so now, instead of extracting until the destination is full and then failing.
+      op._setActivity(op.l10n.fileOpCheckingSpace);
+      final shortfall = await ArchiveService.extractSpaceShortfall(
+        dest,
+        archiveContext,
+        selectedEntryPaths: selectedEntryPaths,
+        subPath: subPath,
+      );
+      if (shortfall != null) {
+        op._setError(
+          op.l10n.fileOpNotEnoughSpace(
+            formatBytes(shortfall.required),
+            formatBytes(shortfall.free),
+          ),
+        );
+        op._setStatus(FileOperationStatus.failed);
+        return;
+      }
+      op._setActivity(op.l10n.fileOpExtractingArchive);
       // On a case-insensitive destination, entries whose names differ only
       // by case ("Notes.txt" / "notes.txt") would replace one another. When
       // that would happen, extract file by file under the renamed paths
@@ -1678,6 +1697,15 @@ class FileOperationService extends ChangeNotifier {
       }
     } on _CancelledException {
       op._setStatus(FileOperationStatus.cancelled);
+    } on ArchiveNoSpaceException catch (e) {
+      // The destination filled up although the check above passed (sizes are estimates, other writes may have
+      // run meanwhile). What was extracted stays; the rest was not attempted.
+      if (op.cancelRequested) {
+        op._setStatus(FileOperationStatus.cancelled);
+      } else {
+        op._setError('${op.l10n.fileOpDiskFull}: ${e.message}');
+        op._setStatus(FileOperationStatus.failed);
+      }
     } catch (e) {
       if (op.cancelRequested) {
         op._setStatus(FileOperationStatus.cancelled);

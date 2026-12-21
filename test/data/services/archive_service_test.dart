@@ -150,6 +150,67 @@ class _VaultLikeFileIoApi extends VaultFileIoApi {
   }
 }
 
+/// Records the native single-pass extraction (`extractVaultArchiveAll`) instead of failing it, and answers with
+/// [bulkStatus]. A failing pass reports [bulkExtracted] files written and [bulkError] as its message. Everything
+/// else is [_FakeArchiveApi].
+class _BulkFakeArchiveApi extends _FakeArchiveApi {
+  _BulkFakeArchiveApi(
+    super.files, {
+    this.bulkStatus = ArchiveOpenStatus.ok,
+    this.bulkExtracted = 0,
+    this.bulkError = '',
+  });
+
+  ArchiveOpenStatus bulkStatus;
+  int bulkExtracted;
+  String bulkError;
+  final bulkCalls = <({
+    List<int>? entryIndices,
+    List<String>? destRelPaths,
+    String destDirPath,
+    String? subPath,
+  })>[];
+
+  @override
+  Future<ArchiveBulkExtractResult> extractVaultArchiveAll({
+    required String filePath,
+    String? vaultPath,
+    String? destUri,
+    required String destDirPath,
+    String? subPath,
+    String? passphrase,
+    List<int>? entryIndices,
+    List<String>? destRelPaths,
+    int? opId,
+  }) async {
+    bulkCalls.add((
+      entryIndices: entryIndices,
+      destRelPaths: destRelPaths,
+      destDirPath: destDirPath,
+      subPath: subPath,
+    ));
+    return ArchiveBulkExtractResult(
+      status: bulkStatus,
+      extractedCount: bulkStatus == ArchiveOpenStatus.ok
+          ? (entryIndices?.length ?? 0)
+          : bulkExtracted,
+      errorMessage: bulkStatus == ArchiveOpenStatus.noSpace
+          ? 'not enough space at the destination'
+          : bulkError,
+    );
+  }
+}
+
+/// A destination that reports [info] (`[total, free]`) as its space.
+class _SpaceFileIoApi extends _VaultLikeFileIoApi {
+  _SpaceFileIoApi(this.info);
+
+  final List<int>? info;
+
+  @override
+  Future<List<int>?> getSpaceInfo(MountedContainer container) async => info;
+}
+
 final _container = MountedContainer(
   uri: 'content://test-container',
   displayName: 'Test Vault',
@@ -455,6 +516,303 @@ void main() {
       );
 
       expect(ctx.archivePathInContainer, 'test.zip');
+    });
+  });
+
+  group('bulk native extraction routes', () {
+    Future<ArchiveContext> openThree(_BulkFakeArchiveApi api, VaultFileIoApi io) async {
+      ArchiveService.configureWithArchiveApi(archiveApi: api, fileIoApi: io);
+      return ArchiveService.open(
+        container: _container,
+        archivePathInContainer: 'test.zip',
+        pathStackEntryIndex: 0,
+      );
+    }
+
+    Map<String, Uint8List> threeFiles() => {
+      'a/x.txt': Uint8List.fromList([1]),
+      'a/y.txt': Uint8List.fromList([2]),
+      'b/z.txt': Uint8List.fromList([3]),
+    };
+
+    test('ArchiveOpenStatus 5 is noSpace and unknown values stay ioError', () {
+      expect(ArchiveOpenStatus.fromInt(5), ArchiveOpenStatus.noSpace);
+      expect(ArchiveOpenStatus.fromInt(4), ArchiveOpenStatus.ioError);
+      expect(ArchiveOpenStatus.fromInt(99), ArchiveOpenStatus.ioError);
+    });
+
+    test('a selection is one native pass, by scan index, under its destinations', () async {
+      final api = _BulkFakeArchiveApi(threeFiles());
+      final io = _VaultLikeFileIoApi();
+      final context = await openThree(api, io);
+
+      final count = await ArchiveService.extractSelectedToContainer(
+        container: _container,
+        archiveContext: context,
+        entryPaths: const ['a'],
+        targetDirInContainer: 'out',
+      );
+
+      expect(count, 2);
+      expect(api.bulkCalls, hasLength(1));
+      expect(api.bulkCalls.single.entryIndices, [0, 1]);
+      expect(api.bulkCalls.single.destRelPaths, ['a/x.txt', 'a/y.txt']);
+      expect(api.bulkCalls.single.destDirPath, 'out');
+      // Nothing went through the one-call-per-file route.
+      expect(api.extractedIndexes, isEmpty);
+      expect(api.stagedIndexes, isEmpty);
+      expect(io.files, isEmpty);
+    });
+
+    test('the case-collision route (mapped destinations) is also one native pass', () async {
+      final api = _BulkFakeArchiveApi(threeFiles());
+      final context = await openThree(api, _VaultLikeFileIoApi());
+
+      final count = await ArchiveService.extractMappedToContainer(
+        container: _container,
+        archiveContext: context,
+        destRelByEntryPath: const {
+          'a/x.txt': 'a/x.txt',
+          'b/z.txt': 'b/z (1).txt',
+        },
+        targetDirInContainer: '',
+      );
+
+      expect(count, 2);
+      expect(api.bulkCalls.single.entryIndices, [0, 2]);
+      expect(api.bulkCalls.single.destRelPaths, ['a/x.txt', 'b/z (1).txt']);
+    });
+
+    test('goes file by file when the native pass fails for another reason', () async {
+      final api = _BulkFakeArchiveApi(
+        threeFiles(),
+        bulkStatus: ArchiveOpenStatus.ioError,
+      );
+      final io = _VaultLikeFileIoApi();
+      final context = await openThree(api, io);
+
+      final count = await ArchiveService.extractSelectedToContainer(
+        container: _container,
+        archiveContext: context,
+        entryPaths: const ['a'],
+        targetDirInContainer: '',
+      );
+
+      expect(api.bulkCalls, hasLength(1));
+      expect(count, 2);
+      expect(io.files, ['a/x.txt', 'a/y.txt']);
+      expect(api.extractedIndexes, [0, 1]);
+    });
+
+    test('a full destination stops a selection instead of retrying every file', () async {
+      final api = _BulkFakeArchiveApi(
+        threeFiles(),
+        bulkStatus: ArchiveOpenStatus.noSpace,
+      );
+      final io = _VaultLikeFileIoApi();
+      final context = await openThree(api, io);
+
+      await expectLater(
+        ArchiveService.extractSelectedToContainer(
+          container: _container,
+          archiveContext: context,
+          entryPaths: const ['a'],
+          targetDirInContainer: '',
+        ),
+        throwsA(isA<ArchiveNoSpaceException>()),
+      );
+      expect(api.extractedIndexes, isEmpty);
+      expect(io.files, isEmpty);
+    });
+
+    test('a full destination stops extract-all instead of retrying every file', () async {
+      final api = _BulkFakeArchiveApi(
+        threeFiles(),
+        bulkStatus: ArchiveOpenStatus.noSpace,
+      );
+      final io = _VaultLikeFileIoApi();
+      final context = await openThree(api, io);
+
+      await expectLater(
+        ArchiveService.extractAllToContainer(
+          container: _container,
+          archiveContext: context,
+          targetDirInContainer: '',
+        ),
+        throwsA(isA<ArchiveNoSpaceException>()),
+      );
+      expect(api.bulkCalls, hasLength(1));
+      expect(api.bulkCalls.single.entryIndices, isNull);
+      expect(api.extractedIndexes, isEmpty);
+      expect(io.files, isEmpty);
+    });
+
+    test('a pass that failed after writing files is reported, not redone file by file', () async {
+      final api = _BulkFakeArchiveApi(
+        threeFiles(),
+        bulkStatus: ArchiveOpenStatus.ioError,
+        bulkExtracted: 1,
+        bulkError: '2 file(s) could not be written to the vault',
+      );
+      final io = _VaultLikeFileIoApi();
+      final context = await openThree(api, io);
+
+      await expectLater(
+        ArchiveService.extractAllToContainer(
+          container: _container,
+          archiveContext: context,
+          targetDirInContainer: '',
+        ),
+        throwsA(
+          isA<ArchiveExtractException>()
+              .having((e) => e.extractedCount, 'extractedCount', 1)
+              .having((e) => e.message, 'message', contains('after 1 file(s)'))
+              .having((e) => e.message, 'message', contains('could not be written')),
+        ),
+      );
+      // The slow route never ran.
+      expect(api.bulkCalls, hasLength(1));
+      expect(api.extractedIndexes, isEmpty);
+      expect(api.stagedIndexes, isEmpty);
+      expect(io.files, isEmpty);
+    });
+
+    test('the same holds for a selection', () async {
+      final api = _BulkFakeArchiveApi(
+        threeFiles(),
+        bulkStatus: ArchiveOpenStatus.ioError,
+        bulkExtracted: 1,
+      );
+      final io = _VaultLikeFileIoApi();
+      final context = await openThree(api, io);
+
+      await expectLater(
+        ArchiveService.extractSelectedToContainer(
+          container: _container,
+          archiveContext: context,
+          entryPaths: const ['a'],
+          targetDirInContainer: '',
+        ),
+        throwsA(isA<ArchiveExtractException>()),
+      );
+      expect(api.extractedIndexes, isEmpty);
+      expect(io.files, isEmpty);
+    });
+
+    test('a wrong passphrase is reported at once, even though nothing was written', () async {
+      final api = _BulkFakeArchiveApi(
+        threeFiles(),
+        bulkStatus: ArchiveOpenStatus.wrongPassphrase,
+      );
+      final context = await openThree(api, _VaultLikeFileIoApi());
+
+      await expectLater(
+        ArchiveService.extractAllToContainer(
+          container: _container,
+          archiveContext: context,
+          targetDirInContainer: '',
+        ),
+        throwsA(
+          isA<ArchiveExtractException>().having(
+            (e) => e.message,
+            'message',
+            contains('wrong passphrase'),
+          ),
+        ),
+      );
+      expect(api.extractedIndexes, isEmpty);
+    });
+
+    test('scrubForLog keeps what went wrong and drops what names the files', () {
+      expect(
+        ArchiveService.scrubForLog("Can't write 'Holiday Photos/IMG_0001.jpg': No space left on device"),
+        "Can't write <name>: No space left on device",
+      );
+      expect(
+        ArchiveService.scrubForLog('open failed for /storage/emulated/0/Docs/secret.zip (errno 13)'),
+        'open failed for <path> (errno 13)',
+      );
+      expect(
+        ArchiveService.scrubForLog('Truncated input while reading report.pdf'),
+        'Truncated input while reading <file>',
+      );
+      expect(ArchiveService.scrubForLog(''), '');
+      expect(ArchiveService.scrubForLog('x ' * 200).length, lessThanOrEqualTo(163));
+    });
+
+    test('an entry the scan does not list sends the selection down the per-entry route', () async {
+      final api = _BulkFakeArchiveApi(threeFiles());
+      final context = await openThree(api, _VaultLikeFileIoApi());
+
+      await ArchiveService.extractMappedToContainer(
+        container: _container,
+        archiveContext: context,
+        destRelByEntryPath: const {'missing.txt': 'missing.txt'},
+        targetDirInContainer: '',
+      );
+
+      expect(api.bulkCalls, isEmpty);
+    });
+  });
+
+  group('free-space check before extracting', () {
+    Future<ArchiveContext> openSized(VaultFileIoApi io) async {
+      ArchiveService.configureWithArchiveApi(
+        archiveApi: _FakeArchiveApi({
+          'big/a.bin': Uint8List(60),
+          'big/b.bin': Uint8List(40),
+          'small.txt': Uint8List(5),
+        }),
+        fileIoApi: io,
+      );
+      return ArchiveService.open(
+        container: _container,
+        archivePathInContainer: 'test.zip',
+        pathStackEntryIndex: 0,
+      );
+    }
+
+    test('adds up what a whole archive, a folder and a sub-path would write', () async {
+      final context = await openSized(_SpaceFileIoApi(null));
+
+      expect(ArchiveService.extractTotalBytes(context), 105);
+      expect(
+        ArchiveService.extractTotalBytes(context, selectedEntryPaths: const ['big']),
+        100,
+      );
+      expect(ArchiveService.extractTotalBytes(context, subPath: 'big'), 100);
+    });
+
+    test('reports the shortfall when the archive does not fit', () async {
+      final context = await openSized(_SpaceFileIoApi(const [1000, 50]));
+
+      final shortfall = await ArchiveService.extractSpaceShortfall(_container, context);
+
+      expect(shortfall, isNotNull);
+      expect(shortfall!.required, 105);
+      expect(shortfall.free, 50);
+    });
+
+    test('is silent when it fits, and when free space cannot be read', () async {
+      final fits = await openSized(_SpaceFileIoApi(const [100000, 99999]));
+      expect(await ArchiveService.extractSpaceShortfall(_container, fits), isNull);
+
+      final unknown = await openSized(_SpaceFileIoApi(null));
+      expect(await ArchiveService.extractSpaceShortfall(_container, unknown), isNull);
+    });
+
+    test('only the selected files count against the free space', () async {
+      final context = await openSized(_SpaceFileIoApi(const [1000, 50]));
+
+      // 5 bytes fit in 50 free; the whole archive (105) does not.
+      expect(
+        await ArchiveService.extractSpaceShortfall(
+          _container,
+          context,
+          selectedEntryPaths: const ['small.txt'],
+        ),
+        isNull,
+      );
     });
   });
 }

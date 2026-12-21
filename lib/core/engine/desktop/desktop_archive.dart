@@ -372,6 +372,12 @@ class DesktopArchive {
   /// `filePath`; the destination is `destDirPath` inside the container `destUri` (default: the archive's own
   /// container), or a host folder when `destUri` is not an unlocked container.
   Future<Map<String, Object?>> extractAll(Map<Object?, Object?> args) async {
+    // A selection (`entryIndices` / `destRelPaths`) is only understood by the Android engine. Answering it with a
+    // failure makes the caller extract those files one by one; ignoring it would extract the whole archive.
+    final selection = args['entryIndices'];
+    if (selection is List && selection.isNotEmpty) {
+      return {'status': 4, 'extractedCount': 0, 'errorMessage': 'selected-entry extraction is not available here'};
+    }
     final (srcVol, srcPath) = _source(args);
     final filePath = _nonEmpty(args['filePath']) ?? _nonEmpty(args['localUri'])!;
     final destUri = _nonEmpty(args['destUri']) ?? filePath;

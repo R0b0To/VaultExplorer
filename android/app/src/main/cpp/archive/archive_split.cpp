@@ -1,5 +1,6 @@
 #include "archive_engine.h"
 #include "archive_engine_internal.h"
+#include "archive_trace.h"
 
 #include <archive.h>
 #include <archive_entry.h>
@@ -812,15 +813,39 @@ bool archiveIsSplitPartName(const std::string& fileName) {
     return pn.kind == PartName::Numbered || pn.kind == PartName::SpannedPart;
 }
 
-ArchivePartSetStatus archiveOpenPartSet(const std::string& fileName, const ArchivePartSetEnv& env,
-                                        ArchiveStreamSource* out, std::string* error) {
+namespace {
+
+// What one archiveOpenPartSet() call spent, for the trace line. Filled only while tracing is on.
+struct PartSetTrace {
+    bool listed = false;  // the containing folder was listed
+    size_t siblings = 0;  // names that listing returned
+    int64_t listUs = 0;
+    int64_t openLastUs = 0;   // opening the `.zip` end part to read its end record
+    int64_t diskCountUs = 0;  // reading that end record
+};
+
+ArchivePartSetStatus openPartSetImpl(const std::string& fileName, const ArchivePartSetEnv& env,
+                                     ArchiveStreamSource* out, std::string* error, PartSetTrace* t) {
     const PartName pn = classify(fileName);
     if (pn.kind == PartName::None || !env.listSiblings || !env.openSibling) return ArchivePartSetStatus::NotASet;
 
-    // case-insensitive name -> real name
+    // case-insensitive name -> real name. The folder is listed on first use: an ordinary `.zip` (by far the most
+    // common archive) is answered from its own end record and never needs the listing, which on a large folder
+    // (a device folder through SAF, a vault directory) costs far more than opening the archive.
     std::map<std::string, std::string> byLower;
-    for (const auto& n : env.listSiblings()) byLower.emplace(lowerAscii(n), n);
+    bool listed = false;
     auto find = [&](const std::string& wanted) -> const std::string* {
+        if (!listed) {
+            listed = true;
+            const archive_trace::Timer listTimer(t != nullptr);
+            const auto names = env.listSiblings();
+            for (const auto& n : names) byLower.emplace(lowerAscii(n), n);
+            if (t) {
+                t->listed = true;
+                t->siblings = names.size();
+                t->listUs = listTimer.us();
+            }
+        }
         auto it = byLower.find(lowerAscii(wanted));
         return it == byLower.end() ? nullptr : &it->second;
     };
@@ -866,14 +891,25 @@ ArchivePartSetStatus archiveOpenPartSet(const std::string& fileName, const Archi
         return openAll(names);
     }
 
-    // Spanned ZIP: the last disk is the `.zip` file; it says how many there are.
-    const std::string* last = find(pn.stem + ".zip");
-    if (!last) {
-        return pn.kind == PartName::ZipFile ? ArchivePartSetStatus::NotASet : missing(pn.stem + ".zip");
-    }
+    // Spanned ZIP: the last disk is the `.zip` file; it says how many there are. When the opened file is the
+    // `.zip` itself its name is already known, so nothing has to be listed to find it.
+    const std::string ownName = fileName;
+    const std::string* last = pn.kind == PartName::ZipFile ? &ownName : find(pn.stem + ".zip");
+    if (!last) return missing(pn.stem + ".zip");
     ArchiveStreamSource lastSource;
-    if (!env.openSibling(*last, &lastSource)) return ArchivePartSetStatus::NotASet;
-    const uint32_t disks = archiveZipDiskCount(lastSource);
+    bool openedLast;
+    {
+        const archive_trace::Timer openTimer(t != nullptr);
+        openedLast = env.openSibling(*last, &lastSource);
+        if (t) t->openLastUs = openTimer.us();
+    }
+    if (!openedLast) return ArchivePartSetStatus::NotASet;
+    uint32_t disks;
+    {
+        const archive_trace::Timer diskTimer(t != nullptr);
+        disks = archiveZipDiskCount(lastSource);
+        if (t) t->diskCountUs = diskTimer.us();
+    }
     if (disks <= 1) return pn.kind == PartName::ZipFile ? ArchivePartSetStatus::NotASet : missing(pn.stem + ".zip");
 
     std::vector<std::string> names;
@@ -888,8 +924,90 @@ ArchivePartSetStatus archiveOpenPartSet(const std::string& fileName, const Archi
     return openAll(names);
 }
 
+}  // namespace
+
+ArchivePartSetStatus archiveOpenPartSet(const std::string& fileName, const ArchivePartSetEnv& env,
+                                        ArchiveStreamSource* out, std::string* error) {
+    if (!archive_trace::enabled()) return openPartSetImpl(fileName, env, out, error, nullptr);
+
+    // Trace: a plain `.zip` is looked at as a possible last part of a split set. That is answered from the file's
+    // own end record, so `listed_folder=0` is the expected value for it; `wasted` flags the folder listing coming
+    // back if it ever does for a `.zip` that turns out not to be part of a set.
+    PartSetTrace t;
+    const archive_trace::Timer total(true);
+    const ArchivePartSetStatus status = openPartSetImpl(fileName, env, out, error, &t);
+    static const char* const kKindNames[] = {"none", "numbered", "spanned-part", "zip"};
+    static const char* const kStatusNames[] = {"not-a-set", "opened", "missing"};  // enum order
+    const PartName pn = classify(fileName);
+    const bool wasted = pn.kind == PartName::ZipFile && status == ArchivePartSetStatus::NotASet && t.listed;
+    ARCHIVE_TRACE(
+        "part-set kind=%s result=%s listed_folder=%d siblings=%zu list=%.1fms open_last=%.1fms "
+        "disk_count=%.1fms total=%.1fms%s",
+        kKindNames[pn.kind], kStatusNames[static_cast<int>(status)], t.listed ? 1 : 0, t.siblings,
+        archive_trace::ms(t.listUs), archive_trace::ms(t.openLastUs), archive_trace::ms(t.diskCountUs),
+        archive_trace::ms(total.us()), wasted ? " WASTED_FOLDER_LISTING(plain .zip, no split set)" : "");
+    return status;
+}
+
 uint32_t archiveZipDiskCount(const ArchiveStreamSource& lastPart) {
     const EndRecords e = readEndRecords({lastPart});
     if (!e.found) return 0;
     return static_cast<uint32_t>(std::min<uint64_t>(e.thisDisk + 1, 0xFFFFFFFFull));
+}
+
+namespace {
+
+// One file of the store as a source. `store` is captured so the source keeps it alive.
+ArchiveStreamSource storeFileSource(const std::shared_ptr<const ArchiveFileStore>& store, const std::string& path,
+                                    uint64_t size) {
+    ArchiveStreamSource source;
+    source.size = [size]() { return size; };
+    source.read = [store, path](uint64_t offset, uint8_t* dest, size_t length) -> int64_t {
+        return store->read(path, offset, dest, length);
+    };
+    return source;
+}
+
+}  // namespace
+
+bool archiveOpenFromStore(const std::shared_ptr<const ArchiveFileStore>& store, const std::string& path,
+                          ArchiveStreamSource* out, std::string* partSetError) {
+    if (!store || !store->fileSize || !store->read || !out) return false;
+    const int64_t size = store->fileSize(path);
+    if (size < 0) return false;
+    const ArchiveStreamSource single = storeFileSource(store, path, static_cast<uint64_t>(size));
+
+    const size_t slash = path.rfind('/');
+    const std::string dir = slash == std::string::npos ? std::string() : path.substr(0, slash);
+    const std::string name = slash == std::string::npos ? path : path.substr(slash + 1);
+    auto join = [dir](const std::string& n) { return dir.empty() ? n : dir + "/" + n; };
+
+    ArchivePartSetEnv env;
+    env.listSiblings = [store, dir]() {
+        std::vector<std::string> names;
+        if (store->listFiles) store->listFiles(dir, &names);
+        return names;
+    };
+    env.openSibling = [store, join](const std::string& siblingName, ArchiveStreamSource* sibling) {
+        const std::string full = join(siblingName);
+        const int64_t siblingSize = store->fileSize(full);
+        if (siblingSize < 0) return false;
+        *sibling = storeFileSource(store, full, static_cast<uint64_t>(siblingSize));
+        return true;
+    };
+
+    ArchiveStreamSource joined;
+    std::string error;
+    switch (archiveOpenPartSet(name, env, &joined, &error)) {
+        case ArchivePartSetStatus::Opened:
+            *out = joined;
+            return true;
+        case ArchivePartSetStatus::Missing:
+            if (partSetError) *partSetError = error;
+            break;
+        case ArchivePartSetStatus::NotASet:
+            break;
+    }
+    *out = single;
+    return true;
 }

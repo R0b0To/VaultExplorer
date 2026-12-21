@@ -1,11 +1,24 @@
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
+import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/data/models/archive_models.dart';
 import 'vault_engine_types.dart';
 
 class VaultArchiveApi {
   final MethodChannel _channel;
   const VaultArchiveApi(this._channel);
+
+  /// `invokeMethod`, timed as `archive.channel.<method>` while Debug logging is on (a no-op read of one flag
+  /// otherwise). Compare it with the matching Kotlin `archive.native.*` row and the `[archive-native]` lines:
+  /// what is left over is the channel hop, the executor queue and the codec.
+  Future<T?> _invoke<T>(String method, [Object? arguments]) async {
+    final t0 = PerfTrace.begin();
+    try {
+      return await _channel.invokeMethod<T>(method, arguments);
+    } finally {
+      PerfTrace.end('archive.channel.$method', t0);
+    }
+  }
 
   /// Scans an archive located inside an unlocked encrypted vault without
   /// decompressing entry payloads.
@@ -15,7 +28,7 @@ class VaultArchiveApi {
     String? passphrase,
   }) async {
     try {
-      final res = await _channel.invokeMethod<Map<Object?, Object?>>(
+      final res = await _invoke<Map<Object?, Object?>>(
         ChannelMethods.archiveScanVault,
         {
           'filePath': filePath,
@@ -53,7 +66,7 @@ class VaultArchiveApi {
     String? passphrase,
   }) async {
     try {
-      final res = await _channel.invokeMethod<Map<Object?, Object?>>(
+      final res = await _invoke<Map<Object?, Object?>>(
         ChannelMethods.archiveExtractVaultEntry,
         {
           'filePath': filePath,
@@ -82,6 +95,10 @@ class VaultArchiveApi {
   }
 
   /// Bulk extracts an archive (in-vault or local) directly into an unlocked vault directory.
+  ///
+  /// [entryIndices] / [destRelPaths] (same length) narrow it to those entries, in one pass over the archive: the
+  /// scan indices of the entries and where each goes, relative to [destDirPath]. Without them the whole archive
+  /// (or [subPath]) is extracted.
   Future<ArchiveBulkExtractResult> extractVaultArchiveAll({
     required String filePath,
     String? vaultPath,
@@ -89,10 +106,12 @@ class VaultArchiveApi {
     required String destDirPath,
     String? subPath,
     String? passphrase,
+    List<int>? entryIndices,
+    List<String>? destRelPaths,
     int? opId,
   }) async {
     try {
-      final res = await _channel.invokeMethod<Map<Object?, Object?>>(
+      final res = await _invoke<Map<Object?, Object?>>(
         ChannelMethods.archiveExtractVaultAll,
         {
           'filePath': filePath,
@@ -101,6 +120,8 @@ class VaultArchiveApi {
           'destDirPath': destDirPath,
           'subPath': ?subPath,
           'passphrase': ?passphrase,
+          'entryIndices': ?entryIndices,
+          'destRelPaths': ?destRelPaths,
           'opId': ?opId,
         },
       );
@@ -130,7 +151,7 @@ class VaultArchiveApi {
     String? passphrase,
   }) async {
     try {
-      final res = await _channel.invokeMethod<Map<Object?, Object?>>(
+      final res = await _invoke<Map<Object?, Object?>>(
         ChannelMethods.archiveScanLocal,
         {'filePath': pathOrUri, 'passphrase': ?passphrase},
       );
@@ -163,7 +184,7 @@ class VaultArchiveApi {
     String? passphrase,
   }) async {
     try {
-      final res = await _channel.invokeMethod<Map<Object?, Object?>>(
+      final res = await _invoke<Map<Object?, Object?>>(
         ChannelMethods.archiveExtractLocalEntry,
         {
           'filePath': pathOrUri,
@@ -196,7 +217,7 @@ class VaultArchiveApi {
   /// app's cache directory, so this cannot remove an arbitrary local file.
   Future<bool> discardBrowseFile(String path) async {
     try {
-      final ok = await _channel.invokeMethod<bool>(
+      final ok = await _invoke<bool>(
         ChannelMethods.archiveDiscardBrowseFile,
         {'path': path},
       );
@@ -220,7 +241,7 @@ class VaultArchiveApi {
     String? passphrase,
   }) async {
     try {
-      final res = await _channel.invokeMethod<Map<Object?, Object?>>(
+      final res = await _invoke<Map<Object?, Object?>>(
         ChannelMethods.archiveStageBrowseEntry,
         {
           'filePath': filePath,
@@ -273,7 +294,7 @@ class VaultArchiveApi {
     int? opId,
   }) async {
     try {
-      final ok = await _channel.invokeMethod<bool>(
+      final ok = await _invoke<bool>(
         ChannelMethods.archiveCreate,
         {
           'format': format.code,

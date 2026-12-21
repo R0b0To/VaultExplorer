@@ -478,6 +478,20 @@ void testPartSetDiscovery() {
         ArchiveStreamSource out;
         std::string err;
         assert(archiveOpenPartSet("solo.zip", folder.env(), &out, &err) == ArchivePartSetStatus::NotASet);
+
+        // The answer comes from the file's own end record: the folder is not listed for an ordinary ZIP (on a
+        // large folder that listing cost more than opening the archive).
+        int listings = 0;
+        ArchivePartSetEnv counting = folder.env();
+        const auto realList = counting.listSiblings;
+        counting.listSiblings = [&listings, realList]() {
+            ++listings;
+            return realList();
+        };
+        assert(archiveOpenPartSet("solo.zip", counting, &out, &err) == ArchivePartSetStatus::NotASet);
+        assert(listings == 0);
+        assert(archiveOpenPartSet("SOLO.ZIP", counting, &out, &err) == ArchivePartSetStatus::NotASet);
+        assert(listings == 0);
     }
 
     {  // 7z volumes: any part opens the set; a gap is reported.
@@ -570,6 +584,156 @@ void testCompressionOptions() {
 
 }  // namespace
 
+// ── Archives read from a store by path and offset (a folder vault) ───────
+
+struct MemoryStore {
+    std::map<std::string, Bytes> files;  // full path -> content
+    int listCalls = 0;
+    std::string lastListedDir;
+    bool failReads = false;
+
+    std::shared_ptr<const ArchiveFileStore> share() {
+        auto store = std::make_shared<ArchiveFileStore>();
+        store->fileSize = [this](const std::string& path) -> int64_t {
+            const auto it = files.find(path);
+            return it == files.end() ? -1 : static_cast<int64_t>(it->second.size());
+        };
+        store->read = [this](const std::string& path, uint64_t offset, uint8_t* dest, size_t length) -> int64_t {
+            if (failReads) return -1;
+            const auto it = files.find(path);
+            if (it == files.end()) return -1;
+            if (offset >= it->second.size()) return 0;
+            const size_t n = std::min<size_t>(length, it->second.size() - static_cast<size_t>(offset));
+            std::memcpy(dest, it->second.data() + offset, n);
+            return static_cast<int64_t>(n);
+        };
+        store->listFiles = [this](const std::string& dir, std::vector<std::string>* names) {
+            ++listCalls;
+            lastListedDir = dir;
+            const std::string prefix = dir.empty() ? std::string() : dir + "/";
+            for (const auto& kv : files) {
+                if (kv.first.compare(0, prefix.size(), prefix) != 0) continue;
+                const std::string rest = kv.first.substr(prefix.size());
+                if (rest.find('/') == std::string::npos) names->push_back(rest);
+            }
+            return true;
+        };
+        return store;
+    }
+};
+
+void testStoreSource() {
+    const auto files = sampleFiles();
+
+    {  // A plain ZIP in a subfolder: opened and listed from its own bytes, the folder is never listed.
+        MemoryTarget mem;
+        assert(archiveCreateSplit(mem.target(), 50ull * 1024 * 1024, ArchiveFormat::Zip, toEntries(files)).status ==
+               ArchiveOpenStatus::Ok);
+        assert(mem.parts.size() == 1);
+        MemoryStore store;
+        store.files["docs/inner/a.zip"] = mem.parts[0];
+        ArchiveStreamSource source;
+        std::string err;
+        assert(archiveOpenFromStore(store.share(), "docs/inner/a.zip", &source, &err));
+        assert(err.empty());
+        assert(source.size() == mem.parts[0].size());
+        assert(countEntries(source) == files.size());
+        assert(store.listCalls == 0);
+    }
+
+    {  // A spanned ZIP: any part finds the others in the same folder (and only there).
+        MemoryTarget mem;
+        assert(archiveCreateSplit(mem.target(), 100000, ArchiveFormat::Zip, toEntries(files)).status ==
+               ArchiveOpenStatus::Ok);
+        const size_t n = mem.parts.size();
+        assert(n > 3);
+        auto name = [&](size_t i) {
+            char b[32];
+            if (i + 1 == n) std::snprintf(b, sizeof(b), "x.zip");
+            else std::snprintf(b, sizeof(b), "x.z%02zu", i + 1);
+            return std::string(b);
+        };
+        MemoryStore store;
+        for (size_t i = 0; i < n; ++i) store.files["docs/" + name(i)] = mem.parts[i];
+        // Same names elsewhere must not be mistaken for parts.
+        store.files["other/x.z02"] = Bytes{9, 9, 9};
+        store.files["docs/sub/x.z03"] = Bytes{9, 9, 9};
+
+        for (size_t i : {size_t(0), size_t(1), n - 1}) {
+            ArchiveStreamSource source;
+            std::string err;
+            assert(archiveOpenFromStore(store.share(), "docs/" + name(i), &source, &err));
+            assert(err.empty());
+            assert(countEntries(source) == files.size());
+            assert(store.lastListedDir == "docs");
+        }
+
+        // A part missing: the single file comes back with the reason.
+        MemoryStore broken = store;
+        broken.files.erase("docs/" + name(1));
+        ArchiveStreamSource source;
+        std::string err;
+        assert(archiveOpenFromStore(broken.share(), "docs/" + name(0), &source, &err));
+        assert(err.find("missing part") == 0);
+        assert(source.size() == mem.parts[0].size());
+    }
+
+    {  // A file at the root of the store: its folder is "".
+        MemoryTarget mem;
+        assert(archiveCreateSplit(mem.target(), 100000, ArchiveFormat::SevenZip, toEntries(files)).status ==
+               ArchiveOpenStatus::Ok);
+        const size_t n = mem.parts.size();
+        assert(n > 1);
+        MemoryStore store;
+        for (size_t i = 0; i < n; ++i) {
+            char b[32];
+            std::snprintf(b, sizeof(b), "y.7z.%03zu", i + 1);
+            store.files[b] = mem.parts[i];
+        }
+        ArchiveStreamSource source;
+        std::string err;
+        assert(archiveOpenFromStore(store.share(), "y.7z.001", &source, &err));
+        assert(err.empty());
+        assert(store.lastListedDir.empty() && store.listCalls > 0);
+        assert(countEntries(source) == files.size());
+    }
+
+    {  // Not a file in the store; a store missing a callback; a store that fails to read.
+        MemoryStore store;
+        store.files["a.zip"] = Bytes(100, 1);
+        ArchiveStreamSource source;
+        assert(!archiveOpenFromStore(store.share(), "nope.zip", &source));
+        assert(!archiveOpenFromStore(nullptr, "a.zip", &source));
+        auto noRead = std::make_shared<ArchiveFileStore>();
+        noRead->fileSize = [](const std::string&) -> int64_t { return 1; };
+        assert(!archiveOpenFromStore(noRead, "a.zip", &source));
+
+        MemoryTarget mem;
+        assert(archiveCreateSplit(mem.target(), 50ull * 1024 * 1024, ArchiveFormat::Zip, toEntries(files)).status ==
+               ArchiveOpenStatus::Ok);
+        MemoryStore readable;
+        readable.files["good.zip"] = mem.parts[0];
+        readable.failReads = true;
+        assert(archiveOpenFromStore(readable.share(), "good.zip", &source));
+        assert(archiveScanEntries(source).status == ArchiveOpenStatus::IoError);
+    }
+
+    {  // The source outlives the caller's reference to the store.
+        MemoryTarget mem;
+        assert(archiveCreateSplit(mem.target(), 50ull * 1024 * 1024, ArchiveFormat::Zip, toEntries(files)).status ==
+               ArchiveOpenStatus::Ok);
+        MemoryStore store;
+        store.files["k.zip"] = mem.parts[0];
+        ArchiveStreamSource source;
+        {
+            auto shared = store.share();
+            assert(archiveOpenFromStore(shared, "k.zip", &source));
+        }
+        assert(countEntries(source) == files.size());
+    }
+}
+
+
 int main() {
     // libarchive's 7z writer converts names via the C locale; Android's libc is
     // UTF-8 already, a host libc needs to be told.
@@ -583,6 +747,7 @@ int main() {
     testMissingParts();
     testZip64OffsetRewrite();
     testPartSetDiscovery();
+    testStoreSource();
     std::printf("archive_split_test: all assertions passed\n");
     return 0;
 }

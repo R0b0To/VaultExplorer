@@ -13079,4 +13079,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'From a picture or the clipboard: a single code or a Google Authenticator transfer QR code';
+
+  @override
+  String get maskHideAfterTitle => 'Hide vault after leaving';
+
+  @override
+  String get maskHideAfterConfirmTitle => 'Keep the vault open after leaving?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Anyone using your unlocked phone can open the vault during this time. Turning the screen off, or holding the title, hides it.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Keep open';
+
+  @override
+  String get maskHideAfterLockConflictTitle => 'Vaults lock when you leave';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Their tabs close the moment you leave the app, so only local storage stays in view. Lock vaults after $time instead?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Lock after $time';
+  }
 }

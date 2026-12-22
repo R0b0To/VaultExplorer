@@ -13266,4 +13266,30 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'De uma imagem ou da área de transferência: um código único ou um QR code de transferência do Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'Ocultar cofre após sair';
+
+  @override
+  String get maskHideAfterConfirmTitle => 'Manter o cofre aberto após sair?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Qualquer pessoa que use seu telefone desbloqueado pode abrir o cofre durante esse tempo. Desligar a tela ou manter o título pressionado o oculta.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Manter aberto';
+
+  @override
+  String get maskHideAfterLockConflictTitle => 'Os cofres bloqueiam ao sair';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'As abas deles fecham assim que você sai do app, então só o armazenamento local continua visível. Bloquear os cofres após $time?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Bloquear após $time';
+  }
 }

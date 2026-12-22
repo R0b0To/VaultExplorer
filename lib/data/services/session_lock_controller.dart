@@ -121,6 +121,11 @@ class SessionLockController {
   Future<void> Function()? _lockImmediateOverrideContainers;
   Future<void> Function()? _lockScreenLockOnlyContainers;
   void Function()? _enforceAppLock;
+
+  /// Asked before the app gate is armed: true means "the person deliberately
+  /// kept the vault in front, do not lock the app now". Only Mask Mode's
+  /// "Hide vault after leaving" window answers true (see `MainShell`).
+  bool Function()? _holdAppLock;
   DateTime Function() _now;
   final Future<DateTime?> Function()? _readPausedAt;
   final Future<void> Function(DateTime? pausedAt)? _writePausedAt;
@@ -356,6 +361,7 @@ class SessionLockController {
     required AppSettings Function() settings,
     required Future<void> Function() lockAllMountedContainers,
     required void Function() enforceAppLock,
+    bool Function()? holdAppLock,
     Future<void> Function()? lockImmediateOverrideContainers,
     Future<void> Function()? lockScreenLockOnlyContainers,
     DateTime Function()? now,
@@ -375,6 +381,7 @@ class SessionLockController {
     _lockImmediateOverrideContainers = lockImmediateOverrideContainers;
     _lockScreenLockOnlyContainers = lockScreenLockOnlyContainers;
     _enforceAppLock = enforceAppLock;
+    _holdAppLock = holdAppLock;
     if (now != null) _now = now;
   }
 
@@ -700,7 +707,9 @@ class SessionLockController {
     );
   }
 
-  void performAppLock() {
+  /// [ignoreHold] skips the [configure] `holdAppLock` question: the screen
+  /// turning off always locks, whatever the person asked to keep in front.
+  void performAppLock({bool ignoreHold = false}) {
     if (_settings == null) return;
     final settings = _settings!();
     final hasMasterLock = _hasMasterLock(settings);
@@ -711,6 +720,16 @@ class SessionLockController {
     if (hasMasterLock) {
       if (_isAppLocked) {
         VeLog.d(_kLogTag, 'performAppLock: app gate is already armed/locked, skipping duplicate');
+        return;
+      }
+      if (!ignoreHold && (_holdAppLock?.call() ?? false)) {
+        // Nothing is armed, so the next trigger asks again. The inactivity
+        // countdown, if one is configured, starts over from now.
+        VeLog.i(
+          _kLogTag,
+          'performAppLock: held open by the caller, not locking',
+        );
+        _scheduleAppLockTimer();
         return;
       }
       _isAppLocked = true;
@@ -942,7 +961,7 @@ class SessionLockController {
           'appLockAfterMins=${settings.appLockAfterMins} -> performAppLock immediately',
         );
         _appLockedOnScreenOff = true;
-        performAppLock();
+        performAppLock(ignoreHold: true);
       } else {
         // A real timeout is configured: don't lock on the spot, (re)arm the
         // countdown from now so the app stays unlocked until the screen has

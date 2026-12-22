@@ -13274,4 +13274,31 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'Aus einem Bild oder der Zwischenablage: ein einzelner Code oder ein Google-Authenticator-Übertragungs-QR-Code';
+
+  @override
+  String get maskHideAfterTitle => 'Tresor nach Verlassen ausblenden';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      'Tresor nach Verlassen geöffnet lassen?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Jeder, der dein entsperrtes Telefon benutzt, kann den Tresor in dieser Zeit öffnen. Das Ausschalten des Bildschirms oder langes Drücken auf den Titel blendet ihn aus.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Offen lassen';
+
+  @override
+  String get maskHideAfterLockConflictTitle => 'Tresore sperren beim Verlassen';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Ihre Tabs werden geschlossen, sobald du die App verlässt, sodass nur der lokale Speicher sichtbar bleibt. Tresore stattdessen nach $time sperren?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Nach $time sperren';
+  }
 }

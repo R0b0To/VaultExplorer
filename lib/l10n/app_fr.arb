@@ -3656,5 +3656,12 @@
   "qrImportClipboardEmpty": "Le presse-papiers ne contient pas d’image.",
   "qrImportFailed": "Cette image n’a pas pu être lue.",
   "qrImportPictureTypes": "Images",
-  "authenticatorImportQrSubtitleDesktop": "Depuis une image ou le presse-papiers : un code unique ou un code QR de transfert Google Authenticator"
+  "authenticatorImportQrSubtitleDesktop": "Depuis une image ou le presse-papiers : un code unique ou un code QR de transfert Google Authenticator",
+  "maskHideAfterTitle": "Masquer le coffre après avoir quitté",
+  "maskHideAfterConfirmTitle": "Garder le coffre ouvert après avoir quitté ?",
+  "maskHideAfterConfirmMessage": "Toute personne utilisant votre téléphone déverrouillé peut ouvrir le coffre pendant ce temps. Éteindre l’écran ou maintenir le titre appuyé le masque.",
+  "maskHideAfterConfirmButton": "Garder ouvert",
+  "maskHideAfterLockConflictTitle": "Les coffres se verrouillent quand vous quittez",
+  "maskHideAfterLockConflictMessage": "Leurs onglets se ferment dès que vous quittez l’appli, donc seul le stockage local reste affiché. Verrouiller plutôt les coffres après {time} ?",
+  "maskHideAfterLockConflictUse": "Verrouiller après {time}"
 }

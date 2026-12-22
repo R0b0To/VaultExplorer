@@ -348,6 +348,7 @@ class DesktopEngineHost {
     'clearCopyState': null,
     // Android window/OS integration with no desktop equivalent (or nothing to do): quiet no-ops.
     'setRecentsSnapshotBlocked': null,
+    'setCoverWhileAway': null,
     'setDebugLogging': null,
     'checkPendingShareRequest': null,
     'checkPendingQuickCaptureRequest': null,

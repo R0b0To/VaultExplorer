@@ -3656,5 +3656,12 @@
   "qrImportClipboardEmpty": "У буфері обміну немає зображення.",
   "qrImportFailed": "Не вдалося прочитати це зображення.",
   "qrImportPictureTypes": "Зображення",
-  "authenticatorImportQrSubtitleDesktop": "З зображення або буфера обміну: окремий код або QR-код перенесення Google Authenticator"
+  "authenticatorImportQrSubtitleDesktop": "З зображення або буфера обміну: окремий код або QR-код перенесення Google Authenticator",
+  "maskHideAfterTitle": "Ховати сховище після виходу",
+  "maskHideAfterConfirmTitle": "Залишити сховище відкритим після виходу?",
+  "maskHideAfterConfirmMessage": "Будь-хто, хто користується вашим розблокованим телефоном, може відкрити сховище впродовж цього часу. Вимкнення екрана або утримання заголовка приховує його.",
+  "maskHideAfterConfirmButton": "Залишити відкритим",
+  "maskHideAfterLockConflictTitle": "Сховища блокуються, коли ви виходите",
+  "maskHideAfterLockConflictMessage": "Їхні вкладки закриваються, щойно ви виходите із застосунку, тому на екрані залишається лише локальна пам’ять. Блокувати сховища через {time}?",
+  "maskHideAfterLockConflictUse": "Блокувати через {time}"
 }

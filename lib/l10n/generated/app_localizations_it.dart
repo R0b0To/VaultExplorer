@@ -13282,4 +13282,32 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'Da un’immagine o dagli appunti: un singolo codice o un codice QR di trasferimento di Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'Nascondi il vault dopo l’uscita';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      'Mantenere il vault aperto dopo l’uscita?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Chiunque usi il tuo telefono sbloccato può aprire il vault in questo periodo. Spegnere lo schermo o tenere premuto il titolo lo nasconde.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Mantieni aperto';
+
+  @override
+  String get maskHideAfterLockConflictTitle =>
+      'I vault si bloccano quando esci';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Le loro schede si chiudono appena esci dall’app, quindi resta visibile solo l’archiviazione locale. Bloccare invece i vault dopo $time?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Blocca dopo $time';
+  }
 }

@@ -96,6 +96,8 @@ internal object HeadlessUiPolicy {
         val mirrorPushActive: Boolean,
         val activityResultPending: Boolean,
         val inPictureInPicture: Boolean,
+        /** Mask Mode is keeping the revealed vault view in front for a while after the app is left. */
+        val revealWindowActive: Boolean = false,
     )
 
     /**
@@ -119,6 +121,7 @@ internal object HeadlessUiPolicy {
         MIRROR_PUSH("busy", "a mirror push is in flight"),
         PICKER("busy", "a system picker is awaiting its result"),
         PIP("busy", "in picture-in-picture"),
+        REVEAL_WINDOW("busy", "Mask Mode is keeping the revealed vault view for its hide-after time"),
     }
 
     /**
@@ -143,6 +146,9 @@ internal object HeadlessUiPolicy {
         if (s.mirrorPushActive) add(Blocker.MIRROR_PUSH)
         if (s.activityResultPending) add(Blocker.PICKER)
         if (s.inPictureInPicture) add(Blocker.PIP)
+        // Releasing the UI would end the window early: the person comes back to
+        // the decoy, not to the view they were promised they could return to.
+        if (s.revealWindowActive) add(Blocker.REVEAL_WINDOW)
     }
 
     /** Distinct codes in order, for the Settings status line. */

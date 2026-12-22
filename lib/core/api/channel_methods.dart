@@ -206,6 +206,7 @@ abstract final class ChannelMethods {
   static const getActiveContainerSessions = 'getActiveContainerSessions';
   static const setSecureScreen = 'setSecureScreen';
   static const setRecentsSnapshotBlocked = 'setRecentsSnapshotBlocked';
+  static const setCoverWhileAway = 'setCoverWhileAway';
   static const notifyResumedFramePainted = 'notifyResumedFramePainted';
   static const setSensitiveClipboardText = 'setSensitiveClipboardText';
   static const clearSensitiveClipboardText = 'clearSensitiveClipboardText';

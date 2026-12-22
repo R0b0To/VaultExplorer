@@ -38,6 +38,7 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
     fun registerRoutes(router: ChannelRouter) {
         router.route("setSecureScreen", ::handleSetSecureScreen)
         router.route("setRecentsSnapshotBlocked", ::handleSetRecentsSnapshotBlocked)
+        router.route("setCoverWhileAway", ::handleSetCoverWhileAway)
         router.route("setSensitiveClipboardText", ::handleSetSensitiveClipboardText)
         router.route("clearSensitiveClipboardText", ::handleClearSensitiveClipboardText)
         router.route("hasAllFilesAccess", ::handleHasAllFilesAccess)
@@ -68,16 +69,47 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
         result.success(true)
     }
 
+    private var recentsBlockedByUser = false
+
+    /**
+     * Mask Mode keeps the revealed vault view in front while the app is away
+     * ("Hide vault after leaving"). Whatever the screenshot setting says, that
+     * view must not show in the recents preview or flash on return, because it
+     * would sit there under the decoy's name and icon.
+     */
+    var coverWhileAway = false
+        private set
+
+    /** The curtain (see [PrivacyCurtain]) is wanted for the user's setting or for [coverWhileAway]. */
+    val wantsCurtain: Boolean get() = userWantsSecureScreen || coverWhileAway
+
     fun handleSetRecentsSnapshotBlocked(call: MethodCall, result: MethodChannel.Result) {
-        val blocked = call.argument<Boolean>("blocked") ?: false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.setRecentsScreenshotEnabled(!blocked)
-        }
+        recentsBlockedByUser = call.argument<Boolean>("blocked") ?: false
+        applyRecentsBlock()
         result.success(true)
     }
 
+    fun handleSetCoverWhileAway(call: MethodCall, result: MethodChannel.Result) {
+        coverWhileAway = call.argument<Boolean>("enabled") ?: false
+        applyRecentsBlock()
+        applySecureFlag()
+        result.success(true)
+    }
+
+    private fun applyRecentsBlock() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            activity.setRecentsScreenshotEnabled(!(recentsBlockedByUser || coverWhileAway))
+        }
+    }
+
+    /**
+     * Before Android 13 only FLAG_SECURE hides the recents preview, and it
+     * hides screenshots too, so [coverWhileAway] takes it only there.
+     */
     private fun applySecureFlag() {
-        if (userWantsSecureScreen) {
+        val secure = userWantsSecureScreen ||
+            (coverWhileAway && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+        if (secure) {
             activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)

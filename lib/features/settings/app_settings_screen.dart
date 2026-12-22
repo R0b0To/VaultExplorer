@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/core/utils/mask_reveal_window.dart';
 import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
@@ -30,6 +31,7 @@ import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/biometric_enrollment_guard.dart';
+import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart';
 import 'package:vaultexplorer/data/services/password_hasher.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/lock/duress_settings_service.dart';
@@ -1463,6 +1465,43 @@ class _SecuritySettingsScreenState
         false;
   }
 
+  /// Mask Mode's "Hide vault after leaving". Going from "Immediately" to a time
+  /// is the step that needs the person's say: the vault then stays in front of
+  /// anyone who opens the app, so they confirm it once. Moving between times,
+  /// or back to "Immediately", just applies.
+  Future<void> _setMaskHideAfter(int mins) async {
+    final notifier = ref.read(appSettingsControllerProvider.notifier);
+    final before = ref.read(appSettingsControllerProvider).settings;
+    if (mins == before.maskHideAfterMins) return;
+    if (mins > 0 && before.maskHideAfterMins == 0) {
+      final confirmed = await showAppConfirmDialog(
+        context,
+        title: context.l10n.maskHideAfterConfirmTitle,
+        message: context.l10n.maskHideAfterConfirmMessage,
+        confirmLabel: context.l10n.maskHideAfterConfirmButton,
+      );
+      if (!confirmed || !mounted) return;
+    }
+    await notifier.updateSettings((s) => s.copyWith(maskHideAfterMins: mins));
+    if (mins == 0 || before.maskHideAfterMins != 0 || !mounted) return;
+
+    // Vaults that follow an app-wide "Immediately" lock when the app is left,
+    // which closes their tabs, so the vault view would come back without them.
+    // Offer the timeout that matches; "Keep Immediately" leaves it alone.
+    final settings = ref.read(appSettingsControllerProvider).settings;
+    if (!isAppWideAutoLockImmediate(settings)) return;
+    final time = formatAutoLockDuration(context, mins);
+    final matchTimeout = await showAppConfirmDialog(
+      context,
+      title: context.l10n.maskHideAfterLockConflictTitle,
+      message: context.l10n.maskHideAfterLockConflictMessage(time),
+      confirmLabel: context.l10n.maskHideAfterLockConflictUse(time),
+      cancelLabel: context.l10n.exposureLockConflictKeepImmediately,
+    );
+    if (!matchTimeout) return;
+    await notifier.updateSettings((s) => s.copyWith(autoLockMins: mins));
+  }
+
   Future<void> _setDiscreteMode(bool enable) async {
     final confirmed = await showAppConfirmDialog(
       context,
@@ -1969,6 +2008,21 @@ class _SecuritySettingsScreenState
                   value: state.disguiseMode == DisguiseMode.decoy,
                   onChanged: _setDiscreteMode,
                 ),
+                if (state.disguiseMode == DisguiseMode.decoy)
+                  OptionPickerTile<int>(
+                    label: context.l10n.maskHideAfterTitle,
+                    value: state.settings.maskHideAfterMins,
+                    options: [
+                      for (final mins in kMaskHideAfterOptionsMins)
+                        SelectOption(
+                          value: mins,
+                          label: mins == 0
+                              ? context.l10n.immediately
+                              : formatAutoLockDuration(context, mins),
+                        ),
+                    ],
+                    onChanged: _setMaskHideAfter,
+                  ),
               ],
             ),
 

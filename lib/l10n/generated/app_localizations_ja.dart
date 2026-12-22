@@ -12585,4 +12585,30 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       '画像またはクリップボードから：単一のコード、または Google Authenticator の移行用QRコード';
+
+  @override
+  String get maskHideAfterTitle => '離れた後にボルトを隠す';
+
+  @override
+  String get maskHideAfterConfirmTitle => '離れた後もボルトを開いたままにしますか？';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'この間は、ロック解除された端末を使う人なら誰でもボルトを開けます。画面を消すか、タイトルを長押しすると隠れます。';
+
+  @override
+  String get maskHideAfterConfirmButton => '開いたままにする';
+
+  @override
+  String get maskHideAfterLockConflictTitle => '離れるとボルトがロックされます';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'アプリを離れた瞬間にタブが閉じるため、表示され続けるのは内部ストレージだけです。代わりに$time後にボルトをロックしますか？';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return '$time後にロック';
+  }
 }

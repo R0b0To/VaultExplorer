@@ -351,6 +351,7 @@ open class MainActivity : FlutterFragmentActivity() {
         mirrorPushActive = MirrorPushEvents.snapshot().activeCount > 0,
         activityResultPending = pendingResult.isPending(),
         inPictureInPicture = isInPictureInPictureMode,
+        revealWindowActive = systemHandlers.coverWhileAway,
     )
 
     override fun onUserLeaveHint() {
@@ -367,7 +368,7 @@ open class MainActivity : FlutterFragmentActivity() {
         super.onPause()
         // Not while going into the PiP window: the curtain would blank the
         // video the person asked to keep on screen. FLAG_SECURE still applies.
-        if (systemHandlers.userWantsSecureScreen && !pipController.keepsContentVisible) {
+        if (systemHandlers.wantsCurtain && !pipController.keepsContentVisible) {
             privacyCurtain.show()
         }
     }
@@ -375,9 +376,10 @@ open class MainActivity : FlutterFragmentActivity() {
     override fun onResume() {
         super.onResume()
         pipController.onResume()
-        if (systemHandlers.userWantsSecureScreen) {
-            privacyCurtain.armPendingReveal()
-        }
+        // Not gated on wantsCurtain: Mask Mode's hide-after time can end while
+        // the app is away, and a curtain shown on the way out must still come
+        // down. A no-op when no curtain is up.
+        privacyCurtain.armPendingReveal()
     }
 
      override fun onNewIntent(intent: Intent) {
@@ -535,9 +537,7 @@ open class MainActivity : FlutterFragmentActivity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             systemHandlers.sanitizeClipboard()
-            if (systemHandlers.userWantsSecureScreen) {
-                privacyCurtain.armPendingReveal()
-            }
+            privacyCurtain.armPendingReveal()
         }
     }
 

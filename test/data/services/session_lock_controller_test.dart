@@ -19,6 +19,7 @@ void main() {
     bool withImmediateOverrideCallback = true,
     bool withScreenLockOnlyCallback = true,
     bool lockOnLeave = false,
+    bool Function()? holdAppLock,
   }) {
     enforceAppLockCalls = 0;
     lockAllMountedContainersCalls = 0;
@@ -35,6 +36,7 @@ void main() {
         enforceAppLock: () {
           enforceAppLockCalls++;
         },
+        holdAppLock: holdAppLock,
         lockImmediateOverrideContainers: withImmediateOverrideCallback
             ? () async {
                 lockImmediateOverrideContainersCalls++;
@@ -2234,6 +2236,43 @@ void main() {
       // departure whatever the app-wide policy; it touches only those.
       expect(lockImmediateOverrideContainersCalls, 1);
       controller.dispose();
+    });
+  });
+
+  group('holdAppLock (Mask Mode "Hide vault after leaving")', () {
+    late bool held;
+
+    setUp(() {
+      held = true;
+      // App lock "Immediately" (the default): every return locks the app.
+      settings = AppSettings(
+        useMasterPassword: true,
+        masterPasswordHash: 'hash',
+      );
+      buildController(holdAppLock: () => held);
+    });
+
+    tearDown(() => controller.dispose());
+
+    void leaveAndReturn() {
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+    }
+
+    test('returning does not lock while held, and does once it is not', () {
+      leaveAndReturn();
+      expect(enforceAppLockCalls, 0);
+      expect(controller.isAppLocked, isFalse);
+
+      held = false;
+      leaveAndReturn();
+      expect(enforceAppLockCalls, 1);
+    });
+
+    test('the screen turning off locks even while held', () {
+      controller.handleScreenOff();
+
+      expect(enforceAppLockCalls, 1);
     });
   });
 }

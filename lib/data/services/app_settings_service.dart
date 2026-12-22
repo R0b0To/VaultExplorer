@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:vaultexplorer/core/utils/mask_reveal_window.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
 import 'package:vaultexplorer/data/models/tab_swipe_gestures.dart';
@@ -236,6 +237,13 @@ class AppSettings {
   bool lockAppOnScreenLock;
   int appLockAfterMins;
   bool appLockScreenLockOnly;
+
+  /// Mask Mode only: how long the vault view revealed from the decoy stays in
+  /// front after the app is left, so switching to another app and back does not
+  /// need the hold-the-title reveal (and the master password) again. Zero is
+  /// "Immediately", the original behavior. One of
+  /// [kMaskHideAfterOptionsMins]; see [MaskRevealWindow].
+  int maskHideAfterMins;
   ContainerSortMode containerSortMode;
 
   /// How the dashboard lays the vaults out (cards, grid, list, details).
@@ -372,6 +380,7 @@ class AppSettings {
     this.lockAppOnScreenLock = true,
     this.appLockAfterMins = 0,
     this.appLockScreenLockOnly = false,
+    this.maskHideAfterMins = 0,
     BrowserLayoutMode? defaultLayoutMode,
     this.useBrowserTabs = true,
     this.newTabBehavior = NewTabBehavior.duplicate,
@@ -536,6 +545,7 @@ class AppSettings {
     bool? lockAppOnScreenLock,
     int? appLockAfterMins,
     bool? appLockScreenLockOnly,
+    int? maskHideAfterMins,
     ContainerSortMode? containerSortMode,
     DashboardLayoutMode? dashboardLayoutMode,
     ThemeMode? themeMode,
@@ -630,6 +640,7 @@ class AppSettings {
       appLockAfterMins: appLockAfterMins ?? this.appLockAfterMins,
       appLockScreenLockOnly:
           appLockScreenLockOnly ?? this.appLockScreenLockOnly,
+      maskHideAfterMins: maskHideAfterMins ?? this.maskHideAfterMins,
       defaultLayoutMode: defaultLayoutMode ?? this.defaultLayoutMode,
       useBrowserTabs: useBrowserTabs ?? this.useBrowserTabs,
       newTabBehavior: newTabBehavior ?? this.newTabBehavior,
@@ -760,6 +771,7 @@ class AppSettings {
     'lockAppOnScreenLock': lockAppOnScreenLock,
     'appLockAfterMins': appLockAfterMins,
     'appLockScreenLockOnly': appLockScreenLockOnly,
+    'maskHideAfterMins': maskHideAfterMins,
     'extensionPreferences': extensionPreferences,
     'useBrowserTabs': useBrowserTabs,
     'newTabBehavior': newTabBehavior.toJson(),
@@ -861,6 +873,7 @@ class AppSettings {
     lockAppOnScreenLock: other.lockAppOnScreenLock,
     appLockAfterMins: other.appLockAfterMins,
     appLockScreenLockOnly: other.appLockScreenLockOnly,
+    maskHideAfterMins: other.maskHideAfterMins,
     extensionPreferences: other.extensionPreferences,
     useBrowserTabs: other.useBrowserTabs,
     newTabBehavior: other.newTabBehavior,
@@ -988,6 +1001,7 @@ class AppSettings {
             ? (j['autoLockMins'] as int? ?? 0)
             : 0),
     appLockScreenLockOnly: j['appLockScreenLockOnly'] as bool? ?? false,
+    maskHideAfterMins: normalizeMaskHideAfterMins(j['maskHideAfterMins']),
     defaultLayoutMode:
         BrowserLayoutMode.fromJson(j['defaultLayoutMode'] as String?) ??
         AppSettings.platformDefaultLayoutMode,

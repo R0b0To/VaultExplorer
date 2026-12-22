@@ -22062,6 +22062,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From a picture or the clipboard: a single code or a Google Authenticator transfer QR code'**
   String get authenticatorImportQrSubtitleDesktop;
+
+  /// Settings row (Mask Mode): how long the vault view stays in front after the app is left before it goes back to the disguise. The options are Immediately or a number of minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Hide vault after leaving'**
+  String get maskHideAfterTitle;
+
+  /// Dialog title when Mask Mode's hide-after time is changed from Immediately to a time
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the vault open after leaving?'**
+  String get maskHideAfterConfirmTitle;
+
+  /// Dialog body: warns that the vault stays reachable for the chosen time and says how to hide it sooner
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone using your unlocked phone can open the vault during this time. Turning the screen off, or holding the title, hides it.'**
+  String get maskHideAfterConfirmMessage;
+
+  /// Dialog button: confirm keeping the vault view open for the chosen time after leaving the app
+  ///
+  /// In en, this message translates to:
+  /// **'Keep open'**
+  String get maskHideAfterConfirmButton;
+
+  /// Dialog title: vaults follow the app-wide Immediately auto-lock, so they lock as soon as the app is left
+  ///
+  /// In en, this message translates to:
+  /// **'Vaults lock when you leave'**
+  String get maskHideAfterLockConflictTitle;
+
+  /// Dialog body: explains that Immediately closes vault tabs on leaving and offers the matching timeout. {time} is a duration such as '5 minutes'
+  ///
+  /// In en, this message translates to:
+  /// **'Their tabs close the moment you leave the app, so only local storage stays in view. Lock vaults after {time} instead?'**
+  String maskHideAfterLockConflictMessage(String time);
+
+  /// Dialog button: set the app-wide vault auto-lock to the chosen hide-after time. {time} is a duration such as '5 minutes'
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after {time}'**
+  String maskHideAfterLockConflictUse(String time);
 }
 
 class _AppLocalizationsDelegate

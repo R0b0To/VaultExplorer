@@ -13158,4 +13158,32 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'Bir resimden veya panodan: tek bir kod ya da Google Authenticator aktarım QR kodu';
+
+  @override
+  String get maskHideAfterTitle => 'Ayrıldıktan sonra kasayı gizle';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      'Ayrıldıktan sonra kasa açık kalsın mı?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Kilidi açık telefonunuzu kullanan herkes bu süre boyunca kasayı açabilir. Ekranı kapatmak veya başlığa basılı tutmak kasayı gizler.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Açık tut';
+
+  @override
+  String get maskHideAfterLockConflictTitle =>
+      'Kasalar ayrıldığınızda kilitlenir';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Sekmeleri uygulamadan ayrıldığınız anda kapanır, bu yüzden yalnızca yerel depolama görünür kalır. Bunun yerine kasalar $time sonra kilitlensin mi?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return '$time sonra kilitle';
+  }
 }

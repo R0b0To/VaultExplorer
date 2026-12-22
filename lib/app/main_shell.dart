@@ -26,6 +26,7 @@ import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
+import 'package:vaultexplorer/core/utils/mask_reveal_window.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
@@ -41,6 +42,7 @@ import 'package:vaultexplorer/features/browser/browser_tabs_host.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_session_store.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
 import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
+import 'package:vaultexplorer/features/browser/models/browser_viewport_options.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_navigation_controller.dart';
@@ -58,6 +60,7 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
 import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
 import 'package:vaultexplorer/features/share_import/share_import_flow.dart';
+import 'package:vaultexplorer/features/decoy/widgets/hide_vault_trigger.dart';
 import 'package:vaultexplorer/features/camera/quick_capture_screen.dart';
 import 'package:vaultexplorer/features/tools/widgets/desktop_tools_modal.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
@@ -91,6 +94,22 @@ class _MainShellState extends ConsumerState<MainShell>
   /// assume the widget state can still be used.
   bool _isActive = true;
   bool _isEnforcingLock = false;
+
+  /// Mask Mode's "Hide vault after leaving", for a shell revealed from the
+  /// decoy: whether the app was left and for how long the vault view may stay
+  /// in front. [_revealExpiryTimer] puts it away when the time is up while the
+  /// app is still in the background, so the person never comes back to a
+  /// stale vault; the check on return covers a timer the system held back.
+  final MaskRevealWindow _revealWindow = MaskRevealWindow();
+  Timer? _revealExpiryTimer;
+
+  /// The picker's value; zero ("Immediately") outside Mask Mode's reveal.
+  int get _maskHideAfterMins => widget.returnToDecoyOnBackground
+      ? _container
+            .read(appSettingsControllerProvider)
+            .settings
+            .maskHideAfterMins
+      : 0;
   late bool _hideDashboard = widget.hideDashboardUntilShareHandled;
   final ValueNotifier<List<MountedContainer>> _mountedNotifier = ValueNotifier(
     const [],
@@ -459,6 +478,9 @@ class _MainShellState extends ConsumerState<MainShell>
     if (widget.returnToDecoyOnBackground) policy.beginRevealedVault();
     ref.read(appSettingsServiceProvider).loadSettings().then((settings) {
       policy.apply(preference: settings.blockScreenshots);
+      if (widget.returnToDecoyOnBackground) {
+        unawaited(policy.setCoverWhileAway(settings.maskHideAfterMins > 0));
+      }
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -478,6 +500,9 @@ class _MainShellState extends ConsumerState<MainShell>
     _vaultEngineEvents.addQuickCaptureRequestedListener(
       _onQuickCaptureRequested,
     );
+    if (widget.returnToDecoyOnBackground) {
+      _vaultEngineEvents.addScreenOffListener(_onScreenOffWhileRevealed);
+    }
   }
 
   Future<void> _checkPendingShareOnStart() async {
@@ -592,12 +617,16 @@ class _MainShellState extends ConsumerState<MainShell>
           !lockController.isVaultAutoLockPaused;
     }
     if (leaveToDecoy) {
-      // Nothing from the vault may keep playing in the decoy identity.
-      unawaited(BackgroundPlaybackHost.instance.closeAndWait());
-      final navigator = Navigator.of(context, rootNavigator: true);
-      if (navigator.canPop()) {
-        navigator.popUntil((route) => route.isFirst);
+      final hideAfterMins = _maskHideAfterMins;
+      if (hideAfterMins > 0) {
+        _keepRevealedWhileAway(hideAfterMins);
+      } else {
+        _hideRevealedVault();
       }
+    }
+    if (widget.returnToDecoyOnBackground &&
+        state == AppLifecycleState.resumed) {
+      _onReturnToRevealedVault();
     }
     // Background/resume locking is driven from here rather than from the
     // Dashboard: Home is replaced by the vault's tab when a vault is opened
@@ -617,8 +646,80 @@ class _MainShellState extends ConsumerState<MainShell>
     }
   }
 
+  /// Back to the decoy right now: ends any hide-after time and takes down what
+  /// the vault view holds. The one way out for leaving with "Immediately", for
+  /// the time running out, for the screen turning off and for holding the title.
+  void _hideRevealedVault() {
+    if (!mounted || !widget.returnToDecoyOnBackground) return;
+    _revealWindow.end();
+    _revealExpiryTimer?.cancel();
+    _revealExpiryTimer = null;
+    // Nothing from the vault may keep playing in the decoy identity.
+    unawaited(BackgroundPlaybackHost.instance.closeAndWait());
+    final navigator = Navigator.of(context, rootNavigator: true);
+    if (navigator.canPop()) {
+      navigator.popUntil((route) => route.isFirst);
+    }
+  }
+
+  /// The app was left and the person asked for the vault view to stay for
+  /// [hideAfterMins]: it stays, and goes back to the decoy when they are up.
+  void _keepRevealedWhileAway(int hideAfterMins) {
+    // Nothing from the vault may keep playing in the decoy identity.
+    unawaited(BackgroundPlaybackHost.instance.closeAndWait());
+    _revealWindow.leave(DateTime.now());
+    // `hidden` and `paused` both arrive for one departure: one timer.
+    _revealExpiryTimer ??= Timer(
+      Duration(minutes: hideAfterMins),
+      _hideRevealedVault,
+    );
+  }
+
+  /// The app is in front again. Within the time the vault view is just there;
+  /// after it, the decoy.
+  void _onReturnToRevealedVault() {
+    if (!_revealWindow.isAway) return;
+    _revealExpiryTimer?.cancel();
+    _revealExpiryTimer = null;
+    final stays = _revealWindow.returnAt(
+      DateTime.now(),
+      hideAfterMins: _maskHideAfterMins,
+    );
+    if (!stays) _hideRevealedVault();
+  }
+
+  /// The screen turned off: the vault view does not wait for its time.
+  void _onScreenOffWhileRevealed() {
+    if (!mounted || _maskHideAfterMins <= 0) return;
+    // Same exemptions as leaving: a recording in progress or a hand-off to
+    // another app is not a reason to take the page away.
+    final lockController = ref.read(sessionLockControllerProvider);
+    if (lockController.isLockSuppressed ||
+        lockController.isVaultAutoLockPaused) {
+      return;
+    }
+    _hideRevealedVault();
+  }
+
+  /// Answers the session lock's question "may the app gate stay open?" while
+  /// the vault view is kept in front. True only inside the time; the screen
+  /// turning off never asks (see [SessionLockController.performAppLock]).
+  bool _holdAppLockForRevealWindow() =>
+      mounted &&
+      widget.returnToDecoyOnBackground &&
+      _revealWindow.allowsStay(
+        DateTime.now(),
+        hideAfterMins: _maskHideAfterMins,
+      );
+
   void _configureSessionLock() {
-    configureSessionLock(_container, enforceAppLock: _enforceAppLock);
+    configureSessionLock(
+      _container,
+      enforceAppLock: _enforceAppLock,
+      holdAppLock: widget.returnToDecoyOnBackground
+          ? _holdAppLockForRevealWindow
+          : null,
+    );
     final lockController = ref.read(sessionLockControllerProvider);
     lockController.notifyAppUnlocked(preserveBackgroundState: true);
     unawaited(_resumePersistedVaultAutoLock());
@@ -763,7 +864,9 @@ class _MainShellState extends ConsumerState<MainShell>
     _vaultEngineEvents.removeQuickCaptureRequestedListener(
       _onQuickCaptureRequested,
     );
+    _revealExpiryTimer?.cancel();
     if (widget.returnToDecoyOnBackground) {
+      _vaultEngineEvents.removeScreenOffListener(_onScreenOffWhileRevealed);
       // Safe: calling the cached service directly without using `ref`
       unawaited(_secureScreenPolicy.endRevealedVault());
     } else {
@@ -1190,6 +1293,17 @@ class _MainShellState extends ConsumerState<MainShell>
       vaultDashboardControllerProvider.select((state) => state.mounted),
       (_, mounted) => _mountedNotifier.value = List.unmodifiable(mounted),
     );
+    if (widget.returnToDecoyOnBackground) {
+      // Changing the picker from inside the vault takes effect at once: the
+      // window is covered, and the recents preview blocked, only while a
+      // time is set.
+      ref.listen<int>(
+        appSettingsControllerProvider.select(
+          (state) => state.settings.maskHideAfterMins,
+        ),
+        (_, mins) => unawaited(_secureScreenPolicy.setCoverWhileAway(mins > 0)),
+      );
+    }
     // Switching off the record of unfinished local copies deletes the saved
     // ones at once.
     ref.listen<bool>(
@@ -1373,6 +1487,13 @@ class _MainShellState extends ConsumerState<MainShell>
     }
 
     final browserContentVisible = _isBrowserContentVisible;
+    final maskHideAfterMins = widget.returnToDecoyOnBackground
+        ? ref.watch(
+            appSettingsControllerProvider.select(
+              (state) => state.settings.maskHideAfterMins,
+            ),
+          )
+        : 0;
     final Widget persistentBrowser = TickerMode(
       enabled: browserContentVisible,
       child: Offstage(
@@ -1400,6 +1521,16 @@ class _MainShellState extends ConsumerState<MainShell>
                 ? (fraction) => _dualPaneSplitFraction.value = fraction
                 : null,
             restoredWorkspace: _restoredBrowserWorkspace,
+            // Holding the title puts the vault away, like the hold that
+            // revealed it, while it is being kept in front after leaving.
+            viewportOptions: maskHideAfterMins > 0
+                ? BrowserViewportOptions(
+                    wrapAppBarTitle: (title) => HideVaultTrigger(
+                      onHide: _hideRevealedVault,
+                      child: title,
+                    ),
+                  )
+                : const BrowserViewportOptions(),
             homeBuilder:
                 ({
                   required workspace,

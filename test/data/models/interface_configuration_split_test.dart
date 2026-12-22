@@ -84,6 +84,7 @@ AppSettings _customSettings() => AppSettings(
   lockAppOnScreenLock: false,
   appLockAfterMins: 3,
   appLockScreenLockOnly: true,
+  maskHideAfterMins: 30,
   extensionPreferences: {'pdf': 'com.example.reader'},
   autoOpenOnUnlock: true,
   htmlEnableJavaScript: true,

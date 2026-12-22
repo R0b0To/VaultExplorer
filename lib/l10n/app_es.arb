@@ -3656,5 +3656,12 @@
   "qrImportClipboardEmpty": "El portapapeles no contiene una imagen.",
   "qrImportFailed": "No se pudo leer esa imagen.",
   "qrImportPictureTypes": "Imágenes",
-  "authenticatorImportQrSubtitleDesktop": "Desde una imagen o el portapapeles: un código individual o un código QR de transferencia de Google Authenticator"
+  "authenticatorImportQrSubtitleDesktop": "Desde una imagen o el portapapeles: un código individual o un código QR de transferencia de Google Authenticator",
+  "maskHideAfterTitle": "Ocultar la bóveda al salir",
+  "maskHideAfterConfirmTitle": "¿Mantener la bóveda abierta al salir?",
+  "maskHideAfterConfirmMessage": "Cualquiera que use tu teléfono desbloqueado podrá abrir la bóveda durante este tiempo. Apagar la pantalla o mantener pulsado el título la oculta.",
+  "maskHideAfterConfirmButton": "Mantener abierta",
+  "maskHideAfterLockConflictTitle": "Las bóvedas se bloquean al salir",
+  "maskHideAfterLockConflictMessage": "Sus pestañas se cierran en cuanto sales de la app, así que solo el almacenamiento local sigue visible. ¿Bloquear las bóvedas después de {time}?",
+  "maskHideAfterLockConflictUse": "Bloquear tras {time}"
 }

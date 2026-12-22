@@ -3650,5 +3650,12 @@
   "qrImportClipboardEmpty": "Panoda resim yok.",
   "qrImportFailed": "Bu resim okunamadı.",
   "qrImportPictureTypes": "Resimler",
-  "authenticatorImportQrSubtitleDesktop": "Bir resimden veya panodan: tek bir kod ya da Google Authenticator aktarım QR kodu"
+  "authenticatorImportQrSubtitleDesktop": "Bir resimden veya panodan: tek bir kod ya da Google Authenticator aktarım QR kodu",
+  "maskHideAfterTitle": "Ayrıldıktan sonra kasayı gizle",
+  "maskHideAfterConfirmTitle": "Ayrıldıktan sonra kasa açık kalsın mı?",
+  "maskHideAfterConfirmMessage": "Kilidi açık telefonunuzu kullanan herkes bu süre boyunca kasayı açabilir. Ekranı kapatmak veya başlığa basılı tutmak kasayı gizler.",
+  "maskHideAfterConfirmButton": "Açık tut",
+  "maskHideAfterLockConflictTitle": "Kasalar ayrıldığınızda kilitlenir",
+  "maskHideAfterLockConflictMessage": "Sekmeleri uygulamadan ayrıldığınız anda kapanır, bu yüzden yalnızca yerel depolama görünür kalır. Bunun yerine kasalar {time} sonra kilitlensin mi?",
+  "maskHideAfterLockConflictUse": "{time} sonra kilitle"
 }

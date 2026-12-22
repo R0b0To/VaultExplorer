@@ -12370,4 +12370,30 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       '来自图片或剪贴板：单个二维码或 Google Authenticator 迁移二维码';
+
+  @override
+  String get maskHideAfterTitle => '离开后隐藏保险库';
+
+  @override
+  String get maskHideAfterConfirmTitle => '离开后保持保险库打开？';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      '在此期间，任何使用你已解锁手机的人都能打开保险库。关闭屏幕或长按标题即可将其隐藏。';
+
+  @override
+  String get maskHideAfterConfirmButton => '保持打开';
+
+  @override
+  String get maskHideAfterLockConflictTitle => '离开时保险库会锁定';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return '你离开应用的瞬间，它们的标签页就会关闭，只剩本地存储仍可见。改为在 $time 后锁定保险库？';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return '$time后锁定';
+  }
 }

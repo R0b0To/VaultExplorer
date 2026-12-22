@@ -7,6 +7,7 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/core/utils/hold_trigger.dart';
+import 'package:vaultexplorer/features/decoy/vault_title_hold.dart';
 import 'package:vaultexplorer/features/lock/lock_gate_screen.dart';
 
 class HiddenVaultTrigger extends ConsumerStatefulWidget {
@@ -28,8 +29,10 @@ class HiddenVaultTrigger extends ConsumerStatefulWidget {
 }
 
 class _HiddenVaultTriggerState extends ConsumerState<HiddenVaultTrigger> {
-  static const _holdDuration = Duration(seconds: 2);
-  late final _hold = HoldTrigger(duration: _holdDuration, onComplete: _fire);
+  late final _hold = HoldTrigger(
+    duration: kVaultTitleHoldDuration,
+    onComplete: _fire,
+  );
 
   Future<void> _fire() async {
     await HapticFeedback.heavyImpact();

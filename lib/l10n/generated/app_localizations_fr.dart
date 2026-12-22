@@ -13377,4 +13377,32 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'Depuis une image ou le presse-papiers : un code unique ou un code QR de transfert Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'Masquer le coffre après avoir quitté';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      'Garder le coffre ouvert après avoir quitté ?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Toute personne utilisant votre téléphone déverrouillé peut ouvrir le coffre pendant ce temps. Éteindre l’écran ou maintenir le titre appuyé le masque.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Garder ouvert';
+
+  @override
+  String get maskHideAfterLockConflictTitle =>
+      'Les coffres se verrouillent quand vous quittez';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Leurs onglets se ferment dès que vous quittez l’appli, donc seul le stockage local reste affiché. Verrouiller plutôt les coffres après $time ?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Verrouiller après $time';
+  }
 }

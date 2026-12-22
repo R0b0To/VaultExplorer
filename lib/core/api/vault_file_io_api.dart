@@ -2433,6 +2433,20 @@ class VaultFileIoApi {
     }
   }
 
+  /// Mask Mode keeps the revealed vault view in front while the app is away
+  /// (its "Hide vault after leaving" setting). While [enabled], the window is
+  /// covered whenever the app is left and the recents preview is blocked,
+  /// whatever the screenshot setting says; see `SystemPermissionHandlers`.
+  Future<void> setCoverWhileAway(bool enabled) async {
+    try {
+      await _channel.invokeMethod(ChannelMethods.setCoverWhileAway, {
+        'enabled': enabled,
+      });
+    } catch (e) {
+      logSwallowed('setCoverWhileAway', e, expected: true);
+    }
+  }
+
   Future<void> notifyResumedFramePainted() async {
     try {
       await _channel.invokeMethod(ChannelMethods.notifyResumedFramePainted);

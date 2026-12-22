@@ -13366,4 +13366,32 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'З зображення або буфера обміну: окремий код або QR-код перенесення Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'Ховати сховище після виходу';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      'Залишити сховище відкритим після виходу?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Будь-хто, хто користується вашим розблокованим телефоном, може відкрити сховище впродовж цього часу. Вимкнення екрана або утримання заголовка приховує його.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Залишити відкритим';
+
+  @override
+  String get maskHideAfterLockConflictTitle =>
+      'Сховища блокуються, коли ви виходите';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Їхні вкладки закриваються, щойно ви виходите із застосунку, тому на екрані залишається лише локальна пам’ять. Блокувати сховища через $time?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Блокувати через $time';
+  }
 }

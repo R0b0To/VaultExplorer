@@ -3656,5 +3656,12 @@
   "qrImportClipboardEmpty": "クリップボードに画像がありません。",
   "qrImportFailed": "この画像を読み取れませんでした。",
   "qrImportPictureTypes": "画像",
-  "authenticatorImportQrSubtitleDesktop": "画像またはクリップボードから：単一のコード、または Google Authenticator の移行用QRコード"
+  "authenticatorImportQrSubtitleDesktop": "画像またはクリップボードから：単一のコード、または Google Authenticator の移行用QRコード",
+  "maskHideAfterTitle": "離れた後にボルトを隠す",
+  "maskHideAfterConfirmTitle": "離れた後もボルトを開いたままにしますか？",
+  "maskHideAfterConfirmMessage": "この間は、ロック解除された端末を使う人なら誰でもボルトを開けます。画面を消すか、タイトルを長押しすると隠れます。",
+  "maskHideAfterConfirmButton": "開いたままにする",
+  "maskHideAfterLockConflictTitle": "離れるとボルトがロックされます",
+  "maskHideAfterLockConflictMessage": "アプリを離れた瞬間にタブが閉じるため、表示され続けるのは内部ストレージだけです。代わりに{time}後にボルトをロックしますか？",
+  "maskHideAfterLockConflictUse": "{time}後にロック"
 }

@@ -3656,5 +3656,12 @@
   "qrImportClipboardEmpty": "A área de transferência não contém uma imagem.",
   "qrImportFailed": "Não foi possível ler essa imagem.",
   "qrImportPictureTypes": "Imagens",
-  "authenticatorImportQrSubtitleDesktop": "De uma imagem ou da área de transferência: um código único ou um QR code de transferência do Google Authenticator"
+  "authenticatorImportQrSubtitleDesktop": "De uma imagem ou da área de transferência: um código único ou um QR code de transferência do Google Authenticator",
+  "maskHideAfterTitle": "Ocultar cofre após sair",
+  "maskHideAfterConfirmTitle": "Manter o cofre aberto após sair?",
+  "maskHideAfterConfirmMessage": "Qualquer pessoa que use seu telefone desbloqueado pode abrir o cofre durante esse tempo. Desligar a tela ou manter o título pressionado o oculta.",
+  "maskHideAfterConfirmButton": "Manter aberto",
+  "maskHideAfterLockConflictTitle": "Os cofres bloqueiam ao sair",
+  "maskHideAfterLockConflictMessage": "As abas deles fecham assim que você sai do app, então só o armazenamento local continua visível. Bloquear os cofres após {time}?",
+  "maskHideAfterLockConflictUse": "Bloquear após {time}"
 }

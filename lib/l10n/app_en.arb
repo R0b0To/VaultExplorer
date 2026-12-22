@@ -15691,5 +15691,43 @@
   "authenticatorImportQrSubtitleDesktop": "From a picture or the clipboard: a single code or a Google Authenticator transfer QR code",
   "@authenticatorImportQrSubtitleDesktop": {
     "description": "Desktop: subtitle of the Authenticator add-menu entry that imports a QR code from a picture or the clipboard"
+  },
+  "maskHideAfterTitle": "Hide vault after leaving",
+  "@maskHideAfterTitle": {
+    "description": "Settings row (Mask Mode): how long the vault view stays in front after the app is left before it goes back to the disguise. The options are Immediately or a number of minutes"
+  },
+  "maskHideAfterConfirmTitle": "Keep the vault open after leaving?",
+  "@maskHideAfterConfirmTitle": {
+    "description": "Dialog title when Mask Mode's hide-after time is changed from Immediately to a time"
+  },
+  "maskHideAfterConfirmMessage": "Anyone using your unlocked phone can open the vault during this time. Turning the screen off, or holding the title, hides it.",
+  "@maskHideAfterConfirmMessage": {
+    "description": "Dialog body: warns that the vault stays reachable for the chosen time and says how to hide it sooner"
+  },
+  "maskHideAfterConfirmButton": "Keep open",
+  "@maskHideAfterConfirmButton": {
+    "description": "Dialog button: confirm keeping the vault view open for the chosen time after leaving the app"
+  },
+  "maskHideAfterLockConflictTitle": "Vaults lock when you leave",
+  "@maskHideAfterLockConflictTitle": {
+    "description": "Dialog title: vaults follow the app-wide Immediately auto-lock, so they lock as soon as the app is left"
+  },
+  "maskHideAfterLockConflictMessage": "Their tabs close the moment you leave the app, so only local storage stays in view. Lock vaults after {time} instead?",
+  "@maskHideAfterLockConflictMessage": {
+    "description": "Dialog body: explains that Immediately closes vault tabs on leaving and offers the matching timeout. {time} is a duration such as '5 minutes'",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "maskHideAfterLockConflictUse": "Lock after {time}",
+  "@maskHideAfterLockConflictUse": {
+    "description": "Dialog button: set the app-wide vault auto-lock to the chosen hide-after time. {time} is a duration such as '5 minutes'",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

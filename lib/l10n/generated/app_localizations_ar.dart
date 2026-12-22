@@ -13312,4 +13312,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'من صورة أو من الحافظة: رمز واحد أو رمز QR لنقل Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'إخفاء الخزنة بعد المغادرة';
+
+  @override
+  String get maskHideAfterConfirmTitle => 'إبقاء الخزنة مفتوحة بعد المغادرة؟';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'يمكن لأي شخص يستخدم هاتفك المفتوح فتح الخزنة خلال هذه المدة. إيقاف تشغيل الشاشة أو الضغط مطولًا على العنوان يخفيها.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'إبقاؤها مفتوحة';
+
+  @override
+  String get maskHideAfterLockConflictTitle => 'تُقفل الخزائن عند مغادرتك';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'تُغلق علامات تبويبها لحظة مغادرتك التطبيق، فلا يبقى معروضًا سوى التخزين المحلي. هل تريد قفل الخزائن بعد $time بدلًا من ذلك؟';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'القفل بعد $time';
+  }
 }

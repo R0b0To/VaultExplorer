@@ -12581,4 +12581,30 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       '이미지 또는 클립보드에서: 단일 코드 또는 Google Authenticator 이전용 QR 코드';
+
+  @override
+  String get maskHideAfterTitle => '나간 후 볼트 숨기기';
+
+  @override
+  String get maskHideAfterConfirmTitle => '나간 후에도 볼트를 열어 둘까요?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      '이 시간 동안에는 잠금이 해제된 휴대폰을 사용하는 누구나 볼트를 열 수 있습니다. 화면을 끄거나 제목을 길게 누르면 숨겨집니다.';
+
+  @override
+  String get maskHideAfterConfirmButton => '열어 두기';
+
+  @override
+  String get maskHideAfterLockConflictTitle => '나가면 볼트가 잠깁니다';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return '앱을 나가는 순간 탭이 닫히므로 로컬 저장소만 계속 표시됩니다. 대신 $time 후에 볼트를 잠글까요?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return '$time 후 잠금';
+  }
 }

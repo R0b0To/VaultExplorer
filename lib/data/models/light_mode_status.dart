@@ -21,7 +21,8 @@ enum LightModeBlocker {
   usbVault,
 
   /// Something is running that the interface must outlive: a file operation,
-  /// media playback, a recording, a picker, picture-in-picture.
+  /// media playback, a recording, a picker, picture-in-picture, or Mask Mode
+  /// keeping its vault view for the time set in "Hide vault after leaving".
   busy;
 
   /// Maps the stable codes sent by native; unknown codes (a newer or older

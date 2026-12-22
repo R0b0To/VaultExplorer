@@ -29,7 +29,27 @@ class SecureScreenPolicy {
   /// the decoy behaves like a normal zip app.
   Future<void> endRevealedVault() {
     _vaultRevealed = false;
-    return disableForDecoy();
+    final wasCovering = _coverWhileAway;
+    _coverWhileAway = false;
+    return Future.wait([
+      if (wasCovering) _fileIoApi.setCoverWhileAway(false),
+      disableForDecoy(),
+    ]);
+  }
+
+  bool _coverWhileAway = false;
+
+  /// Whether the revealed vault view is kept in front while the app is away
+  /// (Mask Mode's "Hide vault after leaving" is not "Immediately"). Then the
+  /// window is covered when the app is left and the recents preview is blocked
+  /// even if the person turned screenshot blocking off, because the vault is
+  /// still on screen behind the app's name and icon. Only means anything while
+  /// the vault is revealed; [endRevealedVault] clears it.
+  Future<void> setCoverWhileAway(bool enabled) {
+    final value = enabled && _vaultRevealed;
+    if (value == _coverWhileAway) return Future.value();
+    _coverWhileAway = value;
+    return _fileIoApi.setCoverWhileAway(value);
   }
 
   /// Applies the user's global security preference in the real Vault app.

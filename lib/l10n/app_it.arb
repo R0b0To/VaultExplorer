@@ -3656,5 +3656,12 @@
   "qrImportClipboardEmpty": "Gli appunti non contengono un’immagine.",
   "qrImportFailed": "Impossibile leggere questa immagine.",
   "qrImportPictureTypes": "Immagini",
-  "authenticatorImportQrSubtitleDesktop": "Da un’immagine o dagli appunti: un singolo codice o un codice QR di trasferimento di Google Authenticator"
+  "authenticatorImportQrSubtitleDesktop": "Da un’immagine o dagli appunti: un singolo codice o un codice QR di trasferimento di Google Authenticator",
+  "maskHideAfterTitle": "Nascondi il vault dopo l’uscita",
+  "maskHideAfterConfirmTitle": "Mantenere il vault aperto dopo l’uscita?",
+  "maskHideAfterConfirmMessage": "Chiunque usi il tuo telefono sbloccato può aprire il vault in questo periodo. Spegnere lo schermo o tenere premuto il titolo lo nasconde.",
+  "maskHideAfterConfirmButton": "Mantieni aperto",
+  "maskHideAfterLockConflictTitle": "I vault si bloccano quando esci",
+  "maskHideAfterLockConflictMessage": "Le loro schede si chiudono appena esci dall’app, quindi resta visibile solo l’archiviazione locale. Bloccare invece i vault dopo {time}?",
+  "maskHideAfterLockConflictUse": "Blocca dopo {time}"
 }

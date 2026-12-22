@@ -13301,4 +13301,32 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get authenticatorImportQrSubtitleDesktop =>
       'Desde una imagen o el portapapeles: un código individual o un código QR de transferencia de Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'Ocultar la bóveda al salir';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      '¿Mantener la bóveda abierta al salir?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Cualquiera que use tu teléfono desbloqueado podrá abrir la bóveda durante este tiempo. Apagar la pantalla o mantener pulsado el título la oculta.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Mantener abierta';
+
+  @override
+  String get maskHideAfterLockConflictTitle =>
+      'Las bóvedas se bloquean al salir';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Sus pestañas se cierran en cuanto sales de la app, así que solo el almacenamiento local sigue visible. ¿Bloquear las bóvedas después de $time?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Bloquear tras $time';
+  }
 }

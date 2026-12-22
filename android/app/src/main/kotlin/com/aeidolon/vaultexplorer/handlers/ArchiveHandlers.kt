@@ -48,13 +48,6 @@ class ArchiveHandlers(
         private const val TAG = "ArchiveHandlers"
         private const val PERF_TAG = "VE_PERF"
 
-        /** Wire value of the engine's ArchiveOpenStatus::NoSpace (and Dart's ArchiveOpenStatus.noSpace). */
-        private const val ARCHIVE_STATUS_NO_SPACE = 5
-        private const val ARCHIVE_STATUS_IO_ERROR = 4
-
-        /** Room a folder-vault write needs beyond the file itself (headers, chunk MACs, directory entries). */
-        private const val VAULT_SPACE_SLACK_BYTES = 1024L * 1024L
-
         /**
          * Absolute paths of `arch_scan_*.tmp` files a live in-vault archive scan is still
          * using. The startup sweep deletes leftovers of a killed process (they hold decrypted
@@ -717,7 +710,6 @@ class ArchiveHandlers(
         // Handling folder vault on either source or destination
         ioExecutor.execute("extract_all") {
             var tempArchiveFile: File? = null
-            var tempExtractDir: File? = null
             var pfd: BulkSource? = null
             try {
                 pfd = if (!vaultPath.isNullOrEmpty()) {
@@ -735,189 +727,25 @@ class ArchiveHandlers(
                     PerfLog.end("archive.native.bulk_fd_to_vault", vaultT0)
                     nativeOps.replyOrErrorOnUi(result, extractResult, "EXTRACT_FAILED", "Failed to bulk extract archive")
                 } else {
-                    val extDir = File(activity.cacheDir, "arch_bulk_ext_${System.nanoTime()}").apply { mkdirs() }
-                    tempExtractDir = extDir
-                    val tempDirT0 = PerfLog.begin()
-                    val extractResult = NativeEngine.archiveExtractFdToLocalDirNative(
-                        pfd.fd, extDir.absolutePath, subPath, passphrase, opId,
+                    // Straight into the vault: the engine's output is encrypted as it arrives, so there is no
+                    // plaintext tree on the device to write, import and wipe.
+                    val destHandle = (VaultBackendRegistry.get(destVolId) as? NativeVaultSession)?.nativeHandle() ?: 0L
+                    if (destHandle == 0L) throw ChannelException("NOT_MOUNTED", "The destination vault is closed")
+                    val folderT0 = PerfLog.begin()
+                    val extractResult = NativeEngine.archiveExtractFdToFolderVaultNative(
+                        pfd.fd, destHandle, destDirPath, subPath, passphrase, opId,
                         selectionIndexArray, selectionDestArray
                     )
-                    PerfLog.end("archive.native.bulk_fd_to_temp_dir", tempDirT0)
-
-                    val tempStatus = (extractResult?.get("status") as? Number)?.toInt()
-                    if (tempStatus == ARCHIVE_STATUS_NO_SPACE) {
-                        // The device ran out of room for the temporary copy (not the vault). Reported as its own
-                        // status so the app stops instead of retrying file by file, with a message that says whose
-                        // space it was.
-                        val noSpace = mapOf<String, Any>(
-                            "status" to ARCHIVE_STATUS_NO_SPACE,
-                            "extractedCount" to 0,
-                            "errorMessage" to "not enough free device storage for the temporary copy",
-                        )
-                        result.successOnUi(activity, noSpace)
-                        return@execute
-                    }
-                    if (extractResult == null || tempStatus != 0) {
-                        activity.runOnUiThread {
-                            val msg = extractResult?.get("errorMessage") as? String ?: "Failed to extract archive"
-                            result.error("EXTRACT_FAILED", msg, null)
-                        }
-                        return@execute
-                    }
-
-                    val importResult = importExtractedTreeIntoFolderVault(extDir, destVolId, destDirPath, opId)
-                    result.successOnUi(activity, importResult)
+                    PerfLog.end("archive.native.bulk_fd_to_folder_vault", folderT0)
+                    nativeOps.replyOrErrorOnUi(result, extractResult, "EXTRACT_FAILED", "Failed to bulk extract archive")
                 }
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             } finally {
                 runCatching { pfd?.close() }
                 tempArchiveFile?.let { timed("archive.wipe_temp.bulk_source") { SecureFileWipe.secureDeleteFile(it) } }
-                tempExtractDir?.let { dir ->
-                    timed("archive.wipe_temp.bulk_extract_dir") {
-                        dir.walkBottomUp().forEach { f ->
-                            if (f.isFile) SecureFileWipe.secureDeleteFile(f) else f.delete()
-                        }
-                    }
-                }
             }
         }
-    }
-
-    /**
-     * Moves what the engine extracted into [extDir] (a temporary folder on the device) into the folder vault
-     * [destVolId] under [destDirPath], file by file, and answers with the result map the extract-all call returns:
-     * status 0 when everything was imported, [ARCHIVE_STATUS_NO_SPACE] when the vault filled up (the import stops
-     * there), [ARCHIVE_STATUS_IO_ERROR] when some file was refused for another reason.
-     */
-    private fun importExtractedTreeIntoFolderVault(
-        extDir: File,
-        destVolId: Int,
-        destDirPath: String,
-        opId: Int,
-    ): Map<String, Any> {
-        val targetBase = destDirPath.trim('/')
-        var importedCount = 0
-        var failedCount = 0
-        var vaultFull = false
-        // Folders already created in this import: each is created once, not once per file per path
-        // segment (a tree of 2000 files used to cost tens of thousands of createDirectory calls).
-        val ensuredDirs = HashSet<String>()
-        // A folder only counts as made once the vault says it exists, and a folder that could not be made is tried
-        // once more (by the next file that needs it) before the files under it are given up on: one failed
-        // createDirectory must not silently fail every file in that folder, nor be retried for every one of them.
-        val dirAttempts = HashMap<String, Int>()
-        var dirFailures = 0
-        // Debug-logging counters (no paths): what the per-file import into the folder vault costs.
-        val importT0 = PerfLog.begin()
-        var importDirs = 0
-        var createDirCalls = 0
-        val distinctDirs = if (importT0 != 0L) HashSet<String>() else null
-        fun ensureDir(path: String): Boolean {
-            if (path in ensuredDirs) return true
-            val attempts = dirAttempts[path] ?: 0
-            if (attempts >= 2) return false
-            dirAttempts[path] = attempts + 1
-            createDirCalls++
-            distinctDirs?.add(path)
-            val made = timed("archive.import.create_dir") { ContainerFileSystem.createDirectory(destVolId, path) } ||
-                ContainerFileSystem.listDirectory(destVolId, path) != null
-            if (made) ensuredDirs.add(path) else dirFailures++
-            return made
-        }
-        // The extracted entries carry the times their archive records (the native extractor sets them
-        // on the temp copy); a folder vault only gets them if they are applied while importing.
-        // Folders are done last, deepest first, because adding files to a folder moves its own time.
-        val dirTimes = mutableListOf<Pair<String, Long>>()
-        ContainerFileSystem.beginBatchWrite(destVolId)
-        try {
-            for (file in extDir.walkTopDown()) {
-                if (file == extDir) continue
-                val rel = file.relativeTo(extDir).path.replace('\\', '/')
-                val targetPath = if (targetBase.isEmpty()) rel else "$targetBase/$rel"
-                val modifiedSecs = file.lastModified() / 1000L
-                if (file.isDirectory) {
-                    importDirs++
-                    ensureDir(targetPath)
-                    if (modifiedSecs > 0) dirTimes.add(targetPath to modifiedSecs)
-                } else {
-                    val parent = targetPath.substringBeforeLast('/', "")
-                    var dirsReady = true
-                    if (parent.isNotEmpty()) {
-                        var cur = ""
-                        for (segment in parent.split('/')) {
-                            cur = if (cur.isEmpty()) segment else "$cur/$segment"
-                            if (!ensureDir(cur)) {
-                                dirsReady = false
-                                break
-                            }
-                        }
-                    }
-                    if (!dirsReady) {
-                        failedCount++
-                        continue
-                    }
-                    if (timed("archive.import.write_back") { ContainerFileSystem.writeBackFile(destVolId, targetPath, file.absolutePath, opId) }) {
-                        timed("archive.import.finish_write") { ContainerFileSystem.finishWrite(destVolId, targetPath) }
-                        if (modifiedSecs > 0) {
-                            timed("archive.import.set_mtime") { ContainerFileSystem.setLastModifiedTime(destVolId, targetPath, modifiedSecs) }
-                        }
-                        importedCount++
-                    } else if (destinationOutOfSpace(destVolId, file.length())) {
-                        // Every further file would fail the same way: stop here instead of trying
-                        // (and failing) for the rest of the archive.
-                        vaultFull = true
-                        break
-                    } else {
-                        failedCount++
-                    }
-                }
-            }
-            for ((dirPath, dirSecs) in dirTimes.sortedByDescending { it.first.count { c -> c == '/' } }) {
-                timed("archive.import.set_mtime") { ContainerFileSystem.setLastModifiedTime(destVolId, dirPath, dirSecs) }
-            }
-        } finally {
-            timed("archive.import.end_batch") { ContainerFileSystem.endBatchWrite(destVolId) }
-        }
-        if (importT0 != 0L) {
-            val importMs = (System.nanoTime() - importT0) / 1_000_000L
-            VeLog.i(PERF_TAG) {
-                "[archive-kt] folder-vault-import files=$importedCount failed=$failedCount dirs=$importDirs " +
-                    "create_dir_calls=$createDirCalls dir_failures=$dirFailures distinct_dirs=${distinctDirs?.size} ms=$importMs"
-            }
-        }
-
-        // A file the vault refused used to be skipped silently and the run still reported success.
-        val resMap: Map<String, Any> = when {
-            vaultFull -> mapOf<String, Any>(
-                "status" to ARCHIVE_STATUS_NO_SPACE,
-                "extractedCount" to importedCount,
-                "errorMessage" to "not enough space at the destination",
-            )
-            failedCount > 0 -> mapOf<String, Any>(
-                "status" to ARCHIVE_STATUS_IO_ERROR,
-                "extractedCount" to importedCount,
-                "errorMessage" to "$failedCount file(s) could not be written to the vault" +
-                    if (dirFailures > 0) " ($dirFailures folder(s) could not be created)" else "",
-            )
-            else -> mapOf<String, Any>(
-                "status" to 0,
-                "extractedCount" to importedCount,
-                "errorMessage" to "",
-            )
-        }
-        return resMap
-    }
-
-    /**
-     * True when the folder vault [volId] cannot take [fileSize] more bytes (plus [VAULT_SPACE_SLACK_BYTES]). Asked
-     * only after a write has failed, to tell "the vault is full" from any other write failure. A vault that cannot
-     * report its size is not blamed.
-     */
-    private fun destinationOutOfSpace(volId: Int, fileSize: Long): Boolean {
-        val space = runCatching { ContainerFileSystem.getSpaceInfo(volId) }.getOrNull() ?: return false
-        if (space.size < 2 || space[0] <= 0L) return false
-        return space[1] < fileSize + VAULT_SPACE_SLACK_BYTES
     }
 
     fun handleArchiveScanLocal(call: MethodCall, result: MethodChannel.Result) {

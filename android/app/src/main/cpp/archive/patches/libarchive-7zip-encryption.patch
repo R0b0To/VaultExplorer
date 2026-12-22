@@ -2,25 +2,17 @@ diff --git a/libarchive/archive_read_support_format_7zip.c b/libarchive/archive_
 index 1d1c6217..b52a7b1c 100644
 --- a/libarchive/archive_read_support_format_7zip.c
 +++ b/libarchive/archive_read_support_format_7zip.c
-@@ -59,6 +59,17 @@
+@@ -59,6 +59,9 @@
  #include "archive_read_private.h"
  #include "archive_time_private.h"
  #include "archive_endian.h"
 +#ifdef HAVE_LIBCRYPTO
 +#include "archive_openssl_evp_private.h"
 +#endif
-+
-+/*
-+ * VaultExplorer: optional key-derivation trace hook. NULL unless the engine installs one (it does, once,
-+ * and the hook itself checks whether debug logging is on). kind: 7 = 7zAES, 5 = RAR5. phase: 0 = derivation
-+ * starts, 1 = finished, 2 = failed, 3 = the key derived earlier by this handle was reused.
-+ * cycles_power is log2 of the iteration count. Costs one pointer test per derivation while unset.
-+ */
-+void (*archive_ve_kdf_trace)(int kind, int phase, unsigned cycles_power) = NULL;
  
  
  
-@@ -310,6 +321,23 @@ struct _7zip {
+@@ -310,6 +313,23 @@ struct _7zip {
  	/* The codec information of a folder. */
  	int64_t			 codec;
  	int64_t			 codec2;
@@ -44,7 +36,7 @@ index 1d1c6217..b52a7b1c 100644
  
  	/*
  	 * Decompressor controllers.
-@@ -433,6 +461,13 @@ static ssize_t	get_uncompressed_data(struct archive_read *, const void **,
+@@ -433,6 +453,13 @@ static ssize_t	get_uncompressed_data(struct archive_read *, const void **,
  static const unsigned char *header_bytes(struct archive_read *, size_t);
  static int	init_decompression(struct archive_read *, struct _7zip *,
  		    const struct _7z_coder *, const struct _7z_coder *);
@@ -58,7 +50,7 @@ index 1d1c6217..b52a7b1c 100644
  static int	parse_7zip_size(struct archive_read *, size_t *);
  static int	parse_7zip_int64(struct archive_read *, int64_t *);
  static int	read_Bools(struct archive_read *, unsigned char *, size_t);
-@@ -1163,11 +1198,21 @@ archive_read_format_7zip_read_data(struct archive_read *a,
+@@ -1163,11 +1190,21 @@ archive_read_format_7zip_read_data(struct archive_read *a,
  		if ((zip->entry->flg & CRC32_IS_SET) &&
  			zip->si.ss.digests[zip->entry->ssIndex] !=
  		    zip->entry_crc32) {
@@ -85,7 +77,7 @@ index 1d1c6217..b52a7b1c 100644
  			ret = ARCHIVE_WARN;
  		}
  	}
-@@ -2163,6 +2208,9 @@ free_decompression(struct archive_read *a, struct _7zip *zip)
+@@ -2163,6 +2200,9 @@ free_decompression(struct archive_read *a, struct _7zip *zip)
  			&zip->ppmd7_context);
  		zip->ppmd7_valid = 0;
  	}
@@ -95,7 +87,7 @@ index 1d1c6217..b52a7b1c 100644
  	return (r);
  }
  
-@@ -3531,6 +3579,12 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
+@@ -3531,6 +3571,12 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
  			if (errno == ENOMEM)
  				archive_set_error(&a->archive, -1,
  				    "Couldn't allocate memory");
@@ -108,7 +100,7 @@ index 1d1c6217..b52a7b1c 100644
  			else
  				archive_set_error(&a->archive, -1,
  				    "Damaged 7-Zip archive");
-@@ -3542,6 +3596,11 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
+@@ -3542,6 +3588,11 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
  		 */
  		if ((p = header_bytes(a, 1)) == NULL ||*p != kEnd) {
  			archive_set_error(&a->archive, -1,
@@ -120,7 +112,7 @@ index 1d1c6217..b52a7b1c 100644
  			    "Malformed 7-Zip archive");
  			return (ARCHIVE_FATAL);
  		}
-@@ -3550,6 +3609,11 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
+@@ -3550,6 +3601,11 @@ slurp_central_directory(struct archive_read *a, struct _7zip *zip,
  		if (check_header_crc && zip->header_crc32 != next_header_crc) {
  #ifndef DONT_FAIL_ON_CRC_ERROR
  			archive_set_error(&a->archive, -1,
@@ -132,7 +124,7 @@ index 1d1c6217..b52a7b1c 100644
  			    "Malformed 7-Zip archive");
  			return (ARCHIVE_FATAL);
  #endif
-@@ -3579,7 +3643,11 @@ get_uncompressed_data(struct archive_read *a, const void **buff, size_t size,
+@@ -3579,7 +3635,11 @@ get_uncompressed_data(struct archive_read *a, const void **buff, size_t size,
  	struct _7zip *zip = a->format->data;
  	ssize_t bytes_avail;
  
@@ -144,7 +136,7 @@ index 1d1c6217..b52a7b1c 100644
  		/* Copy mode. */
  
  		*buff = __archive_read_ahead(a, minimum, &bytes_avail);
-@@ -3643,7 +3711,11 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
+@@ -3643,7 +3703,11 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
  	ssize_t bytes_avail;
  	int r;
  
@@ -156,7 +148,7 @@ index 1d1c6217..b52a7b1c 100644
  		if (minimum == 0)
  			minimum = 1;
  		if (__archive_read_ahead(a, minimum, &bytes_avail) == NULL
-@@ -3724,27 +3796,89 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
+@@ -3724,27 +3788,89 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
  		unsigned char *buff_out;
  		int end_of_data;
  
@@ -261,7 +253,7 @@ index 1d1c6217..b52a7b1c 100644
  		/* Drive decompression. */
  		r = decompress(a, zip, buff_out, &bytes_out,
  			buff_in, &bytes_in);
-@@ -3756,14 +3890,40 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
+@@ -3756,14 +3882,40 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
  			end_of_data = 1;
  			break;
  		default:
@@ -304,7 +296,7 @@ index 1d1c6217..b52a7b1c 100644
  
  		/*
  		 * Continue decompression until uncompressed_buffer is full.
-@@ -3781,10 +3941,20 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
+@@ -3781,10 +3933,20 @@ extract_pack_stream(struct archive_read *a, size_t minimum)
  			break;
  		if (end_of_data || (bytes_in == 0 && bytes_out == 0)) {
  			archive_set_error(&(a->archive),
@@ -326,7 +318,7 @@ index 1d1c6217..b52a7b1c 100644
  	}
  	if (zip->uncompressed_buffer_bytes_remaining < minimum) {
  		archive_set_error(&(a->archive),
-@@ -3960,16 +4130,319 @@ compressor_name(int64_t codec)
+@@ -3960,16 +4122,310 @@ compressor_name(int64_t codec)
  	}
  }
  
@@ -588,18 +580,9 @@ index 1d1c6217..b52a7b1c 100644
 +	    zip->aes_key_salt_len == salt_len &&
 +	    memcmp(zip->aes_key_salt, salt, salt_len) == 0) {
 +		memcpy(key, zip->aes_key, sizeof(key));
-+		if (archive_ve_kdf_trace != NULL)
-+			archive_ve_kdf_trace(7, 3, flags & 0x3F);
 +	} else {
-+		int kdf_rc;
-+		if (archive_ve_kdf_trace != NULL)
-+			archive_ve_kdf_trace(7, 0, flags & 0x3F);
-+		kdf_rc = sevenzip_derive_key(a, passphrase, salt, salt_len,
-+		    flags & 0x3F, key);
-+		if (archive_ve_kdf_trace != NULL)
-+			archive_ve_kdf_trace(7, kdf_rc == ARCHIVE_OK ? 1 : 2,
-+			    flags & 0x3F);
-+		if (kdf_rc != ARCHIVE_OK)
++		if (sevenzip_derive_key(a, passphrase, salt, salt_len,
++		    flags & 0x3F, key) != ARCHIVE_OK)
 +			goto cleanup;
 +		memcpy(zip->aes_key, key, sizeof(key));
 +		memcpy(zip->aes_key_salt, salt, salt_len);
@@ -647,7 +630,7 @@ index 1d1c6217..b52a7b1c 100644
  	/*
  	 * Release the memory which the previous folder used for BCJ2.
  	 */
-@@ -3986,8 +4459,7 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
+@@ -3986,8 +4442,7 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
  	for (i = 0; i < folder->numCoders; i++) {
  		switch(folder->coders[i].codec) {
  			case _7Z_CRYPTO_MAIN_ZIP:
@@ -657,7 +640,7 @@ index 1d1c6217..b52a7b1c 100644
  				/* For entry that is associated with this folder, mark
  				   it as encrypted (data+metadata). */
  				zip->has_encrypted_entries = 1;
-@@ -4001,6 +4473,16 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
+@@ -4001,6 +4456,16 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
  					"but currently not supported", cname);
  				return (header ? ARCHIVE_FATAL : ARCHIVE_FAILED);
  			}
@@ -674,7 +657,7 @@ index 1d1c6217..b52a7b1c 100644
  			case _7Z_X86_BCJ2: {
  				found_bcj2++;
  				break;
-@@ -4014,7 +4496,9 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
+@@ -4014,7 +4479,9 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
  		zip->has_encrypted_entries = 0;
  	}
  
@@ -685,7 +668,7 @@ index 1d1c6217..b52a7b1c 100644
  		archive_set_error(&(a->archive),
  		    ARCHIVE_ERRNO_MISC,
  		    "The %s is encoded with many filters, "
-@@ -4053,6 +4537,50 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
+@@ -4053,6 +4520,50 @@ setup_decode_folder(struct archive_read *a, struct _7z_folder *folder,
  	else
  		coder2 = NULL;
  

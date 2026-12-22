@@ -13,50 +13,9 @@
 #include <unordered_map>
 #include <utility>
 
-// Defined by the libarchive patch (archive/patches/libarchive-7zip-encryption.patch) and also reached from the
-// RAR5 decryption spliced into libarchive: told when a passphrase-to-key derivation starts and ends. See
-// kdfTraceHook below.
-extern "C" {
-extern void (*archive_ve_kdf_trace)(int kind, int phase, unsigned cycles_power);
-}
-
 namespace {
 
 // ── Trace support (archive_trace.h) ─────────────────────────────────────
-
-// Receives the key derivations libarchive runs while it opens or reads an encrypted archive: 7zAES hashes the
-// passphrase 2^cycles times and RAR5 runs a PBKDF2 chain of 2^cycles rounds, on every new handle. Installed once at
-// load and gated by archive_trace::enabled(), so switching the setting never rewrites a pointer another thread may
-// be reading.
-void kdfTraceHook(int kind, int phase, unsigned cyclesPower) {
-    if (!archive_trace::enabled()) return;
-    thread_local int64_t startedUs = 0;
-    const char* name = kind == 7 ? "7zAES" : kind == 5 ? "RAR5" : "?";
-    switch (phase) {
-        case 0:
-            startedUs = archive_trace::nowUs();
-            break;
-        case 1:
-        case 2:
-            if (startedUs != 0) {
-                ARCHIVE_TRACE("kdf %s cycles=2^%u %s in %.1fms", name, cyclesPower,
-                              phase == 1 ? "derived" : "FAILED",
-                              archive_trace::ms(archive_trace::nowUs() - startedUs));
-                startedUs = 0;
-            }
-            break;
-        case 3:
-            ARCHIVE_TRACE("kdf %s cycles=2^%u key reused within the same handle", name, cyclesPower);
-            break;
-        default:
-            break;
-    }
-}
-
-[[maybe_unused]] const bool kKdfHookInstalled = [] {
-    archive_ve_kdf_trace = kdfTraceHook;
-    return true;
-}();
 
 // Runs `fn` when it goes out of scope, but only if tracing was on when the operation began. Lets an operation with
 // many early returns write its one summary line without touching every return.
@@ -1101,6 +1060,14 @@ ArchiveBulkExtractResult archiveExtractAll(
         }
 
         if (!writeSuccess) {
+            break;
+        }
+
+        if (options && options->finishFile && !options->finishFile(relPath, fileOffset)) {
+            const bool noSpace = options->writeFailedForSpace &&
+                                 options->writeFailedForSpace(static_cast<size_t>(fileOffset));
+            result.status = noSpace ? ArchiveOpenStatus::NoSpace : ArchiveOpenStatus::IoError;
+            result.errorMessage = noSpace ? "not enough space at the destination" : "failed to write extracted file";
             break;
         }
 

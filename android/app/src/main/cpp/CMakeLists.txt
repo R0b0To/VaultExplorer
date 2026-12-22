@@ -1412,6 +1412,15 @@ if(NOT ANDROID)
     target_link_libraries(foldervault_storage_test foldervault_core)
     list(APPEND VAULTEXPLORER_HOST_TESTS foldervault_storage_test)
 
+    # archiveExtractAll straight into real folder vaults (archive/archive_vault_sink.h).
+    add_executable(archive_vault_sink_test
+            archive/test/archive_vault_sink_test.cpp
+            archive/archive_engine.cpp
+            ${FV_CRYPTO_SOURCES})
+    target_include_directories(archive_vault_sink_test PRIVATE ${ARCHIVE_ENGINE_INCLUDE_DIRS})
+    target_link_libraries(archive_vault_sink_test ${ARCHIVE_ENGINE_LIBRARY} foldervault_core)
+    list(APPEND VAULTEXPLORER_HOST_TESTS archive_vault_sink_test)
+
     # Volume manager: slots, streams, copy and close semantics on an in-memory
     # volume, plus real gocryptfs / Cryptomator / CryFS vaults behind the same
     # manager (copies between every pair of formats, cancellation, close while
@@ -1544,6 +1553,7 @@ if(NOT ANDROID)
     add_test(NAME user_entropy_test COMMAND user_entropy_test)
     add_test(NAME utf16le_password_test COMMAND utf16le_password_test)
     add_test(NAME foldervault_test COMMAND foldervault_test)
+    add_test(NAME archive_vault_sink_test COMMAND archive_vault_sink_test)
     add_test(NAME volman_test COMMAND volman_test)
     add_test(NAME xfer_test COMMAND xfer_test)
     add_test(NAME ve_xfer_test COMMAND ve_xfer_test)

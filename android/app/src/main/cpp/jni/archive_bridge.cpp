@@ -21,6 +21,7 @@
 
 #include "archive/archive_engine.h"
 #include "archive/archive_trace.h"
+#include "archive/archive_vault_sink.h"
 #include "filesystems/fs_ops.h"
 #define DIR FatFs_DIR
 #include "session/volume_state.h"
@@ -1094,6 +1095,83 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractFdToVaultNative(
     if (subPath && nativeSubPath) env->ReleaseStringUTFChars(subPath, nativeSubPath);
     if (passphrase && nativePass) env->ReleaseStringUTFChars(passphrase, nativePass);
 
+    return buildBulkExtractResultMap(env, res);
+    JNI_CATCH_RETURN(nullptr)
+}
+
+// ── Extraction straight into a folder vault ────────────────────────────
+// The folder-vault counterpart of archiveExtractFdToVaultNative: decoded data is encrypted into the vault as it
+// arrives (archive/archive_vault_sink.h), with no plaintext temporary tree on the device. Null when the vault is
+// unknown, closed or read-only.
+extern "C" JNIEXPORT jobject JNICALL
+Java_com_aeidolon_vaultexplorer_NativeEngine_archiveExtractFdToFolderVaultNative(
+        JNIEnv* env, jobject, jint fd, jlong vaultHandle, jstring destDirPath,
+        jstring subPath, jstring passphrase, jint opId,
+        jintArray entryIndices, jobjectArray destRelPaths) {
+    JNI_TRY
+    const std::shared_ptr<fv::Vault> vault = foldervaultShare(vaultHandle);
+    if (!isArchiveInputFd(fd) || !vault || vault->closed() || vault->readOnly()) return nullptr;
+
+    ArchiveExtractOptions extractOptions;
+    if (!readExtractSelection(env, entryIndices, destRelPaths, extractOptions)) {
+        if (env->ExceptionCheck()) return nullptr;
+        return rejectedSelectionResult(env);
+    }
+    // Vault names are standard UTF-8. The selection was read as the JVM's modified UTF-8, which differs for
+    // characters outside the BMP (emoji), so read it again.
+    for (size_t i = 0; i < extractOptions.selectedDestPaths.size(); ++i) {
+        jstring item = static_cast<jstring>(env->GetObjectArrayElement(destRelPaths, static_cast<jsize>(i)));
+        extractOptions.selectedDestPaths[i] = jniStringToUtf8(env, item);
+        env->DeleteLocalRef(item);
+    }
+
+    std::string targetDirPath = destDirPath ? jniStringToUtf8(env, destDirPath) : std::string();
+    while (!targetDirPath.empty() && targetDirPath.front() == '/') targetDirPath.erase(targetDirPath.begin());
+    while (!targetDirPath.empty() && targetDirPath.back() == '/') targetDirPath.pop_back();
+    const std::string subPathStr = subPath ? jniStringToUtf8(env, subPath) : std::string();
+
+    uint64_t totalSize = 0;
+    if (!archiveInputSize(fd, &totalSize)) return nullptr;
+    const ArchiveStreamSource source = archiveSourceForInput(fd, totalSize, nullptr);
+
+    // The passphrase is read the way every other extraction route reads it.
+    const char* nativePass = passphrase ? env->GetStringUTFChars(passphrase, nullptr) : nullptr;
+    const std::string passStr = nativePass ? nativePass : "";
+    if (nativePass) env->ReleaseStringUTFChars(passphrase, nativePass);
+
+    auto progressCb = [opId](int32_t count, const std::string&) -> bool {
+        if (opId > 0) {
+            reportSplitJoinProgress(opId, count, 0);
+            if (isSplitJoinCancelled(opId) || isCopyCancelled(opId)) return false;
+        }
+        return true;
+    };
+
+    ArchiveBulkExtractResult res;
+    int32_t skipped = 0;
+    {
+        ArchiveVaultSink sink(*vault, targetDirPath, kVaultSpaceSlackBytes);
+        extractOptions.finishFile = [&sink](const std::string& rel, uint64_t bytes) { return sink.finish(rel, bytes); };
+        extractOptions.writeFailedForSpace = [&sink](size_t) { return sink.outOfSpace(); };
+        res = archiveExtractAll(
+            source, passStr, subPathStr,
+            [&sink](const std::string& rel) { return sink.makeDir(rel); },
+            [&sink](const std::string& rel, uint64_t offset, const uint8_t* data, size_t length) {
+                return sink.write(rel, offset, data, length);
+            },
+            progressCb,
+            [&sink](const std::string& rel, int64_t seconds) { sink.setModified(rel, seconds); },
+            &extractOptions);
+        sink.commit();
+        skipped = sink.skipped();
+    }
+    if (skipped > 0) {
+        res.extractedCount = res.extractedCount > skipped ? res.extractedCount - skipped : 0;
+        if (res.status == ArchiveOpenStatus::Ok) {
+            res.status = ArchiveOpenStatus::IoError;
+            res.errorMessage = std::to_string(skipped) + " file(s) could not be written to the vault";
+        }
+    }
     return buildBulkExtractResultMap(env, res);
     JNI_CATCH_RETURN(nullptr)
 }

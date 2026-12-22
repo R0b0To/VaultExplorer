@@ -387,6 +387,15 @@ internal object NativeEngine {
         entryIndices: IntArray?, destRelPaths: Array<String>?
     ): Map<String, Any>?
 
+    /**
+     * Extracts an archive straight into the folder vault behind [vaultHandle]: nothing is staged in the
+     * clear on the device. Null when the vault is gone or read-only.
+     */
+    @JvmStatic external fun archiveExtractFdToFolderVaultNative(
+        fd: Int, vaultHandle: Long, destDirPath: String, subPath: String?, passphrase: String?, opId: Int,
+        entryIndices: IntArray?, destRelPaths: Array<String>?
+    ): Map<String, Any>?
+
     @JvmStatic external fun archiveCreateVaultToFdNative(
         srcVolId: Int, vaultPaths: Array<String>, entryNames: Array<String>, modifiedSecs: LongArray,
         destFd: Int, format: Int, passphrase: String?, encryptFilenames: Boolean,

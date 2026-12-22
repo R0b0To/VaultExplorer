@@ -83,6 +83,11 @@ struct ArchiveExtractOptions {
     /// stop instead of trying again file by file.
     std::function<bool(size_t length)> writeFailedForSpace;
 
+    /// Called once all of a file's [totalBytes] have been handed to writeFileChunk (also for an empty file), before
+    /// the file is counted or its time is set; not called for one that failed or was cut short. Returning false ends
+    /// the run like a failed write (see writeFailedForSpace). For a destination that has to be told a file is done.
+    std::function<bool(const std::string& relPath, uint64_t totalBytes)> finishFile;
+
     /// Decoded data reaches writeFileChunk in pieces of up to this many bytes (0 = 1 MiB). Larger pieces mean
     /// fewer calls (each one a lock, a seek and a metadata update in a vault) for the same bytes.
     size_t writeBufferBytes = 0;

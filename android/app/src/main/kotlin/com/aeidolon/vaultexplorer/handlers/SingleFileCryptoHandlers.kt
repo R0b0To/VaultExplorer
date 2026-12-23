@@ -27,6 +27,11 @@ class SingleFileCryptoHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    private companion object {
+        /** cipherIndex values from here up select the age format (kSingleFileCipherAge in C++). */
+        const val FIRST_AGE_CIPHER = 100
+    }
+
     /** The channel methods this group serves; see [ChannelRouter]. */
     fun registerRoutes(router: ChannelRouter) {
         router.route("encryptSingleFile", ::handleEncryptSingleFile)
@@ -148,7 +153,11 @@ class SingleFileCryptoHandlers(
                 srcPfd = activity.contentResolver.openFileDescriptor(srcUri, "r")
                     ?: throw Exception("Could not open source file")
 
-                val outName = if (cipherIndex == 2) {
+                val outName = if (cipherIndex >= FIRST_AGE_CIPHER) {
+                    // Always appended: reusing the name of a "x.age" source would truncate it when the
+                    // destination is its own folder.
+                    "$srcName.age"
+                } else if (cipherIndex == 2) {
                     if (srcName.endsWith(".aes", ignoreCase = true)) srcName else "$srcName.aes"
                 } else if (srcName.endsWith(".vxenc", ignoreCase = true)) {
                     srcName
@@ -230,6 +239,8 @@ class SingleFileCryptoHandlers(
                     srcName.substring(0, srcName.length - 4)
                 } else if (srcName.endsWith(".enc", ignoreCase = true)) {
                     srcName.substring(0, srcName.length - 4)
+                } else if (srcName.endsWith(".age", ignoreCase = true)) {
+                    srcName.substring(0, srcName.length - 4)
                 } else {
                     "$srcName.decrypted"
                 }
@@ -247,11 +258,11 @@ class SingleFileCryptoHandlers(
                 val srcFd = (srcPfd ?: throw Exception("Source file descriptor is null")).detachFd()
                 val destFd = (destPfd ?: throw Exception("Destination file descriptor is null")).detachFd()
 
-                val ok = NativeEngine.decryptSingleFileNative(
+                val status = NativeEngine.decryptSingleFileNative(
                     srcFd, destFd, passphrase, keyfileFds, opId
                 )
 
-                if (ok) {
+                if (status == NativeEngine.DECRYPT_OK) {
                     result.successOnUi(activity, true)
                 } else {
                     createdDestFile?.delete()
@@ -259,7 +270,17 @@ class SingleFileCryptoHandlers(
                     if (SplitJoinCancellation.isCancelled(opId)) {
                         throw SplitJoinCancelledException("Decryption cancelled")
                     }
-                    result.errorOnUi(activity, "AUTH_FAIL", "Incorrect password or keyfiles, or corrupted file", null)
+                    when (status) {
+                        NativeEngine.DECRYPT_AGE_NOT_PASSPHRASE -> result.errorOnUi(
+                            activity, "AGE_NOT_PASSPHRASE", "Encrypted to a public key, not a passphrase", null
+                        )
+                        NativeEngine.DECRYPT_AGE_WORK_FACTOR -> result.errorOnUi(
+                            activity, "AGE_WORK_FACTOR", "Unsupported scrypt work factor", null
+                        )
+                        else -> result.errorOnUi(
+                            activity, "AUTH_FAIL", "Incorrect password or keyfiles, or corrupted file", null
+                        )
+                    }
                 }
             } catch (e: Exception) {
                 createdDestFile?.delete()

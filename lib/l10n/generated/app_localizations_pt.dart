@@ -4908,6 +4908,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'Excluir arquivos originais após a criptografia';
 
   @override
+  String get agePassphraseOnly =>
+      'Arquivos age são protegidos apenas por uma frase secreta. Arquivos-chave não podem ser usados.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'Este arquivo age foi criptografado para uma chave pública, não com uma frase secreta, e não pode ser aberto aqui.';
+
+  @override
+  String get ageWorkFactorError =>
+      'O fator de trabalho da senha deste arquivo age é maior do que este aplicativo suporta.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

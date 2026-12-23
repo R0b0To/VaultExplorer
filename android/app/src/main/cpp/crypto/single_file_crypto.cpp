@@ -395,6 +395,15 @@ bool encryptSingleFile(
 ) {
     if (srcFd < 0 || destFd < 0) return false;
 
+    if (cipherIndex == kSingleFileCipherAge || cipherIndex == kSingleFileCipherAgeArmored) {
+        // Refuse keyfiles rather than quietly write a file they do not protect.
+        const bool hasKeyfiles = keyfileCount > 0 && keyfileFds != nullptr;
+        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        if (hasKeyfiles) return false;
+        return veage::encrypt(srcFd, destFd, password, passwordLen, cipherIndex == kSingleFileCipherAgeArmored,
+                              cancelCheck, progressCallback);
+    }
+
     if (cipherIndex == 2) {
         unsigned char mixedPassword[128] = {0};
         ScopeZeroize mixedPasswordGuard(mixedPassword, sizeof(mixedPassword));
@@ -546,9 +555,18 @@ bool decryptSingleFile(
     int keyfileCount,
     int opId,
     std::function<bool()> cancelCheck,
-    std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback
+    std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback,
+    veage::DecryptStatus* ageStatus
 ) {
     if (srcFd < 0 || destFd < 0) return false;
+
+    if (veage::isAgeFile(srcFd)) {
+        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        const veage::DecryptStatus status =
+            veage::decrypt(srcFd, destFd, password, passwordLen, cancelCheck, progressCallback);
+        if (ageStatus) *ageStatus = status;
+        return status == veage::DecryptStatus::Ok;
+    }
 
     // Auto-detect AES Crypt header magic "AES"
     unsigned char magic[3];

@@ -56,7 +56,7 @@ A beta desktop version for Linux and Windows is also available ([see Install](#i
 
 ### Passwords & power tools
 - **Item vault & Authenticator** — store passwords, cards, notes, IDs, and live TOTP/HOTP codes; import/export KeePass, Bitwarden, Proton, CSV, Aegis, 2FAS, Ente, and Google Authenticator ([guide](docs/password-interchange.md)).
-- **Tools tab** — passphrase/keyfile generator, single-file encryption, hash verifier, folder sync & diff, storage analyzer, duplicate finder, and split/join.
+- **Tools tab** — passphrase/keyfile generator, single-file encryption (including passphrase `age` files), hash verifier, folder sync & diff, storage analyzer, duplicate finder, and split/join.
 
 ### Storage & integration
 - **External & app storage** — works with SD cards, USB OTG (no root), private app-storage vaults, and cloud storage via Android document providers or bridge apps like [RSAF](https://github.com/chenxiaolong/RSAF) and [Round-Sync](https://github.com/newhinton/Round-Sync).

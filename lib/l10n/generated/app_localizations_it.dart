@@ -4897,6 +4897,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Elimina i file originali dopo la cifratura';
 
   @override
+  String get agePassphraseOnly =>
+      'I file age sono protetti solo da una passphrase. Non è possibile usare file chiave.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'Questo file age è cifrato per una chiave pubblica, non con una passphrase, quindi non può essere aperto qui.';
+
+  @override
+  String get ageWorkFactorError =>
+      'Il fattore di lavoro della password di questo file age è superiore a quello supportato dall’app.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

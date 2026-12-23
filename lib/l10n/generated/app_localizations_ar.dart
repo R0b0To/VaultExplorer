@@ -4985,6 +4985,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'حذف الملفات الأصلية بعد التشفير';
 
   @override
+  String get agePassphraseOnly =>
+      'ملفات age محمية بعبارة مرور فقط. لا يمكن استخدام ملفات المفاتيح.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'ملف age هذا مشفّر بمفتاح عام وليس بعبارة مرور، لذا لا يمكن فتحه هنا.';
+
+  @override
+  String get ageWorkFactorError =>
+      'عامل العمل لكلمة المرور في ملف age هذا أعلى مما يدعمه هذا التطبيق.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

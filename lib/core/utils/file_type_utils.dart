@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 /// True when [name] carries the extension the Single File Crypto tool
-/// writes on encrypt -- `.vxenc` (native format) or `.aes` (AES Crypt
-/// compatible, see [StandaloneCipher.aesCrypt]). Used to decide whether the
+/// writes on encrypt -- `.vxenc` (native format), `.aes` (AES Crypt
+/// compatible, see [StandaloneCipher.aesCrypt]) or `.age` (see
+/// [StandaloneCipher.age]). Used to decide whether the
 /// file manager's selection toolbar offers "Encrypt" or "Decrypt" for a
 /// given file -- see `SingleFileCryptoHandlers.kt`'s `outName` logic, which
 /// is the source of truth this mirrors.
 bool isAppEncryptedFileName(String name) {
   final lower = name.toLowerCase();
-  return lower.endsWith('.vxenc') || lower.endsWith('.aes');
+  return lower.endsWith('.vxenc') ||
+      lower.endsWith('.aes') ||
+      lower.endsWith('.age');
 }
 
 /// True for an Android application package (`.apk`) -- used to decide
@@ -122,9 +125,9 @@ const Map<FileKind, Set<String>> fileKindExtensions = {
   FileKind.keyFile: {
     'pem', 'crt', 'cer', 'der', 'pfx', 'p12', 'jks', 'kdbx', 'kdb',
   },
-  // Files the Single File Crypto tool writes (`.vxenc`, `.aes`; see
+  // Files the Single File Crypto tool writes (`.vxenc`, `.aes`, `.age`; see
   // [isAppEncryptedFileName]) plus PGP-encrypted files.
-  FileKind.encrypted: {'vxenc', 'aes', 'gpg', 'pgp'},
+  FileKind.encrypted: {'vxenc', 'aes', 'age', 'gpg', 'pgp'},
   FileKind.apk: {'apk', 'apks', 'xapk', 'apkm', 'aab'},
 };
 

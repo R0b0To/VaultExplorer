@@ -16,7 +16,7 @@ DEFS := -DCRYPTOPP_DISABLE_ASM -DCRYPTOPP_DISABLE_SSE2 -DCRYPTOPP_DISABLE_SSSE3 
         -D_GNU_SOURCE -D_FILE_OFFSET_BITS=64 -DCpuId=VeraCrypt_CpuId
 CXXFLAGS := -std=c++20 -O2 -g -fPIC -w $(INC) $(DEFS)
 CFLAGS   := -O2 -g -fPIC -w $(INC) $(DEFS)
-CXXSRCS := $(SRC)/crypto/single_file_crypto.cpp $(SRC)/crypto/cascade.cpp $(SRC)/crypto/cipher_shim.cpp \
+CXXSRCS := $(SRC)/crypto/single_file_crypto.cpp $(SRC)/crypto/age_file.cpp $(SRC)/crypto/scrypt.cpp $(SRC)/crypto/cascade.cpp $(SRC)/crypto/cipher_shim.cpp \
            $(SRC)/crypto/xchacha20poly1305.cpp $(SRC)/crypto/user_entropy.cpp $(SRC)/crypto/ve_crypto.cpp \
            $(SRC)/crypto/xts_engine.cpp $(SRC)/crypto/xts_engine_x86.cpp $(SRC)/crypto/xts_engine_arm64.cpp
 CSRCS := $(VC)/Crypto/Twofish.c $(VC)/Crypto/Serpent.c $(VC)/Crypto/Camellia.c $(VC)/Crypto/kuznyechik.c \

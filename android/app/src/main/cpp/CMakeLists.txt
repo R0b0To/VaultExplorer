@@ -741,6 +741,7 @@ set(VE_ENGINE_SOURCES
         crypto/scrypt.cpp
         crypto/cryfs_block_cipher.cpp crypto/cryfs_legacy_ciphers.cpp
         crypto/single_file_crypto.cpp
+        crypto/age_file.cpp
         crypto/user_entropy.cpp
         crypto/xchacha20poly1305.cpp
         crypto/eme.cpp
@@ -1437,6 +1438,14 @@ if(NOT ANDROID)
     target_include_directories(prims_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(prims_test ve_crypto)
     list(APPEND VAULTEXPLORER_HOST_TESTS prims_test)
+
+    # The age file format behind the single-file tool (crypto/age_file.cpp): files written by an independent
+    # implementation, round trips around the chunk size, damaged and unsupported files.
+    add_executable(age_file_test crypto/test/age_file_test.cpp crypto/age_file.cpp crypto/scrypt.cpp)
+    target_include_directories(age_file_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(age_file_test ve_crypto)
+    list(APPEND VAULTEXPLORER_HOST_TESTS age_file_test)
+    add_test(NAME age_file_test COMMAND age_file_test)
 
     # The crypto facade itself (crypto/ve_crypto.cpp): known-answer vectors from independent implementations
     # (test/gen_ve_crypto_kat.py) and structure / tamper / parameter tests. The differential run against mbedTLS

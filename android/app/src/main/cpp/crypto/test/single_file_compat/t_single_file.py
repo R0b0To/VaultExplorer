@@ -4,6 +4,7 @@
   * new build round trips for every cipher index (0 XChaCha20-Poly1305, 1 AES-GCM, 2 AES Crypt v2, 3..17 cascades)
     over sizes around the chunk / block boundaries, wrong password and tampering must be rejected;
   * AES Crypt (index 2) interoperates with pyAesCrypt in both directions;
+  * age (indices 100 binary, 101 armored) interoperates with rage through pyrage in both directions;
   * SFC_CIPHERS=0,1,2 limits the cipher indices tested (default all)
   * when SFC_BASE=/path/to/other/sfc_cli is set (e.g. a build of the previous mbedTLS implementation) files cross
     decrypt in both directions.
@@ -51,9 +52,10 @@ pw = write("pw", "pässwörd€-correct".encode())
 badpw = write("badpw", "pässwörd€-wrong".encode())
 
 SIZES = [0, 1, 15, 16, 17, 511, 512, 513, 65519, 65520, 65521, 65535, 65536, 65537, 131072, 200003]
-CIPHERS = [int(x) for x in os.environ["SFC_CIPHERS"].split(",")] if os.environ.get("SFC_CIPHERS") else list(range(0, 18))
-SIZES_BY_CIPHER = {c: SIZES if c < 3 else [0, 1, 511, 512, 513, 65536, 65537, 200003] for c in CIPHERS}
-NAMES = {0: "xchacha20-poly1305", 1: "aes-gcm", 2: "aes-crypt-v2"}
+CIPHERS = [int(x) for x in os.environ["SFC_CIPHERS"].split(",")] if os.environ.get("SFC_CIPHERS") else list(range(0, 18)) + [100, 101]
+AGE_SIZES = [0, 1, 65535, 65536, 65537, 200003]  # fewer: every age operation pays 256 MiB of scrypt
+SIZES_BY_CIPHER = {c: AGE_SIZES if c >= 100 else SIZES if c < 3 else [0, 1, 511, 512, 513, 65536, 65537, 200003] for c in CIPHERS}
+NAMES = {0: "xchacha20-poly1305", 1: "aes-gcm", 2: "aes-crypt-v2", 100: "age", 101: "age-armored"}
 
 print("== round trips, tamper and wrong-password checks (new build)")
 for c in CIPHERS:
@@ -108,9 +110,37 @@ if pyAesCrypt:
         check(run(H, "dec", theirs, path("dec"), pw) == 0 and read("dec") == data, f"aescrypt size {n}: we decrypt pyAesCrypt's file")
     print("   done")
 
+print("== age interop with rage (pyrage)")
+try:
+    import pyrage
+except ImportError:
+    pyrage = None
+    print("   (pyrage not installed - skipped)")
+if pyrage:
+    pwtxt = open(pw, "rb").read().decode()
+    for n in AGE_SIZES:
+        data = bytes(rnd.getrandbits(8) for _ in range(min(n, 4096))) * (n // 4096 + 1)
+        data = data[:n]
+        src = write("plain", data)
+        for c in (100, 101):
+            enc = path("age_ours")
+            check(run(H, "enc", str(c), src, enc, pw) == 0, f"age {c} size {n}: our encrypt")
+            check(pyrage.passphrase.decrypt(read("age_ours"), pwtxt) == data, f"age {c} size {n}: rage decrypts our file")
+        theirs = write("age_theirs", pyrage.passphrase.encrypt(data, pwtxt))
+        check(run(H, "dec", theirs, path("dec"), pw, timeout=300) == 0 and read("dec") == data, f"age size {n}: we decrypt rage's file")
+    # Java's modified UTF-8 (what the Android bridge can pass) must derive the same key as real UTF-8.
+    emoji = "key \U0001F511 nul-free"
+    cesu = emoji.encode("utf-16-le", "surrogatepass")
+    units = [int.from_bytes(cesu[i:i + 2], "little") for i in range(0, len(cesu), 2)]
+    mutf8 = write("pw_mutf8", b"".join(chr(u).encode("utf-8", "surrogatepass") for u in units))
+    src = write("plain", b"modified utf-8")
+    check(run(H, "enc", "100", src, path("age_ours"), mutf8) == 0, "age modified UTF-8 passphrase: encrypt")
+    check(pyrage.passphrase.decrypt(read("age_ours"), emoji) == b"modified utf-8", "age modified UTF-8 passphrase: rage opens it")
+    print("   done")
+
 if BASE:
     print("== cross-implementation (SFC_BASE) round trips")
-    for c in CIPHERS:
+    for c in (x for x in CIPHERS if x < 100):  # older builds have no age
         for n in (0, 1, 513, 65537, 200003):
             if c == 2 and n % 16 == 0:
                 continue   # the previous (mbedTLS-era) encryptor wrote a spurious padding block for these sizes

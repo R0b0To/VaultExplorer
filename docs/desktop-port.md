@@ -323,8 +323,8 @@ SHA-256 / SHA-512 in one pass over a vault file or a host file; also what the th
 derive its keys). LUKS reports a wrong old password as `AUTH_FAIL`; a failed change leaves the old
 password working (covered by the engine smoke test).
 
-**Single-file encryption tool** (`encryptSingleFile` / `decryptSingleFile`: .vxenc / .aes, passwords and
-keyfiles, progress, cancel): the output is built under a temporary name beside the destination and
+**Single-file encryption tool** (`encryptSingleFile` / `decryptSingleFile`: .vxenc / .aes / .age, passwords and
+keyfiles (not for age), progress, cancel): the output is built under a temporary name beside the destination and
 renamed into place only when complete, so a wrong password or a cancel never leaves a partial file. The
 tool refuses to write over its own source file.
 

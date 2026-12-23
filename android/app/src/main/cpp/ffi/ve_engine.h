@@ -368,7 +368,7 @@ typedef struct ve_single_file_params {
     int32_t src_fd;
     int32_t dest_fd;
     int32_t encrypt;             /* 1 = encrypt, 0 = decrypt */
-    int32_t cipher_index;        /* encrypt only: the tool's cipher choice (2 = ".aes" format) */
+    int32_t cipher_index;        /* encrypt only: the tool's cipher choice (2 = ".aes", 100 / 101 = age binary / armored) */
     const uint8_t* password;
     int32_t password_len;
     const int32_t* keyfile_fds;
@@ -376,6 +376,8 @@ typedef struct ve_single_file_params {
     int32_t op_id;               /* 0 = not cancellable, no progress */
 } ve_single_file_params;
 
+/* Decrypting an age file can also answer VE_ERR_UNSUPPORTED (encrypted to a public key, not a passphrase) or
+ * VE_ERR_TOO_LARGE (scrypt work factor above the supported maximum). */
 VE_API int32_t ve_single_file_crypt(const ve_single_file_params* params);
 
 /* ---- split and join (the "container splitter" tool) -----------------------

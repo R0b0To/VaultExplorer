@@ -15,11 +15,18 @@ internal object NativeEngine {
         password: String, keyfileFds: IntArray?, opId: Int
     ): Boolean
 
+    /** [decryptSingleFileNative]: done. Any other value not listed below is an ordinary failure. */
+    const val DECRYPT_OK = 0
+    /** [decryptSingleFileNative]: an age file encrypted to a public key rather than a passphrase. */
+    const val DECRYPT_AGE_NOT_PASSPHRASE = 2
+    /** [decryptSingleFileNative]: an age file whose scrypt work factor is above the supported maximum. */
+    const val DECRYPT_AGE_WORK_FACTOR = 3
+
     @JvmStatic
     external fun decryptSingleFileNative(
         srcFd: Int, destFd: Int,
         password: String, keyfileFds: IntArray?, opId: Int
-    ): Boolean
+    ): Int
 
     /**
      * Container splitter (cpp/xfer, shared with the desktop build): splits [input] ([totalSize] bytes) into

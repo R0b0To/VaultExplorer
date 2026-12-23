@@ -3,6 +3,13 @@
 #include <cstddef>
 #include <functional>
 
+#include "crypto/age_file.h"
+
+// cipherIndex values that select the age format (crypto/age_file.h). The others pick a cipher for this tool's own
+// .vxenc format (2 is AES Crypt) and are stored in those files' headers, so these are kept well apart from them.
+constexpr int kSingleFileCipherAge = 100;
+constexpr int kSingleFileCipherAgeArmored = 101;
+
 bool encryptSingleFile(
     int srcFd,
     int destFd,
@@ -16,6 +23,8 @@ bool encryptSingleFile(
     std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback
 );
 
+// The format is detected from the file. For an age file, [ageStatus] (optional) says why decryption failed; it is
+// left untouched for the other formats. age has no keyfiles, so any supplied are closed and ignored.
 bool decryptSingleFile(
     int srcFd,
     int destFd,
@@ -25,5 +34,6 @@ bool decryptSingleFile(
     int keyfileCount,
     int opId,
     std::function<bool()> cancelCheck,
-    std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback
+    std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback,
+    veage::DecryptStatus* ageStatus = nullptr
 );

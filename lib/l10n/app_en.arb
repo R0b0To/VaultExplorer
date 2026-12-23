@@ -6137,6 +6137,18 @@
   "@singleFileCryptoDeleteOriginalLabel": {
     "description": "Switch label to delete the plaintext source(s) after encrypting"
   },
+  "agePassphraseOnly": "age files are protected by a passphrase only. Keyfiles can’t be used.",
+  "@agePassphraseOnly": {
+    "description": "Note shown in place of the keyfile picker when an age format is chosen"
+  },
+  "ageNotPassphraseError": "This age file is encrypted to a public key, not a passphrase, so it can’t be opened here.",
+  "@ageNotPassphraseError": {
+    "description": "Error when an age file to decrypt uses a public-key recipient"
+  },
+  "ageWorkFactorError": "This age file’s password work factor is higher than this app supports.",
+  "@ageWorkFactorError": {
+    "description": "Error when an age file to decrypt has a scrypt work factor above the supported maximum"
+  },
   "singleFileCryptoEncryptButton": "{count, plural, =1{Encrypt File} other{Encrypt {count} Files}}",
   "@singleFileCryptoEncryptButton": {
     "description": "Primary action button label when encrypting, given how many files are queued",

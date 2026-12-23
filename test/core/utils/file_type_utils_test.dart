@@ -12,6 +12,13 @@ void main() {
       expect(isAppEncryptedFileName('secret.aes'), isTrue);
     });
 
+    test('recognizes the age .age extension', () {
+      expect(isAppEncryptedFileName('secret.age'), isTrue);
+      expect(isAppEncryptedFileName('Secret.AGE'), isTrue);
+      expect(isAppEncryptedFileName('page'), isFalse);
+      expect(fileKindOf('secret.age'), FileKind.encrypted);
+    });
+
     test('is case-insensitive', () {
       expect(isAppEncryptedFileName('SECRET.VXENC'), isTrue);
       expect(isAppEncryptedFileName('Secret.Aes'), isTrue);

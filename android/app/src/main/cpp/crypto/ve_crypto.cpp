@@ -756,6 +756,11 @@ bool pbkdf2Block(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, s
     return ok;
 }
 
+bool scrypt(const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint64_t N, uint64_t r, uint64_t p,
+            size_t maxMem, uint8_t* out, size_t outLen) {
+    return EVP_PBE_scrypt(reinterpret_cast<const char*>(pw), pwLen, salt, saltLen, N, r, p, maxMem, out, outLen) == 1;
+}
+
 bool pbkdf2(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint32_t iterations,
             uint8_t* out, size_t outLen) {
     if (iterations == 0 || outLen == 0 || !out) return false;

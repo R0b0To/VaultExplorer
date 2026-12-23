@@ -165,7 +165,9 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_encryptSingleFileNative(
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
+// 0 = done, 1 = failed (wrong password or keyfiles, damaged file, cancelled), and for age files only:
+// 2 = encrypted to a public key rather than a passphrase, 3 = scrypt work factor above the supported maximum.
+extern "C" JNIEXPORT jint JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_decryptSingleFileNative(
         JNIEnv* env, jobject,
         jint srcFd, jint destFd,
@@ -182,16 +184,20 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_decryptSingleFileNative(
         reportSplitJoinProgress(opId, done, total);
     };
 
+    veage::DecryptStatus ageStatus = veage::DecryptStatus::Ok;
     bool ok = decryptSingleFile(
         srcFd, destFd,
         reinterpret_cast<const unsigned char*>(nativePass), passLen,
         kfFds.empty() ? nullptr : kfFds.data(), static_cast<int>(kfFds.size()),
-        opId, cancelCheck, progressCb
+        opId, cancelCheck, progressCb, &ageStatus
     );
 
     if (nativePass) env->ReleaseStringUTFChars(password, nativePass);
-    return ok ? JNI_TRUE : JNI_FALSE;
-    JNI_CATCH_RETURN(JNI_FALSE)
+    if (ok) return 0;
+    if (ageStatus == veage::DecryptStatus::NotPassphrase) return 2;
+    if (ageStatus == veage::DecryptStatus::WorkFactorTooHigh) return 3;
+    return 1;
+    JNI_CATCH_RETURN(1)
 }
 
 extern "C" JNIEXPORT jint JNICALL

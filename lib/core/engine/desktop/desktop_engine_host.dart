@@ -1758,18 +1758,20 @@ class DesktopEngineHost {
 
   // ── single-file encryption ─────────────────────────────────────────────
 
-  /// Output file name rules, identical to the Android handler: encrypt appends .vxenc (or .aes for
-  /// cipher index 2); decrypt strips .vxenc / .aes / .enc, otherwise adds .decrypted.
+  /// Output file name rules, identical to the Android handler: encrypt appends .vxenc (.aes for
+  /// cipher index 2, .age from 100 up); decrypt strips .vxenc / .aes / .enc / .age, otherwise adds
+  /// .decrypted.
   static String _singleFileOutName(String source, bool encrypt, int cipherIndex) {
     final name = p.basename(source);
     final lower = name.toLowerCase();
     if (encrypt) {
+      if (cipherIndex >= 100) return '$name.age';
       if (cipherIndex == 2) return lower.endsWith('.aes') ? name : '$name.aes';
       return lower.endsWith('.vxenc') ? name : '$name.vxenc';
     }
     final stripped = lower.endsWith('.vxenc')
         ? name.substring(0, name.length - 6)
-        : (lower.endsWith('.aes') || lower.endsWith('.enc'))
+        : (lower.endsWith('.aes') || lower.endsWith('.enc') || lower.endsWith('.age'))
             ? name.substring(0, name.length - 4)
             : '$name.decrypted';
     return stripped.isEmpty ? 'decrypted_file' : stripped;
@@ -1832,6 +1834,13 @@ class DesktopEngineHost {
         throw PlatformException(code: 'C++_ERROR', message: 'Could not open the source file, a keyfile, or create the output file');
       }
       if (encrypt) throw PlatformException(code: 'CRYPTO_ERROR', message: 'Encryption failed');
+      // The engine answers these two for age files only.
+      if (rc == veErrUnsupported) {
+        throw PlatformException(code: 'AGE_NOT_PASSPHRASE', message: 'Encrypted to a public key, not a passphrase');
+      }
+      if (rc == veErrTooLarge) {
+        throw PlatformException(code: 'AGE_WORK_FACTOR', message: 'Unsupported scrypt work factor');
+      }
       throw PlatformException(code: 'AUTH_FAIL', message: 'Incorrect password or keyfiles, or corrupted file');
     }
 

@@ -8030,6 +8030,24 @@ abstract class AppLocalizations {
   /// **'Delete original files after encryption'**
   String get singleFileCryptoDeleteOriginalLabel;
 
+  /// Note shown in place of the keyfile picker when an age format is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'age files are protected by a passphrase only. Keyfiles can’t be used.'**
+  String get agePassphraseOnly;
+
+  /// Error when an age file to decrypt uses a public-key recipient
+  ///
+  /// In en, this message translates to:
+  /// **'This age file is encrypted to a public key, not a passphrase, so it can’t be opened here.'**
+  String get ageNotPassphraseError;
+
+  /// Error when an age file to decrypt has a scrypt work factor above the supported maximum
+  ///
+  /// In en, this message translates to:
+  /// **'This age file’s password work factor is higher than this app supports.'**
+  String get ageWorkFactorError;
+
   /// Primary action button label when encrypting, given how many files are queued
   ///
   /// In en, this message translates to:

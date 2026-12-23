@@ -4953,6 +4953,18 @@ class AppLocalizationsUk extends AppLocalizations {
       'Видалити оригінальні файли після шифрування';
 
   @override
+  String get agePassphraseOnly =>
+      'Файли age захищаються лише парольною фразою. Ключові файли використати не можна.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'Цей файл age зашифровано відкритим ключем, а не парольною фразою, тому тут його не відкрити.';
+
+  @override
+  String get ageWorkFactorError =>
+      'Фактор складності пароля цього файлу age вищий, ніж підтримує цей застосунок.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

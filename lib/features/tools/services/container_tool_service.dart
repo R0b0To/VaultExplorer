@@ -311,6 +311,7 @@ class DefaultContainerToolService implements ContainerToolService {
     final failedNames = <String>[];
     final originalsNotDeleted = <String>[];
     var succeeded = 0;
+    String? failureCode;
 
     for (var i = 0; i < sources.length; i++) {
       final source = sources[i];
@@ -425,6 +426,7 @@ class DefaultContainerToolService implements ContainerToolService {
           );
         }
         failedNames.add(source.displayName);
+        failureCode ??= e.code;
       } catch (_) {
         failedNames.add(source.displayName);
       } finally {
@@ -438,6 +440,7 @@ class DefaultContainerToolService implements ContainerToolService {
       totalFiles: sources.length,
       failedNames: failedNames,
       originalsNotDeleted: originalsNotDeleted,
+      failureCode: failureCode,
     );
   }
 }
@@ -551,7 +554,7 @@ class NativeContainerToolService extends DefaultContainerToolService {
     return _withProgressListener(onProgress, opId, () {
       return _splitJoinApi.encryptSingleFile(
         sourceUri: sourceUri,
-        cipherIndex: cipher.index,
+        cipherIndex: cipher.engineId,
         passphrase: passphrase,
         keyfilePaths: keyfilePaths,
         deleteOriginalAfter: deleteOriginalAfter,

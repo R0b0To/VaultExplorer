@@ -804,19 +804,26 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
           ),
         ),
         const SizedBox(height: 8),
-        KeyfilesPicker(
-          keyfiles: state.keyfiles,
-          picking: state.pickingKeyfiles,
-          onPick: () => _suppressLock(
-            () => ref
+        // age has no keyfiles, so a note takes the picker's place.
+        if (isEncrypt && state.cipher.isAge)
+          Text(
+            context.l10n.agePassphraseOnly,
+            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          )
+        else
+          KeyfilesPicker(
+            keyfiles: state.keyfiles,
+            picking: state.pickingKeyfiles,
+            onPick: () => _suppressLock(
+              () => ref
+                  .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
+                  .pickKeyfiles(),
+            ),
+            onRemove: (k) => ref
                 .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
-                .pickKeyfiles(),
+                .removeKeyfile(k),
+            enabled: !state.busy,
           ),
-          onRemove: (k) => ref
-              .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
-              .removeKeyfile(k),
-          enabled: !state.busy,
-        ),
         if (isEncrypt) ...[
           const SizedBox(height: 8),
           OptionPickerTile<StandaloneCipher>(

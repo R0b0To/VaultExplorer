@@ -4867,6 +4867,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Şifrelemeden sonra orijinal dosyaları sil';
 
   @override
+  String get agePassphraseOnly =>
+      'age dosyaları yalnızca bir parola ile korunur. Anahtar dosyaları kullanılamaz.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'Bu age dosyası parolayla değil, bir açık anahtarla şifrelenmiş; bu nedenle burada açılamaz.';
+
+  @override
+  String get ageWorkFactorError =>
+      'Bu age dosyasının parola iş faktörü, bu uygulamanın desteklediğinden yüksek.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

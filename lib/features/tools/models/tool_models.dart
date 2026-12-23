@@ -23,29 +23,42 @@ enum ChunkSizePreset {
 enum CryptoDirection { encrypt, decrypt }
 
 enum StandaloneCipher {
-  xChaCha20Poly1305,
-  aes256Gcm,
-  aesCrypt,
-  aes256Xts,
-  serpent,
-  twofish,
-  camellia,
-  kuznyechik,
-  aesTwofish,
-  serpentAes,
-  twofishSerpent,
-  aesTwofishSerpent,
-  serpentTwofishAes,
-  camelliaKuznyechik,
-  camelliaSerpent,
-  kuznyechikAes,
-  kuznyechikSerpentCamellia,
-  kuznyechikTwofish;
+  xChaCha20Poly1305(0),
+  aes256Gcm(1),
+  aesCrypt(2),
+  age(100),
+  ageArmored(101),
+  aes256Xts(3),
+  serpent(4),
+  twofish(5),
+  camellia(6),
+  kuznyechik(7),
+  aesTwofish(8),
+  serpentAes(9),
+  twofishSerpent(10),
+  aesTwofishSerpent(11),
+  serpentTwofishAes(12),
+  camelliaKuznyechik(13),
+  camelliaSerpent(14),
+  kuznyechikAes(15),
+  kuznyechikSerpentCamellia(16),
+  kuznyechikTwofish(17);
+
+  const StandaloneCipher(this.engineId);
+
+  /// What the engine knows this choice by. `.vxenc` headers record it, so it
+  /// never changes; the order above is only the order of the picker.
+  final int engineId;
+
+  /// The age format (c2sp.org/age): protected by a passphrase only.
+  bool get isAge => this == age || this == ageArmored;
 
   String get label => switch (this) {
         StandaloneCipher.xChaCha20Poly1305 => 'XChaCha20-Poly1305 (AEAD)',
         StandaloneCipher.aes256Gcm => 'AES-256-GCM (AEAD)',
         StandaloneCipher.aesCrypt => 'AES Crypt (.aes)',
+        StandaloneCipher.age => 'age (.age)',
+        StandaloneCipher.ageArmored => 'age, ASCII armored (.age)',
         StandaloneCipher.aes256Xts => 'AES-256',
         StandaloneCipher.serpent => 'Serpent',
         StandaloneCipher.twofish => 'Twofish',
@@ -484,12 +497,17 @@ class BatchCryptoBatchResult {
   /// "delete original" was on. They are not in [failedNames]: the encrypted copy exists.
   final List<String> originalsNotDeleted;
 
+  /// The platform error code of the first failed file that had one, so that a
+  /// run in which nothing succeeded can say why.
+  final String? failureCode;
+
   const BatchCryptoBatchResult({
     this.abortReason,
     required this.succeeded,
     required this.totalFiles,
     required this.failedNames,
     this.originalsNotDeleted = const [],
+    this.failureCode,
   });
 
   bool get aborted => abortReason != null;

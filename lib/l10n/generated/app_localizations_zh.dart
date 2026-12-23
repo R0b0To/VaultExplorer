@@ -4583,6 +4583,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get singleFileCryptoDeleteOriginalLabel => '加密后删除原始文件';
 
   @override
+  String get agePassphraseOnly => 'age 文件仅由密码短语保护，无法使用密钥文件。';
+
+  @override
+  String get ageNotPassphraseError => '此 age 文件是用公钥而非密码短语加密的，无法在此打开。';
+
+  @override
+  String get ageWorkFactorError => '此 age 文件的密码工作因子超出了本应用支持的范围。';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

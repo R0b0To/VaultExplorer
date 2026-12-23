@@ -4655,6 +4655,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get singleFileCryptoDeleteOriginalLabel => '暗号化後に元のファイルを削除';
 
   @override
+  String get agePassphraseOnly => 'age ファイルはパスフレーズのみで保護されます。キーファイルは使用できません。';
+
+  @override
+  String get ageNotPassphraseError =>
+      'この age ファイルはパスフレーズではなく公開鍵で暗号化されているため、ここでは開けません。';
+
+  @override
+  String get ageWorkFactorError =>
+      'この age ファイルのパスワードのワークファクターは、このアプリが対応する上限を超えています。';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

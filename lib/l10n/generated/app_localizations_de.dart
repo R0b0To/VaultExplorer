@@ -4908,6 +4908,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Originaldateien nach der Verschlüsselung löschen';
 
   @override
+  String get agePassphraseOnly =>
+      'age-Dateien werden nur durch eine Passphrase geschützt. Schlüsseldateien können nicht verwendet werden.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'Diese age-Datei ist für einen öffentlichen Schlüssel statt mit einer Passphrase verschlüsselt und kann hier nicht geöffnet werden.';
+
+  @override
+  String get ageWorkFactorError =>
+      'Der Arbeitsfaktor des Passworts dieser age-Datei ist höher, als diese App unterstützt.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

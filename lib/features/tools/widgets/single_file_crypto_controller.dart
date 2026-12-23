@@ -309,6 +309,14 @@ class SingleFileCrypto extends _$SingleFileCrypto {
       state = state._copy(error: l10n.noFolderSelectedLabel);
       return null;
     }
+    // age has no keyfiles. Any picked for another format stay selected but are
+    // not passed on.
+    final ageEncrypt =
+        state.direction == CryptoDirection.encrypt && state.cipher.isAge;
+    if (ageEncrypt && passphrase.isEmpty) {
+      state = state._copy(error: l10n.agePassphraseOnly);
+      return null;
+    }
     if (passphrase.isEmpty && state.keyfiles.isEmpty) {
       state = state._copy(error: l10n.passwordOrKeyfilesRequired);
       return null;
@@ -323,7 +331,9 @@ class SingleFileCrypto extends _$SingleFileCrypto {
       progressTotal: null,
     );
 
-    final keyfilePaths = state.keyfiles.map((k) => k.uri).toList();
+    final keyfilePaths = ageEncrypt
+        ? const <String>[]
+        : state.keyfiles.map((k) => k.uri).toList();
     final result = await ref.read(containerToolServiceProvider).runBatchFileCrypto(
       direction: state.direction,
       sources: state.sources,
@@ -370,11 +380,15 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     if (result.failedNames.isNotEmpty && result.succeeded == 0) {
       state = state._copy(
         busy: false,
-        error: l10n.singleFileCryptoPartialFailureMessage(
-          result.succeeded,
-          result.totalFiles,
-          result.failedNames.length,
-        ),
+        error: switch (result.failureCode) {
+          'AGE_NOT_PASSPHRASE' => l10n.ageNotPassphraseError,
+          'AGE_WORK_FACTOR' => l10n.ageWorkFactorError,
+          _ => l10n.singleFileCryptoPartialFailureMessage(
+            result.succeeded,
+            result.totalFiles,
+            result.failedNames.length,
+          ),
+        },
       );
       return null;
     }

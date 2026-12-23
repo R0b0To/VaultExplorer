@@ -610,14 +610,18 @@ extern "C" VE_API int32_t ve_single_file_crypt(const ve_single_file_params* p) {
     const size_t pwLen = p->password ? static_cast<size_t>(p->password_len) : 0;
     const int* kf = p->keyfile_count > 0 ? p->keyfile_fds : nullptr;
 
+    veage::DecryptStatus ageStatus = veage::DecryptStatus::Ok;
     const bool ok = p->encrypt
         ? encryptSingleFile(p->src_fd, p->dest_fd, p->cipher_index, pw, pwLen, kf, p->keyfile_count, opId, cancelCheck, progress)
-        : decryptSingleFile(p->src_fd, p->dest_fd, pw, pwLen, kf, p->keyfile_count, opId, cancelCheck, progress);
+        : decryptSingleFile(p->src_fd, p->dest_fd, pw, pwLen, kf, p->keyfile_count, opId, cancelCheck, progress, &ageStatus);
     const bool cancelled = !ok && cancelCheck();
     closeOne(p->src_fd);   // the engine routine does not close these; keyfile fds it consumes itself
     closeOne(p->dest_fd);
     if (ok) return VE_OK;
-    return cancelled ? VE_ERR_CANCELLED : VE_ERR_FAILED;
+    if (cancelled) return VE_ERR_CANCELLED;
+    if (ageStatus == veage::DecryptStatus::NotPassphrase) return VE_ERR_UNSUPPORTED;
+    if (ageStatus == veage::DecryptStatus::WorkFactorTooHigh) return VE_ERR_TOO_LARGE;
+    return VE_ERR_FAILED;
     VE_CATCH(VE_ERR_EXCEPTION)
 }
 

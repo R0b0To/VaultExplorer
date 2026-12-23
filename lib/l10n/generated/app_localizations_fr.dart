@@ -8150,9 +8150,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authenticatorScreenTitle => 'Authentificateur';
 
   @override
-  String get authenticatorAppBarTooltip => 'Codes d\'authentification';
-
-  @override
   String get authenticatorEmptyStateTitle =>
       'Aucun code d\'authentification pour l\'instant';
 
@@ -8162,7 +8159,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Déverrouillez un coffre pour voir ses codes d\'authentification ici.';
+      'Déverrouillez un coffre pour voir ici ses éléments et ses codes.';
 
   @override
   String get authenticatorCodeLabel => 'Code';
@@ -8189,14 +8186,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Copier le code suivant';
 
   @override
-  String get authenticatorSettingsTitle => 'Paramètres de l\'authentificateur';
+  String get authenticatorSettingsTitle => 'Paramètres des éléments sécurisés';
 
   @override
-  String get authenticatorEnableTitle => 'Activer l\'authentificateur';
+  String get authenticatorEnableTitle => 'Activer les éléments sécurisés';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Analyser automatiquement les coffres ouverts pour trouver des codes 2FA';
+      'Rechercher les éléments sécurisés et les codes 2FA dans les coffres ouverts';
 
   @override
   String get authenticatorShowCodesTitle =>
@@ -8475,7 +8472,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Rempli avec le premier compte ($title). Pour tout importer, scannez depuis l\'écran Authentificateur.';
+    return 'Rempli avec le premier compte ($title). Pour tout importer, scannez depuis l\'écran Éléments sécurisés.';
   }
 
   @override
@@ -13451,4 +13448,29 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       'Le verrouillage « Immédiatement » ferme les coffres avant la saisie.';
+
+  @override
+  String get authenticatorTabCodes => 'Codes';
+
+  @override
+  String get authenticatorTabItems => 'Tous';
+
+  @override
+  String get itemsFilterAll => 'Tous';
+
+  @override
+  String get itemsAllVaults => 'Tous les coffres';
+
+  @override
+  String get itemsSortRecentlyModified => 'Modifiés récemment';
+
+  @override
+  String get itemsEmptyStateTitle => 'Aucun élément';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Les identifiants, notes, cartes et autres éléments sécurisés de vos coffres ouverts s’affichent ici.';
+
+  @override
+  String get secureItemsTitle => 'Éléments sécurisés';
 }

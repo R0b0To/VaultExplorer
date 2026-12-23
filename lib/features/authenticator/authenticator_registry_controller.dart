@@ -1,14 +1,14 @@
-// Built-in TOTP authenticator's cross-vault aggregation: watches which
-// vaults are currently mounted (dashboard's own state -- see
-// vaultDashboardControllerProvider) and, for each one, walks its
-// filesystem for vault-item files carrying a non-empty `totp_secret`
-// field -- whether that's a dedicated VaultItemType.authenticator entry or
-// an ordinary `password` item with its optional 2FA field filled in. Both
-// feed the same registry with no type-specific branching, since both use
-// the identical field key (see VaultItemTemplate.fieldsFor).
+// The Authenticator screen's cross-vault aggregation: watches which vaults
+// are currently mounted (dashboard's own state -- see
+// vaultDashboardControllerProvider) and, for each one, walks its filesystem
+// for vault-item files. Every item goes into [AuthenticatorRegistryState.items]
+// (the Items tab); those carrying a non-empty `totp_secret` -- a dedicated
+// authenticator entry, or a `password` item with its optional 2FA field
+// filled in -- are also listed in [AuthenticatorRegistryState.entries] (the
+// Codes tab).
 //
-// This is what backs the AppBar's dynamic Authenticator icon
-// (AppBarAuthenticatorButton) and the aggregated AuthenticatorScreen list.
+// Items (secrets included) are held in memory only while their vault is
+// mounted.
 library;
 
 import 'dart:async';
@@ -27,10 +27,10 @@ import 'package:vaultexplorer/features/tools/services/vault_file_scanner.dart';
 
 part 'authenticator_registry_controller.g.dart';
 
-/// One TOTP-capable vault item, plus enough context (which vault, which
-/// path) to reload, edit, or delete it later.
+/// One vault item, plus enough context (which vault, which path) to reload,
+/// edit, or delete it later.
 @immutable
-class TotpVaultEntry {
+class VaultItemEntry {
   final MountedContainer container;
 
   /// Vault-relative path (see [VaultFile.relativePath]) -- needed to
@@ -39,7 +39,7 @@ class TotpVaultEntry {
 
   final VaultItem item;
 
-  const TotpVaultEntry({
+  const VaultItemEntry({
     required this.container,
     required this.relativePath,
     required this.item,
@@ -51,9 +51,11 @@ class TotpVaultEntry {
   /// ephemeral.)
   String get id => '${container.volId}:$relativePath';
 
+  bool get hasTotp => (item.fields['totp_secret'] ?? '').trim().isNotEmpty;
+
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || (other is TotpVaultEntry && other.id == id);
+      identical(this, other) || (other is VaultItemEntry && other.id == id);
 
   @override
   int get hashCode => id.hashCode;
@@ -61,36 +63,42 @@ class TotpVaultEntry {
 
 @immutable
 class AuthenticatorRegistryState {
-  /// Every TOTP-capable item found so far, across every currently mounted
-  /// vault. Populated incrementally as each vault's scan completes, so the
-  /// AppBar icon/screen can show entries from a fast-scanning small vault
-  /// before a much larger one finishes.
-  final List<TotpVaultEntry> entries;
+  /// Every vault item found so far, across every currently mounted vault.
+  /// Populated incrementally as each vault's scan completes, so the screen
+  /// can show items from a fast-scanning small vault before a much larger
+  /// one finishes.
+  final List<VaultItemEntry> items;
+
+  /// The subset of [items] that can produce one-time codes.
+  final List<VaultItemEntry> entries;
 
   /// Vaults whose scan is currently in flight -- lets the UI show a subtle
-  /// per-vault loading state instead of pretending a vault has zero codes
+  /// per-vault loading state instead of pretending a vault has nothing in it
   /// while it's still being walked.
   final Set<int> scanningVolIds;
 
   const AuthenticatorRegistryState({
+    this.items = const [],
     this.entries = const [],
     this.scanningVolIds = const {},
   });
-
-  bool get hasAnyEntry => entries.isNotEmpty;
 }
 
 @Riverpod(keepAlive: true)
 class AuthenticatorRegistry extends _$AuthenticatorRegistry {
-  // Keyed by volId rather than flattened into `state.entries` directly so
+  // Keyed by volId rather than flattened into `state.items` directly so
   // a rescan of one vault (refreshContainer) can replace just that
   // vault's slice without disturbing entries from every other mounted
   // vault -- and so a lock/unlock of vault A can't accidentally touch
   // vault B's already-scanned results.
-  final Map<int, List<TotpVaultEntry>> _byVolId = {};
+  final Map<int, List<VaultItemEntry>> _byVolId = {};
   final Set<int> _scanning = {};
 
- @override
+  // Which vault each volId slot held when it was last synced, so a slot
+  // reused by another vault never inherits the previous one's items.
+  final Map<int, String> _uriByVolId = {};
+
+  @override
   AuthenticatorRegistryState build() {
     final mounted = ref.watch(
       vaultDashboardControllerProvider.select((s) => s.mounted),
@@ -102,25 +110,29 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
     if (!enabled) {
       _byVolId.clear();
       _scanning.clear();
+      _uriByVolId.clear();
       return const AuthenticatorRegistryState();
     }
 
     _syncWithMounted(mounted);
-    return AuthenticatorRegistryState(
-      entries: _flatten(),
-      scanningVolIds: Set.unmodifiable(_scanning),
-    );
+    return _snapshot();
   }
 
   void _syncWithMounted(List<MountedContainer> mounted) {
     final enabled = ref.read(appSettingsControllerProvider).settings.enableAuthenticator;
     if (!enabled) return;
 
-    final currentVolIds = mounted.map((c) => c.volId).toSet();
+    final currentUris = {for (final c in mounted) c.volId: c.uri};
 
-    _byVolId.removeWhere((volId, _) => !currentVolIds.contains(volId));
+    _uriByVolId.removeWhere((volId, uri) {
+      if (currentUris[volId] == uri) return false;
+      _byVolId.remove(volId);
+      _scanning.remove(volId);
+      return true;
+    });
 
     for (final container in mounted) {
+      _uriByVolId[container.volId] = container.uri;
       if (!_byVolId.containsKey(container.volId) && !_scanning.contains(container.volId)) {
         _scanning.add(container.volId);
         scheduleMicrotask(() => _runAndPublish(container));
@@ -128,20 +140,23 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
     }
   }
 
-  List<TotpVaultEntry> _flatten() {
-    final all = <TotpVaultEntry>[];
-    for (final list in _byVolId.values) {
-      all.addAll(list);
-    }
-    return all;
-  }
-
-  void _publish() {
-    state = AuthenticatorRegistryState(
-      entries: _flatten(),
+  AuthenticatorRegistryState _snapshot() {
+    final items = [for (final list in _byVolId.values) ...list];
+    return AuthenticatorRegistryState(
+      items: List.unmodifiable(items),
+      entries: List.unmodifiable(items.where((e) => e.hasTotp)),
       scanningVolIds: Set.unmodifiable(_scanning),
     );
   }
+
+  void _publish() {
+    state = _snapshot();
+  }
+
+  bool _isStillMounted(MountedContainer container) => ref
+      .read(vaultDashboardControllerProvider)
+      .mounted
+      .any((c) => c.volId == container.volId && c.uri == container.uri);
 
   /// Runs a scan whose "now scanning" flag was already claimed by the
   /// caller (both callers below claim it synchronously first) and
@@ -150,8 +165,10 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
   /// comments.
   Future<void> _runAndPublish(MountedContainer container) async {
     final results = await _scan(container);
-    _scanning.remove(container.volId);
     if (!ref.mounted) return;
+    // Locked while the scan was running: drop what it read.
+    if (!_isStillMounted(container)) return;
+    _scanning.remove(container.volId);
     _byVolId[container.volId] = results;
     _publish();
   }
@@ -167,11 +184,11 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
     await _runAndPublish(container);
   }
 
-  Future<List<TotpVaultEntry>> _scan(MountedContainer container) async {
+  Future<List<VaultItemEntry>> _scan(MountedContainer container) async {
     final fileIo = ref.read(vaultFileIoApiProvider);
     final itemsService = ref.read(vaultItemsServiceProvider);
     final scanner = VaultFileScanner(fileIo);
-    final results = <TotpVaultEntry>[];
+    final results = <VaultItemEntry>[];
     try {
       await for (final file in scanner.scan(container)) {
         if (!ref.mounted) break;
@@ -186,8 +203,7 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
           continue;
         }
         if (item == null) continue;
-        if ((item.fields['totp_secret'] ?? '').trim().isEmpty) continue;
-        results.add(TotpVaultEntry(container: container, relativePath: file.relativePath, item: item));
+        results.add(VaultItemEntry(container: container, relativePath: file.relativePath, item: item));
       }
     } catch (_) {
       // Vault became unavailable mid-scan (e.g. lost USB connection) --
@@ -210,7 +226,7 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
   }
 
   /// Re-scans a single already-mounted vault -- call after a vault item is
-  /// saved or deleted so the Authenticator screen and AppBar icon reflect
+  /// saved or deleted so the Authenticator screen reflects
   /// the change immediately, without waiting for a lock/unlock cycle. Safe
   /// to call for a vault this registry doesn't currently know about, or
   /// one that's since been locked (a no-op either way -- guards against
@@ -219,11 +235,7 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
   Future<void> refreshContainer(MountedContainer container) async {
     if (!ref.read(appSettingsControllerProvider).settings.enableAuthenticator) return;
     if (_scanning.contains(container.volId)) return;
-    final stillMounted = ref
-        .read(vaultDashboardControllerProvider)
-        .mounted
-        .any((c) => c.volId == container.volId);
-    if (!stillMounted) return;
+    if (!_isStillMounted(container)) return;
     await _scheduleScan(container);
   }
 
@@ -237,7 +249,7 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
   /// Returns false, changing nothing, if the vault is read-only or the write
   /// fails -- the counter must never appear to advance in the UI without
   /// having been saved, or the next unlock would show an already-used code.
-  Future<bool> advanceHotpCounter(TotpVaultEntry entry) async {
+  Future<bool> advanceHotpCounter(VaultItemEntry entry) async {
     if (entry.container.readOnly) return false;
     final itemsService = ref.read(vaultItemsServiceProvider);
     final fresh =
@@ -254,7 +266,7 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
     if (list != null) {
       final index = list.indexWhere((e) => e.relativePath == entry.relativePath);
       if (index >= 0) {
-        list[index] = TotpVaultEntry(
+        list[index] = VaultItemEntry(
           container: entry.container,
           relativePath: entry.relativePath,
           item: updated,

@@ -8150,9 +8150,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authenticatorScreenTitle => 'Автентифікатор';
 
   @override
-  String get authenticatorAppBarTooltip => 'Коди автентифікатора';
-
-  @override
   String get authenticatorEmptyStateTitle => 'Кодів автентифікатора ще немає';
 
   @override
@@ -8161,7 +8158,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Розблокуйте сховище, щоб переглянути його коди автентифікатора.';
+      'Розблокуйте сховище, щоб побачити тут його записи та коди.';
 
   @override
   String get authenticatorCodeLabel => 'Код';
@@ -8188,14 +8185,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Скопіювати наступний код';
 
   @override
-  String get authenticatorSettingsTitle => 'Налаштування автентифікатора';
+  String get authenticatorSettingsTitle => 'Налаштування захищених записів';
 
   @override
-  String get authenticatorEnableTitle => 'Увімкнути автентифікатор';
+  String get authenticatorEnableTitle => 'Увімкнути захищені записи';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Автоматично сканувати відкриті сховища на наявність 2FA-кодів';
+      'Сканувати відкриті сховища на захищені записи та 2FA-коди';
 
   @override
   String get authenticatorShowCodesTitle => 'Показувати коди підтвердження';
@@ -8469,7 +8466,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Заповнено першим обліковим записом ($title). Щоб імпортувати всі, скануйте на екрані Автентифікатора.';
+    return 'Заповнено першим обліковим записом ($title). Щоб імпортувати всі, скануйте на екрані захищених записів.';
   }
 
   @override
@@ -13441,4 +13438,29 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       'Автоблокування «Одразу» закриває сховища до заповнення.';
+
+  @override
+  String get authenticatorTabCodes => 'Коди';
+
+  @override
+  String get authenticatorTabItems => 'Усі записи';
+
+  @override
+  String get itemsFilterAll => 'Усі';
+
+  @override
+  String get itemsAllVaults => 'Усі сховища';
+
+  @override
+  String get itemsSortRecentlyModified => 'Нещодавно змінені';
+
+  @override
+  String get itemsEmptyStateTitle => 'Ще немає записів';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Тут з’являються логіни, нотатки, картки та інші захищені записи з відкритих сховищ.';
+
+  @override
+  String get secureItemsTitle => 'Захищені записи';
 }

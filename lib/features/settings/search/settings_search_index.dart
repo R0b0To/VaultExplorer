@@ -164,7 +164,7 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     SettingsDestination.security,
     (l) => l.authenticatorEnableTitle,
     details: [(l) => l.authenticatorEnableSubtitle],
-    keywords: ['totp', '2fa', 'otp', 'two factor', 'codes', 'authenticator'],
+    keywords: ['totp', '2fa', 'otp', 'two factor', 'codes', 'authenticator', 'passwords', 'logins', 'notes', 'secure items'],
   ),
 
   // ─────────────────── Screens reached from Security & privacy ───────────────

@@ -10060,10 +10060,6 @@
   "@authenticatorScreenTitle": {
     "description": "AppBar title for the Authenticator screen listing live TOTP codes"
   },
-  "authenticatorAppBarTooltip": "Authenticator codes",
-  "@authenticatorAppBarTooltip": {
-    "description": "Tooltip for the AppBar icon that opens the Authenticator screen"
-  },
   "authenticatorEmptyStateTitle": "No authenticator codes yet",
   "@authenticatorEmptyStateTitle": {
     "description": "Empty state title on the Authenticator screen when no TOTP-capable items exist"
@@ -10072,7 +10068,7 @@
   "@authenticatorEmptyStateMessage": {
     "description": "Empty state message on the Authenticator screen"
   },
-  "authenticatorNoVaultsUnlockedMessage": "Unlock a vault to see its authenticator codes here.",
+  "authenticatorNoVaultsUnlockedMessage": "Unlock a vault to see its items and codes here.",
   "@authenticatorNoVaultsUnlockedMessage": {
     "description": "Shown on the Authenticator screen when no vault is currently unlocked"
   },
@@ -10108,15 +10104,15 @@
   "@authenticatorCopyNextCodeTooltip": {
     "description": "Tooltip for the next TOTP code preview button"
   },
-  "authenticatorSettingsTitle": "Authenticator Settings",
+  "authenticatorSettingsTitle": "Secure items settings",
   "@authenticatorSettingsTitle": {
     "description": "AppBar title for the authenticator settings screen"
   },
-  "authenticatorEnableTitle": "Enable Authenticator",
+  "authenticatorEnableTitle": "Enable secure items",
   "@authenticatorEnableTitle": {
     "description": "Title for switch enabling TOTP authenticator"
   },
-  "authenticatorEnableSubtitle": "Automatically scan mounted vaults for 2FA verification codes",
+  "authenticatorEnableSubtitle": "Scan unlocked vaults for secure items and 2FA codes",
   "@authenticatorEnableSubtitle": {
     "description": "Subtitle explaining background vault scanning for authenticator items"
   },
@@ -10467,7 +10463,7 @@
   "@passwordInterchangeOptionalPasswordHelper": {
     "description": "Helper text for the password field when importing an optionally encrypted backup"
   },
-  "authenticatorSingleAccountImportedHint": "Filled with the first account ({title}). To import all, scan in the Authenticator screen.",
+  "authenticatorSingleAccountImportedHint": "Filled with the first account ({title}). To import all, scan in the Secure items screen.",
   "@authenticatorSingleAccountImportedHint": {
     "description": "Hint when a multi-account QR code was scanned in the single item edit screen",
     "placeholders": {
@@ -15752,5 +15748,37 @@
   "credentialsVerifyTitle": "Verify before filling",
   "credentialsOpenFailed": "Couldn’t open settings",
   "fieldPasskey": "Passkey",
-  "credentialsAutoLockHint": "Auto-lock “Immediately” closes vaults before they can fill."
+  "credentialsAutoLockHint": "Auto-lock “Immediately” closes vaults before they can fill.",
+  "authenticatorTabCodes": "Codes",
+  "@authenticatorTabCodes": {
+    "description": "Authenticator screen: Codes / Items tabs"
+  },
+  "authenticatorTabItems": "All items",
+  "@authenticatorTabItems": {
+    "description": "Authenticator screen: Codes / Items tabs"
+  },
+  "itemsFilterAll": "All",
+  "@itemsFilterAll": {
+    "description": "Authenticator screen: Codes / Items tabs"
+  },
+  "itemsAllVaults": "All vaults",
+  "@itemsAllVaults": {
+    "description": "Authenticator screen: Codes / Items tabs"
+  },
+  "itemsSortRecentlyModified": "Recently modified",
+  "@itemsSortRecentlyModified": {
+    "description": "Authenticator screen: Codes / Items tabs"
+  },
+  "itemsEmptyStateTitle": "No items yet",
+  "@itemsEmptyStateTitle": {
+    "description": "Authenticator screen: Codes / Items tabs"
+  },
+  "itemsEmptyStateMessage": "Logins, notes, cards and other secure items from your unlocked vaults appear here.",
+  "@itemsEmptyStateMessage": {
+    "description": "Authenticator screen: Codes / Items tabs"
+  },
+  "secureItemsTitle": "Secure items",
+  "@secureItemsTitle": {
+    "description": "Title of the screen listing secure items and one-time codes, and of its shortcuts"
+  }
 }

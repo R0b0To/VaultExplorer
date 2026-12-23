@@ -13184,12 +13184,6 @@ abstract class AppLocalizations {
   /// **'Authenticator'**
   String get authenticatorScreenTitle;
 
-  /// Tooltip for the AppBar icon that opens the Authenticator screen
-  ///
-  /// In en, this message translates to:
-  /// **'Authenticator codes'**
-  String get authenticatorAppBarTooltip;
-
   /// Empty state title on the Authenticator screen when no TOTP-capable items exist
   ///
   /// In en, this message translates to:
@@ -13205,7 +13199,7 @@ abstract class AppLocalizations {
   /// Shown on the Authenticator screen when no vault is currently unlocked
   ///
   /// In en, this message translates to:
-  /// **'Unlock a vault to see its authenticator codes here.'**
+  /// **'Unlock a vault to see its items and codes here.'**
   String get authenticatorNoVaultsUnlockedMessage;
 
   /// Generic label for a TOTP code, e.g. in the "Code copied" confirmation
@@ -13259,19 +13253,19 @@ abstract class AppLocalizations {
   /// AppBar title for the authenticator settings screen
   ///
   /// In en, this message translates to:
-  /// **'Authenticator Settings'**
+  /// **'Secure items settings'**
   String get authenticatorSettingsTitle;
 
   /// Title for switch enabling TOTP authenticator
   ///
   /// In en, this message translates to:
-  /// **'Enable Authenticator'**
+  /// **'Enable secure items'**
   String get authenticatorEnableTitle;
 
   /// Subtitle explaining background vault scanning for authenticator items
   ///
   /// In en, this message translates to:
-  /// **'Automatically scan mounted vaults for 2FA verification codes'**
+  /// **'Scan unlocked vaults for secure items and 2FA codes'**
   String get authenticatorEnableSubtitle;
 
   /// Title for switch toggling code visibility
@@ -13775,7 +13769,7 @@ abstract class AppLocalizations {
   /// Hint when a multi-account QR code was scanned in the single item edit screen
   ///
   /// In en, this message translates to:
-  /// **'Filled with the first account ({title}). To import all, scan in the Authenticator screen.'**
+  /// **'Filled with the first account ({title}). To import all, scan in the Secure items screen.'**
   String authenticatorSingleAccountImportedHint(String title);
 
   /// Error message when attempting to advance HOTP in a read-only vault
@@ -22188,6 +22182,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auto-lock “Immediately” closes vaults before they can fill.'**
   String get credentialsAutoLockHint;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Codes'**
+  String get authenticatorTabCodes;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get authenticatorTabItems;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get itemsFilterAll;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'All vaults'**
+  String get itemsAllVaults;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Recently modified'**
+  String get itemsSortRecentlyModified;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get itemsEmptyStateTitle;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Logins, notes, cards and other secure items from your unlocked vaults appear here.'**
+  String get itemsEmptyStateMessage;
+
+  /// Title of the screen listing secure items and one-time codes, and of its shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'Secure items'**
+  String get secureItemsTitle;
 }
 
 class _AppLocalizationsDelegate

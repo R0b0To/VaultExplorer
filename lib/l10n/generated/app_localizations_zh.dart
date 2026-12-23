@@ -7514,9 +7514,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authenticatorScreenTitle => '身份验证器';
 
   @override
-  String get authenticatorAppBarTooltip => '身份验证器代码';
-
-  @override
   String get authenticatorEmptyStateTitle => '暂无身份验证器代码';
 
   @override
@@ -7524,7 +7521,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '在任意已解锁的保险库中，为密码项添加TOTP密钥或创建身份验证器项，即可在此查看实时验证码。';
 
   @override
-  String get authenticatorNoVaultsUnlockedMessage => '解锁保管库以在此处查看其身份验证器代码。';
+  String get authenticatorNoVaultsUnlockedMessage => '解锁保险库即可在此查看其中的项目和验证码。';
 
   @override
   String get authenticatorCodeLabel => '代码';
@@ -7551,13 +7548,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => '复制下一个验证码';
 
   @override
-  String get authenticatorSettingsTitle => '验证器设置';
+  String get authenticatorSettingsTitle => '安全项目设置';
 
   @override
-  String get authenticatorEnableTitle => '启用验证器';
+  String get authenticatorEnableTitle => '启用安全项目';
 
   @override
-  String get authenticatorEnableSubtitle => '自动扫描已挂载的保险库以查找双重验证码';
+  String get authenticatorEnableSubtitle => '扫描已解锁的保险库以查找安全项目和双重验证码';
 
   @override
   String get authenticatorShowCodesTitle => '显示验证码';
@@ -7818,7 +7815,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return '已填入第一个账户（$title）。要导入全部账户，请在身份验证器界面扫描。';
+    return '已填入第一个账户（$title）。要导入全部账户，请在安全项目界面扫描。';
   }
 
   @override
@@ -12438,4 +12435,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get credentialsAutoLockHint => '“立即”自动锁定会在填充前关闭保险库。';
+
+  @override
+  String get authenticatorTabCodes => '验证码';
+
+  @override
+  String get authenticatorTabItems => '全部项目';
+
+  @override
+  String get itemsFilterAll => '全部';
+
+  @override
+  String get itemsAllVaults => '所有保险库';
+
+  @override
+  String get itemsSortRecentlyModified => '最近修改';
+
+  @override
+  String get itemsEmptyStateTitle => '暂无项目';
+
+  @override
+  String get itemsEmptyStateMessage => '已解锁保险库中的登录信息、笔记、卡片及其他安全项目会显示在这里。';
+
+  @override
+  String get secureItemsTitle => '安全项目';
 }

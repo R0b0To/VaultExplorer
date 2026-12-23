@@ -8080,9 +8080,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authenticatorScreenTitle => 'Autenticatore';
 
   @override
-  String get authenticatorAppBarTooltip => 'Codici autenticatore';
-
-  @override
   String get authenticatorEmptyStateTitle =>
       'Nessun codice autenticatore presente';
 
@@ -8092,7 +8089,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Sblocca una cassaforte per visualizzare i suoi codici autenticatore qui.';
+      'Sblocca una cassaforte per vedere qui i suoi elementi e codici.';
 
   @override
   String get authenticatorCodeLabel => 'Codice';
@@ -8119,14 +8116,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Copia codice successivo';
 
   @override
-  String get authenticatorSettingsTitle => 'Impostazioni autenticatore';
+  String get authenticatorSettingsTitle => 'Impostazioni elementi sicuri';
 
   @override
-  String get authenticatorEnableTitle => 'Abilita autenticatore';
+  String get authenticatorEnableTitle => 'Attiva elementi sicuri';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Scansiona automaticamente le casseforti aperte per i codici 2FA';
+      'Cerca elementi sicuri e codici 2FA nelle casseforti aperte';
 
   @override
   String get authenticatorShowCodesTitle => 'Mostra codici di verifica';
@@ -8403,7 +8400,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Compilato con il primo account ($title). Per importarli tutti, scansiona dalla schermata Autenticatore.';
+    return 'Compilato con il primo account ($title). Per importarli tutti, scansiona dalla schermata Elementi sicuri.';
   }
 
   @override
@@ -13357,4 +13354,29 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       'Il blocco “Immediatamente” chiude le casseforti prima della compilazione.';
+
+  @override
+  String get authenticatorTabCodes => 'Codici';
+
+  @override
+  String get authenticatorTabItems => 'Tutti';
+
+  @override
+  String get itemsFilterAll => 'Tutti';
+
+  @override
+  String get itemsAllVaults => 'Tutte le casseforti';
+
+  @override
+  String get itemsSortRecentlyModified => 'Modificati di recente';
+
+  @override
+  String get itemsEmptyStateTitle => 'Ancora nessun elemento';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Qui compaiono accessi, note, carte e altri elementi sicuri delle casseforti aperte.';
+
+  @override
+  String get secureItemsTitle => 'Elementi sicuri';
 }

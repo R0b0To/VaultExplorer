@@ -24,9 +24,9 @@ class AppBarAuthenticatorButton extends ConsumerWidget {
     if (!enabled) return const SizedBox.shrink();
 
     return Tooltip(
-      message: context.l10n.authenticatorAppBarTooltip,
+      message: context.l10n.secureItemsTitle,
       child: IconButton(
-        icon: const Icon(Icons.verified_user_rounded),
+        icon: const Icon(Icons.key_rounded),
         onPressed: () => openAuthenticator(context),
       ),
     );

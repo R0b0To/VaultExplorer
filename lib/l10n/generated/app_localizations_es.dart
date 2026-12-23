@@ -8099,9 +8099,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authenticatorScreenTitle => 'Autenticador';
 
   @override
-  String get authenticatorAppBarTooltip => 'Códigos del autenticador';
-
-  @override
   String get authenticatorEmptyStateTitle =>
       'Aún no hay códigos de autenticación';
 
@@ -8111,7 +8108,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Desbloquea una bóveda para ver aquí sus códigos de autenticación.';
+      'Desbloquea una bóveda para ver aquí sus elementos y códigos.';
 
   @override
   String get authenticatorCodeLabel => 'Código';
@@ -8138,14 +8135,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Copiar siguiente código';
 
   @override
-  String get authenticatorSettingsTitle => 'Configuración del autenticador';
+  String get authenticatorSettingsTitle => 'Ajustes de elementos seguros';
 
   @override
-  String get authenticatorEnableTitle => 'Habilitar autenticador';
+  String get authenticatorEnableTitle => 'Activar elementos seguros';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Escanear automáticamente bóvedas abiertas en busca de códigos 2FA';
+      'Buscar elementos seguros y códigos 2FA en las bóvedas abiertas';
 
   @override
   String get authenticatorShowCodesTitle => 'Mostrar códigos de verificación';
@@ -8422,7 +8419,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Se rellenó con la primera cuenta ($title). Para importarlas todas, escanea desde la pantalla Autenticador.';
+    return 'Se rellenó con la primera cuenta ($title). Para importarlas todas, escanea desde la pantalla Elementos seguros.';
   }
 
   @override
@@ -13376,4 +13373,29 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       'El bloqueo “Inmediatamente” cierra las bóvedas antes de que puedan rellenar.';
+
+  @override
+  String get authenticatorTabCodes => 'Códigos';
+
+  @override
+  String get authenticatorTabItems => 'Todos';
+
+  @override
+  String get itemsFilterAll => 'Todos';
+
+  @override
+  String get itemsAllVaults => 'Todas las bóvedas';
+
+  @override
+  String get itemsSortRecentlyModified => 'Modificados recientemente';
+
+  @override
+  String get itemsEmptyStateTitle => 'Aún no hay elementos';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Aquí aparecen los inicios de sesión, notas, tarjetas y otros elementos seguros de tus bóvedas abiertas.';
+
+  @override
+  String get secureItemsTitle => 'Elementos seguros';
 }

@@ -45,7 +45,6 @@ class DrawerSectionsEditor extends ConsumerWidget {
       DrawerSection.bookmarks => l10n.drawerBookmarksSectionTitle,
       DrawerSection.storage => l10n.storageLocationsTitle,
       DrawerSection.categories => l10n.categoriesSectionTitle,
-      DrawerSection.authenticator => l10n.authenticatorScreenTitle,
     };
   }
 
@@ -54,7 +53,6 @@ class DrawerSectionsEditor extends ConsumerWidget {
     DrawerSection.bookmarks => Icons.bookmarks_outlined,
     DrawerSection.storage => Icons.sd_storage_rounded,
     DrawerSection.categories => Icons.category_rounded,
-    DrawerSection.authenticator => Icons.verified_user_rounded,
   };
 
   @override
@@ -74,7 +72,6 @@ class DrawerSectionsEditor extends ConsumerWidget {
             ? switch (section) {
                 DrawerSection.storage => settings.showStorageLocationsInDrawer,
                 DrawerSection.categories => settings.categoryShortcutsEnabled,
-                DrawerSection.authenticator => settings.enableAuthenticator,
                 _ => true,
               }
             : switch (section) {

@@ -8130,9 +8130,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authenticatorScreenTitle => 'أداة المصادقة';
 
   @override
-  String get authenticatorAppBarTooltip => 'رموز أداة المصادقة';
-
-  @override
   String get authenticatorEmptyStateTitle => 'لا توجد رموز مصادقة بعد';
 
   @override
@@ -8141,7 +8138,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'افتح قفل خزينة لعرض رموز المصادقة الخاصة بها هنا.';
+      'افتح خزنة لعرض عناصرها ورموزها هنا.';
 
   @override
   String get authenticatorCodeLabel => 'الرمز';
@@ -8168,14 +8165,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'نسخ الرمز التالي';
 
   @override
-  String get authenticatorSettingsTitle => 'إعدادات المصادقة';
+  String get authenticatorSettingsTitle => 'إعدادات العناصر الآمنة';
 
   @override
-  String get authenticatorEnableTitle => 'تفعيل المصادقة';
+  String get authenticatorEnableTitle => 'تفعيل العناصر الآمنة';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'فحص الخزائن المفتوحة تلقائيًا بحثًا عن رموز التحقق';
+      'فحص الخزائن المفتوحة بحثًا عن العناصر الآمنة ورموز التحقق';
 
   @override
   String get authenticatorShowCodesTitle => 'إظهار رموز التحقق';
@@ -8451,7 +8448,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'تمت تعبئته بالحساب الأول ($title). لاستيراد الكل، امسح الرمز من شاشة أداة المصادقة.';
+    return 'تمت تعبئته بالحساب الأول ($title). لاستيراد الكل، امسح الرمز من شاشة العناصر الآمنة.';
   }
 
   @override
@@ -13384,4 +13381,29 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       'القفل التلقائي «فورًا» يغلق الخزائن قبل الملء.';
+
+  @override
+  String get authenticatorTabCodes => 'الرموز';
+
+  @override
+  String get authenticatorTabItems => 'كل العناصر';
+
+  @override
+  String get itemsFilterAll => 'الكل';
+
+  @override
+  String get itemsAllVaults => 'كل الخزائن';
+
+  @override
+  String get itemsSortRecentlyModified => 'المعدلة مؤخرًا';
+
+  @override
+  String get itemsEmptyStateTitle => 'لا توجد عناصر بعد';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'تظهر هنا بيانات تسجيل الدخول والملاحظات والبطاقات والعناصر الآمنة الأخرى من خزائنك المفتوحة.';
+
+  @override
+  String get secureItemsTitle => 'العناصر الآمنة';
 }

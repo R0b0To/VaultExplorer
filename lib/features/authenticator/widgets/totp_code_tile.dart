@@ -16,7 +16,7 @@ import 'package:vaultexplorer/features/authenticator/authenticator_registry_cont
 /// countdown timer at the top right; a subtle divider separates the large
 /// current code on the left from the "Next" preview on the right.
 class TotpCodeTile extends ConsumerStatefulWidget {
-  final TotpVaultEntry entry;
+  final VaultItemEntry entry;
   final VoidCallback onCopy;
   final VoidCallback? onCopyNext;
   final VoidCallback onOpen;

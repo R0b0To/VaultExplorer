@@ -7632,9 +7632,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authenticatorScreenTitle => '인증기';
 
   @override
-  String get authenticatorAppBarTooltip => '인증기 코드';
-
-  @override
   String get authenticatorEmptyStateTitle => '아직 인증기 코드가 없습니다';
 
   @override
@@ -7643,7 +7640,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      '보관함을 잠금 해제하여 인증기 코드를 확인하세요.';
+      '금고를 잠금 해제하면 항목과 코드가 여기에 표시됩니다.';
 
   @override
   String get authenticatorCodeLabel => '코드';
@@ -7670,13 +7667,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => '다음 코드 복사';
 
   @override
-  String get authenticatorSettingsTitle => '인증기 설정';
+  String get authenticatorSettingsTitle => '보안 항목 설정';
 
   @override
-  String get authenticatorEnableTitle => '인증기 활성화';
+  String get authenticatorEnableTitle => '보안 항목 사용';
 
   @override
-  String get authenticatorEnableSubtitle => '열린 금고를 자동으로 검색하여 2FA 코드 찾기';
+  String get authenticatorEnableSubtitle => '열린 금고에서 보안 항목과 2FA 코드 검색';
 
   @override
   String get authenticatorShowCodesTitle => '인증 코드 표시';
@@ -7942,7 +7939,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return '첫 번째 계정($title)으로 채웠습니다. 모두 가져오려면 인증기 화면에서 스캔하세요.';
+    return '첫 번째 계정($title)으로 채웠습니다. 모두 가져오려면 보안 항목 화면에서 스캔하세요.';
   }
 
   @override
@@ -12650,4 +12647,29 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get credentialsAutoLockHint => '자동 잠금이 “즉시”이면 입력 전에 보관함이 닫힙니다.';
+
+  @override
+  String get authenticatorTabCodes => '코드';
+
+  @override
+  String get authenticatorTabItems => '모든 항목';
+
+  @override
+  String get itemsFilterAll => '전체';
+
+  @override
+  String get itemsAllVaults => '모든 금고';
+
+  @override
+  String get itemsSortRecentlyModified => '최근 수정순';
+
+  @override
+  String get itemsEmptyStateTitle => '아직 항목이 없습니다';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      '열린 금고의 로그인, 메모, 카드 및 기타 보안 항목이 여기에 표시됩니다.';
+
+  @override
+  String get secureItemsTitle => '보안 항목';
 }

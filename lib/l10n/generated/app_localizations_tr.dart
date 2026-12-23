@@ -8009,9 +8009,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authenticatorScreenTitle => 'Authenticator';
 
   @override
-  String get authenticatorAppBarTooltip => 'Authenticator kodları';
-
-  @override
   String get authenticatorEmptyStateTitle => 'Henüz authenticator kodu yok';
 
   @override
@@ -8020,7 +8017,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Authenticator kodlarını burada görmek için bir kasanın kilidini açın.';
+      'Öğelerini ve kodlarını burada görmek için bir kasanın kilidini açın.';
 
   @override
   String get authenticatorCodeLabel => 'Kod';
@@ -8047,14 +8044,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Sonraki kodu kopyala';
 
   @override
-  String get authenticatorSettingsTitle => 'Authenticator ayarları';
+  String get authenticatorSettingsTitle => 'Güvenli öğe ayarları';
 
   @override
-  String get authenticatorEnableTitle => 'Authenticator\'ı etkinleştir';
+  String get authenticatorEnableTitle => 'Güvenli öğeleri etkinleştir';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Bağlı kasalarda 2FA doğrulama kodlarını otomatik tara';
+      'Açık kasalarda güvenli öğeleri ve 2FA kodlarını tara';
 
   @override
   String get authenticatorShowCodesTitle => 'Doğrulama kodlarını göster';
@@ -8328,7 +8325,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'İlk hesapla ($title) dolduruldu. Tümünü içe aktarmak için Authenticator ekranında tarayın.';
+    return 'İlk hesapla ($title) dolduruldu. Tümünü içe aktarmak için Güvenli öğeler ekranında tarayın.';
   }
 
   @override
@@ -13234,4 +13231,29 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       '“Hemen” otomatik kilidi, kasaları doldurmadan önce kapatır.';
+
+  @override
+  String get authenticatorTabCodes => 'Kodlar';
+
+  @override
+  String get authenticatorTabItems => 'Tüm öğeler';
+
+  @override
+  String get itemsFilterAll => 'Tümü';
+
+  @override
+  String get itemsAllVaults => 'Tüm kasalar';
+
+  @override
+  String get itemsSortRecentlyModified => 'Son değiştirilenler';
+
+  @override
+  String get itemsEmptyStateTitle => 'Henüz öğe yok';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Açık kasalarınızdaki girişler, notlar, kartlar ve diğer güvenli öğeler burada görünür.';
+
+  @override
+  String get secureItemsTitle => 'Güvenli öğeler';
 }

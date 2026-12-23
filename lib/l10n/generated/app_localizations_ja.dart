@@ -7643,9 +7643,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authenticatorScreenTitle => '認証システム';
 
   @override
-  String get authenticatorAppBarTooltip => '認証コード';
-
-  @override
   String get authenticatorEmptyStateTitle => '認証コードはまだありません';
 
   @override
@@ -7654,7 +7651,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      '保管庫のロックを解除すると、ここに認証コードが表示されます。';
+      '保管庫のロックを解除すると、アイテムとコードがここに表示されます。';
 
   @override
   String get authenticatorCodeLabel => 'コード';
@@ -7681,13 +7678,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => '次のコードをコピー';
 
   @override
-  String get authenticatorSettingsTitle => '認証システムの設定';
+  String get authenticatorSettingsTitle => 'セキュアアイテムの設定';
 
   @override
-  String get authenticatorEnableTitle => '認証システムを有効化';
+  String get authenticatorEnableTitle => 'セキュアアイテムを有効にする';
 
   @override
-  String get authenticatorEnableSubtitle => 'ロック解除された保管庫を自動スキャンして2FAコードを検索';
+  String get authenticatorEnableSubtitle => 'ロック解除された保管庫のアイテムと2FAコードをスキャン';
 
   @override
   String get authenticatorShowCodesTitle => '確認コードを表示';
@@ -7954,7 +7951,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return '最初のアカウント（$title）を入力しました。すべてインポートするには、認証システム画面でスキャンしてください。';
+    return '最初のアカウント（$title）を入力しました。すべてインポートするには、セキュアアイテム画面でスキャンしてください。';
   }
 
   @override
@@ -12655,4 +12652,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get credentialsAutoLockHint => '自動ロックが「すぐに」だと、入力前に保管庫が閉じます。';
+
+  @override
+  String get authenticatorTabCodes => 'コード';
+
+  @override
+  String get authenticatorTabItems => 'すべてのアイテム';
+
+  @override
+  String get itemsFilterAll => 'すべて';
+
+  @override
+  String get itemsAllVaults => 'すべての保管庫';
+
+  @override
+  String get itemsSortRecentlyModified => '最近の更新順';
+
+  @override
+  String get itemsEmptyStateTitle => 'アイテムはまだありません';
+
+  @override
+  String get itemsEmptyStateMessage => 'ロック解除された保管庫のログイン情報、メモ、カードなどがここに表示されます。';
+
+  @override
+  String get secureItemsTitle => 'セキュアアイテム';
 }

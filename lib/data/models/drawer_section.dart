@@ -1,13 +1,13 @@
 /// The blocks of the side menu the user can put in any order.
 ///
-/// Tools and Settings are not here: they are the pinned footer strip, outside
-/// the scrolling list.
+/// Secure items, Tools and Settings are not here: they are the pinned footer
+/// strip, outside the scrolling list. An `authenticator` key in a stored order
+/// (from when Secure items was a block) is ignored.
 enum DrawerSection {
   vaults,
   bookmarks,
   storage,
-  categories,
-  authenticator;
+  categories;
 
   /// Stable key for persisting the order. Never rename a value without
   /// migrating what is stored.
@@ -19,7 +19,6 @@ enum DrawerSection {
     'bookmarks',
     'storage',
     'categories',
-    'authenticator',
   ];
 
   static DrawerSection? fromStorageKey(String? key) {

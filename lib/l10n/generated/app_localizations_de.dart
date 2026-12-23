@@ -8083,9 +8083,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authenticatorScreenTitle => 'Authenticator';
 
   @override
-  String get authenticatorAppBarTooltip => 'Authenticator-Codes';
-
-  @override
   String get authenticatorEmptyStateTitle => 'Noch keine Authenticator-Codes';
 
   @override
@@ -8094,7 +8091,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Entsperren Sie einen Tresor, um dessen Authenticator-Codes hier zu sehen.';
+      'Öffne einen Tresor, um hier seine Einträge und Codes zu sehen.';
 
   @override
   String get authenticatorCodeLabel => 'Code';
@@ -8121,14 +8118,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Nächsten Code kopieren';
 
   @override
-  String get authenticatorSettingsTitle => 'Authenticator-Einstellungen';
+  String get authenticatorSettingsTitle => 'Einstellungen für sichere Einträge';
 
   @override
-  String get authenticatorEnableTitle => 'Authenticator aktivieren';
+  String get authenticatorEnableTitle => 'Sichere Einträge aktivieren';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Geöffnete Tresore automatisch nach 2FA-Codes durchsuchen';
+      'Geöffnete Tresore nach sicheren Einträgen und 2FA-Codes durchsuchen';
 
   @override
   String get authenticatorShowCodesTitle => 'Bestätigungscodes anzeigen';
@@ -8405,7 +8402,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Mit dem ersten Konto ($title) befüllt. Zum Importieren aller Konten im Authenticator-Bildschirm scannen.';
+    return 'Mit dem ersten Konto ($title) befüllt. Zum Importieren aller Konten unter „Sichere Einträge“ scannen.';
   }
 
   @override
@@ -13348,4 +13345,29 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       'Auto-Sperre „Sofort“ schließt Tresore, bevor sie ausfüllen können.';
+
+  @override
+  String get authenticatorTabCodes => 'Codes';
+
+  @override
+  String get authenticatorTabItems => 'Alle Einträge';
+
+  @override
+  String get itemsFilterAll => 'Alle';
+
+  @override
+  String get itemsAllVaults => 'Alle Tresore';
+
+  @override
+  String get itemsSortRecentlyModified => 'Zuletzt geändert';
+
+  @override
+  String get itemsEmptyStateTitle => 'Noch keine Einträge';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Anmeldedaten, Notizen, Karten und andere sichere Einträge aus geöffneten Tresoren erscheinen hier.';
+
+  @override
+  String get secureItemsTitle => 'Sichere Einträge';
 }

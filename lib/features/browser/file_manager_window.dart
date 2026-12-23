@@ -536,6 +536,10 @@ Widget _buildSidebar({
       docked: docked,
       onHideSidebar: (docked && !hasTitleBar) ? _toggleSidebar : null,
       currentVolId: currentVolId,
+      secureItemsTabActive: switch (ref.read(browserTabsProvider(_workspace)).activeTab) {
+        ToolWorkspaceTab(toolType: ToolType.authenticator) => true,
+        _ => false,
+      },
       categoryTabActive:
           ref.read(browserTabsProvider(_workspace)).activeTab?.isCategory ??
           false,

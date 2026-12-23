@@ -1439,6 +1439,12 @@ class _MainShellState extends ConsumerState<MainShell>
         docked: docked,
         onHideSidebar: (docked && !hasTabsRow) ? _toggleDockedSidebar : null,
         currentVolId: currentVolId,
+        secureItemsTabActive: switch (workspace == null
+            ? null
+            : ref.read(browserTabsProvider(workspace)).activeTab) {
+          ToolWorkspaceTab(toolType: ToolType.authenticator) => true,
+          _ => false,
+        },
         categoryTabActive:
             workspace != null &&
             (ref.read(browserTabsProvider(workspace)).activeTab?.isCategory ??

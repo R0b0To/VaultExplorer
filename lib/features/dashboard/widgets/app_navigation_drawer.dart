@@ -107,6 +107,10 @@ class AppNavigationDrawer extends ConsumerWidget {
   /// then not highlighted.
   final bool categoryTabActive;
 
+  /// True while the Secure items tool tab is in front (desktop): its footer
+  /// button lights up instead of Home.
+  final bool secureItemsTabActive;
+
   /// Set only while the file manager is open with tabs: the long-press menus
   /// of vaults and storages then offer "Open in new tab".
   final ValueChanged<MountedContainer>? onOpenInNewTab;
@@ -145,6 +149,7 @@ class AppNavigationDrawer extends ConsumerWidget {
     this.onOpenCategory,
     this.onOpenToolTab,
     this.categoryTabActive = false,
+    this.secureItemsTabActive = false,
     this.keepBrowserTabsOnNavigate = false,
     this.docked = false,
     this.onHideSidebar,
@@ -607,7 +612,10 @@ class AppNavigationDrawer extends ConsumerWidget {
     );
 
     final isHome =
-        currentVolId == null && selectedTabIndex == 0 && !categoryTabActive;
+        currentVolId == null &&
+        selectedTabIndex == 0 &&
+        !categoryTabActive &&
+        !secureItemsTabActive;
     final isTools = currentVolId == null && selectedTabIndex == 1;
     final isSettings = currentVolId == null && selectedTabIndex == 2;
 
@@ -1328,36 +1336,6 @@ class AppNavigationDrawer extends ConsumerWidget {
                     onOpenCategory: onOpenCategory,
                     docked: docked,
                   ),
-
-                  // 3b. Authenticator Destination (same screen as the
-                  // dashboard app bar shortcut, reachable from every tab)
-                  DrawerSection.authenticator => !enableAuthenticator
-                    ? const SizedBox.shrink()
-                    : ContextMenuRegion(
-                    onOpen: (_) => showDrawerArrangeSheet(context),
-                    child: ListTile(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      leading: Icon(
-                        Icons.verified_user_rounded,
-                        color: cs.onSurfaceVariant,
-                      ),
-                      title: Text(
-                        context.l10n.authenticatorScreenTitle,
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      onTap: () {
-                        _closeDrawer(context);
-                        openAuthenticator(context);
-                      },
-                      onLongPress: touchOnlyLongPress(
-                        () => showDrawerArrangeSheet(context),
-                      ),
-                    ),
-                    ),
                       },
                     ),
                 ],
@@ -1371,6 +1349,13 @@ class AppNavigationDrawer extends ConsumerWidget {
               settingsSelected: isSettings,
               onTools: openTools,
               onSettings: openSettings,
+              secureItemsSelected: secureItemsTabActive,
+              onSecureItems: enableAuthenticator
+                  ? () {
+                      _closeDrawer(context);
+                      openAuthenticator(context);
+                    }
+                  : null,
               dualPaneSelected: useDualPane,
               onDualPane: showDualPaneToggle ? toggleDualPane : null,
             ),
@@ -1382,11 +1367,12 @@ class AppNavigationDrawer extends ConsumerWidget {
   }
 }
 
-/// Tools and Settings as two icon buttons along the bottom of the menu (docked
+/// Secure items, Tools and Settings as icon buttons along the bottom of the menu (docked
 /// sidebar or modal drawer). No divider above them: they continue the menu.
 ///
-/// Shared with the decoy file manager's menu, which passes no [onTools] and so
-/// shows only the Settings button in the very same footer.
+/// Shared with the decoy file manager's menu, which passes neither [onTools]
+/// nor [onSecureItems] and so shows only the Settings button in the very same
+/// footer.
 ///
 /// [onDualPane], when given, adds the dual pane switch after Settings, lit
 /// while [dualPaneSelected] (dual pane is on).
@@ -1396,6 +1382,8 @@ class DrawerFooterStrip extends StatelessWidget {
     this.toolsSelected = false,
     this.settingsSelected = false,
     this.dualPaneSelected = false,
+    this.secureItemsSelected = false,
+    this.onSecureItems,
     this.onTools,
     this.onDualPane,
     required this.onSettings,
@@ -1404,6 +1392,8 @@ class DrawerFooterStrip extends StatelessWidget {
   final bool toolsSelected;
   final bool settingsSelected;
   final bool dualPaneSelected;
+  final bool secureItemsSelected;
+  final VoidCallback? onSecureItems;
   final VoidCallback? onTools;
   final VoidCallback? onDualPane;
   final VoidCallback onSettings;
@@ -1444,35 +1434,48 @@ class DrawerFooterStrip extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (onTools != null) ...[
+          // The narrowest docked sidebar can't fit four touch-sized buttons at
+          // full size, so the strip shrinks instead of overflowing.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onSecureItems != null) ...[
+                  button(
+                    Icons.key_rounded,
+                    context.l10n.secureItemsTitle,
+                    secureItemsSelected,
+                    onSecureItems!,
+                  ),
+                  const SizedBox(width: 16),
+                ],
+                if (onTools != null) ...[
+                  button(
+                    Icons.apps_rounded,
+                    context.l10n.navBarToolsLabel,
+                    toolsSelected,
+                    onTools!,
+                  ),
+                  const SizedBox(width: 16),
+                ],
                 button(
-                  Icons.apps_rounded,
-                  context.l10n.navBarToolsLabel,
-                  toolsSelected,
-                  onTools!,
+                  Icons.settings,
+                  context.l10n.settingsTooltip,
+                  settingsSelected,
+                  onSettings,
                 ),
-                const SizedBox(width: 16),
+                if (onDualPane != null) ...[
+                  const SizedBox(width: 16),
+                  button(
+                    Icons.vertical_split_rounded,
+                    context.l10n.dualPaneEnabledTitle,
+                    dualPaneSelected,
+                    onDualPane!,
+                  ),
+                ],
               ],
-              button(
-                Icons.settings,
-                context.l10n.settingsTooltip,
-                settingsSelected,
-                onSettings,
-              ),
-              if (onDualPane != null) ...[
-                const SizedBox(width: 16),
-                button(
-                  Icons.vertical_split_rounded,
-                  context.l10n.dualPaneEnabledTitle,
-                  dualPaneSelected,
-                  onDualPane!,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ],

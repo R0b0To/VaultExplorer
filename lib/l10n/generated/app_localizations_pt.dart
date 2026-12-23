@@ -8081,9 +8081,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authenticatorScreenTitle => 'Autenticador';
 
   @override
-  String get authenticatorAppBarTooltip => 'Códigos do autenticador';
-
-  @override
   String get authenticatorEmptyStateTitle =>
       'Nenhum código de autenticador ainda';
 
@@ -8093,7 +8090,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Desbloqueie um cofre para ver seus códigos de autenticador aqui.';
+      'Desbloqueie um cofre para ver aqui os itens e códigos.';
 
   @override
   String get authenticatorCodeLabel => 'Código';
@@ -8120,14 +8117,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Copiar próximo código';
 
   @override
-  String get authenticatorSettingsTitle => 'Configurações do autenticador';
+  String get authenticatorSettingsTitle => 'Configurações de itens seguros';
 
   @override
-  String get authenticatorEnableTitle => 'Ativar autenticador';
+  String get authenticatorEnableTitle => 'Ativar itens seguros';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Verificar automaticamente cofres abertos para encontrar códigos 2FA';
+      'Procurar itens seguros e códigos 2FA nos cofres abertos';
 
   @override
   String get authenticatorShowCodesTitle => 'Mostrar códigos de verificação';
@@ -8403,7 +8400,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Preenchido com a primeira conta ($title). Para importar todas, escaneie na tela Autenticador.';
+    return 'Preenchido com a primeira conta ($title). Para importar todas, escaneie na tela Itens seguros.';
   }
 
   @override
@@ -13338,4 +13335,29 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       'O bloqueio “Imediatamente” fecha os cofres antes do preenchimento.';
+
+  @override
+  String get authenticatorTabCodes => 'Códigos';
+
+  @override
+  String get authenticatorTabItems => 'Todos';
+
+  @override
+  String get itemsFilterAll => 'Todos';
+
+  @override
+  String get itemsAllVaults => 'Todos os cofres';
+
+  @override
+  String get itemsSortRecentlyModified => 'Modificados recentemente';
+
+  @override
+  String get itemsEmptyStateTitle => 'Ainda não há itens';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Logins, notas, cartões e outros itens seguros dos cofres abertos aparecem aqui.';
+
+  @override
+  String get secureItemsTitle => 'Itens seguros';
 }

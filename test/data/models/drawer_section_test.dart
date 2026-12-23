@@ -18,14 +18,12 @@ void main() {
       expect(
         DrawerSection.orderedFrom([
           'categories',
-          'authenticator',
           'vaults',
           'storage',
           'bookmarks',
         ]),
         [
           DrawerSection.categories,
-          DrawerSection.authenticator,
           DrawerSection.vaults,
           DrawerSection.storage,
           DrawerSection.bookmarks,
@@ -41,21 +39,19 @@ void main() {
           DrawerSection.vaults,
           DrawerSection.bookmarks,
           DrawerSection.categories,
-          DrawerSection.authenticator,
         ],
       );
     });
 
     test('appends a section the stored list lacks, in its default position', () {
-      // An order saved before "authenticator" existed.
+      // An order saved before "categories" existed.
       expect(
-        DrawerSection.orderedFrom(['categories', 'storage', 'bookmarks', 'vaults']),
+        DrawerSection.orderedFrom(['storage', 'bookmarks', 'vaults']),
         [
-          DrawerSection.categories,
           DrawerSection.storage,
           DrawerSection.bookmarks,
           DrawerSection.vaults,
-          DrawerSection.authenticator,
+          DrawerSection.categories,
         ],
       );
     });
@@ -66,7 +62,7 @@ void main() {
   });
 
   group('DrawerSection.reordered', () {
-    const all = DrawerSection.values; // vaults, bookmarks, storage, categories, authenticator
+    const all = DrawerSection.values; // vaults, bookmarks, storage, categories
 
     test('moving down follows ReorderableListView (newIndex is past the item)', () {
       final next = DrawerSection.reordered(
@@ -80,7 +76,6 @@ void main() {
         DrawerSection.storage,
         DrawerSection.vaults,
         DrawerSection.categories,
-        DrawerSection.authenticator,
       ]);
     });
 
@@ -96,25 +91,23 @@ void main() {
     });
 
     test('a hidden section keeps its place while the shown ones move', () {
-      // Storage is switched off, so the sheet lists four sections.
+      // Storage is switched off, so the sheet lists three sections.
       final visible = [
         DrawerSection.vaults,
         DrawerSection.bookmarks,
         DrawerSection.categories,
-        DrawerSection.authenticator,
       ];
       final next = DrawerSection.reordered(
         order: all,
         visible: visible,
-        oldIndex: 3, // authenticator
+        oldIndex: 2, // categories
         newIndex: 0,
       );
       expect(next, [
-        DrawerSection.authenticator,
+        DrawerSection.categories,
         DrawerSection.vaults,
         DrawerSection.storage, // untouched slot
         DrawerSection.bookmarks,
-        DrawerSection.categories,
       ]);
     });
 

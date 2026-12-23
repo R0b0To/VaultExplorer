@@ -49,7 +49,7 @@ enum ToolType {
     ToolType.expandVolume => Icons.unfold_more_rounded,
     ToolType.addHiddenVolume => Icons.visibility_off_rounded,
     ToolType.headerBackup => Icons.settings_backup_restore_rounded,
-    ToolType.authenticator => Icons.verified_user_rounded,
+    ToolType.authenticator => Icons.key_rounded,
   };
 
   /// Non-localized fallback title for headless tests and serialization defaults.
@@ -67,7 +67,7 @@ enum ToolType {
     ToolType.expandVolume => 'Expand Volume',
     ToolType.addHiddenVolume => 'Add Hidden Volume',
     ToolType.headerBackup => 'Header Backup',
-    ToolType.authenticator => 'Authenticator',
+    ToolType.authenticator => 'Secure items',
   };
 
   String localizedTitle(AppLocalizations l10n) => switch (this) {
@@ -84,7 +84,7 @@ enum ToolType {
     ToolType.expandVolume => l10n.vcToolsExpandAction,
     ToolType.addHiddenVolume => l10n.toolHiddenInExistingTitle,
     ToolType.headerBackup => l10n.toolHeaderBackupTitle,
-    ToolType.authenticator => l10n.authenticatorScreenTitle,
+    ToolType.authenticator => l10n.secureItemsTitle,
   };
 }
 

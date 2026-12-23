@@ -7954,9 +7954,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authenticatorScreenTitle => 'Authenticator';
 
   @override
-  String get authenticatorAppBarTooltip => 'Authenticator codes';
-
-  @override
   String get authenticatorEmptyStateTitle => 'No authenticator codes yet';
 
   @override
@@ -7965,7 +7962,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Unlock a vault to see its authenticator codes here.';
+      'Unlock a vault to see its items and codes here.';
 
   @override
   String get authenticatorCodeLabel => 'Code';
@@ -7992,14 +7989,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Copy next code';
 
   @override
-  String get authenticatorSettingsTitle => 'Authenticator Settings';
+  String get authenticatorSettingsTitle => 'Secure items settings';
 
   @override
-  String get authenticatorEnableTitle => 'Enable Authenticator';
+  String get authenticatorEnableTitle => 'Enable secure items';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Automatically scan mounted vaults for 2FA verification codes';
+      'Scan unlocked vaults for secure items and 2FA codes';
 
   @override
   String get authenticatorShowCodesTitle => 'Show Verification Codes';
@@ -8272,7 +8269,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Filled with the first account ($title). To import all, scan in the Authenticator screen.';
+    return 'Filled with the first account ($title). To import all, scan in the Secure items screen.';
   }
 
   @override
@@ -13151,4 +13148,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get credentialsAutoLockHint =>
       'Auto-lock “Immediately” closes vaults before they can fill.';
+
+  @override
+  String get authenticatorTabCodes => 'Codes';
+
+  @override
+  String get authenticatorTabItems => 'All items';
+
+  @override
+  String get itemsFilterAll => 'All';
+
+  @override
+  String get itemsAllVaults => 'All vaults';
+
+  @override
+  String get itemsSortRecentlyModified => 'Recently modified';
+
+  @override
+  String get itemsEmptyStateTitle => 'No items yet';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Logins, notes, cards and other secure items from your unlocked vaults appear here.';
+
+  @override
+  String get secureItemsTitle => 'Secure items';
 }

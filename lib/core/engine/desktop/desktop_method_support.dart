@@ -120,6 +120,12 @@ const Set<String> desktopAndroidOnlyMethods = {
   // which never sets `requiresRevert`, so desktop cannot trigger a credential reset.
   'biometricKeyStatus',
 
+  // Android Credential Manager, Autofill Framework, and input method settings. Desktop has no equivalent
+  // system credential-provider service or Vault keyboard to query, configure, or launch.
+  'getCredentialServicesStatus',
+  'openCredentialServiceSettings',
+  'setCredentialVerification',
+
   // The Jetpack (androidx.pdf) viewer fragment. Desktop's PDF viewer is a separate item (Phase 6.1).
   'isJetpackPdfViewerSupported',
   'printPdf',

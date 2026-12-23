@@ -13304,4 +13304,38 @@ class AppLocalizationsPt extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return 'Bloquear após $time';
   }
+
+  @override
+  String get credentialsSectionHeader => 'Preenchimento e chaves';
+
+  @override
+  String get credentialsAutofillTitle => 'Preenchimento automático';
+
+  @override
+  String get credentialsPasskeysTitle => 'Chaves de acesso';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Definir nos ajustes do Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'Teclado privado';
+
+  @override
+  String get credentialsStatusOn => 'Ativado';
+
+  @override
+  String get credentialsStatusOff => 'Desativado';
+
+  @override
+  String get credentialsVerifyTitle => 'Verificar antes de preencher';
+
+  @override
+  String get credentialsOpenFailed => 'Não foi possível abrir';
+
+  @override
+  String get fieldPasskey => 'Chave de acesso';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'O bloqueio “Imediatamente” fecha os cofres antes do preenchimento.';
 }

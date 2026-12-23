@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "Mantener abierta",
   "maskHideAfterLockConflictTitle": "Las bóvedas se bloquean al salir",
   "maskHideAfterLockConflictMessage": "Sus pestañas se cierran en cuanto sales de la app, así que solo el almacenamiento local sigue visible. ¿Bloquear las bóvedas después de {time}?",
-  "maskHideAfterLockConflictUse": "Bloquear tras {time}"
+  "maskHideAfterLockConflictUse": "Bloquear tras {time}",
+  "credentialsSectionHeader": "Autocompletar y llaves de acceso",
+  "credentialsAutofillTitle": "Autocompletar",
+  "credentialsPasskeysTitle": "Llaves de acceso",
+  "credentialsPasskeysSubtitle": "Configurar en los ajustes de Android",
+  "credentialsKeyboardTitle": "Teclado privado",
+  "credentialsStatusOn": "Activado",
+  "credentialsStatusOff": "Desactivado",
+  "credentialsVerifyTitle": "Verificar antes de rellenar",
+  "credentialsOpenFailed": "No se pudo abrir Ajustes",
+  "fieldPasskey": "Llave de acceso",
+  "credentialsAutoLockHint": "El bloqueo “Inmediatamente” cierra las bóvedas antes de que puedan rellenar."
 }

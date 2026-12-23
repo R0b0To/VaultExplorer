@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "Offen lassen",
   "maskHideAfterLockConflictTitle": "Tresore sperren beim Verlassen",
   "maskHideAfterLockConflictMessage": "Ihre Tabs werden geschlossen, sobald du die App verlässt, sodass nur der lokale Speicher sichtbar bleibt. Tresore stattdessen nach {time} sperren?",
-  "maskHideAfterLockConflictUse": "Nach {time} sperren"
+  "maskHideAfterLockConflictUse": "Nach {time} sperren",
+  "credentialsSectionHeader": "Autofill & Passkeys",
+  "credentialsAutofillTitle": "Autofill",
+  "credentialsPasskeysTitle": "Passkeys",
+  "credentialsPasskeysSubtitle": "In Android-Einstellungen festlegen",
+  "credentialsKeyboardTitle": "Private Tastatur",
+  "credentialsStatusOn": "An",
+  "credentialsStatusOff": "Aus",
+  "credentialsVerifyTitle": "Vor dem Ausfüllen prüfen",
+  "credentialsOpenFailed": "Einstellungen nicht erreichbar",
+  "fieldPasskey": "Passkey",
+  "credentialsAutoLockHint": "Auto-Sperre „Sofort“ schließt Tresore, bevor sie ausfüllen können."
 }

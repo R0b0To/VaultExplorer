@@ -13199,4 +13199,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return '$time sonra kilitle';
   }
+
+  @override
+  String get credentialsSectionHeader =>
+      'Otomatik doldurma ve geçiş anahtarları';
+
+  @override
+  String get credentialsAutofillTitle => 'Otomatik doldurma';
+
+  @override
+  String get credentialsPasskeysTitle => 'Geçiş anahtarları';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Android ayarlarından belirlenir';
+
+  @override
+  String get credentialsKeyboardTitle => 'Özel klavye';
+
+  @override
+  String get credentialsStatusOn => 'Açık';
+
+  @override
+  String get credentialsStatusOff => 'Kapalı';
+
+  @override
+  String get credentialsVerifyTitle => 'Doldurmadan önce doğrula';
+
+  @override
+  String get credentialsOpenFailed => 'Ayarlar açılamadı';
+
+  @override
+  String get fieldPasskey => 'Geçiş anahtarı';
+
+  @override
+  String get credentialsAutoLockHint =>
+      '“Hemen” otomatik kilidi, kasaları doldurmadan önce kapatır.';
 }

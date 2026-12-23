@@ -122,6 +122,18 @@ class VaultItemDetailScreen extends ConsumerWidget {
           return true;
         })
         .toList();
+    // Shown read-only: the key material itself is never displayed.
+    final passkeySite = currentItem.fields['KPEX_PASSKEY_RELYING_PARTY'] ?? '';
+    if (passkeySite.isNotEmpty) {
+      fields.add(
+        VaultField(
+          key: 'KPEX_PASSKEY_RELYING_PARTY',
+          label: context.l10n.fieldPasskey,
+          type: FieldType.text,
+          value: passkeySite,
+        ),
+      );
+    }
     return PopScope(
       canPop: true,
       child: CaptionScaffold(

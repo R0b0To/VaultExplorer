@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "開いたままにする",
   "maskHideAfterLockConflictTitle": "離れるとボルトがロックされます",
   "maskHideAfterLockConflictMessage": "アプリを離れた瞬間にタブが閉じるため、表示され続けるのは内部ストレージだけです。代わりに{time}後にボルトをロックしますか？",
-  "maskHideAfterLockConflictUse": "{time}後にロック"
+  "maskHideAfterLockConflictUse": "{time}後にロック",
+  "credentialsSectionHeader": "自動入力とパスキー",
+  "credentialsAutofillTitle": "自動入力",
+  "credentialsPasskeysTitle": "パスキー",
+  "credentialsPasskeysSubtitle": "Android の設定で指定",
+  "credentialsKeyboardTitle": "プライベートキーボード",
+  "credentialsStatusOn": "オン",
+  "credentialsStatusOff": "オフ",
+  "credentialsVerifyTitle": "入力前に本人確認",
+  "credentialsOpenFailed": "設定を開けません",
+  "fieldPasskey": "パスキー",
+  "credentialsAutoLockHint": "自動ロックが「すぐに」だと、入力前に保管庫が閉じます。"
 }

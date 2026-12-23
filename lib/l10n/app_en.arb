@@ -15741,5 +15741,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "credentialsSectionHeader": "Autofill & passkeys",
+  "credentialsAutofillTitle": "Autofill",
+  "credentialsPasskeysTitle": "Passkeys",
+  "credentialsPasskeysSubtitle": "Set in Android settings",
+  "credentialsKeyboardTitle": "Private keyboard",
+  "credentialsStatusOn": "On",
+  "credentialsStatusOff": "Off",
+  "credentialsVerifyTitle": "Verify before filling",
+  "credentialsOpenFailed": "Couldn’t open settings",
+  "fieldPasskey": "Passkey",
+  "credentialsAutoLockHint": "Auto-lock “Immediately” closes vaults before they can fill."
 }

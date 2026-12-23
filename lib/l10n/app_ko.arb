@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "열어 두기",
   "maskHideAfterLockConflictTitle": "나가면 볼트가 잠깁니다",
   "maskHideAfterLockConflictMessage": "앱을 나가는 순간 탭이 닫히므로 로컬 저장소만 계속 표시됩니다. 대신 {time} 후에 볼트를 잠글까요?",
-  "maskHideAfterLockConflictUse": "{time} 후 잠금"
+  "maskHideAfterLockConflictUse": "{time} 후 잠금",
+  "credentialsSectionHeader": "자동 완성 및 패스키",
+  "credentialsAutofillTitle": "자동 완성",
+  "credentialsPasskeysTitle": "패스키",
+  "credentialsPasskeysSubtitle": "Android 설정에서 지정",
+  "credentialsKeyboardTitle": "비공개 키보드",
+  "credentialsStatusOn": "켜짐",
+  "credentialsStatusOff": "꺼짐",
+  "credentialsVerifyTitle": "입력 전 본인 확인",
+  "credentialsOpenFailed": "설정을 열 수 없음",
+  "fieldPasskey": "패스키",
+  "credentialsAutoLockHint": "자동 잠금이 “즉시”이면 입력 전에 보관함이 닫힙니다."
 }

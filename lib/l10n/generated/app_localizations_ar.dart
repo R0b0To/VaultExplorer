@@ -13350,4 +13350,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return 'القفل بعد $time';
   }
+
+  @override
+  String get credentialsSectionHeader => 'الملء التلقائي ومفاتيح المرور';
+
+  @override
+  String get credentialsAutofillTitle => 'الملء التلقائي';
+
+  @override
+  String get credentialsPasskeysTitle => 'مفاتيح المرور';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'تُضبط في إعدادات Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'لوحة مفاتيح خاصة';
+
+  @override
+  String get credentialsStatusOn => 'مفعّل';
+
+  @override
+  String get credentialsStatusOff => 'متوقف';
+
+  @override
+  String get credentialsVerifyTitle => 'التحقق قبل الملء';
+
+  @override
+  String get credentialsOpenFailed => 'تعذّر فتح الإعدادات';
+
+  @override
+  String get fieldPasskey => 'مفتاح مرور';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'القفل التلقائي «فورًا» يغلق الخزائن قبل الملء.';
 }

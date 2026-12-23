@@ -3660,5 +3660,16 @@
   "maskHideAfterConfirmButton": "Açık tut",
   "maskHideAfterLockConflictTitle": "Kasalar ayrıldığınızda kilitlenir",
   "maskHideAfterLockConflictMessage": "Sekmeleri uygulamadan ayrıldığınız anda kapanır, bu yüzden yalnızca yerel depolama görünür kalır. Bunun yerine kasalar {time} sonra kilitlensin mi?",
-  "maskHideAfterLockConflictUse": "{time} sonra kilitle"
+  "maskHideAfterLockConflictUse": "{time} sonra kilitle",
+  "credentialsSectionHeader": "Otomatik doldurma ve geçiş anahtarları",
+  "credentialsAutofillTitle": "Otomatik doldurma",
+  "credentialsPasskeysTitle": "Geçiş anahtarları",
+  "credentialsPasskeysSubtitle": "Android ayarlarından belirlenir",
+  "credentialsKeyboardTitle": "Özel klavye",
+  "credentialsStatusOn": "Açık",
+  "credentialsStatusOff": "Kapalı",
+  "credentialsVerifyTitle": "Doldurmadan önce doğrula",
+  "credentialsOpenFailed": "Ayarlar açılamadı",
+  "fieldPasskey": "Geçiş anahtarı",
+  "credentialsAutoLockHint": "“Hemen” otomatik kilidi, kasaları doldurmadan önce kapatır."
 }

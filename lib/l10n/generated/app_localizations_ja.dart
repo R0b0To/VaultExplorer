@@ -12622,4 +12622,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return '$time後にロック';
   }
+
+  @override
+  String get credentialsSectionHeader => '自動入力とパスキー';
+
+  @override
+  String get credentialsAutofillTitle => '自動入力';
+
+  @override
+  String get credentialsPasskeysTitle => 'パスキー';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Android の設定で指定';
+
+  @override
+  String get credentialsKeyboardTitle => 'プライベートキーボード';
+
+  @override
+  String get credentialsStatusOn => 'オン';
+
+  @override
+  String get credentialsStatusOff => 'オフ';
+
+  @override
+  String get credentialsVerifyTitle => '入力前に本人確認';
+
+  @override
+  String get credentialsOpenFailed => '設定を開けません';
+
+  @override
+  String get fieldPasskey => 'パスキー';
+
+  @override
+  String get credentialsAutoLockHint => '自動ロックが「すぐに」だと、入力前に保管庫が閉じます。';
 }

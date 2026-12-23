@@ -22122,6 +22122,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lock after {time}'**
   String maskHideAfterLockConflictUse(String time);
+
+  /// No description provided for @credentialsSectionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill & passkeys'**
+  String get credentialsSectionHeader;
+
+  /// No description provided for @credentialsAutofillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill'**
+  String get credentialsAutofillTitle;
+
+  /// No description provided for @credentialsPasskeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys'**
+  String get credentialsPasskeysTitle;
+
+  /// No description provided for @credentialsPasskeysSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in Android settings'**
+  String get credentialsPasskeysSubtitle;
+
+  /// No description provided for @credentialsKeyboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private keyboard'**
+  String get credentialsKeyboardTitle;
+
+  /// No description provided for @credentialsStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get credentialsStatusOn;
+
+  /// No description provided for @credentialsStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get credentialsStatusOff;
+
+  /// No description provided for @credentialsVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify before filling'**
+  String get credentialsVerifyTitle;
+
+  /// No description provided for @credentialsOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open settings'**
+  String get credentialsOpenFailed;
+
+  /// No description provided for @fieldPasskey.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey'**
+  String get fieldPasskey;
+
+  /// No description provided for @credentialsAutoLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock “Immediately” closes vaults before they can fill.'**
+  String get credentialsAutoLockHint;
 }
 
 class _AppLocalizationsDelegate

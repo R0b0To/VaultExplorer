@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "保持打开",
   "maskHideAfterLockConflictTitle": "离开时保险库会锁定",
   "maskHideAfterLockConflictMessage": "你离开应用的瞬间，它们的标签页就会关闭，只剩本地存储仍可见。改为在 {time} 后锁定保险库？",
-  "maskHideAfterLockConflictUse": "{time}后锁定"
+  "maskHideAfterLockConflictUse": "{time}后锁定",
+  "credentialsSectionHeader": "自动填充和通行密钥",
+  "credentialsAutofillTitle": "自动填充",
+  "credentialsPasskeysTitle": "通行密钥",
+  "credentialsPasskeysSubtitle": "在 Android 设置中开启",
+  "credentialsKeyboardTitle": "私密键盘",
+  "credentialsStatusOn": "已开启",
+  "credentialsStatusOff": "已关闭",
+  "credentialsVerifyTitle": "填充前验证",
+  "credentialsOpenFailed": "无法打开设置",
+  "fieldPasskey": "通行密钥",
+  "credentialsAutoLockHint": "“立即”自动锁定会在填充前关闭保险库。"
 }

@@ -13341,4 +13341,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return 'Bloquear tras $time';
   }
+
+  @override
+  String get credentialsSectionHeader => 'Autocompletar y llaves de acceso';
+
+  @override
+  String get credentialsAutofillTitle => 'Autocompletar';
+
+  @override
+  String get credentialsPasskeysTitle => 'Llaves de acceso';
+
+  @override
+  String get credentialsPasskeysSubtitle =>
+      'Configurar en los ajustes de Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'Teclado privado';
+
+  @override
+  String get credentialsStatusOn => 'Activado';
+
+  @override
+  String get credentialsStatusOff => 'Desactivado';
+
+  @override
+  String get credentialsVerifyTitle => 'Verificar antes de rellenar';
+
+  @override
+  String get credentialsOpenFailed => 'No se pudo abrir Ajustes';
+
+  @override
+  String get fieldPasskey => 'Llave de acceso';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'El bloqueo “Inmediatamente” cierra las bóvedas antes de que puedan rellenar.';
 }

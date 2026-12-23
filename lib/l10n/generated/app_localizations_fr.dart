@@ -13417,4 +13417,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return 'Verrouiller après $time';
   }
+
+  @override
+  String get credentialsSectionHeader => 'Saisie auto et clés d’accès';
+
+  @override
+  String get credentialsAutofillTitle => 'Saisie automatique';
+
+  @override
+  String get credentialsPasskeysTitle => 'Clés d’accès';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'À régler dans Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'Clavier privé';
+
+  @override
+  String get credentialsStatusOn => 'Activé';
+
+  @override
+  String get credentialsStatusOff => 'Désactivé';
+
+  @override
+  String get credentialsVerifyTitle => 'Vérifier avant la saisie';
+
+  @override
+  String get credentialsOpenFailed => 'Impossible d’ouvrir les réglages';
+
+  @override
+  String get fieldPasskey => 'Clé d’accès';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'Le verrouillage « Immédiatement » ferme les coffres avant la saisie.';
 }

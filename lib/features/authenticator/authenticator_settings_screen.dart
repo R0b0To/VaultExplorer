@@ -5,6 +5,7 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_registry_controller.dart';
+import 'package:vaultexplorer/features/authenticator/credential_services_section.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_screen.dart';
@@ -57,6 +58,11 @@ class AuthenticatorSettingsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
+
+            CredentialServicesSection(
+              locksOnLeave:
+                  settings.autoLockMins == 0 && !settings.autoLockScreenLockOnly,
+            ),
 
             // Display
             SectionHeader(l10n.sectionAppearanceInterface),

@@ -203,6 +203,9 @@ abstract final class ChannelMethods {
   static const getAutomationPim = 'getAutomationPim';
   static const setAutomationPim = 'setAutomationPim';
   static const setAutomationCaptureEnabled = 'setAutomationCaptureEnabled';
+  static const getCredentialServicesStatus = 'getCredentialServicesStatus';
+  static const openCredentialServiceSettings = 'openCredentialServiceSettings';
+  static const setCredentialVerification = 'setCredentialVerification';
   static const getActiveContainerSessions = 'getActiveContainerSessions';
   static const setSecureScreen = 'setSecureScreen';
   static const setRecentsSnapshotBlocked = 'setRecentsSnapshotBlocked';

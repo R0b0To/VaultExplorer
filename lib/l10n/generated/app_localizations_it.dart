@@ -13323,4 +13323,38 @@ class AppLocalizationsIt extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return 'Blocca dopo $time';
   }
+
+  @override
+  String get credentialsSectionHeader => 'Compilazione e passkey';
+
+  @override
+  String get credentialsAutofillTitle => 'Compilazione automatica';
+
+  @override
+  String get credentialsPasskeysTitle => 'Passkey';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Si imposta in Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'Tastiera privata';
+
+  @override
+  String get credentialsStatusOn => 'Attivo';
+
+  @override
+  String get credentialsStatusOff => 'Disattivo';
+
+  @override
+  String get credentialsVerifyTitle => 'Verifica prima di compilare';
+
+  @override
+  String get credentialsOpenFailed => 'Impossibile aprire le impostazioni';
+
+  @override
+  String get fieldPasskey => 'Passkey';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'Il blocco “Immediatamente” chiude le casseforti prima della compilazione.';
 }

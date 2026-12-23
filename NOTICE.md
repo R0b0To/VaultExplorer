@@ -70,6 +70,9 @@ directly.
 
 ## AndroidX/Gradle (`android/app/build.gradle.kts`)
 
+`androidx.credentials:credentials` (Apache-2.0) provides the Credential Manager
+provider API used for passkeys. The Play services add-on is not included.
+
 PDF, video/camera, and audio playback and editing are handled by native Kotlin
 platform views and background services backed directly by these AndroidX/Jetpack
 and Media3 libraries, audited here instead of under Flutter/Dart below. Media
@@ -153,6 +156,8 @@ these test or build-time tools ship in the release APK.
 
 | Component | Upstream | License | Notes |
 |---|---|---|---|
+| Privileged browser lists (`android/app/src/main/assets/passkeys_privileged_apps_*.json`) | Google's passkey privileged-apps list and the community list shipped by KeePassDX (Kunzisoft) | GPL-3.0-or-later as distributed by KeePassDX | Package names and signing fingerprints of browsers trusted to name a website for autofill and passkeys. Refresh from upstream periodically. |
+| Autofill browser compatibility list (`res/xml/autofill_service.xml`) | KeePassDX (Kunzisoft) | GPL-3.0-or-later | Copied from KeePassDX's autofill service declaration. |
 | JetBrains Mono (Regular, Bold, Italic) | `JetBrains/JetBrainsMono` | SIL Open Font License 1.1 | Bundled as the code editor's monospace typeface (`assets/fonts/JetBrainsMono-*.ttf`), falling back to the platform's system monospace font if it fails to load. Full license text kept at `assets/licenses/JetBrainsMono-OFL.txt`. Satisfies OFL condition by not being sold on its own. |
 | EFF Large Wordlist | Electronic Frontier Foundation (EFF), Joseph Bonneau | CC-BY-3.0 US | Bundled Diceware wordlist (`assets/data/eff_large_wordlist.txt`, 7,776 words) used by `KeyfilePassphraseGeneratorService` to generate cryptographically strong passphrases and keyfile passphrases. |
 

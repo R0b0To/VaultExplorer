@@ -13313,4 +13313,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return 'Nach $time sperren';
   }
+
+  @override
+  String get credentialsSectionHeader => 'Autofill & Passkeys';
+
+  @override
+  String get credentialsAutofillTitle => 'Autofill';
+
+  @override
+  String get credentialsPasskeysTitle => 'Passkeys';
+
+  @override
+  String get credentialsPasskeysSubtitle =>
+      'In Android-Einstellungen festlegen';
+
+  @override
+  String get credentialsKeyboardTitle => 'Private Tastatur';
+
+  @override
+  String get credentialsStatusOn => 'An';
+
+  @override
+  String get credentialsStatusOff => 'Aus';
+
+  @override
+  String get credentialsVerifyTitle => 'Vor dem Ausfüllen prüfen';
+
+  @override
+  String get credentialsOpenFailed => 'Einstellungen nicht erreichbar';
+
+  @override
+  String get fieldPasskey => 'Passkey';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'Auto-Sperre „Sofort“ schließt Tresore, bevor sie ausfüllen können.';
 }

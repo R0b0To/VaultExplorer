@@ -12617,4 +12617,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return '$time 후 잠금';
   }
+
+  @override
+  String get credentialsSectionHeader => '자동 완성 및 패스키';
+
+  @override
+  String get credentialsAutofillTitle => '자동 완성';
+
+  @override
+  String get credentialsPasskeysTitle => '패스키';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Android 설정에서 지정';
+
+  @override
+  String get credentialsKeyboardTitle => '비공개 키보드';
+
+  @override
+  String get credentialsStatusOn => '켜짐';
+
+  @override
+  String get credentialsStatusOff => '꺼짐';
+
+  @override
+  String get credentialsVerifyTitle => '입력 전 본인 확인';
+
+  @override
+  String get credentialsOpenFailed => '설정을 열 수 없음';
+
+  @override
+  String get fieldPasskey => '패스키';
+
+  @override
+  String get credentialsAutoLockHint => '자동 잠금이 “즉시”이면 입력 전에 보관함이 닫힙니다.';
 }

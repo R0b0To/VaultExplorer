@@ -13407,4 +13407,38 @@ class AppLocalizationsUk extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return 'Блокувати через $time';
   }
+
+  @override
+  String get credentialsSectionHeader => 'Автозаповнення й ключі доступу';
+
+  @override
+  String get credentialsAutofillTitle => 'Автозаповнення';
+
+  @override
+  String get credentialsPasskeysTitle => 'Ключі доступу';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Налаштовується в Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'Приватна клавіатура';
+
+  @override
+  String get credentialsStatusOn => 'Увімкнено';
+
+  @override
+  String get credentialsStatusOff => 'Вимкнено';
+
+  @override
+  String get credentialsVerifyTitle => 'Перевіряти перед заповненням';
+
+  @override
+  String get credentialsOpenFailed => 'Не вдалося відкрити';
+
+  @override
+  String get fieldPasskey => 'Ключ доступу';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'Автоблокування «Одразу» закриває сховища до заповнення.';
 }

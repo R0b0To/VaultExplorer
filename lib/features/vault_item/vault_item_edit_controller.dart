@@ -118,7 +118,9 @@ class VaultItemEdit extends _$VaultItemEdit {
 
       final item = isNew
           ? VaultItem.create(type, newTitle).copyWithFields(fieldMap, newTitle)
-          : existing.copyWithFields(fieldMap, newTitle);
+          // The form only knows the template's fields; keep the rest (passkey,
+          // app associations, imported custom fields).
+          : existing.copyWithFields({...existing.fields, ...fieldMap}, newTitle);
 
       final ok = await ref
           .read(vaultItemsServiceProvider)

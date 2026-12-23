@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "Mantieni aperto",
   "maskHideAfterLockConflictTitle": "I vault si bloccano quando esci",
   "maskHideAfterLockConflictMessage": "Le loro schede si chiudono appena esci dall’app, quindi resta visibile solo l’archiviazione locale. Bloccare invece i vault dopo {time}?",
-  "maskHideAfterLockConflictUse": "Blocca dopo {time}"
+  "maskHideAfterLockConflictUse": "Blocca dopo {time}",
+  "credentialsSectionHeader": "Compilazione e passkey",
+  "credentialsAutofillTitle": "Compilazione automatica",
+  "credentialsPasskeysTitle": "Passkey",
+  "credentialsPasskeysSubtitle": "Si imposta in Android",
+  "credentialsKeyboardTitle": "Tastiera privata",
+  "credentialsStatusOn": "Attivo",
+  "credentialsStatusOff": "Disattivo",
+  "credentialsVerifyTitle": "Verifica prima di compilare",
+  "credentialsOpenFailed": "Impossibile aprire le impostazioni",
+  "fieldPasskey": "Passkey",
+  "credentialsAutoLockHint": "Il blocco “Immediatamente” chiude le casseforti prima della compilazione."
 }

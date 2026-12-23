@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "إبقاؤها مفتوحة",
   "maskHideAfterLockConflictTitle": "تُقفل الخزائن عند مغادرتك",
   "maskHideAfterLockConflictMessage": "تُغلق علامات تبويبها لحظة مغادرتك التطبيق، فلا يبقى معروضًا سوى التخزين المحلي. هل تريد قفل الخزائن بعد {time} بدلًا من ذلك؟",
-  "maskHideAfterLockConflictUse": "القفل بعد {time}"
+  "maskHideAfterLockConflictUse": "القفل بعد {time}",
+  "credentialsSectionHeader": "الملء التلقائي ومفاتيح المرور",
+  "credentialsAutofillTitle": "الملء التلقائي",
+  "credentialsPasskeysTitle": "مفاتيح المرور",
+  "credentialsPasskeysSubtitle": "تُضبط في إعدادات Android",
+  "credentialsKeyboardTitle": "لوحة مفاتيح خاصة",
+  "credentialsStatusOn": "مفعّل",
+  "credentialsStatusOff": "متوقف",
+  "credentialsVerifyTitle": "التحقق قبل الملء",
+  "credentialsOpenFailed": "تعذّر فتح الإعدادات",
+  "fieldPasskey": "مفتاح مرور",
+  "credentialsAutoLockHint": "القفل التلقائي «فورًا» يغلق الخزائن قبل الملء."
 }

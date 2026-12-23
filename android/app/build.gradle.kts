@@ -175,6 +175,8 @@ flutter {
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.documentfile:documentfile:1.1.0")
+    // Credential Manager provider API (passkeys). The core artifact only: no Play services.
+    implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-ui:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")

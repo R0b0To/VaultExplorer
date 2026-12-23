@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "Manter aberto",
   "maskHideAfterLockConflictTitle": "Os cofres bloqueiam ao sair",
   "maskHideAfterLockConflictMessage": "As abas deles fecham assim que você sai do app, então só o armazenamento local continua visível. Bloquear os cofres após {time}?",
-  "maskHideAfterLockConflictUse": "Bloquear após {time}"
+  "maskHideAfterLockConflictUse": "Bloquear após {time}",
+  "credentialsSectionHeader": "Preenchimento e chaves",
+  "credentialsAutofillTitle": "Preenchimento automático",
+  "credentialsPasskeysTitle": "Chaves de acesso",
+  "credentialsPasskeysSubtitle": "Definir nos ajustes do Android",
+  "credentialsKeyboardTitle": "Teclado privado",
+  "credentialsStatusOn": "Ativado",
+  "credentialsStatusOff": "Desativado",
+  "credentialsVerifyTitle": "Verificar antes de preencher",
+  "credentialsOpenFailed": "Não foi possível abrir",
+  "fieldPasskey": "Chave de acesso",
+  "credentialsAutoLockHint": "O bloqueio “Imediatamente” fecha os cofres antes do preenchimento."
 }

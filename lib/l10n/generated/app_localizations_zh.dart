@@ -12405,4 +12405,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return '$time后锁定';
   }
+
+  @override
+  String get credentialsSectionHeader => '自动填充和通行密钥';
+
+  @override
+  String get credentialsAutofillTitle => '自动填充';
+
+  @override
+  String get credentialsPasskeysTitle => '通行密钥';
+
+  @override
+  String get credentialsPasskeysSubtitle => '在 Android 设置中开启';
+
+  @override
+  String get credentialsKeyboardTitle => '私密键盘';
+
+  @override
+  String get credentialsStatusOn => '已开启';
+
+  @override
+  String get credentialsStatusOff => '已关闭';
+
+  @override
+  String get credentialsVerifyTitle => '填充前验证';
+
+  @override
+  String get credentialsOpenFailed => '无法打开设置';
+
+  @override
+  String get fieldPasskey => '通行密钥';
+
+  @override
+  String get credentialsAutoLockHint => '“立即”自动锁定会在填充前关闭保险库。';
 }

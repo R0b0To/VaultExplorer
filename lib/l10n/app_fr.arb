@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "Garder ouvert",
   "maskHideAfterLockConflictTitle": "Les coffres se verrouillent quand vous quittez",
   "maskHideAfterLockConflictMessage": "Leurs onglets se ferment dès que vous quittez l’appli, donc seul le stockage local reste affiché. Verrouiller plutôt les coffres après {time} ?",
-  "maskHideAfterLockConflictUse": "Verrouiller après {time}"
+  "maskHideAfterLockConflictUse": "Verrouiller après {time}",
+  "credentialsSectionHeader": "Saisie auto et clés d’accès",
+  "credentialsAutofillTitle": "Saisie automatique",
+  "credentialsPasskeysTitle": "Clés d’accès",
+  "credentialsPasskeysSubtitle": "À régler dans Android",
+  "credentialsKeyboardTitle": "Clavier privé",
+  "credentialsStatusOn": "Activé",
+  "credentialsStatusOff": "Désactivé",
+  "credentialsVerifyTitle": "Vérifier avant la saisie",
+  "credentialsOpenFailed": "Impossible d’ouvrir les réglages",
+  "fieldPasskey": "Clé d’accès",
+  "credentialsAutoLockHint": "Le verrouillage « Immédiatement » ferme les coffres avant la saisie."
 }

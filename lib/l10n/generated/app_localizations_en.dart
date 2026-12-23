@@ -13117,4 +13117,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String maskHideAfterLockConflictUse(String time) {
     return 'Lock after $time';
   }
+
+  @override
+  String get credentialsSectionHeader => 'Autofill & passkeys';
+
+  @override
+  String get credentialsAutofillTitle => 'Autofill';
+
+  @override
+  String get credentialsPasskeysTitle => 'Passkeys';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Set in Android settings';
+
+  @override
+  String get credentialsKeyboardTitle => 'Private keyboard';
+
+  @override
+  String get credentialsStatusOn => 'On';
+
+  @override
+  String get credentialsStatusOff => 'Off';
+
+  @override
+  String get credentialsVerifyTitle => 'Verify before filling';
+
+  @override
+  String get credentialsOpenFailed => 'Couldn’t open settings';
+
+  @override
+  String get fieldPasskey => 'Passkey';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'Auto-lock “Immediately” closes vaults before they can fill.';
 }

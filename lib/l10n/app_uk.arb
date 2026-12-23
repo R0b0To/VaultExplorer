@@ -3666,5 +3666,16 @@
   "maskHideAfterConfirmButton": "Залишити відкритим",
   "maskHideAfterLockConflictTitle": "Сховища блокуються, коли ви виходите",
   "maskHideAfterLockConflictMessage": "Їхні вкладки закриваються, щойно ви виходите із застосунку, тому на екрані залишається лише локальна пам’ять. Блокувати сховища через {time}?",
-  "maskHideAfterLockConflictUse": "Блокувати через {time}"
+  "maskHideAfterLockConflictUse": "Блокувати через {time}",
+  "credentialsSectionHeader": "Автозаповнення й ключі доступу",
+  "credentialsAutofillTitle": "Автозаповнення",
+  "credentialsPasskeysTitle": "Ключі доступу",
+  "credentialsPasskeysSubtitle": "Налаштовується в Android",
+  "credentialsKeyboardTitle": "Приватна клавіатура",
+  "credentialsStatusOn": "Увімкнено",
+  "credentialsStatusOff": "Вимкнено",
+  "credentialsVerifyTitle": "Перевіряти перед заповненням",
+  "credentialsOpenFailed": "Не вдалося відкрити",
+  "fieldPasskey": "Ключ доступу",
+  "credentialsAutoLockHint": "Автоблокування «Одразу» закриває сховища до заповнення."
 }

@@ -21,6 +21,10 @@ import 'package:vaultexplorer/data/models/vault_item.dart';
 /// key here too, or it will round-trip through KDBX unprotected.
 const Set<String> kSecretExchangeFieldKeys = {
   'password',
+  // Passkeys, stored under the names KeePassXC and KeePassDX use.
+  'KPEX_PASSKEY_PRIVATE_KEY_PEM',
+  'KPEX_PASSKEY_CREDENTIAL_ID',
+  'KPEX_PASSKEY_USER_HANDLE',
   'totp_secret',
   'number', // payment card number
   'cvv',

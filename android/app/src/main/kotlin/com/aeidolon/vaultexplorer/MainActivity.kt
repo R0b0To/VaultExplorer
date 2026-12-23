@@ -42,6 +42,7 @@ import com.aeidolon.vaultexplorer.handlers.CameraRecordingServiceHandlers
 import com.aeidolon.vaultexplorer.handlers.BiometricKeyHandlers
 import com.aeidolon.vaultexplorer.handlers.DerivedKeyHandlers
 import com.aeidolon.vaultexplorer.handlers.DisguiseModeHandlers
+import com.aeidolon.vaultexplorer.credentials.CredentialSettingsHandlers
 import com.aeidolon.vaultexplorer.handlers.FileOperationHandlers
 import com.aeidolon.vaultexplorer.handlers.FolderDocumentProviderHandlers
 import com.aeidolon.vaultexplorer.handlers.HashVerifierHandlers
@@ -158,6 +159,7 @@ open class MainActivity : FlutterFragmentActivity() {
     private val disguiseModeHandlers = DisguiseModeHandlers(this)
     private val secureStorageHandlers = SecureStorageHandlers(this)
     private val automationSettingsHandlers = AutomationSettingsHandlers(this)
+    private val credentialSettingsHandlers = CredentialSettingsHandlers(this)
     private val repairHandlers = RepairHandlers(this, ioExecutor)
     private val headerBackupHandlers = HeaderBackupHandlers(this, ioExecutor, nativeOps)
     private val veraCryptToolsHandlers = VeraCryptToolsHandlers(this, ioExecutor, nativeOps)
@@ -602,6 +604,7 @@ open class MainActivity : FlutterFragmentActivity() {
         biometricKeyHandlers.registerRoutes(router)
         secureStorageHandlers.registerRoutes(router)
         automationSettingsHandlers.registerRoutes(router)
+        credentialSettingsHandlers.registerRoutes(router)
         thumbnailHandlers.registerRoutes(router)
         backgroundServiceHandlers.registerRoutes(router)
         scheduledSyncHandlers.registerRoutes(router)

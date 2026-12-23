@@ -1255,7 +1255,7 @@ class ArchiveHandlers(
                     // Copy the finished parts to the folder-vault or SAF destination.
                     if (success && tempOutDir != null) {
                         val parts = tempOutDir.listFiles()?.sortedBy { it.name } ?: emptyList()
-                        for (part in parts) {
+                        for ((index, part) in parts.withIndex()) {
                             if (destIsSaf) {
                                 val parent = destVaultPath!!.substringBeforeLast('/', "")
                                 val safTarget = if (parent.isEmpty()) part.name else "$parent/${part.name}"
@@ -1275,7 +1275,8 @@ class ArchiveHandlers(
                                 }
                                 writtenToVault.add(vaultTarget)
                             }
-                            SecureFileWipe.secureDeleteFile(part)
+                            // The last part is left to the finally block, which runs after the reply.
+                            if (index < parts.lastIndex) SecureFileWipe.secureDeleteFile(part)
                         }
                         if (!success) {
                             // Leave no half-written set behind.

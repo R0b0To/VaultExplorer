@@ -453,7 +453,7 @@
   "keepOriginal": "원본 유지",
   "deleteOriginalButton": "원본 삭제",
   "deletedOriginalCount": "{count, plural, other{원본 항목 {count}개 삭제됨}}",
-  "couldNotDeleteOriginals": "원본을 삭제할 수 없습니다",
+  "couldNotDeleteOriginals": "원본을 안전하게 삭제할 수 없습니다",
   "videoCapturedEncrypted": "동영상이 저장되었습니다",
   "photoCapturedEncrypted": "사진이 저장되었습니다",
   "cameraCaptureFailed": "카메라 촬영 실패: {type}",

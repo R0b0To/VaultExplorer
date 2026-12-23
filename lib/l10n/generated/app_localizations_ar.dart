@@ -1789,7 +1789,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => 'تعذّر حذف الملفات الأصلية';
+  String get couldNotDeleteOriginals => 'تعذّر حذف الملفات الأصلية بشكل آمن';
 
   @override
   String get videoCapturedEncrypted => 'تم حفظ الفيديو';

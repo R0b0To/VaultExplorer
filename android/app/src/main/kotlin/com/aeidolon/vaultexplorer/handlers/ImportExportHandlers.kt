@@ -1360,12 +1360,13 @@ class ImportExportHandlers(
         }
         val recorded = ImportSourceRegistry.takeForDeletion(opId)
         if (recorded == null) {
-            result.success(0)
+            result.success(mapOf("deleted" to 0, "failed" to 0))
             return
         }
         val (uris, isTree) = recorded
         ioExecutor.execute {
             var deleted = 0
+            var failed = 0
             for (uri in uris) {
                 try {
                     val doc = if (isTree) DocumentFile.fromTreeUri(activity, uri)
@@ -1378,12 +1379,13 @@ class ImportExportHandlers(
                         isTree -> SecureFileWipe.secureDeleteSafTree(activity, doc)
                         else -> SecureFileWipe.secureDeleteSafDocument(activity, doc)
                     }
-                    if (wiped) deleted++
+                    if (wiped) deleted++ else failed++
                 } catch (_: Exception) {
-                    // Best-effort — skip and keep going.
+                    // Best-effort — keep going, but report it.
+                    failed++
                 }
             }
-            result.successOnUi(activity, deleted)
+            result.successOnUi(activity, mapOf("deleted" to deleted, "failed" to failed))
         }
     }
 

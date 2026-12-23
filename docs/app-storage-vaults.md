@@ -20,7 +20,7 @@ re-checked natively against the real directory (`AppVaultStore.isInside`, which 
 
 Needing no storage permission and being invisible to other apps is the point. The cost: the vault is gone if
 the app is uninstalled, its data is cleared, or the **tier-3 panic purge** runs (it shreds all of `dataDir`,
-including `files/vaults`; `StorageShredder` is deliberately untouched). Android backup is disabled, so there is
+including `files/vaults`). Android backup is disabled, so there is
 no copy. The create sheet, the move dialog and the README say so.
 
 ## Moving a vault
@@ -97,4 +97,6 @@ Folder vaults needed `FolderVaultOpener` to accept a local directory (`VaultRoot
 * Per-vault view preferences keyed by URI that are not part of the record (for example the remembered music-mode
   hint) start fresh at the new location.
 * Tier-3 panic overwrites app-storage vaults like everything else under `dataDir`; a multi-GB vault makes that
-  slower. Credentials are cleared first.
+  slower. Credentials are cleared first, then `VaultKeyDestroyer` wipes folder-vault key files and container
+  headers, so an interrupted wipe leaves nothing a password opens. BitLocker containers are the exception: they
+  keep metadata copies inside the volume, which only the full overwrite reaches. Tier 2 shredding does the same.

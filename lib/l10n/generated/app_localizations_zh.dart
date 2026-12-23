@@ -1633,7 +1633,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => '无法删除原始文件';
+  String get couldNotDeleteOriginals => '无法安全删除原始文件';
 
   @override
   String get videoCapturedEncrypted => '视频已保存';

@@ -2270,7 +2270,7 @@
       }
     }
   },
-  "couldNotDeleteOriginals": "Could not delete original(s)",
+  "couldNotDeleteOriginals": "Could not securely delete original(s)",
   "@couldNotDeleteOriginals": {
     "description": "Error status when deleting import source files fails"
   },

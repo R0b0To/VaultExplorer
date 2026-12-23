@@ -1751,7 +1751,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get couldNotDeleteOriginals =>
-      'Não foi possível excluir o(s) original(is)';
+      'Não foi possível excluir o(s) original(is) com segurança';
 
   @override
   String get videoCapturedEncrypted => 'Vídeo salvo';

@@ -453,7 +453,7 @@
   "keepOriginal": "الاحتفاظ بالأصل",
   "deleteOriginalButton": "حذف الأصل",
   "deletedOriginalCount": "{count, plural, zero{لم يتم حذف عناصر أصلية} one{تم حذف عنصر أصلي واحد} two{تم حذف عنصرين أصليين} few{تم حذف {count} عناصر أصلية} many{تم حذف {count} عنصرًا أصليًا} other{تم حذف {count} عنصر أصلي}}",
-  "couldNotDeleteOriginals": "تعذّر حذف الملفات الأصلية",
+  "couldNotDeleteOriginals": "تعذّر حذف الملفات الأصلية بشكل آمن",
   "videoCapturedEncrypted": "تم حفظ الفيديو",
   "photoCapturedEncrypted": "تم حفظ الصورة",
   "cameraCaptureFailed": "فشل التقاط الكاميرا: {type}",

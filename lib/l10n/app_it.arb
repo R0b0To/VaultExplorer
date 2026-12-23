@@ -453,7 +453,7 @@
   "keepOriginal": "Mantieni originale",
   "deleteOriginalButton": "Elimina originale",
   "deletedOriginalCount": "{count, plural, =1{Eliminato 1 elemento originale} other{Eliminati {count} elementi originali}}",
-  "couldNotDeleteOriginals": "Impossibile eliminare gli originali",
+  "couldNotDeleteOriginals": "Impossibile eliminare in modo sicuro gli originali",
   "videoCapturedEncrypted": "Video salvato",
   "photoCapturedEncrypted": "Foto salvata",
   "cameraCaptureFailed": "Acquisizione dalla fotocamera non riuscita: {type}",

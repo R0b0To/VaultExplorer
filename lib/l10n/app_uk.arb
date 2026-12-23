@@ -453,7 +453,7 @@
   "keepOriginal": "Залишити оригінал",
   "deleteOriginalButton": "Видалити оригінал",
   "deletedOriginalCount": "{count, plural, one{Видалено 1 оригінальний елемент} few{Видалено {count} оригінальні елементи} many{Видалено {count} оригінальних елементів} other{Видалено {count} оригінальних елементів}}",
-  "couldNotDeleteOriginals": "Не вдалося видалити оригінал(и)",
+  "couldNotDeleteOriginals": "Не вдалося безпечно видалити оригінал(и)",
   "videoCapturedEncrypted": "Відео збережено",
   "photoCapturedEncrypted": "Фото збережено",
   "cameraCaptureFailed": "Помилка камери: {type}",

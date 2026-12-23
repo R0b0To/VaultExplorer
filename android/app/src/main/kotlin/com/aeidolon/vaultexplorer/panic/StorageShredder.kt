@@ -150,6 +150,13 @@ object StorageShredder {
         return wiped
     }
 
+    /** Makes app-storage vaults unopenable ahead of the full wipe; see [VaultKeyDestroyer]. */
+    private fun destroyAppStorageVaultKeys(context: Context): Int =
+        VaultKeyDestroyer.destroy(
+            File(context.filesDir, AppVaultStore.DIR_NAME),
+            SecureFileWipe::secureDeleteFile,
+        ) { e -> VeLog.w(TAG, e) { "destroyAppStorageVaultKeys: failed on one vault, continuing" } }
+
     /**
      * Shreds every vault kept in app storage (`<filesDir>/vaults`): container files,
      * folder-vault trees and any `.part-` staging leftovers. The `vaults` directory
@@ -160,7 +167,8 @@ object StorageShredder {
      * holds one of these files open.
      */
     fun wipeAppStorageVaults(context: Context): Int {
-        val wiped = wipeDirectoryRecursively(File(context.filesDir, AppVaultStore.DIR_NAME))
+        val keyFiles = destroyAppStorageVaultKeys(context)
+        val wiped = keyFiles + wipeDirectoryRecursively(File(context.filesDir, AppVaultStore.DIR_NAME))
         VeLog.i(TAG) { "wipeAppStorageVaults: wiped $wiped file(s)" }
         return wiped
     }
@@ -172,7 +180,8 @@ object StorageShredder {
      */
     fun wipeAllInternalStorage(context: Context): Int {
         val dataDir = File(context.applicationInfo.dataDir)
-        var total = 0
+        // First, so an interrupted wipe still leaves no vault that a password opens.
+        var total = destroyAppStorageVaultKeys(context)
         if (dataDir.exists()) {
             dataDir.listFiles()?.forEach { entry ->
                 if (entry.name != "lib") {

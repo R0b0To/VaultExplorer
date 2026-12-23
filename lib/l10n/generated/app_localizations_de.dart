@@ -1759,7 +1759,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get couldNotDeleteOriginals =>
-      'Original(e) konnte(n) nicht gelöscht werden';
+      'Original(e) konnte(n) nicht sicher gelöscht werden';
 
   @override
   String get videoCapturedEncrypted => 'Video gespeichert';

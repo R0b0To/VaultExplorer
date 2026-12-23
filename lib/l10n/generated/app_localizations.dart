@@ -2891,7 +2891,7 @@ abstract class AppLocalizations {
   /// Error status when deleting import source files fails
   ///
   /// In en, this message translates to:
-  /// **'Could not delete original(s)'**
+  /// **'Could not securely delete original(s)'**
   String get couldNotDeleteOriginals;
 
   /// Status message after successfully saving a captured video

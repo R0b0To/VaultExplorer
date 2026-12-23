@@ -195,8 +195,9 @@ class VideoEditHandlers(
                         throw IOException("Could not save the cut video (is there enough free space?)")
                     }
 
-                    // Wipe right away: don't keep a plaintext copy around between outputs.
-                    SecureFileWipe.secureDeleteFile(temp)
+                    // Don't keep a plaintext copy around between outputs. The last one is
+                    // left to the finally block, so its wipe does not hold up the reply.
+                    if (i < groups.lastIndex) SecureFileWipe.secureDeleteFile(temp)
                     VideoEditProgressBridge.reportProgress(opId, i, groups.size, "saving", 1f)
                 }
 

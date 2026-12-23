@@ -11,7 +11,7 @@ import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
 import 'package:vaultexplorer/core/api/vault_repair_api.dart';
 import 'package:vaultexplorer/core/api/vault_split_join_api.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
-import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
+import 'package:vaultexplorer/core/utils/crypto_scratch.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 
 part 'container_tool_service.g.dart';
@@ -316,15 +316,15 @@ class DefaultContainerToolService implements ContainerToolService {
       final source = sources[i];
       onFileStart?.call(i + 1, sources.length);
 
-      Directory? tempInDir;
-      Directory? tempOutDir;
+      CryptoScratch? scratchIn;
+      CryptoScratch? scratchOut;
 
       try {
         String effectiveSourceUri;
 
         if (source.isFromVault) {
-          tempInDir = await Directory.systemTemp.createTemp('vx_crypto_in_');
-          final tempInFile = File(p.join(tempInDir.path, source.displayName));
+          scratchIn = await CryptoScratch.create();
+          final tempInFile = File(p.join(scratchIn.directory.path, source.displayName));
           final extracted = await _fileIo.decryptFile(
             source.container!,
             source.relativePath!,
@@ -342,8 +342,8 @@ class DefaultContainerToolService implements ContainerToolService {
         String? effectiveTreeUri;
 
         if (destination.isVault) {
-          tempOutDir = await Directory.systemTemp.createTemp('vx_crypto_out_');
-          effectiveDestPath = tempOutDir.path;
+          scratchOut = await CryptoScratch.create();
+          effectiveDestPath = scratchOut.directory.path;
           effectiveTreeUri = null;
         } else {
           effectiveDestPath =
@@ -374,8 +374,8 @@ class DefaultContainerToolService implements ContainerToolService {
           );
         }
 
-        if (destination.isVault && tempOutDir != null) {
-          final generatedFiles = tempOutDir
+        if (destination.isVault && scratchOut != null) {
+          final generatedFiles = scratchOut.directory
               .listSync()
               .whereType<File>()
               .toList();
@@ -428,12 +428,8 @@ class DefaultContainerToolService implements ContainerToolService {
       } catch (_) {
         failedNames.add(source.displayName);
       } finally {
-        if (tempInDir != null) {
-          await SecureTempFile.wipeAndDeleteDir(tempInDir);
-        }
-        if (tempOutDir != null) {
-          await SecureTempFile.wipeAndDeleteDir(tempOutDir);
-        }
+        await scratchIn?.dispose();
+        await scratchOut?.dispose();
       }
     }
 

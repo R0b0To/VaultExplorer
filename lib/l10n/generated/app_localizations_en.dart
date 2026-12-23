@@ -1724,7 +1724,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => 'Could not delete original(s)';
+  String get couldNotDeleteOriginals => 'Could not securely delete original(s)';
 
   @override
   String get videoCapturedEncrypted => 'Video saved';

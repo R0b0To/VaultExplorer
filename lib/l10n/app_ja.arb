@@ -453,7 +453,7 @@
   "keepOriginal": "元のファイルを保持",
   "deleteOriginalButton": "元のファイルを削除",
   "deletedOriginalCount": "{count, plural, other{元のアイテムを{count}件削除しました}}",
-  "couldNotDeleteOriginals": "元のファイルを削除できませんでした",
+  "couldNotDeleteOriginals": "元のファイルを安全に削除できませんでした",
   "videoCapturedEncrypted": "動画を保存しました",
   "photoCapturedEncrypted": "写真を保存しました",
   "cameraCaptureFailed": "カメラでの撮影に失敗しました: {type}",

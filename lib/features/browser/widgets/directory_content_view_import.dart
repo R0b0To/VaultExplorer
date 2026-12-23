@@ -563,13 +563,14 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
 
       if (!shouldDelete || !mounted) return;
       deletionAttempted = true;
-      final deleted = await fileIo.deleteImportSources(op.id);
+      final outcome = await fileIo.deleteImportSources(op.id);
       if (!mounted) return;
+      final failed = outcome.failed > 0 || outcome.deleted == 0;
       _setStatus(
-        deleted > 0
-            ? context.l10n.deletedOriginalCount(deleted)
-            : context.l10n.couldNotDeleteOriginals,
-        error: deleted == 0,
+        failed
+            ? context.l10n.couldNotDeleteOriginals
+            : context.l10n.deletedOriginalCount(outcome.deleted),
+        error: failed,
         autoClear: const Duration(seconds: 3),
       );
     } catch (e) {

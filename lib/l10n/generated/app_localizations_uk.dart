@@ -1775,7 +1775,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => 'Не вдалося видалити оригінал(и)';
+  String get couldNotDeleteOriginals =>
+      'Не вдалося безпечно видалити оригінал(и)';
 
   @override
   String get videoCapturedEncrypted => 'Відео збережено';

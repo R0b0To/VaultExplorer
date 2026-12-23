@@ -2202,16 +2202,21 @@ class VaultFileIoApi {
     }
   }
 
-  Future<int> deleteImportSources(int opId) async {
+  /// Deletes the originals of the import [opId]. `deleted` counts the items that were overwritten and removed;
+  /// `failed` counts those not securely deleted: still there, or removed without having been overwritten.
+  Future<({int deleted, int failed})> deleteImportSources(int opId) async {
     try {
-      final result = await _channel.invokeMethod<int>(
+      final result = await _channel.invokeMapMethod<String, Object?>(
         ChannelMethods.deleteImportSources,
         {'opId': opId},
       );
-      return result ?? 0;
+      return (
+        deleted: result?['deleted'] as int? ?? 0,
+        failed: result?['failed'] as int? ?? 0,
+      );
     } catch (e) {
       logSwallowed('deleteImportSources', e, expected: true);
-      return 0;
+      return (deleted: 0, failed: 0);
     }
   }
 

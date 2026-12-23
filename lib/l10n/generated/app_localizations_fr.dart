@@ -1765,7 +1765,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get couldNotDeleteOriginals =>
-      'Impossible de supprimer le(s) original/originaux';
+      'Impossible de supprimer le(s) original/originaux de manière sécurisée';
 
   @override
   String get videoCapturedEncrypted => 'Vidéo enregistrée';

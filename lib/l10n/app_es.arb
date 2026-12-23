@@ -453,7 +453,7 @@
   "keepOriginal": "Conservar original",
   "deleteOriginalButton": "Eliminar original",
   "deletedOriginalCount": "{count, plural, =1{Se eliminó 1 elemento original} other{Se eliminaron {count} elementos originales}}",
-  "couldNotDeleteOriginals": "No se pudieron eliminar los originales",
+  "couldNotDeleteOriginals": "No se pudieron eliminar los originales de forma segura",
   "videoCapturedEncrypted": "Video guardado",
   "photoCapturedEncrypted": "Foto guardada",
   "cameraCaptureFailed": "Error al capturar con la cámara: {type}",

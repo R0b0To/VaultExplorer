@@ -1659,7 +1659,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => '원본을 삭제할 수 없습니다';
+  String get couldNotDeleteOriginals => '원본을 안전하게 삭제할 수 없습니다';
 
   @override
   String get videoCapturedEncrypted => '동영상이 저장되었습니다';

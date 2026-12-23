@@ -1740,7 +1740,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => 'Orijinaller silinemedi';
+  String get couldNotDeleteOriginals =>
+      'Orijinaller güvenli bir şekilde silinemedi';
 
   @override
   String get videoCapturedEncrypted => 'Video kaydedildi';

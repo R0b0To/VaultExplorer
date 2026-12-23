@@ -1661,7 +1661,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => '元のファイルを削除できませんでした';
+  String get couldNotDeleteOriginals => '元のファイルを安全に削除できませんでした';
 
   @override
   String get videoCapturedEncrypted => '動画を保存しました';

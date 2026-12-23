@@ -647,25 +647,26 @@ class DesktopTransfers {
   /// Delete-after-import: only offered (non-zero) when every picked item was written.
   ///
   /// These are the user's own plaintext originals, so each file is overwritten with zeros before it is
-  /// unlinked, as Android does (SecureFileWipe). An item counts as deleted only when that completed; one that
-  /// could only be unlinked, or not removed at all, is left out of the count.
-  Future<int> deleteImportSources(int opId) async {
+  /// unlinked, as Android does (SecureFileWipe). An item counts as `deleted` only when that completed; one
+  /// that could only be unlinked, or not removed at all, counts as `failed`.
+  Future<Map<String, int>> deleteImportSources(int opId) async {
     final record = _importSources.remove(opId);
-    if (record == null || !record.verified) return 0;
+    if (record == null || !record.verified) return const {'deleted': 0, 'failed': 0};
     var deleted = 0;
+    var failed = 0;
     for (final path in record.paths) {
       try {
         final type = FileSystemEntity.typeSync(path, followLinks: false);
         if (type == FileSystemEntityType.directory) {
-          if (await SecureTempFile.wipeAndDeleteDir(Directory(path))) deleted++;
+          await SecureTempFile.wipeAndDeleteDir(Directory(path)) ? deleted++ : failed++;
         } else if (type == FileSystemEntityType.file) {
-          if (await SecureTempFile.wipeAndDelete(File(path))) deleted++;
+          await SecureTempFile.wipeAndDelete(File(path)) ? deleted++ : failed++;
         }
       } on FileSystemException {
-        // leave it; the caller reports how many were removed
+        failed++; // leave it; the caller reports it
       }
     }
-    return deleted;
+    return {'deleted': deleted, 'failed': failed};
   }
 
   void clearImportSources(int opId) => _importSources.remove(opId);

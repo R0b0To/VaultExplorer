@@ -1,6 +1,8 @@
 package com.aeidolon.vaultexplorer
 
+import android.content.ContentResolver
 import android.content.Context
+import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
@@ -71,15 +73,24 @@ object SecureFileWipe {
      * Tries a raw `java.io.File` first (fast path with a single fsync, same
      * as [secureDeleteFile]) via [RawFileResolver] -- this covers internal
      * storage and, with All-Files-Access granted, the primary SD card. Falls
-     * back to a SAF `ParcelFileDescriptor`/`OutputStream` write for anything
-     * that isn't reachable as a raw path, which is the common case for USB
-     * OTG flash drives and other removable media: exactly the scenario a
-     * "delete original" after importing from external storage needs to
-     * cover. Returns false if the content couldn't be fully overwritten --
-     * the caller falls back to at least having tried delete().
+     * back to a SAF `ParcelFileDescriptor` write for anything that isn't
+     * reachable as a raw path, which is the common case for USB OTG flash
+     * drives and other removable media: exactly the scenario a "delete
+     * original" after importing from external storage needs to cover.
+     *
+     * Content is only ever overwritten in place ("rw"). A truncating open
+     * ("rwt", or "wt" on an output stream) releases the file's blocks before
+     * anything is written, so the zeros can land elsewhere and the old
+     * content stays recoverable.
+     *
+     * Returns true only when the content was overwritten and the document
+     * removed. A document that cannot be overwritten in place is still
+     * deleted, and this returns false so the caller can say so.
      */
     fun secureDeleteSafDocument(context: Context, doc: DocumentFile): Boolean {
-        if (!doc.exists()) return true
+        // exists() is also false when the provider cannot be asked (drive
+        // pulled, grant gone), so "not there" is not a successful wipe.
+        if (!doc.exists()) return false
         if (doc.isDirectory) return secureDeleteSafTree(context, doc)
 
         val uri = doc.uri
@@ -92,84 +103,62 @@ object SecureFileWipe {
             null
         }
         if (rawFile != null && rawFile.exists() && rawFile.canWrite()) {
-            val ok = secureDeleteFile(rawFile)
-            if (ok) {
+            if (secureDeleteFile(rawFile)) {
                 quietly { doc.delete() }
                 return true
             }
+            // Unlinked without being overwritten: nothing is left to open, and
+            // "rw" below could recreate it empty and report that as a success.
+            if (!rawFile.exists()) return false
         }
 
         // SAF Path (Required for USB OTG drives and removable media)
-        return try {
-            var len = doc.length()
-            var zeroWiped = false
-
-            // Try "rw" (in-place overwrite without truncate) so the existing
-            // clusters on the USB drive are written over rather than deallocated.
-            val pfd = try {
-                context.contentResolver.openFileDescriptor(uri, "rw")
-            } catch (_: Exception) {
-                try {
-                    context.contentResolver.openFileDescriptor(uri, "rwt")
-                } catch (_: Exception) {
-                    null
-                }
-            }
-
-            if (pfd != null) {
-                pfd.use { fd ->
-                    val statSize = fd.statSize
-                    val targetLen = if (statSize > 0) statSize else len
+        var overwritten = false
+        try {
+            context.contentResolver.openFileDescriptor(uri, "rw")?.use { fd ->
+                // -1 is a pipe or socket, which cannot be overwritten in place.
+                val statSize = fd.statSize
+                if (statSize >= 0) {
+                    val targetLen = if (statSize > 0) statSize else doc.length()
                     if (targetLen > 0) {
                         FileOutputStream(fd.fileDescriptor).channel.use { channel ->
                             channel.position(0)
-                            val zeros = ByteArray(CHUNK_SIZE)
-                            var remaining = targetLen
-                            while (remaining > 0) {
-                                val writeLen = minOf(remaining, zeros.size.toLong()).toInt()
+                            writeZeros(targetLen) { zeros, writeLen ->
                                 val buf = java.nio.ByteBuffer.wrap(zeros, 0, writeLen)
                                 while (buf.hasRemaining()) {
                                     channel.write(buf)
                                 }
-                                remaining -= writeLen
                             }
                             channel.force(true)
                         }
-                        zeroWiped = true
                     }
+                    overwritten = true
                 }
             }
+        } catch (e: Exception) {
+            VeLog.w(TAG, e) { "secureDeleteSafDocument: could not overwrite $uri" }
+        }
 
-            if (!zeroWiped && len > 0) {
-                // Secondary fallback: openOutputStream with "wt" if provider denies openFileDescriptor
-                context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
-                    writeZeros(len) { buf, writeLen -> out.write(buf, 0, writeLen) }
-                    out.flush()
-                    if (out is FileOutputStream) {
-                        out.fd.sync()
-                    }
-                    zeroWiped = true
-                }
-            }
-
-            if (!zeroWiped && len > 0) {
-                VeLog.w(TAG) { "secureDeleteSafDocument: could not zero-wipe $uri before deleting" }
-            }
-
+        if (!overwritten) {
+            VeLog.w(TAG) { "secureDeleteSafDocument: deleting $uri without overwriting it" }
+        }
+        val deleted = try {
             doc.delete()
         } catch (e: Exception) {
-            VeLog.w(TAG, e) { "secureDeleteSafDocument failed for $uri" }
-            quietly { doc.delete() }
+            VeLog.w(TAG, e) { "secureDeleteSafDocument: could not delete $uri" }
             false
         }
+        return overwritten && deleted
     }
 
     /**
      * Recursively overwrites every file under [doc] with zeros before
-     * deleting it, then removes the now-empty directories bottom-up.
+     * deleting it, then removes the now-empty directories bottom-up. A
+     * directory that cannot be listed, or still holds something afterwards, is
+     * left in place and the call returns false.
      */
     fun secureDeleteSafTree(context: Context, doc: DocumentFile): Boolean {
-        if (!doc.exists()) return true
+        if (!doc.exists()) return false
         if (!doc.isDirectory) return secureDeleteSafDocument(context, doc)
 
         // Only use raw directory walk if the directory has direct POSIX write permission.
@@ -178,8 +167,11 @@ object SecureFileWipe {
         } catch (_: Exception) {
             null
         }
+        // Set when the raw walk unlinked a file it had not overwritten: the SAF
+        // walk below cannot reach it any more, so the tree was not wiped.
+        var lost = false
         if (rawDir != null && rawDir.exists() && rawDir.isDirectory && rawDir.canWrite()) {
-            val ok = secureDeleteRawTree(rawDir)
+            val ok = secureDeleteRawTree(rawDir) { lost = true }
             if (ok) {
                 quietly { doc.delete() }
                 return true
@@ -189,22 +181,49 @@ object SecureFileWipe {
         // SAF tree walk fallback (for USB OTG drives)
         return try {
             var allOk = true
-            for (child in doc.listFiles()) {
+            for (child in listChildren(context, doc) ?: return false) {
                 if (!secureDeleteSafTree(context, child)) allOk = false
             }
-            doc.delete() && allOk
+            // Deleting a directory takes whatever is still in it, overwritten
+            // or not, so it goes only once a fresh listing shows it empty.
+            if (listChildren(context, doc)?.isEmpty() != true) return false
+            doc.delete() && allOk && !lost
         } catch (e: Exception) {
             VeLog.w(TAG, e) { "secureDeleteSafTree failed on ${doc.uri}" }
-            quietly { doc.delete() }
             false
         }
     }
 
-    private fun secureDeleteRawTree(dir: File): Boolean {
+    /**
+     * The children of the directory [dir], or null when they cannot all be
+     * listed. [DocumentFile.listFiles] turns a failed query into a short or
+     * empty list, so the provider's own count is checked against it.
+     */
+    private fun listChildren(context: Context, dir: DocumentFile): Array<DocumentFile>? = try {
+        val uri = dir.uri
+        val expected = if (uri.scheme == ContentResolver.SCHEME_CONTENT) {
+            val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, DocumentsContract.getDocumentId(uri))
+            val idColumn = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            context.contentResolver.query(childrenUri, idColumn, null, null, null)?.use { it.count }
+        } else {
+            0
+        }
+        if (expected == null) null else dir.listFiles().takeIf { it.size >= expected }
+    } catch (e: Exception) {
+        VeLog.w(TAG, e) { "could not list ${dir.uri}" }
+        null
+    }
+
+    /** [onLost] is called for each file that ended up unlinked without being overwritten. */
+    private fun secureDeleteRawTree(dir: File, onLost: () -> Unit = {}): Boolean {
         var allOk = true
         val children = dir.listFiles() ?: emptyArray()
         for (child in children) {
-            val ok = if (child.isDirectory) secureDeleteRawTree(child) else secureDeleteFile(child)
+            val ok = if (child.isDirectory) {
+                secureDeleteRawTree(child, onLost)
+            } else {
+                secureDeleteFile(child).also { if (!it && !child.exists()) onLost() }
+            }
             if (!ok) allOk = false
         }
         return dir.delete() && allOk

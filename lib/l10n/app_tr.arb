@@ -447,7 +447,7 @@
   "keepOriginal": "Orijinali koru",
   "deleteOriginalButton": "Orijinali sil",
   "deletedOriginalCount": "{count, plural, =1{Silindi: 1 orijinal öğe} other{Silindi: {count} orijinal öğe}}",
-  "couldNotDeleteOriginals": "Orijinaller silinemedi",
+  "couldNotDeleteOriginals": "Orijinaller güvenli bir şekilde silinemedi",
   "videoCapturedEncrypted": "Video kaydedildi",
   "photoCapturedEncrypted": "Fotoğraf kaydedildi",
   "cameraCaptureFailed": "Kamera çekimi başarısız: {type}",

@@ -23,6 +23,7 @@ import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/archive_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/derived_key_expiry_service.dart';
+import 'package:vaultexplorer/core/utils/crypto_scratch.dart';
 import 'package:vaultexplorer/core/utils/frame_jank_monitor.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
@@ -68,6 +69,7 @@ void configurePlatformIntegrations(ProviderContainer container) {
 
 Future<void> runDeferredStartupWork(ProviderContainer container) async {
   unawaited(_purgeExpiredDerivedKeys(container));
+  unawaited(CryptoScratch.sweepStale());
   unawaited(
     DeviceCapabilityService.init(container.read(vaultLifecycleApiProvider)),
   );

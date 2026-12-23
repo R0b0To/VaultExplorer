@@ -1481,8 +1481,17 @@ bool ntfsRenameFile(int volumeId, const std::string& oldPath, const std::string&
                      oldFullPath.c_str(), newFullPath.c_str());
             }
             if (!movesIntoItself && ntfs_link(old_ni, dir_new_ni, uNew, static_cast<u8>(uNewLen)) == 0) {
-                int delRet = ntfs_delete(v.ntfsVol, oldFullPath.c_str(), old_ni, dir_old_ni,
-                                          uOld, static_cast<u8>(uOldLen));
+                // When both names are in one folder, dir_new_ni and dir_old_ni are two handles to the same
+                // directory inode, and the older one is stale after the link: ntfs_delete through it fails and
+                // the old name stays. Close both (writing out the new entry) and open the old folder afresh.
+                ntfs_inode_close(dir_old_ni);
+                ntfs_inode_close(dir_new_ni);
+                dir_new_ni = nullptr;
+                dir_old_ni = ntfsResolvePath(v.ntfsVol, parentOldPath, true);
+                int delRet = dir_old_ni ? ntfs_delete(v.ntfsVol, oldFullPath.c_str(), old_ni, dir_old_ni,
+                                                      uOld, static_cast<u8>(uOldLen))
+                                        : -1;
+                if (!dir_old_ni) ntfs_inode_close(old_ni);
                 old_ni = nullptr;
                 dir_old_ni = nullptr;
                 if (delRet != 0) {
@@ -1505,7 +1514,7 @@ bool ntfsRenameFile(int volumeId, const std::string& oldPath, const std::string&
             }
             if (old_ni) ntfs_inode_close(old_ni);
             if (dir_old_ni) ntfs_inode_close(dir_old_ni);
-            ntfs_inode_close(dir_new_ni);
+            if (dir_new_ni) ntfs_inode_close(dir_new_ni);
         } else {
             if (old_ni) ntfs_inode_close(old_ni);
             if (dir_new_ni) ntfs_inode_close(dir_new_ni);

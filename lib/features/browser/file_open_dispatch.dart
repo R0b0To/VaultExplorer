@@ -48,6 +48,14 @@ class OpenInEpubReader extends FileOpenAction {
   const OpenInEpubReader();
 }
 
+/// Read an `.rtf` in the in-app rich-text viewer (parsed and drawn in Dart,
+/// read-only). Works for vault files and for device storage alike, since it
+/// only needs the file's bytes. A saved `'editor'` preference still wins and
+/// shows the raw RTF source in the text editor instead.
+class OpenInRtfViewer extends FileOpenAction {
+  const OpenInRtfViewer();
+}
+
 /// Extensions the comic reader is offered for. Only `.cbz` is certain to be a
 /// ZIP; the rest are tried and handed to the archive browser if they are not.
 const Set<String> kComicExtensions = {'cbz', 'cbr', 'cb7', 'cbt'};
@@ -155,6 +163,7 @@ FileOpenAction decideFileOpenAction({
   if (ext == 'txt' || ext == 'md' || ext == 'markdown') {
     return const OpenInEditor();
   }
+  if (ext == 'rtf') return const OpenInRtfViewer();
   if (ext == 'apk') return const ShowApkOpenChooser();
   return const ShowOpenWithDialog();
 }

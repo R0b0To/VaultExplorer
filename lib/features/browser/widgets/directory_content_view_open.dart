@@ -297,6 +297,20 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
         }
       case OpenInPdfViewer():
         await _openPdfViewer(fullPath);
+      case OpenInRtfViewer():
+        if (!mounted) return;
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RtfViewerScreen(
+              container: widget.container,
+              filePath: fullPath,
+            ),
+          ),
+        );
+        // The viewer can hand the file to the text editor, which may save it.
+        if (!mounted) return;
+        unawaited(_loadDirectoryContents(_currentDirPath));
       case OpenInHtmlViewer():
         _openHtmlViewer(fullPath);
       case OpenInComicReader():

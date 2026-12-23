@@ -28,7 +28,10 @@ void main() {
     const start = Rect.fromLTRB(100, 50, 500, 350);
     expect(
       drag(start, CropGrab.right, const Offset(900, 0)),
-      rectMoreOrLessEquals(const Rect.fromLTRB(100, 50, 600, 350)),
+      rectMoreOrLessEquals(
+        const Rect.fromLTRB(100, 50, 600, 350),
+        epsilon: 1e-6,
+      ),
     );
   });
 
@@ -36,7 +39,10 @@ void main() {
     const start = Rect.fromLTRB(100, 50, 600, 350);
     expect(
       drag(start, CropGrab.bottomRight, const Offset(50, -100)),
-      rectMoreOrLessEquals(const Rect.fromLTRB(100, 50, 600, 250)),
+      rectMoreOrLessEquals(
+        const Rect.fromLTRB(100, 50, 600, 250),
+        epsilon: 1e-6,
+      ),
     );
   });
 

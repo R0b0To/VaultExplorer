@@ -13,7 +13,7 @@ import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/services/category_media_index_api.dart';
 import 'package:vaultexplorer/features/browser/services/device_category_index.dart';
 import 'package:vaultexplorer/features/browser/services/device_category_index_store.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 
 const _gcmNonceSize = 12;
 const _gcmTagSize = 16;

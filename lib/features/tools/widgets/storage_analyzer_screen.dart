@@ -45,7 +45,7 @@ import 'package:vaultexplorer/features/browser/viewer/books/comic_pages.dart';
 import 'package:vaultexplorer/features/browser/viewer/books/comic_reader_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/books/epub_reader_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/html_viewer_screen.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';

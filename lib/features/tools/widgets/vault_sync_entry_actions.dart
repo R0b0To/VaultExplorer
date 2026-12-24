@@ -11,12 +11,12 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/features/browser/file_open_dispatch.dart';
 import 'package:vaultexplorer/features/browser/viewer/html_viewer_screen.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 import 'package:vaultexplorer/features/tools/models/vault_sync_models.dart';
-import 'package:vaultexplorer/features/tools/widgets/encrypted_file_prompt.dart';
+import 'package:vaultexplorer/features/browser/widgets/encrypted_file_prompt.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_target_style.dart';
 

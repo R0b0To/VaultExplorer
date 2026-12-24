@@ -19,7 +19,7 @@ import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/preview_playback_registry.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_playback_paths.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/video_playback_manager.dart';
 import 'package:vaultexplorer/features/browser/widgets/preview_pane_handoff.dart';

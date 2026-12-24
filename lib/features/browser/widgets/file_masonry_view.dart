@@ -41,7 +41,7 @@ import 'package:vaultexplorer/features/browser/gallery/gallery_anchor.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_layout.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_ratio_prefetcher.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_sliver.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/widgets/animated_thumbnail_overlay.dart';
 import 'package:vaultexplorer/features/browser/widgets/apk_icon_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/archive_thumbnail_support.dart';

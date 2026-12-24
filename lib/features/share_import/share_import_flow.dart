@@ -16,7 +16,7 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/browser/widgets/conflict_resolution_sheet.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/share_import/share_destination_sheet.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 
 /// Presents the "where should this go?" flow for a file shared into the app
 /// via the Android Share Sheet, then imports it.

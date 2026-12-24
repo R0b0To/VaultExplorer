@@ -13,7 +13,7 @@ import 'package:vaultexplorer/core/api/vault_split_join_api.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/crypto_scratch.dart';
 import 'package:vaultexplorer/core/utils/numbered_names.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 
 part 'container_tool_service.g.dart';
 

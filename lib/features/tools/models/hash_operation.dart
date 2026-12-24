@@ -2,7 +2,7 @@ library;
 
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/tools/models/hash_verifier_models.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 
 /// What kind of checksum work a run of the File Checksum & Hash Verifier
 /// tool represents: individually-picked files, or every file discovered by

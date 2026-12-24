@@ -13,7 +13,7 @@ import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/browser/archive_file_viewer.dart';
-import 'package:vaultexplorer/features/tools/services/encrypted_file_opener.dart';
+import 'package:vaultexplorer/data/services/encrypted_file_opener.dart';
 
 enum EncryptedFileOutcome {
   /// Closed, or only viewed: nothing on storage changed.

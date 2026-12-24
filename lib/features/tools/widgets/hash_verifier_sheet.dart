@@ -17,7 +17,7 @@ import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/tools/models/hash_operation.dart';
 import 'package:vaultexplorer/features/tools/models/hash_verifier_models.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolFolderScope;
 import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 import 'package:vaultexplorer/features/tools/widgets/hash_verifier_controller.dart';

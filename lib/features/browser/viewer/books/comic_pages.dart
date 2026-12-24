@@ -1,5 +1,5 @@
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 
 /// The reading order of a comic archive: its image entries, in natural
 /// (numeric-aware) path order, minus the metadata droppings archivers leave

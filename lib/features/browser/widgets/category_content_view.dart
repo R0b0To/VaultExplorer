@@ -89,7 +89,7 @@ import 'package:vaultexplorer/features/browser/services/device_category_index.da
 import 'package:vaultexplorer/features/browser/services/device_category_index_provider.dart';
 import 'package:vaultexplorer/features/browser/services/raw_local_category_lister.dart';
 import 'package:vaultexplorer/features/browser/services/vault_category_index_io.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
@@ -116,10 +116,10 @@ import 'package:vaultexplorer/features/browser/widgets/sort_menu_button.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart'
+import 'package:vaultexplorer/core/models/tool_models.dart'
     show CryptoDestination, CryptoDirection, CryptoSourceItem;
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/encrypted_file_prompt.dart';
+import 'package:vaultexplorer/features/browser/widgets/encrypted_file_prompt.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart'
     show kVaultMetaDir;
 import 'package:vaultexplorer/core/utils/responsive.dart';

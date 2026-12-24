@@ -1,6 +1,6 @@
 library;
 
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 
 /// Hash algorithms the File Checksum & Hash Verifier tool supports.
 ///

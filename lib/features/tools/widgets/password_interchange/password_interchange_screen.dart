@@ -15,7 +15,7 @@ import 'package:vaultexplorer/data/services/password_interchange/password_format
 import 'package:vaultexplorer/data/services/password_interchange/password_interchange_service.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolFolderScope;
 import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_controller.dart';

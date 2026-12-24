@@ -21,7 +21,7 @@ import 'package:vaultexplorer/features/audio_editor/audio_edit_providers.dart';
 import 'package:vaultexplorer/features/browser/metadata/image_metadata_reader.dart';
 import 'package:vaultexplorer/features/browser/metadata/metadata_edit_service.dart';
 import 'package:vaultexplorer/features/browser/viewer/audio_metadata_parser.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/file_info_sheet.dart'
     show ParsedMetadata, MetadataParser;
 import 'package:vaultexplorer/features/video_editor/video_edit_providers.dart';

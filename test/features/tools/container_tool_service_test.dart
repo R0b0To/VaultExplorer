@@ -7,8 +7,8 @@ import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
-import 'package:vaultexplorer/features/tools/services/container_tool_service.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
+import 'package:vaultexplorer/data/services/container_tool_service.dart';
 
 class _FakeVaultFileIoApi extends VaultFileIoApi {
   _FakeVaultFileIoApi() : super(const MethodChannel('test/container-tools'));

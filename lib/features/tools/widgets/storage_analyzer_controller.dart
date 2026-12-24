@@ -23,7 +23,7 @@ import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/tools/models/storage_cleanup.dart';
 import 'package:vaultexplorer/features/tools/models/storage_tree.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/storage_scanner.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 

@@ -12,7 +12,7 @@ import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolDefaultFolder;
 import 'package:vaultexplorer/features/tools/widgets/container_splitter_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';

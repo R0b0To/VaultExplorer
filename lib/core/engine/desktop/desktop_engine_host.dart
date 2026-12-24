@@ -23,6 +23,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:vaultexplorer/core/services/desktop_thumbnail_slots.dart';
 import 'package:vaultexplorer/core/services/playback_playing_signal.dart';
+import 'package:vaultexplorer/core/utils/numbered_names.dart';
 import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart' show kWindowChannel;
 import 'package:vaultexplorer/core/api/channel_methods.dart';
@@ -1810,7 +1811,8 @@ class DesktopEngineHost {
   }
 
   /// The output is built under a temporary name beside its destination and renamed into place only
-  /// when complete, so a wrong password, a cancel or a crash never leaves a partial file.
+  /// when complete, so a wrong password, a cancel or a crash never leaves a partial file. Nothing is
+  /// replaced: a taken name gets a number ("backup (1)").
   Future<Object?> _singleFileCrypt(Map<Object?, Object?> args, {required bool encrypt}) async {
     final source = args['sourceUri'] as String?;
     if (source == null || source.isEmpty) {
@@ -1822,11 +1824,13 @@ class DesktopEngineHost {
     final dir = (destArg != null && destArg.isNotEmpty && !destArg.startsWith('content:'))
         ? destArg
         : p.dirname(source);
-    final dest = p.join(dir, _singleFileOutName(source, encrypt, cipher));
-    if (p.equals(dest, source)) {
-      throw PlatformException(code: 'INVALID_ARGS', message: 'Refusing to overwrite the source file');
-    }
     await Directory(dir).create(recursive: true);
+    final wanted = _singleFileOutName(source, encrypt, cipher);
+    var dest = '';
+    for (final name in numberedNames(wanted, appended: encrypt ? p.extension(wanted) : '')) {
+      dest = p.join(dir, name);
+      if (await FileSystemEntity.type(dest, followLinks: false) == FileSystemEntityType.notFound) break;
+    }
     final staging = '$dest.vaultexplorer-part';
 
     final password = Uint8List.fromList(utf8.encode((args['passphrase'] as String?) ?? ''));

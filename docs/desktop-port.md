@@ -326,7 +326,7 @@ password working (covered by the engine smoke test).
 **Single-file encryption tool** (`encryptSingleFile` / `decryptSingleFile`: .vxenc / .aes / .age, passwords and
 keyfiles (not for age), progress, cancel): the output is built under a temporary name beside the destination and
 renamed into place only when complete, so a wrong password or a cancel never leaves a partial file. The
-tool refuses to write over its own source file.
+tool never replaces an existing file (its own source included): a taken name is saved as "name (1)".
 
 **Container splitter** (`splitContainer` / `joinContainer`): `ve_xfer_split` / `ve_xfer_join` (ABI 20) over the portable `cpp/xfer`
 code, the same code Android runs through `jni/xfer_bridge.cpp` -- part naming (`<name>.001`, `<name>.part1`), sequence resolution,

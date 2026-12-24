@@ -6,6 +6,7 @@ import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
+import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/features/tools/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/container_tool_service.dart';
 
@@ -14,6 +15,19 @@ class _FakeVaultFileIoApi extends VaultFileIoApi {
 
   bool decryptFileSucceeds = true;
   final List<String> deletedPaths = [];
+
+  /// Names already in the vault folder, and the paths written back to it.
+  List<String> existingNames = const [];
+  final List<String> writtenPaths = [];
+
+  @override
+  Future<ParsedDirectoryListing?> listDirectoryEntriesForBrowser(
+    MountedContainer container,
+    String dirPath, {
+    bool refresh = false,
+  }) async => ParsedDirectoryListing.fromWire(
+    existingNames.map((name) => 'F|1|0|$name'),
+  );
 
   @override
   Future<bool> decryptFile(
@@ -33,7 +47,10 @@ class _FakeVaultFileIoApi extends VaultFileIoApi {
     String fileName,
     String sourcePath, {
     int opId = 0,
-  }) async => true;
+  }) async {
+    writtenPaths.add(fileName);
+    return true;
+  }
 
   @override
   Future<bool> deleteFile(MountedContainer container, String fileName) async {
@@ -325,6 +342,37 @@ void main() {
         expect(startedIndexes, equals([1]));
       },
     );
+
+    test('a vault destination never replaces a file that is already there', () async {
+      final fakeFileIo = _FakeVaultFileIoApi()
+        ..existingNames = ['output.dec', 'Output (1).dec'];
+      final service = _TestContainerToolService(
+        fileIoApi: fakeFileIo,
+        lifecycleApi: _FakeVaultLifecycleApi(),
+      );
+
+      final result = await service.runBatchFileCrypto(
+        direction: CryptoDirection.decrypt,
+        sources: [
+          CryptoSourceItem.external(
+            displayName: 'output.dec.age',
+            externalUri: Uri.file(p.join(workDir.path, 'output.dec.age')).toString(),
+          ),
+        ],
+        destination: CryptoDestination.vault(
+          displayName: 'Vault',
+          container: container(),
+          relativePath: '',
+        ),
+        cipher: StandaloneCipher.xChaCha20Poly1305,
+        passphrase: 'pw',
+        keyfilePaths: const [],
+        deleteOriginal: false,
+      );
+
+      expect(result.succeeded, 1);
+      expect(fakeFileIo.writtenPaths, ['output (2).dec']);
+    });
 
     test('a per-file error is recorded and later files still run', () async {
       final srcA = File(p.join(workDir.path, 'a.txt'))..writeAsBytesSync([1]);

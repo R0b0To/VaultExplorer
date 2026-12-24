@@ -52,12 +52,41 @@ class SingleFileCryptoHandlers(
         val createdDoc: DocumentFile?,
     )
 
+    /**
+     * [outName], then "name (1)", "name (2)" and so on: the output never replaces a file. [appended] is the
+     * extension encrypting added, which stays last ("a (1).txt.age"). Mirrors numbered_names.dart.
+     */
+    private fun numberedNames(outName: String, appended: String): Sequence<String> = sequence {
+        yield(outName)
+        val base = outName.dropLast(appended.length)
+        val dot = base.lastIndexOf('.')
+        val stem = if (dot > 0) base.substring(0, dot) else base
+        val ext = if (dot > 0) base.substring(dot) else ""
+        for (i in 1 until 10000) yield("$stem ($i)$ext$appended")
+    }
+
+    /** Creates and opens the first of [names] that nothing in [dir] has. Throws when [dir] is not writable. */
+    private fun createRawDestination(dir: File, names: Sequence<String>): DestinationTarget {
+        // createNewFile answers false for a taken name, so an existing file is never opened.
+        val file = names.map { File(dir, it) }.first { it.createNewFile() }
+        try {
+            val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_WRITE)
+            return DestinationTarget(pfd, file, null)
+        } catch (e: Exception) {
+            file.delete()
+            throw e
+        }
+    }
+
     private fun openDestination(
         outName: String,
+        appendedExtension: String,
         destinationPath: String?,
         destinationTreeUri: String?,
         srcRawFile: File?,
     ): DestinationTarget {
+        val names = numberedNames(outName, appendedExtension)
+
         // 1. If an explicit destination path was provided (and isn't a content:// URI),
         // try raw File I/O if allowed by scoped storage.
         if (!destinationPath.isNullOrEmpty() && !ScopedStorageUtils.isSafUri(destinationPath)) {
@@ -65,13 +94,8 @@ class SingleFileCryptoHandlers(
             if (canWrite) {
                 val destDir = File(destinationPath)
                 if (destDir.exists() || destDir.mkdirs()) {
-                    val file = File(destDir, outName)
                     try {
-                        val pfd = ParcelFileDescriptor.open(
-                            file,
-                            ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_TRUNCATE
-                        )
-                        return DestinationTarget(pfd, file, null)
+                        return createRawDestination(destDir, names)
                     } catch (_: Exception) {
                         // Raw open failed (e.g. permission or I/O error) -> fall through to SAF.
                     }
@@ -82,8 +106,9 @@ class SingleFileCryptoHandlers(
         // 2. Try SAF DocumentFile destination (cloud storage, SD card / external storage without raw access, etc.)
         val treeDoc = ScopedStorageUtils.resolveTreeDoc(activity, destinationTreeUri, destinationPath)
         if (treeDoc != null && treeDoc.isDirectory && treeDoc.canWrite()) {
-            treeDoc.findFile(outName)?.delete()
-            val doc = treeDoc.createFile("application/octet-stream", outName)
+            val taken = treeDoc.listFiles().mapNotNull { it.name?.lowercase() }.toHashSet()
+            val freeName = names.first { it.lowercase() !in taken }
+            val doc = treeDoc.createFile("application/octet-stream", freeName)
             if (doc != null) {
                 val pfd = activity.contentResolver.openFileDescriptor(doc.uri, "rw")
                 if (pfd != null) {
@@ -94,14 +119,10 @@ class SingleFileCryptoHandlers(
 
         // 3. If no destination was specified at all, default to the source file's directory if raw-writable.
         if (destinationPath.isNullOrEmpty() && destinationTreeUri.isNullOrEmpty()) {
-            if (srcRawFile != null && srcRawFile.parentFile != null && srcRawFile.parentFile.canWrite()) {
-                val file = File(srcRawFile.parentFile, outName)
+            val parent = srcRawFile?.parentFile
+            if (parent != null && parent.canWrite()) {
                 try {
-                    val pfd = ParcelFileDescriptor.open(
-                        file,
-                        ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_TRUNCATE
-                    )
-                    return DestinationTarget(pfd, file, null)
+                    return createRawDestination(parent, names)
                 } catch (_: Exception) {}
             }
         }
@@ -166,7 +187,8 @@ class SingleFileCryptoHandlers(
                 }
 
                 val (targetPfd, targetFile, targetDoc) = openDestination(
-                    outName, destinationPath, destinationTreeUri, srcRawFile
+                    outName, outName.substring(outName.lastIndexOf('.')), destinationPath, destinationTreeUri,
+                    srcRawFile
                 )
                 destPfd = targetPfd
                 createdDestFile = targetFile
@@ -248,7 +270,7 @@ class SingleFileCryptoHandlers(
                 if (outName.isEmpty()) outName = "decrypted_file"
 
                 val (targetPfd, targetFile, targetDoc) = openDestination(
-                    outName, destinationPath, destinationTreeUri, srcRawFile
+                    outName, "", destinationPath, destinationTreeUri, srcRawFile
                 )
                 destPfd = targetPfd
                 createdDestFile = targetFile

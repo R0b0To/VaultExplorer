@@ -12716,4 +12716,58 @@ class AppLocalizationsJa extends AppLocalizations {
   String customFieldNameInUse(String name) {
     return '「$name」という項目はすでにあります。';
   }
+
+  @override
+  String get qrResultAuthenticatorCode => '認証コード';
+
+  @override
+  String get qrResultAuthenticatorExport => '認証アプリのエクスポート';
+
+  @override
+  String get qrResultAgeFile => 'age ファイル';
+
+  @override
+  String get qrResultLink => 'リンク';
+
+  @override
+  String get qrResultSms => 'SMS';
+
+  @override
+  String get qrResultWifi => 'Wi-Fi ネットワーク';
+
+  @override
+  String get qrResultContact => '連絡先';
+
+  @override
+  String get qrResultText => 'テキスト';
+
+  @override
+  String get qrActionCopyPassword => 'パスワードをコピー';
+
+  @override
+  String get qrActionSaveFile => 'ファイルに保存';
+
+  @override
+  String get qrNeedsVault => '先にボルトのロックを解除してください';
+
+  @override
+  String get qrOpenFailed => '開けるアプリがありません';
+
+  @override
+  String get qrSaveFailed => '保存できませんでした';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'アカウント数：$count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return '「$vault」にインポートしますか？';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name を保存しました';
+  }
 }

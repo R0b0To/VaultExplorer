@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/services/vault_items_changed_signal.dart';
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
@@ -113,6 +114,14 @@ class AuthenticatorRegistry extends _$AuthenticatorRegistry {
       _uriByVolId.clear();
       return const AuthenticatorRegistryState();
     }
+
+    void onItemsChanged() {
+      final change = VaultItemsChangedSignal.changed.value;
+      if (change != null) unawaited(refreshContainer(change.container));
+    }
+
+    VaultItemsChangedSignal.changed.addListener(onItemsChanged);
+    ref.onDispose(() => VaultItemsChangedSignal.changed.removeListener(onItemsChanged));
 
     _syncWithMounted(mounted);
     return _snapshot();

@@ -22302,6 +22302,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is already a field called \"{name}\".'**
   String customFieldNameInUse(String name);
+
+  /// QR banner title: a single authenticator (OTP) code
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator code'**
+  String get qrResultAuthenticatorCode;
+
+  /// QR banner title: a Google Authenticator export
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator export'**
+  String get qrResultAuthenticatorExport;
+
+  /// QR banner title: an age-encrypted file
+  ///
+  /// In en, this message translates to:
+  /// **'Age file'**
+  String get qrResultAgeFile;
+
+  /// QR banner title: a web link
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get qrResultLink;
+
+  /// QR banner title: an SMS
+  ///
+  /// In en, this message translates to:
+  /// **'Text message'**
+  String get qrResultSms;
+
+  /// QR banner title: Wi-Fi details
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi network'**
+  String get qrResultWifi;
+
+  /// QR banner title: a contact card
+  ///
+  /// In en, this message translates to:
+  /// **'Contact card'**
+  String get qrResultContact;
+
+  /// QR banner title: plain text
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get qrResultText;
+
+  /// QR button: copy the Wi-Fi password
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get qrActionCopyPassword;
+
+  /// QR button: save the contents as a file in the current folder
+  ///
+  /// In en, this message translates to:
+  /// **'Save file'**
+  String get qrActionSaveFile;
+
+  /// QR message: no unlocked vault to put a secret in
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock a vault first'**
+  String get qrNeedsVault;
+
+  /// QR message: no app can open the link
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing can open this'**
+  String get qrOpenFailed;
+
+  /// QR message: writing the file failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save'**
+  String get qrSaveFailed;
+
+  /// QR dialog title before importing authenticator accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts found: {count}'**
+  String qrImportAccountsTitle(int count);
+
+  /// QR dialog body naming the destination vault
+  ///
+  /// In en, this message translates to:
+  /// **'Import into “{vault}”?'**
+  String qrImportAccountsMessage(String vault);
+
+  /// QR message: file written
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String qrFileSaved(String name);
 }
 
 class _AppLocalizationsDelegate

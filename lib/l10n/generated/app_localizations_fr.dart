@@ -13514,4 +13514,58 @@ class AppLocalizationsFr extends AppLocalizations {
   String customFieldNameInUse(String name) {
     return 'Un champ nommé « $name » existe déjà.';
   }
+
+  @override
+  String get qrResultAuthenticatorCode => 'Code d’authentification';
+
+  @override
+  String get qrResultAuthenticatorExport => 'Export d’authentificateur';
+
+  @override
+  String get qrResultAgeFile => 'Fichier age';
+
+  @override
+  String get qrResultLink => 'Lien';
+
+  @override
+  String get qrResultSms => 'SMS';
+
+  @override
+  String get qrResultWifi => 'Réseau Wi-Fi';
+
+  @override
+  String get qrResultContact => 'Fiche contact';
+
+  @override
+  String get qrResultText => 'Texte';
+
+  @override
+  String get qrActionCopyPassword => 'Copier le mot de passe';
+
+  @override
+  String get qrActionSaveFile => 'Enregistrer le fichier';
+
+  @override
+  String get qrNeedsVault => 'Déverrouillez d’abord un coffre';
+
+  @override
+  String get qrOpenFailed => 'Aucune appli ne peut l’ouvrir';
+
+  @override
+  String get qrSaveFailed => 'Échec de l’enregistrement';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'Comptes trouvés : $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return 'Importer dans « $vault » ?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name enregistré';
+  }
 }

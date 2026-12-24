@@ -12497,4 +12497,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String customFieldNameInUse(String name) {
     return '已存在名为“$name”的字段。';
   }
+
+  @override
+  String get qrResultAuthenticatorCode => '验证码';
+
+  @override
+  String get qrResultAuthenticatorExport => '身份验证器导出';
+
+  @override
+  String get qrResultAgeFile => 'age 文件';
+
+  @override
+  String get qrResultLink => '链接';
+
+  @override
+  String get qrResultSms => '短信';
+
+  @override
+  String get qrResultWifi => 'Wi-Fi 网络';
+
+  @override
+  String get qrResultContact => '联系人名片';
+
+  @override
+  String get qrResultText => '文本';
+
+  @override
+  String get qrActionCopyPassword => '复制密码';
+
+  @override
+  String get qrActionSaveFile => '保存为文件';
+
+  @override
+  String get qrNeedsVault => '请先解锁保险库';
+
+  @override
+  String get qrOpenFailed => '没有应用可以打开';
+
+  @override
+  String get qrSaveFailed => '无法保存';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return '找到 $count 个账户';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return '导入到“$vault”？';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '已保存 $name';
+  }
 }

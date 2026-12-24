@@ -12712,4 +12712,58 @@ class AppLocalizationsKo extends AppLocalizations {
   String customFieldNameInUse(String name) {
     return '\"$name\" 필드가 이미 있습니다.';
   }
+
+  @override
+  String get qrResultAuthenticatorCode => '인증 코드';
+
+  @override
+  String get qrResultAuthenticatorExport => '인증 앱 내보내기';
+
+  @override
+  String get qrResultAgeFile => 'age 파일';
+
+  @override
+  String get qrResultLink => '링크';
+
+  @override
+  String get qrResultSms => '문자 메시지';
+
+  @override
+  String get qrResultWifi => 'Wi-Fi 네트워크';
+
+  @override
+  String get qrResultContact => '연락처';
+
+  @override
+  String get qrResultText => '텍스트';
+
+  @override
+  String get qrActionCopyPassword => '비밀번호 복사';
+
+  @override
+  String get qrActionSaveFile => '파일로 저장';
+
+  @override
+  String get qrNeedsVault => '먼저 볼트를 잠금 해제하세요';
+
+  @override
+  String get qrOpenFailed => '열 수 있는 앱이 없습니다';
+
+  @override
+  String get qrSaveFailed => '저장할 수 없습니다';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return '찾은 계정: $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return '“$vault”(으)로 가져올까요?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name 저장됨';
+  }
 }

@@ -3690,5 +3690,21 @@
   "customFieldValueLabel": "Değer",
   "customFieldHideValue": "Değeri gizle",
   "customFieldNameRequired": "Her özel alana bir ad verin.",
-  "customFieldNameInUse": "\"{name}\" adlı bir alan zaten var."
+  "customFieldNameInUse": "\"{name}\" adlı bir alan zaten var.",
+  "qrResultAuthenticatorCode": "Doğrulama kodu",
+  "qrResultAuthenticatorExport": "Doğrulayıcı dışa aktarımı",
+  "qrResultAgeFile": "Age dosyası",
+  "qrResultLink": "Bağlantı",
+  "qrResultSms": "SMS",
+  "qrResultWifi": "Wi-Fi ağı",
+  "qrResultContact": "Kişi kartı",
+  "qrResultText": "Metin",
+  "qrActionCopyPassword": "Parolayı kopyala",
+  "qrActionSaveFile": "Dosyayı kaydet",
+  "qrNeedsVault": "Önce bir kasanın kilidini açın",
+  "qrOpenFailed": "Bunu açabilecek uygulama yok",
+  "qrSaveFailed": "Kaydedilemedi",
+  "qrImportAccountsTitle": "Bulunan hesap: {count}",
+  "qrImportAccountsMessage": "“{vault}” içine aktarılsın mı?",
+  "qrFileSaved": "{name} kaydedildi"
 }

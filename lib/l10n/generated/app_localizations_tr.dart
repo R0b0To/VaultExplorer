@@ -13296,4 +13296,58 @@ class AppLocalizationsTr extends AppLocalizations {
   String customFieldNameInUse(String name) {
     return '\"$name\" adlı bir alan zaten var.';
   }
+
+  @override
+  String get qrResultAuthenticatorCode => 'Doğrulama kodu';
+
+  @override
+  String get qrResultAuthenticatorExport => 'Doğrulayıcı dışa aktarımı';
+
+  @override
+  String get qrResultAgeFile => 'Age dosyası';
+
+  @override
+  String get qrResultLink => 'Bağlantı';
+
+  @override
+  String get qrResultSms => 'SMS';
+
+  @override
+  String get qrResultWifi => 'Wi-Fi ağı';
+
+  @override
+  String get qrResultContact => 'Kişi kartı';
+
+  @override
+  String get qrResultText => 'Metin';
+
+  @override
+  String get qrActionCopyPassword => 'Parolayı kopyala';
+
+  @override
+  String get qrActionSaveFile => 'Dosyayı kaydet';
+
+  @override
+  String get qrNeedsVault => 'Önce bir kasanın kilidini açın';
+
+  @override
+  String get qrOpenFailed => 'Bunu açabilecek uygulama yok';
+
+  @override
+  String get qrSaveFailed => 'Kaydedilemedi';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'Bulunan hesap: $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return '“$vault” içine aktarılsın mı?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name kaydedildi';
+  }
 }

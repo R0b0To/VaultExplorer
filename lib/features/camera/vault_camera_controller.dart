@@ -260,6 +260,7 @@ class VaultCameraController {
     String photoResolution = 'max',
     bool scanMode = false,
     String scanKind = 'qr',
+    bool passiveQr = false,
   }) async {
     await close();
 
@@ -270,6 +271,7 @@ class VaultCameraController {
       'photoResolution': photoResolution,
       'scanMode': scanMode,
       'scanKind': scanKind,
+      'passiveQr': passiveQr,
     });
 
     if (res == null) throw Exception('Failed to open camera');

@@ -30,6 +30,9 @@ class SingleFileCryptoSheet extends ConsumerStatefulWidget {
   final CryptoDirection? initialDirection;
   final bool allowEditingSelection;
 
+  /// An armored age file already read from a QR code, added as the source.
+  final String? initialScannedBackup;
+
   const SingleFileCryptoSheet({
     super.key,
     this.mountedContainers,
@@ -37,6 +40,7 @@ class SingleFileCryptoSheet extends ConsumerStatefulWidget {
     this.initialDestination,
     this.initialDirection,
     this.allowEditingSelection = true,
+    this.initialScannedBackup,
   });
 
   @override
@@ -49,6 +53,17 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
 
   Future<T> _suppressLock<T>(Future<T> Function() action) =>
       ref.read(sessionLockControllerProvider).withLockSuppression(action);
+
+  @override
+  void initState() {
+    super.initState();
+    final backup = widget.initialScannedBackup;
+    if (backup != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_notifier.addScannedBackup(backup, context.l10n));
+      });
+    }
+  }
 
   @override
   void dispose() {

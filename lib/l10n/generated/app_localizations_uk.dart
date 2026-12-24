@@ -13503,4 +13503,58 @@ class AppLocalizationsUk extends AppLocalizations {
   String customFieldNameInUse(String name) {
     return 'Поле з назвою «$name» вже є.';
   }
+
+  @override
+  String get qrResultAuthenticatorCode => 'Код автентифікації';
+
+  @override
+  String get qrResultAuthenticatorExport => 'Експорт автентифікатора';
+
+  @override
+  String get qrResultAgeFile => 'Файл age';
+
+  @override
+  String get qrResultLink => 'Посилання';
+
+  @override
+  String get qrResultSms => 'SMS';
+
+  @override
+  String get qrResultWifi => 'Мережа Wi-Fi';
+
+  @override
+  String get qrResultContact => 'Картка контакту';
+
+  @override
+  String get qrResultText => 'Текст';
+
+  @override
+  String get qrActionCopyPassword => 'Копіювати пароль';
+
+  @override
+  String get qrActionSaveFile => 'Зберегти файл';
+
+  @override
+  String get qrNeedsVault => 'Спочатку розблокуйте сховище';
+
+  @override
+  String get qrOpenFailed => 'Жоден застосунок не може це відкрити';
+
+  @override
+  String get qrSaveFailed => 'Не вдалося зберегти';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'Знайдено облікових записів: $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return 'Імпортувати в «$vault»?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name збережено';
+  }
 }

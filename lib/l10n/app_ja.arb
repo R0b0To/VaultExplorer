@@ -3696,5 +3696,21 @@
   "customFieldValueLabel": "値",
   "customFieldHideValue": "値を隠す",
   "customFieldNameRequired": "すべてのカスタム項目に名前を付けてください。",
-  "customFieldNameInUse": "「{name}」という項目はすでにあります。"
+  "customFieldNameInUse": "「{name}」という項目はすでにあります。",
+  "qrResultAuthenticatorCode": "認証コード",
+  "qrResultAuthenticatorExport": "認証アプリのエクスポート",
+  "qrResultAgeFile": "age ファイル",
+  "qrResultLink": "リンク",
+  "qrResultSms": "SMS",
+  "qrResultWifi": "Wi-Fi ネットワーク",
+  "qrResultContact": "連絡先",
+  "qrResultText": "テキスト",
+  "qrActionCopyPassword": "パスワードをコピー",
+  "qrActionSaveFile": "ファイルに保存",
+  "qrNeedsVault": "先にボルトのロックを解除してください",
+  "qrOpenFailed": "開けるアプリがありません",
+  "qrSaveFailed": "保存できませんでした",
+  "qrImportAccountsTitle": "アカウント数：{count}",
+  "qrImportAccountsMessage": "「{vault}」にインポートしますか？",
+  "qrFileSaved": "{name} を保存しました"
 }

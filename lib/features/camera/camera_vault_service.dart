@@ -59,6 +59,11 @@ class CameraVaultService {
     return _nextAvailableName(prefix: 'SCAN_', ext: '.pdf');
   }
 
+  /// Name for a file saved out of a scanned QR code: `QR_<timestamp><ext>`.
+  Future<String> nextAvailableQrName(String ext) {
+    return _nextAvailableName(prefix: 'QR_', ext: ext);
+  }
+
   /// Name for an audio-only recording: `AUD_<timestamp>.m4a` (AAC in an
   /// MPEG-4 container, which is what the native recorder produces).
   ///

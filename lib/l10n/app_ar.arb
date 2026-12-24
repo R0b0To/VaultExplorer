@@ -3696,5 +3696,21 @@
   "customFieldValueLabel": "القيمة",
   "customFieldHideValue": "إخفاء القيمة",
   "customFieldNameRequired": "أعطِ كل حقل مخصص اسمًا.",
-  "customFieldNameInUse": "يوجد بالفعل حقل باسم \"{name}\"."
+  "customFieldNameInUse": "يوجد بالفعل حقل باسم \"{name}\".",
+  "qrResultAuthenticatorCode": "رمز المصادقة",
+  "qrResultAuthenticatorExport": "تصدير المصادقة",
+  "qrResultAgeFile": "ملف age",
+  "qrResultLink": "رابط",
+  "qrResultSms": "رسالة نصية",
+  "qrResultWifi": "شبكة Wi-Fi",
+  "qrResultContact": "بطاقة جهة اتصال",
+  "qrResultText": "نص",
+  "qrActionCopyPassword": "نسخ كلمة المرور",
+  "qrActionSaveFile": "حفظ كملف",
+  "qrNeedsVault": "افتح قفل خزنة أولًا",
+  "qrOpenFailed": "لا يمكن لأي تطبيق فتحه",
+  "qrSaveFailed": "تعذّر الحفظ",
+  "qrImportAccountsTitle": "الحسابات: {count}",
+  "qrImportAccountsMessage": "الاستيراد إلى «{vault}»؟",
+  "qrFileSaved": "تم حفظ {name}"
 }

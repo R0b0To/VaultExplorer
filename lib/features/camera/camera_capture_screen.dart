@@ -29,6 +29,10 @@ import 'scan/scan_geometry.dart';
 import 'panorama/panorama_capture_controller.dart';
 import 'panorama/panorama_capture_overlay.dart';
 import 'panorama/panorama_channel.dart';
+import 'qr/qr_actions.dart';
+import 'qr/qr_detection.dart';
+import 'qr/qr_payload.dart';
+import 'qr/qr_result_card.dart';
 import 'vault_camera_controller.dart';
 
 /// What [CameraCaptureScreen] pops with after a successful save.
@@ -314,6 +318,71 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
   final ValueNotifier<ScanQuad?> _liveQuad = ValueNotifier<ScanQuad?>(null);
 
   Timer? _liveQuadExpiry;
+
+  // --- QR codes -------------------------------------------------------------
+  final _qr = QrDetection();
+
+  /// Codes are only offered while the camera is plainly in photo mode.
+  bool get _offersQrCodes =>
+      !_isScanMode &&
+      !_panoActive &&
+      !_isReviewingMedia &&
+      !captureControls.isVideoMode &&
+      !captureIsRecording &&
+      !captureIsCountingDown &&
+      !isEncrypting;
+
+  /// Tells the native analysis what to look for in the current mode.
+  Future<void> _syncAnalysisMode() async {
+    _qr.clear();
+    await cameraController.setScanMode(
+      _isScanMode || !captureControls.isVideoMode,
+      kind: _isScanMode ? 'document' : 'qr',
+    );
+  }
+
+  @override
+  void onQrCodeEvent(String text) {
+    if (!mounted || !_offersQrCodes || !_isOwnRouteCurrent) return;
+    if (_qr.see(text)) unawaited(HapticFeedback.mediumImpact());
+  }
+
+  Future<void> _runQrAction(QrAction action, QrPayload payload) async {
+    if (_qr.busy) return;
+    final runner = QrActionRunner(
+      context: context,
+      ref: ref,
+      container: widget.container,
+      targetDirPath: widget.targetDirPath,
+      vaultService: _vaultService,
+    );
+    final handled = await _qr.whileBusy(() => runner.run(action, payload));
+    if (handled && mounted) _qr.dismiss();
+  }
+
+  Future<void> _showQrDetails(QrPayload payload) async {
+    if (_qr.busy) return;
+    final action = await _qr.whileBusy(() => showQrDetailsSheet(context, payload));
+    if (action != null && mounted) await _runQrAction(action, payload);
+  }
+
+  Widget _buildQrResult() {
+    return ValueListenableBuilder<QrPayload?>(
+      valueListenable: _qr,
+      builder: (context, payload, _) {
+        if (payload == null || !_offersQrCodes) return const SizedBox.shrink();
+        return Center(
+          heightFactor: 1,
+          child: QrResultCard(
+            payload: payload,
+            onAction: (action) => unawaited(_runQrAction(action, payload)),
+            onDetails: () => unawaited(_showQrDetails(payload)),
+            onDismiss: _qr.dismiss,
+          ),
+        );
+      },
+    );
+  }
 
   static const String _captureControlsKey = 'camera_capture';
 
@@ -628,6 +697,7 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
     );
+    _qr.dispose();
     super.dispose();
   }
 
@@ -711,8 +781,9 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
         facing: captureControls.preferredFacing,
         quality: captureControls.videoQuality,
         photoResolution: captureControls.photoResolution,
-        scanMode: _isScanMode,
-        scanKind: 'document',
+        scanMode: _isScanMode || !captureControls.isVideoMode,
+        scanKind: _isScanMode ? 'document' : 'qr',
+        passiveQr: true,
       );
 
       if (!mounted) return;
@@ -781,6 +852,7 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
 
     captureControlsController.setVideoMode(videoMode);
     await applyFlash(cameraController, captureControls.flashMode, logTag: 'CameraCaptureScreen');
+    await _syncAnalysisMode();
   }
 
   // --- Document scanning --------------------------------------------------
@@ -809,7 +881,7 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
     setState(() => _isScanMode = enable);
     _liveQuadExpiry?.cancel();
     _liveQuad.value = null;
-    await cameraController.setScanMode(enable, kind: 'document');
+    await _syncAnalysisMode();
   }
 
   @override
@@ -1753,7 +1825,11 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
               bottom: 0,
               left: 0,
               right: 0,
-              child: buildBottomControls(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [_buildQrResult(), buildBottomControls()],
+              ),
             ),
 
             if (isLandscape && (capturedMedia.isNotEmpty || pendingPhotoCount > 0) && !captureIsRecording && !captureIsCountingDown)

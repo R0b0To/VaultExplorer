@@ -15833,5 +15833,84 @@
         "type": "String"
       }
     }
+  },
+  "qrResultAuthenticatorCode": "Authenticator code",
+  "@qrResultAuthenticatorCode": {
+    "description": "QR banner title: a single authenticator (OTP) code"
+  },
+  "qrResultAuthenticatorExport": "Authenticator export",
+  "@qrResultAuthenticatorExport": {
+    "description": "QR banner title: a Google Authenticator export"
+  },
+  "qrResultAgeFile": "Age file",
+  "@qrResultAgeFile": {
+    "description": "QR banner title: an age-encrypted file"
+  },
+  "qrResultLink": "Link",
+  "@qrResultLink": {
+    "description": "QR banner title: a web link"
+  },
+  "qrResultSms": "Text message",
+  "@qrResultSms": {
+    "description": "QR banner title: an SMS"
+  },
+  "qrResultWifi": "Wi-Fi network",
+  "@qrResultWifi": {
+    "description": "QR banner title: Wi-Fi details"
+  },
+  "qrResultContact": "Contact card",
+  "@qrResultContact": {
+    "description": "QR banner title: a contact card"
+  },
+  "qrResultText": "Text",
+  "@qrResultText": {
+    "description": "QR banner title: plain text"
+  },
+  "qrActionCopyPassword": "Copy password",
+  "@qrActionCopyPassword": {
+    "description": "QR button: copy the Wi-Fi password"
+  },
+  "qrActionSaveFile": "Save file",
+  "@qrActionSaveFile": {
+    "description": "QR button: save the contents as a file in the current folder"
+  },
+  "qrNeedsVault": "Unlock a vault first",
+  "@qrNeedsVault": {
+    "description": "QR message: no unlocked vault to put a secret in"
+  },
+  "qrOpenFailed": "Nothing can open this",
+  "@qrOpenFailed": {
+    "description": "QR message: no app can open the link"
+  },
+  "qrSaveFailed": "Couldn’t save",
+  "@qrSaveFailed": {
+    "description": "QR message: writing the file failed"
+  },
+  "qrImportAccountsTitle": "Accounts found: {count}",
+  "@qrImportAccountsTitle": {
+    "description": "QR dialog title before importing authenticator accounts",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "qrImportAccountsMessage": "Import into “{vault}”?",
+  "@qrImportAccountsMessage": {
+    "description": "QR dialog body naming the destination vault",
+    "placeholders": {
+      "vault": {
+        "type": "String"
+      }
+    }
+  },
+  "qrFileSaved": "Saved {name}",
+  "@qrFileSaved": {
+    "description": "QR message: file written",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

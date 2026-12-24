@@ -3696,5 +3696,21 @@
   "customFieldValueLabel": "Wert",
   "customFieldHideValue": "Wert verbergen",
   "customFieldNameRequired": "Gib jedem eigenen Feld einen Namen.",
-  "customFieldNameInUse": "Es gibt bereits ein Feld namens „{name}“."
+  "customFieldNameInUse": "Es gibt bereits ein Feld namens „{name}“.",
+  "qrResultAuthenticatorCode": "Authenticator-Code",
+  "qrResultAuthenticatorExport": "Authenticator-Export",
+  "qrResultAgeFile": "Age-Datei",
+  "qrResultLink": "Link",
+  "qrResultSms": "SMS",
+  "qrResultWifi": "WLAN",
+  "qrResultContact": "Kontaktkarte",
+  "qrResultText": "Text",
+  "qrActionCopyPassword": "Passwort kopieren",
+  "qrActionSaveFile": "Als Datei speichern",
+  "qrNeedsVault": "Zuerst einen Tresor entsperren",
+  "qrOpenFailed": "Keine App kann das öffnen",
+  "qrSaveFailed": "Speichern fehlgeschlagen",
+  "qrImportAccountsTitle": "Gefundene Konten: {count}",
+  "qrImportAccountsMessage": "In „{vault}“ importieren?",
+  "qrFileSaved": "{name} gespeichert"
 }

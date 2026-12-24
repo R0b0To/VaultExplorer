@@ -173,7 +173,11 @@ class VaultCameraPlugin(
 
         val scanMode = (args["scanMode"] as? Boolean) ?: false
         val scanDocument = (args["scanKind"] as? String) == "document"
-        session.isQrScanner = scanMode && !scanDocument
+        // The in-app camera reads codes while framing photos, so it asks for QR-sized
+        // analysis frames even when it opens in another mode.
+        val passiveQr = (args["passiveQr"] as? Boolean) ?: false
+        session.isPassiveQr = passiveQr
+        session.isQrScanner = passiveQr || (scanMode && !scanDocument)
         session.open(cameraId, quality, photoRes) { ok, error ->
             if (ok && scanMode) {
                 session.setScanMode(true, document = scanDocument)

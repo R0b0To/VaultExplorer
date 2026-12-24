@@ -3696,5 +3696,21 @@
   "customFieldValueLabel": "Valor",
   "customFieldHideValue": "Ocultar valor",
   "customFieldNameRequired": "Dê um nome a cada campo personalizado.",
-  "customFieldNameInUse": "Já existe um campo chamado \"{name}\"."
+  "customFieldNameInUse": "Já existe um campo chamado \"{name}\".",
+  "qrResultAuthenticatorCode": "Código de autenticação",
+  "qrResultAuthenticatorExport": "Exportação do autenticador",
+  "qrResultAgeFile": "Arquivo age",
+  "qrResultLink": "Link",
+  "qrResultSms": "SMS",
+  "qrResultWifi": "Rede Wi-Fi",
+  "qrResultContact": "Contato",
+  "qrResultText": "Texto",
+  "qrActionCopyPassword": "Copiar senha",
+  "qrActionSaveFile": "Salvar arquivo",
+  "qrNeedsVault": "Desbloqueie um cofre primeiro",
+  "qrOpenFailed": "Nenhum app consegue abrir",
+  "qrSaveFailed": "Não foi possível salvar",
+  "qrImportAccountsTitle": "Contas encontradas: {count}",
+  "qrImportAccountsMessage": "Importar para «{vault}»?",
+  "qrFileSaved": "{name} salvo"
 }

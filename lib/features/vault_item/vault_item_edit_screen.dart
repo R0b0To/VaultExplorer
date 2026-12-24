@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -32,6 +33,8 @@ class VaultItemEditScreen extends ConsumerStatefulWidget {
 
   final String? filePath; // Path if editing existing
   final String currentDirPath; // Destination dir if creating new
+  /// Text of an authenticator QR code already scanned, filled in on opening.
+  final String? initialQrText;
 
   const VaultItemEditScreen({
     super.key,
@@ -40,6 +43,7 @@ class VaultItemEditScreen extends ConsumerStatefulWidget {
     this.existing,
     this.filePath,
     required this.currentDirPath,
+    this.initialQrText,
   });
 
   @override
@@ -67,6 +71,10 @@ class _VaultItemEditScreenState extends ConsumerState<VaultItemEditScreen> {
    Future<void> _scanQrCode() async {
     final scannedUri = await scanQrCode(context);
     if (scannedUri == null || !mounted) return;
+    await _applyQrText(scannedUri);
+  }
+
+  Future<void> _applyQrText(String scannedUri) async {
 
 try {
       if (scannedUri.trim().startsWith('otpauth-migration://')) {
@@ -213,6 +221,13 @@ try {
         );
       }
       _initialCustom = _customSnapshot();
+
+      final qrText = widget.initialQrText;
+      if (qrText != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_applyQrText(qrText));
+        });
+      }
     }
   }
 

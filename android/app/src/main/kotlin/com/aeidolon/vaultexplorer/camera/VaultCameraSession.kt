@@ -98,9 +98,11 @@ class VaultCameraSession(
     private var analysisReader: ImageReader? = null
     private var videoRecorder: VaultVideoRecorder? = null
     private var isScanMode = false
-    /** Set before [open] by the QR scanner, whose analysis frames are bigger: a full age backup is a 177x177
-     * module code, which gets only 2 to 3 pixels per module in the 720 px frames used otherwise. */
+    /** Set before [open] by screens that read QR codes, whose analysis frames are bigger: a full age backup is a
+     * 177x177 module code, which gets only 2 to 3 pixels per module in the 720 px frames used otherwise. */
     @Volatile var isQrScanner = false
+    /** Set before [open] by the photo camera: codes are a side feature there, so frames are read less often. */
+    @Volatile var isPassiveQr = false
     private var isScanningFrame = false
     private var lastScanTime = 0L
 
@@ -478,7 +480,12 @@ class VaultCameraSession(
             if (!isScanMode || isScanningFrame || nativeAnalysisUnavailable) return
             val now = System.currentTimeMillis()
             val documentScan = isDocumentScan
-            if (now - lastScanTime < (if (documentScan) 100 else 140)) return
+            val scanIntervalMs = when {
+                documentScan -> 100
+                isPassiveQr -> 300
+                else -> 140
+            }
+            if (now - lastScanTime < scanIntervalMs) return
             lastScanTime = now
             isScanningFrame = true
 
@@ -1092,7 +1099,8 @@ class VaultCameraSession(
         val builder = device.createCaptureRequest(template)
         previewSurface?.let { builder.addTarget(it) }
         if (isRecording) videoRecorder?.inputSurface?.let { builder.addTarget(it) }
-        if (isScanMode || isPanoramaMode) analysisReader?.surface?.let { builder.addTarget(it) }
+        // A recording session has no analysis stream, so it must not be targeted there.
+        if ((isScanMode && !isRecording) || isPanoramaMode) analysisReader?.surface?.let { builder.addTarget(it) }
         applyControls(builder)
         return builder
     }

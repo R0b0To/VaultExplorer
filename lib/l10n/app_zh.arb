@@ -3696,5 +3696,21 @@
   "customFieldValueLabel": "值",
   "customFieldHideValue": "隐藏值",
   "customFieldNameRequired": "请为每个自定义字段命名。",
-  "customFieldNameInUse": "已存在名为“{name}”的字段。"
+  "customFieldNameInUse": "已存在名为“{name}”的字段。",
+  "qrResultAuthenticatorCode": "验证码",
+  "qrResultAuthenticatorExport": "身份验证器导出",
+  "qrResultAgeFile": "age 文件",
+  "qrResultLink": "链接",
+  "qrResultSms": "短信",
+  "qrResultWifi": "Wi-Fi 网络",
+  "qrResultContact": "联系人名片",
+  "qrResultText": "文本",
+  "qrActionCopyPassword": "复制密码",
+  "qrActionSaveFile": "保存为文件",
+  "qrNeedsVault": "请先解锁保险库",
+  "qrOpenFailed": "没有应用可以打开",
+  "qrSaveFailed": "无法保存",
+  "qrImportAccountsTitle": "找到 {count} 个账户",
+  "qrImportAccountsMessage": "导入到“{vault}”？",
+  "qrFileSaved": "已保存 {name}"
 }

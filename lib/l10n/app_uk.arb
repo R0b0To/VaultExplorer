@@ -3696,5 +3696,21 @@
   "customFieldValueLabel": "Значення",
   "customFieldHideValue": "Приховати значення",
   "customFieldNameRequired": "Дайте назву кожному власному полю.",
-  "customFieldNameInUse": "Поле з назвою «{name}» вже є."
+  "customFieldNameInUse": "Поле з назвою «{name}» вже є.",
+  "qrResultAuthenticatorCode": "Код автентифікації",
+  "qrResultAuthenticatorExport": "Експорт автентифікатора",
+  "qrResultAgeFile": "Файл age",
+  "qrResultLink": "Посилання",
+  "qrResultSms": "SMS",
+  "qrResultWifi": "Мережа Wi-Fi",
+  "qrResultContact": "Картка контакту",
+  "qrResultText": "Текст",
+  "qrActionCopyPassword": "Копіювати пароль",
+  "qrActionSaveFile": "Зберегти файл",
+  "qrNeedsVault": "Спочатку розблокуйте сховище",
+  "qrOpenFailed": "Жоден застосунок не може це відкрити",
+  "qrSaveFailed": "Не вдалося зберегти",
+  "qrImportAccountsTitle": "Знайдено облікових записів: {count}",
+  "qrImportAccountsMessage": "Імпортувати в «{vault}»?",
+  "qrFileSaved": "{name} збережено"
 }

@@ -3696,5 +3696,21 @@
   "customFieldValueLabel": "값",
   "customFieldHideValue": "값 숨기기",
   "customFieldNameRequired": "모든 사용자 지정 필드에 이름을 입력하세요.",
-  "customFieldNameInUse": "\"{name}\" 필드가 이미 있습니다."
+  "customFieldNameInUse": "\"{name}\" 필드가 이미 있습니다.",
+  "qrResultAuthenticatorCode": "인증 코드",
+  "qrResultAuthenticatorExport": "인증 앱 내보내기",
+  "qrResultAgeFile": "age 파일",
+  "qrResultLink": "링크",
+  "qrResultSms": "문자 메시지",
+  "qrResultWifi": "Wi-Fi 네트워크",
+  "qrResultContact": "연락처",
+  "qrResultText": "텍스트",
+  "qrActionCopyPassword": "비밀번호 복사",
+  "qrActionSaveFile": "파일로 저장",
+  "qrNeedsVault": "먼저 볼트를 잠금 해제하세요",
+  "qrOpenFailed": "열 수 있는 앱이 없습니다",
+  "qrSaveFailed": "저장할 수 없습니다",
+  "qrImportAccountsTitle": "찾은 계정: {count}",
+  "qrImportAccountsMessage": "“{vault}”(으)로 가져올까요?",
+  "qrFileSaved": "{name} 저장됨"
 }

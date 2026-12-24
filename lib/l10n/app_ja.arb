@@ -3712,5 +3712,13 @@
   "qrSaveFailed": "保存できませんでした",
   "qrImportAccountsTitle": "アカウント数：{count}",
   "qrImportAccountsMessage": "「{vault}」にインポートしますか？",
-  "qrFileSaved": "{name} を保存しました"
+  "qrFileSaved": "{name} を保存しました",
+  "decryptPromptTitle": "暗号化されたファイル",
+  "decryptPromptViewOnly": "閲覧のみ",
+  "decryptPromptViewOnlyHint": "メモリ上で復号します。ファイルは作成されません。",
+  "decryptPromptDecryptHere": "ここに復号",
+  "decryptPromptDeleteEncrypted": "復号後に暗号化ファイルを削除",
+  "decryptPromptTooLarge": "大きすぎて保存せずには表示できません。「ここに復号」を使用してください。",
+  "decryptPromptFailed": "ファイルを復号できませんでした",
+  "decryptPromptDone": "ファイルを復号しました"
 }

@@ -577,6 +577,17 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
           opId: m['opId'] as int,
         );
       }
+    case 'singleFileToMemory':
+      {
+        final m = Map<String, Object?>.from(a[0] as Map);
+        final (rc, data) = n.singleFileDecryptToMemory(
+          srcPath: m['src'] as String,
+          password: m['password'] as Uint8List,
+          maxBytes: m['maxBytes'] as int,
+          keyfilePaths: (m['keyfilePaths'] as List<Object?>).cast<String>(),
+        );
+        return [rc, data];
+      }
     case 'xferSplit':
       {
         final m = Map<String, Object?>.from(a[0] as Map);

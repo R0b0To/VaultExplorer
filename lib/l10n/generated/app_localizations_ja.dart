@@ -12770,4 +12770,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String qrFileSaved(String name) {
     return '$name を保存しました';
   }
+
+  @override
+  String get decryptPromptTitle => '暗号化されたファイル';
+
+  @override
+  String get decryptPromptViewOnly => '閲覧のみ';
+
+  @override
+  String get decryptPromptViewOnlyHint => 'メモリ上で復号します。ファイルは作成されません。';
+
+  @override
+  String get decryptPromptDecryptHere => 'ここに復号';
+
+  @override
+  String get decryptPromptDeleteEncrypted => '復号後に暗号化ファイルを削除';
+
+  @override
+  String get decryptPromptTooLarge => '大きすぎて保存せずには表示できません。「ここに復号」を使用してください。';
+
+  @override
+  String get decryptPromptFailed => 'ファイルを復号できませんでした';
+
+  @override
+  String get decryptPromptDone => 'ファイルを復号しました';
 }

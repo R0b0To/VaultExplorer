@@ -3712,5 +3712,13 @@
   "qrSaveFailed": "无法保存",
   "qrImportAccountsTitle": "找到 {count} 个账户",
   "qrImportAccountsMessage": "导入到“{vault}”？",
-  "qrFileSaved": "已保存 {name}"
+  "qrFileSaved": "已保存 {name}",
+  "decryptPromptTitle": "加密文件",
+  "decryptPromptViewOnly": "仅查看",
+  "decryptPromptViewOnlyHint": "在内存中解密，不创建任何文件。",
+  "decryptPromptDecryptHere": "解密到此处",
+  "decryptPromptDeleteEncrypted": "完成后删除加密文件",
+  "decryptPromptTooLarge": "文件过大，无法在不保存的情况下查看。请使用“解密到此处”。",
+  "decryptPromptFailed": "无法解密该文件",
+  "decryptPromptDone": "文件已解密"
 }

@@ -22398,6 +22398,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved {name}'**
   String qrFileSaved(String name);
+
+  /// No description provided for @decryptPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted file'**
+  String get decryptPromptTitle;
+
+  /// No description provided for @decryptPromptViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get decryptPromptViewOnly;
+
+  /// No description provided for @decryptPromptViewOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypted in memory. No file is created.'**
+  String get decryptPromptViewOnlyHint;
+
+  /// No description provided for @decryptPromptDecryptHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt here'**
+  String get decryptPromptDecryptHere;
+
+  /// No description provided for @decryptPromptDeleteEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the encrypted file afterwards'**
+  String get decryptPromptDeleteEncrypted;
+
+  /// No description provided for @decryptPromptTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large to view without saving. Use “Decrypt here”.'**
+  String get decryptPromptTooLarge;
+
+  /// No description provided for @decryptPromptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t decrypt the file'**
+  String get decryptPromptFailed;
+
+  /// No description provided for @decryptPromptDone.
+  ///
+  /// In en, this message translates to:
+  /// **'File decrypted'**
+  String get decryptPromptDone;
 }
 
 class _AppLocalizationsDelegate

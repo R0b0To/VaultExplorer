@@ -9,9 +9,17 @@ import 'package:material_ui/material_ui.dart';
 /// is the source of truth this mirrors.
 bool isAppEncryptedFileName(String name) {
   final lower = name.toLowerCase();
-  return lower.endsWith('.vxenc') ||
-      lower.endsWith('.aes') ||
-      lower.endsWith('.age');
+  return appEncryptedExtensions.any((ext) => lower.endsWith('.$ext'));
+}
+
+/// Lower-case extensions (no dot) behind [isAppEncryptedFileName].
+const Set<String> appEncryptedExtensions = {'vxenc', 'aes', 'age'};
+
+/// The name decrypting [name] gives: the encryption extension removed.
+String decryptedFileName(String name) {
+  if (!isAppEncryptedFileName(name)) return name;
+  final stripped = name.substring(0, name.lastIndexOf('.'));
+  return stripped.isEmpty ? name : stripped;
 }
 
 /// True for an Android application package (`.apk`) -- used to decide

@@ -10,11 +10,12 @@
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 23;
+const int kVeAbiVersion = 24;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -573,6 +574,7 @@ class VeNative {
     _xchachaOpen = _lib.lookupFunction<Int32 Function(Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<VeBuffer>), int Function(Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<VeBuffer>)>('ve_xchacha20poly1305_open');
     _changePassword = _lib.lookupFunction<Int32 Function(Pointer<VeChangePasswordParams>), int Function(Pointer<VeChangePasswordParams>)>('ve_change_password');
     _singleFile = _lib.lookupFunction<Int32 Function(Pointer<VeSingleFileParams>), int Function(Pointer<VeSingleFileParams>)>('ve_single_file_crypt');
+    _singleFileToBuffer = _lib.lookupFunction<Int32 Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, Size, Pointer<Size>), int Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, int, Pointer<Size>)>('ve_single_file_decrypt_buffer');
     _hashBegin = _lib.lookupFunction<Int64 Function(Uint32), int Function(int)>('ve_hash_begin');
     _hashUpdate = _lib.lookupFunction<Int32 Function(Int64, Pointer<Uint8>, Size), int Function(int, Pointer<Uint8>, int)>('ve_hash_update');
     _hashFinish = _lib.lookupFunction<Int32 Function(Int64, Int32, Pointer<Uint8>, Size, Pointer<Size>), int Function(int, int, Pointer<Uint8>, int, Pointer<Size>)>('ve_hash_finish');
@@ -909,6 +911,7 @@ class VeNative {
   late final int Function(Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<VeBuffer>) _xchachaOpen;
   late final int Function(Pointer<VeChangePasswordParams>) _changePassword;
   late final int Function(Pointer<VeSingleFileParams>) _singleFile;
+  late final int Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, int, Pointer<Size>) _singleFileToBuffer;
   late final int Function(int) _hashBegin;
   late final int Function(int, Pointer<Uint8>, int) _hashUpdate;
   late final int Function(int, int, Pointer<Uint8>, int, Pointer<Size>) _hashFinish;
@@ -1423,6 +1426,61 @@ class VeNative {
       r.opId = opId;
       return _singleFile(params);
     } finally {
+      pin.release();
+      if (kfPtr != nullptr) calloc.free(kfPtr);
+      calloc.free(params);
+    }
+  }
+
+  /// Decrypts [srcPath] into memory. The native buffer is wiped here; the returned bytes live outside the
+  /// Dart heap until the receiving isolate materializes them. Result codes are those of [singleFileCrypt],
+  /// plus veErrNoMemory when the plaintext is longer than [maxBytes].
+  (int, TransferableTypedData?) singleFileDecryptToMemory({
+    required String srcPath,
+    required Uint8List password,
+    required int maxBytes,
+    List<String> keyfilePaths = const [],
+  }) {
+    final kf = <int>[];
+    final src = openFile(srcPath);
+    if (src < 0) return (-1, null);
+    for (final k in keyfilePaths) {
+      final f = openFile(k);
+      if (f < 0) {
+        closeFd(src);
+        kf.forEach(closeFd);
+        return (-1, null);
+      }
+      kf.add(f);
+    }
+
+    // No format's plaintext is longer than its file.
+    final length = File(srcPath).lengthSync();
+    final capacity = length < maxBytes ? length : maxBytes;
+    final out = calloc<Uint8>(capacity == 0 ? 1 : capacity);
+    final outLen = calloc<Size>();
+    final pin = _Pin(password);
+    final params = calloc<VeSingleFileParams>();
+    final kfPtr = kf.isEmpty ? nullptr : calloc<Int32>(kf.length);
+    for (var i = 0; i < kf.length; i++) {
+      kfPtr[i] = kf[i];
+    }
+    try {
+      final r = params.ref;
+      r.structSize = sizeOf<VeSingleFileParams>();
+      r.srcFd = src;
+      r.destFd = -1;
+      r.password = pin.ptr;
+      r.passwordLen = pin.len;
+      r.keyfileFds = kfPtr;
+      r.keyfileCount = kf.length;
+      final rc = _singleFileToBuffer(params, out, capacity, outLen);
+      if (rc != veOk) return (rc, null);
+      return (rc, TransferableTypedData.fromList([out.asTypedList(outLen.value)]));
+    } finally {
+      out.asTypedList(capacity).fillRange(0, capacity, 0);
+      calloc.free(out);
+      calloc.free(outLen);
       pin.release();
       if (kfPtr != nullptr) calloc.free(kfPtr);
       calloc.free(params);

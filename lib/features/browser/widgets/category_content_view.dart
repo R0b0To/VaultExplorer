@@ -119,6 +119,7 @@ import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_co
 import 'package:vaultexplorer/features/tools/models/tool_models.dart'
     show CryptoDestination, CryptoDirection, CryptoSourceItem;
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_sheet.dart';
+import 'package:vaultexplorer/features/tools/widgets/encrypted_file_prompt.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart'
     show kVaultMetaDir;
 import 'package:vaultexplorer/core/utils/responsive.dart';

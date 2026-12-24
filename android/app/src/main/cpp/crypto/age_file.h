@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <functional>
 
+#include "crypto/plain_sink.h"
+
 namespace veage {
 
 // scrypt N = 2^logN, r = 8, p = 1. 18 (256 MiB) is what the `age` command-line tool writes. `rage` picks a value
@@ -38,6 +40,10 @@ bool encrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t passphrase
              const CancelCheck& cancel, const Progress& progress, int logN = kEncryptLogN);
 
 DecryptStatus decrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t passphraseLen,
+                      const CancelCheck& cancel, const Progress& progress);
+
+// The same, appending the plaintext to [out] in place of a file.
+DecryptStatus decrypt(int srcFd, veplain::PlainSink& out, const uint8_t* passphrase, size_t passphraseLen,
                       const CancelCheck& cancel, const Progress& progress);
 
 }  // namespace veage

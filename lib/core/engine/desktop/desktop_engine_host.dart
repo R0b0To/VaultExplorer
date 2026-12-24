@@ -14,6 +14,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart';
@@ -749,6 +750,8 @@ class DesktopEngineHost {
         return _singleFileCrypt(args, encrypt: true);
       case ChannelMethods.decryptSingleFile:
         return _singleFileCrypt(args, encrypt: false);
+      case ChannelMethods.decryptSingleFileToMemory:
+        return _singleFileToMemory(args);
       case ChannelMethods.splitContainer:
         await _splitJoin.split(args);
         return null;
@@ -1832,6 +1835,44 @@ class DesktopEngineHost {
             ? name.substring(0, name.length - 4)
             : '$name.decrypted';
     return stripped.isEmpty ? 'decrypted_file' : stripped;
+  }
+
+  /// View-only decrypt: nothing is created on any file system.
+  Future<Object?> _singleFileToMemory(Map<Object?, Object?> args) async {
+    final sourceUri = args['sourceUri'] as String?;
+    final maxBytes = (args['maxBytes'] as num?)?.toInt() ?? 0;
+    if (sourceUri == null || sourceUri.isEmpty || maxBytes <= 0) {
+      throw PlatformException(code: 'INVALID_ARGS', message: 'sourceUri and maxBytes are required');
+    }
+    final source = desktopRawStoragePath(sourceUri) ?? sourceUri;
+    // Armored age is about a third larger than its plaintext.
+    if (await File(source).length() > maxBytes * 2) {
+      throw PlatformException(code: 'TOO_LARGE', message: 'Too large to view');
+    }
+    final password = Uint8List.fromList(utf8.encode((args['passphrase'] as String?) ?? ''));
+    final List<Object?> reply;
+    try {
+      reply = await _withActivity(() async => await pool.call('singleFileToMemory', [
+            {
+              'src': source,
+              'password': password,
+              'maxBytes': maxBytes,
+              'keyfilePaths': (args['keyfilePaths'] as List<Object?>?)?.cast<String>() ?? const <String>[],
+            },
+          ]) as List<Object?>);
+    } finally {
+      password.fillRange(0, password.length, 0);
+    }
+    final rc = reply[0] as int;
+    if (rc == veOk) return (reply[1] as TransferableTypedData).materialize().asUint8List();
+    throw switch (rc) {
+      -1 => PlatformException(code: 'C++_ERROR', message: 'Could not open the source file or a keyfile'),
+      veErrNoMemory => PlatformException(code: 'TOO_LARGE', message: 'Too large to view'),
+      veErrUnsupported =>
+        PlatformException(code: 'AGE_NOT_PASSPHRASE', message: 'Encrypted to a public key, not a passphrase'),
+      veErrTooLarge => PlatformException(code: 'AGE_WORK_FACTOR', message: 'Unsupported scrypt work factor'),
+      _ => PlatformException(code: 'AUTH_FAIL', message: 'Incorrect password or keyfiles, or corrupted file'),
+    };
   }
 
   /// The output is built under a temporary name beside its destination and renamed into place only

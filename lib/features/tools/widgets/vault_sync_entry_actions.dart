@@ -16,6 +16,7 @@ import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 import 'package:vaultexplorer/features/tools/models/vault_sync_models.dart';
+import 'package:vaultexplorer/features/tools/widgets/encrypted_file_prompt.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_target_style.dart';
 
@@ -81,6 +82,16 @@ Future<void> openVaultSyncFile(
     viewer = HtmlViewerScreen(container: container, filePath: path);
   } else if (action is OpenInEditor || _kTextExtensions.contains(ext)) {
     viewer = TextEditorScreen(container: container, filePath: path);
+  }
+
+  if (action is PromptDecrypt) {
+    final outcome = await openEncryptedFile(
+      context,
+      container: container,
+      path: path,
+      name: name,
+    );
+    if (outcome != EncryptedFileOutcome.openWith || !context.mounted) return;
   }
 
   if (viewer != null) {

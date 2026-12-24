@@ -13500,4 +13500,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String qrFileSaved(String name) {
     return 'تم حفظ $name';
   }
+
+  @override
+  String get decryptPromptTitle => 'ملف مشفَّر';
+
+  @override
+  String get decryptPromptViewOnly => 'عرض فقط';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'يُفك التشفير في الذاكرة. لا يُنشأ أي ملف.';
+
+  @override
+  String get decryptPromptDecryptHere => 'فك التشفير هنا';
+
+  @override
+  String get decryptPromptDeleteEncrypted => 'حذف الملف المشفَّر بعد ذلك';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'الملف أكبر من أن يُعرض دون حفظه. استخدم «فك التشفير هنا».';
+
+  @override
+  String get decryptPromptFailed => 'تعذّر فك تشفير الملف';
+
+  @override
+  String get decryptPromptDone => 'تم فك تشفير الملف';
 }

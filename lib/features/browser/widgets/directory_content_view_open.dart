@@ -324,6 +324,20 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
       case ShowApkOpenChooser():
         if (!mounted) return;
         await _showApkOpenChooser(openName, fullPath, ext);
+      case PromptDecrypt():
+        if (!mounted) return;
+        final outcome = await openEncryptedFile(
+          context,
+          container: widget.container,
+          path: fullPath,
+          name: openName,
+        );
+        if (!mounted) return;
+        if (outcome == EncryptedFileOutcome.openWith) {
+          await _showOpenWithDialog(openName, fullPath, ext, settings);
+        } else if (outcome == EncryptedFileOutcome.changed) {
+          await _loadDirectoryContents(_currentDirPath, refresh: true);
+        }
       case ShowOpenWithDialog():
         if (!mounted) return;
         await _showOpenWithDialog(openName, fullPath, ext, settings);

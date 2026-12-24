@@ -12766,4 +12766,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String qrFileSaved(String name) {
     return '$name 저장됨';
   }
+
+  @override
+  String get decryptPromptTitle => '암호화된 파일';
+
+  @override
+  String get decryptPromptViewOnly => '보기만';
+
+  @override
+  String get decryptPromptViewOnlyHint => '메모리에서 복호화합니다. 파일은 생성되지 않습니다.';
+
+  @override
+  String get decryptPromptDecryptHere => '여기에 복호화';
+
+  @override
+  String get decryptPromptDeleteEncrypted => '복호화 후 암호화 파일 삭제';
+
+  @override
+  String get decryptPromptTooLarge =>
+      '너무 커서 저장하지 않고는 볼 수 없습니다. ‘여기에 복호화’를 사용하세요.';
+
+  @override
+  String get decryptPromptFailed => '파일을 복호화할 수 없습니다';
+
+  @override
+  String get decryptPromptDone => '파일을 복호화했습니다';
 }

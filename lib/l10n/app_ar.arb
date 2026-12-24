@@ -3712,5 +3712,13 @@
   "qrSaveFailed": "تعذّر الحفظ",
   "qrImportAccountsTitle": "الحسابات: {count}",
   "qrImportAccountsMessage": "الاستيراد إلى «{vault}»؟",
-  "qrFileSaved": "تم حفظ {name}"
+  "qrFileSaved": "تم حفظ {name}",
+  "decryptPromptTitle": "ملف مشفَّر",
+  "decryptPromptViewOnly": "عرض فقط",
+  "decryptPromptViewOnlyHint": "يُفك التشفير في الذاكرة. لا يُنشأ أي ملف.",
+  "decryptPromptDecryptHere": "فك التشفير هنا",
+  "decryptPromptDeleteEncrypted": "حذف الملف المشفَّر بعد ذلك",
+  "decryptPromptTooLarge": "الملف أكبر من أن يُعرض دون حفظه. استخدم «فك التشفير هنا».",
+  "decryptPromptFailed": "تعذّر فك تشفير الملف",
+  "decryptPromptDone": "تم فك تشفير الملف"
 }

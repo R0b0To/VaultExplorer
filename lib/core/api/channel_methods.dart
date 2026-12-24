@@ -130,6 +130,7 @@ abstract final class ChannelMethods {
   static const unlockSplitContainer = 'unlockSplitContainer';
   static const encryptSingleFile = 'encryptSingleFile';
   static const decryptSingleFile = 'decryptSingleFile';
+  static const decryptSingleFileToMemory = 'decryptSingleFileToMemory';
   static const computeExternalFileHash = 'computeExternalFileHash';
   static const cancelHashCompute = 'cancelHashCompute';
   static const readExternalFileBytes = 'readExternalFileBytes';

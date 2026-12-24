@@ -13455,4 +13455,32 @@ class AppLocalizationsPt extends AppLocalizations {
   String qrFileSaved(String name) {
     return '$name salvo';
   }
+
+  @override
+  String get decryptPromptTitle => 'Arquivo criptografado';
+
+  @override
+  String get decryptPromptViewOnly => 'Apenas visualizar';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'Descriptografado na memória. Nenhum arquivo é criado.';
+
+  @override
+  String get decryptPromptDecryptHere => 'Descriptografar aqui';
+
+  @override
+  String get decryptPromptDeleteEncrypted =>
+      'Excluir depois o arquivo criptografado';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'Grande demais para visualizar sem salvar. Use “Descriptografar aqui”.';
+
+  @override
+  String get decryptPromptFailed =>
+      'Não foi possível descriptografar o arquivo';
+
+  @override
+  String get decryptPromptDone => 'Arquivo descriptografado';
 }

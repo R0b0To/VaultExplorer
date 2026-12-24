@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Differential tests for crypto/single_file_crypto.cpp through sfc_cli.
 
+  * decrypting into memory gives the same bytes, refuses a short buffer, and rejects truncated files
   * new build round trips for every cipher index (0 XChaCha20-Poly1305, 1 AES-GCM, 2 AES Crypt v2, 3..17 cascades)
     over sizes around the chunk / block boundaries, wrong password and tampering must be rejected;
   * AES Crypt (index 2) interoperates with pyAesCrypt in both directions;
@@ -70,6 +71,15 @@ for c in CIPHERS:
             continue
         check(run(H, "dec", enc, dec, pw) == 0 and read("dec") == data, f"cipher {c} size {n}: decrypt round trip")
         check(run(H, "dec", enc, path("dec_bad"), badpw) != 0, f"cipher {c} size {n}: wrong password rejected")
+        mem = path("mem")
+        check(run(H, "mem", enc, mem, pw, str(n)) == 0 and read("mem") == data, f"cipher {c} size {n}: decrypt to memory")
+        check(run(H, "mem", enc, mem, badpw, str(n)) == 1, f"cipher {c} size {n}: memory, wrong password rejected")
+        if n > 0:
+            check(run(H, "mem", enc, mem, pw, str(n - 1)) == 3, f"cipher {c} size {n}: memory, too small a buffer reported")
+        for cut in (1, 17, len(read("enc")) // 2):
+            write("cut", read("enc")[:-cut])
+            check(run(H, "mem", path("cut"), mem, pw, str(n)) != 0 and run(H, "dec", path("cut"), path("dec_t"), pw) != 0,
+                  f"cipher {c} size {n}: truncated by {cut} rejected")
         e = bytearray(read("enc"))
         if len(e) > 160 and n > 0:
             # last byte, middle of the payload and first payload byte; for the VXENC formats (0, 1, 3+) also the

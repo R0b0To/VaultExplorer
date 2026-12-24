@@ -15912,5 +15912,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "decryptPromptTitle": "Encrypted file",
+  "decryptPromptViewOnly": "View only",
+  "decryptPromptViewOnlyHint": "Decrypted in memory. No file is created.",
+  "decryptPromptDecryptHere": "Decrypt here",
+  "decryptPromptDeleteEncrypted": "Delete the encrypted file afterwards",
+  "decryptPromptTooLarge": "Too large to view without saving. Use “Decrypt here”.",
+  "decryptPromptFailed": "Couldn’t decrypt the file",
+  "decryptPromptDone": "File decrypted"
 }

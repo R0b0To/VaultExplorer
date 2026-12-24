@@ -3712,5 +3712,13 @@
   "qrSaveFailed": "Speichern fehlgeschlagen",
   "qrImportAccountsTitle": "Gefundene Konten: {count}",
   "qrImportAccountsMessage": "In „{vault}“ importieren?",
-  "qrFileSaved": "{name} gespeichert"
+  "qrFileSaved": "{name} gespeichert",
+  "decryptPromptTitle": "Verschlüsselte Datei",
+  "decryptPromptViewOnly": "Nur ansehen",
+  "decryptPromptViewOnlyHint": "Wird im Arbeitsspeicher entschlüsselt. Es wird keine Datei erstellt.",
+  "decryptPromptDecryptHere": "Hier entschlüsseln",
+  "decryptPromptDeleteEncrypted": "Verschlüsselte Datei danach löschen",
+  "decryptPromptTooLarge": "Zu groß zum Ansehen ohne Speichern. „Hier entschlüsseln“ verwenden.",
+  "decryptPromptFailed": "Datei konnte nicht entschlüsselt werden",
+  "decryptPromptDone": "Datei entschlüsselt"
 }

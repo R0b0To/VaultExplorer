@@ -10,13 +10,24 @@ class ArchiveFileViewer extends StatelessWidget {
   final Uint8List bytes;
   final String fileName;
 
-  const ArchiveFileViewer({super.key, required this.bytes, required this.fileName});
+  /// Show any file without NUL bytes that decodes as UTF-8 as text, whatever
+  /// it is called.
+  final bool sniffText;
+
+  const ArchiveFileViewer({
+    super.key,
+    required this.bytes,
+    required this.fileName,
+    this.sniffText = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final ext = fileName.contains('.') ? fileName.split('.').last.toLowerCase() : '';
     final isImage = MediaViewerConstants.isImage(fileName);
-    final isText = const {'txt', 'md', 'csv', 'json', 'xml'}.contains(ext);
+    final knownText = const {'txt', 'md', 'csv', 'json', 'xml'}.contains(ext);
+    final isText =
+        knownText || (sniffText && !isImage && !bytes.contains(0));
 
     // On a desktop window the back arrow and file name go into the window's
     // title bar instead of a second bar under it.
@@ -33,11 +44,11 @@ class ArchiveFileViewer extends StatelessWidget {
       // other previews are small and stay centred.
       body: isImage
           ? _ZoomableArchiveImage(bytes: bytes)
-          : Center(child: _buildContent(context, isText)),
+          : Center(child: _buildContent(context, isText, knownText)),
     );
   }
 
-  Widget _buildContent(BuildContext context, bool isText) {
+  Widget _buildContent(BuildContext context, bool isText, bool knownText) {
     if (isText) {
       String? text;
       Object? error;
@@ -47,19 +58,21 @@ class ArchiveFileViewer extends StatelessWidget {
         error = e;
       }
 
-      if (error != null) {
+      if (error != null && knownText) {
         return Text(context.l10n.archiveErrorReadingFile('$error'));
       }
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: SizedBox(
-          width: double.infinity,
-          child: SelectableText(
-            text ?? '',
-            style: const TextStyle(fontFamily: 'monospace'),
+      if (error == null) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: SizedBox(
+            width: double.infinity,
+            child: SelectableText(
+              text ?? '',
+              style: const TextStyle(fontFamily: 'monospace'),
+            ),
           ),
-        ),
-      );
+        );
+      }
     }
 
     return Column(

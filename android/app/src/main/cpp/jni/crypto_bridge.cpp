@@ -1,5 +1,7 @@
 #include <jni.h>
 #include <cstring>
+#include <algorithm>
+#include <sys/stat.h>
 #include <vector>
 #include <mutex>
 #include <shared_mutex>
@@ -198,6 +200,55 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_decryptSingleFileNative(
     if (ageStatus == veage::DecryptStatus::WorkFactorTooHigh) return 3;
     return 1;
     JNI_CATCH_RETURN(1)
+}
+
+// View-only decrypt: the plaintext goes to memory, never to a file. statusOut[0] takes the codes of
+// decryptSingleFileNative, plus 4 when the plaintext is larger than maxBytes.
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_aeidolon_vaultexplorer_NativeEngine_decryptSingleFileToBufferNative(
+        JNIEnv* env, jobject,
+        jint srcFd, jstring password, jintArray keyfileFds, jint maxBytes, jintArray statusOut) {
+    JNI_TRY
+    const auto report = [env, statusOut](jint code) { env->SetIntArrayRegion(statusOut, 0, 1, &code); };
+    report(1);
+
+    struct stat st{};
+    if (maxBytes <= 0 || fstat(srcFd, &st) != 0 || st.st_size < 0) return nullptr;
+    // No format's plaintext is longer than its file.
+    std::vector<uint8_t> plain(static_cast<size_t>(
+        std::min<uint64_t>(static_cast<uint64_t>(st.st_size), static_cast<uint64_t>(maxBytes))));
+    struct Wipe {
+        std::vector<uint8_t>& v;
+        ~Wipe() { vecrypto::zeroize(v.data(), v.size()); }
+    } wipe{plain};
+    veplain::BufferSink sink(plain.data(), plain.size());
+
+    std::vector<int> kfFds = extractKeyfileFds(env, keyfileFds);
+    const char* nativePass = env->GetStringUTFChars(password, nullptr);
+    const size_t passLen = nativePass ? strlen(nativePass) : 0;
+
+    veage::DecryptStatus ageStatus = veage::DecryptStatus::Ok;
+    const bool ok = decryptSingleFileTo(
+        srcFd, sink,
+        reinterpret_cast<const unsigned char*>(nativePass), passLen,
+        kfFds.empty() ? nullptr : kfFds.data(), static_cast<int>(kfFds.size()),
+        0, nullptr, nullptr, &ageStatus
+    );
+    if (nativePass) env->ReleaseStringUTFChars(password, nativePass);
+
+    if (!ok) {
+        if (sink.overflowed()) report(4);
+        else if (ageStatus == veage::DecryptStatus::NotPassphrase) report(2);
+        else if (ageStatus == veage::DecryptStatus::WorkFactorTooHigh) report(3);
+        return nullptr;
+    }
+    jbyteArray result = env->NewByteArray(static_cast<jsize>(sink.size()));
+    if (result == nullptr) return nullptr;
+    env->SetByteArrayRegion(result, 0, static_cast<jsize>(sink.size()),
+                            reinterpret_cast<const jbyte*>(plain.data()));
+    report(0);
+    return result;
+    JNI_CATCH_RETURN(nullptr)
 }
 
 extern "C" JNIEXPORT jint JNICALL

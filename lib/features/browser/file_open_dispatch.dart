@@ -1,3 +1,5 @@
+import 'package:vaultexplorer/core/utils/file_type_utils.dart';
+
 /// What tapping a file in the browser should do next, decided from the
 /// file's extension, any saved per-extension preference, and a couple of
 /// booleans -- with no I/O, no BuildContext, and no widget state.
@@ -91,6 +93,12 @@ class ShowApkOpenChooser extends FileOpenAction {
   const ShowApkOpenChooser();
 }
 
+/// A file the app's encrypt tool can decrypt (`.vxenc`, `.aes`, `.age`):
+/// ask for the password, then view it or decrypt it next to the original.
+class PromptDecrypt extends FileOpenAction {
+  const PromptDecrypt();
+}
+
 /// No preference, and the extension doesn't match anything built in --
 /// ask the user via `OpenWithDialog`.
 class ShowOpenWithDialog extends FileOpenAction {
@@ -142,6 +150,7 @@ FileOpenAction decideFileOpenAction({
     return OpenWithSystemApp(packageName: pref.substring(8));
   }
   if (pref == 'external') return const OpenWithSystemApp();
+  if (appEncryptedExtensions.contains(ext)) return const PromptDecrypt();
   if (isSupportedMedia) return const OpenInMediaViewer();
   if (ext == 'pdf') return const OpenInPdfViewer();
   if (ext == 'epub') {

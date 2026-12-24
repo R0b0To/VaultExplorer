@@ -12551,4 +12551,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String qrFileSaved(String name) {
     return '已保存 $name';
   }
+
+  @override
+  String get decryptPromptTitle => '加密文件';
+
+  @override
+  String get decryptPromptViewOnly => '仅查看';
+
+  @override
+  String get decryptPromptViewOnlyHint => '在内存中解密，不创建任何文件。';
+
+  @override
+  String get decryptPromptDecryptHere => '解密到此处';
+
+  @override
+  String get decryptPromptDeleteEncrypted => '完成后删除加密文件';
+
+  @override
+  String get decryptPromptTooLarge => '文件过大，无法在不保存的情况下查看。请使用“解密到此处”。';
+
+  @override
+  String get decryptPromptFailed => '无法解密该文件';
+
+  @override
+  String get decryptPromptDone => '文件已解密';
 }

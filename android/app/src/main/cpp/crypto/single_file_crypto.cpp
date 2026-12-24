@@ -37,6 +37,28 @@ static std::vector<unsigned char> utf8ToUtf16Le(const unsigned char* utf8, size_
     return out;
 }
 
+namespace {
+// The plaintext destination of a decrypt-to-file: appends at increasing offsets.
+class FdSink : public veplain::PlainSink {
+public:
+    explicit FdSink(int fd) : fd_(fd) {}
+    bool write(const uint8_t* p, size_t n) override {
+        while (n > 0) {
+            const ssize_t w = pwrite(fd_, p, n, static_cast<off_t>(offset_));
+            if (w <= 0) return false;
+            p += w;
+            n -= static_cast<size_t>(w);
+            offset_ += static_cast<uint64_t>(w);
+        }
+        return true;
+    }
+
+private:
+    int fd_;
+    uint64_t offset_ = 0;
+};
+}  // namespace
+
 static void aesCryptDeriveKey(const unsigned char* iv1, const std::vector<unsigned char>& passwordUtf16, unsigned char outKey[32]) {
     vecrypto::HashCtx ctx(vecrypto::Hash::Sha256);
 
@@ -201,14 +223,14 @@ static bool encryptAesCryptFile(
 
 static bool decryptAesCryptFile(
     int srcFd,
-    int destFd,
+    veplain::PlainSink& out,
     const unsigned char* password,
     size_t passwordLen,
     int opId,
     std::function<bool()> cancelCheck,
     std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback
 ) {
-    if (srcFd < 0 || destFd < 0) return false;
+    if (srcFd < 0) return false;
 
     struct stat st{};
     if (fstat(srcFd, &st) != 0) return false;
@@ -354,7 +376,7 @@ static bool decryptAesCryptFile(
         }
 
         if (writeLen > 0) {
-            if (pwrite(destFd, decBuf.data(), writeLen, static_cast<off_t>(bytesWrittenTotal)) != static_cast<ssize_t>(writeLen)) {
+            if (!out.write(decBuf.data(), writeLen)) {
                 vecrypto::zeroize(intKey, sizeof(intKey));
                 return false;
             }
@@ -551,9 +573,9 @@ bool encryptSingleFile(
     return true;
 }
 
-bool decryptSingleFile(
+bool decryptSingleFileTo(
     int srcFd,
-    int destFd,
+    veplain::PlainSink& out,
     const unsigned char* password,
     size_t passwordLen,
     const int* keyfileFds,
@@ -563,12 +585,12 @@ bool decryptSingleFile(
     std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback,
     veage::DecryptStatus* ageStatus
 ) {
-    if (srcFd < 0 || destFd < 0) return false;
+    if (srcFd < 0) return false;
 
     if (veage::isAgeFile(srcFd)) {
         closeUnusedKeyfileFds(keyfileFds, keyfileCount);
         const veage::DecryptStatus status =
-            veage::decrypt(srcFd, destFd, password, passwordLen, cancelCheck, progressCallback);
+            veage::decrypt(srcFd, out, password, passwordLen, cancelCheck, progressCallback);
         if (ageStatus) *ageStatus = status;
         return status == veage::DecryptStatus::Ok;
     }
@@ -585,7 +607,7 @@ bool decryptSingleFile(
                 return false;
             }
         }
-        return decryptAesCryptFile(srcFd, destFd, mixedPassword, mixedPasswordLen, opId, cancelCheck, progressCallback);
+        return decryptAesCryptFile(srcFd, out, mixedPassword, mixedPasswordLen, opId, cancelCheck, progressCallback);
     }
 
     unsigned char header[128];
@@ -723,7 +745,7 @@ bool decryptSingleFile(
             cascadeDecryptSectors(cascadeCtx, chunkIndex * 128, sectorCount, encBuf.data(), clearBuf.data());
         }
 
-        if (pwrite(destFd, clearBuf.data(), wantClear, static_cast<off_t>(bytesWrittenTotal)) != static_cast<ssize_t>(wantClear)) {
+        if (!out.write(clearBuf.data(), wantClear)) {
             return false;
         }
 
@@ -733,4 +755,22 @@ bool decryptSingleFile(
         if (progressCallback) progressCallback(bytesWrittenTotal, originalFileSize);
     }
     return true;
+}
+
+bool decryptSingleFile(
+    int srcFd,
+    int destFd,
+    const unsigned char* password,
+    size_t passwordLen,
+    const int* keyfileFds,
+    int keyfileCount,
+    int opId,
+    std::function<bool()> cancelCheck,
+    std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback,
+    veage::DecryptStatus* ageStatus
+) {
+    if (srcFd < 0 || destFd < 0) return false;
+    FdSink out(destFd);
+    return decryptSingleFileTo(srcFd, out, password, passwordLen, keyfileFds, keyfileCount, opId,
+                               cancelCheck, progressCallback, ageStatus);
 }

@@ -96,6 +96,19 @@ extension _CategoryActions on _CategoryContentViewState {
               ? armRememberedAppCapture(ref, ext)
               : null,
         );
+      case PromptDecrypt():
+        final outcome = await openEncryptedFile(
+          context,
+          container: container,
+          path: entry.path,
+          name: name,
+        );
+        if (!mounted) return;
+        if (outcome == EncryptedFileOutcome.openWith) {
+          await _openWithApp(container, entry);
+        } else if (outcome == EncryptedFileOutcome.changed) {
+          await _startScan(deep: true);
+        }
       default:
         await _openWithApp(container, entry);
     }

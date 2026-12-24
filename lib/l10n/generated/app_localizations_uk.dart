@@ -13557,4 +13557,30 @@ class AppLocalizationsUk extends AppLocalizations {
   String qrFileSaved(String name) {
     return '$name збережено';
   }
+
+  @override
+  String get decryptPromptTitle => 'Зашифрований файл';
+
+  @override
+  String get decryptPromptViewOnly => 'Лише переглянути';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'Розшифровується в пам’яті. Жоден файл не створюється.';
+
+  @override
+  String get decryptPromptDecryptHere => 'Розшифрувати тут';
+
+  @override
+  String get decryptPromptDeleteEncrypted => 'Потім видалити зашифрований файл';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'Завеликий для перегляду без збереження. Скористайтеся «Розшифрувати тут».';
+
+  @override
+  String get decryptPromptFailed => 'Не вдалося розшифрувати файл';
+
+  @override
+  String get decryptPromptDone => 'Файл розшифровано';
 }

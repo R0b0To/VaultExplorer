@@ -41,3 +41,18 @@ bool decryptSingleFile(
     std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback,
     veage::DecryptStatus* ageStatus = nullptr
 );
+
+// decryptSingleFile with the plaintext appended to [out], so that it can stay in memory. AES Crypt authenticates
+// only at the end: whatever [out] holds after a failure must be discarded.
+bool decryptSingleFileTo(
+    int srcFd,
+    veplain::PlainSink& out,
+    const unsigned char* password,
+    size_t passwordLen,
+    const int* keyfileFds,
+    int keyfileCount,
+    int opId,
+    std::function<bool()> cancelCheck,
+    std::function<void(uint64_t bytesDone, uint64_t bytesTotal)> progressCallback,
+    veage::DecryptStatus* ageStatus = nullptr
+);

@@ -330,4 +330,28 @@ void main() {
       expect(decide('html', local: true), isA<OpenWithSystemApp>());
     });
   });
+
+  group('decideFileOpenAction — app-encrypted files', () {
+    FileOpenAction decide(String ext, {String? pref}) => decideFileOpenAction(
+      ext: ext,
+      extensionPreference: pref,
+      needsSystemAppForLocal: false,
+      isSupportedMedia: false,
+    );
+
+    test('.vxenc, .aes and .age prompt to decrypt', () {
+      for (final ext in ['vxenc', 'aes', 'age']) {
+        expect(decide(ext), isA<PromptDecrypt>(), reason: ext);
+      }
+    });
+
+    test('formats the app cannot decrypt still ask what to open with', () {
+      expect(decide('gpg'), isA<ShowOpenWithDialog>());
+    });
+
+    test('a saved preference wins over the prompt', () {
+      expect(decide('age', pref: 'editor'), isA<OpenInEditor>());
+      expect(decide('age', pref: 'external'), isA<OpenWithSystemApp>());
+    });
+  });
 }

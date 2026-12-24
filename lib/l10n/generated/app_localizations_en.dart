@@ -13267,4 +13267,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String qrFileSaved(String name) {
     return 'Saved $name';
   }
+
+  @override
+  String get decryptPromptTitle => 'Encrypted file';
+
+  @override
+  String get decryptPromptViewOnly => 'View only';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'Decrypted in memory. No file is created.';
+
+  @override
+  String get decryptPromptDecryptHere => 'Decrypt here';
+
+  @override
+  String get decryptPromptDeleteEncrypted =>
+      'Delete the encrypted file afterwards';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'Too large to view without saving. Use “Decrypt here”.';
+
+  @override
+  String get decryptPromptFailed => 'Couldn’t decrypt the file';
+
+  @override
+  String get decryptPromptDone => 'File decrypted';
 }

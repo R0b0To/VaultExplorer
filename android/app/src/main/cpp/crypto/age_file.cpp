@@ -426,13 +426,13 @@ DecryptStatus openHeader(const Header& header, const std::vector<uint8_t>& passp
 // ── writing ──────────────────────────────────────────────────────────────
 
 // Sequential writer of the destination, wrapping the bytes in armor when asked.
-class AgeWriter {
+class AgeWriter : public veplain::PlainSink {
 public:
     AgeWriter(int fd, bool armored) : fd_(fd), armored_(armored) {
         if (armored_) text_ = std::string(kArmorBegin) + "\n";
     }
 
-    bool write(const uint8_t* p, size_t n) {
+    bool write(const uint8_t* p, size_t n) override {
         if (!armored_) return writeFile(p, n);
         constexpr size_t kPerLine = kArmorColumns / 4 * 3;
         while (n > 0) {
@@ -489,7 +489,7 @@ private:
 
 // The STREAM payload: the 16-byte nonce, then 64 KiB chunks. [chunkDone] runs after each chunk is written.
 template <typename ChunkDone>
-DecryptStatus decryptPayload(AgeReader& in, AgeWriter& out, const uint8_t fileKey[kFileKeyLen],
+DecryptStatus decryptPayload(AgeReader& in, veplain::PlainSink& out, const uint8_t fileKey[kFileKeyLen],
                              const CancelCheck& cancel, const ChunkDone& chunkDone) {
     uint8_t payloadNonce[kPayloadNonceLen];
     if (in.read(payloadNonce, kPayloadNonceLen) != kPayloadNonceLen) return DecryptStatus::Failed;
@@ -607,7 +607,14 @@ bool encrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t passphrase
 
 DecryptStatus decrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t passphraseLen,
                       const CancelCheck& cancel, const Progress& progress) {
-    if (srcFd < 0 || destFd < 0) return DecryptStatus::Failed;
+    if (destFd < 0) return DecryptStatus::Failed;
+    AgeWriter out(destFd, false);
+    return decrypt(srcFd, out, passphrase, passphraseLen, cancel, progress);
+}
+
+DecryptStatus decrypt(int srcFd, veplain::PlainSink& out, const uint8_t* passphrase, size_t passphraseLen,
+                      const CancelCheck& cancel, const Progress& progress) {
+    if (srcFd < 0) return DecryptStatus::Failed;
     const Format format = detect(srcFd);
     struct stat st{};
     if (format == Format::None || fstat(srcFd, &st) != 0) return DecryptStatus::Failed;
@@ -625,7 +632,6 @@ DecryptStatus decrypt(int srcFd, int destFd, const uint8_t* passphrase, size_t p
     const DecryptStatus opened = openHeader(header, pass.v, cancel, fileKey.b);
     if (opened != DecryptStatus::Ok) return opened;
 
-    AgeWriter out(destFd, false);
     return decryptPayload(in, out, fileKey.b, cancel, [&] {
         if (progress) progress(file.consumed(), size);
     });

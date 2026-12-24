@@ -625,6 +625,39 @@ extern "C" VE_API int32_t ve_single_file_crypt(const ve_single_file_params* p) {
     VE_CATCH(VE_ERR_EXCEPTION)
 }
 
+extern "C" VE_API int32_t ve_single_file_decrypt_buffer(const ve_single_file_params* p, uint8_t* out,
+                                                        size_t out_capacity, size_t* out_len) {
+    if (!p || p->struct_size < static_cast<int32_t>(sizeof(ve_single_file_params)) || p->password_len < 0 ||
+        p->keyfile_count < 0 || p->src_fd < 0 || !out_len || (!out && out_capacity > 0)) {
+        if (p) {
+            closeOne(p->src_fd);
+            closeFds(p->keyfile_fds, p->keyfile_count);
+        }
+        return VE_ERR_INVALID_ARG;
+    }
+    VE_TRY
+    *out_len = 0;
+    static const unsigned char kEmpty[1] = {0};
+    const unsigned char* pw = p->password ? p->password : kEmpty;
+    const size_t pwLen = p->password ? static_cast<size_t>(p->password_len) : 0;
+    const int* kf = p->keyfile_count > 0 ? p->keyfile_fds : nullptr;
+
+    veplain::BufferSink sink(out, out_capacity);
+    veage::DecryptStatus ageStatus = veage::DecryptStatus::Ok;
+    const bool ok = decryptSingleFileTo(p->src_fd, sink, pw, pwLen, kf, p->keyfile_count, 0, nullptr, nullptr,
+                                        &ageStatus);
+    closeOne(p->src_fd);
+    if (ok) {
+        *out_len = sink.size();
+        return VE_OK;
+    }
+    if (sink.overflowed()) return VE_ERR_NO_MEMORY;
+    if (ageStatus == veage::DecryptStatus::NotPassphrase) return VE_ERR_UNSUPPORTED;
+    if (ageStatus == veage::DecryptStatus::WorkFactorTooHigh) return VE_ERR_TOO_LARGE;
+    return VE_ERR_FAILED;
+    VE_CATCH(VE_ERR_EXCEPTION)
+}
+
 // ── password change ──────────────────────────────────────────────────────
 
 extern "C" VE_API int32_t ve_change_password(const ve_change_password_params* p) {

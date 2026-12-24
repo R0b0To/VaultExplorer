@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 23 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 24 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -380,6 +380,13 @@ typedef struct ve_single_file_params {
 /* Decrypting an age file can also answer VE_ERR_UNSUPPORTED (encrypted to a public key, not a passphrase) or
  * VE_ERR_TOO_LARGE (scrypt work factor above the supported maximum). */
 VE_API int32_t ve_single_file_crypt(const ve_single_file_params* params);
+
+/* Decrypts src_fd into out[0..out_capacity) instead of a file; encrypt, dest_fd and cipher_index of params are
+ * ignored. On VE_OK *out_len is the plaintext size. VE_ERR_NO_MEMORY means it does not fit; the other results are
+ * those of ve_single_file_crypt. src_fd and the keyfile descriptors are consumed as there. The caller wipes out,
+ * on failure too: part of the plaintext may be in it. */
+VE_API int32_t ve_single_file_decrypt_buffer(const ve_single_file_params* params, uint8_t* out, size_t out_capacity,
+                                             size_t* out_len);
 
 /* ---- split and join (the "container splitter" tool) -----------------------
  * ve_xfer_split cuts the host file source_path into "<name>.001", "<name>.002", ... of chunk_size bytes in

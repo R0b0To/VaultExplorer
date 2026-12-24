@@ -13350,4 +13350,30 @@ class AppLocalizationsTr extends AppLocalizations {
   String qrFileSaved(String name) {
     return '$name kaydedildi';
   }
+
+  @override
+  String get decryptPromptTitle => 'Şifreli dosya';
+
+  @override
+  String get decryptPromptViewOnly => 'Yalnızca görüntüle';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'Bellekte çözülür. Hiçbir dosya oluşturulmaz.';
+
+  @override
+  String get decryptPromptDecryptHere => 'Buraya çöz';
+
+  @override
+  String get decryptPromptDeleteEncrypted => 'Ardından şifreli dosyayı sil';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'Kaydetmeden görüntülemek için çok büyük. “Buraya çöz” seçeneğini kullanın.';
+
+  @override
+  String get decryptPromptFailed => 'Dosyanın şifresi çözülemedi';
+
+  @override
+  String get decryptPromptDone => 'Dosyanın şifresi çözüldü';
 }

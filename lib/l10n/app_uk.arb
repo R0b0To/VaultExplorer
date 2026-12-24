@@ -3712,5 +3712,13 @@
   "qrSaveFailed": "Не вдалося зберегти",
   "qrImportAccountsTitle": "Знайдено облікових записів: {count}",
   "qrImportAccountsMessage": "Імпортувати в «{vault}»?",
-  "qrFileSaved": "{name} збережено"
+  "qrFileSaved": "{name} збережено",
+  "decryptPromptTitle": "Зашифрований файл",
+  "decryptPromptViewOnly": "Лише переглянути",
+  "decryptPromptViewOnlyHint": "Розшифровується в пам’яті. Жоден файл не створюється.",
+  "decryptPromptDecryptHere": "Розшифрувати тут",
+  "decryptPromptDeleteEncrypted": "Потім видалити зашифрований файл",
+  "decryptPromptTooLarge": "Завеликий для перегляду без збереження. Скористайтеся «Розшифрувати тут».",
+  "decryptPromptFailed": "Не вдалося розшифрувати файл",
+  "decryptPromptDone": "Файл розшифровано"
 }

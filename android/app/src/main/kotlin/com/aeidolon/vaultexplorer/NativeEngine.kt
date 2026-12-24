@@ -28,6 +28,15 @@ internal object NativeEngine {
         password: String, keyfileFds: IntArray?, opId: Int
     ): Int
 
+    /** [decryptSingleFileToBufferNative]: the plaintext is larger than the limit given. */
+    const val DECRYPT_TOO_LARGE = 4
+
+    /** Decrypts into memory. Returns null unless [statusOut]'s element is [DECRYPT_OK]. */
+    @JvmStatic
+    external fun decryptSingleFileToBufferNative(
+        srcFd: Int, password: String, keyfileFds: IntArray?, maxBytes: Int, statusOut: IntArray
+    ): ByteArray?
+
     /**
      * Container splitter (cpp/xfer, shared with the desktop build): splits [input] ([totalSize] bytes) into
      * "<displayName>.001", ... of [chunkSize] bytes, created through [host], plus manifest.json. Progress and

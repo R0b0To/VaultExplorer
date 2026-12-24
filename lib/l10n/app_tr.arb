@@ -3706,5 +3706,13 @@
   "qrSaveFailed": "Kaydedilemedi",
   "qrImportAccountsTitle": "Bulunan hesap: {count}",
   "qrImportAccountsMessage": "“{vault}” içine aktarılsın mı?",
-  "qrFileSaved": "{name} kaydedildi"
+  "qrFileSaved": "{name} kaydedildi",
+  "decryptPromptTitle": "Şifreli dosya",
+  "decryptPromptViewOnly": "Yalnızca görüntüle",
+  "decryptPromptViewOnlyHint": "Bellekte çözülür. Hiçbir dosya oluşturulmaz.",
+  "decryptPromptDecryptHere": "Buraya çöz",
+  "decryptPromptDeleteEncrypted": "Ardından şifreli dosyayı sil",
+  "decryptPromptTooLarge": "Kaydetmeden görüntülemek için çok büyük. “Buraya çöz” seçeneğini kullanın.",
+  "decryptPromptFailed": "Dosyanın şifresi çözülemedi",
+  "decryptPromptDone": "Dosyanın şifresi çözüldü"
 }

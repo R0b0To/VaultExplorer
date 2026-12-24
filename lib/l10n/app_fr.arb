@@ -3712,5 +3712,13 @@
   "qrSaveFailed": "Échec de l’enregistrement",
   "qrImportAccountsTitle": "Comptes trouvés : {count}",
   "qrImportAccountsMessage": "Importer dans « {vault} » ?",
-  "qrFileSaved": "{name} enregistré"
+  "qrFileSaved": "{name} enregistré",
+  "decryptPromptTitle": "Fichier chiffré",
+  "decryptPromptViewOnly": "Consulter seulement",
+  "decryptPromptViewOnlyHint": "Déchiffré en mémoire. Aucun fichier n’est créé.",
+  "decryptPromptDecryptHere": "Déchiffrer ici",
+  "decryptPromptDeleteEncrypted": "Supprimer ensuite le fichier chiffré",
+  "decryptPromptTooLarge": "Trop volumineux pour être consulté sans enregistrement. Utilisez « Déchiffrer ici ».",
+  "decryptPromptFailed": "Impossible de déchiffrer le fichier",
+  "decryptPromptDone": "Fichier déchiffré"
 }

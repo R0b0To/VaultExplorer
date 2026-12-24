@@ -3712,5 +3712,13 @@
   "qrSaveFailed": "Não foi possível salvar",
   "qrImportAccountsTitle": "Contas encontradas: {count}",
   "qrImportAccountsMessage": "Importar para «{vault}»?",
-  "qrFileSaved": "{name} salvo"
+  "qrFileSaved": "{name} salvo",
+  "decryptPromptTitle": "Arquivo criptografado",
+  "decryptPromptViewOnly": "Apenas visualizar",
+  "decryptPromptViewOnlyHint": "Descriptografado na memória. Nenhum arquivo é criado.",
+  "decryptPromptDecryptHere": "Descriptografar aqui",
+  "decryptPromptDeleteEncrypted": "Excluir depois o arquivo criptografado",
+  "decryptPromptTooLarge": "Grande demais para visualizar sem salvar. Use “Descriptografar aqui”.",
+  "decryptPromptFailed": "Não foi possível descriptografar o arquivo",
+  "decryptPromptDone": "Arquivo descriptografado"
 }

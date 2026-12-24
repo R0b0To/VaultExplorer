@@ -3712,5 +3712,13 @@
   "qrSaveFailed": "Impossibile salvare",
   "qrImportAccountsTitle": "Account trovati: {count}",
   "qrImportAccountsMessage": "Importare in «{vault}»?",
-  "qrFileSaved": "{name} salvato"
+  "qrFileSaved": "{name} salvato",
+  "decryptPromptTitle": "File cifrato",
+  "decryptPromptViewOnly": "Solo visualizza",
+  "decryptPromptViewOnlyHint": "Decifrato in memoria. Non viene creato alcun file.",
+  "decryptPromptDecryptHere": "Decifra qui",
+  "decryptPromptDeleteEncrypted": "Elimina poi il file cifrato",
+  "decryptPromptTooLarge": "Troppo grande per visualizzarlo senza salvarlo. Usa «Decifra qui».",
+  "decryptPromptFailed": "Impossibile decifrare il file",
+  "decryptPromptDone": "File decifrato"
 }

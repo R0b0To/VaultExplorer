@@ -1,4 +1,6 @@
 // Extracted from vault_explorer_api_split_join.dart (old mixin) as part of the Riverpod migration, Phase 2.
+import 'dart:typed_data';
+
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
 
@@ -79,6 +81,26 @@ class VaultSplitJoinApi {
       'destinationTreeUri': destinationTreeUri,
       'opId': opId,
     });
+  }
+
+  /// Decrypts into a native memory buffer and returns it; no decrypted file
+  /// is created anywhere. Fails with TOO_LARGE above [maxBytes].
+  Future<Uint8List> decryptSingleFileToMemory({
+    required String sourceUri,
+    required String passphrase,
+    List<String> keyfilePaths = const [],
+    required int maxBytes,
+  }) async {
+    final bytes = await _channel.invokeMethod<Uint8List>(
+      ChannelMethods.decryptSingleFileToMemory,
+      {
+        'sourceUri': sourceUri,
+        'passphrase': passphrase,
+        'keyfilePaths': keyfilePaths,
+        'maxBytes': maxBytes,
+      },
+    );
+    return bytes!;
   }
 
   Future<void> cancelSplitJoin(int opId) async {

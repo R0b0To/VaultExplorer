@@ -39,6 +39,7 @@ class SingleFileCryptoHandlers(
     fun registerRoutes(router: ChannelRouter) {
         router.route("encryptSingleFile", ::handleEncryptSingleFile)
         router.route("decryptSingleFile", ::handleDecryptSingleFile)
+        router.route("decryptSingleFileToMemory", ::handleDecryptSingleFileToMemory)
     }
 
     private fun dispatchError(e: Exception, result: MethodChannel.Result) {
@@ -203,8 +204,8 @@ class SingleFileCryptoHandlers(
                 createdDestDoc = targetDoc
 
                 val keyfileFds = nativeOps.openKeyfileFds(keyfilePaths)
-                val srcFd = (srcPfd ?: throw Exception("Source file descriptor is null")).detachFd()
-                val destFd = (destPfd ?: throw Exception("Destination file descriptor is null")).detachFd()
+                val srcFd = (srcPfd ?: throw Exception("Source file descriptor is null")).fd
+                val destFd = (destPfd ?: throw Exception("Destination file descriptor is null")).fd
 
                 val ok = NativeEngine.encryptSingleFileNative(
                     srcFd, destFd, cipherIndex, passphrase, keyfileFds, opId
@@ -234,6 +235,63 @@ class SingleFileCryptoHandlers(
                 quietly { srcPfd?.close() }
                 quietly { destPfd?.close() }
                 SplitJoinCancellation.clear(opId)
+            }
+        }
+    }
+
+    private fun replyDecryptFailure(status: Int, result: MethodChannel.Result) {
+        when (status) {
+            NativeEngine.DECRYPT_AGE_NOT_PASSPHRASE -> result.errorOnUi(
+                activity, "AGE_NOT_PASSPHRASE", "Encrypted to a public key, not a passphrase", null
+            )
+            NativeEngine.DECRYPT_AGE_WORK_FACTOR -> result.errorOnUi(
+                activity, "AGE_WORK_FACTOR", "Unsupported scrypt work factor", null
+            )
+            else -> result.errorOnUi(
+                activity, "AUTH_FAIL", "Incorrect password or keyfiles, or corrupted file", null
+            )
+        }
+    }
+
+    fun handleDecryptSingleFileToMemory(call: MethodCall, result: MethodChannel.Result) {
+        val sourceUriStr = call.argument<String>("sourceUri")
+        val passphrase = call.argument<String>("passphrase") ?: ""
+        val keyfilePaths = call.argument<List<String>>("keyfilePaths")
+        val maxBytes = call.argument<Number>("maxBytes")?.toLong() ?: 0L
+        if (sourceUriStr == null || maxBytes <= 0L || maxBytes > Int.MAX_VALUE) {
+            result.invalidArgs("sourceUri and maxBytes are required")
+            return
+        }
+        ioExecutor.execute {
+            var srcPfd: ParcelFileDescriptor? = null
+            try {
+                val source = activity.contentResolver.openFileDescriptor(Uri.parse(sourceUriStr), "r")
+                    ?: throw Exception("Could not open encrypted source file")
+                srcPfd = source
+                // Armored age is about a third larger than its plaintext.
+                if (source.statSize > maxBytes * 2) {
+                    result.errorOnUi(activity, "TOO_LARGE", "Too large to view", null)
+                    return@execute
+                }
+                val keyfileFds = nativeOps.openKeyfileFds(keyfilePaths)
+                val status = intArrayOf(NativeEngine.DECRYPT_OK)
+                val bytes = NativeEngine.decryptSingleFileToBufferNative(
+                    source.fd, passphrase, keyfileFds, maxBytes.toInt(), status
+                )
+                when {
+                    bytes != null -> activity.runOnUiThread {
+                        // The codec copies the array during success(), so it can be cleared right after.
+                        result.success(bytes)
+                        bytes.fill(0)
+                    }
+                    status[0] == NativeEngine.DECRYPT_TOO_LARGE ->
+                        result.errorOnUi(activity, "TOO_LARGE", "Too large to view", null)
+                    else -> replyDecryptFailure(status[0], result)
+                }
+            } catch (e: Exception) {
+                activity.runOnUiThread { dispatchError(e, result) }
+            } finally {
+                quietly { srcPfd?.close() }
             }
         }
     }
@@ -285,8 +343,8 @@ class SingleFileCryptoHandlers(
                 createdDestDoc = targetDoc
 
                 val keyfileFds = nativeOps.openKeyfileFds(keyfilePaths)
-                val srcFd = (srcPfd ?: throw Exception("Source file descriptor is null")).detachFd()
-                val destFd = (destPfd ?: throw Exception("Destination file descriptor is null")).detachFd()
+                val srcFd = (srcPfd ?: throw Exception("Source file descriptor is null")).fd
+                val destFd = (destPfd ?: throw Exception("Destination file descriptor is null")).fd
 
                 val status = NativeEngine.decryptSingleFileNative(
                     srcFd, destFd, passphrase, keyfileFds, opId
@@ -300,17 +358,7 @@ class SingleFileCryptoHandlers(
                     if (SplitJoinCancellation.isCancelled(opId)) {
                         throw SplitJoinCancelledException("Decryption cancelled")
                     }
-                    when (status) {
-                        NativeEngine.DECRYPT_AGE_NOT_PASSPHRASE -> result.errorOnUi(
-                            activity, "AGE_NOT_PASSPHRASE", "Encrypted to a public key, not a passphrase", null
-                        )
-                        NativeEngine.DECRYPT_AGE_WORK_FACTOR -> result.errorOnUi(
-                            activity, "AGE_WORK_FACTOR", "Unsupported scrypt work factor", null
-                        )
-                        else -> result.errorOnUi(
-                            activity, "AUTH_FAIL", "Incorrect password or keyfiles, or corrupted file", null
-                        )
-                    }
+                    replyDecryptFailure(status, result)
                 }
             } catch (e: Exception) {
                 createdDestFile?.delete()

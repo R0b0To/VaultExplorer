@@ -313,6 +313,7 @@ class DefaultContainerToolService implements ContainerToolService {
     final originalsNotDeleted = <String>[];
     var succeeded = 0;
     String? failureCode;
+    String? failureMessage;
 
     for (var i = 0; i < sources.length; i++) {
       final source = sources[i];
@@ -448,7 +449,9 @@ class DefaultContainerToolService implements ContainerToolService {
         }
         failedNames.add(source.displayName);
         failureCode ??= e.code;
-      } catch (_) {
+        failureMessage ??= e.message;
+      } catch (e) {
+        failureMessage ??= '$e';
         failedNames.add(source.displayName);
       } finally {
         await scratchIn?.dispose();
@@ -462,6 +465,7 @@ class DefaultContainerToolService implements ContainerToolService {
       failedNames: failedNames,
       originalsNotDeleted: originalsNotDeleted,
       failureCode: failureCode,
+      failureMessage: failureMessage,
     );
   }
 }

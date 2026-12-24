@@ -30,6 +30,9 @@ class SingleFileCryptoHandlers(
     private companion object {
         /** cipherIndex values from here up select the age format (kSingleFileCipherAge in C++). */
         const val FIRST_AGE_CIPHER = 100
+        /** Armored age for a QR code, and the largest source it takes (kSingleFileCipherAgeQr in C++). */
+        const val QR_AGE_CIPHER = 102
+        const val QR_MAX_BYTES = 1948L
     }
 
     /** The channel methods this group serves; see [ChannelRouter]. */
@@ -173,6 +176,11 @@ class SingleFileCryptoHandlers(
                 val srcName = UriNameResolver.resolve(activity.contentResolver, srcUri)
                 srcPfd = activity.contentResolver.openFileDescriptor(srcUri, "r")
                     ?: throw Exception("Could not open source file")
+
+                if (cipherIndex == QR_AGE_CIPHER && (srcPfd?.statSize ?: 0L) > QR_MAX_BYTES) {
+                    result.errorOnUi(activity, "QR_TOO_LARGE", "Too large for a QR code", null)
+                    return@execute
+                }
 
                 val outName = if (cipherIndex >= FIRST_AGE_CIPHER) {
                     // Always appended: reusing the name of a "x.age" source would truncate it when the

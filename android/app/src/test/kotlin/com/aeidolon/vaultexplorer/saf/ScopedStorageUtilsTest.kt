@@ -26,6 +26,13 @@ class ScopedStorageUtilsTest {
     private val appPrivateDir: String get() = File(context.filesDir, "dest").absolutePath
 
     @Test
+    fun `the temporary folders under the cache need no storage permission`() {
+        for (cache in listOf(context.cacheDir, context.codeCacheDir)) {
+            assertTrue(ScopedStorageUtils.canWriteRawPath(context, File(cache, "vx_tmp").absolutePath))
+        }
+    }
+
+    @Test
     fun `raw destination without a tree uri is allowed`() {
         assertTrue(ScopedStorageUtils.canWriteRawDestination(context, appPrivateDir, null))
     }

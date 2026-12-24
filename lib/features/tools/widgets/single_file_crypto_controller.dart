@@ -435,10 +435,12 @@ class SingleFileCrypto extends _$SingleFileCrypto {
     );
     Directory? directory;
     String? text;
+    String? failure;
+    var tooLarge = false;
     try {
       // Spares extracting a large vault file only for the engine to refuse it.
       final source = state.sources.single;
-      final tooLarge =
+      tooLarge =
           source.isFromVault &&
           await ref.read(vaultFileIoApiProvider).getFileSize(source.container!, source.relativePath!) > ageQrMaxBytes;
       if (!tooLarge) {
@@ -455,15 +457,25 @@ class SingleFileCrypto extends _$SingleFileCrypto {
         if (result.succeeded == 1) {
           final output = await directory.list().where((e) => e is File).cast<File>().first;
           text = await output.readAsString();
+        } else {
+          tooLarge = result.failureCode == 'QR_TOO_LARGE';
+          failure = result.failureMessage;
         }
       }
-    } catch (_) {
-      text = null;
+    } catch (e) {
+      failure = '$e';
     } finally {
       await directory?.delete(recursive: true);
     }
     if (!ref.mounted) return null;
-    state = state._copy(busy: false, error: text == null ? l10n.qrBackupFailedError : null);
+    state = state._copy(
+      busy: false,
+      error: text != null
+          ? null
+          : tooLarge
+          ? l10n.qrBackupFailedError
+          : l10n.saveFailedWithError(failure ?? ''),
+    );
     return text;
   }
 

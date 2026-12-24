@@ -510,6 +510,9 @@ class BatchCryptoBatchResult {
   /// run in which nothing succeeded can say why.
   final String? failureCode;
 
+  /// What that failure said.
+  final String? failureMessage;
+
   const BatchCryptoBatchResult({
     this.abortReason,
     required this.succeeded,
@@ -517,6 +520,7 @@ class BatchCryptoBatchResult {
     required this.failedNames,
     this.originalsNotDeleted = const [],
     this.failureCode,
+    this.failureMessage,
   });
 
   bool get aborted => abortReason != null;

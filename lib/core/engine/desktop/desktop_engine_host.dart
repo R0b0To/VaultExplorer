@@ -1814,12 +1814,18 @@ class DesktopEngineHost {
   /// when complete, so a wrong password, a cancel or a crash never leaves a partial file. Nothing is
   /// replaced: a taken name gets a number ("backup (1)").
   Future<Object?> _singleFileCrypt(Map<Object?, Object?> args, {required bool encrypt}) async {
-    final source = args['sourceUri'] as String?;
-    if (source == null || source.isEmpty) {
+    final sourceUri = args['sourceUri'] as String?;
+    if (sourceUri == null || sourceUri.isEmpty) {
       throw PlatformException(code: 'INVALID_ARGS', message: 'sourceUri is required');
     }
+    // A picked file arrives as a path, a staged vault file or scanned QR backup as a file: URI.
+    final source = desktopRawStoragePath(sourceUri) ?? sourceUri;
     final opId = (args['opId'] as num?)?.toInt() ?? 0;
     final cipher = encrypt ? ((args['cipherIndex'] as num?)?.toInt() ?? 0) : 0;
+    // 102 is armored age for a QR code, which holds a source of 1,948 bytes at most.
+    if (cipher == 102 && await File(source).length() > 1948) {
+      throw PlatformException(code: 'QR_TOO_LARGE', message: 'Too large for a QR code');
+    }
     final destArg = args['destinationPath'] as String?;
     final dir = (destArg != null && destArg.isNotEmpty && !destArg.startsWith('content:'))
         ? destArg

@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import androidx.documentfile.provider.DocumentFile
+import java.io.File
 
 /**
  * Helpers for deciding whether a destination path can be written via plain
@@ -29,13 +30,23 @@ object ScopedStorageUtils {
      */
     fun canWriteRawPath(context: Context, path: String): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val isAppPrivate =
-                path.startsWith(context.filesDir.absolutePath) ||
-                    context.getExternalFilesDirs(null)
-                        .any { it != null && path.startsWith(it.absolutePath) }
-            if (!isAppPrivate && !Environment.isExternalStorageManager()) return false
+            if (!isAppPrivate(context, path) && !Environment.isExternalStorageManager()) return false
         }
         return true
+    }
+
+    /**
+     * The cache folders count: Dart's `Directory.systemTemp` is under them, and the tools write vault output
+     * and QR backups there.
+     */
+    private fun isAppPrivate(context: Context, path: String): Boolean {
+        val target = File(path).canonicalPath
+        val roots = listOf(context.filesDir, context.cacheDir, context.codeCacheDir) +
+            context.getExternalFilesDirs(null).filterNotNull()
+        return roots.any { root ->
+            val base = root.canonicalPath
+            target == base || target.startsWith(base + File.separator)
+        }
     }
 
     /**

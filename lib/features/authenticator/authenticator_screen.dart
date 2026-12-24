@@ -31,7 +31,7 @@ import 'package:vaultexplorer/features/authenticator/widgets/vault_items_tab.dar
 import 'package:vaultexplorer/features/authenticator/widgets/totp_code_tile.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
-import 'package:vaultexplorer/features/authenticator/widgets/qr_code_source.dart';
+import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';

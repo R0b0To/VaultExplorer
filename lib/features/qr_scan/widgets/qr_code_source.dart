@@ -8,7 +8,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
-import 'package:vaultexplorer/features/authenticator/widgets/qr_scanner_screen.dart';
+import 'package:vaultexplorer/features/qr_scan/widgets/qr_scanner_screen.dart';
 
 /// The text of a QR code, got the way this platform can: scanned live through the camera on Android, read out of a
 /// picture (a file, or a screenshot on the clipboard) on the desktop. Null when the person cancels.

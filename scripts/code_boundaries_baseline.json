@@ -112,9 +112,9 @@
   },
   "feature_import_cycle": {
     "lib/features/audio_editor/audio_editor_screen.dart": 7,
-    "lib/features/authenticator/authenticator_registry_controller.dart": 3,
-    "lib/features/authenticator/authenticator_screen.dart": 6,
-    "lib/features/authenticator/authenticator_settings_screen.dart": 3,
+    "lib/features/authenticator/authenticator_registry_controller.dart": 2,
+    "lib/features/authenticator/authenticator_screen.dart": 5,
+    "lib/features/authenticator/authenticator_settings_screen.dart": 2,
     "lib/features/browser/browser_tabs_host.dart": 8,
     "lib/features/browser/controllers/browser_chrome_hub.dart": 1,
     "lib/features/browser/controllers/browser_tabs_provider.dart": 2,
@@ -201,7 +201,6 @@
     "lib/features/sync/ui/sync_rule_editor_sheet.dart": 2,
     "lib/features/tabs/models/workspace_tab.dart": 3,
     "lib/features/tools/widgets/duplicate_finder_screen.dart": 5,
-    "lib/features/tools/widgets/password_interchange/password_interchange_screen.dart": 1,
     "lib/features/tools/widgets/storage_analyzer_screen.dart": 9,
     "lib/features/tools/widgets/tool_view_builder.dart": 1,
     "lib/features/tools/widgets/vault_browser_sheet.dart": 2,
@@ -211,7 +210,6 @@
     "lib/features/tools/widgets/vault_sync_location_picker_sheet.dart": 2,
     "lib/features/vault_item/vault_item_detail_controller.dart": 1,
     "lib/features/vault_item/vault_item_edit_controller.dart": 1,
-    "lib/features/vault_item/vault_item_edit_screen.dart": 1,
     "lib/features/video_editor/video_editor_screen.dart": 7
   },
   "kotlin_empty_catch": {

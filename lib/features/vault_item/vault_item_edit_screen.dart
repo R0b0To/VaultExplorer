@@ -17,7 +17,7 @@ import 'package:vaultexplorer/core/filesystem/name_validation.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/services/password_interchange/google_auth_migration_codec.dart';
-import 'package:vaultexplorer/features/authenticator/widgets/qr_code_source.dart';
+import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
 
 import '../../core/filesystem/filesystem_type.dart';

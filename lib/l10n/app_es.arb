@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "Modificados recientemente",
   "itemsEmptyStateTitle": "Aún no hay elementos",
   "itemsEmptyStateMessage": "Aquí aparecen los inicios de sesión, notas, tarjetas y otros elementos seguros de tus bóvedas abiertas.",
-  "secureItemsTitle": "Elementos seguros"
+  "secureItemsTitle": "Elementos seguros",
+  "customFieldsSectionLabel": "Campos personalizados",
+  "addCustomField": "Añadir campo personalizado",
+  "customFieldNameLabel": "Nombre del campo",
+  "customFieldValueLabel": "Valor",
+  "customFieldHideValue": "Ocultar valor",
+  "customFieldNameRequired": "Pon un nombre a cada campo personalizado.",
+  "customFieldNameInUse": "Ya existe un campo llamado \"{name}\"."
 }

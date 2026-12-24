@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
+import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
@@ -242,7 +243,11 @@ class ProtonJsonCodec implements PasswordFormatCodec {
       for (final rawItem in items) {
         if (rawItem is! Map) continue;
         try {
-          final record = _passItemToRecord(Map<String, dynamic>.from(rawItem), vaultName);
+          final record = _passItemToRecord(
+            Map<String, dynamic>.from(rawItem),
+            vaultName,
+            warnings,
+          );
           if (record != null) records.add(record);
         } catch (e) {
           warnings.add('Skipped item: $e');
@@ -251,7 +256,14 @@ class ProtonJsonCodec implements PasswordFormatCodec {
     }
   }
 
-  ExchangeRecord? _passItemToRecord(Map<String, dynamic> raw, String vaultName) {
+  /// Proton Pass has nine item types with their own sets of fields. Anything
+  /// without a matching field here becomes a custom field, so nothing that
+  /// was typed into Proton is dropped (passkeys aside).
+  ExchangeRecord? _passItemToRecord(
+    Map<String, dynamic> raw,
+    String vaultName,
+    List<String> warnings,
+  ) {
     final data = raw['data'] as Map<String, dynamic>? ?? {};
     final metadata = data['metadata'] as Map<String, dynamic>? ?? {};
     final content = data['content'] as Map<String, dynamic>? ?? {};
@@ -262,87 +274,298 @@ class ProtonJsonCodec implements PasswordFormatCodec {
     final folderPath = vaultName.isNotEmpty ? [vaultName] : <String>[];
 
     final fields = <String, String>{};
-    if (note.isNotEmpty) fields['notes'] = note;
+    final hidden = <String>{};
+    var type = VaultItemType.secureNote;
+    var fallbackTitle = 'Item';
+
+    String read(String key) => '${content[key] ?? ''}'.trim();
+    void put(String key, String value) {
+      if (value.isNotEmpty) fields[key] = value;
+    }
 
     switch (itemType) {
       case 'login':
-        final username = (content['itemEmail'] as String? ??
-                content['itemUsername'] as String? ??
-                content['username'] as String? ??
-                '')
-            .trim();
-        final password = (content['password'] as String? ?? '').trim();
-        final urls = content['urls'];
-        String url = '';
-        if (urls is List && urls.isNotEmpty) {
-          url = (urls.first as String? ?? '').trim();
+        type = VaultItemType.password;
+        put('notes', note);
+        // Proton writes both keys and leaves the unused one as "", so take
+        // the first non-empty value rather than the first present key.
+        final email = read('itemEmail');
+        var username = read('itemUsername');
+        if (username.isEmpty) username = read('username');
+        if (username.isEmpty) username = email;
+        put('username', username);
+        put('password', read('password'));
+        fallbackTitle = username.isNotEmpty ? username : 'Login';
+
+        final urls = _links(content);
+        if (urls.isNotEmpty) put('url', urls.first);
+        // A login has one username and one URL field; keep the others.
+        if (email.isNotEmpty && email != username) {
+          addImportedField(fields, 'Email', email);
+        }
+        for (var i = 1; i < urls.length; i++) {
+          addImportedField(fields, 'URL ${i + 1}', urls[i]);
         }
 
-        if (username.isNotEmpty) fields['username'] = username;
-        if (password.isNotEmpty) fields['password'] = password;
-        if (url.isNotEmpty) fields['url'] = url;
-
-        final totpUri = (content['totpUri'] as String? ?? '').trim();
+        final totpUri = read('totpUri');
         if (totpUri.isNotEmpty) {
-          _parseAndApplyTotpUri(totpUri, fields);
+          _parseAndApplyTotpUri(totpUri, fields); // for the issuer
+          kTotpSettingKeys.forEach(fields.remove);
+          fields['totp_secret'] = loginTotpValue(totpUri);
         }
 
-        return ExchangeRecord(
-          type: VaultItemType.password,
-          title: title.isNotEmpty ? title : (username.isNotEmpty ? username : 'Login'),
-          fields: fields,
-          folderPath: folderPath,
-        );
-
-      case 'creditcard':
-      case 'card':
-        fields['cardholder'] = (content['cardholderName'] as String? ?? '').trim();
-        fields['number'] = (content['number'] as String? ?? '').trim();
-        final expMonth = (content['expMonth'] as String? ?? '').trim();
-        final expYear = (content['expYear'] as String? ?? '').trim();
-        if (expMonth.isNotEmpty || expYear.isNotEmpty) {
-          fields['expiry'] =
-              '${expMonth.padLeft(2, '0')}/${expYear.length >= 2 ? expYear.substring(expYear.length - 2) : expYear}';
-        }
-        fields['cvv'] = (content['verificationNumber'] as String? ?? '').trim();
-        if (content['pin'] != null) fields['pin'] = content['pin'].toString();
-
-        return ExchangeRecord(
-          type: VaultItemType.paymentCard,
-          title: title.isNotEmpty ? title : 'Card',
-          fields: fields,
-          folderPath: folderPath,
-        );
-
-      case 'note':
-        fields['content'] = (content['note'] as String? ?? note).trim();
-        return ExchangeRecord(
-          type: VaultItemType.secureNote,
-          title: title.isNotEmpty ? title : 'Note',
-          fields: fields,
-          folderPath: folderPath,
-        );
-
-      default:
-        final totpUri = (content['totpUri'] as String? ?? '').trim();
-        if (totpUri.isNotEmpty) {
-          _parseAndApplyTotpUri(totpUri, fields);
-          return ExchangeRecord(
-            type: VaultItemType.authenticator,
-            title: title.isNotEmpty ? title : 'Authenticator',
-            fields: fields,
-            folderPath: folderPath,
+        final passkeys = content['passkeys'];
+        if (passkeys is List && passkeys.isNotEmpty) {
+          warnings.add(
+            'The passkey on "${title.isNotEmpty ? title : fallbackTitle}" was not imported: '
+            'a Proton export can\'t be converted into one.',
           );
         }
-        fields['content'] = note;
-        return ExchangeRecord(
-          type: VaultItemType.secureNote,
-          title: title.isNotEmpty ? title : 'Item',
-          fields: fields,
-          folderPath: folderPath,
-        );
+
+      case 'alias':
+        type = VaultItemType.password;
+        put('notes', note);
+        final address = '${raw['aliasEmail'] ?? ''}'.trim();
+        put('username', address);
+        fallbackTitle = address.isNotEmpty ? address : 'Alias';
+
+      case 'creditcard' || 'card':
+        type = VaultItemType.paymentCard;
+        fallbackTitle = 'Card';
+        put('notes', note);
+        put('cardholder', read('cardholderName'));
+        put('number', read('number'));
+        put('expiry', _cardExpiry(read('expirationDate')));
+        put('cvv', read('verificationNumber'));
+        put('pin', read('pin'));
+
+      case 'identity':
+        type = VaultItemType.identity;
+        put('notes', note);
+        _readIdentity(content, fields, hidden);
+        fallbackTitle = fields['full_name'] ?? 'Identity';
+
+      case 'note':
+        fallbackTitle = 'Note';
+        final body = read('note');
+        put('content', body.isNotEmpty ? body : note);
+
+      default:
+        final totpUri = read('totpUri');
+        if (totpUri.isNotEmpty) {
+          type = VaultItemType.authenticator;
+          fallbackTitle = 'Authenticator';
+          put('notes', note);
+          _parseAndApplyTotpUri(totpUri, fields);
+          break;
+        }
+        // SSH keys, Wi-Fi networks, custom items and whatever comes next.
+        put('content', note);
+        _readOtherContent(content, type, fields, hidden);
+    }
+
+    _addExtraFields(data['extraFields'], type, fields, hidden);
+
+    return ExchangeRecord(
+      type: type,
+      title: title.isNotEmpty ? title : fallbackTitle,
+      fields: fields,
+      hiddenFields: hidden,
+      folderPath: folderPath,
+    );
+  }
+
+  List<String> _links(Map<String, dynamic> content) {
+    List<String> clean(Iterable<Object?> values) => [
+      for (final v in values)
+        if (v is String && v.trim().isNotEmpty) v.trim(),
+    ];
+    final urls = content['urls'];
+    final found = urls is List ? clean(urls) : <String>[];
+    if (found.isNotEmpty) return found;
+    final autofill = content['autofillUrls'];
+    return autofill is List
+        ? clean(autofill.map((e) => e is Map ? e['url'] : e))
+        : found;
+  }
+
+  /// Proton writes "YYYY-MM"; the card's field is "MM/YY".
+  String _cardExpiry(String value) {
+    final match = RegExp(r'^(\d{4})-(\d{1,2})$').firstMatch(value);
+    if (match == null) return value;
+    return '${match[2]!.padLeft(2, '0')}/${match[1]!.substring(2)}';
+  }
+
+  void _readIdentity(
+    Map<String, dynamic> content,
+    Map<String, String> fields,
+    Set<String> hidden,
+  ) {
+    final rest = Map<String, dynamic>.from(content);
+    String take(String key) => '${rest.remove(key) ?? ''}'.trim();
+    void put(String key, String value) {
+      if (value.isNotEmpty) fields[key] = value;
+    }
+
+    final nameParts = {
+      'First name': take('firstName'),
+      'Middle name': take('middleName'),
+      'Last name': take('lastName'),
+    };
+    final joined = nameParts.values.where((v) => v.isNotEmpty).join(' ');
+    final fullName = take('fullName');
+    put('full_name', fullName.isNotEmpty ? fullName : joined);
+    put('dob', take('birthdate'));
+    put('passport_no', take('passportNumber'));
+    put('national_id', take('socialSecurityNumber'));
+    put('drivers_license', take('licenseNumber'));
+    put('phone', take('phoneNumber'));
+    put('email', take('email'));
+    put(
+      'address',
+      [
+        take('streetAddress'),
+        take('city'),
+        take('stateOrProvince'),
+        take('zipOrPostalCode'),
+        take('countryOrRegion'),
+      ].where((v) => v.isNotEmpty).join(', '),
+    );
+
+    // Only worth repeating when they say something the full name doesn't.
+    if (joined.isNotEmpty && joined != fields['full_name']) {
+      nameParts.forEach((name, value) => addImportedField(fields, name, value));
+    }
+    for (final entry in _identityLabels.entries) {
+      addImportedField(fields, entry.value, take(entry.key));
+    }
+
+    for (final key in const [
+      'extraPersonalDetails',
+      'extraAddressDetails',
+      'extraContactDetails',
+      'extraWorkDetails',
+    ]) {
+      _addExtraFields(rest.remove(key), VaultItemType.identity, fields, hidden);
+    }
+    _addSections(rest.remove('extraSections'), VaultItemType.identity, fields, hidden);
+
+    // Anything Proton adds later.
+    for (final e in rest.entries) {
+      if (e.value is String || e.value is num) {
+        addImportedField(fields, e.key, '${e.value}'.trim());
+      }
     }
   }
+
+  void _readOtherContent(
+    Map<String, dynamic> content,
+    VaultItemType type,
+    Map<String, String> fields,
+    Set<String> hidden,
+  ) {
+    for (final e in content.entries) {
+      final value = e.value;
+      if (e.key == 'sections') {
+        _addSections(value, type, fields, hidden);
+      } else if (e.key == 'security') {
+        // Wi-Fi security is an enum: 0 is "unspecified".
+        const names = ['', 'WPA', 'WPA2', 'WPA3', 'WEP'];
+        final name = value is int
+            ? (value > 0 && value < names.length ? names[value] : '')
+            : '${value ?? ''}';
+        addImportedField(fields, 'Security', name);
+      } else if (value is String && value.trim().isNotEmpty) {
+        final key = addImportedField(fields, _contentLabels[e.key] ?? e.key, value);
+        if (key != null && (e.key == 'privateKey' || e.key == 'password')) {
+          hidden.add(key);
+        }
+      }
+    }
+  }
+
+  void _addSections(
+    Object? sections,
+    VaultItemType type,
+    Map<String, String> fields,
+    Set<String> hidden,
+  ) {
+    if (sections is! List) return;
+    for (final section in sections) {
+      if (section is! Map) continue;
+      final name = '${section['sectionName'] ?? ''}'.trim();
+      _addExtraFields(
+        section['sectionFields'],
+        type,
+        fields,
+        hidden,
+        prefix: name.isEmpty ? '' : '$name: ',
+      );
+    }
+  }
+
+  /// The user's own fields, each `{fieldName, type, data}`.
+  void _addExtraFields(
+    Object? extras,
+    VaultItemType type,
+    Map<String, String> fields,
+    Set<String> hidden, {
+    String prefix = '',
+  }) {
+    if (extras is! List) return;
+    for (final extra in extras) {
+      if (extra is! Map) continue;
+      final kind = '${extra['type'] ?? ''}'.toLowerCase();
+      final data = extra['data'];
+      Object? value = data is Map
+          ? data['content'] ?? data['totpUri'] ?? data['timestamp']
+          : data;
+      if (value is Map) value = value['seconds'];
+      var text = '${value ?? ''}';
+      if (text.trim().isEmpty) continue;
+      if (kind == 'timestamp' && value is num) {
+        final date = DateTime.fromMillisecondsSinceEpoch(value.toInt() * 1000, isUtc: true);
+        text = date.toIso8601String().split('T').first;
+      }
+      // A code added as an extra field still drives the login's code.
+      if (kind == 'totp' &&
+          type == VaultItemType.password &&
+          (fields['totp_secret'] ?? '').isEmpty) {
+        fields['totp_secret'] = loginTotpValue(text.trim());
+        continue;
+      }
+      final name = '${extra['fieldName'] ?? ''}'.trim();
+      final key = addImportedField(fields, '$prefix${name.isEmpty ? 'Field' : name}', text);
+      if (key != null && (kind == 'hidden' || kind == 'totp')) hidden.add(key);
+    }
+  }
+
+  static const Map<String, String> _identityLabels = {
+    'gender': 'Gender',
+    'organization': 'Organization',
+    'floor': 'Floor',
+    'county': 'County',
+    'secondPhoneNumber': 'Second phone number',
+    'website': 'Website',
+    'xHandle': 'X handle',
+    'linkedin': 'LinkedIn',
+    'reddit': 'Reddit',
+    'facebook': 'Facebook',
+    'yahoo': 'Yahoo',
+    'instagram': 'Instagram',
+    'company': 'Company',
+    'jobTitle': 'Job title',
+    'personalWebsite': 'Personal website',
+    'workPhoneNumber': 'Work phone number',
+    'workEmail': 'Work email',
+  };
+
+  static const Map<String, String> _contentLabels = {
+    'privateKey': 'Private key',
+    'publicKey': 'Public key',
+    'ssid': 'SSID',
+    'password': 'Password',
+  };
 
   void _parseAndApplyTotpUri(String totpUri, Map<String, String> fields) {
     try {
@@ -369,14 +592,16 @@ class ProtonJsonCodec implements PasswordFormatCodec {
     final entries = <Map<String, dynamic>>[];
     for (var i = 0; i < records.length; i++) {
       final r = records[i];
-      final secret = r.fields['totp_secret'] ?? '';
+      // `totp_secret` may be a whole otpauth:// URI.
+      final config = TotpConfig.fromFields(r.fields);
+      final secret = config.secret;
       if (secret.isEmpty && r.type != VaultItemType.password) continue;
 
       final issuer = r.fields['issuer'] ?? r.title;
       final account = r.fields['account'] ?? r.fields['username'] ?? '';
-      final algorithm = r.fields['totp_algorithm'] ?? 'SHA1';
-      final digits = r.fields['totp_digits'] ?? '6';
-      final period = r.fields['totp_period'] ?? '30';
+      final algorithm = config.algorithm.wireName;
+      final digits = '${config.digits}';
+      final period = '${config.period}';
 
       String label = issuer;
       if (account.isNotEmpty) {

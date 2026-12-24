@@ -9,9 +9,22 @@ import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
+import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_controller.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_screen.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
+
+/// Builds the live code card for an item with a TOTP secret. The authenticator
+/// feature depends on this one, so it cannot be imported back: `main()` sets
+/// this at start-up.
+Widget Function({
+  required MountedContainer container,
+  required String filePath,
+  required VaultItem item,
+  required bool showNumbers,
+  required Future<void> Function() onItemChanged,
+})?
+itemTotpCardBuilder;
 
 class VaultItemDetailScreen extends ConsumerWidget {
   final MountedContainer container;
@@ -134,6 +147,31 @@ class VaultItemDetailScreen extends ConsumerWidget {
         ),
       );
     }
+    final customFields = currentItem
+        .customFields()
+        .where((f) => f.value.isNotEmpty)
+        .toList();
+    Widget fieldRows(List<VaultField> rows) => AppCard.rows(
+      dividerIndent: 16,
+      children: rows
+          .map(
+            (f) => _FieldRow(
+              field: f,
+              revealed: state.revealed[f.key] ?? false,
+              onReveal: () => ref
+                  .read(
+                    vaultItemDetailProvider(
+                      container.volId,
+                      filePath,
+                      item,
+                    ).notifier,
+                  )
+                  .toggleRevealed(f.key),
+              onCopy: () => _copy(context, ref, f.label, f.value),
+            ),
+          )
+          .toList(),
+    );
     return PopScope(
       canPop: true,
       child: CaptionScaffold(
@@ -176,7 +214,34 @@ class VaultItemDetailScreen extends ConsumerWidget {
           children: [
             _HeaderCard(item: currentItem),
             const SizedBox(height: 20),
-            if (fields.isEmpty)
+            if ((currentItem.fields['totp_secret'] ?? '').trim().isNotEmpty)
+              itemTotpCardBuilder?.call(
+                    container: container,
+                    filePath: state.filePath,
+                    item: currentItem,
+                    showNumbers: ref.watch(
+                      appSettingsControllerProvider.select(
+                        (s) => s.settings.authenticatorShowNumbers,
+                      ),
+                    ),
+                    // Only the counter changed, and the authenticator list is
+                    // already up to date, so no vault rescan.
+                    onItemChanged: () => ref
+                        .read(
+                          vaultItemDetailProvider(
+                            container.volId,
+                            filePath,
+                            item,
+                          ).notifier,
+                        )
+                        .reloadAfterEdit(
+                          container,
+                          state.filePath,
+                          rescan: false,
+                        ),
+                  ) ??
+                  const SizedBox.shrink(),
+            if (fields.isEmpty && customFields.isEmpty)
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(32),
@@ -190,28 +255,15 @@ class VaultItemDetailScreen extends ConsumerWidget {
                 ),
               )
             else ...[
-              SectionLabel(context.l10n.sectionLabelDetails),
-              AppCard.rows(
-                dividerIndent: 16,
-                children: fields
-                    .map(
-                      (f) => _FieldRow(
-                        field: f,
-                        revealed: state.revealed[f.key] ?? false,
-                        onReveal: () => ref
-                            .read(
-                              vaultItemDetailProvider(
-                                container.volId,
-                                filePath,
-                                item,
-                              ).notifier,
-                            )
-                            .toggleRevealed(f.key),
-                        onCopy: () => _copy(context, ref, f.label, f.value),
-                      ),
-                    )
-                    .toList(),
-              ),
+              if (fields.isNotEmpty) ...[
+                SectionLabel(context.l10n.sectionLabelDetails),
+                fieldRows(fields),
+              ],
+              if (customFields.isNotEmpty) ...[
+                if (fields.isNotEmpty) const SizedBox(height: 20),
+                SectionLabel(context.l10n.customFieldsSectionLabel),
+                fieldRows(customFields),
+              ],
             ],
             const SizedBox(height: 20),
             SectionLabel(context.l10n.sectionLabelInfo),

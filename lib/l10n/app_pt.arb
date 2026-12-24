@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "Modificados recentemente",
   "itemsEmptyStateTitle": "Ainda não há itens",
   "itemsEmptyStateMessage": "Logins, notas, cartões e outros itens seguros dos cofres abertos aparecem aqui.",
-  "secureItemsTitle": "Itens seguros"
+  "secureItemsTitle": "Itens seguros",
+  "customFieldsSectionLabel": "Campos personalizados",
+  "addCustomField": "Adicionar campo personalizado",
+  "customFieldNameLabel": "Nome do campo",
+  "customFieldValueLabel": "Valor",
+  "customFieldHideValue": "Ocultar valor",
+  "customFieldNameRequired": "Dê um nome a cada campo personalizado.",
+  "customFieldNameInUse": "Já existe um campo chamado \"{name}\"."
 }

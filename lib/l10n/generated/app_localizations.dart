@@ -22260,6 +22260,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Secure items'**
   String get secureItemsTitle;
+
+  /// Header above the user's own fields on an item
+  ///
+  /// In en, this message translates to:
+  /// **'Custom fields'**
+  String get customFieldsSectionLabel;
+
+  /// Button that adds a custom field to an item
+  ///
+  /// In en, this message translates to:
+  /// **'Add custom field'**
+  String get addCustomField;
+
+  /// Label of the input for a custom field's name
+  ///
+  /// In en, this message translates to:
+  /// **'Field name'**
+  String get customFieldNameLabel;
+
+  /// Label of the input for a custom field's value
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get customFieldValueLabel;
+
+  /// Switch that keeps a custom field's value masked
+  ///
+  /// In en, this message translates to:
+  /// **'Hide value'**
+  String get customFieldHideValue;
+
+  /// Error when saving a custom field that has a value but no name
+  ///
+  /// In en, this message translates to:
+  /// **'Give every custom field a name.'**
+  String get customFieldNameRequired;
+
+  /// Error when saving a custom field whose name is already taken
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a field called \"{name}\".'**
+  String customFieldNameInUse(String name);
 }
 
 class _AppLocalizationsDelegate

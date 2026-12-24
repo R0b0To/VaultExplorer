@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "最近修改",
   "itemsEmptyStateTitle": "暂无项目",
   "itemsEmptyStateMessage": "已解锁保险库中的登录信息、笔记、卡片及其他安全项目会显示在这里。",
-  "secureItemsTitle": "安全项目"
+  "secureItemsTitle": "安全项目",
+  "customFieldsSectionLabel": "自定义字段",
+  "addCustomField": "添加自定义字段",
+  "customFieldNameLabel": "字段名称",
+  "customFieldValueLabel": "值",
+  "customFieldHideValue": "隐藏值",
+  "customFieldNameRequired": "请为每个自定义字段命名。",
+  "customFieldNameInUse": "已存在名为“{name}”的字段。"
 }

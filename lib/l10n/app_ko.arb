@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "최근 수정순",
   "itemsEmptyStateTitle": "아직 항목이 없습니다",
   "itemsEmptyStateMessage": "열린 금고의 로그인, 메모, 카드 및 기타 보안 항목이 여기에 표시됩니다.",
-  "secureItemsTitle": "보안 항목"
+  "secureItemsTitle": "보안 항목",
+  "customFieldsSectionLabel": "사용자 지정 필드",
+  "addCustomField": "사용자 지정 필드 추가",
+  "customFieldNameLabel": "필드 이름",
+  "customFieldValueLabel": "값",
+  "customFieldHideValue": "값 숨기기",
+  "customFieldNameRequired": "모든 사용자 지정 필드에 이름을 입력하세요.",
+  "customFieldNameInUse": "\"{name}\" 필드가 이미 있습니다."
 }

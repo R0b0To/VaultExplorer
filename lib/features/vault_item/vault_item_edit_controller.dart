@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
+import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
@@ -48,6 +49,33 @@ class VaultItemEdit extends _$VaultItemEdit {
     return const VaultItemEditState();
   }
 
+  /// The form doesn't show the app's own keys (passkey, app associations), so
+  /// keep them. A null [customFields] means the caller didn't edit those;
+  /// otherwise it's the complete list, and a missing one was deleted.
+  Map<String, String> _mergeFields(
+    VaultItem existing,
+    Map<String, String> fieldMap,
+    Map<String, String>? customFields,
+  ) {
+    final merged = {...existing.fields};
+    if (customFields != null) {
+      for (final field in existing.customFields()) {
+        merged.remove(field.key);
+      }
+    }
+    merged
+      ..addAll(fieldMap)
+      ..addAll(customFields ?? const {});
+    // A login's code settings aren't on the form, and describe the old secret.
+    final secret = fieldMap['totp_secret'];
+    if (existing.type == VaultItemType.password &&
+        secret != null &&
+        secret != (existing.fields['totp_secret'] ?? '').trim()) {
+      kTotpSettingKeys.forEach(merged.remove);
+    }
+    return merged;
+  }
+
   /// Runs validation-adjacent-but-not-validation logic: resolves a unique
   /// on-disk name, renames on-disk if an existing item's title changed,
   /// and persists the item. Returns the final saved path on success, null
@@ -61,6 +89,8 @@ class VaultItemEdit extends _$VaultItemEdit {
     required String currentDirPath,
     required String newTitle,
     required Map<String, String> fieldMap,
+    Map<String, String>? customFields,
+    Set<String>? hiddenFields,
   }) async {
     final fileIoApi = ref.read(vaultFileIoApiProvider);
     state = VaultItemEditState(
@@ -117,10 +147,16 @@ class VaultItemEdit extends _$VaultItemEdit {
       }
 
       final item = isNew
-          ? VaultItem.create(type, newTitle).copyWithFields(fieldMap, newTitle)
-          // The form only knows the template's fields; keep the rest (passkey,
-          // app associations, imported custom fields).
-          : existing.copyWithFields({...existing.fields, ...fieldMap}, newTitle);
+          ? VaultItem.create(type, newTitle).copyWithFields(
+              {...fieldMap, ...?customFields},
+              newTitle,
+              newHiddenFields: hiddenFields,
+            )
+          : existing.copyWithFields(
+              _mergeFields(existing, fieldMap, customFields),
+              newTitle,
+              newHiddenFields: hiddenFields,
+            );
 
       final ok = await ref
           .read(vaultItemsServiceProvider)

@@ -153,4 +153,30 @@ void main() {
     // Period is hidden because type is HOTP
     expect(find.text('30 seconds'), findsNothing);
   });
+
+  testWidgets('shows a hidden custom field masked, with its name', (tester) async {
+    final existing = VaultItem(
+      id: 'auth_2',
+      type: VaultItemType.authenticator,
+      title: 'GitHub',
+      fields: {'totp_secret': 'JBSWY3DPEHPK3PXP', 'Recovery code': 'abc'},
+      hiddenFields: {'Recovery code'},
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+    );
+
+    await tester.pumpWidget(createWidget(existing: existing));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Add custom field'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('Recovery code'), findsOneWidget);
+    final value = tester.widgetList<EditableText>(find.byType(EditableText)).firstWhere(
+          (field) => field.controller.text == 'abc',
+        );
+    expect(value.obscureText, isTrue);
+  });
 }

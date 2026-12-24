@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "Modificati di recente",
   "itemsEmptyStateTitle": "Ancora nessun elemento",
   "itemsEmptyStateMessage": "Qui compaiono accessi, note, carte e altri elementi sicuri delle casseforti aperte.",
-  "secureItemsTitle": "Elementi sicuri"
+  "secureItemsTitle": "Elementi sicuri",
+  "customFieldsSectionLabel": "Campi personalizzati",
+  "addCustomField": "Aggiungi campo personalizzato",
+  "customFieldNameLabel": "Nome del campo",
+  "customFieldValueLabel": "Valore",
+  "customFieldHideValue": "Nascondi valore",
+  "customFieldNameRequired": "Assegna un nome a ogni campo personalizzato.",
+  "customFieldNameInUse": "Esiste già un campo chiamato \"{name}\"."
 }

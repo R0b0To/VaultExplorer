@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "Нещодавно змінені",
   "itemsEmptyStateTitle": "Ще немає записів",
   "itemsEmptyStateMessage": "Тут з’являються логіни, нотатки, картки та інші захищені записи з відкритих сховищ.",
-  "secureItemsTitle": "Захищені записи"
+  "secureItemsTitle": "Захищені записи",
+  "customFieldsSectionLabel": "Власні поля",
+  "addCustomField": "Додати власне поле",
+  "customFieldNameLabel": "Назва поля",
+  "customFieldValueLabel": "Значення",
+  "customFieldHideValue": "Приховати значення",
+  "customFieldNameRequired": "Дайте назву кожному власному полю.",
+  "customFieldNameInUse": "Поле з назвою «{name}» вже є."
 }

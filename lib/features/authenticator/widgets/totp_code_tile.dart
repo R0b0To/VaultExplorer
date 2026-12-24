@@ -19,7 +19,10 @@ class TotpCodeTile extends ConsumerStatefulWidget {
   final VaultItemEntry entry;
   final VoidCallback onCopy;
   final VoidCallback? onCopyNext;
-  final VoidCallback onOpen;
+
+  /// Opens the item. Null on the item's own page, where the header is just a
+  /// label because the page already shows the title.
+  final VoidCallback? onOpen;
 
   /// Advances an HOTP entry's counter (and so shows its next code). Only
   /// used for counter-based entries, which have no countdown to show.
@@ -31,7 +34,7 @@ class TotpCodeTile extends ConsumerStatefulWidget {
     required this.entry,
     required this.onCopy,
     this.onCopyNext,
-    required this.onOpen,
+    this.onOpen,
     this.onAdvance,
     this.showNumbers = true,
   });
@@ -198,6 +201,17 @@ class _TotpCodeTileState extends ConsumerState<TotpCodeTile> {
     final cs = context.colors;
     final subtitle = _subtitle;
     final hasError = _error != null;
+    final Widget trailing = _config.isTimeBased
+        ? _CountdownRing(
+            fraction: _fraction,
+            secondsLeft: _secondsLeft,
+            color: hasError ? cs.error : cs.primary,
+          )
+        : IconButton(
+            tooltip: context.l10n.authenticatorGenerateNextCode,
+            icon: Icon(Icons.refresh_rounded, color: cs.primary),
+            onPressed: hasError ? null : widget.onAdvance,
+          );
 
     return Card(
       margin: EdgeInsets.zero,
@@ -216,59 +230,61 @@ class _TotpCodeTileState extends ConsumerState<TotpCodeTile> {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Top Row: Leading Icon, Title + Subtitle, Top-Right Countdown Ring
-              Tooltip(
-                message: context.l10n.authenticatorOpenItemTooltip,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  onTap: widget.onOpen,
-                  child: Row(
-                    children: [
-                      _buildLeadingIcon(cs),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.entry.item.title,
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
-                            ),
-                            if (subtitle != null) ...[
-                              const SizedBox(height: 2),
+              if (widget.onOpen == null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.l10n.authenticatorCodeLabel,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
+                    trailing,
+                  ],
+                )
+              else
+                Tooltip(
+                  message: context.l10n.authenticatorOpenItemTooltip,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    onTap: widget.onOpen,
+                    child: Row(
+                      children: [
+                        _buildLeadingIcon(cs),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                               Text(
-                                subtitle,
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: cs.onSurfaceVariant,
+                                widget.entry.item.title,
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),
+                              if (subtitle != null) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  subtitle,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      if (_config.isTimeBased)
-                        _CountdownRing(
-                          fraction: _fraction,
-                          secondsLeft: _secondsLeft,
-                          color: hasError ? cs.error : cs.primary,
-                        )
-                      else
-                        IconButton(
-                          tooltip: context.l10n.authenticatorGenerateNextCode,
-                          icon: Icon(Icons.refresh_rounded, color: cs.primary),
-                          onPressed: hasError ? null : widget.onAdvance,
-                        ),
-                    ],
+                        const SizedBox(width: 12),
+                        trailing,
+                      ],
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 12),
               Divider(
                 height: 1,

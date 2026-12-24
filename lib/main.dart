@@ -16,6 +16,8 @@ import 'package:vaultexplorer/core/widgets/desktop_semantics_gate.dart';
 import 'package:vaultexplorer/core/windowing/desktop_windowing.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
+import 'package:vaultexplorer/features/authenticator/widgets/item_totp_card.dart';
+import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/lock_all_vaults.dart';
 import 'package:vaultexplorer/features/sync/services/scheduled_sync_background.dart';
@@ -95,6 +97,20 @@ void main() async {
 
   configurePlatformIntegrations(appContainer);
   authenticatorToolViewBuilder = (_) => const AuthenticatorScreen();
+  itemTotpCardBuilder = ({
+    required container,
+    required filePath,
+    required item,
+    required showNumbers,
+    required onItemChanged,
+  }) => ItemTotpCard(
+    key: ValueKey('totp:$filePath'),
+    container: container,
+    filePath: filePath,
+    item: item,
+    showNumbers: showNumbers,
+    onItemChanged: onItemChanged,
+  );
 
   // Linux/Windows: every window of the app, the main one included, is a native
   // window that stands on its own (see DesktopAppHost), so the root is started

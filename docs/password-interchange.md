@@ -42,7 +42,7 @@ file is always a preview first.
 |---|:-:|:-:|---|---|
 | **KeePass (.kdbx)** | ✓ | ✓ | Always (its own master password) | Full -- every item type round-trips losslessly, and the file is directly usable in real KeePass/KeePassXC/Strongbox, not just in VaultExplorer |
 | **Bitwarden (.json)** | ✓ | ✓ | Import: plain or password-protected (PBKDF2 only; Argon2id exports are refused -- re-export with PBKDF2). Export: always plaintext | Full -- Bitwarden's `fields[]` array carries anything without a native Bitwarden equivalent |
-| **Proton (.json)** | ✓ | ✓ | Import: plain or password-protected. Export: always plaintext | Proton Pass & Proton Authenticator exports. Full import for logins, cards, notes, and 2FA codes |
+| **Proton (.json)** | ✓ | ✓ | Import: plain or password-protected. Export: always plaintext | Proton Pass & Proton Authenticator exports. Every Pass item type is imported (see [Custom fields](#custom-fields)); passkeys are not |
 | **Ente Auth (.json)** | ✓ | ✗ | Import: encrypted (Argon2id + Secretstream) exports or local backups | Authenticator codes losslessly imported |
 | **Google Authenticator** | ✓ | ✗ | No | Authenticator accounts scanned directly from "Export accounts" transfer QR codes |
 | **Aegis / 2FAS / andOTP** | ✓ | ✗ | Import: plain or password-protected. andOTP: current-format encrypted backups only (older SHA-256/AES-CBC backups aren't handled -- re-export from a current andOTP) | Authenticator codes imported directly from their respective backup files |
@@ -61,6 +61,26 @@ before writing anything.
 Because every export except KDBX -- including Bitwarden and Proton JSON, CSV,
 and `otpauth://` lists -- is plaintext on disk, delete it from device storage
 once you're done importing or sharing it.
+
+---
+
+## Custom fields
+
+Any field that isn't part of an item type's own form is a **custom field**:
+its name is its key in the item, and the names marked *hidden* are listed in
+the item's `hiddenFields`. They can be added, edited and removed in the item
+editor. Importers put everything without a matching form field there.
+
+| Source | Becomes a custom field | Hidden when |
+|---|---|---|
+| Proton Pass JSON | Extra fields and sections, a login's second email and extra URLs, identity details, SSH key / Wi-Fi / custom item contents | Proton's type is `hidden` or `totp`, or it's a private key or Wi-Fi password |
+| Bitwarden JSON | `fields[]`, extra login URIs, identity title/company/username, SSH key items | `fields[].type` is 1, or it's a private key |
+| KDBX | Every custom string field | The field is protected |
+| CSV | VaultExplorer's own `extra` column, a login's second email | Listed in `_hiddenFields` inside `extra` |
+
+Proton's other item types map as: alias to a login whose username is the
+alias address, credit card to a payment card, identity to an identity, note
+to a secure note, and SSH key, Wi-Fi and custom items to secure notes.
 
 ---
 
@@ -89,6 +109,9 @@ Within an entry:
   `passport_no`, `iban`, `issuer`). This is what makes round-tripping through
   VaultExplorer exact, and it's still self-explanatory if you're looking at
   the file in another KeePass client.
+- A custom field whose name is one of KeePass's own (`Title`, `UserName`,
+  `Password`, `URL`, `Notes`, `otp`) is written as e.g. `Title (2)`, and a
+  hidden one is written protected.
 
 Importing a `.kdbx` file *not* created by VaultExplorer (no groups matching
 the names above) falls back to a simple rule: an entry with a non-empty

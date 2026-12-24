@@ -168,6 +168,47 @@ const String _steamAlphabet = '23456789BCDFGHJKMNPQRTVWXY';
 /// Length of a Steam Guard code.
 const int kSteamCodeLength = 5;
 
+/// The fields besides `totp_secret` that change how a code is generated.
+const List<String> kTotpSettingKeys = [
+  'totp_type',
+  'totp_algorithm',
+  'totp_digits',
+  'totp_period',
+  'hotp_counter',
+];
+
+/// What to store in a login's `totp_secret` for a scanned or imported value.
+///
+/// A login has no fields for type, algorithm, digits or period, so when any of
+/// them differs from the default the whole `otpauth://` URI is kept
+/// ([TotpConfig.fromFields] reads it back). Otherwise just the secret.
+String loginTotpValue(String raw) {
+  final value = raw.trim();
+  final lower = value.toLowerCase();
+  if (lower.startsWith('steam://')) {
+    final secret = Uri.encodeQueryComponent(value.substring('steam://'.length));
+    return 'otpauth://steam/Steam?secret=$secret';
+  }
+  if (!lower.startsWith('otpauth://')) return value;
+  // An un-escaped '#' in the label would cut off the query, secret included.
+  final escaped = value.replaceAll('#', '%23');
+  try {
+    final uri = Uri.parse(escaped);
+    final qp = uri.queryParameters;
+    final secret = qp['secret'];
+    if (secret == null || secret.isEmpty) return escaped;
+    bool isDefault(String key, String fallback) =>
+        (qp[key] ?? fallback).toUpperCase() == fallback;
+    final plain = uri.host.toLowerCase() == 'totp' &&
+        isDefault('algorithm', 'SHA1') &&
+        isDefault('digits', '6') &&
+        isDefault('period', '30');
+    return plain ? secret : escaped;
+  } on FormatException {
+    return escaped;
+  }
+}
+
 /// Everything [TotpEngine] needs to generate a code, parsed from a
 /// [VaultItem]'s raw field map (works the same whether the item is a
 /// dedicated [VaultItemType.authenticator] entry or a `password` item's

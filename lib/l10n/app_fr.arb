@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "Modifiés récemment",
   "itemsEmptyStateTitle": "Aucun élément",
   "itemsEmptyStateMessage": "Les identifiants, notes, cartes et autres éléments sécurisés de vos coffres ouverts s’affichent ici.",
-  "secureItemsTitle": "Éléments sécurisés"
+  "secureItemsTitle": "Éléments sécurisés",
+  "customFieldsSectionLabel": "Champs personnalisés",
+  "addCustomField": "Ajouter un champ personnalisé",
+  "customFieldNameLabel": "Nom du champ",
+  "customFieldValueLabel": "Valeur",
+  "customFieldHideValue": "Masquer la valeur",
+  "customFieldNameRequired": "Donnez un nom à chaque champ personnalisé.",
+  "customFieldNameInUse": "Un champ nommé « {name} » existe déjà."
 }

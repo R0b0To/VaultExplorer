@@ -12474,4 +12474,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get secureItemsTitle => '安全项目';
+
+  @override
+  String get customFieldsSectionLabel => '自定义字段';
+
+  @override
+  String get addCustomField => '添加自定义字段';
+
+  @override
+  String get customFieldNameLabel => '字段名称';
+
+  @override
+  String get customFieldValueLabel => '值';
+
+  @override
+  String get customFieldHideValue => '隐藏值';
+
+  @override
+  String get customFieldNameRequired => '请为每个自定义字段命名。';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return '已存在名为“$name”的字段。';
+  }
 }

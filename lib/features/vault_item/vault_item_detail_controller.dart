@@ -77,8 +77,9 @@ class VaultItemDetail extends _$VaultItemDetail {
   /// may have renamed the item), reloading the saved item from disk.
   Future<void> reloadAfterEdit(
     MountedContainer container,
-    String newFilePath,
-  ) async {
+    String newFilePath, {
+    bool rescan = true,
+  }) async {
     final updated = await ref
         .read(vaultItemsServiceProvider)
         .loadItem(container, newFilePath);
@@ -89,6 +90,7 @@ class VaultItemDetail extends _$VaultItemDetail {
         isContainerLocked: state.isContainerLocked,
         revealed: state.revealed,
       );
+      if (!rescan) return;
       unawaited(ref.read(authenticatorRegistryProvider.notifier).refreshContainer(container));
     }
   }

@@ -13273,4 +13273,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get secureItemsTitle => 'Güvenli öğeler';
+
+  @override
+  String get customFieldsSectionLabel => 'Özel alanlar';
+
+  @override
+  String get addCustomField => 'Özel alan ekle';
+
+  @override
+  String get customFieldNameLabel => 'Alan adı';
+
+  @override
+  String get customFieldValueLabel => 'Değer';
+
+  @override
+  String get customFieldHideValue => 'Değeri gizle';
+
+  @override
+  String get customFieldNameRequired => 'Her özel alana bir ad verin.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return '\"$name\" adlı bir alan zaten var.';
+  }
 }

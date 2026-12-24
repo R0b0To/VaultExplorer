@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "المعدلة مؤخرًا",
   "itemsEmptyStateTitle": "لا توجد عناصر بعد",
   "itemsEmptyStateMessage": "تظهر هنا بيانات تسجيل الدخول والملاحظات والبطاقات والعناصر الآمنة الأخرى من خزائنك المفتوحة.",
-  "secureItemsTitle": "العناصر الآمنة"
+  "secureItemsTitle": "العناصر الآمنة",
+  "customFieldsSectionLabel": "الحقول المخصصة",
+  "addCustomField": "إضافة حقل مخصص",
+  "customFieldNameLabel": "اسم الحقل",
+  "customFieldValueLabel": "القيمة",
+  "customFieldHideValue": "إخفاء القيمة",
+  "customFieldNameRequired": "أعطِ كل حقل مخصص اسمًا.",
+  "customFieldNameInUse": "يوجد بالفعل حقل باسم \"{name}\"."
 }

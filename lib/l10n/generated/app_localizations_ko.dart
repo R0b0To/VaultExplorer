@@ -12689,4 +12689,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get secureItemsTitle => '보안 항목';
+
+  @override
+  String get customFieldsSectionLabel => '사용자 지정 필드';
+
+  @override
+  String get addCustomField => '사용자 지정 필드 추가';
+
+  @override
+  String get customFieldNameLabel => '필드 이름';
+
+  @override
+  String get customFieldValueLabel => '값';
+
+  @override
+  String get customFieldHideValue => '값 숨기기';
+
+  @override
+  String get customFieldNameRequired => '모든 사용자 지정 필드에 이름을 입력하세요.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return '\"$name\" 필드가 이미 있습니다.';
+  }
 }

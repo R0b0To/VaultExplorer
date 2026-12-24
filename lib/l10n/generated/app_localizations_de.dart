@@ -13387,4 +13387,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get secureItemsTitle => 'Sichere Einträge';
+
+  @override
+  String get customFieldsSectionLabel => 'Eigene Felder';
+
+  @override
+  String get addCustomField => 'Eigenes Feld hinzufügen';
+
+  @override
+  String get customFieldNameLabel => 'Feldname';
+
+  @override
+  String get customFieldValueLabel => 'Wert';
+
+  @override
+  String get customFieldHideValue => 'Wert verbergen';
+
+  @override
+  String get customFieldNameRequired => 'Gib jedem eigenen Feld einen Namen.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'Es gibt bereits ein Feld namens „$name“.';
+  }
 }

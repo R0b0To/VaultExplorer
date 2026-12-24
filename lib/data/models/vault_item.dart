@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 // ── Item type enum ─────────────────────────────────────────────────────────────
@@ -171,6 +172,75 @@ class VaultField {
 // ── Item templates ─────────────────────────────────────────────────────────────
 
 class VaultItemTemplate {
+  /// The keys [fieldsFor] lists for [type], for code that has no
+  /// [AppLocalizations].
+  static Set<String> keysFor(VaultItemType type) => switch (type) {
+        VaultItemType.password => const {
+          'username',
+          'password',
+          'url',
+          'totp_secret',
+          'notes',
+        },
+        VaultItemType.paymentCard => const {
+          'cardholder',
+          'number',
+          'expiry',
+          'cvv',
+          'pin',
+          'bank',
+          'notes',
+        },
+        VaultItemType.identity => const {
+          'full_name',
+          'dob',
+          'nationality',
+          'passport_no',
+          'passport_expiry',
+          'national_id',
+          'drivers_license',
+          'address',
+          'phone',
+          'email',
+          'notes',
+        },
+        VaultItemType.secureNote => const {
+          'content',
+        },
+        VaultItemType.bankAccount => const {
+          'bank_name',
+          'account_holder',
+          'account_number',
+          'routing_number',
+          'iban',
+          'swift',
+          'account_type',
+          'pin',
+          'notes',
+        },
+        VaultItemType.softwareLicense => const {
+          'product',
+          'license_key',
+          'registered_to',
+          'email',
+          'purchase_date',
+          'expiry_date',
+          'download_url',
+          'notes',
+        },
+        VaultItemType.authenticator => const {
+          'issuer',
+          'account',
+          'totp_secret',
+          'totp_type',
+          'totp_algorithm',
+          'totp_digits',
+          'totp_period',
+          'hotp_counter',
+          'notes',
+        },
+      };
+
   static List<Map<String, dynamic>> fieldsFor(VaultItemType type, AppLocalizations l10n) =>
       switch (type) {
         VaultItemType.password => [
@@ -288,6 +358,23 @@ class VaultItemTemplate {
       };
 }
 
+// ── Custom fields ─────────────────────────────────────────────────────────────
+
+/// Keys the app stores in [VaultItem.fields] for its own use. They're neither
+/// template fields nor fields the user added, so they're never listed.
+bool isInternalFieldKey(VaultItemType type, String key) =>
+    kTotpSettingKeys.contains(key) ||
+    key.startsWith('KPEX_PASSKEY_') ||
+    key == 'android_apps' ||
+    // The authenticator list labels a login's code with it.
+    (type == VaultItemType.password && key == 'issuer');
+
+/// Whether [key] already means something on a [type] item, so a custom field
+/// can't use it as its name.
+bool isReservedFieldKey(VaultItemType type, String key) =>
+    VaultItemTemplate.keysFor(type).contains(key) ||
+    isInternalFieldKey(type, key);
+
 // ── VaultItem ─────────────────────────────────────────────────────────────────
 
 class VaultItem {
@@ -299,6 +386,9 @@ class VaultItem {
   DateTime updatedAt;
   bool bookmark;
 
+  /// Names of custom fields whose value stays masked until revealed.
+  final Set<String> hiddenFields;
+
   VaultItem({
     required this.id,
     required this.type,
@@ -307,6 +397,7 @@ class VaultItem {
     required this.createdAt,
     required this.updatedAt,
     this.bookmark = false,
+    this.hiddenFields = const {},
   });
 
   /// Returns the primary display subtitle (first non-empty non-secret field).
@@ -332,7 +423,30 @@ class VaultItem {
         .toList();
   }
 
-  VaultItem copyWithFields(Map<String, String> newFields, String newTitle) =>
+  /// The fields added on top of the type's template, in stored order. A custom
+  /// field's name is its key.
+  List<VaultField> customFields() => [
+        for (final e in fields.entries)
+          if (!isReservedFieldKey(type, e.key))
+            VaultField(
+              key: e.key,
+              label: e.key,
+              type: hiddenFields.contains(e.key)
+                  ? FieldType.secret
+                  : e.value.contains('\n')
+                      ? FieldType.multiline
+                      : FieldType.text,
+              value: e.value,
+            ),
+      ];
+
+  /// [newHiddenFields] replaces the hidden set; without it the current one is
+  /// kept. Either way only names that are still fields survive.
+  VaultItem copyWithFields(
+    Map<String, String> newFields,
+    String newTitle, {
+    Set<String>? newHiddenFields,
+  }) =>
       VaultItem(
         id: id,
         type: type,
@@ -341,6 +455,9 @@ class VaultItem {
         createdAt: createdAt,
         updatedAt: DateTime.now(),
         bookmark: bookmark,
+        hiddenFields: (newHiddenFields ?? hiddenFields)
+            .where(newFields.containsKey)
+            .toSet(),
       );
 
   VaultItem copyWithBookmark(bool fav) => VaultItem(
@@ -351,6 +468,7 @@ class VaultItem {
         createdAt: createdAt,
         updatedAt: updatedAt,
         bookmark: fav,
+        hiddenFields: hiddenFields,
       );
 
   Map<String, dynamic> toJson() => {
@@ -361,22 +479,35 @@ class VaultItem {
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
         'bookmark': bookmark,
+        if (hiddenFields.isNotEmpty) 'hiddenFields': hiddenFields.toList(),
       };
 
-  factory VaultItem.fromJson(Map<String, dynamic> j) => VaultItem(
-        id: j['id'] as String,
-        type: VaultItemType.fromJson(j['type'] as String?),
-        title: j['title'] as String? ?? '',
-        fields: (j['fields'] as Map<String, dynamic>? ?? {})
-            .map((k, v) => MapEntry(k, v.toString())),
-        createdAt: DateTime.tryParse(j['createdAt'] as String? ?? '') ??
-            DateTime.now(),
-        updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? '') ??
-            DateTime.now(),
-        // Falls back to the legacy 'favourite' key so items saved before the
-        // favourite->bookmark rename still load with their state intact.
-        bookmark: j['bookmark'] as bool? ?? j['favourite'] as bool? ?? false,
-      );
+  factory VaultItem.fromJson(Map<String, dynamic> j) {
+    final type = VaultItemType.fromJson(j['type'] as String?);
+    final fields = (j['fields'] as Map<String, dynamic>? ?? {})
+        .map((k, v) => MapEntry(k, v.toString()));
+    // Older Proton Pass imports stored a note's text twice. The copy was never
+    // shown, and would now turn up as a custom field.
+    if (type == VaultItemType.secureNote && fields['notes'] == fields['content']) {
+      fields.remove('notes');
+    }
+    return VaultItem(
+      id: j['id'] as String,
+      type: type,
+      title: j['title'] as String? ?? '',
+      fields: fields,
+      createdAt: DateTime.tryParse(j['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+      updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? '') ??
+          DateTime.now(),
+      // Falls back to the legacy 'favourite' key so items saved before the
+      // favourite->bookmark rename still load with their state intact.
+      bookmark: j['bookmark'] as bool? ?? j['favourite'] as bool? ?? false,
+      hiddenFields: {
+        for (final name in j['hiddenFields'] as List? ?? const []) '$name',
+      },
+    );
+  }
 
   static final _idRandom = Random();
 

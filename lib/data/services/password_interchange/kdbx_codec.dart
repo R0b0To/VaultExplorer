@@ -89,6 +89,14 @@ const String _fieldPassword = 'Password';
 const String _fieldUrl = 'URL';
 const String _fieldNotes = 'Notes';
 const String _fieldOtp = 'otp';
+const Set<String> _standardNames = {
+  _fieldTitle,
+  _fieldUserName,
+  _fieldPassword,
+  _fieldUrl,
+  _fieldNotes,
+  _fieldOtp,
+};
 
 /// Every VaultExplorer field key that maps onto one of the five standard
 /// KeePass fields above, keyed by [VaultItemType] then VaultExplorer field
@@ -279,12 +287,21 @@ class KdbxCodec implements PasswordFormatCodec {
       fields['content'] = parts.join('\n');
     }
     // Anything left in `raw` is a custom field this codec didn't already
-    // consume above -- carry it through verbatim under its own name.
+    // consume above -- carry it through under its own name, keeping KeePass's
+    // protected flag as "hidden".
+    final hidden = <String>{};
     for (final e in raw.entries) {
-      fields.putIfAbsent(e.key, () => e.value);
+      final key = addImportedField(fields, e.key, e.value);
+      if (key != null && entry.fields[e.key] is ProtectedTextField) hidden.add(key);
     }
 
-    return ExchangeRecord(type: type, title: title, fields: fields, folderPath: path);
+    return ExchangeRecord(
+      type: type,
+      title: title,
+      fields: fields,
+      hiddenFields: hidden,
+      folderPath: path,
+    );
   }
 
   /// A .kdbx made by a real KeePass client won't have this codec's own
@@ -398,8 +415,18 @@ class KdbxCodec implements PasswordFormatCodec {
             continue;
         }
       }
-      out[key] = e.value;
-      if (kSecretExchangeFieldKeys.contains(key)) protectedKeys.add(key);
+      // A custom field called e.g. "Title" or "URL" must not overwrite the
+      // entry's own.
+      var name = key;
+      for (var n = 2;
+          _standardNames.contains(name) || (name != key && record.fields.containsKey(name));
+          n++) {
+        name = '$key ($n)';
+      }
+      out[name] = e.value;
+      if (kSecretExchangeFieldKeys.contains(key) || record.hiddenFields.contains(key)) {
+        protectedKeys.add(name);
+      }
     }
   }
 }

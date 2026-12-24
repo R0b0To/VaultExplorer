@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
+import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
@@ -303,44 +304,47 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
         : <String>[];
 
     final fields = <String, String>{};
+    final hidden = <String>{};
 
     switch (bwType) {
       case _bwTypeLogin:
         final login = (item['login'] as Map?)?.cast<String, dynamic>() ?? const {};
         final uris = login['uris'];
-        String firstUri = '';
-        if (uris is List) {
-          for (final u in uris) {
-            if (u is Map && u['uri'] is String && (u['uri'] as String).isNotEmpty) {
-              firstUri = u['uri'] as String;
-              break;
-            }
-          }
-        }
+        final links = <String>[
+          if (uris is List)
+            for (final u in uris)
+              if (u is Map && u['uri'] is String && (u['uri'] as String).isNotEmpty)
+                u['uri'] as String,
+        ];
         fields['username'] = login['username'] as String? ?? '';
         fields['password'] = login['password'] as String? ?? '';
-        fields['url'] = firstUri;
+        fields['url'] = links.isEmpty ? '' : links.first;
         final totp = login['totp'] as String?;
-        if (totp != null && totp.isNotEmpty) fields['totp_secret'] = _extractTotpSecret(totp);
+        if (totp != null && totp.isNotEmpty) fields['totp_secret'] = loginTotpValue(totp);
         fields['notes'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
+        for (var i = 1; i < links.length; i++) {
+          addImportedField(fields, 'URL ${i + 1}', links[i]);
+        }
         return ExchangeRecord(
           type: VaultItemType.password,
           title: name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
 
       case _bwTypeSecureNote:
         fields['content'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
         return ExchangeRecord(
           type: VaultItemType.secureNote,
           title: name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
 
       case _bwTypeCard:
@@ -354,13 +358,14 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
             : '${month.padLeft(2, '0')}/${year.length >= 2 ? year.substring(year.length - 2) : year}';
         fields['cvv'] = card['code'] as String? ?? '';
         fields['notes'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
         return ExchangeRecord(
           type: VaultItemType.paymentCard,
           title: name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
 
       case _bwTypeIdentity:
@@ -386,47 +391,57 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
         fields['phone'] = identity['phone'] as String? ?? '';
         fields['email'] = identity['email'] as String? ?? '';
         fields['notes'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
+        for (final e in const {'title': 'Title', 'company': 'Company', 'username': 'Username'}.entries) {
+          addImportedField(fields, e.value, identity[e.key] as String? ?? '');
+        }
         return ExchangeRecord(
           type: VaultItemType.identity,
           title: name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
 
       default:
         fields['content'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
+        // SSH key items.
+        final sshKey = (item['sshKey'] as Map?) ?? const {};
+        for (final e in const {
+          'privateKey': 'Private key',
+          'publicKey': 'Public key',
+          'keyFingerprint': 'Fingerprint',
+        }.entries) {
+          final key = addImportedField(fields, e.value, sshKey[e.key] as String? ?? '');
+          if (key != null && e.key == 'privateKey') hidden.add(key);
+        }
         return ExchangeRecord(
           type: VaultItemType.secureNote,
           title: name.isEmpty ? '(imported item)' : name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
     }
   }
 
-  String _extractTotpSecret(String totp) {
-    if (!totp.startsWith('otpauth://')) return totp;
-    try {
-      final secret = Uri.parse(totp).queryParameters['secret'];
-      return secret ?? totp;
-    } catch (_) {
-      return totp;
-    }
-  }
-
-  void _mergeCustomFields(Map<String, dynamic> item, Map<String, String> fields) {
+  /// Bitwarden's custom fields. Type 1 is its "hidden" kind.
+  void _mergeCustomFields(
+    Map<String, dynamic> item,
+    Map<String, String> fields,
+    Set<String> hidden,
+  ) {
     final raw = item['fields'];
     if (raw is! List) return;
     for (final f in raw) {
       if (f is! Map) continue;
-      final name = f['name'] as String?;
       final value = f['value'];
-      if (name == null || name.isEmpty || value == null) continue;
-      fields.putIfAbsent(name, () => '$value');
+      if (value == null) continue;
+      final key = addImportedField(fields, f['name'] as String? ?? '', '$value');
+      if (key != null && f['type'] == 1) hidden.add(key);
     }
   }
 
@@ -561,7 +576,7 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
           (e) => {
             'name': e.key,
             'value': e.value,
-            'type': kSecretExchangeFieldKeys.contains(e.key) ? 1 : 0,
+            'type': kSecretExchangeFieldKeys.contains(e.key) || r.hiddenFields.contains(e.key) ? 1 : 0,
             'linkedId': null,
           },
         ),

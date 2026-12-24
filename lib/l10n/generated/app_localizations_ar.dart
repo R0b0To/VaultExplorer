@@ -13423,4 +13423,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get secureItemsTitle => 'العناصر الآمنة';
+
+  @override
+  String get customFieldsSectionLabel => 'الحقول المخصصة';
+
+  @override
+  String get addCustomField => 'إضافة حقل مخصص';
+
+  @override
+  String get customFieldNameLabel => 'اسم الحقل';
+
+  @override
+  String get customFieldValueLabel => 'القيمة';
+
+  @override
+  String get customFieldHideValue => 'إخفاء القيمة';
+
+  @override
+  String get customFieldNameRequired => 'أعطِ كل حقل مخصص اسمًا.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'يوجد بالفعل حقل باسم \"$name\".';
+  }
 }

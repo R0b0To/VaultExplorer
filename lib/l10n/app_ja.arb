@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "最近の更新順",
   "itemsEmptyStateTitle": "アイテムはまだありません",
   "itemsEmptyStateMessage": "ロック解除された保管庫のログイン情報、メモ、カードなどがここに表示されます。",
-  "secureItemsTitle": "セキュアアイテム"
+  "secureItemsTitle": "セキュアアイテム",
+  "customFieldsSectionLabel": "カスタム項目",
+  "addCustomField": "カスタム項目を追加",
+  "customFieldNameLabel": "項目名",
+  "customFieldValueLabel": "値",
+  "customFieldHideValue": "値を隠す",
+  "customFieldNameRequired": "すべてのカスタム項目に名前を付けてください。",
+  "customFieldNameInUse": "「{name}」という項目はすでにあります。"
 }

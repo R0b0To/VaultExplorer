@@ -3683,5 +3683,12 @@
   "itemsSortRecentlyModified": "Son değiştirilenler",
   "itemsEmptyStateTitle": "Henüz öğe yok",
   "itemsEmptyStateMessage": "Açık kasalarınızdaki girişler, notlar, kartlar ve diğer güvenli öğeler burada görünür.",
-  "secureItemsTitle": "Güvenli öğeler"
+  "secureItemsTitle": "Güvenli öğeler",
+  "customFieldsSectionLabel": "Özel alanlar",
+  "addCustomField": "Özel alan ekle",
+  "customFieldNameLabel": "Alan adı",
+  "customFieldValueLabel": "Değer",
+  "customFieldHideValue": "Değeri gizle",
+  "customFieldNameRequired": "Her özel alana bir ad verin.",
+  "customFieldNameInUse": "\"{name}\" adlı bir alan zaten var."
 }

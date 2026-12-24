@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
@@ -17,6 +18,7 @@ import 'package:vaultexplorer/core/filesystem/name_validation.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/services/password_interchange/google_auth_migration_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otpauth_uri_list_codec.dart';
 import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
 
@@ -50,6 +52,10 @@ class _VaultItemEditScreenState extends ConsumerState<VaultItemEditScreen> {
   late final List<VaultField> _fields;
   final Map<String, TextEditingController> _ctrls = {};
   final Map<String, bool> _revealed = {};
+  final List<_CustomFieldDraft> _custom = [];
+  // Rows the user deleted; their controllers are disposed with the screen.
+  final List<_CustomFieldDraft> _removedCustom = [];
+  late final List<(String, String, bool)> _initialCustom;
   late final FilesystemType _fsType;
   bool _isInitialized = false; // Flag to track initialization
 
@@ -72,8 +78,14 @@ try {
           return;
         }
         final record = decoded.records.first;
+        var secretValue = record.fields['totp_secret'] ?? '';
+        if (widget.type == VaultItemType.password) {
+          final line = await const OtpAuthUriListCodec().encode([record]);
+          secretValue = loginTotpValue(utf8.decode(line));
+          if (!mounted) return;
+        }
         setState(() {
-          _ctrls['totp_secret']?.text = record.fields['totp_secret'] ?? '';
+          _ctrls['totp_secret']?.text = secretValue;
           if (_titleCtrl.text.isEmpty) _titleCtrl.text = record.title;
           if (_ctrls['issuer'] != null) _ctrls['issuer']!.text = record.fields['issuer'] ?? '';
           if (_ctrls['account'] != null) _ctrls['account']!.text = record.fields['account'] ?? '';
@@ -110,7 +122,9 @@ try {
       }
 
       setState(() {
-        _ctrls['totp_secret']?.text = secret;
+        _ctrls['totp_secret']?.text = widget.type == VaultItemType.password
+            ? loginTotpValue(scannedUri)
+            : secret;
         if (_titleCtrl.text.isEmpty) {
           _titleCtrl.text = issuer.isNotEmpty ? issuer : account;
         }
@@ -144,12 +158,12 @@ try {
     }
   }
 
-  Future<void> _copySecret(VaultField field, String value) async {
+  Future<void> _copyValue(String label, String value) async {
     await ref.read(sensitiveClipboardProvider).copy(value);
     if (!mounted) return;
     showAppSnackBar(
       context,
-      message: context.l10n.copiedSuffix(field.label),
+      message: context.l10n.copiedSuffix(label),
       tone: AppBannerTone.success,
     );
   }
@@ -188,7 +202,41 @@ try {
         _ctrls[f.key] = ctrl;
         _revealed[f.key] = false;
       }
+
+      for (final f in existing?.customFields() ?? const <VaultField>[]) {
+        _custom.add(
+          _newDraft(
+            label: f.label,
+            value: f.value,
+            hidden: f.type == FieldType.secret,
+          ),
+        );
+      }
+      _initialCustom = _customSnapshot();
     }
+  }
+
+  _CustomFieldDraft _newDraft({
+    String label = '',
+    String value = '',
+    bool hidden = false,
+  }) {
+    final draft = _CustomFieldDraft(label: label, value: value, hidden: hidden);
+    draft.label.addListener(_onTextChanged);
+    draft.value.addListener(_onTextChanged);
+    return draft;
+  }
+
+  List<(String, String, bool)> _customSnapshot() => [
+    for (final d in _custom) (d.label.text, d.value.text, d.hidden),
+  ];
+
+  /// Applies a change that isn't a text edit, which [_onTextChanged] can't see.
+  void _changeCustom(VoidCallback change) {
+    setState(() {
+      change();
+      _wasDirty = _isDirty;
+    });
   }
 
   @override
@@ -198,6 +246,9 @@ try {
     for (final c in _ctrls.values) {
       c.removeListener(_onTextChanged);
       c.dispose();
+    }
+    for (final d in [..._custom, ..._removedCustom]) {
+      d.dispose();
     }
     super.dispose();
   }
@@ -210,7 +261,7 @@ try {
       final initialVal = _initialFieldValues[f.key] ?? '';
       if (currentVal != initialVal) return true;
     }
-    return false;
+    return !listEquals(_customSnapshot(), _initialCustom);
   }
 
   // Only triggers setState when transitioning between dirty and clean states
@@ -249,6 +300,24 @@ try {
       _showSnack(result.issues.first.message);
       return false;
     }
+    return _validateCustomFields();
+  }
+
+  /// A custom field's name is its storage key, so it has to be unique.
+  bool _validateCustomFields() {
+    final seen = <String>{};
+    for (final d in _custom) {
+      final name = d.label.text.trim();
+      if (name.isEmpty) {
+        if (d.value.text.isEmpty) continue; // an untouched row is dropped
+        _showSnack(context.l10n.customFieldNameRequired);
+        return false;
+      }
+      if (isReservedFieldKey(widget.type, name) || !seen.add(name)) {
+        _showSnack(context.l10n.customFieldNameInUse(name));
+        return false;
+      }
+    }
     return true;
   }
 
@@ -257,6 +326,19 @@ try {
 
     final fieldMap = {
       for (final f in _fields) f.key: _ctrls[f.key]?.text.trim() ?? '',
+    };
+
+    final named = [
+      for (final d in _custom)
+        if (d.label.text.trim().isNotEmpty) d,
+    ];
+    // Values are kept exactly as typed or imported.
+    final customFields = {
+      for (final d in named) d.label.text.trim(): d.value.text,
+    };
+    final hiddenFields = {
+      for (final d in named)
+        if (d.hidden) d.label.text.trim(),
     };
 
     final finalPath = await ref
@@ -269,6 +351,8 @@ try {
           currentDirPath: widget.currentDirPath,
           newTitle: _titleCtrl.text,
           fieldMap: fieldMap,
+          customFields: customFields,
+          hiddenFields: hiddenFields,
         );
 
     if (!mounted) return;
@@ -411,14 +495,51 @@ try {
                   onToggleReveal: () => setState(
                     () => _revealed[f.key] = !(_revealed[f.key] ?? false),
                   ),
-                  onCopy: () => _copySecret(f, _ctrls[f.key]!.text),
+                  onCopy: () => _copyValue(f.label, _ctrls[f.key]!.text),
                   onScanQr: f.key == 'totp_secret' ? _scanQrCode : null,
                   onChanged: (_) => setState(() {}),
                 ),
               ),
             )),
 
-            // ── Custom fields hint ────────────────────────────────────────
+            // ── Custom fields ───────────────────────────────────────────────
+            if (_custom.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              SectionLabel(context.l10n.customFieldsSectionLabel),
+              for (final d in _custom)
+                _CustomFieldInput(
+                  key: ObjectKey(d),
+                  draft: d,
+                  onToggleReveal: () =>
+                      setState(() => d.revealed = !d.revealed),
+                  // It stays readable until the eye is tapped: a masked field
+                  // is one line, and pasting a key into it would flatten it.
+                  onHiddenChanged: (hidden) => _changeCustom(() {
+                    d.hidden = hidden;
+                    d.revealed = true;
+                  }),
+                  onCopy: () => _copyValue(
+                    d.label.text.trim().isEmpty
+                        ? context.l10n.customFieldValueLabel
+                        : d.label.text.trim(),
+                    d.value.text,
+                  ),
+                  onRemove: () => _changeCustom(() {
+                    _custom.remove(d);
+                    _removedCustom.add(d);
+                  }),
+                ),
+            ],
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => _changeCustom(() => _custom.add(_newDraft())),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(context.l10n.addCustomField),
+              ),
+            ),
+
+            // ── Storage hint ────────────────────────────────────────────────
             const SizedBox(height: 8),
             Center(
               child: Text(
@@ -431,6 +552,122 @@ try {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ── Custom field ──────────────────────────────────────────────────────────────
+
+class _CustomFieldDraft {
+  final TextEditingController label;
+  final TextEditingController value;
+  bool hidden;
+  bool revealed = false;
+
+  _CustomFieldDraft({
+    required String label,
+    required String value,
+    required this.hidden,
+  }) : label = TextEditingController(text: label),
+       value = TextEditingController(text: value);
+
+  void dispose() {
+    label.dispose();
+    value.dispose();
+  }
+}
+
+class _CustomFieldInput extends StatelessWidget {
+  final _CustomFieldDraft draft;
+  final VoidCallback onToggleReveal;
+  final ValueChanged<bool> onHiddenChanged;
+  final VoidCallback onCopy;
+  final VoidCallback onRemove;
+
+  const _CustomFieldInput({
+    super.key,
+    required this.draft,
+    required this.onToggleReveal,
+    required this.onHiddenChanged,
+    required this.onCopy,
+    required this.onRemove,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final obscure = draft.hidden && !draft.revealed;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: draft.label,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  enableIMEPersonalizedLearning: false,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.customFieldNameLabel,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: onRemove,
+                tooltip: context.l10n.remove,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // An obscured TextField can only be one line, and editing a longer
+          // value there (a private key, say) would drop its line breaks. The
+          // rebuild on each change of the value keeps that check current.
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: draft.value,
+            builder: (context, text, _) => TextField(
+              controller: draft.value,
+              obscureText: obscure,
+              readOnly: obscure && text.text.contains('\n'),
+              enableSuggestions: false,
+              autocorrect: false,
+              enableIMEPersonalizedLearning: false,
+              maxLines: obscure ? 1 : null,
+              keyboardType: obscure
+                  ? TextInputType.visiblePassword
+                  : TextInputType.multiline,
+              decoration: InputDecoration(
+                labelText: context.l10n.customFieldValueLabel,
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (draft.hidden)
+                      PasswordVisibilityToggle(
+                        obscured: !draft.revealed,
+                        onToggle: onToggleReveal,
+                      ),
+                    IconButton(
+                      icon: Icon(Icons.copy_rounded, size: AppIconSize.small),
+                      onPressed: onCopy,
+                      tooltip: context.l10n.copy,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SwitchListTile(
+            value: draft.hidden,
+            onChanged: onHiddenChanged,
+            title: Text(context.l10n.customFieldHideValue),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+          ),
+        ],
       ),
     );
   }

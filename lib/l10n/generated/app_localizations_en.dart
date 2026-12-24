@@ -13190,4 +13190,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get secureItemsTitle => 'Secure items';
+
+  @override
+  String get customFieldsSectionLabel => 'Custom fields';
+
+  @override
+  String get addCustomField => 'Add custom field';
+
+  @override
+  String get customFieldNameLabel => 'Field name';
+
+  @override
+  String get customFieldValueLabel => 'Value';
+
+  @override
+  String get customFieldHideValue => 'Hide value';
+
+  @override
+  String get customFieldNameRequired => 'Give every custom field a name.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'There is already a field called \"$name\".';
+  }
 }

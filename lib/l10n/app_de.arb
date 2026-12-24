@@ -3689,5 +3689,12 @@
   "itemsSortRecentlyModified": "Zuletzt geändert",
   "itemsEmptyStateTitle": "Noch keine Einträge",
   "itemsEmptyStateMessage": "Anmeldedaten, Notizen, Karten und andere sichere Einträge aus geöffneten Tresoren erscheinen hier.",
-  "secureItemsTitle": "Sichere Einträge"
+  "secureItemsTitle": "Sichere Einträge",
+  "customFieldsSectionLabel": "Eigene Felder",
+  "addCustomField": "Eigenes Feld hinzufügen",
+  "customFieldNameLabel": "Feldname",
+  "customFieldValueLabel": "Wert",
+  "customFieldHideValue": "Wert verbergen",
+  "customFieldNameRequired": "Gib jedem eigenen Feld einen Namen.",
+  "customFieldNameInUse": "Es gibt bereits ein Feld namens „{name}“."
 }

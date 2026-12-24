@@ -13377,4 +13377,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get secureItemsTitle => 'Itens seguros';
+
+  @override
+  String get customFieldsSectionLabel => 'Campos personalizados';
+
+  @override
+  String get addCustomField => 'Adicionar campo personalizado';
+
+  @override
+  String get customFieldNameLabel => 'Nome do campo';
+
+  @override
+  String get customFieldValueLabel => 'Valor';
+
+  @override
+  String get customFieldHideValue => 'Ocultar valor';
+
+  @override
+  String get customFieldNameRequired =>
+      'Dê um nome a cada campo personalizado.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'Já existe um campo chamado \"$name\".';
+  }
 }

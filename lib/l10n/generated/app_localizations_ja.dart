@@ -12693,4 +12693,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get secureItemsTitle => 'セキュアアイテム';
+
+  @override
+  String get customFieldsSectionLabel => 'カスタム項目';
+
+  @override
+  String get addCustomField => 'カスタム項目を追加';
+
+  @override
+  String get customFieldNameLabel => '項目名';
+
+  @override
+  String get customFieldValueLabel => '値';
+
+  @override
+  String get customFieldHideValue => '値を隠す';
+
+  @override
+  String get customFieldNameRequired => 'すべてのカスタム項目に名前を付けてください。';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return '「$name」という項目はすでにあります。';
+  }
 }

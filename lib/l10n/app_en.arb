@@ -15800,5 +15800,38 @@
   "secureItemsTitle": "Secure items",
   "@secureItemsTitle": {
     "description": "Title of the screen listing secure items and one-time codes, and of its shortcuts"
+  },
+  "customFieldsSectionLabel": "Custom fields",
+  "@customFieldsSectionLabel": {
+    "description": "Header above the user's own fields on an item"
+  },
+  "addCustomField": "Add custom field",
+  "@addCustomField": {
+    "description": "Button that adds a custom field to an item"
+  },
+  "customFieldNameLabel": "Field name",
+  "@customFieldNameLabel": {
+    "description": "Label of the input for a custom field's name"
+  },
+  "customFieldValueLabel": "Value",
+  "@customFieldValueLabel": {
+    "description": "Label of the input for a custom field's value"
+  },
+  "customFieldHideValue": "Hide value",
+  "@customFieldHideValue": {
+    "description": "Switch that keeps a custom field's value masked"
+  },
+  "customFieldNameRequired": "Give every custom field a name.",
+  "@customFieldNameRequired": {
+    "description": "Error when saving a custom field that has a value but no name"
+  },
+  "customFieldNameInUse": "There is already a field called \"{name}\".",
+  "@customFieldNameInUse": {
+    "description": "Error when saving a custom field whose name is already taken",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

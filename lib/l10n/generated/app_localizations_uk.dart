@@ -13480,4 +13480,27 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get secureItemsTitle => 'Захищені записи';
+
+  @override
+  String get customFieldsSectionLabel => 'Власні поля';
+
+  @override
+  String get addCustomField => 'Додати власне поле';
+
+  @override
+  String get customFieldNameLabel => 'Назва поля';
+
+  @override
+  String get customFieldValueLabel => 'Значення';
+
+  @override
+  String get customFieldHideValue => 'Приховати значення';
+
+  @override
+  String get customFieldNameRequired => 'Дайте назву кожному власному полю.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'Поле з назвою «$name» вже є.';
+  }
 }

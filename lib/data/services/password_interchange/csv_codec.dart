@@ -54,6 +54,9 @@ const Map<_Canon, List<String>> _kCandidates = {
   _Canon.extraJson: ['extra', 'extrajson', 'vaultexplorerextra'],
 };
 
+/// Entry in the `extra` blob naming the hidden custom fields.
+const String _hiddenNamesKey = '_hiddenFields';
+
 String _normalizeHeader(String s) => s.toLowerCase().replaceAll(RegExp(r'[\s_\-]'), '');
 
 class CsvCodec implements PasswordFormatCodec {
@@ -150,11 +153,12 @@ class CsvCodec implements PasswordFormatCodec {
     final username = cell(row, _Canon.username);
     final password = cell(row, _Canon.password);
     final url = cell(row, _Canon.url);
-    final notes = cell(row, _Canon.notes);
+    var notes = cell(row, _Canon.notes);
     final totp = cell(row, _Canon.totp);
     final typeRaw = cell(row, _Canon.type);
     final folderRaw = cell(row, _Canon.folder);
     final favoriteRaw = cell(row, _Canon.favorite).toLowerCase();
+    final email = cell(row, _Canon.email);
 
     final type = _resolveType(
       typeRaw: typeRaw,
@@ -164,26 +168,37 @@ class CsvCodec implements PasswordFormatCodec {
     );
 
     final fields = <String, String>{};
+    final hidden = <String>{};
     // Anything from a previous VaultExplorer export round-trips first, since
     // it's unambiguous -- generic per-column extraction below only fills in
     // whatever this didn't already cover.
     final extraJsonRaw = cell(row, _Canon.extraJson);
     if (extraJsonRaw.isNotEmpty) {
+      Object? decoded;
       try {
-        final decoded = jsonDecode(extraJsonRaw);
-        if (decoded is Map) {
-          decoded.forEach((k, v) {
-            if (k is String) fields[k] = '$v';
-          });
-        }
-      } catch (_) {
-        // Not our own `extra` JSON -- just a column named similarly. Ignore.
+        decoded = jsonDecode(extraJsonRaw);
+      } on FormatException {
+        decoded = null;
+      }
+      if (decoded is Map) {
+        decoded.forEach((k, v) {
+          if (k == _hiddenNamesKey && v is List) {
+            hidden.addAll(v.map((name) => '$name'));
+          } else if (k is String) {
+            fields[k] = '$v';
+          }
+        });
+      } else if (notes.isEmpty) {
+        // Not our own blob: LastPass keeps its notes in an `extra` column.
+        notes = extraJsonRaw;
       }
     }
 
     switch (type) {
       case VaultItemType.password:
-        fields.putIfAbsent('username', () => username);
+        // Proton Pass has both columns and often fills only `email`.
+        fields.putIfAbsent('username', () => username.isNotEmpty ? username : email);
+        if (email != fields['username']) addImportedField(fields, 'Email', email);
         fields.putIfAbsent('password', () => password);
         fields.putIfAbsent('url', () => url);
         fields.putIfAbsent('notes', () => notes);
@@ -213,10 +228,11 @@ class CsvCodec implements PasswordFormatCodec {
         fields.putIfAbsent('notes', () => notes);
         break;
       case VaultItemType.secureNote:
-        final content = notes.isNotEmpty ? notes : (extraJsonRaw.isNotEmpty && fields.isEmpty ? extraJsonRaw : '');
-        fields.putIfAbsent('content', () => content);
-        if (username.isNotEmpty) fields.putIfAbsent('_imported_username', () => username);
-        if (url.isNotEmpty) fields.putIfAbsent('_imported_url', () => url);
+        fields.putIfAbsent('content', () => notes);
+        addImportedField(fields, 'Username', username);
+        addImportedField(fields, 'Email', email);
+        // LastPass marks a secure note with this placeholder address.
+        if (url != 'http://sn') addImportedField(fields, 'URL', url);
         break;
       case VaultItemType.authenticator:
         // Only reached for our own re-imported export (see _resolveType --
@@ -234,6 +250,7 @@ class CsvCodec implements PasswordFormatCodec {
       type: type,
       title: title.isNotEmpty ? title : (username.isNotEmpty ? username : url),
       fields: fields,
+      hiddenFields: hidden,
       folderPath: folderRaw.isEmpty ? const [] : folderRaw.split(RegExp(r'[\\/]')).where((s) => s.isNotEmpty).toList(),
       favorite: favoriteRaw == '1' || favoriteRaw == 'true' || favoriteRaw == 'yes',
     );
@@ -300,8 +317,9 @@ class CsvCodec implements PasswordFormatCodec {
           notes = take('notes');
           break;
         default:
-          notes = take('notes');
-          if (r.type == VaultItemType.secureNote) notes = take('content');
+          // A secure note's own text is `content`; a custom field called
+          // "notes" stays in `extra`.
+          notes = take(r.type == VaultItemType.secureNote ? 'content' : 'notes');
           break;
       }
 
@@ -315,7 +333,13 @@ class CsvCodec implements PasswordFormatCodec {
         url,
         totp,
         notes,
-        f.isEmpty ? '' : jsonEncode(f),
+        f.isEmpty
+            ? ''
+            : jsonEncode({
+                ...f,
+                if (r.hiddenFields.any(f.containsKey))
+                  _hiddenNamesKey: r.hiddenFields.where(f.containsKey).toList(),
+              }),
       ]);
     }
 

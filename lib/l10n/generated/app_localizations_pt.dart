@@ -13483,4 +13483,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get decryptPromptDone => 'Arquivo descriptografado';
+
+  @override
+  String get otpQrWarning => 'Quem o escanear poderá gerar seus códigos.';
+
+  @override
+  String get otpQrShow => 'Mostrar';
+
+  @override
+  String get otpQrFailed => 'Não foi possível criar o código QR';
 }

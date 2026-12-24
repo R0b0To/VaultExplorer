@@ -7,10 +7,8 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/qr_code.dart';
+import 'package:vaultexplorer/core/widgets/qr_code_painter.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-
-/// The light margin a scanner needs around a code, in modules.
-const int _quietZone = 4;
 
 /// An armored age file as a QR code, the form PaperAge prints, with a button
 /// that saves it as a PNG. The code holds ciphertext only.
@@ -33,9 +31,9 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
 
   Future<Uint8List> _renderPng() async {
     // 8 px a module prints sharply at any size.
-    final side = (widget.code.size + _quietZone * 2) * 8;
+    final side = (widget.code.size + kQrQuietZone * 2) * 8;
     final recorder = ui.PictureRecorder();
-    _QrPainter(widget.code).paint(Canvas(recorder), Size.square(side.toDouble()));
+    QrCodePainter(widget.code).paint(Canvas(recorder), Size.square(side.toDouble()));
     final picture = recorder.endRecording();
     final image = await picture.toImage(side, side);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -94,7 +92,7 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
             children: [
               Text(l10n.qrBackupTitle, style: textTheme.titleMedium),
               const SizedBox(height: 12),
-              AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _QrPainter(widget.code))),
+              AspectRatio(aspectRatio: 1, child: CustomPaint(painter: QrCodePainter(widget.code))),
               const SizedBox(height: 12),
               Text(
                 l10n.qrBackupHint,
@@ -124,42 +122,4 @@ class _QrBackupDialogState extends ConsumerState<QrBackupDialog> {
       ),
     );
   }
-}
-
-/// Black on white whatever the theme: that is what scanners read best.
-class _QrPainter extends CustomPainter {
-  const _QrPainter(this.code);
-
-  final QrCode code;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final module = size.shortestSide / (code.size + _quietZone * 2);
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFFFFFFF));
-    final ink = Paint()
-      ..color = const Color(0xFF000000)
-      ..isAntiAlias = false;
-    for (var y = 0; y < code.size; y++) {
-      for (var x = 0; x < code.size; x++) {
-        if (!code.isDark(x, y)) continue;
-        var end = x + 1;
-        while (end < code.size && code.isDark(end, y)) {
-          end++;
-        }
-        canvas.drawRect(
-          Rect.fromLTRB(
-            (x + _quietZone) * module,
-            (y + _quietZone) * module,
-            (end + _quietZone) * module,
-            (y + _quietZone + 1) * module,
-          ),
-          ink,
-        );
-        x = end - 1;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _QrPainter oldDelegate) => oldDelegate.code != code;
 }

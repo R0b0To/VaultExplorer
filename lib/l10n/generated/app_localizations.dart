@@ -22446,6 +22446,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File decrypted'**
   String get decryptPromptDone;
+
+  /// Confirmation before showing an OTP secret as a QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who scans it can generate your codes.'**
+  String get otpQrWarning;
+
+  /// Button confirming that the QR code should be shown
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get otpQrShow;
+
+  /// Message: the QR code could not be made
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t make a QR code'**
+  String get otpQrFailed;
 }
 
 class _AppLocalizationsDelegate

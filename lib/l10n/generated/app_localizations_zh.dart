@@ -12575,4 +12575,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get decryptPromptDone => '文件已解密';
+
+  @override
+  String get otpQrWarning => '任何扫描它的人都能生成你的验证码。';
+
+  @override
+  String get otpQrShow => '显示';
+
+  @override
+  String get otpQrFailed => '无法生成二维码';
 }

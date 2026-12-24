@@ -13294,4 +13294,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decryptPromptDone => 'File decrypted';
+
+  @override
+  String get otpQrWarning => 'Anyone who scans it can generate your codes.';
+
+  @override
+  String get otpQrShow => 'Show';
+
+  @override
+  String get otpQrFailed => 'Couldn’t make a QR code';
 }

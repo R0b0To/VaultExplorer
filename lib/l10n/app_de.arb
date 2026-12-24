@@ -3720,5 +3720,8 @@
   "decryptPromptDeleteEncrypted": "Verschlüsselte Datei danach löschen",
   "decryptPromptTooLarge": "Zu groß zum Ansehen ohne Speichern. „Hier entschlüsseln“ verwenden.",
   "decryptPromptFailed": "Datei konnte nicht entschlüsselt werden",
-  "decryptPromptDone": "Datei entschlüsselt"
+  "decryptPromptDone": "Datei entschlüsselt",
+  "otpQrWarning": "Wer ihn scannt, kann deine Codes erzeugen.",
+  "otpQrShow": "Anzeigen",
+  "otpQrFailed": "QR-Code konnte nicht erstellt werden"
 }

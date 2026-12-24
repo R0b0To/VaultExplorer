@@ -3720,5 +3720,8 @@
   "decryptPromptDeleteEncrypted": "حذف الملف المشفَّر بعد ذلك",
   "decryptPromptTooLarge": "الملف أكبر من أن يُعرض دون حفظه. استخدم «فك التشفير هنا».",
   "decryptPromptFailed": "تعذّر فك تشفير الملف",
-  "decryptPromptDone": "تم فك تشفير الملف"
+  "decryptPromptDone": "تم فك تشفير الملف",
+  "otpQrWarning": "أي شخص يمسحه يمكنه توليد رموزك.",
+  "otpQrShow": "إظهار",
+  "otpQrFailed": "تعذّر إنشاء رمز QR"
 }

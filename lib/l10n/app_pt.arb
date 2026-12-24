@@ -3720,5 +3720,8 @@
   "decryptPromptDeleteEncrypted": "Excluir depois o arquivo criptografado",
   "decryptPromptTooLarge": "Grande demais para visualizar sem salvar. Use “Descriptografar aqui”.",
   "decryptPromptFailed": "Não foi possível descriptografar o arquivo",
-  "decryptPromptDone": "Arquivo descriptografado"
+  "decryptPromptDone": "Arquivo descriptografado",
+  "otpQrWarning": "Quem o escanear poderá gerar seus códigos.",
+  "otpQrShow": "Mostrar",
+  "otpQrFailed": "Não foi possível criar o código QR"
 }

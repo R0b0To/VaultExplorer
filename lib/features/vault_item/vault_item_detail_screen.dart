@@ -10,6 +10,7 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
+import 'package:vaultexplorer/features/vault_item/otp_qr_dialog.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_controller.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_screen.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
@@ -102,6 +103,9 @@ class VaultItemDetailScreen extends ConsumerWidget {
     return DateFormat('MMM d, y  HH:mm', context.l10n.localeName).format(dt);
   }
 
+  bool _isLocked(WidgetRef ref) =>
+      ref.watch(vaultItemDetailProvider(container.volId, filePath, item).select((s) => s.isContainerLocked));
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(
@@ -178,6 +182,12 @@ class VaultItemDetailScreen extends ConsumerWidget {
         appBar: AppBar(
           title: Text(currentItem.title),
           actions: [
+            if ((currentItem.fields['totp_secret'] ?? '').trim().isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.qr_code_rounded),
+                onPressed: () => showOtpQr(context, ref, currentItem, isLocked: _isLocked),
+                tooltip: context.l10n.qrBackupButton,
+              ),
             IconButton(
               icon: const Icon(Icons.edit_rounded),
               onPressed: () => _edit(context, ref, state),

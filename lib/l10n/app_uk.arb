@@ -3720,5 +3720,8 @@
   "decryptPromptDeleteEncrypted": "Потім видалити зашифрований файл",
   "decryptPromptTooLarge": "Завеликий для перегляду без збереження. Скористайтеся «Розшифрувати тут».",
   "decryptPromptFailed": "Не вдалося розшифрувати файл",
-  "decryptPromptDone": "Файл розшифровано"
+  "decryptPromptDone": "Файл розшифровано",
+  "otpQrWarning": "Кожен, хто його відсканує, зможе генерувати ваші коди.",
+  "otpQrShow": "Показати",
+  "otpQrFailed": "Не вдалося створити QR-код"
 }

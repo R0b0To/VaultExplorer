@@ -13583,4 +13583,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get decryptPromptDone => 'Файл розшифровано';
+
+  @override
+  String get otpQrWarning =>
+      'Кожен, хто його відсканує, зможе генерувати ваші коди.';
+
+  @override
+  String get otpQrShow => 'Показати';
+
+  @override
+  String get otpQrFailed => 'Не вдалося створити QR-код';
 }

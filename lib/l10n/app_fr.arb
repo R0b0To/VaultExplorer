@@ -3720,5 +3720,8 @@
   "decryptPromptDeleteEncrypted": "Supprimer ensuite le fichier chiffré",
   "decryptPromptTooLarge": "Trop volumineux pour être consulté sans enregistrement. Utilisez « Déchiffrer ici ».",
   "decryptPromptFailed": "Impossible de déchiffrer le fichier",
-  "decryptPromptDone": "Fichier déchiffré"
+  "decryptPromptDone": "Fichier déchiffré",
+  "otpQrWarning": "Quiconque le scanne peut générer vos codes.",
+  "otpQrShow": "Afficher",
+  "otpQrFailed": "Impossible de créer le code QR"
 }

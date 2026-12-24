@@ -3720,5 +3720,8 @@
   "decryptPromptDeleteEncrypted": "復号後に暗号化ファイルを削除",
   "decryptPromptTooLarge": "大きすぎて保存せずには表示できません。「ここに復号」を使用してください。",
   "decryptPromptFailed": "ファイルを復号できませんでした",
-  "decryptPromptDone": "ファイルを復号しました"
+  "decryptPromptDone": "ファイルを復号しました",
+  "otpQrWarning": "スキャンした人はあなたのコードを生成できます。",
+  "otpQrShow": "表示",
+  "otpQrFailed": "QR コードを作成できませんでした"
 }

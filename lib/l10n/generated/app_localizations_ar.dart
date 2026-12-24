@@ -13526,4 +13526,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get decryptPromptDone => 'تم فك تشفير الملف';
+
+  @override
+  String get otpQrWarning => 'أي شخص يمسحه يمكنه توليد رموزك.';
+
+  @override
+  String get otpQrShow => 'إظهار';
+
+  @override
+  String get otpQrFailed => 'تعذّر إنشاء رمز QR';
 }

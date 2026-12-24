@@ -60,6 +60,17 @@ class SecureScreenPolicy {
     ]);
   }
 
+  /// Blocks screenshots and the recents preview for as long as [show] runs,
+  /// whatever the person's setting, then puts [preference] back.
+  Future<void> whileShowingSecret(Future<void> Function() show, {required bool preference}) async {
+    await apply(preference: true);
+    try {
+      await show();
+    } finally {
+      if (!preference) await apply(preference: false);
+    }
+  }
+
   /// Forces all screen and task-switcher protections off so Decoy Mode behaves like a normal zip app.
   ///
   /// A no-op while the real vault is revealed from Mask Mode (see

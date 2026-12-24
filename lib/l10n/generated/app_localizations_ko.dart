@@ -12791,4 +12791,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get decryptPromptDone => '파일을 복호화했습니다';
+
+  @override
+  String get otpQrWarning => '스캔하는 사람은 누구나 코드를 생성할 수 있습니다.';
+
+  @override
+  String get otpQrShow => '표시';
+
+  @override
+  String get otpQrFailed => 'QR 코드를 만들 수 없습니다';
 }

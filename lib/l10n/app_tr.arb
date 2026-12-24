@@ -3714,5 +3714,8 @@
   "decryptPromptDeleteEncrypted": "Ardından şifreli dosyayı sil",
   "decryptPromptTooLarge": "Kaydetmeden görüntülemek için çok büyük. “Buraya çöz” seçeneğini kullanın.",
   "decryptPromptFailed": "Dosyanın şifresi çözülemedi",
-  "decryptPromptDone": "Dosyanın şifresi çözüldü"
+  "decryptPromptDone": "Dosyanın şifresi çözüldü",
+  "otpQrWarning": "Tarayan herkes kodlarınızı üretebilir.",
+  "otpQrShow": "Göster",
+  "otpQrFailed": "QR kodu oluşturulamadı"
 }

@@ -12794,4 +12794,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get decryptPromptDone => 'ファイルを復号しました';
+
+  @override
+  String get otpQrWarning => 'スキャンした人はあなたのコードを生成できます。';
+
+  @override
+  String get otpQrShow => '表示';
+
+  @override
+  String get otpQrFailed => 'QR コードを作成できませんでした';
 }

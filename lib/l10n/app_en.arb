@@ -15920,5 +15920,17 @@
   "decryptPromptDeleteEncrypted": "Delete the encrypted file afterwards",
   "decryptPromptTooLarge": "Too large to view without saving. Use “Decrypt here”.",
   "decryptPromptFailed": "Couldn’t decrypt the file",
-  "decryptPromptDone": "File decrypted"
+  "decryptPromptDone": "File decrypted",
+  "otpQrWarning": "Anyone who scans it can generate your codes.",
+  "@otpQrWarning": {
+    "description": "Confirmation before showing an OTP secret as a QR code"
+  },
+  "otpQrShow": "Show",
+  "@otpQrShow": {
+    "description": "Button confirming that the QR code should be shown"
+  },
+  "otpQrFailed": "Couldn’t make a QR code",
+  "@otpQrFailed": {
+    "description": "Message: the QR code could not be made"
+  }
 }

@@ -3720,5 +3720,8 @@
   "decryptPromptDeleteEncrypted": "完成后删除加密文件",
   "decryptPromptTooLarge": "文件过大，无法在不保存的情况下查看。请使用“解密到此处”。",
   "decryptPromptFailed": "无法解密该文件",
-  "decryptPromptDone": "文件已解密"
+  "decryptPromptDone": "文件已解密",
+  "otpQrWarning": "任何扫描它的人都能生成你的验证码。",
+  "otpQrShow": "显示",
+  "otpQrFailed": "无法生成二维码"
 }

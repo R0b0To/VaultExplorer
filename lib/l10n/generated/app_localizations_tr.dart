@@ -13376,4 +13376,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get decryptPromptDone => 'Dosyanın şifresi çözüldü';
+
+  @override
+  String get otpQrWarning => 'Tarayan herkes kodlarınızı üretebilir.';
+
+  @override
+  String get otpQrShow => 'Göster';
+
+  @override
+  String get otpQrFailed => 'QR kodu oluşturulamadı';
 }

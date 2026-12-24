@@ -41,12 +41,30 @@ class VaultAutofillService : AutofillService() {
         val strings = NotificationLocale.wrap(this)
         val browser = AppIdentity.isTrustedBrowser(this, form.packageName)
         val host = if (browser) form.webHost else null
+        val inlineSpecs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            request.inlineSuggestionsRequest?.inlinePresentationSpecs.orEmpty()
+        } else {
+            emptyList()
+        }
         val response = FillResponse.Builder()
         var hasContent = false
+        var nextInlineSpec = 0
 
         fun add(title: String, subtitle: String, entry: Entry?) {
             val intent = CredentialPickerActivity.fillIntent(this, form, host, browser, entry)
-            val dataset = Datasets.dataset(this, form.fields, null, title, subtitle, pending(intent)) ?: return
+            // Use each size spec in order; the IME's final spec also applies to
+            // any suggestions beyond the number of specs it supplied.
+            val inlineSpec = inlineSpecs.getOrNull(nextInlineSpec) ?: inlineSpecs.lastOrNull()
+            val dataset = Datasets.dataset(
+                this,
+                form.fields,
+                null,
+                title,
+                subtitle,
+                pending(intent),
+                inlineSpec,
+            ) ?: return
+            if (inlineSpec != null) nextInlineSpec++
             response.addDataset(dataset)
             hasContent = true
         }

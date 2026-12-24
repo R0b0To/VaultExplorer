@@ -40,6 +40,7 @@ import 'desktop_hash.dart';
 import 'desktop_host_info.dart';
 import 'desktop_images.dart';
 import 'desktop_image_probe.dart';
+import 'desktop_media_edit.dart';
 import 'desktop_media_server.dart';
 import 'desktop_method_support.dart';
 import 'desktop_mount_preferences.dart';
@@ -164,6 +165,21 @@ class DesktopEngineHost {
   /// Checksum tool + digest sessions (see desktop_hash.dart).
   late final DesktopHash _hash = DesktopHash(pool);
   late final DesktopQr _qr = DesktopQr(pool);
+
+  /// The audio and video editors (see desktop_media_edit.dart). Vault exports that spill use the same hardened staging
+  /// area as the archive spool.
+  late final DesktopMediaEdit _mediaEdit = DesktopMediaEdit(
+    pool: pool,
+    emit: emit,
+    isMounted: _meta.containsKey,
+    registerOp: (opId) => _nativeLocal.opRegister(opId, veOpCopy),
+    unregisterOp: (opId) => _nativeLocal.opUnregister(opId),
+    cancelOp: (opId) => _nativeLocal.opCancel(opId),
+    withActivity: <T>(Future<T> Function() body) => _withActivity<T>(body),
+    staging: ManagedArchiveStaging(DesktopTransferService.instance.staging, () async {
+      await DesktopTransferService.instance.ensureInitialized();
+    }),
+  );
 
   /// Every file of a kind under a storage root, for the category and gallery views: the native tree scan answers what
   /// Android's MediaStore answers (see desktop_category_index.dart).
@@ -643,6 +659,22 @@ class DesktopEngineHost {
         return _avifFrame(args);
       case ChannelMethods.decodeAvif:
         return _avifAll(args);
+
+      // ── Audio and video editing (mediaedit/) ──
+      case ChannelMethods.videoEditProbe:
+        return _mediaEdit.probeVideo(args);
+      case ChannelMethods.videoEditExport:
+        return _mediaEdit.exportVideo(args);
+      case ChannelMethods.audioEditProbe:
+        return _mediaEdit.probeAudio(args);
+      case ChannelMethods.audioEditWaveform:
+        return _mediaEdit.waveform(args);
+      case ChannelMethods.audioEditExport:
+        return _mediaEdit.exportAudio(args);
+      case ChannelMethods.cancelVideoEdit:
+      case ChannelMethods.cancelAudioEdit:
+        _mediaEdit.cancel(args['opId']);
+        return null;
 
       // ── QR codes in pictures (the desktop has no camera scan) ──
       case ChannelMethods.queryCategoryIndex:
@@ -2122,6 +2154,9 @@ class DesktopEngineHost {
       }
       if (e.kind == veEventRepairLog) {
         emit('onRepairLog', {'opId': e.opId, 'message': e.text});
+      }
+      if (e.kind == veEventMediaProgress) {
+        _mediaEdit.onProgress(e.opId, e.i[0], e.n0);
       }
       _transfers.onNativeEvent(e); // copy / import / export byte progress
     }

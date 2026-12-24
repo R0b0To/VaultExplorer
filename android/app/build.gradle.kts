@@ -173,6 +173,7 @@ flutter {
 }
 
 dependencies {
+    implementation("androidx.autofill:autofill:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.documentfile:documentfile:1.1.0")
     // Credential Manager provider API (passkeys). The core artifact only: no Play services.

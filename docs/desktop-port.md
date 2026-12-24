@@ -168,7 +168,7 @@ through libmpv. The native thumbnailers have host tests:
     build/desktop-engine/thumb_test                                                              # images
     build/desktop-engine/video_thumb_test android/app/src/main/cpp/imaging/test/fixtures         # videos
 
-All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 39 `ctest` entries, `avif_test` among them when the engine has AVIF, `heic_test` when it has FFmpeg, `qr_test` when it has ZXing and `tree_scan_test` always) build and run in
+All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 40 `ctest` entries, `avif_test` among them when the engine has AVIF, `heic_test` and `media_edit_test` when it has FFmpeg, `qr_test` when it has ZXing and `tree_scan_test` always) build and run in
 the desktop configuration too:
 
     cmake --build build/desktop-engine --target host_tests
@@ -739,6 +739,41 @@ file, a `F|size|mtime|name` string built and parsed per entry. The same call is 
   `test/core/engine/desktop/desktop_category_index_test.dart`, and the authoritative cases in
   `test/features/browser/device_category_index_test.dart` / `category_media_index_test.dart`. The Windows reader is
   compiles and links with MinGW but has not been executed (no Windows machine or working Wine was available).
+
+### Audio and video editing (trim, cut, join, waveform, compress)
+
+The desktop answers the editors' channel methods (`videoEditProbe` / `videoEditExport`, `audioEditProbe` /
+`audioEditWaveform` / `audioEditExport`, the two cancels) from the engine, so the Flutter editors are the same code on both
+platforms and `PlatformFeatures.mediaTrimming` is true on desktop.
+
+- ABI 23: `ve_media_probe_video` / `_audio`, `ve_media_waveform`, `ve_media_cut` (`ffi/ve_mediaedit.cpp`) over
+  `mediaedit/` (platform-neutral C++ over FFmpeg), `DesktopMediaEdit` in the host, worker ops `media*`. Progress is a new
+  event (`VE_EVENT_MEDIA_PROGRESS`, with a phase: cutting / decoding, or saving into the vault); cancel is the engine op
+  registry.
+- **Stream copy, like Android**: nothing is decoded for a cut. A video segment starts on the keyframe at or before the
+  requested start and ends on the first keyframe at or after the end; containers without a keyframe index (MPEG-TS) are
+  scanned from before the request. Every audio track is kept. Output is WebM when every track allows it, else MP4, else
+  Matroska (Android stops at MP4). Audio is copied into its own file kind (MP3, M4A, FLAC, WAV, AIFF, Ogg, AC-3, E-AC-3,
+  WMA, AMR); PCM is cut to the sample, everything else to the nearest frame. A copied FLAC cut has its frames renumbered and
+  STREAMINFO patched, so it starts at zero and seeks correctly. Decode times missing from Matroska (only presentation
+  times) are back-filled.
+- **No plaintext on disk for a vault source**: the source is read in place and decrypted on demand. A Local Storage output
+  is written directly; a vault output is muxed into memory and written into the vault in order (folder vaults take chunks
+  from offset 0 only, while MP4 / WAV need to seek back). Only an output over 64 MiB spills, into the hardened staging
+  area, as an anonymous file that is zero-filled before it is closed. An export is all or nothing: a failure or cancel
+  removes what was written.
+- **Speed** (host, one core): probing a 1 h MP4 (1800 keyframes, from its index) about 0.3 s; cutting 30 minutes out of it
+  0.2 s; the waveform of 1 h of MP3 / AAC 2.5 / 3.3 s. No parallel decode was needed.
+- **Size**: the FFmpeg build gained audio demuxers and decoders, 13 muxers, the AAC encoder, three bitstream filters and
+  libswresample: about 1.5 MB of code per platform (a stripped whole-archive link on Linux x86-64: 8.5 MB before, 10.1 MB after).
+- Differences from Android: the desktop keeps a source's own audio container (Vorbis stays Ogg, not WebM audio; AIFF stays
+  AIFF), and can resample for AAC, so a high-rate source is compressible. Subtitle tracks are not carried into a video cut
+  (the editor warns, as on Android). There is no free-space check before an export; a full disk fails it and nothing is
+  left behind. FLAC cuts land on its large blocks (about 0.1 s at 44.1 kHz).
+- Tests: `mediaedit/test/media_edit_test.cpp` (every output opened again and decoded: frame counts, keyframe starts,
+  A/V alignment, decode times only forward, waveform shape, the spool against a plain file; fixtures made by
+  `make_media_fixtures.sh`; clean under ASan / UBSan and TSan), `test/core/engine/desktop/desktop_media_edit_test.dart`.
+  Not yet run: the Windows build (the sink has a Windows branch), and the editors' UI on a real desktop.
 
 ### Video thumbnails
 

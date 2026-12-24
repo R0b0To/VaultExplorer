@@ -151,12 +151,4 @@ const Set<String> desktopPendingMethods = {
   // and a surface to render the HTML on, so bookOpen answers the status `unsupported` for them (the app falls back to
   // the archive browser) and bookCover has no cover to give.
 
-  // Phase 6.4 -- audio and video editing.
-  'audioEditExport',
-  'audioEditProbe',
-  'audioEditWaveform',
-  'cancelAudioEdit',
-  'cancelVideoEdit',
-  'videoEditExport',
-  'videoEditProbe',
 };

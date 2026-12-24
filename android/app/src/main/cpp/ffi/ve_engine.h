@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 22 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 23 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -59,6 +59,7 @@ extern "C" {
 #define VE_ERR_DEVICE_OPEN 14        /* anything else: not a disk or image, already open in another slot, I/O error */
 #define VE_ERR_TOO_LARGE 15          /* refused by a size guard (e.g. ve_image_thumbnail: the picture is too big to decode) */
 #define VE_ERR_NO_MEMORY 16          /* ran out of memory (ve_image_thumbnail) */
+#define VE_ERR_SEGMENT_TOO_SHORT 18  /* a segment collapses to nothing once snapped (ve_media_cut) */
 #define VE_ERR_NO_CODE 17            /* the picture was read but holds no QR code (ve_qr_decode_*) */
 
 /* ---- library info / logging -------------------------------------------- */
@@ -429,6 +430,7 @@ VE_API void ve_op_unregister(int32_t op_id);
 #define VE_EVENT_IMPORT_PROGRESS 5      /* op_id; n0=bytes since last poll */
 #define VE_EVENT_EXPORT_PROGRESS 6      /* op_id; n0=bytes since last poll */
 #define VE_EVENT_HIDDEN_VOLUME_PROTECTION 7 /* vol_id: a write hit the protected area */
+#define VE_EVENT_MEDIA_PROGRESS 8       /* op_id; i0=phase (0 decode/cut, 1 saving to the vault), n0=millionths */
 
 typedef struct ve_event {
     int32_t kind;
@@ -879,6 +881,34 @@ VE_API int32_t ve_qr_decode_mem(const uint8_t* data, size_t len, ve_buffer* text
 VE_API int32_t ve_tree_scan(const char* root_utf8, const char* extensions, const char* pruned_names,
                             const char* skipped_paths, uint32_t flags, uint32_t max_results, uint32_t max_folders,
                             uint32_t threads, int32_t op_id, ve_buffer* entries_out, int64_t* stats_out);
+
+/* ---- Media editing (ABI 23) --------------------------------------------------------------------------------
+ * Trimming, cutting and joining audio and video without re-encoding, the audio waveform, and "compress to AAC"
+ * (mediaedit/, FFmpeg). The desktop's counterpart of Android's videoedit/ and audioedit/.
+ *   source       vol_id >= 0: `path` is a file in that unlocked slot, read in place; vol_id < 0: `path` is a host file.
+ *   output       the same side as the source: a vault path in the same slot, or a host path. A vault output is muxed
+ *                into memory (spilling, above 64 MiB, into an anonymous wiped file in `temp_dir`) and then written in
+ *                order; a host output is written in place. A failed or cancelled cut leaves nothing behind.
+ *   op_id        > 0 (registered with ve_op_register): cancellable with ve_op_cancel, progress as VE_EVENT_MEDIA_PROGRESS.
+ *   ranges_us    n_ranges pairs [start, end) in microseconds from the start of the file, joined in this order
+ *   compress_bitrate_per_channel  audio only; 0 = lossless copy (AAC only when the codec has no file kind of its own)
+ * ve_media_probe_video / _audio: a JSON object with the fields of the Dart VideoEditProbe / AudioEditProbe.
+ * ve_media_waveform: peaks_out = one 0..255 byte per slice of time, *peaks_per_second, *complete (0 when the decode
+ *   stopped early). ve_media_cut: {"droppedAudioTracks": n, "actualRangesUs": [[start,end], ...]}.
+ * Results: VE_OK; VE_ERR_UNSUPPORTED (a format, codec or container this build cannot handle); VE_ERR_SEGMENT_TOO_SHORT;
+ * VE_ERR_CANCELLED; VE_ERR_NO_MEMORY; VE_ERR_INVALID_ARG; VE_ERR_FAILED (unreadable, corrupt, disk full ...). */
+#define VE_MEDIA_VIDEO 0
+#define VE_MEDIA_AUDIO 1
+VE_API int32_t ve_media_available(void);
+VE_API int32_t ve_media_probe_video(int32_t vol_id, const char* path, int32_t include_keyframes, int32_t op_id,
+                                    ve_buffer* json_out);
+VE_API int32_t ve_media_probe_audio(int32_t vol_id, const char* path, const char* source_extension, int32_t op_id,
+                                    ve_buffer* json_out);
+VE_API int32_t ve_media_waveform(int32_t vol_id, const char* path, int32_t op_id, ve_buffer* peaks_out,
+                                 double* peaks_per_second, int32_t* complete);
+VE_API int32_t ve_media_cut(int32_t kind, int32_t vol_id, const char* path, const char* source_extension,
+                            const int64_t* ranges_us, int32_t n_ranges, int32_t compress_bitrate_per_channel,
+                            const char* output_path, const char* temp_dir, int32_t op_id, ve_buffer* json_out);
 
 /* ---- AVIF decoding (ABI 18) ---------------------------------------------------------------------------
  * Decodes an AVIF picture or animation (libavif; the same container and codecs as Android's bridge) to 8-bit RGBA

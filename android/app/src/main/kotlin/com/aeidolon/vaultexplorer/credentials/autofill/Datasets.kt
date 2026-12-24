@@ -2,14 +2,22 @@
 
 package com.aeidolon.vaultexplorer.credentials.autofill
 
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.IntentSender
+import android.os.Build
 import android.os.Bundle
 import android.service.autofill.Dataset
+import android.service.autofill.InlinePresentation
+import android.service.autofill.Presentations
 import android.view.View
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillValue
+import android.widget.inline.InlinePresentationSpec
 import android.widget.RemoteViews
+import androidx.autofill.inline.v1.InlineSuggestionUi
+import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.R
 import com.aeidolon.vaultexplorer.credentials.core.Entry
 import com.aeidolon.vaultexplorer.credentials.core.FieldKind
@@ -66,12 +74,24 @@ object Datasets {
         title: String,
         subtitle: String,
         auth: IntentSender? = null,
+        inlineSpec: InlinePresentationSpec? = null,
     ): Dataset? {
         val views = RemoteViews(context.packageName, R.layout.autofill_item)
         views.setTextViewText(R.id.autofill_title, title)
         views.setTextViewText(R.id.autofill_subtitle, subtitle)
         views.setViewVisibility(R.id.autofill_subtitle, if (subtitle.isEmpty()) View.GONE else View.VISIBLE)
-        val builder = Dataset.Builder(views)
+        val inlinePresentation = inlineSpec?.let { inlinePresentation(context, title, subtitle, it) }
+        val builder = when {
+            inlinePresentation == null -> Dataset.Builder(views)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                val presentations = Presentations.Builder()
+                    .setMenuPresentation(views)
+                    .setInlinePresentation(inlinePresentation)
+                    .build()
+                Dataset.Builder(presentations)
+            }
+            else -> Dataset.Builder(views).setInlinePresentation(inlinePresentation)
+        }
         var any = false
         for (field in fields) {
             val value = item?.let { valueFor(field, it) }
@@ -82,6 +102,27 @@ object Datasets {
         if (!any) return null
         if (auth != null) builder.setAuthentication(auth)
         return builder.build()
+    }
+
+    private fun inlinePresentation(
+        context: Context,
+        title: String,
+        subtitle: String,
+        spec: InlinePresentationSpec,
+    ): InlinePresentation {
+        val launchIntent = Intent(context, MainActivity::class.java)
+        val attribution = PendingIntent.getActivity(
+            context,
+            INLINE_ATTRIBUTION_REQUEST,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val content = InlineSuggestionUi.newContentBuilder(attribution)
+            .setTitle(title)
+            .apply { if (subtitle.isNotBlank()) setSubtitle(subtitle) }
+            .setContentDescription(if (subtitle.isBlank()) title else "$title, $subtitle")
+            .build()
+        return InlinePresentation(content.slice, spec, false)
     }
 
     private fun valueFor(field: FieldRef, item: Item): AutofillValue? {
@@ -110,4 +151,6 @@ object Datasets {
         }
         return null
     }
+
+    private const val INLINE_ATTRIBUTION_REQUEST = 721
 }

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Browser compatibility list from KeePassDX, (c) Jeremy Jamet / Kunzisoft, GPL-3.0-or-later. -->
-<autofill-service xmlns:android="http://schemas.android.com/apk/res/android">
+<autofill-service
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsInlineSuggestions="true">
     <compatibility-package
         android:name="alook.browser"
         android:maxLongVersionCode="10000000000" />

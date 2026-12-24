@@ -25,9 +25,9 @@ abstract final class PlatformFeatures {
   static bool? debugIsDesktopOverride;
 
   /// Linux, Windows or macOS.
-  /// Video and audio trimming have no desktop engine yet (see
-  /// desktop_method_support.dart), so their entries are not offered there.
-  static bool get mediaTrimming => !isDesktop;
+  /// Video and audio trimming: Android's editors over MediaExtractor / MediaMuxer, the desktop's over the engine's
+  /// FFmpeg (mediaedit/, `ve_media_*`). Only Android and the desktop builds have either.
+  static bool get mediaTrimming => isAndroid || isDesktop;
 
   static bool get isDesktop {
     final override = debugIsDesktopOverride;

@@ -14,6 +14,7 @@
 
 #include "platform/engine_hooks.h"
 #include "ve_engine.h"
+#include "ve_events_internal.h"
 #include "ve_raw_device.h"
 
 #include <algorithm>
@@ -42,7 +43,8 @@ void pushLocked(const ve_event& ev, bool coalesce) {
     if (coalesce) {
         for (auto it = g_events.rbegin(); it != g_events.rend(); ++it) {
             if (it->kind != ev.kind || it->vol_id != ev.vol_id || it->op_id != ev.op_id) continue;
-            if (ev.kind == VE_EVENT_UNLOCK_PROGRESS || ev.kind == VE_EVENT_SPLITJOIN_PROGRESS) {
+            if (ev.kind == VE_EVENT_UNLOCK_PROGRESS || ev.kind == VE_EVENT_SPLITJOIN_PROGRESS ||
+                ev.kind == VE_EVENT_MEDIA_PROGRESS) {
                 *it = ev;                       // latest absolute value wins
             } else {
                 it->n0 += ev.n0;                // byte deltas accumulate
@@ -142,6 +144,14 @@ void reportUnlockProgress(int volId, int attempted, int total, int hashId,
     ev.i0 = attempted; ev.i1 = total; ev.i2 = hashId; ev.i3 = cipherId; ev.i4 = format;
     ev.n0 = slot;
     emit(ev, /*coalesce=*/true);
+}
+
+void veReportMediaProgress(int opId, int phase, int64_t millionths) {
+    if (opId <= 0) return;
+    ve_event ev = makeEvent(VE_EVENT_MEDIA_PROGRESS, -1, opId);
+    ev.i0 = phase;
+    ev.n0 = millionths;
+    emit(ev, true);
 }
 
 void reportSplitJoinProgress(int opId, uint64_t bytesDone, uint64_t bytesTotal) {

@@ -801,6 +801,7 @@ if(VAULTEXPLORER_DESKTOP)
             ffi/ve_nfc.cpp
             ffi/ve_archive.cpp
             ffi/ve_image.cpp
+            ffi/ve_mediaedit.cpp  # ve_media_*: audio / video trimming, waveform, compress (mediaedit/)
             imaging/qr_image.cpp  # the thumbnailer's decoders feeding ZXing (ve_qr_decode_*)
             ffi/ve_treescan.cpp   # ve_tree_scan: every file of a kind under a folder, the desktop's media index
             treescan/tree_scan.cpp
@@ -850,6 +851,23 @@ if(VAULTEXPLORER_DESKTOP)
         target_link_libraries(ve_imaging PUBLIC ${VE_FFMPEG_LIBS})
         add_dependencies(ve_imaging ffmpeg_ep)  # its headers must be installed before video_thumb.cpp compiles
     endif()
+    # Media editing (mediaedit/: lossless cut and join, waveform, AAC compress) over the same FFmpeg build. Without FFmpeg
+    # it compiles to a stub that answers "unsupported".
+    if(VE_HAVE_FFMPEG)
+        add_library(ve_mediaedit STATIC mediaedit/media_io.cpp mediaedit/media_probe.cpp mediaedit/media_cut_video.cpp
+                    mediaedit/media_audio.cpp mediaedit/media_sink.cpp)
+        target_compile_definitions(ve_mediaedit PRIVATE VE_HAVE_FFMPEG)
+        target_link_libraries(ve_mediaedit PUBLIC ${VE_FFMPEG_LIBS})
+        add_dependencies(ve_mediaedit ffmpeg_ep)  # FFmpeg's headers must be installed before mediaedit/ compiles
+    else()
+        add_library(ve_mediaedit STATIC mediaedit/media_stub.cpp mediaedit/media_sink.cpp)
+    endif()
+    target_compile_features(ve_mediaedit PRIVATE cxx_std_20)
+    target_compile_options(ve_mediaedit PRIVATE -Wall -Wextra)
+    set_target_properties(ve_mediaedit PROPERTIES
+            POSITION_INDEPENDENT_CODE ON
+            C_VISIBILITY_PRESET hidden
+            CXX_VISIBILITY_PRESET hidden)
     target_compile_features(ve_imaging PRIVATE cxx_std_17)
     target_compile_options(ve_imaging PRIVATE -Wall -Wextra)
     set_target_properties(ve_imaging PROPERTIES
@@ -1002,7 +1020,7 @@ set_target_properties(vaultexplorer PROPERTIES
 
 if(VAULTEXPLORER_DESKTOP)
     find_package(Threads REQUIRED)
-    target_link_libraries(vaultexplorer Threads::Threads ve_imaging utf8proc)
+    target_link_libraries(vaultexplorer Threads::Threads ve_mediaedit ve_imaging utf8proc)
     # Lets session/session_prepare.cpp treat a whole raw device (no partition table) as one candidate volume.
     target_compile_definitions(vaultexplorer PRIVATE VE_DESKTOP_RAW_DEVICES=1)
     if(WIN32)
@@ -1332,6 +1350,18 @@ if(NOT ANDROID)
         target_include_directories(tree_scan_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
         target_link_libraries(tree_scan_test Threads::Threads)
         list(APPEND VAULTEXPLORER_HOST_TESTS tree_scan_test)
+    endif()
+
+    # Media editing (mediaedit/): probes, lossless cuts and joins, the AAC re-encode, the waveform and the output sinks,
+    # every output decoded again. Fixtures: mediaedit/test/fixtures_media (make_media_fixtures.sh).
+    if(VAULTEXPLORER_DESKTOP AND VE_HAVE_FFMPEG)
+        add_executable(media_edit_test mediaedit/test/media_edit_test.cpp)
+        target_compile_definitions(media_edit_test PRIVATE
+                                   VE_MEDIA_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/mediaedit/test/fixtures_media")
+        target_compile_features(media_edit_test PRIVATE cxx_std_20)
+        target_link_libraries(media_edit_test ve_mediaedit Threads::Threads)
+        add_dependencies(media_edit_test ffmpeg_ep)
+        list(APPEND VAULTEXPLORER_HOST_TESTS media_edit_test)
     endif()
 
     # QR reading (imaging/qr_decode.cpp + ffi/ve_image.cpp's ve_qr_decode_*): fixtures made by

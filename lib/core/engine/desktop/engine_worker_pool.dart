@@ -32,6 +32,7 @@ const Set<String> quickEngineOps = {
   'mountSupported',
   'fvSupported',
   'qrAvailable',
+  'mediaAvailable',
   'fvProbe',
   'fvProbeCryptomator',
   'fvCheck',
@@ -1081,6 +1082,40 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
           preserveAlpha: a[3] as bool,
         );
         return [rc, bytes, info];
+      }
+    // Media editing (ABI 23). Probes and cuts block for as long as they take: they run in the long-running group, which
+    // grows rather than making other calls wait.
+    case 'mediaAvailable':
+      return n.mediaAvailable;
+    case 'mediaProbeVideo':
+      {
+        final (rc, json) = n.mediaProbeVideo(a[0] as int, a[1] as String, a[2] as bool, a[3] as int);
+        return [rc, json];
+      }
+    case 'mediaProbeAudio':
+      {
+        final (rc, json) = n.mediaProbeAudio(a[0] as int, a[1] as String, a[2] as String, a[3] as int);
+        return [rc, json];
+      }
+    case 'mediaWaveform':
+      {
+        final (rc, peaks, peaksPerSecond, complete) = n.mediaWaveform(a[0] as int, a[1] as String, a[2] as int);
+        return [rc, peaks, peaksPerSecond, complete];
+      }
+    case 'mediaCut':
+      {
+        final (rc, json) = n.mediaCut(
+          kind: a[0] as int,
+          volId: a[1] as int,
+          path: a[2] as String,
+          extension: a[3] as String,
+          rangesUs: (a[4] as List).cast<int>(),
+          compressBitratePerChannel: a[5] as int,
+          outputPath: a[6] as String,
+          tempDir: a[7] as String,
+          opId: a[8] as int,
+        );
+        return [rc, json];
       }
     // Tree scan (ABI 22) -> [resultCode, List<String> wire lines, [folders, unreadable, truncated, files]]. The lines are
     // cut here, off the UI isolate. The caller registers [opId] with the engine first, so it can cancel the scan.

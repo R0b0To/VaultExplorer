@@ -4,18 +4,26 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.Bundle
+import android.util.Size
 import android.view.ContextThemeWrapper
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InlineSuggestionsRequest
+import android.view.inputmethod.InlineSuggestionsResponse
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.inline.InlinePresentationSpec
+import androidx.autofill.inline.UiVersions
+import androidx.autofill.inline.v1.InlineSuggestionUi
 import com.aeidolon.vaultexplorer.R
 import com.aeidolon.vaultexplorer.credentials.CredentialPickerActivity
 import com.aeidolon.vaultexplorer.credentials.CredentialRepository
@@ -33,6 +41,8 @@ import com.aeidolon.vaultexplorer.util.NotificationLocale
 class VaultKeyboardService : InputMethodService() {
     private var title: TextView? = null
     private var fieldRow: LinearLayout? = null
+    private var inlineSuggestionsRow: LinearLayout? = null
+    private var inlineGeneration = 0
 
     private val strings get() = NotificationLocale.wrap(this)
 
@@ -60,6 +70,21 @@ class VaultKeyboardService : InputMethodService() {
             setPadding(32, 20, 32, 8)
             isSingleLine = true
         }
+        val suggestions = row().apply {
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+        }
+        val suggestionsScroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(
+                suggestions,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+        }
         val fields = row()
         val scroll = HorizontalScrollView(context).apply { addView(fields) }
         val keys = row().apply {
@@ -71,24 +96,93 @@ class VaultKeyboardService : InputMethodService() {
         }
         title = header
         fieldRow = fields
+        inlineSuggestionsRow = suggestions
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            // Let the IME window fit this whole input view around its system
+            // controls, as well as reserving a little breathing room below keys.
+            fitsSystemWindows = true
+            val density = resources.displayMetrics.density
+            setPadding(0, (4 * density).toInt(), 0, (8 * density).toInt())
             setBackgroundColor(if (night) Color.rgb(28, 28, 30) else Color.rgb(236, 237, 240))
             addView(header)
+            addView(suggestionsScroll)
             addView(scroll)
             addView(keys)
-            // Keep the keys above the navigation bar on edge-to-edge releases.
-            setOnApplyWindowInsetsListener { view, insets ->
-                if (Build.VERSION.SDK_INT >= 30) {
-                    view.setPadding(0, 0, 0, insets.getInsets(WindowInsets.Type.navigationBars()).bottom)
-                }
-                insets
-            }
         }
     }
 
+    override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest {
+        val style = UiVersions.newStylesBuilder()
+            .addStyle(InlineSuggestionUi.newStyleBuilder().build())
+            .build()
+        val spec = InlinePresentationSpec.Builder(
+            Size(dp(48), dp(40)),
+            Size(dp(256), dp(48)),
+        ).setStyle(style).build()
+        return InlineSuggestionsRequest.Builder(listOf(spec))
+            .setMaxSuggestionCount(MAX_INLINE_SUGGESTIONS)
+            .build()
+    }
+
+    override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean {
+        val row = inlineSuggestionsRow ?: return false
+        val suggestions = response.inlineSuggestions
+        val generation = ++inlineGeneration
+        row.removeAllViews()
+        if (suggestions.isEmpty()) {
+            row.visibility = View.GONE
+            return true
+        }
+
+        row.visibility = View.VISIBLE
+        val inflated = arrayOfNulls<View>(suggestions.size)
+        suggestions.forEachIndexed { index, suggestion ->
+            suggestion.inflate(
+                this,
+                Size(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+                mainExecutor,
+            ) { view ->
+                if (generation != inlineGeneration || inlineSuggestionsRow !== row) return@inflate
+                inflated[index] = view
+                // Inflation is asynchronous; add only the ready prefix so the
+                // suggestions stay in the order supplied by Autofill.
+                row.removeAllViews()
+                for (inlineView in inflated) {
+                    if (inlineView == null) break
+                    val original = inlineView.layoutParams
+                    val params = LinearLayout.LayoutParams(original.width, original.height).apply {
+                        marginEnd = dp(4)
+                    }
+                    row.addView(inlineView, params)
+                }
+            }
+        }
+        return true
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        clearInlineSuggestions()
+        super.onFinishInputView(finishingInput)
+    }
+
+    private fun clearInlineSuggestions() {
+        inlineGeneration++
+        inlineSuggestionsRow?.apply {
+            removeAllViews()
+            visibility = View.GONE
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        clearInlineSuggestions()
         refresh()
     }
 
@@ -179,5 +273,9 @@ class VaultKeyboardService : InputMethodService() {
     private fun switchAway() {
         if (Build.VERSION.SDK_INT >= 28 && switchToPreviousInputMethod()) return
         getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+    }
+
+    private companion object {
+        const val MAX_INLINE_SUGGESTIONS = 5
     }
 }

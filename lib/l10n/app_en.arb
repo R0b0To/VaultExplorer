@@ -6149,6 +6149,26 @@
   "@ageWorkFactorError": {
     "description": "Error when an age file to decrypt has a scrypt work factor above the supported maximum"
   },
+  "qrBackupButton": "Show as QR code",
+  "@qrBackupButton": {
+    "description": "Button that shows an age-encrypted file as a QR code"
+  },
+  "qrBackupTitle": "QR backup",
+  "@qrBackupTitle": {
+    "description": "Title of the dialog showing the QR code"
+  },
+  "qrBackupHint": "This code holds the encrypted file, not the passphrase. Save or print it, and keep the passphrase somewhere else.",
+  "@qrBackupHint": {
+    "description": "Explanation under the QR code"
+  },
+  "qrBackupFailedError": "Couldn’t make a QR code. A code holds about 1.9 KiB at most, so the file may be too large.",
+  "@qrBackupFailedError": {
+    "description": "Error when a QR code could not be made"
+  },
+  "qrNotAgeError": "That QR code doesn’t hold an age file.",
+  "@qrNotAgeError": {
+    "description": "Error when a scanned QR code is not an age file"
+  },
   "singleFileCryptoEncryptButton": "{count, plural, =1{Encrypt File} other{Encrypt {count} Files}}",
   "@singleFileCryptoEncryptButton": {
     "description": "Primary action button label when encrypting, given how many files are queued",

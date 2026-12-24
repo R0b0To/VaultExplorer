@@ -22,12 +22,17 @@ enum ChunkSizePreset {
 
 enum CryptoDirection { encrypt, decrypt }
 
+/// The most a file can hold to still fit a QR code once age-encrypted and
+/// armored (kAgeQrMaxPlaintext in the engine).
+const int ageQrMaxBytes = 1948;
+
 enum StandaloneCipher {
   xChaCha20Poly1305(0),
   aes256Gcm(1),
   aesCrypt(2),
   age(100),
   ageArmored(101),
+  ageQr(102),
   aes256Xts(3),
   serpent(4),
   twofish(5),
@@ -51,7 +56,10 @@ enum StandaloneCipher {
   final int engineId;
 
   /// The age format (c2sp.org/age): protected by a passphrase only.
-  bool get isAge => this == age || this == ageArmored;
+  bool get isAge => this == age || this == ageArmored || this == ageQr;
+
+  /// [ageQr] is what the "show as QR code" button uses, not a picker entry.
+  bool get isPickable => this != ageQr;
 
   String get label => switch (this) {
         StandaloneCipher.xChaCha20Poly1305 => 'XChaCha20-Poly1305 (AEAD)',
@@ -59,6 +67,7 @@ enum StandaloneCipher {
         StandaloneCipher.aesCrypt => 'AES Crypt (.aes)',
         StandaloneCipher.age => 'age (.age)',
         StandaloneCipher.ageArmored => 'age, ASCII armored (.age)',
+        StandaloneCipher.ageQr => 'age (QR code)',
         StandaloneCipher.aes256Xts => 'AES-256',
         StandaloneCipher.serpent => 'Serpent',
         StandaloneCipher.twofish => 'Twofish',

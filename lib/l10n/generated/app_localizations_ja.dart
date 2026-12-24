@@ -4666,6 +4666,23 @@ class AppLocalizationsJa extends AppLocalizations {
       'この age ファイルのパスワードのワークファクターは、このアプリが対応する上限を超えています。';
 
   @override
+  String get qrBackupButton => 'QR コードで表示';
+
+  @override
+  String get qrBackupTitle => 'QR バックアップ';
+
+  @override
+  String get qrBackupHint =>
+      'このコードに含まれるのは暗号化されたファイルで、パスフレーズは含まれません。保存または印刷し、パスフレーズは別の場所に保管してください。';
+
+  @override
+  String get qrBackupFailedError =>
+      'QR コードを作成できませんでした。コードに入るのは最大約 1.9 KiB のため、ファイルが大きすぎる可能性があります。';
+
+  @override
+  String get qrNotAgeError => 'この QR コードに age ファイルは含まれていません。';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

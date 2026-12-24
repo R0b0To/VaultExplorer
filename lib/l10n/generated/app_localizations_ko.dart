@@ -4660,6 +4660,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ageWorkFactorError => '이 age 파일의 비밀번호 작업 계수가 이 앱이 지원하는 값보다 높습니다.';
 
   @override
+  String get qrBackupButton => 'QR 코드로 표시';
+
+  @override
+  String get qrBackupTitle => 'QR 백업';
+
+  @override
+  String get qrBackupHint =>
+      '이 코드에는 암호화된 파일만 들어 있고 암호문은 들어 있지 않습니다. 저장하거나 인쇄하고, 암호문은 다른 곳에 보관하세요.';
+
+  @override
+  String get qrBackupFailedError =>
+      'QR 코드를 만들 수 없습니다. 코드에는 최대 약 1.9 KiB까지 담을 수 있어 파일이 너무 클 수 있습니다.';
+
+  @override
+  String get qrNotAgeError => '이 QR 코드에는 age 파일이 없습니다.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -4592,6 +4592,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ageWorkFactorError => '此 age 文件的密码工作因子超出了本应用支持的范围。';
 
   @override
+  String get qrBackupButton => '显示为二维码';
+
+  @override
+  String get qrBackupTitle => '二维码备份';
+
+  @override
+  String get qrBackupHint => '此二维码只包含加密后的文件，不包含密码短语。请保存或打印，并将密码短语另行保管。';
+
+  @override
+  String get qrBackupFailedError => '无法生成二维码。二维码最多约可容纳 1.9 KiB，文件可能过大。';
+
+  @override
+  String get qrNotAgeError => '该二维码不包含 age 文件。';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -9,6 +9,10 @@
 // .vxenc format (2 is AES Crypt) and are stored in those files' headers, so these are kept well apart from them.
 constexpr int kSingleFileCipherAge = 100;
 constexpr int kSingleFileCipherAgeArmored = 101;
+// Armored age meant for a QR code: encrypting fails for a source above kAgeQrMaxPlaintext. That many bytes give
+// 2,953 characters of armor at the default work factor, exactly what the largest code (version 40, low) holds.
+constexpr int kSingleFileCipherAgeQr = 102;
+constexpr uint64_t kAgeQrMaxPlaintext = 1948;
 
 bool encryptSingleFile(
     int srcFd,

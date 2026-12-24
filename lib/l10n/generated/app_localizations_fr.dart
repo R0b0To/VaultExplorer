@@ -4959,6 +4959,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le facteur de travail du mot de passe de ce fichier age dépasse ce que cette application prend en charge.';
 
   @override
+  String get qrBackupButton => 'Afficher en code QR';
+
+  @override
+  String get qrBackupTitle => 'Sauvegarde QR';
+
+  @override
+  String get qrBackupHint =>
+      'Ce code contient le fichier chiffré, pas la phrase secrète. Enregistrez-le ou imprimez-le, et conservez la phrase secrète ailleurs.';
+
+  @override
+  String get qrBackupFailedError =>
+      'Impossible de créer le code QR. Un code contient au plus environ 1,9 Kio : le fichier est peut-être trop volumineux.';
+
+  @override
+  String get qrNotAgeError => 'Ce code QR ne contient pas de fichier age.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

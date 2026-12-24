@@ -98,6 +98,9 @@ class VaultCameraSession(
     private var analysisReader: ImageReader? = null
     private var videoRecorder: VaultVideoRecorder? = null
     private var isScanMode = false
+    /** Set before [open] by the QR scanner, whose analysis frames are bigger: a full age backup is a 177x177
+     * module code, which gets only 2 to 3 pixels per module in the 720 px frames used otherwise. */
+    @Volatile var isQrScanner = false
     private var isScanningFrame = false
     private var lastScanTime = 0L
 
@@ -832,7 +835,7 @@ class VaultCameraSession(
         val matchingYuv = yuvSizes
             .filter { abs((it.width.toFloat() / it.height.toFloat()) - photoAspect) < 0.05f }
             .ifEmpty { yuvSizes }
-        val picked = if (isPanoramaMode) {
+        val picked = if (isPanoramaMode || isQrScanner) {
             val maxPreviewLong = maxOf(currentPreviewWidth, currentPreviewHeight).coerceAtLeast(720)
             val maxPreviewArea = currentPreviewWidth.toLong() * currentPreviewHeight.toLong()
             val bounded = matchingYuv.filter {

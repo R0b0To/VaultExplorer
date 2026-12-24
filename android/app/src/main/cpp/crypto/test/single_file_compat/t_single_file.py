@@ -128,6 +128,13 @@ if pyrage:
             check(pyrage.passphrase.decrypt(read("age_ours"), pwtxt) == data, f"age {c} size {n}: rage decrypts our file")
         theirs = write("age_theirs", pyrage.passphrase.encrypt(data, pwtxt))
         check(run(H, "dec", theirs, path("dec"), pw, timeout=300) == 0 and read("dec") == data, f"age size {n}: we decrypt rage's file")
+    # 102: armored age for a QR code, refused above what a code holds.
+    for n, fits in ((1948, True), (1949, False)):
+        src = write("plain", b"q" * n)
+        check((run(H, "enc", "102", src, path("age_qr"), pw) == 0) == fits, f"age QR limit at {n} bytes")
+        if fits:
+            check(len(read("age_qr")) <= 2953, "age QR output fits the largest code")
+            check(pyrage.passphrase.decrypt(read("age_qr"), pwtxt) == b"q" * n, "age QR: rage decrypts it")
     # Java's modified UTF-8 (what the Android bridge can pass) must derive the same key as real UTF-8.
     emoji = "key \U0001F511 nul-free"
     cesu = emoji.encode("utf-16-le", "surrogatepass")

@@ -4920,6 +4920,23 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Arbeitsfaktor des Passworts dieser age-Datei ist höher, als diese App unterstützt.';
 
   @override
+  String get qrBackupButton => 'Als QR-Code anzeigen';
+
+  @override
+  String get qrBackupTitle => 'QR-Backup';
+
+  @override
+  String get qrBackupHint =>
+      'Dieser Code enthält die verschlüsselte Datei, nicht die Passphrase. Speichern oder drucken Sie ihn und bewahren Sie die Passphrase woanders auf.';
+
+  @override
+  String get qrBackupFailedError =>
+      'QR-Code konnte nicht erstellt werden. Ein Code fasst höchstens etwa 1,9 KiB, die Datei ist möglicherweise zu groß.';
+
+  @override
+  String get qrNotAgeError => 'Dieser QR-Code enthält keine age-Datei.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

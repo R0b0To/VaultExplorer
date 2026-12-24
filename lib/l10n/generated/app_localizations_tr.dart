@@ -4879,6 +4879,23 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu age dosyasının parola iş faktörü, bu uygulamanın desteklediğinden yüksek.';
 
   @override
+  String get qrBackupButton => 'QR kodu olarak göster';
+
+  @override
+  String get qrBackupTitle => 'QR yedeği';
+
+  @override
+  String get qrBackupHint =>
+      'Bu kod parolayı değil, şifrelenmiş dosyayı içerir. Kodu kaydedin veya yazdırın, parolayı başka bir yerde saklayın.';
+
+  @override
+  String get qrBackupFailedError =>
+      'QR kodu oluşturulamadı. Bir kod en fazla yaklaşık 1,9 KiB alır; dosya çok büyük olabilir.';
+
+  @override
+  String get qrNotAgeError => 'Bu QR kodunda bir age dosyası yok.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

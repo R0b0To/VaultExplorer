@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
@@ -112,12 +114,20 @@ class SingleFileCryptoState {
 
 @riverpod
 class SingleFileCrypto extends _$SingleFileCrypto {
+  /// Holds the (encrypted) files made from scanned QR codes.
+  final List<Directory> _scanDirectories = [];
+
   @override
   SingleFileCryptoState build(
     List<CryptoSourceItem>? initialSources,
     CryptoDestination? initialDestination,
     CryptoDirection? initialDirection,
   ) {
+    ref.onDispose(() {
+      for (final directory in _scanDirectories) {
+        directory.delete(recursive: true).ignore();
+      }
+    });
     // The saved default folder is read after the first frame of state: it
     // pre-selects the destination unless the caller already supplied one.
     unawaited(
@@ -400,5 +410,76 @@ class SingleFileCrypto extends _$SingleFileCrypto {
       failedCount: result.failedNames.length,
       originalsNotDeletedCount: result.originalsNotDeleted.length,
     );
+  }
+
+  /// Encrypts the one selected file to armored age text, for a QR code. Only
+  /// that ciphertext passes through a temporary file: nothing is written to the
+  /// destination and the original is kept. Null on failure, with
+  /// [SingleFileCryptoState.error] saying why.
+  Future<String?> makeQrCodeText({
+    required String passphrase,
+    required AppLocalizations l10n,
+  }) async {
+    if (state.busy || state.sources.length != 1) return null;
+    if (passphrase.isEmpty) {
+      state = state._copy(error: l10n.agePassphraseOnly);
+      return null;
+    }
+    state = state._copy(
+      busy: true,
+      clearError: true,
+      currentIndex: 0,
+      resetProgress: true,
+      progressDone: 0,
+      progressTotal: null,
+    );
+    Directory? directory;
+    String? text;
+    try {
+      // Spares extracting a large vault file only for the engine to refuse it.
+      final source = state.sources.single;
+      final tooLarge =
+          source.isFromVault &&
+          await ref.read(vaultFileIoApiProvider).getFileSize(source.container!, source.relativePath!) > ageQrMaxBytes;
+      if (!tooLarge) {
+        directory = await Directory.systemTemp.createTemp('vx_age_qr_');
+        final result = await ref.read(containerToolServiceProvider).runBatchFileCrypto(
+          direction: CryptoDirection.encrypt,
+          sources: [source],
+          destination: CryptoDestination.external(displayName: '', externalPath: directory.path),
+          cipher: StandaloneCipher.ageQr,
+          passphrase: passphrase,
+          keyfilePaths: const [],
+          deleteOriginal: false,
+        );
+        if (result.succeeded == 1) {
+          final output = await directory.list().where((e) => e is File).cast<File>().first;
+          text = await output.readAsString();
+        }
+      }
+    } catch (_) {
+      text = null;
+    } finally {
+      await directory?.delete(recursive: true);
+    }
+    if (!ref.mounted) return null;
+    state = state._copy(busy: false, error: text == null ? l10n.qrBackupFailedError : null);
+    return text;
+  }
+
+  /// Adds the age file a scanned QR code carried as a file to decrypt. It is
+  /// ciphertext, so a temporary copy of it gives nothing away.
+  Future<void> addScannedBackup(String text, AppLocalizations l10n) async {
+    if (!text.trimLeft().startsWith('-----BEGIN AGE ENCRYPTED FILE-----')) {
+      state = state._copy(error: l10n.qrNotAgeError);
+      return;
+    }
+    final directory = await Directory.systemTemp.createTemp('vx_age_scan_');
+    _scanDirectories.add(directory);
+    final file = await File(p.join(directory.path, 'paper-backup.age')).writeAsString(text);
+    if (!ref.mounted) return;
+    addSources([
+      CryptoSourceItem.external(displayName: 'paper-backup.age', externalUri: Uri.file(file.path).toString()),
+    ]);
   }
 }

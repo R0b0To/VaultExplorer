@@ -4965,6 +4965,23 @@ class AppLocalizationsUk extends AppLocalizations {
       'Фактор складності пароля цього файлу age вищий, ніж підтримує цей застосунок.';
 
   @override
+  String get qrBackupButton => 'Показати як QR-код';
+
+  @override
+  String get qrBackupTitle => 'Резервна копія в QR';
+
+  @override
+  String get qrBackupHint =>
+      'Цей код містить зашифрований файл, а не парольну фразу. Збережіть або роздрукуйте його, а парольну фразу тримайте окремо.';
+
+  @override
+  String get qrBackupFailedError =>
+      'Не вдалося створити QR-код. Код вміщує щонайбільше близько 1,9 КіБ, тож файл може бути завеликим.';
+
+  @override
+  String get qrNotAgeError => 'Цей QR-код не містить файлу age.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

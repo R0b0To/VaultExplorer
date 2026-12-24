@@ -395,12 +395,17 @@ bool encryptSingleFile(
 ) {
     if (srcFd < 0 || destFd < 0) return false;
 
-    if (cipherIndex == kSingleFileCipherAge || cipherIndex == kSingleFileCipherAgeArmored) {
+    if (cipherIndex == kSingleFileCipherAge || cipherIndex == kSingleFileCipherAgeArmored ||
+        cipherIndex == kSingleFileCipherAgeQr) {
         // Refuse keyfiles rather than quietly write a file they do not protect.
         const bool hasKeyfiles = keyfileCount > 0 && keyfileFds != nullptr;
         closeUnusedKeyfileFds(keyfileFds, keyfileCount);
         if (hasKeyfiles) return false;
-        return veage::encrypt(srcFd, destFd, password, passwordLen, cipherIndex == kSingleFileCipherAgeArmored,
+        if (cipherIndex == kSingleFileCipherAgeQr) {
+            struct stat st{};
+            if (fstat(srcFd, &st) != 0 || static_cast<uint64_t>(st.st_size) > kAgeQrMaxPlaintext) return false;
+        }
+        return veage::encrypt(srcFd, destFd, password, passwordLen, cipherIndex != kSingleFileCipherAge,
                               cancelCheck, progressCallback);
     }
 

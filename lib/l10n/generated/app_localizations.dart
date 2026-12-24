@@ -8048,6 +8048,36 @@ abstract class AppLocalizations {
   /// **'This age file’s password work factor is higher than this app supports.'**
   String get ageWorkFactorError;
 
+  /// Button that shows an age-encrypted file as a QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Show as QR code'**
+  String get qrBackupButton;
+
+  /// Title of the dialog showing the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'QR backup'**
+  String get qrBackupTitle;
+
+  /// Explanation under the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'This code holds the encrypted file, not the passphrase. Save or print it, and keep the passphrase somewhere else.'**
+  String get qrBackupHint;
+
+  /// Error when a QR code could not be made
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t make a QR code. A code holds about 1.9 KiB at most, so the file may be too large.'**
+  String get qrBackupFailedError;
+
+  /// Error when a scanned QR code is not an age file
+  ///
+  /// In en, this message translates to:
+  /// **'That QR code doesn’t hold an age file.'**
+  String get qrNotAgeError;
+
   /// Primary action button label when encrypting, given how many files are queued
   ///
   /// In en, this message translates to:

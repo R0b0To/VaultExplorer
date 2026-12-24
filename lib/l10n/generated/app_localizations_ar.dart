@@ -4997,6 +4997,23 @@ class AppLocalizationsAr extends AppLocalizations {
       'عامل العمل لكلمة المرور في ملف age هذا أعلى مما يدعمه هذا التطبيق.';
 
   @override
+  String get qrBackupButton => 'عرض كرمز QR';
+
+  @override
+  String get qrBackupTitle => 'نسخة احتياطية برمز QR';
+
+  @override
+  String get qrBackupHint =>
+      'يحتوي هذا الرمز على الملف المشفّر وليس على عبارة المرور. احفظه أو اطبعه، واحتفظ بعبارة المرور في مكان آخر.';
+
+  @override
+  String get qrBackupFailedError =>
+      'تعذّر إنشاء رمز QR. يتّسع الرمز لنحو 1.9 KiB كحدّ أقصى، لذا قد يكون الملف كبيرًا جدًا.';
+
+  @override
+  String get qrNotAgeError => 'رمز QR هذا لا يحتوي على ملف age.';
+
+  @override
   String singleFileCryptoEncryptButton(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

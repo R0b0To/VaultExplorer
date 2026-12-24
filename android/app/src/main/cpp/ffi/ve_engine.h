@@ -369,7 +369,7 @@ typedef struct ve_single_file_params {
     int32_t src_fd;
     int32_t dest_fd;
     int32_t encrypt;             /* 1 = encrypt, 0 = decrypt */
-    int32_t cipher_index;        /* encrypt only: the tool's cipher choice (2 = ".aes", 100 / 101 = age binary / armored) */
+    int32_t cipher_index;        /* encrypt only: the tool's cipher choice (2 = ".aes", 100 / 101 = age binary / armored, 102 = armored for a QR code) */
     const uint8_t* password;
     int32_t password_len;
     const int32_t* keyfile_fds;

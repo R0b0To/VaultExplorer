@@ -126,7 +126,8 @@ const Set<String> desktopAndroidOnlyMethods = {
   'openCredentialServiceSettings',
   'setCredentialVerification',
 
-  // The Jetpack (androidx.pdf) viewer fragment. Desktop's PDF viewer is a separate item (Phase 6.1).
+  // The Jetpack (androidx.pdf) viewer fragment and Android printing. The desktop PDF viewer uses the open / page size /
+  // render / close calls instead (desktop_pdf.dart).
   'isJetpackPdfViewerSupported',
   'printPdf',
   'registerJetpackPdfSession',
@@ -140,12 +141,6 @@ const Set<String> desktopPendingMethods = {
   // one (it is the ordinary volume cut into parts, any VeraCrypt / LUKS format), so it needs its own engine-level joined
   // source feeding the normal unlock; see docs/desktop-port.md.
   'unlockSplitContainer',
-
-  // Phase 6.1 -- PDF viewer.
-  'closePdf',
-  'getPdfPageSize',
-  'openPdf',
-  'renderPdfPage',
 
   // Phase 6.2 -- the comic reader (.cbz) is done (desktop_books.dart). E-books (.epub) are not: they need an XML reader
   // and a surface to render the HTML on, so bookOpen answers the status `unsupported` for them (the app falls back to

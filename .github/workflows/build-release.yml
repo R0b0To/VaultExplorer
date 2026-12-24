@@ -569,6 +569,10 @@ jobs:
             if (-not (Test-Path (Join-Path $rel $f))) { throw "$f missing from $rel" }
           }
           Copy-Item $env:ENGINE_DLL $rel
+          # The PDF viewer's renderer process and PDFium, built beside the engine DLL.
+          foreach ($f in 've_pdf_renderer.exe', 'pdfium.dll', 'pdfium-licenses.txt') {
+            Copy-Item (Join-Path (Split-Path $env:ENGINE_DLL) $f) $rel
+          }
           foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
             $src = Join-Path $env:SystemRoot "System32\$dll"
             if (-not (Test-Path $src)) { throw "$dll not found in System32" }

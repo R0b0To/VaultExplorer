@@ -1092,6 +1092,9 @@ if(VAULTEXPLORER_DESKTOP)
                 VERBATIM)
     endif()
 
+    # The PDF viewer's renderer process (desktop only; see the file).
+    include(${CMAKE_CURRENT_SOURCE_DIR}/pdf/pdf_renderer.cmake)
+
     # Black-box smoke test: only touches the exported ve_* C ABI, like a dart:ffi host.
     add_executable(ve_smoke_test ffi/test/ve_smoke_test.cpp)
     target_include_directories(ve_smoke_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ffi)

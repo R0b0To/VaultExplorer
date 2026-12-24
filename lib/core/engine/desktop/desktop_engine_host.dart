@@ -47,6 +47,7 @@ import 'desktop_method_support.dart';
 import 'desktop_mount_preferences.dart';
 import 'desktop_mounts.dart';
 import 'desktop_native_thumbnails.dart';
+import 'desktop_pdf.dart';
 import 'desktop_qr.dart';
 import 'desktop_repair.dart';
 import 'desktop_secure_store.dart';
@@ -200,6 +201,9 @@ class DesktopEngineHost {
 
   /// The comic reader's engine side: `bookOpen` / `bookReadEntry` / `bookClose` / `bookCover` (desktop_books.dart).
   late final DesktopBooks _books = DesktopBooks(openSource: _openBookSource, thumbnailer: _bookThumbnail);
+
+  /// The PDF viewer's renderer processes, one per open document (see desktop_pdf.dart).
+  final DesktopPdf _pdf = DesktopPdf();
 
   /// Video thumbnails: one frame, decoded by the engine itself where it can (FFmpeg, in the thumbnail pool) and out
   /// of libmpv, read through the loopback media server like playback is, where it cannot (see
@@ -695,6 +699,24 @@ class DesktopEngineHost {
         return null;
       case ChannelMethods.bookCover:
         return _book(() => _books.cover(args));
+
+      // ── PDF viewer ──
+      case ChannelMethods.openPdf:
+        return _pdfCall(() => _openPdf(args));
+      case ChannelMethods.getPdfPageSize:
+        return _pdfCall(() => _pdf.pageSize((args['handle'] as num).toInt(), (args['pageIndex'] as num).toInt()));
+      case ChannelMethods.renderPdfPage:
+        return _pdfCall(
+          () => _pdf.render(
+            (args['handle'] as num).toInt(),
+            (args['pageIndex'] as num).toInt(),
+            (args['width'] as num).toInt(),
+            (args['height'] as num).toInt(),
+          ),
+        );
+      case ChannelMethods.closePdf:
+        await _pdf.close((args['handle'] as num).toInt());
+        return null;
 
       // ── digests ──
       case ChannelMethods.hashBytesSha256:
@@ -1688,6 +1710,7 @@ class DesktopEngineHost {
     final vol = _volByUri[uri];
     if (vol == null) return true; // already locked
     await _mediaServer?.closeVolume(vol); // stop streaming before the keys go
+    await _pdf.closeVolume(vol); // and no renderer keeps pages of it
     await pool.call('lock', [vol]);
     _forget(vol);
     await _external.cleanupVolume(vol);
@@ -1701,6 +1724,7 @@ class DesktopEngineHost {
   void _forget(int vol) {
     _videoThumbs.cancelVolume(vol);
     unawaited(_mediaServer?.closeVolume(vol));
+    unawaited(_pdf.closeVolume(vol));
     _mounts.forgetVolume(vol); // the engine unmounts a slot's mounts when it locks it
     final uri = _uriByVol.remove(vol);
     if (uri != null) _volByUri.remove(uri);
@@ -2069,6 +2093,30 @@ class DesktopEngineHost {
     }
   }
 
+  /// Runs a PDF viewer call and turns its errors into the PlatformExceptions the viewer expects.
+  Future<T> _pdfCall<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on DesktopPdfError catch (e) {
+      throw PlatformException(code: e.code, message: e.message);
+    } on BookReaderError catch (e) {
+      throw PlatformException(code: e.code, message: e.message);
+    }
+  }
+
+  /// `openPdf` names either a file on this machine (`localUri`) or one in an unlocked vault (`filePath` +
+  /// `fileName`). Either way the renderer is handed ranged reads, so nothing is staged on disk.
+  Future<Map<String, Object?>> _openPdf(Map<Object?, Object?> args) async {
+    final local = args['localUri'];
+    if (local is String && local.isNotEmpty) {
+      final path = local.startsWith('file:') ? Uri.parse(local).toFilePath() : local;
+      return _pdf.open(await _openBookSource({'localPathOrUri': path}));
+    }
+    final vol = _vol(args['filePath']);
+    final source = await _openBookSource({'volId': vol, 'vaultPath': args['fileName']});
+    return _pdf.open(source, volId: vol);
+  }
+
   /// The file a `bookOpen` / `bookCover` call names: `localPathOrUri` is a path on this machine, otherwise `volId` +
   /// `vaultPath` is a file of an unlocked slot (read through the engine, nothing is staged on disk).
   Future<BookByteSource> _openBookSource(Map<Object?, Object?> args) async {
@@ -2176,6 +2224,7 @@ class DesktopEngineHost {
     _pump?.cancel();
     _videoThumbs.dispose();
     await _mediaServer?.closeAll();
+    await _pdf.closeAll();
     for (final vol in _uriByVol.keys.toList()) {
       await pool.call('lock', [vol]);
     }

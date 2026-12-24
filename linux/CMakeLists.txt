@@ -118,6 +118,14 @@ endforeach(bundled_library)
 set(VE_ENGINE_LIB "${CMAKE_CURRENT_SOURCE_DIR}/../build/desktop-engine/libvaultexplorer_engine.so")
 install(FILES "${VE_ENGINE_LIB}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime)
 
+# The PDF viewer's renderer process and the PDFium it loads, built beside the engine. OPTIONAL: an engine built with
+# -DVE_WITH_PDF=OFF has neither, and the app then says it cannot open a PDF.
+set(VE_ENGINE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../build/desktop-engine")
+install(PROGRAMS "${VE_ENGINE_DIR}/ve_pdf_renderer" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime OPTIONAL)
+install(FILES "${VE_ENGINE_DIR}/libpdfium.so" "${VE_ENGINE_DIR}/pdfium-licenses.txt"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime OPTIONAL)
+
 # Copy native assets only when Flutter has generated them.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/linux/")
 

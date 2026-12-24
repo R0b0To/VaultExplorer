@@ -103,7 +103,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
   double _listTopPadding = 0.0;
 
   final Map<int, PdfPageSize> _pageSizes = {};
-  final _PdfImageCache _imageCache = _PdfImageCache();
+  final PdfImageCache _imageCache = PdfImageCache();
 
   MountedContainer? _effectiveContainer;
   String? _effectivePdfPath;
@@ -243,7 +243,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
     _hideTimer?.cancel();
     final targetPageStr = await showDialog<String>(
       context: context,
-      builder: (dialogCtx) => _GoToPageDialog(
+      builder: (dialogCtx) => PdfGoToPageDialog(
         currentPage: _currentPage,
         pageCount: _pageCount,
       ),
@@ -915,7 +915,7 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
                       padding: const EdgeInsets.only(bottom: _pageSpacing),
                       child: RepaintBoundary(
                         child: Center(
-                          child: _PdfPageView(
+                          child: PdfPageView(
                             key: ValueKey('pdf_page_${handle}_$index'),
                             handle: handle,
                             pageIndex: index,
@@ -943,8 +943,8 @@ class _PdfViewerBaseState extends ConsumerState<PdfViewerBase> {
   }
 }
 
-class _PdfImageCache {
-  _PdfImageCache() : capacity = 8;
+class PdfImageCache {
+  PdfImageCache() : capacity = 8;
   final int capacity;
   final Map<String, Uint8List> _entries = {};
   final List<String> _order = [];
@@ -963,8 +963,8 @@ class _PdfImageCache {
   }
 }
 
-class _PdfPageView extends ConsumerStatefulWidget {
-  const _PdfPageView({
+class PdfPageView extends ConsumerStatefulWidget {
+  const PdfPageView({
     super.key,
     required this.handle,
     required this.pageIndex,
@@ -988,15 +988,15 @@ class _PdfPageView extends ConsumerStatefulWidget {
   /// on this page; see [pdfRenderWidthPx].
   final int zoomStep;
   final Map<int, PdfPageSize> pageSizeCache;
-  final _PdfImageCache imageCache;
+  final PdfImageCache imageCache;
   final VoidCallback? onSizeKnown;
   final VoidCallback? onRendererCrashed;
 
   @override
-  ConsumerState<_PdfPageView> createState() => _PdfPageViewState();
+  ConsumerState<PdfPageView> createState() => _PdfPageViewState();
 }
 
-class _PdfPageViewState extends ConsumerState<_PdfPageView> {
+class _PdfPageViewState extends ConsumerState<PdfPageView> {
   Uint8List? _bytes;
   // Width, in pixels, that [_bytes] was rendered at.
   int? _bytesWidthPx;
@@ -1013,7 +1013,7 @@ class _PdfPageViewState extends ConsumerState<_PdfPageView> {
   }
 
   @override
-  void didUpdateWidget(covariant _PdfPageView oldWidget) {
+  void didUpdateWidget(covariant PdfPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
     final otherPage =
         oldWidget.pageIndex != widget.pageIndex ||
@@ -1197,20 +1197,21 @@ class _PdfChromeButton extends StatelessWidget {
   }
 }
 
-class _GoToPageDialog extends StatefulWidget {
+class PdfGoToPageDialog extends StatefulWidget {
   final int currentPage;
   final int pageCount;
 
-  const _GoToPageDialog({
+  const PdfGoToPageDialog({
+    super.key,
     required this.currentPage,
     required this.pageCount,
   });
 
   @override
-  State<_GoToPageDialog> createState() => _GoToPageDialogState();
+  State<PdfGoToPageDialog> createState() => _GoToPageDialogState();
 }
 
-class _GoToPageDialogState extends State<_GoToPageDialog> {
+class _GoToPageDialogState extends State<PdfGoToPageDialog> {
   late final TextEditingController _controller;
 
   @override

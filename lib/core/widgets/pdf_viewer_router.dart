@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart' show AppBannerTone;
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/widgets/jetpack_pdf_viewer_view.dart';
+import 'package:vaultexplorer/core/widgets/pdf_desktop_viewer.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_base.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_router_controller.dart';
 
@@ -77,6 +79,16 @@ class _PdfViewerRouterState extends ConsumerState<PdfViewerRouter> {
       case PdfViewerMode.probing:
         return _buildProbingScaffold(context);
       case PdfViewerMode.fallback:
+        // Desktop has no sandboxed platform viewer, so it always comes here: the same calls, its own UI. The test is a
+        // compile-time constant on Android, which keeps the desktop viewer out of that build.
+        if (PlatformFeatures.isDesktop) {
+          return PdfDesktopViewer(
+            container: widget.container,
+            pdfPath: widget.pdfPath,
+            localUri: widget.localUri,
+            title: widget.title,
+          );
+        }
         return PdfViewerBase(
           container: widget.container,
           pdfPath: widget.pdfPath,

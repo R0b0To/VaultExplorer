@@ -152,6 +152,16 @@ Android side, `junit:junit`, `org.robolectric:robolectric`, `org.json:json`, and
 `androidx.test:core` are used only for local JVM tests (`testImplementation`). None of
 these test or build-time tools ship in the release APK.
 
+## Desktop PDF renderer (Linux / Windows only)
+
+Fetched at build time and SHA-256 pinned by `android/app/src/main/cpp/pdf/pdf_renderer.cmake`; loaded at run time by
+the separate `ve_pdf_renderer` process. Not part of the Android build. The notices of PDFium and of the libraries built
+into it ship with desktop builds as `pdfium-licenses.txt`.
+
+| Component | Upstream | License | Pinned | Notes |
+|---|---|---|---|---|
+| PDFium | pdfium.googlesource.com/pdfium, prebuilt by bblanchon/pdfium-binaries (MIT build scripts) | BSD-3-Clause / Apache-2.0; bundled libraries (FreeType, libjpeg-turbo, OpenJPEG, libpng, zlib, ICU, lcms, ...) permissive | chromium/8206 (161.0.8206.0) | A prebuilt binary: not built from source by this project. V8 and XFA are off, so no PDF JavaScript. |
+
 ## Bundled assets & Fonts
 
 | Component | Upstream | License | Notes |

@@ -176,6 +176,11 @@ try {
         throw "Could not copy the new engine DLL to $bundledDll. Close any app using that DLL, then rerun. Details: $($_.Exception.Message)"
     }
 
+    # The PDF viewer's renderer process and PDFium sit beside the app, like the engine DLL.
+    foreach ($name in 've_pdf_renderer.exe', 'pdfium.dll', 'pdfium-licenses.txt') {
+        Copy-Item -LiteralPath (Join-Path $engineBuild $name) -Destination (Join-Path $appOutput $name) -Force
+    }
+
     Write-Host "Engine DLL: $bundledDll"
     Write-Host "Windows app: $appExe"
 

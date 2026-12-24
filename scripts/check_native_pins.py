@@ -169,7 +169,7 @@ def fmt(prefix, ver):
 def report(pins):
     print(f"{'pin':22s} {'pinned':22s} {'newest in series':22s} {'newest overall':22s} status")
     for p in pins:
-        repo = re.sub(r"/archive/.*$", ".git", p.repo) if p.kind == "url" else p.repo
+        repo = re.sub(r"/(?:archive|releases/download)/.*$", ".git", p.repo) if p.kind == "url" else p.repo
         text = p.label.lstrip("# ").strip()
         label = "(unversioned)" if text.startswith("unversioned") else (text.split(" ")[0] if text else p.ref[:10])
         try:

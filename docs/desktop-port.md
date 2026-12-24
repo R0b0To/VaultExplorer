@@ -889,13 +889,39 @@ whatever `VE_THUMB_TRACE` says. A video that takes seconds and has a `libmpv` li
 `video native:` line before it says why (unsupported codec or container, an engine built without FFmpeg, or a decode
 failure).
 
+### PDF viewer (Linux and Windows)
+
+Android renders PDFs with the platform's PDFium. Desktop brings its own, in a process of its own, and none of it is
+built into or shipped with the Android app.
+
+| File | Role |
+|---|---|
+| `android/app/src/main/cpp/pdf/ve_pdf_renderer.cpp` | the renderer process: PDFium (loaded from its own folder), the sandbox, the pipe protocol |
+| `android/app/src/main/cpp/pdf/pdf_renderer.cmake` | builds it with the engine; fetches the pinned prebuilt PDFium (no V8, no XFA) |
+| `lib/core/engine/desktop/desktop_pdf.dart` | one renderer per open document; answers `openPdf` / `getPdfPageSize` / `renderPdfPage` / `closePdf` |
+| `lib/core/widgets/pdf_desktop_viewer.dart` | the viewer: scrolling, zoom, go to page, keyboard |
+
+- **The app never parses a PDF.** It holds vault keys, so parsing happens in `ve_pdf_renderer`, which opens no document
+  file: it asks the app for byte ranges, so a PDF in a vault is decrypted only in the parts PDFium reads and nothing is
+  staged on disk. A crash or a hang (20 s silent, 90 s for one request) ends that document only. Locking a vault kills
+  its renderers before the keys go.
+- **Sandbox, Linux.** Landlock (kernel 5.13+) leaves only the system font folders readable; seccomp refuses the
+  network, new programs, writing or changing files and looking into other processes. Without Landlock, files stay
+  readable to a compromised renderer.
+- **Sandbox, Windows.** Low integrity (no writing to the user's files, no reading the app's memory), a one-process job
+  without clipboard access, no child processes and no dynamic code. The network is **not** blocked.
+- **Keys.** Page Up / Page Down / Space, arrows, Home / End, Ctrl + wheel or Ctrl + `+` / `-` to zoom, Ctrl + `0` for
+  100%, Esc to leave.
+- **Build.** The `vaultexplorer` target depends on `ve_pdf_renderer`, so every engine build has it. `-DVE_PDFIUM_DIR=<dir>`
+  uses a PDFium of your own (for an offline build); `-DVE_WITH_PDF=OFF` leaves it out.
+- **Not there yet:** printing, text search and selection, password-protected documents.
+
 ## Not yet
 
-- Engine-channel coverage: `ChannelMethods` has 291 methods. The desktop host answers 169 of them (including the
-  crypto primitives), gives 44 more an Android-only default (`_androidOnlyDefaults`), lists 71 as Android-only
+- Engine-channel coverage: `ChannelMethods` has 310 methods. The desktop host answers 185 of them (including the
+  crypto primitives), gives 40 more an Android-only default (`_androidOnlyDefaults`), lists 84 as Android-only
   (`desktopAndroidOnlyMethods`: automation, panic, quick capture, share sheet, formatting a USB drive, SAF, APK install, Jetpack PDF, ...)
-  and 12 as pending (`desktopPendingMethods`, grouped by the plan phase that delivers them:
-  split containers, PDF, audio/video editing). The coverage test fails when a method is in none of these places or is in two of them, so the split above
+  and 1 as pending (`desktopPendingMethods`: split containers). The coverage test fails when a method is in none of these places or is in two of them, so the split above
   stays true; run it to see the current numbers. These counts cover the one engine channel only. Camera, Media3,
   picture-in-picture, brightness, panorama, disguise mode and the platform views use their own channels, which the
   desktop binding passes to Flutter (they throw `MissingPluginException` on desktop unless the Dart caller is guarded).
@@ -918,7 +944,7 @@ failure).
   `setKeepScreenOn`.
 - Windows: folder vaults on a real Windows machine (above), the new ext resize sources (`e2fsprogs/resize`, `filesystems/ext_resize_glue.c`) under
   MinGW, and re-running the engine smoke test after the rebase.
-- PDF, camera, video/audio editing -- need their
+- Camera and video/audio editing -- need their
   desktop backends (they are platform code on Android). Video **playback**, **thumbnails** and the seekbar's
   **scrub preview** are done (below); picture-in-picture and background playback / media session are not.
 - Import (`desktop_transfers.dart`, rules in `desktop_import_policy.dart`): names are checked with Android's two
@@ -948,7 +974,7 @@ failure).
   the text editor, an EPUB asks "open with", and a saved preference for the missing viewer is ignored. The text editor's
   non-UTF-8 charsets (UTF-16 files are detected from their byte-order mark) go through an Android-only channel; on desktop
   `editor_text_codecs.dart` converts UTF-16LE/BE, ISO-8859-1 and US-ASCII in Dart and the encoding picker offers those.
-  Still open: the PDF viewer, the comic reader and the real desktop HTML / EPUB viewers (Phase 6).
+  Still open: the comic reader and the real desktop HTML / EPUB viewers (Phase 6). The PDF viewer is done (below).
 
 ## Raw drives (BitLocker, VeraCrypt, LUKS disks and partitions)
 

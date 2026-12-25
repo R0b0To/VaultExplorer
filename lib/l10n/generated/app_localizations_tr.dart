@@ -13240,6 +13240,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get credentialsVerifyTitle => 'Doldurmadan önce doğrula';
 
   @override
+  String get credentialsKeyboardLettersTitle => 'Özel klavyede harfler';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Elle yazmak için ABC tuşu ekler';
+
+  @override
   String get credentialsOpenFailed => 'Ayarlar açılamadı';
 
   @override

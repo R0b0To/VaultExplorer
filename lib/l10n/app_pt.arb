@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "Ativado",
   "credentialsStatusOff": "Desativado",
   "credentialsVerifyTitle": "Verificar antes de preencher",
+  "credentialsKeyboardLettersTitle": "Letras no teclado privado",
+  "credentialsKeyboardLettersSubtitle": "Adiciona uma tecla ABC para digitar manualmente",
   "credentialsOpenFailed": "Não foi possível abrir",
   "fieldPasskey": "Chave de acesso",
   "credentialsAutoLockHint": "O bloqueio “Imediatamente” fecha os cofres antes do preenchimento.",

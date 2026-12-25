@@ -207,6 +207,7 @@ abstract final class ChannelMethods {
   static const getCredentialServicesStatus = 'getCredentialServicesStatus';
   static const openCredentialServiceSettings = 'openCredentialServiceSettings';
   static const setCredentialVerification = 'setCredentialVerification';
+  static const setKeyboardLetters = 'setKeyboardLetters';
   static const getActiveContainerSessions = 'getActiveContainerSessions';
   static const setSecureScreen = 'setSecureScreen';
   static const setRecentsSnapshotBlocked = 'setRecentsSnapshotBlocked';

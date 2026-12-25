@@ -11,6 +11,7 @@ import com.aeidolon.vaultexplorer.handlers.DisguiseModeHandlers
 object CredentialSettings {
     private const val PREFS = "credential_services"
     private const val VERIFY = "require_verification"
+    private const val LETTERS = "keyboard_letters"
     private const val PROVIDER_CLASS =
         "com.aeidolon.vaultexplorer.credentials.provider.VaultCredentialProviderService"
 
@@ -21,6 +22,12 @@ object CredentialSettings {
 
     fun setRequireVerification(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(VERIFY, value).apply()
+    }
+
+    fun keyboardLetters(context: Context) = prefs(context).getBoolean(LETTERS, false)
+
+    fun setKeyboardLetters(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean(LETTERS, value).apply()
     }
 
     /** Mask Mode must not reveal that this app holds passwords. */

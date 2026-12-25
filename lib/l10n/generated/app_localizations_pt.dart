@@ -13344,6 +13344,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get credentialsVerifyTitle => 'Verificar antes de preencher';
 
   @override
+  String get credentialsKeyboardLettersTitle => 'Letras no teclado privado';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Adiciona uma tecla ABC para digitar manualmente';
+
+  @override
   String get credentialsOpenFailed => 'Não foi possível abrir';
 
   @override

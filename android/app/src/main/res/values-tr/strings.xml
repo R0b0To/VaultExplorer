@@ -73,8 +73,10 @@
     <string name="passkey_add_to">“%1$s” öğesine ekle</string>
     <string name="passkey_replace_in">“%1$s” içinde değiştir</string>
     <string name="keyboard_switch">Klavye değiştir</string>
-    <string name="keyboard_tab">Sekme</string>
     <string name="keyboard_delete">Sil</string>
+    <string name="keyboard_fields">Öğe alanları</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_space">Boşluk</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_no_item">Öğe seçilmedi</string>
     <string name="keyboard_username">Kullanıcı</string>

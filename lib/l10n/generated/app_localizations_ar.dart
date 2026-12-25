@@ -13390,6 +13390,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get credentialsVerifyTitle => 'التحقق قبل الملء';
 
   @override
+  String get credentialsKeyboardLettersTitle => 'أحرف في لوحة المفاتيح الخاصة';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'يضيف مفتاح ABC للكتابة اليدوية';
+
+  @override
   String get credentialsOpenFailed => 'تعذّر فتح الإعدادات';
 
   @override

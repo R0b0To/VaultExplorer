@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "Activado",
   "credentialsStatusOff": "Desactivado",
   "credentialsVerifyTitle": "Verificar antes de rellenar",
+  "credentialsKeyboardLettersTitle": "Letras en el teclado privado",
+  "credentialsKeyboardLettersSubtitle": "Añade una tecla ABC para escribir a mano",
   "credentialsOpenFailed": "No se pudo abrir Ajustes",
   "fieldPasskey": "Llave de acceso",
   "credentialsAutoLockHint": "El bloqueo “Inmediatamente” cierra las bóvedas antes de que puedan rellenar.",

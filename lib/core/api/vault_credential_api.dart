@@ -7,6 +7,7 @@ typedef CredentialServicesStatus = ({
   bool keyboardEnabled,
   bool passkeysSupported,
   bool requireVerification,
+  bool keyboardLetters,
   bool blocked,
 });
 
@@ -30,6 +31,7 @@ class VaultCredentialApi {
       keyboardEnabled: map['keyboardEnabled'] ?? false,
       passkeysSupported: map['passkeysSupported'] ?? false,
       requireVerification: map['requireVerification'] ?? true,
+      keyboardLetters: map['keyboardLetters'] ?? false,
       blocked: map['blocked'] ?? false,
     );
   }
@@ -44,5 +46,10 @@ class VaultCredentialApi {
   Future<void> setRequireVerification(bool required) => _channel.invokeMethod(
     ChannelMethods.setCredentialVerification,
     {'required': required},
+  );
+
+  Future<void> setKeyboardLetters(bool enabled) => _channel.invokeMethod(
+    ChannelMethods.setKeyboardLetters,
+    {'enabled': enabled},
   );
 }

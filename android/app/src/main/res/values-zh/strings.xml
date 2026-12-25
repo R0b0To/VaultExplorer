@@ -43,8 +43,10 @@
     <string name="passkey_add_to">添加到“%1$s”</string>
     <string name="passkey_replace_in">替换“%1$s”中的密钥</string>
     <string name="keyboard_switch">切换键盘</string>
-    <string name="keyboard_tab">Tab</string>
     <string name="keyboard_delete">删除</string>
+    <string name="keyboard_fields">条目字段</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_space">空格</string>
     <string name="keyboard_enter">回车</string>
     <string name="keyboard_no_item">未选择项目</string>
     <string name="keyboard_username">用户名</string>

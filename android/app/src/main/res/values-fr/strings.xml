@@ -43,8 +43,10 @@
     <string name="passkey_add_to">Ajouter à « %1$s »</string>
     <string name="passkey_replace_in">Remplacer dans « %1$s »</string>
     <string name="keyboard_switch">Changer de clavier</string>
-    <string name="keyboard_tab">Tabulation</string>
     <string name="keyboard_delete">Effacer</string>
+    <string name="keyboard_fields">Champs de l’élément</string>
+    <string name="keyboard_shift">Majuscule</string>
+    <string name="keyboard_space">Espace</string>
     <string name="keyboard_enter">Entrée</string>
     <string name="keyboard_no_item">Aucun élément choisi</string>
     <string name="keyboard_username">Identifiant</string>

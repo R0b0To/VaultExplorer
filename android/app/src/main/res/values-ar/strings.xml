@@ -44,8 +44,10 @@
     <string name="passkey_add_to">إضافة إلى «%1$s»</string>
     <string name="passkey_replace_in">استبدال في «%1$s»</string>
     <string name="keyboard_switch">تبديل لوحة المفاتيح</string>
-    <string name="keyboard_tab">Tab</string>
     <string name="keyboard_delete">حذف</string>
+    <string name="keyboard_fields">حقول العنصر</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_space">مسافة</string>
     <string name="keyboard_enter">إدخال</string>
     <string name="keyboard_no_item">لم يُختر عنصر</string>
     <string name="keyboard_username">اسم المستخدم</string>

@@ -4,11 +4,15 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.Looper
+import android.os.Handler
 import android.os.Bundle
 import android.util.Size
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -43,6 +47,24 @@ class VaultKeyboardService : InputMethodService() {
     private var fieldRow: LinearLayout? = null
     private var inlineSuggestionsRow: LinearLayout? = null
     private var inlineGeneration = 0
+    private var enterKeys = emptyList<Button>()
+    private var letterPad: LetterPad? = null
+    private var fieldKeys: View? = null
+    private var lettersKey: Button? = null
+    private var lettersForSearch = false
+    private var forgetKey: Button? = null
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var repeats = 0
+
+    // Held backspace: characters first, then whole words.
+    private val repeatDelete = object : Runnable {
+        override fun run() {
+            val words = repeats++ >= WORD_AFTER_REPEATS
+            delete(words)
+            handler.postDelayed(this, if (words) 150L else 50L)
+        }
+    }
 
     private val strings get() = NotificationLocale.wrap(this)
 
@@ -58,11 +80,26 @@ class VaultKeyboardService : InputMethodService() {
         )
 
         fun row() = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        fun key(label: String, description: String, weight: Float, onClick: () -> Unit) = Button(context).apply {
+        fun key(
+            label: String,
+            description: String,
+            weight: Float,
+            onHold: (() -> Unit)? = null,
+            onClick: () -> Unit,
+        ) = Button(context).apply {
             text = label
             contentDescription = description
             isAllCaps = false
-            setOnClickListener { onClick() }
+            setOnClickListener {
+                tick(it)
+                onClick()
+            }
+            if (onHold != null) {
+                setOnLongClickListener {
+                    onHold()
+                    true
+                }
+            }
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight)
         }
 
@@ -87,13 +124,68 @@ class VaultKeyboardService : InputMethodService() {
         }
         val fields = row()
         val scroll = HorizontalScrollView(context).apply { addView(fields) }
-        val keys = row().apply {
-            addView(key("⌨", strings.getString(R.string.keyboard_switch), 1f) { switchAway() })
-            addView(key(strings.getString(R.string.credential_choose_item), "", 2.5f) { choose() })
-            addView(key("⇥", strings.getString(R.string.keyboard_tab), 1f) { sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB) })
-            addView(key("⌫", strings.getString(R.string.keyboard_delete), 1f) { sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL) })
-            addView(key("⏎", strings.getString(R.string.keyboard_enter), 1f) { sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER) })
+        fun enterKey() = key("⏎", strings.getString(R.string.keyboard_enter), 1f) {
+            if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
         }
+        fun backspaceKey() = key("⌫", strings.getString(R.string.keyboard_delete), 1f) { delete(false) }.apply {
+            // The touch listener handles fingers; the click listener stays for accessibility services.
+            setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        view.isPressed = true
+                        tick(view)
+                        stopRepeat()
+                        delete(false)
+                        handler.postDelayed(repeatDelete, REPEAT_DELAY_MILLIS)
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        view.isPressed = false
+                        stopRepeat()
+                    }
+                }
+                true
+            }
+        }
+        val enter = enterKey()
+        val backspace = backspaceKey()
+        val letterEnter = enterKey()
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val pad = LetterPad(
+            context, strings, dp(if (landscape) 38 else 46), ::key,
+            onText = { currentInputConnection?.commitText(it, 1) },
+            onClose = { showLetters(false) },
+            backspace = backspaceKey(),
+            enter = letterEnter,
+        )
+        val abc = key("ABC", "ABC", 1f) { showLetters(true) }.apply {
+            contentDescription = null
+            setPadding(0, paddingTop, 0, paddingBottom)
+        }
+        val keys = row().apply {
+            addView(key("⌨", strings.getString(R.string.keyboard_switch), 1f, ::showPicker) { switchAway() })
+            addView(abc)
+            val chooseLabel = strings.getString(R.string.credential_choose_item)
+            addView(key(chooseLabel, chooseLabel, 2.5f) { choose() })
+            addView(backspace)
+            addView(enter)
+        }
+        val forget = key("✕", strings.getString(android.R.string.cancel), 0f) {
+            KeyboardSelection.clear()
+            refresh()
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(40))
+            visibility = View.GONE
+        }
+        val headerRow = row().apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(header, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(forget)
+        }
+        enterKeys = listOf(enter, letterEnter)
+        letterPad = pad
+        fieldKeys = keys
+        lettersKey = abc
+        forgetKey = forget
         title = header
         fieldRow = fields
         inlineSuggestionsRow = suggestions
@@ -109,10 +201,11 @@ class VaultKeyboardService : InputMethodService() {
             val density = resources.displayMetrics.density
             setPadding(0, (4 * density).toInt(), 0, (8 * density).toInt())
             setBackgroundColor(if (night) Color.rgb(28, 28, 30) else Color.rgb(236, 237, 240))
-            addView(header)
+            addView(headerRow)
             addView(suggestionsScroll)
             addView(scroll)
             addView(keys)
+            addView(pad.view)
         }
     }
 
@@ -166,6 +259,7 @@ class VaultKeyboardService : InputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        stopRepeat()
         clearInlineSuggestions()
         super.onFinishInputView(finishingInput)
     }
@@ -183,13 +277,75 @@ class VaultKeyboardService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         clearInlineSuggestions()
+        showEnterAction(info?.imeOptions ?: 0)
+        showLettersFor(info)
         refresh()
+    }
+
+    private fun showLettersFor(info: EditorInfo?) {
+        val enabled = CredentialSettings.keyboardLetters(this)
+        lettersKey?.visibility = if (enabled) View.VISIBLE else View.GONE
+        // The item list's search box has nothing to fill, so it opens on letters.
+        val search = enabled && info?.privateImeOptions == LetterPad.SEARCH_FIELD
+        if (!enabled || search || lettersForSearch) showLetters(search)
+        lettersForSearch = search
+    }
+
+    private fun showLetters(show: Boolean) {
+        val pad = letterPad ?: return
+        stopRepeat()
+        if (!show) pad.reset()
+        pad.view.visibility = if (show) View.VISIBLE else View.GONE
+        fieldKeys?.visibility = if (show) View.GONE else View.VISIBLE
+    }
+
+    override fun onWindowHidden() {
+        showLetters(false)
+        lettersForSearch = false
+        super.onWindowHidden()
+    }
+
+    private fun showEnterAction(options: Int) {
+        val action = if (options and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) {
+            EditorInfo.IME_ACTION_NONE
+        } else {
+            options and EditorInfo.IME_MASK_ACTION
+        }
+        val icon = when (action) {
+            EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_SEND -> "➤"
+            EditorInfo.IME_ACTION_SEARCH -> "🔍"
+            EditorInfo.IME_ACTION_NEXT -> "↦"
+            EditorInfo.IME_ACTION_DONE -> "✓"
+            else -> "⏎"
+        }
+        enterKeys.forEach { it.text = icon }
+    }
+
+    private fun tick(view: View) {
+        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    private fun stopRepeat() {
+        handler.removeCallbacks(repeatDelete)
+        repeats = 0
+    }
+
+    private fun delete(word: Boolean) {
+        val connection = currentInputConnection ?: return
+        val before = if (word) connection.getTextBeforeCursor(64, 0) else null
+        if (before.isNullOrEmpty()) {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            return
+        }
+        val start = before.trimEnd().indexOfLast { it.isWhitespace() } + 1
+        connection.deleteSurroundingText(before.length - start, 0)
     }
 
     private fun refresh() {
         val header = title ?: return
         val row = fieldRow ?: return
         row.removeAllViews()
+        forgetKey?.visibility = View.GONE
         val selection = if (CredentialSettings.blocked(this)) null else KeyboardSelection.current()
         if (selection == null) {
             header.text = strings.getString(
@@ -201,12 +357,21 @@ class VaultKeyboardService : InputMethodService() {
         CredentialRepository.load({ CredentialRepository.store.load(selection.vaultId, selection.path) }) { item ->
             if (item == null || KeyboardSelection.current() !== selection) return@load
             header.text = item.title
+            forgetKey?.visibility = View.VISIBLE
             row.removeAllViews()
             for ((key, label) in labels(item)) {
                 row.addView(Button(row.context).apply {
                     text = label
                     isAllCaps = false
-                    setOnClickListener { type(selection, key) }
+                    setOnClickListener {
+                        tick(it)
+                        type(selection, key)
+                    }
+                    // Hold: type, then move on to the next field.
+                    setOnLongClickListener {
+                        type(selection, key, thenTab = true)
+                        true
+                    }
                 })
             }
         }
@@ -245,7 +410,7 @@ class VaultKeyboardService : InputMethodService() {
     }
 
     /** Reads the value at the moment of typing, so a locked vault types nothing. */
-    private fun type(selection: KeyboardSelection.Ref, key: String) {
+    private fun type(selection: KeyboardSelection.Ref, key: String, thenTab: Boolean = false) {
         if (KeyboardSelection.current() !== selection) {
             refresh()
             return
@@ -262,6 +427,7 @@ class VaultKeyboardService : InputMethodService() {
             // The read is asynchronous: do not type into an app the user switched to meanwhile.
             if (!value.isNullOrEmpty() && currentInputEditorInfo?.packageName == editor) {
                 currentInputConnection?.commitText(value, 1)
+                if (thenTab) sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB)
             }
         }
     }
@@ -272,10 +438,16 @@ class VaultKeyboardService : InputMethodService() {
 
     private fun switchAway() {
         if (Build.VERSION.SDK_INT >= 28 && switchToPreviousInputMethod()) return
+        showPicker()
+    }
+
+    private fun showPicker() {
         getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
     }
 
     private companion object {
         const val MAX_INLINE_SUGGESTIONS = 5
+        const val REPEAT_DELAY_MILLIS = 400L
+        const val WORD_AFTER_REPEATS = 25
     }
 }

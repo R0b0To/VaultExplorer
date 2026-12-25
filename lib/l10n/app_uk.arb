@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "Увімкнено",
   "credentialsStatusOff": "Вимкнено",
   "credentialsVerifyTitle": "Перевіряти перед заповненням",
+  "credentialsKeyboardLettersTitle": "Літери на приватній клавіатурі",
+  "credentialsKeyboardLettersSubtitle": "Додає клавішу ABC для введення вручну",
   "credentialsOpenFailed": "Не вдалося відкрити",
   "fieldPasskey": "Ключ доступу",
   "credentialsAutoLockHint": "Автоблокування «Одразу» закриває сховища до заповнення.",

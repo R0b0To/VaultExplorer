@@ -15766,6 +15766,8 @@
   "credentialsStatusOn": "On",
   "credentialsStatusOff": "Off",
   "credentialsVerifyTitle": "Verify before filling",
+  "credentialsKeyboardLettersTitle": "Letters on private keyboard",
+  "credentialsKeyboardLettersSubtitle": "Adds an ABC key for typing by hand",
   "credentialsOpenFailed": "Couldn’t open settings",
   "fieldPasskey": "Passkey",
   "credentialsAutoLockHint": "Auto-lock “Immediately” closes vaults before they can fill.",

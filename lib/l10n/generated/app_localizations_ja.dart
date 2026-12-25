@@ -12662,6 +12662,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get credentialsVerifyTitle => '入力前に本人確認';
 
   @override
+  String get credentialsKeyboardLettersTitle => 'プライベートキーボードの英字入力';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle => '手入力用のABCキーを追加します';
+
+  @override
   String get credentialsOpenFailed => '設定を開けません';
 
   @override

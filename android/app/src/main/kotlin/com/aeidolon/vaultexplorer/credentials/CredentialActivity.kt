@@ -18,11 +18,15 @@ import android.view.WindowManager
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.SectionIndexer
 import android.widget.TextView
 import com.aeidolon.vaultexplorer.R
 import com.aeidolon.vaultexplorer.credentials.core.Entry
+import com.aeidolon.vaultexplorer.credentials.core.ItemKind
+import com.aeidolon.vaultexplorer.credentials.keyboard.LetterPad
 import com.aeidolon.vaultexplorer.util.NotificationLocale
 
 /** Small dialog-style screens shared by autofill, keyboard and passkeys. */
@@ -147,11 +151,19 @@ abstract class CredentialActivity : Activity() {
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
-    /** A searchable list; returns a function that replaces its contents. */
+    /**
+     * A searchable list; returns a function that replaces its contents.
+     * Items can also be narrowed by kind or recent use, and jumped to by
+     * initial, so picking one needs no typing.
+     */
     protected fun showEntries(title: String, onPick: (Entry) -> Unit): (List<Entry>) -> Unit {
         var all = emptyList<Entry>()
         var visible = emptyList<Entry>()
-        val adapter = object : ArrayAdapter<Entry>(this, android.R.layout.simple_list_item_2, android.R.id.text1) {
+        var initials = emptyList<String>()
+        var sections = emptyList<String>()
+        var filterKey: Any? = null // null = all, RECENT, or an ItemKind
+        val adapter = object : ArrayAdapter<Entry>(this, android.R.layout.simple_list_item_2, android.R.id.text1),
+            SectionIndexer {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
                 val row = convertView
                     ?: layoutInflater.inflate(android.R.layout.simple_list_item_2, parent, false)
@@ -161,40 +173,149 @@ abstract class CredentialActivity : Activity() {
                     listOfNotNull(entry.username.ifEmpty { null }, entry.host).joinToString(" · ")
                 return row
             }
+
+            override fun getSections(): Array<Any> = sections.toTypedArray()
+
+            override fun getPositionForSection(section: Int): Int =
+                initials.indexOf(sections.getOrNull(section)).coerceAtLeast(0)
+
+            override fun getSectionForPosition(position: Int): Int =
+                sections.indexOf(initials.getOrNull(position)).coerceAtLeast(0)
         }
         val search = EditText(this).apply {
             hint = getString(R.string.credential_search)
             isSingleLine = true
+            privateImeOptions = LetterPad.SEARCH_FIELD
         }
-        fun filter() {
-            val query = search.text.toString().trim().lowercase()
-            visible = if (query.isEmpty()) all else all.filter {
-                it.title.lowercase().contains(query) || it.username.lowercase().contains(query) ||
-                    it.host?.contains(query) == true
+        val list = ListView(this).apply {
+            this.adapter = adapter
+            isFastScrollEnabled = true
+            setOnItemClickListener { _, _, position, _ ->
+                visible.getOrNull(position)?.let {
+                    remember(it)
+                    onPick(it)
+                }
             }
+        }
+        val filters = LinearLayout(this)
+        val jumps = LinearLayout(this)
+
+        fun chip(row: LinearLayout, label: String, onClick: () -> Unit) = button(label, onClick).also {
+            it.minWidth = dp(44)
+            it.minimumWidth = dp(44)
+            row.addView(it, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+
+        fun filter() {
+            val terms = search.text.toString().lowercase().split(' ').filter { it.isNotEmpty() }
+            val base = when (val key = filterKey) {
+                null -> all
+                RECENT -> recent.mapNotNull { id -> all.find { idOf(it) == id } }
+                else -> all.filter { it.kind == key }
+            }
+            visible = base.filter { entry ->
+                terms.all {
+                    entry.title.lowercase().contains(it) || entry.username.lowercase().contains(it) ||
+                        entry.host?.contains(it) == true
+                }
+            }
+            // Matches listed ahead of the alphabetical part share one "★" section.
+            var sorted = visible.lastIndex
+            while (sorted > 0 && visible[sorted - 1].title.lowercase() <= visible[sorted].title.lowercase()) sorted--
+            initials = visible.mapIndexed { index, entry ->
+                val first = entry.title.firstOrNull()
+                when {
+                    index < sorted -> "★"
+                    first?.isLetter() == true -> first.uppercase()
+                    else -> "#"
+                }
+            }
+            sections = initials.distinct()
+
+            adapter.setNotifyOnChange(false)
             adapter.clear()
             adapter.addAll(visible)
+            adapter.notifyDataSetChanged()
+            list.isFastScrollAlwaysVisible = visible.size > FAST_SCROLL_FROM
+
+            jumps.removeAllViews()
+            if (visible.size > FAST_SCROLL_FROM && sections.size > 1) {
+                for (section in sections) {
+                    chip(jumps, section) { list.setSelection(initials.indexOf(section)) }
+                }
+            }
         }
+
+        fun showFilters() {
+            filters.removeAllViews()
+            val options = mutableListOf<Pair<Any?, String>>(null to "✱ ${all.size}")
+            if (all.any { idOf(it) in recent }) options.add(RECENT to "🕘")
+            val kinds = all.groupingBy { it.kind }.eachCount()
+            if (kinds.size > 1) {
+                for ((kind, count) in kinds.entries.sortedBy { it.key.ordinal }) {
+                    options.add(kind to "${icon(kind)} $count")
+                }
+            }
+            if (options.size == 1) return
+            for ((key, label) in options) {
+                val view = chip(filters, label) {
+                    filterKey = key
+                    showFilters()
+                    filter()
+                }
+                view.alpha = if (key == filterKey) 1f else 0.5f
+                view.isSelected = key == filterKey
+            }
+        }
+
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = filter()
             override fun afterTextChanged(s: Editable?) {}
         })
-        val list = ListView(this).apply {
-            this.adapter = adapter
-            setOnItemClickListener { _, _, position, _ -> visible.getOrNull(position)?.let(onPick) }
+        fun scrolling(row: View) = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(row)
         }
         val column = column(title)
         column.addView(search)
-        column.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(320)))
+        column.addView(scrolling(filters))
+        column.addView(scrolling(jumps))
+        val height = minOf(dp(360), resources.displayMetrics.heightPixels * 2 / 5)
+        column.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
         show(column)
         return { entries ->
             all = entries
+            showFilters()
             filter()
         }
     }
 
+    private fun idOf(entry: Entry) = entry.vaultId to entry.path
+
+    private fun remember(entry: Entry) {
+        recent.remove(idOf(entry))
+        recent.add(0, idOf(entry))
+        if (recent.size > MAX_RECENT) recent.removeAt(recent.lastIndex)
+    }
+
+    private fun icon(kind: ItemKind) = when (kind) {
+        ItemKind.LOGIN -> "🔑"
+        ItemKind.AUTHENTICATOR -> "⏱"
+        ItemKind.CARD -> "💳"
+        ItemKind.IDENTITY -> "🪪"
+        ItemKind.BANK -> "🏦"
+        ItemKind.LICENSE -> "📜"
+        ItemKind.NOTE -> "📝"
+    }
+
     companion object {
         private const val REQUEST_CONFIRM = 4101
+        private const val FAST_SCROLL_FROM = 12
+        private const val MAX_RECENT = 8
+        private const val RECENT = "recent"
+
+        // Memory only: which items were picked is never written to disk.
+        private val recent = mutableListOf<Pair<String, String>>()
     }
 }

@@ -12443,6 +12443,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get credentialsVerifyTitle => '填充前验证';
 
   @override
+  String get credentialsKeyboardLettersTitle => '专用键盘字母输入';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle => '添加 ABC 键用于手动输入';
+
+  @override
   String get credentialsOpenFailed => '无法打开设置';
 
   @override

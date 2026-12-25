@@ -13363,6 +13363,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get credentialsVerifyTitle => 'Verifica prima di compilare';
 
   @override
+  String get credentialsKeyboardLettersTitle =>
+      'Lettere sulla tastiera privata';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Aggiunge un tasto ABC per scrivere a mano';
+
+  @override
   String get credentialsOpenFailed => 'Impossibile aprire le impostazioni';
 
   @override

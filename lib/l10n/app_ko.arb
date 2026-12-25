@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "켜짐",
   "credentialsStatusOff": "꺼짐",
   "credentialsVerifyTitle": "입력 전 본인 확인",
+  "credentialsKeyboardLettersTitle": "비공개 키보드 문자 입력",
+  "credentialsKeyboardLettersSubtitle": "직접 입력할 수 있는 ABC 키를 추가합니다",
   "credentialsOpenFailed": "설정을 열 수 없음",
   "fieldPasskey": "패스키",
   "credentialsAutoLockHint": "자동 잠금이 “즉시”이면 입력 전에 보관함이 닫힙니다.",

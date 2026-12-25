@@ -43,8 +43,10 @@
     <string name="passkey_add_to">「%1$s」に追加</string>
     <string name="passkey_replace_in">「%1$s」のパスキーを置換</string>
     <string name="keyboard_switch">キーボードを切替</string>
-    <string name="keyboard_tab">Tab</string>
     <string name="keyboard_delete">削除</string>
+    <string name="keyboard_fields">項目のフィールド</string>
+    <string name="keyboard_shift">シフト</string>
+    <string name="keyboard_space">スペース</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_no_item">項目が未選択</string>
     <string name="keyboard_username">ユーザー名</string>

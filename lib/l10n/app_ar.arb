@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "مفعّل",
   "credentialsStatusOff": "متوقف",
   "credentialsVerifyTitle": "التحقق قبل الملء",
+  "credentialsKeyboardLettersTitle": "أحرف في لوحة المفاتيح الخاصة",
+  "credentialsKeyboardLettersSubtitle": "يضيف مفتاح ABC للكتابة اليدوية",
   "credentialsOpenFailed": "تعذّر فتح الإعدادات",
   "fieldPasskey": "مفتاح مرور",
   "credentialsAutoLockHint": "القفل التلقائي «فورًا» يغلق الخزائن قبل الملء.",

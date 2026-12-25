@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "オン",
   "credentialsStatusOff": "オフ",
   "credentialsVerifyTitle": "入力前に本人確認",
+  "credentialsKeyboardLettersTitle": "プライベートキーボードの英字入力",
+  "credentialsKeyboardLettersSubtitle": "手入力用のABCキーを追加します",
   "credentialsOpenFailed": "設定を開けません",
   "fieldPasskey": "パスキー",
   "credentialsAutoLockHint": "自動ロックが「すぐに」だと、入力前に保管庫が閉じます。",

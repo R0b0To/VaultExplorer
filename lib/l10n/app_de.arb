@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "An",
   "credentialsStatusOff": "Aus",
   "credentialsVerifyTitle": "Vor dem Ausfüllen prüfen",
+  "credentialsKeyboardLettersTitle": "Buchstaben auf der privaten Tastatur",
+  "credentialsKeyboardLettersSubtitle": "Fügt eine ABC-Taste zum Selbsttippen hinzu",
   "credentialsOpenFailed": "Einstellungen nicht erreichbar",
   "fieldPasskey": "Passkey",
   "credentialsAutoLockHint": "Auto-Sperre „Sofort“ schließt Tresore, bevor sie ausfüllen können.",

@@ -43,8 +43,10 @@
     <string name="passkey_add_to">Додати до «%1$s»</string>
     <string name="passkey_replace_in">Замінити в «%1$s»</string>
     <string name="keyboard_switch">Змінити клавіатуру</string>
-    <string name="keyboard_tab">Tab</string>
     <string name="keyboard_delete">Видалити</string>
+    <string name="keyboard_fields">Поля запису</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_space">Пробіл</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_no_item">Запис не вибрано</string>
     <string name="keyboard_username">Логін</string>

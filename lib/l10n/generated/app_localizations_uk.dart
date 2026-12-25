@@ -13447,6 +13447,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get credentialsVerifyTitle => 'Перевіряти перед заповненням';
 
   @override
+  String get credentialsKeyboardLettersTitle =>
+      'Літери на приватній клавіатурі';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Додає клавішу ABC для введення вручну';
+
+  @override
   String get credentialsOpenFailed => 'Не вдалося відкрити';
 
   @override

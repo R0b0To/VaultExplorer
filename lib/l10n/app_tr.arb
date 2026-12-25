@@ -3673,6 +3673,8 @@
   "credentialsStatusOn": "Açık",
   "credentialsStatusOff": "Kapalı",
   "credentialsVerifyTitle": "Doldurmadan önce doğrula",
+  "credentialsKeyboardLettersTitle": "Özel klavyede harfler",
+  "credentialsKeyboardLettersSubtitle": "Elle yazmak için ABC tuşu ekler",
   "credentialsOpenFailed": "Ayarlar açılamadı",
   "fieldPasskey": "Geçiş anahtarı",
   "credentialsAutoLockHint": "“Hemen” otomatik kilidi, kasaları doldurmadan önce kapatır.",

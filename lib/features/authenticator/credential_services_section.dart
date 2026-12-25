@@ -101,6 +101,11 @@ class _CredentialServicesSectionState
     if (mounted) await _refresh();
   }
 
+  Future<void> _setKeyboardLetters(bool enabled) async {
+    await _api.setKeyboardLetters(enabled);
+    if (mounted) await _refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final status = _status;
@@ -164,6 +169,24 @@ class _CredentialServicesSectionState
               onOff(status.keyboardEnabled),
               CredentialService.keyboard,
             ),
+            if (status.keyboardEnabled)
+              SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  l10n.credentialsKeyboardLettersTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  l10n.credentialsKeyboardLettersSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: status.keyboardLetters,
+                onChanged: _setKeyboardLetters,
+              ),
             SwitchListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16),
               title: Text(

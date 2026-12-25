@@ -13157,6 +13157,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get credentialsVerifyTitle => 'Verify before filling';
 
   @override
+  String get credentialsKeyboardLettersTitle => 'Letters on private keyboard';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Adds an ABC key for typing by hand';
+
+  @override
   String get credentialsOpenFailed => 'Couldn’t open settings';
 
   @override

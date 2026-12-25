@@ -18,6 +18,7 @@ class CredentialSettingsHandlers(private val activity: Activity) {
         router.route("getCredentialServicesStatus", ::handleStatus)
         router.route("openCredentialServiceSettings", ::handleOpen)
         router.route("setCredentialVerification", ::handleSetVerification)
+        router.route("setKeyboardLetters", ::handleSetKeyboardLetters)
     }
 
     private fun handleStatus(@Suppress("UNUSED_PARAMETER") call: MethodCall, result: MethodChannel.Result) {
@@ -30,6 +31,7 @@ class CredentialSettingsHandlers(private val activity: Activity) {
                 "keyboardEnabled" to (keyboards?.any { it.packageName == activity.packageName } == true),
                 "passkeysSupported" to (Build.VERSION.SDK_INT >= 34),
                 "requireVerification" to CredentialSettings.requireVerification(activity),
+                "keyboardLetters" to CredentialSettings.keyboardLetters(activity),
                 "blocked" to CredentialSettings.blocked(activity),
             ),
         )
@@ -71,6 +73,11 @@ class CredentialSettingsHandlers(private val activity: Activity) {
 
     private fun handleSetVerification(call: MethodCall, result: MethodChannel.Result) {
         CredentialSettings.setRequireVerification(activity, call.argument<Boolean>("required") != false)
+        result.success(null)
+    }
+
+    private fun handleSetKeyboardLetters(call: MethodCall, result: MethodChannel.Result) {
+        CredentialSettings.setKeyboardLetters(activity, call.argument<Boolean>("enabled") == true)
         result.success(null)
     }
 

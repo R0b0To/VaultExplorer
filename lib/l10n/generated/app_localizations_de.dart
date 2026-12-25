@@ -13354,6 +13354,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get credentialsVerifyTitle => 'Vor dem Ausfüllen prüfen';
 
   @override
+  String get credentialsKeyboardLettersTitle =>
+      'Buchstaben auf der privaten Tastatur';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Fügt eine ABC-Taste zum Selbsttippen hinzu';
+
+  @override
   String get credentialsOpenFailed => 'Einstellungen nicht erreichbar';
 
   @override

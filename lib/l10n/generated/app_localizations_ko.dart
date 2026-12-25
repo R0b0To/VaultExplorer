@@ -12657,6 +12657,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get credentialsVerifyTitle => '입력 전 본인 확인';
 
   @override
+  String get credentialsKeyboardLettersTitle => '비공개 키보드 문자 입력';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle => '직접 입력할 수 있는 ABC 키를 추가합니다';
+
+  @override
   String get credentialsOpenFailed => '설정을 열 수 없음';
 
   @override

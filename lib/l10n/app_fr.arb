@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "Activé",
   "credentialsStatusOff": "Désactivé",
   "credentialsVerifyTitle": "Vérifier avant la saisie",
+  "credentialsKeyboardLettersTitle": "Lettres sur le clavier privé",
+  "credentialsKeyboardLettersSubtitle": "Ajoute une touche ABC pour saisir à la main",
   "credentialsOpenFailed": "Impossible d’ouvrir les réglages",
   "fieldPasskey": "Clé d’accès",
   "credentialsAutoLockHint": "Le verrouillage « Immédiatement » ferme les coffres avant la saisie.",

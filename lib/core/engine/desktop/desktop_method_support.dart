@@ -125,6 +125,7 @@ const Set<String> desktopAndroidOnlyMethods = {
   'getCredentialServicesStatus',
   'openCredentialServiceSettings',
   'setCredentialVerification',
+  'setKeyboardLetters',
 
   // The Jetpack (androidx.pdf) viewer fragment and Android printing. The desktop PDF viewer uses the open / page size /
   // render / close calls instead (desktop_pdf.dart).

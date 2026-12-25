@@ -3679,6 +3679,8 @@
   "credentialsStatusOn": "已开启",
   "credentialsStatusOff": "已关闭",
   "credentialsVerifyTitle": "填充前验证",
+  "credentialsKeyboardLettersTitle": "专用键盘字母输入",
+  "credentialsKeyboardLettersSubtitle": "添加 ABC 键用于手动输入",
   "credentialsOpenFailed": "无法打开设置",
   "fieldPasskey": "通行密钥",
   "credentialsAutoLockHint": "“立即”自动锁定会在填充前关闭保险库。",

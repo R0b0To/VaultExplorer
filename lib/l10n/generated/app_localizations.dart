@@ -22195,6 +22195,18 @@ abstract class AppLocalizations {
   /// **'Verify before filling'**
   String get credentialsVerifyTitle;
 
+  /// No description provided for @credentialsKeyboardLettersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters on private keyboard'**
+  String get credentialsKeyboardLettersTitle;
+
+  /// No description provided for @credentialsKeyboardLettersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds an ABC key for typing by hand'**
+  String get credentialsKeyboardLettersSubtitle;
+
   /// No description provided for @credentialsOpenFailed.
   ///
   /// In en, this message translates to:

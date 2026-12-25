@@ -84,8 +84,10 @@
     <string name="passkey_add_to">Add to “%1$s”</string>
     <string name="passkey_replace_in">Replace in “%1$s”</string>
     <string name="keyboard_switch">Switch keyboard</string>
-    <string name="keyboard_tab">Tab</string>
     <string name="keyboard_delete">Delete</string>
+    <string name="keyboard_fields">Item fields</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_space">Space</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_no_item">No item chosen</string>
     <string name="keyboard_username">Username</string>

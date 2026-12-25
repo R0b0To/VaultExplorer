@@ -43,8 +43,10 @@
     <string name="passkey_add_to">“%1$s”에 추가</string>
     <string name="passkey_replace_in">“%1$s”에서 교체</string>
     <string name="keyboard_switch">키보드 전환</string>
-    <string name="keyboard_tab">탭</string>
     <string name="keyboard_delete">삭제</string>
+    <string name="keyboard_fields">항목 필드</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_space">스페이스</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_no_item">선택한 항목 없음</string>
     <string name="keyboard_username">사용자 이름</string>

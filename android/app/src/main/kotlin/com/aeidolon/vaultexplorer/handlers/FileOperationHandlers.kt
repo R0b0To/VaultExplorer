@@ -59,7 +59,7 @@ class FileOperationHandlers(
         val destPath = call.argument<String>("destPath")
         // opId is optional and, unlike handleCopyFile, always singlePass:
         // this handler is never called as one half of a two-step copy (see
-        // ContainerFileSystem.copyFile's own extractFileLocked call, which
+        // ContainerFileSystem.copyFile's own extractToFile call, which
         // goes around this handler entirely), so the full byte count is
         // this file's whole budget, not half of it -- see
         // VaultBackend.extractFile's singlePass doc.

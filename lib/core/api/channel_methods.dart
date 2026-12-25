@@ -303,8 +303,7 @@ abstract final class ChannelMethods {
 
   // Quick Capture: Quick Settings tile / pinned shortcut integration
   // (see QuickCaptureSettingsHandlers.kt, QuickCaptureBridge.kt,
-  // lib/core/api/quick_capture_api.dart). Names match MainActivity.kt's
-  // own ChannelMethods object exactly.
+  // lib/core/api/quick_capture_api.dart).
   static const checkPendingQuickCaptureRequest =
       'checkPendingQuickCaptureRequest';
   static const getQuickCaptureSettings = 'getQuickCaptureSettings';
@@ -317,9 +316,8 @@ abstract final class ChannelMethods {
       'requestPinQuickCaptureShortcut';
 
   // Panic, PanicKit & Emergency Tile integration (see PanicSettingsHandlers.kt,
-  // lib/core/api/vault_panic_api.dart). Names match MainActivity.kt's own
-  // ChannelMethods object exactly -- this side and the native side are two
-  // independent copies of the same wire contract, not a shared constant.
+  // lib/core/api/vault_panic_api.dart). The native side repeats these names as
+  // route literals; scripts/check_channel_contract.py keeps the two in step.
   static const getPanicSettings = 'getPanicSettings';
   static const setPanicTier = 'setPanicTier';
   static const setPanicLevel2ShredsAppVaults =

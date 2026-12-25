@@ -13,8 +13,6 @@ import com.aeidolon.vaultexplorer.volman.NativeVolumeManager
 
 object ContainerFileSystem {
 
-    inline fun <T> runReadLock(volId: Int, block: () -> T): T = withReadLock(volId, block)
-
     inline fun <T> withReadLock(volId: Int, block: () -> T): T {
         val lock = ContainerSessionRegistry.locks[volId].readLock()
         // How long this caller sat waiting for the volume's lock (behind a
@@ -41,6 +39,16 @@ object ContainerFileSystem {
         }
     }
 
+    /** [withReadLock], skipped for a backend that synchronises itself (folder vaults). */
+    private inline fun <T> readLockUnlessSelfSynced(volId: Int, block: () -> T): T =
+        if (VaultBackendRegistry.get(volId)?.skipsPerVolumeLock == true) block()
+        else withReadLock(volId, block)
+
+    /** [withWriteLock], skipped for a backend that locks its own writes (CryFS). */
+    private inline fun <T> writeLockUnlessSelfSynced(volId: Int, block: () -> T): T =
+        if (VaultBackendRegistry.get(volId)?.managesOwnWriteLocking == true) block()
+        else withWriteLock(volId, block)
+
     fun requireSession(volId: Int): ContainerSession =
         ContainerSessionRegistry.activeSessions[volId]
             ?: throw FileNotFoundException(
@@ -49,12 +57,17 @@ object ContainerFileSystem {
 
     // ── Directory operations (Read-Only) ───────────────────────────────────
 
-    fun importStream(volId: Int, fatPath: String, inputStream: java.io.InputStream): Boolean =
-        if (VaultBackendRegistry.get(volId)?.skipsPerVolumeLock == true) {
-            ContainerEngine.importStream(fatPath, inputStream, volId)
-        } else {
-            withWriteLock(volId) { ContainerEngine.importStream(fatPath, inputStream, volId) }
+    fun importStream(volId: Int, fatPath: String, inputStream: java.io.InputStream): Boolean {
+        val backend = VaultBackendRegistry.get(volId)
+        if (backend != null) {
+            return if (backend.skipsPerVolumeLock) backend.importStream(fatPath, inputStream, volId)
+            else withWriteLock(volId) { backend.importStream(fatPath, inputStream, volId) }
         }
+        // Staged before locking: the source can be a slow provider, and only the
+        // write needs the volume. It has to go through writeBackFile, because the
+        // native writer hands the write lock over between chunks.
+        return ContainerEngine.withStagedCopy(inputStream) { writeBackFile(volId, fatPath, it.absolutePath) }
+    }
 
     fun copyFile(srcVolId: Int, srcPath: String, destVolId: Int, destPath: String, opId: Int = 0): Boolean {
         val srcIsBackend = VaultBackendRegistry.get(srcVolId) != null
@@ -125,7 +138,7 @@ object ContainerFileSystem {
             // or unreadable: nothing worth streaming, so keep the previous
             // path. An empty file has no plaintext to leak to a temp file.
             return ContainerEngine.copyFileViaBackend(srcPath, destPath,
-                extract = { path, dest -> extractFileLocked(srcVolId, path, dest, opId) },
+                extract = { path, dest -> extractToFile(srcVolId, path, dest, opId) },
                 writeBack = { path, source -> writeBackFile(destVolId, path, source, opId) })
         }
 
@@ -238,47 +251,22 @@ object ContainerFileSystem {
         }
     }
 
-    /**
-     * extractFile has no lock wrapper of its own in [ContainerEngine]
-     * (dispatches straight to VaultBackend.extractFile or
-     * NativeEngine.extractFile), so this applies the same
-     * skipsPerVolumeLock fork [importStream] uses -- a large extract-read
-     * shouldn't need to block listDirectory/getSpaceInfo on a backend that
-     * already manages its own fine-grained locking internally (see
-     * ChunkedFileEngine's per-path pathLocks), and disk-image sources are
-     * already read-only-safe under a shared lock the same way
-     * listDirectory/readFileChunk are (see filesystem_bridge.cpp's own
-     * shared-lock conversion for the C++ side of this).
-     */
-    private fun extractFileLocked(
-        volId: Int,
-        fatPath: String,
-        destinationPath: String,
-        opId: Int,
-        singlePass: Boolean = false,
-    ): Boolean =
-        if (VaultBackendRegistry.get(volId)?.skipsPerVolumeLock == true) {
-            ContainerEngine.extractFile(fatPath, destinationPath, volId, opId, singlePass)
-        } else {
-            runReadLock(volId) { ContainerEngine.extractFile(fatPath, destinationPath, volId, opId, singlePass) }
-        }
-
     fun beginBatchWrite(volId: Int) {
         withWriteLock(volId) { ContainerEngine.beginBatchWrite(volId) }
     }
     
     fun beginBatchDelete(volId: Int) {
-    VaultBackendRegistry.get(volId)?.beginBatchDelete()
-}
+        VaultBackendRegistry.get(volId)?.beginBatchDelete()
+    }
 
-fun endBatchDelete(volId: Int) {
-    VaultBackendRegistry.get(volId)?.endBatchDelete()
-}
+    fun endBatchDelete(volId: Int) {
+        VaultBackendRegistry.get(volId)?.endBatchDelete()
+    }
 
     fun endBatchWrite(volId: Int) {
         withWriteLock(volId) { ContainerEngine.endBatchWrite(volId) }
     }
-        
+
     fun listDirectory(volId: Int, dirPath: String): Array<String>? =
         withReadLock(volId) { ContainerEngine.listDirectory(dirPath, volId) }
 
@@ -320,22 +308,14 @@ fun endBatchDelete(volId: Int) {
 
     fun deleteFile(volId: Int, fatPath: String): Boolean {
         requireSession(volId)
-        return if (VaultBackendRegistry.get(volId)?.managesOwnWriteLocking == true) {
-            ContainerEngine.deleteFile(fatPath, volId)
-        } else {
-            withWriteLock(volId) { ContainerEngine.deleteFile(fatPath, volId) }
-        }
+        return writeLockUnlessSelfSynced(volId) { ContainerEngine.deleteFile(fatPath, volId) }
     }
 
     // ── File I/O (Read-Only) ───────────────────────────────────────────────
 
     fun getFileSize(volId: Int, fatPath: String): Long {
         requireSession(volId)
-        return if (VaultBackendRegistry.get(volId)?.skipsPerVolumeLock == true) {
-            ContainerEngine.getFileSize(fatPath, volId)
-        } else {
-            withReadLock(volId) { ContainerEngine.getFileSize(fatPath, volId) }
-        }
+        return readLockUnlessSelfSynced(volId) { ContainerEngine.getFileSize(fatPath, volId) }
     }
 
     fun getFolderSize(volId: Int, fatPath: String): Long =
@@ -343,18 +323,14 @@ fun endBatchDelete(volId: Int) {
 
     fun readFileChunk(volId: Int, fatPath: String, offset: Long, length: Int): ByteArray? {
         requireSession(volId)
-        return if (VaultBackendRegistry.get(volId)?.skipsPerVolumeLock == true) {
-            ContainerEngine.readFileChunk(fatPath, offset, length, volId)
-        } else {
-            withReadLock(volId) { ContainerEngine.readFileChunk(fatPath, offset, length, volId) }
-        }
+        return readLockUnlessSelfSynced(volId) { ContainerEngine.readFileChunk(fatPath, offset, length, volId) }
     }
 
     /**
      * opId defaults to 0 (no progress/cancellation tracking) for the many
      * call sites that just want a file out on disk -- viewers, automation,
      * the documents provider. Export passes a real opId so the
-     * skipsPerVolumeLock-aware [extractFileLocked] path can report chunk
+     * self-synced [readLockUnlessSelfSynced] path can report chunk
      * progress via [com.aeidolon.vaultexplorer.bridge.ExportProgressBridge]
      * (folder-vault formats) the same way intra-vault copy already does via
      * CopyProgressBridge -- see ExportProgressBridge's doc comment for why
@@ -364,7 +340,7 @@ fun endBatchDelete(volId: Int) {
      * export and isn't half of a copy) -- see VaultBackend.extractFile's doc.
      */
     fun extractToFile(volId: Int, fatPath: String, destPath: String, opId: Int = 0, singlePass: Boolean = false): Boolean =
-        extractFileLocked(volId, fatPath, destPath, opId, singlePass)
+        readLockUnlessSelfSynced(volId) { ContainerEngine.extractFile(fatPath, destPath, volId, opId, singlePass) }
 
     // ── File I/O (Write) ───────────────────────────────────────────────────
 
@@ -375,19 +351,13 @@ fun endBatchDelete(volId: Int) {
 
     fun finishWrite(volId: Int, fatPath: String): Boolean {
         requireSession(volId)
-        return if (VaultBackendRegistry.get(volId)?.managesOwnWriteLocking == true) {
-            ContainerEngine.finishWrite(fatPath, volId)
-        } else {
-            withWriteLock(volId) { ContainerEngine.finishWrite(fatPath, volId) }
-        }
+        return writeLockUnlessSelfSynced(volId) { ContainerEngine.finishWrite(fatPath, volId) }
     }
 
     fun writeBackFile(volId: Int, fatPath: String, sourcePath: String, opId: Int = 0, singlePass: Boolean = false): Boolean {
         requireSession(volId)
-        return if (VaultBackendRegistry.get(volId)?.managesOwnWriteLocking == true) {
+        return writeLockUnlessSelfSynced(volId) {
             ContainerEngine.writeBackFile(fatPath, sourcePath, volId, opId, singlePass)
-        } else {
-            withWriteLock(volId) { ContainerEngine.writeBackFile(fatPath, sourcePath, volId, opId, singlePass) }
         }
     }
 

@@ -1198,10 +1198,12 @@ camera review and archive preview are unchanged.
 
 The stable cross-language contract for interactive use is a single
 `MethodChannel` (`com.aeidolon.vaultexplorer/engine`); every method name is
-a constant in **`ChannelMethods`** (Dart) mirrored by a Kotlin
-`ChannelMethods` object inside `MainActivity` — that pairing is the API
-contract and both sides must be updated together. The two lists are
-exact mirrors except that `onTrimMemory` exists only on the Dart side. Dart
+a constant in **`ChannelMethods`** (Dart). On Android each handler group
+registers the names it serves in its own `registerRoutes` on a `ChannelRouter`,
+next to the functions that implement them, and `MainActivity` only merges the
+groups; a name registered twice fails at startup. Both sides must be updated
+together: `scripts/check_channel_contract.py` fails CI on a name Dart sends that
+nothing handles, and on a handler Dart never names. Dart
 code that calls the engine channel uses the `ChannelMethods` constants rather
 than string literals, and the channel's name is spelled out in exactly one
 place, `lib/core/api/vault_engine_channel.dart`. Code with a `ref` takes the
@@ -1216,10 +1218,9 @@ Mask Mode (§6.3) has its own dedicated channel.
 
 ### 5.1 Dart → native (method calls)
 
-This is organized by group below rather than listed exhaustively —
-`ChannelMethods` currently defines 238 constants in Kotlin and 239 in Dart
-(the extra one is `onTrimMemory`); the groups below are a guide to them, and
-not every constant is spelled out by name.
+This is organized by group below rather than listed exhaustively:
+`ChannelMethods` is the full list, and not every constant is spelled out by
+name here.
 
 | Group | Methods |
 |---|---|
@@ -1254,6 +1255,12 @@ not every constant is spelled out by name.
 
 Via the same channel's method-call handler in reverse — see
 `VaultExplorerApi.initMethodCallHandler`:
+
+The main window, the share sheet and Quick Capture each run their own Flutter
+engine in one process, so no event bridge holds a channel of its own.
+`bridge/EngineChannels` picks the receiver: progress goes to the engine that
+started the operation (by its `opId`), lock and purge events go to every engine,
+and the rest go to the window used last.
 
 The handler currently dispatches 25 event names: `onAppSelected`,
 `onUsbContainerDetached`, `onScreenOff`, `onUnlockStarted`,

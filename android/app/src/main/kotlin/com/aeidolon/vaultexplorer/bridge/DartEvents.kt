@@ -26,6 +26,11 @@ internal object DartEvents {
         mainHandler.post { ch.invokeMethod(event, arguments()) }
     }
 
+    /** Runs [block] at once when already on the main thread, otherwise posts it there. */
+    fun runOnMain(block: () -> Unit) {
+        if (Looper.myLooper() == mainHandler.looper) block() else mainHandler.post { block() }
+    }
+
     /** Runs [block] on the main thread, after everything already posted. */
     fun postToMain(block: () -> Unit) {
         mainHandler.post { block() }

@@ -468,7 +468,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             ContainerSessionRegistry.getVolumeIdByUri(uri)?.let { ContainerSessionRegistry.activeSessions[it] }
         }
         if (action == ACTION_UNLOCK_VAULT && outcome.code == "OK" &&
-            VaultAutomationUnlockedBridge.channel == null &&
+            !VaultAutomationUnlockedBridge.isAppOpen &&
             unlockedSession?.readOnly == false &&
             hasUnlockSyncRules(unlockedSession.volId)
         ) {

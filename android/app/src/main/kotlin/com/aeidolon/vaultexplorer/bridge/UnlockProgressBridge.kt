@@ -1,11 +1,6 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
-
 object UnlockProgressBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportProgress(volId: Int, attempted: Int, total: Int, hashId: Int, cipherId: Int, format: Int, slot: Int) {
         val formatStr = when (format) {
@@ -14,7 +9,7 @@ object UnlockProgressBridge {
             3 -> "bitlocker"
             else -> "veracrypt"
         }
-        DartEvents.post(channel, "onUnlockProgress") {
+        DartEvents.post(EngineChannels.front(), "onUnlockProgress") {
             mapOf(
                 "volId" to volId,
                 "attempted" to attempted,

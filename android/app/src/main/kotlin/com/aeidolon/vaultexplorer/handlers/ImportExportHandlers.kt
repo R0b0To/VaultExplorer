@@ -23,7 +23,6 @@ import com.aeidolon.vaultexplorer.cancellation.ExportCancellation
 import com.aeidolon.vaultexplorer.cancellation.ExportCancelledException
 import com.aeidolon.vaultexplorer.cancellation.ImportCancellation
 import com.aeidolon.vaultexplorer.cancellation.ImportCancelledException
-import com.aeidolon.vaultexplorer.container.ContainerEngine
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.VaultBackendRegistry
@@ -795,7 +794,7 @@ class ImportExportHandlers(
                             rawStream
                         }
                         progressStream.use { inp ->
-                            ContainerEngine.importStream(targetFatPath, inp, volId)
+                            ContainerFileSystem.importStream(volId, targetFatPath, inp)
                         }
                     }
                 }

@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
-
 /**
  * Pushes Video Editor export progress from `VideoEditHandlers` to Dart,
  * mirroring [SplitJoinProgressBridge]. Event name: `"onVideoEditProgress"`.
@@ -12,12 +10,9 @@ import io.flutter.plugin.common.MethodChannel
  * (0-based) out of [outputCount].
  */
 object VideoEditProgressBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportProgress(opId: Int, outputIndex: Int, outputCount: Int, phase: String, fraction: Float) {
-        DartEvents.post(channel, "onVideoEditProgress") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onVideoEditProgress") {
             mapOf(
                 "opId" to opId,
                 "outputIndex" to outputIndex,

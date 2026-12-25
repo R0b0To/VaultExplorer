@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
-
 /**
  * Notifies Dart when a vault is locked from outside the normal
  * Dart-initiated lockContainer()/lock-all flow -- currently only the
@@ -18,11 +16,8 @@ import io.flutter.plugin.common.MethodChannel
  * reacts to "a container just got locked" keeps working unmodified.
  */
 object VaultForceLockedBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportLocked(volId: Int) {
-        DartEvents.post(channel, "onVaultForceLocked") { mapOf("volId" to volId) }
+        EngineChannels.broadcast("onVaultForceLocked") { mapOf("volId" to volId) }
     }
 }

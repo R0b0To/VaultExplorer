@@ -409,15 +409,16 @@ object ContainerEngine {
         }
     }
 
-    fun importStream(path: String, inputStream: java.io.InputStream, volId: Int, opId: Int = 0): Boolean {
-        VaultBackendRegistry.get(volId)?.let { session ->
-            return session.importStream(path, inputStream, volId)
-        }
+    /**
+     * Runs [write] on a plaintext temp copy of [input], wiped afterwards: a
+     * disk image's native writer needs a file.
+     */
+    fun <T> withStagedCopy(input: java.io.InputStream, write: (java.io.File) -> T): T {
         val tempFile = java.io.File.createTempFile("vc_import_", ".tmp")
         activeCopyTempFiles.add(tempFile.absolutePath)
         return try {
-            tempFile.outputStream().use { out -> inputStream.copyTo(out) }
-            NativeEngine.writeBackFile(path, tempFile.absolutePath, volId, opId)
+            tempFile.outputStream().use { out -> input.copyTo(out) }
+            write(tempFile)
         } finally {
             // A plain delete() leaves the bytes on flash. Registered with
             // activeCopyTempFiles so the startup orphan sweep can clean up

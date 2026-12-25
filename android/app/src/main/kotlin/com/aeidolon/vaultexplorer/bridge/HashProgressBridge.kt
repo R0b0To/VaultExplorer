@@ -1,6 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
 import com.aeidolon.vaultexplorer.handlers.HashVerifierHandlers
 
 /**
@@ -11,12 +10,9 @@ import com.aeidolon.vaultexplorer.handlers.HashVerifierHandlers
  * plain callback, with no platform-channel event needed.
  */
 object HashProgressBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportProgress(opId: Int, bytesDone: Long, bytesTotal: Long) {
-        DartEvents.post(channel, "onHashProgress") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onHashProgress") {
             mapOf(
                 "opId" to opId,
                 "bytesDone" to bytesDone,

@@ -13,24 +13,14 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.EventChannel
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ThreadPoolExecutor
 import com.aeidolon.vaultexplorer.handlers.OpenWithChooser
-import com.aeidolon.vaultexplorer.bridge.CopyProgressBridge
-import com.aeidolon.vaultexplorer.bridge.ExportProgressBridge
-import com.aeidolon.vaultexplorer.bridge.HashProgressBridge
-import com.aeidolon.vaultexplorer.bridge.HiddenVolumeProtectionBridge
-import com.aeidolon.vaultexplorer.bridge.ImportProgressBridge
+import com.aeidolon.vaultexplorer.bridge.EngineChannels
 import com.aeidolon.vaultexplorer.bridge.IncomingShareBridge
 import com.aeidolon.vaultexplorer.bridge.LocalIncomingShareBridge
 import com.aeidolon.vaultexplorer.bridge.MirrorPushBridge
-import com.aeidolon.vaultexplorer.bridge.RepairLogBridge
-import com.aeidolon.vaultexplorer.bridge.SplitJoinProgressBridge
-import com.aeidolon.vaultexplorer.bridge.UnlockProgressBridge
-import com.aeidolon.vaultexplorer.bridge.VaultAutomationUnlockedBridge
-import com.aeidolon.vaultexplorer.bridge.VaultCameraStopRequestedBridge
-import com.aeidolon.vaultexplorer.bridge.VaultForceLockedBridge
-import com.aeidolon.vaultexplorer.bridge.AudioEditProgressBridge
-import com.aeidolon.vaultexplorer.bridge.VideoEditProgressBridge
+import com.aeidolon.vaultexplorer.bridge.PanicEventsBridge
 import com.aeidolon.vaultexplorer.container.VideoThumbnailCoordinator
 import com.aeidolon.vaultexplorer.service.VaultCameraRecordingService
 import com.aeidolon.vaultexplorer.handlers.ScheduledSyncHandlers
@@ -71,7 +61,6 @@ import com.aeidolon.vaultexplorer.handlers.PanicSettingsHandlers
 import com.aeidolon.vaultexplorer.handlers.QuickCaptureSettingsHandlers
 import com.aeidolon.vaultexplorer.bridge.QuickCaptureBridge
 import com.aeidolon.vaultexplorer.quickcapture.QuickCaptureShortcuts
-import com.aeidolon.vaultexplorer.panic.PanicHooks
 import com.aeidolon.vaultexplorer.panic.PanicManager
 import com.aeidolon.vaultexplorer.automation.AutomationSettingsHandlers
 import com.aeidolon.vaultexplorer.handlers.DisguiseChannelMethods
@@ -81,18 +70,20 @@ import com.aeidolon.vaultexplorer.handlers.AUTOMATION_PERMISSION_REQUEST_CODE
 
 open class MainActivity : FlutterFragmentActivity() {
     companion object {
-        @Volatile var activeMainActivity: MainActivity? = null
+        /** The newest live window that is not the share sheet; null when there is none. */
+        val activeMainActivity: MainActivity?
+            get() = instances.lastOrNull { it !is VaultShareActivity }
 
         /**
-         * Created-and-not-yet-destroyed instances, including the share and
-         * quick-capture subclasses. Only touched on the main thread; read by
-         * MemoryTrimmer to know whether any UI exists.
+         * Created-and-not-yet-destroyed instances, oldest first, including the
+         * share and quick-capture subclasses. Changed on the main thread only.
          */
-        @Volatile private var liveInstances = 0
+        private val instances = CopyOnWriteArrayList<MainActivity>()
 
         init {
             // The headless reclaim must never run while any UI exists (MemoryTrimmer).
-            MemoryTrimmer.uiAlive = { liveInstances > 0 }
+            MemoryTrimmer.uiAlive = { instances.isNotEmpty() }
+            PanicManager.hooks = PanicEventsBridge
         }
         const val ACTION_OPEN_MEDIA_PLAYER =
             "com.aeidolon.vaultexplorer.action.OPEN_MEDIA_PLAYER"
@@ -198,7 +189,7 @@ open class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         setTheme(R.style.NormalTheme)
         super.onCreate(savedInstanceState)
-        liveInstances++
+        instances.add(this)
         ProcessExitDiagnostics.logOncePerProcess(this)
         handleMediaPlayerNotificationIntent(intent)
         ioExecutor.execute {
@@ -248,25 +239,8 @@ open class MainActivity : FlutterFragmentActivity() {
         // against *this* Activity -- see PanicManager.registerActivity's
         // doc comment for why it's a weak reference the object never keeps
         // alive on its own.
-       if (this !is VaultShareActivity) {
-            activeMainActivity = this
+        if (this !is VaultShareActivity) {
             PanicManager.registerActivity(this)
-        }
-        PanicManager.hooks = object : PanicHooks {
-            // Posted via runOnUiThread rather than assumed-already-main:
-            // execute() itself, and therefore every PanicHooks callback,
-            // can run on whichever background thread the trigger arrived
-            // on (a BroadcastReceiver's goAsync() executor, a TileService
-            // click's own executor, or the MethodChannel handler's
-            // ioExecutor below) -- and MethodChannel.invokeMethod must be
-            // called from the platform thread.
-            override fun onAfterSessionPurge(context: Context) {
-                runOnUiThread { methodChannel?.invokeMethod("onPanicSessionPurged", null) }
-            }
-
-            override fun onAfterCredentialPurge(context: Context) {
-                runOnUiThread { methodChannel?.invokeMethod("onPanicCredentialsPurged", null) }
-            }
         }
     }
 
@@ -378,6 +352,7 @@ open class MainActivity : FlutterFragmentActivity() {
     override fun onResume() {
         super.onResume()
         pipController.onResume()
+        methodChannel?.let(EngineChannels::activate)
         // Not gated on wantsCurtain: Mask Mode's hide-after time can end while
         // the app is away, and a curtain shown on the way out must still come
         // down. A no-op when no curtain is up.
@@ -466,18 +441,13 @@ open class MainActivity : FlutterFragmentActivity() {
 
     override fun onDestroy() {
         headlessHandler.removeCallbacks(releaseUiRunnable)
-        liveInstances = (liveInstances - 1).coerceAtLeast(0)
+        instances.remove(this)
         // Once the engine has finished freeing, hand its memory back to the OS (a
         // no-op unless the process is only serving vaults; see MemoryTrimmer).
-        if (liveInstances == 0) MemoryTrimmer.onUiGone()
-        // The receiver treats a non-null channel as "the app is open". Without
-        // this, a destroyed engine keeps answering that question: SYNC_VAULT
-        // gets handed to nobody and the headless unlock sync is skipped.
-        // Identity check: a share/quick-capture activity has its own engine.
-        if (VaultAutomationUnlockedBridge.channel === methodChannel) {
-            VaultAutomationUnlockedBridge.channel = null
-        }
-        MirrorPushBridge.detach(methodChannel)
+        if (instances.isEmpty()) MemoryTrimmer.onUiGone()
+        // Events stop going to this engine, and the automation receiver stops
+        // counting it as "the app is open".
+        methodChannel?.let(EngineChannels::detach)
         chooserReceiver?.let { unregisterReceiver(it) }
         usbPermissionReceiver?.let { unregisterReceiver(it) }
         usbDetachReceiver?.let { unregisterReceiver(it) }
@@ -503,13 +473,14 @@ open class MainActivity : FlutterFragmentActivity() {
         pipController.onDestroy()
         nativePlayerManager.release()
 
-         if (this !is VaultShareActivity) {
-            if (activeMainActivity === this) activeMainActivity = null
+        // PDF sessions belong to the main window: closing a share or capture
+        // window must not drop the document open behind it.
+        if (javaClass == MainActivity::class.java || instances.isEmpty()) {
             com.aeidolon.vaultexplorer.pdf.PdfRendererRegistry.closeAll()
             com.aeidolon.vaultexplorer.pdf.VaultPdfSessionRegistry.revokeAll()
-            PanicManager.unregisterActivity(this)
-            PanicManager.hooks = null
         }
+        PanicManager.unregisterActivity(this)
+        activeMainActivity?.let(PanicManager::registerActivity)
 
         usbHandlers.onActivityDestroyed()
         super.onDestroy()
@@ -718,38 +689,21 @@ open class MainActivity : FlutterFragmentActivity() {
 
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         methodChannel = channel
-        MirrorPushBridge.attach(channel)
-        UnlockProgressBridge.channel = channel
-        ImportProgressBridge.channel = channel
-        ExportProgressBridge.channel = channel
-        HiddenVolumeProtectionBridge.channel = channel
-        SplitJoinProgressBridge.channel = channel
-        VideoEditProgressBridge.channel = channel
-        AudioEditProgressBridge.channel = channel
-        RepairLogBridge.channel = channel
-        HashProgressBridge.channel = channel
-        VaultForceLockedBridge.channel = channel
-        VaultAutomationUnlockedBridge.channel = channel
-        CopyProgressBridge.channel = channel
-        VaultCameraStopRequestedBridge.channel = channel
+        EngineChannels.attach(channel, isMainWindow = javaClass == MainActivity::class.java)
+        MirrorPushBridge.sendSnapshot(channel)
 
         val disguiseChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DISGUISE_CHANNEL)
 
-        // ONLY VaultShareActivity should receive incoming share pushes
+        // Share and Quick Capture requests go only to their own windows, which
+        // clear these again when they are destroyed.
         if (this is VaultShareActivity) {
             IncomingShareBridge.channel = channel
             LocalIncomingShareBridge.channel = disguiseChannel
-        } else {
-            IncomingShareBridge.channel = null
-            LocalIncomingShareBridge.channel = null
         }
-
-        // ONLY VaultQuickCaptureActivity should receive Quick Capture pushes
         if (this is VaultQuickCaptureActivity) {
             QuickCaptureBridge.channel = channel
-        } else {
-            QuickCaptureBridge.channel = null
         }
+
         disguiseChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 DisguiseChannelMethods.GET_MODE -> disguiseModeHandlers.handleGetMode(call, result)
@@ -804,7 +758,7 @@ open class MainActivity : FlutterFragmentActivity() {
                 usbHandlers.onPermissionBroadcast(intent)
             }
         }
-        registerReceiverCompat(usbPermissionReceiver, usbFilter, exported = true)
+        registerReceiverCompat(usbPermissionReceiver, usbFilter, exported = false)
 
         usbDetachReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
@@ -837,9 +791,14 @@ open class MainActivity : FlutterFragmentActivity() {
         val screenOffFilter = IntentFilter(Intent.ACTION_SCREEN_OFF)
         registerReceiverCompat(screenOffReceiver, screenOffFilter, exported = false)
 
-        registerReceiverCompat(chooserReceiver, filter, exported = true)
+        // Both this and the USB permission result come back through our own
+        // PendingIntents, so no other app needs to be able to send them.
+        registerReceiverCompat(chooserReceiver, filter, exported = false)
 
         val router = buildChannelRouter()
-        channel.setMethodCallHandler { call, result -> router.dispatch(call, result) }
+        channel.setMethodCallHandler { call, result ->
+            EngineChannels.noteOperation(call.arguments, channel)
+            router.dispatch(call, result)
+        }
     }
 }

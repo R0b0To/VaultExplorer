@@ -181,17 +181,6 @@ class VaultLifecycleApi {
     }
   }
 
-  Future<bool> hasOverlayPermission() async {
-    try {
-      final bool? result = await _channel.invokeMethod<bool>(
-        ChannelMethods.hasOverlayPermission,
-      );
-      return result ?? true;
-    } catch (e) {
-      return true;
-    }
-  }
-
   Future<bool> requestOverlayPermission() async {
     try {
       final bool? result = await _channel.invokeMethod<bool>(
@@ -922,19 +911,6 @@ class VaultLifecycleApi {
     }
   }
 
-  Future<bool> isGocryptfsVault(String uri) async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        ChannelMethods.isGocryptfsVault,
-        {'uri': uri},
-      );
-      return result ?? false;
-    } catch (e) {
-      logSwallowed('isGocryptfsVault', e);
-      return false;
-    }
-  }
-
   Future<
     ({
       int volId,
@@ -1053,19 +1029,6 @@ class VaultLifecycleApi {
     } catch (e) {
       logSwallowed('pickCryfsVault', e);
       return null;
-    }
-  }
-
-  Future<bool> isCryfsVault(String uri) async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        ChannelMethods.isCryfsVault,
-        {'uri': uri},
-      );
-      return result ?? false;
-    } catch (e) {
-      logSwallowed('isCryfsVault', e);
-      return false;
     }
   }
 

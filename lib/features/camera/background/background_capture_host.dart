@@ -91,8 +91,6 @@ class BackgroundCaptureHost {
   /// The running background recording, or null.
   BackgroundCaptureSession? get session => _session;
 
-  bool get hasSession => _session != null;
-
   /// Takes a recording the capture screen is leaving. Only one can exist: the
   /// screens refuse to start a second one (see [guardNewRecording]).
   void adopt(BackgroundCaptureSession session) {

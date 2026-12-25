@@ -38,9 +38,6 @@ class LogcatService {
 
   static DateTime? _lastClearedAt;
 
-  /// Returns when the log buffer was last cleared.
-  static DateTime? get lastClearedAt => _lastClearedAt;
-
   /// Parses a logcat timestamp formatted with `-v time` (e.g. `08-19 21:15:30.123`).
   static DateTime? parseLogcatTimestamp(String line) {
     if (line.length < 18) return null;

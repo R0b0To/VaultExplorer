@@ -30,8 +30,6 @@ class SyncLockBarrier {
 
   void unregister(String containerUri) => _handlers.remove(containerUri);
 
-  bool isActiveFor(String containerUri) => _handlers.containsKey(containerUri);
-
   /// Cancels any sync for [containerUri] and waits for it to stop. No-op
   /// when there is none. Never throws: a lock must not be blocked by it.
   Future<void> cancelAndWait(String containerUri) async {

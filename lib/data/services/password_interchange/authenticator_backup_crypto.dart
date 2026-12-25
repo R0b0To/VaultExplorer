@@ -219,32 +219,6 @@ Uint8List concatBytes(Uint8List a, Uint8List b) {
   return out;
 }
 
-Future<Uint8List> openXchacha20Poly1305(
-  VaultCryptoApi crypto, {
-  required Uint8List key,
-  required Uint8List nonce,
-  required Uint8List ciphertextAndTag,
-  Uint8List? aad,
-}) async {
-  try {
-    final plain = await crypto.xchacha20Poly1305Open(
-      key: key,
-      nonce: nonce,
-      ciphertextAndTag: ciphertextAndTag,
-      aad: aad,
-    );
-    if (plain == null) throw const PasswordFileIncorrectPasswordException();
-    return Uint8List.fromList(plain);
-  } on PlatformException catch (e) {
-    if (e.code == 'CRYPTO_FAILED') {
-      throw const PasswordFileIncorrectPasswordException();
-    }
-    throw PasswordFileFormatException(
-      'This backup couldn\'t be decrypted (${e.message ?? e.code}).',
-    );
-  }
-}
-
 /// Argon2id over the UTF-8 bytes of [password].
 Future<Uint8List> deriveArgon2id(
   VaultCryptoApi crypto, {

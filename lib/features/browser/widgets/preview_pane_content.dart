@@ -9,20 +9,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
-import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
-import 'package:vaultexplorer/features/browser/viewer/background_playback/preview_playback_registry.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_playback_paths.dart';
 import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
-import 'package:vaultexplorer/features/browser/viewer/video_playback_manager.dart';
-import 'package:vaultexplorer/features/browser/widgets/preview_pane_handoff.dart';
+import 'package:vaultexplorer/features/browser/widgets/preview_pane_playback.dart';
 import 'package:vaultexplorer/features/library/tags/audio_tag_reader.dart';
 import 'package:vaultexplorer/features/library/tags/byte_source.dart';
 import 'package:vaultexplorer/features/library/tags/tag_models.dart';
@@ -420,19 +415,26 @@ class _PreviewByteSource implements ByteSource {
 /// background audio session, so the music keeps playing after the selection
 /// moves on, steered from the music mini player (and, on Linux and Windows,
 /// the system media controls).
-class PreviewPaneAudio extends ConsumerStatefulWidget {
+class PreviewPaneAudio extends ConsumerStatefulWidget
+    implements PreviewPlayerTarget {
+  @override
   final MountedContainer container;
+  @override
   final String filePath;
   final int sizeBytes;
   final Widget poster;
 
   /// What the background session needs to be reopened in the full viewer.
+  @override
   final String? startingFolder;
+  @override
   final ThumbnailQuality quality;
+  @override
   final ThumbnailCacheMode cacheMode;
 
   /// The workspace tab this pane is in: it shows the "playing" indicator while
   /// the preview plays, and after the track is popped out to the background.
+  @override
   final TabId? tabId;
 
   const PreviewPaneAudio({
@@ -451,76 +453,22 @@ class PreviewPaneAudio extends ConsumerStatefulWidget {
   ConsumerState<PreviewPaneAudio> createState() => _PreviewPaneAudioState();
 }
 
-class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
-  VideoPlaybackManager? _manager;
-  NativeVideoController? _controller;
-  bool _starting = false;
-  double? _dragMs;
+class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio>
+    with PreviewPanePlayback<PreviewPaneAudio> {
+  @override
+  PreviewPlayerTarget get target => widget;
+
+  @override
+  bool get popsOutFloating => false;
+
   AudioTags? _tags;
   Uint8List? _cover;
-
-  /// True once the player belongs to [BackgroundPlaybackHost]: this pane must
-  /// then neither dispose nor drive it any more.
-  bool _handedOff = false;
-
-  /// The player's creation, which is asynchronous: a manager must not be
-  /// disposed under it.
-  Future<void>? _activation;
 
   @override
   void initState() {
     super.initState();
     unawaited(_loadTags());
   }
-
-  @override
-  void dispose() {
-    PreviewPlaybackRegistry.instance.unregister(this);
-    _clearAudible();
-    if (!_handedOff) {
-      _controller?.removeListener(_onTick);
-      final manager = _manager;
-      if (manager != null) {
-        final pending = _activation;
-        if (pending != null && _controller == null) {
-          unawaited(
-            pending.then<void>((_) {}, onError: (_) {}).whenComplete(
-              manager.dispose,
-            ),
-          );
-        } else {
-          manager.dispose();
-        }
-      }
-    }
-    super.dispose();
-  }
-
-  void _onTick() {
-    _reportAudible();
-    if (mounted) setState(() {});
-  }
-
-  /// Tells the host whether this pane is making sound, so the tab it is in can
-  /// show its "playing" indicator while the preview plays.
-  void _reportAudible() {
-    final controller = _controller;
-    BackgroundPlaybackHost.instance.setViewerAudible(
-      this,
-      widget.tabId,
-      audible:
-          !_handedOff &&
-          controller != null &&
-          !controller.isDisposed &&
-          controller.value.isPlaying,
-    );
-  }
-
-  void _clearAudible() => BackgroundPlaybackHost.instance.setViewerAudible(
-    this,
-    null,
-    audible: false,
-  );
 
   Future<void> _loadTags() async {
     if (widget.sizeBytes <= 0) return;
@@ -546,123 +494,8 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
     }
   }
 
-  Future<void> _start() async {
-    if (_starting || _manager != null) return;
-    setState(() => _starting = true);
-    // The app has a single native player; background audio lets go of it first.
-    if (BackgroundPlaybackHost.instance.needsRelease) {
-      await BackgroundPlaybackHost.instance.closeAndWait();
-      if (!mounted) return;
-    }
-    // Played through a manager, like the viewer does, so the running player can
-    // be handed over as it is (see _popOut).
-    final manager = VideoPlaybackManager();
-    _handedOff = false;
-    _manager = manager;
-    // From here on this pane holds the native player: anything else that
-    // starts playing (the viewer, music mode, an editor) stops it first.
-    PreviewPlaybackRegistry.instance.register(this, _stopForOtherPlayback);
-    final container = widget.container;
-    final activation = manager.activate(
-      fileName: widget.filePath,
-      volId: container.volId,
-      filePath: nativePlaybackPathFor(container, widget.filePath),
-      isLocalStorage: container.isLocalStorage,
-      autoPlay: true,
-      playbackSpeed: 1,
-    );
-    _activation = activation;
-    try {
-      await activation;
-    } catch (_) {
-      // Stopped for another playback meanwhile: that already took the player.
-      if (!identical(_manager, manager)) return;
-      PreviewPlaybackRegistry.instance.unregister(this);
-      if (mounted) {
-        setState(() {
-          _manager = null;
-          _starting = false;
-        });
-        manager.dispose();
-      }
-      return;
-    }
-    // Disposed while the player was being created: dispose() took care of it.
-    // Stopped for another playback: _stopForOtherPlayback did.
-    if (!mounted || !identical(_manager, manager)) return;
-    final controller = manager.activeController;
-    if (controller == null || controller.isDisposed) {
-      setState(() => _starting = false);
-      return;
-    }
-    controller.addListener(_onTick);
-    setState(() {
-      _controller = controller;
-      _starting = false;
-    });
-    _reportAudible();
-  }
-
-  /// The pop-out button: the playing track moves to the background and carries
-  /// on there, so it survives the selection changing.
-  void _popOut() {
-    final manager = _manager;
-    final controller = _controller;
-    if (_handedOff || manager == null || controller == null) return;
-    final handedOff = handOffPreviewPlayback(
-      context: context,
-      container: widget.container,
-      filePath: widget.filePath,
-      manager: manager,
-      controller: controller,
-      quality: widget.quality,
-      cacheMode: widget.cacheMode,
-      startingFolder: widget.startingFolder,
-      originTabId: widget.tabId,
-      floating: false,
-    );
-    if (!handedOff) return;
-    // The player belongs to the background host now, which steers it, and the
-    // sound is reported through its session (which carries the tab).
-    PreviewPlaybackRegistry.instance.unregister(this);
-    controller.removeListener(_onTick);
-    _clearAudible();
-    setState(() {
-      _handedOff = true;
-      _manager = null;
-      _controller = null;
-    });
-  }
-
-  /// Registered with [PreviewPlaybackRegistry] while this pane holds the
-  /// native player: something else is about to play, so the player is stopped
-  /// and released, and the pane goes back to its cover.
-  Future<void> _stopForOtherPlayback() async {
-    final manager = _manager;
-    if (_handedOff || manager == null) return;
-    final started = _controller != null;
-    final pending = _activation;
-    _controller?.removeListener(_onTick);
-    _manager = null;
-    _controller = null;
-    _activation = null;
-    _dragMs = null;
-    _clearAudible();
-    if (mounted) setState(() => _starting = false);
-    // A manager must not be disposed under a player that is still being
-    // created, so that is waited for first (as dispose() does).
-    if (!started && pending != null) {
-      await pending.then<void>((_) {}, onError: (_) {});
-    }
-    try {
-      manager.pauseActive();
-      await manager.invalidateActive();
-    } finally {
-      manager.dispose();
-    }
-  }
-
-  Future<void> _togglePlay(NativeVideoController controller) async {
+  @override
+  Future<void> togglePlay(NativeVideoController controller) async {
     final value = controller.value;
     if (value.isPlaying) {
       await controller.pause();
@@ -679,7 +512,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final controller = _controller;
+    final controller = previewController;
     final cover = _cover;
     return ColoredBox(
       color: cs.surfaceContainerHigh,
@@ -717,7 +550,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
                     children: [
                       if (!compact) _buildTitle(context),
                       if (controller != null && !controller.value.hasError)
-                        _buildControls(context, controller, narrow: narrow)
+                        buildTransport(controller, showTime: !narrow)
                       else
                         const SizedBox(height: 8),
                     ],
@@ -725,7 +558,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
                 ),
               ),
               if (controller == null)
-                Center(child: _buildPlayButton())
+                Center(child: buildPlayButton())
               else if (controller.value.hasError)
                 Center(
                   child: Icon(
@@ -746,18 +579,7 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
                 Positioned(
                   top: 4,
                   right: 4,
-                  child: Material(
-                    color: Colors.black54,
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      visualDensity: VisualDensity.compact,
-                      color: Colors.white,
-                      iconSize: 18,
-                      tooltip: context.l10n.nowPlayingCollapse,
-                      icon: const Icon(Icons.picture_in_picture_alt_rounded),
-                      onPressed: _popOut,
-                    ),
-                  ),
+                  child: buildPopOutButton(context.l10n.nowPlayingCollapse),
                 ),
             ],
           );
@@ -799,85 +621,6 @@ class _PreviewPaneAudioState extends ConsumerState<PreviewPaneAudio> {
             ),
         ],
       ),
-    );
-  }
-
-  Widget _buildPlayButton() => Material(
-    color: Colors.black54,
-    shape: const CircleBorder(),
-    child: InkWell(
-      customBorder: const CircleBorder(),
-      onTap: _start,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: _starting
-            ? const SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              )
-            : const Icon(
-                Icons.play_arrow_rounded,
-                color: Colors.white,
-                size: 32,
-              ),
-      ),
-    ),
-  );
-
-  Widget _buildControls(
-    BuildContext context,
-    NativeVideoController controller, {
-    required bool narrow,
-  }) {
-    final value = controller.value;
-    final durationMs = value.duration.inMilliseconds.toDouble();
-    final positionMs = (_dragMs ?? value.position.inMilliseconds.toDouble())
-        .clamp(0.0, durationMs > 0 ? durationMs : 1.0);
-    return Row(
-      children: [
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          color: Colors.white,
-          iconSize: 22,
-          icon: Icon(
-            value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-          ),
-          onPressed: value.isInitialized ? () => _togglePlay(controller) : null,
-        ),
-        Expanded(
-          child: SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 3,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: SliderComponentShape.noOverlay,
-            ),
-            child: Slider(
-              min: 0,
-              max: durationMs > 0 ? durationMs : 1.0,
-              value: positionMs,
-              onChanged: durationMs > 0
-                  ? (v) => setState(() => _dragMs = v)
-                  : null,
-              onChangeEnd: (v) async {
-                setState(() => _dragMs = null);
-                await controller.seekTo(Duration(milliseconds: v.round()));
-              },
-            ),
-          ),
-        ),
-        if (!narrow)
-          Padding(
-            padding: const EdgeInsets.only(right: 10, left: 4),
-            child: Text(
-              '${formatClockDuration(Duration(milliseconds: positionMs.round()))} / ${formatClockDuration(value.duration)}',
-              style: const TextStyle(color: Colors.white, fontSize: 11),
-            ),
-          ),
-      ],
     );
   }
 }

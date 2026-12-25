@@ -59,7 +59,6 @@ enum ContainerFormat {
   bool get isGocryptfs => this == gocryptfs;
   bool get isCryfs => this == cryfs;
   bool get isPlain => this == plain;
-  bool get isLocalStorage => this == localStorage;
   bool get isComposite => this == composite;
 
   /// True for directory-based vaults (a mounted folder) rather than a

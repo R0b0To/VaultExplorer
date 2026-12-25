@@ -104,13 +104,6 @@ class FileItemStatus {
     this.result = FileItemResult.pending,
     this.errorMessage,
   });
-
-  FileItemStatus copyWith({FileItemResult? result, String? errorMessage}) =>
-      FileItemStatus(
-        item: item,
-        result: result ?? this.result,
-        errorMessage: errorMessage ?? this.errorMessage,
-      );
 }
 
 // ── Conflict resolution plan ──────────────────────────────────────────────────
@@ -321,18 +314,6 @@ class FileOperation extends ChangeNotifier {
       !isArchiveExtract;
 
   bool get isCrossContainer => isTransfer && sourceVolId != destVolId;
-
-  String get verb => isImport
-      ? l10n.verbImport
-      : isExport
-      ? l10n.verbExport
-      : isArchiveCreate
-      ? l10n.verbArchive
-      : isArchiveExtract
-      ? l10n.extract
-      : isDelete
-      ? l10n.delete
-      : (isCut ? l10n.moveAction : l10n.copy);
 
   String get verbPast => isImport
       ? l10n.verbImported

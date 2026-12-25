@@ -277,11 +277,6 @@ class StorageLocationsDrawer extends ConsumerWidget {
                     // Category shortcuts: the same ones the real drawer has,
                     // over phone storage and storage locations only.
                     DrawerSection.categories => DrawerCategoriesSection(
-                      primaryLocalContainer: primary,
-                      currentVolId: activeVolId,
-                      onOpenLocalStorage:
-                          primary == null ? null : () => onSelected(primary),
-                      onSelectContainer: onSelected,
                       onOpenCategory: onOpenCategory,
                       includeVaults: false,
                     ),

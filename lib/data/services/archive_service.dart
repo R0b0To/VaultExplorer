@@ -65,9 +65,6 @@ class ArchiveService {
     'lzma',
   };
 
-  static bool isSupported(String ext) =>
-      allArchiveExtensions.contains(ext.toLowerCase());
-
   // ── Split archives ──────────────────────────────────────────────────────
 
   static final RegExp _numberedPartName = RegExp(
@@ -119,8 +116,6 @@ class ArchiveService {
     }
     return null;
   }
-
-  static bool isUnsupported(String ext) => false;
 
   static bool isArchive(String ext) =>
       allArchiveExtensions.contains(ext.toLowerCase());

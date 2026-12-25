@@ -28,11 +28,8 @@ const int kMaxBrowserTabs = 6;
 int? get maxBrowserTabs => PlatformFeatures.isDesktop ? null : kMaxBrowserTabs;
 
 typedef BrowserTabState = WorkspaceTab;
-typedef BrowserTabKind = WorkspaceTab;
-typedef HomeTab = HomeWorkspaceTab;
 typedef FolderTab = FolderWorkspaceTab;
 typedef CategoryTab = CategoryWorkspaceTab;
-typedef ToolTab = ToolWorkspaceTab;
 
 /// Identifies one workspace: each hosted browser route (or the decoy root)
 /// owns an auto-disposed [BrowserTabs] engine keyed by this value, which also

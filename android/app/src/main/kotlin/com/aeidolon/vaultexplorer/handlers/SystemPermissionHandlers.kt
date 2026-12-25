@@ -43,7 +43,6 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
         router.route("clearSensitiveClipboardText", ::handleClearSensitiveClipboardText)
         router.route("hasAllFilesAccess", ::handleHasAllFilesAccess)
         router.route("requestAllFilesAccess", ::handleRequestAllFilesAccess)
-        router.route("hasOverlayPermission", ::handleHasOverlayPermission)
         router.route("requestOverlayPermission", ::handleRequestOverlayPermission)
         router.route("hasUnrestrictedBattery", ::handleHasUnrestrictedBattery)
         router.route("openBatterySettings", ::handleOpenBatterySettings)
@@ -113,14 +112,6 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
             activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        }
-    }
-
-    fun handleHasOverlayPermission(call: MethodCall, result: MethodChannel.Result) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            result.success(Settings.canDrawOverlays(activity))
-        } else {
-            result.success(true)
         }
     }
 

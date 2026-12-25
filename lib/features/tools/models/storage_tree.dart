@@ -170,14 +170,6 @@ class StorageNode {
   /// (equally empty) folders.
   bool get isEmptyFolder => isDir && fileCount == 0;
 
-  int get depth {
-    var d = 0;
-    for (var n = parent; n != null; n = n.parent) {
-      d++;
-    }
-    return d;
-  }
-
   /// Path of the folder containing this node ('' at the root level).
   String get parentPath => parent?.path ?? '';
 

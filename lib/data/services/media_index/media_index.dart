@@ -74,8 +74,6 @@ class MediaIndex {
   int _revision = 0;
   int _savedRevision = 0;
 
-  /// Entries held (an entry measured again counts twice until [compact]).
-  int get length => _hashes.length + _overlay.length;
   bool get isEmpty => _hashes.isEmpty && _overlay.isEmpty;
 
   /// Changes made since the last [markSaved].

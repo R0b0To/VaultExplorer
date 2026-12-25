@@ -232,7 +232,7 @@ class VaultCameraSession(
     private var isTapToFocusActive = false
 
     // Manual controls
-    private var awbMode: Int = CaptureRequest.CONTROL_AWB_MODE_AUTO
+    private val awbMode: Int = CaptureRequest.CONTROL_AWB_MODE_AUTO
     private val effectMode: Int = CaptureRequest.CONTROL_EFFECT_MODE_OFF
 
     private var flashMode = VaultFlashMode.OFF
@@ -1287,19 +1287,6 @@ class VaultCameraSession(
         return CaptureRequest.CONTROL_AF_MODE_OFF
     }
 
-    fun setWhiteBalance(modeStr: String) {
-        runOnCameraThread {
-            awbMode = when (modeStr.lowercase()) {
-                "daylight" -> CaptureRequest.CONTROL_AWB_MODE_DAYLIGHT
-                "cloudy" -> CaptureRequest.CONTROL_AWB_MODE_CLOUDY_DAYLIGHT
-                "incandescent" -> CaptureRequest.CONTROL_AWB_MODE_INCANDESCENT
-                "fluorescent" -> CaptureRequest.CONTROL_AWB_MODE_FLUORESCENT
-                else -> CaptureRequest.CONTROL_AWB_MODE_AUTO
-            }
-            updateRepeatingRequest()
-        }
-    }
-
     private fun applyColorEffect(builder: CaptureRequest.Builder) {
         val mode = if (availableEffects.isEmpty() || effectMode in availableEffects) effectMode
         else CaptureRequest.CONTROL_EFFECT_MODE_OFF
@@ -1480,14 +1467,6 @@ class VaultCameraSession(
 
     fun takePhoto(volId: Int, virtualPath: String, callback: (Boolean, String?) -> Unit) {
         capturePhotoInternal(VaultChunkWriter(volId, virtualPath), callback)
-    }
-
-    fun takePhotoToScratchpad(
-        scratchpadFile: File,
-        key: SecretKey,
-        callback: (Boolean, String?) -> Unit,
-    ) {
-        capturePhotoInternal(ScratchpadChunkWriter(scratchpadFile, key), callback)
     }
 
     private fun capturePhotoInternal(writer: ChunkSink, callback: (Boolean, String?) -> Unit) {

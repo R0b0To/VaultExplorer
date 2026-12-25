@@ -6,17 +6,6 @@ enum PlaylistScrollMode {
   verticalPage,
   verticalContinuous;
 
-  String get label {
-    switch (this) {
-      case PlaylistScrollMode.horizontal:
-        return 'Horizontal';
-      case PlaylistScrollMode.verticalPage:
-        return 'Vertical Paged';
-      case PlaylistScrollMode.verticalContinuous:
-        return 'Vertical Continuous';
-    }
-  }
-
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
         PlaylistScrollMode.horizontal => l10n.playlistScrollHorizontalLabel,
         PlaylistScrollMode.verticalPage => l10n.playlistScrollVerticalPageLabel,

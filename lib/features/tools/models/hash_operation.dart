@@ -96,16 +96,6 @@ class HashOperationProgress {
     if (phase != HashOperationPhase.hashing || discoveredBytes <= 0) return null;
     return (processedBytes / discoveredBytes).clamp(0.0, 1.0);
   }
-
-  /// 0.0-1.0 estimate for the *current file's* progress bar, for a file
-  /// large enough that a sub-progress readout is worth showing. `null`
-  /// when either figure isn't known yet.
-  double? get currentFileFraction {
-    final total = currentFileBytes;
-    final done = currentFileProcessedBytes;
-    if (total == null || done == null || total <= 0) return null;
-    return (done / total).clamp(0.0, 1.0);
-  }
 }
 
 /// One discovered-and-hashed file's outcome stays a plain

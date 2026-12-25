@@ -250,9 +250,6 @@ class TransferEntry {
       (_failure == TransferFailureReason.unreadableSource ||
           _failure == TransferFailureReason.sourceMissing);
   bool get isDirectory => kind == TransferEntryKind.directory;
-  bool get isFinished =>
-      _state == TransferEntryState.completed ||
-      _state == TransferEntryState.failed;
 
   List<Object?> _toJson() => [
     relPath,
@@ -501,7 +498,6 @@ class TransferManifest {
   TransferPhase _phase = TransferPhase.planned;
   TransferStopReason? _stopReason;
 
-  DateTime get updatedAt => _updatedAt;
   TransferPhase get phase => _phase;
   TransferStopReason? get stopReason => _stopReason;
   List<TransferItem> get items => _items;

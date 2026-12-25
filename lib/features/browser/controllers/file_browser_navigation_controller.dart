@@ -138,12 +138,6 @@ class FileBrowserNavigationState {
 
   String get currentDirPath => pathStack.isEmpty ? '' : pathStack.last.fatPath;
 
-  String? get archiveRootPath => archiveContext == null
-      ? null
-      : (archiveContext!.pathStackEntryIndex < pathStack.length
-            ? pathStack[archiveContext!.pathStackEntryIndex].fatPath
-            : null);
-
   FileBrowserNavigationState copyWith({
     List<PathSegment>? pathStack,
     List<PathSegment>? forwardStack,

@@ -18,12 +18,6 @@ enum GridAspectRatio {
         GridAspectRatio.portrait => Icons.crop_portrait_rounded,
       };
 
-  String get label => switch (this) {
-        GridAspectRatio.square => '1:1 (Square)',
-        GridAspectRatio.landscape => '16:9 (Landscape)',
-        GridAspectRatio.portrait => '9:16 (Portrait)',
-      };
-
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
         GridAspectRatio.square => l10n.gridAspectSquareLabel,
         GridAspectRatio.landscape => l10n.gridAspectLandscapeLabel,

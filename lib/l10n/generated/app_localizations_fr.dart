@@ -4235,9 +4235,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get verbImport => 'Importer';
 
   @override
-  String get verbExport => 'Exporter';
-
-  @override
   String get verbImported => 'Importé';
 
   @override
@@ -10604,47 +10601,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'Stocker (0) — Aucune compression';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Empaquetage instantané, idéal pour les vidéos, la musique et les archives';
-
-  @override
   String get archiveCompressionFastTitle => 'Rapide (1–3) — Rapide';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Compression rapide pour le partage quotidien';
 
   @override
   String get archiveCompressionNormalTitle => 'Normal (5) — Équilibré';
 
   @override
-  String get archiveCompressionNormalDesc =>
-      'Compression et vitesse équilibrées';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ultra (9) — Taille minimale';
-
-  @override
-  String get archiveCompressionUltraDesc =>
-      'Taille minimale, compression plus lente';
 
   @override
   String get fileAssocDocumentViewer => 'Visionneuse de documents intégrée';
 
   @override
   String get archiveCompressionMethodLabel => 'Méthode de compression';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Le meilleur choix dans l\'ensemble. Également utilisée par .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      'L\'ancienne méthode de 7-Zip. Également utilisée par .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'La plus rapide, avec des fichiers plus volumineux et la compatibilité la plus large. Également utilisée par ZIP et .tar.gz.';
 
   @override
   String get browserTabsEnabledTitle =>
@@ -12510,21 +12479,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       'Définit la date de modification de chaque fichier sur sa date de prise de vue. Les fichiers sans date de prise de vue sont ignorés. Les fichiers eux-mêmes ne sont pas modifiés.';
-
-  @override
-  String get dashboardLayoutLabel => 'Disposition';
-
-  @override
-  String get dashboardLayoutCards => 'Cartes';
-
-  @override
-  String get dashboardLayoutGrid => 'Grille';
-
-  @override
-  String get dashboardLayoutList => 'Liste';
-
-  @override
-  String get dashboardLayoutDetails => 'Détails';
 
   @override
   String get dashboardColumnFree => 'Espace libre';

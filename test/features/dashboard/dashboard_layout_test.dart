@@ -9,7 +9,6 @@ import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/container_card.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/dashboard_app_bar.dart';
-import 'package:vaultexplorer/features/dashboard/widgets/dashboard_layout_button.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_card_row.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_dashboard_content_view.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/vault_layout_views.dart';
@@ -281,7 +280,6 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(DashboardLayoutButton), findsNothing);
       expect(find.byType(ContainerCard), findsOneWidget);
       expect(find.byType(SavedContainerCard), findsOneWidget);
       expect(find.byType(VaultGridTile), findsNothing);

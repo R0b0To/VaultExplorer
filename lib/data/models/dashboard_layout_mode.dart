@@ -1,4 +1,3 @@
-import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 /// How the vaults are laid out on the dashboard, like the View menu of a
 /// file manager's "This PC" page (tiles, list, details, icons).
@@ -21,20 +20,6 @@ enum DashboardLayoutMode {
   /// A table with a header row: name, format, state, free space, total size
   /// and a usage bar. Columns that do not fit the width drop out.
   details;
-
-  String get label => switch (this) {
-        DashboardLayoutMode.cards => 'Cards',
-        DashboardLayoutMode.grid => 'Grid',
-        DashboardLayoutMode.list => 'List',
-        DashboardLayoutMode.details => 'Details',
-      };
-
-  String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
-        DashboardLayoutMode.cards => l10n.dashboardLayoutCards,
-        DashboardLayoutMode.grid => l10n.dashboardLayoutGrid,
-        DashboardLayoutMode.list => l10n.dashboardLayoutList,
-        DashboardLayoutMode.details => l10n.dashboardLayoutDetails,
-      };
 
   String toJson() => name;
 

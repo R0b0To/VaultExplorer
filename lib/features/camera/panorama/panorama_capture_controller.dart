@@ -98,7 +98,6 @@ class PanoramaCaptureController extends ChangeNotifier {
   double _tanLong = 0.65;
   double _photoAspectRatio = 4 / 3;
 
-  bool get isLandscape => _landscape;
   bool _landscape = false;
   int _rotationDegrees = 0;
   bool _tanSet = false;
@@ -117,7 +116,6 @@ class PanoramaCaptureController extends ChangeNotifier {
   DateTime? _freeStillSince;
 
   bool get hasPose => _hasPose;
-  bool get busy => _busy;
   int get shotCount => shots.length;
   bool get isSphere => kind == PanoramaKind.sphere;
   int get targetsDone => targets.where((t) => t.done).length;

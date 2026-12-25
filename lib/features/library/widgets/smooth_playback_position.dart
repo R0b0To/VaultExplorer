@@ -36,8 +36,6 @@ class PositionExtrapolator {
 
   Duration get duration => Duration(milliseconds: _durationMs);
 
-  bool get isPlaying => _playing;
-
   /// Takes the player's latest report.
   void report({
     required Duration position,
@@ -104,10 +102,6 @@ class SmoothPlaybackPosition {
     }
     // Show the report itself right away (a seek while paused, a new track).
     onFrame(position, duration);
-  }
-
-  void stop() {
-    if (_ticker.isActive) _ticker.stop();
   }
 
   void dispose() {

@@ -222,8 +222,6 @@ class ArtistGroup {
 
   bool get isUnknown => key.isEmpty;
 
-  int get durationMs => tracks.fold(0, (sum, t) => sum + t.durationMs);
-
   LibraryTrack? get coverTrack {
     for (final t in tracks) {
       if (t.hasCover) return t;
@@ -242,10 +240,6 @@ class GenreGroup {
   final List<LibraryTrack> tracks;
 
   GenreGroup({required this.key, required this.name, required this.tracks});
-
-  bool get isUnknown => key.isEmpty;
-
-  int get durationMs => tracks.fold(0, (sum, t) => sum + t.durationMs);
 
   late final String searchText = LibraryText.fold(name);
 }
@@ -279,8 +273,6 @@ class FolderGroup {
   /// Where the folder sits, shown under its name; empty at the top level.
   String get parentPath =>
       path.contains('/') ? path.substring(0, path.lastIndexOf('/')) : '';
-
-  int get durationMs => tracks.fold(0, (sum, t) => sum + t.durationMs);
 
   LibraryTrack? get coverTrack {
     for (final t in tracks) {
@@ -519,7 +511,6 @@ class LibraryIndex {
 
   bool get isEmpty => tracks.isEmpty;
   int get trackCount => tracks.length;
-  int get totalDurationMs => tracks.fold(0, (sum, t) => sum + t.durationMs);
 
   /// The track with [key] (see [LibraryTrack.key]). For an index whose tracks
   /// have no source, the key is simply the path.

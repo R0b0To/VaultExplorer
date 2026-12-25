@@ -4135,9 +4135,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verbImport => 'Import';
 
   @override
-  String get verbExport => 'Export';
-
-  @override
   String get verbImported => 'Imported';
 
   @override
@@ -10368,45 +10365,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'Store (0) — No compression';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Instant packaging, best for videos, music & archives';
-
-  @override
   String get archiveCompressionFastTitle => 'Fast (1–3) — Quick';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Quick compression for everyday sharing';
 
   @override
   String get archiveCompressionNormalTitle => 'Normal (5) — Balanced';
 
   @override
-  String get archiveCompressionNormalDesc => 'Balanced compression and speed';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ultra (9) — Smallest size';
-
-  @override
-  String get archiveCompressionUltraDesc => 'Smallest size, slower compression';
 
   @override
   String get fileAssocDocumentViewer => 'In-app Document Viewer';
 
   @override
   String get archiveCompressionMethodLabel => 'Compression method';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Best all-round choice. Also used by .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      '7-Zip\'s older method. Also used by .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'Fastest, with larger files and the widest support. Also used by ZIP and .tar.gz.';
 
   @override
   String get browserTabsEnabledTitle => 'Use file manager tabs';
@@ -12234,21 +12205,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       'Sets each file\'s modified date to its date taken. Files without one are skipped. The files themselves aren\'t changed.';
-
-  @override
-  String get dashboardLayoutLabel => 'Layout';
-
-  @override
-  String get dashboardLayoutCards => 'Cards';
-
-  @override
-  String get dashboardLayoutGrid => 'Grid';
-
-  @override
-  String get dashboardLayoutList => 'List';
-
-  @override
-  String get dashboardLayoutDetails => 'Details';
 
   @override
   String get dashboardColumnFree => 'Free space';

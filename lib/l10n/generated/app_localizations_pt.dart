@@ -4200,9 +4200,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get verbImport => 'Importar';
 
   @override
-  String get verbExport => 'Exportar';
-
-  @override
   String get verbImported => 'Importado';
 
   @override
@@ -10517,47 +10514,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'Armazenar (0) — Sem compactação';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Empacotamento instantâneo, ideal para vídeos, músicas e arquivos';
-
-  @override
   String get archiveCompressionFastTitle => 'Rápido (1–3) — Rápido';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Compactação rápida para compartilhamento diário';
 
   @override
   String get archiveCompressionNormalTitle => 'Normal (5) — Equilibrado';
 
   @override
-  String get archiveCompressionNormalDesc =>
-      'Compactação e velocidade equilibradas';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ultra (9) — Menor tamanho';
-
-  @override
-  String get archiveCompressionUltraDesc =>
-      'Menor tamanho, compactação mais lenta';
 
   @override
   String get fileAssocDocumentViewer => 'Visualizador de Documentos Integrado';
 
   @override
   String get archiveCompressionMethodLabel => 'Método de compactação';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'A melhor escolha geral. Também usado por .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      'O método mais antigo do 7-Zip. Também usado por .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'O mais rápido, com arquivos maiores e a maior compatibilidade. Também usado por ZIP e .tar.gz.';
 
   @override
   String get browserTabsEnabledTitle => 'Usar abas do gerenciador de arquivos';
@@ -12407,21 +12376,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       'Define a data de modificação de cada arquivo como a data em que foi tirado. Arquivos sem essa data são ignorados. Os arquivos em si não são alterados.';
-
-  @override
-  String get dashboardLayoutLabel => 'Layout';
-
-  @override
-  String get dashboardLayoutCards => 'Cartões';
-
-  @override
-  String get dashboardLayoutGrid => 'Grade';
-
-  @override
-  String get dashboardLayoutList => 'Lista';
-
-  @override
-  String get dashboardLayoutDetails => 'Detalhes';
 
   @override
   String get dashboardColumnFree => 'Espaço livre';

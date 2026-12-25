@@ -3922,9 +3922,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get verbImport => '导入';
 
   @override
-  String get verbExport => '导出';
-
-  @override
   String get verbImported => '已导入';
 
   @override
@@ -9789,41 +9786,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveCompressionStoreTitle => '仅存储 (0) — 不压缩';
 
   @override
-  String get archiveCompressionStoreDesc => '即时打包，最适合视频、音乐和压缩文件';
-
-  @override
   String get archiveCompressionFastTitle => '快速 (1–3) — 速度快';
-
-  @override
-  String get archiveCompressionFastDesc => '日常分享的快速压缩';
 
   @override
   String get archiveCompressionNormalTitle => '标准 (5) — 均衡';
 
   @override
-  String get archiveCompressionNormalDesc => '压缩比与速度的最佳平衡';
-
-  @override
   String get archiveCompressionUltraTitle => '极限 (9) — 最小体积';
-
-  @override
-  String get archiveCompressionUltraDesc => '体积最小，压缩速度较慢';
 
   @override
   String get fileAssocDocumentViewer => '应用内文档查看器';
 
   @override
   String get archiveCompressionMethodLabel => '压缩方法';
-
-  @override
-  String get archiveMethodLzma2Desc => '综合表现最佳的选择。.tar.xz 也使用该方法。';
-
-  @override
-  String get archiveMethodLzmaDesc => '7-Zip 较早的方法。.tar.lzma 也使用该方法。';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      '速度最快，但文件较大，兼容性最广。ZIP 和 .tar.gz 也使用该方法。';
 
   @override
   String get browserTabsEnabledTitle => '使用文件管理器标签页';
@@ -11573,21 +11548,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dateToModifiedNote => '将每个文件的修改日期设为其拍摄日期。没有拍摄日期的文件会被跳过。文件本身不会被更改。';
-
-  @override
-  String get dashboardLayoutLabel => '布局';
-
-  @override
-  String get dashboardLayoutCards => '卡片';
-
-  @override
-  String get dashboardLayoutGrid => '网格';
-
-  @override
-  String get dashboardLayoutList => '列表';
-
-  @override
-  String get dashboardLayoutDetails => '详细信息';
 
   @override
   String get dashboardColumnFree => '可用空间';

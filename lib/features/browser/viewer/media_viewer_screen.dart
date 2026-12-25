@@ -3067,16 +3067,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                         Positioned.fill(
                           child: MediaViewerInPlaceLayoutEditor(
                             toolbarConfig: mediaViewerConfig,
-                            containerUri: widget.container.isLocalStorage
-                                ? null
-                                : widget.container.uri,
-                            isImage: MediaViewerConstants.isImage(
-                              _playlistController.currentFile,
-                            ),
-                            isAudio: MediaViewerConstants.isAudio(
-                              _playlistController.currentFile,
-                            ),
-                            isPlaylistMode: _playlistController.isPlaylistMode,
                             onConfigChanged: (updated) {
                               unawaited(
                                 ref
@@ -3336,7 +3326,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                                                   _playlistController
                                                       .currentFile,
                                                 ),
-                                            showUI: _showUI,
                                             isPlaylistMode: _playlistController
                                                 .isPlaylistMode,
                                             autoAdvance: _autoAdvance,
@@ -3353,8 +3342,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                                             onShowUIChanged: _setUIVisibility,
                                             isCarouselVisible:
                                                 _isCarouselVisible,
-                                            onMenuOpened: _menuOpened,
-                                            onMenuClosed: _menuClosed,
                                           ),
                                         ],
                                       ),

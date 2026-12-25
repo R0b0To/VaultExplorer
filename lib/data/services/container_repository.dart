@@ -31,8 +31,6 @@ class DocumentProviderFolder {
   final String path;
   final bool autoMount;
   const DocumentProviderFolder({required this.path, this.autoMount = false});
-  String get name =>
-      path.contains('/') ? path.substring(path.lastIndexOf('/') + 1) : path;
   DocumentProviderFolder copyWith({bool? autoMount}) => DocumentProviderFolder(
     path: path,
     autoMount: autoMount ?? this.autoMount,

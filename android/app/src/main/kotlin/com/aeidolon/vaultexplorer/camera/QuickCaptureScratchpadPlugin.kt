@@ -22,7 +22,7 @@ private const val TAG = "QuickCaptureScratchpadPlugin"
  * chosen a vault -- until the capture has been saved into one or discarded.
  *
  * The actual photo/video bytes are written by
- * [VaultCameraSession.takePhotoToScratchpad]/[VaultCameraSession.startRecordingToScratchpad],
+ * [VaultCameraSession.startRecordingToScratchpad],
  * which look the key up in [ScratchpadKeyStore] directly (same process,
  * no channel round trip) by the token this plugin hands back from
  * [onMethodCall]'s "openSession" case -- the raw key never crosses this

@@ -22,22 +22,9 @@ extension ArchiveCompressionLevelL10n on ArchiveCompressionLevel {
         ArchiveCompressionLevel.normal => l10n.archiveCompressionNormalTitle,
         ArchiveCompressionLevel.ultra => l10n.archiveCompressionUltraTitle,
       };
-
-  String localizedDescription(AppLocalizations l10n) => switch (this) {
-        ArchiveCompressionLevel.store => l10n.archiveCompressionStoreDesc,
-        ArchiveCompressionLevel.fast => l10n.archiveCompressionFastDesc,
-        ArchiveCompressionLevel.normal => l10n.archiveCompressionNormalDesc,
-        ArchiveCompressionLevel.ultra => l10n.archiveCompressionUltraDesc,
-      };
 }
 
 extension ArchiveCompressionMethodL10n on ArchiveCompressionMethod {
-  String localizedDescription(AppLocalizations l10n) => switch (this) {
-        ArchiveCompressionMethod.auto => '',
-        ArchiveCompressionMethod.lzma2 => l10n.archiveMethodLzma2Desc,
-        ArchiveCompressionMethod.lzma => l10n.archiveMethodLzmaDesc,
-        ArchiveCompressionMethod.deflate => l10n.archiveMethodDeflateDesc,
-      };
 }
 
 /// A modal bottom sheet for creating archives with modern layout, decoupled

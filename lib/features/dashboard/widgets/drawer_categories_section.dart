@@ -4,7 +4,6 @@ import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_group.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/file_category_presentation.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/category_shortcuts_editor.dart';
@@ -20,19 +19,11 @@ import 'package:vaultexplorer/core/widgets/menus/context_menu_region.dart';
 class DrawerCategoriesSection extends ConsumerWidget {
   const DrawerCategoriesSection({
     super.key,
-    required this.primaryLocalContainer,
-    required this.currentVolId,
-    required this.onOpenLocalStorage,
-    required this.onSelectContainer,
     this.onOpenCategory,
     this.includeVaults = true,
     this.docked = false,
   });
 
-  final MountedContainer? primaryLocalContainer;
-  final int? currentVolId;
-  final VoidCallback? onOpenLocalStorage;
-  final ValueChanged<MountedContainer>? onSelectContainer;
   final ValueChanged<FileCategory>? onOpenCategory;
 
   /// False in the decoy file manager, where vaults do not exist as far as the

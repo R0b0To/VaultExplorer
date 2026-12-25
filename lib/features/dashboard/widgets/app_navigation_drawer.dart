@@ -1329,10 +1329,6 @@ class AppNavigationDrawer extends ConsumerWidget {
 
                   // 3b. Category shortcuts (Images, Videos, Audio, Documents)
                   DrawerSection.categories => DrawerCategoriesSection(
-                    primaryLocalContainer: primary,
-                    currentVolId: currentVolId,
-                    onOpenLocalStorage: onOpenLocalStorage,
-                    onSelectContainer: onSelectContainer,
                     onOpenCategory: onOpenCategory,
                     docked: docked,
                   ),

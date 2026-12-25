@@ -142,9 +142,7 @@ class VaultUnlockHandlers(
         router.route("setCryptomatorKeyFileBackup", ::handleSetCryptomatorKeyFileBackup)
         router.route("clearVaultOpenPreferences", ::handleClearVaultOpenPreferences)
         router.route("changeGocryptfsVaultPassword", ::handleChangeGocryptfsVaultPassword)
-        router.route("isGocryptfsVault", ::handleIsGocryptfsVault)
         router.route("changeCryfsVaultPassword", ::handleChangeCryfsVaultPassword)
-        router.route("isCryfsVault", ::handleIsCryfsVault)
         router.route("finishWrite", ::handleFinishWrite)
         router.route("cancelUnlock", ::handleCancelUnlock)
         router.route("changeContainerPassword", ::handleChangeContainerPassword)
@@ -548,40 +546,6 @@ class VaultUnlockHandlers(
     fun handleChangeCryfsVaultPassword(call: MethodCall, result: MethodChannel.Result) {
         handleFolderVaultPasswordChange(call, result) { uri, oldPassword, newPassword ->
             com.aeidolon.vaultexplorer.cryfs.CryfsVault.changePassword(activity, uri, oldPassword, newPassword)
-        }
-    }
-
-    fun handleIsGocryptfsVault(call: MethodCall, result: MethodChannel.Result) {
-        val uriString = call.argument<String>("uri")
-        if (uriString == null) {
-            result.invalidArgs("uri is required")
-            return
-        }
-        ioExecutor.execute {
-            val isVault = try {
-                val uri = Uri.parse(uriString)
-                com.aeidolon.vaultexplorer.gocryptfs.GocryptfsVault.looksLikeVault(activity, uri)
-            } catch (_: Exception) {
-                false
-            }
-            result.successOnUi(activity, isVault)
-        }
-    }
-
-    fun handleIsCryfsVault(call: MethodCall, result: MethodChannel.Result) {
-        val uriString = call.argument<String>("uri")
-        if (uriString == null) {
-            result.invalidArgs("uri is required")
-            return
-        }
-        ioExecutor.execute {
-            val isVault = try {
-                val uri = Uri.parse(uriString)
-                com.aeidolon.vaultexplorer.cryfs.CryfsVault.looksLikeVault(activity, uri)
-            } catch (_: Exception) {
-                false
-            }
-            result.successOnUi(activity, isVault)
         }
     }
 

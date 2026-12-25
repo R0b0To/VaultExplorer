@@ -441,26 +441,6 @@ class ArchiveContext {
     );
   }
 
-  /// Extracts entries under [subPath] into a map of path -> bytes.
-  Future<Map<String, Uint8List>> extractAll({String subPath = ''}) async {
-    final results = <String, Uint8List>{};
-    for (final entry in _entryMap.entries) {
-      final path = entry.key;
-      final info = entry.value;
-      if (info.isDirectory) continue;
-      if (subPath.isNotEmpty &&
-          !path.startsWith('$subPath/') &&
-          path != subPath) {
-        continue;
-      }
-      final bytes = await extractEntry(path);
-      if (bytes != null) {
-        results[path] = bytes;
-      }
-    }
-    return results;
-  }
-
   /// Get all directory paths that exist under [subPath].
   List<String> getSubDirectories(String subPath) {
     return _tree.keys

@@ -20,12 +20,6 @@ enum FileDetailColumn {
   size,
   type;
 
-  String get label => switch (this) {
-    FileDetailColumn.date => 'Date',
-    FileDetailColumn.size => 'Size',
-    FileDetailColumn.type => 'Type',
-  };
-
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
     FileDetailColumn.date => l10n.sortFieldDate,
     FileDetailColumn.size => l10n.sortFieldSize,

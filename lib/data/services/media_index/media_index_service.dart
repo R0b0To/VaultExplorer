@@ -209,10 +209,6 @@ class MediaIndexService {
     if (state.index.hasUnsavedChanges && state.canWrite) _schedule(state);
   }
 
-  /// Saves everything pending for every container.
-  Future<void> flushAll() =>
-      Future.wait([for (final s in _states.values.toList()) _flushState(s)]);
-
   /// Drops the in-memory index of [uri] (the container was locked).
   void forget(String uri) {
     final state = _states.remove(uri);

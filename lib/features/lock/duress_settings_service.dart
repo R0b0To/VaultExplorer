@@ -128,10 +128,4 @@ class DuressSettingsService {
     if (hash == null) return false;
     return pattern_lock.verifyPattern(_cryptoApi, candidate, hash);
   }
-
-  Future<void> disable() async {
-    await clearDuressPassword();
-    await clearDuressPin();
-    await clearDuressPattern();
-  }
 }

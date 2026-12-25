@@ -3990,9 +3990,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get verbImport => 'インポート';
 
   @override
-  String get verbExport => 'エクスポート';
-
-  @override
   String get verbImported => 'インポート済み';
 
   @override
@@ -9957,41 +9954,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get archiveCompressionStoreTitle => '無圧縮 (0) — 圧縮なし';
 
   @override
-  String get archiveCompressionStoreDesc => '瞬時にパッケージ化、動画・音楽・アーカイブに最適';
-
-  @override
   String get archiveCompressionFastTitle => '高速 (1–3) — すばやく圧縮';
-
-  @override
-  String get archiveCompressionFastDesc => '日常的な共有に適した高速圧縮';
 
   @override
   String get archiveCompressionNormalTitle => '標準 (5) — バランス';
 
   @override
-  String get archiveCompressionNormalDesc => '圧縮率と速度のバランスが良い';
-
-  @override
   String get archiveCompressionUltraTitle => '最高 (9) — 最小サイズ';
-
-  @override
-  String get archiveCompressionUltraDesc => '最小サイズ、圧縮時間は長くなります';
 
   @override
   String get fileAssocDocumentViewer => 'アプリ内ドキュメントビューア';
 
   @override
   String get archiveCompressionMethodLabel => '圧縮方式';
-
-  @override
-  String get archiveMethodLzma2Desc => '最もバランスの良い選択肢。.tar.xz でも使われます。';
-
-  @override
-  String get archiveMethodLzmaDesc => '7-Zip の従来方式。.tar.lzma でも使われます。';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      '最速ですがファイルは大きくなります。互換性が最も広く、ZIP や .tar.gz でも使われます。';
 
   @override
   String get browserTabsEnabledTitle => 'ファイルマネージャーのタブを使用';
@@ -11772,21 +11747,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       '各ファイルの更新日を撮影日に設定します。撮影日のないファイルはスキップされます。ファイルの内容自体は変更されません。';
-
-  @override
-  String get dashboardLayoutLabel => 'レイアウト';
-
-  @override
-  String get dashboardLayoutCards => 'カード';
-
-  @override
-  String get dashboardLayoutGrid => 'グリッド';
-
-  @override
-  String get dashboardLayoutList => 'リスト';
-
-  @override
-  String get dashboardLayoutDetails => '詳細';
 
   @override
   String get dashboardColumnFree => '空き容量';

@@ -272,12 +272,6 @@ final class FileItemTarget extends SkinTarget {
 
   const FileItemTarget(this.part);
 
-  bool get isFolder =>
-      part == FileItemPart.folderIcon || part == FileItemPart.folderName;
-
-  bool get isIcon =>
-      part == FileItemPart.folderIcon || part == FileItemPart.fileIcon;
-
   @override
   String get id => 'file:${part.name}';
 

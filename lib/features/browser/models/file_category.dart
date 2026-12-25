@@ -67,25 +67,3 @@ enum FileCategory {
     return null;
   }
 }
-
-/// Which kinds of storage the drawer offers category shortcuts for.
-///
-/// Device storage and vaults are kept apart on purpose: a vault's files only
-/// exist decrypted in memory while it is unlocked, and mixing them into a view
-/// of plain device files would hide which of the two a file lives in.
-enum DrawerCategoryScope {
-  both('both'),
-  device('device'),
-  vaults('vaults');
-
-  const DrawerCategoryScope(this.storageKey);
-
-  final String storageKey;
-
-  static DrawerCategoryScope fromStorageKey(String? key) {
-    for (final scope in values) {
-      if (scope.storageKey == key) return scope;
-    }
-    return both;
-  }
-}

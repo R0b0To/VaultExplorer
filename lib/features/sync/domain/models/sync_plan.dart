@@ -128,14 +128,6 @@ class SyncAction {
     this.skipReason,
   });
 
-  bool get isDelete =>
-      kind == SyncActionKind.deleteOnTarget ||
-      kind == SyncActionKind.deleteOnVault ||
-      kind == SyncActionKind.deleteSourceAfterImport ||
-      kind == SyncActionKind.deleteSourceAfterExport ||
-      kind == SyncActionKind.deleteDirOnTarget ||
-      kind == SyncActionKind.deleteDirOnVault;
-
   @override
   String toString() =>
       'SyncAction($kind, $relPath${skipReason == null ? '' : ', $skipReason'})';
@@ -157,16 +149,10 @@ class SyncPlan {
     this.deletionsBlocked = false,
   });
 
-  /// Actions that change something (everything except [SyncActionKind.skip]).
-  Iterable<SyncAction> get work =>
-      actions.where((a) => a.kind != SyncActionKind.skip);
-
   int countOf(SyncActionKind kind) =>
       actions.where((a) => a.kind == kind).length;
 
   int get skippedCount => countOf(SyncActionKind.skip);
-
-  bool get isEmpty => work.isEmpty;
 }
 
 /// Progress snapshot while a plan executes.

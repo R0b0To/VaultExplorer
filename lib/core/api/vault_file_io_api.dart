@@ -243,17 +243,6 @@ class VaultFileIoApi {
     return result ?? false;
   }
 
-  Future<bool> exportFileToStorage(
-    MountedContainer container,
-    String sourcePath,
-  ) async {
-    final result = await _channel.invokeMethod<bool>(
-      ChannelMethods.exportFileToStorage,
-      {'filePath': container.uri, 'sourcePath': sourcePath},
-    );
-    return result ?? false;
-  }
-
   Future<bool> exportAppSettingsFile(String contents, String fileName) async {
     final result = await _channel.invokeMethod<bool>(
       ChannelMethods.exportAppSettingsFile,
@@ -2592,19 +2581,6 @@ class VaultFileIoApi {
     } catch (e) {
       logSwallowed('getAppVersion', e);
       return '1.0.0';
-    }
-  }
-
-  Future<bool> isCryfsVault(String uri) async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        ChannelMethods.isCryfsVault,
-        {'uri': uri},
-      );
-      return result ?? false;
-    } catch (e) {
-      logSwallowed('isCryfsVault', e);
-      return false;
     }
   }
 

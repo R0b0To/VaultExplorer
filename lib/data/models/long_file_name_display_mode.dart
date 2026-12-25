@@ -26,19 +26,6 @@ enum LongFileNameDisplayMode {
 
   // ── Human-readable labels ─────────────────────────────────────────────────
 
-  String get label {
-    switch (this) {
-      case LongFileNameDisplayMode.ellipsizeStart:
-        return 'Ellipsize start';
-      case LongFileNameDisplayMode.ellipsizeMiddle:
-        return 'Ellipsize middle';
-      case LongFileNameDisplayMode.ellipsizeEnd:
-        return 'Ellipsize end';
-      case LongFileNameDisplayMode.marquee:
-        return 'Scroll (marquee)';
-    }
-  }
-
   String getLocalizedLabel(AppLocalizations l10n) {
     switch (this) {
       case LongFileNameDisplayMode.ellipsizeStart:
@@ -49,19 +36,6 @@ enum LongFileNameDisplayMode {
         return l10n.longFileNameEllipsizeEndLabel;
       case LongFileNameDisplayMode.marquee:
         return l10n.longFileNameMarqueeLabel;
-    }
-  }
-
-  String get description {
-    switch (this) {
-      case LongFileNameDisplayMode.ellipsizeStart:
-        return 'Trims the beginning of long names, keeping the end and file extension visible.';
-      case LongFileNameDisplayMode.ellipsizeMiddle:
-        return 'Trims the middle of long names, keeping the start and the file extension visible.';
-      case LongFileNameDisplayMode.ellipsizeEnd:
-        return 'Trims the end of long names, keeping the start visible.';
-      case LongFileNameDisplayMode.marquee:
-        return 'Keeps the full name, slowly scrolling it back and forth so all of it stays readable.';
     }
   }
 

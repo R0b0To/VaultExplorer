@@ -355,8 +355,6 @@ class SessionLockController {
     this._writePausedAt,
   }) : _now = now ?? DateTime.now;
 
-  bool get isConfigured => _settings != null;
-
   void configure({
     required AppSettings Function() settings,
     required Future<void> Function() lockAllMountedContainers,

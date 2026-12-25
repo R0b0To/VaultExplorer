@@ -35,9 +35,6 @@ class FolderThumbnailPreview extends ConsumerStatefulWidget {
   static const int _maxSessionCacheEntries = 300;
 
   static void clearSessionCache() => _sessionCache.clear();
-  static void invalidate(String containerUri, String folderPath) {
-    _sessionCache.remove('$containerUri:$folderPath');
-  }
 
   const FolderThumbnailPreview({
     super.key,

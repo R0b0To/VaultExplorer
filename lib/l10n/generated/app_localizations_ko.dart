@@ -3985,9 +3985,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get verbImport => '가져오기';
 
   @override
-  String get verbExport => '내보내기';
-
-  @override
   String get verbImported => '가져옴';
 
   @override
@@ -9944,41 +9941,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get archiveCompressionStoreTitle => '저장 (0) — 압축 안 함';
 
   @override
-  String get archiveCompressionStoreDesc => '즉시 압축, 비디오, 음악 및 아카이브에 적합';
-
-  @override
   String get archiveCompressionFastTitle => '빠름 (1–3) — 빠른 속도';
-
-  @override
-  String get archiveCompressionFastDesc => '일상적인 공유를 위한 빠른 압축';
 
   @override
   String get archiveCompressionNormalTitle => '보통 (5) — 균형';
 
   @override
-  String get archiveCompressionNormalDesc => '압축률과 속도의 균형';
-
-  @override
   String get archiveCompressionUltraTitle => '최대 (9) — 최소 크기';
-
-  @override
-  String get archiveCompressionUltraDesc => '최소 크기, 압축 속도 느림';
 
   @override
   String get fileAssocDocumentViewer => '앱 내장 문서 뷰어';
 
   @override
   String get archiveCompressionMethodLabel => '압축 방식';
-
-  @override
-  String get archiveMethodLzma2Desc => '가장 균형 잡힌 선택입니다. .tar.xz에서도 사용됩니다.';
-
-  @override
-  String get archiveMethodLzmaDesc => '7-Zip의 이전 방식입니다. .tar.lzma에서도 사용됩니다.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      '가장 빠르지만 파일이 더 커지며 호환성이 가장 넓습니다. ZIP과 .tar.gz에서도 사용됩니다.';
 
   @override
   String get browserTabsEnabledTitle => '파일 관리자 탭 사용';
@@ -11763,21 +11738,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       '각 파일의 수정 날짜를 촬영 날짜로 설정합니다. 촬영 날짜가 없는 파일은 건너뜁니다. 파일 자체는 변경되지 않습니다.';
-
-  @override
-  String get dashboardLayoutLabel => '레이아웃';
-
-  @override
-  String get dashboardLayoutCards => '카드';
-
-  @override
-  String get dashboardLayoutGrid => '격자';
-
-  @override
-  String get dashboardLayoutList => '목록';
-
-  @override
-  String get dashboardLayoutDetails => '자세히';
 
   @override
   String get dashboardColumnFree => '여유 공간';

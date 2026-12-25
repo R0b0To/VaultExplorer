@@ -83,10 +83,6 @@ class VaultSyncedFolderPathsNotifier extends Notifier<Set<String>> {
   void update(Set<String> paths) {
     state = paths;
   }
-
-  void refresh() {
-    unawaited(_load());
-  }
 }
 
 /// Live sync status for the dashboard banner. Rebuilds only when the status

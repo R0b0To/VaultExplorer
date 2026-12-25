@@ -4231,9 +4231,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verbImport => 'استيراد';
 
   @override
-  String get verbExport => 'تصدير';
-
-  @override
   String get verbImported => 'مستورَد';
 
   @override
@@ -10572,44 +10569,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'تخزين (0) — بدون ضغط';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'تجميع فوري، الأفضل لمقاطع الفيديو والموسيقى والأرشيفات';
-
-  @override
   String get archiveCompressionFastTitle => 'سريع (1–3) — سريع';
-
-  @override
-  String get archiveCompressionFastDesc => 'ضغط سريع للمشاركة اليومية';
 
   @override
   String get archiveCompressionNormalTitle => 'عادي (5) — متوازن';
 
   @override
-  String get archiveCompressionNormalDesc => 'توازن بين الضغط والسرعة';
-
-  @override
   String get archiveCompressionUltraTitle => 'فائق (9) — أصغر حجم';
-
-  @override
-  String get archiveCompressionUltraDesc => 'أصغر حجم، ضغط أبطأ';
 
   @override
   String get fileAssocDocumentViewer => 'عارض المستندات المدمج';
 
   @override
   String get archiveCompressionMethodLabel => 'طريقة الضغط';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'أفضل خيار شامل. يُستخدم أيضًا في .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      'طريقة 7-Zip الأقدم. تُستخدم أيضًا في .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'الأسرع، لكن بحجم ملفات أكبر وأوسع دعم. يُستخدم أيضًا في ZIP و.tar.gz.';
 
   @override
   String get browserTabsEnabledTitle => 'استخدام علامات تبويب مدير الملفات';
@@ -12471,21 +12443,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       'يضبط تاريخ تعديل كل ملف على تاريخ التقاطه. تُتخطى الملفات التي لا تملك تاريخ التقاط. لا تتغير الملفات نفسها.';
-
-  @override
-  String get dashboardLayoutLabel => 'التخطيط';
-
-  @override
-  String get dashboardLayoutCards => 'بطاقات';
-
-  @override
-  String get dashboardLayoutGrid => 'شبكة';
-
-  @override
-  String get dashboardLayoutList => 'قائمة';
-
-  @override
-  String get dashboardLayoutDetails => 'تفاصيل';
 
   @override
   String get dashboardColumnFree => 'المساحة الحرة';

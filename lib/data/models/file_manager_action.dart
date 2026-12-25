@@ -12,18 +12,6 @@ enum FileManagerAction {
   musicMode,
   options;
 
-  String get label => switch (this) {
-        FileManagerAction.search => 'Search',
-        FileManagerAction.add => 'Add',
-        FileManagerAction.gallery => 'Gallery',
-        FileManagerAction.viewToggle => 'View mode',
-        FileManagerAction.sort => 'Sort',
-        FileManagerAction.filter => 'Filter',
-        FileManagerAction.playMedia => 'Play media',
-        FileManagerAction.musicMode => 'Music mode',
-        FileManagerAction.options => 'Options',
-      };
-
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
         FileManagerAction.search => l10n.search,
         FileManagerAction.add => l10n.add,

@@ -237,12 +237,6 @@ class TotpConfig {
     this.counter = 0,
   });
 
-  /// True when [secret] has any non-whitespace content -- doesn't validate
-  /// it's *decodable* base32 (that's [generateCode]'s job); just enough to
-  /// decide whether an item is OTP-capable at all, e.g. for the aggregate
-  /// Authenticator registry scan.
-  bool get hasSecret => secret.trim().isNotEmpty;
-
   /// False for HOTP, whose code changes when the counter is advanced rather
   /// than when a period rolls over -- so there's no countdown to show.
   bool get isTimeBased => kind != OtpKind.hotp;

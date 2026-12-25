@@ -226,23 +226,6 @@ class DecoyLocalRepository {
     return ListingJob<int>(run.result, run.cancel);
   }
 
- Future<String> rename(String path, String newName) async {
-    invalidatePathAndParent(path);
-    final trimmed = newName.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError('Name cannot be empty');
-    }
-    final parent = p.dirname(path);
-    final target = p.join(parent, trimmed);
-    if (await FileSystemEntity.type(target) != FileSystemEntityType.notFound) {
-      throw StateError('"$trimmed" already exists here');
-    }
-    final isDir = await FileSystemEntity.isDirectory(path);
-    final entity = isDir ? Directory(path) : File(path);
-    final renamed = await entity.rename(target);
-    return renamed.path;
-  }
-
   Future<void> delete(String path) async {
     invalidatePathAndParent(path);
     final type = await FileSystemEntity.type(path);
@@ -250,64 +233,6 @@ class DecoyLocalRepository {
       await Directory(path).delete(recursive: true);
     } else if (type != FileSystemEntityType.notFound) {
       await File(path).delete();
-    }
-  }
-
-  Future<String> copyInto(String sourcePath, String destDirPath) async {
-    invalidateDirectory(destDirPath);
-    final name = await _uniqueName(destDirPath, p.basename(sourcePath));
-    final destPath = p.join(destDirPath, name);
-    final type = await FileSystemEntity.type(sourcePath);
-    if (type == FileSystemEntityType.directory) {
-      await _copyDirRecursive(Directory(sourcePath), Directory(destPath));
-    } else {
-      await File(sourcePath).copy(destPath);
-    }
-    return destPath;
-  }
-
- Future<String> moveInto(String sourcePath, String destDirPath) async {
-    invalidatePathAndParent(sourcePath);
-    invalidateDirectory(destDirPath);
-    final name = await _uniqueName(destDirPath, p.basename(sourcePath));
-    final destPath = p.join(destDirPath, name);
-    try {
-      final type = await FileSystemEntity.type(sourcePath);
-      final entity = type == FileSystemEntityType.directory ? Directory(sourcePath) : File(sourcePath);
-      final moved = await entity.rename(destPath);
-      return moved.path;
-    } on FileSystemException {
-      final copiedPath = await copyInto(sourcePath, destDirPath);
-      await delete(sourcePath);
-      return copiedPath;
-    }
-  }
-
-  Future<void> _copyDirRecursive(Directory src, Directory dst) async {
-    await dst.create(recursive: true);
-    await for (final entity in src.list(followLinks: false)) {
-      final newPath = p.join(dst.path, p.basename(entity.path));
-      if (entity is Directory) {
-        await _copyDirRecursive(entity, Directory(newPath));
-      } else if (entity is File) {
-        await entity.copy(newPath);
-      }
-    }
-  }
-
-  Future<String> _uniqueName(String destDir, String name) async {
-    if (await FileSystemEntity.type(p.join(destDir, name)) == FileSystemEntityType.notFound) {
-      return name;
-    }
-    final ext = p.extension(name);
-    final base = p.basenameWithoutExtension(name);
-    var i = 1;
-    while (true) {
-      final candidate = '$base ($i)$ext';
-      if (await FileSystemEntity.type(p.join(destDir, candidate)) == FileSystemEntityType.notFound) {
-        return candidate;
-      }
-      i++;
     }
   }
 }

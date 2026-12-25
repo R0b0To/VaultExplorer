@@ -4220,9 +4220,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get verbImport => 'Імпортувати';
 
   @override
-  String get verbExport => 'Експортувати';
-
-  @override
   String get verbImported => 'Імпортовано';
 
   @override
@@ -10609,47 +10606,19 @@ class AppLocalizationsUk extends AppLocalizations {
       'Без стиснення (0) — Тільки пакування';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Миттєве пакування, найкраще для відео, музики та архівів';
-
-  @override
   String get archiveCompressionFastTitle => 'Швидке (1–3) — Прискорене';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Швидке стиснення для щоденного обміну';
 
   @override
   String get archiveCompressionNormalTitle => 'Звичайне (5) — Збалансовано';
 
   @override
-  String get archiveCompressionNormalDesc =>
-      'Збалансоване стиснення та швидкість';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ультра (9) — Найменший розмір';
-
-  @override
-  String get archiveCompressionUltraDesc =>
-      'Найменший розмір, повільніше стиснення';
 
   @override
   String get fileAssocDocumentViewer => 'Вбудований переглядач документів';
 
   @override
   String get archiveCompressionMethodLabel => 'Метод стиснення';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Найкращий універсальний вибір. Також використовується в .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      'Старіший метод 7-Zip. Також використовується в .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'Найшвидший, але файли більші, а сумісність найширша. Також використовується в ZIP і .tar.gz.';
 
   @override
   String get browserTabsEnabledTitle =>
@@ -12514,21 +12483,6 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       'Встановлює дату зміни кожного файлу відповідно до дати зйомки. Файли без дати зйомки пропускаються. Самі файли не змінюються.';
-
-  @override
-  String get dashboardLayoutLabel => 'Макет';
-
-  @override
-  String get dashboardLayoutCards => 'Картки';
-
-  @override
-  String get dashboardLayoutGrid => 'Сітка';
-
-  @override
-  String get dashboardLayoutList => 'Список';
-
-  @override
-  String get dashboardLayoutDetails => 'Подробиці';
 
   @override
   String get dashboardColumnFree => 'Вільне місце';

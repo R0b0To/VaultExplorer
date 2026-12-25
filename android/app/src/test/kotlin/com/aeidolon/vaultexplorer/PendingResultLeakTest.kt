@@ -29,12 +29,11 @@ import com.aeidolon.vaultexplorer.handlers.VaultCreationHandlers
  * stash() after one or more early "reply directly and return" branches.
  * The tests below cover every one of the latter, riskier shape across the
  * codebase: [VaultCreationHandlers.handleCreateContainer],
- * [AppSettingsFileHandlers.handleExportAppSettingsFile], and all four of
+ * [AppSettingsFileHandlers.handleExportAppSettingsFile], and all three of
  * [ImportExportHandlers]'s stashing functions
  * ([ImportExportHandlers.handlePickImportFiles],
  * [ImportExportHandlers.handleExportFilesFolder],
- * [ImportExportHandlers.handlePickImportFolder],
- * [ImportExportHandlers.handleExportFile]) -- confirming each currently
+ * [ImportExportHandlers.handlePickImportFolder]) -- confirming each currently
  * replies and returns *before* ever calling stash(), so a future handler
  * that violates that rule fails loudly here instead of surfacing as a
  * runtime crash on someone's device. ([ImportExportHandlers.handleImportFile]
@@ -149,27 +148,6 @@ class PendingResultLeakTest {
         // NOT_MOUNTED directly (never stashing) if nothing is mounted
         // there -- exercised here against the real registry, not a copy
         // of its lookup logic.
-        ContainerSessionRegistry.activeSessions.clear()
-        assertReplyOnlyNeverStashes(
-            isInvalidCall = ContainerSessionRegistry.getVolumeIdByUri("content://not-mounted") == null,
-            errorCode = "NOT_MOUNTED"
-        )
-    }
-
-    @Test
-    fun `export-file call with missing args replies directly and never stashes`() {
-        // handleExportFile is the one stashing function in
-        // ImportExportHandlers with a two-argument predicate (filePath
-        // AND sourcePath), so it gets its own case rather than sharing
-        // the single-arg one above.
-        assertReplyOnlyNeverStashes(
-            isInvalidCall = ImportExportHandlers.isMissingContainerOrSource(containerUri = null, sourcePath = null),
-            errorCode = "INVALID_ARGS"
-        )
-    }
-
-    @Test
-    fun `export-file call against an unmounted container replies NOT_MOUNTED directly and never stashes`() {
         ContainerSessionRegistry.activeSessions.clear()
         assertReplyOnlyNeverStashes(
             isInvalidCall = ContainerSessionRegistry.getVolumeIdByUri("content://not-mounted") == null,

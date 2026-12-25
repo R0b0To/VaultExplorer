@@ -10,10 +10,6 @@ enum ClipboardAction {
   move,
   archiveCreate,
   archiveExtract;
-
-  bool get isArchive =>
-      this == ClipboardAction.archiveCreate ||
-      this == ClipboardAction.archiveExtract;
 }
 
 /// Immutable snapshot of the cross-container clipboard.

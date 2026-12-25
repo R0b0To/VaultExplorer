@@ -340,7 +340,6 @@ class DesktopEngineHost {
     'updateBackgroundServiceProgress': null,
     'hasAllFilesAccess': true,
     'requestAllFilesAccess': true,
-    'hasOverlayPermission': true,
     'requestOverlayPermission': true,
     'hasUnrestrictedBattery': true,
     'openBatterySettings': true,
@@ -523,8 +522,6 @@ class DesktopEngineHost {
         return true;
       case ChannelMethods.exportFilesToFolder:
         return _transfers.exportToFolder(args);
-      case ChannelMethods.exportFileToStorage:
-        return _transfers.exportFileToStorage(args);
       case ChannelMethods.decryptFile:
         return _transfers.decryptFile(args);
 
@@ -934,10 +931,6 @@ class DesktopEngineHost {
         return _pickFolderVault(veFvGocryptfs);
       case ChannelMethods.pickCryfsVault:
         return _pickFolderVault(veFvCryfs);
-      case ChannelMethods.isGocryptfsVault:
-        return _isFolderVault(args['uri'], veFvGocryptfs);
-      case ChannelMethods.isCryfsVault:
-        return _isFolderVault(args['uri'], veFvCryfs);
       case ChannelMethods.unlockCryptomatorVault:
         return _unlockFolderVault(args, veFvCryptomator);
       case ChannelMethods.unlockGocryptfsVault:
@@ -1066,11 +1059,6 @@ class DesktopEngineHost {
       }
     }
     return out;
-  }
-
-  Future<bool> _isFolderVault(Object? uri, int format) async {
-    if (uri is! String) return false;
-    return (await pool.call('fvProbe', [uri]) as int) == format;
   }
 
   /// Slot for [uri]: the one it already holds, else the first free one.

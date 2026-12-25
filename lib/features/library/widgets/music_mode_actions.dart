@@ -46,7 +46,6 @@ Future<void> toggleMusicMode(
 
   final res = await showMusicScopeSheet(
     context,
-    container: container,
     access: libraryFileAccess(fileIo, container),
     initialFolders: entry.config.folders,
     initialDontAskAgain: isSkipped,
@@ -78,7 +77,6 @@ Future<void> editMusicFolders(
 
   final res = await showMusicScopeSheet(
     context,
-    container: container,
     access: libraryFileAccess(fileIo, container),
     initialFolders: entry.config.folders,
     initialDontAskAgain: isSkipped,

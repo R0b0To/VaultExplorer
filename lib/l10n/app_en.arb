@@ -5327,10 +5327,6 @@
   "@verbImport": {
     "description": "Verb: Import"
   },
-  "verbExport": "Export",
-  "@verbExport": {
-    "description": "Verb: Export"
-  },
   "verbImported": "Imported",
   "@verbImported": {
     "description": "Past-tense verb: Imported"
@@ -12414,33 +12410,17 @@
   "@archiveCompressionStoreTitle": {
     "description": "Title for store/uncompressed archive compression preset"
   },
-  "archiveCompressionStoreDesc": "Instant packaging, best for videos, music & archives",
-  "@archiveCompressionStoreDesc": {
-    "description": "Description for store archive compression preset"
-  },
   "archiveCompressionFastTitle": "Fast (1–3) — Quick",
   "@archiveCompressionFastTitle": {
     "description": "Title for fast archive compression preset"
-  },
-  "archiveCompressionFastDesc": "Quick compression for everyday sharing",
-  "@archiveCompressionFastDesc": {
-    "description": "Description for fast archive compression preset"
   },
   "archiveCompressionNormalTitle": "Normal (5) — Balanced",
   "@archiveCompressionNormalTitle": {
     "description": "Title for normal/balanced archive compression preset"
   },
-  "archiveCompressionNormalDesc": "Balanced compression and speed",
-  "@archiveCompressionNormalDesc": {
-    "description": "Description for normal archive compression preset"
-  },
   "archiveCompressionUltraTitle": "Ultra (9) — Smallest size",
   "@archiveCompressionUltraTitle": {
     "description": "Title for ultra/maximum archive compression preset"
-  },
-  "archiveCompressionUltraDesc": "Smallest size, slower compression",
-  "@archiveCompressionUltraDesc": {
-    "description": "Description for ultra archive compression preset"
   },
   "fileAssocDocumentViewer": "In-app Document Viewer",
   "@fileAssocDocumentViewer": {
@@ -12449,18 +12429,6 @@
   "archiveCompressionMethodLabel": "Compression method",
   "@archiveCompressionMethodLabel": {
     "description": "Label for the compression method dropdown in the create archive sheet (7-Zip only)"
-  },
-  "archiveMethodLzma2Desc": "Best all-round choice. Also used by .tar.xz.",
-  "@archiveMethodLzma2Desc": {
-    "description": "Description of the LZMA2 method in the compression method dropdown. LZMA2 is a technical name and is not translated"
-  },
-  "archiveMethodLzmaDesc": "7-Zip's older method. Also used by .tar.lzma.",
-  "@archiveMethodLzmaDesc": {
-    "description": "Description of the LZMA method in the compression method dropdown. LZMA is a technical name and is not translated"
-  },
-  "archiveMethodDeflateDesc": "Fastest, with larger files and the widest support. Also used by ZIP and .tar.gz.",
-  "@archiveMethodDeflateDesc": {
-    "description": "Description of the Deflate method in the compression method dropdown. Deflate is a technical name and is not translated"
   },
   "browserTabsEnabledTitle": "Use file manager tabs",
   "@browserTabsEnabledTitle": {
@@ -14572,26 +14540,6 @@
   "dateToModifiedNote": "Sets each file's modified date to its date taken. Files without one are skipped. The files themselves aren't changed.",
   "@dateToModifiedNote": {
     "description": "Explains the 'Modified from date taken' option: only the modified date changes, files without a date taken are skipped, file contents are untouched"
-  },
-  "dashboardLayoutLabel": "Layout",
-  "@dashboardLayoutLabel": {
-    "description": "Tooltip of the Vaults page button and label of the setting that picks how vaults are laid out"
-  },
-  "dashboardLayoutCards": "Cards",
-  "@dashboardLayoutCards": {
-    "description": "Vaults layout option: one large card per vault"
-  },
-  "dashboardLayoutGrid": "Grid",
-  "@dashboardLayoutGrid": {
-    "description": "Vaults layout option: vertical tiles packed into columns"
-  },
-  "dashboardLayoutList": "List",
-  "@dashboardLayoutList": {
-    "description": "Vaults layout option: dense one-line rows"
-  },
-  "dashboardLayoutDetails": "Details",
-  "@dashboardLayoutDetails": {
-    "description": "Vaults layout option: table with columns for format, state, free and total space"
   },
   "dashboardColumnFree": "Free space",
   "@dashboardColumnFree": {

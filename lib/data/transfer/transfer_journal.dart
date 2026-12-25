@@ -218,12 +218,6 @@ class TransferJournalStore {
     }
   }
 
-  Future<void> deleteAll() async {
-    for (final id in await listIds()) {
-      await delete(id);
-    }
-  }
-
   /// Removes journals not touched for [maxAge]: stale metadata about files
   /// should not outlive its usefulness. Returns how many were removed.
   ///

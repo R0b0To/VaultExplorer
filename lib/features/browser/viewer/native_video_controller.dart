@@ -180,15 +180,10 @@ class NativeVideoController extends ValueNotifier<NativeVideoValue> {
 
   /// The last volume level (0-100) applied via [setVolume].
   int get currentVolume => _backend.currentVolume;
-  ValueNotifier<List<AudioTrackInfo>> get audioTracksNotifier =>
-      _backend.audioTracksNotifier;
-  ValueNotifier<List<SubtitleTrackInfo>> get subtitleTracksNotifier =>
-      _backend.subtitleTracksNotifier;
   ValueNotifier<MediaDiagnosticsInfo> get diagnosticsNotifier =>
       _backend.diagnosticsNotifier;
   List<AudioTrackInfo> get audioTracks => _backend.audioTracks;
   List<SubtitleTrackInfo> get subtitleTracks => _backend.subtitleTracks;
-  MediaDiagnosticsInfo get diagnostics => _backend.diagnostics;
   Future<MediaDiagnosticsInfo> fetchDiagnostics() => _backend.fetchDiagnostics();
 
   void _onBackendStateChanged() {

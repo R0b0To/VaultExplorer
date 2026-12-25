@@ -120,8 +120,6 @@ class UsbUnlockState {
 
   bool get isLuks => ContainerFormat.isLuksWire(containerFormat);
   bool get isBitlocker => ContainerFormat.isBitlockerWire(containerFormat);
-  bool get isVeraCrypt => !isLuks && !isBitlocker;
-  bool get hasAdvancedSettings => isVeraCrypt || isLuks;
 
   DesktopMountTarget get effectiveMountTarget => DesktopMountTarget(
     mode: mountLocationMode,

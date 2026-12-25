@@ -53,21 +53,6 @@ class ClipboardItem {
     volId: j['volId'] as int?,
   );
 
-  ClipboardItem copyWith({
-    String? path,
-    bool? isDir,
-    int? sizeBytes,
-    int? modifiedSecs,
-    int? volId,
-  }) =>
-      ClipboardItem(
-        path: path ?? this.path,
-        isDir: isDir ?? this.isDir,
-        sizeBytes: sizeBytes ?? this.sizeBytes,
-        modifiedSecs: modifiedSecs ?? this.modifiedSecs,
-        volId: volId ?? this.volId,
-      );
-
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

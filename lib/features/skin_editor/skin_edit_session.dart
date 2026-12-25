@@ -72,8 +72,6 @@ class SkinEditSessionNotifier extends Notifier<SkinEditSession?> {
   @override
   SkinEditSession? build() => null;
 
-  bool get isActive => state != null;
-
   /// Makes [skin] the active custom skin and starts editing it. If another
   /// skin is already being edited its changes are saved first.
   Future<void> start(CustomAppSkin skin) async {

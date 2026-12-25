@@ -93,7 +93,6 @@ class InMemorySyncLedger implements SyncLedgerRepository {
   }
 
   void markClean() => _dirty = false;
-  void markDirty() => _dirty = true;
 }
 
 /// On-disk format: one compact array per file so a large ledger stays

@@ -26,17 +26,6 @@ enum ThumbnailCacheMode {
 
   // ── Human-readable labels ─────────────────────────────────────────────────
 
-  String get label {
-    switch (this) {
-      case ThumbnailCacheMode.appCache:
-        return 'App cache';
-      case ThumbnailCacheMode.inContainer:
-        return 'Inside container';
-      case ThumbnailCacheMode.disabled:
-        return 'Disabled';
-    }
-  }
-
   /// [isLocalStorage] swaps the [inContainer] copy for wording that never
   /// names an encrypted container -- there isn't one to name when this
   /// picker is shown for a session pointed at real device storage rather
@@ -57,19 +46,6 @@ enum ThumbnailCacheMode {
             : l10n.thumbnailCacheInContainerLabel;
       case ThumbnailCacheMode.disabled:
         return l10n.thumbnailCacheDisabledLabel;
-    }
-  }
-
-  String get description {
-    switch (this) {
-      case ThumbnailCacheMode.appCache:
-        return 'Stored encrypted in the App cache. '
-            'Fast; cleared automatically under storage pressure.';
-      case ThumbnailCacheMode.inContainer:
-        return 'Stored inside the encrypted container. '
-            'Protected by the container itself, but writes are slower.';
-      case ThumbnailCacheMode.disabled:
-        return 'No disk cache. Thumbnails are re-generated on every load.';
     }
   }
 

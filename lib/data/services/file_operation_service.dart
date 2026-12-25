@@ -147,13 +147,11 @@ class FileOperationService extends ChangeNotifier {
   /// [restoreInterrupted], which only the real app shell calls: the decoy
   /// shell must not remember, or show, anything about a real vault.
   bool _recoveryEnabled = false;
-  bool get recoveryEnabled => _recoveryEnabled;
 
   /// Whether copies and moves between plain device folders are journaled too
   /// (the app setting; see [TransferPersistPolicy]). Transfers that involve a
   /// vault are journaled regardless.
   bool _persistLocalRecords = true;
-  bool get persistLocalRecords => _persistLocalRecords;
 
   bool _mayPersist({required bool involvesVault}) =>
       TransferPersistPolicy.shouldPersist(
@@ -1065,18 +1063,6 @@ class FileOperationService extends ChangeNotifier {
       }
     }
     return total;
-  }
-
-  Future<int> measureItemBytes(
-    MountedContainer container,
-    ClipboardItem item,
-  ) async {
-    if (!item.isDir) {
-      return item.sizeBytes > 0
-          ? item.sizeBytes
-          : _fileIoApi.getFileSize(container, item.path);
-    }
-    return measureTreeBytes(container, item.path);
   }
 
   // ── Unique-name helper ────────────────────────────────────────────────────

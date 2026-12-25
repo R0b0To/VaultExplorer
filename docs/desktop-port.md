@@ -671,7 +671,7 @@ host -> DesktopImages (desktop_images.dart)
 
 Android adds a 2FA code (or a Google Authenticator transfer code, or a password export) by scanning it live with the
 camera. The desktop has no camera path, so the same three places take a **picture** of the code instead: a file, or a
-screenshot on the clipboard (Ctrl+V in the dialog). `scanQrCode` (`features/authenticator/widgets/qr_code_source.dart`)
+screenshot on the clipboard (Ctrl+V in the dialog). `scanQrCode` (`features/camera/qr/qr_code_source.dart`)
 is the one entry point; Android still pushes `QrScannerScreen`, the desktop shows `QrImageImportDialog`.
 `PlatformFeatures.qrScan` replaces the three `!isDesktop` hides, and the Google Authenticator multi-code loop works
 unchanged (the person picks the next picture each time).

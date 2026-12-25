@@ -7004,12 +7004,6 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get verbImport;
 
-  /// Verb: Export
-  ///
-  /// In en, this message translates to:
-  /// **'Export'**
-  String get verbExport;
-
   /// Past-tense verb: Imported
   ///
   /// In en, this message translates to:
@@ -17414,23 +17408,11 @@ abstract class AppLocalizations {
   /// **'Store (0) — No compression'**
   String get archiveCompressionStoreTitle;
 
-  /// Description for store archive compression preset
-  ///
-  /// In en, this message translates to:
-  /// **'Instant packaging, best for videos, music & archives'**
-  String get archiveCompressionStoreDesc;
-
   /// Title for fast archive compression preset
   ///
   /// In en, this message translates to:
   /// **'Fast (1–3) — Quick'**
   String get archiveCompressionFastTitle;
-
-  /// Description for fast archive compression preset
-  ///
-  /// In en, this message translates to:
-  /// **'Quick compression for everyday sharing'**
-  String get archiveCompressionFastDesc;
 
   /// Title for normal/balanced archive compression preset
   ///
@@ -17438,23 +17420,11 @@ abstract class AppLocalizations {
   /// **'Normal (5) — Balanced'**
   String get archiveCompressionNormalTitle;
 
-  /// Description for normal archive compression preset
-  ///
-  /// In en, this message translates to:
-  /// **'Balanced compression and speed'**
-  String get archiveCompressionNormalDesc;
-
   /// Title for ultra/maximum archive compression preset
   ///
   /// In en, this message translates to:
   /// **'Ultra (9) — Smallest size'**
   String get archiveCompressionUltraTitle;
-
-  /// Description for ultra archive compression preset
-  ///
-  /// In en, this message translates to:
-  /// **'Smallest size, slower compression'**
-  String get archiveCompressionUltraDesc;
 
   /// File association label: files open in the built-in document viewer (Word, Excel, PowerPoint, OpenDocument)
   ///
@@ -17467,24 +17437,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compression method'**
   String get archiveCompressionMethodLabel;
-
-  /// Description of the LZMA2 method in the compression method dropdown. LZMA2 is a technical name and is not translated
-  ///
-  /// In en, this message translates to:
-  /// **'Best all-round choice. Also used by .tar.xz.'**
-  String get archiveMethodLzma2Desc;
-
-  /// Description of the LZMA method in the compression method dropdown. LZMA is a technical name and is not translated
-  ///
-  /// In en, this message translates to:
-  /// **'7-Zip\'s older method. Also used by .tar.lzma.'**
-  String get archiveMethodLzmaDesc;
-
-  /// Description of the Deflate method in the compression method dropdown. Deflate is a technical name and is not translated
-  ///
-  /// In en, this message translates to:
-  /// **'Fastest, with larger files and the widest support. Also used by ZIP and .tar.gz.'**
-  String get archiveMethodDeflateDesc;
 
   /// Setting that enables or disables tabs in the file manager
   ///
@@ -20635,36 +20587,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sets each file\'s modified date to its date taken. Files without one are skipped. The files themselves aren\'t changed.'**
   String get dateToModifiedNote;
-
-  /// Tooltip of the Vaults page button and label of the setting that picks how vaults are laid out
-  ///
-  /// In en, this message translates to:
-  /// **'Layout'**
-  String get dashboardLayoutLabel;
-
-  /// Vaults layout option: one large card per vault
-  ///
-  /// In en, this message translates to:
-  /// **'Cards'**
-  String get dashboardLayoutCards;
-
-  /// Vaults layout option: vertical tiles packed into columns
-  ///
-  /// In en, this message translates to:
-  /// **'Grid'**
-  String get dashboardLayoutGrid;
-
-  /// Vaults layout option: dense one-line rows
-  ///
-  /// In en, this message translates to:
-  /// **'List'**
-  String get dashboardLayoutList;
-
-  /// Vaults layout option: table with columns for format, state, free and total space
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get dashboardLayoutDetails;
 
   /// Column header of the Vaults details table: free space of an unlocked vault
   ///

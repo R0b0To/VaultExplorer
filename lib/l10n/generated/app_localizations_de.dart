@@ -4203,9 +4203,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get verbImport => 'Importieren';
 
   @override
-  String get verbExport => 'Exportieren';
-
-  @override
   String get verbImported => 'Importiert';
 
   @override
@@ -10522,47 +10519,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Speichern (0) — Keine Komprimierung';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Sofortiges Packen, ideal für Videos, Musik und Archive';
-
-  @override
   String get archiveCompressionFastTitle => 'Schnell (1–3) — Rasch';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Schnelle Komprimierung für das tägliche Teilen';
 
   @override
   String get archiveCompressionNormalTitle => 'Normal (5) — Ausgewogen';
 
   @override
-  String get archiveCompressionNormalDesc =>
-      'Ausgewogene Komprimierung und Geschwindigkeit';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ultra (9) — Kleinste Größe';
-
-  @override
-  String get archiveCompressionUltraDesc =>
-      'Kleinste Größe, langsamere Komprimierung';
 
   @override
   String get fileAssocDocumentViewer => 'Interner Dokumentbetrachter';
 
   @override
   String get archiveCompressionMethodLabel => 'Komprimierungsmethode';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Beste Allround-Wahl. Wird auch von .tar.xz verwendet.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      'Die ältere 7-Zip-Methode. Wird auch von .tar.lzma verwendet.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'Am schnellsten, mit größeren Dateien und der breitesten Unterstützung. Wird auch von ZIP und .tar.gz verwendet.';
 
   @override
   String get browserTabsEnabledTitle => 'Dateimanager-Tabs verwenden';
@@ -12415,21 +12384,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       'Setzt das Änderungsdatum jeder Datei auf ihr Aufnahmedatum. Dateien ohne Aufnahmedatum werden übersprungen. Die Dateien selbst bleiben unverändert.';
-
-  @override
-  String get dashboardLayoutLabel => 'Ansicht';
-
-  @override
-  String get dashboardLayoutCards => 'Karten';
-
-  @override
-  String get dashboardLayoutGrid => 'Raster';
-
-  @override
-  String get dashboardLayoutList => 'Liste';
-
-  @override
-  String get dashboardLayoutDetails => 'Details';
 
   @override
   String get dashboardColumnFree => 'Freier Speicher';

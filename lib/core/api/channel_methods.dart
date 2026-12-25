@@ -44,7 +44,6 @@ abstract final class ChannelMethods {
   static const revealOsMountPoint = 'revealOsMountPoint';
   static const hasAllFilesAccess = 'hasAllFilesAccess';
   static const requestAllFilesAccess = 'requestAllFilesAccess';
-  static const hasOverlayPermission = 'hasOverlayPermission';
   static const requestOverlayPermission = 'requestOverlayPermission';
   static const hasUnrestrictedBattery = 'hasUnrestrictedBattery';
   static const openBatterySettings = 'openBatterySettings';
@@ -66,14 +65,11 @@ abstract final class ChannelMethods {
   static const unlockGocryptfsVault = 'unlockGocryptfsVault';
   static const createGocryptfsVault = 'createGocryptfsVault';
   static const changeGocryptfsVaultPassword = 'changeGocryptfsVaultPassword';
-  static const isGocryptfsVault = 'isGocryptfsVault';
   static const pickCryfsVault = 'pickCryfsVault';
   static const unlockCryfsVault = 'unlockCryfsVault';
   static const createCryfsVault = 'createCryfsVault';
   static const changeCryfsVaultPassword = 'changeCryfsVaultPassword';
-  static const isCryfsVault = 'isCryfsVault';
   static const decryptFile = 'decryptFile';
-  static const exportFileToStorage = 'exportFileToStorage';
   static const exportFilesToFolder = 'exportFilesToFolder';
   static const importFile = 'importFile';
   static const importFolder = 'importFolder';

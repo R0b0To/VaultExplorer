@@ -99,9 +99,6 @@ class VideoRecordingHandback {
 
   final bool snapshotAvailable;
   final int snapshotCount;
-
-  /// True while the recording is still running.
-  bool get isRecording => controller != null;
 }
 
 /// A video recording that carries on without its capture screen.

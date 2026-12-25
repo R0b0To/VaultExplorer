@@ -2276,7 +2276,6 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         final showHidden = _toolbarConfig.showHiddenFiles;
         final chosen = await showGalleryScopeSheet(
           context,
-          container: widget.container,
           access: libraryFileAccess(fileIo, widget.container),
           initialFolders: initial,
           initialDontAskAgain: isSkipped,
@@ -2323,7 +2322,6 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     final showHidden = _toolbarConfig.showHiddenFiles;
     final chosen = await showGalleryScopeSheet(
       context,
-      container: widget.container,
       access: libraryFileAccess(fileIo, widget.container),
       initialFolders: initial,
       initialDontAskAgain: isSkipped,
@@ -3021,10 +3019,6 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       ref.read(fileBrowserSelectionProvider(_stateKey)).isSelectionMode;
   int get selectedFolderCount =>
       ref.read(fileBrowserSelectionProvider(_stateKey)).selectedFolderCount;
-  int get selectedTotalBytes =>
-      ref.read(fileBrowserSelectionProvider(_stateKey)).selectedTotalBytes;
-  bool get hasPendingFolderSizes =>
-      ref.read(fileBrowserSelectionProvider(_stateKey)).hasPendingFolderSizes;
 
   List<_SelectedBrowserEntry> get _selectedBrowserEntries {
     final selected = <_SelectedBrowserEntry>[];

@@ -70,10 +70,6 @@ class DesktopTransferService {
   bool get isSupportedPlatform =>
       !kIsWeb && (Platform.isWindows || Platform.isLinux);
 
-  bool get isSupported => _plugin.isSupportedPlatform && _plugin.isSupported;
-
-  String get backend => _plugin.backend;
-
   /// Binds staging/cleanup callbacks and initializes the native plugin. Safe
   /// to call repeatedly or concurrently.
   Future<bool> ensureInitialized() {

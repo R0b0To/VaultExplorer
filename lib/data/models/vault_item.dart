@@ -24,16 +24,6 @@ enum VaultItemType {
         VaultItemType.authenticator => l10n.authenticatorScreenTitle,
       };
 
-  String get icon => switch (this) {
-        VaultItemType.password => 'key',
-        VaultItemType.paymentCard => 'credit_card',
-        VaultItemType.identity => 'badge',
-        VaultItemType.secureNote => 'note',
-        VaultItemType.bankAccount => 'account_balance',
-        VaultItemType.softwareLicense => 'computer',
-        VaultItemType.authenticator => 'verified_user',
-      };
-
   String toJson() => name;
 
   static VaultItemType fromJson(String? value) => switch (value) {

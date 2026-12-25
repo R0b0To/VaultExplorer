@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/video_editor/widgets/timeline_common.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 
@@ -21,7 +22,7 @@ enum _DragMode { none, scrub, zoom, dragStartHandle, dragEndHandle }
 /// Painting is split into two independent layers:
 /// - [_TimelineBackgroundPainter]: ruler, track, filmstrip, segments, keyframes,
 ///   and snapped export bars. Repaints ONLY when bounds, segments, or zoom change.
-/// - [_PlayheadPainter]: playhead needle. Repaints at video playback rate without
+/// - [TimelinePlayheadPainter]: playhead needle. Repaints at video playback rate without
 ///   touching the background or re-building ruler TextPainters.
 class VideoTimeline extends StatefulWidget {
   const VideoTimeline({
@@ -74,100 +75,34 @@ class VideoTimeline extends StatefulWidget {
   State<VideoTimeline> createState() => VideoTimelineState();
 }
 
-class VideoTimelineState extends State<VideoTimeline> {
+class VideoTimelineState extends State<VideoTimeline>
+    with TimelineViewport<VideoTimeline> {
   static const double _rulerHeight = 20;
   static const double _trackHeight = 44;
   static const double _height = 84;
-  static const int _maxZoomSpanUs = 1000000; // most zoomed-in: 1 s across the width
 
-  late int _viewStartUs = 0;
-  late int _viewSpanUs = _fullSpan;
-  double _width = 1;
 
   // Gesture bookkeeping.
   _DragMode _dragMode = _DragMode.none;
-  bool _gestureActive = false;
   bool _scrubbing = false;
   bool _multiTouch = false;
   int _gestureSpanUs = 0;
   int _focalUs = 0;
   int? _lastHapticKeyframe;
 
-  int get _fullSpan => math.max(1, widget.durationUs);
-  int get _minSpanUs => math.min(_fullSpan, _maxZoomSpanUs);
+  @override
+  int get durationUs => widget.durationUs;
 
   @override
-  void initState() {
-    super.initState();
-    widget.playheadUs.addListener(_followPlayhead);
-  }
-
-  @override
-  void didUpdateWidget(VideoTimeline oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.playheadUs != widget.playheadUs) {
-      oldWidget.playheadUs.removeListener(_followPlayhead);
-      widget.playheadUs.addListener(_followPlayhead);
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.playheadUs.removeListener(_followPlayhead);
-    super.dispose();
-  }
-
-  // ── Zoom window ────────────────────────────────────────────────────────
-
-  int _clampStart(int start, int span) =>
-      start.clamp(0, math.max(0, _fullSpan - span)).toInt();
-
-  int _clampUs(int us) => us.clamp(0, widget.durationUs).toInt();
-
-  int _xToUs(double x) => (_viewStartUs + (x / _width) * _viewSpanUs).round();
-
-  /// Zooms by [factor] (>1 zooms in) around the playhead, or the window
-  /// centre when the playhead is off-screen.
-  void zoomBy(double factor) {
-    final playhead = widget.playheadUs.value;
-    final visible = playhead >= _viewStartUs && playhead <= _viewStartUs + _viewSpanUs;
-    final anchorUs = visible ? playhead : _viewStartUs + _viewSpanUs ~/ 2;
-    final frac = (anchorUs - _viewStartUs) / _viewSpanUs;
-    final span = (_viewSpanUs / factor).round().clamp(_minSpanUs, _fullSpan).toInt();
-    setState(() {
-      _viewSpanUs = span;
-      _viewStartUs = _clampStart((anchorUs - frac * span).round(), span);
-    });
-  }
-
-  void resetZoom() => setState(() {
-        _viewStartUs = 0;
-        _viewSpanUs = _fullSpan;
-      });
-
-  bool get isZoomed => _viewSpanUs < _fullSpan;
-  int get viewStartUs => _viewStartUs;
-  int get viewSpanUs => _viewSpanUs;
-  Duration get visibleDuration => Duration(microseconds: _viewSpanUs);
-
-  /// Keeps the playhead on screen during playback and after seeks made with
-  /// the buttons (not while the user's finger is on the timeline).
-  void _followPlayhead() {
-    if (_gestureActive || !isZoomed || !mounted) return;
-    final p = widget.playheadUs.value;
-    if (p >= _viewStartUs && p <= _viewStartUs + _viewSpanUs) return;
-    setState(() {
-      _viewStartUs = _clampStart(p - (_viewSpanUs * 0.1).round(), _viewSpanUs);
-    });
-  }
+  ValueListenable<int> playheadOf(VideoTimeline widget) => widget.playheadUs;
 
   // ── Gestures ───────────────────────────────────────────────────────────
 
   void _onScaleStart(ScaleStartDetails d) {
-    _gestureActive = true;
+    gestureActive = true;
     _multiTouch = d.pointerCount > 1;
-    _gestureSpanUs = _viewSpanUs;
-    _focalUs = _xToUs(d.localFocalPoint.dx);
+    _gestureSpanUs = viewSpanUs;
+    _focalUs = xToUs(d.localFocalPoint.dx);
     _lastHapticKeyframe = null;
 
     if (_multiTouch) {
@@ -179,8 +114,8 @@ class VideoTimelineState extends State<VideoTimeline> {
     final selected = widget.selected;
     if (selected != null) {
       const handleHitSlop = 24.0;
-      final x0 = (selected.startUs - _viewStartUs) / _viewSpanUs * _width;
-      final x1 = (selected.endUs - _viewStartUs) / _viewSpanUs * _width;
+      final x0 = (selected.startUs - viewStartUs) / viewSpanUs * viewWidth;
+      final x1 = (selected.endUs - viewStartUs) / viewSpanUs * viewWidth;
       final touchX = d.localFocalPoint.dx;
       final touchY = d.localFocalPoint.dy;
       const trackTop = _rulerHeight + 4;
@@ -202,7 +137,7 @@ class VideoTimelineState extends State<VideoTimeline> {
     _dragMode = _DragMode.scrub;
     _scrubbing = true;
     widget.onScrubStart();
-    widget.onScrub(_clampUs(_focalUs));
+    widget.onScrub(clampUs(_focalUs));
   }
 
   void _onScaleUpdate(ScaleUpdateDetails d) {
@@ -214,23 +149,23 @@ class VideoTimelineState extends State<VideoTimeline> {
       _dragMode = _DragMode.zoom;
       _multiTouch = true;
       final scale = d.scale <= 0 ? 1.0 : d.scale;
-      final span = (_gestureSpanUs / scale).round().clamp(_minSpanUs, _fullSpan).toInt();
-      final start = (_focalUs - (d.localFocalPoint.dx / _width) * span).round();
+      final span = (_gestureSpanUs / scale).round().clamp(minSpanUs, fullSpanUs).toInt();
+      final start = (_focalUs - (d.localFocalPoint.dx / viewWidth) * span).round();
       setState(() {
-        _viewSpanUs = span;
-        _viewStartUs = _clampStart(start, span);
+        viewSpanUs = span;
+        viewStartUs = clampStart(start, span);
       });
       return;
     }
 
     if (_dragMode == _DragMode.dragStartHandle || _dragMode == _DragMode.dragEndHandle) {
       final isStart = _dragMode == _DragMode.dragStartHandle;
-      final rawUs = _clampUs(_xToUs(d.localFocalPoint.dx));
+      final rawUs = clampUs(xToUs(d.localFocalPoint.dx));
       var snappedUs = rawUs;
       if (widget.keyframes.isNotEmpty) {
         final kf = nearestKeyframe(widget.keyframes, rawUs);
         if (kf != null) {
-          final kfX = (kf - _viewStartUs) / _viewSpanUs * _width;
+          final kfX = (kf - viewStartUs) / viewSpanUs * viewWidth;
           if ((d.localFocalPoint.dx - kfX).abs() <= 16.0) {
             snappedUs = kf;
           }
@@ -246,7 +181,7 @@ class VideoTimelineState extends State<VideoTimeline> {
     }
 
     if (_scrubbing) {
-      widget.onScrub(_clampUs(_xToUs(d.localFocalPoint.dx)));
+      widget.onScrub(clampUs(xToUs(d.localFocalPoint.dx)));
     }
   }
 
@@ -259,7 +194,7 @@ class VideoTimelineState extends State<VideoTimeline> {
     }
     _dragMode = _DragMode.none;
     _multiTouch = false;
-    _gestureActive = false;
+    gestureActive = false;
     _lastHapticKeyframe = null;
   }
 
@@ -275,14 +210,14 @@ class VideoTimelineState extends State<VideoTimeline> {
     return Semantics(
       label: context.l10n.videoEditorTimelineLabel,
       value: '${formatTimecode(widget.playheadUs.value)} / ${formatTimecode(widget.durationUs)}',
-      onIncrease: () => widget.onScrub(_clampUs(widget.playheadUs.value + 1000000)),
-      onDecrease: () => widget.onScrub(_clampUs(widget.playheadUs.value - 1000000)),
+      onIncrease: () => widget.onScrub(clampUs(widget.playheadUs.value + 1000000)),
+      onDecrease: () => widget.onScrub(clampUs(widget.playheadUs.value - 1000000)),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          _width = math.max(1, constraints.maxWidth);
+          viewWidth = math.max(1, constraints.maxWidth);
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapUp: (d) => widget.onTapAt(_clampUs(_xToUs(d.localPosition.dx))),
+            onTapUp: (d) => widget.onTapAt(clampUs(xToUs(d.localPosition.dx))),
             onScaleStart: _onScaleStart,
             onScaleUpdate: _onScaleUpdate,
             onScaleEnd: _onScaleEnd,
@@ -290,11 +225,11 @@ class VideoTimelineState extends State<VideoTimeline> {
               children: [
                 // Layer 1: Background, filmstrip, track, segments, handles, keyframes, ruler, export bars
                 CustomPaint(
-                  size: Size(_width, _height),
+                  size: Size(viewWidth, _height),
                   painter: _TimelineBackgroundPainter(
                     durationUs: widget.durationUs,
-                    viewStartUs: _viewStartUs,
-                    viewSpanUs: _viewSpanUs,
+                    viewStartUs: viewStartUs,
+                    viewSpanUs: viewSpanUs,
                     segments: widget.segments,
                     selectedId: widget.selectedId,
                     mode: widget.mode,
@@ -312,10 +247,12 @@ class VideoTimelineState extends State<VideoTimeline> {
                 ValueListenableBuilder<int>(
                   valueListenable: widget.playheadUs,
                   builder: (context, playhead, _) => CustomPaint(
-                    size: Size(_width, _height),
-                    painter: _PlayheadPainter(
-                      viewStartUs: _viewStartUs,
-                      viewSpanUs: _viewSpanUs,
+                    size: Size(viewWidth, _height),
+                    painter: TimelinePlayheadPainter(
+                      rulerHeight: _rulerHeight,
+                      trackHeight: _trackHeight,
+                      viewStartUs: viewStartUs,
+                      viewSpanUs: viewSpanUs,
                       playheadUs: playhead,
                       playheadColor: cs.onSurface,
                     ),
@@ -365,12 +302,6 @@ class _TimelineBackgroundPainter extends CustomPainter {
   final Color tickColor;
   final TextStyle labelStyle;
 
-  static const List<int> _stepsUs = [
-    100000, 200000, 500000, 1000000, 2000000, 5000000, 10000000, 15000000,
-    30000000, 60000000, 120000000, 300000000, 600000000, 900000000,
-    1800000000, 3600000000, 7200000000,
-  ];
-
   double _x(int us, double width) => (us - viewStartUs) / viewSpanUs * width;
 
   int _lowerBound(int t) {
@@ -394,7 +325,15 @@ class _TimelineBackgroundPainter extends CustomPainter {
     const trackTop = rulerH + 4;
     final w = size.width;
 
-    _paintRuler(canvas, w);
+    paintTimelineRuler(
+      canvas,
+      w,
+      viewStartUs: viewStartUs,
+      viewSpanUs: viewSpanUs,
+      durationUs: durationUs,
+      tickColor: tickColor,
+      labelStyle: labelStyle,
+    );
 
     // Track rounded rect & filmstrip clipping
     final trackRRect = RRect.fromRectAndRadius(
@@ -453,7 +392,17 @@ class _TimelineBackgroundPainter extends CustomPainter {
     }
 
     // Shading for removed sections / gaps
-    _paintRemovedSections(canvas, w, trackTop, trackH);
+    paintTimelineRemovedSections(
+      canvas,
+      w,
+      trackTop,
+      trackH,
+      segments: segments,
+      mode: mode,
+      durationUs: durationUs,
+      viewStartUs: viewStartUs,
+      viewSpanUs: viewSpanUs,
+    );
 
     // Kept segments overlay (tinted)
     for (final s in segments) {
@@ -470,49 +419,13 @@ class _TimelineBackgroundPainter extends CustomPainter {
 
     canvas.restore();
 
-    // Selected segment borders and draggable handles (outside clip so handles can slightly extend)
+    // Selected segment border and handles (outside the clip so they can overhang).
     for (final s in segments) {
+      if (s.id != selectedId) continue;
       final x0 = _x(s.startUs, w);
       final x1 = _x(s.endUs, w);
       if (x1 < 0 || x0 > w) continue;
-      final isSelected = s.id == selectedId;
-
-      if (isSelected) {
-        final rect = Rect.fromLTRB(math.max(x0, 0.0), trackTop, math.min(x1, w), trackTop + trackH);
-        canvas.drawRect(
-          rect.deflate(1),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5
-            ..color = segmentColor,
-        );
-
-        // Start handle (pill with grip line)
-        if (x0 >= 0 && x0 <= w) {
-          final handleRect = Rect.fromLTWH(x0 - 5, trackTop - 3, 10, trackH + 6);
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(handleRect, const Radius.circular(3)),
-            Paint()..color = segmentColor,
-          );
-          final grip = Paint()
-            ..color = Colors.white.withValues(alpha: 0.85)
-            ..strokeWidth = 1.2;
-          canvas.drawLine(Offset(x0, trackTop + 8), Offset(x0, trackTop + trackH - 8), grip);
-        }
-
-        // End handle (pill with grip line)
-        if (x1 >= 0 && x1 <= w) {
-          final handleRect = Rect.fromLTWH(x1 - 5, trackTop - 3, 10, trackH + 6);
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(handleRect, const Radius.circular(3)),
-            Paint()..color = segmentColor,
-          );
-          final grip = Paint()
-            ..color = Colors.white.withValues(alpha: 0.85)
-            ..strokeWidth = 1.2;
-          canvas.drawLine(Offset(x1, trackTop + 8), Offset(x1, trackTop + trackH - 8), grip);
-        }
-      }
+      paintTimelineSelection(canvas, w, trackTop, trackH, x0: x0, x1: x1, color: segmentColor);
     }
 
     // Keyframe ticks
@@ -554,66 +467,6 @@ class _TimelineBackgroundPainter extends CustomPainter {
     }
   }
 
-  void _paintRemovedSections(Canvas canvas, double w, double trackTop, double trackH) {
-    final removedRanges = mode == VideoEditMode.keep
-        ? invertRanges(mergeOverlapping([for (final s in segments) s.range]), durationUs)
-        : mergeOverlapping([for (final s in segments) s.range]);
-
-    final removedPaint = Paint()..color = Colors.black.withValues(alpha: 0.52);
-    final hatchPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.12)
-      ..strokeWidth = 1.0;
-
-    for (final gap in removedRanges) {
-      final gx0 = _x(gap.startUs, w);
-      final gx1 = _x(gap.endUs, w);
-      if (gx1 < 0 || gx0 > w) continue;
-      final gapRect = Rect.fromLTRB(math.max(gx0, 0.0), trackTop, math.min(gx1, w), trackTop + trackH);
-      canvas.drawRect(gapRect, removedPaint);
-
-      // Diagonal hatch lines across removed region
-      const step = 14.0;
-      var hx = gx0 - trackH;
-      while (hx < gx1 + trackH) {
-        final p0 = Offset(math.max(gx0, hx), trackTop + trackH);
-        final p1 = Offset(math.min(gx1, hx + trackH), trackTop);
-        if (p0.dx <= p1.dx) {
-          canvas.drawLine(p0, p1, hatchPaint);
-        }
-        hx += step;
-      }
-    }
-  }
-
-  void _paintRuler(Canvas canvas, double w) {
-    final pxPerUs = w / viewSpanUs;
-    var step = _stepsUs.last;
-    for (final s in _stepsUs) {
-      if (s * pxPerUs >= 70) {
-        step = s;
-        break;
-      }
-    }
-    final tick = Paint()
-      ..color = tickColor
-      ..strokeWidth = 1;
-    final first = (viewStartUs / step).ceil() * step;
-    for (var t = first; t <= viewStartUs + viewSpanUs; t += step) {
-      if (t > durationUs) break;
-      final x = _x(t, w);
-      canvas.drawLine(Offset(x, 12), Offset(x, 19), tick);
-      final tp = TextPainter(
-        text: TextSpan(
-          text: formatTimecode(t, millis: step < 1000000),
-          style: labelStyle,
-        ),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout();
-      if (x + 3 + tp.width <= w) tp.paint(canvas, Offset(x + 3, 0));
-    }
-  }
-
   @override
   bool shouldRepaint(_TimelineBackgroundPainter old) =>
       old.viewStartUs != viewStartUs ||
@@ -625,45 +478,4 @@ class _TimelineBackgroundPainter extends CustomPainter {
       !identical(old.snappedExportRanges, snappedExportRanges) ||
       !identical(old.filmstripFrames, filmstripFrames) ||
       !identical(old.keyframes, keyframes);
-}
-
-/// Lightweight top layer that only draws the playhead needle and circle.
-class _PlayheadPainter extends CustomPainter {
-  _PlayheadPainter({
-    required this.viewStartUs,
-    required this.viewSpanUs,
-    required this.playheadUs,
-    required this.playheadColor,
-  });
-
-  final int viewStartUs;
-  final int viewSpanUs;
-  final int playheadUs;
-  final Color playheadColor;
-
-  double _x(int us, double width) => (us - viewStartUs) / viewSpanUs * width;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const rulerH = VideoTimelineState._rulerHeight;
-    const trackH = VideoTimelineState._trackHeight;
-    const trackTop = rulerH + 4;
-    final w = size.width;
-
-    final px = _x(playheadUs, w);
-    if (px >= -3 && px <= w + 3) {
-      final paint = Paint()
-        ..color = playheadColor
-        ..strokeWidth = 2;
-      canvas.drawLine(Offset(px, rulerH - 2), Offset(px, trackTop + trackH + 8), paint);
-      canvas.drawCircle(Offset(px, rulerH - 2), 5, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PlayheadPainter old) =>
-      old.playheadUs != playheadUs ||
-      old.viewStartUs != viewStartUs ||
-      old.viewSpanUs != viewSpanUs ||
-      old.playheadColor != playheadColor;
 }

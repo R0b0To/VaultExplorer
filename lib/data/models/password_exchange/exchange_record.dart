@@ -112,22 +112,6 @@ class ExchangeRecord {
     return '';
   }
 
-  /// Value of the single field a target format is most likely to treat as
-  /// "the secret" for this record (used by formats that only have one
-  /// protected slot per item, e.g. a plain CSV's `password` column).
-  String get primarySecret {
-    const byType = {
-      VaultItemType.password: 'password',
-      VaultItemType.paymentCard: 'number',
-      VaultItemType.bankAccount: 'account_number',
-      VaultItemType.softwareLicense: 'license_key',
-      VaultItemType.identity: 'national_id',
-      VaultItemType.authenticator: 'totp_secret',
-    };
-    final key = byType[type];
-    return key == null ? '' : (fields[key] ?? '');
-  }
-
   factory ExchangeRecord.fromVaultItem(VaultItem item, {List<String> folderPath = const []}) => ExchangeRecord(
         type: item.type,
         title: item.title,

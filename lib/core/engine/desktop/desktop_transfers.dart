@@ -8,7 +8,7 @@
 //                                           (no dialog; files and folders may be mixed)
 //   importFile / importFolder            -> resumes a pick by token with a conflictPlan; returns the
 //                                           number of entries written
-//   exportFilesToFolder / exportFileToStorage / decryptFile / cancel* / deleteImportSources ...
+//   exportFilesToFolder / decryptFile / cancel* / deleteImportSources ...
 //
 // Progress reaches Dart as the same `onImportProgress` / `onImportItemFinished` /
 // `onExportProgress` / `onExportItemFinished` / `onCopyProgress` pushes. The byte counts come from
@@ -791,25 +791,6 @@ class DesktopTransfers {
     }
     if (!_isCancelled(opId)) await _stampHost(destPath, modifiedSecs);
     return count;
-  }
-
-  /// Single-file export with a "save as" dialog.
-  Future<bool> exportFileToStorage(Map<Object?, Object?> args) async {
-    final vol = volFor(args['filePath']);
-    final sourcePath = args['sourcePath'] as String;
-    final location = await getSaveLocation(suggestedName: sourcePath.split('/').last);
-    if (location == null) return false;
-    final rc = await withActivity(() => pool.call('export', [vol, sourcePath, location.path, 0])) as int;
-    if (rc != veOk) {
-      try {
-        await File(location.path).delete();
-      } on FileSystemException {
-        // nothing was created
-      }
-    } else {
-      await _stampHost(location.path, await _vaultModifiedSecs(vol, sourcePath));
-    }
-    return rc == veOk;
   }
 
   /// Extracts one vault file to a host path chosen by the app (cache file for viewers, etc.).

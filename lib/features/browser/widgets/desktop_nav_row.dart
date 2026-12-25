@@ -5,9 +5,6 @@ import 'package:vaultexplorer/features/browser/controllers/browser_chrome_hub.da
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 
-/// Height of the desktop navigation row.
-const double kDesktopNavRowHeight = 40;
-
 /// Tells the folder pages below whether the window shows their navigation row
 /// (back / forward / up / refresh, the path and the search box) itself, above
 /// its sidebar, so they leave it out of their own layout.

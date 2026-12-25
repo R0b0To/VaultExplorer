@@ -171,10 +171,6 @@ class _DockDragData {
 
 class MediaViewerInPlaceLayoutEditor extends StatefulWidget {
   final MediaViewerToolbarConfig toolbarConfig;
-  final String? containerUri;
-  final bool isImage;
-  final bool isAudio;
-  final bool isPlaylistMode;
   final ValueChanged<MediaViewerToolbarConfig> onConfigChanged;
   final VoidCallback onDone;
   final VoidCallback onOpenSettings;
@@ -183,10 +179,6 @@ class MediaViewerInPlaceLayoutEditor extends StatefulWidget {
   const MediaViewerInPlaceLayoutEditor({
     super.key,
     required this.toolbarConfig,
-    this.containerUri,
-    required this.isImage,
-    required this.isAudio,
-    required this.isPlaylistMode,
     required this.onConfigChanged,
     required this.onDone,
     required this.onOpenSettings,

@@ -4165,9 +4165,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get verbImport => 'İçe aktar';
 
   @override
-  String get verbExport => 'Dışa aktar';
-
-  @override
   String get verbImported => 'içe aktarıldı';
 
   @override
@@ -10434,46 +10431,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'Sakla (0) — Sıkıştırma yok';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Anında paketleme, videolar, müzik ve arşivler için en iyisi';
-
-  @override
   String get archiveCompressionFastTitle => 'Hızlı (1–3) — Çabuk';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Günlük paylaşım için hızlı sıkıştırma';
 
   @override
   String get archiveCompressionNormalTitle => 'Normal (5) — Dengeli';
 
   @override
-  String get archiveCompressionNormalDesc => 'Dengeli sıkıştırma ve hız';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ultra (9) — En küçük boyut';
-
-  @override
-  String get archiveCompressionUltraDesc =>
-      'En küçük boyut, daha yavaş sıkıştırma';
 
   @override
   String get fileAssocDocumentViewer => 'Uygulama içi belge görüntüleyici';
 
   @override
   String get archiveCompressionMethodLabel => 'Sıkıştırma yöntemi';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Genel olarak en iyi seçim. .tar.xz için de kullanılır.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      '7-Zip\'in eski yöntemi. .tar.lzma için de kullanılır.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'En hızlısı, daha büyük dosyalar ve en geniş destek. ZIP ve .tar.gz için de kullanılır.';
 
   @override
   String get browserTabsEnabledTitle => 'Dosya yöneticisi sekmelerini kullan';
@@ -12309,21 +12279,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get dateToModifiedNote =>
       'Her dosyanın değiştirilme tarihini çekim tarihine ayarlar. Çekim tarihi olmayan dosyalar atlanır. Dosyaların kendisi değişmez.';
-
-  @override
-  String get dashboardLayoutLabel => 'Düzen';
-
-  @override
-  String get dashboardLayoutCards => 'Kartlar';
-
-  @override
-  String get dashboardLayoutGrid => 'Izgara';
-
-  @override
-  String get dashboardLayoutList => 'Liste';
-
-  @override
-  String get dashboardLayoutDetails => 'Ayrıntılar';
 
   @override
   String get dashboardColumnFree => 'Boş alan';

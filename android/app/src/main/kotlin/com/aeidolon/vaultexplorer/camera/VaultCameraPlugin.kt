@@ -109,7 +109,6 @@ class VaultCameraPlugin(
                 "setFocusAndExposurePoint" -> handleSetFocusAndExposurePoint(call, result)
                 "resetFocusAndExposure" -> handleResetFocusAndExposure(call, result)
                 "setScanMode" -> handleSetScanMode(call, result)
-                "setWhiteBalance" -> handleSetWhiteBalance(call, result)
                 "setOrientationDegrees" -> handleSetOrientationDegrees(call, result)
                 "capturePhoto" -> handleCapturePhoto(call, result)
                 "setPanoramaMode" -> handleSetPanoramaMode(call, result)
@@ -119,7 +118,6 @@ class VaultCameraPlugin(
                 }
                 "savePhotoToVault" -> handleSavePhotoToVault(call, result)
                 "takePhoto" -> handleTakePhoto(call, result)
-                "takePhotoToScratchpad" -> handleTakePhotoToScratchpad(call, result)
                 "startVideoRecording" -> handleStartVideoRecording(call, result)
                 "takeVideoSegments" -> handleTakeVideoSegments(call, result)
                 "startVideoRecordingToScratchpad" -> handleStartVideoRecordingToScratchpad(call, result)
@@ -128,7 +126,6 @@ class VaultCameraPlugin(
                 "stopVideoRecordingForReview" -> handleStopVideoRecordingForReview(call, result)
                 "trimVideo" -> handleTrimVideo(call, result)
                 "saveVideoToVault" -> handleSaveVideoToVault(call, result)
-                "saveVideoToScratchpad" -> handleSaveVideoToScratchpad(call, result)
                 "discardVideo" -> handleDiscardVideo(call, result)
                 "stopVideoRecording" -> handleStopVideoRecording(call, result)
                 "close" -> handleClose(call, result)
@@ -271,14 +268,6 @@ class VaultCameraPlugin(
         }
     }
 
-    private fun handleSetWhiteBalance(call: MethodCall, result: MethodChannel.Result) {
-        withSession(call, result) { session, args ->
-            val mode = args["mode"] as? String ?: "auto"
-            session.setWhiteBalance(mode)
-            result.success(null)
-        }
-    }
-
     private fun handleSetOrientationDegrees(call: MethodCall, result: MethodChannel.Result) {
         withSession(call, result) { session, args ->
             val degrees = (args["degrees"] as? Number)?.toInt() ?: 0
@@ -369,20 +358,6 @@ class VaultCameraPlugin(
             val volId = (args["volId"] as? Number)?.toInt() ?: return@withSession result.invalidArgs("volId required")
             val path = args["virtualPath"] as? String ?: return@withSession result.invalidArgs("virtualPath required")
             session.takePhoto(volId, path) { ok, error ->
-                mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
-            }
-        }
-    }
-
-    private fun handleTakePhotoToScratchpad(call: MethodCall, result: MethodChannel.Result) {
-        withSession(call, result) { session, args ->
-            val scratchpadPath = args["scratchpadPath"] as? String
-                ?: return@withSession result.invalidArgs("scratchpadPath required")
-            val token = args["sessionToken"] as? String
-                ?: return@withSession result.invalidArgs("sessionToken required")
-            val key = ScratchpadKeyStore.get(token)
-                ?: return@withSession result.error("no_such_session", "Scratchpad session expired", null)
-            session.takePhotoToScratchpad(java.io.File(scratchpadPath), key) { ok, error ->
                 mainHandler.post { result.success(mapOf("success" to ok, "error" to error)) }
             }
         }
@@ -557,41 +532,6 @@ class VaultCameraPlugin(
             mainHandler.post {
                 result.success(mapOf<String, Any?>("success" to ok, "cancelled" to cancelled))
             }
-        }
-    }
-
-    private fun handleSaveVideoToScratchpad(call: MethodCall, result: MethodChannel.Result) {
-        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
-        val token = args["sessionToken"] as? String
-        val scratchpadPath = args["scratchpadPath"] as? String
-        val videoPath = args["videoPath"] as? String
-        if (token == null || scratchpadPath == null || videoPath == null) {
-            result.invalidArgs("sessionToken, scratchpadPath and videoPath required")
-            return
-        }
-        val key = ScratchpadKeyStore.get(token)
-        if (key == null) {
-            result.error("no_such_session", "Scratchpad session expired", null)
-            return
-        }
-        saveExecutor.execute {
-            val source = java.io.File(videoPath)
-            val ok = try {
-                // Always the session's canonical scratchpad, whatever path Dart sent.
-                ScratchpadTransfer.encryptFile(
-                    source,
-                    ScratchpadTransfer.scratchpadFile(context.cacheDir, token),
-                    key,
-                    token,
-                )
-            } catch (e: Exception) {
-                VeLog.e(TAG, e) { "saveVideoToScratchpad failed" }
-                false
-            }
-            // The plaintext goes only once its ciphertext is complete; a
-            // failed encryption must not cost the only copy.
-            if (ok) VaultVideoRecorder.secureDeleteFile(source)
-            mainHandler.post { result.success(mapOf<String, Any?>("success" to ok)) }
         }
     }
 

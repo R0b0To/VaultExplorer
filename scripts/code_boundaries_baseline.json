@@ -151,7 +151,7 @@
     "lib/features/dashboard/vault_dashboard_controller.dart": 2,
     "lib/features/dashboard/vault_dashboard_screen.dart": 13,
     "lib/features/dashboard/widgets/app_navigation_drawer.dart": 10,
-    "lib/features/dashboard/widgets/app_page_windows.dart": 2,
+    "lib/features/dashboard/widgets/app_page_windows.dart": 1,
     "lib/features/dashboard/widgets/category_shortcuts_editor.dart": 5,
     "lib/features/dashboard/widgets/container_card.dart": 2,
     "lib/features/dashboard/widgets/container_config_sheet.dart": 5,

@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
-import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 
 import 'package:vaultexplorer/core/models/mounted_container.dart';

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart';
-import 'package:vaultexplorer/data/services/container_repository.dart';
 
 ContainerRecord _record({
   bool immediately = false,

@@ -7,7 +7,7 @@
 /// just tapping "Lock" -- and none of them know or care whether a
 /// recording happens to be running at that moment. Rather than teach
 /// every one of those call sites about the camera screen, they all
-/// already funnel through [VaultExplorerApi.lockContainer], so that's
+/// already funnel through `VaultLifecycleApi.lockContainer`, so that's
 /// the single place this registry is consulted: stop and save whatever
 /// was recorded so far, then let the lock proceed.
 ///
@@ -25,13 +25,6 @@ ActiveRecordingRegistry activeRecordingRegistry(Ref ref) =>
 
 class ActiveRecordingRegistry {
   ActiveRecordingRegistry();
-
-  /// Kept only for the one remaining consumer that can't reach a `Ref`:
-  /// the legacy `vault_explorer_api_container_lifecycle.dart` fallback
-  /// path (see that file's `lockContainer`). Everywhere else should read
-  /// [activeRecordingRegistryProvider] instead.
-  @Deprecated('Use activeRecordingRegistryProvider instead')
-  static final ActiveRecordingRegistry instance = ActiveRecordingRegistry();
 
   final Map<String, Future<void> Function()> _stopCallbacks = {};
 

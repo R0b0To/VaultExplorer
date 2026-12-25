@@ -772,7 +772,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       }
 
       if (appSettings.videoMuted) {
-        _playbackManager.activeController?.setVolume(0);
+        unawaited(_playbackManager.activeController?.setVolume(0));
       }
       if (pinnedPaths.isNotEmpty) {
         _playlistController.updatePinnedPaths(Set<String>.from(pinnedPaths));

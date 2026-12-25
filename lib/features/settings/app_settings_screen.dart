@@ -1379,7 +1379,7 @@ class _SecuritySettingsScreenState
       _pwConfirmCtrl.clear();
       _onPasswordSaved = null;
       controller.setShowPwFields(false);
-      controller.updateSettings((s) => s.copyWith(useMasterPassword: false));
+      unawaited(controller.updateSettings((s) => s.copyWith(useMasterPassword: false)));
       return;
     }
     final verified = await _verifyStrongCredential(
@@ -1388,7 +1388,7 @@ class _SecuritySettingsScreenState
       passwordMessage: context.l10n.confirmRemoveMasterPasswordMessage,
     );
     if (!verified) {
-      controller.updateSettings((s) => s.copyWith(useMasterPassword: true));
+      unawaited(controller.updateSettings((s) => s.copyWith(useMasterPassword: true)));
       return;
     }
     _pwCtrl.clear();
@@ -1532,7 +1532,7 @@ class _SecuritySettingsScreenState
       );
       await Future<void>.delayed(const Duration(milliseconds: 1500));
       if (!mounted) return;
-      SystemNavigator.pop();
+      unawaited(SystemNavigator.pop());
     } else if (mounted) {
       showAppSnackBar(
         context,

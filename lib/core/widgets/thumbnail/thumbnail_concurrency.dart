@@ -1,15 +1,29 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/utils/lru_cache.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/priority_task_queue.dart';
 
 
 export 'package:vaultexplorer/core/widgets/thumbnail/priority_task_queue.dart';
 
-void unawaited(Future<void> future) {
-  future.catchError((Object e) {
-    // error silently swallowed
-  });
+/// Has the signature of `dart:async`'s `unawaited`, which it shadows wherever
+/// this library is imported, but handles a failure here and logs it.
+///
+/// Uses `then` rather than `catchError`: a `catchError` handler has to return
+/// the future's own value type, so on a `Future<bool>` it replaced the real
+/// error with an unhandled `ArgumentError`.
+///
+/// Only the error's type (or platform error code) is logged, because messages
+/// can carry file names from inside a vault.
+void unawaited(Future<void>? future) {
+  future?.then<void>(
+    (_) {},
+    onError: (Object e) => logSwallowed(
+      'unawaited',
+      e is PlatformException ? 'PlatformException(${e.code})' : e.runtimeType,
+    ),
+  );
 }
 
 class ThumbnailConcurrency {

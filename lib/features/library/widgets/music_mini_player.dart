@@ -1,5 +1,4 @@
 import 'dart:async' show unawaited;
-import 'dart:ui' show FontFeature;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';

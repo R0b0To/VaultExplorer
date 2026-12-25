@@ -2384,7 +2384,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       container: widget.container,
     );
     if (mounted) {
-      _loadToolbarConfig();
+      unawaited(_loadToolbarConfig());
     }
   }
 
@@ -3533,8 +3533,8 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         _buildMediaViewerRoute(mediaFiles: resolvedPaths, initialIndex: 0),
       );
       if (mounted) {
-        _loadDirectoryContents(_currentDirPath);
-        _loadToolbarConfig();
+        unawaited(_loadDirectoryContents(_currentDirPath));
+        unawaited(_loadToolbarConfig());
       }
       return;
     }
@@ -3589,8 +3589,8 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
           ),
         );
         if (mounted) {
-          _loadDirectoryContents(_currentDirPath);
-          _loadToolbarConfig();
+          unawaited(_loadDirectoryContents(_currentDirPath));
+          unawaited(_loadToolbarConfig());
         }
       } else if (result.limitReached) {
         _setStatus(context.l10n.mediaScanLimitReached, error: true);

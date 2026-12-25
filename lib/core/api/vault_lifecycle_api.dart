@@ -1506,10 +1506,7 @@ class VaultLifecycleApi {
     // mid-write the moment this locks/unmounts the container out from
     // under it -- see ActiveRecordingRegistry for why this is the one
     // place that check belongs, rather than in every individual caller.
-    // ignore: deprecated_member_use_from_same_package
-    final activeRecordings =
-        _activeRecordings ?? ActiveRecordingRegistry.instance;
-    await activeRecordings.stopIfActive(filePath);
+    await _activeRecordings?.stopIfActive(filePath);
     // Same idea for auto-sync: cancel it and let it clean up its temp files
     // and commit its ledger while the container is still mounted. Never
     // throws and is bounded in time, so it can't block a lock.

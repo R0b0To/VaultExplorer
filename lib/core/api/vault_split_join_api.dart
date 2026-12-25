@@ -1,5 +1,4 @@
 // Extracted from vault_explorer_api_split_join.dart (old mixin) as part of the Riverpod migration, Phase 2.
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';

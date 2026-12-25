@@ -103,7 +103,7 @@ class VideoPlaybackManager {
       final previousFile = currentFileNotifier.value;
       if (previousFile != null && previousFile != fileName) {
         final oldCtrl = _controllers.remove(previousFile);
-        oldCtrl?.dispose();
+        unawaited(oldCtrl?.dispose());
       }
 
       if (token != _activationToken) return;
@@ -149,7 +149,7 @@ class VideoPlaybackManager {
       if (_controllers.containsKey(fileName)) {
         controller = _controllers[fileName]!;
         if (controller.isDisposed || controller.value.hasError) {
-          _controllers.remove(fileName)?.dispose();
+          unawaited(_controllers.remove(fileName)?.dispose());
           controller = createController();
           _controllers[fileName] = controller;
           unawaited(

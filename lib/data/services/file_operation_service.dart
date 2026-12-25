@@ -100,6 +100,9 @@ class FileOperationService extends ChangeNotifier {
     });
   }
 
+  /// For tests: builds its own APIs, with none of the lock hooks the
+  /// provider-built lifecycle API has.
+  @visibleForTesting
   FileOperationService.withEngineEvents(
     VaultEngineEvents engineEvents, {
     TransferLockBarrier? lockBarrier,

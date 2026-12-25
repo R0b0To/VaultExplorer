@@ -8,7 +8,6 @@ import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/layout/desktop_panel_route.dart';
-import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
 import 'package:vaultexplorer/features/authenticator/widgets/authenticator_item_pane.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';

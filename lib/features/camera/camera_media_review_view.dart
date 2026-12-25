@@ -138,7 +138,7 @@ class _CameraMediaReviewViewState extends ConsumerState<CameraMediaReviewView> {
 
   Future<void> _initVideoPlayer(String path) async {
     _videoController?.removeListener(_onVideoTick);
-    _videoController?.dispose();
+    unawaited(_videoController?.dispose());
     // The app has a single native player; background audio lets go of it first.
     if (BackgroundPlaybackHost.instance.needsRelease) {
       await BackgroundPlaybackHost.instance.closeAndWait();

@@ -20,6 +20,7 @@ import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
+import 'package:vaultexplorer/data/services/vault_items_service.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/password_interchange/google_auth_migration_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_interchange_providers.dart';
@@ -68,9 +69,13 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
   VaultItemEntry? _selected;
   GlobalKey<NavigatorState> _paneKey = GlobalKey<NavigatorState>();
 
+  /// Ends [AuthenticatorRegistry.watchVaults]; `ref` is gone by dispose().
+  late final void Function() _stopWatchingVaults;
+
   @override
   void initState() {
     super.initState();
+    _stopWatchingVaults = ref.read(authenticatorRegistryProvider.notifier).watchVaults();
     _tabs.addListener(() {
       if (_tabs.index != _tab) setState(() => _tab = _tabs.index);
     });
@@ -86,6 +91,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
 
   @override
   void dispose() {
+    _stopWatchingVaults();
     _searchController.dispose();
     _searchFocus.dispose();
     _tabs.dispose();
@@ -132,7 +138,9 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
   }
 
   Future<void> _advanceHotp(BuildContext context, VaultItemEntry entry) async {
-    final ok = await ref.read(authenticatorRegistryProvider.notifier).advanceHotpCounter(entry);
+    final ok = await ref
+        .read(vaultItemsServiceProvider)
+        .advanceHotpCounter(entry.container, entry.relativePath, entry.item);
     if (!context.mounted || ok) return;
     showAppSnackBar(
       context,
@@ -205,11 +213,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
   }
 
   void _onPanePopped(bool closed) {
-    final entry = _selected;
-    if (entry == null) return;
-    // The item was edited or deleted, so the list may be out of date.
-    ref.read(authenticatorRegistryProvider.notifier).refreshContainer(entry.container);
-    if (closed && mounted) setState(() => _selected = null);
+    if (closed && mounted && _selected != null) setState(() => _selected = null);
   }
 
   Future<void> _refresh() =>
@@ -252,7 +256,6 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
   Future<void> _openImport(
     BuildContext context,
     List<MountedContainer> mounted,
-    MountedContainer target,
   ) async {
     await Navigator.push(
       context,
@@ -263,7 +266,6 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
         )),
       ),
     );
-    await ref.read(authenticatorRegistryProvider.notifier).refreshContainer(target);
   }
 
   Future<void> _createItem(
@@ -271,7 +273,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
     MountedContainer target,
     VaultItemType type,
   ) async {
-    final resultPath = await Navigator.push<String>(
+    await Navigator.push<String>(
       context,
       desktopPanelRoute<String>(
         context,
@@ -282,9 +284,6 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
         ),
       ),
     );
-    if (resultPath != null) {
-      await ref.read(authenticatorRegistryProvider.notifier).refreshContainer(target);
-    }
   }
 
   /// The Items tab's add button: pick a vault, then what to create in it.
@@ -322,7 +321,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
     if (choice is VaultItemType) {
       await _createItem(context, target, choice);
     } else {
-      await _openImport(context, mounted, target);
+      await _openImport(context, mounted);
     }
   }
 
@@ -367,7 +366,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
     if (choice == null || !context.mounted) return;
 
     if (choice == 'import_file') {
-      await _openImport(context, mounted, target);
+      await _openImport(context, mounted);
       return;
     }
 
@@ -397,9 +396,8 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
             records: decoded.records,
             mirrorFolders: false,
           );
-          await ref.read(authenticatorRegistryProvider.notifier).refreshContainer(target);
 
-         if (!context.mounted) return;
+          if (!context.mounted) return;
           showAppSnackBar(
             context,
             message: context.l10n.authenticatorGoogleAuthImportSuccess(outcome.imported),

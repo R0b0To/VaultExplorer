@@ -10,13 +10,13 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/services/vault_items_changed_signal.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/vault_items_service.dart';
-import 'package:vaultexplorer/features/authenticator/authenticator_registry_controller.dart';
 
 part 'vault_item_edit_controller.g.dart';
 
@@ -100,6 +100,7 @@ class VaultItemEdit extends _$VaultItemEdit {
     try {
       final isNew = existing == null;
       String finalPath = filePath ?? '';
+      String? renamedFrom;
 
       final destDirPath = isNew
           ? currentDirPath
@@ -144,6 +145,7 @@ class VaultItemEdit extends _$VaultItemEdit {
 
         await fileIoApi.renameFile(container, oldPath, newPath);
         finalPath = newPath;
+        renamedFrom = oldPath;
       }
 
       final item = isNew
@@ -162,14 +164,9 @@ class VaultItemEdit extends _$VaultItemEdit {
           .read(vaultItemsServiceProvider)
           .saveItem(container, finalPath, item);
 
-      // Fire-and-forget: keeps the Authenticator screen/AppBar icon live
-      // for this vault immediately after a TOTP-capable item is added,
-      // edited, or has its title changed -- rather than only refreshing on
-      // the next lock/unlock cycle. Cheap even when the saved item has
-      // nothing to do with TOTP (one rescan of just this vault, not every
-      // mounted one).
-      if (ok) {
-        unawaited(ref.read(authenticatorRegistryProvider.notifier).refreshContainer(container));
+      // A rename stands even if the save after it failed.
+      if (ok || renamedFrom != null) {
+        VaultItemsChangedSignal.notify(container, paths: [?renamedFrom, finalPath]);
       }
 
       return ok ? finalPath : null;

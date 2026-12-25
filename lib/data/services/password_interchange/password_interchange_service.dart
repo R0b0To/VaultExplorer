@@ -1,6 +1,7 @@
 library;
 
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
+import 'package:vaultexplorer/core/services/vault_items_changed_signal.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
@@ -140,6 +141,7 @@ class PasswordInterchangeService {
       }
     }
 
+    if (imported > 0) VaultItemsChangedSignal.notify(container);
     return PasswordImportOutcome(imported: imported, skipped: skipped, errors: errors);
   }
 }

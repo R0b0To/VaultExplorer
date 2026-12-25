@@ -124,7 +124,7 @@ class VaultKeyboardService : InputMethodService() {
         }
         val fields = row()
         val scroll = HorizontalScrollView(context).apply { addView(fields) }
-        fun enterKey() = key("⏎", strings.getString(R.string.keyboard_enter), 1f) {
+        fun performEnter() {
             if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
         }
         fun backspaceKey() = key("⌫", strings.getString(R.string.keyboard_delete), 1f) { delete(false) }.apply {
@@ -134,9 +134,7 @@ class VaultKeyboardService : InputMethodService() {
                     MotionEvent.ACTION_DOWN -> {
                         view.isPressed = true
                         tick(view)
-                        stopRepeat()
-                        delete(false)
-                        handler.postDelayed(repeatDelete, REPEAT_DELAY_MILLIS)
+                        startDelete()
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         view.isPressed = false
@@ -146,16 +144,15 @@ class VaultKeyboardService : InputMethodService() {
                 true
             }
         }
-        val enter = enterKey()
+        val enter = key("⏎", strings.getString(R.string.keyboard_enter), 1f) { performEnter() }
         val backspace = backspaceKey()
-        val letterEnter = enterKey()
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val pad = LetterPad(
-            context, strings, dp(if (landscape) 38 else 46), ::key,
-            onText = { currentInputConnection?.commitText(it, 1) },
+            context, strings, this, night, dp(if (landscape) 36 else 48),
             onClose = { showLetters(false) },
-            backspace = backspaceKey(),
-            enter = letterEnter,
+            onDeleteDown = ::startDelete,
+            onDeleteUp = ::stopRepeat,
+            onEnter = ::performEnter,
         )
         val abc = key("ABC", "ABC", 1f) { showLetters(true) }.apply {
             contentDescription = null
@@ -181,7 +178,7 @@ class VaultKeyboardService : InputMethodService() {
             addView(header, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(forget)
         }
-        enterKeys = listOf(enter, letterEnter)
+        enterKeys = listOf(enter, pad.enterKey)
         letterPad = pad
         fieldKeys = keys
         lettersKey = abc
@@ -259,6 +256,7 @@ class VaultKeyboardService : InputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        letterPad?.cancel()
         stopRepeat()
         clearInlineSuggestions()
         super.onFinishInputView(finishingInput)
@@ -289,6 +287,8 @@ class VaultKeyboardService : InputMethodService() {
         val search = enabled && info?.privateImeOptions == LetterPad.SEARCH_FIELD
         if (!enabled || search || lettersForSearch) showLetters(search)
         lettersForSearch = search
+        // The pad may already be open from the previous field.
+        letterPad?.start(info)
     }
 
     private fun showLetters(show: Boolean) {
@@ -297,6 +297,19 @@ class VaultKeyboardService : InputMethodService() {
         if (!show) pad.reset()
         pad.view.visibility = if (show) View.VISIBLE else View.GONE
         fieldKeys?.visibility = if (show) View.GONE else View.VISIBLE
+        if (show) pad.start(currentInputEditorInfo)
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        letterPad?.updateShift()
     }
 
     override fun onWindowHidden() {
@@ -323,6 +336,12 @@ class VaultKeyboardService : InputMethodService() {
 
     private fun tick(view: View) {
         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    private fun startDelete() {
+        stopRepeat()
+        delete(false)
+        handler.postDelayed(repeatDelete, REPEAT_DELAY_MILLIS)
     }
 
     private fun stopRepeat() {

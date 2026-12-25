@@ -9,6 +9,7 @@ import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
+import 'package:vaultexplorer/data/services/vault_items_service.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_registry_controller.dart';
 import 'package:vaultexplorer/features/authenticator/widgets/totp_code_tile.dart';
 
@@ -73,8 +74,8 @@ class ItemTotpCard extends ConsumerWidget {
 
   Future<void> _advanceHotp(BuildContext context, WidgetRef ref) async {
     final ok = await ref
-        .read(authenticatorRegistryProvider.notifier)
-        .advanceHotpCounter(_entry);
+        .read(vaultItemsServiceProvider)
+        .advanceHotpCounter(container, filePath, item);
     if (!context.mounted) return;
     if (ok) {
       await onItemChanged();

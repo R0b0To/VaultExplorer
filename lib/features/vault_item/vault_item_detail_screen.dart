@@ -234,8 +234,6 @@ class VaultItemDetailScreen extends ConsumerWidget {
                         (s) => s.settings.authenticatorShowNumbers,
                       ),
                     ),
-                    // Only the counter changed, and the authenticator list is
-                    // already up to date, so no vault rescan.
                     onItemChanged: () => ref
                         .read(
                           vaultItemDetailProvider(
@@ -244,11 +242,7 @@ class VaultItemDetailScreen extends ConsumerWidget {
                             item,
                           ).notifier,
                         )
-                        .reloadAfterEdit(
-                          container,
-                          state.filePath,
-                          rescan: false,
-                        ),
+                        .reloadAfterEdit(container, state.filePath),
                   ) ??
                   const SizedBox.shrink(),
             if (fields.isEmpty && customFields.isEmpty)

@@ -138,7 +138,7 @@ enum OtpKind {
 
   /// RFC 4226 counter-based codes. The counter lives on the item
   /// (`hotp_counter`) and only moves when the person asks for a new code --
-  /// see AuthenticatorRegistry.advanceHotpCounter.
+  /// see VaultItemsService.advanceHotpCounter.
   hotp,
 
   /// Steam Guard: the same HMAC-SHA1 over a 30-second counter as TOTP, but
@@ -374,7 +374,7 @@ class TotpEngine {
   /// The code that follows the current one: for TOTP/Steam, the code for
   /// the period immediately following [at] (defaults to now); for HOTP, the
   /// code for the *next counter value* (the tile doesn't preview this --
-  /// see AuthenticatorRegistry.advanceHotpCounter for how a counter
+  /// see VaultItemsService.advanceHotpCounter for how a counter
   /// actually moves).
   static Future<String> generateNextCode(
     TotpConfig config, {

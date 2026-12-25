@@ -196,6 +196,12 @@ abstract class AppLocalizations {
   /// **'Print document'**
   String get pdfViewerPrintTooltip;
 
+  /// A document could not be printed
+  ///
+  /// In en, this message translates to:
+  /// **'Printing failed'**
+  String get pdfViewerPrintFailed;
+
   /// Loading state message while a PDF loads
   ///
   /// In en, this message translates to:

@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "الصفحة",
   "pdfViewerGoButton": "انتقال",
   "pdfViewerPrintTooltip": "طباعة المستند",
+  "pdfViewerPrintFailed": "تعذّرت الطباعة",
   "pdfViewerLoadingDocument": "جارٍ تحميل المستند…",
   "pdfViewerCannotOpenTitle": "تعذّر فتح ملف PDF",
   "pdfViewerEditUnavailable": "التعديل غير متاح لهذا المستند",

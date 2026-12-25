@@ -54,6 +54,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pdfViewerPrintTooltip => 'Belgeyi yazdır';
 
   @override
+  String get pdfViewerPrintFailed => 'Yazdırılamadı';
+
+  @override
   String get pdfViewerLoadingDocument => 'Belge yükleniyor…';
 
   @override

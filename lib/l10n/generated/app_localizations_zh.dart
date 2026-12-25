@@ -53,6 +53,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfViewerPrintTooltip => '打印文档';
 
   @override
+  String get pdfViewerPrintFailed => '打印失败';
+
+  @override
   String get pdfViewerLoadingDocument => '正在加载文档…';
 
   @override

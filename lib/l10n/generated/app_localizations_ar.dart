@@ -53,6 +53,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pdfViewerPrintTooltip => 'طباعة المستند';
 
   @override
+  String get pdfViewerPrintFailed => 'تعذّرت الطباعة';
+
+  @override
   String get pdfViewerLoadingDocument => 'جارٍ تحميل المستند…';
 
   @override

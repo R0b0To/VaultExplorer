@@ -77,3 +77,27 @@ int pdfRenderWidthPx({
   if (first == null || last == null) return null;
   return (first: first, last: last);
 }
+
+/// How large to draw a page of [pageWidth] x [pageHeight] points so it fills a printable area of [areaWidth] x
+/// [areaHeight] pixels without being cropped. [turned] is set when a quarter turn suits the paper better; [width] and
+/// [height] are then those of the turned picture.
+({int width, int height, bool turned}) pdfPrintSize({
+  required int pageWidth,
+  required int pageHeight,
+  required int areaWidth,
+  required int areaHeight,
+}) {
+  final known = pageWidth > 0 && pageHeight > 0;
+  final w = known ? pageWidth : 595;
+  final h = known ? pageHeight : 842;
+  final turned =
+      w != h && areaWidth != areaHeight && (w > h) != (areaWidth > areaHeight);
+  final across = turned ? h : w;
+  final down = turned ? w : h;
+  final scale = math.min(areaWidth / across, areaHeight / down);
+  return (
+    width: math.max(1, (across * scale).floor()),
+    height: math.max(1, (down * scale).floor()),
+    turned: turned,
+  );
+}

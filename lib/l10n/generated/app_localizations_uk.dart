@@ -54,6 +54,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pdfViewerPrintTooltip => 'Друкувати документ';
 
   @override
+  String get pdfViewerPrintFailed => 'Не вдалося надрукувати';
+
+  @override
   String get pdfViewerLoadingDocument => 'Завантаження документа…';
 
   @override

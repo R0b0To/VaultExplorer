@@ -706,6 +706,16 @@ class DesktopEngineHost {
         return _pdfCall(() => _openPdf(args));
       case ChannelMethods.getPdfPageSize:
         return _pdfCall(() => _pdf.pageSize((args['handle'] as num).toInt(), (args['pageIndex'] as num).toInt()));
+      case ChannelMethods.getPdfPageText:
+        return _pdfCall(
+          () => _pdf.text(
+            (args['handle'] as num).toInt(),
+            (args['pageIndex'] as num).toInt(),
+            boxes: args['boxes'] == true,
+          ),
+        );
+      case ChannelMethods.getPdfPageLinks:
+        return _pdfCall(() => _pdf.links((args['handle'] as num).toInt(), (args['pageIndex'] as num).toInt()));
       case ChannelMethods.renderPdfPage:
         return _pdfCall(
           () => _pdf.render(
@@ -713,6 +723,8 @@ class DesktopEngineHost {
             (args['pageIndex'] as num).toInt(),
             (args['width'] as num).toInt(),
             (args['height'] as num).toInt(),
+            forPrint: args['forPrint'] == true,
+            turned: args['turned'] == true,
           ),
         );
       case ChannelMethods.closePdf:
@@ -2148,14 +2160,15 @@ class DesktopEngineHost {
   /// `openPdf` names either a file on this machine (`localUri`) or one in an unlocked vault (`filePath` +
   /// `fileName`). Either way the renderer is handed ranged reads, so nothing is staged on disk.
   Future<Map<String, Object?>> _openPdf(Map<Object?, Object?> args) async {
+    final password = args['password'] as String?;
     final local = args['localUri'];
     if (local is String && local.isNotEmpty) {
       final path = local.startsWith('file:') ? Uri.parse(local).toFilePath() : local;
-      return _pdf.open(await _openBookSource({'localPathOrUri': path}));
+      return _pdf.open(await _openBookSource({'localPathOrUri': path}), password: password);
     }
     final vol = _vol(args['filePath']);
     final source = await _openBookSource({'volId': vol, 'vaultPath': args['fileName']});
-    return _pdf.open(source, volId: vol);
+    return _pdf.open(source, volId: vol, password: password);
   }
 
   /// The file a `bookOpen` / `bookCover` call names: `localPathOrUri` is a path on this machine, otherwise `volId` +

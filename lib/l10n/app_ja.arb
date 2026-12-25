@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "ページ",
   "pdfViewerGoButton": "移動",
   "pdfViewerPrintTooltip": "文書を印刷",
+  "pdfViewerPrintFailed": "印刷できませんでした",
   "pdfViewerLoadingDocument": "文書を読み込み中…",
   "pdfViewerCannotOpenTitle": "PDFを開けません",
   "pdfViewerEditUnavailable": "この文書では編集を利用できません",

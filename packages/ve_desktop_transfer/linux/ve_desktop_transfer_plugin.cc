@@ -21,6 +21,7 @@
 #include "ve_clipboard_linux.h"
 #include "ve_dnd_linux.h"
 #include "ve_engine_bridge_linux.h"
+#include "ve_print_job_linux.h"
 #include "ve_transfer_callbacks_linux.h"
 
 namespace {
@@ -158,6 +159,7 @@ struct _VeDesktopTransferPlugin {
   FlView* initial_view;
   gulong initial_view_destroy_sig;
   FlMethodChannel* channel;
+  FlMethodChannel* print_channel;
   ve_transfer::EngineBridgeLinux* engine;
   LinuxCallbacks* callbacks;
   ve_transfer::DndLinux* dnd;
@@ -494,6 +496,56 @@ static void ve_desktop_transfer_plugin_handle_method_call(
   fl_method_call_respond_not_implemented(method_call, nullptr);
 }
 
+// ── printing ────────────────────────────────────────────────────────────────
+// A channel of its own: the native side asks the app for each page ("renderPage") while "print" is pending.
+
+static void OnPrintPageRendered(GObject* source, GAsyncResult* result, gpointer user_data) {
+  std::unique_ptr<ve_transfer::PrintPageReply> reply(static_cast<ve_transfer::PrintPageReply*>(user_data));
+  g_autoptr(FlMethodResponse) response =
+      fl_method_channel_invoke_method_finish(FL_METHOD_CHANNEL(source), result, nullptr);
+  FlValue* value = response != nullptr ? fl_method_response_get_result(response, nullptr) : nullptr;
+  if (value != nullptr && fl_value_get_type(value) == FL_VALUE_TYPE_UINT8_LIST) {
+    (*reply)(fl_value_get_uint8_list(value), fl_value_get_length(value));
+  } else {
+    (*reply)(nullptr, 0);
+  }
+}
+
+static void print_method_call_cb(FlMethodChannel* channel, FlMethodCall* method_call, gpointer) {
+  FlValue* args = fl_method_call_get_args(method_call);
+  if (g_strcmp0(fl_method_call_get_name(method_call), "print") != 0 || args == nullptr ||
+      fl_value_get_type(args) != FL_VALUE_TYPE_MAP) {
+    fl_method_call_respond_not_implemented(method_call, nullptr);
+    return;
+  }
+  ve_transfer::PrintJobRequest job;
+  job.job_name = FlLookupString(args, "jobName");
+  job.page_count = static_cast<int>(FlLookupInt(args, "pageCount", 0));
+  job.current_page = static_cast<int>(FlLookupInt(args, "currentPage", 0));
+
+  std::shared_ptr<FlMethodChannel> held(FL_METHOD_CHANNEL(g_object_ref(channel)),
+                                        [](FlMethodChannel* c) { g_object_unref(c); });
+  std::shared_ptr<FlMethodCall> call(FL_METHOD_CALL(g_object_ref(method_call)),
+                                     [](FlMethodCall* c) { g_object_unref(c); });
+  ve_transfer::RunPrintJobLinux(
+      FindToplevelForViewId(FlLookupInt(args, "viewId", -1)), job,
+      [held](int page, int width, int height, ve_transfer::PrintPageReply reply) {
+        g_autoptr(FlValue) request = fl_value_new_map();
+        fl_value_set_string_take(request, "page", fl_value_new_int(page));
+        fl_value_set_string_take(request, "width", fl_value_new_int(width));
+        fl_value_set_string_take(request, "height", fl_value_new_int(height));
+        fl_method_channel_invoke_method(held.get(), "renderPage", request, nullptr, OnPrintPageRendered,
+                                        new ve_transfer::PrintPageReply(std::move(reply)));
+      },
+      [call](ve_transfer::PrintOutcome outcome) {
+        const char* name = outcome == ve_transfer::PrintOutcome::kPrinted     ? "printed"
+                           : outcome == ve_transfer::PrintOutcome::kCancelled ? "cancelled"
+                                                                              : "failed";
+        g_autoptr(FlValue) reply = fl_value_new_string(name);
+        fl_method_call_respond_success(call.get(), reply, nullptr);
+      });
+}
+
 static void method_call_cb(FlMethodChannel*, FlMethodCall* method_call, gpointer user_data) {
   auto* plugin = VE_DESKTOP_TRANSFER_PLUGIN(user_data);
   ve_desktop_transfer_plugin_handle_method_call(plugin, method_call);
@@ -521,6 +573,7 @@ static void ve_desktop_transfer_plugin_dispose(GObject* object) {
   delete self->batches_mu;
   self->batches_mu = nullptr;
   g_clear_object(&self->channel);
+  g_clear_object(&self->print_channel);
   G_OBJECT_CLASS(ve_desktop_transfer_plugin_parent_class)->dispose(object);
 }
 
@@ -532,6 +585,7 @@ static void ve_desktop_transfer_plugin_init(VeDesktopTransferPlugin* self) {
   self->initial_view = nullptr;
   self->initial_view_destroy_sig = 0;
   self->channel = nullptr;
+  self->print_channel = nullptr;
   self->engine = new ve_transfer::EngineBridgeLinux();
   self->view_map = new std::map<int64_t, FlView*>();
   self->batches_mu = new std::mutex();
@@ -559,6 +613,11 @@ void ve_desktop_transfer_plugin_register_with_registrar(FlPluginRegistrar* regis
 
   fl_method_channel_set_method_call_handler(
       plugin->channel, method_call_cb, g_object_ref(plugin), g_object_unref);
+  plugin->print_channel = fl_method_channel_new(
+      fl_plugin_registrar_get_messenger(registrar),
+      "vaultexplorer/desktop_print",
+      FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(plugin->print_channel, print_method_call_cb, nullptr, nullptr);
 
   g_object_unref(plugin);
 }

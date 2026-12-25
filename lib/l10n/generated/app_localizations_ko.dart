@@ -53,6 +53,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pdfViewerPrintTooltip => '문서 인쇄';
 
   @override
+  String get pdfViewerPrintFailed => '인쇄하지 못했습니다';
+
+  @override
   String get pdfViewerLoadingDocument => '문서 로드 중…';
 
   @override

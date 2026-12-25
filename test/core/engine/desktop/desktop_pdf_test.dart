@@ -43,7 +43,11 @@ class _FakeRenderer implements Process {
 
   void send(int type, List<int> payload) {
     if (killed) return;
-    _output.add([type, ..._u32s([payload.length]), ...payload]);
+    _output.add([
+      type,
+      ..._u32s([payload.length]),
+      ...payload,
+    ]);
   }
 
   void _receive(List<int> bytes) {
@@ -237,10 +241,80 @@ void main() {
     expect(source.closed, isTrue);
   });
 
+  test('an encrypted document asks for its password, which follows the size', () async {
+    Uint8List? sent;
+    DesktopPdf pdf() => _pdfWith(
+      () => _FakeRenderer((r, type, payload) {
+        sent = payload;
+        if (payload.length == 8) {
+          r.send(0x85, [2]);
+        } else {
+          _wellBehaved(r, type, payload);
+        }
+      }),
+    );
+
+    await expectLater(pdf().open(_Source().source), _fails(kDesktopPdfPasswordRequired));
+    final withPassword = pdf();
+    await withPassword.open(_Source().source, password: 'pw');
+
+    expect(sent!.sublist(8), 'pw'.codeUnits);
+    await withPassword.closeAll();
+  });
+
+  test('page text and links are read from the reply', () async {
+    final pdf = _pdfWith(
+      () => _FakeRenderer((r, type, payload) {
+        if (type == 0x05) {
+          r.send(0x86, [
+            ..._u32s([2, 0x48, 0x69]),
+            ..._f32s([0, 0, 0.5, 1, 0.5, 0, 1, 1]),
+          ]);
+        } else if (type == 0x06) {
+          // One link to page 4, one to an address.
+          r.send(0x87, [
+            ..._u32s([2]),
+            ..._f32s([0, 0, 1, 1]),
+            ..._u32s([3, 0]),
+            ..._f32s([0, 0, 1, 1]),
+            ..._u32s([0xFFFFFFFF, 3]),
+            ...'a:b'.codeUnits,
+          ]);
+        } else {
+          _wellBehaved(r, type, payload);
+        }
+      }),
+    );
+    final handle = (await pdf.open(_Source().source))['handle']! as int;
+
+    final text = await pdf.text(handle, 0, boxes: true);
+    final links = await pdf.links(handle, 0);
+
+    expect(text['chars'], [0x48, 0x69]);
+    expect(text['boxes'], [0, 0, 0.5, 1, 0.5, 0, 1, 1]);
+    expect(links.map((l) => l['page']), [3, null]);
+    expect(links.map((l) => l['uri']), [null, 'a:b']);
+    await pdf.closeAll();
+  });
+
+  test('a text reply shorter than it claims ends the renderer', () async {
+    final pdf = _pdfWith(
+      () => _FakeRenderer((r, type, payload) {
+        if (type == 0x05) {
+          r.send(0x86, _u32s([1000]));
+        } else {
+          _wellBehaved(r, type, payload);
+        }
+      }),
+    );
+    final handle = (await pdf.open(_Source().source))['handle']! as int;
+
+    await expectLater(pdf.text(handle, 0, boxes: false), _fails(kDesktopPdfCrashed));
+    await expectLater(pdf.pageSize(handle, 0), _fails(kDesktopPdfCrashed));
+  });
+
   // Runs only where the engine has been built (scripts/build_desktop_engine.sh).
-  final real = File(
-    'build/desktop-engine/ve_pdf_renderer',
-  ).absolute.path;
+  final real = File('build/desktop-engine/ve_pdf_renderer').absolute.path;
   test('the built renderer opens, measures and draws a document', () async {
     final pdf = DesktopPdf(locate: () => real);
     final source = _Source(_twoPagePdf());
@@ -252,9 +326,19 @@ void main() {
     expect(await pdf.pageSize(handle, 1), {'width': 300, 'height': 200});
     final png = await pdf.render(handle, 0, 200, 300);
     expect(png.sublist(1, 4), 'PNG'.codeUnits);
+    expect((await pdf.text(handle, 0, boxes: true))['chars'], isEmpty);
+    expect(await pdf.links(handle, 0), isEmpty);
     await expectLater(pdf.render(handle, 9, 10, 10), _fails(kDesktopPdfRenderFailed));
     await pdf.closeAll();
   }, skip: File(real).existsSync() ? false : 've_pdf_renderer is not built');
+}
+
+List<int> _f32s(List<double> values) {
+  final out = ByteData(values.length * 4);
+  for (var i = 0; i < values.length; i++) {
+    out.setFloat32(i * 4, values[i], Endian.little);
+  }
+  return out.buffer.asUint8List();
 }
 
 /// Two empty pages, 200x300 and 300x200 points.

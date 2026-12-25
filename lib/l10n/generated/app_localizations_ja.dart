@@ -53,6 +53,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pdfViewerPrintTooltip => '文書を印刷';
 
   @override
+  String get pdfViewerPrintFailed => '印刷できませんでした';
+
+  @override
   String get pdfViewerLoadingDocument => '文書を読み込み中…';
 
   @override

@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "Seite",
   "pdfViewerGoButton": "Los",
   "pdfViewerPrintTooltip": "Dokument drucken",
+  "pdfViewerPrintFailed": "Drucken fehlgeschlagen",
   "pdfViewerLoadingDocument": "Dokument wird geladen…",
   "pdfViewerCannotOpenTitle": "PDF kann nicht geöffnet werden",
   "pdfViewerEditUnavailable": "Bearbeitung ist für dieses Dokument nicht verfügbar",

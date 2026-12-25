@@ -65,6 +65,10 @@
   "@pdfViewerPrintTooltip": {
     "description": "Tooltip for the print action"
   },
+  "pdfViewerPrintFailed": "Printing failed",
+  "@pdfViewerPrintFailed": {
+    "description": "A document could not be printed"
+  },
   "pdfViewerLoadingDocument": "Loading document…",
   "@pdfViewerLoadingDocument": {
     "description": "Loading state message while a PDF loads"

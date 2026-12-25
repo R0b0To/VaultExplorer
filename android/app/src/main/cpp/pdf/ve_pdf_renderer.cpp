@@ -22,13 +22,18 @@
 
 #include <zlib.h>
 
+#include "fpdf_doc.h"
 #include "fpdf_formfill.h"
+#include "fpdf_text.h"
 #include "fpdfview.h"
 
 #if defined(_WIN32)
 #include <fcntl.h>
 #include <io.h>
 #include <sddl.h>
+#ifndef NOMINMAX
+#define NOMINMAX  // keep std::min and std::max callable
+#endif
 #include <windows.h>
 #else
 #include <cerrno>
@@ -52,10 +57,12 @@ namespace {
 
 enum : uint8_t {
     // app -> renderer
-    kOpen = 0x01,      // u64 file size
+    kOpen = 0x01,      // u64 file size[, password bytes]
     kPageSize = 0x02,  // u32 page
-    kRender = 0x03,    // u32 page, u32 width, u32 height
+    kRender = 0x03,    // u32 page, u32 width, u32 height[, u32 RenderFlags]
     kData = 0x04,      // the bytes a kRead asked for
+    kText = 0x05,      // u32 page, u32 with boxes (0 / 1)
+    kLinks = 0x06,     // u32 page
     // renderer -> app
     kReady = 0x80,
     kRead = 0x81,     // u64 offset, u32 length
@@ -63,6 +70,14 @@ enum : uint8_t {
     kSize = 0x83,     // u32 width, u32 height (points)
     kPng = 0x84,      // PNG bytes
     kError = 0x85,    // u8 ErrorCode
+    // Boxes are four f32 (left, top, right, bottom) as fractions of the page as drawn, from its top left.
+    kChars = 0x86,     // u32 count, count x u32 code point, then count boxes if they were asked for
+    kLinkList = 0x87,  // u32 count, count x (box, i32 page or -1, u32 length, URI bytes)
+};
+
+enum RenderFlags : uint32_t {
+    kRenderForPrint = 1,  // annotations' print flags apply, as on paper
+    kRenderTurned = 2,    // a quarter turn clockwise; width and height are of the turned picture
 };
 
 enum ErrorCode : uint8_t {
@@ -77,6 +92,12 @@ enum ErrorCode : uint8_t {
 constexpr uint32_t kMaxPages = 100000;
 constexpr uint32_t kMaxEdge = 16384;
 constexpr uint64_t kMaxPixels = 24000000;
+
+// What one page may answer with, so a hostile document cannot make the reply arbitrarily large.
+constexpr int kMaxTextChars = 200000;
+constexpr uint32_t kMaxLinks = 2000;
+constexpr unsigned long kMaxUriBytes = 2048;
+constexpr size_t kMaxPasswordBytes = 256;
 
 // FPDF_FILEACCESS takes an unsigned long, which is 32 bits on Windows.
 constexpr uint64_t kMaxDocumentBytes = 0x7FFFFFFF;
@@ -165,7 +186,21 @@ void sendError(ErrorCode code) {
     X(FPDFDOC_InitFormFillEnvironment) \
     X(FPDF_FFLDraw)                   \
     X(FORM_OnAfterLoadPage)           \
-    X(FORM_OnBeforeClosePage)
+    X(FORM_OnBeforeClosePage)         \
+    X(FPDFText_LoadPage)              \
+    X(FPDFText_ClosePage)             \
+    X(FPDFText_CountChars)            \
+    X(FPDFText_GetUnicode)            \
+    X(FPDFText_GetLooseCharBox)       \
+    X(FPDF_PageToDevice)              \
+    X(FPDFLink_Enumerate)             \
+    X(FPDFLink_GetAnnotRect)          \
+    X(FPDFLink_GetDest)               \
+    X(FPDFLink_GetAction)             \
+    X(FPDFAction_GetType)             \
+    X(FPDFAction_GetDest)             \
+    X(FPDFAction_GetURIPath)          \
+    X(FPDFDest_GetDestPageIndex)
 
 struct Pdfium {
 #define VE_DECLARE(name) decltype(&::name) name = nullptr;
@@ -625,14 +660,14 @@ struct Document {
     uint32_t pages = 0;
 };
 
-void openDocument(Document& doc, uint64_t size) {
+void openDocument(Document& doc, uint64_t size, const char* password) {
     if (size == 0) return sendError(kErrFormat);
     if (size > kMaxDocumentBytes) return sendError(kErrTooLarge);
     doc.source.size = size;
     doc.access.m_FileLen = static_cast<unsigned long>(size);
     doc.access.m_GetBlock = readBlock;
     doc.access.m_Param = &doc.source;
-    doc.handle = pdf.FPDF_LoadCustomDocument(&doc.access, nullptr);
+    doc.handle = pdf.FPDF_LoadCustomDocument(&doc.access, password);
     if (!doc.handle) {
         return sendError(pdf.FPDF_GetLastError() == FPDF_ERR_PASSWORD ? kErrPassword : kErrFormat);
     }
@@ -662,7 +697,7 @@ void pageSize(Document& doc, uint32_t index) {
     send(kSize, reply, sizeof reply);
 }
 
-void render(Document& doc, uint32_t index, uint32_t width, uint32_t height) {
+void render(Document& doc, uint32_t index, uint32_t width, uint32_t height, uint32_t options) {
     if (index >= doc.pages) return sendError(kErrPage);
     if (width == 0 || height == 0 || width > kMaxEdge || height > kMaxEdge ||
         static_cast<uint64_t>(width) * height > kMaxPixels) {
@@ -678,11 +713,13 @@ void render(Document& doc, uint32_t index, uint32_t width, uint32_t height) {
     bool ok = bitmap != nullptr;
     if (ok) {
         pdf.FPDFBitmap_FillRect(bitmap, 0, 0, w, h, 0xFFFFFFFF);
-        const int flags = FPDF_ANNOT | FPDF_REVERSE_BYTE_ORDER;
+        const int flags =
+            FPDF_ANNOT | FPDF_REVERSE_BYTE_ORDER | ((options & kRenderForPrint) ? FPDF_PRINTING : 0);
+        const int turn = (options & kRenderTurned) ? 1 : 0;
         if (doc.form) pdf.FORM_OnAfterLoadPage(page, doc.form);
-        pdf.FPDF_RenderPageBitmap(bitmap, page, 0, 0, w, h, 0, flags);
+        pdf.FPDF_RenderPageBitmap(bitmap, page, 0, 0, w, h, turn, flags);
         if (doc.form) {
-            pdf.FPDF_FFLDraw(doc.form, bitmap, page, 0, 0, w, h, 0, flags);
+            pdf.FPDF_FFLDraw(doc.form, bitmap, page, 0, 0, w, h, turn, flags);
             pdf.FORM_OnBeforeClosePage(page, doc.form);
         }
         pdf.FPDFBitmap_Destroy(bitmap);
@@ -692,6 +729,106 @@ void render(Document& doc, uint32_t index, uint32_t width, uint32_t height) {
     std::vector<uint8_t> png;
     if (!ok || !encodePng(pixels, width, height, png)) return sendError(kErrRender);
     send(kPng, png.data(), png.size());
+}
+
+// ── text and links ──────────────────────────────────────────────────────────
+
+void appendU32(std::vector<uint8_t>& out, uint32_t v) {
+    uint8_t bytes[4];
+    putU32(bytes, v);
+    out.insert(out.end(), bytes, bytes + 4);
+}
+
+// The box spanned by two opposite corners in page coordinates, as fractions of the page as drawn (its rotation and
+// crop box applied, top left origin).
+void appendBox(std::vector<uint8_t>& out, FPDF_PAGE page, double x1, double y1, double x2, double y2) {
+    constexpr int kScale = 100000;
+    const auto bounded = [](double v) { return v >= -1e6 && v <= 1e6 ? v : 0.0; };  // NaN fails both
+    int ax = 0, ay = 0, bx = 0, by = 0;
+    float box[4] = {0, 0, 0, 0};
+    if (pdf.FPDF_PageToDevice(page, 0, 0, kScale, kScale, 0, bounded(x1), bounded(y1), &ax, &ay) &&
+        pdf.FPDF_PageToDevice(page, 0, 0, kScale, kScale, 0, bounded(x2), bounded(y2), &bx, &by)) {
+        const auto fraction = [](int v) {
+            return std::max(-1.0f, std::min(2.0f, static_cast<float>(v) / static_cast<float>(kScale)));
+        };
+        box[0] = fraction(std::min(ax, bx));
+        box[1] = fraction(std::min(ay, by));
+        box[2] = fraction(std::max(ax, bx));
+        box[3] = fraction(std::max(ay, by));
+    }
+    for (const float v : box) {
+        uint32_t bits = 0;
+        std::memcpy(&bits, &v, sizeof bits);
+        appendU32(out, bits);
+    }
+}
+
+void pageText(Document& doc, uint32_t index, bool withBoxes) {
+    if (index >= doc.pages) return sendError(kErrPage);
+    FPDF_PAGE page = pdf.FPDF_LoadPage(doc.handle, static_cast<int>(index));
+    if (!page) return sendError(kErrPage);
+    FPDF_TEXTPAGE text = pdf.FPDFText_LoadPage(page);
+    const int count = text ? std::max(0, std::min(pdf.FPDFText_CountChars(text), kMaxTextChars)) : 0;
+
+    std::vector<uint8_t> reply;
+    reply.reserve(4 + static_cast<size_t>(count) * (withBoxes ? 20 : 4));
+    appendU32(reply, static_cast<uint32_t>(count));
+    for (int i = 0; i < count; i++) appendU32(reply, pdf.FPDFText_GetUnicode(text, i));
+    for (int i = 0; withBoxes && i < count; i++) {
+        FS_RECTF r{};
+        // The "loose" box is as tall as the font, so a highlight covers a line evenly.
+        if (pdf.FPDFText_GetLooseCharBox(text, i, &r)) {
+            appendBox(reply, page, r.left, r.top, r.right, r.bottom);
+        } else {
+            reply.insert(reply.end(), 16, 0);
+        }
+    }
+    if (text) pdf.FPDFText_ClosePage(text);
+    pdf.FPDF_ClosePage(page);
+    send(kChars, reply.data(), reply.size());
+}
+
+void pageLinks(Document& doc, uint32_t index) {
+    if (index >= doc.pages) return sendError(kErrPage);
+    FPDF_PAGE page = pdf.FPDF_LoadPage(doc.handle, static_cast<int>(index));
+    if (!page) return sendError(kErrPage);
+
+    std::vector<uint8_t> reply(4, 0);
+    uint32_t count = 0;
+    int position = 0;
+    FPDF_LINK link = nullptr;
+    std::vector<uint8_t> uri(kMaxUriBytes);
+    while (count < kMaxLinks && pdf.FPDFLink_Enumerate(page, &position, &link)) {
+        FS_RECTF r{};
+        if (!pdf.FPDFLink_GetAnnotRect(link, &r)) continue;
+        int target = -1;
+        size_t uriBytes = 0;
+        FPDF_DEST dest = pdf.FPDFLink_GetDest(doc.handle, link);
+        if (!dest) {
+            FPDF_ACTION action = pdf.FPDFLink_GetAction(link);
+            const unsigned long type = action ? pdf.FPDFAction_GetType(action) : PDFACTION_UNSUPPORTED;
+            if (type == PDFACTION_GOTO) {
+                dest = pdf.FPDFAction_GetDest(doc.handle, action);
+            } else if (type == PDFACTION_URI) {
+                const unsigned long needed = pdf.FPDFAction_GetURIPath(doc.handle, action, uri.data(), kMaxUriBytes);
+                // The length counts the terminating NUL; a longer URI is dropped rather than cut short.
+                if (needed > 1 && needed <= kMaxUriBytes) uriBytes = needed - 1;
+            }
+        }
+        if (dest) {
+            target = pdf.FPDFDest_GetDestPageIndex(doc.handle, dest);
+            if (target < 0 || static_cast<uint32_t>(target) >= doc.pages) target = -1;
+        }
+        if (target < 0 && uriBytes == 0) continue;  // nothing to follow (launch, script, remote file)
+        appendBox(reply, page, r.left, r.top, r.right, r.bottom);
+        appendU32(reply, static_cast<uint32_t>(target));
+        appendU32(reply, static_cast<uint32_t>(uriBytes));
+        reply.insert(reply.end(), uri.begin(), uri.begin() + uriBytes);
+        count++;
+    }
+    pdf.FPDF_ClosePage(page);
+    putU32(reply.data(), count);
+    send(kLinkList, reply.data(), reply.size());
 }
 
 int run() {
@@ -705,21 +842,32 @@ int run() {
     for (;;) {
         uint8_t header[5];
         if (!readExact(header, sizeof header)) return 0;  // the app closed the pipe
-        uint8_t payload[12];
+        uint8_t payload[8 + kMaxPasswordBytes + 1];
         const uint32_t length = getU32(header + 1);
-        if (length > sizeof payload || !readExact(payload, length)) return 2;
+        if (length >= sizeof payload || !readExact(payload, length)) return 2;
         switch (header[0]) {
             case kOpen:
-                if (length != 8 || doc.handle) return 2;
-                openDocument(doc, getU64(payload));
+                if (length < 8 || doc.handle) return 2;
+                payload[length] = 0;  // the password, if there is one, ends here
+                openDocument(doc, getU64(payload),
+                             length > 8 ? reinterpret_cast<const char*>(payload + 8) : nullptr);
                 break;
             case kPageSize:
                 if (length != 4 || !doc.handle) return 2;
                 pageSize(doc, getU32(payload));
                 break;
             case kRender:
-                if (length != 12 || !doc.handle) return 2;
-                render(doc, getU32(payload), getU32(payload + 4), getU32(payload + 8));
+                if ((length != 12 && length != 16) || !doc.handle) return 2;
+                render(doc, getU32(payload), getU32(payload + 4), getU32(payload + 8),
+                       length == 16 ? getU32(payload + 12) : 0);
+                break;
+            case kText:
+                if (length != 8 || !doc.handle) return 2;
+                pageText(doc, getU32(payload), getU32(payload + 4) != 0);
+                break;
+            case kLinks:
+                if (length != 4 || !doc.handle) return 2;
+                pageLinks(doc, getU32(payload));
                 break;
             default:
                 return 2;

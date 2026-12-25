@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "Pagina",
   "pdfViewerGoButton": "Vai",
   "pdfViewerPrintTooltip": "Stampa documento",
+  "pdfViewerPrintFailed": "Stampa non riuscita",
   "pdfViewerLoadingDocument": "Caricamento documento…",
   "pdfViewerCannotOpenTitle": "Impossibile aprire il PDF",
   "pdfViewerEditUnavailable": "La modifica non è disponibile per questo documento",

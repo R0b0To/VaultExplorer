@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "페이지",
   "pdfViewerGoButton": "이동",
   "pdfViewerPrintTooltip": "문서 인쇄",
+  "pdfViewerPrintFailed": "인쇄하지 못했습니다",
   "pdfViewerLoadingDocument": "문서 로드 중…",
   "pdfViewerCannotOpenTitle": "PDF를 열 수 없음",
   "pdfViewerEditUnavailable": "이 문서는 편집을 사용할 수 없습니다",

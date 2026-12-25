@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "Сторінка",
   "pdfViewerGoButton": "Перейти",
   "pdfViewerPrintTooltip": "Друкувати документ",
+  "pdfViewerPrintFailed": "Не вдалося надрукувати",
   "pdfViewerLoadingDocument": "Завантаження документа…",
   "pdfViewerCannotOpenTitle": "Не вдалося відкрити PDF",
   "pdfViewerEditUnavailable": "Редагування недоступне для цього документа",

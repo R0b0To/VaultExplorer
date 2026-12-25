@@ -11,6 +11,7 @@ add_library(${PLUGIN_NAME} SHARED
   "ve_data_object.cpp"
   "ve_drop_target.cpp"
   "ve_clipboard_win.cpp"
+  "ve_print_job_win.cpp"
   "ve_host_safe_name.h"
 )
 
@@ -30,7 +31,10 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE
   ole32
   shell32
   shlwapi
-  advapi32)
+  advapi32
+  comdlg32
+  gdi32
+  windowscodecs)
 
 set(ve_desktop_transfer_bundled_libraries
   ""

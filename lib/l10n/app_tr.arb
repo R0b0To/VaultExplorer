@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "Sayfa",
   "pdfViewerGoButton": "Git",
   "pdfViewerPrintTooltip": "Belgeyi yazdır",
+  "pdfViewerPrintFailed": "Yazdırılamadı",
   "pdfViewerLoadingDocument": "Belge yükleniyor…",
   "pdfViewerCannotOpenTitle": "PDF açılamıyor",
   "pdfViewerEditUnavailable": "Bu belge için düzenleme kullanılamıyor",

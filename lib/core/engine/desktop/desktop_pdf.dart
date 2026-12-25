@@ -4,6 +4,7 @@
 // The renderer parses an untrusted file, so nothing it sends is believed unchecked: frames are capped, the ranges it
 // asks for must lie inside the document, and a picture must be a PNG of exactly the size that was requested.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -15,6 +16,9 @@ const String kDesktopPdfOpenFailed = 'PDF_OPEN_FAILED';
 const String kDesktopPdfPageSizeFailed = 'PDF_PAGE_SIZE_FAILED';
 const String kDesktopPdfRenderFailed = 'PDF_RENDER_FAILED';
 const String kDesktopPdfCrashed = 'PDF_RENDERER_CRASHED';
+
+/// The document is encrypted and no password, or the wrong one, was given.
+const String kDesktopPdfPasswordRequired = 'PDF_PASSWORD_REQUIRED';
 
 class DesktopPdfError implements Exception {
   const DesktopPdfError(this.code, this.message);
@@ -31,12 +35,21 @@ const int _open = 0x01;
 const int _pageSize = 0x02;
 const int _render = 0x03;
 const int _data = 0x04;
+const int _text = 0x05;
+const int _links = 0x06;
 const int _ready = 0x80;
 const int _read = 0x81;
 const int _opened = 0x82;
 const int _size = 0x83;
 const int _png = 0x84;
 const int _error = 0x85;
+const int _chars = 0x86;
+const int _linkList = 0x87;
+
+// The renderer's ErrorCode for an encrypted document, and RenderFlags.
+const int _errorPassword = 2;
+const int _renderForPrint = 1;
+const int _renderTurned = 2;
 
 const int _maxFrame = 128 * 1024 * 1024;
 const int _maxRead = 1024 * 1024;
@@ -45,6 +58,12 @@ const int _maxRead = 1024 * 1024;
 const int _maxPages = 100000;
 const int _maxEdge = 16384;
 const int _maxPixels = 24000000;
+
+// The renderer's ceilings on what one page answers with.
+const int _maxTextChars = 200000;
+const int _maxLinks = 2000;
+const int _maxUriBytes = 2048;
+const int _maxPasswordBytes = 256;
 
 /// Where the renderer is: next to `$VE_ENGINE_LIBRARY` (development runs), in the bundle's `lib/` (Linux) or beside
 /// the executable (Windows). Null when it was not built.
@@ -99,7 +118,7 @@ class DesktopPdf {
   (int, int?) _epochOf(int? volId) => (_epoch, volId == null ? null : _volumeEpoch[volId]);
 
   /// Opens the document behind [source], which this takes over and closes. Answers `{handle, pageCount}`.
-  Future<Map<String, Object?>> open(BookByteSource source, {int? volId}) async {
+  Future<Map<String, Object?>> open(BookByteSource source, {int? volId, String? password}) async {
     final epoch = _epochOf(volId);
     int? handle;
     try {
@@ -118,7 +137,13 @@ class DesktopPdf {
       }
       // A renderer that cannot even start (PDFium missing, no sandbox) is a failed open, not a crash.
       await _exchange(session, null, null, _ready, kDesktopPdfOpenFailed, crashCode: kDesktopPdfOpenFailed);
-      final reply = await _exchange(session, _open, _u64(source.size), _opened, kDesktopPdfOpenFailed, length: 4);
+      final secret = password == null ? const <int>[] : utf8.encode(password);
+      // Longer than any PDF password: it cannot be the right one.
+      if (secret.length > _maxPasswordBytes) {
+        throw const DesktopPdfError(kDesktopPdfPasswordRequired, 'password too long');
+      }
+      final request = Uint8List.fromList([..._u64(source.size), ...secret]);
+      final reply = await _exchange(session, _open, request, _opened, kDesktopPdfOpenFailed, length: 4);
       final pageCount = _getU32(reply, 0);
       if (pageCount > _maxPages) throw const DesktopPdfError(kDesktopPdfOpenFailed, 'implausible page count');
       return {'handle': handle, 'pageCount': pageCount};
@@ -141,8 +166,77 @@ class DesktopPdf {
     return {'width': _getU32(reply, 0), 'height': _getU32(reply, 4)};
   }
 
-  /// The page as PNG, at [width] x [height] or, past Android's limits, scaled down with the same shape.
-  Future<Uint8List> render(int handle, int page, int width, int height) async {
+  /// The page's characters in reading order: `{chars, boxes}`. `chars` holds one code point per character; `boxes`, when
+  /// asked for, four numbers per character (left, top, right, bottom as fractions of the page), all zero for one that
+  /// has no place on the page.
+  Future<Map<String, Object?>> text(int handle, int page, {required bool boxes}) async {
+    final session = _session(handle, kDesktopPdfPageSizeFailed);
+    final reply = await _exchange(session, _text, _u32s([page, boxes ? 1 : 0]), _chars, kDesktopPdfPageSizeFailed);
+    final count = reply.length < 4 ? -1 : _getU32(reply, 0);
+    if (count < 0 || count > _maxTextChars || reply.length != 4 + count * (boxes ? 20 : 4)) _reject(session);
+    final data = ByteData.sublistView(reply);
+    final chars = Int32List(count);
+    for (var i = 0; i < count; i++) {
+      final c = data.getUint32(4 + i * 4, Endian.little);
+      chars[i] = c <= 0x10FFFF ? c : 0xFFFD;
+    }
+    Float32List? places;
+    if (boxes) {
+      places = Float32List(count * 4);
+      for (var i = 0; i < places.length; i++) {
+        final v = data.getFloat32(4 + count * 4 + i * 4, Endian.little);
+        places[i] = v.isFinite ? v : 0;
+      }
+    }
+    return {'chars': chars, 'boxes': places};
+  }
+
+  /// The page's links: each a box as in [text], and either the index of a `page` to go to or a `uri`.
+  Future<List<Map<String, Object?>>> links(int handle, int page) async {
+    final session = _session(handle, kDesktopPdfPageSizeFailed);
+    final reply = await _exchange(session, _links, _u32s([page]), _linkList, kDesktopPdfPageSizeFailed);
+    final data = ByteData.sublistView(reply);
+    final count = reply.length < 4 ? -1 : _getU32(reply, 0);
+    if (count < 0 || count > _maxLinks) _reject(session);
+    final links = <Map<String, Object?>>[];
+    var at = 4;
+    for (var i = 0; i < count; i++) {
+      if (at + 24 > reply.length) _reject(session);
+      final box = [for (var k = 0; k < 4; k++) data.getFloat32(at + k * 4, Endian.little)];
+      final target = data.getInt32(at + 16, Endian.little);
+      final length = data.getUint32(at + 20, Endian.little);
+      at += 24;
+      if (length > _maxUriBytes || at + length > reply.length || box.any((v) => !v.isFinite)) _reject(session);
+      final uri = length == 0 ? null : utf8.decode(reply.sublist(at, at + length), allowMalformed: true);
+      at += length;
+      links.add({
+        'left': box[0],
+        'top': box[1],
+        'right': box[2],
+        'bottom': box[3],
+        'page': target < 0 ? null : target,
+        'uri': uri,
+      });
+    }
+    return links;
+  }
+
+  /// A reply that makes no sense: the renderer is not to be trusted any further.
+  Never _reject(_Session session) {
+    session.kill();
+    throw const DesktopPdfError(kDesktopPdfCrashed, 'unexpected reply');
+  }
+
+  /// The page as PNG, at [width] x [height] or, past Android's limits, scaled down with the same shape. [turned] draws
+  /// it a quarter turn clockwise, [width] and [height] then being those of the turned picture.
+  Future<Uint8List> render(
+    int handle,
+    int page,
+    int width,
+    int height, {
+    bool forPrint = false,
+    bool turned = false,
+  }) async {
     final session = _session(handle, kDesktopPdfRenderFailed);
     var w = math.max(width, 1);
     var h = math.max(height, 1);
@@ -151,7 +245,8 @@ class DesktopPdf {
       w = math.max((w * scale).floor(), 1);
       h = math.max((h * scale).floor(), 1);
     }
-    final png = await _exchange(session, _render, _u32s([page, w, h]), _png, kDesktopPdfRenderFailed);
+    final flags = (forPrint ? _renderForPrint : 0) | (turned ? _renderTurned : 0);
+    final png = await _exchange(session, _render, _u32s([page, w, h, flags]), _png, kDesktopPdfRenderFailed);
     if (!_isPngOfSize(png, w, h)) {
       session.kill();
       throw const DesktopPdfError(kDesktopPdfCrashed, 'unexpected picture');
@@ -213,6 +308,9 @@ class DesktopPdf {
             continue;
           }
           if (reply == _error && bytes.length == 1) {
+            if (type == _open && bytes[0] == _errorPassword) {
+              throw const DesktopPdfError(kDesktopPdfPasswordRequired, 'encrypted');
+            }
             throw DesktopPdfError(failCode, 'renderer error ${bytes[0]}');
           }
           if (reply != expected || (length != null && bytes.length != length)) break;

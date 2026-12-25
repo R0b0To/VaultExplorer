@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "Página",
   "pdfViewerGoButton": "Ir",
   "pdfViewerPrintTooltip": "Imprimir documento",
+  "pdfViewerPrintFailed": "Error al imprimir",
   "pdfViewerLoadingDocument": "Cargando documento…",
   "pdfViewerCannotOpenTitle": "No se puede abrir el PDF",
   "pdfViewerEditUnavailable": "La edición no está disponible para este documento",

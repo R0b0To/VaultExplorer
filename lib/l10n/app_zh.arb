@@ -13,6 +13,7 @@
   "pdfViewerPageLabel": "页面",
   "pdfViewerGoButton": "跳转",
   "pdfViewerPrintTooltip": "打印文档",
+  "pdfViewerPrintFailed": "打印失败",
   "pdfViewerLoadingDocument": "正在加载文档…",
   "pdfViewerCannotOpenTitle": "无法打开PDF",
   "pdfViewerEditUnavailable": "此文档不支持编辑",

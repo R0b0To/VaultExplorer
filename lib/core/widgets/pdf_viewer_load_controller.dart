@@ -11,6 +11,9 @@ part 'pdf_viewer_load_controller.g.dart';
 /// Keep in sync with CODE_RENDERER_CRASHED in PdfViewerHandlers.kt.
 const String kPdfRendererCrashedCode = 'PDF_RENDERER_CRASHED';
 
+/// Channel error code for an encrypted document opened without its password (desktop).
+const String kPdfPasswordRequiredCode = 'PDF_PASSWORD_REQUIRED';
+
 /// True for a failure that means the isolated renderer process itself went away (as opposed to "this page or
 /// file is bad").
 bool isPdfRendererCrash(Object error) =>
@@ -30,12 +33,20 @@ class PdfViewerLoadState {
   final int? handle;
   final int pageCount;
 
+  /// The document is encrypted: ask for its password and open again.
+  final bool needsPassword;
+
+  /// The password just given was not the right one.
+  final bool passwordRejected;
+
   const PdfViewerLoadState({
     this.isLoading = true,
     this.hasError = false,
     this.errorMessage = '',
     this.handle,
     this.pageCount = 0,
+    this.needsPassword = false,
+    this.passwordRejected = false,
   });
 
   bool get isReady =>
@@ -70,12 +81,15 @@ class PdfViewerLoad extends _$PdfViewerLoad {
   Future<void> openVaultPdf(
     MountedContainer container,
     String pdfPath,
-    AppLocalizations l10n,
-  ) async {
+    AppLocalizations l10n, {
+    String? password,
+  }) async {
+    if (password != null) state = const PdfViewerLoadState();
     try {
       final result = await _api.openPdf(
         container,
         pdfPath,
+        password: password,
       );
       if (!ref.mounted) return;
       if (result.pageCount <= 0) {
@@ -96,17 +110,29 @@ class PdfViewerLoad extends _$PdfViewerLoad {
     } catch (e) {
       if (!ref.mounted) return;
       _handle = null;
-      state = PdfViewerLoadState(
-        isLoading: false,
-        hasError: true,
-        errorMessage: _failureMessage(e, l10n),
-      );
+      state = _failedState(e, l10n, password);
     }
   }
 
-  Future<void> openLocalPdf(String localUri, AppLocalizations l10n) async {
+  PdfViewerLoadState _failedState(Object error, AppLocalizations l10n, String? password) {
+    if (error is PlatformException && error.code == kPdfPasswordRequiredCode) {
+      return PdfViewerLoadState(
+        isLoading: false,
+        needsPassword: true,
+        passwordRejected: password != null,
+      );
+    }
+    return PdfViewerLoadState(
+      isLoading: false,
+      hasError: true,
+      errorMessage: _failureMessage(error, l10n),
+    );
+  }
+
+  Future<void> openLocalPdf(String localUri, AppLocalizations l10n, {String? password}) async {
+    if (password != null) state = const PdfViewerLoadState();
     try {
-      final result = await _api.openLocalPdf(localUri);
+      final result = await _api.openLocalPdf(localUri, password: password);
       if (!ref.mounted) return;
       if (result.pageCount <= 0) {
         _handle = null;
@@ -126,11 +152,7 @@ class PdfViewerLoad extends _$PdfViewerLoad {
     } catch (e) {
       if (!ref.mounted) return;
       _handle = null;
-      state = PdfViewerLoadState(
-        isLoading: false,
-        hasError: true,
-        errorMessage: _failureMessage(e, l10n),
-      );
+      state = _failedState(e, l10n, password);
     }
   }
 

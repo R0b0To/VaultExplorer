@@ -236,6 +236,10 @@ abstract final class ChannelMethods {
   static const renderPdfPage = 'renderPdfPage';
   static const closePdf = 'closePdf';
 
+  // Text and links of a page, for the desktop viewer (Android's sandboxed viewer has its own).
+  static const getPdfPageText = 'getPdfPageText';
+  static const getPdfPageLinks = 'getPdfPageLinks';
+
   // Hybrid PDF viewer -- Jetpack androidx.pdf.PdfViewerFragment, falling
   // back to the openPdf/renderPdfPage path above.
   static const isJetpackPdfViewerSupported = 'isJetpackPdfViewerSupported';

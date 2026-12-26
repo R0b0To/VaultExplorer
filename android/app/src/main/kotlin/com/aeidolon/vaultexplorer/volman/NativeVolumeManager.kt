@@ -63,6 +63,13 @@ internal object NativeVolumeManager {
     /** Entries that exist on disk but are not listed (folder vaults). -1 = unknown. */
     @JvmStatic external fun nativeHiddenEntryCount(volId: Int, path: String): Int
 
+    /** A read handle for one file; 0 if it cannot be opened. It dies with its volume. */
+    @JvmStatic external fun nativeOpenStream(volId: Int, path: String): Long
+
+    /** Bytes read into the start of [out], 0 at end of file, -1 on failure. */
+    @JvmStatic external fun nativeReadStream(volId: Int, handle: Long, offset: Long, out: ByteArray, length: Int): Int
+    @JvmStatic external fun nativeCloseStream(volId: Int, handle: Long)
+
     /**
      * One file between two attached volumes, through memory only. Replaces the destination; a failed
      * or cancelled copy removes what it created. Progress and cancellation follow [opId] (0 = untracked),

@@ -21,6 +21,7 @@
 #include <jni.h>
 #include <android/log.h>
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <vector>
@@ -238,6 +239,37 @@ VM_JNI(jint, nativeHiddenEntryCount)(JNIEnv* env, jclass, jint volId, jstring pa
     if (!vm::ok(manager().hiddenEntryCount(volId, jniStringToUtf8(env, path), count))) return -1;
     return count;
     JNI_CATCH_RETURN(-1)
+}
+
+// Read handles come from the manager and die with the volume they were opened on, so reading and
+// closing need no attach. 0 = the file could not be opened.
+VM_JNI(jlong, nativeOpenStream)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    uint64_t handle = 0;
+    if (!vm::ok(manager().openStream(volId, jniStringToUtf8(env, path), handle))) return 0;
+    return static_cast<jlong>(handle);
+    JNI_CATCH_RETURN(0)
+}
+
+// Bytes read into the start of `out`, 0 at end of file, -1 on failure.
+VM_JNI(jint, nativeReadStream)(JNIEnv* env, jclass, jint volId, jlong handle, jlong offset, jbyteArray out, jint length) {
+    JNI_TRY
+    if (handle <= 0 || offset < 0 || out == nullptr) return -1;
+    length = std::min(length, static_cast<jint>(env->GetArrayLength(out)));   // never past the caller's array
+    if (length <= 0) return -1;
+    jbyte* destination = env->GetByteArrayElements(out, nullptr);
+    if (!destination) return -1;
+    const int64_t read = manager().readStream(volId, static_cast<uint64_t>(handle), static_cast<uint64_t>(offset),
+                                              reinterpret_cast<uint8_t*>(destination), static_cast<size_t>(length));
+    env->ReleaseByteArrayElements(out, destination, 0);
+    return static_cast<jint>(read);
+    JNI_CATCH_RETURN(-1)
+}
+
+VM_JNI(void, nativeCloseStream)(JNIEnv* env, jclass, jint volId, jlong handle) {
+    JNI_TRY
+    if (handle > 0) manager().closeStream(volId, static_cast<uint64_t>(handle));
+    JNI_CATCH_VOID
 }
 
 // Copies one file between two attached volumes (any families, the same volume allowed), through

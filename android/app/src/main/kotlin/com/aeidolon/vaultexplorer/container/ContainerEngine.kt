@@ -3,7 +3,6 @@ import com.aeidolon.vaultexplorer.volman.NativeVolumeManager
 import com.aeidolon.vaultexplorer.foldervault.NativeVaultSession
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.SecureFileWipe
-import com.aeidolon.vaultexplorer.VaultStreamRegistry
 import com.aeidolon.vaultexplorer.VeLog
 
 /**
@@ -292,10 +291,8 @@ object ContainerEngine {
         return NativeEngine.getVaultInfo(volId)
     }
 
-    fun openStream(path: String, volId: Int): Long {
-        if (VaultBackendRegistry.get(volId) != null) return VaultStreamRegistry.open(volId, path)
-        return NativeEngine.openStream(path, volId)
-    }
+    fun openStream(path: String, volId: Int): Long =
+        onNativeVolume(volId, "openStream", 0L) { NativeVolumeManager.nativeOpenStream(volId, path) }
 
    fun copyFile(srcVolId: Int, srcPath: String, destVolId: Int, destPath: String, opId: Int = 0): Boolean {
         val srcIsBackend = VaultBackendRegistry.get(srcVolId) != null
@@ -437,12 +434,9 @@ object ContainerEngine {
         }
     }
 
-    fun readStream(stream: Long, offset: Long, out: ByteArray, length: Int, volId: Int): Int {
-        if (VaultBackendRegistry.get(volId) != null) {
-            return VaultStreamRegistry.read(volId, stream, offset, out, length)
-        }
-        return NativeEngine.readStream(stream, offset, out, length, volId)
-    }
+    // No attach here or in closeStream: a handle belongs to the volume it was opened on.
+    fun readStream(stream: Long, offset: Long, out: ByteArray, length: Int, volId: Int): Int =
+        NativeVolumeManager.nativeReadStream(volId, stream, offset, out, length)
 
     fun beginBatchWrite(volId: Int) {
         VaultBackendRegistry.get(volId)?.beginBatchWrite()
@@ -452,13 +446,7 @@ object ContainerEngine {
         VaultBackendRegistry.get(volId)?.endBatchWrite()
     }
 
-    fun closeStream(stream: Long, volId: Int) {
-        if (VaultBackendRegistry.get(volId) != null) {
-            VaultStreamRegistry.close(stream)
-        } else {
-            NativeEngine.closeStream(stream, volId)
-        }
-    }
+    fun closeStream(stream: Long, volId: Int) = NativeVolumeManager.nativeCloseStream(volId, stream)
 }
 
 enum class ContainerFormat {

@@ -343,9 +343,6 @@ internal object NativeEngine {
         deviceSectorSize: Int = 512,
     ): Map<String, Any?>?
 
-    @JvmStatic external fun openStream(targetFileName: String, volId: Int): Long
-    @JvmStatic external fun readStream(streamPtr: Long, offset: Long, outBuffer: ByteArray, length: Int, volId: Int): Int
-    @JvmStatic external fun closeStream(streamPtr: Long, volId: Int)
 
     @JvmStatic
     external fun nativeDiagnoseContainerFile(fd: Int, opId: Int = -1): IntArray?

@@ -104,10 +104,10 @@ before use, so there are no lock/unlock hooks. Each slot is tagged with its unlo
 (the engine's session epoch for a disk image, the vault handle for a folder vault):
 `attachBlockVolume` replaces an adapter left over from an earlier unlock, and a slot owned
 by another live vault is never taken over. Every folder listing, size lookup, create, rename,
-delete, set-modified-time and symlink call goes through the manager, for both families. `ContainerFileSystem.copyFileStreaming` calls the native copy for every
+delete, set-modified-time, symlink call and read stream goes through the manager, for both families. `ContainerFileSystem.copyFileStreaming` calls the native copy for every
 transfer that involves a folder vault (the block-to-block path already was one native call)
 and falls back to its Kotlin loop only when a side cannot be attached. Everything else --
-per-chunk I/O, streams, the rest of `ContainerEngine`'s
+per-chunk I/O, the rest of `ContainerEngine`'s
 dispatch, `ContainerSessionRegistry`'s locks -- still runs in Kotlin and moves over
 operation by operation.
 

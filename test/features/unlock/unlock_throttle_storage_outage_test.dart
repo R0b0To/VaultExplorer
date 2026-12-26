@@ -14,7 +14,7 @@
 // the in-memory fallback is per-process static state.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/features/unlock/unlock_lockout_throttle.dart';
+import 'package:vaultexplorer/data/services/unlock_lockout_throttle.dart';
 
 typedef _Throttle = ({
   String name,

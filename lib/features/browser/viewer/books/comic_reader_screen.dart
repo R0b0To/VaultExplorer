@@ -14,15 +14,15 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/image_dimensions.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/services/book_reader_state_store.dart';
-import 'package:vaultexplorer/data/services/full_res_image_cache.dart';
+import 'package:vaultexplorer/core/services/full_res_image_cache.dart';
 import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/image_page_item.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/playlist_carousel_overlay.dart';
-import 'package:vaultexplorer/features/browser/viewer/zoom_scroll_handoff.dart';
-import 'package:vaultexplorer/features/browser/viewer/zoom_snap_back.dart';
+import 'package:vaultexplorer/core/widgets/zoom_scroll_handoff.dart';
+import 'package:vaultexplorer/core/widgets/zoom_snap_back.dart';
 
 /// Full-screen comic (.cbz) reader.
 ///

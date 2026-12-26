@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/session_lock_wording.dart';
-import 'package:vaultexplorer/core/widgets/feedback/exposure_lock_conflict_dialog.dart';
+import 'package:vaultexplorer/features/auto_lock/exposure_lock_conflict_dialog.dart';
 import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';

@@ -6,7 +6,7 @@ import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
-import 'package:vaultexplorer/features/decoy/local/decoy_local_repository.dart';
+import 'package:vaultexplorer/core/filesystem/decoy_local_repository.dart';
 
 /// Always shows a partial as soon as there are enough entries, so a test does
 /// not depend on how fast the disk is.

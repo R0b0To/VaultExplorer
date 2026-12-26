@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/utils/cancellation_token.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/features/browser/models/category_source.dart';
-import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/services/category_aggregate_scan.dart';
 import 'package:vaultexplorer/features/browser/services/category_listing.dart';
 import 'package:vaultexplorer/features/browser/services/category_scan.dart';

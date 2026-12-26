@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
-import 'package:vaultexplorer/app/app_navigator_key.dart';
+import 'package:vaultexplorer/core/utils/app_navigator_key.dart';
 import 'package:vaultexplorer/app/secondary_window_app.dart';
 import 'package:vaultexplorer/app/semantics_switch.dart';
 import 'package:vaultexplorer/app/vault_explorer_app.dart';

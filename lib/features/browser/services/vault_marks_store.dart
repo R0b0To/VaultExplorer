@@ -12,7 +12,7 @@ import 'package:vaultexplorer/data/models/vault_marks.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/features/decoy/local/decoy_local_marks_service.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 /// Where a container's marks live.
 enum VaultMarksLocation {

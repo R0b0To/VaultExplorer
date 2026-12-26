@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:vaultexplorer/core/api/vault_book_api.dart' show BookEntry;
-import 'package:vaultexplorer/features/browser/viewer/books/comic_pages.dart' show comicPageNames;
+import 'package:vaultexplorer/core/utils/comic_pages.dart' show comicPageNames;
 
 import 'book_zip.dart';
 

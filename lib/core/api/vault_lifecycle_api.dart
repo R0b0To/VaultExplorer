@@ -4,15 +4,14 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
+import 'package:vaultexplorer/core/locking/pre_lock_flush.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
-import 'package:vaultexplorer/data/models/light_mode_status.dart';
-import 'package:vaultexplorer/data/models/usb_device_info.dart';
-import 'package:vaultexplorer/data/services/media_index/media_index_service.dart';
-import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
-import 'package:vaultexplorer/data/transfer/transfer_lock_barrier.dart';
-import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
-import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
+import 'package:vaultexplorer/core/models/light_mode_status.dart';
+import 'package:vaultexplorer/core/models/usb_device_info.dart';
+import 'package:vaultexplorer/core/locking/transfer_lock_barrier.dart';
+import 'package:vaultexplorer/core/locking/active_recording_registry.dart';
+import 'package:vaultexplorer/core/locking/sync_lock_barrier.dart';
 
 import 'dropped_vault_selection.dart';
 import 'vault_engine_events.dart';
@@ -1519,27 +1518,11 @@ class VaultLifecycleApi {
     final transfersQuiesced = await _transferLockBarrier?.quiesce(filePath);
     try {
       if (transfersQuiesced == false) return LockResult.failed;
-      // Thumbnails are buffered for a couple of seconds before being written
-      // into the container's pack files. Write them out while the container is
+      // Thumbnails and media index entries are buffered for a few seconds
+      // before being written into the container. Write them out while it is
       // still mounted: the container-locked event that normally triggers the
       // cache cleanup fires after the unmount, when every write would fail.
-      // Never throws and is bounded in time, so it can't hold a lock up.
-      try {
-        await ThumbnailCacheService.flushInContainerCacheForUri(
-          filePath,
-        ).timeout(const Duration(seconds: 3));
-      } catch (e) {
-        logSwallowed('lockContainer/flushThumbnailCache', e, expected: true);
-      }
-      // Same for the media index: its last measurements are only buffered for a
-      // few seconds before they are written into the vault.
-      try {
-        await MediaIndexService.flushForUri(
-          filePath,
-        ).timeout(const Duration(seconds: 3));
-      } catch (e) {
-        logSwallowed('lockContainer/flushMediaIndex', e, expected: true);
-      }
+      await PreLockFlush.run(filePath);
       try {
         final result = await _channel.invokeMethod<bool>(
           ChannelMethods.lockContainer,

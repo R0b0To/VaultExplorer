@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
+import 'package:vaultexplorer/core/models/archive_models.dart';
 
 /// Thrown when a thumbnail is requested for a file inside an archive that
 /// doesn't support cheap per-entry access (see [ArchiveContext.isSolid]).

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/features/browser/browser_tabs_host.dart';
 import 'package:vaultexplorer/features/decoy/local/decoy_file_manager_screen.dart';
-import 'package:vaultexplorer/features/decoy/local/decoy_local_repository.dart';
+import 'package:vaultexplorer/core/filesystem/decoy_local_repository.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 void main() {

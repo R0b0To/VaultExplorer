@@ -6,7 +6,7 @@ import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart'
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
-import 'package:vaultexplorer/data/services/full_res_image_cache.dart';
+import 'package:vaultexplorer/core/services/full_res_image_cache.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 
 /// Queries [DeviceCapabilityProfiler] on the native platform via MethodChannel and

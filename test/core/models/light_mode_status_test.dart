@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
-import 'package:vaultexplorer/data/models/light_mode_status.dart';
+import 'package:vaultexplorer/core/models/light_mode_status.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

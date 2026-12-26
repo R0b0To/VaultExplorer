@@ -27,7 +27,7 @@ import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider
 import 'package:vaultexplorer/features/browser/controllers/file_browser_navigation_controller.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
-import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/file_category_presentation.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';

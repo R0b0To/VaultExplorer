@@ -6,7 +6,7 @@ import 'package:vaultexplorer/features/tools/models/hash_verifier_models.dart';
 import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/hash_operation_controller.dart';
 import 'package:vaultexplorer/features/tools/services/hash_verifier_service.dart';
-import 'package:vaultexplorer/features/tools/services/vault_file_scanner.dart';
+import 'package:vaultexplorer/data/services/vault_file_scanner.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'hash_verifier_controller.g.dart';

@@ -1,18 +1,18 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/features/browser/viewer/panorama/device_orientation_sensor.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:vaultexplorer/core/api/vault_engine_types.dart' show logSwallowed;
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
-import 'active_recording_registry.dart';
+import 'package:vaultexplorer/core/locking/active_recording_registry.dart';
 import 'background/background_video_recording.dart';
 import 'background_video_save.dart';
 import 'camera_vault_service.dart';

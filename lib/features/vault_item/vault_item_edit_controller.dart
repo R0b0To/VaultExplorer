@@ -13,9 +13,9 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/vault_items_changed_signal.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/data/services/vault_items_service.dart';
 
 part 'vault_item_edit_controller.g.dart';

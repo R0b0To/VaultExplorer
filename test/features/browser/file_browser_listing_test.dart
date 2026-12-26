@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/features/browser/file_browser_listing.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 
 RawEntry _file(String name, {int size = 0, int modified = 0}) => RawEntry(
   name: name,

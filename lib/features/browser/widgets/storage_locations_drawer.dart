@@ -6,13 +6,13 @@ import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
+import 'package:vaultexplorer/data/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/app_navigation_drawer.dart'
     show DrawerFooterStrip, DriveListRefresher, DriveUsageBar, driveFreeOfTotal;
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_categories_section.dart';

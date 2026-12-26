@@ -11,7 +11,7 @@ import 'package:vaultexplorer/features/sync/domain/endpoints/container_sync_endp
 import 'package:vaultexplorer/features/sync/domain/folder_vault_detector.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_rule.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_cancellation.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_ledger_key.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_rule_runner.dart';
 

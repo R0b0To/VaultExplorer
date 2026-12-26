@@ -7,10 +7,10 @@ import 'package:vaultexplorer/core/api/vault_engine_types.dart'
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
+import 'package:vaultexplorer/core/locking/active_recording_registry.dart';
 import 'package:vaultexplorer/features/camera/background/background_capture_host.dart';
 import 'package:vaultexplorer/features/camera/background/recording_clock.dart';
 import 'package:vaultexplorer/features/camera/background_video_save.dart';

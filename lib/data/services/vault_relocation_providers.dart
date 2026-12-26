@@ -7,7 +7,7 @@ import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/vault_relocation_gateway.dart';
 import 'package:vaultexplorer/data/services/vault_relocation_record_store.dart';
 import 'package:vaultexplorer/data/services/vault_relocation_service.dart';
-import 'package:vaultexplorer/features/unlock/unlock_lockout_throttle.dart';
+import 'package:vaultexplorer/data/services/unlock_lockout_throttle.dart';
 
 // Hand-written (not code-generated) providers: nothing here needs a generated part file.
 

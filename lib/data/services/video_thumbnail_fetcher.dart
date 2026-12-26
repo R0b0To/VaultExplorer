@@ -7,9 +7,9 @@ import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/core/services/playback_throttle_controller.dart';
 import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
-import 'package:vaultexplorer/features/browser/widgets/archive_thumbnail_support.dart';
+import 'package:vaultexplorer/data/services/archive_thumbnail_support.dart';
 
 /// Single choke point for "fetch a *video* thumbnail, caching it if it
 /// wasn't already." Every call site that does this should go through here

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/features/sync/services/sync_notification_bridge.dart';
 import 'package:vaultexplorer/features/sync/services/sync_status.dart';
 

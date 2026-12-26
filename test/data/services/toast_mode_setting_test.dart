@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/data/models/toast_mode.dart';
+import 'package:vaultexplorer/core/models/toast_mode.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 
 // The "Pop-up messages" preference: everything by default, saved across

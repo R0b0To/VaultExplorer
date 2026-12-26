@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:vaultexplorer/features/sync/domain/sync_debouncer.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 /// Decides *when* one live-watch rule should be synced.
 ///

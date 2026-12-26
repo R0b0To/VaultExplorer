@@ -27,7 +27,16 @@ Exits non-zero (and prints every offence) if any of these regress:
    place in the Dart router: the "device lacks the sandboxed viewer" branch.
    Entering it from an error path is the downgrade this rule exists to stop.
 
-Ratcheted rules (7-9 and 11-14). These already have offenders, so each file may keep the
+Layering (hard rules, no baseline):
+
+8. lib/core and lib/data do not import lib/features or lib/app. Shared types move
+   down into core/, or the dependency is inverted (an interface or provider in
+   core/, the implementation supplied from above; see
+   lib/app/app_provider_overrides.dart).
+14. lib/core does not import lib/data. The dependency runs one way: data/ may
+   build on core/, never the reverse.
+
+Ratcheted rules (7, 9 and 11-13). These already have offenders, so each file may keep the
 count recorded in scripts/code_boundaries_baseline.json but may not exceed it,
 and a file that is not listed may have none. Fixing some is always welcome:
 run `python3 scripts/check_code_boundaries.py --update-baseline` to lower the
@@ -35,9 +44,6 @@ numbers (the script says when they can be lowered). Raising a number needs a
 reviewer's agreement and a reason in the change.
 
 7. No empty `catch` blocks in Kotlin (rule 4 only looked at Dart).
-8. lib/core and lib/data do not import lib/features. Shared types move down
-   into core/, or the dependency is inverted (an interface in core, the
-   implementation in the feature).
 9. A Dart `catch (_)` whose whole body is a bare return / continue / break
    swallows the error without a log or a comment, which is what rule 4 is
    about; it just isn't an empty block.
@@ -53,20 +59,19 @@ reviewer's agreement and a reason in the change.
     impossible to change, test or delete on its own. Shared types move down into core/, or the
     dependency is inverted (an interface in core, the implementation in the feature).
 
-12. No new Kotlin function longer than KOTLIN_LONG_FUNCTION_LINES lines (ratcheted, like 7-9 and 11). A function
+12. No new Kotlin function longer than KOTLIN_LONG_FUNCTION_LINES lines (ratcheted, like 7, 9 and 11). A function
     that long is several steps in a row; each step gets a name and a test of its own once it is a function.
     Splitting an existing one lowers the baseline; a new one needs a reviewer's agreement and a reason.
-13. No new `Executors.newSingleThreadExecutor()` in Kotlin (ratcheted, like 7-9, 11 and 12). Use
+13. No new `Executors.newSingleThreadExecutor()` in Kotlin (ratcheted, like 7, 9, 11 and 12). Use
     AppExecutors.singleThread("ve-<what-it-is>"): the same serial executor, but its thread has a name in
     an ANR trace and exits when idle. A plain one held in a static field keeps an unnamed thread for the
     life of the process. An executor that its owner shuts down in a teardown is fine to leave in the
     baseline.
-14. lib/core does not import lib/data (ratcheted, like 7-9 and 11-13). The dependency runs one way: data/
-    may build on core/ (it does, constantly), but core/ is the foundation and must not reach back up into
-    data/. Every such import is half of a core <-> data cycle, which makes core/ impossible to reuse or
-    test without dragging the services and models in data/ along. Types that core/ needs move down into
-    core/ (as ChannelMethods did, to lib/core/api/channel_methods.dart), or the dependency is inverted
-    (an interface in core/, the implementation in data/).
+
+File operations (hard rule):
+
+15. Only FileOperationService (file_operation_service.dart and file_operation/)
+    uses `FileOperation.mutate`, the model's write side. Everything else reads.
 
 The point is to stop the debt re-accumulating, not to be a linter: it uses
 plain regexes, so keep the rules few and obvious.
@@ -146,11 +151,16 @@ EMPTY_CATCH = re.compile(r"\bcatch\s*\(\s*\w+(?:\s*,\s*\w+)?\s*\)\s*\{\s*\}")
 # Ratcheted rules. A comment inside the braces is what makes a catch acceptable, so none of these
 # match a block that holds one.
 KOTLIN_EMPTY_CATCH = re.compile(r"\bcatch\s*\(\s*\w+\s*:\s*[\w.]+\s*\)\s*\{\s*\}")
-CORE_DATA_FEATURE_IMPORT = re.compile(
-    r"""^\s*(?:import|export)\s+['"](?:package:vaultexplorer/|(?:\.\./)+)features/""", re.M
+# `FileOperation.mutate` is the write side of the model.
+FILE_OPERATION_MUTATE = re.compile(r"\.mutate\b")
+FILE_OPERATION_WRITERS = (
+    "lib/data/models/file_operation.dart",
+    "lib/data/services/file_operation_service.dart",
+    "lib/data/services/file_operation/",
 )
 DART_IMPORT = re.compile(r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""", re.M)
 FEATURES_PREFIX = "lib/features/"
+APP_PREFIX = "lib/app/"
 DATA_PREFIX = "lib/data/"
 SILENT_DART_CATCH = re.compile(r"\bcatch\s*\(\s*_\s*\)\s*\{\s*(?:return\b[^;]*|continue|break)\s*;\s*\}")
 
@@ -168,14 +178,6 @@ RATCHET_RULES = {
     ),
     "kotlin_empty_catch": (
         "empty catch block in Kotlin; log it (VeLog) or add a comment saying why ignoring it is safe"
-    ),
-    "core_data_imports_feature": (
-        "lib/core and lib/data must not import lib/features; move the shared type down into core/ "
-        "or invert the dependency"
-    ),
-    "core_imports_data": (
-        "lib/core must not import lib/data (data builds on core, never the reverse); move the shared "
-        "type down into core/ or invert the dependency"
     ),
     "feature_import_cycle": (
         "imports a feature that imports this feature back (a dependency cycle); move the shared type "
@@ -220,6 +222,28 @@ def feature_import_edges() -> list:
     return edges
 
 
+def mutator_violations(rel: str, text: str):
+    """Rule 15: line numbers where something other than the service writes to a FileOperation."""
+    if rel.startswith(FILE_OPERATION_WRITERS):
+        return
+    for m in FILE_OPERATION_MUTATE.finditer(text):
+        yield line_of(text, m.start())
+
+
+def layer_violations(rel: str, text: str):
+    """Rules 8 and 14: imports in core/ or data/ that reach up a layer, as (line, what is wrong)."""
+    if not rel.startswith(("lib/core/", "lib/data/")):
+        return
+    for m in DART_IMPORT.finditer(text):
+        target = resolve_import(rel, m.group(1))
+        if target is None:
+            continue
+        if target.startswith((FEATURES_PREFIX, APP_PREFIX)):
+            yield line_of(text, m.start()), f"lib/core and lib/data must not import {target}"
+        elif rel.startswith("lib/core/") and target.startswith(DATA_PREFIX):
+            yield line_of(text, m.start()), f"lib/core must not import {target}"
+
+
 def ratchet_hits() -> dict:
     """{rule: {relative path: [line numbers]}} for every occurrence of a ratcheted rule."""
     hits = {rule: {} for rule in RATCHET_RULES}
@@ -230,16 +254,6 @@ def ratchet_hits() -> dict:
             hits[rule][rel] = lines
 
     for rel, text in dart_files():
-        if rel.startswith(("lib/core/", "lib/data/")):
-            add("core_data_imports_feature", rel, text, CORE_DATA_FEATURE_IMPORT)
-        if rel.startswith("lib/core/"):
-            lines = []
-            for m in DART_IMPORT.finditer(text):
-                target = resolve_import(rel, m.group(1))
-                if target is not None and target.startswith(DATA_PREFIX):
-                    lines.append(line_of(text, m.start()))
-            if lines:
-                hits["core_imports_data"][rel] = lines
         add("dart_silent_catch_return", rel, text, SILENT_DART_CATCH)
 
     edges = feature_import_edges()
@@ -308,6 +322,12 @@ def main() -> int:
     engine_files = set()
 
     for rel, text in dart_files():
+        for line in mutator_violations(rel, text):
+            problems.append(f"{rel}:{line}: only FileOperationService may use FileOperation.mutate")
+
+        for line, what in layer_violations(rel, text):
+            problems.append(f"{rel}:{line}: {what}; move the shared type down into core/ or invert the dependency")
+
         if rel != CHANNEL_FILE and CHANNEL_NAME in text:
             for m in re.finditer(re.escape(CHANNEL_NAME), text):
                 problems.append(

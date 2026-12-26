@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
+import 'package:vaultexplorer/core/locking/active_recording_registry.dart';
 
 void main() {
   group('ActiveRecordingRegistry Tests', () {

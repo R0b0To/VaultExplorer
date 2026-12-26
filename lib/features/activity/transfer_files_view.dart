@@ -9,7 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/filesystem/picked_folder_container.dart';
-import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
+import 'package:vaultexplorer/core/providers/open_containers_providers.dart';
+import 'package:vaultexplorer/data/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
@@ -17,11 +18,9 @@ import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
     show AppBannerTone;
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
+import 'package:vaultexplorer/data/services/pick_folder_container.dart';
 import 'package:vaultexplorer/data/transfer/transfer_manifest.dart';
-import 'package:vaultexplorer/features/browser/export_to_device.dart';
-import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
-import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 
 /// Most rows drawn for one transfer. A folder can hold tens of thousands of
 /// files; the list shows the ones that need attention first and counts the
@@ -71,15 +70,12 @@ MountedContainer? findContainerByUri(
   String uri, {
   String? displayName,
 }) {
-  for (final c in ref.read(vaultDashboardControllerProvider).mounted) {
+  for (final c in ref.read(openContainersProvider)) {
     if (c.uri == uri) return c;
   }
-  final env = FileManagerEnvironment.instance;
-  for (final c in env.mountedContainers()) {
+  for (final c in ref.read(windowContainersProvider)()) {
     if (c.uri == uri) return c;
   }
-  final primary = env.primaryLocalContainer();
-  if (primary != null && primary.uri == uri) return primary;
   for (final loc in ref.read(externalStorageLocationsProvider)) {
     if (loc.resolvedUri == uri) {
       return buildExternalStorageContainer(
@@ -169,7 +165,7 @@ class TransferRecoveryBar extends ConsumerWidget {
 
     // Rebuilds when a vault is unlocked or locked, which is what turns the
     // hint into the button and back.
-    ref.watch(vaultDashboardControllerProvider.select((s) => s.mounted));
+    ref.watch(openContainersProvider);
 
     final l10n = context.l10n;
     final cs = Theme.of(context).colorScheme;

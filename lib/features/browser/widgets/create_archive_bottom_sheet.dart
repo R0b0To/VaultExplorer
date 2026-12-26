@@ -11,7 +11,7 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/widgets/inputs/password_visibility_toggle.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
+import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 

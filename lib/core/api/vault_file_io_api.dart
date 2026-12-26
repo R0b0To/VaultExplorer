@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/services/session_lock_hooks.dart';
 import 'package:vaultexplorer/core/services/thumbnail_refresh_signal.dart';
 import 'package:vaultexplorer/core/services/thumbnail_stamp_registry.dart';
 import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
@@ -16,9 +18,7 @@ import 'package:vaultexplorer/core/utils/vault_symlink.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/thumbnail_with_size.dart';
-import 'package:vaultexplorer/data/services/session_lock_controller.dart' show ExternalHandoff;
 import 'package:vaultexplorer/core/api/channel_methods.dart';
-import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 
 import 'local_file_io_backend.dart';
 import 'vault_engine_types.dart';
@@ -699,10 +699,10 @@ class VaultFileIoApi {
             'targetSize': targetSize,
             'isLocalStorage': true,
             'strategy':
-                strategy ?? ThumbnailCacheService.videoThumbnailStrategy.name,
+                strategy ?? VideoThumbnailDefaults.strategy.name,
             'framePosition':
                 framePosition ??
-                ThumbnailCacheService.videoThumbnailFramePosition,
+                VideoThumbnailDefaults.framePosition,
             'timeUs': ?timeUs,
           });
       return bytes;
@@ -730,10 +730,10 @@ class VaultFileIoApi {
             'targetSize': targetSize,
             'isLocalStorage': true,
             'strategy':
-                strategy ?? ThumbnailCacheService.videoThumbnailStrategy.name,
+                strategy ?? VideoThumbnailDefaults.strategy.name,
             'framePosition':
                 framePosition ??
-                ThumbnailCacheService.videoThumbnailFramePosition,
+                VideoThumbnailDefaults.framePosition,
           });
       return ThumbnailWithSize.fromChannelResult(result);
     } catch (e) {
@@ -2352,10 +2352,10 @@ class VaultFileIoApi {
             'targetSize': targetSize,
             'isLocalStorage': container.isLocalStorage,
             'strategy':
-                strategy ?? ThumbnailCacheService.videoThumbnailStrategy.name,
+                strategy ?? VideoThumbnailDefaults.strategy.name,
             'framePosition':
                 framePosition ??
-                ThumbnailCacheService.videoThumbnailFramePosition,
+                VideoThumbnailDefaults.framePosition,
             'timeUs': ?timeUs,
           });
       return bytes;
@@ -2382,10 +2382,10 @@ class VaultFileIoApi {
             'targetSize': targetSize,
             'isLocalStorage': container.isLocalStorage,
             'strategy':
-                strategy ?? ThumbnailCacheService.videoThumbnailStrategy.name,
+                strategy ?? VideoThumbnailDefaults.strategy.name,
             'framePosition':
                 framePosition ??
-                ThumbnailCacheService.videoThumbnailFramePosition,
+                VideoThumbnailDefaults.framePosition,
           });
       return ThumbnailWithSize.fromChannelResult(result);
     } catch (e) {

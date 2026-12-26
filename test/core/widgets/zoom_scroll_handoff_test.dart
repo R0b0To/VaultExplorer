@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/features/browser/viewer/zoom_scroll_handoff.dart';
+import 'package:vaultexplorer/core/widgets/zoom_scroll_handoff.dart';
 
 void main() {
   const viewport = Size(400, 800);

@@ -11,8 +11,8 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/pdf_render_scale.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_load_controller.dart';
-import 'package:vaultexplorer/features/browser/viewer/zoom_scroll_handoff.dart';
-import 'package:vaultexplorer/features/browser/viewer/zoom_snap_back.dart'
+import 'package:vaultexplorer/core/widgets/zoom_scroll_handoff.dart';
+import 'package:vaultexplorer/core/widgets/zoom_snap_back.dart'
     show kZoomInteractionEndFriction;
 
 /// Legacy PDF viewer: used only on devices without the sandboxed AndroidX viewer. Pages are rendered by

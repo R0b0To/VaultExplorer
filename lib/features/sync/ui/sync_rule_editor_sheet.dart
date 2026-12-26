@@ -13,7 +13,7 @@ import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/automation_settings_screen.dart';
-import 'package:vaultexplorer/features/decoy/local/decoy_local_repository.dart';
+import 'package:vaultexplorer/core/filesystem/decoy_local_repository.dart';
 import 'package:vaultexplorer/features/sync/data/config/sync_config_store.dart';
 import 'package:vaultexplorer/features/sync/domain/folder_vault_detector.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_plan.dart';

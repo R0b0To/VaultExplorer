@@ -3,7 +3,7 @@ import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_sort_controller.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 
 void main() {
   group('FileBrowserSort Controller Tests', () {

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
+import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'vault_engine_types.dart';
 
 class VaultArchiveApi {

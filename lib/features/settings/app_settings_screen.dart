@@ -16,7 +16,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
-import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
+import 'package:vaultexplorer/data/providers/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
@@ -26,7 +26,7 @@ import 'package:vaultexplorer/core/widgets/inputs/compact_switch_list_tile.dart'
 import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/data/models/container_sort_mode.dart';
-import 'package:vaultexplorer/data/models/toast_mode.dart';
+import 'package:vaultexplorer/core/models/toast_mode.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';

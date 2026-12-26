@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
-import 'package:vaultexplorer/core/widgets/activity/file_operation_windows.dart';
-import 'package:vaultexplorer/core/widgets/activity/file_operations_sheet.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
+import 'package:vaultexplorer/features/activity/file_operation_windows.dart';
+import 'package:vaultexplorer/features/activity/file_operations_sheet.dart';
 
 /// App bar action button that displays active file operations and transfers.
 class AppBarTransferButton extends ConsumerStatefulWidget {

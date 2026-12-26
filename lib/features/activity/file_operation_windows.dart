@@ -4,12 +4,12 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
-import 'package:vaultexplorer/core/widgets/activity/file_operations_window_page.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
+import 'package:vaultexplorer/features/activity/file_operations_window_page.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
 import 'package:vaultexplorer/core/windowing/desktop_windowing.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 
 /// Gives the file operations that take a while one window on Linux and
 /// Windows, like the system file manager's copy dialog, instead of the

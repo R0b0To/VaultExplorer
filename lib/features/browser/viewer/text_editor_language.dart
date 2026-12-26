@@ -44,7 +44,7 @@ import 'package:re_highlight/languages/typescript.dart';
 import 'package:re_highlight/languages/xml.dart';
 import 'package:re_highlight/languages/yaml.dart';
 import 'package:re_highlight/re_highlight.dart';
-import 'package:vaultexplorer/features/browser/viewer/text_editor_theme.dart';
+import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 import 'package:vaultexplorer/core/theme/app_skin_tokens.dart';
 
 /// The [CodeHighlightThemeMode] for a single recognized language, along

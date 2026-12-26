@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/core/services/device_capability_service.dart';
+import 'package:vaultexplorer/data/services/device_capability_service.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 
 void main() {

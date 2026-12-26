@@ -26,7 +26,6 @@ import 'package:vaultexplorer/features/vault_item/widgets/login_extras_cards.dar
 import 'package:vaultexplorer/core/api/vault_engine_types.dart' show logSwallowed;
 import 'package:vaultexplorer/core/models/tool_models.dart' show CryptoSourceItem;
 import 'package:vaultexplorer/core/widgets/layout/desktop_panel_route.dart';
-import 'package:vaultexplorer/core/widgets/sheets/device_or_vault_chooser_sheet.dart';
 import 'package:vaultexplorer/features/vault_picker/vault_file_picker_sheet.dart';
 
 import '../../core/filesystem/filesystem_type.dart';

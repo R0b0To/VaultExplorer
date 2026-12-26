@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/features/browser/export_to_device.dart';
 import 'package:vaultexplorer/features/browser/gallery/filter/app_gallery_meta_files.dart';
 import 'package:vaultexplorer/features/browser/gallery/filter/vault_gallery_meta_storage.dart';
@@ -17,7 +18,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart'
     show namesAreCaseSensitive;
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
+import 'package:vaultexplorer/data/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
@@ -36,9 +37,8 @@ import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/thumbnail_settings.dart';
 import 'package:vaultexplorer/data/models/vault_marks.dart';
@@ -71,11 +71,11 @@ import 'package:vaultexplorer/features/browser/gallery/filter/gallery_meta.dart'
 import 'package:vaultexplorer/features/browser/gallery/filter/gallery_meta_index.dart';
 import 'package:vaultexplorer/features/browser/gallery/filter/gallery_meta_memory_provider.dart';
 import 'package:vaultexplorer/features/browser/gallery/filter/gallery_places.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/models/browser_back_policy.dart';
 import 'package:vaultexplorer/features/browser/models/category_index.dart';
 import 'package:vaultexplorer/features/browser/models/category_source.dart';
-import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/file_category_presentation.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_scope_sheet.dart';
@@ -120,7 +120,7 @@ import 'package:vaultexplorer/core/models/tool_models.dart'
     show CryptoDestination, CryptoDirection, CryptoSourceItem;
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_sheet.dart';
 import 'package:vaultexplorer/features/browser/widgets/encrypted_file_prompt.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart'
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart'
     show kVaultMetaDir;
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';

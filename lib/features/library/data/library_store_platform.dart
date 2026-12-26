@@ -10,7 +10,7 @@ import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/app_cache_encryption.dart';
 import 'package:vaultexplorer/features/library/data/library_index_store.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 /// [LibraryStorePlatform] backed by the real engine APIs, the app-private
 /// directory and the encrypted-cache key shared with the thumbnail cache.

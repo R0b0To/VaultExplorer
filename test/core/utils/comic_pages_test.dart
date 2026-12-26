@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
-import 'package:vaultexplorer/features/browser/viewer/books/comic_pages.dart';
+import 'package:vaultexplorer/core/utils/comic_pages.dart';
 
 List<BookEntry> _entries(List<String> names) =>
     [for (final n in names) BookEntry(n, 1)];

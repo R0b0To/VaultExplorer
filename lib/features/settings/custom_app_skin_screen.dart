@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
+import 'package:vaultexplorer/data/providers/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/app_skin_tokens.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_colors.dart';
 import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
 import 'package:vaultexplorer/core/theme/skin/custom_app_skin.dart';
 import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
-import 'package:vaultexplorer/features/browser/viewer/text_editor_theme.dart';
+import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 import 'package:vaultexplorer/features/settings/widgets/skin_color_picker_sheet.dart';
 import 'package:vaultexplorer/features/settings/widgets/skin_role_copy.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';

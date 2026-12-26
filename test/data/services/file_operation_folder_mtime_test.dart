@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/filesystem/local_path_metadata.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations_en.dart';
 
 void main() {

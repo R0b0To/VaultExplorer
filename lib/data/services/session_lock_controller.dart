@@ -1,34 +1,19 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaultexplorer/core/services/session_lock_hooks.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart' show appWideAutoLockTimeout, isAppWideAutoLockImmediate;
 
+export 'package:vaultexplorer/core/services/session_lock_hooks.dart' show ExternalHandoff;
+
 part 'session_lock_controller.g.dart';
 
 const _kLogTag = 'SessionLockController';
 const _kPausedAtStorageKey = 'session_lock_paused_at_v1';
-
-/// A launch of another app that will read from an unlocked vault while this
-/// one is in the background, as reported to
-/// [SessionLockController.reportExternalHandoff].
-enum ExternalHandoff {
-  /// Another app is being started directly (a remembered "open with" app, the
-  /// package installer). The app is left within moments.
-  direct,
-
-  /// The system chooser is being shown. The person may look at it for a while,
-  /// may pick an app (reported through
-  /// [SessionLockController.confirmExternalHandoffPick]), or may back out or go
-  /// home without picking one.
-  chooser,
-
-  /// The launch did not start anything; whatever was announced is void.
-  withdrawn,
-}
 
 /// How long the person may spend in a chooser before an unanswered
 /// [ExternalHandoff.chooser] lapses.
@@ -115,7 +100,7 @@ bool _defaultLocksOnLeave() => PlatformFeatures.isAndroid;
 /// The two timers are independent on purpose: a container can keep running
 /// while the app still asks for the master password again, or the app gate
 /// can stay open while containers unmount on their own shorter timeout.
-class SessionLockController {
+class SessionLockController implements SessionLockHooks {
   AppSettings Function()? _settings;
   Future<void> Function()? _lockAllMountedContainers;
   Future<void> Function()? _lockImmediateOverrideContainers;
@@ -255,6 +240,7 @@ class SessionLockController {
   }
 
   /// Runs an asynchronous operation (e.g. system file picker) while suppressing auto-lock.
+  @override
   Future<T> withLockSuppression<T>(Future<T> Function() action) async {
     suppressLock();
     try {
@@ -297,6 +283,7 @@ class SessionLockController {
   /// way now. Turns an unanswered chooser mark into a firm one, or, if the app
   /// was already left in the meantime, lets the pending lock-on-leave stand
   /// down.
+  @override
   void confirmExternalHandoffPick() {
     if (_departedAwaitingPick) {
       _departedAwaitingPick = false;
@@ -322,6 +309,7 @@ class SessionLockController {
   }
 
   /// The single callback `VaultFileIoApi` reports its launches to.
+  @override
   void reportExternalHandoff(ExternalHandoff event) {
     switch (event) {
       case ExternalHandoff.direct:

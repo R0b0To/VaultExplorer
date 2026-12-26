@@ -6,7 +6,7 @@ import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
     show AppBannerTone;
-import 'package:vaultexplorer/data/models/toast_mode.dart';
+import 'package:vaultexplorer/core/models/toast_mode.dart';
 
 /// The person's "Pop-up messages" choice, readable anywhere without a
 /// provider (the same pattern as `appPredictiveBackNotifier`). Settings,

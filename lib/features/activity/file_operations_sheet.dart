@@ -5,8 +5,8 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_empty_state.dart';
-import 'package:vaultexplorer/core/widgets/activity/transfer_files_view.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
+import 'package:vaultexplorer/features/activity/transfer_files_view.dart';
 
 class FileOperationsSheet extends ConsumerWidget {
   const FileOperationsSheet({super.key});

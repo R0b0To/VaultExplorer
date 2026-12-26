@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart' show KeyfileRef;
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
+import 'package:vaultexplorer/core/services/session_lock_hooks.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
-import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 
 /// The "keyfiles" picker card — backs unlock sheets, container config, and creation flows.
 class KeyfilesPicker extends ConsumerWidget {
@@ -24,6 +24,12 @@ class KeyfilesPicker extends ConsumerWidget {
     this.enabled = true,
     this.addEnabled = true,
   });
+
+  Future<void> _pickWithLockHeld(WidgetRef ref) async {
+    Future<void> pick() async => await onPick();
+    final lock = ref.read(sessionLockHooksProvider);
+    await (lock == null ? pick() : lock.withLockSuppression(pick));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,9 +63,7 @@ class KeyfilesPicker extends ConsumerWidget {
               const SizedBox(width: 8),
                FilledButton.tonalIcon(
                 onPressed: (enabled && addEnabled && !picking)
-                    ? () => ref
-                        .read(sessionLockControllerProvider)
-                        .withLockSuppression(() async => await onPick())
+                    ? () => _pickWithLockHeld(ref)
                     : null,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(

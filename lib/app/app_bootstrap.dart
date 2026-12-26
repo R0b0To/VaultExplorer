@@ -9,7 +9,7 @@ import 'package:vaultexplorer/app/vault_explorer_app.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
-import 'package:vaultexplorer/core/services/device_capability_service.dart';
+import 'package:vaultexplorer/data/services/device_capability_service.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
 import 'package:vaultexplorer/core/services/desktop_session_lock.dart';
 import 'package:vaultexplorer/core/services/memory_pressure_observer.dart';

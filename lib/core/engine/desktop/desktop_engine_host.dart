@@ -28,7 +28,7 @@ import 'package:vaultexplorer/core/utils/numbered_names.dart';
 import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart' show kWindowChannel;
 import 'package:vaultexplorer/core/api/channel_methods.dart';
-import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
 
 import 'book_zip.dart';
 import 'desktop_archive.dart';

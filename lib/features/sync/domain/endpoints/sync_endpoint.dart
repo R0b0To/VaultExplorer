@@ -1,6 +1,6 @@
 import 'package:vaultexplorer/features/sync/domain/models/sync_state_record.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_cancellation.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 /// One side of a sync pair: a folder inside a vault, on device storage, in
 /// an SAF tree, or inside another unlocked vault.

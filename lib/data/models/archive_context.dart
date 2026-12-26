@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/api/vault_archive_api.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
+import 'package:vaultexplorer/core/models/archive_models.dart';
 
 /// An app-private temporary copy of an archive that is itself an entry of
 /// another archive (a `.zip` inside a `.7z`, say).

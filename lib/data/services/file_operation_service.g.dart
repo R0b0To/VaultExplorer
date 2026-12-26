@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'file_operation.dart';
+part of 'file_operation_service.dart';
 
 // **************************************************************************
 // RiverpodGenerator

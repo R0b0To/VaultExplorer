@@ -2,7 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show kProfileMode, kReleaseMode;
 import 'package:flutter/painting.dart' show PaintingBinding;
-import 'package:vaultexplorer/core/services/device_capability_service.dart';
+import 'package:vaultexplorer/data/services/device_capability_service.dart';
 import 'package:vaultexplorer/core/utils/frame_jank_monitor.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';

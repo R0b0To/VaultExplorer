@@ -246,13 +246,34 @@ features/  ──▶  data/  ──▶  core/
 ```
 
 - `core/` (the engine API, platform wrappers, shared widgets and utilities) imports neither `data/` nor `features/`.
-- `data/` (models, services, repositories) imports `core/`, never `features/`.
+- `data/` (models, services, repositories, and providers over them) imports `core/`, never `features/`.
 - `features/<a>/` may import `core/` and `data/`. Two features must not import each other in both directions.
+- `app/` is the composition root: it may import everything, and `core/` and `data/` never import it.
 
-`scripts/check_code_boundaries.py` enforces this in CI as ratchets (rules 8, 11 and 14): existing violations are
-recorded in `scripts/code_boundaries_baseline.json` and may only shrink. When you need a type from the layer above,
-move it down (`ChannelMethods` moved from `data/services/vault_engine/` to `core/api/` for this reason), or put an
-interface in the lower layer and the implementation in the upper one.
+A widget that needs a `data/` service is not a `core/` widget: it lives in a feature (the transfer and clipboard
+activity widgets are in `features/activity/`).
+
+`scripts/check_code_boundaries.py` enforces this in CI. The `core/` and `data/` rules (8 and 14) are hard failures;
+feature cycles (rule 11) are a ratchet: existing ones are recorded in `scripts/code_boundaries_baseline.json` and may
+only shrink. When you need a type from the layer above, move it down (`ChannelMethods` moved from
+`data/services/vault_engine/` to `core/api/` for this reason). When you need behaviour from above, declare it in the
+lower layer and let that layer's owner supply it:
+
+| Seam (in `core/`) | What it stands for | Supplied by |
+|---|---|---|
+| `sessionLockHooksProvider` | holding auto-lock off, and reporting launches of other apps | `appProviderOverrides()` |
+| `openContainersProvider`, `windowContainersProvider` | the containers that are unlocked now | `appProviderOverrides()` |
+| `appDataErasePreparationProvider` | locking everything before app data is erased | `appProviderOverrides()` |
+| `PreLockFlush.register` | writes that must reach a vault before it locks | the cache that buffers them |
+| `CacheCoordinator.register` | memory caches to trim under pressure | the cache itself |
+
+The provider seams have inert defaults, so a forgotten override fails quietly: add every new one to
+`lib/app/app_provider_overrides.dart` and cover it in `test/app/`.
+
+**File operations.** `data/models/file_operation.dart` is the model: it imports no service, keeps its fields private
+and is read by the UI. `data/services/file_operation_service.dart` runs it, and writes through `op.mutate` (rule 15:
+nothing else may). The service's private runners are split by job into extensions under
+`data/services/file_operation/`; its public methods stay in the class so that test fakes can `implement` it.
 
 **State: which tool for what.**
 

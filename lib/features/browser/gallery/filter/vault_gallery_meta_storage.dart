@@ -5,8 +5,8 @@ import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 import 'app_gallery_meta_files.dart';
 import 'gallery_meta_log_storage.dart';

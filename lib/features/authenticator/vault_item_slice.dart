@@ -143,6 +143,7 @@ class VaultItemSlice<T extends Object> {
     try {
       return await load(path, size);
     } catch (_) {
+      // Unreadable items are left out of the list.
       return null;
     }
   }

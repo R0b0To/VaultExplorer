@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:vaultexplorer/features/sync/domain/endpoints/sync_endpoint.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_state_record.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_cancellation.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 /// Monotonic fake clock so every write gets a distinct modified time.
 class FakeClock {

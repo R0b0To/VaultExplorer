@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/features/unlock/unlock_lockout_throttle.dart';
+import 'package:vaultexplorer/data/services/unlock_lockout_throttle.dart';
 
 
 // NOTE: authored from scratch (see container_unlock_method_pin_test.dart for

@@ -646,7 +646,10 @@ class DesktopEngineHost {
           expectedText: args['expectedText'] as String?,
         );
       case ChannelMethods.readExternalFileBytes:
-        return _external.readFileBytes(args['uri'] as String? ?? '');
+        return _external.readFileBytes(
+          args['uri'] as String? ?? '',
+          maxBytes: args['maxBytes'] as int?,
+        );
       case ChannelMethods.writeExternalFileBytes:
         await _external.writeFileBytes(
           (args['destinationPath'] ?? args['destinationTreeUri']) as String,

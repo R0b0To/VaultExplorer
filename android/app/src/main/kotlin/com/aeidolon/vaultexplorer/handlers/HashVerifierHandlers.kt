@@ -324,11 +324,17 @@ class HashVerifierHandlers(
             return
         }
 
+        // A caller with a tighter limit of its own (item attachments) passes it.
+        val limit = call.argument<Number>("maxBytes")?.toLong()?.coerceAtMost(maxManifestBytes)
+            ?: maxManifestBytes
+
         ioExecutor.execute {
             try {
                 val uri = Uri.parse(uriStr)
-                val (stream, _) = openForRead(uri)
+                val (stream, size) = openForRead(uri)
                 stream.use { s ->
+                    // Unknown sizes are -1 and are caught by the running total.
+                    if (size > limit) throw Exception("File is too large to read")
                     val buffer = ByteArray(64 * 1024)
                     val out = ByteArrayOutputStream()
                     var total = 0L
@@ -336,9 +342,7 @@ class HashVerifierHandlers(
                         val n = s.read(buffer)
                         if (n < 0) break
                         total += n
-                        if (total > maxManifestBytes) {
-                            throw Exception("File is too large to read as a manifest")
-                        }
+                        if (total > limit) throw Exception("File is too large to read")
                         out.write(buffer, 0, n)
                     }
                     result.successOnUi(activity, out.toByteArray())

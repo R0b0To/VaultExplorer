@@ -11,45 +11,23 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:vaultexplorer/data/models/login_extras.dart';
-
-/// Why a passkey can't be used here. [reason] completes "was not imported: …".
-class ProtonPasskeyException implements Exception {
-  final String reason;
-  const ProtonPasskeyException(this.reason);
-
-  @override
-  String toString() => reason;
-}
-
-const _damaged = ProtonPasskeyException('its data is not in the expected format.');
+import 'package:vaultexplorer/data/services/password_interchange/passkey_import.dart';
 
 /// The fields of [passkey], an entry of a login's `content.passkeys`, under the
-/// unnumbered `KPEX_PASSKEY_*` names. Throws [ProtonPasskeyException].
+/// unnumbered `KPEX_PASSKEY_*` names. Throws [PasskeyImportException], and can
+/// throw anything else when the blob is damaged.
 Map<String, String> protonPasskeyFields(Map<String, dynamic> passkey) {
-  try {
-    return _convert(passkey);
-  } on ProtonPasskeyException {
-    rethrow;
-  } catch (_) {
-    throw _damaged;
-  }
-}
-
-Map<String, String> _convert(Map<String, dynamic> passkey) {
   final blob = _base64(passkey['content']);
-  if (blob == null) throw _damaged;
+  if (blob == null) throw PasskeyImportException.damaged;
   final outer = _MessagePack.decode(blob) as Map;
   if (outer['v'] != 1) {
-    throw const ProtonPasskeyException('it uses a newer Proton format than this app knows.');
+    throw const PasskeyImportException('it uses a newer Proton format than this app knows.');
   }
   final inner = _MessagePack.decode(_bytes(outer['c'])!) as Map;
 
-  // Proton's own export to other apps leaves these out too: the count can't be
-  // carried over, and a site may refuse a key whose count went backwards.
+  // Proton's own export to other apps leaves these out too.
   final counter = inner['cnt'];
-  if (counter is int && counter > 0) {
-    throw const ProtonPasskeyException('it uses a sign-in counter, which this app does not keep.');
-  }
+  if (counter is int && counter > 0) throw PasskeyImportException.hasCounter;
 
   final key = inner['key'] as Map;
   final params = <int, Object?>{};
@@ -60,20 +38,22 @@ Map<String, String> _convert(Map<String, dynamic> passkey) {
 
   final rpId = _text(inner['rid']) ?? _text(passkey['rpId']);
   final credentialId = _bytes(inner['cid']) ?? _base64(passkey['credentialId']);
-  if (rpId == null || credentialId == null || credentialId.isEmpty) throw _damaged;
+  if (rpId == null || credentialId == null || credentialId.isEmpty) {
+    throw PasskeyImportException.damaged;
+  }
   final userHandle = _bytes(inner['uhd']) ?? _base64(passkey['userHandle']) ?? _base64(passkey['userId']);
   final prf = _bytes(((inner['ext'] as Map?)?['hmac_secret'] as Map?)?['cred_with_uv']);
 
   return {
     kPasskeyUsernameKey: _text(passkey['userName']) ?? _text(inner['un']) ?? '',
-    kPasskeyPrivateKeyKey: _pem(_pkcs8((key['kty'] as Map)['c'], params)),
-    kPasskeyCredentialIdKey: _base64Url(credentialId),
-    kPasskeyUserHandleKey: userHandle == null ? '' : _base64Url(userHandle),
+    kPasskeyPrivateKeyKey: privateKeyPem(_pkcs8((key['kty'] as Map)['c'], params)),
+    kPasskeyCredentialIdKey: base64UrlNoPadding(credentialId),
+    kPasskeyUserHandleKey: userHandle == null ? '' : base64UrlNoPadding(userHandle),
     kPasskeyRelyingPartyKey: rpId,
     // Proton registers its passkeys as synced (backup eligible and backed up).
     kPasskeyFlagBeKey: '1',
     kPasskeyFlagBsKey: '1',
-    if (prf != null && prf.isNotEmpty) kPasskeyPrfKey: _base64Url(prf),
+    if (prf != null && prf.isNotEmpty) kPasskeyPrfKey: base64UrlNoPadding(prf),
   };
 }
 
@@ -90,10 +70,8 @@ Uint8List? _bytes(Object? value) {
 
 Uint8List? _base64(Object? value) {
   if (value is! String || value.isEmpty) return _bytes(value);
-  return base64Decode(base64.normalize(value.replaceAll('-', '+').replaceAll('_', '/')));
+  return decodeAnyBase64(value);
 }
-
-String _base64Url(List<int> bytes) => base64Url.encode(bytes).replaceAll('=', '');
 
 /// A COSE key parameter holding an integer: 16 little-endian bytes.
 int? _integer(Object? value) {
@@ -110,7 +88,7 @@ Uint8List _pkcs8(Object? keyType, Map<int, Object?> params) {
     if (keyType == 'EC2' && curve == 1) return _p256(d, _bytes(params[-2]), _bytes(params[-3]));
     if (keyType == 'OKP' && curve == 6) return _ed25519(d);
   }
-  throw const ProtonPasskeyException('its key type is not supported.');
+  throw PasskeyImportException.unsupportedKey;
 }
 
 /// One DER element. Every length here is below 256.
@@ -144,16 +122,6 @@ Uint8List _ed25519(Uint8List seed) => Uint8List.fromList(_der(0x30, [
       0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70,
       ..._der(0x04, _der(0x04, seed)),
     ]));
-
-String _pem(Uint8List der) {
-  final body = base64Encode(der);
-  return [
-    '-----BEGIN PRIVATE KEY-----',
-    for (var i = 0; i < body.length; i += 64)
-      body.substring(i, i + 64 > body.length ? body.length : i + 64),
-    '-----END PRIVATE KEY-----',
-  ].join('\n');
-}
 
 /// The part of MessagePack that Rust's `rmp-serde` writes. The input comes from
 /// an imported file, so lengths are checked before anything is allocated.

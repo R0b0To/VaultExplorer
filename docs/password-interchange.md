@@ -100,15 +100,24 @@ KeePassDX; further ones add `_2`, `_3`, … to them. Those apps support one
 passkey per entry, so after a KDBX export they use the first and show the
 rest as ordinary attributes. Removing one renumbers the others.
 
-Proton passkeys are converted on import: the private key is re-written from
-Proton's COSE parameters to PKCS#8, and a PRF secret is kept in
-`KPEX_PASSKEY_PRF` (VaultExplorer itself does not answer PRF requests yet).
-A passkey is skipped, with a warning, if it uses a signature counter or a key
-type other than P-256 or Ed25519. Bitwarden passkeys (`fido2Credentials`) are
-not imported. Proton's CSV export holds no passkeys, so use the JSON one.
+Proton and Bitwarden JSON imports convert passkeys (`passkey_import.dart`
+holds what they share). A passkey is skipped, with a warning, if it uses a
+signature counter or a key type the app can't sign with; its login is still
+imported. CSV exports hold no passkeys, so use the JSON one.
+
+* **Proton:** the private key is re-written from Proton's COSE parameters to
+  PKCS#8 (P-256 or Ed25519), and a PRF secret is kept in `KPEX_PASSKEY_PRF`
+  (VaultExplorer itself does not answer PRF requests yet).
+* **Bitwarden** (`login.fido2Credentials`): the key is already PKCS#8 (P-256,
+  Ed25519 or RSA). The credential id, a UUID or `b64.` plus base64url, is
+  stored as the base64url of its raw bytes. Export does not write
+  `fido2Credentials`: passkeys go out as hidden custom fields, which
+  VaultExplorer reads back but Bitwarden does not sign with.
 
 **Attachments** are kept inside the item (`attachments`, base64), so they are
 copied, moved, synced and deleted with it. One item holds up to 10 MB of them.
+They can be picked from device storage or from the vault the item is in; a
+vault file is copied into the item, and the original stays where it is.
 Only KDBX export and import carry them; other exports say how many were left
 out. An older version of the app that saves such an item drops them.
 

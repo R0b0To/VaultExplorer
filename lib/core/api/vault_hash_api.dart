@@ -137,14 +137,16 @@ class VaultHashApi {
     }
   }
 
-  /// Reads the full contents of a small external/on-device file -- used
-  /// only for checksum manifest files (.sha256sum/.md5/...), which are
-  /// tiny text files unlike the large media files [computeExternalFileHash]
+  /// Reads the full contents of a small external/on-device file, such as a
+  /// checksum manifest, unlike the large media files [computeExternalFileHash]
   /// streams without ever buffering them whole.
-  Future<Uint8List?> readExternalFileBytes(String uri) async {
+  ///
+  /// With [maxBytes], a longer file fails with a "too large" error before it is
+  /// read into memory.
+  Future<Uint8List?> readExternalFileBytes(String uri, {int? maxBytes}) async {
     final result = await _channel.invokeMethod<Uint8List>(
       ChannelMethods.readExternalFileBytes,
-      {'uri': uri},
+      {'uri': uri, 'maxBytes': ?maxBytes},
     );
     return result;
   }

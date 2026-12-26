@@ -23,6 +23,11 @@ import 'package:vaultexplorer/data/services/password_interchange/otpauth_uri_lis
 import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
 import 'package:vaultexplorer/features/vault_item/widgets/login_extras_cards.dart';
+import 'package:vaultexplorer/core/api/vault_engine_types.dart' show logSwallowed;
+import 'package:vaultexplorer/core/models/tool_models.dart' show CryptoSourceItem;
+import 'package:vaultexplorer/core/widgets/layout/desktop_panel_route.dart';
+import 'package:vaultexplorer/core/widgets/sheets/device_or_vault_chooser_sheet.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_file_picker_sheet.dart';
 
 import '../../core/filesystem/filesystem_type.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
@@ -457,34 +462,83 @@ try {
   }
 
   Future<void> _attachFiles() async {
+    final fromDevice = await showDeviceOrVaultChooserSheet(
+      context: context,
+      sheetTitle: context.l10n.attachFileButton,
+      deviceTitle: context.l10n.singleFileCryptoFromDeviceTitle,
+      deviceSubtitle: context.l10n.singleFileCryptoFromDeviceSubtitle,
+      vaultTitle: context.l10n.singleFileCryptoFromVaultTitle,
+      vaultSubtitle: context.l10n.singleFileCryptoFromVaultSubtitle,
+    );
+    if (fromDevice == null || !mounted) return;
     setState(() => _attaching = true);
     try {
-      final files = await ref
-          .read(sessionLockControllerProvider)
-          .withLockSuppression(() => ref.read(vaultLifecycleApiProvider).pickCryptoFiles());
-      for (final file in files) {
-        if (!mounted) return;
-        await _attach(file.uri, file.displayName);
-      }
+      await (fromDevice ? _attachFromDevice() : _attachFromVault());
     } finally {
       if (mounted) setState(() => _attaching = false);
     }
   }
 
-  Future<void> _attach(String uri, String pickedName) async {
+  Future<void> _attachFromDevice() async {
+    final files = await ref
+        .read(sessionLockControllerProvider)
+        .withLockSuppression(() => ref.read(vaultLifecycleApiProvider).pickCryptoFiles());
+    for (final file in files) {
+      if (!mounted) return;
+      await _attach(file.displayName, (room) async {
+        try {
+          return await ref
+              .read(vaultHashApiProvider)
+              .readExternalFileBytes(file.uri, maxBytes: room);
+        } catch (e) {
+          if ('$e'.contains('too large')) throw const _AttachmentTooLarge();
+          rethrow;
+        }
+      });
+    }
+  }
+
+  /// Files of the vault this item lives in. Their bytes go straight from the
+  /// vault into the item, never through device storage.
+  Future<void> _attachFromVault() async {
+    final files = await Navigator.push<List<CryptoSourceItem>>(
+      context,
+      desktopPanelRoute<List<CryptoSourceItem>>(
+        context,
+        (_) => VaultFilePickerSheet(mountedContainers: [widget.container]),
+      ),
+    );
+    for (final file in files ?? const <CryptoSourceItem>[]) {
+      if (!mounted) return;
+      final path = file.relativePath!;
+      await _attach(file.displayName, (room) async {
+        final io = ref.read(vaultFileIoApiProvider);
+        // Asked first, so a big video is never pulled into memory.
+        if (await io.getFileSize(widget.container, path) > room) {
+          throw const _AttachmentTooLarge();
+        }
+        return io.readWholeFile(widget.container, path);
+      });
+    }
+  }
+
+  /// Adds one picked file. [read] is given the bytes still free in the item,
+  /// and returns null or throws when the file can't be read.
+  Future<void> _attach(String pickedName, Future<Uint8List?> Function(int room) read) async {
     const limitMb = kMaxAttachmentBytes ~/ (1024 * 1024);
+    final room = kMaxAttachmentBytes - attachmentsSize(_attachments);
     Uint8List? bytes;
     var tooLarge = false;
     try {
-      bytes = await ref.read(vaultHashApiProvider).readExternalFileBytes(uri);
+      bytes = await read(room);
+    } on _AttachmentTooLarge {
+      tooLarge = true;
     } catch (e) {
-      // The native reader refuses very large files outright.
-      tooLarge = '$e'.contains('too large');
+      // Reported below as a file that couldn't be read.
+      logSwallowed('VaultItemEditScreen.attach', e, expected: true);
     }
     if (!mounted) return;
-    if (bytes != null) {
-      tooLarge = attachmentsSize(_attachments) + bytes.length > kMaxAttachmentBytes;
-    }
+    if (bytes != null) tooLarge = bytes.length > room;
     if (tooLarge) {
       _showSnack(context.l10n.attachmentsTooLarge(limitMb));
     } else if (bytes == null) {
@@ -742,6 +796,10 @@ try {
       ),
     );
   }
+}
+
+class _AttachmentTooLarge implements Exception {
+  const _AttachmentTooLarge();
 }
 
 // ── Custom field ──────────────────────────────────────────────────────────────

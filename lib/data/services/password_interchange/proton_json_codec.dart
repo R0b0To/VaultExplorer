@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
+import 'package:vaultexplorer/data/services/password_interchange/passkey_import.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/proton_passkey.dart';
 
@@ -312,7 +313,13 @@ class ProtonJsonCodec implements PasswordFormatCodec {
           fields['totp_secret'] = loginTotpValue(totpUri);
         }
 
-        _readPasskeys(content['passkeys'], title.isNotEmpty ? title : fallbackTitle, fields, warnings);
+        importPasskeys(
+          content['passkeys'],
+          convert: protonPasskeyFields,
+          loginTitle: title.isNotEmpty ? title : fallbackTitle,
+          fields: fields,
+          warnings: warnings,
+        );
 
       case 'alias':
         type = VaultItemType.password;
@@ -365,26 +372,6 @@ class ProtonJsonCodec implements PasswordFormatCodec {
       hiddenFields: hidden,
       folderPath: folderPath,
     );
-  }
-
-  void _readPasskeys(
-    Object? passkeys,
-    String title,
-    Map<String, String> fields,
-    List<String> warnings,
-  ) {
-    if (passkeys is! List) return;
-    for (final passkey in passkeys) {
-      try {
-        if (passkey is! Map) throw const ProtonPasskeyException('its data is not in the expected format.');
-        addPasskey(fields, protonPasskeyFields(Map<String, dynamic>.from(passkey)));
-      } on ProtonPasskeyException catch (e) {
-        final site = passkey is Map ? '${passkey['rpId'] ?? ''}' : '';
-        warnings.add(
-          'A passkey${site.isEmpty ? '' : ' for $site'} on "$title" was not imported: ${e.reason}',
-        );
-      }
-    }
   }
 
   List<String> _links(Map<String, dynamic> content) {

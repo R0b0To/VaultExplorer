@@ -5,8 +5,8 @@ import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/browser_dialogs.dart';
 import 'package:vaultexplorer/core/models/tool_models.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_browser_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_browser_sheet_controller.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet_controller.dart';
 
 /// Lets the user browse one or more mounted vaults and pick a single
 /// folder as the Single File Crypto destination. Pops with a

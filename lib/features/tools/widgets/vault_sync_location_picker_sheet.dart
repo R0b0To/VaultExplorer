@@ -14,8 +14,8 @@ import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/browser_dialogs.dart';
 import 'package:vaultexplorer/features/decoy/local/decoy_local_repository.dart';
 import 'package:vaultexplorer/features/tools/models/vault_sync_models.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_browser_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_browser_sheet_controller.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_target_style.dart';
 
 /// Lets the user pick a storage target + folder for one side of the Vault

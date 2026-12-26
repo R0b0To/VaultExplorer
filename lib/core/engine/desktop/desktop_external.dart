@@ -117,8 +117,13 @@ class DesktopExternal {
   // ── plain host-file helpers ─────────────────────────────────────────────
 
   /// Whole contents of a small host file (checksum manifests); null if unreadable.
-  Future<Uint8List?> readFileBytes(String path) async {
+  /// IO_ERROR when the file is longer than [maxBytes], which is checked before
+  /// any of it is read.
+  Future<Uint8List?> readFileBytes(String path, {int? maxBytes}) async {
     try {
+      if (maxBytes != null && await File(path).length() > maxBytes) {
+        throw PlatformException(code: 'IO_ERROR', message: 'File is too large to read');
+      }
       return await File(path).readAsBytes();
     } on FileSystemException {
       return null;

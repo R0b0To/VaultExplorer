@@ -6,7 +6,7 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/file_browser_screen.dart' show PathSegment;
 import 'package:vaultexplorer/features/browser/widgets/breadcrumb_bar.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_browser_sheet_controller.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet_controller.dart';
 
 class VaultBrowserScaffold extends ConsumerWidget {
   final VaultBrowserParams params;

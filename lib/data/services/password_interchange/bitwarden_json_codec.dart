@@ -15,6 +15,8 @@ import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
+import 'package:vaultexplorer/data/services/password_interchange/bitwarden_passkey.dart';
+import 'package:vaultexplorer/data/services/password_interchange/passkey_import.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
 const int _bwTypeLogin = 1;
@@ -108,7 +110,7 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
     for (final raw in rawItems) {
       if (raw is! Map) continue;
       try {
-        final record = _itemToRecord(Map<String, dynamic>.from(raw), folderNames);
+        final record = _itemToRecord(Map<String, dynamic>.from(raw), folderNames, warnings);
         if (record != null) records.add(record);
       } catch (e) {
         warnings.add('Skipped an item that could not be read: $e');
@@ -293,7 +295,11 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
     }
   }
 
-  ExchangeRecord? _itemToRecord(Map<String, dynamic> item, Map<String, String> folderNames) {
+  ExchangeRecord? _itemToRecord(
+    Map<String, dynamic> item,
+    Map<String, String> folderNames,
+    List<String> warnings,
+  ) {
     final bwType = (item['type'] as num?)?.toInt();
     final name = item['name'] as String? ?? '';
     final notes = item['notes'] as String? ?? '';
@@ -324,6 +330,15 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
         if (totp != null && totp.isNotEmpty) fields['totp_secret'] = loginTotpValue(totp);
         fields['notes'] = notes;
         _mergeCustomFields(item, fields, hidden);
+        // After the custom fields, so a passkey kept there too isn't doubled.
+        importPasskeys(
+          login['fido2Credentials'],
+          convert: (passkey) =>
+              bitwardenPasskeyFields(passkey, loginUsername: fields['username'] ?? ''),
+          loginTitle: name.isEmpty ? 'Login' : name,
+          fields: fields,
+          warnings: warnings,
+        );
         return ExchangeRecord(
           type: VaultItemType.password,
           title: name,

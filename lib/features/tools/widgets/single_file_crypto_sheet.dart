@@ -18,7 +18,7 @@ import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 import 'package:vaultexplorer/features/tools/widgets/qr_backup_dialog.dart';
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_controller.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_file_picker_sheet.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_file_picker_sheet.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_folder_picker_sheet.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';

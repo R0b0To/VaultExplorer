@@ -13330,4 +13330,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Passkeys Bitwarden can\'t sign in with (unsupported key type): $count. Keep them in your vault too.';
+  }
 }

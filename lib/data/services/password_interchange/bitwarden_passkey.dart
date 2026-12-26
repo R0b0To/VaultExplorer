@@ -1,4 +1,4 @@
-/// Turns one entry of a Bitwarden export's `login.fido2Credentials` into the
+/// Converts between a Bitwarden export's `login.fido2Credentials` and the
 /// fields this app, KeePassXC and KeePassDX use.
 ///
 /// Bitwarden already keeps the private key as PKCS#8 (unpadded base64url). Its
@@ -33,8 +33,9 @@ Map<String, String> bitwardenPasskeyFields(
   if (relyingParty.isEmpty || credentialId.isEmpty || privateKey.isEmpty) {
     throw PasskeyImportException.damaged;
   }
-  if (!_isSignablePkcs8(privateKey))
+  if (!_isPkcs8(privateKey, _signableAlgorithms)) {
     throw PasskeyImportException.unsupportedKey;
+  }
 
   var username = text('userName');
   if (username.isEmpty) username = text('userDisplayName');
@@ -71,22 +72,24 @@ Uint8List _credentialId(String value) {
   ]);
 }
 
-/// The start of the AlgorithmIdentifier of each key WebAuthn.kt can sign with.
+// The start of a key's AlgorithmIdentifier: id-ecPublicKey on prime256v1 (ES256).
+const _p256 = [
+  0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, //
+  0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07,
+];
+
+/// Each key WebAuthn.kt can sign with.
 const _signableAlgorithms = [
-  // id-ecPublicKey on prime256v1 (ES256).
-  [
-    0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, //
-    0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07,
-  ],
+  _p256,
   // Ed25519.
   [0x06, 0x03, 0x2b, 0x65, 0x70],
   // rsaEncryption (RS256).
   [0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01],
 ];
 
-/// Whether [der] is a complete PKCS#8 key of a kind this app can sign with. A
-/// key that isn't would import fine and then fail at the site.
-bool _isSignablePkcs8(Uint8List der) {
+/// Whether [der] is a complete PKCS#8 key of one of [algorithms]. A key that
+/// isn't would be carried over fine and then fail at the site.
+bool _isPkcs8(Uint8List der, List<List<int>> algorithms) {
   var offset = 0;
 
   // Reads a tag and length, leaving [offset] at the content. -1 if it doesn't fit.
@@ -114,7 +117,7 @@ bool _isSignablePkcs8(Uint8List der) {
   final length = enter(0x30);
   if (length < 0) return false;
   final start = offset;
-  final known = _signableAlgorithms.any((id) {
+  final known = algorithms.any((id) {
     if (length < id.length) return false;
     for (var i = 0; i < id.length; i++) {
       if (der[start + i] != id[i]) return false;
@@ -123,4 +126,111 @@ bool _isSignablePkcs8(Uint8List der) {
   });
   offset = start + length;
   return known && enter(0x04) > 0;
+}
+
+// ── Export ──────────────────────────────────────────────────────────────────
+
+/// Passkey [slot] of a login's [fields] as a `fido2Credentials` entry, or null
+/// when Bitwarden couldn't sign with it: it takes ECDSA keys, and of those this
+/// app holds only P-256.
+Map<String, Object?>? bitwardenCredential(
+  Map<String, String> fields,
+  int slot, {
+  required DateTime created,
+}) {
+  String value(String key) => fields[passkeyFieldKey(key, slot)] ?? '';
+
+  final relyingParty = value(kPasskeyRelyingPartyKey);
+  final Uint8List privateKey;
+  final Uint8List credentialId;
+  final Uint8List userHandle;
+  try {
+    privateKey = decodeAnyBase64(
+      value(kPasskeyPrivateKeyKey).replaceAll(_pemArmor, ''),
+    );
+    credentialId = decodeAnyBase64(value(kPasskeyCredentialIdKey));
+    userHandle = decodeAnyBase64(value(kPasskeyUserHandleKey));
+  } on FormatException {
+    return null;
+  }
+  if (relyingParty.isEmpty ||
+      credentialId.isEmpty ||
+      !_isPkcs8(privateKey, const [_p256])) {
+    return null;
+  }
+
+  final username = value(kPasskeyUsernameKey);
+  return {
+    'credentialId': _bitwardenCredentialId(credentialId),
+    'keyType': 'public-key',
+    'keyAlgorithm': 'ECDSA',
+    'keyCurve': 'P-256',
+    'keyValue': base64UrlNoPadding(privateKey),
+    'rpId': relyingParty,
+    'userHandle': userHandle.isEmpty ? null : base64UrlNoPadding(userHandle),
+    'userName': username.isEmpty ? null : username,
+    // Bitwarden only counts up from a counter above zero; these have none.
+    'counter': '0',
+    'rpName': relyingParty,
+    'userDisplayName': username.isEmpty ? null : username,
+    'discoverable': 'true',
+    // A JavaScript date holds milliseconds, no finer.
+    'creationDate': DateTime.fromMillisecondsSinceEpoch(
+      created.millisecondsSinceEpoch,
+      isUtc: true,
+    ).toIso8601String(),
+  };
+}
+
+/// Takes out of a login's [fields] the passkeys Bitwarden can sign with, as
+/// `fido2Credentials` entries. A passkey that format can't hold all of (a PRF
+/// secret, other flags) keeps its fields as well, and other key types stay only
+/// as fields.
+List<Map<String, Object?>> takeBitwardenPasskeys(
+  Map<String, String> fields, {
+  required DateTime created,
+}) {
+  final credentials = <Map<String, Object?>>[];
+  for (final passkey in passkeysOf(fields)) {
+    final credential = bitwardenCredential(
+      fields,
+      passkey.slot,
+      created: created,
+    );
+    if (credential == null) continue;
+    credentials.add(credential);
+    final keys = [
+      for (final key in fields.keys)
+        if (key.startsWith('KPEX_PASSKEY_') &&
+            passkeyFieldKey(passkeyBaseKey(key), passkey.slot) == key)
+          key,
+    ];
+    final allCarried = keys.every(
+      (key) => switch (passkeyBaseKey(key)) {
+        kPasskeyUsernameKey ||
+        kPasskeyPrivateKeyKey ||
+        kPasskeyCredentialIdKey ||
+        kPasskeyUserHandleKey ||
+        kPasskeyRelyingPartyKey => true,
+        // Bitwarden always signs with these two set.
+        kPasskeyFlagBeKey || kPasskeyFlagBsKey => fields[key] == '1',
+        _ => false,
+      },
+    );
+    if (allCarried) keys.forEach(fields.remove);
+  }
+  return credentials;
+}
+
+final _pemArmor = RegExp(r'-----[A-Z ]+-----|\s');
+
+/// Bitwarden's spelling of a credential id: a UUID for 16 bytes, "b64." and
+/// base64url for any other length.
+String _bitwardenCredentialId(Uint8List id) {
+  if (id.length != 16) return 'b64.${base64UrlNoPadding(id)}';
+  final hex = [
+    for (final byte in id) byte.toRadixString(16).padLeft(2, '0'),
+  ].join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
 }

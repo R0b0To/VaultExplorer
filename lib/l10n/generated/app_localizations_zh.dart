@@ -12610,4 +12610,9 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Bitwarden 无法用于登录的通行密钥（密钥类型不受支持）：$count。请同时保留在您的保险库中。';
+  }
 }

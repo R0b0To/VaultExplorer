@@ -3727,5 +3727,6 @@
   "attachmentSaveFailed": "ファイルを保存できませんでした。",
   "attachmentCopyTitle": "暗号化されていないコピーを保存しますか？",
   "attachmentCopyMessage": "{name}は保管庫の外に暗号化せずに保存されます。そのフォルダに同じ名前のファイルがある場合は置き換えられます。",
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, other{添付ファイル{count}件は含まれません。ファイルを保存できるのはKeePass（.kdbx）形式の書き出しのみです。}}"
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, other{添付ファイル{count}件は含まれません。ファイルを保存できるのはKeePass（.kdbx）形式の書き出しのみです。}}",
+  "passwordInterchangePasskeysUnusable": "Bitwarden でサインインできないパスキー（未対応の鍵の種類）: {count}。お使いの保管庫にも残してください。"
 }

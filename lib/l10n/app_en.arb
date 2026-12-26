@@ -15967,5 +15967,14 @@
         "type": "int"
       }
     }
+  },
+  "passwordInterchangePasskeysUnusable": "Passkeys Bitwarden can't sign in with (unsupported key type): {count}. Keep them in your vault too.",
+  "@passwordInterchangePasskeysUnusable": {
+    "description": "Warns that some passkeys in an export won't work in the app it is for",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

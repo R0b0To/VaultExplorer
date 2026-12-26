@@ -12829,4 +12829,9 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Bitwarden でサインインできないパスキー（未対応の鍵の種類）: $count。お使いの保管庫にも残してください。';
+  }
 }

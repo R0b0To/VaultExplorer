@@ -3727,5 +3727,6 @@
   "attachmentSaveFailed": "无法保存文件。",
   "attachmentCopyTitle": "要保存未加密的副本吗？",
   "attachmentCopyMessage": "{name} 将保存到保管库之外，且不加密。该文件夹中的同名文件会被替换。",
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, other{{count} 个附件未包含在内：只有 KeePass（.kdbx）导出能携带文件。}}"
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, other{{count} 个附件未包含在内：只有 KeePass（.kdbx）导出能携带文件。}}",
+  "passwordInterchangePasskeysUnusable": "Bitwarden 无法用于登录的通行密钥（密钥类型不受支持）：{count}。请同时保留在您的保险库中。"
 }

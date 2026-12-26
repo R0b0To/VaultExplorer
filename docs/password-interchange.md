@@ -41,7 +41,7 @@ file is always a preview first.
 | Format | Import | Export | Encrypted file | Fidelity |
 |---|:-:|:-:|---|---|
 | **KeePass (.kdbx)** | ✓ | ✓ | Always (its own master password) | Full -- every item type round-trips losslessly, and the file is directly usable in real KeePass/KeePassXC/Strongbox, not just in VaultExplorer |
-| **Bitwarden (.json)** | ✓ | ✓ | Import: plain or password-protected (PBKDF2 only; Argon2id exports are refused -- re-export with PBKDF2). Export: always plaintext | Full -- Bitwarden's `fields[]` array carries anything without a native Bitwarden equivalent |
+| **Bitwarden (.json)** | ✓ | ✓ | Import: plain or password-protected (PBKDF2 or Argon2id). Export: always plaintext | Full -- Bitwarden's `fields[]` array carries anything without a native Bitwarden equivalent |
 | **Proton (.json)** | ✓ | ✓ | Import: plain or password-protected. Export: always plaintext | Proton Pass & Proton Authenticator exports. Every Pass item type is imported (see [Custom fields](#custom-fields)), with all of a login's websites and its passkeys (see [Logins](#logins)) |
 | **Ente Auth (.json)** | ✓ | ✗ | Import: encrypted (Argon2id + Secretstream) exports or local backups | Authenticator codes losslessly imported |
 | **Google Authenticator** | ✓ | ✗ | No | Authenticator accounts scanned directly from "Export accounts" transfer QR codes |
@@ -110,9 +110,17 @@ imported. CSV exports hold no passkeys, so use the JSON one.
   (VaultExplorer itself does not answer PRF requests yet).
 * **Bitwarden** (`login.fido2Credentials`): the key is already PKCS#8 (P-256,
   Ed25519 or RSA). The credential id, a UUID or `b64.` plus base64url, is
-  stored as the base64url of its raw bytes. Export does not write
-  `fido2Credentials`: passkeys go out as hidden custom fields, which
-  VaultExplorer reads back but Bitwarden does not sign with.
+  stored as the base64url of its raw bytes.
+
+**Bitwarden export** writes P-256 passkeys as `fido2Credentials`, so Bitwarden
+can sign in with them. It only uses a login's first one, so each further passkey
+goes out as its own login, "Title (passkey 2)". What the format can't hold (a
+PRF secret, backup flags other than set) keeps its custom fields as well.
+Ed25519 and RSA passkeys go out as custom fields only, and the export screen
+counts them.
+
+**Password-protected Bitwarden files** open with either of Bitwarden's key
+derivations, PBKDF2 or Argon2id, within the limits Bitwarden itself sets.
 
 **Attachments** are kept inside the item (`attachments`, base64), so they are
 copied, moved, synced and deleted with it. One item holds up to 10 MB of them.

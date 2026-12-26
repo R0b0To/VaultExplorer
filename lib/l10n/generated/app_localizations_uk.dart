@@ -13623,4 +13623,9 @@ class AppLocalizationsUk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Ключі доступу, з якими Bitwarden не зможе увійти (непідтримуваний тип ключа): $count. Залиште їх також у своєму сховищі.';
+  }
 }

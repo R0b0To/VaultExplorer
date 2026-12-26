@@ -13517,4 +13517,9 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Chaves de acesso com as quais o Bitwarden não consegue entrar (tipo de chave não compatível): $count. Mantenha-as também no seu cofre.';
+  }
 }

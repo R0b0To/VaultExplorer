@@ -13527,4 +13527,9 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Passkeys, mit denen sich Bitwarden nicht anmelden kann (nicht unterstützter Schlüsseltyp): $count. Behalte sie auch in deinem Tresor.';
+  }
 }

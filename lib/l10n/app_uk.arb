@@ -3727,5 +3727,6 @@
   "attachmentSaveFailed": "Не вдалося зберегти файл.",
   "attachmentCopyTitle": "Зберегти незашифровану копію?",
   "attachmentCopyMessage": "{name} буде збережено поза сховищем без шифрування. Файл із такою самою назвою в тій папці буде замінено.",
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{{count} вкладений файл не включено: файли вміщує лише експорт KeePass (.kdbx).} few{{count} вкладені файли не включено: файли вміщує лише експорт KeePass (.kdbx).} many{{count} вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).} other{{count} вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).}}"
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{{count} вкладений файл не включено: файли вміщує лише експорт KeePass (.kdbx).} few{{count} вкладені файли не включено: файли вміщує лише експорт KeePass (.kdbx).} many{{count} вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).} other{{count} вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).}}",
+  "passwordInterchangePasskeysUnusable": "Ключі доступу, з якими Bitwarden не зможе увійти (непідтримуваний тип ключа): {count}. Залиште їх також у своєму сховищі."
 }

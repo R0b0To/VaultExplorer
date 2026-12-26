@@ -3727,5 +3727,6 @@
   "attachmentSaveFailed": "No se pudo guardar el archivo.",
   "attachmentCopyTitle": "¿Guardar una copia sin cifrar?",
   "attachmentCopyMessage": "{name} se guardará fuera de la bóveda, donde no está cifrado. Se reemplazará cualquier archivo con el mismo nombre en esa carpeta.",
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{No se incluye 1 archivo adjunto: solo las exportaciones KeePass (.kdbx) admiten archivos.} other{No se incluyen {count} archivos adjuntos: solo las exportaciones KeePass (.kdbx) admiten archivos.}}"
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{No se incluye 1 archivo adjunto: solo las exportaciones KeePass (.kdbx) admiten archivos.} other{No se incluyen {count} archivos adjuntos: solo las exportaciones KeePass (.kdbx) admiten archivos.}}",
+  "passwordInterchangePasskeysUnusable": "Llaves de acceso con las que Bitwarden no puede iniciar sesión (tipo de clave no compatible): {count}. Consérvalas también en tu bóveda."
 }

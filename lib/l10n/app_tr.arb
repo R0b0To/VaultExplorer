@@ -3721,5 +3721,6 @@
   "attachmentSaveFailed": "Dosya kaydedilemedi.",
   "attachmentCopyTitle": "Şifrelenmemiş bir kopya kaydedilsin mi?",
   "attachmentCopyMessage": "{name} kasanın dışına, şifrelenmeden kaydedilecek. O klasörde aynı adlı bir dosya varsa üzerine yazılır.",
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.} other{{count} ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.}}"
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.} other{{count} ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.}}",
+  "passwordInterchangePasskeysUnusable": "Bitwarden'ın oturum açamayacağı geçiş anahtarları (desteklenmeyen anahtar türü): {count}. Bunları kasanızda da saklayın."
 }

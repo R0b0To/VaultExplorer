@@ -22488,6 +22488,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 attached file isn\'t included: only KeePass (.kdbx) exports can hold files.} other{{count} attached files aren\'t included: only KeePass (.kdbx) exports can hold files.}}'**
   String passwordInterchangeAttachmentsOmitted(int count);
+
+  /// Warns that some passkeys in an export won't work in the app it is for
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys Bitwarden can\'t sign in with (unsupported key type): {count}. Keep them in your vault too.'**
+  String passwordInterchangePasskeysUnusable(int count);
 }
 
 class _AppLocalizationsDelegate

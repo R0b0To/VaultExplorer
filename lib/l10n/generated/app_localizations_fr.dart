@@ -13629,4 +13629,9 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Clés d’accès avec lesquelles Bitwarden ne peut pas se connecter (type de clé non pris en charge) : $count. Conservez-les aussi dans votre coffre.';
+  }
 }

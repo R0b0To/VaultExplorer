@@ -13411,4 +13411,9 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Bitwarden\'ın oturum açamayacağı geçiş anahtarları (desteklenmeyen anahtar türü): $count. Bunları kasanızda da saklayın.';
+  }
 }

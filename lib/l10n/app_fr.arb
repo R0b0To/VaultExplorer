@@ -3727,5 +3727,6 @@
   "attachmentSaveFailed": "Impossible d’enregistrer le fichier.",
   "attachmentCopyTitle": "Enregistrer une copie non chiffrée ?",
   "attachmentCopyMessage": "{name} sera enregistré hors du coffre, sans chiffrement. Un fichier du même nom dans ce dossier sera remplacé.",
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 pièce jointe n’est pas incluse : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.} other{{count} pièces jointes ne sont pas incluses : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.}}"
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 pièce jointe n’est pas incluse : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.} other{{count} pièces jointes ne sont pas incluses : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.}}",
+  "passwordInterchangePasskeysUnusable": "Clés d’accès avec lesquelles Bitwarden ne peut pas se connecter (type de clé non pris en charge) : {count}. Conservez-les aussi dans votre coffre."
 }

@@ -12826,4 +12826,9 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Bitwarden에서 로그인에 사용할 수 없는 패스키(지원되지 않는 키 유형): $count. 보관함에도 그대로 두세요.';
+  }
 }

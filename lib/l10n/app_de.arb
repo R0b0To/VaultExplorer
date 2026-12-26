@@ -3727,5 +3727,6 @@
   "attachmentSaveFailed": "Die Datei konnte nicht gespeichert werden.",
   "attachmentCopyTitle": "Unverschlüsselte Kopie speichern?",
   "attachmentCopyMessage": "{name} wird außerhalb des Tresors gespeichert und ist dort nicht verschlüsselt. Eine gleichnamige Datei in diesem Ordner wird ersetzt.",
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 angehängte Datei ist nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.} other{{count} angehängte Dateien sind nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.}}"
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 angehängte Datei ist nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.} other{{count} angehängte Dateien sind nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.}}",
+  "passwordInterchangePasskeysUnusable": "Passkeys, mit denen sich Bitwarden nicht anmelden kann (nicht unterstützter Schlüsseltyp): {count}. Behalte sie auch in deinem Tresor."
 }

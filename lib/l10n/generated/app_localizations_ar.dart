@@ -13563,4 +13563,9 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'مفاتيح المرور التي لا يستطيع Bitwarden تسجيل الدخول بها (نوع مفتاح غير مدعوم): $count. احتفظ بها في خزنتك أيضًا.';
+  }
 }

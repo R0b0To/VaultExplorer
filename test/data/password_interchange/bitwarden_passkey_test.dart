@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/bitwarden_json_codec.dart';
 
@@ -161,5 +162,62 @@ void main() {
       ),
     );
     expect(passkeysOf(decoded.records.single.fields), hasLength(1));
+  });
+
+  /// A login holding one passkey per entry of [sites], each with its own id.
+  Future<ExchangeRecord> login(List<String> sites) async {
+    final record = (await codec.decode(_export([_passkey()]))).records.single;
+    final first = {
+      for (final e in record.fields.entries)
+        if (e.key.startsWith('KPEX_')) e.key: e.value,
+    };
+    record.fields.removeWhere((key, _) => key.startsWith('KPEX_'));
+    for (var i = 0; i < sites.length; i++) {
+      addPasskey(record.fields, {
+        ...first,
+        kPasskeyRelyingPartyKey: sites[i],
+        kPasskeyCredentialIdKey: _url(List<int>.filled(20, i + 1)),
+      });
+    }
+    return record;
+  }
+
+  List<dynamic> items(Uint8List file) =>
+      (jsonDecode(utf8.decode(file)) as Map<String, dynamic>)['items'] as List<dynamic>;
+
+  test('export writes passkeys Bitwarden can sign with, one per login', () async {
+    final record = await login(['one.example', 'two.example']);
+    final out = await codec.encode([record]);
+
+    final written = items(out);
+    expect(written, hasLength(2));
+    for (final item in written) {
+      expect((item['login']['fido2Credentials'] as List), hasLength(1));
+      expect(item['fields'], isEmpty);
+    }
+    final credential = written.first['login']['fido2Credentials'][0] as Map<String, dynamic>;
+    expect(credential['keyValue'], _url(_key));
+    expect(credential['credentialId'], 'b64.${_url(List<int>.filled(20, 1))}');
+    expect(credential['counter'], '0');
+    expect(written.last['name'], 'Site (passkey 2)');
+
+    final again = await codec.decode(out);
+    expect(again.warnings, isEmpty);
+    expect(again.records.first.fields[kPasskeyPrivateKeyKey], record.fields[kPasskeyPrivateKeyKey]);
+  });
+
+  test('what fido2Credentials cannot hold stays in custom fields', () async {
+    final prf = await login(['prf.example']);
+    prf.fields[kPasskeyPrfKey] = 'c2VjcmV0';
+    final again = await codec.decode(await codec.encode([prf]));
+    expect(again.records.single.fields[kPasskeyPrfKey], 'c2VjcmV0');
+    expect(passkeysOf(again.records.single.fields), hasLength(1));
+
+    final other = await login(['other.example']);
+    other.fields[kPasskeyPrivateKeyKey] = 'not an ECDSA key';
+    expect(codec.unusablePasskeys(other), 1);
+    final item = items(await codec.encode([other])).single;
+    expect(item['login'], isNot(contains('fido2Credentials')));
+    expect(item['fields'], isNotEmpty);
   });
 }

@@ -3727,5 +3727,6 @@
   "attachmentSaveFailed": "Não foi possível salvar o arquivo.",
   "attachmentCopyTitle": "Salvar uma cópia sem criptografia?",
   "attachmentCopyMessage": "{name} será salvo fora do cofre, sem criptografia. Um arquivo com o mesmo nome nessa pasta será substituído.",
-  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 anexo não foi incluído: só exportações KeePass (.kdbx) podem conter arquivos.} other{{count} anexos não foram incluídos: só exportações KeePass (.kdbx) podem conter arquivos.}}"
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 anexo não foi incluído: só exportações KeePass (.kdbx) podem conter arquivos.} other{{count} anexos não foram incluídos: só exportações KeePass (.kdbx) podem conter arquivos.}}",
+  "passwordInterchangePasskeysUnusable": "Chaves de acesso com as quais o Bitwarden não consegue entrar (tipo de chave não compatível): {count}. Mantenha-as também no seu cofre."
 }

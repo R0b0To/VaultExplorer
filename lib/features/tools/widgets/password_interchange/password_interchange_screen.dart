@@ -219,6 +219,13 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
           ? 0
           : (state.exportCollected ?? const []).fold(0, (sum, r) => sum + r.attachments.length);
 
+  /// Passkeys the app the export is for couldn't sign in with.
+  int _unusablePasskeys(PasswordInterchangeState state) => switch (state.exportFormat) {
+        final LimitsPasskeys format => (state.exportCollected ?? const [])
+            .fold(0, (sum, r) => sum + format.unusablePasskeys(r)),
+        _ => 0,
+      };
+
   Future<void> _saveAs() async {
     final notifier = ref.read(passwordInterchangeProvider.notifier);
     final format = ref.read(passwordInterchangeProvider).exportFormat;
@@ -437,6 +444,14 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
             const SizedBox(height: 10),
             InlineBanner(
               context.l10n.passwordInterchangeAttachmentsOmitted(omitted),
+              tone: AppBannerTone.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ],
+          if (_unusablePasskeys(state) case final unusable when unusable > 0) ...[
+            const SizedBox(height: 10),
+            InlineBanner(
+              context.l10n.passwordInterchangePasskeysUnusable(unusable),
               tone: AppBannerTone.warning,
               icon: Icons.warning_amber_rounded,
             ),

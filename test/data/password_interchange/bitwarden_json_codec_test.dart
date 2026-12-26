@@ -9,8 +9,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' as reference;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
+import 'package:vaultexplorer/core/api/vault_hash_api.dart';
 import 'package:vaultexplorer/data/services/password_interchange/bitwarden_json_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
@@ -47,6 +50,35 @@ class _FakeBitwardenCrypto extends ReferenceHmacCrypto {
   }) async {
     return Uint8List.fromList(cbcPlaintexts.removeAt(0));
   }
+
+  /// What each Argon2id derivation was asked for.
+  final argon2Calls = <({Uint8List salt, int memoryKiB, int iterations, int parallelism})>[];
+
+  @override
+  Future<Uint8List?> argon2id({
+    required Uint8List password,
+    required Uint8List salt,
+    required int memoryKiB,
+    required int iterations,
+    required int parallelism,
+    required int outputLen,
+  }) async {
+    argon2Calls.add((
+      salt: Uint8List.fromList(salt),
+      memoryKiB: memoryKiB,
+      iterations: iterations,
+      parallelism: parallelism,
+    ));
+    return Uint8List.fromList(masterKey);
+  }
+}
+
+class _FakeHash extends VaultHashApi {
+  const _FakeHash() : super(const MethodChannel('test/unused'));
+
+  @override
+  Future<String> hashBytesSha256(Uint8List bytes) async =>
+      reference.sha256.convert(bytes).toString();
 }
 
 bool _same(List<int> a, List<int> b) =>
@@ -70,7 +102,10 @@ void main() {
     ],
   }));
 
-  Future<(_FakeBitwardenCrypto, Uint8List)> buildExport({bool tamperValidationMac = false}) async {
+  Future<(_FakeBitwardenCrypto, Uint8List)> buildExport({
+    bool tamperValidationMac = false,
+    Map<String, Object> kdf = const {'kdfType': 0, 'kdfIterations': 100000},
+  }) async {
     final crypto = _FakeBitwardenCrypto(
       masterKey: masterKey,
       cbcPlaintexts: [symKey, Uint8List.fromList(payload)],
@@ -107,8 +142,7 @@ void main() {
       'encrypted': true,
       'passwordProtected': true,
       'salt': 'alice@example.com',
-      'kdfType': 0,
-      'kdfIterations': 100000,
+      ...kdf,
       'encKeyValidation_DO_NOT_EDIT': _cipherString(valIv, valCt, valMac),
       'data': _cipherString(dataIv, dataCt, dataMac),
     };
@@ -145,5 +179,34 @@ void main() {
       BitwardenJsonCodec(crypto: crypto).decode(file, password: 'hunter2'),
       throwsA(isA<PasswordFileIncorrectPasswordException>()),
     );
+  });
+
+  test('derives an Argon2id export the way Bitwarden does', () async {
+    final (crypto, file) = await buildExport(
+      kdf: {'kdfType': 1, 'kdfIterations': 3, 'kdfMemory': 64, 'kdfParallelism': 4},
+    );
+
+    final decoded = await BitwardenJsonCodec(crypto: crypto, hash: const _FakeHash())
+        .decode(file, password: 'hunter2');
+
+    expect(decoded.records, hasLength(1));
+    final call = crypto.argon2Calls.single;
+    expect(call.salt, reference.sha256.convert(utf8.encode('alice@example.com')).bytes);
+    expect(call.memoryKiB, 64 * 1024, reason: 'the file gives MiB');
+    expect(call.iterations, 3);
+    expect(call.parallelism, 4);
+    expect(crypto.pbkdf2Hash, isNull);
+  });
+
+  test('refuses Argon2id costs Bitwarden would not write, before deriving', () async {
+    final (crypto, file) = await buildExport(
+      kdf: {'kdfType': 1, 'kdfIterations': 3, 'kdfMemory': 4096, 'kdfParallelism': 4},
+    );
+
+    await expectLater(
+      BitwardenJsonCodec(crypto: crypto, hash: const _FakeHash()).decode(file, password: 'hunter2'),
+      throwsA(isA<PasswordFileFormatException>()),
+    );
+    expect(crypto.argon2Calls, isEmpty);
   });
 }

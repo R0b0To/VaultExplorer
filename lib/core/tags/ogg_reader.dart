@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
-import 'package:vaultexplorer/features/library/tags/flac_reader.dart';
-import 'package:vaultexplorer/features/library/tags/tag_models.dart';
-import 'package:vaultexplorer/features/library/tags/tag_text.dart';
-import 'package:vaultexplorer/features/library/tags/vorbis_comments.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/flac_reader.dart';
+import 'package:vaultexplorer/core/tags/tag_models.dart';
+import 'package:vaultexplorer/core/tags/tag_text.dart';
+import 'package:vaultexplorer/core/tags/vorbis_comments.dart';
 
 enum _Kind { unknown, vorbis, opus }
 

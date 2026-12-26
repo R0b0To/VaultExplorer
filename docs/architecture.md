@@ -311,6 +311,10 @@ memory-corruption bug in it must not be able to land next to them:
   device), and `scripts/check_code_boundaries.py` fails the build if
   `android.graphics.pdf` shows up outside the isolated service or if a second
   place can enter `PdfViewerMode.fallback`.
+- **Thumbnails follow the same split.** A file view parses a PDF the user has
+  not opened, to draw page 1. Capable devices do it with
+  `SandboxedPdfLoader` (`renderPdfThumbnail`), older ones with the isolated
+  service through `openPdf`/`renderPdfPage`, one at a time.
 
 To check on a device: with a PDF open on an API < 31 device,
 `adb shell ps -AZ | grep vaultexplorer` should show an extra process under a

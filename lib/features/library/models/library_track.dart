@@ -1,4 +1,4 @@
-import 'package:vaultexplorer/features/library/tags/tag_models.dart';
+import 'package:vaultexplorer/core/tags/tag_models.dart';
 
 // Compiled once: constructing a RegExp inside a function re-parses the
 // pattern on every call.

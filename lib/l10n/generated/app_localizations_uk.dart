@@ -13569,7 +13569,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get passkeysSectionLabel => 'Ключі доступу';
 
   @override
-  String get passkeyRemovalHint => 'Вилучені ключі доступу буде видалено під час збереження. Це не можна скасувати.';
+  String get passkeyRemovalHint =>
+      'Вилучені ключі доступу буде видалено під час збереження. Це не можна скасувати.';
 
   @override
   String get attachmentsSectionLabel => 'Вкладення';
@@ -13611,10 +13612,14 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).',
-      many: '$count вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).',
-      few: '$count вкладені файли не включено: файли вміщує лише експорт KeePass (.kdbx).',
-      one: '$count вкладений файл не включено: файли вміщує лише експорт KeePass (.kdbx).',
+      other:
+          '$count вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).',
+      many:
+          '$count вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).',
+      few:
+          '$count вкладені файли не включено: файли вміщує лише експорт KeePass (.kdbx).',
+      one:
+          '$count вкладений файл не включено: файли вміщує лише експорт KeePass (.kdbx).',
     );
     return '$_temp0';
   }

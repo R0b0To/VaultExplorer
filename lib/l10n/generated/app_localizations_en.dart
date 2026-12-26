@@ -13280,7 +13280,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passkeysSectionLabel => 'Passkeys';
 
   @override
-  String get passkeyRemovalHint => 'Removed passkeys are deleted when you save. This can\'t be undone.';
+  String get passkeyRemovalHint =>
+      'Removed passkeys are deleted when you save. This can\'t be undone.';
 
   @override
   String get attachmentsSectionLabel => 'Attachments';
@@ -13322,8 +13323,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count attached files aren\'t included: only KeePass (.kdbx) exports can hold files.',
-      one: '1 attached file isn\'t included: only KeePass (.kdbx) exports can hold files.',
+      other:
+          '$count attached files aren\'t included: only KeePass (.kdbx) exports can hold files.',
+      one:
+          '1 attached file isn\'t included: only KeePass (.kdbx) exports can hold files.',
     );
     return '$_temp0';
   }

@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
-import 'package:vaultexplorer/features/library/tags/tag_models.dart';
-import 'package:vaultexplorer/features/library/tags/tag_text.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/tag_models.dart';
+import 'package:vaultexplorer/core/tags/tag_text.dart';
 
 /// Outcome of reading the ID3v2 tag at the start of a file.
 class Id3Info {

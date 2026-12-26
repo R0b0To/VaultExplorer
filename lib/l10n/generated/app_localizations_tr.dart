@@ -13361,7 +13361,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get passkeysSectionLabel => 'Geçiş anahtarları';
 
   @override
-  String get passkeyRemovalHint => 'Kaldırılan geçiş anahtarları kaydettiğinizde silinir. Bu işlem geri alınamaz.';
+  String get passkeyRemovalHint =>
+      'Kaldırılan geçiş anahtarları kaydettiğinizde silinir. Bu işlem geri alınamaz.';
 
   @override
   String get attachmentsSectionLabel => 'Ekler';
@@ -13403,8 +13404,10 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.',
-      one: '1 ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.',
+      other:
+          '$count ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.',
+      one:
+          '1 ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.',
     );
     return '$_temp0';
   }

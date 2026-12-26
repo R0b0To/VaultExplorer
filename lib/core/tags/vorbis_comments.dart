@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
-import 'package:vaultexplorer/features/library/tags/tag_models.dart';
-import 'package:vaultexplorer/features/library/tags/tag_text.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/tag_models.dart';
+import 'package:vaultexplorer/core/tags/tag_text.dart';
 
 /// Parser for the Vorbis comment structure used by FLAC, Ogg Vorbis and Opus:
 /// `u32 vendorLen, vendor, u32 count, (u32 len, "KEY=value") * count`, all

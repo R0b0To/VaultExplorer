@@ -132,6 +132,32 @@ class VaultPdfApi {
     await _channel.invokeMethod(ChannelMethods.closePdf, {'handle': handle});
   }
 
+  /// Page 1 as a JPEG whose long edge is at most [targetSize]. Only where
+  /// [isJetpackPdfViewerSupported]: it renders in the same sandbox as that
+  /// viewer. Elsewhere use [openPdf] and [renderPdfPage].
+  ///
+  /// Pass [localUri], or [container] and [fileName] for a vault file.
+  Future<Uint8List> renderPdfThumbnail({
+    MountedContainer? container,
+    String? fileName,
+    String? localUri,
+    required int targetSize,
+    required int quality,
+  }) async {
+    final result = await _channel
+        .invokeMethod<Uint8List>(ChannelMethods.renderPdfThumbnail, {
+          'filePath': ?container?.uri,
+          'fileName': ?fileName,
+          'localUri': ?localUri,
+          'targetSize': targetSize,
+          'quality': quality,
+        });
+    if (result == null) {
+      throw StateError('renderPdfThumbnail returned no result');
+    }
+    return result;
+  }
+
   Future<bool> isJetpackPdfViewerSupported() async {
     final result = await _channel.invokeMethod<bool>(
       ChannelMethods.isJetpackPdfViewerSupported,

@@ -13513,7 +13513,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passkeysSectionLabel => 'مفاتيح المرور';
 
   @override
-  String get passkeyRemovalHint => 'تُحذف مفاتيح المرور المُزالة عند الحفظ. لا يمكن التراجع عن ذلك.';
+  String get passkeyRemovalHint =>
+      'تُحذف مفاتيح المرور المُزالة عند الحفظ. لا يمكن التراجع عن ذلك.';
 
   @override
   String get attachmentsSectionLabel => 'المرفقات';
@@ -13555,8 +13556,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'لم تُضمَّن الملفات المرفقة ($count): ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.',
-      one: 'لم يُضمَّن ملف مرفق واحد: ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.',
+      other:
+          'لم تُضمَّن الملفات المرفقة ($count): ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.',
+      one:
+          'لم يُضمَّن ملف مرفق واحد: ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.',
     );
     return '$_temp0';
   }

@@ -13476,7 +13476,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get passkeysSectionLabel => 'Passkeys';
 
   @override
-  String get passkeyRemovalHint => 'Entfernte Passkeys werden beim Speichern gelöscht. Das lässt sich nicht rückgängig machen.';
+  String get passkeyRemovalHint =>
+      'Entfernte Passkeys werden beim Speichern gelöscht. Das lässt sich nicht rückgängig machen.';
 
   @override
   String get attachmentsSectionLabel => 'Anhänge';
@@ -13503,7 +13504,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get attachmentSaveFailed => 'Die Datei konnte nicht gespeichert werden.';
+  String get attachmentSaveFailed =>
+      'Die Datei konnte nicht gespeichert werden.';
 
   @override
   String get attachmentCopyTitle => 'Unverschlüsselte Kopie speichern?';
@@ -13518,8 +13520,10 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count angehängte Dateien sind nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.',
-      one: '1 angehängte Datei ist nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.',
+      other:
+          '$count angehängte Dateien sind nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.',
+      one:
+          '1 angehängte Datei ist nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.',
     );
     return '$_temp0';
   }

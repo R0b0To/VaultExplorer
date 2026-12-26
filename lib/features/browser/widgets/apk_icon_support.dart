@@ -1,15 +1,21 @@
 
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:vaultexplorer/core/tags/vault_byte_source.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
+import 'package:vaultexplorer/core/utils/file_type_utils.dart';
+import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
 import 'package:vaultexplorer/core/utils/android_manifest_icon_parser.dart';
 import 'package:vaultexplorer/core/utils/android_resource_table_parser.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/data/models/archive_models.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/archive_service.dart';
+import 'package:vaultexplorer/features/browser/widgets/pe_icon_reader.dart';
 
 /// Thrown when an APK's launcher icon can't be resolved or extracted by
 /// either the native or the manual-parsing route -- see
@@ -23,6 +29,51 @@ class ApkIconUnavailable implements Exception {
   const ApkIconUnavailable(this.reason);
   @override
   String toString() => 'APK icon unavailable: $reason';
+}
+
+/// A Windows program with no icon to show. Permanent, so the tile does not
+/// keep reopening the file.
+class ProgramIconUnavailable implements PermanentThumbnailFailure {
+  final String reason;
+  const ProgramIconUnavailable(this.reason);
+  @override
+  String toString() => 'Program icon unavailable: $reason';
+}
+
+/// The icon stored inside a Windows program (see [PeIconReader]), as a PNG:
+/// the thumbnail cache does not accept `.ico` data.
+Future<Uint8List> _fetchProgramIcon({
+  required MountedContainer container,
+  required String filePath,
+  required VaultFileIoApi fileIoApi,
+}) async {
+  final size = await fileIoApi.getFileSize(container, filePath);
+  if (size <= 0) throw const ProgramIconUnavailable('unreadable');
+  final icon = await PeIconReader.read(
+    VaultChunkByteSource(fileIoApi, container, filePath, size),
+  );
+  if (icon == null) throw const ProgramIconUnavailable('no icon resource');
+  try {
+    final codec = await ui.instantiateImageCodec(icon);
+    try {
+      final image = (await codec.getNextFrame()).image;
+      try {
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (png == null) {
+          throw const ProgramIconUnavailable('could not encode');
+        }
+        return png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes);
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      codec.dispose();
+    }
+  } on ProgramIconUnavailable {
+    rethrow;
+  } on Exception {
+    throw const ProgramIconUnavailable('could not decode');
+  }
 }
 
 /// Extracts an APK's launcher icon for use as a file-manager thumbnail --
@@ -71,6 +122,16 @@ Future<Uint8List> fetchApkIconForThumbnail({
   required String filePath,
   required VaultFileIoApi fileIoApi,
 }) {
+  if (isWindowsProgramFile(filePath)) {
+    return _fetchProgramIcon(
+      container: container,
+      filePath: filePath,
+      fileIoApi: fileIoApi,
+    ).timeout(
+      _extractionTimeout,
+      onTimeout: () => throw const ProgramIconUnavailable('timed out'),
+    );
+  }
   return _fetchApkIcon(
     container: container,
     filePath: filePath,

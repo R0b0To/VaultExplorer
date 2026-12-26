@@ -22484,6 +22484,9 @@ abstract class AppLocalizations {
   String attachmentCopyMessage(String name);
 
   /// Warns that the chosen export format leaves attached files out
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attached file isn\'t included: only KeePass (.kdbx) exports can hold files.} other{{count} attached files aren\'t included: only KeePass (.kdbx) exports can hold files.}}'**
   String passwordInterchangeAttachmentsOmitted(int count);
 }
 

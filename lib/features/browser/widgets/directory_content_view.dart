@@ -120,7 +120,7 @@ import 'package:vaultexplorer/features/browser/gallery/gallery_scope_sheet.dart'
 import 'package:vaultexplorer/features/browser/services/category_walk_policy.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart'
     show kVaultMetaDir;
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_grid_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/compact_row_metrics.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_list_view.dart';
@@ -1322,7 +1322,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
           if (MediaViewerConstants.isVideo(entry.name)) {
             return (16.0 / 9.0).clamp(minRatio, maxRatio);
           }
-          if (isBookWithCover(entry.name)) return (2.0 / 3.0).clamp(minRatio, maxRatio);
+          if (hasCoverThumbnail(entry.name)) {
+            return coverAspectRatio(entry.name).clamp(minRatio, maxRatio);
+          }
           return 1.0;
         }
 

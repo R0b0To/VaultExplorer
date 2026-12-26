@@ -132,6 +132,8 @@ const Set<String> desktopAndroidOnlyMethods = {
   'isJetpackPdfViewerSupported',
   'printPdf',
   'registerJetpackPdfSession',
+  // Desktop renders thumbnails through openPdf / renderPdfPage.
+  'renderPdfThumbnail',
   'revokeJetpackPdfSession',
 };
 

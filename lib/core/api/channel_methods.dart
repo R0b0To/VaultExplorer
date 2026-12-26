@@ -231,6 +231,8 @@ abstract final class ChannelMethods {
   static const getPdfPageSize = 'getPdfPageSize';
   static const renderPdfPage = 'renderPdfPage';
   static const closePdf = 'closePdf';
+  // Page 1 as a picture, through the sandboxed viewer's loader (Android only).
+  static const renderPdfThumbnail = 'renderPdfThumbnail';
 
   // Text and links of a page, for the desktop viewer (Android's sandboxed viewer has its own).
   static const getPdfPageText = 'getPdfPageText';

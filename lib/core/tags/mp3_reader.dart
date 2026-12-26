@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
 
 /// Duration facts about an MPEG audio stream.
 class Mp3Info {

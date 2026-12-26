@@ -32,6 +32,12 @@ class ThumbnailConcurrency {
   static final imageLimiter = PriorityTaskQueue(3);
   static final videoLimiter = PriorityTaskQueue(1);
 
+  /// Audio cover art and PDF pages wait here rather than in [imageLimiter], so
+  /// a folder full of them cannot hold up photo thumbnails. PDFs run one at a
+  /// time: older Android has a single renderer process for all of them.
+  static final audioCoverLimiter = PriorityTaskQueue(2);
+  static final pdfLimiter = PriorityTaskQueue(1);
+
   static var inFlightThumbnails = LruCache<String, Future<Uint8List>>(160);
 
   static void resizeForDevice({

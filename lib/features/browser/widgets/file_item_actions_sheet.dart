@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
@@ -22,7 +21,7 @@ import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/video_thumbnail_fetcher.dart';
 import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/widgets/archive_thumbnail_support.dart';
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/folder_thumbnail_preview.dart';
 import 'package:vaultexplorer/features/browser/widgets/thumbnail_raw_fallback.dart';
 
@@ -888,10 +887,10 @@ class FileThumbnailLeading extends ConsumerWidget {
 
     // Not for a book nested inside an open archive: it has no container/local
     // path of its own for the native side to open (same rule as the tiles).
-    if (isBookWithCover(cleanName) &&
+    if (hasCoverThumbnail(cleanName) &&
         !entry.isPlaceholder &&
         archiveContext == null) {
-      return _ItemBookCover(
+      return _ItemCover(
         container: container,
         filePath: fullPath,
         cacheMode: thumbnailCacheMode,
@@ -1044,12 +1043,12 @@ class _ItemImageThumbnail extends ConsumerWidget {
 
 /// A book's cover in the sheet's header, in place of its file-type icon.
 ///
-/// Same loader and cache as the file manager's tiles ([loadBookCoverThumbnail]),
+/// Same loader and cache as the file manager's tiles ([loadCoverThumbnail]),
 /// so a cover the folder already loaded at this quality is shown here without
 /// reopening the book. While it loads, and for a book with no cover, the header
 /// keeps the icon rather than a spinner: most failures are permanent, and a
 /// spinner that turned into an icon would be a flicker on every such book.
-class _ItemBookCover extends ConsumerWidget {
+class _ItemCover extends ConsumerWidget {
   final MountedContainer container;
   final String filePath;
   final ThumbnailCacheMode cacheMode;
@@ -1057,7 +1056,7 @@ class _ItemBookCover extends ConsumerWidget {
   final IconData fallbackIcon;
   final Color fallbackIconColor;
 
-  const _ItemBookCover({
+  const _ItemCover({
     required this.container,
     required this.filePath,
     required this.cacheMode,
@@ -1069,7 +1068,7 @@ class _ItemBookCover extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final thumbnailCache = ref.read(thumbnailCacheServiceProvider);
-    final bookApi = ref.read(vaultBookApiProvider);
+    final coverApis = readCoverApis(ref);
     final icon = Center(
       child: Icon(fallbackIcon, color: fallbackIconColor, size: 24),
     );
@@ -1079,11 +1078,11 @@ class _ItemBookCover extends ConsumerWidget {
       container: container,
       filePath: filePath,
       cache: ThumbnailConcurrency.inFlightThumbnails,
-      limiter: ThumbnailConcurrency.imageLimiter,
+      limiter: coverLimiter(filePath),
       quality: quality,
-      fetchFn: (c, p) async => (await loadBookCoverThumbnail(
+      fetchFn: (c, p) async => (await loadCoverThumbnail(
         thumbnailCache: thumbnailCache,
-        bookApi: bookApi,
+        apis: coverApis,
         container: c,
         path: p,
         mode: cacheMode,

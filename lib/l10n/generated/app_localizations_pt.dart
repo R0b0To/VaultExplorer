@@ -13467,7 +13467,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get passkeysSectionLabel => 'Chaves de acesso';
 
   @override
-  String get passkeyRemovalHint => 'As chaves de acesso removidas são excluídas ao salvar. Não é possível desfazer.';
+  String get passkeyRemovalHint =>
+      'As chaves de acesso removidas são excluídas ao salvar. Não é possível desfazer.';
 
   @override
   String get attachmentsSectionLabel => 'Anexos';
@@ -13509,8 +13510,10 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count anexos não foram incluídos: só exportações KeePass (.kdbx) podem conter arquivos.',
-      one: '1 anexo não foi incluído: só exportações KeePass (.kdbx) podem conter arquivos.',
+      other:
+          '$count anexos não foram incluídos: só exportações KeePass (.kdbx) podem conter arquivos.',
+      one:
+          '1 anexo não foi incluído: só exportações KeePass (.kdbx) podem conter arquivos.',
     );
     return '$_temp0';
   }

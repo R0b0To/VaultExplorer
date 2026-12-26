@@ -6,8 +6,8 @@ import 'package:vaultexplorer/core/utils/bounded_semaphore.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/library/data/library_cover_cache.dart';
 import 'package:vaultexplorer/features/library/models/library_track.dart';
-import 'package:vaultexplorer/features/library/tags/audio_tag_reader.dart';
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/audio_tag_reader.dart';
+import 'package:vaultexplorer/core/tags/vault_byte_source.dart';
 import 'package:vaultexplorer/features/library/widgets/music_covers.dart';
 
 /// Reads embedded cover pictures from one container's audio files.
@@ -46,23 +46,6 @@ class LibraryCoverSource {
   }
 
   void dispose() => cache.clear();
-}
-
-/// Feeds the tag reader byte ranges of one vault file through the engine.
-class VaultChunkByteSource implements ByteSource {
-  final VaultFileIoApi _fileIo;
-  final MountedContainer _container;
-  final String _path;
-  final int _size;
-
-  VaultChunkByteSource(this._fileIo, this._container, this._path, this._size);
-
-  @override
-  int get length => _size;
-
-  @override
-  Future<Uint8List?> read(int offset, int count) =>
-      _fileIo.readFileChunk(_container, _path, offset, count);
 }
 
 /// A square cover that fills in once its picture has been read.

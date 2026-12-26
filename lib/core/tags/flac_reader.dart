@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
-import 'package:vaultexplorer/features/library/tags/tag_models.dart';
-import 'package:vaultexplorer/features/library/tags/tag_text.dart';
-import 'package:vaultexplorer/features/library/tags/vorbis_comments.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/tag_models.dart';
+import 'package:vaultexplorer/core/tags/tag_text.dart';
+import 'package:vaultexplorer/core/tags/vorbis_comments.dart';
 
 /// Reads FLAC metadata blocks without touching the audio frames.
 ///

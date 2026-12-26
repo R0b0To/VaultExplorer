@@ -31,8 +31,8 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/swipe_to_dismiss_l
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/audio_ambient_backdrop.dart';
-import 'package:vaultexplorer/features/library/tags/audio_tag_reader.dart';
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/audio_tag_reader.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
 
 import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
 import 'package:vaultexplorer/features/browser/viewer/screen_brightness_bridge.dart';

@@ -13485,7 +13485,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get passkeysSectionLabel => 'Passkey';
 
   @override
-  String get passkeyRemovalHint => 'Le passkey rimosse vengono eliminate al salvataggio. L\'operazione non si può annullare.';
+  String get passkeyRemovalHint =>
+      'Le passkey rimosse vengono eliminate al salvataggio. L\'operazione non si può annullare.';
 
   @override
   String get attachmentsSectionLabel => 'Allegati';
@@ -13527,8 +13528,10 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count allegati non sono inclusi: solo le esportazioni KeePass (.kdbx) possono contenere file.',
-      one: '1 allegato non è incluso: solo le esportazioni KeePass (.kdbx) possono contenere file.',
+      other:
+          '$count allegati non sono inclusi: solo le esportazioni KeePass (.kdbx) possono contenere file.',
+      one:
+          '1 allegato non è incluso: solo le esportazioni KeePass (.kdbx) possono contenere file.',
     );
     return '$_temp0';
   }

@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:vaultexplorer/core/utils/bounded_semaphore.dart';
 import 'package:vaultexplorer/core/utils/cancellation_token.dart';
 import 'package:vaultexplorer/features/library/models/library_track.dart';
-import 'package:vaultexplorer/features/library/tags/audio_tag_reader.dart';
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/audio_tag_reader.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
 
 /// One directory entry as the scanner needs it. The adapter that talks to the
 /// vault engine maps its own listing format to this.

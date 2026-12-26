@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/features/library/tags/audio_tag_reader.dart';
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/audio_tag_reader.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
 
 /// Fixtures are 2 second clips written by ffmpeg (mp3 ID3v2.3/2.4, flac, ogg,
 /// opus, m4a, wav) and mutagen (ID3v1-only, multi-value UTF-8, UTF-16, Ogg

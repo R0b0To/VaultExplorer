@@ -18,9 +18,9 @@ import 'package:vaultexplorer/features/browser/viewer/background_playback/backgr
 import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
 import 'package:vaultexplorer/features/browser/widgets/preview_pane_playback.dart';
-import 'package:vaultexplorer/features/library/tags/audio_tag_reader.dart';
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
-import 'package:vaultexplorer/features/library/tags/tag_models.dart';
+import 'package:vaultexplorer/core/tags/audio_tag_reader.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/tag_models.dart';
 
 /// What the desktop preview pane can show for a selected file.
 enum PreviewPaneKind {

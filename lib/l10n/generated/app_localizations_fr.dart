@@ -13579,7 +13579,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get passkeysSectionLabel => 'Clés d’accès';
 
   @override
-  String get passkeyRemovalHint => 'Les clés d’accès retirées sont supprimées à l’enregistrement. Cette action est irréversible.';
+  String get passkeyRemovalHint =>
+      'Les clés d’accès retirées sont supprimées à l’enregistrement. Cette action est irréversible.';
 
   @override
   String get attachmentsSectionLabel => 'Pièces jointes';
@@ -13621,8 +13622,10 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pièces jointes ne sont pas incluses : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.',
-      one: '1 pièce jointe n’est pas incluse : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.',
+      other:
+          '$count pièces jointes ne sont pas incluses : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.',
+      one:
+          '1 pièce jointe n’est pas incluse : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.',
     );
     return '$_temp0';
   }

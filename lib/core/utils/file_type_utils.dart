@@ -31,6 +31,18 @@ bool isApkFile(String name) {
   return ext == 'apk';
 }
 
+/// True for a Windows program or library that can carry its own icon. See
+/// `pe_icon_reader.dart`.
+bool isWindowsProgramFile(String name) {
+  final dot = name.lastIndexOf('.');
+  if (dot < 0) return false;
+  return const {'exe', 'dll', 'scr', 'cpl'}
+      .contains(name.substring(dot + 1).toLowerCase());
+}
+
+/// Files whose tile shows the program's own icon instead of a file-type one.
+bool hasProgramIcon(String name) => isApkFile(name) || isWindowsProgramFile(name);
+
 /// Every kind of file the app gives its own icon and accent colour.
 ///
 /// [fileKindOf] is the single place that decides which kind a file is;

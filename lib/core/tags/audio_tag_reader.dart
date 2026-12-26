@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
-import 'package:vaultexplorer/features/library/tags/byte_source.dart';
-import 'package:vaultexplorer/features/library/tags/flac_reader.dart';
-import 'package:vaultexplorer/features/library/tags/id3_reader.dart';
-import 'package:vaultexplorer/features/library/tags/mp3_reader.dart';
-import 'package:vaultexplorer/features/library/tags/mp4_reader.dart';
-import 'package:vaultexplorer/features/library/tags/ogg_reader.dart';
-import 'package:vaultexplorer/features/library/tags/tag_models.dart';
-import 'package:vaultexplorer/features/library/tags/tag_text.dart';
+import 'package:vaultexplorer/core/tags/byte_source.dart';
+import 'package:vaultexplorer/core/tags/flac_reader.dart';
+import 'package:vaultexplorer/core/tags/id3_reader.dart';
+import 'package:vaultexplorer/core/tags/mp3_reader.dart';
+import 'package:vaultexplorer/core/tags/mp4_reader.dart';
+import 'package:vaultexplorer/core/tags/ogg_reader.dart';
+import 'package:vaultexplorer/core/tags/tag_models.dart';
+import 'package:vaultexplorer/core/tags/tag_text.dart';
 
 /// Thrown when a file's bytes could not be read at all, as opposed to a file
 /// that was read fine and simply carries no tags.

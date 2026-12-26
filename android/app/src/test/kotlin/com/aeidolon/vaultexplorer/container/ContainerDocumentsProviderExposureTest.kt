@@ -168,6 +168,40 @@ class ContainerDocumentsProviderExposureTest {
         assertPastGate { provider.renameDocument(file("Shared/a.txt"), "b.txt") }
     }
 
+    // A file this app hands out ("Open with") ------------------------------
+
+    private fun handedOff(session: ContainerSession, path: String) =
+        DocumentId(volId, "file", path, handOff = session.handOffToken(path)).toString()
+
+    @Test
+    fun `the link this app hands out reaches its file without exposure`() {
+        val session = register()
+        assertPastGate { provider.openDocument(handedOff(session, "Private/a.txt"), "w", null) }
+    }
+
+    @Test
+    fun `a hand-off link is good only for reading and writing that file`() {
+        val session = register()
+        val link = handedOff(session, "Private/a.txt")
+        val borrowed = DocumentId(
+            volId, "file", "Private/b.txt",
+            handOff = session.handOffToken("Private/a.txt"),
+        ).toString()
+
+        assertRefused { provider.openDocument(borrowed, "w", null) }
+        assertRefused { provider.openDocument(file("Private/a.txt"), "w", null) }
+        assertRefused { provider.deleteDocument(link) }
+        assertRefused { provider.renameDocument(link, "b.txt") }
+    }
+
+    @Test
+    fun `a hand-off link ends with the unlock it was made in`() {
+        val link = handedOff(register(), "Private/a.txt")
+        register() // locked and unlocked again
+
+        assertRefused { provider.openDocument(link, "w", null) }
+    }
+
     // This app's own calls --------------------------------------------------
 
     @Test

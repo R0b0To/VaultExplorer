@@ -54,7 +54,18 @@ data class ContainerSession(
     // Kotlin evaluates a data class's default parameter expression per
     // instance from the other constructor args already in scope.
     val stableId: String = stableIdFor(uri),
-)
+    // Files this app has handed to another app ("Open with", APK install):
+    // in-vault path to the token in that link. The documents provider serves
+    // exactly those without the vault or folder being exposed. They live and
+    // die with this session, so locking the vault ends them.
+    val handOffs: MutableMap<String, String> = java.util.concurrent.ConcurrentHashMap(),
+) {
+    /** The token for a link to the file at [fatPath], made on first use. */
+    fun handOffToken(fatPath: String): String = handOffs.getOrPut(fatPath) {
+        val bytes = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+        bytes.joinToString("") { "%02x".format(it) }
+    }
+}
 
 /**
  * Derives [ContainerSession.stableId] from a vault's storage [uri]. Pulled

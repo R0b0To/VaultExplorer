@@ -96,6 +96,18 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         }
     }
 
+    /**
+     * [requireExposed], also letting through a file this app handed to
+     * another app. That link carries a token only its recipient was given, so
+     * an app holding an older folder grant stays shut out. Only for reading
+     * and writing the file: delete, rename and create need real exposure.
+     */
+    @Throws(FileNotFoundException::class)
+    private fun requireExposedOrHandedOff(session: ContainerSession, doc: DocumentId) {
+        if (doc.handOff != null && session.handOffs[doc.fatPath] == doc.handOff) return
+        requireExposed(session, doc.fatPath)
+    }
+
     private val defaultRootProjection = arrayOf(
         DocumentsContract.Root.COLUMN_ROOT_ID,
         DocumentsContract.Root.COLUMN_MIME_TYPES,
@@ -350,7 +362,7 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         }
 
         val session = ContainerFileSystem.requireSession(volId)
-        requireExposed(session, fatPath)
+        requireExposedOrHandedOff(session, doc)
         val readOnly = ContainerSessionRegistry.activeSessions[volId]?.readOnly == true
         val isSubfolderRoot =
             ContainerSessionRegistry.activeSessions[volId]?.subFolderMounts?.containsKey(fatPath) == true
@@ -589,7 +601,7 @@ class ContainerDocumentsProvider : DocumentsProvider() {
         if (isReservedCachePath(fatPath)) {
             throw FileNotFoundException("Document $fatPath not found")
         }
-        requireExposed(session, fatPath)
+        requireExposedOrHandedOff(session, doc)
 
         val isWrite = mode?.contains("w") == true || mode?.contains("r+") == true
         if (isWrite && session.readOnly) {                                        
@@ -646,7 +658,7 @@ class ContainerDocumentsProvider : DocumentsProvider() {
             throw FileNotFoundException("Document $fatPath not found")
         }
         val session = ContainerFileSystem.requireSession(volId)
-        requireExposed(session, fatPath)
+        requireExposedOrHandedOff(session, doc)
         signal?.throwIfCanceled()
 
         val displayName = fatPath.substringAfterLast("/")

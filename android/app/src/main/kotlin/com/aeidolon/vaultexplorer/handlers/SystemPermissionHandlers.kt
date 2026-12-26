@@ -1,5 +1,7 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.container.ContainerDocumentsProvider
+import com.aeidolon.vaultexplorer.DocumentId
 import com.aeidolon.vaultexplorer.ChannelRouter
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -556,10 +558,7 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
                             result.error("NOT_MOUNTED", "Container not mounted", null)
                             return
                         }
-                    DocumentsContract.buildDocumentUri(
-                        "com.aeidolon.vaultexplorer.documents",
-                        "$volId:file:$fileName?mimeType=${MimeTypeHelper.APK}",
-                    )
+                    handOffUri(volId, fileName, MimeTypeHelper.APK)
                 }
             }
 
@@ -575,6 +574,17 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
         } catch (e: Exception) {
             result.error("INSTALL_APK_ERROR", e.message, null)
         }
+    }
+
+    /**
+     * The link handed to another app for one vault file. The documents
+     * provider serves it although the folder is not exposed to other apps.
+     */
+    private fun handOffUri(volId: Int, fileName: String, mimeType: String?): Uri {
+        val session = ContainerSessionRegistry.activeSessions[volId]
+            ?: throw java.io.FileNotFoundException("Container not mounted")
+        val docId = DocumentId(volId, "file", fileName, mimeType, session.handOffToken(fileName))
+        return DocumentsContract.buildDocumentUri(ContainerDocumentsProvider.AUTHORITY, docId.toString())
     }
 
     fun handleOpenWithApp(call: MethodCall, result: MethodChannel.Result) {
@@ -596,14 +606,7 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
                     result.error("NOT_MOUNTED", "Container not mounted", null)
                     return
                 }
-            var finalDocId = "$volId:file:$fileName"
-            if (mimeTypeOverride != null) {
-                finalDocId += "?mimeType=" + mimeTypeOverride
-            }
-            val docUri = DocumentsContract.buildDocumentUri(
-                "com.aeidolon.vaultexplorer.documents",
-                finalDocId
-            )
+            val docUri = handOffUri(volId, fileName, mimeTypeOverride)
             val readOnly = ContainerSessionRegistry.activeSessions[volId]?.readOnly == true
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(

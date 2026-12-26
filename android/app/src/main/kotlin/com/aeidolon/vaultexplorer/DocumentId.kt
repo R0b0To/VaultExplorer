@@ -9,6 +9,10 @@ data class DocumentId(
     val type: String,     // "dir" or "file"
     val fatPath: String,  // empty = volume root
     val mimeTypeOverride: String? = null,
+    /** Set on the link this app gives another app for one file; see
+     *  [ContainerSession.handOffs]. Carried in the leading field, where no
+     *  file name can be mistaken for it. */
+    val handOff: String? = null,
 ) {
     val isDir: Boolean get() = type == "dir"
 
@@ -29,7 +33,8 @@ data class DocumentId(
      */
     override fun toString(): String {
         val rootId = ContainerSessionRegistry.activeSessions[volId]?.stableId ?: volId.toString()
-        val base = "$rootId:$type:$fatPath"
+        val root = if (handOff != null) "$rootId$HAND_OFF_SEPARATOR$handOff" else rootId
+        val base = "$root:$type:$fatPath"
         return if (mimeTypeOverride != null) {
             "$base?mimeType=$mimeTypeOverride"
         } else {
@@ -38,6 +43,9 @@ data class DocumentId(
     }
 
     companion object {
+        /** Neither a stable root ID nor a volume number contains it. */
+        private const val HAND_OFF_SEPARATOR = '~'
+
         /**
          * Parses and validates [raw].
          *
@@ -72,7 +80,8 @@ data class DocumentId(
             if (parts.size < 2) {
                 throw FileNotFoundException("Malformed $label ID (expected <rootId>:<type>[:<path>]): $id")
             }
-            val rootIdStr = parts[0]
+            val rootIdStr = parts[0].substringBefore(HAND_OFF_SEPARATOR)
+            val handOff = parts[0].substringAfter(HAND_OFF_SEPARATOR, "").ifEmpty { null }
             val volIdInt = ContainerSessionRegistry.getVolumeIdByStableId(rootIdStr)
                 ?: rootIdStr.toIntOrNull()?.takeIf { it in 0 until ContainerSessionRegistry.MAX_VOLUMES }
                 ?: throw FileNotFoundException(
@@ -83,6 +92,7 @@ data class DocumentId(
                 type = parts[1],
                 fatPath = parts.drop(2).joinToString(":"),
                 mimeTypeOverride = mimeTypeOverride,
+                handOff = handOff,
             )
         }
     }

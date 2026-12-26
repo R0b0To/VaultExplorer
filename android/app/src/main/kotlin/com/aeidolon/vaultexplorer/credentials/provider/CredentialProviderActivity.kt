@@ -29,6 +29,7 @@ import com.aeidolon.vaultexplorer.credentials.core.Entry
 import com.aeidolon.vaultexplorer.credentials.core.Item
 import com.aeidolon.vaultexplorer.credentials.core.ItemKind
 import com.aeidolon.vaultexplorer.credentials.core.Keys
+import com.aeidolon.vaultexplorer.credentials.core.LoginFields
 import com.aeidolon.vaultexplorer.credentials.core.WebAuthn
 
 /** Finishes a Credential Manager request after the user confirms. */
@@ -74,8 +75,11 @@ class CredentialProviderActivity : CredentialActivity() {
         val vaultId = vaultExtra!!
         val path = pathExtra!!
         show(column(getString(R.string.passkey_sign_in, rpId)))
+        val chosen = intent.getStringExtra(EXTRA_CREDENTIAL)
         withItem(vaultId, path) { item ->
-            val id = WebAuthn.normalizeId(item.field(Keys.PK_CREDENTIAL_ID))
+            val passkey = LoginFields.passkeys(item.fields())
+                .first { it.rpId == rpId && (chosen == null || it.credentialId == chosen) }
+            val id = passkey.credentialId
             require(wanted.allowedIds.isEmpty() || id in wanted.allowedIds)
             val app = if (caller.webOrigin == null) AppIdentity.label(this, caller.packageName) else null
             verify(getString(R.string.passkey_sign_in, rpId), app) { verified ->
@@ -87,7 +91,7 @@ class CredentialProviderActivity : CredentialActivity() {
                         "webauthn.get", wanted.challenge, caller.origin,
                         caller.packageName.takeIf { caller.webOrigin == null },
                     )
-                    val json = WebAuthn.assert(item, rpId, verified, clientData, hash)
+                    val json = WebAuthn.assert(item, rpId, verified, clientData, hash, id)
                     succeedGet(GetCredentialResponse(PublicKeyCredential(json)))
                 }
             }
@@ -168,16 +172,18 @@ class CredentialProviderActivity : CredentialActivity() {
         val rpId = options.rpId ?: caller.webHost ?: error("No relying party")
         caller.webHost?.let { require(DomainMatcher.isValidRpId(rpId, it)) { "Wrong site" } }
 
-        if (entries.any { it.passkeyRpId == rpId && it.passkeyCredentialId in options.excludedIds }) {
+        if (entries.any { e -> e.passkeys.any { it.rpId == rpId && it.credentialId in options.excludedIds } }) {
             failCreate(CreatePublicKeyCredentialDomException(InvalidStateError()))
             return
         }
         val logins = entries.filter { it.vaultId == vaultId && it.kind == ItemKind.LOGIN }
         val userHandle = WebAuthn.b64(WebAuthn.unb64(options.userId))
         // Same site and account: WebAuthn expects the old passkey to be replaced.
-        val replaced = logins.firstOrNull { it.passkeyRpId == rpId && it.passkeyUserHandle == userHandle }
-        val existing = replaced ?: logins.firstOrNull {
-            it.passkeyRpId == null && it.username == options.userName && DomainMatcher.score(it.host, rpId) > 0
+        val replaced = logins.firstOrNull { e -> e.passkeys.any { it.rpId == rpId && it.userHandle == userHandle } }
+        // Otherwise a login for this site and account can take it, beside any passkeys it has.
+        val existing = replaced ?: logins.firstOrNull { e ->
+            e.username == options.userName &&
+                (DomainMatcher.score(e.hosts, rpId) > 0 || e.passkeys.any { it.rpId == rpId })
         }
 
         val app = if (caller.webOrigin == null) AppIdentity.label(this, caller.packageName) else null
@@ -193,7 +199,7 @@ class CredentialProviderActivity : CredentialActivity() {
                 // Never tell the site it has a passkey that was not written.
                 writeThen({
                     if (into != null) {
-                        CredentialRepository.store.update(into.vaultId, into.path, registration.fields)
+                        CredentialRepository.store.addPasskey(into.vaultId, into.path, registration.fields)
                     } else {
                         val fields = LinkedHashMap(registration.fields)
                         fields[Keys.USERNAME] = options.userName
@@ -314,5 +320,6 @@ class CredentialProviderActivity : CredentialActivity() {
         const val ACTION_CREATE = "com.aeidolon.vaultexplorer.credentials.CREATE"
         const val EXTRA_VAULT = "vault"
         const val EXTRA_PATH = "path"
+        const val EXTRA_CREDENTIAL = "credential"
     }
 }

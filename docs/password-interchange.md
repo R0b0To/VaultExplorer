@@ -42,7 +42,7 @@ file is always a preview first.
 |---|:-:|:-:|---|---|
 | **KeePass (.kdbx)** | ✓ | ✓ | Always (its own master password) | Full -- every item type round-trips losslessly, and the file is directly usable in real KeePass/KeePassXC/Strongbox, not just in VaultExplorer |
 | **Bitwarden (.json)** | ✓ | ✓ | Import: plain or password-protected (PBKDF2 only; Argon2id exports are refused -- re-export with PBKDF2). Export: always plaintext | Full -- Bitwarden's `fields[]` array carries anything without a native Bitwarden equivalent |
-| **Proton (.json)** | ✓ | ✓ | Import: plain or password-protected. Export: always plaintext | Proton Pass & Proton Authenticator exports. Every Pass item type is imported (see [Custom fields](#custom-fields)); passkeys are not |
+| **Proton (.json)** | ✓ | ✓ | Import: plain or password-protected. Export: always plaintext | Proton Pass & Proton Authenticator exports. Every Pass item type is imported (see [Custom fields](#custom-fields)), with all of a login's websites and its passkeys (see [Logins](#logins)) |
 | **Ente Auth (.json)** | ✓ | ✗ | Import: encrypted (Argon2id + Secretstream) exports or local backups | Authenticator codes losslessly imported |
 | **Google Authenticator** | ✓ | ✗ | No | Authenticator accounts scanned directly from "Export accounts" transfer QR codes |
 | **Aegis / 2FAS / andOTP** | ✓ | ✗ | Import: plain or password-protected. andOTP: current-format encrypted backups only (older SHA-256/AES-CBC backups aren't handled -- re-export from a current andOTP) | Authenticator codes imported directly from their respective backup files |
@@ -73,14 +73,44 @@ editor. Importers put everything without a matching form field there.
 
 | Source | Becomes a custom field | Hidden when |
 |---|---|---|
-| Proton Pass JSON | Extra fields and sections, a login's second email and extra URLs, identity details, SSH key / Wi-Fi / custom item contents | Proton's type is `hidden` or `totp`, or it's a private key or Wi-Fi password |
-| Bitwarden JSON | `fields[]`, extra login URIs, identity title/company/username, SSH key items | `fields[].type` is 1, or it's a private key |
+| Proton Pass JSON | Extra fields and sections, a login's second email, identity details, SSH key / Wi-Fi / custom item contents | Proton's type is `hidden` or `totp`, or it's a private key or Wi-Fi password |
+| Bitwarden JSON | `fields[]`, identity title/company/username, SSH key items | `fields[].type` is 1, or it's a private key |
 | KDBX | Every custom string field | The field is protected |
 | CSV | VaultExplorer's own `extra` column, a login's second email | Listed in `_hiddenFields` inside `extra` |
 
 Proton's other item types map as: alias to a login whose username is the
 alias address, credit card to a payment card, identity to an identity, note
 to a secure note, and SSH key, Wi-Fi and custom items to secure notes.
+
+---
+
+## Logins
+
+A login can hold several websites, several passkeys and attached files.
+
+**Websites.** The first is the `url` field; the others are stored as
+`KP2A_URL`, `KP2A_URL_1`, …, the names KeePassXC reads. Proton and Bitwarden
+JSON imports bring all of them, Bitwarden JSON export writes them all back,
+and a CSV cell of comma-separated `scheme://` addresses is split. The
+`URL 2`, `URL 3`, … custom fields that earlier versions created are turned
+into websites when the item is read.
+
+**Passkeys.** The first uses the `KPEX_PASSKEY_*` names of KeePassXC and
+KeePassDX; further ones add `_2`, `_3`, … to them. Those apps support one
+passkey per entry, so after a KDBX export they use the first and show the
+rest as ordinary attributes. Removing one renumbers the others.
+
+Proton passkeys are converted on import: the private key is re-written from
+Proton's COSE parameters to PKCS#8, and a PRF secret is kept in
+`KPEX_PASSKEY_PRF` (VaultExplorer itself does not answer PRF requests yet).
+A passkey is skipped, with a warning, if it uses a signature counter or a key
+type other than P-256 or Ed25519. Bitwarden passkeys (`fido2Credentials`) are
+not imported. Proton's CSV export holds no passkeys, so use the JSON one.
+
+**Attachments** are kept inside the item (`attachments`, base64), so they are
+copied, moved, synced and deleted with it. One item holds up to 10 MB of them.
+Only KDBX export and import carry them; other exports say how many were left
+out. An older version of the app that saves such an item drops them.
 
 ---
 
@@ -104,6 +134,7 @@ Within an entry:
   (protected). That's the same convention KeePassXC, Strongbox, and KeeWeb
   use to show a live code, so either kind of VaultExplorer entry already
   shows a working TOTP code if you open the export in one of those apps.
+- Attached files are KeePass attachments, up to 10 MB per entry on import.
 - Every other field is written as a custom string field named after
   VaultExplorer's own internal field key (e.g. `account_number`, `cvv`,
   `passport_no`, `iban`, `issuer`). This is what makes round-tripping through

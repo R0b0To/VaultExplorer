@@ -170,7 +170,7 @@ abstract class CredentialActivity : Activity() {
                 val entry = getItem(position)!!
                 row.findViewById<TextView>(android.R.id.text1).text = entry.title
                 row.findViewById<TextView>(android.R.id.text2).text =
-                    listOfNotNull(entry.username.ifEmpty { null }, entry.host).joinToString(" · ")
+                    listOfNotNull(entry.username.ifEmpty { null }, entry.hosts.firstOrNull()).joinToString(" · ")
                 return row
             }
 
@@ -216,7 +216,7 @@ abstract class CredentialActivity : Activity() {
             visible = base.filter { entry ->
                 terms.all {
                     entry.title.lowercase().contains(it) || entry.username.lowercase().contains(it) ||
-                        entry.host?.contains(it) == true
+                        entry.hosts.any { host -> host.contains(it) }
                 }
             }
             // Matches listed ahead of the alphabetical part share one "★" section.

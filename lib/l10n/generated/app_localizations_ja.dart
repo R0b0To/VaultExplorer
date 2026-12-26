@@ -12772,4 +12772,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'QR コードを作成できませんでした';
+
+  @override
+  String get additionalWebsiteLabel => '追加のウェブサイト';
+
+  @override
+  String get addWebsiteButton => 'ウェブサイトを追加';
+
+  @override
+  String get passkeysSectionLabel => 'パスキー';
+
+  @override
+  String get passkeyRemovalHint => '削除したパスキーは保存時に消去されます。元に戻すことはできません。';
+
+  @override
+  String get attachmentsSectionLabel => '添付ファイル';
+
+  @override
+  String get attachFileButton => 'ファイルを添付';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return '1件のアイテムに添付できるファイルは合計$limit MBまでです。';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return '$nameを読み込めませんでした。';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'コピーを保存';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$nameを保存しました';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'ファイルを保存できませんでした。';
+
+  @override
+  String get attachmentCopyTitle => '暗号化されていないコピーを保存しますか？';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$nameは保管庫の外に暗号化せずに保存されます。そのフォルダに同じ名前のファイルがある場合は置き換えられます。';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '添付ファイル$count件は含まれません。ファイルを保存できるのはKeePass（.kdbx）形式の書き出しのみです。',
+    );
+    return '$_temp0';
+  }
 }

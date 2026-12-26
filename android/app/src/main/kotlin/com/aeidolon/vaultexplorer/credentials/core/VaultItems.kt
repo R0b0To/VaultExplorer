@@ -35,6 +35,12 @@ enum class ItemKind(val ext: String) {
     }
 }
 
+/**
+ * The largest item file read here. Attachments live inside the item: the app
+ * allows 10 MB of them (`kMaxAttachmentBytes`), about 14 MB once encoded.
+ */
+const val MAX_ITEM_BYTES = 16L * 1024 * 1024
+
 /** Field keys shared with the Dart templates (`vault_item.dart`). */
 object Keys {
     const val USERNAME = "username"
@@ -67,15 +73,24 @@ class Item(val kind: ItemKind, private val json: JSONObject) {
         return out
     }
 
-    fun with(changes: Map<String, String>, now: String): Item {
+    /** Names of the custom fields the user marked hidden. */
+    fun hiddenFields(): Set<String> {
+        val array = json.optJSONArray("hiddenFields") ?: return emptySet()
+        return (0 until array.length()).mapTo(HashSet()) { array.optString(it) }
+    }
+
+    fun with(changes: Map<String, String>, now: String, removals: Collection<String> = emptyList()): Item {
         val copy = JSONObject(json.toString())
         val obj = copy.optJSONObject("fields") ?: JSONObject().also { copy.put("fields", it) }
+        for (key in removals) obj.remove(key)
         for ((key, value) in changes) obj.put(key, value)
         copy.put("updatedAt", now)
         return Item(kind, copy)
     }
 
-    fun bytes(): ByteArray = json.toString().toByteArray(Charsets.UTF_8)
+    // Android's JSON writer escapes every "/", which can double the size of base64 attachment data.
+    // Inside its output a "\/" is always that escape, so undoing it is safe.
+    fun bytes(): ByteArray = json.toString().replace("\\/", "/").toByteArray(Charsets.UTF_8)
 
     companion object {
         fun parse(kind: ItemKind, bytes: ByteArray): Item? = try {

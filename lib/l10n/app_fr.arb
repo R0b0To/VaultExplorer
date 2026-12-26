@@ -3713,5 +3713,19 @@
   "decryptPromptDone": "Fichier déchiffré",
   "otpQrWarning": "Quiconque le scanne peut générer vos codes.",
   "otpQrShow": "Afficher",
-  "otpQrFailed": "Impossible de créer le code QR"
+  "otpQrFailed": "Impossible de créer le code QR",
+  "additionalWebsiteLabel": "Autre site web",
+  "addWebsiteButton": "Ajouter un site web",
+  "passkeysSectionLabel": "Clés d’accès",
+  "passkeyRemovalHint": "Les clés d’accès retirées sont supprimées à l’enregistrement. Cette action est irréversible.",
+  "attachmentsSectionLabel": "Pièces jointes",
+  "attachFileButton": "Joindre un fichier",
+  "attachmentsTooLarge": "Un élément peut contenir jusqu’à {limit} Mo de fichiers.",
+  "attachmentReadFailed": "Impossible de lire {name}.",
+  "attachmentSaveCopy": "Enregistrer une copie",
+  "attachmentSaved": "{name} enregistré",
+  "attachmentSaveFailed": "Impossible d’enregistrer le fichier.",
+  "attachmentCopyTitle": "Enregistrer une copie non chiffrée ?",
+  "attachmentCopyMessage": "{name} sera enregistré hors du coffre, sans chiffrement. Un fichier du même nom dans ce dossier sera remplacé.",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 pièce jointe n’est pas incluse : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.} other{{count} pièces jointes ne sont pas incluses : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.}}"
 }

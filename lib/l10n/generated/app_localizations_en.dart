@@ -13269,4 +13269,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'Couldn’t make a QR code';
+
+  @override
+  String get additionalWebsiteLabel => 'Additional website';
+
+  @override
+  String get addWebsiteButton => 'Add website';
+
+  @override
+  String get passkeysSectionLabel => 'Passkeys';
+
+  @override
+  String get passkeyRemovalHint => 'Removed passkeys are deleted when you save. This can\'t be undone.';
+
+  @override
+  String get attachmentsSectionLabel => 'Attachments';
+
+  @override
+  String get attachFileButton => 'Attach file';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'An item can hold up to $limit MB of files.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'Couldn\'t read $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Save a copy';
+
+  @override
+  String attachmentSaved(String name) {
+    return 'Saved $name';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Couldn\'t save the file.';
+
+  @override
+  String get attachmentCopyTitle => 'Save an unencrypted copy?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name will be saved outside the vault, where it isn\'t encrypted. A file with the same name in that folder is replaced.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attached files aren\'t included: only KeePass (.kdbx) exports can hold files.',
+      one: '1 attached file isn\'t included: only KeePass (.kdbx) exports can hold files.',
+    );
+    return '$_temp0';
+  }
 }

@@ -55,7 +55,7 @@ class CredentialPickerActivity : CredentialActivity() {
         val app = target
         val site = host
         val login = fields != null && entry.kind == ItemKind.LOGIN
-        val otherSite = login && site != null && entry.host != null && DomainMatcher.score(entry.host, site) == 0
+        val otherSite = login && site != null && entry.hosts.isNotEmpty() && DomainMatcher.score(entry.hosts, site) == 0
         val otherApp = login && !browser && app != null && app !in entry.apps
         if (!otherSite && !otherApp) {
             unlockThen(entry.vaultId, entry.path, rememberApp = false)
@@ -68,7 +68,7 @@ class CredentialPickerActivity : CredentialActivity() {
             null
         }
         val message = if (otherSite) {
-            getString(R.string.credential_other_site, entry.title, entry.host, site)
+            getString(R.string.credential_other_site, entry.title, entry.hosts.first(), site)
         } else {
             getString(R.string.credential_other_app, entry.title, AppIdentity.label(this, app!!))
         }

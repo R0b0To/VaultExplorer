@@ -22404,6 +22404,87 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn’t make a QR code'**
   String get otpQrFailed;
+
+  /// Label of a second or later website on a login
+  ///
+  /// In en, this message translates to:
+  /// **'Additional website'**
+  String get additionalWebsiteLabel;
+
+  /// Button that adds another website field to a login
+  ///
+  /// In en, this message translates to:
+  /// **'Add website'**
+  String get addWebsiteButton;
+
+  /// Header above the passkeys stored in a login
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys'**
+  String get passkeysSectionLabel;
+
+  /// Warning shown after a passkey was removed in the editor, before saving
+  ///
+  /// In en, this message translates to:
+  /// **'Removed passkeys are deleted when you save. This can\'t be undone.'**
+  String get passkeyRemovalHint;
+
+  /// Header above the files attached to a login
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get attachmentsSectionLabel;
+
+  /// Button that picks files to attach to a login
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get attachFileButton;
+
+  /// Shown when a file would exceed the size limit
+  ///
+  /// In en, this message translates to:
+  /// **'An item can hold up to {limit} MB of files.'**
+  String attachmentsTooLarge(int limit);
+
+  /// A picked file could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read {name}.'**
+  String attachmentReadFailed(String name);
+
+  /// Saves an attached file to device storage
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get attachmentSaveCopy;
+
+  /// An attached file was saved to device storage
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String attachmentSaved(String name);
+
+  /// An attached file could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the file.'**
+  String get attachmentSaveFailed;
+
+  /// Title of the confirmation before saving an attachment outside the vault
+  ///
+  /// In en, this message translates to:
+  /// **'Save an unencrypted copy?'**
+  String get attachmentCopyTitle;
+
+  /// Body of that confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be saved outside the vault, where it isn\'t encrypted. A file with the same name in that folder is replaced.'**
+  String attachmentCopyMessage(String name);
+
+  /// Warns that the chosen export format leaves attached files out
+  String passwordInterchangeAttachmentsOmitted(int count);
 }
 
 class _AppLocalizationsDelegate

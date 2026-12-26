@@ -13474,4 +13474,62 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'Impossibile creare il codice QR';
+
+  @override
+  String get additionalWebsiteLabel => 'Altro sito web';
+
+  @override
+  String get addWebsiteButton => 'Aggiungi sito web';
+
+  @override
+  String get passkeysSectionLabel => 'Passkey';
+
+  @override
+  String get passkeyRemovalHint => 'Le passkey rimosse vengono eliminate al salvataggio. L\'operazione non si può annullare.';
+
+  @override
+  String get attachmentsSectionLabel => 'Allegati';
+
+  @override
+  String get attachFileButton => 'Allega file';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Un elemento può contenere fino a $limit MB di file.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'Impossibile leggere $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Salva una copia';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name salvato';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Impossibile salvare il file.';
+
+  @override
+  String get attachmentCopyTitle => 'Salvare una copia non cifrata?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name verrà salvato fuori dalla cassaforte, dove non è cifrato. Un file con lo stesso nome in quella cartella viene sostituito.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allegati non sono inclusi: solo le esportazioni KeePass (.kdbx) possono contenere file.',
+      one: '1 allegato non è incluso: solo le esportazioni KeePass (.kdbx) possono contenere file.',
+    );
+    return '$_temp0';
+  }
 }

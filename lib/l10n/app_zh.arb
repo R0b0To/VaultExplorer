@@ -3713,5 +3713,19 @@
   "decryptPromptDone": "文件已解密",
   "otpQrWarning": "任何扫描它的人都能生成你的验证码。",
   "otpQrShow": "显示",
-  "otpQrFailed": "无法生成二维码"
+  "otpQrFailed": "无法生成二维码",
+  "additionalWebsiteLabel": "其他网站",
+  "addWebsiteButton": "添加网站",
+  "passkeysSectionLabel": "通行密钥",
+  "passkeyRemovalHint": "移除的通行密钥会在保存时删除，且无法撤销。",
+  "attachmentsSectionLabel": "附件",
+  "attachFileButton": "添加附件",
+  "attachmentsTooLarge": "每个条目最多可附加 {limit} MB 的文件。",
+  "attachmentReadFailed": "无法读取 {name}。",
+  "attachmentSaveCopy": "保存副本",
+  "attachmentSaved": "已保存 {name}",
+  "attachmentSaveFailed": "无法保存文件。",
+  "attachmentCopyTitle": "要保存未加密的副本吗？",
+  "attachmentCopyMessage": "{name} 将保存到保管库之外，且不加密。该文件夹中的同名文件会被替换。",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, other{{count} 个附件未包含在内：只有 KeePass（.kdbx）导出能携带文件。}}"
 }

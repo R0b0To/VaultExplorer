@@ -13,6 +13,9 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/vault_item/otp_qr_dialog.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_controller.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_screen.dart';
+import 'package:vaultexplorer/features/vault_item/widgets/login_extras_cards.dart';
+import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 
 /// Builds the live code card for an item with a TOTP secret. The authenticator
@@ -99,6 +102,49 @@ class VaultItemDetailScreen extends ConsumerWidget {
     );
   }
 
+  /// Writes one attached file to a folder outside the vault.
+  Future<void> _saveCopy(
+    BuildContext context,
+    WidgetRef ref,
+    ItemAttachment attachment,
+  ) async {
+    final name = safeFileName(attachment.name);
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: context.l10n.attachmentCopyTitle,
+      message: context.l10n.attachmentCopyMessage(name),
+      confirmLabel: context.l10n.attachmentSaveCopy,
+      cancelLabel: context.l10n.cancel,
+    );
+    if (!confirmed || !context.mounted) return;
+    final lock = ref.read(sessionLockControllerProvider);
+    final lifecycle = ref.read(vaultLifecycleApiProvider);
+    final hashApi = ref.read(vaultHashApiProvider);
+    final folder = await lock.withLockSuppression(lifecycle.pickExtractFolder);
+    if (folder == null || !context.mounted) return;
+    try {
+      await hashApi.writeExternalFileBytes(
+        destinationPath: folder.path,
+        destinationTreeUri: folder.treeUri,
+        fileName: name,
+        bytes: attachment.bytes,
+      );
+      if (!context.mounted) return;
+      showAppSnackBar(
+        context,
+        message: context.l10n.attachmentSaved(name),
+        tone: AppBannerTone.success,
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      showAppSnackBar(
+        context,
+        message: context.l10n.attachmentSaveFailed,
+        tone: AppBannerTone.error,
+      );
+    }
+  }
+
   String _formatDate(BuildContext context, DateTime dt) {
     return DateFormat('MMM d, y  HH:mm', context.l10n.localeName).format(dt);
   }
@@ -139,15 +185,34 @@ class VaultItemDetailScreen extends ConsumerWidget {
           return true;
         })
         .toList();
+    if (currentItem.type == VaultItemType.password) {
+      final main = (currentItem.fields[kUrlFieldKey] ?? '').trim();
+      final others = [
+        for (final url in websitesOf(currentItem.fields))
+          if (url != main) url,
+      ];
+      final afterMain = fields.indexWhere((f) => f.key == kUrlFieldKey);
+      fields.insertAll(afterMain < 0 ? fields.length : afterMain + 1, [
+        for (var i = 0; i < others.length; i++)
+          VaultField(
+            key: 'website_${i + 2}',
+            label: context.l10n.additionalWebsiteLabel,
+            type: FieldType.url,
+            value: others[i],
+          ),
+      ]);
+    }
     // Shown read-only: the key material itself is never displayed.
-    final passkeySite = currentItem.fields['KPEX_PASSKEY_RELYING_PARTY'] ?? '';
-    if (passkeySite.isNotEmpty) {
+    for (final passkey in passkeysOf(currentItem.fields)) {
+      if (passkey.relyingParty.isEmpty) continue;
       fields.add(
         VaultField(
-          key: 'KPEX_PASSKEY_RELYING_PARTY',
+          key: passkeyFieldKey(kPasskeyRelyingPartyKey, passkey.slot),
           label: context.l10n.fieldPasskey,
           type: FieldType.text,
-          value: passkeySite,
+          value: passkey.username.isEmpty
+              ? passkey.relyingParty
+              : '${passkey.relyingParty} · ${passkey.username}',
         ),
       );
     }
@@ -245,7 +310,7 @@ class VaultItemDetailScreen extends ConsumerWidget {
                         .reloadAfterEdit(container, state.filePath),
                   ) ??
                   const SizedBox.shrink(),
-            if (fields.isEmpty && customFields.isEmpty)
+            if (fields.isEmpty && customFields.isEmpty && currentItem.attachments.isEmpty)
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(32),
@@ -267,6 +332,16 @@ class VaultItemDetailScreen extends ConsumerWidget {
                 if (fields.isNotEmpty) const SizedBox(height: 20),
                 SectionLabel(context.l10n.customFieldsSectionLabel),
                 fieldRows(customFields),
+              ],
+              if (currentItem.attachments.isNotEmpty) ...[
+                if (fields.isNotEmpty || customFields.isNotEmpty) const SizedBox(height: 20),
+                SectionLabel(context.l10n.attachmentsSectionLabel),
+                AttachmentCard(
+                  attachments: currentItem.attachments,
+                  actionIcon: Icons.download_rounded,
+                  actionTooltip: context.l10n.attachmentSaveCopy,
+                  onAction: (a) => _saveCopy(context, ref, a),
+                ),
               ],
             ],
             const SizedBox(height: 20),

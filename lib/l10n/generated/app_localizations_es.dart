@@ -13493,4 +13493,62 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'No se pudo crear el código QR';
+
+  @override
+  String get additionalWebsiteLabel => 'Sitio web adicional';
+
+  @override
+  String get addWebsiteButton => 'Añadir sitio web';
+
+  @override
+  String get passkeysSectionLabel => 'Llaves de acceso';
+
+  @override
+  String get passkeyRemovalHint => 'Las llaves de acceso quitadas se eliminan al guardar. No se puede deshacer.';
+
+  @override
+  String get attachmentsSectionLabel => 'Archivos adjuntos';
+
+  @override
+  String get attachFileButton => 'Adjuntar archivo';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Un elemento admite hasta $limit MB de archivos.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'No se pudo leer $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Guardar una copia';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name guardado';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'No se pudo guardar el archivo.';
+
+  @override
+  String get attachmentCopyTitle => '¿Guardar una copia sin cifrar?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name se guardará fuera de la bóveda, donde no está cifrado. Se reemplazará cualquier archivo con el mismo nombre en esa carpeta.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se incluyen $count archivos adjuntos: solo las exportaciones KeePass (.kdbx) admiten archivos.',
+      one: 'No se incluye 1 archivo adjunto: solo las exportaciones KeePass (.kdbx) admiten archivos.',
+    );
+    return '$_temp0';
+  }
 }

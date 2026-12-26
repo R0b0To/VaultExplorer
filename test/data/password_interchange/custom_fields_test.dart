@@ -213,7 +213,7 @@ void main() {
         ],
       );
       expect(record.fields['url'], 'https://a.example/');
-      expect(record.fields['URL 2'], 'https://b.example/');
+      expect(record.fields['KP2A_URL'], 'https://b.example/');
       expect(record.fields['Security answer'], 'blue');
       expect(record.fields['totp_secret'], 'JBSWY3DPEHPK3PXP');
       expect(record.fields.containsKey('2FA'), isFalse);

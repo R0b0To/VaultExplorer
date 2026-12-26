@@ -3713,5 +3713,19 @@
   "decryptPromptDone": "تم فك تشفير الملف",
   "otpQrWarning": "أي شخص يمسحه يمكنه توليد رموزك.",
   "otpQrShow": "إظهار",
-  "otpQrFailed": "تعذّر إنشاء رمز QR"
+  "otpQrFailed": "تعذّر إنشاء رمز QR",
+  "additionalWebsiteLabel": "موقع إضافي",
+  "addWebsiteButton": "إضافة موقع",
+  "passkeysSectionLabel": "مفاتيح المرور",
+  "passkeyRemovalHint": "تُحذف مفاتيح المرور المُزالة عند الحفظ. لا يمكن التراجع عن ذلك.",
+  "attachmentsSectionLabel": "المرفقات",
+  "attachFileButton": "إرفاق ملف",
+  "attachmentsTooLarge": "يمكن أن يحتوي العنصر على ملفات بحجم يصل إلى {limit} ميغابايت.",
+  "attachmentReadFailed": "تعذّرت قراءة {name}.",
+  "attachmentSaveCopy": "حفظ نسخة",
+  "attachmentSaved": "تم حفظ {name}",
+  "attachmentSaveFailed": "تعذّر حفظ الملف.",
+  "attachmentCopyTitle": "هل تريد حفظ نسخة غير مشفّرة؟",
+  "attachmentCopyMessage": "سيُحفظ {name} خارج الخزنة دون تشفير. وسيُستبدل أي ملف بالاسم نفسه في ذلك المجلد.",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, =1{لم يُضمَّن ملف مرفق واحد: ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.} other{لم تُضمَّن الملفات المرفقة ({count}): ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.}}"
 }

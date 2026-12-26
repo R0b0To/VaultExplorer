@@ -3713,5 +3713,19 @@
   "decryptPromptDone": "Archivo descifrado",
   "otpQrWarning": "Quien lo escanee podrá generar tus códigos.",
   "otpQrShow": "Mostrar",
-  "otpQrFailed": "No se pudo crear el código QR"
+  "otpQrFailed": "No se pudo crear el código QR",
+  "additionalWebsiteLabel": "Sitio web adicional",
+  "addWebsiteButton": "Añadir sitio web",
+  "passkeysSectionLabel": "Llaves de acceso",
+  "passkeyRemovalHint": "Las llaves de acceso quitadas se eliminan al guardar. No se puede deshacer.",
+  "attachmentsSectionLabel": "Archivos adjuntos",
+  "attachFileButton": "Adjuntar archivo",
+  "attachmentsTooLarge": "Un elemento admite hasta {limit} MB de archivos.",
+  "attachmentReadFailed": "No se pudo leer {name}.",
+  "attachmentSaveCopy": "Guardar una copia",
+  "attachmentSaved": "{name} guardado",
+  "attachmentSaveFailed": "No se pudo guardar el archivo.",
+  "attachmentCopyTitle": "¿Guardar una copia sin cifrar?",
+  "attachmentCopyMessage": "{name} se guardará fuera de la bóveda, donde no está cifrado. Se reemplazará cualquier archivo con el mismo nombre en esa carpeta.",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{No se incluye 1 archivo adjunto: solo las exportaciones KeePass (.kdbx) admiten archivos.} other{No se incluyen {count} archivos adjuntos: solo las exportaciones KeePass (.kdbx) admiten archivos.}}"
 }

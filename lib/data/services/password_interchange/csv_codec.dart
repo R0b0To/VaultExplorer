@@ -200,7 +200,17 @@ class CsvCodec implements PasswordFormatCodec {
         fields.putIfAbsent('username', () => username.isNotEmpty ? username : email);
         if (email != fields['username']) addImportedField(fields, 'Email', email);
         fields.putIfAbsent('password', () => password);
-        fields.putIfAbsent('url', () => url);
+        // Some apps join a login's addresses with commas. Only split when every
+        // part is clearly one, so that a comma inside an address survives.
+        final parts = url.split(',').map((u) => u.trim()).where((u) => u.isNotEmpty).toList();
+        if (!fields.containsKey('url')) {
+          if (parts.length > 1 && parts.every((u) => RegExp(r'^[a-zA-Z][\w+.-]*://').hasMatch(u))) {
+            fields['url'] = '';
+            setWebsites(fields, parts);
+          } else {
+            fields['url'] = url;
+          }
+        }
         fields.putIfAbsent('notes', () => notes);
         if (totp.isNotEmpty) fields.putIfAbsent('totp_secret', () => totp);
         break;

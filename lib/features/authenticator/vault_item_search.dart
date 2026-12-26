@@ -11,14 +11,16 @@ enum VaultItemSort { name, modified, newest }
 /// The text of [item] that search may look at: its title, type, and the
 /// non-secret fields of its template. Fields outside the template (passkey
 /// material, imported custom fields) are never searched, since they may be
-/// secret; the passkey's site is the one exception.
+/// secret; a login's further websites and the sites of its passkeys are the
+/// exceptions.
 String searchableText(VaultItem item, AppLocalizations l10n) => [
       item.title,
       item.type.label(l10n),
       for (final field in item.vaultFields(l10n))
         if (field.type != FieldType.secret && field.type != FieldType.select)
           field.value,
-      item.fields['KPEX_PASSKEY_RELYING_PARTY'] ?? '',
+      if (item.type == VaultItemType.password) ...websitesOf(item.fields),
+      for (final passkey in passkeysOf(item.fields)) passkey.relyingParty,
     ].join('\n').toLowerCase();
 
 /// Items matching every word of [query] and the [type]/[volId] filters,

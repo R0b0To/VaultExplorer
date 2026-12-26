@@ -16,10 +16,13 @@ import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart'
 import 'package:vaultexplorer/core/filesystem/name_validation.dart';
 import 'package:vaultexplorer/core/utils/sensitive_clipboard.dart';
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
+import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/data/services/password_interchange/google_auth_migration_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/otpauth_uri_list_codec.dart';
 import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
+import 'package:vaultexplorer/features/vault_item/widgets/login_extras_cards.dart';
 
 import '../../core/filesystem/filesystem_type.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
@@ -58,6 +61,16 @@ class _VaultItemEditScreenState extends ConsumerState<VaultItemEditScreen> {
   // Rows the user deleted; their controllers are disposed with the screen.
   final List<_CustomFieldDraft> _removedCustom = [];
   late final List<(String, String, bool)> _initialCustom;
+
+  // A login's further websites, passkeys marked for removal and files.
+  final List<TextEditingController> _websites = [];
+  final List<TextEditingController> _removedWebsites = [];
+  late final List<String> _initialWebsites;
+  late final List<LoginPasskey> _passkeys;
+  final Set<int> _removedPasskeys = {};
+  late final List<ItemAttachment> _initialAttachments;
+  List<ItemAttachment> _attachments = const [];
+  bool _attaching = false;
   late final FilesystemType _fsType;
   bool _isInitialized = false; // Flag to track initialization
 
@@ -220,6 +233,18 @@ try {
       }
       _initialCustom = _customSnapshot();
 
+      final existingFields = existing?.fields ?? const <String, String>{};
+      if (widget.type == VaultItemType.password) {
+        final main = (existingFields[kUrlFieldKey] ?? '').trim();
+        for (final url in websitesOf(existingFields)) {
+          if (url != main) _websites.add(_newWebsite(url));
+        }
+      }
+      _initialWebsites = _websiteSnapshot();
+      _passkeys = passkeysOf(existingFields);
+      _initialAttachments = existing?.attachments ?? const [];
+      _attachments = _initialAttachments;
+
       final qrText = widget.initialQrText;
       if (qrText != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -244,8 +269,16 @@ try {
     for (final d in _custom) (d.label.text, d.value.text, d.hidden),
   ];
 
+  TextEditingController _newWebsite([String value = '']) =>
+      TextEditingController(text: value)..addListener(_onTextChanged);
+
+  List<String> _websiteSnapshot() => [
+    for (final c in _websites)
+      if (c.text.trim().isNotEmpty) c.text.trim(),
+  ];
+
   /// Applies a change that isn't a text edit, which [_onTextChanged] can't see.
-  void _changeCustom(VoidCallback change) {
+  void _applyChange(VoidCallback change) {
     setState(() {
       change();
       _wasDirty = _isDirty;
@@ -263,6 +296,9 @@ try {
     for (final d in [..._custom, ..._removedCustom]) {
       d.dispose();
     }
+    for (final c in [..._websites, ..._removedWebsites]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -274,7 +310,10 @@ try {
       final initialVal = _initialFieldValues[f.key] ?? '';
       if (currentVal != initialVal) return true;
     }
-    return !listEquals(_customSnapshot(), _initialCustom);
+    return !listEquals(_customSnapshot(), _initialCustom) ||
+        !listEquals(_websiteSnapshot(), _initialWebsites) ||
+        _removedPasskeys.isNotEmpty ||
+        !listEquals(_attachments, _initialAttachments);
   }
 
   // Only triggers setState when transitioning between dirty and clean states
@@ -366,6 +405,9 @@ try {
           fieldMap: fieldMap,
           customFields: customFields,
           hiddenFields: hiddenFields,
+          extraWebsites: widget.type == VaultItemType.password ? _websiteSnapshot() : null,
+          removedPasskeys: _removedPasskeys,
+          attachments: _attachments,
         );
 
     if (!mounted) return;
@@ -413,6 +455,86 @@ try {
   void _showSnack(String msg) {
     showAppSnackBar(context, message: msg, tone: AppBannerTone.error);
   }
+
+  Future<void> _attachFiles() async {
+    setState(() => _attaching = true);
+    try {
+      final files = await ref
+          .read(sessionLockControllerProvider)
+          .withLockSuppression(() => ref.read(vaultLifecycleApiProvider).pickCryptoFiles());
+      for (final file in files) {
+        if (!mounted) return;
+        await _attach(file.uri, file.displayName);
+      }
+    } finally {
+      if (mounted) setState(() => _attaching = false);
+    }
+  }
+
+  Future<void> _attach(String uri, String pickedName) async {
+    const limitMb = kMaxAttachmentBytes ~/ (1024 * 1024);
+    Uint8List? bytes;
+    var tooLarge = false;
+    try {
+      bytes = await ref.read(vaultHashApiProvider).readExternalFileBytes(uri);
+    } catch (e) {
+      // The native reader refuses very large files outright.
+      tooLarge = '$e'.contains('too large');
+    }
+    if (!mounted) return;
+    if (bytes != null) {
+      tooLarge = attachmentsSize(_attachments) + bytes.length > kMaxAttachmentBytes;
+    }
+    if (tooLarge) {
+      _showSnack(context.l10n.attachmentsTooLarge(limitMb));
+    } else if (bytes == null) {
+      _showSnack(context.l10n.attachmentReadFailed(pickedName));
+    } else {
+      final name = uniqueAttachmentName(
+        _attachments.map((a) => a.name),
+        safeFileName(pickedName),
+      );
+      _applyChange(
+        () => _attachments = [..._attachments, ItemAttachment.fromBytes(name, bytes!)],
+      );
+    }
+  }
+
+  List<Widget> _websiteInputs() => [
+    for (final ctrl in _websites)
+      Padding(
+        key: ObjectKey(ctrl),
+        padding: const EdgeInsets.only(bottom: 12),
+        child: TextField(
+          controller: ctrl,
+          enableSuggestions: false,
+          autocorrect: false,
+          keyboardType: TextInputType.url,
+          decoration: InputDecoration(
+            labelText: context.l10n.additionalWebsiteLabel,
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: () => _applyChange(() {
+                _websites.remove(ctrl);
+                _removedWebsites.add(ctrl);
+              }),
+              tooltip: context.l10n.remove,
+            ),
+          ),
+        ),
+      ),
+    Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          onPressed: () => _applyChange(() => _websites.add(_newWebsite())),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(context.l10n.addWebsiteButton),
+        ),
+      ),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -498,8 +620,8 @@ try {
             SectionLabel(context.l10n.fieldsSectionLabel),
 
             // ── Fields ──────────────────────────────────────────────────────
-            ...(_fields.where(_isFieldVisible).map(
-              (f) => Padding(
+            for (final f in _fields.where(_isFieldVisible)) ...[
+              Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: _FieldInput(
                   field: f,
@@ -513,7 +635,59 @@ try {
                   onChanged: (_) => setState(() {}),
                 ),
               ),
-            )),
+              if (f.key == kUrlFieldKey && widget.type == VaultItemType.password)
+                ..._websiteInputs(),
+            ],
+
+            // ── Passkeys ────────────────────────────────────────────────────
+            if (_passkeys.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              SectionLabel(context.l10n.passkeysSectionLabel),
+              if (_removedPasskeys.length < _passkeys.length)
+                PasskeyCard(
+                  passkeys: [
+                    for (final p in _passkeys)
+                      if (!_removedPasskeys.contains(p.slot)) p,
+                  ],
+                  onRemove: (p) => _applyChange(() => _removedPasskeys.add(p.slot)),
+                ),
+              if (_removedPasskeys.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                  child: Text(
+                    context.l10n.passkeyRemovalHint,
+                    style: textTheme.bodySmall?.copyWith(color: cs.error),
+                  ),
+                ),
+              const SizedBox(height: 12),
+            ],
+
+            // ── Attachments ─────────────────────────────────────────────────
+            if (widget.type == VaultItemType.password || _attachments.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              SectionLabel(context.l10n.attachmentsSectionLabel),
+              if (_attachments.isNotEmpty)
+                AttachmentCard(
+                  attachments: _attachments,
+                  actionIcon: Icons.delete_outline_rounded,
+                  actionTooltip: context.l10n.remove,
+                  onAction: (a) => _applyChange(
+                    () => _attachments = [
+                      for (final other in _attachments)
+                        if (!identical(other, a)) other,
+                    ],
+                  ),
+                ),
+              if (widget.type == VaultItemType.password)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _attaching ? null : _attachFiles,
+                    icon: const Icon(Icons.attach_file_rounded),
+                    label: Text(context.l10n.attachFileButton),
+                  ),
+                ),
+            ],
 
             // ── Custom fields ───────────────────────────────────────────────
             if (_custom.isNotEmpty) ...[
@@ -527,7 +701,7 @@ try {
                       setState(() => d.revealed = !d.revealed),
                   // It stays readable until the eye is tapped: a masked field
                   // is one line, and pasting a key into it would flatten it.
-                  onHiddenChanged: (hidden) => _changeCustom(() {
+                  onHiddenChanged: (hidden) => _applyChange(() {
                     d.hidden = hidden;
                     d.revealed = true;
                   }),
@@ -537,7 +711,7 @@ try {
                         : d.label.text.trim(),
                     d.value.text,
                   ),
-                  onRemove: () => _changeCustom(() {
+                  onRemove: () => _applyChange(() {
                     _custom.remove(d);
                     _removedCustom.add(d);
                   }),
@@ -546,7 +720,7 @@ try {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
-                onPressed: () => _changeCustom(() => _custom.add(_newDraft())),
+                onPressed: () => _applyChange(() => _custom.add(_newDraft())),
                 icon: const Icon(Icons.add_rounded),
                 label: Text(context.l10n.addCustomField),
               ),

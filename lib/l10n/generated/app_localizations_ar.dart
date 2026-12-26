@@ -13502,4 +13502,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'تعذّر إنشاء رمز QR';
+
+  @override
+  String get additionalWebsiteLabel => 'موقع إضافي';
+
+  @override
+  String get addWebsiteButton => 'إضافة موقع';
+
+  @override
+  String get passkeysSectionLabel => 'مفاتيح المرور';
+
+  @override
+  String get passkeyRemovalHint => 'تُحذف مفاتيح المرور المُزالة عند الحفظ. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get attachmentsSectionLabel => 'المرفقات';
+
+  @override
+  String get attachFileButton => 'إرفاق ملف';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'يمكن أن يحتوي العنصر على ملفات بحجم يصل إلى $limit ميغابايت.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'تعذّرت قراءة $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'حفظ نسخة';
+
+  @override
+  String attachmentSaved(String name) {
+    return 'تم حفظ $name';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'تعذّر حفظ الملف.';
+
+  @override
+  String get attachmentCopyTitle => 'هل تريد حفظ نسخة غير مشفّرة؟';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return 'سيُحفظ $name خارج الخزنة دون تشفير. وسيُستبدل أي ملف بالاسم نفسه في ذلك المجلد.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم تُضمَّن الملفات المرفقة ($count): ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.',
+      one: 'لم يُضمَّن ملف مرفق واحد: ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.',
+    );
+    return '$_temp0';
+  }
 }

@@ -36,6 +36,10 @@ object DomainMatcher {
         return if (page.endsWith(".$item")) 1 else 0
     }
 
+    /** The best score of any of an item's websites. */
+    fun score(itemHosts: List<String>, pageHost: String?): Int =
+        itemHosts.maxOfOrNull { score(it, pageHost) } ?: 0
+
     /** WebAuthn: the RP ID must be the origin's host or a parent domain of it. */
     fun isValidRpId(rpId: String, originHost: String): Boolean {
         if (rpId.isEmpty() || rpId != rpId.lowercase()) return false
@@ -50,7 +54,7 @@ object DomainMatcher {
      */
     fun matches(entries: List<Entry>, webHost: String?, packageName: String?): List<Entry> =
         entries.map { entry ->
-            val web = score(entry.host, webHost)
+            val web = score(entry.hosts, webHost)
             val app = if (webHost == null && packageName != null && packageName in entry.apps) 2 else 0
             entry to maxOf(web, app)
         }.filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }

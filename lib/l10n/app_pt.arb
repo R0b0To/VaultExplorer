@@ -3713,5 +3713,19 @@
   "decryptPromptDone": "Arquivo descriptografado",
   "otpQrWarning": "Quem o escanear poderá gerar seus códigos.",
   "otpQrShow": "Mostrar",
-  "otpQrFailed": "Não foi possível criar o código QR"
+  "otpQrFailed": "Não foi possível criar o código QR",
+  "additionalWebsiteLabel": "Site adicional",
+  "addWebsiteButton": "Adicionar site",
+  "passkeysSectionLabel": "Chaves de acesso",
+  "passkeyRemovalHint": "As chaves de acesso removidas são excluídas ao salvar. Não é possível desfazer.",
+  "attachmentsSectionLabel": "Anexos",
+  "attachFileButton": "Anexar arquivo",
+  "attachmentsTooLarge": "Um item pode ter até {limit} MB de arquivos.",
+  "attachmentReadFailed": "Não foi possível ler {name}.",
+  "attachmentSaveCopy": "Salvar uma cópia",
+  "attachmentSaved": "{name} salvo",
+  "attachmentSaveFailed": "Não foi possível salvar o arquivo.",
+  "attachmentCopyTitle": "Salvar uma cópia sem criptografia?",
+  "attachmentCopyMessage": "{name} será salvo fora do cofre, sem criptografia. Um arquivo com o mesmo nome nessa pasta será substituído.",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 anexo não foi incluído: só exportações KeePass (.kdbx) podem conter arquivos.} other{{count} anexos não foram incluídos: só exportações KeePass (.kdbx) podem conter arquivos.}}"
 }

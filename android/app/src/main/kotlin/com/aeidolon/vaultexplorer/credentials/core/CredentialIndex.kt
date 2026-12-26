@@ -13,10 +13,13 @@ data class Entry(
     val apps: Set<String>,
     val hasPassword: Boolean,
     val hasTotp: Boolean,
-    val passkeyRpId: String? = null,
-    val passkeyCredentialId: String? = null,
-    val passkeyUserHandle: String? = null,
-)
+    val passkeys: List<PasskeyRef> = emptyList(),
+    /** Hosts of the login's further websites. */
+    val otherHosts: List<String> = emptyList(),
+) {
+    /** Every host this item is saved for, the main one first. */
+    val hosts: List<String> get() = listOfNotNull(host) + otherHosts
+}
 
 /**
  * In-memory index of the item files in every unlocked vault.
@@ -94,8 +97,12 @@ class CredentialIndex(
     }
 
     private fun entryOf(vaultId: String, path: String, item: Item): Entry {
-        val rpId = item.field(Keys.PK_RP_ID).ifBlank { null }
-        val url = item.field(Keys.URL)
+        val fields = item.fields()
+        val websites = if (item.kind == ItemKind.LOGIN) {
+            LoginFields.websites(fields, item.hiddenFields())
+        } else {
+            listOf(item.field(Keys.URL))
+        }
         val username = when (item.kind) {
             ItemKind.LOGIN -> item.field(Keys.USERNAME).ifBlank { item.field(Keys.PK_USERNAME) }
             ItemKind.AUTHENTICATOR -> item.field("account")
@@ -105,8 +112,9 @@ class CredentialIndex(
             else -> ""
         }
         val apps = item.field(Keys.ANDROID_APPS).split(',').map { it.trim() }.filter { it.isNotEmpty() }.toMutableSet()
-        DomainMatcher.appOf(url)?.let { apps.add(it) }
-        val host = DomainMatcher.hostOf(url)
+        apps.addAll(websites.mapNotNull(DomainMatcher::appOf))
+        val hosts = websites.mapNotNull(DomainMatcher::hostOf).distinct()
+        val host = hosts.firstOrNull()
             ?: if (item.kind == ItemKind.AUTHENTICATOR) DomainMatcher.hostOf(item.field("issuer")) else null
         return Entry(
             vaultId = vaultId,
@@ -118,15 +126,13 @@ class CredentialIndex(
             apps = apps,
             hasPassword = item.field(Keys.PASSWORD).isNotEmpty(),
             hasTotp = item.field(Keys.TOTP).isNotBlank(),
-            passkeyRpId = rpId,
-            passkeyCredentialId = item.field(Keys.PK_CREDENTIAL_ID).ifBlank { null }?.let(WebAuthn::normalizeId),
-            passkeyUserHandle = item.field(Keys.PK_USER_HANDLE).ifBlank { null }?.let(WebAuthn::normalizeId),
+            passkeys = LoginFields.passkeys(fields),
+            otherHosts = hosts.drop(1),
         )
     }
 
     companion object {
         private const val MAX_DEPTH = 16
         private const val MAX_FOLDERS = 20_000
-        private const val MAX_ITEM_BYTES = 256L * 1024
     }
 }

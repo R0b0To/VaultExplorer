@@ -17,7 +17,9 @@ app process; the Flutter engine is not needed to fill.
 - Indexes hold titles, usernames and hosts, never secrets. Values are read at
   the moment of use and a locked vault is dropped from the index.
 - Passkeys are fields on a `.password` item, named `KPEX_PASSKEY_*` as in
-  KeePassXC and KeePassDX, so KDBX export and import carry them.
+  KeePassXC and KeePassDX, so KDBX export and import carry them. A login can
+  hold several (`_2`, `_3`, …) and several websites (`url`, `KP2A_URL*`);
+  filling and passkey lookup consider all of them.
 - Mask Mode disables all three services.
 
 ## Limits

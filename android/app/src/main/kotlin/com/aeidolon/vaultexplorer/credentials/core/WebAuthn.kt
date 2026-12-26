@@ -139,32 +139,42 @@ object WebAuthn {
         )
     }
 
-    /** Signs an assertion. Exactly one of [clientDataJson] / [clientDataHash] is normally non-null. */
+    /**
+     * Signs an assertion with the item's passkey for [rpId], the one called
+     * [credentialId] if the item has several. Exactly one of [clientDataJson] /
+     * [clientDataHash] is normally non-null.
+     */
     fun assert(
         item: Item,
         rpId: String,
         userVerified: Boolean,
         clientDataJson: ByteArray?,
         clientDataHash: ByteArray?,
+        credentialId: String? = null,
     ): String {
-        require(item.field(Keys.PK_RP_ID) == rpId) { "Passkey belongs to another site" }
-        val eligible = item.field(Keys.PK_FLAG_BE) != "0"
-        val backedUp = eligible && item.field(Keys.PK_FLAG_BS) != "0"
+        val passkey = requireNotNull(
+            LoginFields.passkeys(item.fields()).firstOrNull {
+                it.rpId == rpId && (credentialId == null || it.credentialId == credentialId)
+            },
+        ) { "Passkey belongs to another site" }
+        fun value(baseKey: String) = item.field(LoginFields.passkeyKey(baseKey, passkey.slot))
+        val eligible = value(Keys.PK_FLAG_BE) != "0"
+        val backedUp = eligible && value(Keys.PK_FLAG_BS) != "0"
         val authData = authenticatorData(rpId, userVerified, null, eligible, backedUp)
         val hash = clientDataHash ?: sha256(clientDataJson!!)
-        val key = privateKey(item.field(Keys.PK_PRIVATE_KEY))
+        val key = privateKey(value(Keys.PK_PRIVATE_KEY))
         val signature = Signature.getInstance(signatureAlgorithm(key)).run {
             initSign(key)
             update(authData + hash)
             sign()
         }
-        val handle = normalizeId(item.field(Keys.PK_USER_HANDLE))
+        val handle = normalizeId(value(Keys.PK_USER_HANDLE))
         val response = JSONObject()
             .put("clientDataJSON", b64(clientDataJson ?: PLACEHOLDER))
             .put("authenticatorData", b64(authData))
             .put("signature", b64(signature))
             .put("userHandle", handle.ifEmpty { JSONObject.NULL })
-        return envelope(normalizeId(item.field(Keys.PK_CREDENTIAL_ID)), response, JSONObject())
+        return envelope(normalizeId(value(Keys.PK_CREDENTIAL_ID)), response, JSONObject())
     }
 
     private val PLACEHOLDER = "<placeholder>".toByteArray()

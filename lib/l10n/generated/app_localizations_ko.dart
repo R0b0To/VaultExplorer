@@ -12769,4 +12769,61 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'QR 코드를 만들 수 없습니다';
+
+  @override
+  String get additionalWebsiteLabel => '추가 웹사이트';
+
+  @override
+  String get addWebsiteButton => '웹사이트 추가';
+
+  @override
+  String get passkeysSectionLabel => '패스키';
+
+  @override
+  String get passkeyRemovalHint => '삭제한 패스키는 저장할 때 지워지며 되돌릴 수 없습니다.';
+
+  @override
+  String get attachmentsSectionLabel => '첨부 파일';
+
+  @override
+  String get attachFileButton => '파일 첨부';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return '항목 하나에는 파일을 최대 $limit MB까지 첨부할 수 있습니다.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return '$name 파일을 읽을 수 없습니다.';
+  }
+
+  @override
+  String get attachmentSaveCopy => '사본 저장';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name 저장됨';
+  }
+
+  @override
+  String get attachmentSaveFailed => '파일을 저장할 수 없습니다.';
+
+  @override
+  String get attachmentCopyTitle => '암호화되지 않은 사본을 저장할까요?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name 파일이 보관소 밖에 암호화되지 않은 상태로 저장됩니다. 해당 폴더에 같은 이름의 파일이 있으면 대체됩니다.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '첨부 파일 $count개는 포함되지 않습니다. 파일은 KeePass(.kdbx) 내보내기에만 담을 수 있습니다.',
+    );
+    return '$_temp0';
+  }
 }

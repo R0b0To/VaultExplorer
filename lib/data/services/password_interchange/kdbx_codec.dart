@@ -123,7 +123,7 @@ const Map<VaultItemType, Map<String, String>> _standardFieldMap = {
   VaultItemType.authenticator: {'account': _fieldUserName, 'notes': _fieldNotes},
 };
 
-class KdbxCodec implements PasswordFormatCodec {
+class KdbxCodec implements PasswordFormatCodec, CarriesAttachments {
   const KdbxCodec();
 
   @override
@@ -195,7 +195,8 @@ class KdbxCodec implements PasswordFormatCodec {
 
       for (final entry in group.entries) {
         try {
-          records.add(_entryToRecord(entry, path: path, groupType: groupType));
+          records.add(_entryToRecord(entry,
+              path: path, groupType: groupType, binaries: db.binaries, warnings: warnings));
         } catch (e) {
           warnings.add('Skipped an entry that could not be read: $e');
         }
@@ -215,7 +216,8 @@ class KdbxCodec implements PasswordFormatCodec {
     }
     for (final entry in db.root.entries) {
       try {
-        records.add(_entryToRecord(entry, path: const [], groupType: null));
+        records.add(_entryToRecord(entry,
+            path: const [], groupType: null, binaries: db.binaries, warnings: warnings));
       } catch (e) {
         warnings.add('Skipped an entry that could not be read: $e');
       }
@@ -228,6 +230,8 @@ class KdbxCodec implements PasswordFormatCodec {
     KdbxEntry entry, {
     required List<String> path,
     required VaultItemType? groupType,
+    required KdbxBinaries binaries,
+    required List<String> warnings,
   }) {
     final raw = <String, String>{};
     for (final e in entry.fields.entries) {
@@ -240,7 +244,11 @@ class KdbxCodec implements PasswordFormatCodec {
     final notes = raw.remove(_fieldNotes) ?? '';
     final otp = raw.remove(_fieldOtp) ?? '';
 
-    final type = groupType ?? _inferForeignType(username: username, password: password, otp: otp);
+    // A KeePass entry can hold a passkey and nothing else; it is still a login.
+    final type = groupType ??
+        (passkeysOf(raw).isNotEmpty
+            ? VaultItemType.password
+            : _inferForeignType(username: username, password: password, otp: otp));
     final fields = <String, String>{};
     final template = _standardFieldMap[type] ?? const {};
     // Reverse of _standardFieldMap: which VaultExplorer key(s) pull from
@@ -300,8 +308,32 @@ class KdbxCodec implements PasswordFormatCodec {
       title: title,
       fields: fields,
       hiddenFields: hidden,
+      attachments: _readAttachments(entry, title, binaries, warnings),
       folderPath: path,
     );
+  }
+
+  /// The entry's files, up to what one item can hold.
+  List<ItemAttachment> _readAttachments(
+    KdbxEntry entry,
+    String title,
+    KdbxBinaries binaries,
+    List<String> warnings,
+  ) {
+    final out = <ItemAttachment>[];
+    var total = 0;
+    for (final e in entry.binaries.entries) {
+      final data = binaries.getByRef(e.value)?.data;
+      if (data == null || total + data.length > kMaxAttachmentBytes) {
+        warnings.add('The file "${e.key}" on "$title" was not imported: '
+            '${data == null ? 'it is missing from the database' : 'one item can hold ${kMaxAttachmentBytes ~/ (1024 * 1024)} MB of files'}.');
+        continue;
+      }
+      total += data.length;
+      final name = uniqueAttachmentName(out.map((a) => a.name), safeFileName(e.key));
+      out.add(ItemAttachment.fromBytes(name, data));
+    }
+    return out;
   }
 
   /// A .kdbx made by a real KeePass client won't have this codec's own
@@ -365,6 +397,17 @@ class KdbxCodec implements PasswordFormatCodec {
           protected: protectedKeys.contains(e.key),
         );
       }
+      for (final attachment in record.attachments) {
+        final Uint8List data;
+        try {
+          data = attachment.bytes;
+        } on FormatException {
+          throw PasswordFileFormatException(
+              'The file "${attachment.name}" on "${record.title}" is damaged and can\'t be exported.');
+        }
+        entry.binaries[attachment.name] =
+            db.binaries.add(ProtectedBinary(protectedData: ProtectedData.fromBytes(data)));
+      }
       entry.times.touch();
     }
 
@@ -424,7 +467,7 @@ class KdbxCodec implements PasswordFormatCodec {
         name = '$key ($n)';
       }
       out[name] = e.value;
-      if (kSecretExchangeFieldKeys.contains(key) || record.hiddenFields.contains(key)) {
+      if (isSecretExchangeKey(key) || record.hiddenFields.contains(key)) {
         protectedKeys.add(name);
       }
     }

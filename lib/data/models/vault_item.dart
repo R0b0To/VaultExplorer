@@ -1,7 +1,10 @@
 import 'dart:math';
 
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
+import 'package:vaultexplorer/data/models/login_extras.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
+
+export 'package:vaultexplorer/data/models/login_extras.dart';
 
 // ── Item type enum ─────────────────────────────────────────────────────────────
 
@@ -356,6 +359,7 @@ bool isInternalFieldKey(VaultItemType type, String key) =>
     kTotpSettingKeys.contains(key) ||
     key.startsWith('KPEX_PASSKEY_') ||
     key == 'android_apps' ||
+    (type == VaultItemType.password && isAdditionalWebsiteKey(key)) ||
     // The authenticator list labels a login's code with it.
     (type == VaultItemType.password && key == 'issuer');
 
@@ -379,6 +383,9 @@ class VaultItem {
   /// Names of custom fields whose value stays masked until revealed.
   final Set<String> hiddenFields;
 
+  /// Files stored inside the item.
+  final List<ItemAttachment> attachments;
+
   VaultItem({
     required this.id,
     required this.type,
@@ -388,6 +395,7 @@ class VaultItem {
     required this.updatedAt,
     this.bookmark = false,
     this.hiddenFields = const {},
+    this.attachments = const [],
   });
 
   /// Returns the primary display subtitle (first non-empty non-secret field).
@@ -436,6 +444,7 @@ class VaultItem {
     Map<String, String> newFields,
     String newTitle, {
     Set<String>? newHiddenFields,
+    List<ItemAttachment>? newAttachments,
   }) =>
       VaultItem(
         id: id,
@@ -448,6 +457,7 @@ class VaultItem {
         hiddenFields: (newHiddenFields ?? hiddenFields)
             .where(newFields.containsKey)
             .toSet(),
+        attachments: List.of(newAttachments ?? attachments),
       );
 
   VaultItem copyWithBookmark(bool fav) => VaultItem(
@@ -459,6 +469,7 @@ class VaultItem {
         updatedAt: updatedAt,
         bookmark: fav,
         hiddenFields: hiddenFields,
+        attachments: attachments,
       );
 
   Map<String, dynamic> toJson() => {
@@ -470,6 +481,8 @@ class VaultItem {
         'updatedAt': updatedAt.toIso8601String(),
         'bookmark': bookmark,
         if (hiddenFields.isNotEmpty) 'hiddenFields': hiddenFields.toList(),
+        if (attachments.isNotEmpty)
+          'attachments': [for (final a in attachments) a.toJson()],
       };
 
   factory VaultItem.fromJson(Map<String, dynamic> j) {
@@ -481,6 +494,10 @@ class VaultItem {
     if (type == VaultItemType.secureNote && fields['notes'] == fields['content']) {
       fields.remove('notes');
     }
+    final hidden = <String>{
+      for (final name in j['hiddenFields'] as List? ?? const []) '$name',
+    };
+    if (type == VaultItemType.password) migrateLegacyWebsiteFields(fields, hidden);
     return VaultItem(
       id: j['id'] as String,
       type: type,
@@ -493,9 +510,11 @@ class VaultItem {
       // Falls back to the legacy 'favourite' key so items saved before the
       // favourite->bookmark rename still load with their state intact.
       bookmark: j['bookmark'] as bool? ?? j['favourite'] as bool? ?? false,
-      hiddenFields: {
-        for (final name in j['hiddenFields'] as List? ?? const []) '$name',
-      },
+      hiddenFields: hidden,
+      attachments: [
+        for (final entry in j['attachments'] as List? ?? const [])
+          ?ItemAttachment.fromJson(entry),
+      ],
     );
   }
 

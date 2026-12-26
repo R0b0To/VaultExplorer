@@ -82,3 +82,7 @@ abstract class PasswordFormatCodec {
   /// when [isEncrypted] is true.
   Future<Uint8List> encode(List<ExchangeRecord> records, {String? password});
 }
+
+/// A codec whose files can hold an item's attached files. Exporting through any
+/// other one leaves them out, which the export screen says.
+abstract interface class CarriesAttachments {}

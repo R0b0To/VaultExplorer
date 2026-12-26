@@ -13465,4 +13465,62 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'QR-Code konnte nicht erstellt werden';
+
+  @override
+  String get additionalWebsiteLabel => 'Weitere Website';
+
+  @override
+  String get addWebsiteButton => 'Website hinzufügen';
+
+  @override
+  String get passkeysSectionLabel => 'Passkeys';
+
+  @override
+  String get passkeyRemovalHint => 'Entfernte Passkeys werden beim Speichern gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get attachmentsSectionLabel => 'Anhänge';
+
+  @override
+  String get attachFileButton => 'Datei anhängen';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Ein Eintrag kann bis zu $limit MB an Dateien enthalten.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return '$name konnte nicht gelesen werden.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Kopie speichern';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name gespeichert';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Die Datei konnte nicht gespeichert werden.';
+
+  @override
+  String get attachmentCopyTitle => 'Unverschlüsselte Kopie speichern?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name wird außerhalb des Tresors gespeichert und ist dort nicht verschlüsselt. Eine gleichnamige Datei in diesem Ordner wird ersetzt.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count angehängte Dateien sind nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.',
+      one: '1 angehängte Datei ist nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.',
+    );
+    return '$_temp0';
+  }
 }

@@ -9,6 +9,7 @@ import com.aeidolon.vaultexplorer.credentials.core.CredentialIndex
 import com.aeidolon.vaultexplorer.credentials.core.DirItem
 import com.aeidolon.vaultexplorer.credentials.core.Entry
 import com.aeidolon.vaultexplorer.credentials.core.ItemStore
+import com.aeidolon.vaultexplorer.credentials.core.MAX_ITEM_BYTES
 import com.aeidolon.vaultexplorer.credentials.core.VaultAccess
 import com.aeidolon.vaultexplorer.credentials.core.VaultRef
 import java.util.concurrent.Executors
@@ -16,8 +17,6 @@ import java.util.concurrent.TimeUnit
 
 /** [VaultAccess] over the vaults unlocked in this process. */
 private object MountedVaultAccess : VaultAccess {
-    private const val MAX_READ = 256L * 1024
-
     override fun vaults(): List<VaultRef> = ContainerSessionRegistry.activeSessions.values
         .sortedBy { it.volId }
         .map { VaultRef(it.stableId, it.displayName ?: "Vault ${it.volId + 1}", !it.readOnly) }
@@ -41,7 +40,7 @@ private object MountedVaultAccess : VaultAccess {
 
     override fun read(vaultId: String, path: String): ByteArray? = volume(vaultId) { volId ->
         val size = ContainerFileSystem.getFileSize(volId, path)
-        if (size in 1..MAX_READ) ContainerFileSystem.readFileChunk(volId, path, 0, size.toInt()) else null
+        if (size in 1..MAX_ITEM_BYTES) ContainerFileSystem.readFileChunk(volId, path, 0, size.toInt()) else null
     }
 
     /** Same temp-file, commit, replace sequence as the Dart `VaultItemsService`. */

@@ -3713,5 +3713,19 @@
   "decryptPromptDone": "Datei entschlüsselt",
   "otpQrWarning": "Wer ihn scannt, kann deine Codes erzeugen.",
   "otpQrShow": "Anzeigen",
-  "otpQrFailed": "QR-Code konnte nicht erstellt werden"
+  "otpQrFailed": "QR-Code konnte nicht erstellt werden",
+  "additionalWebsiteLabel": "Weitere Website",
+  "addWebsiteButton": "Website hinzufügen",
+  "passkeysSectionLabel": "Passkeys",
+  "passkeyRemovalHint": "Entfernte Passkeys werden beim Speichern gelöscht. Das lässt sich nicht rückgängig machen.",
+  "attachmentsSectionLabel": "Anhänge",
+  "attachFileButton": "Datei anhängen",
+  "attachmentsTooLarge": "Ein Eintrag kann bis zu {limit} MB an Dateien enthalten.",
+  "attachmentReadFailed": "{name} konnte nicht gelesen werden.",
+  "attachmentSaveCopy": "Kopie speichern",
+  "attachmentSaved": "{name} gespeichert",
+  "attachmentSaveFailed": "Die Datei konnte nicht gespeichert werden.",
+  "attachmentCopyTitle": "Unverschlüsselte Kopie speichern?",
+  "attachmentCopyMessage": "{name} wird außerhalb des Tresors gespeichert und ist dort nicht verschlüsselt. Eine gleichnamige Datei in diesem Ordner wird ersetzt.",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 angehängte Datei ist nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.} other{{count} angehängte Dateien sind nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.}}"
 }

@@ -13568,4 +13568,62 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'Impossible de créer le code QR';
+
+  @override
+  String get additionalWebsiteLabel => 'Autre site web';
+
+  @override
+  String get addWebsiteButton => 'Ajouter un site web';
+
+  @override
+  String get passkeysSectionLabel => 'Clés d’accès';
+
+  @override
+  String get passkeyRemovalHint => 'Les clés d’accès retirées sont supprimées à l’enregistrement. Cette action est irréversible.';
+
+  @override
+  String get attachmentsSectionLabel => 'Pièces jointes';
+
+  @override
+  String get attachFileButton => 'Joindre un fichier';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Un élément peut contenir jusqu’à $limit Mo de fichiers.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'Impossible de lire $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Enregistrer une copie';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name enregistré';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Impossible d’enregistrer le fichier.';
+
+  @override
+  String get attachmentCopyTitle => 'Enregistrer une copie non chiffrée ?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name sera enregistré hors du coffre, sans chiffrement. Un fichier du même nom dans ce dossier sera remplacé.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pièces jointes ne sont pas incluses : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.',
+      one: '1 pièce jointe n’est pas incluse : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.',
+    );
+    return '$_temp0';
+  }
 }

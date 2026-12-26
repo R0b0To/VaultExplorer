@@ -13350,4 +13350,62 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'QR kodu oluşturulamadı';
+
+  @override
+  String get additionalWebsiteLabel => 'Ek web sitesi';
+
+  @override
+  String get addWebsiteButton => 'Web sitesi ekle';
+
+  @override
+  String get passkeysSectionLabel => 'Geçiş anahtarları';
+
+  @override
+  String get passkeyRemovalHint => 'Kaldırılan geçiş anahtarları kaydettiğinizde silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get attachmentsSectionLabel => 'Ekler';
+
+  @override
+  String get attachFileButton => 'Dosya ekle';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Bir öğe en fazla $limit MB dosya barındırabilir.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return '$name okunamadı.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Kopya kaydet';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name kaydedildi';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Dosya kaydedilemedi.';
+
+  @override
+  String get attachmentCopyTitle => 'Şifrelenmemiş bir kopya kaydedilsin mi?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name kasanın dışına, şifrelenmeden kaydedilecek. O klasörde aynı adlı bir dosya varsa üzerine yazılır.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.',
+      one: '1 ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.',
+    );
+    return '$_temp0';
+  }
 }

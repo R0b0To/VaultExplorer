@@ -9,6 +9,7 @@ import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/proton_passkey.dart';
 
 class ProtonJsonCodec implements PasswordFormatCodec {
   final VaultCryptoApi _crypto;
@@ -258,7 +259,8 @@ class ProtonJsonCodec implements PasswordFormatCodec {
 
   /// Proton Pass has nine item types with their own sets of fields. Anything
   /// without a matching field here becomes a custom field, so nothing that
-  /// was typed into Proton is dropped (passkeys aside).
+  /// was typed into Proton is dropped. A passkey that can't be converted is
+  /// reported.
   ExchangeRecord? _passItemToRecord(
     Map<String, dynamic> raw,
     String vaultName,
@@ -297,14 +299,10 @@ class ProtonJsonCodec implements PasswordFormatCodec {
         put('password', read('password'));
         fallbackTitle = username.isNotEmpty ? username : 'Login';
 
-        final urls = _links(content);
-        if (urls.isNotEmpty) put('url', urls.first);
-        // A login has one username and one URL field; keep the others.
+        setWebsites(fields, _links(content));
+        // A login has one username field; keep the address too.
         if (email.isNotEmpty && email != username) {
           addImportedField(fields, 'Email', email);
-        }
-        for (var i = 1; i < urls.length; i++) {
-          addImportedField(fields, 'URL ${i + 1}', urls[i]);
         }
 
         final totpUri = read('totpUri');
@@ -314,13 +312,7 @@ class ProtonJsonCodec implements PasswordFormatCodec {
           fields['totp_secret'] = loginTotpValue(totpUri);
         }
 
-        final passkeys = content['passkeys'];
-        if (passkeys is List && passkeys.isNotEmpty) {
-          warnings.add(
-            'The passkey on "${title.isNotEmpty ? title : fallbackTitle}" was not imported: '
-            'a Proton export can\'t be converted into one.',
-          );
-        }
+        _readPasskeys(content['passkeys'], title.isNotEmpty ? title : fallbackTitle, fields, warnings);
 
       case 'alias':
         type = VaultItemType.password;
@@ -373,6 +365,26 @@ class ProtonJsonCodec implements PasswordFormatCodec {
       hiddenFields: hidden,
       folderPath: folderPath,
     );
+  }
+
+  void _readPasskeys(
+    Object? passkeys,
+    String title,
+    Map<String, String> fields,
+    List<String> warnings,
+  ) {
+    if (passkeys is! List) return;
+    for (final passkey in passkeys) {
+      try {
+        if (passkey is! Map) throw const ProtonPasskeyException('its data is not in the expected format.');
+        addPasskey(fields, protonPasskeyFields(Map<String, dynamic>.from(passkey)));
+      } on ProtonPasskeyException catch (e) {
+        final site = passkey is Map ? '${passkey['rpId'] ?? ''}' : '';
+        warnings.add(
+          'A passkey${site.isEmpty ? '' : ' for $site'} on "$title" was not imported: ${e.reason}',
+        );
+      }
+    }
   }
 
   List<String> _links(Map<String, dynamic> content) {

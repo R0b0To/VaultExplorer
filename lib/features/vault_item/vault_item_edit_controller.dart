@@ -76,6 +76,18 @@ class VaultItemEdit extends _$VaultItemEdit {
     return merged;
   }
 
+  /// Applies the edits the form keeps apart from its single-value fields.
+  static void _applyLoginExtras(
+    Map<String, String> fields,
+    List<String>? extraWebsites,
+    Set<int> removedPasskeys,
+  ) {
+    if (extraWebsites != null) {
+      setWebsites(fields, [fields[kUrlFieldKey] ?? '', ...extraWebsites]);
+    }
+    removePasskeys(fields, removedPasskeys);
+  }
+
   /// Runs validation-adjacent-but-not-validation logic: resolves a unique
   /// on-disk name, renames on-disk if an existing item's title changed,
   /// and persists the item. Returns the final saved path on success, null
@@ -91,6 +103,9 @@ class VaultItemEdit extends _$VaultItemEdit {
     required Map<String, String> fieldMap,
     Map<String, String>? customFields,
     Set<String>? hiddenFields,
+    List<String>? extraWebsites,
+    Set<int> removedPasskeys = const {},
+    List<ItemAttachment>? attachments,
   }) async {
     final fileIoApi = ref.read(vaultFileIoApiProvider);
     state = VaultItemEditState(
@@ -148,17 +163,16 @@ class VaultItemEdit extends _$VaultItemEdit {
         renamedFrom = oldPath;
       }
 
-      final item = isNew
-          ? VaultItem.create(type, newTitle).copyWithFields(
-              {...fieldMap, ...?customFields},
-              newTitle,
-              newHiddenFields: hiddenFields,
-            )
-          : existing.copyWithFields(
-              _mergeFields(existing, fieldMap, customFields),
-              newTitle,
-              newHiddenFields: hiddenFields,
-            );
+      final fields = isNew
+          ? {...fieldMap, ...?customFields}
+          : _mergeFields(existing, fieldMap, customFields);
+      _applyLoginExtras(fields, extraWebsites, removedPasskeys);
+      final item = (existing ?? VaultItem.create(type, newTitle)).copyWithFields(
+        fields,
+        newTitle,
+        newHiddenFields: hiddenFields,
+        newAttachments: attachments,
+      );
 
       final ok = await ref
           .read(vaultItemsServiceProvider)

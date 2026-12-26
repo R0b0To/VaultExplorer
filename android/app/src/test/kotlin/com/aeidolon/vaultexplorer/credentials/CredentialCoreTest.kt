@@ -172,7 +172,119 @@ class CredentialCoreTest {
         ).bytes()
         val index = CredentialIndex(vault)
         index.refresh(0)
-        assertEquals("-_8", index.snapshot().single().passkeyCredentialId)
+        assertEquals("-_8", index.snapshot().single().passkeys.single().credentialId)
+    }
+
+    @Test
+    fun everyWebsiteOfALoginIsMatched() {
+        val vault = FakeVault()
+        vault.files["w.password"] = JSONObject()
+            .put("type", "password").put("title", "w")
+            .put(
+                "fields",
+                JSONObject()
+                    .put(Keys.URL, "https://one.com/login")
+                    .put("KP2A_URL", "two.com")
+                    .put("KP2A_URL_1", "androidapp://com.three")
+                    .put("URL 2", "four.com")
+                    .put("URL 3", "secret.com"),
+            )
+            .put("hiddenFields", org.json.JSONArray(listOf("URL 3")))
+            .toString().toByteArray()
+        val index = CredentialIndex(vault)
+        index.refresh(0)
+        val entry = index.snapshot().single()
+        assertEquals(listOf("one.com", "two.com", "four.com"), entry.hosts)
+        assertEquals(setOf("com.three"), entry.apps)
+        for (page in listOf("one.com", "login.two.com", "four.com")) {
+            assertEquals(page, 1, DomainMatcher.matches(listOf(entry), page, null).size)
+        }
+        assertEquals(0, DomainMatcher.matches(listOf(entry), "secret.com", null).size)
+        assertEquals(1, DomainMatcher.matches(listOf(entry), null, "com.three").size)
+    }
+
+    private fun register(rpId: String, userId: String, name: String): WebAuthn.Registration {
+        val options = WebAuthn.parseCreate(
+            """{"rp":{"id":"$rpId"},"user":{"id":"$userId","name":"$name"},"challenge":"Y2hhbGxlbmdl",
+               "pubKeyCredParams":[{"type":"public-key","alg":-7}]}""",
+        )
+        return WebAuthn.register(options, rpId, true, "{}".toByteArray())
+    }
+
+    private fun assertSignedBy(item: Item, rpId: String, made: WebAuthn.Registration) {
+        val id = made.fields.getValue(Keys.PK_CREDENTIAL_ID)
+        val encoded = JSONObject(made.responseJson).getJSONObject("response").getString("publicKey")
+        val publicKey = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(WebAuthn.unb64(encoded)))
+        val clientData = "{}".toByteArray()
+        val assertion = JSONObject(WebAuthn.assert(item, rpId, true, clientData, null, id))
+        assertEquals(id, assertion.getString("id"))
+        val response = assertion.getJSONObject("response")
+        val signed = WebAuthn.unb64(response.getString("authenticatorData")) + WebAuthn.sha256(clientData)
+        val ok = Signature.getInstance("SHA256withECDSA").run {
+            initVerify(publicKey)
+            update(signed)
+            verify(WebAuthn.unb64(response.getString("signature")))
+        }
+        assertTrue("signature for $rpId", ok)
+        assertEquals(made.fields.getValue(Keys.PK_USER_HANDLE), response.getString("userHandle"))
+    }
+
+    @Test
+    fun aLoginKeepsSeveralPasskeys() {
+        val vault = FakeVault()
+        val store = ItemStore(vault)
+        val first = register("a.com", "YWxpY2U", "alice")
+        store.createLogin("v1", "a", first.fields)
+        val second = register("a.com", "Ym9i", "bob")
+        assertTrue(store.addPasskey("v1", "a.password", second.fields))
+        val third = register("b.com", "YWxpY2U", "alice")
+        assertTrue(store.addPasskey("v1", "a.password", third.fields))
+
+        val index = CredentialIndex(vault)
+        index.refresh(0)
+        assertEquals(listOf(1, 2, 3), index.snapshot().single().passkeys.map { it.slot })
+        val item = store.load("v1", "a.password")!!
+        assertEquals("bob", item.field("${Keys.PK_USERNAME}_2"))
+        assertSignedBy(item, "a.com", first)
+        assertSignedBy(item, "a.com", second)
+        assertSignedBy(item, "b.com", third)
+    }
+
+    @Test
+    fun aNewPasskeyReplacesOnlyTheSameAccount() {
+        val vault = FakeVault()
+        val store = ItemStore(vault)
+        val old = register("a.com", "YWxpY2U", "alice")
+        store.createLogin("v1", "a", old.fields + ("KPEX_PASSKEY_PRF" to "old-secret"))
+        val other = register("a.com", "Ym9i", "bob")
+        store.addPasskey("v1", "a.password", other.fields)
+
+        val renewed = register("a.com", "YWxpY2U", "alice")
+        assertTrue(store.addPasskey("v1", "a.password", renewed.fields))
+        val item = store.load("v1", "a.password")!!
+        assertEquals(2, LoginFields.passkeys(item.fields()).size)
+        assertEquals("", item.field("KPEX_PASSKEY_PRF"))
+        assertSignedBy(item, "a.com", renewed)
+        assertSignedBy(item, "a.com", other)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun anUnknownCredentialIdIsNotSigned() {
+        val item = Item.create(ItemKind.LOGIN, "x", register("a.com", "YWxpY2U", "alice").fields, "1", "now")
+        WebAuthn.assert(item, "a.com", true, "{}".toByteArray(), null, "somethingelse")
+    }
+
+    @Test
+    fun savingKeepsAttachmentsAndTheirSize() {
+        val vault = FakeVault()
+        val data = "/".repeat(4000)
+        vault.files["f.password"] =
+            """{"type":"password","title":"f","fields":{},"attachments":[{"name":"a","size":3000,"data":"$data"}]}"""
+                .toByteArray()
+        assertTrue(ItemStore(vault).update("v1", "f.password", mapOf(Keys.PASSWORD to "p")))
+        val written = String(vault.files["f.password"]!!)
+        assertTrue("slashes are not escaped", data in written)
+        assertEquals(data, JSONObject(written).getJSONArray("attachments").getJSONObject(0).getString("data"))
     }
 
     @Test

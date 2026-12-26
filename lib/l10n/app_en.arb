@@ -15886,5 +15886,86 @@
   "otpQrFailed": "Couldn’t make a QR code",
   "@otpQrFailed": {
     "description": "Message: the QR code could not be made"
+  },
+  "additionalWebsiteLabel": "Additional website",
+  "@additionalWebsiteLabel": {
+    "description": "Label of a second or later website on a login"
+  },
+  "addWebsiteButton": "Add website",
+  "@addWebsiteButton": {
+    "description": "Button that adds another website field to a login"
+  },
+  "passkeysSectionLabel": "Passkeys",
+  "@passkeysSectionLabel": {
+    "description": "Header above the passkeys stored in a login"
+  },
+  "passkeyRemovalHint": "Removed passkeys are deleted when you save. This can't be undone.",
+  "@passkeyRemovalHint": {
+    "description": "Warning shown after a passkey was removed in the editor, before saving"
+  },
+  "attachmentsSectionLabel": "Attachments",
+  "@attachmentsSectionLabel": {
+    "description": "Header above the files attached to a login"
+  },
+  "attachFileButton": "Attach file",
+  "@attachFileButton": {
+    "description": "Button that picks files to attach to a login"
+  },
+  "attachmentsTooLarge": "An item can hold up to {limit} MB of files.",
+  "@attachmentsTooLarge": {
+    "description": "Shown when a file would exceed the size limit",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "attachmentReadFailed": "Couldn't read {name}.",
+  "@attachmentReadFailed": {
+    "description": "A picked file could not be read",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attachmentSaveCopy": "Save a copy",
+  "@attachmentSaveCopy": {
+    "description": "Saves an attached file to device storage"
+  },
+  "attachmentSaved": "Saved {name}",
+  "@attachmentSaved": {
+    "description": "An attached file was saved to device storage",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attachmentSaveFailed": "Couldn't save the file.",
+  "@attachmentSaveFailed": {
+    "description": "An attached file could not be saved"
+  },
+  "attachmentCopyTitle": "Save an unencrypted copy?",
+  "@attachmentCopyTitle": {
+    "description": "Title of the confirmation before saving an attachment outside the vault"
+  },
+  "attachmentCopyMessage": "{name} will be saved outside the vault, where it isn't encrypted. A file with the same name in that folder is replaced.",
+  "@attachmentCopyMessage": {
+    "description": "Body of that confirmation",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, =1{1 attached file isn't included: only KeePass (.kdbx) exports can hold files.} other{{count} attached files aren't included: only KeePass (.kdbx) exports can hold files.}}",
+  "@passwordInterchangeAttachmentsOmitted": {
+    "description": "Warns that the chosen export format leaves attached files out",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

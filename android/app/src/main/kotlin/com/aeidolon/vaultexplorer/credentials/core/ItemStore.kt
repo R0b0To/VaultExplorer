@@ -28,6 +28,25 @@ class ItemStore(private val access: VaultAccess) {
         return access.write(vaultId, path, item.with(changes, now()).bytes())
     }
 
+    /**
+     * Writes a new passkey into a login. It takes the place of a passkey for the
+     * same site and account, as WebAuthn expects, and is otherwise kept beside
+     * the ones already there. [passkey] uses the unnumbered field names.
+     */
+    fun addPasskey(vaultId: String, path: String, passkey: Map<String, String>): Boolean {
+        val item = load(vaultId, path) ?: return false
+        val fields = item.fields()
+        val existing = LoginFields.passkeys(fields)
+        val rpId = passkey[Keys.PK_RP_ID]
+        val handle = passkey[Keys.PK_USER_HANDLE]?.let(WebAuthn::normalizeId)
+        val slot = existing.firstOrNull { it.rpId == rpId && it.userHandle == handle }?.slot
+            ?: generateSequence(1) { it + 1 }.first { n -> existing.none { it.slot == n } }
+        // Nothing of an earlier passkey in this place may survive, its PRF secret above all.
+        val stale = fields.keys.filter { LoginFields.passkeySlot(it) == slot }
+        val changes = passkey.mapKeys { LoginFields.passkeyKey(it.key, slot) }
+        return access.write(vaultId, path, item.with(changes, now(), removals = stale).bytes())
+    }
+
     fun addApp(vaultId: String, path: String, packageName: String): Boolean {
         val item = load(vaultId, path) ?: return false
         val apps = item.field(Keys.ANDROID_APPS).split(',').map { it.trim() }.filter { it.isNotEmpty() }

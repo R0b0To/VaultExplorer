@@ -3713,5 +3713,19 @@
   "decryptPromptDone": "Файл розшифровано",
   "otpQrWarning": "Кожен, хто його відсканує, зможе генерувати ваші коди.",
   "otpQrShow": "Показати",
-  "otpQrFailed": "Не вдалося створити QR-код"
+  "otpQrFailed": "Не вдалося створити QR-код",
+  "additionalWebsiteLabel": "Додатковий вебсайт",
+  "addWebsiteButton": "Додати вебсайт",
+  "passkeysSectionLabel": "Ключі доступу",
+  "passkeyRemovalHint": "Вилучені ключі доступу буде видалено під час збереження. Це не можна скасувати.",
+  "attachmentsSectionLabel": "Вкладення",
+  "attachFileButton": "Прикріпити файл",
+  "attachmentsTooLarge": "Запис може вміщувати до {limit} МБ файлів.",
+  "attachmentReadFailed": "Не вдалося прочитати {name}.",
+  "attachmentSaveCopy": "Зберегти копію",
+  "attachmentSaved": "{name} збережено",
+  "attachmentSaveFailed": "Не вдалося зберегти файл.",
+  "attachmentCopyTitle": "Зберегти незашифровану копію?",
+  "attachmentCopyMessage": "{name} буде збережено поза сховищем без шифрування. Файл із такою самою назвою в тій папці буде замінено.",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, one{{count} вкладений файл не включено: файли вміщує лише експорт KeePass (.kdbx).} few{{count} вкладені файли не включено: файли вміщує лише експорт KeePass (.kdbx).} many{{count} вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).} other{{count} вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).}}"
 }

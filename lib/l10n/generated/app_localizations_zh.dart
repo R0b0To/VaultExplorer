@@ -12553,4 +12553,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get otpQrFailed => '无法生成二维码';
+
+  @override
+  String get additionalWebsiteLabel => '其他网站';
+
+  @override
+  String get addWebsiteButton => '添加网站';
+
+  @override
+  String get passkeysSectionLabel => '通行密钥';
+
+  @override
+  String get passkeyRemovalHint => '移除的通行密钥会在保存时删除，且无法撤销。';
+
+  @override
+  String get attachmentsSectionLabel => '附件';
+
+  @override
+  String get attachFileButton => '添加附件';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return '每个条目最多可附加 $limit MB 的文件。';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return '无法读取 $name。';
+  }
+
+  @override
+  String get attachmentSaveCopy => '保存副本';
+
+  @override
+  String attachmentSaved(String name) {
+    return '已保存 $name';
+  }
+
+  @override
+  String get attachmentSaveFailed => '无法保存文件。';
+
+  @override
+  String get attachmentCopyTitle => '要保存未加密的副本吗？';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name 将保存到保管库之外，且不加密。该文件夹中的同名文件会被替换。';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个附件未包含在内：只有 KeePass（.kdbx）导出能携带文件。',
+    );
+    return '$_temp0';
+  }
 }

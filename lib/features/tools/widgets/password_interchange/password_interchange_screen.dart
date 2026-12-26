@@ -213,6 +213,12 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
         );
   }
 
+  /// Attached files the chosen format has no place for.
+  int _omittedAttachments(PasswordInterchangeState state) =>
+      state.exportFormat is CarriesAttachments
+          ? 0
+          : (state.exportCollected ?? const []).fold(0, (sum, r) => sum + r.attachments.length);
+
   Future<void> _saveAs() async {
     final notifier = ref.read(passwordInterchangeProvider.notifier);
     final format = ref.read(passwordInterchangeProvider).exportFormat;
@@ -427,6 +433,14 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
             tone: AppBannerTone.success,
             icon: Icons.check_circle_outline_rounded,
           ),
+          if (_omittedAttachments(state) case final omitted when omitted > 0) ...[
+            const SizedBox(height: 10),
+            InlineBanner(
+              context.l10n.passwordInterchangeAttachmentsOmitted(omitted),
+              tone: AppBannerTone.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ],
           const SizedBox(height: 10),
           if (state.exportSaved)
             InlineBanner(

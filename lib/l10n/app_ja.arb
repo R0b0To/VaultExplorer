@@ -3713,5 +3713,19 @@
   "decryptPromptDone": "ファイルを復号しました",
   "otpQrWarning": "スキャンした人はあなたのコードを生成できます。",
   "otpQrShow": "表示",
-  "otpQrFailed": "QR コードを作成できませんでした"
+  "otpQrFailed": "QR コードを作成できませんでした",
+  "additionalWebsiteLabel": "追加のウェブサイト",
+  "addWebsiteButton": "ウェブサイトを追加",
+  "passkeysSectionLabel": "パスキー",
+  "passkeyRemovalHint": "削除したパスキーは保存時に消去されます。元に戻すことはできません。",
+  "attachmentsSectionLabel": "添付ファイル",
+  "attachFileButton": "ファイルを添付",
+  "attachmentsTooLarge": "1件のアイテムに添付できるファイルは合計{limit} MBまでです。",
+  "attachmentReadFailed": "{name}を読み込めませんでした。",
+  "attachmentSaveCopy": "コピーを保存",
+  "attachmentSaved": "{name}を保存しました",
+  "attachmentSaveFailed": "ファイルを保存できませんでした。",
+  "attachmentCopyTitle": "暗号化されていないコピーを保存しますか？",
+  "attachmentCopyMessage": "{name}は保管庫の外に暗号化せずに保存されます。そのフォルダに同じ名前のファイルがある場合は置き換えられます。",
+  "passwordInterchangeAttachmentsOmitted": "{count, plural, other{添付ファイル{count}件は含まれません。ファイルを保存できるのはKeePass（.kdbx）形式の書き出しのみです。}}"
 }

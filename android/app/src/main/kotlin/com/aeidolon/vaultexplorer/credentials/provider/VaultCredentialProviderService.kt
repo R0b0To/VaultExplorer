@@ -40,11 +40,18 @@ import java.util.concurrent.atomic.AtomicInteger
 object ProviderResponses {
     private val requestCodes = AtomicInteger((System.currentTimeMillis() % 1_000_000).toInt())
 
-    fun pending(context: Context, action: String, vaultId: String? = null, path: String? = null): PendingIntent {
+    fun pending(
+        context: Context,
+        action: String,
+        vaultId: String? = null,
+        path: String? = null,
+        credentialId: String? = null,
+    ): PendingIntent {
         val intent = Intent(context, CredentialProviderActivity::class.java)
             .setAction(action)
             .putExtra(CredentialProviderActivity.EXTRA_VAULT, vaultId)
             .putExtra(CredentialProviderActivity.EXTRA_PATH, path)
+            .putExtra(CredentialProviderActivity.EXTRA_CREDENTIAL, credentialId)
         // Credential Manager adds the request to the intent, so it must be mutable.
         return PendingIntent.getActivity(
             context, requestCodes.incrementAndGet(), intent,
@@ -62,19 +69,24 @@ object ProviderResponses {
                 is BeginGetPublicKeyCredentialOption -> {
                     val wanted = WebAuthn.parseGet(option.requestJson)
                     val rpId = wanted.rpId ?: caller?.webHost ?: continue
-                    index.filter {
-                        it.passkeyRpId == rpId && it.passkeyCredentialId != null &&
-                            (wanted.allowedIds.isEmpty() || it.passkeyCredentialId in wanted.allowedIds)
-                    }.forEach {
-                        out.add(
-                            PublicKeyCredentialEntry(
-                                context = context,
-                                username = it.username.ifEmpty { it.title },
-                                pendingIntent = pending(context, CredentialProviderActivity.ACTION_PASSKEY, it.vaultId, it.path),
-                                beginGetPublicKeyCredentialOption = option,
-                                displayName = it.title,
-                            ),
-                        )
+                    // One choice per passkey: a login may hold several, even for one site.
+                    for (entry in index) {
+                        for (passkey in entry.passkeys) {
+                            val id = passkey.credentialId ?: continue
+                            if (passkey.rpId != rpId) continue
+                            if (wanted.allowedIds.isNotEmpty() && id !in wanted.allowedIds) continue
+                            out.add(
+                                PublicKeyCredentialEntry(
+                                    context = context,
+                                    username = passkey.username.ifEmpty { entry.username.ifEmpty { entry.title } },
+                                    pendingIntent = pending(
+                                        context, CredentialProviderActivity.ACTION_PASSKEY, entry.vaultId, entry.path, id,
+                                    ),
+                                    beginGetPublicKeyCredentialOption = option,
+                                    displayName = entry.title,
+                                ),
+                            )
+                        }
                     }
                 }
                 is BeginGetPasswordOption -> {

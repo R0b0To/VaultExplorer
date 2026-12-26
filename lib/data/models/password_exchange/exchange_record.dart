@@ -25,6 +25,7 @@ const Set<String> kSecretExchangeFieldKeys = {
   'KPEX_PASSKEY_PRIVATE_KEY_PEM',
   'KPEX_PASSKEY_CREDENTIAL_ID',
   'KPEX_PASSKEY_USER_HANDLE',
+  'KPEX_PASSKEY_PRF',
   'totp_secret',
   'number', // payment card number
   'cvv',
@@ -36,6 +37,11 @@ const Set<String> kSecretExchangeFieldKeys = {
   'iban',
   'license_key',
 };
+
+/// [kSecretExchangeFieldKeys], including the numbered fields of a login's
+/// further passkeys.
+bool isSecretExchangeKey(String key) =>
+    kSecretExchangeFieldKeys.contains(passkeyBaseKey(key));
 
 /// Adds a value from another app's file under [name] without overwriting a
 /// different one already stored there: a clash gets " (2)", " (3)" and so on.
@@ -74,6 +80,9 @@ class ExchangeRecord {
   /// Names of custom fields the source marked as secret.
   Set<String> hiddenFields;
 
+  /// Attached files.
+  List<ItemAttachment> attachments;
+
   /// Folder path, relative to the export/import root, split into segments
   /// (e.g. `['Work', 'Banking']`). Empty for a top-level item. Used to
   /// rebuild a KeePass group hierarchy on export and to place an imported
@@ -90,12 +99,14 @@ class ExchangeRecord {
     Map<String, String>? fields,
     List<String>? folderPath,
     Set<String>? hiddenFields,
+    List<ItemAttachment>? attachments,
     this.favorite = false,
     this.createdAt,
     this.updatedAt,
   })  : fields = fields != null ? Map<String, String>.from(fields) : {},
         folderPath = folderPath != null ? List<String>.from(folderPath) : <String>[],
-        hiddenFields = hiddenFields != null ? Set<String>.from(hiddenFields) : <String>{};
+        hiddenFields = hiddenFields != null ? Set<String>.from(hiddenFields) : <String>{},
+        attachments = List<ItemAttachment>.of(attachments ?? const []);
 
   /// A short, human-readable secondary line for import-preview lists --
   /// the first non-secret, non-empty field, same rule as
@@ -118,6 +129,7 @@ class ExchangeRecord {
         fields: Map.from(item.fields),
         folderPath: folderPath,
         hiddenFields: item.hiddenFields,
+        attachments: item.attachments,
         favorite: item.bookmark,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
@@ -133,10 +145,10 @@ class ExchangeRecord {
       ...hiddenFields,
       // A secret that landed on a type without a field for it stays masked.
       for (final key in fields.keys)
-        if (kSecretExchangeFieldKeys.contains(key) && !isReservedFieldKey(type, key)) key,
+        if (isSecretExchangeKey(key) && !isReservedFieldKey(type, key)) key,
     };
     return item
-        .copyWithFields(fields, item.title, newHiddenFields: hidden)
+        .copyWithFields(fields, item.title, newHiddenFields: hidden, newAttachments: attachments)
         .copyWithBookmark(favorite);
   }
 }

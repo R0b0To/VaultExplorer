@@ -318,14 +318,12 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
         ];
         fields['username'] = login['username'] as String? ?? '';
         fields['password'] = login['password'] as String? ?? '';
-        fields['url'] = links.isEmpty ? '' : links.first;
+        fields['url'] = '';
+        setWebsites(fields, links);
         final totp = login['totp'] as String?;
         if (totp != null && totp.isNotEmpty) fields['totp_secret'] = loginTotpValue(totp);
         fields['notes'] = notes;
         _mergeCustomFields(item, fields, hidden);
-        for (var i = 1; i < links.length; i++) {
-          addImportedField(fields, 'URL ${i + 1}', links[i]);
-        }
         return ExchangeRecord(
           type: VaultItemType.password,
           title: name,
@@ -490,7 +488,8 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
       case VaultItemType.password:
         final username = take('username');
         final pwd = take('password');
-        final url = take('url');
+        final urls = websitesOf(f);
+        f.removeWhere((key, _) => key == kUrlFieldKey || isAdditionalWebsiteKey(key));
         final totp = take('totp_secret');
         base['notes'] = _emptyToNull(take('notes'));
         base['type'] = _bwTypeLogin;
@@ -498,7 +497,7 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
           'username': _emptyToNull(username),
           'password': _emptyToNull(pwd),
           'totp': _emptyToNull(totp),
-          'uris': url.isEmpty ? const <dynamic>[] : [{'match': null, 'uri': url}],
+          'uris': [for (final uri in urls) {'match': null, 'uri': uri}],
         };
         break;
       case VaultItemType.secureNote:
@@ -576,7 +575,7 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
           (e) => {
             'name': e.key,
             'value': e.value,
-            'type': kSecretExchangeFieldKeys.contains(e.key) || r.hiddenFields.contains(e.key) ? 1 : 0,
+            'type': isSecretExchangeKey(e.key) || r.hiddenFields.contains(e.key) ? 1 : 0,
             'linkedId': null,
           },
         ),

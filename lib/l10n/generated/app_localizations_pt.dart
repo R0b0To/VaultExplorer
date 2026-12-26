@@ -13456,4 +13456,62 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get otpQrFailed => 'Não foi possível criar o código QR';
+
+  @override
+  String get additionalWebsiteLabel => 'Site adicional';
+
+  @override
+  String get addWebsiteButton => 'Adicionar site';
+
+  @override
+  String get passkeysSectionLabel => 'Chaves de acesso';
+
+  @override
+  String get passkeyRemovalHint => 'As chaves de acesso removidas são excluídas ao salvar. Não é possível desfazer.';
+
+  @override
+  String get attachmentsSectionLabel => 'Anexos';
+
+  @override
+  String get attachFileButton => 'Anexar arquivo';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Um item pode ter até $limit MB de arquivos.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'Não foi possível ler $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Salvar uma cópia';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name salvo';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Não foi possível salvar o arquivo.';
+
+  @override
+  String get attachmentCopyTitle => 'Salvar uma cópia sem criptografia?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name será salvo fora do cofre, sem criptografia. Um arquivo com o mesmo nome nessa pasta será substituído.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anexos não foram incluídos: só exportações KeePass (.kdbx) podem conter arquivos.',
+      one: '1 anexo não foi incluído: só exportações KeePass (.kdbx) podem conter arquivos.',
+    );
+    return '$_temp0';
+  }
 }

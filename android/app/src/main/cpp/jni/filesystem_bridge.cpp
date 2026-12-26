@@ -18,67 +18,6 @@
 
 static constexpr size_t MAX_CHUNK_SIZE = 64 * 1024 * 1024;  // 64 MB per JNI read/write call
 
-extern "C" JNIEXPORT jobjectArray JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_listSymlinks(
-        JNIEnv* env, jobject, jstring dirPath, jint volId) {
-    JNI_TRY
-    if (!requireActiveSession(volId, "listSymlinks")) {
-        throwNotUnlocked(env, volId, "listSymlinks"); return nullptr;
-    }
-    const std::string path = jniStringToUtf8(env, dirPath);
-    jobjectArray result = nullptr;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            std::vector<std::string> entries;
-            fsListSymlinks(volId, path, entries);
-            jclass stringClass = env->FindClass("java/lang/String");
-            result = env->NewObjectArray(static_cast<jsize>(entries.size()), stringClass, nullptr);
-            for (size_t i = 0; result && i < entries.size(); ++i) {
-                jstring entry = jniStringFromUtf8(env, entries[i]);
-                env->SetObjectArrayElement(result, static_cast<jsize>(i), entry);
-                env->DeleteLocalRef(entry);
-            }
-        }
-    }
-    return result;
-    JNI_CATCH_RETURN(nullptr)
-}
-
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_readSymlink(
-        JNIEnv* env, jobject, jstring pathValue, jint volId) {
-    JNI_TRY
-    if (!requireActiveSession(volId, "readSymlink")) {
-        throwNotUnlocked(env, volId, "readSymlink"); return nullptr;
-    }
-    const std::string path = jniStringToUtf8(env, pathValue);
-    std::string target;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (!ensureMounted(volId) || !fsReadSymlink(volId, path, target)) return nullptr;
-    }
-    return jniStringFromUtf8(env, target);
-    JNI_CATCH_RETURN(nullptr)
-}
-
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_createSymlink(
-        JNIEnv* env, jobject, jstring pathValue, jstring targetValue, jint volId) {
-    JNI_TRY
-    if (!requireActiveSession(volId, "createSymlink")) {
-        throwNotUnlocked(env, volId, "createSymlink"); return JNI_FALSE;
-    }
-    if (isVolumeReadOnly(volId)) {
-        throwReadOnly(env, volId, "createSymlink"); return JNI_FALSE;
-    }
-    const std::string path = jniStringToUtf8(env, pathValue);
-    const std::string target = jniStringToUtf8(env, targetValue);
-    std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-    return ensureMounted(volId) && fsCreateSymlink(volId, path, target) ? JNI_TRUE : JNI_FALSE;
-    JNI_CATCH_RETURN(JNI_FALSE)
-}
-
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_readFileChunk(
         JNIEnv* env, jobject,

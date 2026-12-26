@@ -73,13 +73,6 @@ bool clearException(JNIEnv* env) {
     return true;
 }
 
-std::string wireEntry(const fv::DirEntry& e) {
-    // Same shape as DirEntryWire.encode(): kind|size|mtimeSeconds|name   (kind: F file, D folder, L symlink --
-    // an L/LD entry only ever comes out of nativeListSymlinks, never out of a directory listing)
-    return std::string(e.isSymlink ? (e.isDir ? "LD|" : "L|") : e.isDir ? "D|" : "F|") + std::to_string(e.isDir ? 0 : e.size) + "|" +
-           std::to_string(e.mtimeMs / 1000) + "|" + e.name;
-}
-
 bool parseWire(const std::string& raw, fv::DirEntry& e) {
     size_t a = raw.find('|');
     if (a == std::string::npos) return false;
@@ -595,41 +588,6 @@ FV_JNI(void, nativeClose)(JNIEnv*, jclass, jlong h) {
         g_registry.erase(it);
     }
     holder->vault->close();   // waits for in-flight calls, wipes keys
-}
-
-// Symlinks live outside the directory listing on purpose (see Vault::listSymlinks): only callers that know how to
-// show one ask for them. Same wire shape as the directory listing, kind "L", size = target length in bytes.
-FV_JNI(jobjectArray, nativeListSymlinks)(JNIEnv* env, jclass, jlong h, jstring path) {
-    auto v = lookup(h);
-    if (!v) return nullptr;
-    std::vector<fv::DirEntry> es;
-    if (!v->vault->listSymlinks(jniStringToUtf8(env, path), es)) return nullptr;
-    jclass sc = env->FindClass("java/lang/String");
-    jobjectArray arr = env->NewObjectArray((jsize)es.size(), sc, nullptr);
-    for (size_t i = 0; i < es.size(); i++) {
-        jstring s = jniStringFromUtf8(env, wireEntry(es[i]));
-        env->SetObjectArrayElement(arr, (jsize)i, s);
-        env->DeleteLocalRef(s);
-    }
-    env->DeleteLocalRef(sc);
-    return arr;
-}
-
-FV_JNI(jstring, nativeReadSymlink)(JNIEnv* env, jclass, jlong h, jstring path) {
-    auto v = lookup(h);
-    if (!v) return nullptr;
-    auto t = v->vault->readSymlink(jniStringToUtf8(env, path));
-    return t ? jniStringFromUtf8(env, *t) : nullptr;
-}
-
-FV_JNI(jboolean, nativeCreateSymlink)(JNIEnv* env, jclass, jlong h, jstring path, jstring target) {
-    auto v = lookup(h);
-    return v && v->vault->createSymlink(jniStringToUtf8(env, path), jniStringToUtf8(env, target));
-}
-
-FV_JNI(jint, nativeHiddenEntryCount)(JNIEnv* env, jclass, jlong h, jstring path) {
-    auto v = lookup(h);
-    return v ? (jint)v->vault->hiddenEntryCount(jniStringToUtf8(env, path)) : -1;
 }
 
 #define FV_BOOL1(name, call) \

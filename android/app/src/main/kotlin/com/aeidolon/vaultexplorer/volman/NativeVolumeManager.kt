@@ -57,6 +57,12 @@ internal object NativeVolumeManager {
     @JvmStatic external fun nativeDeleteFile(volId: Int, path: String): Boolean
     @JvmStatic external fun nativeSetLastModifiedTime(volId: Int, path: String, epochSeconds: Long): Boolean
 
+    @JvmStatic external fun nativeListSymlinks(volId: Int, path: String): Array<String>?
+    @JvmStatic external fun nativeReadSymlink(volId: Int, path: String): String?
+    @JvmStatic external fun nativeCreateSymlink(volId: Int, path: String, target: String): Boolean
+    /** Entries that exist on disk but are not listed (folder vaults). -1 = unknown. */
+    @JvmStatic external fun nativeHiddenEntryCount(volId: Int, path: String): Int
+
     /**
      * One file between two attached volumes, through memory only. Replaces the destination; a failed
      * or cancelled copy removes what it created. Progress and cancellation follow [opId] (0 = untracked),

@@ -36,18 +36,6 @@ open class NativeVaultSession internal constructor(
         return if (h == 0L) failure else block(h)
     }
 
-    override fun listSymlinks(virtualPath: String): Array<String>? =
-        withHandle(null) { NativeFolderVault.nativeListSymlinks(it, virtualPath) }
-
-    override fun readSymlink(virtualPath: String): String? =
-        withHandle(null) { NativeFolderVault.nativeReadSymlink(it, virtualPath) }
-
-    override fun createSymlink(virtualPath: String, target: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeCreateSymlink(it, virtualPath, target) }
-
-    override fun hiddenEntryCount(virtualPath: String): Int =
-        withHandle(-1) { NativeFolderVault.nativeHiddenEntryCount(it, virtualPath) }
-
     override fun readFileChunk(virtualPath: String, offset: Long, length: Int): ByteArray? =
         withHandle(null) { NativeFolderVault.nativeReadFileChunk(it, virtualPath, offset, length) }
 

@@ -8,13 +8,6 @@ interface VaultBackend {
     val managesOwnWriteLocking: Boolean
         get() = false
 
-    /** Symlinks of one folder, wire kind "L" (see DirEntryWire); never part of the folder listing. */
-    fun listSymlinks(virtualPath: String): Array<String>? = emptyArray()
-    /** The target of the symlink at [virtualPath], or null if it is not a (readable) symlink. */
-    fun readSymlink(virtualPath: String): String? = null
-    fun createSymlink(virtualPath: String, target: String): Boolean = false
-    /** Entries present on disk but not listed (conflict copies etc.); -1 when the backend cannot tell. */
-    fun hiddenEntryCount(virtualPath: String): Int = -1
     fun readFileChunk(virtualPath: String, offset: Long, length: Int): ByteArray?
     fun writeFileChunk(virtualPath: String, offset: Long, data: ByteArray): Boolean
     fun finishWrite(virtualPath: String): Boolean

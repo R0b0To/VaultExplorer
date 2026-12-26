@@ -110,6 +110,19 @@ VM_JNI(jboolean, nativeAttachFolderVault)(JNIEnv* env, jclass, jint volId, jlong
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
+static jobjectArray toStringArray(JNIEnv* env, std::vector<std::string>& entries, bool scrub) {
+    jclass stringClass = env->FindClass("java/lang/String");
+    jobjectArray result = env->NewObjectArray(static_cast<jsize>(entries.size()), stringClass, nullptr);
+    for (size_t i = 0; result && i < entries.size(); ++i) {
+        if (scrub) sanitizeString(entries[i]);
+        jstring entry = jniStringFromUtf8(env, entries[i]);
+        env->SetObjectArrayElement(result, static_cast<jsize>(i), entry);
+        env->DeleteLocalRef(entry);
+    }
+    env->DeleteLocalRef(stringClass);
+    return result;
+}
+
 // One folder of the attached volume in slot `volId`, as wire entries (filesystems/dir_entry_wire.h).
 // null means the folder could not be read (or the slot is empty), never that it is empty.
 VM_JNI(jobjectArray, nativeListDirectory)(JNIEnv* env, jclass, jint volId, jstring path) {
@@ -122,16 +135,7 @@ VM_JNI(jobjectArray, nativeListDirectory)(JNIEnv* env, jclass, jint volId, jstri
     // malformed UTF-8. A folder vault's names are passed through as they are, so that they can
     // be handed back to open the same entry.
     const bool scrub = volume->family() == vm::Family::BlockDevice;
-    jclass stringClass = env->FindClass("java/lang/String");
-    jobjectArray result = env->NewObjectArray(static_cast<jsize>(entries.size()), stringClass, nullptr);
-    for (size_t i = 0; result && i < entries.size(); ++i) {
-        if (scrub) sanitizeString(entries[i]);
-        jstring entry = jniStringFromUtf8(env, entries[i]);
-        env->SetObjectArrayElement(result, static_cast<jsize>(i), entry);
-        env->DeleteLocalRef(entry);
-    }
-    env->DeleteLocalRef(stringClass);
-    return result;
+    return toStringArray(env, entries, scrub);
     JNI_CATCH_RETURN(nullptr)
 }
 
@@ -197,6 +201,43 @@ VM_JNI(jboolean, nativeSetLastModifiedTime)(JNIEnv* env, jclass, jint volId, jst
     return vm::ok(manager().setLastModifiedTime(volId, jniStringToUtf8(env, path), epochSeconds)) ? JNI_TRUE
                                                                                                   : JNI_FALSE;
     JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+// Symlinks are not part of a folder listing; only callers that can show one ask. null: could not
+// be read.
+VM_JNI(jobjectArray, nativeListSymlinks)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    std::vector<std::string> entries;
+    if (!vm::ok(manager().listSymlinks(volId, jniStringToUtf8(env, path), entries))) return nullptr;
+    return toStringArray(env, entries, /*scrub=*/false);
+    JNI_CATCH_RETURN(nullptr)
+}
+
+VM_JNI(jstring, nativeReadSymlink)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    std::string target;
+    if (!vm::ok(manager().readSymlink(volId, jniStringToUtf8(env, path), target))) return nullptr;
+    return jniStringFromUtf8(env, target);
+    JNI_CATCH_RETURN(nullptr)
+}
+
+VM_JNI(jboolean, nativeCreateSymlink)(JNIEnv* env, jclass, jint volId, jstring path, jstring target) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "createSymlink")) return JNI_FALSE;
+    return vm::ok(manager().createSymlink(volId, jniStringToUtf8(env, path), jniStringToUtf8(env, target)))
+               ? JNI_TRUE
+               : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+// Entries a folder vault holds but does not list (sync-conflict copies, undecryptable names).
+// -1 = unknown.
+VM_JNI(jint, nativeHiddenEntryCount)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    int count = -1;
+    if (!vm::ok(manager().hiddenEntryCount(volId, jniStringToUtf8(env, path), count))) return -1;
+    return count;
+    JNI_CATCH_RETURN(-1)
 }
 
 // Copies one file between two attached volumes (any families, the same volume allowed), through

@@ -206,29 +206,28 @@ object ContainerEngine {
     // Folder-vault backends handle their own encrypted link representation.
     // Native links are intentionally exposed only for LUKS/VeraCrypt volumes;
     // fs_ops then enables them only on ext and NTFS (not FAT/exFAT).
+    private fun exposesSymlinks(volId: Int): Boolean =
+        VaultBackendRegistry.get(volId) != null || format(volId).let { it.isLuks || it.isVeraCrypt }
+
     fun listSymlinks(path: String, volId: Int): Array<String> {
-        VaultBackendRegistry.get(volId)?.let { return it.listSymlinks(path) ?: emptyArray() }
-        val format = format(volId)
-        if (!format.isLuks && !format.isVeraCrypt) return emptyArray()
-        return NativeEngine.listSymlinks(path, volId) ?: emptyArray()
+        if (!exposesSymlinks(volId)) return emptyArray()
+        return onNativeVolume(volId, "listSymlinks", null) {
+            NativeVolumeManager.nativeListSymlinks(volId, path)
+        } ?: emptyArray()
     }
 
-    fun createSymlink(path: String, target: String, volId: Int): Boolean {
-        VaultBackendRegistry.get(volId)?.let { return it.createSymlink(path, target) }
-        val format = format(volId)
-        if (!format.isLuks && !format.isVeraCrypt) return false
-        return NativeEngine.createSymlink(path, target, volId)
-    }
+    fun createSymlink(path: String, target: String, volId: Int): Boolean =
+        exposesSymlinks(volId) && onNativeVolume(volId, "createSymlink", false) {
+            NativeVolumeManager.nativeCreateSymlink(volId, path, target)
+        }
 
-    fun readSymlink(path: String, volId: Int): String? {
-        VaultBackendRegistry.get(volId)?.let { return it.readSymlink(path) }
-        val format = format(volId)
-        if (!format.isLuks && !format.isVeraCrypt) return null
-        return NativeEngine.readSymlink(path, volId)
-    }
+    fun readSymlink(path: String, volId: Int): String? =
+        if (!exposesSymlinks(volId)) null
+        else onNativeVolume(volId, "readSymlink", null) { NativeVolumeManager.nativeReadSymlink(volId, path) }
 
     fun hiddenEntryCount(path: String, volId: Int): Int =
-        VaultBackendRegistry.get(volId)?.hiddenEntryCount(path) ?: -1
+        if (VaultBackendRegistry.get(volId) == null) -1
+        else onNativeVolume(volId, "hiddenEntryCount", -1) { NativeVolumeManager.nativeHiddenEntryCount(volId, path) }
 
     fun createDirectory(path: String, volId: Int): Boolean =
         onNativeVolume(volId, "createDirectory", false) { NativeVolumeManager.nativeCreateDirectory(volId, path) }

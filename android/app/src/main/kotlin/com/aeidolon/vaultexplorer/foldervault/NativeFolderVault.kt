@@ -112,9 +112,6 @@ internal object NativeFolderVault {
     @JvmStatic external fun nativeProbeCryptomator(rawRoot: String?, storage: FolderVaultStorage?): Int
 
     @JvmStatic external fun nativeClose(handle: Long)
-    @JvmStatic external fun nativeFinishWrite(handle: Long, path: String): Boolean
-    @JvmStatic external fun nativeReadFileChunk(handle: Long, path: String, offset: Long, length: Int): ByteArray?
-    @JvmStatic external fun nativeWriteFileChunk(handle: Long, path: String, offset: Long, data: ByteArray): Boolean
     @JvmStatic external fun nativeWriteBackFile(handle: Long, path: String, sourcePath: String, opId: Int, singlePass: Boolean): Boolean
     @JvmStatic external fun nativeImportStream(handle: Long, path: String, input: java.io.InputStream): Boolean
     @JvmStatic external fun nativeExtractFile(handle: Long, path: String, destPath: String, opId: Int, singlePass: Boolean): Boolean

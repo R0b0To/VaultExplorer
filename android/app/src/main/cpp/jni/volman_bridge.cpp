@@ -272,6 +272,52 @@ VM_JNI(void, nativeCloseStream)(JNIEnv* env, jclass, jint volId, jlong handle) {
     JNI_CATCH_VOID
 }
 
+// The longest single request a disk image accepts, as before.
+static constexpr jint kMaxDiskRequest = 64 * 1024 * 1024;
+
+VM_JNI(jbyteArray, nativeReadFileChunk)(JNIEnv* env, jclass, jint volId, jstring path, jlong offset, jint length) {
+    JNI_TRY
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume || length < 0) return nullptr;
+    // A disk image answers null, never an empty array, at end of file and for an empty or
+    // over-long request: callers stop on null. A folder vault may answer an empty array.
+    const bool disk = volume->family() == vm::Family::BlockDevice;
+    if (disk && (length == 0 || length > kMaxDiskRequest)) return nullptr;
+    vm::Bytes plain;
+    if (!vm::ok(manager().readFileChunk(volId, jniStringToUtf8(env, path), offset, static_cast<size_t>(length), plain)))
+        return nullptr;
+    if (disk && plain.empty()) return nullptr;
+    jbyteArray result = env->NewByteArray(static_cast<jsize>(plain.size()));
+    if (result && !plain.empty())
+        env->SetByteArrayRegion(result, 0, static_cast<jsize>(plain.size()), reinterpret_cast<const jbyte*>(plain.data()));
+    vm::secureZero(plain.data(), plain.size());
+    return result;
+    JNI_CATCH_RETURN(nullptr)
+}
+
+VM_JNI(jboolean, nativeWriteFileChunk)(JNIEnv* env, jclass, jint volId, jstring path, jlong offset, jbyteArray data) {
+    JNI_TRY
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume || data == nullptr) return JNI_FALSE;
+    const jsize length = env->GetArrayLength(data);
+    if (volume->family() == vm::Family::BlockDevice && length > kMaxDiskRequest) return JNI_FALSE;
+    if (refusedReadOnly(env, volId, "writeFileChunk")) return JNI_FALSE;
+    const std::string target = jniStringToUtf8(env, path);
+    vm::Bytes plain(static_cast<size_t>(length));
+    if (length > 0) env->GetByteArrayRegion(data, 0, length, reinterpret_cast<jbyte*>(plain.data()));
+    const bool written = vm::ok(manager().writeFileChunk(volId, target, offset, plain.data(), plain.size()));
+    vm::secureZero(plain.data(), plain.size());
+    return written ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+// Commits a folder vault's staged writes. A disk image has nothing to commit.
+VM_JNI(jboolean, nativeFinishWrite)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    return vm::ok(manager().finishWrite(volId, jniStringToUtf8(env, path))) ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
 // Copies one file between two attached volumes (any families, the same volume allowed), through
 // memory only -- no temp file for any pair. Replaces the destination; a copy that fails or is
 // cancelled deletes what it created under `dstPath`. Progress and cancellation follow `opId`

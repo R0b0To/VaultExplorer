@@ -248,19 +248,20 @@ object ContainerEngine {
     fun getFolderSize(path: String, volId: Int): Long =
         onNativeVolume(volId, "getFolderSize", 0L) { NativeVolumeManager.nativeGetFolderSize(volId, path) }
 
-    fun readFileChunk(path: String, offset: Long, length: Int, volId: Int): ByteArray? {
-        VaultBackendRegistry.get(volId)?.let { return it.readFileChunk(path, offset, length) }
-        return NativeEngine.readFileChunk(path, offset, length, volId)
-    }
+    fun readFileChunk(path: String, offset: Long, length: Int, volId: Int): ByteArray? =
+        onNativeVolume(volId, "readFileChunk", null) {
+            NativeVolumeManager.nativeReadFileChunk(volId, path, offset, length)
+        }
 
-    fun writeFileChunk(path: String, offset: Long, data: ByteArray, volId: Int): Boolean {
-        VaultBackendRegistry.get(volId)?.let { return it.writeFileChunk(path, offset, data) }
-        return NativeEngine.writeFileChunk(path, offset, data, volId)
-    }
+    fun writeFileChunk(path: String, offset: Long, data: ByteArray, volId: Int): Boolean =
+        onNativeVolume(volId, "writeFileChunk", false) {
+            NativeVolumeManager.nativeWriteFileChunk(volId, path, offset, data)
+        }
 
-    fun finishWrite(path: String, volId: Int): Boolean {
-        return VaultBackendRegistry.get(volId)?.let { it.finishWrite(path) } ?: true
-    }
+    /** Commits a folder vault's staged writes. A disk image has nothing to commit, unlocked or not. */
+    fun finishWrite(path: String, volId: Int): Boolean =
+        if (VaultBackendRegistry.get(volId) == null) true
+        else onNativeVolume(volId, "finishWrite", false) { NativeVolumeManager.nativeFinishWrite(volId, path) }
 
     // [singlePass] only means anything for a backend-managed (folder vault)
     // volume -- see VaultBackend.writeBackFile's doc. The raw/disk-image

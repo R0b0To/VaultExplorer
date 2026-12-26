@@ -254,8 +254,6 @@ internal object NativeEngine {
     @JvmStatic external fun getMatchedCipherId(volId: Int): Int
     @JvmStatic external fun getMatchedHashId(volId: Int): Int
     @JvmStatic external fun getContainerFormat(volId: Int): Int
-    @JvmStatic external fun readFileChunk(fileName: String, offset: Long, length: Int, volId: Int): ByteArray?
-    @JvmStatic external fun writeFileChunk(fileName: String, offset: Long, data: ByteArray, volId: Int): Boolean
     // opId <= 0 means "no progress/cancellation reporting wanted" (same
     // convention as copyFile) -- native no-ops the callback in that case.
     @JvmStatic external fun writeBackFile(targetFileName: String, sourcePath: String, volId: Int, opId: Int): Boolean

@@ -36,15 +36,6 @@ open class NativeVaultSession internal constructor(
         return if (h == 0L) failure else block(h)
     }
 
-    override fun readFileChunk(virtualPath: String, offset: Long, length: Int): ByteArray? =
-        withHandle(null) { NativeFolderVault.nativeReadFileChunk(it, virtualPath, offset, length) }
-
-    override fun writeFileChunk(virtualPath: String, offset: Long, data: ByteArray): Boolean =
-        withHandle(false) { NativeFolderVault.nativeWriteFileChunk(it, virtualPath, offset, data) }
-
-    override fun finishWrite(virtualPath: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeFinishWrite(it, virtualPath) }
-
     override fun writeBackFile(virtualPath: String, sourcePath: String, opId: Int, singlePass: Boolean): Boolean =
         withHandle(false) { NativeFolderVault.nativeWriteBackFile(it, virtualPath, sourcePath, opId, singlePass) }
 

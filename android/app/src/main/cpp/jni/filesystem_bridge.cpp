@@ -16,66 +16,6 @@
 #include "jni_utf8.h"
 #include "jni_map.h"
 
-static constexpr size_t MAX_CHUNK_SIZE = 64 * 1024 * 1024;  // 64 MB per JNI read/write call
-
-extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_readFileChunk(
-        JNIEnv* env, jobject,
-        jstring fileName, jlong offset, jint length, jint volId) {
-    JNI_TRY
-    if (length <= 0 || static_cast<size_t>(length) > MAX_CHUNK_SIZE) return nullptr;
-    if (!requireActiveSession(volId, "readFileChunk")) {
-        throwNotUnlocked(env, volId, "readFileChunk"); return nullptr;
-    }
-   const char* targetName = env->GetStringUTFChars(fileName, nullptr);
-    jbyteArray retArray = nullptr;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            std::vector<uint8_t> buffer;
-            if (fsReadFileChunk(volId, targetName, static_cast<uint64_t>(offset),
-                                 static_cast<size_t>(length), buffer)) {
-                retArray = env->NewByteArray(static_cast<jsize>(buffer.size()));
-                env->SetByteArrayRegion(retArray, 0, static_cast<jsize>(buffer.size()),
-                                        reinterpret_cast<jbyte*>(buffer.data()));
-            }
-        }
-    }
-    env->ReleaseStringUTFChars(fileName, targetName);
-    return retArray;
-    JNI_CATCH_RETURN(nullptr)
-}
-
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_writeFileChunk(
-        JNIEnv* env, jobject,
-        jstring fileName, jlong offset, jbyteArray data, jint volId) {
-    JNI_TRY
-
-    jsize len = env->GetArrayLength(data);
-    if (len < 0 || static_cast<size_t>(len) > MAX_CHUNK_SIZE) return JNI_FALSE;
-    if (!requireActiveSession(volId, "writeFileChunk")) {
-        throwNotUnlocked(env, volId, "writeFileChunk"); return JNI_FALSE;
-    }
-    if (isVolumeReadOnly(volId)) {
-        throwReadOnly(env, volId, "writeFileChunk"); return JNI_FALSE;
-    }
-   const char* targetName = env->GetStringUTFChars(fileName, nullptr);
-    jbyte* body = env->GetByteArrayElements(data, nullptr);
-    bool success = false;
-
-    std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-    if (ensureMounted(volId)) {
-        success = fsWriteFileChunk(volId, targetName, static_cast<uint64_t>(offset),
-                                    reinterpret_cast<const uint8_t*>(body), static_cast<size_t>(len));
-    }
-
-    env->ReleaseByteArrayElements(data, body, JNI_ABORT);
-    env->ReleaseStringUTFChars(fileName, targetName);
-    return success ? JNI_TRUE : JNI_FALSE;
-
-    JNI_CATCH_RETURN(JNI_FALSE)
-}
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_writeBackFile(

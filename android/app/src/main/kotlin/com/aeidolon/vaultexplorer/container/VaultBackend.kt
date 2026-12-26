@@ -8,9 +8,6 @@ interface VaultBackend {
     val managesOwnWriteLocking: Boolean
         get() = false
 
-    fun readFileChunk(virtualPath: String, offset: Long, length: Int): ByteArray?
-    fun writeFileChunk(virtualPath: String, offset: Long, data: ByteArray): Boolean
-    fun finishWrite(virtualPath: String): Boolean
     /**
      * [singlePass] tells the chunk-progress reporter whether [opId]'s
      * byte budget covers just this one write (a plain writeback/import,

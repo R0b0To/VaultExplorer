@@ -590,26 +590,6 @@ FV_JNI(void, nativeClose)(JNIEnv*, jclass, jlong h) {
     holder->vault->close();   // waits for in-flight calls, wipes keys
 }
 
-#define FV_BOOL1(name, call) \
-    FV_JNI(jboolean, name)(JNIEnv* env, jclass, jlong h, jstring a) { \
-        auto v = lookup(h); return v && v->vault->call(jniStringToUtf8(env, a)); }
-FV_BOOL1(nativeFinishWrite, finishWrite)
-
-FV_JNI(jbyteArray, nativeReadFileChunk)(JNIEnv* env, jclass, jlong h, jstring p, jlong off, jint len) {
-    auto v = lookup(h);
-    if (!v) return nullptr;
-    auto r = v->vault->readFileChunk(jniStringToUtf8(env, p), off, len);
-    if (!r) return nullptr;
-    return fromBytes(env, r->data(), r->size());
-}
-FV_JNI(jboolean, nativeWriteFileChunk)(JNIEnv* env, jclass, jlong h, jstring p, jlong off, jbyteArray data) {
-    auto v = lookup(h);
-    if (!v) return JNI_FALSE;
-    fv::Bytes b = toBytes(env, data);
-    bool ok = v->vault->writeFileChunk(jniStringToUtf8(env, p), off, b.data(), b.size());
-    fv::secureZero(b.data(), b.size());
-    return ok;
-}
 FV_JNI(jboolean, nativeWriteBackFile)(JNIEnv* env, jclass, jlong h, jstring p, jstring src, jint opId, jboolean single) {
     auto v = lookup(h);
     if (!v) return JNI_FALSE;

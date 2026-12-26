@@ -112,8 +112,7 @@ internal object NativeFolderVault {
     @JvmStatic external fun nativeProbeCryptomator(rawRoot: String?, storage: FolderVaultStorage?): Int
 
     @JvmStatic external fun nativeClose(handle: Long)
-    @JvmStatic external fun nativeListDirectory(handle: Long, path: String): Array<String>?
-    // Symlinks (Cryptomator). Deliberately not part of nativeListDirectory: the entries come back in the same
+    // Symlinks (Cryptomator). Deliberately not part of the folder listing: the entries come back in the same
     // wire shape with kind "L" and only callers that know how to present one ask for them.
     @JvmStatic external fun nativeListSymlinks(handle: Long, path: String): Array<String>?
     @JvmStatic external fun nativeReadSymlink(handle: Long, path: String): String?

@@ -75,7 +75,7 @@ bool clearException(JNIEnv* env) {
 
 std::string wireEntry(const fv::DirEntry& e) {
     // Same shape as DirEntryWire.encode(): kind|size|mtimeSeconds|name   (kind: F file, D folder, L symlink --
-    // an L/LD entry only ever comes out of nativeListSymlinks, never out of nativeListDirectory)
+    // an L/LD entry only ever comes out of nativeListSymlinks, never out of a directory listing)
     return std::string(e.isSymlink ? (e.isDir ? "LD|" : "L|") : e.isDir ? "D|" : "F|") + std::to_string(e.isDir ? 0 : e.size) + "|" +
            std::to_string(e.mtimeMs / 1000) + "|" + e.name;
 }
@@ -597,23 +597,7 @@ FV_JNI(void, nativeClose)(JNIEnv*, jclass, jlong h) {
     holder->vault->close();   // waits for in-flight calls, wipes keys
 }
 
-FV_JNI(jobjectArray, nativeListDirectory)(JNIEnv* env, jclass, jlong h, jstring path) {
-    auto v = lookup(h);
-    if (!v) return nullptr;
-    std::vector<fv::DirEntry> es;
-    if (!v->vault->listDirectory(jniStringToUtf8(env, path), es)) return nullptr;
-    jclass sc = env->FindClass("java/lang/String");
-    jobjectArray arr = env->NewObjectArray((jsize)es.size(), sc, nullptr);
-    for (size_t i = 0; i < es.size(); i++) {
-        jstring s = jniStringFromUtf8(env, wireEntry(es[i]));
-        env->SetObjectArrayElement(arr, (jsize)i, s);
-        env->DeleteLocalRef(s);
-    }
-    env->DeleteLocalRef(sc);
-    return arr;
-}
-
-// Symlinks live outside nativeListDirectory on purpose (see Vault::listSymlinks): only callers that know how to
+// Symlinks live outside the directory listing on purpose (see Vault::listSymlinks): only callers that know how to
 // show one ask for them. Same wire shape as the directory listing, kind "L", size = target length in bytes.
 FV_JNI(jobjectArray, nativeListSymlinks)(JNIEnv* env, jclass, jlong h, jstring path) {
     auto v = lookup(h);

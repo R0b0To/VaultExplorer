@@ -7,7 +7,6 @@ import com.aeidolon.vaultexplorer.PerfLog
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.bridge.CopyProgressBridge
 import com.aeidolon.vaultexplorer.cancellation.CopyCancellation
-import com.aeidolon.vaultexplorer.foldervault.NativeVaultSession
 import com.aeidolon.vaultexplorer.saf.SafStorageManager
 import com.aeidolon.vaultexplorer.volman.NativeVolumeManager
 
@@ -194,7 +193,8 @@ object ContainerFileSystem {
     ): Int {
         if (!NativeVolumeManager.isAvailable) return NativeVolumeManager.COPY_NOT_ATTACHED
         val attached = try {
-            attachToNativeManager(srcVolId) && attachToNativeManager(destVolId)
+            ContainerEngine.attachToNativeManager(srcVolId) &&
+                ContainerEngine.attachToNativeManager(destVolId)
         } catch (e: Exception) {
             VeLog.w("ContainerFileSystem") { "native volume manager attach failed: ${e.message}" }
             false
@@ -210,21 +210,6 @@ object ContainerFileSystem {
             VeLog.w("ContainerFileSystem") { "native copy failed: ${e.message}" }
             NativeVolumeManager.COPY_FAILED
         }
-    }
-
-    /**
-     * Makes sure native manager slot [volId] holds the volume this session is: the shared folder-vault
-     * session, or the engine's block-device volume. The tag names the session, so a slot that still
-     * belongs to another live session is never taken over (false -> the caller keeps its own path).
-     */
-    private fun attachToNativeManager(volId: Int): Boolean {
-        val backend = VaultBackendRegistry.get(volId)
-        if (backend != null) {
-            val handle = (backend as? NativeVaultSession)?.nativeHandle() ?: return false
-            return handle != 0L && NativeVolumeManager.nativeAttachFolderVault(volId, handle, "fv:$handle")
-        }
-        val session = ContainerSessionRegistry.activeSessions[volId] ?: return false
-        return NativeVolumeManager.nativeAttachBlock(volId, "blk:${session.uri}")
     }
 
     /** Disk-image destinations take the file as offset-addressed chunks. */

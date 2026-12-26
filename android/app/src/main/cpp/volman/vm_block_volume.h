@@ -25,6 +25,7 @@
 #include <atomic>
 #include <memory>
 
+#include "vm_manager.h"
 #include "vm_volume.h"
 
 namespace vm {
@@ -37,6 +38,8 @@ public:
     ~BlockVolume() override = default;
 
     int engineVolId() const { return id_; }
+    // The engine unlock session this adapter serves (VolumeState::sessionEpoch).
+    uint64_t sessionEpoch() const { return epoch_; }
 
     Family family() const override { return Family::BlockDevice; }
     bool readOnly() const override { return readOnly_; }
@@ -93,5 +96,11 @@ private:
 };
 
 std::shared_ptr<BlockVolume> wrapBlockVolume(int engineVolId);
+
+// Makes manager slot `engineVolId` serve the engine's volume of the same number, replacing the
+// adapter an earlier unlock of that engine slot left behind. False when nothing is unlocked
+// there, or a live volume of another kind holds the slot. Cheap enough to call before each
+// operation, so a host needs no unlock / lock hooks.
+bool attachBlockVolume(VolumeManager& manager, int engineVolId);
 
 }  // namespace vm

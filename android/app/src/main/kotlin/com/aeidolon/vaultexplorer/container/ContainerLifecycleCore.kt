@@ -508,8 +508,8 @@ object ContainerLifecycleCore {
             when (openResult) {
                 is VaultOpenResult.Success -> {
                     val session = openResult.session
-                    val files = session.listDirectory("")?.toList() ?: emptyList()
                     VaultBackendRegistry.put(targetVolId, session)
+                    val files = ContainerFileSystem.listDirectory(targetVolId, "")?.toList() ?: emptyList()
                     ContainerSessionRegistry.activeSessions[targetVolId] = ContainerSession(
                         uri = uriString,
                         volId = targetVolId,

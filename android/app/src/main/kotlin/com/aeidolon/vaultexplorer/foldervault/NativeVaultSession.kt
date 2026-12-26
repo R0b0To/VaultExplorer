@@ -36,9 +36,6 @@ open class NativeVaultSession internal constructor(
         return if (h == 0L) failure else block(h)
     }
 
-    override fun listDirectory(virtualPath: String): Array<String>? =
-        withHandle(null) { NativeFolderVault.nativeListDirectory(it, virtualPath) }
-
     override fun listSymlinks(virtualPath: String): Array<String>? =
         withHandle(null) { NativeFolderVault.nativeListSymlinks(it, virtualPath) }
 

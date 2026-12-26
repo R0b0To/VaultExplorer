@@ -9,7 +9,8 @@ import com.aeidolon.vaultexplorer.NativeEngine
  * The manager holds unlocked volumes of *both* families behind one interface and does the
  * dispatch, locking and cross-volume work in C++, so that a desktop front-end gets exactly the
  * same behaviour without re-implementing [com.aeidolon.vaultexplorer.container.ContainerEngine].
- * Android moves over one operation at a time; today that is copying a file between volumes.
+ * Android moves over one operation at a time; today that is listing a folder and copying a file
+ * between volumes.
  *
  * Slots are attached lazily, right before use ([nativeAttachBlock] / [nativeAttachFolderVault]),
  * and cleaned up by the native side itself: a slot whose container was locked, or whose vault was
@@ -32,11 +33,17 @@ internal object NativeVolumeManager {
 
     @JvmStatic external fun nativeInit()
 
-    /** Engine block-device volume [volId] into manager slot [volId]. False if it is not unlocked or the slot belongs to another session. */
-    @JvmStatic external fun nativeAttachBlock(volId: Int, tag: String): Boolean
+    /** Engine block-device volume [volId] into manager slot [volId]. False if it is not unlocked or a live folder vault holds the slot. */
+    @JvmStatic external fun nativeAttachBlock(volId: Int): Boolean
 
     /** The folder vault behind a [com.aeidolon.vaultexplorer.foldervault.NativeFolderVault] handle into manager slot [volId]; the session is shared, not copied. */
     @JvmStatic external fun nativeAttachFolderVault(volId: Int, handle: Long, tag: String): Boolean
+
+    /**
+     * One folder of an attached volume as wire entries. Null if it could not be read, never because it
+     * is empty.
+     */
+    @JvmStatic external fun nativeListDirectory(volId: Int, path: String): Array<String>?
 
     /**
      * One file between two attached volumes, through memory only. Replaces the destination; a failed

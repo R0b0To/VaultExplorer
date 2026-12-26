@@ -72,7 +72,6 @@ class CryfsConcurrencyTest {
         // real, fully-constructed instance test.
         class MinimalVaultBackend : VaultBackend {
             override val format = ContainerFormat.CRYFS
-            override fun listDirectory(virtualPath: String): Array<String>? = null
             override fun createDirectory(virtualPath: String) = false
             override fun renameFile(oldVirtualPath: String, newVirtualPath: String) = false
             override fun setLastModifiedTime(virtualPath: String, epochSeconds: Long) = false

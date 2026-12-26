@@ -2,10 +2,9 @@
 //
 // Kotlin side: com.aeidolon.vaultexplorer.volman.NativeVolumeManager.
 //
-// This is deliberately a thin start: the manager can already do far more (listing, chunked
-// I/O, streams -- see volman/vm_manager.h), but the Android app moves over one operation at
-// a time. Today that is copying a file between any two unlocked volumes, which is what
-// ContainerFileSystem.copyFileStreaming used to do chunk by chunk across JNI.
+// The manager can already do far more (chunked I/O, streams, the other namespace calls -- see
+// volman/vm_manager.h), but the Android app moves over one operation at a time. Today that is
+// listing a folder, and copying a file between any two unlocked volumes.
 //
 // Slots are filled lazily and cleaned up for free. Kotlin calls nativeAttach* right before
 // it needs a volume in the manager; nothing has to hook "unlocked" / "locked" events:
@@ -14,8 +13,9 @@
 //     slot on the next attach;
 //   * a folder-vault slot dies when anyone closes the vault (NativeFolderVault.nativeClose
 //     included), which fv::Vault::closed() reports.
-// Every attach carries a tag naming the session (Kotlin passes one that is unique per
-// unlock), so a slot that still belongs to another live session is never taken over.
+// Every slot carries a tag naming its unlock session (the engine's session epoch for a disk
+// image, the vault handle for a folder vault), so one left over from an earlier unlock is never
+// mistaken for the current one, and a slot belonging to another live vault is never taken over.
 //
 // Strings cross as UTF-16 -> UTF-8 (jni_utf8.h), not NewStringUTF/GetStringUTFChars.
 #include <jni.h>
@@ -23,7 +23,9 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
+#include "container_utils.h"
 #include "jni_bridge_common.h"
 #include "jni_callbacks.h"
 #include "jni_utf8.h"
@@ -82,15 +84,10 @@ bool attachTagged(int volId, const std::string& tag, Make&& make) {
 VM_JNI(void, nativeInit)(JNIEnv*, jclass) {}
 
 // Puts the engine's block-device volume `volId` into manager slot `volId`. False when that
-// volume is not unlocked, or the slot belongs to another live session.
-VM_JNI(jboolean, nativeAttachBlock)(JNIEnv* env, jclass, jint volId, jstring tag) {
+// volume is not unlocked, or the slot belongs to a live folder vault.
+VM_JNI(jboolean, nativeAttachBlock)(JNIEnv* env, jclass, jint volId) {
     JNI_TRY
-    if (volId < 0 || volId >= MAX_VOLUMES) return JNI_FALSE;
-    const std::string t = jniStringToUtf8(env, tag);
-    return attachTagged(volId, t,
-                        [&]() -> std::shared_ptr<vm::Volume> { return vm::wrapBlockVolume(volId); })
-               ? JNI_TRUE
-               : JNI_FALSE;
+    return vm::attachBlockVolume(manager(), volId) ? JNI_TRUE : JNI_FALSE;
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
@@ -110,6 +107,31 @@ VM_JNI(jboolean, nativeAttachFolderVault)(JNIEnv* env, jclass, jint volId, jlong
                ? JNI_TRUE
                : JNI_FALSE;
     JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+// One folder of the attached volume in slot `volId`, as wire entries (filesystems/dir_entry_wire.h).
+// null means the folder could not be read (or the slot is empty), never that it is empty.
+VM_JNI(jobjectArray, nativeListDirectory)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume) return nullptr;
+    std::vector<std::string> entries;
+    if (!vm::ok(manager().listDirectory(volId, jniStringToUtf8(env, path), entries))) return nullptr;
+    // Names on a disk image come out of an untrusted filesystem: scrub control characters and
+    // malformed UTF-8. A folder vault's names are passed through as they are, so that they can
+    // be handed back to open the same entry.
+    const bool scrub = volume->family() == vm::Family::BlockDevice;
+    jclass stringClass = env->FindClass("java/lang/String");
+    jobjectArray result = env->NewObjectArray(static_cast<jsize>(entries.size()), stringClass, nullptr);
+    for (size_t i = 0; result && i < entries.size(); ++i) {
+        if (scrub) sanitizeString(entries[i]);
+        jstring entry = jniStringFromUtf8(env, entries[i]);
+        env->SetObjectArrayElement(result, static_cast<jsize>(i), entry);
+        env->DeleteLocalRef(entry);
+    }
+    env->DeleteLocalRef(stringClass);
+    return result;
+    JNI_CATCH_RETURN(nullptr)
 }
 
 // Copies one file between two attached volumes (any families, the same volume allowed), through

@@ -259,4 +259,23 @@ std::shared_ptr<BlockVolume> wrapBlockVolume(int engineVolId) {
     return std::make_shared<BlockVolume>(engineVolId);
 }
 
+bool attachBlockVolume(VolumeManager& manager, int engineVolId) {
+    if (!validId(engineVolId)) return false;
+    // One attach at a time per slot: two threads replacing the same stale adapter must
+    // not close the one the other has just put in. Per slot, because what follows waits
+    // for the volume's own mutex, and a busy volume must not stall the others.
+    static std::mutex attachMutexes[FF_VOLUMES];
+    std::lock_guard<std::mutex> attaching(attachMutexes[engineVolId]);
+
+    std::shared_ptr<BlockVolume> current = wrapBlockVolume(engineVolId);
+    if (!current || !current->alive()) return false;
+    // The tag carries the session's epoch. alive() cannot settle this by itself: it
+    // never waits for the volume's mutex, so a busy stale adapter still looks alive.
+    const std::string tag = "blk:" + std::to_string(current->sessionEpoch());
+    const std::string held = manager.tagOf(engineVolId);
+    if (held == tag) return true;
+    if (held.rfind("blk:", 0) == 0) manager.close(engineVolId);
+    return manager.attach(engineVolId, std::move(current), tag);
+}
+
 }  // namespace vm

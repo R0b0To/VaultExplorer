@@ -10,6 +10,7 @@
 // and how a VolumeManager holding block volumes *and* real gocryptfs/Cryptomator
 // vaults copies between them. What it cannot show is the real FAT/NTFS/ext code
 // underneath; that has its own tests (filesystems/test).
+#include <future>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -601,6 +602,53 @@ static void testManagerBothFamilies() {
     CHECK(!m.hasAnyVolume());
 }
 
+static void testAttachBlock() {
+    std::printf("attach by engine slot\n");
+    TmpDir t;
+    VolumeManager m;
+    std::vector<std::string> w;
+    lockEngine(2);
+    CHECK(!attachBlockVolume(m, 2));                                   // nothing unlocked
+    CHECK(!attachBlockVolume(m, -1) && !attachBlockVolume(m, FF_VOLUMES));
+
+    unlockEngine(2);
+    CHECK(attachBlockVolume(m, 2));
+    const auto first = m.get(2);
+    CHECK(first != nullptr);
+    CHECK(attachBlockVolume(m, 2) && m.get(2) == first);               // same session: kept
+    CHECK(ok(m.listDirectory(2, "", w)));
+
+    lockEngine(2);
+    CHECK_EQ(m.listDirectory(2, "", w), Status::NotUnlocked);
+    CHECK(!attachBlockVolume(m, 2));
+
+    unlockEngine(2);                                                   // another session, same engine slot
+    CHECK(attachBlockVolume(m, 2) && m.get(2) != first);
+    CHECK(ok(m.listDirectory(2, "", w)));
+
+    // A live folder vault in the slot is not taken over; a closed one is replaced.
+    VolumeManager other;
+    auto goc = openGoc(t.sub("goc"));
+    CHECK(goc != nullptr);
+    if (!goc) return;
+    CHECK(other.attach(2, goc, "fv:1"));
+    CHECK(!attachBlockVolume(other, 2) && other.get(2) == goc);
+    goc->close();
+    CHECK(attachBlockVolume(other, 2) && other.get(2) != goc);
+
+    // Attaching waits for its own volume only: a long operation on one must not hold up another.
+    unlockEngine(3);
+    std::unique_lock<std::shared_mutex> busy(volumes[2].mutex);
+    auto waiting = std::async(std::launch::async, [&] { return attachBlockVolume(m, 2); });
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    auto unrelated = std::async(std::launch::async, [&] { return attachBlockVolume(m, 3); });
+    CHECK(unrelated.wait_for(std::chrono::seconds(5)) == std::future_status::ready);
+    busy.unlock();
+    CHECK(unrelated.get() && waiting.get());
+    lockEngine(2);
+    lockEngine(3);
+}
+
 static void testCloseDrains() {
     std::printf("close drains calls in flight\n");
     unlockEngine(0);
@@ -675,6 +723,7 @@ int main() {
     testCapabilities();
     testStreams();
     testManagerBothFamilies();
+    testAttachBlock();
     testCloseDrains();
     testStress();
     std::printf("\n%d checks, %d failed\n", g_checks, g_failed);

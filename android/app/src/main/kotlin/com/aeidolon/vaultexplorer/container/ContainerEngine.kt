@@ -1,4 +1,6 @@
 package com.aeidolon.vaultexplorer.container
+import com.aeidolon.vaultexplorer.volman.NativeVolumeManager
+import com.aeidolon.vaultexplorer.foldervault.NativeVaultSession
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.VaultStreamRegistry
@@ -172,9 +174,25 @@ object ContainerEngine {
     fun format(volId: Int): ContainerFormat =
         VaultBackendRegistry.get(volId)?.format ?: ContainerFormat.fromNative(NativeEngine.getContainerFormat(volId))
 
+    /**
+     * Makes sure native manager slot [volId] holds what is unlocked there now: the shared
+     * folder-vault session, or the engine's disk-image volume. Attaching is lazy and the native
+     * side drops slots left over from earlier unlocks, so there is no lifecycle to keep in sync.
+     */
+    fun attachToNativeManager(volId: Int): Boolean {
+        val backend = VaultBackendRegistry.get(volId) ?: return NativeVolumeManager.nativeAttachBlock(volId)
+        val handle = (backend as? NativeVaultSession)?.nativeHandle() ?: return false
+        return handle != 0L && NativeVolumeManager.nativeAttachFolderVault(volId, handle, "fv:$handle")
+    }
+
+    /** One folder as wire entries; null if it could not be read. */
     fun listDirectory(path: String, volId: Int): Array<String>? {
-        VaultBackendRegistry.get(volId)?.let { return it.listDirectory(path) }
-        return NativeEngine.listDirectory(path, volId)
+        if (!attachToNativeManager(volId)) {
+            // A folder vault closed under us is unreadable; a disk image that is not unlocked is an error.
+            if (VaultBackendRegistry.get(volId) != null) return null
+            throw IllegalStateException("NOT_UNLOCKED: volume $volId has no active session (listDirectory)")
+        }
+        return NativeVolumeManager.nativeListDirectory(volId, path)
     }
 
     fun invalidateCache(path: String, volId: Int) {

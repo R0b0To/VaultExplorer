@@ -19,42 +19,6 @@
 static constexpr size_t MAX_CHUNK_SIZE = 64 * 1024 * 1024;  // 64 MB per JNI read/write call
 
 extern "C" JNIEXPORT jobjectArray JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_listDirectory(
-        JNIEnv* env, jobject, jstring dirPath, jint volId) {
-    JNI_TRY
-
-    if (!requireActiveSession(volId, "listDirectory")) {
-        throwNotUnlocked(env, volId, "listDirectory"); return nullptr;
-    }
-    const char* nativePath = env->GetStringUTFChars(dirPath, nullptr);
-    jobjectArray result = nullptr;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            std::vector<std::string> results;
-            results.reserve(256);
-            // A failed listing returns null ("unreadable"), never an empty
-            // array: callers treat an empty array as a real, empty folder
-            // (and cache it, or sync against it).
-            if (fsListDirectory(volId, nativePath, results)) {
-                jclass strClass = env->FindClass("java/lang/String");
-                result = env->NewObjectArray(static_cast<jsize>(results.size()), strClass, nullptr);
-                for (size_t i = 0; i < results.size(); i++) {
-                    sanitizeString(results[i]);
-                    jstring js = env->NewStringUTF(results[i].c_str());
-                    env->SetObjectArrayElement(result, i, js);
-                    env->DeleteLocalRef(js);
-                }
-            }
-        }
-    }
-    env->ReleaseStringUTFChars(dirPath, nativePath);
-    return result;
-
-    JNI_CATCH_RETURN(nullptr)
-}
-
-extern "C" JNIEXPORT jobjectArray JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_listSymlinks(
         JNIEnv* env, jobject, jstring dirPath, jint volId) {
     JNI_TRY

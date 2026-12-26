@@ -99,15 +99,15 @@ detaches; locking the container stays with the session layer. `vm_block_volume.c
 the engine, so it is compiled into the engine target, not into `volman_core`.
 
 Android status: `jni/volman_bridge.cpp` (`NativeVolumeManager.kt`) exposes attach,
-folder listing and copy. `ContainerEngine.attachToNativeManager` fills a slot lazily right
+folder listing, the size lookups, the namespace calls and copy. `ContainerEngine.attachToNativeManager` fills a slot lazily right
 before use, so there are no lock/unlock hooks. Each slot is tagged with its unlock session
 (the engine's session epoch for a disk image, the vault handle for a folder vault):
 `attachBlockVolume` replaces an adapter left over from an earlier unlock, and a slot owned
-by another live vault is never taken over. Every folder listing goes through the manager,
-for both families. `ContainerFileSystem.copyFileStreaming` calls the native copy for every
+by another live vault is never taken over. Every folder listing, size lookup, create, rename,
+delete and set-modified-time goes through the manager, for both families. `ContainerFileSystem.copyFileStreaming` calls the native copy for every
 transfer that involves a folder vault (the block-to-block path already was one native call)
 and falls back to its Kotlin loop only when a side cannot be attached. Everything else --
-the other namespace calls, per-chunk I/O, streams, the rest of `ContainerEngine`'s
+symlinks, per-chunk I/O, streams, the rest of `ContainerEngine`'s
 dispatch, `ContainerSessionRegistry`'s locks -- still runs in Kotlin and moves over
 operation by operation.
 

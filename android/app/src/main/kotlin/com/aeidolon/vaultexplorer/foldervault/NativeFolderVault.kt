@@ -119,13 +119,7 @@ internal object NativeFolderVault {
     @JvmStatic external fun nativeCreateSymlink(handle: Long, path: String, target: String): Boolean
     /** Entries that exist on disk but are not listed (sync-conflict copies, undecryptable names). -1 = unknown. */
     @JvmStatic external fun nativeHiddenEntryCount(handle: Long, path: String): Int
-    @JvmStatic external fun nativeCreateDirectory(handle: Long, path: String): Boolean
-    @JvmStatic external fun nativeDeleteFile(handle: Long, path: String): Boolean
     @JvmStatic external fun nativeFinishWrite(handle: Long, path: String): Boolean
-    @JvmStatic external fun nativeRenameFile(handle: Long, from: String, to: String): Boolean
-    @JvmStatic external fun nativeSetLastModified(handle: Long, path: String, epochSeconds: Long): Boolean
-    @JvmStatic external fun nativeGetFileSize(handle: Long, path: String): Long
-    @JvmStatic external fun nativeGetFolderSize(handle: Long, path: String): Long
     @JvmStatic external fun nativeReadFileChunk(handle: Long, path: String, offset: Long, length: Int): ByteArray?
     @JvmStatic external fun nativeWriteFileChunk(handle: Long, path: String, offset: Long, data: ByteArray): Boolean
     @JvmStatic external fun nativeWriteBackFile(handle: Long, path: String, sourcePath: String, opId: Int, singlePass: Boolean): Boolean

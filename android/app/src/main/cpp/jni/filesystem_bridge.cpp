@@ -79,50 +79,6 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_createSymlink(
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
-extern "C" JNIEXPORT jlong JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_getFileSize(
-        JNIEnv* env, jobject, jstring fileName, jint volId) {
-    JNI_TRY
-
-    if (!requireActiveSession(volId, "getFileSize")) {
-        throwNotUnlocked(env, volId, "getFileSize"); return -1L;
-    }
-    const char* targetName = env->GetStringUTFChars(fileName, nullptr);
-    jlong size = -1;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            size = static_cast<jlong>(fsGetFileSize(volId, targetName));
-        }
-    }
-    env->ReleaseStringUTFChars(fileName, targetName);
-    return size;
-
-    JNI_CATCH_RETURN(-1)
-}
-
-extern "C" JNIEXPORT jlong JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_getFolderSize(
-        JNIEnv* env, jobject, jstring dirPath, jint volId) {
-    JNI_TRY
-
-    if (!requireActiveSession(volId, "getFolderSize")) {
-        throwNotUnlocked(env, volId, "getFolderSize"); return 0L;
-    }
-    const char* nativePath = env->GetStringUTFChars(dirPath, nullptr);
-    jlong total = 0;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            total = static_cast<jlong>(fsGetFolderSize(volId, nativePath));
-        }
-    }
-    env->ReleaseStringUTFChars(dirPath, nativePath);
-    return total;
-
-    JNI_CATCH_RETURN(-1)
-}
-
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_readFileChunk(
         JNIEnv* env, jobject,
@@ -256,82 +212,6 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_extractFile(
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_deleteFile(
-        JNIEnv* env, jobject, jstring targetFileName, jint volId) {
-    JNI_TRY
-
-    if (!requireActiveSession(volId, "deleteFile")) {
-        throwNotUnlocked(env, volId, "deleteFile"); return JNI_FALSE;
-    }
-    if (isVolumeReadOnly(volId)) {
-        throwReadOnly(env, volId, "deleteFile"); return JNI_FALSE;
-    }
-    const char* targetName = env->GetStringUTFChars(targetFileName, nullptr);
-    bool success = false;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            success = fsDeleteFile(volId, targetName);
-        }
-    }
-    env->ReleaseStringUTFChars(targetFileName, targetName);
-    return success ? JNI_TRUE : JNI_FALSE;
-
-    JNI_CATCH_RETURN(JNI_FALSE)
-}
-
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_createDirectory(
-        JNIEnv* env, jobject, jstring dirPath, jint volId) {
-    JNI_TRY
-
-    if (!requireActiveSession(volId, "createDirectory")) {
-        throwNotUnlocked(env, volId, "createDirectory"); return JNI_FALSE;
-    }
-    if (isVolumeReadOnly(volId)) {
-        throwReadOnly(env, volId, "createDirectory"); return JNI_FALSE;
-    }
-    const char* nativePath = env->GetStringUTFChars(dirPath, nullptr);
-    bool success = false;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            success = fsCreateDirectory(volId, nativePath);
-        }
-    }
-    env->ReleaseStringUTFChars(dirPath, nativePath);
-    return success ? JNI_TRUE : JNI_FALSE;
-
-    JNI_CATCH_RETURN(JNI_FALSE)
-}
-
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_renameFile(
-        JNIEnv* env, jobject,
-        jstring oldPath, jstring newPath, jint volId) {
-    JNI_TRY
-    if (!requireActiveSession(volId, "renameFile")) {
-        throwNotUnlocked(env, volId, "renameFile"); return JNI_FALSE;
-    }
-    if (isVolumeReadOnly(volId)) {
-        throwReadOnly(env, volId, "renameFile"); return JNI_FALSE;
-    }
-    const char* nativeOld = env->GetStringUTFChars(oldPath, nullptr);
-    const char* nativeNew = env->GetStringUTFChars(newPath, nullptr);
-    bool success = false;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            success = fsRenameFile(volId, nativeOld, nativeNew);
-        }
-    }
-    env->ReleaseStringUTFChars(oldPath, nativeOld);
-    env->ReleaseStringUTFChars(newPath, nativeNew);
-    return success ? JNI_TRUE : JNI_FALSE;
-    JNI_CATCH_RETURN(JNI_FALSE)
-}
-
-extern "C" JNIEXPORT jboolean JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_copyFile(
         JNIEnv* env, jobject,
         jstring srcPath, jint srcVolId, jstring destPath, jint destVolId, jint opId) {
@@ -384,32 +264,6 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_copyFile(
     env->ReleaseStringUTFChars(srcPath, nativeSrc);
     env->ReleaseStringUTFChars(destPath, nativeDest);
     return success ? JNI_TRUE : JNI_FALSE;
-    JNI_CATCH_RETURN(JNI_FALSE)
-}
-
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_setLastModifiedTime(
-        JNIEnv* env, jobject,
-        jstring path, jlong epochSeconds, jint volId) {
-    JNI_TRY
-
-    if (!requireActiveSession(volId, "setLastModifiedTime")) {
-        throwNotUnlocked(env, volId, "setLastModifiedTime"); return JNI_FALSE;
-    }
-    if (isVolumeReadOnly(volId)) {
-        throwReadOnly(env, volId, "setLastModifiedTime"); return JNI_FALSE;
-    }
-    const char* nativePath = env->GetStringUTFChars(path, nullptr);
-    bool success = false;
-    {
-        std::unique_lock<std::shared_mutex> fsLock(volumes[volId].mutex);
-        if (ensureMounted(volId)) {
-            success = fsSetLastModifiedTime(volId, nativePath, static_cast<uint64_t>(epochSeconds));
-        }
-    }
-    env->ReleaseStringUTFChars(path, nativePath);
-    return success ? JNI_TRUE : JNI_FALSE;
-
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 

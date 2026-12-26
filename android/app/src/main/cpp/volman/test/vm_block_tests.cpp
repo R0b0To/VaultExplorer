@@ -649,6 +649,22 @@ static void testAttachBlock() {
     lockEngine(3);
 }
 
+static void testUnlockedReadOnly() {
+    std::printf("read-only as of now\n");
+    unlockEngine(4);
+    auto v = wrapBlockVolume(4);
+    CHECK(!v->unlockedReadOnly());
+    { std::unique_lock<std::shared_mutex> lk(volumes[4].mutex); volumes[4].readOnly = true; }
+    CHECK(v->unlockedReadOnly());                 // turned read-only after the adapter was made
+    CHECK(!v->createDirectory("d"));
+    lockEngine(4);                                // this stand-in leaves readOnly set
+    CHECK(!v->unlockedReadOnly());                // an ended session is locked, not read-only
+    unlockEngine(4, true);
+    CHECK(!v->unlockedReadOnly());                // nor does it speak for the next unlock
+    CHECK(wrapBlockVolume(4)->unlockedReadOnly());
+    lockEngine(4);
+}
+
 static void testCloseDrains() {
     std::printf("close drains calls in flight\n");
     unlockEngine(0);
@@ -724,6 +740,7 @@ int main() {
     testStreams();
     testManagerBothFamilies();
     testAttachBlock();
+    testUnlockedReadOnly();
     testCloseDrains();
     testStress();
     std::printf("\n%d checks, %d failed\n", g_checks, g_failed);

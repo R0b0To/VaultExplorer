@@ -635,26 +635,8 @@ FV_JNI(jint, nativeHiddenEntryCount)(JNIEnv* env, jclass, jlong h, jstring path)
 #define FV_BOOL1(name, call) \
     FV_JNI(jboolean, name)(JNIEnv* env, jclass, jlong h, jstring a) { \
         auto v = lookup(h); return v && v->vault->call(jniStringToUtf8(env, a)); }
-FV_BOOL1(nativeCreateDirectory, createDirectory)
-FV_BOOL1(nativeDeleteFile, deleteFile)
 FV_BOOL1(nativeFinishWrite, finishWrite)
 
-FV_JNI(jboolean, nativeRenameFile)(JNIEnv* env, jclass, jlong h, jstring a, jstring b) {
-    auto v = lookup(h);
-    return v && v->vault->renameFile(jniStringToUtf8(env, a), jniStringToUtf8(env, b));
-}
-FV_JNI(jboolean, nativeSetLastModified)(JNIEnv* env, jclass, jlong h, jstring p, jlong sec) {
-    auto v = lookup(h);
-    return v && v->vault->setLastModifiedTime(jniStringToUtf8(env, p), sec);
-}
-FV_JNI(jlong, nativeGetFileSize)(JNIEnv* env, jclass, jlong h, jstring p) {
-    auto v = lookup(h);
-    return v ? v->vault->getFileSize(jniStringToUtf8(env, p)) : -1;
-}
-FV_JNI(jlong, nativeGetFolderSize)(JNIEnv* env, jclass, jlong h, jstring p) {
-    auto v = lookup(h);
-    return v ? v->vault->getFolderSize(jniStringToUtf8(env, p)) : 0;
-}
 FV_JNI(jbyteArray, nativeReadFileChunk)(JNIEnv* env, jclass, jlong h, jstring p, jlong off, jint len) {
     auto v = lookup(h);
     if (!v) return nullptr;

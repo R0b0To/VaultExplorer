@@ -254,6 +254,11 @@ void BlockVolume::close() {
     std::unique_lock<std::shared_mutex> lk(volumes[id_].mutex);
 }
 
+bool BlockVolume::unlockedReadOnly() const {
+    Access a(id_, epoch_, closed_, false);
+    return a.ok && !a.writable;
+}
+
 std::shared_ptr<BlockVolume> wrapBlockVolume(int engineVolId) {
     if (!validId(engineVolId)) return nullptr;
     return std::make_shared<BlockVolume>(engineVolId);

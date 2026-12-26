@@ -9,8 +9,8 @@ import com.aeidolon.vaultexplorer.NativeEngine
  * The manager holds unlocked volumes of *both* families behind one interface and does the
  * dispatch, locking and cross-volume work in C++, so that a desktop front-end gets exactly the
  * same behaviour without re-implementing [com.aeidolon.vaultexplorer.container.ContainerEngine].
- * Android moves over one operation at a time; today that is listing a folder and copying a file
- * between volumes.
+ * Android moves over one operation at a time; today that is listing a folder, the size lookups,
+ * create / rename / delete / set-modified-time, and copying a file between volumes.
  *
  * Slots are attached lazily, right before use ([nativeAttachBlock] / [nativeAttachFolderVault]),
  * and cleaned up by the native side itself: a slot whose container was locked, or whose vault was
@@ -44,6 +44,18 @@ internal object NativeVolumeManager {
      * is empty.
      */
     @JvmStatic external fun nativeListDirectory(volId: Int, path: String): Array<String>?
+
+    /** -1 if the file cannot be read. */
+    @JvmStatic external fun nativeGetFileSize(volId: Int, path: String): Long
+
+    /** Total size of the files under a folder. */
+    @JvmStatic external fun nativeGetFolderSize(volId: Int, path: String): Long
+
+    // The four below throw IllegalStateException READ_ONLY on a read-only disk image.
+    @JvmStatic external fun nativeCreateDirectory(volId: Int, path: String): Boolean
+    @JvmStatic external fun nativeRenameFile(volId: Int, from: String, to: String): Boolean
+    @JvmStatic external fun nativeDeleteFile(volId: Int, path: String): Boolean
+    @JvmStatic external fun nativeSetLastModifiedTime(volId: Int, path: String, epochSeconds: Long): Boolean
 
     /**
      * One file between two attached volumes, through memory only. Replaces the destination; a failed

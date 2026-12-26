@@ -27,6 +27,7 @@
 
 #include "container_utils.h"
 #include "jni_bridge_common.h"
+#include "session_guard_jni.h"
 #include "jni_callbacks.h"
 #include "jni_utf8.h"
 #include "foldervault_registry.h"
@@ -132,6 +133,70 @@ VM_JNI(jobjectArray, nativeListDirectory)(JNIEnv* env, jclass, jint volId, jstri
     env->DeleteLocalRef(stringClass);
     return result;
     JNI_CATCH_RETURN(nullptr)
+}
+
+// -1 when the file cannot be read.
+VM_JNI(jlong, nativeGetFileSize)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    int64_t size = -1;
+    if (!vm::ok(manager().getFileSize(volId, jniStringToUtf8(env, path), size))) return -1;
+    return size;
+    JNI_CATCH_RETURN(-1)
+}
+
+// Total size of the files under a folder. A disk image that cannot tell (and an empty slot)
+// answers 0; a folder vault's own answer, -1 included, is passed on.
+VM_JNI(jlong, nativeGetFolderSize)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume) return 0;
+    int64_t size = 0;
+    manager().getFolderSize(volId, jniStringToUtf8(env, path), size);
+    if (size < 0 && volume->family() == vm::Family::BlockDevice) return 0;
+    return size;
+    JNI_CATCH_RETURN(-1)
+}
+
+// The disk-image entry points these replaced raised READ_ONLY rather than just failing, and the
+// app words the two differently.
+static bool refusedReadOnly(JNIEnv* env, int volId, const char* operation) {
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume || volume->family() != vm::Family::BlockDevice) return false;
+    // BlockVolume is the only adapter of that family.
+    if (!std::static_pointer_cast<vm::BlockVolume>(volume)->unlockedReadOnly()) return false;
+    throwReadOnly(env, volId, operation);
+    return true;
+}
+
+VM_JNI(jboolean, nativeCreateDirectory)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "createDirectory")) return JNI_FALSE;
+    return vm::ok(manager().createDirectory(volId, jniStringToUtf8(env, path))) ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+VM_JNI(jboolean, nativeRenameFile)(JNIEnv* env, jclass, jint volId, jstring from, jstring to) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "renameFile")) return JNI_FALSE;
+    return vm::ok(manager().renameFile(volId, jniStringToUtf8(env, from), jniStringToUtf8(env, to)))
+               ? JNI_TRUE
+               : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+VM_JNI(jboolean, nativeDeleteFile)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "deleteFile")) return JNI_FALSE;
+    return vm::ok(manager().deleteFile(volId, jniStringToUtf8(env, path))) ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+VM_JNI(jboolean, nativeSetLastModifiedTime)(JNIEnv* env, jclass, jint volId, jstring path, jlong epochSeconds) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "setLastModifiedTime")) return JNI_FALSE;
+    return vm::ok(manager().setLastModifiedTime(volId, jniStringToUtf8(env, path), epochSeconds)) ? JNI_TRUE
+                                                                                                  : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
 }
 
 // Copies one file between two attached volumes (any families, the same volume allowed), through

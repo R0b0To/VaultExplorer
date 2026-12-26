@@ -72,12 +72,6 @@ class CryfsConcurrencyTest {
         // real, fully-constructed instance test.
         class MinimalVaultBackend : VaultBackend {
             override val format = ContainerFormat.CRYFS
-            override fun createDirectory(virtualPath: String) = false
-            override fun renameFile(oldVirtualPath: String, newVirtualPath: String) = false
-            override fun setLastModifiedTime(virtualPath: String, epochSeconds: Long) = false
-            override fun deleteFile(virtualPath: String) = false
-            override fun getFileSize(virtualPath: String) = -1L
-            override fun getFolderSize(virtualPath: String) = -1L
             override fun readFileChunk(virtualPath: String, offset: Long, length: Int): ByteArray? = null
             override fun writeFileChunk(virtualPath: String, offset: Long, data: ByteArray) = false
             override fun finishWrite(virtualPath: String) = false

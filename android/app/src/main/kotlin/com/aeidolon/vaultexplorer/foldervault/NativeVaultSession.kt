@@ -48,24 +48,6 @@ open class NativeVaultSession internal constructor(
     override fun hiddenEntryCount(virtualPath: String): Int =
         withHandle(-1) { NativeFolderVault.nativeHiddenEntryCount(it, virtualPath) }
 
-    override fun createDirectory(virtualPath: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeCreateDirectory(it, virtualPath) }
-
-    override fun renameFile(oldVirtualPath: String, newVirtualPath: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeRenameFile(it, oldVirtualPath, newVirtualPath) }
-
-    override fun setLastModifiedTime(virtualPath: String, epochSeconds: Long): Boolean =
-        withHandle(false) { NativeFolderVault.nativeSetLastModified(it, virtualPath, epochSeconds) }
-
-    override fun deleteFile(virtualPath: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeDeleteFile(it, virtualPath) }
-
-    override fun getFileSize(virtualPath: String): Long =
-        withHandle(-1L) { NativeFolderVault.nativeGetFileSize(it, virtualPath) }
-
-    override fun getFolderSize(virtualPath: String): Long =
-        withHandle(0L) { NativeFolderVault.nativeGetFolderSize(it, virtualPath) }
-
     override fun readFileChunk(virtualPath: String, offset: Long, length: Int): ByteArray? =
         withHandle(null) { NativeFolderVault.nativeReadFileChunk(it, virtualPath, offset, length) }
 

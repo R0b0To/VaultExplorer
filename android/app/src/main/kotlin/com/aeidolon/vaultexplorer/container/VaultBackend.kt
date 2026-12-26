@@ -15,12 +15,6 @@ interface VaultBackend {
     fun createSymlink(virtualPath: String, target: String): Boolean = false
     /** Entries present on disk but not listed (conflict copies etc.); -1 when the backend cannot tell. */
     fun hiddenEntryCount(virtualPath: String): Int = -1
-    fun createDirectory(virtualPath: String): Boolean
-    fun renameFile(oldVirtualPath: String, newVirtualPath: String): Boolean
-    fun setLastModifiedTime(virtualPath: String, epochSeconds: Long): Boolean
-    fun deleteFile(virtualPath: String): Boolean
-    fun getFileSize(virtualPath: String): Long
-    fun getFolderSize(virtualPath: String): Long
     fun readFileChunk(virtualPath: String, offset: Long, length: Int): ByteArray?
     fun writeFileChunk(virtualPath: String, offset: Long, data: ByteArray): Boolean
     fun finishWrite(virtualPath: String): Boolean

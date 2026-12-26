@@ -40,6 +40,10 @@ public:
     int engineVolId() const { return id_; }
     // The engine unlock session this adapter serves (VolumeState::sessionEpoch).
     uint64_t sessionEpoch() const { return epoch_; }
+    // True while this session is still unlocked and the engine holds it read-only, which can begin
+    // after the attach (hidden-volume protection). For hosts that word that refusal differently;
+    // the writes themselves already check.
+    bool unlockedReadOnly() const;
 
     Family family() const override { return Family::BlockDevice; }
     bool readOnly() const override { return readOnly_; }

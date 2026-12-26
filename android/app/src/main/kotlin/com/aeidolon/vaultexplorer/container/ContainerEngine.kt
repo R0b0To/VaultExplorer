@@ -185,15 +185,19 @@ object ContainerEngine {
         return handle != 0L && NativeVolumeManager.nativeAttachFolderVault(volId, handle, "fv:$handle")
     }
 
-    /** One folder as wire entries; null if it could not be read. */
-    fun listDirectory(path: String, volId: Int): Array<String>? {
-        if (!attachToNativeManager(volId)) {
-            // A folder vault closed under us is unreadable; a disk image that is not unlocked is an error.
-            if (VaultBackendRegistry.get(volId) != null) return null
-            throw IllegalStateException("NOT_UNLOCKED: volume $volId has no active session (listDirectory)")
-        }
-        return NativeVolumeManager.nativeListDirectory(volId, path)
+    /**
+     * Runs [call] against native manager slot [volId], attaching it first. A folder vault closed
+     * under the caller answers [ifClosed]; a disk image that is not unlocked is an error.
+     */
+    private inline fun <T> onNativeVolume(volId: Int, operation: String, ifClosed: T, call: () -> T): T {
+        if (attachToNativeManager(volId)) return call()
+        if (VaultBackendRegistry.get(volId) != null) return ifClosed
+        throw IllegalStateException("NOT_UNLOCKED: volume $volId has no active session ($operation)")
     }
+
+    /** One folder as wire entries; null if it could not be read. */
+    fun listDirectory(path: String, volId: Int): Array<String>? =
+        onNativeVolume(volId, "listDirectory", null) { NativeVolumeManager.nativeListDirectory(volId, path) }
 
     fun invalidateCache(path: String, volId: Int) {
         VaultBackendRegistry.get(volId)?.invalidateCache(path)
@@ -226,37 +230,25 @@ object ContainerEngine {
     fun hiddenEntryCount(path: String, volId: Int): Int =
         VaultBackendRegistry.get(volId)?.hiddenEntryCount(path) ?: -1
 
-    fun createDirectory(path: String, volId: Int): Boolean {
-        VaultBackendRegistry.get(volId)?.let { return it.createDirectory(path) }
-        return NativeEngine.createDirectory(path, volId)
-    }
+    fun createDirectory(path: String, volId: Int): Boolean =
+        onNativeVolume(volId, "createDirectory", false) { NativeVolumeManager.nativeCreateDirectory(volId, path) }
 
-    fun renameFile(oldPath: String, newPath: String, volId: Int): Boolean {
-        val ok = VaultBackendRegistry.get(volId)?.let { it.renameFile(oldPath, newPath) }
-            ?: NativeEngine.renameFile(oldPath, newPath, volId)
-        return ok
-    }
+    fun renameFile(oldPath: String, newPath: String, volId: Int): Boolean =
+        onNativeVolume(volId, "renameFile", false) { NativeVolumeManager.nativeRenameFile(volId, oldPath, newPath) }
 
-    fun setLastModifiedTime(path: String, epochSeconds: Long, volId: Int): Boolean {
-        VaultBackendRegistry.get(volId)?.let { return it.setLastModifiedTime(path, epochSeconds) }
-        return NativeEngine.setLastModifiedTime(path, epochSeconds, volId)
-    }
+    fun setLastModifiedTime(path: String, epochSeconds: Long, volId: Int): Boolean =
+        onNativeVolume(volId, "setLastModifiedTime", false) {
+            NativeVolumeManager.nativeSetLastModifiedTime(volId, path, epochSeconds)
+        }
 
-    fun deleteFile(path: String, volId: Int): Boolean {
-        val ok = VaultBackendRegistry.get(volId)?.let { it.deleteFile(path) }
-            ?: NativeEngine.deleteFile(path, volId)
-        return ok
-    }
+    fun deleteFile(path: String, volId: Int): Boolean =
+        onNativeVolume(volId, "deleteFile", false) { NativeVolumeManager.nativeDeleteFile(volId, path) }
 
-    fun getFileSize(path: String, volId: Int): Long {
-        VaultBackendRegistry.get(volId)?.let { return it.getFileSize(path) }
-        return NativeEngine.getFileSize(path, volId)
-    }
+    fun getFileSize(path: String, volId: Int): Long =
+        onNativeVolume(volId, "getFileSize", -1L) { NativeVolumeManager.nativeGetFileSize(volId, path) }
 
-    fun getFolderSize(path: String, volId: Int): Long {
-        VaultBackendRegistry.get(volId)?.let { return it.getFolderSize(path) }
-        return NativeEngine.getFolderSize(path, volId)
-    }
+    fun getFolderSize(path: String, volId: Int): Long =
+        onNativeVolume(volId, "getFolderSize", 0L) { NativeVolumeManager.nativeGetFolderSize(volId, path) }
 
     fun readFileChunk(path: String, offset: Long, length: Int, volId: Int): ByteArray? {
         VaultBackendRegistry.get(volId)?.let { return it.readFileChunk(path, offset, length) }

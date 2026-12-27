@@ -199,25 +199,7 @@ List<Map<String, Object?>> takeBitwardenPasskeys(
     );
     if (credential == null) continue;
     credentials.add(credential);
-    final keys = [
-      for (final key in fields.keys)
-        if (key.startsWith('KPEX_PASSKEY_') &&
-            passkeyFieldKey(passkeyBaseKey(key), passkey.slot) == key)
-          key,
-    ];
-    final allCarried = keys.every(
-      (key) => switch (passkeyBaseKey(key)) {
-        kPasskeyUsernameKey ||
-        kPasskeyPrivateKeyKey ||
-        kPasskeyCredentialIdKey ||
-        kPasskeyUserHandleKey ||
-        kPasskeyRelyingPartyKey => true,
-        // Bitwarden always signs with these two set.
-        kPasskeyFlagBeKey || kPasskeyFlagBsKey => fields[key] == '1',
-        _ => false,
-      },
-    );
-    if (allCarried) keys.forEach(fields.remove);
+    dropCarriedPasskey(fields, passkey.slot, kCarriedPasskeyKeys);
   }
   return credentials;
 }

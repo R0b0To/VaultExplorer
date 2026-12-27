@@ -13333,6 +13333,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String passwordInterchangePasskeysUnusable(int count) {
-    return 'Passkeys Bitwarden can\'t sign in with (unsupported key type): $count. Keep them in your vault too.';
+    return 'Passkeys that app can\'t sign in with (unsupported key type): $count. Keep them in your vault too.';
   }
+
+  @override
+  String get passwordInterchangeExportPasswordOptional =>
+      'Optional. Leave empty to export without encryption.';
+
+  @override
+  String passwordInterchangeCodesLeftOut(int count) {
+    return 'Codes this app can\'t take, left out: $count.';
+  }
+
+  @override
+  String get passwordInterchangeShowQrCodes => 'Show QR codes';
+
+  @override
+  String get passwordInterchangeQrInstructions =>
+      'In Google Authenticator, choose Transfer accounts, then Import accounts, and scan each code.';
+
+  @override
+  String get passwordInterchangeQrFailed => 'This QR code couldn\'t be drawn.';
 }

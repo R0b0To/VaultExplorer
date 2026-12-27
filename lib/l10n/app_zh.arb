@@ -3728,5 +3728,10 @@
   "attachmentCopyTitle": "要保存未加密的副本吗？",
   "attachmentCopyMessage": "{name} 将保存到保管库之外，且不加密。该文件夹中的同名文件会被替换。",
   "passwordInterchangeAttachmentsOmitted": "{count, plural, other{{count} 个附件未包含在内：只有 KeePass（.kdbx）导出能携带文件。}}",
-  "passwordInterchangePasskeysUnusable": "Bitwarden 无法用于登录的通行密钥（密钥类型不受支持）：{count}。请同时保留在您的保险库中。"
+  "passwordInterchangePasskeysUnusable": "目标应用无法用于登录的通行密钥（密钥类型不受支持）：{count}。请同时保留在您的保险库中。",
+  "passwordInterchangeExportPasswordOptional": "可选。留空则导出时不加密。",
+  "passwordInterchangeCodesLeftOut": "此应用不支持、未导出的验证码：{count}。",
+  "passwordInterchangeShowQrCodes": "显示二维码",
+  "passwordInterchangeQrInstructions": "在 Google 身份验证器中依次选择“转移账号”和“导入账号”，然后扫描每个二维码。",
+  "passwordInterchangeQrFailed": "无法生成此二维码。"
 }

@@ -3728,5 +3728,10 @@
   "attachmentCopyTitle": "Salvare una copia non cifrata?",
   "attachmentCopyMessage": "{name} verrà salvato fuori dalla cassaforte, dove non è cifrato. Un file con lo stesso nome in quella cartella viene sostituito.",
   "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 allegato non è incluso: solo le esportazioni KeePass (.kdbx) possono contenere file.} other{{count} allegati non sono inclusi: solo le esportazioni KeePass (.kdbx) possono contenere file.}}",
-  "passwordInterchangePasskeysUnusable": "Passkey con cui Bitwarden non può accedere (tipo di chiave non supportato): {count}. Conservale anche nella tua cassaforte."
+  "passwordInterchangePasskeysUnusable": "Passkey con cui quell’app non può accedere (tipo di chiave non supportato): {count}. Conservale anche nella tua cassaforte.",
+  "passwordInterchangeExportPasswordOptional": "Facoltativa. Lascia vuoto per esportare senza crittografia.",
+  "passwordInterchangeCodesLeftOut": "Codici esclusi perché questa app non li accetta: {count}.",
+  "passwordInterchangeShowQrCodes": "Mostra codici QR",
+  "passwordInterchangeQrInstructions": "In Google Authenticator, scegli Trasferisci account, poi Importa account, e scansiona ogni codice.",
+  "passwordInterchangeQrFailed": "Impossibile generare questo codice QR."
 }

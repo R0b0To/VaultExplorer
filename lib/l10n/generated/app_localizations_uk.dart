@@ -13626,6 +13626,25 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String passwordInterchangePasskeysUnusable(int count) {
-    return 'Ключі доступу, з якими Bitwarden не зможе увійти (непідтримуваний тип ключа): $count. Залиште їх також у своєму сховищі.';
+    return 'Ключі доступу, з якими той застосунок не зможе увійти (непідтримуваний тип ключа): $count. Залиште їх також у своєму сховищі.';
   }
+
+  @override
+  String get passwordInterchangeExportPasswordOptional =>
+      'Необов’язково. Залиште порожнім, щоб експортувати без шифрування.';
+
+  @override
+  String passwordInterchangeCodesLeftOut(int count) {
+    return 'Пропущені коди, які цей застосунок не підтримує: $count.';
+  }
+
+  @override
+  String get passwordInterchangeShowQrCodes => 'Показати QR-коди';
+
+  @override
+  String get passwordInterchangeQrInstructions =>
+      'У Google Authenticator виберіть «Перенести облікові записи», потім «Імпортувати облікові записи» і відскануйте кожен код.';
+
+  @override
+  String get passwordInterchangeQrFailed => 'Не вдалося намалювати цей QR-код.';
 }

@@ -6,6 +6,7 @@ import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/bitwarden_json_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/proton_authenticator_json_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/proton_json_codec.dart';
 
 Uint8List _json(Object value) =>
@@ -102,8 +103,8 @@ void main() {
     expect(config.period, 60);
   });
 
-  test('Proton export unpacks a URI stored as the secret', () async {
-    final bytes = await const ProtonJsonCodec().encode([
+  test('Proton Authenticator export unpacks a URI stored as the secret', () async {
+    final bytes = await const ProtonAuthenticatorJsonCodec().encode([
       ExchangeRecord(
         type: VaultItemType.password,
         title: 'A',

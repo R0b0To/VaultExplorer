@@ -4,6 +4,9 @@
 #include "ImageView.h"
 #include "ReadBarcode.h"
 #include "ReaderOptions.h"
+#include "BitMatrix.h"
+#include "qrcode/QRErrorCorrectionLevel.h"
+#include "qrcode/QRWriter.h"
 #endif
 
 namespace veqr {
@@ -11,6 +14,25 @@ namespace veqr {
 #ifdef VE_HAVE_QR
 
 bool available() { return true; }
+
+bool encode(const std::string& text, std::vector<uint8_t>& modules) {
+    modules.clear();
+    if (text.empty()) return false;
+    try {
+        const auto bits = ZXing::QRCode::Writer()
+                              .setMargin(0)
+                              .setErrorCorrectionLevel(ZXing::QRCode::ErrorCorrectionLevel::Low)
+                              .encode(text, 0, 0);  // 0 x 0: one pixel per module
+        const int side = bits.width();
+        if (side <= 0 || bits.height() != side) return false;
+        modules.resize(static_cast<size_t>(side) * side);
+        for (int y = 0; y < side; ++y)
+            for (int x = 0; x < side; ++x) modules[static_cast<size_t>(y) * side + x] = bits.get(x, y) ? 1 : 0;
+        return true;
+    } catch (const std::exception&) {
+        return false;  // too long for one code
+    }
+}
 
 bool decodeGray(const uint8_t* luma, int width, int height, int rowStride, int rotationDegrees, Effort effort,
                 std::string& text) {
@@ -43,6 +65,11 @@ bool decodeGray(const uint8_t* luma, int width, int height, int rowStride, int r
 bool available() { return false; }
 
 bool decodeGray(const uint8_t*, int, int, int, int, Effort, std::string&) { return false; }
+
+bool encode(const std::string&, std::vector<uint8_t>& modules) {
+    modules.clear();
+    return false;
+}
 
 #endif
 

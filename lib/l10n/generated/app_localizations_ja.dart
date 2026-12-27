@@ -12832,6 +12832,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String passwordInterchangePasskeysUnusable(int count) {
-    return 'Bitwarden でサインインできないパスキー（未対応の鍵の種類）: $count。お使いの保管庫にも残してください。';
+    return '移行先のアプリでサインインできないパスキー（未対応の鍵の種類）: $count。お使いの保管庫にも残してください。';
   }
+
+  @override
+  String get passwordInterchangeExportPasswordOptional =>
+      '任意です。空欄のままにすると暗号化せずにエクスポートします。';
+
+  @override
+  String passwordInterchangeCodesLeftOut(int count) {
+    return 'このアプリが対応していないため除外したコード: $count。';
+  }
+
+  @override
+  String get passwordInterchangeShowQrCodes => 'QR コードを表示';
+
+  @override
+  String get passwordInterchangeQrInstructions =>
+      'Google 認証システムで「アカウントを移行」→「アカウントのインポート」を選び、各コードをスキャンしてください。';
+
+  @override
+  String get passwordInterchangeQrFailed => 'この QR コードを作成できませんでした。';
 }

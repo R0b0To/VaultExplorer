@@ -1,4 +1,4 @@
-// Reading a QR code out of a picture (ABI 21: ve_qr_decode_file / ve_qr_decode_mem).
+// QR codes: reading one out of a picture (ABI 21: ve_qr_decode_*) and drawing one (ABI 25: ve_qr_encode).
 //
 // Android scans through the live camera; the desktop has no camera path, so a TOTP QR code arrives as a screenshot,
 // a saved picture or an image on the clipboard. The engine decodes it with the same scaled decoders as its
@@ -46,6 +46,17 @@ class DesktopQr {
       'status': statusName(rc),
       if (rc == veOk) 'text': list[1] as String?,
     };
+  }
+
+  /// Channel method `encodeQrCode`: args {'text': Uint8List} -> the modules,
+  /// or null when this engine can't draw it.
+  Future<Uint8List?> encode(Map<Object?, Object?> args) async {
+    final text = args['text'];
+    if (text is! Uint8List || text.isEmpty) {
+      throw PlatformException(code: 'INVALID_ARGUMENT', message: 'encodeQrCode needs text');
+    }
+    final list = (await pool.call('qrEncode', [text]))! as List<Object?>;
+    return list[0] == veOk ? list[1] as Uint8List? : null;
   }
 
   static String statusName(int rc) => switch (rc) {

@@ -516,4 +516,8 @@ internal object NativeEngine {
         statusOut: ByteArray,
         metaOut: IntArray
     ): Int
+
+    /** The modules of a QR code holding [text] (ASCII): side × side bytes, 1 for dark; null if it can't be drawn. */
+    @JvmStatic
+    external fun encodeQrNative(text: ByteArray): ByteArray?
 }

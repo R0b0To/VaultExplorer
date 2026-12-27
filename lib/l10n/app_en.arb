@@ -15968,7 +15968,7 @@
       }
     }
   },
-  "passwordInterchangePasskeysUnusable": "Passkeys Bitwarden can't sign in with (unsupported key type): {count}. Keep them in your vault too.",
+  "passwordInterchangePasskeysUnusable": "Passkeys that app can't sign in with (unsupported key type): {count}. Keep them in your vault too.",
   "@passwordInterchangePasskeysUnusable": {
     "description": "Warns that some passkeys in an export won't work in the app it is for",
     "placeholders": {
@@ -15976,5 +15976,30 @@
         "type": "int"
       }
     }
+  },
+  "passwordInterchangeExportPasswordOptional": "Optional. Leave empty to export without encryption.",
+  "@passwordInterchangeExportPasswordOptional": {
+    "description": "Warns under the export password field that the password can be left empty"
+  },
+  "passwordInterchangeCodesLeftOut": "Codes this app can't take, left out: {count}.",
+  "@passwordInterchangeCodesLeftOut": {
+    "description": "Warns that some one-time codes could not be written for the chosen app",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordInterchangeShowQrCodes": "Show QR codes",
+  "@passwordInterchangeShowQrCodes": {
+    "description": "Button that shows the export as QR codes"
+  },
+  "passwordInterchangeQrInstructions": "In Google Authenticator, choose Transfer accounts, then Import accounts, and scan each code.",
+  "@passwordInterchangeQrInstructions": {
+    "description": "How to scan the export QR codes with Google Authenticator"
+  },
+  "passwordInterchangeQrFailed": "This QR code couldn't be drawn.",
+  "@passwordInterchangeQrFailed": {
+    "description": "Shown in place of a QR code the engine could not draw"
   }
 }

@@ -55,7 +55,7 @@ A beta desktop version for Linux and Windows is also available ([see Install](#i
 - **Manage vaults** — create, expand, repair, back up headers, add hidden VeraCrypt volumes, or spread a volume across media files (composite containers).
 
 ### Passwords & power tools
-- **Item vault & Authenticator** — store passwords, cards, notes, IDs, and live TOTP/HOTP codes; import/export KeePass, Bitwarden, Proton, CSV, Aegis, 2FAS, Ente, and Google Authenticator ([guide](docs/password-interchange.md)).
+- **Item vault & Authenticator** — store passwords, cards, notes, IDs, and live TOTP/HOTP codes; import/export KeePass, Bitwarden, Proton, CSV, Aegis, 2FAS, andOTP, and Google or LastPass Authenticator, and import Ente Auth and Raivo ([guide](docs/password-interchange.md)).
 - **Tools tab** — passphrase/keyfile generator, single-file encryption (including passphrase `age` files and PaperAge-style QR backups), hash verifier, folder sync & diff, storage analyzer, duplicate finder, and split/join.
 
 ### Storage & integration

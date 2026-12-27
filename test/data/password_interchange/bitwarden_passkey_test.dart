@@ -193,7 +193,8 @@ void main() {
     expect(written, hasLength(2));
     for (final item in written) {
       expect((item['login']['fido2Credentials'] as List), hasLength(1));
-      expect(item['fields'], isEmpty);
+      // Only the link between the two.
+      expect(item['fields'], hasLength(1));
     }
     final credential = written.first['login']['fido2Credentials'][0] as Map<String, dynamic>;
     expect(credential['keyValue'], _url(_key));
@@ -203,7 +204,12 @@ void main() {
 
     final again = await codec.decode(out);
     expect(again.warnings, isEmpty);
-    expect(again.records.first.fields[kPasskeyPrivateKeyKey], record.fields[kPasskeyPrivateKeyKey]);
+    // The extra login is folded back into the one it came from.
+    expect(again.records.single.fields['password'], 'pw');
+    expect(
+      passkeysOf(again.records.single.fields).map((p) => p.relyingParty).toList(),
+      ['one.example', 'two.example'],
+    );
   });
 
   test('what fido2Credentials cannot hold stays in custom fields', () async {

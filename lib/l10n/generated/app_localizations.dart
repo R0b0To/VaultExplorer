@@ -22492,8 +22492,38 @@ abstract class AppLocalizations {
   /// Warns that some passkeys in an export won't work in the app it is for
   ///
   /// In en, this message translates to:
-  /// **'Passkeys Bitwarden can\'t sign in with (unsupported key type): {count}. Keep them in your vault too.'**
+  /// **'Passkeys that app can\'t sign in with (unsupported key type): {count}. Keep them in your vault too.'**
   String passwordInterchangePasskeysUnusable(int count);
+
+  /// Warns under the export password field that the password can be left empty
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave empty to export without encryption.'**
+  String get passwordInterchangeExportPasswordOptional;
+
+  /// Warns that some one-time codes could not be written for the chosen app
+  ///
+  /// In en, this message translates to:
+  /// **'Codes this app can\'t take, left out: {count}.'**
+  String passwordInterchangeCodesLeftOut(int count);
+
+  /// Button that shows the export as QR codes
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR codes'**
+  String get passwordInterchangeShowQrCodes;
+
+  /// How to scan the export QR codes with Google Authenticator
+  ///
+  /// In en, this message translates to:
+  /// **'In Google Authenticator, choose Transfer accounts, then Import accounts, and scan each code.'**
+  String get passwordInterchangeQrInstructions;
+
+  /// Shown in place of a QR code the engine could not draw
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code couldn\'t be drawn.'**
+  String get passwordInterchangeQrFailed;
 }
 
 class _AppLocalizationsDelegate

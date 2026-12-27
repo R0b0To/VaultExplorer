@@ -15,10 +15,16 @@ happen locally, using the same file pickers as the rest of the app.
 1. Pick a vault folder to export from (its Item Vault entries, optionally
    including subfolders).
 2. Pick a format.
-3. For KDBX, set a master password for the new file. Every other export
-   format is written as plaintext.
+3. For KDBX, set a master password for the new file. For Aegis, 2FAS and
+   andOTP a password is optional. Every other export is plaintext.
 4. VaultExplorer builds the file in memory, then you pick where to save it
-   on device storage (or share it from there, same as any other file).
+   on device storage (or share it from there, same as any other file). For
+   Google Authenticator it shows QR codes to scan instead, drawn by the native
+   engine's ZXing (`ve_qr_encode` on desktop).
+
+An authenticator format takes one-time codes only: authenticator items, and
+logins that have a code (without their password or notes). The screen says how
+many codes the chosen app can't take.
 
 ## Importing
 
@@ -42,12 +48,15 @@ file is always a preview first.
 |---|:-:|:-:|---|---|
 | **KeePass (.kdbx)** | ✓ | ✓ | Always (its own master password) | Full -- every item type round-trips losslessly, and the file is directly usable in real KeePass/KeePassXC/Strongbox, not just in VaultExplorer |
 | **Bitwarden (.json)** | ✓ | ✓ | Import: plain or password-protected (PBKDF2 or Argon2id). Export: always plaintext | Full -- Bitwarden's `fields[]` array carries anything without a native Bitwarden equivalent |
-| **Proton (.json)** | ✓ | ✓ | Import: plain or password-protected. Export: always plaintext | Proton Pass & Proton Authenticator exports. Every Pass item type is imported (see [Custom fields](#custom-fields)), with all of a login's websites and its passkeys (see [Logins](#logins)) |
-| **Ente Auth (.json)** | ✓ | ✗ | Import: encrypted (Argon2id + Secretstream) exports or local backups | Authenticator codes losslessly imported |
-| **Google Authenticator** | ✓ | ✗ | No | Authenticator accounts scanned directly from "Export accounts" transfer QR codes |
-| **Aegis / 2FAS / andOTP** | ✓ | ✗ | Import: plain or password-protected. andOTP: current-format encrypted backups only (older SHA-256/AES-CBC backups aren't handled -- re-export from a current andOTP) | Authenticator codes imported directly from their respective backup files |
-| **Raivo OTP (.json)** | ✓ | ✗ | No | Authenticator codes. Raivo exports a .zip -- unzip it and pick the .json inside |
-| **LastPass Authenticator (.json)** | ✓ | ✗ | No | Time-based codes (the only kind LastPass Authenticator holds) |
+| **Proton (.zip, .json)** | ✓ | ✓ (Pass .zip) | Import: plain or password-protected JSON; PGP-encrypted Pass exports aren't read. Export: plaintext | Imports Proton Pass (.zip or .json) and Proton Authenticator files; exports a Proton Pass .zip with passkeys, attached files and folders. Every Pass item type is imported (see [Custom fields](#custom-fields)), with all of a login's websites and its passkeys (see [Logins](#logins)) |
+| **Proton Authenticator (.json)** | (by the row above) | ✓ | No | Time-based and Steam Guard codes; it has no counter-based ones |
+| **Ente Auth (.json)** | ✓ | ✗ | Import: encrypted (Argon2id + Secretstream) exports or local backups | To export to Ente Auth, use the Aegis format (password or not) |
+| **Google Authenticator** | ✓ | ✓ (QR codes) | No | Time-based codes with a 30 s period and counter-based codes, 6 or 8 digits. No Steam codes |
+| **Aegis (.json)** | ✓ | ✓ | Plain or password-protected, both ways | Every kind of code, with issuer, account and an authenticator item's notes |
+| **2FAS (.2fas)** | ✓ | ✓ | Plain or password-protected, both ways | Every kind of code, up to 8 digits |
+| **andOTP (.json, .json.aes)** | ✓ | ✓ | Plain or password-encrypted, both ways. Older SHA-256/AES-CBC backups aren't handled -- re-export from a current andOTP | Every kind of code |
+| **Raivo OTP (.json, .zip)** | ✓ (.json) | ✓ (.zip) | Export is always password-protected (ZipCrypto, which Raivo requires a password for and is weak) | Time- and counter-based codes, 6 to 8 digits. Raivo's own export is AES, so unzip it and pick the .json to import |
+| **LastPass Authenticator (.json)** | ✓ | ✓ | No | Time-based codes (the only kind it holds). The app imports a file only while it has no accounts |
 | **`otpauth://` list (.txt)** | ✓ | ✓ | No | One URI per line -- the lowest common denominator most authenticator apps can read or write, so it doubles as the way out of this app |
 | **CSV** | ✓ | ✓ | No | Best-effort on import (see below); the export schema round-trips through VaultExplorer losslessly but a plain CSV can't hold as much as the other two formats |
 
@@ -58,8 +67,7 @@ against each format's known column names. It's a heuristic, not a strict
 per-vendor parser -- that's why the import screen always shows a preview
 before writing anything.
 
-Because every export except KDBX -- including Bitwarden and Proton JSON, CSV,
-and `otpauth://` lists -- is plaintext on disk, delete it from device storage
+Because an export is plaintext on disk unless you gave it a password, delete it from device storage
 once you're done importing or sharing it.
 
 ---
@@ -114,10 +122,15 @@ imported. CSV exports hold no passkeys, so use the JSON one.
 
 **Bitwarden export** writes P-256 passkeys as `fido2Credentials`, so Bitwarden
 can sign in with them. It only uses a login's first one, so each further passkey
-goes out as its own login, "Title (passkey 2)". What the format can't hold (a
+goes out as its own login, "Title (passkey 2)", which importing the file here folds back in. What the format can't hold (a
 PRF secret, backup flags other than set) keeps its custom fields as well.
 Ed25519 and RSA passkeys go out as custom fields only, and the export screen
 counts them.
+
+**Proton Pass export** writes each P-256 passkey in Proton's own format
+(`proton_passkey.dart`), so Pass can sign in with it. Other key types stay as
+custom fields and are counted on screen. Pass has no bank account or software
+licence type, so those arrive as notes with every value as a field.
 
 **Password-protected Bitwarden files** open with either of Bitwarden's key
 derivations, PBKDF2 or Argon2id, within the limits Bitwarden itself sets.

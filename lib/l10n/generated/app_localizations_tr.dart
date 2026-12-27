@@ -13414,6 +13414,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String passwordInterchangePasskeysUnusable(int count) {
-    return 'Bitwarden\'ın oturum açamayacağı geçiş anahtarları (desteklenmeyen anahtar türü): $count. Bunları kasanızda da saklayın.';
+    return 'O uygulamanın oturum açamayacağı geçiş anahtarları (desteklenmeyen anahtar türü): $count. Bunları kasanızda da saklayın.';
   }
+
+  @override
+  String get passwordInterchangeExportPasswordOptional =>
+      'İsteğe bağlı. Şifrelemeden dışa aktarmak için boş bırakın.';
+
+  @override
+  String passwordInterchangeCodesLeftOut(int count) {
+    return 'Bu uygulama kabul etmediği için dışarıda bırakılan kodlar: $count.';
+  }
+
+  @override
+  String get passwordInterchangeShowQrCodes => 'QR kodlarını göster';
+
+  @override
+  String get passwordInterchangeQrInstructions =>
+      'Google Authenticator’da Hesapları aktar’ı, ardından Hesapları içe aktar’ı seçip her kodu tarayın.';
+
+  @override
+  String get passwordInterchangeQrFailed => 'Bu QR kodu oluşturulamadı.';
 }

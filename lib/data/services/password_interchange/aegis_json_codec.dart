@@ -1,5 +1,5 @@
-// Import-only codec for Aegis Authenticator's vault export (Settings ->
-// Tools -> Export). Handles both flavours Aegis can write: a plain export
+// Codec for Aegis Authenticator's vault export (Settings -> Tools ->
+// Export). Handles both flavours Aegis can write: a plain export
 // (`db` is an inline JSON object) and the default password-protected one
 // (`db` is AES-256-GCM ciphertext, whose key sits in one or more scrypt-
 // protected "slots" in the header). See
@@ -18,9 +18,11 @@ import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_import_shared.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
-class AegisJsonCodec implements PasswordFormatCodec {
+class AegisJsonCodec
+    implements PasswordFormatCodec, ExportsCodes, OffersExportPassword, NamesItsFile {
   final VaultCryptoApi _crypto;
   const AegisJsonCodec({this._crypto = kDefaultBackupCrypto});
 
@@ -32,14 +34,14 @@ class AegisJsonCodec implements PasswordFormatCodec {
 
   @override
   String get description =>
-      'Aegis vault export -- plain or password-protected. In Aegis: Settings > Tools > Export. '
-      'Time-based, counter-based (HOTP) and Steam Guard entries are imported.';
+      'Aegis vault, plain or password-protected; Ente Auth imports it too. '
+      'Time-based, counter-based (HOTP) and Steam Guard codes.';
 
   @override
   bool get supportsImport => true;
 
   @override
-  bool get supportsExport => false;
+  bool get supportsExport => true;
 
   @override
   bool get isEncrypted => false;
@@ -256,6 +258,104 @@ class AegisJsonCodec implements PasswordFormatCodec {
   }
 
   @override
-  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async =>
-      throw UnsupportedError('Exporting to Aegis isn\'t supported.');
+  bool canHold(ExchangeRecord record) => otpEntryOf(record) != null;
+
+  @override
+  String fileExtension({required bool encrypted}) => 'json';
+
+  // Aegis's own cost for a password slot.
+  static const int _scryptN = 1 << 15;
+  static const int _scryptR = 8;
+  static const int _scryptP = 1;
+
+  /// An Aegis vault: what Aegis itself exports, which Ente Auth and others read
+  /// too. With a password, one scrypt slot wraps a random master key.
+  @override
+  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async {
+    final db = {
+      'version': 3,
+      'entries': [
+        for (final e in records.map(otpEntryOf).whereType<OtpEntry>())
+          {
+            'type': e.config.kind.wireName,
+            'uuid': randomUuid(),
+            'name': e.account,
+            'issuer': e.issuer,
+            'note': e.notes,
+            'favorite': false,
+            'icon': null,
+            'info': {
+              'secret': e.secret,
+              'algo': e.config.algorithm.wireName,
+              'digits': e.config.digits,
+              if (e.config.kind == OtpKind.hotp)
+                'counter': e.config.counter
+              else
+                'period': e.config.period,
+            },
+            'groups': const <String>[],
+          },
+      ],
+      'groups': const <Object>[],
+      'icons_optimized': true,
+    };
+    if (password == null || password.isEmpty) {
+      return jsonBytes({
+        'version': 1,
+        'header': {'slots': null, 'params': null},
+        'db': db,
+      });
+    }
+
+    final masterKey = randomBytes(32);
+    final salt = randomBytes(32);
+    final wrappingKey = await deriveScrypt(
+      _crypto,
+      password: password,
+      salt: salt,
+      n: _scryptN,
+      r: _scryptR,
+      p: _scryptP,
+      dkLen: 32,
+    );
+    try {
+      // Aegis keeps each tag apart from its ciphertext, as hex.
+      Future<(Uint8List, Map<String, String>)> seal(Uint8List key, Uint8List plaintext) async {
+        final nonce = randomBytes(12);
+        final sealed = await sealAesGcm(_crypto, key: key, iv: nonce, plaintext: plaintext);
+        final end = sealed.length - 16;
+        return (
+          Uint8List.sublistView(sealed, 0, end),
+          {'nonce': hexEncode(nonce), 'tag': hexEncode(Uint8List.sublistView(sealed, end))},
+        );
+      }
+
+      final (wrappedKey, keyParams) = await seal(wrappingKey, masterKey);
+      final (sealedDb, dbParams) = await seal(masterKey, jsonBytes(db));
+      return jsonBytes({
+        'version': 1,
+        'header': {
+          'slots': [
+            {
+              'type': 1,
+              'uuid': randomUuid(),
+              'key': hexEncode(wrappedKey),
+              'key_params': keyParams,
+              'n': _scryptN,
+              'r': _scryptR,
+              'p': _scryptP,
+              'salt': hexEncode(salt),
+              'repaired': true,
+              'is_backup': false,
+            },
+          ],
+          'params': dbParams,
+        },
+        'db': base64Encode(sealedDb),
+      });
+    } finally {
+      zeroizeBytes(masterKey);
+      zeroizeBytes(wrappingKey);
+    }
+  }
 }

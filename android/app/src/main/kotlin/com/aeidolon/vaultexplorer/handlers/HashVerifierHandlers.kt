@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import com.aeidolon.vaultexplorer.errorOnUi
@@ -61,6 +62,7 @@ class HashVerifierHandlers(
         router.route("writeExternalFileBytes", ::handleWriteExternalFileBytes)
         router.route("hashBytesSha256", ::handleHashBytesSha256)
         router.route("hashBytesMd5", ::handleHashBytesMd5)
+        router.route("encodeQrCode", ::handleEncodeQrCode)
         router.route("beginHashSession", ::handleBeginHashSession)
         router.route("updateHashSession", ::handleUpdateHashSession)
         router.route("finishHashSession", ::handleFinishHashSession)
@@ -199,6 +201,24 @@ class HashVerifierHandlers(
      */
     fun handleHashBytesMd5(call: MethodCall, result: MethodChannel.Result) {
         handleHashBytesOneShot(call, result, "MD5")
+    }
+
+    /** A QR code for an export to another app, drawn by the native engine. */
+    fun handleEncodeQrCode(call: MethodCall, result: MethodChannel.Result) {
+        val text = call.argument<ByteArray>("text")
+        if (text == null) {
+            result.invalidArgs("text is required")
+            return
+        }
+        ioExecutor.execute {
+            try {
+                result.successOnUi(activity, NativeEngine.encodeQrNative(text))
+            } catch (e: Throwable) {
+                result.errorOnUi(activity, "QR_ERROR", e.message ?: e.toString(), null)
+            } finally {
+                text.fill(0)
+            }
+        }
     }
 
     private fun handleHashBytesOneShot(call: MethodCall, result: MethodChannel.Result, algorithm: String) {

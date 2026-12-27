@@ -11,6 +11,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/services/password_interchange/google_auth_migration_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/otpauth_uri_list_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_registry.dart';
@@ -32,6 +33,12 @@ class PasswordInterchangeState {
   final List<ExchangeRecord>? exportCollected;
   final Uint8List? exportedBytes;
   final bool exportSaved;
+
+  /// Codes the chosen app couldn't take, so weren't written.
+  final int exportLeftOut;
+
+  /// Whether [exportedBytes] is password-protected.
+  final bool exportEncrypted;
 
   // ── Import ──
   final String? importFileName;
@@ -56,6 +63,8 @@ class PasswordInterchangeState {
     this.exportCollected,
     this.exportedBytes,
     this.exportSaved = false,
+    this.exportLeftOut = 0,
+    this.exportEncrypted = false,
     this.importFileName,
     this.importBytes,
     PasswordFormatCodec? importFormat,
@@ -85,6 +94,8 @@ class PasswordInterchangeState {
     Uint8List? exportedBytes,
     bool clearExportedBytes = false,
     bool? exportSaved,
+    int? exportLeftOut,
+    bool? exportEncrypted,
     String? importFileName,
     Uint8List? importBytes,
     PasswordFormatCodec? importFormat,
@@ -109,6 +120,8 @@ class PasswordInterchangeState {
         exportCollected: clearExportCollected ? null : (exportCollected ?? this.exportCollected),
         exportedBytes: clearExportedBytes ? null : (exportedBytes ?? this.exportedBytes),
         exportSaved: exportSaved ?? this.exportSaved,
+        exportLeftOut: exportLeftOut ?? this.exportLeftOut,
+        exportEncrypted: exportEncrypted ?? this.exportEncrypted,
         importFileName: importFileName ?? this.importFileName,
         importBytes: importBytes ?? this.importBytes,
         importFormat: importFormat ?? this.importFormat,
@@ -143,6 +156,13 @@ class PasswordInterchange extends Notifier<PasswordInterchangeState> {
 
   void setExportRecursive(bool value) => state = state.copyWith(exportRecursive: value);
 
+  /// Drops a prepared file, so that one sealed with an earlier password (or
+  /// none) can't be saved after the fields have changed.
+  void discardExport() {
+    if (state.exportedBytes == null) return;
+    state = state.copyWith(clearExportedBytes: true, exportSaved: false);
+  }
+
   void setExportFormat(PasswordFormatCodec format) => state = state.copyWith(
         exportFormat: format,
         clearExportedBytes: true,
@@ -160,18 +180,39 @@ class PasswordInterchange extends Notifier<PasswordInterchangeState> {
     state = state.copyWith(busy: true, clearError: true, clearExportedBytes: true, exportSaved: false);
     try {
       final service = ref.read(passwordInterchangeServiceProvider);
-      final records = await service.collectFromVault(
+      final collected = await service.collectFromVault(
         container: container,
         folderPath: state.exportFolderPath,
         recursive: state.exportRecursive,
       );
-      if (records.isEmpty) {
+      if (collected.isEmpty) {
         state = state.copyWith(busy: false, error: 'No password-manager items were found in this folder.');
         return;
       }
+      // An authenticator app's file holds codes and nothing else.
+      var records = collected;
+      var leftOut = 0;
+      if (format case final ExportsCodes codes) {
+        final withCode = collected.where(hasOtp).toList();
+        records = withCode.where(codes.canHold).toList();
+        leftOut = withCode.length - records.length;
+        if (records.isEmpty) {
+          state = state.copyWith(
+            busy: false,
+            error: 'No one-time codes that this format can hold were found in this folder.',
+          );
+          return;
+        }
+      }
       final bytes = await format.encode(records, password: password);
       if (!ref.mounted) return;
-      state = state.copyWith(busy: false, exportCollected: records, exportedBytes: bytes);
+      state = state.copyWith(
+        busy: false,
+        exportCollected: records,
+        exportedBytes: bytes,
+        exportLeftOut: leftOut,
+        exportEncrypted: password != null && password.isNotEmpty,
+      );
     } catch (e) {
       if (ref.mounted) state = state.copyWith(busy: false, error: '$e');
     }

@@ -11,6 +11,7 @@ import 'package:vaultexplorer/data/services/password_interchange/kdbx_codec.dart
 import 'package:vaultexplorer/data/services/password_interchange/lastpass_authenticator_json_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/otpauth_uri_list_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/proton_authenticator_json_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/proton_json_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/raivo_json_codec.dart';
 import 'package:vaultexplorer/data/services/password_interchange/twofas_json_codec.dart';
@@ -36,6 +37,7 @@ const List<PasswordFormatCodec> kPasswordFormatCodecs = [
   RaivoJsonCodec(),
   OtpAuthUriListCodec(),
   ProtonJsonCodec(),
+  ProtonAuthenticatorJsonCodec(),
   BitwardenJsonCodec(),
   CsvCodec(),
 ];

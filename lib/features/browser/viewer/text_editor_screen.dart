@@ -21,7 +21,7 @@ import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/data/services/text_editor_appearance_service.dart';
-import 'package:vaultexplorer/features/browser/viewer/close_on_container_lock.dart';
+import 'package:vaultexplorer/core/widgets/close_on_container_lock.dart';
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_body_view.dart';
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_image_picker_dialog.dart';
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_link_syntax.dart';

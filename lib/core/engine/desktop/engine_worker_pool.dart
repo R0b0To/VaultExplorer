@@ -1161,6 +1161,11 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
         final (rc, text) = n.qrDecodeMem(a[0] as Uint8List);
         return [rc, text];
       }
+    case 'qrEncode':
+      {
+        final (rc, modules) = n.qrEncode(a[0] as Uint8List);
+        return [rc, modules];
+      }
     // AVIF decoding (ABI 18). 'avifInfo' -> [rc, [width, height, frameCount, totalDurationMs]];
     // 'avifDecode' (bytes, frameIndex: -1 = every frame) -> [rc, width, height, frameCount, totalDurationMs,
     // [[rgba bytes, durationMs], ...]]. Same pool as the image thumbnails (a decode can take a while).

@@ -1,4 +1,6 @@
 
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
 
@@ -41,6 +43,21 @@ class VaultQrApi {
       return await _channel.invokeMethod<bool>(ChannelMethods.isQrImageImportAvailable) ?? false;
     } on MissingPluginException {
       return false;
+    }
+  }
+
+  /// The modules of a QR code holding [text] (ASCII): side × side bytes, 1 for
+  /// dark, without the quiet zone. Null if it can't be drawn.
+  Future<Uint8List?> encode(String text) async {
+    try {
+      return await _channel.invokeMethod<Uint8List>(
+        ChannelMethods.encodeQrCode,
+        {'text': utf8.encode(text)},
+      );
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
     }
   }
 

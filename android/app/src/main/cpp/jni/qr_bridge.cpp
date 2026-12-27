@@ -1,6 +1,8 @@
 #include <jni.h>
 
+#include <algorithm>
 #include <string>
+#include <vector>
 
 #include "imaging/qr_decode.h"
 
@@ -20,4 +22,26 @@ Java_com_aeidolon_vaultexplorer_camera_VaultCameraSession_nativeScanQrCode(
     env->ReleaseByteArrayElements(yPlaneBytes, buffer, JNI_ABORT);
 
     return found ? env->NewStringUTF(text.c_str()) : nullptr;
+}
+
+// The modules of a QR code holding `textBytes` (veqr::encode), or null. The text is a secret (TOTP seeds), so the
+// native copies are zeroed before returning.
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_aeidolon_vaultexplorer_NativeEngine_encodeQrNative(JNIEnv* env, jclass, jbyteArray textBytes) {
+    const jsize length = env->GetArrayLength(textBytes);
+    std::string text(static_cast<size_t>(length), '\0');
+    if (length > 0) env->GetByteArrayRegion(textBytes, 0, length, reinterpret_cast<jbyte*>(&text[0]));
+
+    std::vector<uint8_t> modules;
+    const bool drawn = veqr::encode(text, modules);
+    std::fill(text.begin(), text.end(), '\0');
+    if (!drawn) return nullptr;
+
+    jbyteArray out = env->NewByteArray(static_cast<jsize>(modules.size()));
+    if (out) {
+        env->SetByteArrayRegion(out, 0, static_cast<jsize>(modules.size()),
+                                reinterpret_cast<const jbyte*>(modules.data()));
+    }
+    std::fill(modules.begin(), modules.end(), 0);
+    return out;
 }

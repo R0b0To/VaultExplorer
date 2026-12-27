@@ -36,6 +36,7 @@ abstract final class ChannelMethods {
   static const decodeAvifFrame = 'decodeAvifFrame';
   static const decodeAvif = 'decodeAvif';
   static const decodeQrImage = 'decodeQrImage';
+  static const encodeQrCode = 'encodeQrCode';
   static const isQrImageImportAvailable = 'isQrImageImportAvailable';
   static const mountContainerFolder = 'mountContainerFolder';
   static const unmountContainerFolder = 'unmountContainerFolder';

@@ -1,4 +1,4 @@
-// Import-only codec for Raivo OTP's JSON export -- an array of
+// Codec for Raivo OTP's JSON export -- an array of
 // `{"kind", "issuer", "account", "secret", "algorithm", "digits", "timer",
 // "counter"}` objects, every number written as a string. Raivo exports a
 // .zip; unzip it first and pick the .json inside.
@@ -11,9 +11,12 @@ import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_import_shared.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/zip_archive.dart';
 
-class RaivoJsonCodec implements PasswordFormatCodec {
+class RaivoJsonCodec
+    implements PasswordFormatCodec, ExportsCodes, RequiresExportPassword, NamesItsFile {
   const RaivoJsonCodec();
 
   @override
@@ -24,13 +27,14 @@ class RaivoJsonCodec implements PasswordFormatCodec {
 
   @override
   String get description =>
-      'Raivo OTP\'s JSON export. Raivo saves a .zip -- unzip it and pick the .json inside. Not encrypted.';
+      'Raivo OTP. Exports the password-protected .zip it imports; reads the '
+      '.json from inside a .zip that Raivo made (unzip it first).';
 
   @override
   bool get supportsImport => true;
 
   @override
-  bool get supportsExport => false;
+  bool get supportsExport => true;
 
   @override
   bool get isEncrypted => false;
@@ -112,7 +116,44 @@ class RaivoJsonCodec implements PasswordFormatCodec {
     return DecodedExchange(records, warnings: warnings);
   }
 
+  /// Raivo has no Steam Guard codes, and 6 to 8 digits.
+  static bool _fits(OtpEntry e) =>
+      e.config.kind != OtpKind.steam && e.config.digits >= 6 && e.config.digits <= 8;
+
   @override
-  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async =>
-      throw UnsupportedError('Exporting to Raivo OTP isn\'t supported.');
+  bool canHold(ExchangeRecord record) {
+    final entry = otpEntryOf(record);
+    return entry != null && _fits(entry);
+  }
+
+  @override
+  String fileExtension({required bool encrypted}) => 'zip';
+
+  /// The archive Raivo's own export is, which its import opens. Raivo writes
+  /// AES; its unzipper reads the traditional scheme used here too.
+  @override
+  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async {
+    if (password == null || password.isEmpty) {
+      throw const PasswordFileFormatException('Raivo only imports a password-protected .zip.');
+    }
+    return storedZip({
+      // Raivo reads every value as a string.
+      'raivo-otp-export.json': jsonBytes([
+        for (final e in records.map(otpEntryOf).whereType<OtpEntry>().where(_fits))
+          {
+            'issuer': e.issuer,
+            'account': e.account,
+            'secret': e.secret,
+            'algorithm': e.config.algorithm.wireName,
+            'digits': '${e.config.digits}',
+            'kind': e.config.kind == OtpKind.hotp ? 'HOTP' : 'TOTP',
+            'timer': '${e.config.period}',
+            'counter': '${e.config.counter}',
+            'pinned': 'false',
+            'iconType': '',
+            'iconValue': '',
+          },
+      ]),
+    }, password: password);
+  }
 }

@@ -3722,5 +3722,10 @@
   "attachmentCopyTitle": "Şifrelenmemiş bir kopya kaydedilsin mi?",
   "attachmentCopyMessage": "{name} kasanın dışına, şifrelenmeden kaydedilecek. O klasörde aynı adlı bir dosya varsa üzerine yazılır.",
   "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.} other{{count} ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.}}",
-  "passwordInterchangePasskeysUnusable": "Bitwarden'ın oturum açamayacağı geçiş anahtarları (desteklenmeyen anahtar türü): {count}. Bunları kasanızda da saklayın."
+  "passwordInterchangePasskeysUnusable": "O uygulamanın oturum açamayacağı geçiş anahtarları (desteklenmeyen anahtar türü): {count}. Bunları kasanızda da saklayın.",
+  "passwordInterchangeExportPasswordOptional": "İsteğe bağlı. Şifrelemeden dışa aktarmak için boş bırakın.",
+  "passwordInterchangeCodesLeftOut": "Bu uygulama kabul etmediği için dışarıda bırakılan kodlar: {count}.",
+  "passwordInterchangeShowQrCodes": "QR kodlarını göster",
+  "passwordInterchangeQrInstructions": "Google Authenticator’da Hesapları aktar’ı, ardından Hesapları içe aktar’ı seçip her kodu tarayın.",
+  "passwordInterchangeQrFailed": "Bu QR kodu oluşturulamadı."
 }

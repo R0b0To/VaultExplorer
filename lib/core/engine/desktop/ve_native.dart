@@ -15,7 +15,7 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 24;
+const int kVeAbiVersion = 25;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -704,6 +704,11 @@ class VeNative {
   late final int Function(Pointer<Uint8>, int, Pointer<VeBuffer>) _qrDecodeMem = _lib.lookupFunction<
       Int32 Function(Pointer<Uint8>, Size, Pointer<VeBuffer>),
       int Function(Pointer<Uint8>, int, Pointer<VeBuffer>)>('ve_qr_decode_mem');
+
+  // QR codes, writing (ABI 25).
+  late final int Function(Pointer<Uint8>, int, Pointer<VeBuffer>) _qrEncode = _lib.lookupFunction<
+      Int32 Function(Pointer<Uint8>, Size, Pointer<VeBuffer>),
+      int Function(Pointer<Uint8>, int, Pointer<VeBuffer>)>('ve_qr_encode');
 
   // Media editing (ABI 23): ve_media_* (ve_engine.h).
   late final int Function() _mediaAvailable =
@@ -2438,6 +2443,10 @@ class VeNative {
   /// Reads the first QR code of a picture that is already in memory (the clipboard).
   (int, String?) qrDecodeMem(Uint8List data) =>
       _qrText(_withBytes(data, (ptr, len) => _withBuffer((b) => _qrDecodeMem(ptr, len, b))));
+
+  /// The modules of a QR code holding [text] (ASCII): side × side bytes.
+  (int, Uint8List?) qrEncode(Uint8List text) =>
+      _withBytes(text, (ptr, len) => _withBuffer((b) => _qrEncode(ptr, len, b)));
 
   // ── AVIF and HEIC decoding (ABI 18, 19) ─────────────────────────────────
   // rc: veOk; veErrUnsupported when this engine was built without libavif (a HEIC: without FFmpeg); veErrInvalidArg (no bytes, an unknown

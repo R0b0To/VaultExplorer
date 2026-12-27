@@ -3728,5 +3728,10 @@
   "attachmentCopyTitle": "هل تريد حفظ نسخة غير مشفّرة؟",
   "attachmentCopyMessage": "سيُحفظ {name} خارج الخزنة دون تشفير. وسيُستبدل أي ملف بالاسم نفسه في ذلك المجلد.",
   "passwordInterchangeAttachmentsOmitted": "{count, plural, =1{لم يُضمَّن ملف مرفق واحد: ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.} other{لم تُضمَّن الملفات المرفقة ({count}): ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.}}",
-  "passwordInterchangePasskeysUnusable": "مفاتيح المرور التي لا يستطيع Bitwarden تسجيل الدخول بها (نوع مفتاح غير مدعوم): {count}. احتفظ بها في خزنتك أيضًا."
+  "passwordInterchangePasskeysUnusable": "مفاتيح المرور التي لا يستطيع ذلك التطبيق تسجيل الدخول بها (نوع مفتاح غير مدعوم): {count}. احتفظ بها في خزنتك أيضًا.",
+  "passwordInterchangeExportPasswordOptional": "اختياري. اتركه فارغًا للتصدير دون تشفير.",
+  "passwordInterchangeCodesLeftOut": "رموز لا يقبلها هذا التطبيق ولم تُضمَّن: {count}.",
+  "passwordInterchangeShowQrCodes": "عرض رموز QR",
+  "passwordInterchangeQrInstructions": "في Google Authenticator، اختر «نقل الحسابات» ثم «استيراد الحسابات»، وامسح كل رمز.",
+  "passwordInterchangeQrFailed": "تعذّر رسم رمز QR هذا."
 }

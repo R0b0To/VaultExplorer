@@ -12829,6 +12829,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String passwordInterchangePasskeysUnusable(int count) {
-    return 'Bitwarden에서 로그인에 사용할 수 없는 패스키(지원되지 않는 키 유형): $count. 보관함에도 그대로 두세요.';
+    return '해당 앱에서 로그인에 사용할 수 없는 패스키(지원되지 않는 키 유형): $count. 보관함에도 그대로 두세요.';
   }
+
+  @override
+  String get passwordInterchangeExportPasswordOptional =>
+      '선택 사항입니다. 비워 두면 암호화 없이 내보냅니다.';
+
+  @override
+  String passwordInterchangeCodesLeftOut(int count) {
+    return '이 앱에서 지원하지 않아 제외한 코드: $count.';
+  }
+
+  @override
+  String get passwordInterchangeShowQrCodes => 'QR 코드 표시';
+
+  @override
+  String get passwordInterchangeQrInstructions =>
+      'Google OTP에서 계정 이전, 계정 가져오기를 차례로 선택한 다음 각 코드를 스캔하세요.';
+
+  @override
+  String get passwordInterchangeQrFailed => '이 QR 코드를 만들 수 없습니다.';
 }

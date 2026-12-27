@@ -98,3 +98,83 @@ String privateKeyPem(Uint8List der) {
     '-----END PRIVATE KEY-----',
   ].join('\n');
 }
+
+/// The private scalar of a PKCS#8 P-256 key, and its public point if the key
+/// carries it; null for anything else.
+({Uint8List d, Uint8List? x, Uint8List? y})? p256KeyParts(Uint8List der) {
+  // One element: its content, and what follows it.
+  (Uint8List, Uint8List)? element(Uint8List from, int tag) {
+    if (from.length < 2 || from[0] != tag) return null;
+    var length = from[1];
+    var start = 2;
+    if (length >= 0x80) {
+      final size = length - 0x80;
+      if (size < 1 || size > 2 || from.length < 2 + size) return null;
+      length = 0;
+      for (var i = 0; i < size; i++) {
+        length = (length << 8) | from[2 + i];
+      }
+      start += size;
+    }
+    if (start + length > from.length) return null;
+    return (
+      Uint8List.sublistView(from, start, start + length),
+      Uint8List.sublistView(from, start + length),
+    );
+  }
+
+  // id-ecPublicKey on prime256v1.
+  const algorithm = [
+    0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, //
+    0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07,
+  ];
+  final info = element(der, 0x30);
+  if (info == null || info.$2.isNotEmpty) return null;
+  final version = element(info.$1, 0x02);
+  final alg = version == null ? null : element(version.$2, 0x30);
+  final wrapped = alg == null ? null : element(alg.$2, 0x04);
+  if (alg == null || wrapped == null || alg.$1.length != algorithm.length) return null;
+  for (var i = 0; i < algorithm.length; i++) {
+    if (alg.$1[i] != algorithm[i]) return null;
+  }
+  // ECPrivateKey ::= SEQUENCE { 1, scalar, [0] curve?, [1] public point? }
+  final ec = element(wrapped.$1, 0x30);
+  final one = ec == null ? null : element(ec.$1, 0x02);
+  final scalar = one == null ? null : element(one.$2, 0x04);
+  if (scalar == null || scalar.$1.isEmpty || scalar.$1.length > 32) return null;
+  final d = Uint8List(32)..setAll(32 - scalar.$1.length, scalar.$1);
+
+  var rest = scalar.$2;
+  final curve = element(rest, 0xa0);
+  if (curve != null) rest = curve.$2;
+  final tagged = element(rest, 0xa1);
+  final bits = tagged == null ? null : element(tagged.$1, 0x03)?.$1;
+  // Unused bits (0), then the uncompressed point: 04, x, y.
+  if (bits == null || bits.length != 66 || bits[1] != 4) return (d: d, x: null, y: null);
+  return (d: d, x: bits.sublist(2, 34), y: bits.sublist(34, 66));
+}
+
+/// The fields of a passkey that every passkey format can hold.
+const kCarriedPasskeyKeys = {
+  kPasskeyUsernameKey,
+  kPasskeyPrivateKeyKey,
+  kPasskeyCredentialIdKey,
+  kPasskeyUserHandleKey,
+  kPasskeyRelyingPartyKey,
+};
+
+/// After passkey [slot] was written in another app's format, removes its custom
+/// fields. They stay if the format lost something: a key outside [carried], or
+/// a backup flag that isn't set (both apps sign with the two set).
+void dropCarriedPasskey(Map<String, String> fields, int slot, Set<String> carried) {
+  final keys = [
+    for (final key in fields.keys)
+      if (key.startsWith('KPEX_PASSKEY_') && passkeyFieldKey(passkeyBaseKey(key), slot) == key) key,
+  ];
+  final complete = keys.every((key) {
+    final base = passkeyBaseKey(key);
+    if (base == kPasskeyFlagBeKey || base == kPasskeyFlagBsKey) return fields[key] == '1';
+    return carried.contains(base);
+  });
+  if (complete) keys.forEach(fields.remove);
+}

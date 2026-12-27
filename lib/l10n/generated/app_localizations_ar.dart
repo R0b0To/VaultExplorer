@@ -13566,6 +13566,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String passwordInterchangePasskeysUnusable(int count) {
-    return 'مفاتيح المرور التي لا يستطيع Bitwarden تسجيل الدخول بها (نوع مفتاح غير مدعوم): $count. احتفظ بها في خزنتك أيضًا.';
+    return 'مفاتيح المرور التي لا يستطيع ذلك التطبيق تسجيل الدخول بها (نوع مفتاح غير مدعوم): $count. احتفظ بها في خزنتك أيضًا.';
   }
+
+  @override
+  String get passwordInterchangeExportPasswordOptional =>
+      'اختياري. اتركه فارغًا للتصدير دون تشفير.';
+
+  @override
+  String passwordInterchangeCodesLeftOut(int count) {
+    return 'رموز لا يقبلها هذا التطبيق ولم تُضمَّن: $count.';
+  }
+
+  @override
+  String get passwordInterchangeShowQrCodes => 'عرض رموز QR';
+
+  @override
+  String get passwordInterchangeQrInstructions =>
+      'في Google Authenticator، اختر «نقل الحسابات» ثم «استيراد الحسابات»، وامسح كل رمز.';
+
+  @override
+  String get passwordInterchangeQrFailed => 'تعذّر رسم رمز QR هذا.';
 }

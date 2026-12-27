@@ -3728,5 +3728,10 @@
   "attachmentCopyTitle": "Unverschlüsselte Kopie speichern?",
   "attachmentCopyMessage": "{name} wird außerhalb des Tresors gespeichert und ist dort nicht verschlüsselt. Eine gleichnamige Datei in diesem Ordner wird ersetzt.",
   "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 angehängte Datei ist nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.} other{{count} angehängte Dateien sind nicht enthalten: Nur KeePass-Exporte (.kdbx) können Dateien aufnehmen.}}",
-  "passwordInterchangePasskeysUnusable": "Passkeys, mit denen sich Bitwarden nicht anmelden kann (nicht unterstützter Schlüsseltyp): {count}. Behalte sie auch in deinem Tresor."
+  "passwordInterchangePasskeysUnusable": "Passkeys, mit denen sich die Ziel-App nicht anmelden kann (nicht unterstützter Schlüsseltyp): {count}. Behalte sie auch in deinem Tresor.",
+  "passwordInterchangeExportPasswordOptional": "Optional. Leer lassen, um unverschlüsselt zu exportieren.",
+  "passwordInterchangeCodesLeftOut": "Ausgelassene Codes, die diese App nicht übernehmen kann: {count}.",
+  "passwordInterchangeShowQrCodes": "QR-Codes anzeigen",
+  "passwordInterchangeQrInstructions": "Wähle in Google Authenticator „Konten übertragen“ und dann „Konten importieren“ und scanne jeden Code.",
+  "passwordInterchangeQrFailed": "Dieser QR-Code konnte nicht erzeugt werden."
 }

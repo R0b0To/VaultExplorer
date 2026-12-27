@@ -3728,5 +3728,10 @@
   "attachmentCopyTitle": "Зберегти незашифровану копію?",
   "attachmentCopyMessage": "{name} буде збережено поза сховищем без шифрування. Файл із такою самою назвою в тій папці буде замінено.",
   "passwordInterchangeAttachmentsOmitted": "{count, plural, one{{count} вкладений файл не включено: файли вміщує лише експорт KeePass (.kdbx).} few{{count} вкладені файли не включено: файли вміщує лише експорт KeePass (.kdbx).} many{{count} вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).} other{{count} вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).}}",
-  "passwordInterchangePasskeysUnusable": "Ключі доступу, з якими Bitwarden не зможе увійти (непідтримуваний тип ключа): {count}. Залиште їх також у своєму сховищі."
+  "passwordInterchangePasskeysUnusable": "Ключі доступу, з якими той застосунок не зможе увійти (непідтримуваний тип ключа): {count}. Залиште їх також у своєму сховищі.",
+  "passwordInterchangeExportPasswordOptional": "Необов’язково. Залиште порожнім, щоб експортувати без шифрування.",
+  "passwordInterchangeCodesLeftOut": "Пропущені коди, які цей застосунок не підтримує: {count}.",
+  "passwordInterchangeShowQrCodes": "Показати QR-коди",
+  "passwordInterchangeQrInstructions": "У Google Authenticator виберіть «Перенести облікові записи», потім «Імпортувати облікові записи» і відскануйте кожен код.",
+  "passwordInterchangeQrFailed": "Не вдалося намалювати цей QR-код."
 }

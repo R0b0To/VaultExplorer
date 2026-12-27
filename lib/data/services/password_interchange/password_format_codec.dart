@@ -87,6 +87,29 @@ abstract class PasswordFormatCodec {
 /// other one leaves them out, which the export screen says.
 abstract interface class CarriesAttachments {}
 
+/// A codec that writes one-time codes and nothing else, for an authenticator
+/// app. The export screen counts the codes it left out.
+abstract interface class ExportsCodes {
+  /// Whether the app can take [record]'s code. Only asked of records with one.
+  bool canHold(ExchangeRecord record);
+}
+
+/// A codec that can password-protect an export but doesn't have to.
+abstract interface class OffersExportPassword {}
+
+/// A codec whose target app only imports a password-protected export.
+abstract interface class RequiresExportPassword {}
+
+/// A codec whose exported files need an extension other than its
+/// [PasswordFormatCodec.id].
+abstract interface class NamesItsFile {
+  String fileExtension({required bool encrypted});
+}
+
+/// A codec whose export is shown as QR codes rather than saved. Each line that
+/// [PasswordFormatCodec.encode] returns is one code.
+abstract interface class ShowsQrCodes {}
+
 /// A codec whose target app can't use every kind of passkey. The export screen
 /// says how many it couldn't.
 abstract interface class LimitsPasskeys {

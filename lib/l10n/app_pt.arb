@@ -3728,5 +3728,10 @@
   "attachmentCopyTitle": "Salvar uma cópia sem criptografia?",
   "attachmentCopyMessage": "{name} será salvo fora do cofre, sem criptografia. Um arquivo com o mesmo nome nessa pasta será substituído.",
   "passwordInterchangeAttachmentsOmitted": "{count, plural, one{1 anexo não foi incluído: só exportações KeePass (.kdbx) podem conter arquivos.} other{{count} anexos não foram incluídos: só exportações KeePass (.kdbx) podem conter arquivos.}}",
-  "passwordInterchangePasskeysUnusable": "Chaves de acesso com as quais o Bitwarden não consegue entrar (tipo de chave não compatível): {count}. Mantenha-as também no seu cofre."
+  "passwordInterchangePasskeysUnusable": "Chaves de acesso com as quais esse app não consegue entrar (tipo de chave não compatível): {count}. Mantenha-as também no seu cofre.",
+  "passwordInterchangeExportPasswordOptional": "Opcional. Deixe em branco para exportar sem criptografia.",
+  "passwordInterchangeCodesLeftOut": "Códigos deixados de fora porque este app não os aceita: {count}.",
+  "passwordInterchangeShowQrCodes": "Mostrar códigos QR",
+  "passwordInterchangeQrInstructions": "No Google Authenticator, escolha Transferir contas e depois Importar contas, e leia cada código.",
+  "passwordInterchangeQrFailed": "Não foi possível gerar este código QR."
 }

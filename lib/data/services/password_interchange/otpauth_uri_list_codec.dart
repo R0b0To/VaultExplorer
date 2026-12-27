@@ -11,6 +11,7 @@ import 'dart:typed_data';
 import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_import_shared.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
 // Compiled once: constructing a RegExp inside a function re-parses the
@@ -19,7 +20,7 @@ final _reOtpauthUriListCodec1 = RegExp(r'[\r\n]+');
 final _reOtpauthUriListCodec2 = RegExp(r',(?=\s*otpauth://)');
 final _reOtpauthUriListCodec3 = RegExp(r'[\s\-]');
 
-class OtpAuthUriListCodec implements PasswordFormatCodec {
+class OtpAuthUriListCodec implements PasswordFormatCodec, ExportsCodes {
   const OtpAuthUriListCodec();
 
   // Also the default extension of an exported file (see the export flow in
@@ -101,9 +102,12 @@ class OtpAuthUriListCodec implements PasswordFormatCodec {
   }
 
   @override
+  bool canHold(ExchangeRecord record) => otpEntryOf(record) != null;
+
+  @override
   Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async {
     final lines = <String>[];
-    for (final record in records) {
+    for (final record in records.where(canHold)) {
       final uri = _uriFor(record);
       if (uri != null) lines.add(uri);
     }

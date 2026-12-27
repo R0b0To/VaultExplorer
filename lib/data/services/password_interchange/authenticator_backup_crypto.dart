@@ -176,6 +176,24 @@ Future<Uint8List> derivePbkdf2(
   }
 }
 
+/// AES-256-GCM, returning the ciphertext with its 16-byte tag appended.
+Future<Uint8List> sealAesGcm(
+  VaultCryptoApi crypto, {
+  required Uint8List key,
+  required Uint8List iv,
+  required Uint8List plaintext,
+}) async {
+  try {
+    final sealed = await crypto.aesGcmEncrypt(key: key, iv: iv, plaintext: plaintext);
+    if (sealed == null || sealed.length != plaintext.length + 16) {
+      throw const PasswordFileFormatException('Encryption failed.');
+    }
+    return sealed;
+  } on PlatformException catch (e) {
+    throw PasswordFileFormatException('Encryption failed (${e.message ?? e.code}).');
+  }
+}
+
 /// scrypt over the UTF-8 bytes of [password].
 Future<Uint8List> deriveScrypt(
   VaultCryptoApi crypto, {

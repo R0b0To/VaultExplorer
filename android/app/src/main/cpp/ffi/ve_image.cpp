@@ -329,6 +329,32 @@ extern "C" VE_API int32_t ve_qr_decode_file(const char* host_path_utf8, ve_buffe
     }
 }
 
+extern "C" VE_API int32_t ve_qr_encode(const uint8_t* text, size_t len, ve_buffer* modules_out) {
+    if (!modules_out) return VE_ERR_INVALID_ARG;
+    modules_out->data = nullptr;
+    modules_out->len = 0;
+    if (!text || len == 0) return VE_ERR_INVALID_ARG;
+    if (!veqr::available()) return VE_ERR_UNSUPPORTED;
+    try {
+        std::string copy(reinterpret_cast<const char*>(text), len);
+        std::vector<uint8_t> modules;
+        const bool drawn = veqr::encode(copy, modules);
+        wipeString(copy);
+        if (!drawn) return VE_ERR_TOO_LARGE;
+        auto* mem = static_cast<uint8_t*>(std::malloc(modules.size()));
+        if (!mem) return VE_ERR_NO_MEMORY;
+        std::memcpy(mem, modules.data(), modules.size());
+        std::fill(modules.begin(), modules.end(), 0);
+        modules_out->data = mem;
+        modules_out->len = modules.size();
+        return VE_OK;
+    } catch (const std::bad_alloc&) {
+        return VE_ERR_NO_MEMORY;
+    } catch (...) {
+        return VE_ERR_EXCEPTION;
+    }
+}
+
 extern "C" VE_API int32_t ve_qr_decode_mem(const uint8_t* data, size_t len, ve_buffer* text_out) {
     if (!text_out) return VE_ERR_INVALID_ARG;
     text_out->data = nullptr;

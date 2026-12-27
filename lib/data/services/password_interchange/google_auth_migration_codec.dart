@@ -1,10 +1,10 @@
-// Import-only codec for Google Authenticator's "Export accounts" transfer
+// Codec for Google Authenticator's "Export accounts" transfer
 // code: an `otpauth-migration://offline?data=<base64>` URI (what the export
 // QR code contains -- read it with any QR scanner and save the text, or
 // paste several such URIs into one file, one per line, when the export was
 // split across multiple QR codes). `data` is a small protobuf message; the
-// handful of fields it uses are read by hand below, rather than pulling in
-// a protobuf runtime and code generation for one fixed schema.
+// handful of fields it uses are read and written by hand below, rather than
+// pulling in a protobuf runtime and code generation for one fixed schema.
 //
 //   MigrationPayload { repeated OtpParameters otp_parameters = 1;
 //                      int32 version = 2; int32 batch_size = 3; ... }
@@ -20,9 +20,11 @@ import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_import_shared.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
-class GoogleAuthMigrationCodec implements PasswordFormatCodec {
+class GoogleAuthMigrationCodec
+    implements PasswordFormatCodec, ExportsCodes, ShowsQrCodes {
   const GoogleAuthMigrationCodec();
 
   static const String _scheme = 'otpauth-migration://';
@@ -35,14 +37,14 @@ class GoogleAuthMigrationCodec implements PasswordFormatCodec {
 
  @override
   String get description =>
-      'The otpauth-migration:// code from Google Authenticator\'s "Export accounts" -- '
-      'scan its QR code with the camera or import from a file. Not encrypted.';
+      'Google Authenticator\'s transfer codes: exported as QR codes to scan, '
+      'imported from one with the camera or a file.';
 
   @override
   bool get supportsImport => true;
 
   @override
-  bool get supportsExport => false;
+  bool get supportsExport => true;
 
   @override
   bool get isEncrypted => false;
@@ -202,8 +204,101 @@ class GoogleAuthMigrationCodec implements PasswordFormatCodec {
   }
 
   @override
-  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async =>
-      throw UnsupportedError('Exporting to Google Authenticator isn\'t supported.');
+  bool canHold(ExchangeRecord record) {
+    final entry = otpEntryOf(record);
+    return entry != null && _fits(entry);
+  }
+
+  /// Google's format has no period, and only six or eight digits.
+  static bool _fits(OtpEntry e) =>
+      e.config.kind != OtpKind.steam &&
+      (e.config.digits == 6 || e.config.digits == 8) &&
+      (e.config.kind == OtpKind.hotp || e.config.period == 30);
+
+  // Fewer accounts per code than a QR could hold, so that each one stays easy
+  // to scan off a phone screen.
+  static const int _maxPerCode = 10;
+  static const int _maxBytesPerCode = 500;
+  static const int _maxNameLength = 100;
+
+  /// One `otpauth-migration://` URI per QR code, one per line.
+  @override
+  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async {
+    final batches = <List<Uint8List>>[];
+    var size = 0;
+    for (final entry in records.map(otpEntryOf).whereType<OtpEntry>().where(_fits)) {
+      final message = _otpParameters(entry);
+      if (batches.isEmpty ||
+          batches.last.length >= _maxPerCode ||
+          size + message.length > _maxBytesPerCode) {
+        batches.add([]);
+        size = 0;
+      }
+      batches.last.add(message);
+      size += message.length;
+    }
+
+    // Tells the scanning app that these codes belong together.
+    final batchId = ByteData.sublistView(randomBytes(4)).getUint32(0) & 0x7fffffff;
+    final uris = [
+      for (var i = 0; i < batches.length; i++) _uri(batches[i], batches.length, i, batchId),
+    ];
+    return Uint8List.fromList(utf8.encode(uris.join('\n')));
+  }
+
+  String _uri(List<Uint8List> accounts, int batchSize, int index, int batchId) {
+    final payload = BytesBuilder(copy: false);
+    for (final account in accounts) {
+      _writeBytes(payload, 1, account);
+    }
+    _writeInt(payload, 2, 1); // version
+    _writeInt(payload, 3, batchSize);
+    _writeInt(payload, 4, index);
+    _writeInt(payload, 5, batchId);
+    final data = Uri.encodeQueryComponent(base64Encode(payload.takeBytes()));
+    return '${_scheme}offline?data=$data';
+  }
+
+  Uint8List _otpParameters(OtpEntry e) {
+    String clip(String s) => s.length <= _maxNameLength
+        ? s
+        : String.fromCharCodes(s.runes.take(_maxNameLength));
+    final out = BytesBuilder(copy: false);
+    _writeBytes(out, 1, e.key);
+    _writeBytes(out, 2, utf8.encode(clip(e.account.isEmpty ? e.issuer : e.account)));
+    _writeBytes(out, 3, utf8.encode(clip(e.issuer)));
+    _writeInt(out, 4, switch (e.config.algorithm) {
+      TotpAlgorithm.sha1 => 1,
+      TotpAlgorithm.sha256 => 2,
+      TotpAlgorithm.sha512 => 3,
+    });
+    _writeInt(out, 5, e.config.digits == 8 ? 2 : 1);
+    _writeInt(out, 6, e.config.kind == OtpKind.hotp ? 1 : 2);
+    if (e.config.kind == OtpKind.hotp) _writeInt(out, 7, e.config.counter);
+    return out.takeBytes();
+  }
+
+  // ── the two protobuf wire types the format uses ──
+
+  static void _writeVarint(BytesBuilder out, int value) {
+    var v = value;
+    while (v >= 0x80) {
+      out.addByte((v & 0x7f) | 0x80);
+      v >>= 7;
+    }
+    out.addByte(v);
+  }
+
+  static void _writeInt(BytesBuilder out, int field, int value) {
+    _writeVarint(out, field << 3);
+    _writeVarint(out, value);
+  }
+
+  static void _writeBytes(BytesBuilder out, int field, List<int> value) {
+    _writeVarint(out, (field << 3) | 2);
+    _writeVarint(out, value.length);
+    out.add(value);
+  }
 }
 
 /// Minimal protobuf wire-format reader: varints and length-delimited fields

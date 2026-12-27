@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,9 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
+import 'package:vaultexplorer/core/widgets/layout/desktop_panel_route.dart';
+import 'package:vaultexplorer/core/widgets/close_on_container_lock.dart';
+import 'package:vaultexplorer/features/tools/widgets/password_interchange/export_qr_screen.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
@@ -238,11 +243,36 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
       ),
     );
     if (folder == null || !mounted) return;
-    final containerName = ref.read(passwordInterchangeProvider).exportContainer?.displayName ?? 'vault';
+    final state = ref.read(passwordInterchangeProvider);
+    final containerName = state.exportContainer?.displayName ?? 'vault';
+    final kind = format is ExportsCodes ? 'codes' : 'passwords';
+    final extension = switch (format) {
+      final NamesItsFile named => named.fileExtension(encrypted: state.exportEncrypted),
+      _ => format.id,
+    };
     await notifier.saveExportedFile(
       destinationPath: folder.path,
       destinationTreeUri: folder.treeUri,
-      fileName: '$containerName-passwords.${format.id == 'bitwarden_json' ? 'json' : format.id}',
+      fileName: '$containerName-$kind.$extension',
+    );
+  }
+
+  /// For an app that only takes codes by scanning them. The screen closes if
+  /// the vault they came from is locked.
+  Future<void> _showQrCodes() async {
+    final state = ref.read(passwordInterchangeProvider);
+    final container = state.exportContainer;
+    final bytes = state.exportedBytes;
+    if (container == null || bytes == null) return;
+    final payloads = const LineSplitter().convert(utf8.decode(bytes));
+    await pushClosingWhenVolumeGone<void>(
+      context,
+      ref.read(vaultEngineEventsProvider),
+      container.volId,
+      desktopPanelRoute<void>(
+        context,
+        (_) => ExportQrScreen(title: state.exportFormat.displayName, payloads: payloads),
+      ),
     );
   }
 
@@ -368,21 +398,33 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
     required bool isCompact,
   }) {
     final notifier = ref.read(passwordInterchangeProvider.notifier);
-    final needsPassword = state.exportFormat.isEncrypted;
-    final passwordsMatch = !needsPassword || _passwordController.text == _confirmController.text;
+    final needsPassword =
+        state.exportFormat.isEncrypted || state.exportFormat is RequiresExportPassword;
+    final offersPassword = state.exportFormat is OffersExportPassword;
+    final takesPassword = needsPassword || offersPassword;
+    final password = _passwordController.text;
+    final passwordsMatch = !takesPassword || password == _confirmController.text;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (needsPassword) ...[
+        if (takesPassword) ...[
           TextField(
             controller: _passwordController,
             obscureText: _obscure,
             enabled: !state.busy,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) {
+              notifier.discardExport();
+              setState(() {});
+            },
             decoration: InputDecoration(
               isDense: isCompact,
-              labelText: context.l10n.masterPasswordFieldLabel,
+              labelText: state.exportFormat.isEncrypted
+                  ? context.l10n.masterPasswordFieldLabel
+                  : context.l10n.passwordFieldLabel,
+              helperText:
+                  offersPassword ? context.l10n.passwordInterchangeExportPasswordOptional : null,
+              helperMaxLines: 2,
               prefixIcon: Icon(Icons.key_rounded, size: 20, color: cs.primary),
               suffixIcon: PasswordVisibilityToggle(
                 obscured: _obscure,
@@ -395,7 +437,10 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
             controller: _confirmController,
             obscureText: _confirmObscure,
             enabled: !state.busy,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) {
+              notifier.discardExport();
+              setState(() {});
+            },
             decoration: InputDecoration(
               isDense: isCompact,
               labelText: context.l10n.passwordInterchangeConfirmPassword,
@@ -412,9 +457,14 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
           const SizedBox(height: 12),
         ],
         FilledButton(
-          onPressed: state.busy || state.exportContainer == null || (needsPassword && (!passwordsMatch || _passwordController.text.isEmpty))
+          onPressed: state.busy ||
+                  state.exportContainer == null ||
+                  !passwordsMatch ||
+                  (needsPassword && password.isEmpty)
               ? null
-              : () => notifier.runExport(password: needsPassword ? _passwordController.text : null),
+              : () => notifier.runExport(
+                    password: takesPassword && password.isNotEmpty ? password : null,
+                  ),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(48),
             shape: const StadiumBorder(),
@@ -448,6 +498,14 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
               icon: Icons.warning_amber_rounded,
             ),
           ],
+          if (state.exportLeftOut > 0) ...[
+            const SizedBox(height: 10),
+            InlineBanner(
+              context.l10n.passwordInterchangeCodesLeftOut(state.exportLeftOut),
+              tone: AppBannerTone.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ],
           if (_unusablePasskeys(state) case final unusable when unusable > 0) ...[
             const SizedBox(height: 10),
             InlineBanner(
@@ -457,7 +515,20 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
             ),
           ],
           const SizedBox(height: 10),
-          if (state.exportSaved)
+          if (state.exportFormat is ShowsQrCodes)
+            FilledButton.icon(
+              icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+              label: Text(
+                context.l10n.passwordInterchangeShowQrCodes,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: state.busy ? null : _showQrCodes,
+            )
+          else if (state.exportSaved)
             InlineBanner(
               context.l10n.passwordInterchangeSaved,
               tone: AppBannerTone.success,

@@ -1,4 +1,4 @@
-// Import-only codec for a 2FAS Authenticator backup (`.2fas`, JSON inside).
+// Codec for a 2FAS Authenticator backup (`.2fas`, JSON inside).
 // Either a plain `services` array, or -- when the backup was password
 // protected -- a `servicesEncrypted` string of three base64 parts joined by
 // colons: `ciphertext+tag : salt : iv`, keyed by PBKDF2-HMAC-SHA256
@@ -17,9 +17,11 @@ import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_import_shared.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
-class TwoFasJsonCodec implements PasswordFormatCodec {
+class TwoFasJsonCodec
+    implements PasswordFormatCodec, ExportsCodes, OffersExportPassword, NamesItsFile {
   final VaultCryptoApi _crypto;
   const TwoFasJsonCodec({this._crypto = kDefaultBackupCrypto});
 
@@ -33,14 +35,14 @@ class TwoFasJsonCodec implements PasswordFormatCodec {
 
   @override
   String get description =>
-      '2FAS backup -- plain or password-protected. Time-based, counter-based (HOTP) '
-      'and Steam Guard entries are imported.';
+      '2FAS backup, plain or password-protected. '
+      'Time-based, counter-based (HOTP) and Steam Guard codes.';
 
   @override
   bool get supportsImport => true;
 
   @override
-  bool get supportsExport => false;
+  bool get supportsExport => true;
 
   @override
   bool get isEncrypted => false;
@@ -205,6 +207,92 @@ class TwoFasJsonCodec implements PasswordFormatCodec {
   }
 
   @override
-  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async =>
-      throw UnsupportedError('Exporting to 2FAS isn\'t supported.');
+  bool canHold(ExchangeRecord record) {
+    final entry = otpEntryOf(record);
+    return entry != null && entry.config.digits <= 8;
+  }
+
+  @override
+  String fileExtension({required bool encrypted}) => '2fas';
+
+  /// 2FAS seals this known text beside the services, to tell a wrong password
+  /// from a damaged file.
+  static const String _reference =
+      'tRViSsLKzd86Hprh4ceC2OP7xazn4rrt4xhfEUbOjxLX8Rc3mkISXE0lWbmnWfggogbBJhtYgpK6fMl1'
+      'D6mtsy92R3HkdGfwuXbzLebqVFJsR7IZ2w58t938iymwG4824igYy1wi6n2WDpO1Q1P69zwJGs2F5a1q'
+      'P4MyIiDSD7NCV2OvidXQCBnDlGfmz0f1BQySRkkt4ryiJeCjD2o4QsveJ9uDBUn8ELyOrESv5R5DMDkD'
+      '4iAF8TXU7KyoJujd';
+
+  /// A 2FAS backup of schema version 4.
+  @override
+  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final entries = records
+        .map(otpEntryOf)
+        .whereType<OtpEntry>()
+        .where((e) => e.config.digits <= 8)
+        .toList();
+    final services = [
+      for (var i = 0; i < entries.length; i++)
+        {
+          'name': entries[i].issuer,
+          'secret': entries[i].secret,
+          'updatedAt': now,
+          'serviceTypeID': null,
+          'otp': {
+            'link': null,
+            'label': entries[i].account,
+            'account': entries[i].account,
+            'issuer': entries[i].issuer,
+            'digits': entries[i].config.digits,
+            'period': entries[i].config.kind == OtpKind.hotp ? null : entries[i].config.period,
+            'algorithm': entries[i].config.algorithm.wireName,
+            'counter': entries[i].config.kind == OtpKind.hotp ? entries[i].config.counter : null,
+            'tokenType': entries[i].config.kind.wireName.toUpperCase(),
+            'source': 'Manual',
+          },
+          'order': {'position': i},
+          'badge': null,
+          'icon': null,
+          'groupId': null,
+        },
+    ];
+    final backup = <String, Object?>{
+      'services': services,
+      'groups': const <Object>[],
+      'updatedAt': now,
+      'schemaVersion': 4,
+      'appVersionCode': 0,
+      'appVersionName': '',
+      'appOrigin': 'android',
+    };
+    if (password == null || password.isEmpty) return jsonBytes(backup);
+
+    final salt = randomBytes(256);
+    final key = await derivePbkdf2(
+      _crypto,
+      password: password,
+      salt: salt,
+      iterations: _pbkdf2Iterations,
+      keyLength: 32,
+      hash: Pbkdf2Hash.sha256,
+    );
+    try {
+      // "ciphertext and tag : salt : nonce", each in base64.
+      Future<String> seal(Uint8List plaintext) async {
+        final nonce = randomBytes(12);
+        final sealed = await sealAesGcm(_crypto, key: key, iv: nonce, plaintext: plaintext);
+        return '${base64Encode(sealed)}:${base64Encode(salt)}:${base64Encode(nonce)}';
+      }
+
+      return jsonBytes({
+        ...backup,
+        'services': const <Object>[],
+        'servicesEncrypted': await seal(jsonBytes(services)),
+        'reference': await seal(Uint8List.fromList(utf8.encode(_reference))),
+      });
+    } finally {
+      zeroizeBytes(key);
+    }
+  }
 }

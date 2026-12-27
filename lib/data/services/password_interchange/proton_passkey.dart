@@ -205,3 +205,146 @@ class _MessagePack {
     };
   }
 }
+
+// ── Writing ─────────────────────────────────────────────────────────────────
+
+/// Passkey [slot] of a login's [fields] as an entry of a Proton Pass login's
+/// `content.passkeys`, or null if it isn't a P-256 key.
+Map<String, Object?>? protonPasskey(
+  Map<String, String> fields,
+  int slot, {
+  required int createdAt,
+}) {
+  String value(String key) => fields[passkeyFieldKey(key, slot)] ?? '';
+
+  final rpId = value(kPasskeyRelyingPartyKey);
+  final ({Uint8List d, Uint8List? x, Uint8List? y})? key;
+  final Uint8List credentialId;
+  final Uint8List userHandle;
+  final Uint8List prf;
+  try {
+    key = p256KeyParts(
+      decodeAnyBase64(value(kPasskeyPrivateKeyKey).replaceAll(_pemArmor, '')),
+    );
+    credentialId = decodeAnyBase64(value(kPasskeyCredentialIdKey));
+    userHandle = decodeAnyBase64(value(kPasskeyUserHandleKey));
+    prf = decodeAnyBase64(value(kPasskeyPrfKey));
+  } on FormatException {
+    return null;
+  }
+  if (key == null || rpId.isEmpty || credentialId.isEmpty) return null;
+  final username = value(kPasskeyUsernameKey);
+
+  // Proton's ProtonPassKey, a COSE key with named fields, inside its versioned
+  // wrapper. Byte strings are arrays of numbers, as its Rust writes them.
+  Map<String, Object?> label(int c) => {'t': 'int', 'c': c};
+  List<Object?> number(int name, int v) => [
+        label(name),
+        {
+          't': 'int',
+          'c': {'inner': <int>[v, ...List.filled(15, 0)]},
+        },
+      ];
+  List<Object?> bytes(int name, Uint8List v) => [
+        label(name),
+        {'t': 'bytes', 'c': List<int>.of(v)},
+      ];
+  Map<String, Object?> assigned(String name) => {'t': 'assign', 'c': name};
+
+  final inner = _msgpack({
+    'key': {
+      'kty': assigned('EC2'),
+      'kid': const <int>[],
+      'alg': assigned('ES256'),
+      'kops': const <Object>[],
+      'biv': const <int>[],
+      'par': [
+        number(-1, 1), // curve: P-256
+        if (key.x != null) bytes(-2, key.x!),
+        if (key.y != null) bytes(-3, key.y!),
+        bytes(-4, key.d),
+      ],
+    },
+    'cid': List<int>.of(credentialId),
+    'rid': rpId,
+    'uhd': userHandle.isEmpty ? null : List<int>.of(userHandle),
+    'cnt': null,
+    'ext': {
+      'hmac_secret': prf.isEmpty
+          ? null
+          : {'cred_with_uv': List<int>.of(prf), 'cred_without_uv': null},
+    },
+    'udn': username.isEmpty ? null : username,
+    'un': username.isEmpty ? null : username,
+  });
+  final content = _msgpack({'c': List<int>.of(inner), 'v': 1});
+
+  return {
+    'keyId': base64UrlNoPadding(credentialId),
+    'content': base64Encode(content),
+    'domain': rpId,
+    'rpId': rpId,
+    'rpName': rpId,
+    'userName': username,
+    'userDisplayName': username,
+    'userId': base64Encode(userHandle),
+    'createTime': createdAt,
+    'note': '',
+    'credentialId': base64Encode(credentialId),
+    'userHandle': userHandle.isEmpty ? null : base64Encode(userHandle),
+  };
+}
+
+final _pemArmor = RegExp(r'-----[A-Z ]+-----|\s');
+
+/// MessagePack for the maps, lists, strings and unsigned numbers above.
+Uint8List _msgpack(Object? value) {
+  final out = BytesBuilder(copy: false);
+  void big(int tag, int v, int width) {
+    out.addByte(tag);
+    for (var shift = (width - 1) * 8; shift >= 0; shift -= 8) {
+      out.addByte((v >> shift) & 0xff);
+    }
+  }
+
+  void write(Object? v) {
+    switch (v) {
+      case null:
+        out.addByte(0xc0);
+      case final int n when n >= -32 && n < 0:
+        out.addByte(n & 0xff);
+      case final int n when n < 0x80:
+        out.addByte(n);
+      case final int n when n <= 0xff:
+        big(0xcc, n, 1);
+      case final int n when n <= 0xffff:
+        big(0xcd, n, 2);
+      case final int n:
+        big(0xce, n, 4);
+      case final String s:
+        final text = utf8.encode(s);
+        if (text.length < 32) {
+          out.addByte(0xa0 | text.length);
+        } else if (text.length <= 0xff) {
+          big(0xd9, text.length, 1);
+        } else {
+          big(0xda, text.length, 2);
+        }
+        out.add(text);
+      case final List<Object?> list:
+        list.length < 16 ? out.addByte(0x90 | list.length) : big(0xdc, list.length, 2);
+        list.forEach(write);
+      case final Map<String, Object?> map:
+        map.length < 16 ? out.addByte(0x80 | map.length) : big(0xde, map.length, 2);
+        map.forEach((key, item) {
+          write(key);
+          write(item);
+        });
+      default:
+        throw ArgumentError.value(v, 'value', 'not writable as MessagePack');
+    }
+  }
+
+  write(value);
+  return out.takeBytes();
+}

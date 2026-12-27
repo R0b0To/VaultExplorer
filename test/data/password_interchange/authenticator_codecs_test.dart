@@ -374,11 +374,16 @@ void main() {
       expect(guessPasswordFormat(fileName: 'bw.json', bytes: _bytes(bitwarden)).id, 'bitwarden_json');
     });
 
-    test('only the otpauth list is offered for export among the new formats', () {
+    test('authenticator formats are offered for export where the app can read them', () {
       final exportable = kExportablePasswordFormats.map((c) => c.id);
-      expect(exportable, contains('txt'));
-      expect(exportable, isNot(contains('aegis')));
-      expect(exportable, isNot(contains('andotp')));
+      for (final id in [
+        'txt', 'aegis', 'andotp', 'twofas', 'google_authenticator', 'lastpass_authenticator',
+        'proton_authenticator', 'raivo',
+      ]) {
+        expect(exportable, contains(id));
+      }
+      // Ente Auth reads Aegis and otpauth files.
+      expect(exportable, isNot(contains('ente_auth')));
     });
 
     test('KDBX remains the default import format', () {

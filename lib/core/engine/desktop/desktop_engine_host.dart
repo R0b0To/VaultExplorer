@@ -689,6 +689,8 @@ class DesktopEngineHost {
         return _qr.decode(args);
       case ChannelMethods.isQrImageImportAvailable:
         return _qr.isAvailable();
+      case ChannelMethods.encodeQrCode:
+        return _qr.encode(args);
 
       // ── comic reader (.cbz) ──
       case ChannelMethods.bookOpen:

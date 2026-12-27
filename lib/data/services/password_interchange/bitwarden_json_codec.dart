@@ -17,6 +17,7 @@ import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
 import 'package:vaultexplorer/data/services/password_interchange/bitwarden_passkey.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/passkey_import.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
@@ -25,10 +26,14 @@ const int _bwTypeSecureNote = 2;
 const int _bwTypeCard = 3;
 const int _bwTypeIdentity = 4;
 
+/// Ties the extra logins of a split export to the one they came from.
+const String _passkeyLinkField = 'VaultExplorer passkey link';
+
 const int _kdfPbkdf2 = 0;
 const int _kdfArgon2id = 1;
 
-class BitwardenJsonCodec implements PasswordFormatCodec, LimitsPasskeys {
+class BitwardenJsonCodec
+    implements PasswordFormatCodec, LimitsPasskeys, NamesItsFile {
   final VaultCryptoApi _crypto;
   final VaultHashApi _hash;
   const BitwardenJsonCodec({
@@ -53,6 +58,9 @@ class BitwardenJsonCodec implements PasswordFormatCodec, LimitsPasskeys {
   @override
   String get description =>
       'Bitwarden vault export (.json) -- plain or password-protected. High fidelity for every item type.';
+
+  @override
+  String fileExtension({required bool encrypted}) => 'json';
 
   @override
   bool get supportsImport => true;
@@ -135,6 +143,7 @@ class BitwardenJsonCodec implements PasswordFormatCodec, LimitsPasskeys {
     if (records.isEmpty) {
       throw const PasswordFileFormatException('No usable items were found in this export.');
     }
+    _rejoinPasskeys(records);
     return DecodedExchange(records, warnings: warnings);
   }
 
@@ -537,6 +546,32 @@ class BitwardenJsonCodec implements PasswordFormatCodec, LimitsPasskeys {
     return Uint8List.fromList(utf8.encode(text));
   }
 
+  /// Gives a login back the passkeys [encode] moved into extra logins.
+  void _rejoinPasskeys(List<ExchangeRecord> records) {
+    final groups = <String, List<ExchangeRecord>>{};
+    for (final record in records) {
+      final link = record.fields.remove(_passkeyLinkField);
+      if (link != null) groups.putIfAbsent(link, () => []).add(record);
+    }
+    bool hasPassword(ExchangeRecord r) => (r.fields['password'] ?? '').isNotEmpty;
+    for (final group in groups.values) {
+      final owner = group.firstWhere(hasPassword, orElse: () => group.first);
+      for (final extra in group) {
+        // One that has since been given a password is an item in its own right.
+        if (identical(extra, owner) || hasPassword(extra)) continue;
+        for (final passkey in passkeysOf(extra.fields)) {
+          addPasskey(owner.fields, {
+            for (final entry in extra.fields.entries)
+              if (passkeyFieldKey(passkeyBaseKey(entry.key), passkey.slot) == entry.key &&
+                  entry.key.startsWith('KPEX_PASSKEY_'))
+                passkeyBaseKey(entry.key): entry.value,
+          });
+        }
+        records.remove(extra);
+      }
+    }
+  }
+
   /// The record's own item, followed by one per further passkey.
   List<Map<String, dynamic>> _recordToItems(
     ExchangeRecord r,
@@ -659,6 +694,13 @@ class BitwardenJsonCodec implements PasswordFormatCodec, LimitsPasskeys {
     }
     // Bitwarden signs with a login's first passkey only, so each further one
     // gets a login of its own.
+    var link = const <Map<String, dynamic>>[];
+    if (passkeys.length > 1) {
+      link = [
+        {'name': _passkeyLinkField, 'value': randomUuid(), 'type': 0, 'linkedId': null},
+      ];
+      base['fields'] = [...?base['fields'] as List?, ...link];
+    }
     return [
       base,
       for (var i = 1; i < passkeys.length; i++)
@@ -667,7 +709,7 @@ class BitwardenJsonCodec implements PasswordFormatCodec, LimitsPasskeys {
           'favorite': false,
           'name': '${r.title} (passkey ${i + 1})',
           'notes': null,
-          'fields': const <dynamic>[],
+          'fields': link,
           'login': {
             'username': passkeys[i]['userName'],
             'password': null,

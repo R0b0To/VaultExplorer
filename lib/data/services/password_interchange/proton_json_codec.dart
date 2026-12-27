@@ -10,9 +10,12 @@ import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
 import 'package:vaultexplorer/data/services/password_interchange/passkey_import.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
+import 'package:vaultexplorer/data/services/password_interchange/proton_pass_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/proton_passkey.dart';
+import 'package:vaultexplorer/data/services/password_interchange/zip_archive.dart';
 
-class ProtonJsonCodec implements PasswordFormatCodec {
+class ProtonJsonCodec
+    implements PasswordFormatCodec, NamesItsFile, CarriesAttachments, LimitsPasskeys {
   final VaultCryptoApi _crypto;
   const ProtonJsonCodec({this._crypto = kDefaultBackupCrypto});
 
@@ -20,11 +23,15 @@ class ProtonJsonCodec implements PasswordFormatCodec {
   String get id => 'proton_json';
 
   @override
-  String get displayName => 'Proton (.json)';
+  String get displayName => 'Proton (.zip, .json)';
 
   @override
   String get description =>
-      'Proton Authenticator or Proton Pass export (.json) -- plain or password-protected.';
+      'Exports a Proton Pass .zip with passkeys and attached files; imports '
+      'Proton Pass and Proton Authenticator files.';
+
+  @override
+  String fileExtension({required bool encrypted}) => 'zip';
 
   @override
   bool get supportsImport => true;
@@ -41,6 +48,11 @@ class ProtonJsonCodec implements PasswordFormatCodec {
   @override
   bool looksLikeThisFormat({required String fileName, Uint8List? bytes}) {
     final lower = fileName.toLowerCase();
+    if (bytes != null && isZip(bytes)) {
+      // The first entry's name follows its 30-byte header.
+      final first = String.fromCharCodes(bytes.skip(30).take(12));
+      return first == 'Proton Pass/' || (lower.contains('proton') && lower.endsWith('.zip'));
+    }
     if (lower.contains('proton') && lower.endsWith('.json')) return true;
     if (!lower.endsWith('.json')) return false;
     if (bytes == null) return true;
@@ -55,9 +67,24 @@ class ProtonJsonCodec implements PasswordFormatCodec {
 
   @override
   Future<DecodedExchange> decode(Uint8List bytes, {String? password}) async {
+    // Pass exports a .zip: its data.json, with attached files beside it.
+    final archive = isZip(bytes) ? bytes : null;
+    final Uint8List json;
+    try {
+      final data = archive == null ? bytes : readZipEntry(archive, kProtonPassData);
+      if (data == null) {
+        throw const PasswordFileFormatException(
+          'This .zip holds no unencrypted Proton Pass data. Export it without PGP encryption.',
+        );
+      }
+      json = data;
+    } on FormatException {
+      throw const PasswordFileFormatException('This .zip is damaged.');
+    }
+
     final Map<String, dynamic> root;
     try {
-      final decoded = jsonDecode(utf8.decode(bytes, allowMalformed: true));
+      final decoded = jsonDecode(utf8.decode(json, allowMalformed: true));
       if (decoded is! Map<String, dynamic>) {
         throw const FormatException('Root is not a JSON object.');
       }
@@ -98,7 +125,7 @@ class ProtonJsonCodec implements PasswordFormatCodec {
     }
     // Format 2: Proton Pass {"vaults": {...} or [...]}
     else if (targetRoot.containsKey('vaults')) {
-      _decodeProtonPassVaults(targetRoot['vaults'], records, warnings);
+      _decodeProtonPassVaults(targetRoot['vaults'], records, warnings, archive);
     } else {
       throw const PasswordFileFormatException(
         'This doesn\'t look like a Proton export (no "entries" or "vaults" found).',
@@ -225,6 +252,7 @@ class ProtonJsonCodec implements PasswordFormatCodec {
     dynamic vaultsData,
     List<ExchangeRecord> records,
     List<String> warnings,
+    Uint8List? archive,
   ) {
     final vaultsList = <Map<String, dynamic>>[];
     if (vaultsData is Map) {
@@ -242,19 +270,50 @@ class ProtonJsonCodec implements PasswordFormatCodec {
       final items = vault['items'];
       if (items is! List) continue;
 
+      final folders = {
+        for (final f in vault['folders'] is List ? vault['folders'] as List : const [])
+          if (f is Map) f['folderId']: f,
+      };
+      List<String> folderPath(Object? id) {
+        final path = <String>[];
+        final seen = <Object?>{};
+        while (folders[id] != null && seen.add(id)) {
+          final name = '${folders[id]!['name'] ?? ''}'.trim();
+          if (name.isNotEmpty) path.insert(0, name);
+          id = folders[id]!['parentFolderId'];
+        }
+        return [if (vaultName.isNotEmpty) vaultName, ...path];
+      }
+
       for (final rawItem in items) {
         if (rawItem is! Map) continue;
         try {
           final record = _passItemToRecord(
             Map<String, dynamic>.from(rawItem),
-            vaultName,
+            folderPath(rawItem['folderId']),
             warnings,
           );
-          if (record != null) records.add(record);
+          if (record != null) {
+            if (archive != null) _readFiles(archive, rawItem['files'], record, warnings);
+            records.add(record);
+          }
         } catch (e) {
           warnings.add('Skipped item: $e');
         }
       }
+    }
+  }
+
+  /// The files a Pass item lists, up to what one item of this app holds.
+  void _readFiles(Uint8List archive, Object? names, ExchangeRecord record, List<String> warnings) {
+    if (names is! List) return;
+    for (final name in names.whereType<String>()) {
+      final bytes = readZipEntry(archive, protonPassFile(name));
+      if (bytes == null || attachmentsSize(record.attachments) + bytes.length > kMaxAttachmentBytes) {
+        warnings.add('The file "$name" on "${record.title}" was not imported.');
+        continue;
+      }
+      record.attachments.add(ItemAttachment.fromBytes(name, bytes));
     }
   }
 
@@ -264,7 +323,7 @@ class ProtonJsonCodec implements PasswordFormatCodec {
   /// reported.
   ExchangeRecord? _passItemToRecord(
     Map<String, dynamic> raw,
-    String vaultName,
+    List<String> folderPath,
     List<String> warnings,
   ) {
     final data = raw['data'] as Map<String, dynamic>? ?? {};
@@ -274,7 +333,6 @@ class ProtonJsonCodec implements PasswordFormatCodec {
 
     final title = (metadata['name'] as String? ?? '').trim();
     final note = (metadata['note'] as String? ?? '').trim();
-    final folderPath = vaultName.isNotEmpty ? [vaultName] : <String>[];
 
     final fields = <String, String>{};
     final hidden = <String>{};
@@ -435,7 +493,7 @@ class ProtonJsonCodec implements PasswordFormatCodec {
     if (joined.isNotEmpty && joined != fields['full_name']) {
       nameParts.forEach((name, value) => addImportedField(fields, name, value));
     }
-    for (final entry in _identityLabels.entries) {
+    for (final entry in kProtonIdentityLabels.entries) {
       addImportedField(fields, entry.value, take(entry.key));
     }
 
@@ -539,26 +597,6 @@ class ProtonJsonCodec implements PasswordFormatCodec {
     }
   }
 
-  static const Map<String, String> _identityLabels = {
-    'gender': 'Gender',
-    'organization': 'Organization',
-    'floor': 'Floor',
-    'county': 'County',
-    'secondPhoneNumber': 'Second phone number',
-    'website': 'Website',
-    'xHandle': 'X handle',
-    'linkedin': 'LinkedIn',
-    'reddit': 'Reddit',
-    'facebook': 'Facebook',
-    'yahoo': 'Yahoo',
-    'instagram': 'Instagram',
-    'company': 'Company',
-    'jobTitle': 'Job title',
-    'personalWebsite': 'Personal website',
-    'workPhoneNumber': 'Work phone number',
-    'workEmail': 'Work email',
-  };
-
   static const Map<String, String> _contentLabels = {
     'privateKey': 'Private key',
     'publicKey': 'Public key',
@@ -587,56 +625,14 @@ class ProtonJsonCodec implements PasswordFormatCodec {
   }
 
   @override
-  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async {
-    final entries = <Map<String, dynamic>>[];
-    for (var i = 0; i < records.length; i++) {
-      final r = records[i];
-      // `totp_secret` may be a whole otpauth:// URI.
-      final config = TotpConfig.fromFields(r.fields);
-      final secret = config.secret;
-      if (secret.isEmpty && r.type != VaultItemType.password) continue;
+  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async =>
+      protonPassArchive(records);
 
-      final issuer = r.fields['issuer'] ?? r.title;
-      final account = r.fields['account'] ?? r.fields['username'] ?? '';
-      final algorithm = config.algorithm.wireName;
-      final digits = '${config.digits}';
-      final period = '${config.period}';
-
-      String label = issuer;
-      if (account.isNotEmpty) {
-        label = '$issuer:$account';
-      }
-
-      final uri = Uri(
-        scheme: 'otpauth',
-        host: 'totp',
-        path: label,
-        queryParameters: {
-          'secret': secret,
-          if (issuer.isNotEmpty) 'issuer': issuer,
-          'algorithm': algorithm,
-          'digits': digits,
-          'period': period,
-        },
-      );
-
-      entries.add({
-        'id': 'entry-$i',
-        'content': {
-          'uri': uri.toString(),
-          'entry_type': 'Totp',
-          'name': account.isNotEmpty ? account : r.title,
-        },
-        'note': r.fields['notes'],
-      });
-    }
-
-    final root = {
-      'version': 1,
-      'entries': entries,
-    };
-
-    final text = const JsonEncoder.withIndent('    ').convert(root);
-    return Uint8List.fromList(utf8.encode(text));
+  @override
+  int unusablePasskeys(ExchangeRecord record) {
+    if (record.type != VaultItemType.password) return 0;
+    return passkeysOf(record.fields)
+        .where((p) => protonPasskey(record.fields, p.slot, createdAt: 0) == null)
+        .length;
   }
 }

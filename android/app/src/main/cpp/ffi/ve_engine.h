@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 24 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 25 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -860,6 +860,13 @@ VE_API int32_t ve_image_thumbnail_mem(const uint8_t* data, size_t len, int32_t t
 VE_API int32_t ve_qr_available(void);
 VE_API int32_t ve_qr_decode_file(const char* host_path_utf8, ve_buffer* text_out);
 VE_API int32_t ve_qr_decode_mem(const uint8_t* data, size_t len, ve_buffer* text_out);
+
+/* ---- QR code writing (ABI 25) -------------------------------------------------------------------------------
+ * The modules of a QR code holding `text` (ASCII, `len` bytes): *modules_out gets side * side bytes, row by row, 1 for
+ * dark, without the quiet zone. They encode a secret, so free with ve_buffer_free, which wipes them. Results: VE_OK;
+ * VE_ERR_TOO_LARGE (does not fit one code); VE_ERR_UNSUPPORTED (no ZXing in this build); VE_ERR_NO_MEMORY;
+ * VE_ERR_INVALID_ARG. *modules_out is empty on every failure. Thread-safe. */
+VE_API int32_t ve_qr_encode(const uint8_t* text, size_t len, ve_buffer* modules_out);
 
 /* ---- Tree scan (ABI 22) -------------------------------------------------------------------------------------
  * Every file with one of the given extensions under a folder, in one call: the desktop's counterpart of Android's

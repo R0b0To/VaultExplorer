@@ -1,4 +1,4 @@
-// Import-only codec for andOTP's backup: either the plain `.json` array or
+// Codec for andOTP's backup: either the plain `.json` array or
 // the password-encrypted `.json.aes` (a newer-format backup: 4-byte
 // big-endian PBKDF2 iteration count, 12-byte salt, 12-byte IV, then
 // AES-256-GCM ciphertext with its tag appended, keyed by PBKDF2-HMAC-SHA1).
@@ -18,9 +18,11 @@ import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_import_shared.dart';
+import 'package:vaultexplorer/data/services/password_interchange/otp_export.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
-class AndOtpJsonCodec implements PasswordFormatCodec {
+class AndOtpJsonCodec
+    implements PasswordFormatCodec, ExportsCodes, OffersExportPassword, NamesItsFile {
   final VaultCryptoApi _crypto;
   const AndOtpJsonCodec({this._crypto = kDefaultBackupCrypto});
 
@@ -36,14 +38,14 @@ class AndOtpJsonCodec implements PasswordFormatCodec {
 
   @override
   String get description =>
-      'andOTP backup -- plain or password-encrypted. Time-based, counter-based (HOTP) '
-      'and Steam Guard entries are imported.';
+      'andOTP backup, plain or password-encrypted. '
+      'Time-based, counter-based (HOTP) and Steam Guard codes.';
 
   @override
   bool get supportsImport => true;
 
   @override
-  bool get supportsExport => false;
+  bool get supportsExport => true;
 
   @override
   bool get isEncrypted => false;
@@ -184,6 +186,58 @@ class AndOtpJsonCodec implements PasswordFormatCodec {
   }
 
   @override
-  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async =>
-      throw UnsupportedError('Exporting to andOTP isn\'t supported.');
+  bool canHold(ExchangeRecord record) => otpEntryOf(record) != null;
+
+  /// andOTP's own names for its two kinds of backup.
+  @override
+  String fileExtension({required bool encrypted}) => encrypted ? 'json.aes' : 'json';
+
+  static const int _exportIterations = 150000;
+
+  /// An andOTP backup. With a password: the iteration count, salt and nonce,
+  /// then the sealed list.
+  @override
+  Future<Uint8List> encode(List<ExchangeRecord> records, {String? password}) async {
+    final list = jsonBytes([
+      for (final e in records.map(otpEntryOf).whereType<OtpEntry>())
+        {
+          'secret': e.secret,
+          'issuer': e.issuer,
+          'label': e.account,
+          'digits': e.config.digits,
+          'type': e.config.kind.wireName.toUpperCase(),
+          'algorithm': e.config.algorithm.wireName,
+          'thumbnail': 'Default',
+          'last_used': 0,
+          'used_frequency': 0,
+          if (e.config.kind == OtpKind.hotp)
+            'counter': e.config.counter
+          else
+            'period': e.config.period,
+          'tags': const <String>[],
+        },
+    ]);
+    if (password == null || password.isEmpty) return list;
+
+    final header = Uint8List(4 + _saltLength + _ivLength);
+    ByteData.sublistView(header, 0, 4).setUint32(0, _exportIterations, Endian.big);
+    final salt = randomBytes(_saltLength);
+    final nonce = randomBytes(_ivLength);
+    header.setAll(4, salt);
+    header.setAll(4 + _saltLength, nonce);
+    final key = await derivePbkdf2(
+      _crypto,
+      password: password,
+      salt: salt,
+      iterations: _exportIterations,
+      keyLength: 32,
+      hash: Pbkdf2Hash.sha1,
+    );
+    try {
+      final sealed = await sealAesGcm(_crypto, key: key, iv: nonce, plaintext: list);
+      return concatBytes(header, sealed);
+    } finally {
+      zeroizeBytes(key);
+    }
+  }
 }

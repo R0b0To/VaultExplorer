@@ -13530,6 +13530,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String passwordInterchangePasskeysUnusable(int count) {
-    return 'Passkeys, mit denen sich Bitwarden nicht anmelden kann (nicht unterstützter Schlüsseltyp): $count. Behalte sie auch in deinem Tresor.';
+    return 'Passkeys, mit denen sich die Ziel-App nicht anmelden kann (nicht unterstützter Schlüsseltyp): $count. Behalte sie auch in deinem Tresor.';
   }
+
+  @override
+  String get passwordInterchangeExportPasswordOptional =>
+      'Optional. Leer lassen, um unverschlüsselt zu exportieren.';
+
+  @override
+  String passwordInterchangeCodesLeftOut(int count) {
+    return 'Ausgelassene Codes, die diese App nicht übernehmen kann: $count.';
+  }
+
+  @override
+  String get passwordInterchangeShowQrCodes => 'QR-Codes anzeigen';
+
+  @override
+  String get passwordInterchangeQrInstructions =>
+      'Wähle in Google Authenticator „Konten übertragen“ und dann „Konten importieren“ und scanne jeden Code.';
+
+  @override
+  String get passwordInterchangeQrFailed =>
+      'Dieser QR-Code konnte nicht erzeugt werden.';
 }

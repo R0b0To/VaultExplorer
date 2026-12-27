@@ -12613,6 +12613,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String passwordInterchangePasskeysUnusable(int count) {
-    return 'Bitwarden 无法用于登录的通行密钥（密钥类型不受支持）：$count。请同时保留在您的保险库中。';
+    return '目标应用无法用于登录的通行密钥（密钥类型不受支持）：$count。请同时保留在您的保险库中。';
   }
+
+  @override
+  String get passwordInterchangeExportPasswordOptional => '可选。留空则导出时不加密。';
+
+  @override
+  String passwordInterchangeCodesLeftOut(int count) {
+    return '此应用不支持、未导出的验证码：$count。';
+  }
+
+  @override
+  String get passwordInterchangeShowQrCodes => '显示二维码';
+
+  @override
+  String get passwordInterchangeQrInstructions =>
+      '在 Google 身份验证器中依次选择“转移账号”和“导入账号”，然后扫描每个二维码。';
+
+  @override
+  String get passwordInterchangeQrFailed => '无法生成此二维码。';
 }

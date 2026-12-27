@@ -138,7 +138,7 @@ endif()
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# ZXing-C++ reads QR codes for imaging/qr_decode.cpp: Android's live camera path (jni/qr_bridge.cpp) and the desktop's
+# ZXing-C++ reads and writes QR codes for imaging/qr_decode.cpp: Android's live camera path (jni/qr_bridge.cpp) and the desktop's
 # "import a QR code from a picture" (ve_qr_decode_*). -DVE_WITH_QR=OFF builds the desktop engine without it (every
 # ve_qr_* call then answers VE_ERR_UNSUPPORTED and the app hides the import).
 option(VE_WITH_QR "Desktop engine: read QR codes from pictures (ZXing-C++)" ON)
@@ -156,12 +156,13 @@ if(VE_HAVE_QR)
     )
     set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
     set(ZXING_READERS ON CACHE BOOL "" FORCE)
-    set(ZXING_WRITERS OFF CACHE BOOL "" FORCE)
+    # OLD is the plain QR encoder; NEW would pull in libzint.
+    set(ZXING_WRITERS OLD CACHE STRING "" FORCE)
     set(ZXING_EXAMPLES OFF CACHE BOOL "" FORCE)
     set(ZXING_C_API OFF CACHE BOOL "" FORCE)
     set(ZXING_UNIT_TESTS OFF CACHE BOOL "" FORCE)
     set(ZXING_BLACKBOX_TESTS OFF CACHE BOOL "" FORCE)
-    # qr_decode.cpp only decodes QRCode; skip 1D/Aztec/DataMatrix/MaxiCode/PDF417 decoders.
+    # qr_decode.cpp only handles QRCode; skip 1D/Aztec/DataMatrix/MaxiCode/PDF417.
     set(ZXING_ENABLE_1D OFF CACHE BOOL "" FORCE)
     set(ZXING_ENABLE_AZTEC OFF CACHE BOOL "" FORCE)
     set(ZXING_ENABLE_DATAMATRIX OFF CACHE BOOL "" FORCE)

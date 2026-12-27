@@ -6,6 +6,7 @@ import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
 import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_name_label.dart';
+import 'package:vaultexplorer/features/browser/widgets/picker_selection_scope.dart';
 
 /// Shared utility methods for grid and masonry views.
 abstract final class GridCardUtils {
@@ -142,6 +143,7 @@ class GridCardShell extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final skin = FileManagerSkinScope.of(context);
+    final inPicker = PickerSelectionScope.of(context);
 
     // The button lives in the name row, so it goes away with the name. The
     // row keeps a slot for it even while the icon is hidden (selecting,
@@ -229,7 +231,8 @@ class GridCardShell extends StatelessWidget {
         // Desktop selects with click / ctrl / shift / marquee, so the checkmark
         // is noise there; the border, card tint and preview overlay already
         // highlight the card. Touch keeps the badge as its selection cue.
-        if (isSelected && !PlatformFeatures.isDesktop)
+        // A picker always shows it: there a plain click toggles.
+        if (isSelected && (inPicker || !PlatformFeatures.isDesktop))
           Align(
             alignment: Alignment.topRight,
             child: Padding(
@@ -237,6 +240,27 @@ class GridCardShell extends StatelessWidget {
               child: GridCheckBadge(
                 color: cs.primary,
                 onColor: cs.onPrimary,
+              ),
+            ),
+          ),
+        // In a picker, an empty circle says a file can be ticked.
+        if (inPicker &&
+            isSelectionMode &&
+            !isSelected &&
+            !isFolder &&
+            !isPlaceholder)
+          Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Container(
+                width: AppIconSize.inline + 8,
+                height: AppIconSize.inline + 8,
+                decoration: BoxDecoration(
+                  color: cs.surface.withValues(alpha: 0.6),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: cs.outline, width: 2),
+                ),
               ),
             ),
           ),

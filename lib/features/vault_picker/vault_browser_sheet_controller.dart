@@ -83,16 +83,23 @@ class VaultBrowserController extends _$VaultBrowserController {
       return;
     }
     state = state._copy(loading: true);
+    final container = state.selectedContainer;
+    // A slow listing can finish after the person has moved on. Showing it
+    // then would pair its names with the wrong folder's path.
+    bool sameVault() => ref.mounted && state.selectedContainer == container;
     try {
       final rawList = await ref
           .read(vaultFileIoApiProvider)
-          .listDirectory(state.selectedContainer, path, refresh: refresh);
+          .listDirectory(container, path, refresh: refresh);
       final entries = RawEntry.parseAll(rawList ?? []);
-      if (!ref.mounted) return;
+      if (!sameVault()) return;
       _cache[path] = entries;
+      if (state.currentPath != path) return;
       state = state._copy(rawEntries: entries, loading: false);
     } catch (_) {
-      if (ref.mounted) state = state._copy(loading: false);
+      if (sameVault() && state.currentPath == path) {
+        state = state._copy(rawEntries: const [], loading: false);
+      }
     }
   }
 

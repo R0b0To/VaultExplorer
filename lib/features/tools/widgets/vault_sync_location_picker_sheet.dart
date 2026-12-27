@@ -8,7 +8,6 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/data/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
-import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_empty_state.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/browser_dialogs.dart';
@@ -398,7 +397,6 @@ class _VaultSyncLocationPickerSheetState
   Widget _buildPicker(BuildContext context, VaultBrowserParams params) {
     final state = ref.watch(vaultBrowserControllerProvider(params));
     final notifier = ref.read(vaultBrowserControllerProvider(params).notifier);
-    final cs = Theme.of(context).colorScheme;
 
     return VaultBrowserScaffold(
       params: params,
@@ -435,17 +433,6 @@ class _VaultSyncLocationPickerSheetState
           },
         ),
       ],
-      processEntries: (raw) {
-        final folders = raw.where((e) => e.isDir).toList()
-          ..sort((a, b) => naturalCompare(a.name.toLowerCase(), b.name.toLowerCase()));
-        return folders;
-      },
-      buildEntryTile: (ctx, entry) => ListTile(
-        leading: Icon(Icons.folder_rounded, color: cs.secondary),
-        title: Text(entry.name),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () => notifier.navigateToFolder(entry.name),
-      ),
       buildBottomBar: (ctx) {
         return FilledButton.icon(
           onPressed: () {

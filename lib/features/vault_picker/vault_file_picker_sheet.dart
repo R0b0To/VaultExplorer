@@ -3,15 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
-import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/tool_models.dart';
+import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet.dart';
 import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet_controller.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_picker_entries.dart';
 
-/// Lets the user browse one or more mounted vaults and multi-select files
-/// to add as Single File Crypto sources. Pops with the selected
+/// Lets the user browse one or more mounted vaults and multi-select files,
+/// for the tools and for item attachments. Pops with the selected
 /// [CryptoSourceItem]s, or nothing if the user backs out.
 class VaultFilePickerSheet extends ConsumerStatefulWidget {
   final List<MountedContainer> mountedContainers;
@@ -29,27 +30,14 @@ class VaultFilePickerSheet extends ConsumerStatefulWidget {
   ConsumerState<VaultFilePickerSheet> createState() => _VaultFilePickerSheetState();
 }
 
-class _VaultFilePickerSheetState extends ConsumerState<VaultFilePickerSheet> {
-  final Map<String, CryptoSourceItem> _selectedItems = {};
+typedef _Picked = ({CryptoSourceItem item, int sizeBytes});
 
-  void _toggleFileSelection(MountedContainer container, String currentPath, RawEntry entry) {
-    final relPath = currentPath.isEmpty ? entry.name : '$currentPath/${entry.name}';
-    final key = '${container.volId}:$relPath';
-    setState(() {
-      if (_selectedItems.containsKey(key)) {
-        _selectedItems.remove(key);
-      } else {
-        _selectedItems[key] = CryptoSourceItem.vault(
-          displayName: entry.name,
-          container: container,
-          relativePath: relPath,
-        );
-      }
-    });
-  }
+class _VaultFilePickerSheetState extends ConsumerState<VaultFilePickerSheet> {
+  /// In the order chosen, across folders and vaults.
+  final Map<String, _Picked> _selected = {};
 
   void _confirmSelection() {
-    Navigator.pop(context, _selectedItems.values.toList());
+    Navigator.pop(context, [for (final p in _selected.values) p.item]);
   }
 
   @override
@@ -60,53 +48,122 @@ class _VaultFilePickerSheetState extends ConsumerState<VaultFilePickerSheet> {
       initialPath: widget.initialPath,
     );
     final state = ref.watch(vaultBrowserControllerProvider(params));
-    final notifier = ref.read(vaultBrowserControllerProvider(params).notifier);
-    final cs = Theme.of(context).colorScheme;
+    final container = state.selectedContainer;
+    String pathOf(RawEntry e) => pickerPath(state.currentPath, e.name);
+    String keyOf(RawEntry e) => '${container.volId}:${pathOf(e)}';
 
     return VaultBrowserScaffold(
       params: params,
       appBarTitle: (ctx, container) =>
           ctx.l10n.vaultFilePickerTitle(container.displayName),
       emptyMessage: (ctx) => ctx.l10n.vaultFilePickerEmptyMessage,
-      processEntries: (raw) {
-        final sorted = List<RawEntry>.from(raw);
-        sorted.sort((a, b) {
-          if (a.isDir != b.isDir) return a.isDir ? -1 : 1;
-          return naturalCompare(a.name.toLowerCase(), b.name.toLowerCase());
-        });
-        return sorted;
-      },
-      buildEntryTile: (ctx, entry) {
-        if (entry.isDir) {
-          return ListTile(
-            leading: Icon(Icons.folder_rounded, color: cs.secondary),
-            title: Text(entry.name),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => notifier.navigateToFolder(entry.name),
-          );
-        }
-
-        final relPath = state.currentPath.isEmpty ? entry.name : '${state.currentPath}/${entry.name}';
-        final key = '${state.selectedContainer.volId}:$relPath';
-        final isSelected = _selectedItems.containsKey(key);
-
-        return ListTile(
-          leading: Icon(iconForFile(entry.name), color: colorForFile(entry.name)),
-          title: Text(entry.name),
-          subtitle: Text(formatBytes(entry.sizeBytes)),
-          trailing: Checkbox(
-            value: isSelected,
-            onChanged: (_) => _toggleFileSelection(state.selectedContainer, state.currentPath, entry),
-          ),
-          onTap: () => _toggleFileSelection(state.selectedContainer, state.currentPath, entry),
-        );
-      },
-      buildBottomBar: (ctx) {
-        return FilledButton(
-          onPressed: _selectedItems.isNotEmpty ? _confirmSelection : null,
-          child: Text(ctx.l10n.vaultFilePickerConfirmButton(_selectedItems.length)),
-        );
-      },
+      selection: VaultPickerSelection(
+        isSelected: (e) => _selected.containsKey(keyOf(e)),
+        onChanged: (files, selected) => setState(() {
+          for (final file in files) {
+            if (!selected.contains(file)) {
+              _selected.remove(keyOf(file));
+              continue;
+            }
+            _selected.putIfAbsent(
+              keyOf(file),
+              () => (
+                item: CryptoSourceItem.vault(
+                  displayName: file.name,
+                  container: container,
+                  relativePath: pathOf(file),
+                ),
+                sizeBytes: file.sizeBytes,
+              ),
+            );
+          }
+        }),
+      ),
+      buildBottomBar: _buildBottomBar,
     );
   }
+
+  Widget _buildBottomBar(BuildContext context) {
+    final l10n = context.l10n;
+    final total = _selected.values.fold<int>(0, (sum, p) => sum + p.sizeBytes);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The selection can span folders, so it needs its own way to be seen.
+        if (_selected.isNotEmpty)
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _reviewSelection,
+                    icon: const Icon(Icons.expand_less_rounded),
+                    label: Text(
+                      l10n.storageAnalyzerSelectedSummary(
+                        _selected.length,
+                        formatBytes(total),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => setState(_selected.clear),
+                child: Text(l10n.clearAllButton),
+              ),
+            ],
+          ),
+        FilledButton(
+          onPressed: _selected.isNotEmpty ? _confirmSelection : null,
+          child: Text(l10n.vaultFilePickerConfirmButton(_selected.length)),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _reviewSelection() => showAdaptiveSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (sheetContext) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) {
+        final picked = _selected.entries.toList();
+        return ListView.builder(
+          shrinkWrap: true,
+          itemCount: picked.length,
+          itemBuilder: (_, i) {
+            final item = picked[i].value.item;
+            return ListTile(
+              leading: Icon(
+                iconForFile(item.displayName),
+                color: colorForFile(item.displayName),
+              ),
+              title: Text(item.displayName),
+              subtitle: Text(
+                '${item.container!.displayName}/${item.relativePath}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: IconButton(
+                icon: const Icon(Icons.close_rounded),
+                tooltip: sheetContext.l10n.remove,
+                onPressed: () {
+                  setState(() => _selected.remove(picked[i].key));
+                  if (_selected.isEmpty) {
+                    Navigator.pop(sheetContext);
+                  } else {
+                    setSheetState(() {});
+                  }
+                },
+              ),
+            );
+          },
+        );
+      },
+    ),
+  );
 }

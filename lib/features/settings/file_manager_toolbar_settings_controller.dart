@@ -228,6 +228,9 @@ class FileManagerToolbarSettings extends _$FileManagerToolbarSettings {
     );
   }
 
+  Future<void> setPickerLayoutMode(String mode) =>
+      _updateConfig(state.config.copyWith(pickerLayoutMode: mode));
+
   Future<void> setShowListThumbnails(bool val) =>
       _updateConfig(state.config.copyWith(showListThumbnails: val));
 

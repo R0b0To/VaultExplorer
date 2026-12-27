@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/widgets/picker_selection_scope.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
@@ -284,7 +285,20 @@ class FileRowShell extends StatelessWidget {
     final leadingClip = bareIconLeading ? Clip.none : Clip.antiAlias;
     final leadingPadding =
         bareIconLeading ? const EdgeInsets.all(2.0) : EdgeInsets.zero;
-    final effectiveTrailing = trailing;
+    // A picker ticks files only, and points into folders.
+    final inPicker = PickerSelectionScope.of(context);
+    final effectiveTrailing =
+        trailing ??
+        (inPicker && entry.isDir
+            ? SizedBox(
+                width: 32,
+                height: 32,
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: cs.onSurfaceVariant,
+                ),
+              )
+            : null);
 
     // Clamp zoom-scaled icon and spinner sizes so high zoom levels don't overwhelm the row.
     final leadingSize = largeThumbnail
@@ -322,12 +336,14 @@ class FileRowShell extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final availableWidth = constraints.maxWidth;
-              final showSelectionIndicator = !PlatformFeatures.isDesktop;
+              final showSelectionIndicator = inPicker
+                  ? !entry.isDir
+                  : !PlatformFeatures.isDesktop;
               // When there is no overflow button, a selection indicator can
               // use the last detail column's space instead of adding a new
               // trailing slot and pushing every column to the left.
               final canUseLastColumnForSelection =
-                  !isCompact && !isDetailed && detailColumns.isNotEmpty;
+                  !inPicker && !isCompact && !isDetailed && detailColumns.isNotEmpty;
               final trailingWidth =
                   (hasTrailingSlot ||
                       effectiveTrailing != null ||
@@ -365,6 +381,7 @@ class FileRowShell extends StatelessWidget {
               final selectionInLastColumn =
                   isSelectionMode &&
                   showSelectionIndicator &&
+                  !inPicker &&
                   !hasTrailingSlot &&
                   !isCompact &&
                   !effectiveDetailed &&

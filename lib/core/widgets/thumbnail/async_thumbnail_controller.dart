@@ -67,6 +67,7 @@ class AsyncThumbnailLoader extends _$AsyncThumbnailLoader {
   TaskPriority Function()? _priorityResolver;
   bool _started = false;
   Completer<void>? _limiterCompleter;
+  final Map<Timer, Completer<Uint8List>> _watchdogs = {};
 
   /// Guards the cancellation-retry path in [_load] against looping
   /// forever. A dequeued/cancelled request is worth retrying (see there),
@@ -231,10 +232,39 @@ class AsyncThumbnailLoader extends _$AsyncThumbnailLoader {
   }
 
   void _cancel() {
+    // Future.timeout cannot be cancelled when the tile is disposed or
+    // restarted. Stop only our wait, leaving the shared fetch running.
+    for (final entry in _watchdogs.entries) {
+      entry.key.cancel();
+      entry.value.completeError(Exception('Cancelled thumbnail wait'));
+    }
+    _watchdogs.clear();
     if (_limiterCompleter != null) {
       _limiter?.cancel(_limiterCompleter!);
       _limiterCompleter = null;
     }
+  }
+
+  Future<Uint8List> _withWatchdog(Future<Uint8List> future) {
+    final result = Completer<Uint8List>();
+    late final Timer timer;
+    timer = Timer(_watchdogTimeout, () {
+      _watchdogs.remove(timer);
+      result.completeError(
+        TimeoutException('Thumbnail load timed out', _watchdogTimeout),
+      );
+    });
+    _watchdogs[timer] = result;
+    future.then<void>((bytes) {
+      if (_watchdogs.remove(timer) == null) return;
+      timer.cancel();
+      result.complete(bytes);
+    }, onError: (Object error, StackTrace stack) {
+      if (_watchdogs.remove(timer) == null) return;
+      timer.cancel();
+      result.completeError(error, stack);
+    });
+    return result.future;
   }
 
   Future<void> _load() async {
@@ -293,7 +323,7 @@ class AsyncThumbnailLoader extends _$AsyncThumbnailLoader {
     }
 
     try {
-      final data = await future.timeout(_watchdogTimeout);
+      final data = await _withWatchdog(future);
       if (!ref.mounted || generation != _loadGeneration) return;
       _cancellationRetries = 0;
       PerfTrace.end('thumb.tile_latency', loadT0, slowMs: 500);

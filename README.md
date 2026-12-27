@@ -46,7 +46,7 @@ A beta desktop version for Linux and Windows is also available ([see Install](#i
 ### Browse & play
 - **File manager** — list, grid, and masonry views, tabs, dual-pane mode (landscape/desktop), batch rename, search, and resumable transfers across vaults (up to 8 volumes mounted at once).
 - **Gallery & music** — photo/video gallery with offline location lookup and filters ([guide](docs/gallery-filter.md)), plus a unified music library across unlocked vaults ([guide](docs/music-library.md)).
-- **Built-in viewers** — images (incl. HEIC, Motion Photos, 360° panoramas), video/audio (with 360° video on Android, subtitles, EQ), PDF, EPUB, comics, Markdown, HTML, and text—streamed straight from the vault.
+- **Built-in viewers** — images (incl. HEIC, Motion Photos, 360° panoramas), video/audio (with 360° video on Android, subtitles, EQ), PDF, EPUB, comics, Markdown, RTF, HTML, and text—streamed straight from the vault.
 - **Archives** — browse, extract, and create ZIP, 7-Zip (AES-256), TAR, ISO, CPIO, and open RAR4/RAR5 (including nested and password-protected archives).
 
 ### Create & edit

@@ -152,11 +152,11 @@
     "lib/features/sync/ui/sync_rule_editor_sheet.dart": 2,
     "lib/features/tabs/models/workspace_tab.dart": 2,
     "lib/features/tools/widgets/duplicate_finder_screen.dart": 4,
-    "lib/features/tools/widgets/storage_analyzer_screen.dart": 7,
+    "lib/features/tools/widgets/storage_analyzer_screen.dart": 8,
     "lib/features/tools/widgets/tool_view_builder.dart": 1,
     "lib/features/tools/widgets/vault_folder_picker_sheet.dart": 1,
     "lib/features/tools/widgets/vault_sync_controller.dart": 1,
-    "lib/features/tools/widgets/vault_sync_entry_actions.dart": 6,
+    "lib/features/tools/widgets/vault_sync_entry_actions.dart": 7,
     "lib/features/tools/widgets/vault_sync_location_picker_sheet.dart": 1,
     "lib/features/video_editor/video_editor_screen.dart": 7
   },

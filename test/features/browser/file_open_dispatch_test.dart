@@ -236,6 +236,51 @@ void main() {
   });
 
  
+  group('decideFileOpenAction — RTF viewer', () {
+    test('.rtf opens in the in-app RTF viewer', () {
+      final action = decideFileOpenAction(
+        ext: 'rtf',
+        extensionPreference: null,
+        needsSystemAppForLocal: false,
+        isSupportedMedia: false,
+      );
+      expect(action, isA<OpenInRtfViewer>());
+    });
+
+    test("a saved 'editor' preference shows the RTF source instead", () {
+      final action = decideFileOpenAction(
+        ext: 'rtf',
+        extensionPreference: 'editor',
+        needsSystemAppForLocal: false,
+        isSupportedMedia: false,
+      );
+      expect(action, isA<OpenInEditor>());
+    });
+
+    test('a remembered external app still wins', () {
+      final action = decideFileOpenAction(
+        ext: 'rtf',
+        extensionPreference: 'package:com.example.office',
+        needsSystemAppForLocal: false,
+        isSupportedMedia: false,
+      );
+      expect(action, isA<OpenWithSystemApp>());
+      expect((action as OpenWithSystemApp).packageName, 'com.example.office');
+    });
+
+    test('other document types are not sent to it', () {
+      for (final ext in ['doc', 'docx', 'odt']) {
+        final action = decideFileOpenAction(
+          ext: ext,
+          extensionPreference: null,
+          needsSystemAppForLocal: false,
+          isSupportedMedia: false,
+        );
+        expect(action, isA<ShowOpenWithDialog>(), reason: ext);
+      }
+    });
+  });
+
   group('decideFileOpenAction — comic and e-book readers', () {
     FileOpenAction decide(String ext, {String? pref, bool local = false}) =>
         decideFileOpenAction(

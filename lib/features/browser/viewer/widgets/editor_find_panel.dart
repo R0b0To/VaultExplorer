@@ -99,14 +99,14 @@ class EditorFindPanel extends StatelessWidget implements PreferredSizeWidget {
                     tooltip: context.l10n.textEditorNextMatchTooltip,
                     onPressed: matchCount > 0 ? controller.nextMatch : null,
                   ),
-                  _ToggleChip(
+                  FindToggleChip(
                     label: 'Aa',
                     active: value.option.caseSensitive,
                     tooltip: context.l10n.textEditorCaseSensitiveTooltip,
                     onTap: controller.toggleCaseSensitive,
                   ),
                   const SizedBox(width: 4),
-                  _ToggleChip(
+                  FindToggleChip(
                     label: '.*',
                     active: value.option.regex,
                     tooltip: context.l10n.textEditorRegexTooltip,
@@ -161,13 +161,16 @@ class EditorFindPanel extends StatelessWidget implements PreferredSizeWidget {
 /// A small two-character toggle used for the case-sensitivity ("Aa") and
 /// regex (".*") switches -- the same shorthand most code editors use for
 /// these two, so it reads at a glance rather than needing a label.
-class _ToggleChip extends StatelessWidget {
+///
+/// Public so the other find bars (the RTF viewer's) use the very same control.
+class FindToggleChip extends StatelessWidget {
   final String label;
   final bool active;
   final String tooltip;
   final VoidCallback onTap;
 
-  const _ToggleChip({
+  const FindToggleChip({
+    super.key,
     required this.label,
     required this.active,
     required this.tooltip,

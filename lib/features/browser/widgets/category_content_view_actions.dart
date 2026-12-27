@@ -84,6 +84,14 @@ extension _CategoryActions on _CategoryContentViewState {
                 PdfViewerScreen(container: container, filePath: entry.path),
           ),
         );
+      case OpenInRtfViewer():
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                RtfViewerScreen(container: container, filePath: entry.path),
+          ),
+        );
       case OpenWithSystemApp(packageName: final package):
         await _openWithApp(
           container,

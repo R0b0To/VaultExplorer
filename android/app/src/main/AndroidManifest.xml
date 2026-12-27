@@ -443,6 +443,9 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableHcpp"
+            android:value="false" />
     </application>
     <queries>
         <!-- Browsers, so their signing certificate can be checked for autofill and passkeys. -->

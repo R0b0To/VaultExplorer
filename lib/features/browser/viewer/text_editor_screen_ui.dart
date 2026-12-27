@@ -600,10 +600,12 @@ extension _TextEditorUi on _TextEditorScreenState {
                                           size: 20,
                                         ),
                                         const SizedBox(width: 12),
-                                        Text(
-                                          context
-                                              .l10n
-                                              .textEditorThemeMenuItem,
+                                        Expanded(
+                                          child: Text(
+                                            context
+                                                .l10n
+                                                .textEditorThemeMenuItem,
+                                          ),
                                         ),
                                       ],
                                     ),

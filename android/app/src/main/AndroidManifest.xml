@@ -297,6 +297,8 @@
                 <action android:name="com.aeidolon.vaultexplorer.action.WIPE_FILE" />
                 <action android:name="com.aeidolon.vaultexplorer.action.EMERGENCY_LOCK" />
                 <action android:name="com.aeidolon.vaultexplorer.action.EMERGENCY_PURGE" />
+                <action android:name="com.aeidolon.vaultexplorer.action.VAULT_STATUS" />
+                <action android:name="com.aeidolon.vaultexplorer.action.LIST_DIR" />
             </intent-filter>
         </receiver>
         <activity

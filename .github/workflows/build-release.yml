@@ -316,6 +316,9 @@ jobs:
       - name: Build Linux app
         run: flutter build linux --release
 
+      - name: Build command-line tool
+        run: bash scripts/build_cli.sh build/linux/x64/release/bundle
+
       - name: Package (portable tar.gz + .deb)
         run: bash packaging/linux/build_packages.sh build/linux/x64/release/bundle "$VERSION" dist "$BUILD"
 
@@ -427,6 +430,9 @@ jobs:
 
       - name: Build Linux app
         run: flutter build linux --release
+
+      - name: Build command-line tool
+        run: bash scripts/build_cli.sh build/linux/x64/release/bundle
 
       - name: Package (rpm)
         run: bash packaging/linux/build_rpm.sh build/linux/x64/release/bundle "$VERSION" dist "$BUILD"
@@ -557,6 +563,17 @@ jobs:
         run: |
           flutter build windows --release
           if ($LASTEXITCODE -ne 0) { throw 'flutter build windows failed' }
+
+      # Goes next to the app, so it finds the same engine DLL; the zip and the installer take the whole folder.
+      - name: Build command-line tool
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD 'build\windows\x64\runner\Release\vaultexplorer-cli.exe'
+          Set-Location packages\ve_cli
+          dart pub get
+          if ($LASTEXITCODE -ne 0) { throw 'dart pub get failed' }
+          dart compile exe bin\vaultexplorer_cli.dart -o $out
+          if ($LASTEXITCODE -ne 0) { throw 'building vaultexplorer-cli.exe failed' }
 
       # The engine DLL is not part of Flutter's own bundle (scripts/build_windows.ps1 copies it the same way).
       # The Visual C++ runtime is bundled too so the portable zip also runs on a machine that never installed it

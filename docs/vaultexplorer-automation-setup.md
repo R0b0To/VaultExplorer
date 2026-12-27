@@ -4,6 +4,8 @@ VaultExplorer supports background automation via Android Broadcast Intents. You 
 
 Every intent is sent as a **Broadcast** to VaultExplorer's receiver, which returns an `AUTOMATION_RESULT` broadcast with status and diagnostics.
 
+To use the same actions from a terminal (Termux or `adb shell`), there is a ready-made script; see the [command-line guide](cli.md#android-terminal).
+
 ---
 
 ## 1. Enable Automation for Your Vault
@@ -12,8 +14,8 @@ Every intent is sent as a **Broadcast** to VaultExplorer's receiver, which retur
 2. Tap **Automation**.
 3. Under **Automation access**, select your desired tier:
    - **Off**: Automation cannot access this vault.
-   - **Unlock / lock only (Lifecycle)**: Permits `UNLOCK_VAULT` and `LOCK_VAULT` actions.
-   - **Unlock / lock + file import-export (Full)**: Permits file-level actions -- `IMPORT_FILE`, `EXPORT_FILE`, `IMPORT_FOLDER`, `EXPORT_FOLDER` -- and background sync (`SYNC_VAULT` and unlock-triggered auto-sync).
+   - **Unlock / lock only (Lifecycle)**: Permits `UNLOCK_VAULT`, `LOCK_VAULT` and `VAULT_STATUS` actions.
+   - **Unlock / lock + file import-export (Full)**: Permits file-level actions -- `IMPORT_FILE`, `EXPORT_FILE`, `IMPORT_FOLDER`, `EXPORT_FOLDER`, `LIST_DIR` -- and background sync (`SYNC_VAULT` and unlock-triggered auto-sync).
 4. *(Optional)* **Automation Password**: Set a password if you want `UNLOCK_VAULT` to mount unattended without requiring the automation task to supply the password in plaintext.
 5. *(Optional, only shown once the tier above is set to Full)* **Allow camera capture**: a separate switch that unlocks `TAKE_PHOTO`, `START_RECORDING`, `STOP_RECORDING`, `START_AUDIO_RECORDING`, and `STOP_AUDIO_RECORDING` for this vault. It's off by default even at Full tier -- a photo taken this way needs no on-screen indication at all, so it's a bigger trust decision than file import/export and gets its own explicit opt-in. Audio-only recording is covered by this same switch rather than a second one: video recording already captures the microphone under it. Turning tier back down from Full and later back up to Full clears this switch again; you'll need to re-enable it.
 6. Copy your **API Token** and **Vault URI** displayed on the screen.
@@ -98,6 +100,26 @@ Unmounts and locks the vault, purging decrypted session material from memory.
 - **Extras**:
   - `api_token` *(String, required)*
   - `vault_uri` *(String, required)*
+
+---
+
+### `VAULT_STATUS`
+Answers `OK` if the vault is unlocked (the message says whether it is read-only) and `NOT_MOUNTED` if it is locked. Needs the **Lifecycle** tier.
+
+- **Action**: `com.aeidolon.vaultexplorer.action.VAULT_STATUS`
+- **Extras**: `api_token`, `vault_uri`
+
+---
+
+### `LIST_DIR`
+Lists a folder inside an unlocked vault. Needs the **Full** tier. It only works with [`reply_file`](#private-replies-reply_file), so that file names are never broadcast.
+
+- **Action**: `com.aeidolon.vaultexplorer.action.LIST_DIR`
+- **Extras**:
+  - `api_token`, `vault_uri`, `reply_file` *(all required)*
+  - `vault_path` *(String, optional)*: Folder (or file) inside the vault. Default: the root.
+  - `recursive` *(Boolean, optional)*: Default `false`.
+- **Reply**: `type` is `D` for a folder or `F` for a file, then one `entry` line each, `F|size|unixSeconds|path` or `D|0|unixSeconds|path`. At most 5000 entries; `truncated=true` says some are missing.
 
 ---
 
@@ -317,6 +339,15 @@ VaultExplorer broadcasts a response intent for every processed action:
   - `skipped_count` *(Int, batch operations)*: Number of files skipped (e.g. destination already exists, pattern excluded, or zero-byte files).
   - `stream_uri` *(String, only present when `stream_mode=true` on `EXPORT_FILE`)*: Temporary `content://` URI to read or view decrypted bytes directly through memory without flash writes.
 
+### Private replies (`reply_file`)
+
+The result broadcast can be received by any app that listens for it. Add the extra `reply_file` to any action sent to `VaultAutomationReceiver` to have the result written to a file instead, and not broadcast.
+
+- The value is the full path of a **new** file ending in `.veresult`, in an **existing** folder on shared storage, for example `/storage/emulated/0/Download/replies/8f2c.veresult`. VaultExplorer needs **All files access**. It never overwrites a file.
+- The file appears complete. It holds one `name=value` per line, with the names listed above; after an unlock that ran a sync, also `sync_result_code` and `sync_result_message`. Delete it after reading.
+- If the path is unusable the action is not carried out, and `INVALID_ARGS` is broadcast. (`EMERGENCY_LOCK` and `EMERGENCY_PURGE` run regardless.)
+- The capture activity (Option A in section 2) does not support it.
+
 > 💡 **Tip**: If your automation tool receives **no response at all**, verify your `api_token`. Requests with invalid or missing tokens are discarded silently to prevent token brute-forcing.
 
 ---
@@ -425,6 +456,8 @@ In MacroDroid, use a **2-Macro** setup: one macro to send requests, and another 
 ### Zero-Disk Decrypted Data Streaming (CLI & Shell)
 
 Use `stream_mode=true` on `EXPORT_FILE` to stream decrypted files directly into memory-backed file descriptors:
+
+> ⚠️ **Whoever has the stream URI can read the file** until it expires, and the result broadcast that carries it can be received by any app. Pass [`reply_file`](#private-replies-reply_file) to get the URI privately.
 
 #### Step 1 — Request the stream in PowerShell / Bash:
 ```bash

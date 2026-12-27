@@ -3,7 +3,7 @@
 
     python3 scripts/check_ffi_layout.py [--verbose]
 
-lib/core/engine/desktop/ve_native.dart re-declares every C struct in
+packages/ve_engine/lib/ve_native.dart re-declares every C struct in
 android/app/src/main/cpp/ffi/ve_engine.h by hand. VE_ABI_VERSION catches a
 forgotten bump, but not a field that was added, removed, reordered or retyped in
 only one of the two files: that silently shifts every later field and corrupts
@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "android/app/src/main/cpp/ffi/ve_engine.h"
-DART = ROOT / "lib/core/engine/desktop/ve_native.dart"
+DART = ROOT / "packages/ve_engine/lib/ve_native.dart"
 
 POINTER = (8, 8, "ptr")
 

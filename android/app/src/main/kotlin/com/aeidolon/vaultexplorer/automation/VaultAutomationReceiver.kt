@@ -8,6 +8,7 @@ import android.content.Intent
 import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
@@ -85,6 +86,12 @@ import kotlinx.coroutines.runBlocking
  * branch a task chain on success/failure instead of assuming success.
  * RESULT_MESSAGE additionally carries EXTRA_DURATION_MS for a successful
  * STOP_RECORDING / STOP_AUDIO_RECORDING.
+ *
+ * A caller that cannot listen for broadcasts (a terminal) passes
+ * [EXTRA_REPLY_FILE] instead; see [AutomationReplyFile].
+ *
+ * VAULT_STATUS needs the LIFECYCLE tier. LIST_DIR needs FULL, and always
+ * needs a reply file, so that file names are never broadcast.
  */
 class VaultAutomationReceiver : BroadcastReceiver() {
 
@@ -106,9 +113,12 @@ class VaultAutomationReceiver : BroadcastReceiver() {
         const val ACTION_WIPE_FILE = "com.aeidolon.vaultexplorer.action.WIPE_FILE"
         const val ACTION_EMERGENCY_LOCK = "com.aeidolon.vaultexplorer.action.EMERGENCY_LOCK"
         const val ACTION_EMERGENCY_PURGE = "com.aeidolon.vaultexplorer.action.EMERGENCY_PURGE"
+        const val ACTION_VAULT_STATUS = "com.aeidolon.vaultexplorer.action.VAULT_STATUS"
+        const val ACTION_LIST_DIR = "com.aeidolon.vaultexplorer.action.LIST_DIR"
         const val ACTION_AUTOMATION_RESULT = "com.aeidolon.vaultexplorer.action.AUTOMATION_RESULT"
 
         const val EXTRA_API_TOKEN = "api_token"
+        const val EXTRA_REPLY_FILE = "reply_file"         // optional: write the result to this new file instead of broadcasting it
         const val EXTRA_TIER = "tier" // Optional Int: 1, 2, or 3
         const val EXTRA_VAULT_URI = "vault_uri"
         const val EXTRA_PASSWORD = "password"            // optional; falls back to the stored automation password
@@ -286,6 +296,50 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             context.sendBroadcast(resultIntent)
         }
 
+        /**
+         * Sends an action's result where its caller asked for it: into the
+         * reply file at [replyPath] if there is one, otherwise as the public
+         * result broadcast. [syncOutcome] belongs to the sync an unlock can
+         * start on its own.
+         */
+        internal fun deliver(
+            context: Context,
+            action: String,
+            outcome: Outcome,
+            replyPath: String?,
+            syncOutcome: Outcome? = null,
+        ) {
+            if (replyPath == null) {
+                sendResult(context, action, outcome)
+                syncOutcome?.let { sendResult(context, ACTION_SYNC_VAULT, it) }
+                return
+            }
+            VeLog.i(TAG) { "$action -> ${outcome.code}: ${outcome.message}" }
+            val target = AutomationReplyFile.resolve(replyPath, Environment.getExternalStorageDirectory())
+            if (target == null || !AutomationReplyFile.write(target, replyContent(action, outcome, syncOutcome))) {
+                VeLog.w(TAG) { "Could not write the reply file for $action" }
+            }
+        }
+
+        private fun replyContent(action: String, outcome: Outcome, syncOutcome: Outcome?): String =
+            AutomationReplyFile.encode(
+                listOf(
+                    EXTRA_ORIGINAL_ACTION to action,
+                    RESULT_CODE to outcome.code,
+                    RESULT_MESSAGE to outcome.message,
+                    EXTRA_DURATION_MS to outcome.durationMs,
+                    EXTRA_STREAM_URI to outcome.streamUri,
+                    EXTRA_MATCHED_COUNT to outcome.matchedCount,
+                    EXTRA_SUCCEEDED_COUNT to outcome.succeededCount,
+                    EXTRA_FAILED_COUNT to outcome.failedCount,
+                    EXTRA_SKIPPED_COUNT to outcome.skippedCount,
+                    "sync_result_code" to syncOutcome?.code,
+                    "sync_result_message" to syncOutcome?.message,
+                    "type" to outcome.listing?.let { if (it.isDirectory) "D" else "F" },
+                    "truncated" to outcome.listing?.truncated,
+                ) + outcome.listing?.entries.orEmpty().map { "entry" to it },
+            )
+
         internal fun launchCaptureActivity(context: Context, action: String, intent: Intent): Boolean {
             val captureIntent = Intent(context, VaultAutomationCaptureActivity::class.java).apply {
                 this.action = action
@@ -342,6 +396,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
         val succeededCount: Int? = null,
         val failedCount: Int? = null,
         val skippedCount: Int? = null,
+        val listing: VaultListing.Listing? = null,
     )
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -354,6 +409,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             ACTION_START_AUDIO_RECORDING, ACTION_STOP_AUDIO_RECORDING,
             ACTION_WIPE_FILE,
             ACTION_EMERGENCY_LOCK, ACTION_EMERGENCY_PURGE,
+            ACTION_VAULT_STATUS, ACTION_LIST_DIR,
         )
         if (action !in knownActions) {
             return
@@ -375,6 +431,11 @@ class VaultAutomationReceiver : BroadcastReceiver() {
                 handleAction(appContext, action, intent, progressId)
             } catch (e: Exception) {
                 VeLog.e(TAG, e) { "Unhandled automation error for $action" }
+                // A terminal is waiting on its reply file; don't leave it to time out.
+                val replyPath = intent.getStringExtra(EXTRA_REPLY_FILE)
+                if (validToken && replyPath != null) {
+                    deliver(appContext, action, Outcome("ERROR", e.message ?: "Automation action failed"), replyPath)
+                }
             } finally {
                 if (progressId > 0) VaultAutomationProgress.finish(progressId)
                 pending.finish()
@@ -395,9 +456,10 @@ class VaultAutomationReceiver : BroadcastReceiver() {
     }
 
     private fun enqueueBackgroundAction(context: Context, action: String, intent: Intent) {
+        val replyPath = intent.getStringExtra(EXTRA_REPLY_FILE)
         val payloadId = VaultAutomationActionPayload.persist(context, intent)
         if (payloadId == null) {
-            sendResult(context, action, Outcome("ERROR", "Could not securely queue this automation action"))
+            deliver(context, action, Outcome("ERROR", "Could not securely queue this automation action"), replyPath)
             return
         }
         try {
@@ -406,6 +468,8 @@ class VaultAutomationReceiver : BroadcastReceiver() {
                     Data.Builder()
                         .putString(VaultAutomationWorker.KEY_PAYLOAD_ID, payloadId)
                         .putString(VaultAutomationWorker.KEY_ACTION, action)
+                        // Only a path, and needed even if the payload can't be read back.
+                        .putString(VaultAutomationWorker.KEY_REPLY_FILE, replyPath)
                         .build(),
                 )
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
@@ -419,7 +483,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
         } catch (e: Exception) {
             VaultAutomationActionPayload.clear(context, payloadId)
             VeLog.e(TAG, e) { "Could not queue foreground automation action $action" }
-            sendResult(context, action, Outcome("ERROR", "Could not queue this automation action"))
+            deliver(context, action, Outcome("ERROR", "Could not queue this automation action"), replyPath)
         }
     }
 
@@ -429,6 +493,26 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             VeLog.w(TAG) { "Rejected $action: invalid or missing token" }
             return // No reply broadcast on a bad token -- don't confirm to an
                    // unauthenticated caller that automation is even configured.
+        }
+        var replyPath = intent.getStringExtra(EXTRA_REPLY_FILE)
+        if (replyPath != null &&
+            AutomationReplyFile.resolve(replyPath, Environment.getExternalStorageDirectory()) == null
+        ) {
+            // Don't act if the caller could not be told what happened -- except
+            // in an emergency, where acting matters more than answering.
+            if (action != ACTION_EMERGENCY_LOCK && action != ACTION_EMERGENCY_PURGE) {
+                sendResult(
+                    context,
+                    action,
+                    Outcome(
+                        "INVALID_ARGS",
+                        "reply_file must be a new file ending in ${AutomationReplyFile.SUFFIX}, " +
+                            "in an existing folder on shared storage",
+                    ),
+                )
+                return
+            }
+            replyPath = null
         }
         val vaultUri = intent.getStringExtra(EXTRA_VAULT_URI)
         val outcome = if (vaultUri.isNullOrEmpty() &&
@@ -461,6 +545,8 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             ACTION_STOP_RECORDING -> handleStopRecording(context, vaultUri!!)
             ACTION_START_AUDIO_RECORDING -> handleStartAudioRecording(context, vaultUri!!, intent)
             ACTION_STOP_AUDIO_RECORDING -> handleStopAudioRecording(context, vaultUri!!)
+            ACTION_VAULT_STATUS -> handleStatus(context, vaultUri!!)
+            ACTION_LIST_DIR -> handleList(context, vaultUri!!, intent, privateReply = replyPath != null)
             else -> handleWipe(intent) // ACTION_WIPE_FILE; doesn't need vaultUri, see handleWipe
         }
         var automaticSyncOutcome: Outcome? = null
@@ -487,8 +573,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
         // Hold the unlock result until any headless sync it started has ended.
         // Automation profiles that chain a lock after unlock therefore won't
         // race the sync worker's writes.
-        sendResult(context, action, outcome)
-        automaticSyncOutcome?.let { sendResult(context, ACTION_SYNC_VAULT, it) }
+        deliver(context, action, outcome, replyPath, automaticSyncOutcome)
     }
 
     /** Avoid starting a second Flutter engine when the vault has no sync rules. */
@@ -774,6 +859,34 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             !wasMounted -> Outcome("OK", "Already locked")
             else -> Outcome("ERROR", "Lock failed")
         }
+    }
+
+    private fun handleStatus(context: Context, vaultUri: String): Outcome {
+        if (!AutomationSettings.canUnlockLock(context, vaultUri)) {
+            return Outcome("FORBIDDEN", "This vault is not opted in to automation")
+        }
+        val volId = ContainerSessionRegistry.getVolumeIdByUri(vaultUri)
+            ?: return Outcome("NOT_MOUNTED", "Locked")
+        val readOnly = ContainerSessionRegistry.activeSessions[volId]?.readOnly == true
+        return Outcome("OK", if (readOnly) "Unlocked (read-only)" else "Unlocked")
+    }
+
+    private fun handleList(context: Context, vaultUri: String, intent: Intent, privateReply: Boolean): Outcome {
+        if (!privateReply) {
+            return Outcome("INVALID_ARGS", "LIST_DIR needs reply_file: file names are never broadcast")
+        }
+        if (!AutomationSettings.canImportExport(context, vaultUri)) {
+            return Outcome("FORBIDDEN", "This vault is not opted in to automation file import/export")
+        }
+        val volId = ContainerSessionRegistry.getVolumeIdByUri(vaultUri)
+            ?: return Outcome("NOT_MOUNTED", "Vault is not currently unlocked")
+        val path = VaultListing.normalize(intent.getStringExtra(EXTRA_VAULT_PATH))
+            ?: return Outcome("INVALID_ARGS", "vault_path must not contain '..'")
+        // Unlike the batch actions, a listing is not recursive unless asked.
+        val recursive = intent.getBooleanExtra(EXTRA_RECURSIVE, false)
+        val listing = VaultListing.collect(path, recursive) { ContainerFileSystem.listDirectory(volId, it) }
+            ?: return Outcome("ERROR", "No such file or folder in the vault")
+        return Outcome("OK", "${listing.entries.size} entries", listing = listing)
     }
 
     private fun handleImport(context: Context, vaultUri: String, intent: Intent, progressId: Int): Outcome {

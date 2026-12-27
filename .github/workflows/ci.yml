@@ -38,6 +38,12 @@ jobs:
       - name: Check native source pins are labelled
         run: python3 scripts/check_native_pins.py
 
+      # The Android terminal script, against a stand-in for the app; mksh is Android's own shell.
+      - name: Test the Android command-line script
+        run: |
+          sudo apt-get update && sudo apt-get install -y mksh busybox-static
+          python3 scripts/test_android_cli.py
+
       - name: Fetch Flutter tags
         run: git -C .flutter fetch --tags
 
@@ -227,6 +233,25 @@ jobs:
       # linux/CMakeLists.txt bundles build/desktop-engine/libvaultexplorer_engine.so, built above.
       - name: flutter build linux (debug)
         run: flutter build linux --debug
+
+      # packages/ve_cli is outside the Flutter analysis; it uses the engine built in this job.
+      - name: Command-line tool - analyze and build
+        run: |
+          cd packages/ve_cli
+          dart pub get
+          dart analyze
+          dart run tool/check_glob.dart
+          mkdir -p ../../build/cli
+          dart compile exe tool/make_test_vault.dart -o ../../build/cli/make_test_vault
+          cd ../..
+          bash scripts/build_cli.sh
+
+      - name: Command-line tool - end-to-end tests
+        run: |
+          VE_CLI_BIN=build/cli/vaultexplorer-cli \
+          VE_MAKE_VAULT_BIN=build/cli/make_test_vault \
+          VE_ENGINE_LIBRARY=build/cli/lib/libvaultexplorer_engine.so \
+          python3 scripts/test_cli_e2e.py
 
   # The desktop engine for 64-bit Windows, cross-compiled with MinGW-w64 (scripts/build_desktop_engine_windows.sh).
   # A build check, not a run: the DLL is compiled and linked, with ve_smoke_test.exe, and its exports and imports

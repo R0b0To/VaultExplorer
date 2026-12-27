@@ -114,7 +114,7 @@ directories (`ve_mount_test places`, and through the real-mount test).
 5. Is it really mounted? `mount | grep vaultexplorer` and `ls ~/.local/share/VaultExplorer/mnt`. If it is, but the
    sidebar shows nothing, check that `~/.local/share/user-places.xbel` (Dolphin) or
    `~/.config/gtk-3.0/bookmarks` exists -- they are only edited when they already exist.
-6. The app and the engine must agree on the ABI: `kVeAbiVersion` in `ve_native.dart` must equal
+6. The app and the engine must agree on the ABI: `kVeAbiVersion` in `packages/ve_engine/lib/ve_native.dart` must equal
    `VE_ABI_VERSION` in `ve_engine.h` (both 11).
 
 ## Windows (WinFsp) specifics

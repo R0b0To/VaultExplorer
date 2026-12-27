@@ -140,7 +140,8 @@ desktop_engine_binding.dart          custom WidgetsFlutterBinding: answers ONLY 
 desktop_engine_host.dart             same method names / argument + result shapes as the Kotlin handlers
         |  EngineWorkerPool (4 isolates, least-loaded dispatch)
         v
-ve_native.dart                       dart:ffi bindings (blocking, isolate-only)
+ve_native.dart                       dart:ffi bindings (blocking, isolate-only), in packages/ve_engine so that
+                                     the command-line tool (packages/ve_cli, docs/cli.md) shares them
         |
         v
 libvaultexplorer_engine              C ABI: android/app/src/main/cpp/ffi/ve_engine.h

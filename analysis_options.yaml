@@ -9,6 +9,8 @@ analyzer:
     - windows/**
     # Vendored fork, patched in place (see packages/re_editor/PATCHES.md); not ours to lint.
     - packages/re_editor/**
+    # Pure Dart with its own pubspec and analysis_options.yaml; CI analyzes it there.
+    - packages/ve_cli/**
 
 plugins:
   riverpod_lint: ^3.1.8

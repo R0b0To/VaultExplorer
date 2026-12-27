@@ -1,0 +1,5 @@
+# Pure Dart: left out of the root Flutter analysis (see the root analysis_options.yaml) and so without
+# its flutter_lints rules. Run `dart pub get && dart analyze` here.
+linter:
+  rules:
+    unawaited_futures: true

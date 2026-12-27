@@ -62,6 +62,12 @@ mkdir -p "$STAGE/opt/$BIN" "$STAGE/usr/bin" "$STAGE/usr/share/applications" "$ST
          "$STAGE/usr/share/licenses/$BIN"
 cp -a "$BUNDLE/." "$STAGE/opt/$BIN/"
 ln -s "/opt/$BIN/$BIN" "$STAGE/usr/bin/$BIN"
+# The command-line tool, if scripts/build_cli.sh put it into the bundle.
+CLI_DEFINE=()
+if [[ -x "$BUNDLE/$BIN-cli" ]]; then
+  ln -s "/opt/$BIN/$BIN-cli" "$STAGE/usr/bin/$BIN-cli"
+  CLI_DEFINE=(--define "ve_cli 1")
+fi
 install -m 0644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 cp -a "$HERE/icons/." "$STAGE/usr/share/icons/"
 install -m 0644 "$REPO/LICENSE" "$REPO/NOTICE.md" "$STAGE/usr/share/licenses/$BIN/"
@@ -94,6 +100,7 @@ rpmbuild -bb \
   --define "ve_stage $STAGE" \
   --define "ve_private_libs $PRIVATE_LIBS" \
   --define "ve_changelog_date $CHANGELOG_DATE" \
+  "${CLI_DEFINE[@]}" \
   "$HERE/vaultexplorer.spec" >"$WORK/rpmbuild.log" 2>&1 || {
   cat "$WORK/rpmbuild.log" >&2; echo "error: rpmbuild failed" >&2; exit 1; }
 

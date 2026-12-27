@@ -11,6 +11,7 @@ import java.util.UUID
 internal object VaultAutomationActionPayload {
     private val stringKeys = setOf(
         VaultAutomationReceiver.EXTRA_API_TOKEN,
+        VaultAutomationReceiver.EXTRA_REPLY_FILE,
         VaultAutomationReceiver.EXTRA_VAULT_URI,
         VaultAutomationReceiver.EXTRA_PASSWORD,
         VaultAutomationReceiver.EXTRA_KEYFILE_URIS,

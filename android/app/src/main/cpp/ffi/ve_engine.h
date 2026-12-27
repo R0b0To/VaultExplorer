@@ -117,7 +117,9 @@ typedef struct ve_unlock_params {
     int32_t hidden_keyfile_count;
 } ve_unlock_params;
 
-/* Unlocks fd into slot vol_id and mounts its filesystem. VE_OK on success. */
+/* Unlocks fd into slot vol_id and mounts its filesystem. VE_OK on success.
+ * The container file is locked against other processes until ve_lock (exclusively for a read-write mount, shared
+ * for a read-only one); VE_ERR_BUSY when another process holds it. */
 VE_API int32_t ve_unlock(const ve_unlock_params* params);
 
 /* ---- raw block devices (desktop, ABI 14) ---------------------------------------- */
@@ -495,7 +497,8 @@ VE_API int32_t ve_fv_supported(void); /* 1 if folder vaults are compiled in, els
 VE_API int32_t ve_fv_probe(const char* root, int32_t* format_out);
 
 /* Opens the vault at `root` into slot `vol_id`. Returns VE_OK, VE_ERR_AUTH_FAILED (wrong password),
- * VE_ERR_FAILED (not a vault / I/O error) or VE_ERR_INVALID_ARG. `combined_key` (CryFS only,
+ * VE_ERR_FAILED (not a vault / I/O error), VE_ERR_BUSY (another process has it open) or VE_ERR_INVALID_ARG. The lock
+ * behind VE_ERR_BUSY is kept in `local_state_dir`, so processes must share that directory. `combined_key` (CryFS only,
  * may be NULL) is the derived key from an earlier unlock and replaces the password.
  * `backup_key_files` (Cryptomator, read-write unlocks only) keeps .bkup copies of masterkey.cryptomator
  * and vault.cryptomator next to the originals; the other formats ignore it.

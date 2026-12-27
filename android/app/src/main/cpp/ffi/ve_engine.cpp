@@ -19,6 +19,7 @@
 #include "ve_volumes.h"
 #include "ve_mount_internal.h"
 #include "ve_raw_device.h"
+#include "ve_container_lock.h"
 
 #include <algorithm>
 #include <atomic>
@@ -143,6 +144,9 @@ void closeOne(int32_t fd) {
 #endif
 }
 
+// Keeps other processes off a container while one of our slots has it open (ve_container_lock.h).
+velock::ContainerLocks containerLocks(FF_VOLUMES);
+
 // Duplicated from jni/session_bridge.cpp (lockNative / rollBackUnprotectedSession).
 void lockSlot(int volId) {
     if (!validVol(volId)) return;
@@ -158,6 +162,7 @@ void lockSlot(int volId) {
     v.openNtfsStreams.clear();
     unmountVolume(volId);
     v.reset();
+    containerLocks.release(volId);
 }
 
 // Runs `body(lock)` with the same preconditions every JNI filesystem entry point
@@ -340,6 +345,20 @@ extern "C" VE_API int32_t ve_unlock(const ve_unlock_params* p) {
     const unsigned char* pw = p->password ? p->password : kEmpty;
     const size_t pwLen = p->password ? static_cast<size_t>(p->password_len) : 0;
 
+    const bool writable = p->read_only == 0;
+    int claim = -1;
+    if (!containerLocks.claim(p->fd, writable, &claim)) {
+        closeOne(p->fd);
+        closeFds(p->keyfile_fds, p->keyfile_count);
+        closeFds(p->hidden_keyfile_fds, p->hidden_keyfile_count);
+        return VE_ERR_BUSY;
+    }
+    // Releases the claim on every way out that does not end with the slot unlocked.
+    struct ClaimGuard {
+        int fd;
+        ~ClaimGuard() { containerLocks.drop(fd); }
+    } claimGuard{claim};
+
     if (!prepareSession(p->fd, pw, pwLen, p->pim, volId, /*forceDerive=*/true,
                         p->cipher_id, p->hash_id,
                         p->preserved_key, p->preserved_key ? static_cast<size_t>(p->preserved_key_len) : 0,
@@ -378,6 +397,8 @@ extern "C" VE_API int32_t ve_unlock(const ve_unlock_params* p) {
         lockSlot(volId);
         return VE_ERR_FAILED;
     }
+    containerLocks.adopt(volId, claimGuard.fd, writable);
+    claimGuard.fd = -1;
     return VE_OK;
     VE_CATCH(VE_ERR_EXCEPTION)
 }
@@ -496,6 +517,7 @@ extern "C" VE_API void ve_lock(int32_t vol_id) {
         // New calls see NotUnlocked from here on; streams end and calls in flight finish. Closing a folder vault
         // wipes its keys; a container is only detached -- the session below is what actually locks it.
         if (validVol(vol_id)) mgr().close(vol_id);
+        vefv::releaseVaultLock(vol_id);  // no-op for containers, whose lock lockSlot releases
         if (!folderVault) {
             lockSlot(vol_id);       // flushes + syncs a raw device's write cache (unmountVolume), then wipes the keys
             veraw::detach(vol_id);  // closes the raw disk (no-op for slots that never had one)

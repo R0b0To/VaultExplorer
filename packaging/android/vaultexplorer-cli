@@ -1,0 +1,843 @@
+#!/bin/sh
+# vaultexplorer-cli for an Android terminal (Termux, adb shell).
+#
+# The VaultExplorer app does the work: this script sends it a request through
+# the app's automation receiver and reads the result from a reply file in
+# shared storage. See docs/cli.md.
+
+set -eu
+
+PROGRAM=vaultexplorer-cli
+VERSION=1.0.0
+PACKAGE=com.aeidolon.vaultexplorer
+
+CONFIG_DIR=${VE_CONFIG_DIR:-${XDG_CONFIG_HOME:-${HOME:-}/.config}/vaultexplorer}
+ANDROID_USER=${VE_ANDROID_USER:-0}
+REPLY_DIR=${VE_REPLY_DIR:-/storage/emulated/$ANDROID_USER/Download/.vaultexplorer-replies}
+AM=${VE_AM:-am}
+TAB=$(printf '\t')
+
+json=0
+reply=
+echo_off=0
+code=
+message=
+
+usage() {
+    cat <<USAGE
+Usage: $PROGRAM [--json] <command> [arguments]
+
+  unlock <vault>              Uses the password saved in the app's automation settings
+      --read-only, -r
+      --ask-password          Type the password instead
+      --password-stdin | --password-env NAME | --password-file FILE
+      --pim N                 VeraCrypt PIM
+      --keyfile FILE          Keyfile; repeat for several
+  lock <vault> | --all
+  status [vault]              Is it unlocked? Without a vault: every saved name
+  sync <vault>                Run the vault's sync rules
+
+  ls <vault> [path] [-R]
+  import <vault> <file or folder>... <vault destination>
+      --pattern GLOB  --exclude GLOB  --no-recursive   (folders only)
+      --delete-source         Wipe each source once it has been imported
+  export <vault> <vault path> <destination>
+      --pattern GLOB  --exclude GLOB  --no-recursive   (folders only)
+
+  photo <vault> [vault file] [--front]
+  record start <vault> [vault file] [--front] [--quality hd|fhd|uhd] [--no-audio] [--segment-minutes N]
+  record stop <vault>
+  audio start <vault> [vault file] [--quality voice|standard|high] [--segment-minutes N]
+  audio stop <vault>
+
+  wipe <file>                 Securely delete a file outside the vaults
+  emergency-lock              Lock everything now
+  emergency-purge --yes [--tier 1|2|3]   Destructive; see the app's panic settings
+
+  token                       Save the app's API token (read from standard input)
+  alias <name> <vault URI>    Give a vault a short name
+  alias [--remove <name>]     List or remove names
+
+<vault> is a name saved with "alias", or the vault's URI from the app.
+Files must be in shared storage: the app cannot read Termux's own folders.
+
+Environment: VE_TOKEN, VE_TIMEOUT (seconds), VE_ANDROID_USER, VE_REPLY_DIR,
+VE_CONFIG_DIR, VE_DEBUG=1.
+USAGE
+}
+
+status_of() {
+    case $1 in
+        OK) echo 0 ;;
+        INVALID_ARGS) echo 2 ;;
+        AUTH_FAIL) echo 3 ;;
+        NOT_MOUNTED) echo 4 ;;
+        FORBIDDEN) echo 5 ;;
+        PARTIAL) echo 6 ;;
+        BUSY) echo 7 ;;
+        *) echo 1 ;;
+    esac
+}
+
+# Keeps names and messages from steering the terminal.
+printable() {
+    printf '%s' "$1" | tr -d '\000-\010\012-\037\177'
+}
+
+json_string() {
+    printable "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e "s/$TAB/\\\\t/g"
+}
+
+# die CODE MESSAGE. Never call it inside $(...): it would only leave the subshell.
+die() {
+    if [ "$json" = 1 ]; then
+        printf '{"result_code":"%s","result_message":"%s"}\n' "$1" "$(json_string "$2")"
+    else
+        printf '%s: %s\n' "$PROGRAM" "$(printable "$2")" >&2
+    fi
+    exit "$(status_of "$1")"
+}
+
+usage_error() {
+    die INVALID_ARGS "$1 (see $PROGRAM --help)"
+}
+
+cleanup() {
+    if [ "$echo_off" = 1 ]; then stty echo 2>/dev/null || true; fi
+    if [ -n "$reply" ]; then rm -f "$reply"; fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# ask_secret PROMPT: reads one line into $secret without showing it.
+ask_secret() {
+    secret=
+    if [ -t 0 ]; then
+        printf '%s: ' "$1" >&2
+        stty -echo
+        echo_off=1
+        IFS= read -r secret || true
+        stty echo
+        echo_off=0
+        printf '\n' >&2
+    else
+        IFS= read -r secret || true
+    fi
+}
+
+load_token() {
+    TOKEN=${VE_TOKEN:-}
+    if [ -z "$TOKEN" ] && [ -r "$CONFIG_DIR/token" ]; then
+        TOKEN=$(head -n 1 "$CONFIG_DIR/token")
+    fi
+    [ -n "$TOKEN" ] || die INVALID_ARGS "No API token. Copy it from the app's automation settings, then run: $PROGRAM token"
+}
+
+# resolve_vault NAME_OR_URI: sets $vault_uri.
+resolve_vault() {
+    case $1 in
+        *://* | /*)
+            vault_uri=$1
+            return
+            ;;
+    esac
+    vault_uri=
+    if [ -r "$CONFIG_DIR/vaults" ]; then
+        while IFS="$TAB" read -r saved_name saved_uri; do
+            if [ "$saved_name" = "$1" ]; then
+                vault_uri=$saved_uri
+                break
+            fi
+        done <"$CONFIG_DIR/vaults"
+    fi
+    [ -n "$vault_uri" ] || die INVALID_ARGS "Unknown vault \"$1\". Use its URI, or name it first: $PROGRAM alias $1 <uri>"
+}
+
+# absolute PATH: sets $host_path to a form the app can open.
+absolute() {
+    case $1 in
+        content://*)
+            host_path=$1
+            return
+            ;;
+        '') usage_error "Empty path" ;;
+        /*) walk=$1 ;;
+        *) walk=$PWD/$1 ;;
+    esac
+    # Follow links (Termux's ~/storage is made of them) as far as the path exists.
+    rest=
+    links=0
+    while [ ! -d "$walk" ]; do
+        if [ -L "$walk" ] && [ "$links" -lt 20 ]; then
+            walk=$(readlink -f "$walk") || die ERROR "Cannot resolve $1"
+            links=$((links + 1))
+            continue
+        fi
+        last=${walk##*/}
+        walk=${walk%/*}
+        [ -n "$walk" ] || walk=/
+        if [ -n "$last" ]; then rest=/$last$rest; fi
+    done
+    walk=$(cd -P "$walk" && pwd -P) || die ERROR "Cannot open the folder of $1"
+    host_path=${walk%/}$rest
+    [ -n "$host_path" ] || host_path=/
+    case $host_path in
+        /data/data/* | /data/user/* | /data/user_de/*)
+            die INVALID_ARGS "VaultExplorer cannot reach $1: it is in an app's private folder (such as Termux's home). Use shared storage: run termux-setup-storage once, then use paths under ~/storage."
+            ;;
+    esac
+}
+
+# vault_name PATH: sets $vpath to a vault path without surrounding slashes.
+vault_name() {
+    vpath=$1
+    while :; do
+        case $vpath in
+            /*) vpath=${vpath#/} ;;
+            */) vpath=${vpath%/} ;;
+            .) vpath= ;;
+            ./*) vpath=${vpath#./} ;;
+            *) break ;;
+        esac
+    done
+}
+
+join() {
+    if [ -z "$1" ]; then joined=$2; else joined=$1/$2; fi
+}
+
+field() {
+    value=$(sed -n "s/^$1=//p" "$reply" | head -n 1)
+}
+
+am_failed() {
+    if [ -n "${VE_DEBUG:-}" ]; then printf '%s\n' "$output" >&2; fi
+    die ERROR "Could not send the request to VaultExplorer (VE_DEBUG=1 shows why)"
+}
+
+# request ACTION [am extras...]: sends it, waits, and sets $code and $message.
+# The reply stays in $reply until the next request.
+request() {
+    action=$1
+    shift
+    if [ -n "$reply" ]; then rm -f "$reply"; fi
+    reply=
+    mkdir -p "$REPLY_DIR" 2>/dev/null || die ERROR "Cannot create $REPLY_DIR (in Termux, run termux-setup-storage once)"
+    # Replies nobody collected (after Ctrl-C or a timeout) may hold file names.
+    find "$REPLY_DIR" -name '*.veresult' -mmin +60 -exec rm -f {} + 2>/dev/null || true
+    unique=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+    [ -n "$unique" ] || die ERROR "Cannot read /dev/urandom"
+    reply=$REPLY_DIR/$unique.veresult
+
+    output=$("$AM" broadcast --user "$ANDROID_USER" --include-stopped-packages \
+        -n "$PACKAGE/.automation.VaultAutomationReceiver" -a "$PACKAGE.action.$action" \
+        --es api_token "$TOKEN" --es reply_file "$reply" "$@" 2>&1) || am_failed
+    case $output in
+        *"Error:"* | *Exception*) am_failed ;;
+    esac
+    if [ -n "${VE_DEBUG:-}" ]; then printf '%s\n' "$output" >&2; fi
+
+    polls=0
+    while [ ! -f "$reply" ]; do
+        [ "$polls" -lt $((timeout * 5)) ] || die ERROR "No reply from VaultExplorer after ${timeout}s. Check that the token is current (a wrong one gets no answer) and that the app has \"All files access\". A long operation may still be running."
+        if [ "$polls" = 75 ]; then
+            printf '%s: still waiting (a wrong token gets no answer; Ctrl-C stops waiting, not the operation)\n' "$PROGRAM" >&2
+        fi
+        sleep 0.2
+        polls=$((polls + 1))
+    done
+    field result_code
+    code=$value
+    field result_message
+    message=$value
+}
+
+# finish [extra JSON members]: reports $code and $message and exits with them.
+finish() {
+    if [ "$json" = 1 ]; then
+        printf '{"result_code":"%s","result_message":"%s"%s}\n' "$code" "$(json_string "$message")" "${1:-}"
+    elif [ "$code" = OK ]; then
+        printf '%s\n' "$(printable "$message")"
+    else
+        printf '%s: %s\n' "$PROGRAM" "$(printable "$message")" >&2
+    fi
+    exit "$(status_of "$code")"
+}
+
+# request_and_finish ACTION [am extras...]
+request_and_finish() {
+    request "$@"
+    finish
+}
+
+# request_import ACTION SOURCE VAULT_PATH, with the transfer options.
+request_import() {
+    import_action=$1
+    set -- --es vault_uri "$vault_uri" --es source_path "$2" --es vault_path "$3"
+    if [ "$delete_source" = 1 ]; then set -- "$@" --ez delete_source true; fi
+    if [ "$no_recursive" = 1 ]; then set -- "$@" --ez recursive false; fi
+    if [ -n "$pattern" ]; then set -- "$@" --es pattern "$pattern"; fi
+    if [ -n "$exclude" ]; then set -- "$@" --es exclude_pattern "$exclude"; fi
+    request "$import_action" "$@"
+}
+
+entry_lines() {
+    sed -n 's/^entry=//p' "$reply" | tr -d '\001-\010\013-\037\177'
+}
+
+print_entries() {
+    entry_lines | while IFS= read -r line; do
+        kind=${line%%\|*}
+        line=${line#*\|}
+        size=${line%%\|*}
+        line=${line#*\|}
+        seconds=${line%%\|*}
+        entry_name=${line#*\|}
+        if [ "$kind" = D ]; then
+            size=-
+            entry_name=$entry_name/
+        fi
+        when=
+        if [ "$seconds" -gt 0 ] 2>/dev/null; then
+            when=$(date -d "@$seconds" '+%Y-%m-%d %H:%M' 2>/dev/null) || when=
+        fi
+        printf '%12s  %-16s  %s\n' "$size" "$when" "$entry_name"
+    done
+}
+
+entries_json() {
+    entry_lines | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e "s/$TAB/\\\\t/g" \
+        -e 's/^F|\([^|]*\)|\([^|]*\)|\(.*\)$/{"name":"\3","type":"file","size":\1,"modified":\2}/' \
+        -e 's/^D|\([^|]*\)|\([^|]*\)|\(.*\)$/{"name":"\3","type":"dir","size":\1,"modified":\2}/' |
+        paste -sd, -
+}
+
+# ── options ──
+
+given=
+ask=0
+password=
+password_set=0
+pim=
+keyfiles=
+pattern=
+exclude=
+quality=
+segment=
+tier=
+remove=
+read_only=0
+recursive_ls=0
+no_recursive=0
+delete_source=0
+front=0
+no_audio=0
+all=0
+yes=0
+
+# Takes the options out of "$@", leaving the other words in their order.
+words=$#
+while [ "$words" -gt 0 ]; do
+    word=$1
+    shift
+    words=$((words - 1))
+    takes=
+    case $word in
+        --)
+            while [ "$words" -gt 0 ]; do
+                set -- "$@" "$1"
+                shift
+                words=$((words - 1))
+            done
+            continue
+            ;;
+        --json) json=1 ;;
+        --help | -h)
+            usage
+            exit 0
+            ;;
+        --version)
+            echo "$PROGRAM $VERSION (Android)"
+            exit 0
+            ;;
+        --read-only | -r) read_only=1 given="$given read-only" ;;
+        -R | --recursive) recursive_ls=1 given="$given recursive" ;;
+        --ask-password) ask=1 given="$given password" ;;
+        --password-stdin) ask=2 given="$given password" ;;
+        --no-recursive) no_recursive=1 given="$given no-recursive" ;;
+        --delete-source) delete_source=1 given="$given delete-source" ;;
+        --front) front=1 given="$given front" ;;
+        --no-audio) no_audio=1 given="$given no-audio" ;;
+        --all) all=1 given="$given all" ;;
+        --yes) yes=1 given="$given yes" ;;
+        --pim | --keyfile | --password-env | --password-file | --pattern | --exclude | --quality | --segment-minutes | --tier | --remove)
+            [ "$words" -gt 0 ] || usage_error "$word needs a value"
+            takes=${word#--}
+            value=$1
+            shift
+            words=$((words - 1))
+            ;;
+        --pim=* | --keyfile=* | --password-env=* | --password-file=* | --pattern=* | --exclude=* | --quality=* | --segment-minutes=* | --tier=* | --remove=*)
+            takes=${word%%=*}
+            takes=${takes#--}
+            value=${word#*=}
+            ;;
+        -?*) usage_error "Unknown option: $word" ;;
+        *) set -- "$@" "$word" ;;
+    esac
+    case $takes in
+        '') continue ;;
+        pim) pim=$value given="$given pim" ;;
+        keyfile)
+            absolute "$value"
+            case $host_path in
+                *\|*) usage_error "A keyfile path may not contain \"|\"" ;;
+            esac
+            keyfiles=${keyfiles:+$keyfiles|}$host_path
+            given="$given keyfile"
+            ;;
+        password-env)
+            case $value in
+                '' | [0-9]* | *[!A-Za-z0-9_]*) usage_error "Not a variable name: $value" ;;
+            esac
+            eval "present=\${$value+yes}"
+            [ "$present" = yes ] || usage_error "$value is not set"
+            eval "password=\$$value"
+            password_set=1
+            given="$given password"
+            ;;
+        password-file)
+            [ -r "$value" ] || usage_error "Cannot read $value"
+            password=
+            IFS= read -r password <"$value" || true
+            password_set=1
+            given="$given password"
+            ;;
+        pattern) pattern=$value given="$given pattern" ;;
+        exclude) exclude=$value given="$given exclude" ;;
+        quality) quality=$value given="$given quality" ;;
+        segment-minutes) segment=$value given="$given segment-minutes" ;;
+        tier) tier=$value given="$given tier" ;;
+        remove) remove=$value given="$given remove" ;;
+    esac
+done
+
+[ $# -gt 0 ] || {
+    usage >&2
+    exit 2
+}
+command=$1
+shift
+
+# allow OPTION...: refuses options that the command does not have.
+allow() {
+    for option in $given; do
+        case " $* " in
+            *" $option "*) ;;
+            *) usage_error "$command has no --$option option" ;;
+        esac
+    done
+}
+
+# need COUNT MIN MAX
+need() {
+    if [ "$1" -lt "$2" ] || [ "$1" -gt "$3" ]; then usage_error "Wrong number of arguments for $command"; fi
+}
+
+# whole_number NAME VALUE
+whole_number() {
+    case $2 in
+        '' | *[!0-9]*) usage_error "$1 needs a whole number" ;;
+    esac
+}
+
+# Seconds to wait for the reply. Ordinary requests answer at once.
+timeout=60
+case $command in
+    unlock) timeout=900 ;;
+    import | export | sync | wipe | record | audio | photo) timeout=3600 ;;
+esac
+timeout=${VE_TIMEOUT:-$timeout}
+whole_number VE_TIMEOUT "$timeout"
+
+# ── commands ──
+
+case $command in
+    help)
+        usage
+        exit 0
+        ;;
+
+    token)
+        allow
+        need $# 0 0
+        ask_secret "API token"
+        [ -n "$secret" ] || usage_error "No token given"
+        umask 077
+        mkdir -p "$CONFIG_DIR" || die ERROR "Cannot create $CONFIG_DIR (set VE_CONFIG_DIR)"
+        printf '%s\n' "$secret" >"$CONFIG_DIR/token"
+        chmod 600 "$CONFIG_DIR/token"
+        code=OK message="Token saved"
+        finish
+        ;;
+
+    alias)
+        allow remove
+        if [ -n "$remove" ]; then need $# 0 0; else [ $# = 0 ] || need $# 2 2; fi
+        if [ $# = 0 ] && [ -z "$remove" ]; then
+            if [ -r "$CONFIG_DIR/vaults" ]; then cat "$CONFIG_DIR/vaults"; fi
+            exit 0
+        fi
+        new_name=${remove:-$1}
+        case $new_name in
+            '' | -* | *[!A-Za-z0-9._-]*) usage_error "A name may use letters, digits, \".\", \"_\" and \"-\"" ;;
+        esac
+        umask 077
+        mkdir -p "$CONFIG_DIR" || die ERROR "Cannot create $CONFIG_DIR (set VE_CONFIG_DIR)"
+        : >"$CONFIG_DIR/vaults.new"
+        if [ -r "$CONFIG_DIR/vaults" ]; then
+            while IFS="$TAB" read -r saved_name saved_uri; do
+                if [ "$saved_name" != "$new_name" ]; then
+                    printf '%s\t%s\n' "$saved_name" "$saved_uri" >>"$CONFIG_DIR/vaults.new"
+                fi
+            done <"$CONFIG_DIR/vaults"
+        fi
+        if [ -z "$remove" ]; then
+            case $2 in
+                *"$TAB"*) usage_error "A vault URI may not contain a tab" ;;
+            esac
+            printf '%s\t%s\n' "$new_name" "$2" >>"$CONFIG_DIR/vaults.new"
+        fi
+        mv "$CONFIG_DIR/vaults.new" "$CONFIG_DIR/vaults"
+        code=OK message="Saved"
+        finish
+        ;;
+
+    unlock)
+        allow read-only password pim keyfile
+        need $# 1 1
+        resolve_vault "$1"
+        if [ "$ask" = 1 ]; then
+            ask_secret "Password"
+            password=$secret
+            password_set=1
+        elif [ "$ask" = 2 ]; then
+            IFS= read -r password || true
+            password_set=1
+        fi
+        load_token
+        set -- --es vault_uri "$vault_uri"
+        if [ "$read_only" = 1 ]; then set -- "$@" --ez read_only true; fi
+        if [ "$password_set" = 1 ]; then set -- "$@" --es password "$password"; fi
+        if [ -n "$pim" ]; then
+            whole_number --pim "$pim"
+            set -- "$@" --ei pim "$pim"
+        fi
+        if [ -n "$keyfiles" ]; then set -- "$@" --es keyfile_uris "$keyfiles"; fi
+        request UNLOCK_VAULT "$@"
+        extra=
+        field sync_result_code
+        if [ -n "$value" ]; then
+            sync_code=$value
+            field sync_result_message
+            extra=",\"sync_result_code\":\"$sync_code\",\"sync_result_message\":\"$(json_string "$value")\""
+            if [ "$json" = 0 ]; then printf 'sync: %s\n' "$(printable "$value")" >&2; fi
+        fi
+        finish "$extra"
+        ;;
+
+    lock)
+        allow all
+        if [ "$all" = 1 ]; then
+            need $# 0 0
+            load_token
+            request_and_finish EMERGENCY_LOCK
+        fi
+        need $# 1 1
+        resolve_vault "$1"
+        load_token
+        request_and_finish LOCK_VAULT --es vault_uri "$vault_uri"
+        ;;
+
+    status)
+        allow
+        need $# 0 1
+        if [ $# = 1 ]; then
+            resolve_vault "$1"
+            load_token
+            request_and_finish VAULT_STATUS --es vault_uri "$vault_uri"
+        fi
+        [ -s "$CONFIG_DIR/vaults" ] || usage_error "Say which vault (no names are saved yet)"
+        [ "$json" = 0 ] || usage_error "status --json needs a vault"
+        load_token
+        while IFS="$TAB" read -r saved_name saved_uri <&3; do
+            request VAULT_STATUS --es vault_uri "$saved_uri"
+            printf '%-16s  %s\n' "$saved_name" "$(printable "$message")"
+        done 3<"$CONFIG_DIR/vaults"
+        ;;
+
+    sync)
+        allow
+        need $# 1 1
+        resolve_vault "$1"
+        load_token
+        request_and_finish SYNC_VAULT --es vault_uri "$vault_uri"
+        ;;
+
+    ls)
+        allow recursive
+        need $# 1 2
+        resolve_vault "$1"
+        vault_name "${2:-}"
+        load_token
+        set -- --es vault_uri "$vault_uri" --es vault_path "$vpath"
+        if [ "$recursive_ls" = 1 ]; then set -- "$@" --ez recursive true; fi
+        request LIST_DIR "$@"
+        [ "$code" = OK ] || finish
+        field truncated
+        truncated=${value:-false}
+        if [ "$json" = 1 ]; then
+            printf '{"result_code":"OK","result_message":"%s","entries":[%s],"truncated":%s}\n' \
+                "$(json_string "$message")" "$(entries_json)" "$truncated"
+        else
+            print_entries
+            if [ "$truncated" = true ]; then
+                printf '%s: there are too many entries; some are not listed\n' "$PROGRAM" >&2
+            fi
+        fi
+        exit 0
+        ;;
+
+    import)
+        allow pattern exclude no-recursive delete-source
+        need $# 3 1000
+        resolve_vault "$1"
+        shift
+        # The last word is the destination; rotate the sources back into "$@".
+        sources=$(($# - 1))
+        count=$sources
+        while [ "$count" -gt 0 ]; do
+            set -- "$@" "$1"
+            shift
+            count=$((count - 1))
+        done
+        raw_dest=$1
+        shift
+        vault_name "$raw_dest"
+        dest=$vpath
+        dest_is_folder=0
+        case $raw_dest in */) dest_is_folder=1 ;; esac
+        [ -n "$dest" ] || dest_is_folder=1
+
+        # Check every source before changing anything.
+        for source in "$@"; do
+            case $source in content://*) continue ;; esac
+            [ -e "$source" ] || usage_error "No such file or folder: $source"
+            [ -f "$source" ] || [ -d "$source" ] || usage_error "Not a regular file or folder: $source"
+            if [ "$delete_source" = 1 ] && [ -L "$source" ]; then
+                usage_error "--delete-source would wipe the target of the link $source; give the target itself"
+            fi
+            absolute "$source"
+        done
+        load_token
+
+        if [ "$dest_is_folder" = 0 ]; then
+            # A destination that already is a folder receives the sources.
+            request LIST_DIR --es vault_uri "$vault_uri" --es vault_path "$dest"
+            field type
+            case $code:$value in
+                OK:D) dest_is_folder=1 ;;
+                OK:F) [ "$sources" = 1 ] && [ ! -d "$1" ] || die INVALID_ARGS "/$dest is a file, not a folder" ;;
+                ERROR:*) [ "$sources" = 1 ] || dest_is_folder=1 ;;
+                *) finish ;;
+            esac
+        fi
+
+        matched=0 succeeded=0 failed=0 skipped=0 failure= notes=
+        for source in "$@"; do
+            folder=0
+            label=${source%/}
+            label=${label##*/}
+            case $source in
+                content://*/document/*) ;;
+                content://*/tree/*) folder=1 ;;
+                content://*) ;;
+                *) if [ -d "$source" ]; then folder=1; fi ;;
+            esac
+            absolute "$source"
+            if [ "$folder" = 1 ]; then
+                action=IMPORT_FOLDER
+                target=$dest
+                if [ "$sources" -gt 1 ]; then
+                    join "$dest" "$label"
+                    target=$joined
+                fi
+            else
+                action=IMPORT_FILE
+                if [ -n "$pattern$exclude" ]; then
+                    usage_error "--pattern and --exclude apply to folders, and $source is a file"
+                fi
+                if [ "$dest_is_folder" = 1 ]; then
+                    case $source in
+                        content://*) usage_error "For a content:// source, name the destination file" ;;
+                    esac
+                    join "$dest" "$label"
+                    target=$joined
+                else
+                    target=$dest
+                fi
+            fi
+            request_import "$action" "$host_path" "$target"
+            case $code in
+                OK | PARTIAL | ERROR) ;;
+                *) finish ;;
+            esac
+            field matched_count
+            matched=$((matched + ${value:-0}))
+            field succeeded_count
+            succeeded=$((succeeded + ${value:-0}))
+            field failed_count
+            failed=$((failed + ${value:-0}))
+            field skipped_count
+            skipped=$((skipped + ${value:-0}))
+            if [ "$code" != OK ]; then
+                failure=$code
+                printf '%s: %s: %s\n' "$PROGRAM" "$(printable "$source")" "$(printable "$message")" >&2
+            else
+                notes=$message
+            fi
+        done
+        if [ -z "$failure" ]; then
+            code=OK
+            if [ "$sources" = 1 ]; then message=$notes; else message="Imported $succeeded file(s)"; fi
+        else
+            if [ "$succeeded" -gt 0 ]; then code=PARTIAL; else code=ERROR; fi
+            if [ "$sources" != 1 ]; then message="Imported $succeeded file(s), some sources had failures"; fi
+        fi
+        finish ",\"matched_count\":$matched,\"succeeded_count\":$succeeded,\"failed_count\":$failed,\"skipped_count\":$skipped"
+        ;;
+
+    export)
+        allow pattern exclude no-recursive
+        need $# 3 3
+        resolve_vault "$1"
+        vault_name "$2"
+        source=$vpath
+        raw_dest=$3
+        absolute "$raw_dest"
+        target=$host_path
+        load_token
+
+        request LIST_DIR --es vault_uri "$vault_uri" --es vault_path "$source"
+        [ "$code" = OK ] || finish
+        field type
+        if [ "$value" = D ]; then
+            if [ -f "$target" ]; then die INVALID_ARGS "The destination is a file: $raw_dest"; fi
+            action=EXPORT_FOLDER
+        else
+            [ -z "$pattern$exclude" ] || usage_error "--pattern and --exclude apply to folders, and /$source is a file"
+            action=EXPORT_FILE
+            case $raw_dest in
+                content://*) ;;
+                */) target=${target%/}/${source##*/} ;;
+                *) if [ -d "$target" ]; then target=${target%/}/${source##*/}; fi ;;
+            esac
+        fi
+        set -- --es vault_uri "$vault_uri" --es vault_path "$source" --es dest_path "$target"
+        if [ "$no_recursive" = 1 ]; then set -- "$@" --ez recursive false; fi
+        if [ -n "$pattern" ]; then set -- "$@" --es pattern "$pattern"; fi
+        if [ -n "$exclude" ]; then set -- "$@" --es exclude_pattern "$exclude"; fi
+        request "$action" "$@"
+        extra=
+        for count in matched_count succeeded_count failed_count skipped_count; do
+            field "$count"
+            if [ -n "$value" ]; then extra="$extra,\"$count\":$value"; fi
+        done
+        finish "$extra"
+        ;;
+
+    photo)
+        allow front
+        need $# 1 2
+        resolve_vault "$1"
+        vault_name "${2:-}"
+        load_token
+        set -- --es vault_uri "$vault_uri"
+        if [ -n "$vpath" ]; then set -- "$@" --es vault_path "$vpath"; fi
+        if [ "$front" = 1 ]; then set -- "$@" --es camera_facing front; fi
+        request_and_finish TAKE_PHOTO "$@"
+        ;;
+
+    record | audio)
+        need $# 2 3
+        verb=$1
+        resolve_vault "$2"
+        vault_name "${3:-}"
+        case $verb in
+            start)
+                if [ "$command" = record ]; then
+                    allow front quality no-audio segment-minutes
+                    case $quality in '' | hd | fhd | uhd) ;; *) usage_error "--quality is hd, fhd or uhd" ;; esac
+                else
+                    allow quality segment-minutes
+                    case $quality in '' | voice | standard | high) ;; *) usage_error "--quality is voice, standard or high" ;; esac
+                fi
+                ;;
+            stop)
+                allow
+                need $# 2 2
+                ;;
+            *) usage_error "Use $command start or $command stop" ;;
+        esac
+        [ -z "$segment" ] || whole_number --segment-minutes "$segment"
+        load_token
+        set -- --es vault_uri "$vault_uri"
+        if [ "$verb" = stop ]; then
+            if [ "$command" = record ]; then action=STOP_RECORDING; else action=STOP_AUDIO_RECORDING; fi
+        else
+            if [ -n "$vpath" ]; then set -- "$@" --es vault_path "$vpath"; fi
+            if [ -n "$segment" ]; then set -- "$@" --ei segment_minutes "$segment"; fi
+            if [ "$command" = record ]; then
+                action=START_RECORDING
+                if [ -n "$quality" ]; then set -- "$@" --es video_quality "$quality"; fi
+                if [ "$front" = 1 ]; then set -- "$@" --es camera_facing front; fi
+                if [ "$no_audio" = 1 ]; then set -- "$@" --ez record_audio false; fi
+            else
+                action=START_AUDIO_RECORDING
+                if [ -n "$quality" ]; then set -- "$@" --es audio_quality "$quality"; fi
+            fi
+        fi
+        request_and_finish "$action" "$@"
+        ;;
+
+    wipe)
+        allow
+        need $# 1 1
+        [ -f "$1" ] || usage_error "No such file: $1"
+        [ ! -L "$1" ] || usage_error "That is a link; give the file itself"
+        absolute "$1"
+        load_token
+        request_and_finish WIPE_FILE --es source_path "$host_path"
+        ;;
+
+    emergency-lock)
+        allow
+        need $# 0 0
+        load_token
+        request_and_finish EMERGENCY_LOCK
+        ;;
+
+    emergency-purge)
+        allow yes tier
+        need $# 0 0
+        [ "$yes" = 1 ] || usage_error "emergency-purge destroys data; add --yes if you mean it"
+        case $tier in '' | 1 | 2 | 3) ;; *) usage_error "--tier is 1, 2 or 3" ;; esac
+        load_token
+        set --
+        if [ -n "$tier" ]; then set -- --ei tier "$tier"; fi
+        request_and_finish EMERGENCY_PURGE "$@"
+        ;;
+
+    *) usage_error "Unknown command: $command" ;;
+esac

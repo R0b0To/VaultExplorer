@@ -34,4 +34,5 @@ int32_t containerFormat(int32_t vol);
 int32_t importFile(int32_t vol, const char* vaultPath, const char* hostSource, int32_t opId);
 int32_t exportFile(int32_t vol, const char* vaultPath, const char* hostDest, int32_t opId);
 int32_t vaultInfo(int32_t vol, ve_vault_info* out);
+void releaseVaultLock(int32_t vol);  // the cross-process lock ve_fv_unlock took
 }  // namespace vefv

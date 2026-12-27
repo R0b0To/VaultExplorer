@@ -265,6 +265,14 @@ static void runFilesystem(const char* fs, int64_t sizeBytes) {
         CHECK_RC(ve_rename_file(kVol, "/docs/hello.txt", "/docs/renamed.txt"), VE_OK);
         CHECK(readAll(kVol, "/docs/renamed.txt") == payload);
 
+        // A folder can never move inside itself: that would detach it, and everything in it, from the tree.
+        CHECK_RC(ve_create_directory(kVol, "docs/sub"), VE_OK);
+        CHECK(ve_rename_file(kVol, "docs", "docs/inner") != VE_OK);
+        CHECK(ve_rename_file(kVol, "docs", "docs/sub/docs") != VE_OK);
+        CHECK(ve_rename_file(kVol, "/docs", "/DOCS/SUB/inner") != VE_OK);
+        CHECK(readAll(kVol, "docs/renamed.txt") == payload);
+        CHECK_RC(ve_delete_file(kVol, "docs/sub"), VE_OK);
+
         // copy with progress tracking + cancellation plumbing
         ve_op_register(42, VE_OP_COPY);
         CHECK_RC(ve_copy_file(kVol, "/docs/renamed.txt", kVol, "/docs/copy.txt", 42), VE_OK);
@@ -1045,6 +1053,8 @@ static void runFolderVaults() {
 
         CHECK_RC(ve_rename_file(kFvVol, "/docs/hello.txt", "/docs/renamed.txt"), VE_OK);
         CHECK(readAll(kFvVol, "/docs/renamed.txt") == payload);
+        CHECK(ve_rename_file(kFvVol, "docs", "docs/inner") != VE_OK);
+        CHECK(readAll(kFvVol, "docs/renamed.txt") == payload);
         CHECK_RC(ve_set_last_modified(kFvVol, "/docs/renamed.txt", 1700000000), VE_OK);
 
         // copy inside the vault, with op tracking

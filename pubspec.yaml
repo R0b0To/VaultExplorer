@@ -20,6 +20,9 @@ dependencies:
   # and multi-window drop support.
   ve_desktop_transfer:
     path: packages/ve_desktop_transfer
+  # dart:ffi bindings of the desktop engine, shared with the command-line tool (packages/ve_cli).
+  ve_engine:
+    path: packages/ve_engine
   flutter_secure_storage: ^11.2.0
   # Desktop video playback (libmpv). media_kit / media_kit_video are plain Dart/FFI + a small texture plugin;
   # the native libmpv comes from the two platform packages, which only build on their own platform (Linux needs

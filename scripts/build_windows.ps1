@@ -181,6 +181,16 @@ try {
         Copy-Item -LiteralPath (Join-Path $engineBuild $name) -Destination (Join-Path $appOutput $name) -Force
     }
 
+    # The command-line tool (docs/cli.md) goes next to the app and uses the same engine DLL.
+    Write-Host 'Building vaultexplorer-cli.exe...'
+    $dart = Join-Path (Split-Path $flutter.Source) 'dart.bat'
+    Set-Location (Join-Path $repoRoot 'packages\ve_cli')
+    & $dart pub get
+    Assert-NativeSuccess 'dart pub get for ve_cli'
+    & $dart compile exe 'bin\vaultexplorer_cli.dart' -o (Join-Path $appOutput 'vaultexplorer-cli.exe')
+    Assert-NativeSuccess 'vaultexplorer-cli build'
+    Set-Location $repoRoot
+
     Write-Host "Engine DLL: $bundledDll"
     Write-Host "Windows app: $appExe"
 

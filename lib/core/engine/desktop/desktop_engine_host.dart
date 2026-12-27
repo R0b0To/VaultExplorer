@@ -1084,6 +1084,11 @@ class DesktopEngineHost {
     if (rc == veErrInvalidArg) {
       throw PlatformException(code: 'C++_ERROR', message: 'Invalid arguments');
     }
+    if (rc == veErrBusy) {
+      throw PlatformException(
+          code: 'C++_ERROR',
+          message: 'This vault is already open in another VaultExplorer process (for example the command-line tool)');
+    }
     throw PlatformException(code: 'INVALID_VAULT', message: message ?? 'Not a valid vault (code $rc)');
   }
 
@@ -1482,6 +1487,11 @@ class DesktopEngineHost {
         throw PlatformException(code: 'C++_ERROR', message: 'Could not open the container file (or a keyfile)');
       case veErrMountFailed:
         throw PlatformException(code: 'C++_ERROR', message: 'Container decrypted but its filesystem could not be mounted');
+      case veErrBusy:
+        throw PlatformException(
+          code: 'C++_ERROR',
+          message: 'This container is already open in another VaultExplorer process (for example the command-line tool)',
+        );
       default:
         throw PlatformException(code: 'C++_ERROR', message: 'Native unlock failed (code $rc)');
     }

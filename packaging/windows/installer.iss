@@ -55,12 +55,15 @@ WizardStyle=modern
 ; Close a running VaultExplorer during an upgrade instead of failing on locked files.
 CloseApplications=yes
 RestartApplications=no
+; Broadcast WM_SETTINGCHANGE so shells pick up optional PATH changes.
+ChangesEnvironment=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "addcli"; Description: "Add vaultexplorer-cli to PATH"; Flags: unchecked
 
 [Files]
 Source: "{#BuildDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -122,9 +125,130 @@ begin
       '%LOCALAPPDATA%\VaultExplorer\data.', mbError, MB_OK);
 end;
 
+procedure GetEnvPathKey(var RootKey: Integer; var SubKey: String);
+begin
+  if IsAdminInstallMode() then
+  begin
+    RootKey := HKEY_LOCAL_MACHINE;
+    SubKey := 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment';
+  end
+  else
+  begin
+    RootKey := HKEY_CURRENT_USER;
+    SubKey := 'Environment';
+  end;
+end;
+
+function NormalizePathDir(const Dir: String): String;
+begin
+  Result := RemoveBackslashUnlessRoot(Trim(Dir));
+end;
+
+function PathContainsDir(const PathValue, Dir: String): Boolean;
+var
+  Remaining, Segment, Target: String;
+  Semi: Integer;
+begin
+  Result := False;
+  Target := NormalizePathDir(Dir);
+  Remaining := PathValue;
+  while Remaining <> '' do
+  begin
+    Semi := Pos(';', Remaining);
+    if Semi > 0 then
+    begin
+      Segment := Copy(Remaining, 1, Semi - 1);
+      Remaining := Copy(Remaining, Semi + 1, Length(Remaining));
+    end
+    else
+    begin
+      Segment := Remaining;
+      Remaining := '';
+    end;
+    if (Segment <> '') and (CompareText(NormalizePathDir(Segment), Target) = 0) then
+    begin
+      Result := True;
+      Exit;
+    end;
+  end;
+end;
+
+procedure AddAppToPath();
+var
+  RootKey: Integer;
+  SubKey, AppDir, OrigPath, NewPath: String;
+begin
+  GetEnvPathKey(RootKey, SubKey);
+  AppDir := NormalizePathDir(ExpandConstant('{app}'));
+  if not RegQueryStringValue(RootKey, SubKey, 'Path', OrigPath) then
+    OrigPath := '';
+  if PathContainsDir(OrigPath, AppDir) then
+    Exit;
+  if OrigPath = '' then
+    NewPath := AppDir
+  else if OrigPath[Length(OrigPath)] = ';' then
+    NewPath := OrigPath + AppDir
+  else
+    NewPath := OrigPath + ';' + AppDir;
+  if not RegWriteExpandStringValue(RootKey, SubKey, 'Path', NewPath) then
+    Log('Could not update PATH to include ' + AppDir);
+end;
+
+procedure RemoveAppFromPath();
+var
+  RootKey, Semi: Integer;
+  SubKey, AppDir, OrigPath, Remaining, Segment, NewPath: String;
+  Changed: Boolean;
+begin
+  GetEnvPathKey(RootKey, SubKey);
+  if not RegQueryStringValue(RootKey, SubKey, 'Path', OrigPath) then
+    Exit;
+  AppDir := NormalizePathDir(ExpandConstant('{app}'));
+  Remaining := OrigPath;
+  NewPath := '';
+  Changed := False;
+  while Remaining <> '' do
+  begin
+    Semi := Pos(';', Remaining);
+    if Semi > 0 then
+    begin
+      Segment := Copy(Remaining, 1, Semi - 1);
+      Remaining := Copy(Remaining, Semi + 1, Length(Remaining));
+    end
+    else
+    begin
+      Segment := Remaining;
+      Remaining := '';
+    end;
+    if (Segment <> '') and (CompareText(NormalizePathDir(Segment), AppDir) = 0) then
+      Changed := True
+    else if Segment <> '' then
+    begin
+      if NewPath <> '' then
+        NewPath := NewPath + ';';
+      NewPath := NewPath + Segment;
+    end;
+  end;
+  if not Changed then
+    Exit;
+  if (NewPath = '') and (RootKey = HKEY_CURRENT_USER) then
+    RegDeleteValue(RootKey, SubKey, 'Path')
+  else
+    RegWriteExpandStringValue(RootKey, SubKey, 'Path', NewPath);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and WizardIsTaskSelected('addcli') then
+    AddAppToPath();
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
-  if (CurUninstallStep <> usPostUninstall) or UninstallSilent then
+  if CurUninstallStep <> usPostUninstall then
+    Exit;
+  RemoveAppFromPath();
+  if UninstallSilent then
     Exit;
   if MsgBox('Also delete your settings, saved passwords and vault list for this Windows account?' + #13#10#13#10 +
     'Vault files are not deleted. This cannot be undone.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then

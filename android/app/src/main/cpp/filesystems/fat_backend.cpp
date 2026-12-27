@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <memory>
 #include <sys/stat.h>
+#include <vector>
 #include <unistd.h>
 #include "ff.h"
 #include "diskio.h"
@@ -566,10 +567,42 @@ bool fatCreateDirectory(int volumeId, const std::string& path) {
     return fr == FR_OK;
 }
 
+namespace {
+// The on-disk spelling of `path`, component by component, as far as it exists. FatFs matches names without
+// regard to case (and by 8.3 alias), so the caller's spelling cannot be compared directly.
+std::vector<std::string> fatStoredComponents(int volumeId, const std::string& path) {
+    std::vector<std::string> stored;
+    std::string prefix = drivePaths[volumeId];
+    for (size_t start = 0; start < path.size();) {
+        size_t end = path.find('/', start);
+        if (end == std::string::npos) end = path.size();
+        if (end > start) {
+            prefix += '/' + path.substr(start, end - start);
+            FILINFO info;
+            if (f_stat(prefix.c_str(), &info) != FR_OK) break;
+            stored.emplace_back(info.fname);
+        }
+        start = end + 1;
+    }
+    return stored;
+}
+
+// True when `newPath` lies inside the folder `oldPath`. f_rename does not refuse that: it detaches the folder
+// from the root, and everything in it is lost.
+bool fatMovesIntoItself(int volumeId, const std::string& oldPath, const std::string& newPath) {
+    const std::vector<std::string> from = fatStoredComponents(volumeId, oldPath);
+    const size_t slash = newPath.find_last_of('/');
+    if (from.empty() || slash == std::string::npos) return false;
+    const std::vector<std::string> toParent = fatStoredComponents(volumeId, newPath.substr(0, slash));
+    return toParent.size() >= from.size() && std::equal(from.begin(), from.end(), toParent.begin());
+}
+}  // namespace
+
 bool fatRenameFile(int volumeId, const std::string& oldPath, const std::string& newPath) {
     std::string fullOld = std::string(drivePaths[volumeId]) + "/" + oldPath;
     std::string fullNew = std::string(drivePaths[volumeId]) + "/" + newPath;
     ensureFatFsValid(volumeId);
+    if (fatMovesIntoItself(volumeId, oldPath, newPath)) return false;
     const FRESULT fr = f_rename(fullOld.c_str(), fullNew.c_str());
     noteFatError(volumeId, fr);
     return fr == FR_OK;

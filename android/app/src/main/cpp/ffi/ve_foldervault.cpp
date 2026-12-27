@@ -8,7 +8,9 @@
 
 #include "ve_engine.h"
 #include "ve_volumes.h"
+#include "ve_container_lock.h"
 
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -25,8 +27,15 @@
 #include "foldervault/fv_formats.h"
 #include "foldervault/fv_storage.h"
 #include "foldervault/fv_vault.h"
+#include "io/host_file.h"
 #include "platform/engine_hooks.h"
 #include "volman/vm_foldervault.h"
+
+#if defined(_WIN32)
+extern "C" unsigned long long ve_win_path_key(const char* utf8_path);
+#else
+#include <climits>
+#endif
 
 extern "C" int ve_log_enabled(void);
 extern "C" void ve_log_dispatch(int prio, const char* tag, const char* message);
@@ -50,6 +59,37 @@ std::shared_ptr<vm::FolderVaultVolume> folderVolumeOf(int32_t vol) {
 std::shared_ptr<fv::Vault> vaultOf(int32_t vol) {
     auto fvv = folderVolumeOf(vol);
     return fvv ? std::shared_ptr<fv::Vault>(fvv, &fvv->vault()) : nullptr;
+}
+
+// ── one writer per vault folder, across processes (desktop; see ve_container_lock.h) ──────
+// The lock file lives in the local state directory, named after the vault's path, so nothing is added to the vault
+// itself (often a cloud-synced folder). Callers that pass no state directory get no lock.
+velock::ContainerLocks& vaultLocks() {
+    static velock::ContainerLocks locks(ve_max_volumes());
+    return locks;
+}
+
+unsigned long long vaultPathKey(const char* root) {
+#if defined(_WIN32)
+    return ve_win_path_key(root);
+#else
+    char resolved[PATH_MAX];
+    const char* path = realpath(root, resolved) ? resolved : root;
+    unsigned long long hash = 1469598103934665603ULL;  // FNV-1a
+    for (; *path; ++path) hash = (hash ^ static_cast<unsigned char>(*path)) * 1099511628211ULL;
+    return hash;
+#endif
+}
+
+int openVaultLockFile(const char* stateDir, const char* root) {
+    if (!stateDir || !*stateDir) return -1;
+    char name[40];
+    std::snprintf(name, sizeof(name), "/vault-%016llx.lock", vaultPathKey(root));
+    int flags = O_RDWR | O_CREAT;
+#if defined(O_CLOEXEC)
+    flags |= O_CLOEXEC;
+#endif
+    return hostOpen((std::string(stateDir) + name).c_str(), flags, 0600);
 }
 
 // ── helpers ─────────────────────────────────────────────────────────────────────────────────
@@ -145,6 +185,10 @@ int32_t containerFormat(int32_t vol) {
     return v ? formatCodeOf(v->format()) : -1;
 }
 
+void releaseVaultLock(int32_t vol) {
+    if (validVol(vol)) vaultLocks().release(vol);
+}
+
 int32_t importFile(int32_t vol, const char* vaultPath, const char* hostSource, int32_t opId) {
     auto v = vaultOf(vol);
     if (!v) return VE_ERR_NOT_UNLOCKED;
@@ -215,6 +259,20 @@ extern "C" VE_API int32_t ve_fv_unlock(int32_t vol_id, int32_t format, const cha
         setMessage(message, "volume slot already in use");
         return VE_ERR_FAILED;
     }
+    const bool ro = read_only != 0;
+    // Another process writing this vault would corrupt it. Held while the vault is unlocked; ve_lock releases it.
+    struct Claim {
+        int fd = -1;
+        ~Claim() { vaultLocks().drop(fd); }
+    } claim;
+    if (const int lockFile = openVaultLockFile(local_state_dir, root); lockFile >= 0) {
+        const bool available = vaultLocks().claim(lockFile, !ro, &claim.fd);
+        vaultLocks().drop(lockFile);  // the claim keeps its own duplicate
+        if (!available) {
+            setMessage(message, "this vault is already open in another VaultExplorer process");
+            return VE_ERR_BUSY;
+        }
+    }
     auto st = std::make_shared<fv::PosixStorage>(root);
     fv::HostEnv env = makeEnv(local_state_dir, temp_dir);
     env.backupKeyFilesOnOpen = backup_key_files != 0;  // only Cryptomator reads it
@@ -223,7 +281,6 @@ extern "C" VE_API int32_t ve_fv_unlock(int32_t vol_id, int32_t format, const cha
     const size_t pwLen = static_cast<size_t>(password_len);
 
     fv::OpenResult r;
-    const bool ro = read_only != 0;
     if (format == VE_FV_GOCRYPTFS) r = fv::openGocryptfs(st, pw, pwLen, ro, env);
     else if (format == VE_FV_CRYPTOMATOR) r = fv::openCryptomator(st, pw, pwLen, ro, env);
     else if (combined_key_len > 0) r = fv::openCryfsWithCombinedKey(st, combined_key, static_cast<size_t>(combined_key_len), ro, env);
@@ -241,6 +298,8 @@ extern "C" VE_API int32_t ve_fv_unlock(int32_t vol_id, int32_t format, const cha
         setMessage(message, "volume slot already in use");
         return VE_ERR_FAILED;
     }
+    vaultLocks().adopt(vol_id, claim.fd, !ro);
+    claim.fd = -1;
     return VE_OK;
     FV_CATCH(VE_ERR_EXCEPTION, message)
 }

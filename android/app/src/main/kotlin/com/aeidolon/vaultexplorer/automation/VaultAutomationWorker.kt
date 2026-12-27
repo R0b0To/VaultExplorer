@@ -17,6 +17,7 @@ class VaultAutomationWorker(
     companion object {
         const val KEY_PAYLOAD_ID = "automationPayloadId"
         const val KEY_ACTION = "automationAction"
+        const val KEY_REPLY_FILE = "automationReplyFile"
         const val TAG = "vault-automation-action"
         const val UNIQUE_WORK_NAME = "vault-automation-actions"
         private const val LOG_TAG = "VaultExplorer_AutomationWorker"
@@ -25,6 +26,7 @@ class VaultAutomationWorker(
     override suspend fun doWork(): Result {
         val action = inputData.getString(KEY_ACTION) ?: return Result.failure()
         val payloadId = inputData.getString(KEY_PAYLOAD_ID) ?: return Result.failure()
+        val replyPath = inputData.getString(KEY_REPLY_FILE)
         val receiver = VaultAutomationReceiver()
         val title = receiver.progressTitleForAction(applicationContext, action)
             ?: return Result.failure()
@@ -34,23 +36,25 @@ class VaultAutomationWorker(
         } catch (e: Exception) {
             VaultAutomationActionPayload.clear(applicationContext, payloadId)
             VeLog.e(LOG_TAG, e) { "WorkManager could not start foreground automation for $action" }
-            VaultAutomationReceiver.sendResult(
+            VaultAutomationReceiver.deliver(
                 applicationContext,
                 action,
                 VaultAutomationReceiver.Outcome(
                     "ERROR",
                     BackgroundStartAdvice.foregroundWorkBlockedMessage(applicationContext),
                 ),
+                replyPath,
             )
             return Result.failure()
         }
 
         val intent = VaultAutomationActionPayload.consume(applicationContext, payloadId)
         if (intent == null) {
-            VaultAutomationReceiver.sendResult(
+            VaultAutomationReceiver.deliver(
                 applicationContext,
                 action,
                 VaultAutomationReceiver.Outcome("ERROR", "Queued automation data could not be read"),
+                replyPath,
             )
             return Result.failure()
         }
@@ -61,10 +65,11 @@ class VaultAutomationWorker(
             Result.success()
         } catch (e: Exception) {
             VeLog.e(LOG_TAG, e) { "Automation worker failed for $action" }
-            VaultAutomationReceiver.sendResult(
+            VaultAutomationReceiver.deliver(
                 applicationContext,
                 action,
                 VaultAutomationReceiver.Outcome("ERROR", e.message ?: "Automation action failed"),
+                replyPath,
             )
             Result.failure()
         } finally {

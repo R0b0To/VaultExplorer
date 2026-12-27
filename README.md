@@ -60,7 +60,7 @@ A beta desktop version for Linux and Windows is also available ([see Install](#i
 
 ### Storage & integration
 - **External & app storage** — works with SD cards, USB OTG (no root), private app-storage vaults, and cloud storage via Android document providers or bridge apps like [RSAF](https://github.com/chenxiaolong/RSAF) and [Round-Sync](https://github.com/newhinton/Round-Sync).
-- **Sync, sharing & automation** — scheduled or on-unlock folder auto-sync, share-to-vault, expose unlocked vaults to other apps, and a beta Tasker/MacroDroid API ([setup guide](docs/vaultexplorer-automation-setup.md)).
+- **Sync, sharing & automation** — scheduled or on-unlock folder auto-sync, share-to-vault, expose unlocked vaults to other apps, a beta Tasker/MacroDroid API ([setup guide](docs/vaultexplorer-automation-setup.md)), and a command-line tool for Linux, Windows and the Android terminal ([guide](docs/cli.md)).
 - **Customization** — 12 languages, OLED and custom themes, Material You, settings export/import (never includes passwords or vault lists).
 
 ## Security & privacy

@@ -7,6 +7,7 @@
 #   ve_stage          directory holding the finished file tree (opt/, usr/), copied into the buildroot as is
 #   ve_private_libs   regex of the libraries the bundle ships itself, so they are not listed as requirements
 #   ve_changelog_date date for the single changelog entry, in `date '+%a %b %d %Y'` form
+#   ve_cli            defined when the bundle holds the command-line tool (vaultexplorer-cli)
 
 %{!?ve_version:%{error:ve_version is not defined; build with packaging/linux/build_rpm.sh}}
 %{!?ve_release:%{error:ve_release is not defined; build with packaging/linux/build_rpm.sh}}
@@ -67,6 +68,7 @@ cp -a %{ve_stage}/. %{buildroot}/
 %license %{_datadir}/licenses/%{name}/NOTICE.md
 /opt/%{name}
 %{_bindir}/%{name}
+%{?ve_cli:%{_bindir}/%{name}-cli}
 %{_datadir}/applications/%{app_id}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{app_id}.png
 

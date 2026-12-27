@@ -60,6 +60,8 @@ ROOT="$WORK/deb"
 mkdir -p "$ROOT/opt/$BIN" "$ROOT/usr/bin" "$ROOT/usr/share/applications" "$ROOT/usr/share/doc/$BIN" "$ROOT/DEBIAN"
 cp -a "$BUNDLE/." "$ROOT/opt/$BIN/"
 ln -s "/opt/$BIN/$BIN" "$ROOT/usr/bin/$BIN"
+# The command-line tool, if scripts/build_cli.sh put it into the bundle.
+[[ ! -x "$BUNDLE/$BIN-cli" ]] || ln -s "/opt/$BIN/$BIN-cli" "$ROOT/usr/bin/$BIN-cli"
 install -m 0644 "$HERE/$APP_ID.desktop" "$ROOT/usr/share/applications/$APP_ID.desktop"
 cp -a "$HERE/icons/." "$ROOT/usr/share/icons/"
 cat > "$ROOT/usr/share/doc/$BIN/copyright" <<EOF

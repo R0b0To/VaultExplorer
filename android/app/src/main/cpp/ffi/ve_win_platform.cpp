@@ -23,6 +23,8 @@
 #include <stdlib.h>
 #include <fcntl.h>
 #include <io.h>
+#include <string>
+#include <wctype.h>
 #include <vector>
 #include <stdint.h>
 #include <sys/stat.h>
@@ -195,4 +197,42 @@ int ve_win_open_utf8(const char* path, int writable, int create) {
                       _S_IREAD | _S_IWRITE);
     }
     return _wopen(wpath.data(), (writable ? _O_RDWR : _O_RDONLY) | _O_BINARY | _O_NOINHERIT);
+}
+
+// The container lock of ffi/ve_container_lock.h: one byte far past any real file, so reads and writes of the
+// container never meet it. 1 locked, 0 another process holds a conflicting lock, -1 the file cannot be locked.
+extern "C" int ve_win_lock_fd(int fd, int exclusive) {
+    HANDLE h = reinterpret_cast<HANDLE>(_get_osfhandle(fd));
+    if (h == INVALID_HANDLE_VALUE) return -1;
+    OVERLAPPED at{};
+    at.OffsetHigh = 0x7FFFFFFF;
+    const DWORD flags = LOCKFILE_FAIL_IMMEDIATELY | (exclusive ? LOCKFILE_EXCLUSIVE_LOCK : 0);
+    if (LockFileEx(h, flags, 0, 1, 0, &at)) return 1;
+    const DWORD error = GetLastError();
+    return error == ERROR_LOCK_VIOLATION || error == ERROR_IO_PENDING ? 0 : -1;
+}
+
+// ffi/ve_foldervault.cpp names a vault's lock file after this: the same folder spelled differently (relative,
+// other case, other slashes, trailing slash) must give the same key.
+extern "C" unsigned long long ve_win_path_key(const char* utf8_path) {
+    std::wstring path;
+    const int wlen = utf8_path ? MultiByteToWideChar(CP_UTF8, 0, utf8_path, -1, nullptr, 0) : 0;
+    if (wlen > 0) {
+        std::vector<wchar_t> wide(static_cast<size_t>(wlen));
+        MultiByteToWideChar(CP_UTF8, 0, utf8_path, -1, wide.data(), wlen);
+        const DWORD need = GetFullPathNameW(wide.data(), 0, nullptr, nullptr);
+        std::vector<wchar_t> full(static_cast<size_t>(need) + 1);
+        if (need > 0 && GetFullPathNameW(wide.data(), static_cast<DWORD>(full.size()), full.data(), nullptr) > 0) {
+            path.assign(full.data());
+        } else {
+            path.assign(wide.data());
+        }
+    }
+    while (!path.empty() && (path.back() == L'\\' || path.back() == L'/')) path.pop_back();
+    unsigned long long hash = 1469598103934665603ULL;  // FNV-1a
+    for (const wchar_t c : path) {
+        const wchar_t folded = c == L'/' ? L'\\' : static_cast<wchar_t>(towlower(c));
+        hash = (hash ^ static_cast<unsigned long long>(folded)) * 1099511628211ULL;
+    }
+    return hash;
 }

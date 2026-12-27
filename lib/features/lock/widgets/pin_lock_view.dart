@@ -18,6 +18,12 @@ class PinLockView extends StatefulWidget {
   final bool showError;
   final bool enabled;
 
+  /// Shows the digits in a random order, so screen smudges and finger positions
+  /// don't give the PIN away. The order is drawn once per pad: callers rebuild
+  /// the pad with a new key after a wrong PIN, so each attempt gets its own.
+  /// Digit keys also lose their press highlight, which would point at each one.
+  final bool scramble;
+
   const PinLockView({
     super.key,
     required this.onPinComplete,
@@ -25,6 +31,7 @@ class PinLockView extends StatefulWidget {
     this.maxLength = 8,
     this.showError = false,
     this.enabled = true,
+    this.scramble = false,
   });
 
   @override
@@ -33,10 +40,19 @@ class PinLockView extends StatefulWidget {
 
 class _PinLockViewState extends State<PinLockView> {
   String _digits = '';
+  late List<String> _digitOrder = _newDigitOrder();
+
+  /// The digits in pad order: three rows of three, then the bottom middle key.
+  List<String> _newDigitOrder() {
+    final order = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+    if (widget.scramble) order.shuffle(Random.secure());
+    return order;
+  }
 
   @override
   void didUpdateWidget(covariant PinLockView old) {
     super.didUpdateWidget(old);
+    if (widget.scramble != old.scramble) _digitOrder = _newDigitOrder();
     if (widget.showError != old.showError && !widget.showError) {
       setState(() => _digits = '');
     }
@@ -105,6 +121,8 @@ class _PinLockViewState extends State<PinLockView> {
           const SizedBox(height: 32),
           // Keypad
           _Keypad(
+            digits: _digitOrder,
+            showPressFeedback: !widget.scramble,
             enabled: widget.enabled,
             onDigit: _onDigit,
             onBackspace: _onBackspace,
@@ -162,6 +180,8 @@ class _DotIndicator extends StatelessWidget {
 }
 
 class _Keypad extends StatelessWidget {
+  final List<String> digits;
+  final bool showPressFeedback;
   final bool enabled;
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
@@ -169,18 +189,14 @@ class _Keypad extends StatelessWidget {
   final bool hasDigits;
 
   const _Keypad({
+    required this.digits,
+    required this.showPressFeedback,
     required this.enabled,
     required this.onDigit,
     required this.onBackspace,
     required this.onSubmit,
     required this.hasDigits,
   });
-
-  static const _rows = [
-    ['1', '2', '3'],
-    ['4', '5', '6'],
-    ['7', '8', '9'],
-  ];
 
   static const double _buttonSpacing = 16.0;
 
@@ -191,7 +207,11 @@ class _Keypad extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final row in _rows) ...[
+        for (final row in [
+          digits.sublist(0, 3),
+          digits.sublist(3, 6),
+          digits.sublist(6, 9),
+        ]) ...[
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -200,6 +220,7 @@ class _Keypad extends StatelessWidget {
                 _KeypadButton(
                   label: row[i],
                   enabled: enabled,
+                  showPressFeedback: showPressFeedback,
                   onTap: () => onDigit(row[i]),
                 ),
               ],
@@ -219,9 +240,10 @@ class _Keypad extends StatelessWidget {
             ),
             const SizedBox(width: _buttonSpacing),
             _KeypadButton(
-              label: '0',
+              label: digits[9],
               enabled: enabled,
-              onTap: () => onDigit('0'),
+              showPressFeedback: showPressFeedback,
+              onTap: () => onDigit(digits[9]),
             ),
             const SizedBox(width: _buttonSpacing),
             _KeypadButton(
@@ -244,6 +266,7 @@ class _KeypadButton extends StatelessWidget {
   final bool enabled;
   final bool filled;
   final bool isSpecialAction;
+  final bool showPressFeedback;
   final Color? color;
   final VoidCallback onTap;
 
@@ -253,6 +276,7 @@ class _KeypadButton extends StatelessWidget {
     required this.enabled,
     this.filled = false,
     this.isSpecialAction = false,
+    this.showPressFeedback = true,
     this.color,
     required this.onTap,
   });
@@ -295,6 +319,15 @@ class _KeypadButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: enabled ? onTap : null,
+          splashFactory: showPressFeedback ? null : NoSplash.splashFactory,
+          // Only the pressed state is blanked, so keyboard focus stays visible.
+          overlayColor: showPressFeedback
+              ? null
+              : WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.pressed)
+                      ? Colors.transparent
+                      : null,
+                ),
           child: Center(
             child: label != null
                 ? Text(

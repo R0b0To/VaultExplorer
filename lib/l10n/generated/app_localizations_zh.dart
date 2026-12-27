@@ -761,6 +761,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get blockScreenshotsSubtitleDesktop => '阻止截屏和屏幕录制';
 
   @override
+  String get scramblePinPadTitle => '打乱PIN键盘';
+
+  @override
+  String get scramblePinPadSubtitle => '输入PIN解锁时随机排列数字';
+
+  @override
+  String get hidePatternTraceTitle => '隐藏图案轨迹';
+
+  @override
+  String get hidePatternTraceSubtitle => '绘制解锁图案时不显示线条和圆点';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle => '在后台保持保险库运行';
 
   @override

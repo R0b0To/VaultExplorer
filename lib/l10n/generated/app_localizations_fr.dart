@@ -794,6 +794,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Empêcher les captures et enregistrements d\'écran';
 
   @override
+  String get scramblePinPadTitle => 'Mélanger le pavé du code PIN';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'Affiche les chiffres dans le désordre lors de la saisie du code PIN';
+
+  @override
+  String get hidePatternTraceTitle => 'Masquer le tracé du schéma';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'N\'affiche ni lignes ni points pendant le dessin du schéma';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Garder les coffres actifs en arrière-plan';
 

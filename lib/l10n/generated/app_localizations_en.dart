@@ -786,6 +786,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prevent screenshots and screen recordings';
 
   @override
+  String get scramblePinPadTitle => 'Scramble PIN Pad';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'Shuffle the digits when entering your PIN to unlock';
+
+  @override
+  String get hidePatternTraceTitle => 'Hide Pattern Trace';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'Don\'t show lines or dots while drawing your unlock pattern';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Keep Vaults Running in Background';
 

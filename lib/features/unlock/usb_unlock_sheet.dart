@@ -13,6 +13,7 @@ import 'package:vaultexplorer/core/widgets/inputs/desktop_mount_controls.dart';
 import 'package:vaultexplorer/core/models/container_format.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/usb_device_info.dart';
+import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
@@ -312,6 +313,7 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: PatternLockView(
+              hideTrace: LockInputPrivacy.hidePatternTrace,
               key: ValueKey(state.patternResetKey),
               onPatternComplete: (p) =>
                   ref.read(usbUnlockControllerProvider(_params).notifier).onPatternComplete(p, context.l10n),
@@ -325,6 +327,7 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: PinLockView(
+              scramble: LockInputPrivacy.scramblePinPad,
               key: ValueKey(state.pinResetKey),
               onPinComplete: (p) =>
                   ref.read(usbUnlockControllerProvider(_params).notifier).onPinComplete(p, context.l10n),
@@ -551,6 +554,7 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
                     if (!isWide) ...[
                       const SizedBox(height: 14),
                       PatternLockView(
+                        hideTrace: LockInputPrivacy.hidePatternTrace,
                         key: ValueKey(state.patternResetKey),
                         onPatternComplete: (p) =>
                             ref.read(usbUnlockControllerProvider(_params).notifier).onPatternComplete(p, context.l10n),
@@ -585,6 +589,7 @@ class _UsbUnlockSheetState extends ConsumerState<UsbUnlockSheet> {
                     if (!isWide) ...[
                       const SizedBox(height: 14),
                       PinLockView(
+                        scramble: LockInputPrivacy.scramblePinPad,
                         key: ValueKey(state.pinResetKey),
                         onPinComplete: (p) =>
                             ref.read(usbUnlockControllerProvider(_params).notifier).onPinComplete(p, context.l10n),

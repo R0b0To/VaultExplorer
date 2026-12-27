@@ -1367,6 +1367,30 @@ abstract class AppLocalizations {
   /// Settings toggle title
   ///
   /// In en, this message translates to:
+  /// **'Scramble PIN Pad'**
+  String get scramblePinPadTitle;
+
+  /// Settings toggle subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle the digits when entering your PIN to unlock'**
+  String get scramblePinPadSubtitle;
+
+  /// Settings toggle title
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Pattern Trace'**
+  String get hidePatternTraceTitle;
+
+  /// Settings toggle subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show lines or dots while drawing your unlock pattern'**
+  String get hidePatternTraceSubtitle;
+
+  /// Settings toggle title
+  ///
+  /// In en, this message translates to:
   /// **'Keep Vaults Running in Background'**
   String get keepVaultsRunningInBackgroundTitle;
 

@@ -794,6 +794,20 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impedisce screenshot e registrazioni dello schermo';
 
   @override
+  String get scramblePinPadTitle => 'Mescola il tastierino PIN';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'Dispone le cifre in ordine casuale quando inserisci il PIN per sbloccare';
+
+  @override
+  String get hidePatternTraceTitle => 'Nascondi la traccia dello schema';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'Non mostra linee né punti mentre disegni lo schema di sblocco';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Mantieni i contenitori aperti in background';
 

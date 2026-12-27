@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
 
@@ -49,6 +50,72 @@ void main() {
   late _FakeCryptoApi cryptoApi;
 
   setUp(() => cryptoApi = _FakeCryptoApi());
+
+  group('PatternLockView trace', () {
+    /// Draws across the top row without lifting the finger, checks what is
+    /// painted mid-gesture through [whileDrawing], then returns the pattern.
+    Future<List<int>?> drawTopRow(
+      WidgetTester tester, {
+      required bool hideTrace,
+      required void Function(RenderObject grid) whileDrawing,
+    }) async {
+      List<int>? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: PatternLockView(
+                hideTrace: hideTrace,
+                onPatternComplete: (pattern) => result = pattern,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final grid = find.descendant(
+        of: find.byType(PatternLockView),
+        matching: find.byType(CustomPaint),
+      );
+      final origin = tester.getTopLeft(grid);
+      final cell = tester.getSize(grid).width / 3;
+      Offset dot(int column) => origin + Offset(cell * (column + 0.5), cell / 2);
+
+      final gesture = await tester.startGesture(dot(0));
+      // Past the drag slop while still inside the first dot.
+      await gesture.moveTo(dot(0) + const Offset(40, 0));
+      await gesture.moveTo(dot(1));
+      await gesture.moveTo(dot(2));
+      await tester.pump();
+      whileDrawing(tester.renderObject(grid));
+      await gesture.up();
+      await tester.pump();
+      return result;
+    }
+
+    testWidgets('draws the trace by default', (tester) async {
+      final pattern = await drawTopRow(
+        tester,
+        hideTrace: false,
+        whileDrawing: (grid) => expect(grid, paints..path()),
+      );
+      expect(pattern, [0, 1, 2]);
+    });
+
+    testWidgets('paints no lines when the trace is hidden, and still reads it', (
+      tester,
+    ) async {
+      final pattern = await drawTopRow(
+        tester,
+        hideTrace: true,
+        whileDrawing: (grid) {
+          expect(grid, isNot(paints..path()));
+          expect(grid, isNot(paints..line()));
+        },
+      );
+      expect(pattern, [0, 1, 2]);
+    });
+  });
 
   group('hashPattern', () {
     test(

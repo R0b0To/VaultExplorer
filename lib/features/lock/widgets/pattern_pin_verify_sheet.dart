@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/pattern_pin_verify_controller.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
@@ -80,6 +81,7 @@ class _PatternVerifySheetState extends ConsumerState<PatternVerifySheet> {
     );
 
     Widget patternView = PatternLockView(
+      hideTrace: LockInputPrivacy.hidePatternTrace,
       key: ValueKey(state.resetKey),
       onPatternComplete: _onPatternComplete,
       showError: state.showError,
@@ -200,6 +202,7 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
     );
 
     Widget pinView = PinLockView(
+      scramble: LockInputPrivacy.scramblePinPad,
       key: ValueKey(state.resetKey),
       onPinComplete: _onPinComplete,
       showError: state.showError,

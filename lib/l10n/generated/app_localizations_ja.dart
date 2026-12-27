@@ -766,6 +766,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get blockScreenshotsSubtitleDesktop => 'スクリーンショットと画面録画を防止します';
 
   @override
+  String get scramblePinPadTitle => 'PINキーの配置をシャッフル';
+
+  @override
+  String get scramblePinPadSubtitle => 'ロック解除のPIN入力時に数字の並びをランダムにします';
+
+  @override
+  String get hidePatternTraceTitle => 'パターンの軌跡を隠す';
+
+  @override
+  String get hidePatternTraceSubtitle => 'ロック解除パターンの入力中に線と点を表示しません';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle => '保管庫をバックグラウンドで維持';
 
   @override

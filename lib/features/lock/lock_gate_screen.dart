@@ -491,6 +491,7 @@ class _LockGateScreenState extends ConsumerState<LockGateScreen>
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: PatternLockView(
+              hideTrace: LockInputPrivacy.hidePatternTrace,
               key: ValueKey(state.patternResetKey),
               enabled: !isLockedOut,
               showError: state.patternError,
@@ -509,6 +510,7 @@ class _LockGateScreenState extends ConsumerState<LockGateScreen>
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: PinLockView(
+              scramble: LockInputPrivacy.scramblePinPad,
               key: ValueKey(state.pinResetKey),
               enabled: !isLockedOut,
               showError: state.pinError,
@@ -710,6 +712,7 @@ class _LockGateScreenState extends ConsumerState<LockGateScreen>
           FittedBox(
             fit: BoxFit.scaleDown,
             child: PatternLockView(
+              hideTrace: LockInputPrivacy.hidePatternTrace,
               key: ValueKey(state.patternResetKey),
               enabled: !isLockedOut,
               showError: state.patternError,
@@ -746,6 +749,7 @@ class _LockGateScreenState extends ConsumerState<LockGateScreen>
           FittedBox(
             fit: BoxFit.scaleDown,
             child: PinLockView(
+              scramble: LockInputPrivacy.scramblePinPad,
               key: ValueKey(state.pinResetKey),
               enabled: !isLockedOut,
               showError: state.pinError,

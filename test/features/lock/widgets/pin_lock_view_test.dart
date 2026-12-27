@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
 
@@ -46,6 +47,64 @@ void main() {
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
+  });
+
+  group('PinLockView digit order', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      required bool scramble,
+      ValueChanged<String>? onPin,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: PinLockView(
+              scramble: scramble,
+              onPinComplete: onPin ?? (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    /// The digits as laid out on screen, read row by row.
+    String layout(WidgetTester tester) {
+      final digits = List.generate(10, (d) => '$d')
+        ..sort((a, b) {
+          final first = tester.getCenter(find.text(a));
+          final second = tester.getCenter(find.text(b));
+          return first.dy != second.dy
+              ? first.dy.compareTo(second.dy)
+              : first.dx.compareTo(second.dx);
+        });
+      return digits.join();
+    }
+
+    testWidgets('is the usual keypad by default', (tester) async {
+      await pump(tester, scramble: false);
+      expect(layout(tester), '1234567890');
+    });
+
+    testWidgets('shuffles when asked, and each key types its own label', (
+      tester,
+    ) async {
+      String? entered;
+      await pump(tester, scramble: true, onPin: (pin) => entered = pin);
+
+      // A shuffle lands on the usual order once in 10! runs.
+      final shuffled = layout(tester);
+      expect(shuffled, isNot('1234567890'));
+
+      for (final digit in ['4', '8', '1', '0']) {
+        await tester.tap(find.text(digit));
+        await tester.pump();
+      }
+      // Typing must not move the keys.
+      expect(layout(tester), shuffled);
+
+      await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+      expect(entered, '4810');
+    });
   });
 
   group('hashPin / verifyPin', () {

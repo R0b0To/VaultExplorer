@@ -69,6 +69,8 @@ AppSettings _customSettings() => AppSettings(
   defaultDocumentProvider: true,
   videoAutoPlay: false,
   blockScreenshots: false,
+  scramblePinPad: true,
+  hidePatternTrace: true,
   keepVaultsRunningInBackground: true,
   sessionOnlyVaults: true,
   closeToTray: true,

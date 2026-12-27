@@ -765,6 +765,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get blockScreenshotsSubtitleDesktop => '스크린샷 및 화면 녹화를 방지합니다';
 
   @override
+  String get scramblePinPadTitle => 'PIN 키패드 섞기';
+
+  @override
+  String get scramblePinPadSubtitle => '잠금 해제 PIN을 입력할 때 숫자 배열을 섞습니다';
+
+  @override
+  String get hidePatternTraceTitle => '패턴 경로 숨기기';
+
+  @override
+  String get hidePatternTraceSubtitle => '잠금 해제 패턴을 그리는 동안 선과 점을 표시하지 않습니다';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle => '백그라운드에서 볼트 유지';
 
   @override

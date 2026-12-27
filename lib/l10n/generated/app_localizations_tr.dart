@@ -789,6 +789,20 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ekran görüntülerini ve ekran kayıtlarını engelle';
 
   @override
+  String get scramblePinPadTitle => 'PIN tuşlarını karıştır';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'Kilidi açmak için PIN girerken rakamların yerini karıştırır';
+
+  @override
+  String get hidePatternTraceTitle => 'Desen izini gizle';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'Kilit açma desenini çizerken çizgi ve noktaları göstermez';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Kasaları arka planda açık tut';
 

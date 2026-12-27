@@ -1082,6 +1082,22 @@
   "@blockScreenshotsSubtitleDesktop": {
     "description": "Settings toggle subtitle on desktop"
   },
+  "scramblePinPadTitle": "Scramble PIN Pad",
+  "@scramblePinPadTitle": {
+    "description": "Settings toggle title"
+  },
+  "scramblePinPadSubtitle": "Shuffle the digits when entering your PIN to unlock",
+  "@scramblePinPadSubtitle": {
+    "description": "Settings toggle subtitle"
+  },
+  "hidePatternTraceTitle": "Hide Pattern Trace",
+  "@hidePatternTraceTitle": {
+    "description": "Settings toggle title"
+  },
+  "hidePatternTraceSubtitle": "Don't show lines or dots while drawing your unlock pattern",
+  "@hidePatternTraceSubtitle": {
+    "description": "Settings toggle subtitle"
+  },
   "keepVaultsRunningInBackgroundTitle": "Keep Vaults Running in Background",
   "@keepVaultsRunningInBackgroundTitle": {
     "description": "Settings toggle title"

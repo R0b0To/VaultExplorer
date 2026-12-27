@@ -792,6 +792,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Screenshots und Bildschirmaufnahmen verhindern';
 
   @override
+  String get scramblePinPadTitle => 'PIN-Tasten mischen';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'Ziffern bei der PIN-Eingabe zum Entsperren zufällig anordnen';
+
+  @override
+  String get hidePatternTraceTitle => 'Musterspur ausblenden';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'Beim Zeichnen des Entsperrmusters keine Linien und Punkte anzeigen';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Container im Hintergrund geöffnet halten';
 

@@ -791,6 +791,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Evitar capturas y grabaciones de pantalla';
 
   @override
+  String get scramblePinPadTitle => 'Mezclar el teclado PIN';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'Desordena los dígitos al introducir el PIN para desbloquear';
+
+  @override
+  String get hidePatternTraceTitle => 'Ocultar el trazo del patrón';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'No muestra líneas ni puntos al dibujar el patrón de desbloqueo';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Mantener contenedores abiertos en segundo plano';
 

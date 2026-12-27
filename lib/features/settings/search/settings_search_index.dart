@@ -104,6 +104,22 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     available: () => PlatformFeatures.screenshotBlocking,
   ),
   _e(
+    'security.scramble_pin_pad',
+    SettingsDestination.security,
+    (l) => l.scramblePinPadTitle,
+    section: (l) => l.autoLockContainersTitle,
+    details: [(l) => l.scramblePinPadSubtitle],
+    keywords: ['pin', 'shuffle', 'random', 'keypad', 'shoulder surfing'],
+  ),
+  _e(
+    'security.hide_pattern_trace',
+    SettingsDestination.security,
+    (l) => l.hidePatternTraceTitle,
+    section: (l) => l.autoLockContainersTitle,
+    details: [(l) => l.hidePatternTraceSubtitle],
+    keywords: ['pattern', 'invisible', 'visible', 'path', 'shoulder surfing'],
+  ),
+  _e(
     'security.session_only_vaults',
     SettingsDestination.security,
     (l) => l.sessionOnlyVaultsTitle,

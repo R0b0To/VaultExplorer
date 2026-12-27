@@ -177,6 +177,14 @@ class AppSettings {
   bool persistLocalTransferRecords;
   bool blockScreenshots;
 
+  /// Shuffle the PIN pad on unlock and verify screens (never while setting a
+  /// PIN). Off by default.
+  bool scramblePinPad;
+
+  /// Draw no lines or selected dots while a pattern is entered to unlock or
+  /// verify. Off by default.
+  bool hidePatternTrace;
+
   /// Desktop only: keep the vault list, storage locations and similar history in memory for this session
   /// instead of saving them (see SessionOnlyMode). Off by default.
   bool sessionOnlyVaults;
@@ -364,6 +372,8 @@ class AppSettings {
     this.videoAutoPlay = true,
     this.persistLocalTransferRecords = true,
     this.blockScreenshots = true,
+    this.scramblePinPad = false,
+    this.hidePatternTrace = false,
     this.sessionOnlyVaults = false,
     this.closeToTray = false,
     this.mountDriveLetter,
@@ -527,6 +537,8 @@ class AppSettings {
     bool? videoAutoPlay,
     bool? persistLocalTransferRecords,
     bool? blockScreenshots,
+    bool? scramblePinPad,
+    bool? hidePatternTrace,
     bool? sessionOnlyVaults,
     bool? closeToTray,
     String? mountDriveLetter,
@@ -616,6 +628,8 @@ class AppSettings {
       persistLocalTransferRecords:
           persistLocalTransferRecords ?? this.persistLocalTransferRecords,
       blockScreenshots: blockScreenshots ?? this.blockScreenshots,
+      scramblePinPad: scramblePinPad ?? this.scramblePinPad,
+      hidePatternTrace: hidePatternTrace ?? this.hidePatternTrace,
       sessionOnlyVaults: sessionOnlyVaults ?? this.sessionOnlyVaults,
       closeToTray: closeToTray ?? this.closeToTray,
       mountDriveLetter: clearMountDriveLetter
@@ -755,6 +769,8 @@ class AppSettings {
     'videoAutoPlay': videoAutoPlay,
     'persistLocalTransferRecords': persistLocalTransferRecords,
     'blockScreenshots': blockScreenshots,
+    'scramblePinPad': scramblePinPad,
+    'hidePatternTrace': hidePatternTrace,
     'sessionOnlyVaults': sessionOnlyVaults,
     'closeToTray': closeToTray,
     'mountDriveLetter': mountDriveLetter,
@@ -854,6 +870,8 @@ class AppSettings {
     videoAutoPlay: other.videoAutoPlay,
     persistLocalTransferRecords: other.persistLocalTransferRecords,
     blockScreenshots: other.blockScreenshots,
+    scramblePinPad: other.scramblePinPad,
+    hidePatternTrace: other.hidePatternTrace,
     sessionOnlyVaults: other.sessionOnlyVaults,
     closeToTray: other.closeToTray,
     // copyWith can't set a null ("automatic") through the value alone.
@@ -947,6 +965,8 @@ class AppSettings {
     persistLocalTransferRecords:
         j['persistLocalTransferRecords'] as bool? ?? true,
     blockScreenshots: j['blockScreenshots'] as bool? ?? true,
+    scramblePinPad: j['scramblePinPad'] as bool? ?? false,
+    hidePatternTrace: j['hidePatternTrace'] as bool? ?? false,
     sessionOnlyVaults: j['sessionOnlyVaults'] as bool? ?? false,
     closeToTray: j['closeToTray'] as bool? ?? false,
     // A malformed value means "automatic", not a settings file that cannot be read.
@@ -1120,6 +1140,21 @@ class AppSettings {
 @Riverpod(keepAlive: true)
 AppSettingsService appSettingsService(Ref ref) => const AppSettingsService();
 
+/// The lock-input privacy switches as of the last settings load or save.
+///
+/// Readable synchronously, so a PIN pad or pattern grid is already right on its
+/// first frame: waiting for [AppSettingsService.loadSettings] there would draw
+/// the ordered pad and then shuffle it under the person's finger.
+abstract final class LockInputPrivacy {
+  static bool scramblePinPad = false;
+  static bool hidePatternTrace = false;
+
+  static void _remember(AppSettings settings) {
+    scramblePinPad = settings.scramblePinPad;
+    hidePatternTrace = settings.hidePatternTrace;
+  }
+}
+
 class AppSettingsService {
   const AppSettingsService();
 
@@ -1232,6 +1267,8 @@ class AppSettingsService {
       } else {
         settings = await _migrateLegacySettings() ?? AppSettings();
       }
+      // Only on a successful read: a storage glitch must not switch these off.
+      LockInputPrivacy._remember(settings);
     } catch (_) {
       settings = AppSettings();
     }
@@ -1296,6 +1333,7 @@ class AppSettingsService {
   });
 
   Future<void> _saveSettings(AppSettings settings) async {
+    LockInputPrivacy._remember(settings);
     // Invalidate on both sides of the write: before, so nothing reads the old
     // blob from cache while the write is in flight; after, so a read that
     // began before the write finished can't have repopulated the cache with

@@ -792,6 +792,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Impedir capturas e gravações de tela';
 
   @override
+  String get scramblePinPadTitle => 'Embaralhar Teclado PIN';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'Embaralha os dígitos ao digitar o PIN para desbloquear';
+
+  @override
+  String get hidePatternTraceTitle => 'Ocultar Traçado do Padrão';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'Não mostra linhas nem pontos ao desenhar o padrão de desbloqueio';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Manter Cofres Ativos em Segundo Plano';
 

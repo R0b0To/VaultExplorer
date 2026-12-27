@@ -821,6 +821,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'منع لقطات الشاشة وتسجيلات الشاشة';
 
   @override
+  String get scramblePinPadTitle => 'خلط لوحة أرقام PIN';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'ترتيب الأرقام عشوائيًا عند إدخال رمز PIN لفتح القفل';
+
+  @override
+  String get hidePatternTraceTitle => 'إخفاء مسار النمط';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'عدم إظهار الخطوط أو النقاط أثناء رسم نمط فتح القفل';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'إبقاء الخزنات نشطة في الخلفية';
 

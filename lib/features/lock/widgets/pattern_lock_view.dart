@@ -26,12 +26,18 @@ class PatternLockView extends StatefulWidget {
   /// Whether the widget currently accepts touch input.
   final bool enabled;
 
+  /// Draws no lines or selected dots while the pattern is entered, so an
+  /// onlooker can't follow it. A haptic tick still confirms each dot, and a
+  /// wrong pattern tints the whole grid in the error colour.
+  final bool hideTrace;
+
   const PatternLockView({
     super.key,
     required this.onPatternComplete,
     this.gridSize = 3,
     this.showError = false,
     this.enabled = true,
+    this.hideTrace = false,
   });
 
   @override
@@ -157,8 +163,8 @@ class _PatternLockViewState extends State<PatternLockView>
             child: CustomPaint(
               painter: _PatternPainter(
                 gridSize: widget.gridSize,
-                selected: _selectedDots,
-                currentTouch: _currentTouch,
+                selected: widget.hideTrace ? const [] : _selectedDots,
+                currentTouch: widget.hideTrace ? null : _currentTouch,
                 colorScheme: Theme.of(context).colorScheme,
                 showError: widget.showError,
                 pulseScale: _pulseAnim.value,
@@ -203,7 +209,11 @@ class _PatternPainter extends CustomPainter {
     });
 
     final activeColor = showError ? colorScheme.error : colorScheme.primary;
-    final inactiveColor = colorScheme.onSurfaceVariant.withValues(alpha: 0.35);
+    // With the trace hidden there is no selection to colour, so an error has
+    // to show on the grid as a whole.
+    final inactiveColor = showError && selected.isEmpty
+        ? colorScheme.error
+        : colorScheme.onSurfaceVariant.withValues(alpha: 0.35);
 
     // Lines
     if (selected.length > 1) {

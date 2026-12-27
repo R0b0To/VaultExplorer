@@ -228,4 +228,19 @@ void main() {
     expect(settingsOf(container).sessionOnlyVaults, isFalse);
     expect(SessionOnlyMode.enabled, isFalse);
   });
+
+  testWidgets('the PIN scramble and pattern trace switches start off', (
+    tester,
+  ) async {
+    final container = await pump(tester);
+    expect(settingsOf(container).scramblePinPad, isFalse);
+    expect(settingsOf(container).hidePatternTrace, isFalse);
+
+    await tester.tap(find.text(l10n.scramblePinPadTitle));
+    await tester.tap(find.text(l10n.hidePatternTraceTitle));
+    await tester.pumpAndSettle();
+
+    expect(settingsOf(container).scramblePinPad, isTrue);
+    expect(settingsOf(container).hidePatternTrace, isTrue);
+  });
 }

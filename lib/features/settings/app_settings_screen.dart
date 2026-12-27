@@ -1917,6 +1917,44 @@ class _SecuritySettingsScreenState
                       );
                 },
               ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.scramblePinPadTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.scramblePinPadSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.scramblePinPad,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings((s) => s.copyWith(scramblePinPad: v)),
+              ),
+              CompactSwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                title: Text(
+                  context.l10n.hidePatternTraceTitle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  context.l10n.hidePatternTraceSubtitle,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+                value: state.settings.hidePatternTrace,
+                onChanged: (v) => ref
+                    .read(appSettingsControllerProvider.notifier)
+                    .updateSettings((s) => s.copyWith(hidePatternTrace: v)),
+              ),
               if (PlatformFeatures.isDesktop)
               CompactSwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),

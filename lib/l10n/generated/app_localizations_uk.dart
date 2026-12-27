@@ -805,6 +805,20 @@ class AppLocalizationsUk extends AppLocalizations {
       'Забороняти створення знімків і запис екрана';
 
   @override
+  String get scramblePinPadTitle => 'Перемішувати клавіші PIN-коду';
+
+  @override
+  String get scramblePinPadSubtitle =>
+      'Випадковий порядок цифр під час введення PIN-коду для розблокування';
+
+  @override
+  String get hidePatternTraceTitle => 'Приховувати слід графічного ключа';
+
+  @override
+  String get hidePatternTraceSubtitle =>
+      'Не показувати лінії та точки під час малювання графічного ключа';
+
+  @override
   String get keepVaultsRunningInBackgroundTitle =>
       'Тримати сховища відкритими у фоні';
 

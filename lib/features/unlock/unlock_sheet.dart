@@ -19,6 +19,7 @@ import 'package:vaultexplorer/core/widgets/container_format_icon.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/models/container_format.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
+import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/browser/widgets/external_file_drop_zone.dart';
@@ -1415,6 +1416,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
                     if (!isWide) ...[
                       const SizedBox(height: 14),
                       PatternLockView(
+                        hideTrace: LockInputPrivacy.hidePatternTrace,
                         key: ValueKey(state.patternResetKey),
                         onPatternComplete: (p) =>
                             ref.read(unlockControllerProvider(_params).notifier).onPatternComplete(p, context.l10n),
@@ -1449,6 +1451,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
                     if (!isWide) ...[
                       const SizedBox(height: 14),
                       PinLockView(
+                        scramble: LockInputPrivacy.scramblePinPad,
                         key: ValueKey(state.pinResetKey),
                         onPinComplete: (p) =>
                             ref.read(unlockControllerProvider(_params).notifier).onPinComplete(p, context.l10n),
@@ -1813,6 +1816,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: PatternLockView(
+              hideTrace: LockInputPrivacy.hidePatternTrace,
               key: ValueKey(state.patternResetKey),
               onPatternComplete: (p) =>
                   ref.read(unlockControllerProvider(_params).notifier).onPatternComplete(p, context.l10n),
@@ -1826,6 +1830,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: PinLockView(
+              scramble: LockInputPrivacy.scramblePinPad,
               key: ValueKey(state.pinResetKey),
               onPinComplete: (p) => ref.read(unlockControllerProvider(_params).notifier).onPinComplete(p, context.l10n),
               showError: state.pinError,

@@ -77,6 +77,7 @@ class _PinVerifySheetState extends ConsumerState<_PinVerifySheet> {
     );
 
     Widget pinView = PinLockView(
+      scramble: LockInputPrivacy.scramblePinPad,
       key: ValueKey(state.resetKey),
       onPinComplete: _onPinComplete,
       showError: state.showError,

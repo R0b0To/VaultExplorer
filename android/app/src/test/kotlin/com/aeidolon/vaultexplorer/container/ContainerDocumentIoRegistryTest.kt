@@ -100,4 +100,48 @@ class ContainerDocumentIoRegistryTest {
         permit.close()
         assertFalse(ContainerDocumentIoRegistry.hasActiveHandles())
     }
+
+    // A player in the background never closes its descriptor, so the lock has
+    // to take it back rather than wait for the other app to be killed.
+    @Test
+    fun `a lock revokes a reader that keeps its descriptor open`() {
+        val lease = ContainerDocumentIoRegistry.acquireHandle(4)!!
+        lease.setRevoker(writable = false) { lease.close() }
+        val permit = ContainerDocumentIoRegistry.beginLock(4)!!
+
+        val waiter = Thread { permit.awaitHandlesClosed(revokeGraceMillis = 50) }
+        waiter.start()
+        waiter.join(5_000)
+
+        assertFalse("the lock must not stay blocked", waiter.isAlive)
+        assertFalse(ContainerDocumentIoRegistry.hasActiveHandles())
+        permit.close()
+    }
+
+    @Test
+    fun `a lock does not revoke a writer until it stops writing`() {
+        val lease = ContainerDocumentIoRegistry.acquireHandle(5)!!
+        val revoked = AtomicBoolean(false)
+        lease.setRevoker(writable = true) {
+            revoked.set(true)
+            lease.close()
+        }
+        val permit = ContainerDocumentIoRegistry.beginLock(5)!!
+        val waiter = Thread {
+            permit.awaitHandlesClosed(revokeGraceMillis = 0, writeIdleMillis = 500)
+        }
+        lease.noteWrite()
+        waiter.start()
+
+        repeat(20) {
+            Thread.sleep(50)
+            lease.noteWrite()
+        }
+        assertFalse("still writing, so still open", revoked.get())
+
+        waiter.join(5_000)
+        assertTrue(revoked.get())
+        assertFalse(waiter.isAlive)
+        permit.close()
+    }
 }

@@ -1,6 +1,7 @@
 package com.aeidolon.vaultexplorer.container
 
 import android.content.Context
+import android.os.Handler
 import android.os.HandlerThread
 import android.os.ProxyFileDescriptorCallback
 import android.provider.DocumentsContract
@@ -20,6 +21,10 @@ import com.aeidolon.vaultexplorer.VeLog
  * Both callers stream decrypted bytes straight out of [ContainerFileSystem]
  * on every read; nothing is ever written to disk here.
  *
+ * A vault lock can revoke the descriptor while the other app still holds it
+ * (see [ContainerDocumentIoRegistry]). From then on every read and write
+ * fails with EIO, so [handlerThread] stays alive until the app closes it.
+ *
  * [context] is only touched from the write-completion notifyChange calls in
  * [onRelease], which never run for a read-only (isWrite=false) instance --
  * the only kind [ContainerShareProvider] ever creates.
@@ -38,6 +43,8 @@ class ContainerProxyCallback(
     }
 
     private var hasChanges = false
+    // Only touched on [handlerThread] once the constructor has returned.
+    private var sessionClosed = false
     private var fileSizeCached: Long = -1L
     private var streamPtr: Long = 0L
 
@@ -64,6 +71,10 @@ class ContainerProxyCallback(
                 }
             }
             VeLog.d(TAG) { "ContainerProxyCallback initialized for $fatPath (isWrite=$isWrite, initialSize=$fileSizeCached)" }
+            val handler = Handler(handlerThread.looper)
+            ioLease.setRevoker(writable = isWrite) { isStillIdle ->
+                handler.post { if (isStillIdle()) revoke() }
+            }
         } catch (e: Exception) {
             VeLog.e(TAG, e) { "Container stream init failed for $fatPath: ${e.message}" }
             handlerThread.quitSafely()
@@ -93,6 +104,7 @@ class ContainerProxyCallback(
     }
 
     override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
+        requireOpen("onRead")
         if (offset >= fileSizeCached || streamPtr == 0L) return 0
         val readSize = minOf(size.toLong(), fileSizeCached - offset).toInt()
         if (readSize <= 0) return 0
@@ -131,6 +143,8 @@ class ContainerProxyCallback(
 
     override fun onWrite(offset: Long, size: Int, data: ByteArray): Int {
         if (!isWrite || writeCache == null) throw ErrnoException("onWrite", OsConstants.EBADF)
+        requireOpen("onWrite")
+        ioLease.noteWrite()
 
         if (writeCacheLength > 0 && (offset != writeCacheOffset + writeCacheLength || writeCacheLength + size > writeCacheCapacity)) {
             flushWriteCache()
@@ -152,19 +166,49 @@ class ContainerProxyCallback(
         }
 
         hasChanges = true
+        ioLease.noteWrite()
         return size
     }
 
     override fun onFsync() {
+        requireOpen("onFsync")
+        ioLease.noteWrite()
         flushWriteCache()
+        ioLease.noteWrite()
     }
 
     override fun onRelease() {
         try {
-            releaseProxySession()
+            closeSession()
         } finally {
             ioLease.close()
             handlerThread.quitSafely()
+        }
+    }
+
+    private fun requireOpen(operation: String) {
+        if (sessionClosed) throw ErrnoException(operation, OsConstants.EIO)
+    }
+
+    /** Saves what was written, lets go of the container and wipes the buffered plaintext. */
+    private fun revoke() {
+        if (sessionClosed) return
+        VeLog.i(TAG) { "Revoking an open descriptor on volId=$volId for a vault lock (isWrite=$isWrite)" }
+        try {
+            closeSession()
+        } finally {
+            ioLease.close()
+        }
+    }
+
+    private fun closeSession() {
+        if (sessionClosed) return
+        sessionClosed = true
+        try {
+            releaseProxySession()
+        } finally {
+            readCache?.fill(0)
+            writeCache?.fill(0)
         }
     }
 

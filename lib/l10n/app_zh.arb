@@ -3737,5 +3737,6 @@
   "passwordInterchangeCodesLeftOut": "此应用不支持、未导出的验证码：{count}。",
   "passwordInterchangeShowQrCodes": "显示二维码",
   "passwordInterchangeQrInstructions": "在 Google 身份验证器中依次选择“转移账号”和“导入账号”，然后扫描每个二维码。",
-  "passwordInterchangeQrFailed": "无法生成此二维码。"
+  "passwordInterchangeQrFailed": "无法生成此二维码。",
+  "textEditorEditSource": "编辑源代码"
 }

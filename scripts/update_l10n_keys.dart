@@ -14,17 +14,9 @@ import 'dart:io';
 ///     'description': 'Description for translators',
 ///   },
 const Map<String, dynamic> enMetadataAndValues = {
-  'otpQrWarning': 'Anyone who scans it can generate your codes.',
-  '@otpQrWarning': {
-    'description': 'Confirmation before showing an OTP secret as a QR code',
-  },
-  'otpQrShow': 'Show',
-  '@otpQrShow': {
-    'description': 'Button confirming that the QR code should be shown',
-  },
-  'otpQrFailed': 'Couldn’t make a QR code',
-  '@otpQrFailed': {
-    'description': 'Message: the QR code could not be made',
+  'textEditorEditSource': 'Edit source',
+  '@textEditorEditSource': {
+    'description': 'Menu item: edit the raw markup of a rich text file',
   },
 };
 
@@ -32,59 +24,37 @@ const Map<String, dynamic> enMetadataAndValues = {
 /// If a translation for a key is omitted, it falls back to the English value.
 const Map<String, Map<String, String>> localizedValues = {
   'ar': {
-    'otpQrWarning': 'أي شخص يمسحه يمكنه توليد رموزك.',
-    'otpQrShow': 'إظهار',
-    'otpQrFailed': 'تعذّر إنشاء رمز QR',
+    'textEditorEditSource': 'تعديل المصدر',
   },
   'de': {
-    'otpQrWarning': 'Wer ihn scannt, kann deine Codes erzeugen.',
-    'otpQrShow': 'Anzeigen',
-    'otpQrFailed': 'QR-Code konnte nicht erstellt werden',
+    'textEditorEditSource': 'Quelltext bearbeiten',
   },
   'es': {
-    'otpQrWarning': 'Quien lo escanee podrá generar tus códigos.',
-    'otpQrShow': 'Mostrar',
-    'otpQrFailed': 'No se pudo crear el código QR',
+    'textEditorEditSource': 'Editar código fuente',
   },
   'fr': {
-    'otpQrWarning': 'Quiconque le scanne peut générer vos codes.',
-    'otpQrShow': 'Afficher',
-    'otpQrFailed': 'Impossible de créer le code QR',
+    'textEditorEditSource': 'Modifier la source',
   },
   'it': {
-    'otpQrWarning': 'Chi lo scansiona può generare i tuoi codici.',
-    'otpQrShow': 'Mostra',
-    'otpQrFailed': 'Impossibile creare il codice QR',
+    'textEditorEditSource': 'Modifica sorgente',
   },
   'ja': {
-    'otpQrWarning': 'スキャンした人はあなたのコードを生成できます。',
-    'otpQrShow': '表示',
-    'otpQrFailed': 'QR コードを作成できませんでした',
+    'textEditorEditSource': 'ソースを編集',
   },
   'ko': {
-    'otpQrWarning': '스캔하는 사람은 누구나 코드를 생성할 수 있습니다.',
-    'otpQrShow': '표시',
-    'otpQrFailed': 'QR 코드를 만들 수 없습니다',
+    'textEditorEditSource': '소스 편집',
   },
   'pt': {
-    'otpQrWarning': 'Quem o escanear poderá gerar seus códigos.',
-    'otpQrShow': 'Mostrar',
-    'otpQrFailed': 'Não foi possível criar o código QR',
+    'textEditorEditSource': 'Editar código-fonte',
   },
   'tr': {
-    'otpQrWarning': 'Tarayan herkes kodlarınızı üretebilir.',
-    'otpQrShow': 'Göster',
-    'otpQrFailed': 'QR kodu oluşturulamadı',
+    'textEditorEditSource': 'Kaynağı düzenle',
   },
   'uk': {
-    'otpQrWarning': 'Кожен, хто його відсканує, зможе генерувати ваші коди.',
-    'otpQrShow': 'Показати',
-    'otpQrFailed': 'Не вдалося створити QR-код',
+    'textEditorEditSource': 'Редагувати джерело',
   },
   'zh': {
-    'otpQrWarning': '任何扫描它的人都能生成你的验证码。',
-    'otpQrShow': '显示',
-    'otpQrFailed': '无法生成二维码',
+    'textEditorEditSource': '编辑源代码',
   },
 };
 

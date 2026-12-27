@@ -13593,4 +13593,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get passwordInterchangeQrFailed =>
       'No se pudo generar este código QR.';
+
+  @override
+  String get textEditorEditSource => 'Editar código fuente';
 }

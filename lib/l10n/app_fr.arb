@@ -3737,5 +3737,6 @@
   "passwordInterchangeCodesLeftOut": "Codes non inclus, car cette application ne les accepte pas : {count}.",
   "passwordInterchangeShowQrCodes": "Afficher les codes QR",
   "passwordInterchangeQrInstructions": "Dans Google Authenticator, choisissez Transférer des comptes, puis Importer des comptes, et scannez chaque code.",
-  "passwordInterchangeQrFailed": "Impossible de générer ce code QR."
+  "passwordInterchangeQrFailed": "Impossible de générer ce code QR.",
+  "textEditorEditSource": "Modifier la source"
 }

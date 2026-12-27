@@ -13661,4 +13661,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get passwordInterchangeQrFailed => 'Не вдалося намалювати цей QR-код.';
+
+  @override
+  String get textEditorEditSource => 'Редагувати джерело';
 }

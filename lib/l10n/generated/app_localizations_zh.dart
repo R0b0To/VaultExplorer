@@ -12645,4 +12645,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get passwordInterchangeQrFailed => '无法生成此二维码。';
+
+  @override
+  String get textEditorEditSource => '编辑源代码';
 }

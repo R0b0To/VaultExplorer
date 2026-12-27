@@ -12865,4 +12865,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get passwordInterchangeQrFailed => 'この QR コードを作成できませんでした。';
+
+  @override
+  String get textEditorEditSource => 'ソースを編集';
 }

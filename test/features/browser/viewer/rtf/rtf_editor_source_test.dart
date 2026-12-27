@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/features/browser/viewer/editor_text_encoding.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_editor_source.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_parser.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 
 void main() {
@@ -53,13 +54,18 @@ void main() {
     expect(detectRtfLineEnding(Uint8List.fromList('a\r\nb\n'.codeUnits)), '\n');
   });
 
-  test(
-    'unrepresentable source characters are rejected before saving',
-    () async {
-      await expectLater(
-        encodeRtfSource('日本語', EditorTextEncoding.latin1),
-        throwsFormatException,
-      );
-    },
-  );
+  test('characters outside Latin-1 are saved as RTF escapes', () async {
+    const typed = '€ ’ Ω 日本 😀';
+    final bytes = await encodeRtfSource(
+      '{\\rtf1 é $typed}',
+      EditorTextEncoding.latin1,
+    );
+    expect(bytes.where((byte) => byte > 0x7F), [0xE9]);
+    expect(parseRtf(bytes).toPlainText(), 'é $typed\n');
+  });
+
+  test('a stray backslash before an escape keeps the braces balanced', () {
+    expect(escapeRtfNonLatin1(r'a\Ω'), r'a\\{\uc1\u937?}');
+    expect(escapeRtfNonLatin1(r'a\\Ω'), r'a\\{\uc1\u937?}');
+  });
 }

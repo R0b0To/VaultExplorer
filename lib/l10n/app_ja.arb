@@ -3737,5 +3737,6 @@
   "passwordInterchangeCodesLeftOut": "このアプリが対応していないため除外したコード: {count}。",
   "passwordInterchangeShowQrCodes": "QR コードを表示",
   "passwordInterchangeQrInstructions": "Google 認証システムで「アカウントを移行」→「アカウントのインポート」を選び、各コードをスキャンしてください。",
-  "passwordInterchangeQrFailed": "この QR コードを作成できませんでした。"
+  "passwordInterchangeQrFailed": "この QR コードを作成できませんでした。",
+  "textEditorEditSource": "ソースを編集"
 }

@@ -28,6 +28,7 @@ import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_link_syn
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_body_view.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_editor_source.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_find_bar.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_parser.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_appearance_provider.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_chrome.dart';
 import 'package:vaultexplorer/features/browser/viewer/editor_text_encoding.dart';
@@ -559,7 +560,9 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
             : detectRtfLineEnding(bytes);
       }
       if (tab.isRtfFile && tab.showRtfPreview) {
-        tab.rtfPreviewBytes = bytes.length <= kRtfPreviewMaxFileBytes
+        // An empty or misnamed file has nothing to render: open its source.
+        tab.rtfPreviewBytes =
+            bytes.length <= kRtfPreviewMaxFileBytes && looksLikeRtf(bytes)
             ? bytes
             : null;
         if (tab.rtfPreviewBytes == null) tab.showRtfPreview = false;
@@ -795,6 +798,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
   Future<bool> _saveFile(EditorTab tab, {bool isAutosave = false}) async {
     tab.autosaveTimer?.cancel();
 
+    final savedLines = tab.codeController.value.codeLines;
     final content = tab.codeController.text;
     final encodedContent = await _encodeTabContent(tab, content);
     if (encodedContent == null) return false;
@@ -812,11 +816,14 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
 
     if (ok) {
       if (mounted) {
-        tab.lastCodeLines = tab.codeController.value.codeLines;
         setState(() {
           tab.isSaving = false;
           tab.isAutosaving = false;
-          tab.isDirty = false;
+          // Anything typed while the file was being written is still unsaved.
+          tab.isDirty = !identical(
+            tab.codeController.value.codeLines,
+            savedLines,
+          );
           tab.lastSavedAt = DateTime.now();
           tab.lastSaveWasAutosave = isAutosave;
         });

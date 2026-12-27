@@ -35,15 +35,31 @@ String detectRtfLineEnding(Uint8List bytes) {
   return '\n';
 }
 
+/// Writes characters Latin-1 cannot hold as RTF `\uN` escapes. The group keeps
+/// the `\uc1` fallback rule away from the document's own escapes.
+String escapeRtfNonLatin1(String source) {
+  if (!source.codeUnits.any((unit) => unit > 0xFF)) return source;
+  return source.replaceAllMapped(RegExp(r'(\\*)([^\x00-\xff]+)'), (match) {
+    final slashes = match[1]!;
+    // An unpaired backslash would turn the group's brace into a literal one.
+    final pair = slashes.length.isOdd ? r'\' : '';
+    final escapes = match[2]!.codeUnits
+        .map((unit) => '\\u${unit > 0x7FFF ? unit - 0x10000 : unit}?')
+        .join();
+    return '$slashes$pair{\\uc1$escapes}';
+  });
+}
+
 Future<Uint8List> encodeRtfSource(
   String text,
   EditorTextEncoding encoding, {
   String lineEnding = '\n',
 }) async {
-  if (encoding.name == 'ISO-8859-1' &&
-      text.codeUnits.any((unit) => unit > 0xFF)) {
-    throw const FormatException('Character outside the selected encoding');
-  }
-  final source = lineEnding == '\n' ? text : text.replaceAll('\n', lineEnding);
+  final escaped = encoding.name == 'ISO-8859-1'
+      ? escapeRtfNonLatin1(text)
+      : text;
+  final source = lineEnding == '\n'
+      ? escaped
+      : escaped.replaceAll('\n', lineEnding);
   return encoding.encode(source);
 }

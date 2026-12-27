@@ -3737,5 +3737,6 @@
   "passwordInterchangeCodesLeftOut": "رموز لا يقبلها هذا التطبيق ولم تُضمَّن: {count}.",
   "passwordInterchangeShowQrCodes": "عرض رموز QR",
   "passwordInterchangeQrInstructions": "في Google Authenticator، اختر «نقل الحسابات» ثم «استيراد الحسابات»، وامسح كل رمز.",
-  "passwordInterchangeQrFailed": "تعذّر رسم رمز QR هذا."
+  "passwordInterchangeQrFailed": "تعذّر رسم رمز QR هذا.",
+  "textEditorEditSource": "تعديل المصدر"
 }

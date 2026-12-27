@@ -21,6 +21,7 @@ class _MemoryFileIo extends VaultFileIoApi {
   _MemoryFileIo() : super(const MethodChannel('test/rtf-editor'));
 
   Uint8List bytes = Uint8List.fromList(latin1.encode(r'{\rtf1 Before}'));
+  bool failWrites = false;
 
   @override
   Future<Uint8List?> readWholeFile(
@@ -34,6 +35,7 @@ class _MemoryFileIo extends VaultFileIoApi {
     String path,
     Uint8List content,
   ) async {
+    if (failWrites) return false;
     bytes = content;
     return true;
   }
@@ -44,38 +46,58 @@ class _FixedAppearance extends TextEditorAppearanceNotifier {
   TextEditorAppearancePrefs build() => const TextEditorAppearancePrefs();
 }
 
+class _AutoSaveAppearance extends TextEditorAppearanceNotifier {
+  @override
+  TextEditorAppearancePrefs build() =>
+      const TextEditorAppearancePrefs(autoSave: true);
+}
+
+Future<void> _openEditor(
+  WidgetTester tester,
+  _MemoryFileIo io,
+  TextEditorAppearanceNotifier Function() appearance,
+) async {
+  final container = MountedContainer(
+    uri: 'test',
+    displayName: 'Test',
+    volId: 1,
+    rootFiles: const [],
+    mountedAt: DateTime(2026),
+    totalSpace: 0,
+    freeSpace: 0,
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        vaultFileIoApiProvider.overrideWith((ref) => io),
+        textEditorAppearanceProvider.overrideWith(appearance),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TextEditorScreen(container: container, filePath: 'note.rtf'),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _editSource(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('More actions'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Edit source'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
     'RTF preview opens, source is editable, and changes can be saved',
     (tester) async {
       final io = _MemoryFileIo();
-      final container = MountedContainer(
-        uri: 'test',
-        displayName: 'Test',
-        volId: 1,
-        rootFiles: const [],
-        mountedAt: DateTime(2026),
-        totalSpace: 0,
-        freeSpace: 0,
-      );
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            vaultFileIoApiProvider.overrideWith((ref) => io),
-            textEditorAppearanceProvider.overrideWith(_FixedAppearance.new),
-          ],
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: TextEditorScreen(container: container, filePath: 'note.rtf'),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await _openEditor(tester, io, _FixedAppearance.new);
       expect(find.byType(RtfBytesView), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Edit'));
-      await tester.pumpAndSettle();
+      await _editSource(tester);
       final editor = tester.widget<CodeEditor>(find.byType(CodeEditor));
       expect(editor.readOnly, isFalse);
       editor.controller!.text = r'{\rtf1 After}';
@@ -97,4 +119,21 @@ void main() {
       expect(latin1.decode(io.bytes), r'{\rtf1 After}');
     },
   );
+
+  testWidgets('a failed autosave on close asks before dropping edits', (
+    tester,
+  ) async {
+    final io = _MemoryFileIo()..failWrites = true;
+    await _openEditor(tester, io, _AutoSaveAppearance.new);
+    await _editSource(tester);
+    tester.widget<CodeEditor>(find.byType(CodeEditor)).controller!.text =
+        r'{\rtf1 After}';
+    await tester.pump();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discard'), findsOneWidget);
+    expect(find.byType(TextEditorScreen), findsOneWidget);
+  });
 }

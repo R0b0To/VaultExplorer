@@ -79,15 +79,25 @@ extension _TextEditorFiles on _TextEditorScreenState {
     }
   }
 
+  /// Saves every dirty tab. False when any of them could not be saved; the
+  /// first such tab is brought to the front.
+  Future<bool> _saveDirtyTabs({bool isAutosave = false}) async {
+    EditorTab? failed;
+    for (final tab in _tabs.where((t) => t.isDirty).toList()) {
+      if (!await _saveFile(tab, isAutosave: isAutosave)) failed ??= tab;
+    }
+    if (failed == null) return true;
+    final index = _tabs.indexOf(failed);
+    if (mounted && index >= 0) setState(() => _activeTabIndex = index);
+    return false;
+  }
+
   Future<bool> _onWillPop() async {
-    final anyDirty = _tabs.any((t) => t.isDirty);
-    if (!anyDirty) return true;
+    if (!_tabs.any((t) => t.isDirty)) return true;
 
     final appearance = ref.read(textEditorAppearanceProvider);
-    if (appearance.autoSave) {
-      for (final tab in _tabs.where((t) => t.isDirty)) {
-        await _saveFile(tab, isAutosave: true);
-      }
+    // A failed autosave falls through to the dialog, which can discard.
+    if (appearance.autoSave && await _saveDirtyTabs(isAutosave: true)) {
       return true;
     }
 
@@ -117,14 +127,7 @@ extension _TextEditorFiles on _TextEditorScreenState {
       ),
     );
 
-    if (result == 'save') {
-      for (final tab in _tabs.where((t) => t.isDirty)) {
-        await _saveFile(tab);
-      }
-      return true;
-    } else if (result == 'discard') {
-      return true;
-    }
-    return false;
+    if (result == 'save') return _saveDirtyTabs();
+    return result == 'discard';
   }
 }

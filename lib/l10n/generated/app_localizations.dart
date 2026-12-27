@@ -22548,6 +22548,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This QR code couldn\'t be drawn.'**
   String get passwordInterchangeQrFailed;
+
+  /// Menu item: edit the raw markup of a rich text file
+  ///
+  /// In en, this message translates to:
+  /// **'Edit source'**
+  String get textEditorEditSource;
 }
 
 class _AppLocalizationsDelegate

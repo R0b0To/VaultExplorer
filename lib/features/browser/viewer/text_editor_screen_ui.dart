@@ -251,16 +251,13 @@ extension _TextEditorUi on _TextEditorScreenState {
                                   onPressed: _toggleMarkdownPreview,
                                 ),
                               ],
-                              if (activeTab.isRtfFile)
+                              if (activeTab.isRtfFile &&
+                                  !activeTab.showRtfPreview)
                                 IconButton(
-                                  icon: Icon(
-                                    activeTab.showRtfPreview
-                                        ? Icons.edit_note_rounded
-                                        : Icons.visibility_outlined,
-                                  ),
-                                  tooltip: activeTab.showRtfPreview
-                                      ? context.l10n.edit
-                                      : context.l10n.markdownViewerPreviewTooltip,
+                                  icon: const Icon(Icons.visibility_outlined),
+                                  tooltip: context
+                                      .l10n
+                                      .markdownViewerPreviewTooltip,
                                   onPressed: activeTab.rtfPreviewPending
                                       ? null
                                       : _toggleRtfPreview,
@@ -311,6 +308,9 @@ extension _TextEditorUi on _TextEditorScreenState {
                                       break;
                                     case 'minify':
                                       _runFormatter(minifyJson);
+                                      break;
+                                    case 'editSource':
+                                      _toggleRtfPreview();
                                       break;
                                     case 'encoding':
                                       _showEncodingPicker(activeTab);
@@ -399,6 +399,23 @@ extension _TextEditorUi on _TextEditorScreenState {
                                     ),
                                   ),
                                   const PopupMenuDivider(),
+                                  if (activeTab.isRtfFile &&
+                                      activeTab.showRtfPreview)
+                                    PopupMenuItem(
+                                      value: 'editSource',
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.edit_note_rounded,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Text(
+                                            context.l10n.textEditorEditSource,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   PopupMenuItem(
                                     value: 'encoding',
                                     child: Row(

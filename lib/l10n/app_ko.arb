@@ -3737,5 +3737,6 @@
   "passwordInterchangeCodesLeftOut": "이 앱에서 지원하지 않아 제외한 코드: {count}.",
   "passwordInterchangeShowQrCodes": "QR 코드 표시",
   "passwordInterchangeQrInstructions": "Google OTP에서 계정 이전, 계정 가져오기를 차례로 선택한 다음 각 코드를 스캔하세요.",
-  "passwordInterchangeQrFailed": "이 QR 코드를 만들 수 없습니다."
+  "passwordInterchangeQrFailed": "이 QR 코드를 만들 수 없습니다.",
+  "textEditorEditSource": "소스 편집"
 }

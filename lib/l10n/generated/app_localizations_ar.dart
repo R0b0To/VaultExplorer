@@ -13601,4 +13601,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get passwordInterchangeQrFailed => 'تعذّر رسم رمز QR هذا.';
+
+  @override
+  String get textEditorEditSource => 'تعديل المصدر';
 }

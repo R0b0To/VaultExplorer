@@ -16017,5 +16017,9 @@
   "passwordInterchangeQrFailed": "This QR code couldn't be drawn.",
   "@passwordInterchangeQrFailed": {
     "description": "Shown in place of a QR code the engine could not draw"
+  },
+  "textEditorEditSource": "Edit source",
+  "@textEditorEditSource": {
+    "description": "Menu item: edit the raw markup of a rich text file"
   }
 }

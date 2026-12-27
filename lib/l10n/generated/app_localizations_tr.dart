@@ -13449,4 +13449,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get passwordInterchangeQrFailed => 'Bu QR kodu oluşturulamadı.';
+
+  @override
+  String get textEditorEditSource => 'Kaynağı düzenle';
 }

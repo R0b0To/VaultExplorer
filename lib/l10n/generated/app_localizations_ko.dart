@@ -12862,4 +12862,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get passwordInterchangeQrFailed => '이 QR 코드를 만들 수 없습니다.';
+
+  @override
+  String get textEditorEditSource => '소스 편집';
 }

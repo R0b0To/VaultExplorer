@@ -236,15 +236,15 @@ void main() {
   });
 
  
-  group('decideFileOpenAction — RTF viewer', () {
-    test('.rtf opens in the in-app RTF viewer', () {
+  group('decideFileOpenAction — RTF editor', () {
+    test('.rtf opens in the text editor with preview', () {
       final action = decideFileOpenAction(
         ext: 'rtf',
         extensionPreference: null,
         needsSystemAppForLocal: false,
         isSupportedMedia: false,
       );
-      expect(action, isA<OpenInRtfViewer>());
+      expect(action, isA<OpenInEditor>());
     });
 
     test("a saved 'editor' preference shows the RTF source instead", () {
@@ -268,7 +268,7 @@ void main() {
       expect((action as OpenWithSystemApp).packageName, 'com.example.office');
     });
 
-    test('other document types are not sent to it', () {
+    test('other document types still use the open-with dialog', () {
       for (final ext in ['doc', 'docx', 'odt']) {
         final action = decideFileOpenAction(
           ext: ext,

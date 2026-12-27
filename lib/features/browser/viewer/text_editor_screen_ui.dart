@@ -251,15 +251,24 @@ extension _TextEditorUi on _TextEditorScreenState {
                                   onPressed: _toggleMarkdownPreview,
                                 ),
                               ],
+                              if (activeTab.isRtfFile)
+                                IconButton(
+                                  icon: Icon(
+                                    activeTab.showRtfPreview
+                                        ? Icons.edit_note_rounded
+                                        : Icons.visibility_outlined,
+                                  ),
+                                  tooltip: activeTab.showRtfPreview
+                                      ? context.l10n.edit
+                                      : context.l10n.markdownViewerPreviewTooltip,
+                                  onPressed: activeTab.rtfPreviewPending
+                                      ? null
+                                      : _toggleRtfPreview,
+                                ),
                               IconButton(
                                 icon: const Icon(Icons.search_rounded),
                                 tooltip: context.l10n.textEditorFindTooltip,
-                                onPressed: () {
-                                  if (activeTab.showMarkdownPreview) {
-                                    _toggleMarkdownPreview();
-                                  }
-                                  activeTab.findController.findMode();
-                                },
+                                onPressed: _handleFindShortcut,
                               ),
                               PopupMenuButton<String>(
                                 tooltip:
@@ -871,6 +880,34 @@ extension _TextEditorUi on _TextEditorScreenState {
       );
     }
 
+    if (activeTab.isRtfFile && activeTab.showRtfPreview) {
+      final bytes = activeTab.rtfPreviewBytes;
+      if (bytes == null) return const Center(child: CircularProgressIndicator());
+      return _tabSlideHost(
+        tabBar: tabBar,
+        builder: (_) => ColoredBox(
+          color: syntaxStyle.backgroundColor,
+          child: Theme(
+            data: editorTheme,
+            child: DefaultTextStyle(
+              style: textTheme.bodyMedium!.copyWith(color: syntaxStyle.textColor),
+              child: FastScrollbar(
+                controller: activeTab.previewScrollController,
+                onDragStateChanged: _onScrollbarDragStateChanged,
+                child: RtfBytesView(
+                  bytes: bytes,
+                  fileName: activeTab.fileName,
+                  findController: activeTab.rtfFindController,
+                  scrollController: activeTab.previewScrollController,
+                  onLinkTap: _handleLinkTap,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     if (activeTab.isMarkdownFile && activeTab.showMarkdownPreview) {
       final canvasForeground = syntaxStyle.textColor;
       final canvasBackground = syntaxStyle.backgroundColor;
@@ -1353,12 +1390,7 @@ extension _TextEditorUi on _TextEditorScreenState {
             showScrubber: appearance.showAccessoryScrubber,
             isWordWrap: _wordWrap,
             isReadOnly: _readOnly,
-            onSearch: () {
-              if (activeTab.showMarkdownPreview) {
-                _toggleMarkdownPreview();
-              }
-              activeTab.findController.findMode();
-            },
+            onSearch: _handleFindShortcut,
             onToggleWordWrap: _toggleWordWrap,
             onGoToLine: _showGoToLineDialog,
             onGoToStart: _goToStart,
@@ -1375,7 +1407,7 @@ extension _TextEditorUi on _TextEditorScreenState {
   Widget _buildBottomBar(ColorScheme cs) {
     final activeTab = _activeTab;
 
-    final posStr = !activeTab.showMarkdownPreview
+    final posStr = !activeTab.showPreview
         ? '${context.l10n.textEditorCursorPosition(activeTab.cursorLine, activeTab.cursorCol)}  •  '
         : '';
 
@@ -1398,7 +1430,7 @@ extension _TextEditorUi on _TextEditorScreenState {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (_readOnly && !activeTab.showMarkdownPreview) ...[
+              if (_readOnly && !activeTab.showPreview) ...[
                 const SizedBox(width: 8),
                 Icon(
                   Icons.lock_outline_rounded,

@@ -25,6 +25,12 @@ class EditorTextEncoding {
     'UTF-8 with BOM',
     bom: [0xEF, 0xBB, 0xBF],
   );
+  static const latin1 = EditorTextEncoding('ISO-8859-1', 'ISO-8859-1');
+  static const latin1WithUtf8Bom = EditorTextEncoding(
+    'ISO-8859-1',
+    'ISO-8859-1 with UTF-8 BOM',
+    bom: [0xEF, 0xBB, 0xBF],
+  );
   static const utf16Le = EditorTextEncoding(
     'UTF-16LE',
     'UTF-16 LE',
@@ -73,6 +79,7 @@ class EditorTextEncoding {
     // Most editor files are UTF-8. Decode these in Dart to avoid copying the
     // entire file through a platform-channel message and a native String.
     if (_isUtf8) return convert.utf8.decode(payload, allowMalformed: true);
+    if (name == 'ISO-8859-1') return convert.latin1.decode(payload);
     if (PlatformFeatures.isDesktop) {
       _requireDartCharset();
       return decodeDartText(name, payload);
@@ -94,7 +101,9 @@ class EditorTextEncoding {
     }
 
     final Uint8List? bytes;
-    if (PlatformFeatures.isDesktop) {
+    if (name == 'ISO-8859-1') {
+      bytes = encodeDartText(name, text);
+    } else if (PlatformFeatures.isDesktop) {
       _requireDartCharset();
       bytes = encodeDartText(name, text);
     } else {

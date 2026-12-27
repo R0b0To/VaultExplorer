@@ -17,6 +17,9 @@ import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_search.dart';
 /// a background isolate so the screen keeps animating while it is read.
 const int _kParseInlineLimit = 256 * 1024;
 
+/// Maximum size of a document offered for in-memory preview.
+const int kRtfPreviewMaxFileBytes = 256 * 1024 * 1024;
+
 /// Pictures with more pixels than this are not decoded (a tiny file can claim
 /// an enormous canvas).
 const int _kMaxPicturePixels = 100 * 1000 * 1000;
@@ -37,6 +40,7 @@ class RtfBytesView extends StatefulWidget {
     required this.fileName,
     this.onLinkTap,
     this.findController,
+    this.scrollController,
   });
 
   final Uint8List bytes;
@@ -52,6 +56,7 @@ class RtfBytesView extends StatefulWidget {
   /// and calls [RtfFindController.open]; without one the view still answers
   /// Ctrl+F by itself.
   final RtfFindController? findController;
+  final ScrollController? scrollController;
 
   @override
   State<RtfBytesView> createState() => _RtfBytesViewState();
@@ -161,6 +166,7 @@ class _RtfBytesViewState extends State<RtfBytesView> {
               Expanded(
                 child: RtfBodyView(
                   document: document,
+                  scrollController: widget.scrollController,
                   onLinkTap: widget.onLinkTap,
                   searchQuery: find.isOpen ? find.query : null,
                   searchCaseSensitive: find.caseSensitive,

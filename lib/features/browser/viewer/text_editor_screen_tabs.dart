@@ -70,7 +70,7 @@ extension _TextEditorTabs on _TextEditorScreenState {
     final tab = _activeTab;
     // The handle may have been dragging the markdown preview, which scrolls
     // with its own controller.
-    final controller = (tab.isMarkdownFile && tab.showMarkdownPreview)
+    final controller = tab.showPreview
         ? tab.previewScrollController
         : tab.verticalScrollController;
     if (controller.hasClients) {

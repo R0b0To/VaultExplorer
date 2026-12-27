@@ -25,6 +25,9 @@ import 'package:vaultexplorer/core/widgets/close_on_container_lock.dart';
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_body_view.dart';
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_image_picker_dialog.dart';
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_link_syntax.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_body_view.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_editor_source.dart';
+import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_find_bar.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_appearance_provider.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_chrome.dart';
 import 'package:vaultexplorer/features/browser/viewer/editor_text_encoding.dart';
@@ -165,6 +168,13 @@ class EditorTab {
   Object? lastCodeLines;
   bool isApplyingProgrammaticText = false;
   bool showMarkdownPreview;
+  bool showRtfPreview;
+  bool rtfPreviewPending = false;
+  Uint8List? rtfPreviewBytes;
+  String rtfLineEnding = '\n';
+  RtfFindController? _rtfFindController;
+  RtfFindController get rtfFindController =>
+      _rtfFindController ??= RtfFindController();
   EditorTextEncoding encoding = EditorTextEncoding.utf8;
   bool encodingWasChosen = false;
   Timer? autosaveTimer;
@@ -179,7 +189,8 @@ class EditorTab {
     String initialText = '',
     bool isMarkdown = false,
   }) : codeController = CodeLineEditingController.fromText(initialText),
-       showMarkdownPreview = isMarkdown {
+       showMarkdownPreview = isMarkdown,
+       showRtfPreview = filePath.toLowerCase().endsWith('.rtf') {
     findController = CodeFindController(codeController);
     scrollController = CodeScrollController(
       verticalScroller: verticalScrollController,
@@ -194,11 +205,17 @@ class EditorTab {
       filePath.toLowerCase().endsWith('.md') ||
       filePath.toLowerCase().endsWith('.markdown');
 
+  bool get isRtfFile => filePath.toLowerCase().endsWith('.rtf');
+
+  bool get showPreview =>
+      (isMarkdownFile && showMarkdownPreview) || (isRtfFile && showRtfPreview);
+
   bool get isLargeFile => lineCount > 4000 || charCount > 300 * 1024;
 
   void dispose() {
     autosaveTimer?.cancel();
     findController.dispose();
+    _rtfFindController?.dispose();
     codeController.dispose();
     previewScrollController.dispose();
     verticalScrollController.dispose();
@@ -530,7 +547,22 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
         tab.encoding = encoding;
         tab.encodingWasChosen = true;
       } else if (!tab.encodingWasChosen) {
-        tab.encoding = EditorTextEncoding.detect(bytes);
+        // RTF is a byte-oriented format. Preserve its original bytes when
+        // editing even if the document uses a legacy code page.
+        tab.encoding = tab.isRtfFile
+            ? detectRtfSourceEncoding(bytes)
+            : EditorTextEncoding.detect(bytes);
+      }
+      if (tab.isRtfFile) {
+        tab.rtfLineEnding = tab.encoding.name.startsWith('UTF-16')
+            ? '\n'
+            : detectRtfLineEnding(bytes);
+      }
+      if (tab.isRtfFile && tab.showRtfPreview) {
+        tab.rtfPreviewBytes = bytes.length <= kRtfPreviewMaxFileBytes
+            ? bytes
+            : null;
+        if (tab.rtfPreviewBytes == null) tab.showRtfPreview = false;
       }
       late final _ParsedEditorText parsedDocument;
       try {
@@ -1131,6 +1163,44 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _goToLineIndex(visibleLine);
       });
+    }
+  }
+
+  Future<void> _toggleRtfPreview() async {
+    final tab = _activeTab;
+    if (tab.showRtfPreview) {
+      tab.rtfFindController.close();
+      setState(() {
+        tab.showRtfPreview = false;
+        tab.rtfPreviewBytes = null;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _tabs.contains(tab) && _activeTab == tab) {
+          _focusNode.requestFocus();
+        }
+      });
+      return;
+    }
+    if (tab.rtfPreviewPending) return;
+    final lines = tab.codeController.value.codeLines;
+    setState(() => tab.rtfPreviewPending = true);
+    final bytes = await _encodeTabContent(tab);
+    if (!mounted || !_tabs.contains(tab)) return;
+    setState(() {
+      tab.rtfPreviewPending = false;
+      if (bytes != null &&
+          bytes.length <= kRtfPreviewMaxFileBytes &&
+          identical(lines, tab.codeController.value.codeLines)) {
+        tab.rtfPreviewBytes = bytes;
+        tab.showRtfPreview = true;
+      }
+    });
+    if (bytes != null && bytes.length > kRtfPreviewMaxFileBytes) {
+      showAppSnackBar(
+        context,
+        message: context.l10n.couldNotOpenFile(tab.fileName),
+        tone: AppBannerTone.error,
+      );
     }
   }
 

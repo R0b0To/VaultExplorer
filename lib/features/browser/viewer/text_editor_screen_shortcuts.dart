@@ -92,6 +92,10 @@ extension _TextEditorShortcuts on _TextEditorScreenState {
   void _handleFindShortcut() {
     if (_tabs.isEmpty) return;
     final tab = _activeTab;
+    if (tab.showRtfPreview && tab.isRtfFile) {
+      tab.rtfFindController.open();
+      return;
+    }
     if (tab.showMarkdownPreview) {
       _toggleMarkdownPreview();
     }

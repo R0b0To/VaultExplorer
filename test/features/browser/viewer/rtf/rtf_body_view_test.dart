@@ -26,6 +26,18 @@ String shownText(WidgetTester tester) => tester
     .join('\n');
 
 void main() {
+  testWidgets('preview updates when edited source bytes change', (tester) async {
+    await tester.pumpWidget(
+      app(RtfBytesView(fileName: 'note.rtf', bytes: rtf(r'{\rtf1 Before}'))),
+    );
+    expect(shownText(tester), contains('Before'));
+    await tester.pumpWidget(
+      app(RtfBytesView(fileName: 'note.rtf', bytes: rtf(r'{\rtf1 After}'))),
+    );
+    expect(shownText(tester), contains('After'));
+    expect(shownText(tester), isNot(contains('Before')));
+  });
+
   testWidgets('shows text, list markers and table cells', (tester) async {
     await tester.pumpWidget(
       app(

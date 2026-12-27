@@ -59,6 +59,13 @@ extension _TextEditorFiles on _TextEditorScreenState {
   Future<Uint8List?> _encodeTabContent(EditorTab tab, [String? text]) async {
     try {
       final content = text ?? tab.codeController.text;
+      if (tab.isRtfFile) {
+        return await encodeRtfSource(
+          content,
+          tab.encoding,
+          lineEnding: tab.rtfLineEnding,
+        );
+      }
       return await tab.encoding.encode(content);
     } on FormatException {
       if (mounted) {

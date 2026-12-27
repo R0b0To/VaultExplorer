@@ -116,17 +116,24 @@ const Set<String> desktopAndroidOnlyMethods = {
   'getApkIcon',
   'installApk',
   'onTrimMemory',
-  // Android's MediaStore index. A null answer is the documented "walk the folders instead" signal
-  // (category_media_index_api.dart), which is exactly what desktop needs.
-  'queryCategoryIndex',
   // Keystore-backed biometric sentinel key. On desktop BiometricKeyStatus.fromWire(null) maps to `error`,
   // which never sets `requiresRevert`, so desktop cannot trigger a credential reset.
   'biometricKeyStatus',
 
-  // The Jetpack (androidx.pdf) viewer fragment. Desktop's PDF viewer is a separate item (Phase 6.1).
+  // Android Credential Manager, Autofill Framework, and input method settings. Desktop has no equivalent
+  // system credential-provider service or Vault keyboard to query, configure, or launch.
+  'getCredentialServicesStatus',
+  'openCredentialServiceSettings',
+  'setCredentialVerification',
+  'setKeyboardLetters',
+
+  // The Jetpack (androidx.pdf) viewer fragment and Android printing. The desktop PDF viewer uses the open / page size /
+  // render / close calls instead (desktop_pdf.dart).
   'isJetpackPdfViewerSupported',
   'printPdf',
   'registerJetpackPdfSession',
+  // Desktop renders thumbnails through openPdf / renderPdfPage.
+  'renderPdfThumbnail',
   'revokeJetpackPdfSession',
 };
 
@@ -138,22 +145,8 @@ const Set<String> desktopPendingMethods = {
   // source feeding the normal unlock; see docs/desktop-port.md.
   'unlockSplitContainer',
 
-  // Phase 6.1 -- PDF viewer.
-  'closePdf',
-  'getPdfPageSize',
-  'openPdf',
-  'renderPdfPage',
-
   // Phase 6.2 -- the comic reader (.cbz) is done (desktop_books.dart). E-books (.epub) are not: they need an XML reader
   // and a surface to render the HTML on, so bookOpen answers the status `unsupported` for them (the app falls back to
   // the archive browser) and bookCover has no cover to give.
 
-  // Phase 6.4 -- audio and video editing.
-  'audioEditExport',
-  'audioEditProbe',
-  'audioEditWaveform',
-  'cancelAudioEdit',
-  'cancelVideoEdit',
-  'videoEditExport',
-  'videoEditProbe',
 };

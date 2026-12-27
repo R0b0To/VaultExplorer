@@ -1,12 +1,18 @@
 package com.aeidolon.vaultexplorer.handlers
 
-import com.aeidolon.vaultexplorer.handlers.ImageExif.applyExifOrientation
-import com.aeidolon.vaultexplorer.handlers.ImageExif.exifOrientationMatrix
-import com.aeidolon.vaultexplorer.handlers.ImageExif.mightHaveExif
-import com.aeidolon.vaultexplorer.handlers.ImageExif.readFully
-import com.aeidolon.vaultexplorer.handlers.ImageExif.readJpegExifOrientation
-import com.aeidolon.vaultexplorer.handlers.ImageExif.readWebpExifOrientation
-import com.aeidolon.vaultexplorer.handlers.ImageExif.sniffExif
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.ImageExif.applyExifOrientation
+import com.aeidolon.vaultexplorer.util.ImageExif.exifOrientationMatrix
+import com.aeidolon.vaultexplorer.util.ImageExif.hasAscii
+import com.aeidolon.vaultexplorer.util.ImageExif.isRiffWebp
+import com.aeidolon.vaultexplorer.util.ImageExif.le32
+import com.aeidolon.vaultexplorer.util.ImageExif.mightHaveExif
+import com.aeidolon.vaultexplorer.util.ImageExif.putLe32
+import com.aeidolon.vaultexplorer.util.ImageExif.readFully
+import com.aeidolon.vaultexplorer.util.ImageExif.readJpegExifOrientation
+import com.aeidolon.vaultexplorer.util.ImageExif.readWebpExifOrientation
+import com.aeidolon.vaultexplorer.util.ImageExif.sniffExif
 import android.graphics.Bitmap
 import android.net.Uri
 import android.graphics.BitmapFactory
@@ -20,7 +26,6 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.ExecutorService
-import com.aeidolon.vaultexplorer.container.ContainerDocumentsProvider
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.ContainerInputStream
 import com.aeidolon.vaultexplorer.container.VideoThumbnailCoordinator
@@ -109,12 +114,7 @@ class ImageThumbnailHandlers(
         maxBytes: Int = 2 * 1024 * 1024,
     ): ByteArray? {
         val fileHeader = ByteArray(12)
-        if (!readFully(stream, fileHeader, 12)) return null
-        if (fileHeader[0] != 'R'.code.toByte() || fileHeader[1] != 'I'.code.toByte() ||
-            fileHeader[2] != 'F'.code.toByte() || fileHeader[3] != 'F'.code.toByte() ||
-            fileHeader[8] != 'W'.code.toByte() || fileHeader[9] != 'E'.code.toByte() ||
-            fileHeader[10] != 'B'.code.toByte() || fileHeader[11] != 'P'.code.toByte()
-        ) return null
+        if (!readFully(stream, fileHeader, 12) || !isRiffWebp(fileHeader)) return null
 
         val out = ByteArrayOutputStream(262144)
         out.write(fileHeader)
@@ -128,28 +128,16 @@ class ImageThumbnailHandlers(
 
         while (out.size() < maxBytes) {
             if (!readFully(stream, chunkHeader, 8)) break
-            val c0 = chunkHeader[0].toInt() and 0xFF
-            val c1 = chunkHeader[1].toInt() and 0xFF
-            val c2 = chunkHeader[2].toInt() and 0xFF
-            val c3 = chunkHeader[3].toInt() and 0xFF
-            val chunkSize = (chunkHeader[4].toLong() and 0xFFL) or
-                ((chunkHeader[5].toLong() and 0xFFL) shl 8) or
-                ((chunkHeader[6].toLong() and 0xFFL) shl 16) or
-                ((chunkHeader[7].toLong() and 0xFFL) shl 24)
+            val chunkSize = le32(chunkHeader, 4)
             if (chunkSize < 0L || out.size().toLong() + 8L + chunkSize > maxBytes.toLong()) {
                 return null
             }
 
-            val isVp8x = c0 == 'V'.code && c1 == 'P'.code && c2 == '8'.code && c3 == 'X'.code
-            val isExif = c0 == 'E'.code && c1 == 'X'.code && c2 == 'I'.code && c3 == 'F'.code
-            val isXmp  = c0 == 'X'.code && c1 == 'M'.code && c2 == 'P'.code && c3 == ' '.code
-            val isAnmf = c0 == 'A'.code && c1 == 'N'.code && c2 == 'M'.code && c3 == 'F'.code
-
-            if (isVp8x && chunkSize == 10L && vp8xPayloadOffset < 0) {
+            if (hasAscii(chunkHeader, 0, "VP8X") && chunkSize == 10L && vp8xPayloadOffset < 0) {
                 vp8xPayloadOffset = out.size() + 8
             }
-            if (isExif) seenExif = true
-            if (isXmp) seenXmp = true
+            if (hasAscii(chunkHeader, 0, "EXIF")) seenExif = true
+            if (hasAscii(chunkHeader, 0, "XMP ")) seenXmp = true
 
             out.write(chunkHeader)
             var remaining = chunkSize.toInt()
@@ -163,7 +151,7 @@ class ImageThumbnailHandlers(
                 val pad = stream.read()
                 out.write(if (pad >= 0) pad else 0)
             }
-            if (isAnmf) {
+            if (hasAscii(chunkHeader, 0, "ANMF")) {
                 foundFirstFrame = true
                 break
             }
@@ -171,11 +159,7 @@ class ImageThumbnailHandlers(
 
         if (!foundFirstFrame) return null
         val bytes = out.toByteArray()
-        val riffSize = bytes.size - 8
-        bytes[4] = (riffSize and 0xFF).toByte()
-        bytes[5] = ((riffSize ushr 8) and 0xFF).toByte()
-        bytes[6] = ((riffSize ushr 16) and 0xFF).toByte()
-        bytes[7] = ((riffSize ushr 24) and 0xFF).toByte()
+        putLe32(bytes, 4, bytes.size - 8)
         if (vp8xPayloadOffset >= 0 && vp8xPayloadOffset < bytes.size) {
             var flags = bytes[vp8xPayloadOffset].toInt()
             if (!seenExif) flags = flags and 0x08.inv()
@@ -794,11 +778,9 @@ class ImageThumbnailHandlers(
                         val bytes = thumb["bytes"] as ByteArray
                         val w = thumb["width"] as Int
                         val h = thumb["height"] as Int
-                        activity.runOnUiThread {
-                            result.success(onSuccess(ImageThumbnailOutcome.Success(bytes, w, h)))
-                        }
+                        result.successOnUi(activity, onSuccess(ImageThumbnailOutcome.Success(bytes, w, h)))
                     } else {
-                        activity.runOnUiThread { result.error("DECODE_FAILED", "Failed to extract SAF image thumbnail", null) }
+                        result.errorOnUi(activity, "DECODE_FAILED", "Failed to extract SAF image thumbnail", null)
                     }
                     return@execute
                 }
@@ -808,16 +790,14 @@ class ImageThumbnailHandlers(
                 if (isLocalStorage) {
                     val file = if (fileName.startsWith("/")) java.io.File(fileName) else java.io.File(uriString, fileName)
                     if (!file.exists()) {
-                        activity.runOnUiThread {
-                            result.error("NOT_FOUND", "Local file not found", null)
-                        }
+                        result.errorOnUi(activity, "NOT_FOUND", "Local file not found", null)
                         return@execute
                     }
                     localFile = file
                 } else {
                     volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
                         ?: run {
-                            activity.runOnUiThread { result.error("NOT_MOUNTED", "Container not mounted", null) }
+                            result.errorOnUi(activity, "NOT_MOUNTED", "Container not mounted", null)
                             return@execute
                         }
                 }
@@ -852,16 +832,14 @@ class ImageThumbnailHandlers(
                             result.success(onSuccess(outcome))
                         }
                     is ImageThumbnailOutcome.Failure ->
-                        activity.runOnUiThread { result.error(outcome.code, outcome.message, null) }
+                        result.errorOnUi(activity, outcome.code, outcome.message, null)
                 }
             } catch (e: OutOfMemoryError) {
                 // Backstop for anything outside extractImageThumbnail (EXIF
                 // read, the SAF thumbnail path, ...): fail this request, not
                 // the process.
                 VeLog.w(TAG) { "Image thumbnail request ran out of memory" }
-                activity.runOnUiThread {
-                    result.error(ImageDecodeGuard.CODE_OUT_OF_MEMORY, "Not enough memory to decode image", null)
-                }
+                result.errorOnUi(activity, ImageDecodeGuard.CODE_OUT_OF_MEMORY, "Not enough memory to decode image", null)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -931,7 +909,7 @@ class ImageThumbnailHandlers(
                 if (!isLocalStorage) {
                     volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
                         ?: run {
-                            activity.runOnUiThread { result.error("NOT_MOUNTED", "Container not mounted", null) }
+                            result.errorOnUi(activity, "NOT_MOUNTED", "Container not mounted", null)
                             return@execute
                         }
                 }
@@ -950,7 +928,7 @@ class ImageThumbnailHandlers(
                         }
                     }
                 }
-                activity.runOnUiThread { result.success(out) }
+                result.successOnUi(activity, out)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }

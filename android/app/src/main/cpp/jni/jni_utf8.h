@@ -1,44 +1,29 @@
-// jstring (UTF-16) -> UTF-8 std::string, for bridges that hand cleartext paths to portable C++.
+// jstring (UTF-16) <-> UTF-8 std::string, for bridges that hand cleartext paths and names to portable C++.
 //
-// Deliberately NOT GetStringUTFChars: that speaks "modified UTF-8" and corrupts 4-byte
-// characters (emoji in file names). Same conversion foldervault_bridge.cpp uses internally.
+// Deliberately NOT GetStringUTFChars / NewStringUTF: those speak "modified UTF-8" and corrupt 4-byte
+// characters (emoji in file names). The conversion itself lives in utf16_utf8.h.
 #pragma once
 
 #include <jni.h>
 
-#include <cstdint>
 #include <string>
+
+#include "utf16_utf8.h"
+
+static_assert(sizeof(jchar) == sizeof(uint16_t), "jchar must be a UTF-16 code unit");
 
 inline std::string jniStringToUtf8(JNIEnv* env, jstring js) {
     if (!js) return std::string();
-    const jchar* u = env->GetStringChars(js, nullptr);
     const jsize n = env->GetStringLength(js);
-    std::string out;
-    out.reserve(static_cast<size_t>(n));
-    for (jsize i = 0; i < n; i++) {
-        uint32_t cp = u[i];
-        if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < n && u[i + 1] >= 0xDC00 && u[i + 1] <= 0xDFFF) {
-            cp = 0x10000 + ((cp - 0xD800) << 10) + (u[i + 1] - 0xDC00);
-            i++;
-        } else if (cp >= 0xD800 && cp <= 0xDFFF) {
-            cp = 0xFFFD;   // lone surrogate
-        }
-        if (cp < 0x80) {
-            out.push_back(static_cast<char>(cp));
-        } else if (cp < 0x800) {
-            out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        } else if (cp < 0x10000) {
-            out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        } else {
-            out.push_back(static_cast<char>(0xF0 | (cp >> 18)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        }
-    }
+    const jchar* u = env->GetStringChars(js, nullptr);
+    if (!u) return std::string();
+    std::string out = jniutf::utf16ToUtf8(reinterpret_cast<const uint16_t*>(u), static_cast<size_t>(n));
     env->ReleaseStringChars(js, u);
     return out;
+}
+
+// Strict decode (see utf8ToUtf16): malformed input becomes U+FFFD, never a lone surrogate.
+inline jstring jniStringFromUtf8(JNIEnv* env, const std::string& s) {
+    const std::vector<uint16_t> u = jniutf::utf8ToUtf16(s.data(), s.size());
+    return env->NewString(reinterpret_cast<const jchar*>(u.data()), static_cast<jsize>(u.size()));
 }

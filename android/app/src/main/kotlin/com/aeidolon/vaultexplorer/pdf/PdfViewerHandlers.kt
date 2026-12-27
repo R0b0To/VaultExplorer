@@ -1,13 +1,20 @@
 package com.aeidolon.vaultexplorer.pdf
 
+import com.aeidolon.vaultexplorer.AppExecutors
+import com.aeidolon.vaultexplorer.ChannelRouter
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.OpenDiagnostics
 import com.aeidolon.vaultexplorer.MainActivity
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.invalidArgs
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
+import android.annotation.SuppressLint
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
@@ -23,6 +30,19 @@ class PdfViewerHandlers(
     private val activity: MainActivity,
     private val pdfExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("openPdf", ::handleOpenPdf)
+        router.route("getPdfPageSize", ::handleGetPdfPageSize)
+        router.route("renderPdfPage", ::handleRenderPdfPage)
+        router.route("closePdf", ::handleClosePdf)
+        router.route("renderPdfThumbnail", ::handleRenderPdfThumbnail)
+        router.route("isJetpackPdfViewerSupported") { _, result -> handleIsJetpackPdfViewerSupported(result) }
+        router.route("registerJetpackPdfSession", ::handleRegisterJetpackPdfSession)
+        router.route("revokeJetpackPdfSession", ::handleRevokeJetpackPdfSession)
+        router.route("printPdf", ::handlePrintPdf)
+    }
+
     private companion object {
         /** Dart shows the "renderer stopped unexpectedly" state for this code. Keep in sync with
          *  kPdfRendererCrashedCode in lib/core/widgets/pdf_viewer_load_controller.dart. */
@@ -40,7 +60,7 @@ class PdfViewerHandlers(
             is RendererTerminatedException -> CODE_RENDERER_CRASHED
             else -> defaultCode
         }
-        activity.runOnUiThread { result.error(code, OpenDiagnostics.failureTag(e), null) }
+        result.errorOnUi(activity, code, OpenDiagnostics.failureTag(e), null)
     }
 
     fun handleOpenPdf(call: MethodCall, result: MethodChannel.Result) {
@@ -49,9 +69,7 @@ class PdfViewerHandlers(
             pdfExecutor.execute {
                 try {
                     val opened = PdfRendererRegistry.openLocal(activity, localUri)
-                    activity.runOnUiThread {
-                        result.success(mapOf("handle" to opened.handle, "pageCount" to opened.pageCount))
-                    }
+                    result.successOnUi(activity, mapOf("handle" to opened.handle, "pageCount" to opened.pageCount))
                 } catch (e: Exception) {
                     reportFailure(result, e, "PDF_OPEN_FAILED")
                 }
@@ -73,9 +91,7 @@ class PdfViewerHandlers(
         pdfExecutor.execute {
             try {
                 val opened = PdfRendererRegistry.open(activity, volId, fileName)
-                activity.runOnUiThread {
-                    result.success(mapOf("handle" to opened.handle, "pageCount" to opened.pageCount))
-                }
+                result.successOnUi(activity, mapOf("handle" to opened.handle, "pageCount" to opened.pageCount))
             } catch (e: Exception) {
                 reportFailure(result, e, "PDF_OPEN_FAILED")
             }
@@ -92,9 +108,7 @@ class PdfViewerHandlers(
         pdfExecutor.execute {
             try {
                 val size = PdfRendererRegistry.getPageSize(handle, pageIndex)
-                activity.runOnUiThread {
-                    result.success(mapOf("width" to size.widthPts, "height" to size.heightPts))
-                }
+                result.successOnUi(activity, mapOf("width" to size.widthPts, "height" to size.heightPts))
             } catch (e: Exception) {
                 reportFailure(result, e, "PDF_PAGE_SIZE_FAILED")
             }
@@ -113,7 +127,7 @@ class PdfViewerHandlers(
         pdfExecutor.execute {
             try {
                 val png = PdfRendererRegistry.renderPage(handle, pageIndex, width, height)
-                activity.runOnUiThread { result.success(png) }
+                result.successOnUi(activity, png)
             } catch (e: Exception) {
                 reportFailure(result, e, "PDF_RENDER_FAILED")
             }
@@ -128,7 +142,7 @@ class PdfViewerHandlers(
         }
         pdfExecutor.execute {
             PdfRendererRegistry.close(handle)
-            activity.runOnUiThread { result.success(null) }
+            result.successOnUi(activity, null)
         }
     }
 
@@ -157,6 +171,48 @@ class PdfViewerHandlers(
         val token = VaultPdfSessionRegistry.register(volId, fileName)
         val contentUri = "content://${activity.packageName}.pdfprovider/$token"
         result.success(mapOf("contentUri" to contentUri, "token" to token))
+    }
+
+    /** Devices with the sandboxed viewer only; others render thumbnails through [handleOpenPdf]. */
+    @SuppressLint("NewApi") // guarded by isJetpackPdfViewerSupported()
+    fun handleRenderPdfThumbnail(call: MethodCall, result: MethodChannel.Result) {
+        if (!isJetpackPdfViewerSupported()) {
+            result.error("PDF_THUMBNAIL_UNSUPPORTED", "No sandboxed PDF renderer", null)
+            return
+        }
+        val targetSize = call.argument<Int>("targetSize") ?: 180
+        val quality = call.argument<Int>("quality") ?: 80
+        val localUri = call.argument<String>("localUri")
+        var token: String? = null
+        val contentUri = if (localUri != null) {
+            Uri.parse(localUri)
+        } else {
+            val uriString = call.argument<String>("filePath")
+            val fileName = call.argument<String>("fileName")
+            if (uriString == null || fileName == null) {
+                result.invalidArgs("filePath and fileName (or localUri) required")
+                return
+            }
+            val volId = ContainerSessionRegistry.getVolumeIdByUri(uriString)
+            if (volId == null) {
+                result.error("NOT_MOUNTED", "Container not mounted", null)
+                return
+            }
+            // Revoked below, and by a lock of this volume in the meantime.
+            val session = VaultPdfSessionRegistry.register(volId, fileName)
+            token = session
+            Uri.parse("content://${activity.packageName}.pdfprovider/$session")
+        }
+        AppExecutors.pdfThumbnail.execute {
+            try {
+                val jpeg = PdfThumbnailRenderer.render(activity, contentUri, targetSize, quality)
+                result.successOnUi(activity, jpeg)
+            } catch (e: Exception) {
+                reportFailure(result, e, "PDF_THUMBNAIL_FAILED")
+            } finally {
+                token?.let(VaultPdfSessionRegistry::revoke)
+            }
+        }
     }
 
     fun handlePrintPdf(call: MethodCall, result: MethodChannel.Result) {
@@ -232,7 +288,7 @@ class PdfViewerHandlers(
                     } catch (e: Exception) {
                         activity.runOnUiThread { callback.onWriteFailed(e.message) }
                     } finally {
-                        try { inputPfd?.close() } catch (_: Exception) {}
+                        quietly { inputPfd?.close() }
                     }
                 }
             }

@@ -84,7 +84,7 @@ void main() {
   });
 
   group('editAudio action', () {
-    // Trimming is only offered off desktop, and tests run on a desktop host.
+    // Exercise the Android platform by default, regardless of the test host.
     setUp(() => PlatformFeatures.debugIsDesktopOverride = false);
     tearDown(() => PlatformFeatures.debugIsDesktopOverride = null);
 
@@ -128,7 +128,7 @@ void main() {
       );
     });
 
-    test('neither editor is offered on desktop', () {
+    test('desktop offers the editor matching the media type', () {
       PlatformFeatures.debugIsDesktopOverride = true;
       for (final action in [
         MediaViewerAction.editAudio,
@@ -141,7 +141,9 @@ void main() {
               isAudio: isAudio,
               isPlaylistMode: false,
             ),
-            isFalse,
+            (action == MediaViewerAction.editAudio) == isAudio
+                ? isTrue
+                : isFalse,
           );
         }
       }

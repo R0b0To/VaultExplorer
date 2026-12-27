@@ -5,7 +5,7 @@ import 'package:vaultexplorer/features/sync/domain/models/sync_plan.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_rule.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_state_record.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_cancellation.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 class _StepFailed implements Exception {
   final String reason;

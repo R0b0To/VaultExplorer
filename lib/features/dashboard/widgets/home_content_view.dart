@@ -3,10 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
+import 'package:vaultexplorer/data/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
 import 'package:vaultexplorer/core/utils/local_storage_name.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
@@ -21,9 +20,9 @@ import 'package:vaultexplorer/data/models/vault_marks.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/thumbnail_settings_resolver.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_pins_bookmarks_controller.dart';
-import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/file_category_presentation.dart';
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_tab_strip.dart'
     show BrowserLocationIcon;
 import 'package:vaultexplorer/features/dashboard/widgets/app_navigation_drawer.dart'
@@ -169,18 +168,16 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
     final showCategories =
         widget.onOpenCategory != null && categories.isNotEmpty;
 
-    // Beside a docked sidebar, which already lists the storages and the
-    // bookmarks, Home leaves them out and keeps what the sidebar does not do as
-    // well (the vault cards, the category tiles). They stay if nothing else
-    // would be left on the page.
+    // Beside a docked sidebar, which already lists the bookmarks, Home leaves
+    // them out and keeps what the sidebar does not do as well (the vault
+    // cards, the storage tiles with their usage, the category tiles). They stay
+    // if nothing else would be left on the page.
     final hasOtherSections =
         (!hiddenSections.contains(HomeSection.vaults.storageKey) &&
             widget.hasVaults) ||
         (!hiddenSections.contains(HomeSection.categories.storageKey) &&
             showCategories);
-    final sidebarHasIt = DockedSidebarScope.of(context) && hasOtherSections;
-    final skipStorage = sidebarHasIt && settings.showStorageLocationsInDrawer;
-    final skipBookmarks = sidebarHasIt;
+    final skipBookmarks = DockedSidebarScope.of(context) && hasOtherSections;
 
     final bookmarksEnabled =
         !hiddenSections.contains(HomeSection.bookmarks.storageKey) &&
@@ -210,7 +207,6 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
             ),
           );
         case HomeSection.storage:
-          if (skipStorage) continue;
           sectionWidgets.add(
             KeyedSubtree(
               key: const ValueKey('home_section_storage'),
@@ -480,7 +476,7 @@ class _HomeBookmarksGroup extends ConsumerWidget {
   final VoidCallback? onManage;
 
   static bool _showsCover(VaultBookmark bookmark) =>
-      !bookmark.isDir && isBookWithCover(bookmark.name);
+      !bookmark.isDir && hasCoverThumbnail(bookmark.name);
 
   ThumbnailSettings? _coverSettingsFor(WidgetRef ref) {
     final state = ref.watch(
@@ -723,7 +719,7 @@ class _HomeBookCover extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final thumbnailCache = ref.read(thumbnailCacheServiceProvider);
-    final bookApi = ref.read(vaultBookApiProvider);
+    final coverApis = readCoverApis(ref);
     final quality = settings.quality;
     final cacheMode = settings.cacheMode;
 
@@ -741,11 +737,11 @@ class _HomeBookCover extends ConsumerWidget {
         container: container,
         filePath: filePath,
         cache: ThumbnailConcurrency.inFlightThumbnails,
-        limiter: ThumbnailConcurrency.imageLimiter,
+        limiter: coverLimiter(filePath),
         quality: quality,
-        fetchFn: (c, p) async => (await loadBookCoverThumbnail(
+        fetchFn: (c, p) async => (await loadCoverThumbnail(
           thumbnailCache: thumbnailCache,
-          bookApi: bookApi,
+          apis: coverApis,
           container: c,
           path: p,
           mode: cacheMode,

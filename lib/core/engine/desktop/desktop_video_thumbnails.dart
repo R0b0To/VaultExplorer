@@ -17,7 +17,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
 
 import 'desktop_native_thumbnails.dart' show NativeImageFailed, NativeImageOutcome, NativeImageRefused, NativeImageThumb, NativeImageUnsupported, thumbnailTraceEnabled, traceThumbnail;
 import 'video_thumbnail_logic.dart';

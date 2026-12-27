@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
@@ -8,12 +9,16 @@ import com.aeidolon.vaultexplorer.ChannelException
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.NativeOpSupport
+import com.aeidolon.vaultexplorer.PerfLog
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.VaultBackendRegistry
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.foldervault.NativeVaultSession
 import com.aeidolon.vaultexplorer.util.LocalFilePaths
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -27,8 +32,21 @@ class ArchiveHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("archiveScanVault", ::handleArchiveScanVault)
+        router.route("archiveExtractVaultEntry", ::handleArchiveExtractVaultEntry)
+        router.route("archiveExtractVaultAll", ::handleArchiveExtractVaultAll)
+        router.route("archiveScanLocal", ::handleArchiveScanLocal)
+        router.route("archiveExtractLocalEntry", ::handleArchiveExtractLocalEntry)
+        router.route("archiveStageBrowseEntry", ::handleArchiveStageBrowseEntry)
+        router.route("archiveDiscardBrowseFile", ::handleArchiveDiscardBrowseFile)
+        router.route("archiveCreate", ::handleArchiveCreate)
+    }
+
     companion object {
         private const val TAG = "ArchiveHandlers"
+        private const val PERF_TAG = "VE_PERF"
 
         /**
          * Absolute paths of `arch_scan_*.tmp` files a live in-vault archive scan is still
@@ -39,6 +57,82 @@ class ArchiveHandlers(
 
         fun isActiveScanTempFile(file: File): Boolean =
             activeScanTempFiles.contains(file.absolutePath)
+    }
+
+    // ── Opt-in timing (see PerfLog / VeLog) ─────────────────────────────────
+    // Active only while "Debug logging" is on; otherwise each of these is one volatile read. Rows show up in the
+    // `VE_PERF` window summary as `[native] archive.<name>`; `[archive-kt]` lines are one per operation. The
+    // native engine's own lines (`[archive-native]`) come out under the same tag. Only counts, sizes and
+    // durations are logged, never a path or a name.
+
+    private inline fun <T> timed(name: String, block: () -> T): T {
+        val t0 = PerfLog.begin()
+        try {
+            return block()
+        } finally {
+            PerfLog.end(name, t0)
+        }
+    }
+
+    /**
+     * `ioExecutor.execute`, plus how long the task waited in the queue before it started
+     * (`archive.queue_wait.<label>`). Same label for `return@execute` as the plain call.
+     */
+    private fun ExecutorService.execute(label: String, task: () -> Unit) {
+        val enqueuedAt = PerfLog.begin()
+        execute {
+            PerfLog.end("archive.queue_wait.$label", enqueuedAt)
+            task()
+        }
+    }
+
+    /**
+     * Copies an archive out of a folder vault (gocryptfs, Cryptomator, CryFS) into [dest]. Those vaults have no
+     * stream the native engine can read, so every scan, single-entry extract and preview copies the WHOLE archive
+     * first; the size and the time of that copy are what this logs.
+     */
+    private fun stageVaultArchive(kind: String, volId: Int, vaultPath: String, dest: File, opId: Int = 0): Boolean {
+        val t0 = PerfLog.begin()
+        val ok = ContainerFileSystem.extractToFile(volId, vaultPath, dest.absolutePath, opId)
+        if (t0 != 0L) {
+            val micros = (System.nanoTime() - t0) / 1_000L
+            PerfLog.record("archive.stage_copy.$kind", micros)
+            VeLog.i(PERF_TAG) {
+                "[archive-kt] stage-copy kind=$kind ok=$ok bytes=${dest.length()} ms=${micros / 1000.0}"
+            }
+        }
+        return ok
+    }
+
+    /**
+     * An archive inside a folder vault, opened for the native engine in place: the engine reads it through the vault's
+     * own session, at whatever offsets it needs, instead of this class copying the whole archive out first (which
+     * [stageVaultArchive] still does when this cannot be used). [fd] goes where a file descriptor goes in the
+     * `NativeEngine.archive*Fd*` calls; close it when the call is over.
+     */
+    private class FolderVaultArchiveInput(val fd: Int) : AutoCloseable {
+        override fun close() {
+            runCatching { NativeEngine.archiveCloseFolderVaultInputNative(fd) }
+        }
+    }
+
+    /** The in-place input for [vaultPath] in the folder vault [volId], or null when the caller must stage a copy. */
+    private fun openFolderVaultInput(kind: String, volId: Int, vaultPath: String): FolderVaultArchiveInput? {
+        val handle = (VaultBackendRegistry.get(volId) as? NativeVaultSession)?.nativeHandle() ?: return null
+        if (handle == 0L) return null
+        val t0 = PerfLog.begin()
+        val fd = try {
+            NativeEngine.archiveOpenFolderVaultInputNative(handle, vaultPath)
+        } catch (e: UnsatisfiedLinkError) {
+            VeLog.w(TAG) { "folder-vault archive input unavailable: ${e.message}" }
+            -1
+        }
+        if (t0 != 0L) {
+            val micros = (System.nanoTime() - t0) / 1_000L
+            PerfLog.record("archive.vault_input_open.$kind", micros)
+            VeLog.i(PERF_TAG) { "[archive-kt] vault-input kind=$kind ok=${fd <= -2} ms=${micros / 1000.0}" }
+        }
+        return if (fd <= -2) FolderVaultArchiveInput(fd) else null
     }
 
     /** Securely removes one temporary file created for archive preview.
@@ -61,13 +155,11 @@ class ArchiveHandlers(
                 val isAllowed = file.parentFile == cacheDir &&
                     file.name.startsWith("archive_browse_")
                 if (!isAllowed) {
-                    activity.runOnUiThread {
-                        result.error("INVALID_PREVIEW_PATH", "Not an archive preview file", null)
-                    }
+                    result.errorOnUi(activity, "INVALID_PREVIEW_PATH", "Not an archive preview file", null)
                     return@execute
                 }
                 val deleted = SecureFileWipe.secureDeleteFile(file)
-                activity.runOnUiThread { result.success(deleted) }
+                result.successOnUi(activity, deleted)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -92,26 +184,38 @@ class ArchiveHandlers(
             return
         }
 
-        ioExecutor.execute {
+        ioExecutor.execute("stage_browse") {
             var archivePfd: ParcelFileDescriptor? = null
             var previewPfd: ParcelFileDescriptor? = null
             var sourceArchive: File? = null
             var previewFile: File? = null
+            var vaultInput: FolderVaultArchiveInput? = null
             try {
-                val openedArchivePfd = if (vaultPath != null) {
+                val openedArchivePfd: ParcelFileDescriptor? = if (vaultPath != null) {
                     val volId = ContainerSessionRegistry.getVolumeIdByUri(filePath)
                     when {
                         volId != null -> {
-                            val temp = File.createTempFile(
-                                "archive_browse_source_",
-                                ".tmp",
-                                activity.cacheDir,
-                            )
-                            sourceArchive = temp
-                            if (!ContainerFileSystem.extractToFile(volId, vaultPath, temp.absolutePath)) {
-                                throw java.io.IOException("Failed to read in-vault archive")
+                            val direct = if (VaultBackendRegistry.get(volId) != null) {
+                                openFolderVaultInput("browse", volId, vaultPath)
+                            } else {
+                                null
                             }
-                            ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY)
+                            if (direct != null) {
+                                // Read in place: no copy of the archive to stage or wipe.
+                                vaultInput = direct
+                                null
+                            } else {
+                                val temp = File.createTempFile(
+                                    "archive_browse_source_",
+                                    ".tmp",
+                                    activity.cacheDir,
+                                )
+                                sourceArchive = temp
+                                if (!stageVaultArchive("browse", volId, vaultPath, temp)) {
+                                    throw java.io.IOException("Failed to read in-vault archive")
+                                }
+                                ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY)
+                            }
                         }
                         filePath.startsWith("content://") -> {
                             val treeUri = Uri.parse(filePath)
@@ -142,6 +246,9 @@ class ArchiveHandlers(
                     }
                 }
                 archivePfd = openedArchivePfd
+                val sourceFd = vaultInput?.fd
+                    ?: openedArchivePfd?.fd
+                    ?: throw java.io.IOException("Could not open archive")
 
                 val safeName = entryName.replace('\\', '/').substringAfterLast('/')
                     .replace(Regex("[^A-Za-z0-9._ -]"), "_")
@@ -161,12 +268,14 @@ class ArchiveHandlers(
                 )
                 previewPfd = openedPreviewPfd
 
+                val stageT0 = PerfLog.begin()
                 val staged = NativeEngine.archiveExtractFdEntryToFdNative(
-                    openedArchivePfd.fd,
+                    sourceFd,
                     targetIndex,
                     passphrase,
                     openedPreviewPfd.fd,
                 )
+                PerfLog.end("archive.native.stage_browse", stageT0)
                 val status = (staged?.get("status") as? Number)?.toInt()
                 if (status != 0) {
                     val error = staged?.get("errorMessage") as? String
@@ -188,11 +297,7 @@ class ArchiveHandlers(
                 openedPreviewPfd.fileDescriptor.sync()
                 openedPreviewPfd.close()
                 previewPfd = null
-                activity.runOnUiThread {
-                    result.success(
-                        mapOf("status" to 0, "path" to stagedPreviewFile.canonicalPath),
-                    )
-                }
+                result.successOnUi(activity, mapOf("status" to 0, "path" to stagedPreviewFile.canonicalPath))
             } catch (e: Exception) {
                 runCatching { previewPfd?.close() }
                 previewPfd = null
@@ -201,7 +306,8 @@ class ArchiveHandlers(
             } finally {
                 runCatching { previewPfd?.close() }
                 runCatching { archivePfd?.close() }
-                sourceArchive?.let { SecureFileWipe.secureDeleteFile(it) }
+                vaultInput?.close()
+                sourceArchive?.let { timed("archive.wipe_temp.browse_source") { SecureFileWipe.secureDeleteFile(it) } }
             }
         }
     }
@@ -223,11 +329,13 @@ class ArchiveHandlers(
                 result.error("NOT_MOUNTED", "Container not mounted", null)
                 return
             }
-            ioExecutor.execute {
+            ioExecutor.execute("scan_vault") {
                 var pfd: ParcelFileDescriptor? = null
                 try {
                     pfd = openUnmountedArchive(unmounted)
+                    val scanT0 = PerfLog.begin()
                     val scanResult = NativeEngine.archiveScanFdNative(pfd.fd, passphrase)
+                    PerfLog.end("archive.native.scan_fd", scanT0)
                     nativeOps.replyOrErrorOnUi(result, scanResult, "ARCHIVE_ERROR", "Failed to scan archive")
                 } catch (e: Exception) {
                     nativeOps.failOnUi(e, result)
@@ -240,30 +348,44 @@ class ArchiveHandlers(
 
         val isFolderVault = VaultBackendRegistry.get(volId) != null
 
-        ioExecutor.execute {
-            if (isFolderVault) {
+        ioExecutor.execute("scan_vault") {
+            val vaultInput = if (isFolderVault) openFolderVaultInput("scan", volId, vaultPath) else null
+            if (vaultInput != null) {
+                try {
+                    val scanT0 = PerfLog.begin()
+                    val scanResult = NativeEngine.archiveScanFdNative(vaultInput.fd, passphrase)
+                    PerfLog.end("archive.native.scan_vault_direct", scanT0)
+                    nativeOps.replyOrErrorOnUi(result, scanResult, "ARCHIVE_ERROR", "Failed to scan in-vault archive")
+                } catch (e: Exception) {
+                    nativeOps.failOnUi(e, result)
+                } finally {
+                    vaultInput.close()
+                }
+            } else if (isFolderVault) {
                 val tempFile = File.createTempFile("arch_scan_", ".tmp", activity.cacheDir)
                 activeScanTempFiles.add(tempFile.absolutePath)
                 var pfd: ParcelFileDescriptor? = null
                 try {
-                    val extracted = ContainerFileSystem.extractToFile(volId, vaultPath, tempFile.absolutePath)
+                    val extracted = stageVaultArchive("scan", volId, vaultPath, tempFile)
                     if (!extracted) {
-                        activity.runOnUiThread { result.error("ARCHIVE_ERROR", "Failed to read in-vault archive", null) }
+                        result.errorOnUi(activity, "ARCHIVE_ERROR", "Failed to read in-vault archive", null)
                         return@execute
                     }
                     pfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                    val scanT0 = PerfLog.begin()
                     val scanResult = NativeEngine.archiveScanFdNative(pfd.fd, passphrase)
+                    PerfLog.end("archive.native.scan_fd", scanT0)
                     nativeOps.replyOrErrorOnUi(result, scanResult, "ARCHIVE_ERROR", "Failed to scan in-vault archive")
                 } catch (e: Exception) {
                     nativeOps.failOnUi(e, result)
                 } finally {
                     runCatching { pfd?.close() }
-                    SecureFileWipe.secureDeleteFile(tempFile)
+                    timed("archive.wipe_temp.scan") { SecureFileWipe.secureDeleteFile(tempFile) }
                     activeScanTempFiles.remove(tempFile.absolutePath)
                 }
             } else {
                 try {
-                    val scanResult = NativeEngine.archiveScanVaultNative(volId, vaultPath, passphrase)
+                    val scanResult = timed("archive.native.scan_vault") { NativeEngine.archiveScanVaultNative(volId, vaultPath, passphrase) }
                     nativeOps.replyOrErrorOnUi(result, scanResult, "ARCHIVE_ERROR", "Failed to scan in-vault archive")
                 } catch (e: Exception) {
                     nativeOps.failOnUi(e, result)
@@ -292,7 +414,7 @@ class ArchiveHandlers(
             return
         }
         try {
-            result.success(entry)
+            timed("archive.deliver_entry") { result.success(entry) }
         } catch (e: OutOfMemoryError) {
             VeLog.w(TAG) { "Archive entry too large to send over the platform channel" }
             result.error("OUT_OF_MEMORY", "Archive entry is too large to load into memory", null)
@@ -302,9 +424,7 @@ class ArchiveHandlers(
     /** Reports an `OutOfMemoryError` raised while extracting an entry. */
     private fun reportEntryOutOfMemory(result: MethodChannel.Result) {
         VeLog.w(TAG) { "Out of memory extracting archive entry" }
-        activity.runOnUiThread {
-            result.error("OUT_OF_MEMORY", "Archive entry is too large to load into memory", null)
-        }
+        result.errorOnUi(activity, "OUT_OF_MEMORY", "Archive entry is too large to load into memory", null)
     }
 
     /** An archive that is reached by path or SAF document instead of through a mounted container. */
@@ -359,22 +479,34 @@ class ArchiveHandlers(
         return pfd ?: throw ChannelException("FILE_NOT_FOUND", "Could not open archive file")
     }
 
+    /** The archive a bulk call reads: a real descriptor, or a folder-vault input. [fd] is what the native call takes. */
+    private class BulkSource(val fd: Int, private val onClose: () -> Unit) : AutoCloseable {
+        override fun close() {
+            runCatching { onClose() }
+        }
+    }
+
+    private fun ParcelFileDescriptor.asBulkSource() = BulkSource(fd) { close() }
+
     /**
-     * Copies an archive that lives inside a mounted folder vault to a cache file and opens it.
-     * [stage] receives the cache file as soon as it exists, so the caller can wipe it even when this
-     * throws; the caller owns the returned descriptor.
+     * Opens an archive that lives inside a mounted folder vault for a bulk call. The engine reads it in place through
+     * the vault's session when it can ([openFolderVaultInput]); otherwise the archive is copied to a cache file first.
+     * [stage] receives that cache file as soon as it exists, so the caller can wipe it even when this throws (it is
+     * not called when the archive is read in place). The caller owns the returned source and closes it.
      */
     private fun openBulkSourceFromVault(
         volId: Int,
         vaultPath: String,
         opId: Int,
         stage: (File) -> Unit,
-    ): ParcelFileDescriptor {
+    ): BulkSource {
+        val direct = openFolderVaultInput("bulk", volId, vaultPath)
+        if (direct != null) return BulkSource(direct.fd) { direct.close() }
         val temp = File.createTempFile("arch_bulk_src_", ".tmp", activity.cacheDir)
         stage(temp)
-        val ok = ContainerFileSystem.extractToFile(volId, vaultPath, temp.absolutePath, opId)
+        val ok = stageVaultArchive("bulk", volId, vaultPath, temp, opId)
         if (!ok || !temp.exists()) throw ChannelException("EXTRACT_FAILED", "Failed to read archive from vault")
-        return ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY)
+        return ParcelFileDescriptor.open(temp, ParcelFileDescriptor.MODE_READ_ONLY).asBulkSource()
     }
 
     fun handleArchiveExtractVaultEntry(call: MethodCall, result: MethodChannel.Result) {
@@ -395,11 +527,13 @@ class ArchiveHandlers(
                 result.error("NOT_MOUNTED", "Container not mounted", null)
                 return
             }
-            ioExecutor.execute {
+            ioExecutor.execute("extract_entry") {
                 var pfd: ParcelFileDescriptor? = null
                 try {
                     pfd = openUnmountedArchive(unmounted)
+                    val entryT0 = PerfLog.begin()
                     val bytes = NativeEngine.archiveExtractFdEntryNative(pfd.fd, targetIndex, passphrase)
+                    PerfLog.end("archive.native.extract_entry_fd", entryT0)
                     activity.runOnUiThread { deliverExtractedEntry(result, bytes, "Failed to extract archive entry") }
                 } catch (e: OutOfMemoryError) {
                     reportEntryOutOfMemory(result)
@@ -414,18 +548,34 @@ class ArchiveHandlers(
 
         val isFolderVault = VaultBackendRegistry.get(volId) != null
 
-        ioExecutor.execute {
-            if (isFolderVault) {
+        ioExecutor.execute("extract_entry") {
+            val vaultInput = if (isFolderVault) openFolderVaultInput("extract_entry", volId, vaultPath) else null
+            if (vaultInput != null) {
+                try {
+                    val entryT0 = PerfLog.begin()
+                    val bytes = NativeEngine.archiveExtractFdEntryNative(vaultInput.fd, targetIndex, passphrase)
+                    PerfLog.end("archive.native.extract_entry_vault_direct", entryT0)
+                    activity.runOnUiThread { deliverExtractedEntry(result, bytes, "Failed to extract archive entry") }
+                } catch (e: OutOfMemoryError) {
+                    reportEntryOutOfMemory(result)
+                } catch (e: Exception) {
+                    nativeOps.failOnUi(e, result)
+                } finally {
+                    vaultInput.close()
+                }
+            } else if (isFolderVault) {
                 val tempFile = File.createTempFile("arch_ext_entry_", ".tmp", activity.cacheDir)
                 var pfd: ParcelFileDescriptor? = null
                 try {
-                    val extracted = ContainerFileSystem.extractToFile(volId, vaultPath, tempFile.absolutePath)
+                    val extracted = stageVaultArchive("extract_entry", volId, vaultPath, tempFile)
                     if (!extracted) {
-                        activity.runOnUiThread { result.error("EXTRACT_FAILED", "Failed to read in-vault archive", null) }
+                        result.errorOnUi(activity, "EXTRACT_FAILED", "Failed to read in-vault archive", null)
                         return@execute
                     }
                     pfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                    val entryT0 = PerfLog.begin()
                     val bytes = NativeEngine.archiveExtractFdEntryNative(pfd.fd, targetIndex, passphrase)
+                    PerfLog.end("archive.native.extract_entry_fd", entryT0)
                     activity.runOnUiThread { deliverExtractedEntry(result, bytes, "Failed to extract archive entry") }
                 } catch (e: OutOfMemoryError) {
                     reportEntryOutOfMemory(result)
@@ -433,11 +583,11 @@ class ArchiveHandlers(
                     nativeOps.failOnUi(e, result)
                 } finally {
                     runCatching { pfd?.close() }
-                    SecureFileWipe.secureDeleteFile(tempFile)
+                    timed("archive.wipe_temp.extract_entry") { SecureFileWipe.secureDeleteFile(tempFile) }
                 }
             } else {
                 try {
-                    val bytes = NativeEngine.archiveExtractVaultEntryNative(volId, vaultPath, targetIndex, passphrase)
+                    val bytes = timed("archive.native.extract_entry_vault") { NativeEngine.archiveExtractVaultEntryNative(volId, vaultPath, targetIndex, passphrase) }
                     activity.runOnUiThread { deliverExtractedEntry(result, bytes, "Failed to extract archive entry") }
                 } catch (e: OutOfMemoryError) {
                     reportEntryOutOfMemory(result)
@@ -448,6 +598,26 @@ class ArchiveHandlers(
         }
     }
 
+    private class ArchiveSelection(val indices: IntArray, val destRelPaths: Array<String>)
+
+    /**
+     * The optional "extract only these entries" arguments of the bulk extract call: scan indices and the destination
+     * of each (relative to the destination folder), in one pass over the archive. `success(null)` = not given, the
+     * whole archive (or sub-path) is extracted. The two lists must come together and match, so a malformed call is
+     * refused instead of extracting more than was asked for.
+     */
+    private fun readArchiveSelection(call: MethodCall): Result<ArchiveSelection?> {
+        val indices = call.argument<List<Number>>("entryIndices")?.map { it.toInt() }
+        val dests = call.argument<List<String>>("destRelPaths")
+        if (indices.isNullOrEmpty() && dests.isNullOrEmpty()) return Result.success(null)
+        if (indices == null || dests == null || indices.size != dests.size) {
+            return Result.failure(
+                IllegalArgumentException("entryIndices and destRelPaths must be given together and have the same length")
+            )
+        }
+        return Result.success(ArchiveSelection(indices.toIntArray(), dests.toTypedArray()))
+    }
+
     fun handleArchiveExtractVaultAll(call: MethodCall, result: MethodChannel.Result) {
         val filePath = call.argument<String>("filePath") ?: call.argument<String>("localUri")
         val vaultPath = call.argument<String>("vaultPath")
@@ -456,6 +626,12 @@ class ArchiveHandlers(
         val subPath = call.argument<String>("subPath")
         val passphrase = call.argument<String>("passphrase")
         val opId = call.argument<Number>("opId")?.toInt() ?: 0
+        val selection = readArchiveSelection(call).getOrElse {
+            result.invalidArgs(it.message ?: "invalid entry selection")
+            return
+        }
+        val selectionIndexArray = selection?.indices
+        val selectionDestArray = selection?.destRelPaths
 
         if (filePath.isNullOrEmpty() || destUri.isNullOrEmpty()) {
             result.invalidArgs("filePath and destUri required")
@@ -470,25 +646,28 @@ class ArchiveHandlers(
             val targetFolder = if (destDirPath.isEmpty()) File(destUri) else File(destUri, destDirPath)
             targetFolder.mkdirs()
 
-            ioExecutor.execute {
+            ioExecutor.execute("extract_all") {
                 var tempArchiveFile: File? = null
-                var pfd: ParcelFileDescriptor? = null
+                var pfd: BulkSource? = null
                 try {
                     pfd = if (srcVolId != null && !vaultPath.isNullOrEmpty()) {
                         openBulkSourceFromVault(srcVolId, vaultPath, opId) { tempArchiveFile = it }
                     } else {
-                        openBulkSourceArchive(filePath)
+                        openBulkSourceArchive(filePath).asBulkSource()
                     }
 
+                    val localT0 = PerfLog.begin()
                     val extractResult = NativeEngine.archiveExtractFdToLocalDirNative(
-                        pfd.fd, targetFolder.absolutePath, subPath, passphrase, opId
+                        pfd.fd, targetFolder.absolutePath, subPath, passphrase, opId,
+                        selectionIndexArray, selectionDestArray
                     )
+                    PerfLog.end("archive.native.bulk_fd_to_local_dir", localT0)
                     nativeOps.replyOrErrorOnUi(result, extractResult, "EXTRACT_FAILED", "Failed to bulk extract archive to local storage")
                 } catch (e: Exception) {
                     nativeOps.failOnUi(e, result)
                 } finally {
                     runCatching { pfd?.close() }
-                    tempArchiveFile?.let { SecureFileWipe.secureDeleteFile(it) }
+                    tempArchiveFile?.let { timed("archive.wipe_temp.bulk_source") { SecureFileWipe.secureDeleteFile(it) } }
                 }
             }
             return
@@ -498,16 +677,25 @@ class ArchiveHandlers(
         val destIsFolderVault = VaultBackendRegistry.get(destVolId) != null
 
         if (!srcIsFolderVault && !destIsFolderVault) {
-            ioExecutor.execute {
+            ioExecutor.execute("extract_all") {
                 var pfd: ParcelFileDescriptor? = null
                 try {
+                    // Covers vault->vault and device file->vault alike (the latter includes opening the file).
+                    val bulkT0 = PerfLog.begin()
                     val extractResult = if (!vaultPath.isNullOrEmpty()) {
-                        NativeEngine.archiveExtractVaultAllNative(srcVolId!!, vaultPath, destDirPath, subPath, passphrase, opId)
+                        NativeEngine.archiveExtractVaultAllNative(
+                            srcVolId!!, vaultPath, destDirPath, subPath, passphrase, opId,
+                            selectionIndexArray, selectionDestArray
+                        )
                     } else {
                         pfd = openBulkSourceArchive(filePath)
 
-                        NativeEngine.archiveExtractFdToVaultNative(pfd.fd, destVolId, destDirPath, subPath, passphrase, opId)
+                        NativeEngine.archiveExtractFdToVaultNative(
+                            pfd.fd, destVolId, destDirPath, subPath, passphrase, opId,
+                            selectionIndexArray, selectionDestArray
+                        )
                     }
+                    PerfLog.end("archive.native.bulk_direct", bulkT0)
 
                     nativeOps.replyOrErrorOnUi(result, extractResult, "EXTRACT_FAILED", "Failed to bulk extract archive")
                 } catch (e: Exception) {
@@ -520,96 +708,42 @@ class ArchiveHandlers(
         }
 
         // Handling folder vault on either source or destination
-        ioExecutor.execute {
+        ioExecutor.execute("extract_all") {
             var tempArchiveFile: File? = null
-            var tempExtractDir: File? = null
-            var pfd: ParcelFileDescriptor? = null
+            var pfd: BulkSource? = null
             try {
                 pfd = if (!vaultPath.isNullOrEmpty()) {
                     openBulkSourceFromVault(srcVolId!!, vaultPath, opId) { tempArchiveFile = it }
                 } else {
-                    openBulkSourceArchive(filePath)
+                    openBulkSourceArchive(filePath).asBulkSource()
                 }
 
                 if (!destIsFolderVault) {
+                    val vaultT0 = PerfLog.begin()
                     val extractResult = NativeEngine.archiveExtractFdToVaultNative(
-                        pfd.fd, destVolId, destDirPath, subPath, passphrase, opId
+                        pfd.fd, destVolId, destDirPath, subPath, passphrase, opId,
+                        selectionIndexArray, selectionDestArray
                     )
+                    PerfLog.end("archive.native.bulk_fd_to_vault", vaultT0)
                     nativeOps.replyOrErrorOnUi(result, extractResult, "EXTRACT_FAILED", "Failed to bulk extract archive")
                 } else {
-                    val extDir = File(activity.cacheDir, "arch_bulk_ext_${System.nanoTime()}").apply { mkdirs() }
-                    tempExtractDir = extDir
-                    val extractResult = NativeEngine.archiveExtractFdToLocalDirNative(
-                        pfd.fd, extDir.absolutePath, subPath, passphrase, opId
+                    // Straight into the vault: the engine's output is encrypted as it arrives, so there is no
+                    // plaintext tree on the device to write, import and wipe.
+                    val destHandle = (VaultBackendRegistry.get(destVolId) as? NativeVaultSession)?.nativeHandle() ?: 0L
+                    if (destHandle == 0L) throw ChannelException("NOT_MOUNTED", "The destination vault is closed")
+                    val folderT0 = PerfLog.begin()
+                    val extractResult = NativeEngine.archiveExtractFdToFolderVaultNative(
+                        pfd.fd, destHandle, destDirPath, subPath, passphrase, opId,
+                        selectionIndexArray, selectionDestArray
                     )
-
-                    if (extractResult == null || (extractResult["status"] as? Number)?.toInt() != 0) {
-                        activity.runOnUiThread {
-                            val msg = extractResult?.get("errorMessage") as? String ?: "Failed to extract archive"
-                            result.error("EXTRACT_FAILED", msg, null)
-                        }
-                        return@execute
-                    }
-
-                    val targetBase = destDirPath.trim('/')
-                    var importedCount = 0
-                    // The extracted entries carry the times their archive records (the native extractor sets them
-                    // on the temp copy); a folder vault only gets them if they are applied while importing.
-                    // Folders are done last, deepest first, because adding files to a folder moves its own time.
-                    val dirTimes = mutableListOf<Pair<String, Long>>()
-                    ContainerFileSystem.beginBatchWrite(destVolId)
-                    try {
-                        for (file in extDir.walkTopDown()) {
-                            if (file == extDir) continue
-                            val rel = file.relativeTo(extDir).path.replace('\\', '/')
-                            val targetPath = if (targetBase.isEmpty()) rel else "$targetBase/$rel"
-                            val modifiedSecs = file.lastModified() / 1000L
-                            if (file.isDirectory) {
-                                ContainerFileSystem.createDirectory(destVolId, targetPath)
-                                if (modifiedSecs > 0) dirTimes.add(targetPath to modifiedSecs)
-                            } else {
-                                val parent = targetPath.substringBeforeLast('/', "")
-                                if (parent.isNotEmpty()) {
-                                    val segs = parent.split('/')
-                                    var cur = ""
-                                    for (s in segs) {
-                                        cur = if (cur.isEmpty()) s else "$cur/$s"
-                                        ContainerFileSystem.createDirectory(destVolId, cur)
-                                    }
-                                }
-                                if (ContainerFileSystem.writeBackFile(destVolId, targetPath, file.absolutePath, opId)) {
-                                    ContainerFileSystem.finishWrite(destVolId, targetPath)
-                                    if (modifiedSecs > 0) {
-                                        ContainerFileSystem.setLastModifiedTime(destVolId, targetPath, modifiedSecs)
-                                    }
-                                    importedCount++
-                                }
-                            }
-                        }
-                        for ((dirPath, dirSecs) in dirTimes.sortedByDescending { it.first.count { c -> c == '/' } }) {
-                            ContainerFileSystem.setLastModifiedTime(destVolId, dirPath, dirSecs)
-                        }
-                    } finally {
-                        ContainerFileSystem.endBatchWrite(destVolId)
-                    }
-
-                    val resMap = mutableMapOf<String, Any>(
-                        "status" to 0,
-                        "extractedCount" to importedCount,
-                        "errorMessage" to "",
-                    )
-                    activity.runOnUiThread { result.success(resMap) }
+                    PerfLog.end("archive.native.bulk_fd_to_folder_vault", folderT0)
+                    nativeOps.replyOrErrorOnUi(result, extractResult, "EXTRACT_FAILED", "Failed to bulk extract archive")
                 }
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             } finally {
                 runCatching { pfd?.close() }
-                tempArchiveFile?.let { SecureFileWipe.secureDeleteFile(it) }
-                tempExtractDir?.let { dir ->
-                    dir.walkBottomUp().forEach { f ->
-                        if (f.isFile) SecureFileWipe.secureDeleteFile(f) else f.delete()
-                    }
-                }
+                tempArchiveFile?.let { timed("archive.wipe_temp.bulk_source") { SecureFileWipe.secureDeleteFile(it) } }
             }
         }
     }
@@ -623,11 +757,13 @@ class ArchiveHandlers(
             return
         }
 
-        ioExecutor.execute {
+        ioExecutor.execute("scan_local") {
             var pfd: ParcelFileDescriptor? = null
             try {
                 pfd = openLocalArchive(pathOrUri)
+                val scanT0 = PerfLog.begin()
                 val scanResult = NativeEngine.archiveScanFdNative(pfd.fd, passphrase)
+                PerfLog.end("archive.native.scan_fd", scanT0)
                 nativeOps.replyOrErrorOnUi(result, scanResult, "ARCHIVE_ERROR", "Failed to scan local archive")
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
@@ -647,11 +783,13 @@ class ArchiveHandlers(
             return
         }
 
-        ioExecutor.execute {
+        ioExecutor.execute("extract_local_entry") {
             var pfd: ParcelFileDescriptor? = null
             try {
                 pfd = openLocalArchive(pathOrUri)
+                val entryT0 = PerfLog.begin()
                 val bytes = NativeEngine.archiveExtractFdEntryNative(pfd.fd, targetIndex, passphrase)
+                PerfLog.end("archive.native.extract_entry_fd", entryT0)
                 activity.runOnUiThread { deliverExtractedEntry(result, bytes, "Failed to extract local archive entry") }
             } catch (e: OutOfMemoryError) {
                 reportEntryOutOfMemory(result)
@@ -734,6 +872,41 @@ class ArchiveHandlers(
 
     fun handleArchiveCreate(call: MethodCall, result: MethodChannel.Result) {
         pointNativeTempDirAtCache()
+        val req = parseArchiveCreateRequest(call, result) ?: return
+        when {
+            req.splitSizeBytes > 0L -> createSplitArchive(result, req)
+            !req.srcIsFolderVault && !req.destIsFolderVault -> createArchiveDirect(result, req)
+            else -> createArchiveViaTemp(result, req)
+        }
+    }
+
+    /** The validated arguments of `archiveCreate`. */
+    private class ArchiveCreateRequest(
+        val format: Int,
+        val passphrase: String?,
+        val encryptFilenames: Boolean,
+        val compressionLevel: Int,
+        val compressionMethod: Int,
+        val opId: Int,
+        val srcUri: String?,
+        val srcPaths: List<String>,
+        val entryNames: List<String>,
+        val sourceModifiedSecs: LongArray,
+        val destUri: String?,
+        val destVaultPath: String?,
+        val destFilePath: String?,
+        val srcVolId: Int?,
+        val destVolId: Int?,
+        val srcIsSaf: Boolean,
+        val destIsSaf: Boolean,
+        val srcIsFolderVault: Boolean,
+        val destIsFolderVault: Boolean,
+        /** Above zero: write the archive as parts of at most this many bytes (ZIP / 7z only; the Dart side only offers it for those). */
+        val splitSizeBytes: Long,
+    )
+
+    /** Reads and validates `archiveCreate`'s arguments; replies `INVALID_ARGS` and returns null when they do not add up. */
+    private fun parseArchiveCreateRequest(call: MethodCall, result: MethodChannel.Result): ArchiveCreateRequest? {
         val format = call.argument<Number>("format")?.toInt() ?: 0
         val passphrase = call.argument<String>("passphrase")
         // 7z only: also encrypt the archive header, i.e. the file names.
@@ -756,11 +929,11 @@ class ArchiveHandlers(
 
         if (rawSrcPaths.isNullOrEmpty() || entryNames == null || entryNames.size != rawSrcPaths.size) {
             result.invalidArgs("srcPaths and matching entryNames required")
-            return
+            return null
         }
         if (modifiedSecs != null && modifiedSecs.size != rawSrcPaths.size) {
             result.invalidArgs("modifiedSecs must match srcPaths when provided")
-            return
+            return null
         }
         val sourceModifiedSecs = (modifiedSecs ?: List(rawSrcPaths.size) { 0 }).map { it.toLong() }.toLongArray()
 
@@ -770,7 +943,7 @@ class ArchiveHandlers(
         val destIsSaf = destVolId == null && destUri?.startsWith("content://") == true
         if (destIsSaf && destVaultPath.isNullOrBlank()) {
             result.invalidArgs("Destination storage path required")
-            return
+            return null
         }
 
         // Resolve source paths to absolute paths if source is on local disk
@@ -785,21 +958,62 @@ class ArchiveHandlers(
 
         val srcIsFolderVault = srcVolId != null && VaultBackendRegistry.get(srcVolId) != null
         val destIsFolderVault = destVolId != null && VaultBackendRegistry.get(destVolId) != null
-
-        // Split into parts (ZIP / 7z only; the Dart side only offers it for those).
         val splitSizeBytes = call.argument<Number>("splitSizeBytes")?.toLong() ?: 0L
-        if (splitSizeBytes > 0L) {
-            createSplitArchive(
-                result, srcVolId, srcIsFolderVault, srcIsSaf, srcUri, srcPaths, entryNames, sourceModifiedSecs,
-                destVolId, destIsFolderVault, destIsSaf, destVaultPath, destFilePath, destUri,
-                splitSizeBytes, format, passphrase, encryptFilenames,
-                compressionLevel, compressionMethod, opId
-            )
-            return
-        }
 
-        // 1. If neither side is a folder vault, use direct native-to-native C++ streaming paths
-        if (!srcIsFolderVault && !destIsFolderVault) {
+        return ArchiveCreateRequest(
+            format, passphrase, encryptFilenames, compressionLevel, compressionMethod, opId,
+            srcUri, srcPaths, entryNames, sourceModifiedSecs,
+            destUri, destVaultPath, destFilePath,
+            srcVolId, destVolId, srcIsSaf, destIsSaf, srcIsFolderVault, destIsFolderVault,
+            splitSizeBytes,
+        )
+    }
+
+    private class StagedSources(val paths: List<String>, val names: List<String>, val modifiedSecs: LongArray)
+
+    /**
+     * Extracts a folder vault's source files into a fresh cache directory for the native archiver.
+     * Directory entries point at the directory itself; entries that fail to extract are skipped.
+     * [onDirCreated] runs before anything is extracted, so the caller can wipe the directory even
+     * when an extraction throws part-way.
+     */
+    private fun stageFolderVaultSources(req: ArchiveCreateRequest, onDirCreated: (File) -> Unit): StagedSources {
+        val dir = File(activity.cacheDir, "arch_src_${System.nanoTime()}").apply { mkdirs() }
+        onDirCreated(dir)
+        val files = mutableListOf<String>()
+        val names = mutableListOf<String>()
+        val modified = mutableListOf<Long>()
+        for (i in req.srcPaths.indices) {
+            val en = req.entryNames[i]
+            if (isDirectoryEntry(en)) {
+                files.add(dir.absolutePath)
+                names.add(en)
+                modified.add(req.sourceModifiedSecs[i])
+                continue
+            }
+            val tmp = File(dir, "f_${i}_${en.substringAfterLast('/')}")
+            val ok = ContainerFileSystem.extractToFile(req.srcVolId!!, req.srcPaths[i], tmp.absolutePath, req.opId)
+            if (ok && tmp.exists()) {
+                files.add(tmp.absolutePath)
+                names.add(en)
+                modified.add(req.sourceModifiedSecs[i])
+            }
+        }
+        return StagedSources(files, names, modified.toLongArray())
+    }
+
+    /** Neither side is a folder vault: stream native-to-native, staging in cache only for SAF sources and SAF/vault destinations. */
+    private fun createArchiveDirect(result: MethodChannel.Result, req: ArchiveCreateRequest) {
+        // Local copies: a smart cast on these only holds for local vals, not for properties reached through with(req).
+        val passphrase = req.passphrase
+        val srcUri = req.srcUri
+        val destUri = req.destUri
+        val destVaultPath = req.destVaultPath
+        val destFilePath = req.destFilePath
+        val srcVolId = req.srcVolId
+        val destVolId = req.destVolId
+
+        with(req) {
             ioExecutor.execute {
                 var tempSrcDir: File? = null
                 var tempArchiveFile: File? = null
@@ -818,7 +1032,7 @@ class ArchiveHandlers(
                             srcVolId, srcPaths.toTypedArray(), entryNames.toTypedArray(), sourceModifiedSecs,
                             destVolId, destVaultPath, format, passphrase, encryptFilenames, compressionLevel, compressionMethod, opId
                         )
-                        activity.runOnUiThread { result.success(ok) }
+                        result.successOnUi(activity, ok)
                     } else {
                         destPfd = openDirectArchiveDestination(destIsSaf, destUri, destVaultPath, destFilePath) {
                             tempArchiveFile = it
@@ -837,7 +1051,7 @@ class ArchiveHandlers(
                         destPfd.close()
                         destPfd = null
                         val finalSuccess = ok && (!destIsSaf || copyArchiveToSaf(tempArchiveFile!!, destUri!!, destVaultPath!!))
-                        activity.runOnUiThread { result.success(finalSuccess) }
+                        result.successOnUi(activity, finalSuccess)
                     }
                 } catch (e: Exception) {
                     nativeOps.failOnUi(e, result)
@@ -846,113 +1060,104 @@ class ArchiveHandlers(
                     wipeArchiveTemps(tempArchiveFile, tempSrcDir)
                 }
             }
-            return
         }
+    }
 
-        // 2. Folder vault is involved: bridge through local temporary storage
-        ioExecutor.execute {
-            var tempSrcDir: File? = null
-            var tempArchiveFile: File? = null
-            var destPfd: ParcelFileDescriptor? = null
-            try {
-                // A. Prepare source files
-                val localSourcePaths: List<String>
-                val localEntryNames: List<String>
-                val localModifiedSecs: LongArray
+    /** A folder vault is involved: bridge through local temporary storage. */
+    private fun createArchiveViaTemp(result: MethodChannel.Result, req: ArchiveCreateRequest) {
+        // Local copies: a smart cast on these only holds for local vals, not for properties reached through with(req).
+        val passphrase = req.passphrase
+        val srcUri = req.srcUri
+        val destUri = req.destUri
+        val destVaultPath = req.destVaultPath
+        val destFilePath = req.destFilePath
+        val srcVolId = req.srcVolId
+        val destVolId = req.destVolId
 
-                if (srcIsFolderVault) {
-                    val dir = File(activity.cacheDir, "arch_src_${System.nanoTime()}").apply { mkdirs() }
-                    tempSrcDir = dir
-                    val files = mutableListOf<String>()
-                    val names = mutableListOf<String>()
-                    val modified = mutableListOf<Long>()
-                    for (i in srcPaths.indices) {
-                        val sp = srcPaths[i]
-                        val en = entryNames[i]
-                        if (isDirectoryEntry(en)) {
-                            files.add(dir.absolutePath)
-                            names.add(en)
-                            modified.add(sourceModifiedSecs[i])
-                            continue
-                        }
-                        val tmp = File(dir, "f_${i}_${en.substringAfterLast('/')}")
-                        val ok = ContainerFileSystem.extractToFile(srcVolId!!, sp, tmp.absolutePath, opId)
-                        if (ok && tmp.exists()) {
-                            files.add(tmp.absolutePath)
-                            names.add(en)
-                            modified.add(sourceModifiedSecs[i])
-                        }
+        with(req) {
+            ioExecutor.execute {
+                var tempSrcDir: File? = null
+                var tempArchiveFile: File? = null
+                var destPfd: ParcelFileDescriptor? = null
+                try {
+                    // A. Prepare source files
+                    val localSourcePaths: List<String>
+                    val localEntryNames: List<String>
+                    val localModifiedSecs: LongArray
+
+                    if (srcIsFolderVault) {
+                        val staged = stageFolderVaultSources(req) { tempSrcDir = it }
+                        localSourcePaths = staged.paths
+                        localEntryNames = staged.names
+                        localModifiedSecs = staged.modifiedSecs
+                    } else if (srcIsSaf) {
+                        val dir = File(activity.cacheDir, "arch_src_${System.nanoTime()}").apply { mkdirs() }
+                        tempSrcDir = dir
+                        localSourcePaths = stageSafArchiveSources(srcUri!!, srcPaths, entryNames, dir)
+                        localEntryNames = entryNames
+                        localModifiedSecs = sourceModifiedSecs
+                    } else {
+                        localSourcePaths = srcPaths
+                        localEntryNames = entryNames
+                        localModifiedSecs = sourceModifiedSecs
                     }
-                    localSourcePaths = files
-                    localEntryNames = names
-                    localModifiedSecs = modified.toLongArray()
-                } else if (srcIsSaf) {
-                    val dir = File(activity.cacheDir, "arch_src_${System.nanoTime()}").apply { mkdirs() }
-                    tempSrcDir = dir
-                    localSourcePaths = stageSafArchiveSources(srcUri!!, srcPaths, entryNames, dir)
-                    localEntryNames = entryNames
-                    localModifiedSecs = sourceModifiedSecs
-                } else {
-                    localSourcePaths = srcPaths
-                    localEntryNames = entryNames
-                    localModifiedSecs = sourceModifiedSecs
-                }
 
-                // B. Prepare target file descriptor
-                val targetPfd: ParcelFileDescriptor
-                val isVaultDest = destVolId != null && destVaultPath != null
-                val isSafDest = destIsSaf && destVaultPath != null
+                    // B. Prepare target file descriptor
+                    val targetPfd: ParcelFileDescriptor
+                    val isVaultDest = destVolId != null && destVaultPath != null
+                    val isSafDest = destIsSaf && destVaultPath != null
 
-                if (isVaultDest || isSafDest) {
-                    if (isSafDest && destUri.isNullOrEmpty()) {
-                        throw ChannelException("INVALID_ARGS", "Destination storage URI required")
+                    if (isVaultDest || isSafDest) {
+                        if (isSafDest && destUri.isNullOrEmpty()) {
+                            throw ChannelException("INVALID_ARGS", "Destination storage URI required")
+                        }
+                        val arch = File(activity.cacheDir, "arch_out_${System.nanoTime()}.tmp")
+                        tempArchiveFile = arch
+                        targetPfd = ParcelFileDescriptor.open(
+                            arch,
+                            ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_TRUNCATE
+                        )
+                    } else {
+                        val target = archiveTargetPath(destFilePath, destUri, destVaultPath)
+                            ?: throw ChannelException("INVALID_ARGS", "Destination path or URI required")
+                        destPfd = openArchiveTarget(target)
+                            ?: throw ChannelException("IO_ERROR", "Could not open destination file descriptor")
+                        targetPfd = destPfd
                     }
-                    val arch = File(activity.cacheDir, "arch_out_${System.nanoTime()}.tmp")
-                    tempArchiveFile = arch
-                    targetPfd = ParcelFileDescriptor.open(
-                        arch,
-                        ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_TRUNCATE
-                    )
-                } else {
-                    val target = archiveTargetPath(destFilePath, destUri, destVaultPath)
-                        ?: throw ChannelException("INVALID_ARGS", "Destination path or URI required")
-                    destPfd = openArchiveTarget(target)
-                        ?: throw ChannelException("IO_ERROR", "Could not open destination file descriptor")
-                    targetPfd = destPfd
+
+                    // C. Create archive
+                    val ok = if (srcIsFolderVault || srcVolId == null) {
+                        NativeEngine.archiveCreateLocalToFdNative(
+                            localSourcePaths.toTypedArray(), localEntryNames.toTypedArray(), localModifiedSecs,
+                            targetPfd.fd, format, passphrase, encryptFilenames, compressionLevel, compressionMethod, opId
+                        )
+                    } else {
+                        NativeEngine.archiveCreateVaultToFdNative(
+                            srcVolId, srcPaths.toTypedArray(), entryNames.toTypedArray(), sourceModifiedSecs,
+                            targetPfd.fd, format, passphrase, encryptFilenames, compressionLevel, compressionMethod, opId
+                        )
+                    }
+
+                    targetPfd.close()
+                    if (destPfd != null) destPfd = null
+
+                    // D. If destination is in a vault, write back from temporary file
+                    var finalSuccess = ok
+                    if (ok && isVaultDest && tempArchiveFile != null && tempArchiveFile.exists()) {
+                        val written = ContainerFileSystem.writeBackFile(destVolId!!, destVaultPath!!, tempArchiveFile.absolutePath, opId)
+                        ContainerFileSystem.finishWrite(destVolId, destVaultPath)
+                        finalSuccess = written
+                    } else if (ok && isSafDest && tempArchiveFile != null && tempArchiveFile.exists()) {
+                        finalSuccess = copyArchiveToSaf(tempArchiveFile!!, destUri!!, destVaultPath!!)
+                    }
+
+                    result.successOnUi(activity, finalSuccess)
+                } catch (e: Exception) {
+                    nativeOps.failOnUi(e, result)
+                } finally {
+                    runCatching { destPfd?.close() }
+                    wipeArchiveTemps(tempArchiveFile, tempSrcDir)
                 }
-
-                // C. Create archive
-                val ok = if (srcIsFolderVault || srcVolId == null) {
-                    NativeEngine.archiveCreateLocalToFdNative(
-                        localSourcePaths.toTypedArray(), localEntryNames.toTypedArray(), localModifiedSecs,
-                        targetPfd.fd, format, passphrase, encryptFilenames, compressionLevel, compressionMethod, opId
-                    )
-                } else {
-                    NativeEngine.archiveCreateVaultToFdNative(
-                        srcVolId, srcPaths.toTypedArray(), entryNames.toTypedArray(), sourceModifiedSecs,
-                        targetPfd.fd, format, passphrase, encryptFilenames, compressionLevel, compressionMethod, opId
-                    )
-                }
-
-                targetPfd.close()
-                if (destPfd != null) destPfd = null
-
-                // D. If destination is in a vault, write back from temporary file
-                var finalSuccess = ok
-                if (ok && isVaultDest && tempArchiveFile != null && tempArchiveFile.exists()) {
-                    val written = ContainerFileSystem.writeBackFile(destVolId!!, destVaultPath!!, tempArchiveFile.absolutePath, opId)
-                    ContainerFileSystem.finishWrite(destVolId, destVaultPath)
-                    finalSuccess = written
-                } else if (ok && isSafDest && tempArchiveFile != null && tempArchiveFile.exists()) {
-                    finalSuccess = copyArchiveToSaf(tempArchiveFile!!, destUri!!, destVaultPath!!)
-                }
-
-                activity.runOnUiThread { result.success(finalSuccess) }
-            } catch (e: Exception) {
-                nativeOps.failOnUi(e, result)
-            } finally {
-                runCatching { destPfd?.close() }
-                wipeArchiveTemps(tempArchiveFile, tempSrcDir)
             }
         }
     }
@@ -967,172 +1172,150 @@ class ArchiveHandlers(
      *    single-file path); each part is wiped from cache as soon as it is in the vault.
      * Device paths and regular vaults are used directly.
      */
-    private fun createSplitArchive(
-        result: MethodChannel.Result,
-        srcVolId: Int?, srcIsFolderVault: Boolean, srcIsSaf: Boolean, srcUri: String?, srcPaths: List<String>,
-        entryNames: List<String>, sourceModifiedSecs: LongArray,
-        destVolId: Int?, destIsFolderVault: Boolean, destIsSaf: Boolean,
-        destVaultPath: String?, destFilePath: String?, destUri: String?,
-        splitSizeBytes: Long, format: Int, passphrase: String?, encryptFilenames: Boolean,
-        compressionLevel: Int, compressionMethod: Int, opId: Int
-    ) {
-        ioExecutor.execute {
-            var tempSrcDir: File? = null
-            var tempOutDir: File? = null
-            val writtenToVault = mutableListOf<String>()
-            val writtenToSaf = mutableListOf<String>()
-            try {
-                // Sources
-                var nativeSrcVol = srcVolId ?: -1
-                var nativeSrcPaths: List<String> = srcPaths
-                var nativeNames: List<String> = entryNames
-                var nativeModified: LongArray = sourceModifiedSecs
-                if (srcIsFolderVault) {
-                    val dir = File(activity.cacheDir, "arch_src_${System.nanoTime()}").apply { mkdirs() }
-                    tempSrcDir = dir
-                    val files = mutableListOf<String>()
-                    val names = mutableListOf<String>()
-                    val modified = mutableListOf<Long>()
-                    for (i in srcPaths.indices) {
-                        val en = entryNames[i]
-                        if (isDirectoryEntry(en)) {
-                            files.add(dir.absolutePath)
-                            names.add(en)
-                            modified.add(sourceModifiedSecs[i])
-                            continue
-                        }
-                        val tmp = File(dir, "f_${i}_${en.substringAfterLast('/')}")
-                        val ok = ContainerFileSystem.extractToFile(srcVolId!!, srcPaths[i], tmp.absolutePath, opId)
-                        if (ok && tmp.exists()) {
-                            files.add(tmp.absolutePath)
-                            names.add(en)
-                            modified.add(sourceModifiedSecs[i])
-                        }
-                    }
-                    nativeSrcVol = -1
-                    nativeSrcPaths = files
-                    nativeNames = names
-                    nativeModified = modified.toLongArray()
-                } else if (srcIsSaf) {
-                    val dir = File(activity.cacheDir, "arch_src_${System.nanoTime()}").apply { mkdirs() }
-                    tempSrcDir = dir
-                    nativeSrcVol = -1
-                    nativeSrcPaths = stageSafArchiveSources(srcUri!!, srcPaths, entryNames, dir)
-                }
+    private fun createSplitArchive(result: MethodChannel.Result, req: ArchiveCreateRequest) {
+        // Local copies: a smart cast on these only holds for local vals, not for properties reached through with(req).
+        val passphrase = req.passphrase
+        val srcUri = req.srcUri
+        val destUri = req.destUri
+        val destVaultPath = req.destVaultPath
+        val destFilePath = req.destFilePath
+        val srcVolId = req.srcVolId
+        val destVolId = req.destVolId
 
-                // Where the archive (= its parts) goes
-                var nativeDestVol = -1
-                val archivePath: String
-                val intoVault = destVolId != null && destVaultPath != null
-                if (destIsSaf && destVaultPath != null) {
-                    if (destUri.isNullOrEmpty()) {
-                        activity.runOnUiThread { result.invalidArgs("Destination storage URI required") }
-                        return@execute
+        with(req) {
+            ioExecutor.execute {
+                var tempSrcDir: File? = null
+                var tempOutDir: File? = null
+                val writtenToVault = mutableListOf<String>()
+                val writtenToSaf = mutableListOf<String>()
+                try {
+                    // Sources
+                    var nativeSrcVol = srcVolId ?: -1
+                    var nativeSrcPaths: List<String> = srcPaths
+                    var nativeNames: List<String> = entryNames
+                    var nativeModified: LongArray = sourceModifiedSecs
+                    if (srcIsFolderVault) {
+                        val staged = stageFolderVaultSources(req) { tempSrcDir = it }
+                        nativeSrcVol = -1
+                        nativeSrcPaths = staged.paths
+                        nativeNames = staged.names
+                        nativeModified = staged.modifiedSecs
+                    } else if (srcIsSaf) {
+                        val dir = File(activity.cacheDir, "arch_src_${System.nanoTime()}").apply { mkdirs() }
+                        tempSrcDir = dir
+                        nativeSrcVol = -1
+                        nativeSrcPaths = stageSafArchiveSources(srcUri!!, srcPaths, entryNames, dir)
                     }
-                    val dir = File(activity.cacheDir, "arch_out_${System.nanoTime()}").apply { mkdirs() }
-                    tempOutDir = dir
-                    archivePath = File(dir, File(destVaultPath).name).absolutePath
-                } else if (intoVault && destIsFolderVault) {
-                    val dir = File(activity.cacheDir, "arch_out_${System.nanoTime()}").apply { mkdirs() }
-                    tempOutDir = dir
-                    archivePath = File(dir, File(destVaultPath!!).name).absolutePath
-                } else if (intoVault) {
-                    nativeDestVol = destVolId!!
-                    archivePath = destVaultPath!!
-                } else {
-                    val target = destFilePath
-                        ?: if (!destUri.isNullOrEmpty() && !destVaultPath.isNullOrEmpty()) {
-                            File(destUri, destVaultPath).absolutePath
-                        } else {
-                            destUri
-                        }
-                    if (target == null) {
-                        activity.runOnUiThread { result.invalidArgs("Destination path or URI required") }
-                        return@execute
-                    }
-                    if (LocalFilePaths.isContentUri(target)) {
-                        activity.runOnUiThread {
-                            result.error("UNSUPPORTED", "Split archives can only be written to a folder, not to a content:// file", null)
-                        }
-                        return@execute
-                    }
-                    val file = LocalFilePaths.fileOrNull(target) ?: File(target)
-                    file.parentFile?.mkdirs()
-                    archivePath = file.absolutePath
-                }
 
-                var success = NativeEngine.archiveCreateSplitNative(
-                    nativeSrcVol, nativeSrcPaths.toTypedArray(), nativeNames.toTypedArray(), nativeModified,
-                    nativeDestVol, archivePath, splitSizeBytes, format, passphrase, encryptFilenames,
-                    compressionLevel, compressionMethod, opId
-                )
-
-                // Copy the finished parts to the folder-vault or SAF destination.
-                if (success && tempOutDir != null) {
-                    val parts = tempOutDir.listFiles()?.sortedBy { it.name } ?: emptyList()
-                    for (part in parts) {
-                        if (destIsSaf) {
-                            val parent = destVaultPath!!.substringBeforeLast('/', "")
-                            val safTarget = if (parent.isEmpty()) part.name else "$parent/${part.name}"
-                            writtenToSaf.add(safTarget)
-                            if (!copyArchiveToSaf(part, destUri!!, safTarget)) {
-                                success = false
-                                break
+                    // Where the archive (= its parts) goes
+                    var nativeDestVol = -1
+                    val archivePath: String
+                    val intoVault = destVolId != null && destVaultPath != null
+                    if (destIsSaf && destVaultPath != null) {
+                        if (destUri.isNullOrEmpty()) {
+                            activity.runOnUiThread { result.invalidArgs("Destination storage URI required") }
+                            return@execute
+                        }
+                        val dir = File(activity.cacheDir, "arch_out_${System.nanoTime()}").apply { mkdirs() }
+                        tempOutDir = dir
+                        archivePath = File(dir, File(destVaultPath).name).absolutePath
+                    } else if (intoVault && destIsFolderVault) {
+                        val dir = File(activity.cacheDir, "arch_out_${System.nanoTime()}").apply { mkdirs() }
+                        tempOutDir = dir
+                        archivePath = File(dir, File(destVaultPath!!).name).absolutePath
+                    } else if (intoVault) {
+                        nativeDestVol = destVolId!!
+                        archivePath = destVaultPath!!
+                    } else {
+                        val target = destFilePath
+                            ?: if (!destUri.isNullOrEmpty() && !destVaultPath.isNullOrEmpty()) {
+                                File(destUri, destVaultPath).absolutePath
+                            } else {
+                                destUri
                             }
-                        } else {
-                            val vaultPrefix = destVaultPath!!.let { it.substring(0, it.lastIndexOf('/') + 1) }
-                            val vaultTarget = vaultPrefix + part.name
-                            val written = ContainerFileSystem.writeBackFile(destVolId!!, vaultTarget, part.absolutePath, opId)
-                            ContainerFileSystem.finishWrite(destVolId, vaultTarget)
-                            if (!written) {
-                                success = false
-                                break
-                            }
-                            writtenToVault.add(vaultTarget)
+                        if (target == null) {
+                            activity.runOnUiThread { result.invalidArgs("Destination path or URI required") }
+                            return@execute
                         }
-                        SecureFileWipe.secureDeleteFile(part)
-                    }
-                    if (!success) {
-                        // Leave no half-written set behind.
-                        if (destIsSaf) {
-                            writtenToSaf.forEach {
-                                runCatching { activity.safStorageManager.deleteRecursively(Uri.parse(destUri!!), it) }
-                            }
-                        } else {
-                            writtenToVault.forEach { runCatching { ContainerFileSystem.deleteFile(destVolId!!, it) } }
+                        if (LocalFilePaths.isContentUri(target)) {
+                            result.errorOnUi(activity, "UNSUPPORTED", "Split archives can only be written to a folder, not to a content:// file", null)
+                            return@execute
                         }
+                        val file = LocalFilePaths.fileOrNull(target) ?: File(target)
+                        file.parentFile?.mkdirs()
+                        archivePath = file.absolutePath
                     }
-                }
 
-                val finalSuccess = success
-                activity.runOnUiThread { result.success(finalSuccess) }
-            } catch (e: Exception) {
-                if (destVolId != null && destIsFolderVault) {
-                    writtenToVault.forEach { runCatching { ContainerFileSystem.deleteFile(destVolId, it) } }
-                }
-                if (destIsSaf && !destUri.isNullOrEmpty()) {
-                    writtenToSaf.forEach {
-                        runCatching { activity.safStorageManager.deleteRecursively(Uri.parse(destUri), it) }
+                    var success = NativeEngine.archiveCreateSplitNative(
+                        nativeSrcVol, nativeSrcPaths.toTypedArray(), nativeNames.toTypedArray(), nativeModified,
+                        nativeDestVol, archivePath, splitSizeBytes, format, passphrase, encryptFilenames,
+                        compressionLevel, compressionMethod, opId
+                    )
+
+                    // Copy the finished parts to the folder-vault or SAF destination.
+                    if (success && tempOutDir != null) {
+                        val parts = tempOutDir.listFiles()?.sortedBy { it.name } ?: emptyList()
+                        for ((index, part) in parts.withIndex()) {
+                            if (destIsSaf) {
+                                val parent = destVaultPath!!.substringBeforeLast('/', "")
+                                val safTarget = if (parent.isEmpty()) part.name else "$parent/${part.name}"
+                                writtenToSaf.add(safTarget)
+                                if (!copyArchiveToSaf(part, destUri!!, safTarget)) {
+                                    success = false
+                                    break
+                                }
+                            } else {
+                                val vaultPrefix = destVaultPath!!.let { it.substring(0, it.lastIndexOf('/') + 1) }
+                                val vaultTarget = vaultPrefix + part.name
+                                val written = ContainerFileSystem.writeBackFile(destVolId!!, vaultTarget, part.absolutePath, opId)
+                                ContainerFileSystem.finishWrite(destVolId, vaultTarget)
+                                if (!written) {
+                                    success = false
+                                    break
+                                }
+                                writtenToVault.add(vaultTarget)
+                            }
+                            // The last part is left to the finally block, which runs after the reply.
+                            if (index < parts.lastIndex) SecureFileWipe.secureDeleteFile(part)
+                        }
+                        if (!success) {
+                            // Leave no half-written set behind.
+                            if (destIsSaf) {
+                                writtenToSaf.forEach {
+                                    runCatching { activity.safStorageManager.deleteRecursively(Uri.parse(destUri!!), it) }
+                                }
+                            } else {
+                                writtenToVault.forEach { runCatching { ContainerFileSystem.deleteFile(destVolId!!, it) } }
+                            }
+                        }
                     }
-                }
-                nativeOps.failOnUi(e, result)
-            } finally {
-                tempOutDir?.let { dir ->
-                    dir.listFiles()?.forEach { SecureFileWipe.secureDeleteFile(it) }
-                    dir.delete()
-                }
-                tempSrcDir?.let { dir ->
-                    dir.listFiles()?.forEach { SecureFileWipe.secureDeleteFile(it) }
-                    dir.delete()
+
+                    val finalSuccess = success
+                    result.successOnUi(activity, finalSuccess)
+                } catch (e: Exception) {
+                    if (destVolId != null && destIsFolderVault) {
+                        writtenToVault.forEach { runCatching { ContainerFileSystem.deleteFile(destVolId, it) } }
+                    }
+                    if (destIsSaf && !destUri.isNullOrEmpty()) {
+                        writtenToSaf.forEach {
+                            runCatching { activity.safStorageManager.deleteRecursively(Uri.parse(destUri), it) }
+                        }
+                    }
+                    nativeOps.failOnUi(e, result)
+                } finally {
+                    tempOutDir?.let { dir ->
+                        dir.listFiles()?.forEach { SecureFileWipe.secureDeleteFile(it) }
+                        dir.delete()
+                    }
+                    tempSrcDir?.let { dir ->
+                        dir.listFiles()?.forEach { SecureFileWipe.secureDeleteFile(it) }
+                        dir.delete()
+                    }
                 }
             }
         }
     }
 
-    /**
-     * An entry name ending in '/' is a folder kept in the archive on its own (an empty folder).
-     * Its source path is never read, so the steps that copy or extract sources skip it.
-     */
     /** Securely removes the cache files one archive-creation run left behind (the staged archive and the staged sources). */
     private fun wipeArchiveTemps(stagedArchive: File?, stagedSourcesDir: File?) {
         stagedArchive?.let { SecureFileWipe.secureDeleteFile(it) }
@@ -1142,6 +1325,10 @@ class ArchiveHandlers(
         }
     }
 
+    /**
+     * An entry name ending in '/' is a folder kept in the archive on its own (an empty folder).
+     * Its source path is never read, so the steps that copy or extract sources skip it.
+     */
     private fun isDirectoryEntry(entryName: String): Boolean = entryName.endsWith("/")
 
     private fun stageSafArchiveSources(

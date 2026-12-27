@@ -15,6 +15,7 @@ import com.aeidolon.vaultexplorer.saf.ScopedStorageUtils
 import com.aeidolon.vaultexplorer.saf.VaultPathUtils
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.handlers.ImportExportHandlers
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -202,7 +203,7 @@ object VaultAutomationFolderOps {
                             // documents in particular) -- this is a normal provider
                             // delete, not a secure wipe. Documented on the
                             // EXTRA_DELETE_SOURCE constant in VaultAutomationReceiver.
-                            try { DocumentFile.fromSingleUri(context, docUri)?.delete() } catch (_: Exception) {}
+                            quietly { DocumentFile.fromSingleUri(context, docUri)?.delete() }
                         }
                     }
                 } else {

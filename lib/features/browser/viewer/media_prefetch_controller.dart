@@ -7,13 +7,13 @@ import 'package:vaultexplorer/core/utils/retry.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
-import 'package:vaultexplorer/data/services/full_res_image_cache.dart';
+import 'package:vaultexplorer/core/services/full_res_image_cache.dart';
 import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/video_thumbnail_fetcher.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 
 /// Keeps the next few items around the current playlist position warm in
 /// cache -- thumbnails for the immediate neighbors, full-resolution image

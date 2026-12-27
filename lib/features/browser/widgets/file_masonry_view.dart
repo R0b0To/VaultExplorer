@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
@@ -26,7 +25,7 @@ import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/data/models/masonry_style.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
 import 'package:vaultexplorer/data/services/media_index/media_index.dart';
@@ -36,16 +35,16 @@ import 'package:vaultexplorer/data/services/media_index/media_path_hash.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/video_thumbnail_fetcher.dart';
 import 'package:vaultexplorer/features/browser/services/category_aggregate_scan.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_anchor.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_layout.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_ratio_prefetcher.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_sliver.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/widgets/animated_thumbnail_overlay.dart';
 import 'package:vaultexplorer/features/browser/widgets/apk_icon_support.dart';
-import 'package:vaultexplorer/features/browser/widgets/archive_thumbnail_support.dart';
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/data/services/archive_thumbnail_support.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drag.dart';
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
 import 'package:vaultexplorer/features/browser/widgets/folder_thumbnail_preview.dart';
@@ -364,8 +363,6 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
   static const _iconRatio = 1.0;
   static const _imageDefaultRatio = 1.0;
   static const _videoDefaultRatio = 16.0 / 9.0;
-  // Until a book's cover size is known (and for a book with no cover).
-    static const _bookDefaultRatio = 2.0 / 3.0;
   static final Set<String> _imageExtSet =
       MediaViewerConstants.imageExtensions.toSet();
   static final Set<String> _videoExtSet =
@@ -652,7 +649,6 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
     final insideArchive = widget.archiveContext != null;
     final defaultImgRatio = _clampRatio(_imageDefaultRatio);
     final defaultVidRatio = _clampRatio(_videoDefaultRatio);
-    final defaultBookRatio = _clampRatio(_bookDefaultRatio);
 
     final singleSource =
         widget.containerFor == null && widget.cacheModeFor == null;
@@ -679,13 +675,9 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
       final ext = entry.extension;
       final isImg = _imageExtSet.contains(ext);
       final isVid = !isImg && !insideArchive && _videoExtSet.contains(ext);
-      final isBook =
-          !isImg &&
-          !isVid &&
-          !insideArchive &&
-          (ext == 'epub' || ext.startsWith('cb')) &&
-          isBookWithCover(entry.name);
-      if (!isImg && !isVid && !isBook) {
+      final hasCover =
+          !isImg && !isVid && !insideArchive && hasCoverThumbnail(entry.name);
+      if (!isImg && !isVid && !hasCover) {
         _ratio[i] = _iconRatio;
         _known[i] = 1;
         _hasIconCells = true;
@@ -772,7 +764,9 @@ class FileMasonryViewState extends ConsumerState<FileMasonryView>
       }
       _ratio[i] = isVid
           ? defaultVidRatio
-          : (isBook ? defaultBookRatio : defaultImgRatio);
+          : (hasCover
+                ? _clampRatio(coverAspectRatio(entry.name))
+                : defaultImgRatio);
       _unknownVisuals++;
     }
     _indexTargets = targets;
@@ -1588,8 +1582,8 @@ void _hydrateFromIndex() {
         MediaViewerConstants.isImage(cleanName) && !entry.isPlaceholder;
     final isVid =
         MediaViewerConstants.isVideo(cleanName) && !entry.isPlaceholder;
-    final isApk = isApkFile(cleanName) && !entry.isPlaceholder;
-    final isBook = isBookWithCover(cleanName) && !entry.isPlaceholder;
+    final isApk = hasProgramIcon(cleanName) && !entry.isPlaceholder;
+    final hasCover = hasCoverThumbnail(cleanName) && !entry.isPlaceholder;
     final hasRealThumbnail = MediaViewerConstants.hasRealThumbnail(
       cleanName,
       insideArchive: widget.archiveContext != null,
@@ -1663,7 +1657,7 @@ void _hydrateFromIndex() {
               ),
             );
           }
-          if (isApkFile(targetName)) {
+          if (hasProgramIcon(targetName)) {
             return Center(
               child: SizedBox(
                 width: iconSize,
@@ -1680,8 +1674,8 @@ void _hydrateFromIndex() {
               ),
             );
           }
-          if (isBookWithCover(targetName)) {
-            return _BookCoverMasonryThumb(
+          if (hasCoverThumbnail(targetName)) {
+            return _CoverMasonryThumb(
               container: container,
               filePath: targetPath,
               cacheMode: cacheMode,
@@ -1774,8 +1768,8 @@ void _hydrateFromIndex() {
           ),
         ),
       );
-    } else if (isBook && widget.archiveContext == null) {
-      previewWidget = _BookCoverMasonryThumb(
+    } else if (hasCover && widget.archiveContext == null) {
+      previewWidget = _CoverMasonryThumb(
         container: container,
         filePath: fullPath,
         cacheMode: cacheMode,
@@ -2388,7 +2382,7 @@ class _ApkIconMasonryThumb extends ConsumerWidget {
 /// aspect ratio, exactly as a photo's is (see [_EncryptedImageMasonryThumb]), so
 /// the cover fills it uncropped. A book with no cover keeps its file-type icon
 /// in a default portrait cell.
-class _BookCoverMasonryThumb extends ConsumerWidget {
+class _CoverMasonryThumb extends ConsumerWidget {
   final MountedContainer container;
   final String filePath;
   final ThumbnailCacheMode cacheMode;
@@ -2399,7 +2393,7 @@ class _BookCoverMasonryThumb extends ConsumerWidget {
   final Color fallbackColor;
   final double fallbackIconSize;
 
-  const _BookCoverMasonryThumb({
+  const _CoverMasonryThumb({
     required this.container,
     required this.filePath,
     required this.cacheMode,
@@ -2413,7 +2407,7 @@ class _BookCoverMasonryThumb extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final thumbnailCache = ref.read(thumbnailCacheServiceProvider);
-    final bookApi = ref.read(vaultBookApiProvider);
+    final coverApis = readCoverApis(ref);
 
     // A memory hit skips fetchFn entirely, so report its size here, as the
     // image tile does.
@@ -2433,12 +2427,12 @@ class _BookCoverMasonryThumb extends ConsumerWidget {
       container: container,
       filePath: filePath,
       cache: ThumbnailConcurrency.inFlightThumbnails,
-      limiter: ThumbnailConcurrency.imageLimiter,
+      limiter: coverLimiter(filePath),
       quality: quality,
       fetchFn: (c, p) async {
-        final thumb = await loadBookCoverThumbnail(
+        final thumb = await loadCoverThumbnail(
           thumbnailCache: thumbnailCache,
-          bookApi: bookApi,
+          apis: coverApis,
           container: c,
           path: p,
           mode: cacheMode,

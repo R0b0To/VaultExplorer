@@ -46,8 +46,6 @@ class ScanDetection {
 
   /// 0..1, how convincing the detection is (0 when nothing was found).
   final double score;
-
-  double get aspect => width / height;
 }
 
 /// A finished (cropped, flattened, filtered) page.

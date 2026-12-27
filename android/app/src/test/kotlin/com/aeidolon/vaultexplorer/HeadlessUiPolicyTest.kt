@@ -100,6 +100,7 @@ class HeadlessUiPolicyTest {
             Blocker.MIRROR_PUSH to { s: HeadlessUiPolicy.State -> s.copy(mirrorPushActive = true) },
             Blocker.PICKER to { s: HeadlessUiPolicy.State -> s.copy(activityResultPending = true) },
             Blocker.PIP to { s: HeadlessUiPolicy.State -> s.copy(inPictureInPicture = true) },
+            Blocker.REVEAL_WINDOW to { s: HeadlessUiPolicy.State -> s.copy(revealWindowActive = true) },
         )
         for ((blocker, apply) in busy) {
             assertEquals("with a vault: $blocker", listOf(blocker), HeadlessUiPolicy.blockers(apply(vaultOk)))

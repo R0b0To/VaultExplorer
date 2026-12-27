@@ -1,20 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_scope_sheet.dart';
 import 'package:vaultexplorer/features/library/controllers/library_controller.dart';
 import 'package:vaultexplorer/features/library/index/library_scanner.dart';
-
-MountedContainer _testContainer() => MountedContainer(
-      uri: 'vault://test',
-      displayName: 'Test Vault',
-      volId: 1,
-      rootFiles: const [],
-      mountedAt: DateTime(2026),
-      totalSpace: 1000000,
-      freeSpace: 500000,
-    );
 
 LibraryFileAccess _fakeAccess(Map<String, List<String>> tree) {
   return LibraryFileAccess(
@@ -56,7 +45,6 @@ Widget _buildTestApp({
           onPressed: () async {
             final res = await showGalleryScopeSheet(
               context,
-              container: _testContainer(),
               access: access,
               initialFolders: initialFolders,
               turningOn: turningOn,

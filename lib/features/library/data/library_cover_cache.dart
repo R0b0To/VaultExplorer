@@ -19,7 +19,6 @@ class LibraryCoverCache {
   int _epoch = 0;
 
   int get byteSize => _bytes;
-  int get entryCount => _entries.length;
 
   bool contains(String key) => _entries.containsKey(key);
 

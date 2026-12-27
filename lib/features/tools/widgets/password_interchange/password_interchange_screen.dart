@@ -14,8 +14,8 @@ import 'package:vaultexplorer/data/services/password_interchange/password_format
 import 'package:vaultexplorer/data/services/password_interchange/password_format_registry.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_interchange_service.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/authenticator/widgets/qr_scanner_screen.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/tool_default_folder_service.dart' show ToolFolderScope;
 import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_controller.dart';
@@ -212,6 +212,19 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
           folderPath: result.relativePath!,
         );
   }
+
+  /// Attached files the chosen format has no place for.
+  int _omittedAttachments(PasswordInterchangeState state) =>
+      state.exportFormat is CarriesAttachments
+          ? 0
+          : (state.exportCollected ?? const []).fold(0, (sum, r) => sum + r.attachments.length);
+
+  /// Passkeys the app the export is for couldn't sign in with.
+  int _unusablePasskeys(PasswordInterchangeState state) => switch (state.exportFormat) {
+        final LimitsPasskeys format => (state.exportCollected ?? const [])
+            .fold(0, (sum, r) => sum + format.unusablePasskeys(r)),
+        _ => 0,
+      };
 
   Future<void> _saveAs() async {
     final notifier = ref.read(passwordInterchangeProvider.notifier);
@@ -427,6 +440,22 @@ class _ExportBodyState extends ConsumerState<_ExportBody> {
             tone: AppBannerTone.success,
             icon: Icons.check_circle_outline_rounded,
           ),
+          if (_omittedAttachments(state) case final omitted when omitted > 0) ...[
+            const SizedBox(height: 10),
+            InlineBanner(
+              context.l10n.passwordInterchangeAttachmentsOmitted(omitted),
+              tone: AppBannerTone.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ],
+          if (_unusablePasskeys(state) case final unusable when unusable > 0) ...[
+            const SizedBox(height: 10),
+            InlineBanner(
+              context.l10n.passwordInterchangePasskeysUnusable(unusable),
+              tone: AppBannerTone.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ],
           const SizedBox(height: 10),
           if (state.exportSaved)
             InlineBanner(
@@ -561,10 +590,7 @@ class _ImportBodyState extends ConsumerState<_ImportBody> {
   }
 
   Future<void> _scanQrCodeImport() async {
-    final scanned = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-    );
+    final scanned = await scanQrCode(context);
     if (scanned == null || scanned.trim().isEmpty || !mounted) return;
     await ref.read(passwordInterchangeProvider.notifier).loadFromQrCode(scanned);
   }

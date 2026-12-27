@@ -865,29 +865,57 @@ Status finishThumbnail(std::vector<uint8_t>&& rgb, int w, int h, int orientation
     }
 }
 
+// Sniffs the format and runs the matching decoder: the stage makeThumbnail() and decodeRaw() share.
+static Status decodeToRaster(ByteSource& src, const Options& opt, Raster& r) {
+    const int64_t total = src.size();
+    if (total >= 0 && static_cast<uint64_t>(total) > opt.maxSourceBytes) return Status::kTooLarge;
+
+    uint8_t head[16];
+    const int64_t n = src.readAt(0, head, sizeof(head));
+    if (n < 0) return Status::kIoError;
+    switch (sniffFormat(head, static_cast<size_t>(n))) {
+        case Format::kJpeg: return decodeJpeg(src, opt, r);
+        case Format::kPng: return decodePng(src, opt, r);
+        case Format::kWebp: return decodeWebp(src, opt, r);
+        case Format::kUnknown: return n == 0 ? Status::kFailed : Status::kUnsupported;
+    }
+    return Status::kUnsupported;
+}
+
 Status makeThumbnail(ByteSource& src, const Options& optIn, Thumbnail& out) {
     try {
         Options opt = optIn;
         if (opt.targetSize < 1) opt.targetSize = 1;
-        const int64_t total = src.size();
-        if (total >= 0 && static_cast<uint64_t>(total) > opt.maxSourceBytes) return Status::kTooLarge;
-
-        uint8_t head[16];
-        const int64_t n = src.readAt(0, head, sizeof(head));
-        if (n < 0) return Status::kIoError;
-        const Format fmt = sniffFormat(head, static_cast<size_t>(n));
 
         Raster r;
-        Status st = Status::kUnsupported;
-        switch (fmt) {
-            case Format::kJpeg: st = decodeJpeg(src, opt, r); break;
-            case Format::kPng: st = decodePng(src, opt, r); break;
-            case Format::kWebp: st = decodeWebp(src, opt, r); break;
-            case Format::kUnknown: return n == 0 ? Status::kFailed : Status::kUnsupported;
-        }
+        const Status st = decodeToRaster(src, opt, r);
         if (st != Status::kOk) return st;
 
         return finishRaster(r, opt.quality, out);
+    } catch (const std::bad_alloc&) {
+        return Status::kNoMemory;
+    } catch (...) {
+        return Status::kFailed;
+    }
+}
+
+Status decodeRaw(ByteSource& src, const Options& optIn, RawImage& out) {
+    try {
+        Options opt = optIn;
+        if (opt.targetSize < 1) opt.targetSize = 1;
+
+        Raster r;
+        const Status st = decodeToRaster(src, opt, r);
+        if (st != Status::kOk) return st;
+
+        out.px = std::move(r.px);
+        out.width = r.w;
+        out.height = r.h;
+        out.channels = r.ch;
+        out.sourceWidth = r.storedW;
+        out.sourceHeight = r.storedH;
+        out.hasAlpha = r.hasAlpha;
+        return Status::kOk;
     } catch (const std::bad_alloc&) {
         return Status::kNoMemory;
     } catch (...) {

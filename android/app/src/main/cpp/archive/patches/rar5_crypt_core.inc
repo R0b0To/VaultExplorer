@@ -125,8 +125,10 @@ static int r5c_unlock(struct archive_read* a, struct rar5* rar5,
 
 	__archive_read_reset_passphrase(a);
 	while((pass = __archive_read_next_passphrase(a)) != NULL) {
+		int derived;
 		tried++;
-		if(!r5c_derive(pass, salt, lg, k, hk, ck)) {
+		derived = r5c_derive(pass, salt, lg, k, hk, ck);
+		if(!derived) {
 			r5c_cleanse(k, sizeof(k));
 			r5c_cleanse(hk, sizeof(hk));
 			return R5C_UNLOCK_ERROR;

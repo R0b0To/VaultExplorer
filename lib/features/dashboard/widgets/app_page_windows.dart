@@ -7,7 +7,6 @@ import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
-import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
 
 /// Opens the app's Tools page in a native window of its own (Linux and
@@ -26,25 +25,6 @@ bool openToolsWindow(BuildContext context) {
     builder: (_) => const SkinAreaScope(
       area: SkinArea.tools,
       child: _ToolsWindowPage(),
-    ),
-  );
-}
-
-/// Opens the app's Settings page in a native window of its own (Linux and
-/// Windows). Asking again brings the open window forward.
-///
-/// Returns false when native windows are not available; the caller then shows
-/// Settings the way it always has.
-bool openSettingsWindow(BuildContext context) {
-  final title = context.l10n.settingsTooltip;
-  return SecondaryWindows.instance.open(
-    key: 'app:settings',
-    title: title,
-    size: const Size(1000, 760),
-    constraints: const BoxConstraints(minWidth: 480, minHeight: 420),
-    builder: (_) => const SkinAreaScope(
-      area: SkinArea.settings,
-      child: AppSettingsScreen(),
     ),
   );
 }

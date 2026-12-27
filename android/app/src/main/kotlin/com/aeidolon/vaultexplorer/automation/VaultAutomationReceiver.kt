@@ -29,6 +29,7 @@ import com.aeidolon.vaultexplorer.container.ContainerLifecycleCore
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.service.VaultAutomationRecordingService
 import com.aeidolon.vaultexplorer.service.VaultKeepAliveService
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -467,7 +468,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             ContainerSessionRegistry.getVolumeIdByUri(uri)?.let { ContainerSessionRegistry.activeSessions[it] }
         }
         if (action == ACTION_UNLOCK_VAULT && outcome.code == "OK" &&
-            VaultAutomationUnlockedBridge.channel == null &&
+            !VaultAutomationUnlockedBridge.isAppOpen &&
             unlockedSession?.readOnly == false &&
             hasUnlockSyncRules(unlockedSession.volId)
         ) {
@@ -753,7 +754,7 @@ class VaultAutomationReceiver : BroadcastReceiver() {
             return IntArray(opened.size) { i -> opened[i].detachFd() }
         } catch (e: Exception) {
             for (pfd in opened) {
-                try { pfd.close() } catch (_: Exception) {}
+                quietly { pfd.close() }
             }
             throw e
         }

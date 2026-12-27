@@ -54,6 +54,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pdfViewerPrintTooltip => 'Belgeyi yazdır';
 
   @override
+  String get pdfViewerPrintFailed => 'Yazdırılamadı';
+
+  @override
   String get pdfViewerLoadingDocument => 'Belge yükleniyor…';
 
   @override
@@ -1740,7 +1743,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => 'Orijinaller silinemedi';
+  String get couldNotDeleteOriginals =>
+      'Orijinaller güvenli bir şekilde silinemedi';
 
   @override
   String get videoCapturedEncrypted => 'Video kaydedildi';
@@ -4161,9 +4165,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get verbImport => 'İçe aktar';
 
   @override
-  String get verbExport => 'Dışa aktar';
-
-  @override
   String get verbImported => 'içe aktarıldı';
 
   @override
@@ -4864,6 +4865,35 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get singleFileCryptoDeleteOriginalLabel =>
       'Şifrelemeden sonra orijinal dosyaları sil';
+
+  @override
+  String get agePassphraseOnly =>
+      'age dosyaları yalnızca bir parola ile korunur. Anahtar dosyaları kullanılamaz.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'Bu age dosyası parolayla değil, bir açık anahtarla şifrelenmiş; bu nedenle burada açılamaz.';
+
+  @override
+  String get ageWorkFactorError =>
+      'Bu age dosyasının parola iş faktörü, bu uygulamanın desteklediğinden yüksek.';
+
+  @override
+  String get qrBackupButton => 'QR kodu olarak göster';
+
+  @override
+  String get qrBackupTitle => 'QR yedeği';
+
+  @override
+  String get qrBackupHint =>
+      'Bu kod parolayı değil, şifrelenmiş dosyayı içerir. Kodu kaydedin veya yazdırın, parolayı başka bir yerde saklayın.';
+
+  @override
+  String get qrBackupFailedError =>
+      'QR kodu oluşturulamadı. Bir kod en fazla yaklaşık 1,9 KiB alır; dosya çok büyük olabilir.';
+
+  @override
+  String get qrNotAgeError => 'Bu QR kodunda bir age dosyası yok.';
 
   @override
   String singleFileCryptoEncryptButton(num count) {
@@ -7996,9 +8026,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authenticatorScreenTitle => 'Authenticator';
 
   @override
-  String get authenticatorAppBarTooltip => 'Authenticator kodları';
-
-  @override
   String get authenticatorEmptyStateTitle => 'Henüz authenticator kodu yok';
 
   @override
@@ -8007,7 +8034,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Authenticator kodlarını burada görmek için bir kasanın kilidini açın.';
+      'Öğelerini ve kodlarını burada görmek için bir kasanın kilidini açın.';
 
   @override
   String get authenticatorCodeLabel => 'Kod';
@@ -8034,14 +8061,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Sonraki kodu kopyala';
 
   @override
-  String get authenticatorSettingsTitle => 'Authenticator ayarları';
+  String get authenticatorSettingsTitle => 'Güvenli öğe ayarları';
 
   @override
-  String get authenticatorEnableTitle => 'Authenticator\'ı etkinleştir';
+  String get authenticatorEnableTitle => 'Güvenli öğeleri etkinleştir';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Bağlı kasalarda 2FA doğrulama kodlarını otomatik tara';
+      'Açık kasalarda güvenli öğeleri ve 2FA kodlarını tara';
 
   @override
   String get authenticatorShowCodesTitle => 'Doğrulama kodlarını göster';
@@ -8315,7 +8342,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'İlk hesapla ($title) dolduruldu. Tümünü içe aktarmak için Authenticator ekranında tarayın.';
+    return 'İlk hesapla ($title) dolduruldu. Tümünü içe aktarmak için Güvenli öğeler ekranında tarayın.';
   }
 
   @override
@@ -10404,46 +10431,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'Sakla (0) — Sıkıştırma yok';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Anında paketleme, videolar, müzik ve arşivler için en iyisi';
-
-  @override
   String get archiveCompressionFastTitle => 'Hızlı (1–3) — Çabuk';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Günlük paylaşım için hızlı sıkıştırma';
 
   @override
   String get archiveCompressionNormalTitle => 'Normal (5) — Dengeli';
 
   @override
-  String get archiveCompressionNormalDesc => 'Dengeli sıkıştırma ve hız';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ultra (9) — En küçük boyut';
-
-  @override
-  String get archiveCompressionUltraDesc =>
-      'En küçük boyut, daha yavaş sıkıştırma';
 
   @override
   String get fileAssocDocumentViewer => 'Uygulama içi belge görüntüleyici';
 
   @override
   String get archiveCompressionMethodLabel => 'Sıkıştırma yöntemi';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Genel olarak en iyi seçim. .tar.xz için de kullanılır.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      '7-Zip\'in eski yöntemi. .tar.lzma için de kullanılır.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'En hızlısı, daha büyük dosyalar ve en geniş destek. ZIP ve .tar.gz için de kullanılır.';
 
   @override
   String get browserTabsEnabledTitle => 'Dosya yöneticisi sekmelerini kullan';
@@ -12281,21 +12281,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Her dosyanın değiştirilme tarihini çekim tarihine ayarlar. Çekim tarihi olmayan dosyalar atlanır. Dosyaların kendisi değişmez.';
 
   @override
-  String get dashboardLayoutLabel => 'Düzen';
-
-  @override
-  String get dashboardLayoutCards => 'Kartlar';
-
-  @override
-  String get dashboardLayoutGrid => 'Izgara';
-
-  @override
-  String get dashboardLayoutList => 'Liste';
-
-  @override
-  String get dashboardLayoutDetails => 'Ayrıntılar';
-
-  @override
   String get dashboardColumnFree => 'Boş alan';
 
   @override
@@ -13120,5 +13105,315 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String defaultFolderSheetUseButton(String folder) {
     return 'Şuraya kaydet: $folder';
+  }
+
+  @override
+  String get qrImportDialogTitle => 'QR kodunu içe aktar';
+
+  @override
+  String get qrImportDialogHint =>
+      'QR kodunun bir resmini seçin veya Ctrl+V ile bir ekran görüntüsü yapıştırın.';
+
+  @override
+  String get qrImportChoosePicture => 'Resim seç…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'Panodan yapıştır';
+
+  @override
+  String get qrImportReading => 'Resim okunuyor…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'Bu resimde QR kodu bulunamadı. Daha net veya daha büyük bir resim deneyin.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'Bu tür bir resim okunamıyor. PNG, JPEG veya WebP kullanın.';
+
+  @override
+  String get qrImportClipboardEmpty => 'Panoda resim yok.';
+
+  @override
+  String get qrImportFailed => 'Bu resim okunamadı.';
+
+  @override
+  String get qrImportPictureTypes => 'Resimler';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'Bir resimden veya panodan: tek bir kod ya da Google Authenticator aktarım QR kodu';
+
+  @override
+  String get maskHideAfterTitle => 'Ayrıldıktan sonra kasayı gizle';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      'Ayrıldıktan sonra kasa açık kalsın mı?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Kilidi açık telefonunuzu kullanan herkes bu süre boyunca kasayı açabilir. Ekranı kapatmak veya başlığa basılı tutmak kasayı gizler.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Açık tut';
+
+  @override
+  String get maskHideAfterLockConflictTitle =>
+      'Kasalar ayrıldığınızda kilitlenir';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Sekmeleri uygulamadan ayrıldığınız anda kapanır, bu yüzden yalnızca yerel depolama görünür kalır. Bunun yerine kasalar $time sonra kilitlensin mi?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return '$time sonra kilitle';
+  }
+
+  @override
+  String get credentialsSectionHeader =>
+      'Otomatik doldurma ve geçiş anahtarları';
+
+  @override
+  String get credentialsAutofillTitle => 'Otomatik doldurma';
+
+  @override
+  String get credentialsPasskeysTitle => 'Geçiş anahtarları';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Android ayarlarından belirlenir';
+
+  @override
+  String get credentialsKeyboardTitle => 'Özel klavye';
+
+  @override
+  String get credentialsStatusOn => 'Açık';
+
+  @override
+  String get credentialsStatusOff => 'Kapalı';
+
+  @override
+  String get credentialsVerifyTitle => 'Doldurmadan önce doğrula';
+
+  @override
+  String get credentialsKeyboardLettersTitle => 'Özel klavyede harfler';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Elle yazmak için ABC tuşu ekler';
+
+  @override
+  String get credentialsOpenFailed => 'Ayarlar açılamadı';
+
+  @override
+  String get fieldPasskey => 'Geçiş anahtarı';
+
+  @override
+  String get credentialsAutoLockHint =>
+      '“Hemen” otomatik kilidi, kasaları doldurmadan önce kapatır.';
+
+  @override
+  String get authenticatorTabCodes => 'Kodlar';
+
+  @override
+  String get authenticatorTabItems => 'Tüm öğeler';
+
+  @override
+  String get itemsFilterAll => 'Tümü';
+
+  @override
+  String get itemsAllVaults => 'Tüm kasalar';
+
+  @override
+  String get itemsSortRecentlyModified => 'Son değiştirilenler';
+
+  @override
+  String get itemsEmptyStateTitle => 'Henüz öğe yok';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Açık kasalarınızdaki girişler, notlar, kartlar ve diğer güvenli öğeler burada görünür.';
+
+  @override
+  String get secureItemsTitle => 'Güvenli öğeler';
+
+  @override
+  String get customFieldsSectionLabel => 'Özel alanlar';
+
+  @override
+  String get addCustomField => 'Özel alan ekle';
+
+  @override
+  String get customFieldNameLabel => 'Alan adı';
+
+  @override
+  String get customFieldValueLabel => 'Değer';
+
+  @override
+  String get customFieldHideValue => 'Değeri gizle';
+
+  @override
+  String get customFieldNameRequired => 'Her özel alana bir ad verin.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return '\"$name\" adlı bir alan zaten var.';
+  }
+
+  @override
+  String get qrResultAuthenticatorCode => 'Doğrulama kodu';
+
+  @override
+  String get qrResultAuthenticatorExport => 'Doğrulayıcı dışa aktarımı';
+
+  @override
+  String get qrResultAgeFile => 'Age dosyası';
+
+  @override
+  String get qrResultLink => 'Bağlantı';
+
+  @override
+  String get qrResultSms => 'SMS';
+
+  @override
+  String get qrResultWifi => 'Wi-Fi ağı';
+
+  @override
+  String get qrResultContact => 'Kişi kartı';
+
+  @override
+  String get qrResultText => 'Metin';
+
+  @override
+  String get qrActionCopyPassword => 'Parolayı kopyala';
+
+  @override
+  String get qrActionSaveFile => 'Dosyayı kaydet';
+
+  @override
+  String get qrNeedsVault => 'Önce bir kasanın kilidini açın';
+
+  @override
+  String get qrOpenFailed => 'Bunu açabilecek uygulama yok';
+
+  @override
+  String get qrSaveFailed => 'Kaydedilemedi';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'Bulunan hesap: $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return '“$vault” içine aktarılsın mı?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name kaydedildi';
+  }
+
+  @override
+  String get decryptPromptTitle => 'Şifreli dosya';
+
+  @override
+  String get decryptPromptViewOnly => 'Yalnızca görüntüle';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'Bellekte çözülür. Hiçbir dosya oluşturulmaz.';
+
+  @override
+  String get decryptPromptDecryptHere => 'Buraya çöz';
+
+  @override
+  String get decryptPromptDeleteEncrypted => 'Ardından şifreli dosyayı sil';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'Kaydetmeden görüntülemek için çok büyük. “Buraya çöz” seçeneğini kullanın.';
+
+  @override
+  String get decryptPromptFailed => 'Dosyanın şifresi çözülemedi';
+
+  @override
+  String get decryptPromptDone => 'Dosyanın şifresi çözüldü';
+
+  @override
+  String get otpQrWarning => 'Tarayan herkes kodlarınızı üretebilir.';
+
+  @override
+  String get otpQrShow => 'Göster';
+
+  @override
+  String get otpQrFailed => 'QR kodu oluşturulamadı';
+
+  @override
+  String get additionalWebsiteLabel => 'Ek web sitesi';
+
+  @override
+  String get addWebsiteButton => 'Web sitesi ekle';
+
+  @override
+  String get passkeysSectionLabel => 'Geçiş anahtarları';
+
+  @override
+  String get passkeyRemovalHint =>
+      'Kaldırılan geçiş anahtarları kaydettiğinizde silinir. Bu işlem geri alınamaz.';
+
+  @override
+  String get attachmentsSectionLabel => 'Ekler';
+
+  @override
+  String get attachFileButton => 'Dosya ekle';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Bir öğe en fazla $limit MB dosya barındırabilir.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return '$name okunamadı.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Kopya kaydet';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name kaydedildi';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Dosya kaydedilemedi.';
+
+  @override
+  String get attachmentCopyTitle => 'Şifrelenmemiş bir kopya kaydedilsin mi?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name kasanın dışına, şifrelenmeden kaydedilecek. O klasörde aynı adlı bir dosya varsa üzerine yazılır.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.',
+      one:
+          '1 ekli dosya dahil edilmedi: yalnızca KeePass (.kdbx) dışa aktarımları dosya barındırabilir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Bitwarden\'ın oturum açamayacağı geçiş anahtarları (desteklenmeyen anahtar türü): $count. Bunları kasanızda da saklayın.';
   }
 }

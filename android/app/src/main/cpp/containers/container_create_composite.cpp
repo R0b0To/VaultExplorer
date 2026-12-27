@@ -217,45 +217,15 @@ CompositeCreateResult createCompositeContainer(
         return {false, "KDF_FAILED", "Header key derivation failed", 0};
     }
 
-    unsigned char body[VC_HEADER_BODY_SIZE] = {0};
-    vcStampHeaderPreamble(body);
-
-    for (int i = 7; i >= 0; --i) body[VC_HDR_OFF_VOLUME_SIZE + (7 - i)] = (DATA_SIZE >> (i * 8)) & 0xFF;
-    for (int i = 7; i >= 0; --i) body[VC_HDR_OFF_KEY_SCOPE_START + (7 - i)] = (VC_DATA_AREA_OFFSET >> (i * 8)) & 0xFF;
-    for (int i = 7; i >= 0; --i) body[VC_HDR_OFF_KEY_SCOPE_SIZE + (7 - i)] = (DATA_SIZE >> (i * 8)) & 0xFF;
-
-    body[VC_HDR_OFF_SECTOR_SIZE] = 0x00; body[VC_HDR_OFF_SECTOR_SIZE + 1] = 0x00;
-    body[VC_HDR_OFF_SECTOR_SIZE + 2] = 0x02; body[VC_HDR_OFF_SECTOR_SIZE + 3] = 0x00;
-
-    std::memcpy(&body[VC_KEY_OFFSET_MASTER], combinedMasterKey, masterKeyLen);
-    uint32_t keyCrc = container_crc32(&body[VC_KEY_OFFSET_MASTER], VC_HDR_KEY_CRC_COVERAGE_LEN);
-    body[VC_HDR_OFF_KEY_CRC] = (keyCrc >> 24) & 0xFF; body[VC_HDR_OFF_KEY_CRC + 1] = (keyCrc >> 16) & 0xFF;
-    body[VC_HDR_OFF_KEY_CRC + 2] = (keyCrc >> 8) & 0xFF; body[VC_HDR_OFF_KEY_CRC + 3] = keyCrc & 0xFF;
-
-    uint32_t hdrCrc = container_crc32(body, VC_HDR_CRC_COVERAGE_LEN);
-    body[VC_HDR_OFF_HEADER_CRC] = (hdrCrc >> 24) & 0xFF; body[VC_HDR_OFF_HEADER_CRC + 1] = (hdrCrc >> 16) & 0xFF;
-    body[VC_HDR_OFF_HEADER_CRC + 2] = (hdrCrc >> 8) & 0xFF; body[VC_HDR_OFF_HEADER_CRC + 3] = hdrCrc & 0xFF;
+    unsigned char body[VC_HEADER_BODY_SIZE];
+    vcBuildHeaderBody(body, {.volumeSize = DATA_SIZE, .keyScopeStart = VC_DATA_AREA_OFFSET, .keyScopeSize = DATA_SIZE,
+                             .sectorSize = 512, .masterKey = combinedMasterKey,
+                             .masterKeyLen = static_cast<size_t>(masterKeyLen)});
 
     unsigned char encBody[VC_HEADER_BODY_SIZE];
-    {
-        CascadeContext hdrCtx;
-        if (!cascadeSetKeys(hdrCtx, createCipher, headerKey, masterKeyLen)) {
-            return {false, "CIPHER_INIT_FAILED", "Cascade setup failed", 0};
-        }
-        std::memcpy(encBody, body, VC_HEADER_BODY_SIZE);
-        for (int layer = cSpec.layerCount - 1; layer >= 0; layer--) {
-            const XtsLayerKey& lk = hdrCtx.layers[layer];
-            unsigned char T[16] = {0};
-            blockCipherEncryptBlock(lk.tweakKey, T, T);
-            for (int blk = 0; blk < 28; blk++) {
-                unsigned char* bp = encBody + blk * 16;
-                unsigned char tmp[16];
-                for (int j = 0; j < 16; j++) tmp[j] = bp[j] ^ T[j];
-                blockCipherEncryptBlock(lk.dataKeyEnc, tmp, tmp);
-                for (int j = 0; j < 16; j++) bp[j] = tmp[j] ^ T[j];
-                xtsMultiplyTweak(T);
-            }
-        }
+    std::memcpy(encBody, body, VC_HEADER_BODY_SIZE);
+    if (!vcEncryptHeaderBody(createCipher, headerKey, encBody)) {
+        return {false, "CIPHER_INIT_FAILED", "Cascade setup failed", 0};
     }
 
     vecrypto::zeroize(headerKey, sizeof(headerKey));

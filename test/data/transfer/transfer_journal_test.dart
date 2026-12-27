@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:test/test.dart';
 import 'package:vaultexplorer/data/transfer/transfer_executor.dart';
 import 'package:vaultexplorer/data/transfer/transfer_journal.dart';
-import 'package:vaultexplorer/data/transfer/transfer_lock_barrier.dart';
+import 'package:vaultexplorer/core/locking/transfer_lock_barrier.dart';
 import 'package:vaultexplorer/data/transfer/transfer_manifest.dart';
 import 'package:vaultexplorer/data/transfer/transfer_planner.dart';
 

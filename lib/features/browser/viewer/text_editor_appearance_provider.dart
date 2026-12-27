@@ -4,7 +4,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/data/services/text_editor_appearance_service.dart';
-import 'package:vaultexplorer/features/browser/viewer/text_editor_theme.dart';
+import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 
 class TextEditorAppearanceNotifier extends Notifier<TextEditorAppearancePrefs> {
   static const _service = TextEditorAppearanceService();

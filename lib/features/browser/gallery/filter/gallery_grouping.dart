@@ -21,13 +21,6 @@ enum GalleryGroupBy {
       this == GalleryGroupBy.day ||
       this == GalleryGroupBy.month ||
       this == GalleryGroupBy.year;
-
-  static GalleryGroupBy fromName(String? name) {
-    for (final v in values) {
-      if (v.name == name) return v;
-    }
-    return GalleryGroupBy.day;
-  }
 }
 
 typedef GallerySubjectOf = GalleryFilterSubject Function(RawEntry entry);

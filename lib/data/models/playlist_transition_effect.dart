@@ -23,23 +23,6 @@ enum PlaylistTransitionEffect {
 
   // ── Human-readable labels ─────────────────────────────────────────────────
 
-  String get label {
-    switch (this) {
-      case PlaylistTransitionEffect.slide:
-        return 'Slide (Default)';
-      case PlaylistTransitionEffect.fade:
-        return 'Fade';
-      case PlaylistTransitionEffect.zoom:
-        return 'Zoom & Scale';
-      case PlaylistTransitionEffect.depth:
-        return 'Depth Stack';
-      case PlaylistTransitionEffect.cube:
-        return '3D Cube';
-      case PlaylistTransitionEffect.flip:
-        return '3D Flip';
-    }
-  }
-
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
         PlaylistTransitionEffect.slide => l10n.playlistTransitionSlideLabel,
         PlaylistTransitionEffect.fade => l10n.playlistTransitionFadeLabel,

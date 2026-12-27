@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.MainActivity
@@ -8,6 +9,12 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 class CameraRecordingServiceHandlers(private val activity: MainActivity) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("startBackgroundRecording", ::handleStartBackgroundRecording)
+        router.route("stopBackgroundRecording", ::handleStopBackgroundRecording)
+    }
+
     /**
      * True between this activity starting the recording service and stopping
      * it. The service's recording is owned by this activity's camera/audio

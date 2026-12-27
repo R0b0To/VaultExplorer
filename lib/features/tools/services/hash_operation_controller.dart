@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:vaultexplorer/features/tools/models/hash_operation.dart';
 import 'package:vaultexplorer/features/tools/models/hash_verifier_models.dart';
 import 'package:vaultexplorer/features/tools/services/hash_verifier_service.dart';
-import 'package:vaultexplorer/features/tools/services/vault_file_scanner.dart';
+import 'package:vaultexplorer/data/services/vault_file_scanner.dart';
 
 /// Every file [VaultFileScanner] finds during one "Check entire vault"
 /// scan, accumulated as [HashOperationController.scanVault]'s stream

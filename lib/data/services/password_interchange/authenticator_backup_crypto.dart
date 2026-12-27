@@ -14,6 +14,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_channel.dart';
+import 'package:vaultexplorer/core/api/vault_hash_api.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 
@@ -22,6 +23,20 @@ import 'package:vaultexplorer/core/utils/ve_log.dart';
 /// constructed directly, as `app_secure_storage.dart` does, because a
 /// codec is a plain const object with no `ref` to read a provider from.
 const VaultCryptoApi kDefaultBackupCrypto = VaultCryptoApi(kVaultEngineChannel);
+
+/// The same, for plain digests.
+const VaultHashApi kDefaultBackupHash = VaultHashApi(kVaultEngineChannel);
+
+/// SHA-256 of [data], computed natively.
+Future<Uint8List> computeSha256(VaultHashApi hash, Uint8List data) async {
+  final hex = await hash.hashBytesSha256(data);
+  if (hex.length != 64) {
+    throw const PasswordFileFormatException('SHA-256 failed.');
+  }
+  return Uint8List.fromList([
+    for (var i = 0; i < hex.length; i += 2) int.parse(hex.substring(i, i + 2), radix: 16),
+  ]);
+}
 
 /// Limits on the key-derivation cost a backup file may ask for. The
 /// parameters are read straight out of the (untrusted) file, so without a
@@ -217,32 +232,6 @@ Uint8List concatBytes(Uint8List a, Uint8List b) {
   out.setRange(0, a.length, a);
   out.setRange(a.length, out.length, b);
   return out;
-}
-
-Future<Uint8List> openXchacha20Poly1305(
-  VaultCryptoApi crypto, {
-  required Uint8List key,
-  required Uint8List nonce,
-  required Uint8List ciphertextAndTag,
-  Uint8List? aad,
-}) async {
-  try {
-    final plain = await crypto.xchacha20Poly1305Open(
-      key: key,
-      nonce: nonce,
-      ciphertextAndTag: ciphertextAndTag,
-      aad: aad,
-    );
-    if (plain == null) throw const PasswordFileIncorrectPasswordException();
-    return Uint8List.fromList(plain);
-  } on PlatformException catch (e) {
-    if (e.code == 'CRYPTO_FAILED') {
-      throw const PasswordFileIncorrectPasswordException();
-    }
-    throw PasswordFileFormatException(
-      'This backup couldn\'t be decrypted (${e.message ?? e.code}).',
-    );
-  }
 }
 
 /// Argon2id over the UTF-8 bytes of [password].

@@ -26,6 +26,9 @@ filesystem on it; that cannot work for folder vaults (no block device), would by
 userspace filesystems, and needs root. This mirrors Android's `ContainerDocumentsProvider` instead, and
 works the same for every format behind a slot.
 
+The table of live mounts (and `ve_unmount` / `ve_list_mounts` / the "mount ended" callback) is shared between the two
+platform files and lives in `ffi/ve_mount_registry.cpp`.
+
 The Windows glue (`ffi/ve_mount_winfsp.cpp`) is a second thin translation layer over the same `MountFs`,
 using WinFsp's FUSE 3 compatibility API: same operation set, same `-errno` results (WinFsp's "Windows"
 environment maps the CRT's errno values, which MinGW uses). `winfsp-x64.dll` is loaded at run time from

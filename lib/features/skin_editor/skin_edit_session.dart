@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
+import 'package:vaultexplorer/data/providers/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/skin/custom_app_skin.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_target.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
@@ -71,8 +71,6 @@ class SkinEditSessionNotifier extends Notifier<SkinEditSession?> {
 
   @override
   SkinEditSession? build() => null;
-
-  bool get isActive => state != null;
 
   /// Makes [skin] the active custom skin and starts editing it. If another
   /// skin is already being edited its changes are saved first.

@@ -563,13 +563,14 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
 
       if (!shouldDelete || !mounted) return;
       deletionAttempted = true;
-      final deleted = await fileIo.deleteImportSources(op.id);
+      final outcome = await fileIo.deleteImportSources(op.id);
       if (!mounted) return;
+      final failed = outcome.failed > 0 || outcome.deleted == 0;
       _setStatus(
-        deleted > 0
-            ? context.l10n.deletedOriginalCount(deleted)
-            : context.l10n.couldNotDeleteOriginals,
-        error: deleted == 0,
+        failed
+            ? context.l10n.couldNotDeleteOriginals
+            : context.l10n.deletedOriginalCount(outcome.deleted),
+        error: failed,
         autoClear: const Duration(seconds: 3),
       );
     } catch (e) {
@@ -689,7 +690,12 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
           ),
         ),
       );
-      if (captured == null || !mounted) return;
+      if (!mounted) return;
+      if (captured == null) {
+        // Nothing captured, but a scanned QR code may have added a file here.
+        unawaited(_loadDirectoryContents(_currentDirPath, refresh: true));
+        return;
+      }
       // Videos may still be writing. They report through the transfer UI, so
       // follow them to the end and refresh the listing when they land.
       for (final op in captured.backgroundSaves) {

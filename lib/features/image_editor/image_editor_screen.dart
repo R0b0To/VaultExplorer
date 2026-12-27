@@ -19,7 +19,7 @@ import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/filesystem/path_components.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
-import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
+import 'package:vaultexplorer/data/providers/app_skin_settings_provider.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
@@ -27,10 +27,10 @@ import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
 import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/core/widgets/zoom_indicator_pill.dart';
 import 'package:vaultexplorer/core/theme/skin/app_skin_preset.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
-import 'package:vaultexplorer/data/services/full_res_image_cache.dart';
+import 'package:vaultexplorer/core/services/full_res_image_cache.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/features/browser/viewer/models/viewer_adjustments.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/color_adjust_filter.dart';
@@ -39,6 +39,7 @@ import 'package:vaultexplorer/features/browser/metadata/metadata_source.dart';
 import 'package:vaultexplorer/features/image_editor/image_output_format.dart';
 import 'package:vaultexplorer/features/image_editor/models/edit_annotation.dart';
 import 'package:vaultexplorer/features/image_editor/widgets/annotation_layer.dart';
+import 'package:vaultexplorer/features/image_editor/widgets/crop_geometry.dart';
 import 'package:vaultexplorer/features/image_editor/widgets/crop_overlay.dart';
 import 'package:vaultexplorer/features/image_editor/widgets/draw_overlay.dart';
 import 'package:vaultexplorer/features/image_editor/widgets/save_image_sheet.dart';
@@ -1432,7 +1433,11 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
         return TweenAnimationBuilder<double>(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
-          tween: Tween<double>(begin: 0.0, end: isCropping ? 24.0 : 0.0),
+          tween: Tween<double>(
+            begin: 0.0,
+            // Leaves room around the photo to grab its edge handles.
+            end: isCropping ? cropOuterReach : 0.0,
+          ),
           builder: (context, animatedPadding, child) {
             final image = _workingImage!;
             final fitted = _computeFittedRect(
@@ -1468,16 +1473,20 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
                 children: [
                   Positioned.fromRect(
                     rect: fitted,
-                    child: CustomPaint(
-                      size: fitted.size,
-                      painter: _RotatedImagePreviewPainter(
-                        image: image,
-                        angleRad: (isCropping && !_showOriginalCompare)
-                            ? angleRad
-                            : 0.0,
-                        flipHorizontal:
-                            (isCropping && !_showOriginalCompare) &&
-                            _cropFlippedHorizontal,
+                    // Its own layer, so dragging the crop box doesn't
+                    // repaint the photo.
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        size: fitted.size,
+                        painter: _RotatedImagePreviewPainter(
+                          image: image,
+                          angleRad: (isCropping && !_showOriginalCompare)
+                              ? angleRad
+                              : 0.0,
+                          flipHorizontal:
+                              (isCropping && !_showOriginalCompare) &&
+                              _cropFlippedHorizontal,
+                        ),
                       ),
                     ),
                   ),
@@ -1499,7 +1508,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
                       _cropRectNotifier != null &&
                       !_showOriginalCompare)
                     Positioned.fromRect(
-                      rect: fitted,
+                      rect: fitted.inflate(cropOuterReach),
                       child: AnimatedOpacity(
                         opacity: animatedPadding > 18 ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 150),
@@ -1508,12 +1517,8 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
                           rectNotifier: _cropRectNotifier!,
                           aspectRatio: _controls.cropAspectRatio,
                           angleRad: angleRad,
-                          onAngleDelta: (deltaPx) {
-                            final deltaDeg = deltaPx * 0.15;
-                            _onRotateAngleChanged(
-                              _controls.cropRotationAngle + deltaDeg,
-                            );
-                          },
+                          touchMargin: cropOuterReach,
+                          onAngleChanged: _onRotateAngleChanged,
                         ),
                       ),
                     ),

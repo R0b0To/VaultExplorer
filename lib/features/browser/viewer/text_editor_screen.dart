@@ -19,7 +19,7 @@ import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/data/services/text_editor_appearance_service.dart';
 import 'package:vaultexplorer/features/browser/viewer/close_on_container_lock.dart';
 import 'package:vaultexplorer/features/browser/viewer/markdown/markdown_body_view.dart';
@@ -30,7 +30,7 @@ import 'package:vaultexplorer/features/browser/viewer/text_editor_chrome.dart';
 import 'package:vaultexplorer/features/browser/viewer/editor_text_encoding.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_formatters.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_language.dart';
-import 'package:vaultexplorer/features/browser/viewer/text_editor_theme.dart';
+import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/editor_accessory_key_bar.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/editor_appearance_sheet.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_navigation_controller.dart'

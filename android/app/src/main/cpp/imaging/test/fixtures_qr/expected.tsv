@@ -1,0 +1,17 @@
+# file	expected	text	looks
+otpauth.png	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	1
+otpauth.jpg	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	1
+otpauth.webp	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	1
+migration.png	ok	otpauth-migration://offline?data=LTCUxpZztQdTDJ14W_KCdVb4JX4_d3RCDRWA_yNlG0WDELyFZ6VO7QbkeuQxOJo7Wu-Nmu8NddxHtctQtzRVtUsTV3xmC7kJRO0wWZw5n-F6kZfw3xDivxae8-YrJvRVPewmcbY4RmLAEyFu3ICsffbfCNgAtK6ahZRF0TF4MfcAri9A1HwwoxFqLiyDmCr9bglnPCmh	1
+inverted.png	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	1
+rotated90.png	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	1
+rotated180.png	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	1
+transparent.png	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	1
+photo_of_screen.jpg	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	-
+screenshot_4k_big_code.png	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	1
+screenshot_4k_small_code.png	ok	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	2
+blank_page.png	nocode		1
+noise.png	nocode		1
+otpauth.gif	unsupported		-
+truncated.jpg	any	otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example&algorithm=SHA1&digits=6&period=30	-
+not_an_image.bin	unsupported		-

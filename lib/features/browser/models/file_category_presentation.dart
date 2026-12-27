@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 /// How a [FileCategory] looks wherever it is listed (drawer, settings).

@@ -1,7 +1,9 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
 import android.provider.DocumentsContract
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
@@ -20,6 +22,13 @@ class CompositeContainerHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("profileCarriers", ::handleProfileCarriers)
+        router.route("createCompositeContainer", ::handleCreateCompositeContainer)
+        router.route("unlockCompositeContainer", ::handleUnlockCompositeContainer)
+    }
+
     private data class OpenedCarriers(
         val paths: Array<String>,
         val fds: IntArray,
@@ -111,7 +120,7 @@ class CompositeContainerHandlers(
                     password, pim, fileSystem, containerFormat, cipherId, hashId,
                     keyfileFds, quickFormat, operationId, userEntropy
                 )
-                activity.runOnUiThread { result.success(ok) }
+                result.successOnUi(activity, ok)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             } finally {

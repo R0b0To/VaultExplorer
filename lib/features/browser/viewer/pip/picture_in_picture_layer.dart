@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/app/app_navigator_key.dart';
+import 'package:vaultexplorer/core/utils/app_navigator_key.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/viewer/desktop_media/desktop_media_controls.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_session_bridge.dart';

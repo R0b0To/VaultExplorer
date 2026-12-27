@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/browser/widgets/picker_selection_scope.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
@@ -12,39 +13,9 @@ import 'package:vaultexplorer/features/browser/widgets/compact_row_metrics.dart'
 import 'package:vaultexplorer/features/browser/widgets/file_details_table.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_name_label.dart';
 import 'package:vaultexplorer/features/browser/widgets/item_grab_area.dart';
+import 'package:vaultexplorer/core/widgets/tile_selection.dart';
 
-abstract final class TileSelectionStyle {
-  static Color selectedBackground(ColorScheme cs) =>
-      cs.primaryContainer.withValues(alpha: 0.3);
-  static const contentPadding = EdgeInsets.symmetric(
-    horizontal: 16,
-    vertical: 4,
-  );
-  /// Name weight is deliberately the same selected or not: a heavier weight
-  /// widens the glyphs, so selecting a row would visibly shift/reflow its name.
-  static const FontWeight titleWeight = FontWeight.normal;
-  static Color leadingIconColor(
-    ColorScheme cs, {
-    required bool selected,
-    required Color unselectedColor,
-  }) => selected ? cs.primary : unselectedColor;
-}
-
-class TileSelectionIndicator extends StatelessWidget {
-  final bool selected;
-  const TileSelectionIndicator({super.key, required this.selected});
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Icon(
-      selected
-          ? Icons.check_circle_rounded
-          : Icons.radio_button_unchecked_rounded,
-      size: 20,
-      color: selected ? cs.primary : cs.outline,
-    );
-  }
-}
+export 'package:vaultexplorer/core/widgets/tile_selection.dart';
 
 class FileRowShell extends StatelessWidget {
   final IconData icon;
@@ -314,7 +285,20 @@ class FileRowShell extends StatelessWidget {
     final leadingClip = bareIconLeading ? Clip.none : Clip.antiAlias;
     final leadingPadding =
         bareIconLeading ? const EdgeInsets.all(2.0) : EdgeInsets.zero;
-    final effectiveTrailing = trailing;
+    // A picker ticks files only, and points into folders.
+    final inPicker = PickerSelectionScope.of(context);
+    final effectiveTrailing =
+        trailing ??
+        (inPicker && entry.isDir
+            ? SizedBox(
+                width: 32,
+                height: 32,
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: cs.onSurfaceVariant,
+                ),
+              )
+            : null);
 
     // Clamp zoom-scaled icon and spinner sizes so high zoom levels don't overwhelm the row.
     final leadingSize = largeThumbnail
@@ -352,12 +336,14 @@ class FileRowShell extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final availableWidth = constraints.maxWidth;
-              final showSelectionIndicator = !PlatformFeatures.isDesktop;
+              final showSelectionIndicator = inPicker
+                  ? !entry.isDir
+                  : !PlatformFeatures.isDesktop;
               // When there is no overflow button, a selection indicator can
               // use the last detail column's space instead of adding a new
               // trailing slot and pushing every column to the left.
               final canUseLastColumnForSelection =
-                  !isCompact && !isDetailed && detailColumns.isNotEmpty;
+                  !inPicker && !isCompact && !isDetailed && detailColumns.isNotEmpty;
               final trailingWidth =
                   (hasTrailingSlot ||
                       effectiveTrailing != null ||
@@ -395,6 +381,7 @@ class FileRowShell extends StatelessWidget {
               final selectionInLastColumn =
                   isSelectionMode &&
                   showSelectionIndicator &&
+                  !inPicker &&
                   !hasTrailingSlot &&
                   !isCompact &&
                   !effectiveDetailed &&

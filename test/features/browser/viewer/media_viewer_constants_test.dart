@@ -6,7 +6,7 @@ import 'package:vaultexplorer/features/browser/gallery/filter/gallery_meta_parse
 import 'package:vaultexplorer/features/browser/metadata/heif_metadata_editor.dart';
 import 'package:vaultexplorer/features/browser/metadata/image_metadata_editor.dart';
 import 'package:vaultexplorer/features/browser/metadata/image_metadata_reader.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 
 void main() {
   group('MediaViewerConstants.hasRealThumbnail', () {

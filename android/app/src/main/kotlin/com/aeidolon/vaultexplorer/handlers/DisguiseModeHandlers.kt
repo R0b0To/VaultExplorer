@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.credentials.CredentialSettings
 import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
@@ -146,6 +147,11 @@ class DisguiseModeHandlers(
     fun updateActivityIdentity() {
         val decoyActive = isAliasEnabled(ALIAS_DECOY) && !isAliasEnabled(ALIAS_VAULT)
         syncShareTargetIdentity(decoyActive)
+        try {
+            CredentialSettings.syncComponents(activity)
+        } catch (e: Exception) {
+            VeLog.w(TAG) { "Failed to sync credential services: ${e.message}" }
+        }
         val label = if (decoyActive) activity.getString(R.string.decoy_app_name) else activity.getString(R.string.app_name)
         val iconRes = if (decoyActive) R.mipmap.ic_launcher_zip else R.mipmap.ic_launcher
         activity.title = label

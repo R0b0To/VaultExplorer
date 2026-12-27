@@ -196,6 +196,12 @@ abstract class AppLocalizations {
   /// **'Print document'**
   String get pdfViewerPrintTooltip;
 
+  /// A document could not be printed
+  ///
+  /// In en, this message translates to:
+  /// **'Printing failed'**
+  String get pdfViewerPrintFailed;
+
   /// Loading state message while a PDF loads
   ///
   /// In en, this message translates to:
@@ -2891,7 +2897,7 @@ abstract class AppLocalizations {
   /// Error status when deleting import source files fails
   ///
   /// In en, this message translates to:
-  /// **'Could not delete original(s)'**
+  /// **'Could not securely delete original(s)'**
   String get couldNotDeleteOriginals;
 
   /// Status message after successfully saving a captured video
@@ -6998,12 +7004,6 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get verbImport;
 
-  /// Verb: Export
-  ///
-  /// In en, this message translates to:
-  /// **'Export'**
-  String get verbExport;
-
   /// Past-tense verb: Imported
   ///
   /// In en, this message translates to:
@@ -8029,6 +8029,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete original files after encryption'**
   String get singleFileCryptoDeleteOriginalLabel;
+
+  /// Note shown in place of the keyfile picker when an age format is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'age files are protected by a passphrase only. Keyfiles can’t be used.'**
+  String get agePassphraseOnly;
+
+  /// Error when an age file to decrypt uses a public-key recipient
+  ///
+  /// In en, this message translates to:
+  /// **'This age file is encrypted to a public key, not a passphrase, so it can’t be opened here.'**
+  String get ageNotPassphraseError;
+
+  /// Error when an age file to decrypt has a scrypt work factor above the supported maximum
+  ///
+  /// In en, this message translates to:
+  /// **'This age file’s password work factor is higher than this app supports.'**
+  String get ageWorkFactorError;
+
+  /// Button that shows an age-encrypted file as a QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Show as QR code'**
+  String get qrBackupButton;
+
+  /// Title of the dialog showing the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'QR backup'**
+  String get qrBackupTitle;
+
+  /// Explanation under the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'This code holds the encrypted file, not the passphrase. Save or print it, and keep the passphrase somewhere else.'**
+  String get qrBackupHint;
+
+  /// Error when a QR code could not be made
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t make a QR code. A code holds about 1.9 KiB at most, so the file may be too large.'**
+  String get qrBackupFailedError;
+
+  /// Error when a scanned QR code is not an age file
+  ///
+  /// In en, this message translates to:
+  /// **'That QR code doesn’t hold an age file.'**
+  String get qrNotAgeError;
 
   /// Primary action button label when encrypting, given how many files are queued
   ///
@@ -13166,12 +13214,6 @@ abstract class AppLocalizations {
   /// **'Authenticator'**
   String get authenticatorScreenTitle;
 
-  /// Tooltip for the AppBar icon that opens the Authenticator screen
-  ///
-  /// In en, this message translates to:
-  /// **'Authenticator codes'**
-  String get authenticatorAppBarTooltip;
-
   /// Empty state title on the Authenticator screen when no TOTP-capable items exist
   ///
   /// In en, this message translates to:
@@ -13187,7 +13229,7 @@ abstract class AppLocalizations {
   /// Shown on the Authenticator screen when no vault is currently unlocked
   ///
   /// In en, this message translates to:
-  /// **'Unlock a vault to see its authenticator codes here.'**
+  /// **'Unlock a vault to see its items and codes here.'**
   String get authenticatorNoVaultsUnlockedMessage;
 
   /// Generic label for a TOTP code, e.g. in the "Code copied" confirmation
@@ -13241,19 +13283,19 @@ abstract class AppLocalizations {
   /// AppBar title for the authenticator settings screen
   ///
   /// In en, this message translates to:
-  /// **'Authenticator Settings'**
+  /// **'Secure items settings'**
   String get authenticatorSettingsTitle;
 
   /// Title for switch enabling TOTP authenticator
   ///
   /// In en, this message translates to:
-  /// **'Enable Authenticator'**
+  /// **'Enable secure items'**
   String get authenticatorEnableTitle;
 
   /// Subtitle explaining background vault scanning for authenticator items
   ///
   /// In en, this message translates to:
-  /// **'Automatically scan mounted vaults for 2FA verification codes'**
+  /// **'Scan unlocked vaults for secure items and 2FA codes'**
   String get authenticatorEnableSubtitle;
 
   /// Title for switch toggling code visibility
@@ -13757,7 +13799,7 @@ abstract class AppLocalizations {
   /// Hint when a multi-account QR code was scanned in the single item edit screen
   ///
   /// In en, this message translates to:
-  /// **'Filled with the first account ({title}). To import all, scan in the Authenticator screen.'**
+  /// **'Filled with the first account ({title}). To import all, scan in the Secure items screen.'**
   String authenticatorSingleAccountImportedHint(String title);
 
   /// Error message when attempting to advance HOTP in a read-only vault
@@ -17366,23 +17408,11 @@ abstract class AppLocalizations {
   /// **'Store (0) — No compression'**
   String get archiveCompressionStoreTitle;
 
-  /// Description for store archive compression preset
-  ///
-  /// In en, this message translates to:
-  /// **'Instant packaging, best for videos, music & archives'**
-  String get archiveCompressionStoreDesc;
-
   /// Title for fast archive compression preset
   ///
   /// In en, this message translates to:
   /// **'Fast (1–3) — Quick'**
   String get archiveCompressionFastTitle;
-
-  /// Description for fast archive compression preset
-  ///
-  /// In en, this message translates to:
-  /// **'Quick compression for everyday sharing'**
-  String get archiveCompressionFastDesc;
 
   /// Title for normal/balanced archive compression preset
   ///
@@ -17390,23 +17420,11 @@ abstract class AppLocalizations {
   /// **'Normal (5) — Balanced'**
   String get archiveCompressionNormalTitle;
 
-  /// Description for normal archive compression preset
-  ///
-  /// In en, this message translates to:
-  /// **'Balanced compression and speed'**
-  String get archiveCompressionNormalDesc;
-
   /// Title for ultra/maximum archive compression preset
   ///
   /// In en, this message translates to:
   /// **'Ultra (9) — Smallest size'**
   String get archiveCompressionUltraTitle;
-
-  /// Description for ultra archive compression preset
-  ///
-  /// In en, this message translates to:
-  /// **'Smallest size, slower compression'**
-  String get archiveCompressionUltraDesc;
 
   /// File association label: files open in the built-in document viewer (Word, Excel, PowerPoint, OpenDocument)
   ///
@@ -17419,24 +17437,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compression method'**
   String get archiveCompressionMethodLabel;
-
-  /// Description of the LZMA2 method in the compression method dropdown. LZMA2 is a technical name and is not translated
-  ///
-  /// In en, this message translates to:
-  /// **'Best all-round choice. Also used by .tar.xz.'**
-  String get archiveMethodLzma2Desc;
-
-  /// Description of the LZMA method in the compression method dropdown. LZMA is a technical name and is not translated
-  ///
-  /// In en, this message translates to:
-  /// **'7-Zip\'s older method. Also used by .tar.lzma.'**
-  String get archiveMethodLzmaDesc;
-
-  /// Description of the Deflate method in the compression method dropdown. Deflate is a technical name and is not translated
-  ///
-  /// In en, this message translates to:
-  /// **'Fastest, with larger files and the widest support. Also used by ZIP and .tar.gz.'**
-  String get archiveMethodDeflateDesc;
 
   /// Setting that enables or disables tabs in the file manager
   ///
@@ -20588,36 +20588,6 @@ abstract class AppLocalizations {
   /// **'Sets each file\'s modified date to its date taken. Files without one are skipped. The files themselves aren\'t changed.'**
   String get dateToModifiedNote;
 
-  /// Tooltip of the Vaults page button and label of the setting that picks how vaults are laid out
-  ///
-  /// In en, this message translates to:
-  /// **'Layout'**
-  String get dashboardLayoutLabel;
-
-  /// Vaults layout option: one large card per vault
-  ///
-  /// In en, this message translates to:
-  /// **'Cards'**
-  String get dashboardLayoutCards;
-
-  /// Vaults layout option: vertical tiles packed into columns
-  ///
-  /// In en, this message translates to:
-  /// **'Grid'**
-  String get dashboardLayoutGrid;
-
-  /// Vaults layout option: dense one-line rows
-  ///
-  /// In en, this message translates to:
-  /// **'List'**
-  String get dashboardLayoutList;
-
-  /// Vaults layout option: table with columns for format, state, free and total space
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get dashboardLayoutDetails;
-
   /// Column header of the Vaults details table: free space of an unlocked vault
   ///
   /// In en, this message translates to:
@@ -21996,6 +21966,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save to {folder}'**
   String defaultFolderSheetUseButton(String folder);
+
+  /// Desktop: title of the dialog (and of the Authenticator add-menu entry) for getting a 2FA QR code out of a picture instead of scanning it with a camera
+  ///
+  /// In en, this message translates to:
+  /// **'Import QR code'**
+  String get qrImportDialogTitle;
+
+  /// Desktop: explains the QR import dialog; the picture can be a file or a screenshot on the clipboard (Ctrl+V pastes it)
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a picture of the QR code, or paste a screenshot with Ctrl+V.'**
+  String get qrImportDialogHint;
+
+  /// Desktop: button in the QR import dialog that opens a file picker for a picture of the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Choose picture…'**
+  String get qrImportChoosePicture;
+
+  /// Desktop: button in the QR import dialog that reads a picture (a screenshot, or a picture file copied in the file manager) from the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Paste from clipboard'**
+  String get qrImportPasteFromClipboard;
+
+  /// Desktop: shown while the QR import dialog decodes the picture
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the picture…'**
+  String get qrImportReading;
+
+  /// Desktop: error in the QR import dialog when the picture was read but holds no QR code
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code was found in that picture. Try a sharper or larger one.'**
+  String get qrImportNoCodeFound;
+
+  /// Desktop: error in the QR import dialog when the picture is not a PNG, JPEG or WebP
+  ///
+  /// In en, this message translates to:
+  /// **'That kind of picture can’t be read. Use a PNG, JPEG or WebP.'**
+  String get qrImportUnsupportedPicture;
+
+  /// Desktop: error in the QR import dialog when the clipboard has no picture to read
+  ///
+  /// In en, this message translates to:
+  /// **'The clipboard doesn’t hold a picture.'**
+  String get qrImportClipboardEmpty;
+
+  /// Desktop: error in the QR import dialog when the picture is damaged or unreadable
+  ///
+  /// In en, this message translates to:
+  /// **'That picture couldn’t be read.'**
+  String get qrImportFailed;
+
+  /// Desktop: name of the file-type filter (PNG, JPEG, WebP) in the QR import file picker
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get qrImportPictureTypes;
+
+  /// Desktop: subtitle of the Authenticator add-menu entry that imports a QR code from a picture or the clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'From a picture or the clipboard: a single code or a Google Authenticator transfer QR code'**
+  String get authenticatorImportQrSubtitleDesktop;
+
+  /// Settings row (Mask Mode): how long the vault view stays in front after the app is left before it goes back to the disguise. The options are Immediately or a number of minutes
+  ///
+  /// In en, this message translates to:
+  /// **'Hide vault after leaving'**
+  String get maskHideAfterTitle;
+
+  /// Dialog title when Mask Mode's hide-after time is changed from Immediately to a time
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the vault open after leaving?'**
+  String get maskHideAfterConfirmTitle;
+
+  /// Dialog body: warns that the vault stays reachable for the chosen time and says how to hide it sooner
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone using your unlocked phone can open the vault during this time. Turning the screen off, or holding the title, hides it.'**
+  String get maskHideAfterConfirmMessage;
+
+  /// Dialog button: confirm keeping the vault view open for the chosen time after leaving the app
+  ///
+  /// In en, this message translates to:
+  /// **'Keep open'**
+  String get maskHideAfterConfirmButton;
+
+  /// Dialog title: vaults follow the app-wide Immediately auto-lock, so they lock as soon as the app is left
+  ///
+  /// In en, this message translates to:
+  /// **'Vaults lock when you leave'**
+  String get maskHideAfterLockConflictTitle;
+
+  /// Dialog body: explains that Immediately closes vault tabs on leaving and offers the matching timeout. {time} is a duration such as '5 minutes'
+  ///
+  /// In en, this message translates to:
+  /// **'Their tabs close the moment you leave the app, so only local storage stays in view. Lock vaults after {time} instead?'**
+  String maskHideAfterLockConflictMessage(String time);
+
+  /// Dialog button: set the app-wide vault auto-lock to the chosen hide-after time. {time} is a duration such as '5 minutes'
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after {time}'**
+  String maskHideAfterLockConflictUse(String time);
+
+  /// No description provided for @credentialsSectionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill & passkeys'**
+  String get credentialsSectionHeader;
+
+  /// No description provided for @credentialsAutofillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill'**
+  String get credentialsAutofillTitle;
+
+  /// No description provided for @credentialsPasskeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys'**
+  String get credentialsPasskeysTitle;
+
+  /// No description provided for @credentialsPasskeysSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in Android settings'**
+  String get credentialsPasskeysSubtitle;
+
+  /// No description provided for @credentialsKeyboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private keyboard'**
+  String get credentialsKeyboardTitle;
+
+  /// No description provided for @credentialsStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get credentialsStatusOn;
+
+  /// No description provided for @credentialsStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get credentialsStatusOff;
+
+  /// No description provided for @credentialsVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify before filling'**
+  String get credentialsVerifyTitle;
+
+  /// No description provided for @credentialsKeyboardLettersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters on private keyboard'**
+  String get credentialsKeyboardLettersTitle;
+
+  /// No description provided for @credentialsKeyboardLettersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds an ABC key for typing by hand'**
+  String get credentialsKeyboardLettersSubtitle;
+
+  /// No description provided for @credentialsOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open settings'**
+  String get credentialsOpenFailed;
+
+  /// No description provided for @fieldPasskey.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey'**
+  String get fieldPasskey;
+
+  /// No description provided for @credentialsAutoLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock “Immediately” closes vaults before they can fill.'**
+  String get credentialsAutoLockHint;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Codes'**
+  String get authenticatorTabCodes;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'All items'**
+  String get authenticatorTabItems;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get itemsFilterAll;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'All vaults'**
+  String get itemsAllVaults;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Recently modified'**
+  String get itemsSortRecentlyModified;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get itemsEmptyStateTitle;
+
+  /// Authenticator screen: Codes / Items tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Logins, notes, cards and other secure items from your unlocked vaults appear here.'**
+  String get itemsEmptyStateMessage;
+
+  /// Title of the screen listing secure items and one-time codes, and of its shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'Secure items'**
+  String get secureItemsTitle;
+
+  /// Header above the user's own fields on an item
+  ///
+  /// In en, this message translates to:
+  /// **'Custom fields'**
+  String get customFieldsSectionLabel;
+
+  /// Button that adds a custom field to an item
+  ///
+  /// In en, this message translates to:
+  /// **'Add custom field'**
+  String get addCustomField;
+
+  /// Label of the input for a custom field's name
+  ///
+  /// In en, this message translates to:
+  /// **'Field name'**
+  String get customFieldNameLabel;
+
+  /// Label of the input for a custom field's value
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get customFieldValueLabel;
+
+  /// Switch that keeps a custom field's value masked
+  ///
+  /// In en, this message translates to:
+  /// **'Hide value'**
+  String get customFieldHideValue;
+
+  /// Error when saving a custom field that has a value but no name
+  ///
+  /// In en, this message translates to:
+  /// **'Give every custom field a name.'**
+  String get customFieldNameRequired;
+
+  /// Error when saving a custom field whose name is already taken
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a field called \"{name}\".'**
+  String customFieldNameInUse(String name);
+
+  /// QR banner title: a single authenticator (OTP) code
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator code'**
+  String get qrResultAuthenticatorCode;
+
+  /// QR banner title: a Google Authenticator export
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator export'**
+  String get qrResultAuthenticatorExport;
+
+  /// QR banner title: an age-encrypted file
+  ///
+  /// In en, this message translates to:
+  /// **'Age file'**
+  String get qrResultAgeFile;
+
+  /// QR banner title: a web link
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get qrResultLink;
+
+  /// QR banner title: an SMS
+  ///
+  /// In en, this message translates to:
+  /// **'Text message'**
+  String get qrResultSms;
+
+  /// QR banner title: Wi-Fi details
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi network'**
+  String get qrResultWifi;
+
+  /// QR banner title: a contact card
+  ///
+  /// In en, this message translates to:
+  /// **'Contact card'**
+  String get qrResultContact;
+
+  /// QR banner title: plain text
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get qrResultText;
+
+  /// QR button: copy the Wi-Fi password
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get qrActionCopyPassword;
+
+  /// QR button: save the contents as a file in the current folder
+  ///
+  /// In en, this message translates to:
+  /// **'Save file'**
+  String get qrActionSaveFile;
+
+  /// QR message: no unlocked vault to put a secret in
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock a vault first'**
+  String get qrNeedsVault;
+
+  /// QR message: no app can open the link
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing can open this'**
+  String get qrOpenFailed;
+
+  /// QR message: writing the file failed
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save'**
+  String get qrSaveFailed;
+
+  /// QR dialog title before importing authenticator accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts found: {count}'**
+  String qrImportAccountsTitle(int count);
+
+  /// QR dialog body naming the destination vault
+  ///
+  /// In en, this message translates to:
+  /// **'Import into “{vault}”?'**
+  String qrImportAccountsMessage(String vault);
+
+  /// QR message: file written
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String qrFileSaved(String name);
+
+  /// No description provided for @decryptPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted file'**
+  String get decryptPromptTitle;
+
+  /// No description provided for @decryptPromptViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get decryptPromptViewOnly;
+
+  /// No description provided for @decryptPromptViewOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypted in memory. No file is created.'**
+  String get decryptPromptViewOnlyHint;
+
+  /// No description provided for @decryptPromptDecryptHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt here'**
+  String get decryptPromptDecryptHere;
+
+  /// No description provided for @decryptPromptDeleteEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the encrypted file afterwards'**
+  String get decryptPromptDeleteEncrypted;
+
+  /// No description provided for @decryptPromptTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large to view without saving. Use “Decrypt here”.'**
+  String get decryptPromptTooLarge;
+
+  /// No description provided for @decryptPromptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t decrypt the file'**
+  String get decryptPromptFailed;
+
+  /// No description provided for @decryptPromptDone.
+  ///
+  /// In en, this message translates to:
+  /// **'File decrypted'**
+  String get decryptPromptDone;
+
+  /// Confirmation before showing an OTP secret as a QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who scans it can generate your codes.'**
+  String get otpQrWarning;
+
+  /// Button confirming that the QR code should be shown
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get otpQrShow;
+
+  /// Message: the QR code could not be made
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t make a QR code'**
+  String get otpQrFailed;
+
+  /// Label of a second or later website on a login
+  ///
+  /// In en, this message translates to:
+  /// **'Additional website'**
+  String get additionalWebsiteLabel;
+
+  /// Button that adds another website field to a login
+  ///
+  /// In en, this message translates to:
+  /// **'Add website'**
+  String get addWebsiteButton;
+
+  /// Header above the passkeys stored in a login
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys'**
+  String get passkeysSectionLabel;
+
+  /// Warning shown after a passkey was removed in the editor, before saving
+  ///
+  /// In en, this message translates to:
+  /// **'Removed passkeys are deleted when you save. This can\'t be undone.'**
+  String get passkeyRemovalHint;
+
+  /// Header above the files attached to a login
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get attachmentsSectionLabel;
+
+  /// Button that picks files to attach to a login
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get attachFileButton;
+
+  /// Shown when a file would exceed the size limit
+  ///
+  /// In en, this message translates to:
+  /// **'An item can hold up to {limit} MB of files.'**
+  String attachmentsTooLarge(int limit);
+
+  /// A picked file could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read {name}.'**
+  String attachmentReadFailed(String name);
+
+  /// Saves an attached file to device storage
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get attachmentSaveCopy;
+
+  /// An attached file was saved to device storage
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String attachmentSaved(String name);
+
+  /// An attached file could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the file.'**
+  String get attachmentSaveFailed;
+
+  /// Title of the confirmation before saving an attachment outside the vault
+  ///
+  /// In en, this message translates to:
+  /// **'Save an unencrypted copy?'**
+  String get attachmentCopyTitle;
+
+  /// Body of that confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be saved outside the vault, where it isn\'t encrypted. A file with the same name in that folder is replaced.'**
+  String attachmentCopyMessage(String name);
+
+  /// Warns that the chosen export format leaves attached files out
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attached file isn\'t included: only KeePass (.kdbx) exports can hold files.} other{{count} attached files aren\'t included: only KeePass (.kdbx) exports can hold files.}}'**
+  String passwordInterchangeAttachmentsOmitted(int count);
+
+  /// Warns that some passkeys in an export won't work in the app it is for
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys Bitwarden can\'t sign in with (unsupported key type): {count}. Keep them in your vault too.'**
+  String passwordInterchangePasskeysUnusable(int count);
 }
 
 class _AppLocalizationsDelegate

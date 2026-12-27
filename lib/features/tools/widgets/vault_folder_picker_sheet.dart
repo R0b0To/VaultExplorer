@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/browser_dialogs.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_browser_sheet.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_browser_sheet_controller.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_browser_sheet_controller.dart';
 
 /// Lets the user browse one or more mounted vaults and pick a single
 /// folder as the Single File Crypto destination. Pops with a
@@ -37,7 +36,6 @@ class VaultFolderPickerSheet extends ConsumerWidget {
     );
     final state = ref.watch(vaultBrowserControllerProvider(params));
     final notifier = ref.read(vaultBrowserControllerProvider(params).notifier);
-    final cs = Theme.of(context).colorScheme;
 
     return VaultBrowserScaffold(
       params: params,
@@ -62,17 +60,6 @@ class VaultFolderPickerSheet extends ConsumerWidget {
       appBarTitle: (ctx, container) =>
           ctx.l10n.vaultFolderPickerTitle(container.displayName),
       emptyMessage: (ctx) => ctx.l10n.vaultFolderPickerEmptyMessage,
-      processEntries: (raw) {
-        final folders = raw.where((e) => e.isDir).toList();
-        folders.sort((a, b) => naturalCompare(a.name.toLowerCase(), b.name.toLowerCase()));
-        return folders;
-      },
-      buildEntryTile: (ctx, entry) => ListTile(
-        leading: Icon(Icons.folder_rounded, color: cs.secondary),
-        title: Text(entry.name),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: () => notifier.navigateToFolder(entry.name),
-      ),
       buildBottomBar: (ctx) {
         return FilledButton.icon(
           onPressed: () {

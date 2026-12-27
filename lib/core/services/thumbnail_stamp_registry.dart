@@ -113,10 +113,6 @@ class ThumbnailStampRegistry {
     _stamps.removeWhere((key, _) => key.startsWith(prefix));
   }
 
-  /// Forgets one file.
-  static void forget(String uri, String path) =>
-      _stamps.remove(_key(uri, normalizePath(path)));
-
   static int get length => _stamps.length;
 
   static void clearForTesting() => _stamps.clear();

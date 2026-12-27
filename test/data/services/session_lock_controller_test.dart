@@ -19,6 +19,7 @@ void main() {
     bool withImmediateOverrideCallback = true,
     bool withScreenLockOnlyCallback = true,
     bool lockOnLeave = false,
+    bool Function()? holdAppLock,
   }) {
     enforceAppLockCalls = 0;
     lockAllMountedContainersCalls = 0;
@@ -35,6 +36,7 @@ void main() {
         enforceAppLock: () {
           enforceAppLockCalls++;
         },
+        holdAppLock: holdAppLock,
         lockImmediateOverrideContainers: withImmediateOverrideCallback
             ? () async {
                 lockImmediateOverrideContainersCalls++;
@@ -1912,7 +1914,7 @@ void main() {
   });
 
   group('hand-off to another app (direct launch)', () {
-    test('lets the departure through, and the return still locks', () {
+    test('lets the departure through, and a quick return stays unlocked', () {
       buildController(lockOnLeave: true);
 
       controller.markExternalHandoff();
@@ -1921,7 +1923,7 @@ void main() {
       expect(lockImmediateOverrideContainersCalls, 0);
 
       controller.handleAppLifecycleState(AppLifecycleState.resumed);
-      expect(lockImmediateOverrideContainersCalls, 1);
+      expect(lockImmediateOverrideContainersCalls, 0);
       controller.dispose();
     });
 
@@ -1931,10 +1933,10 @@ void main() {
       controller.markExternalHandoff();
       controller.handleAppLifecycleState(AppLifecycleState.hidden);
       controller.handleAppLifecycleState(AppLifecycleState.resumed);
-      expect(lockImmediateOverrideContainersCalls, 1);
+      expect(lockImmediateOverrideContainersCalls, 0);
 
       controller.handleAppLifecycleState(AppLifecycleState.hidden);
-      expect(lockImmediateOverrideContainersCalls, 2);
+      expect(lockImmediateOverrideContainersCalls, 1);
       controller.dispose();
     });
 
@@ -1999,6 +2001,80 @@ void main() {
     });
   });
 
+  group('returning from a hand-off with "Immediately"', () {
+    late DateTime fakeNow;
+
+    setUp(() {
+      fakeNow = DateTime(2024);
+      now = () => fakeNow;
+      settings = AppSettings(autoLockMins: 0, lockContainersOnScreenLock: true);
+      buildController(lockOnLeave: true);
+    });
+
+    void handOffAndLeave() {
+      controller.markExternalHandoff();
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.paused);
+    }
+
+    void comeBackAfter(Duration away) {
+      fakeNow = fakeNow.add(away);
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+    }
+
+    test('keeps both kinds of container open within the grace', () {
+      handOffAndLeave();
+      comeBackAfter(kExternalHandoffReturnGrace);
+
+      expect(lockAllMountedContainersCalls, 0);
+      expect(lockImmediateOverrideContainersCalls, 0);
+      controller.dispose();
+    });
+
+    test('locks both once the grace has passed', () {
+      handOffAndLeave();
+      comeBackAfter(kExternalHandoffReturnGrace + const Duration(seconds: 1));
+
+      expect(lockAllMountedContainersCalls, 1);
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
+    });
+
+    test('the next ordinary departure locks on leave again', () {
+      handOffAndLeave();
+      comeBackAfter(const Duration(minutes: 1));
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+
+      expect(lockAllMountedContainersCalls, 1);
+      expect(lockImmediateOverrideContainersCalls, 1);
+      controller.dispose();
+    });
+
+    test('the screen turning off ends the grace', () {
+      handOffAndLeave();
+      controller.handleScreenOff();
+      final lockedByScreenOff = lockImmediateOverrideContainersCalls;
+      comeBackAfter(const Duration(seconds: 10));
+
+      expect(lockedByScreenOff, 1);
+      expect(lockImmediateOverrideContainersCalls, 2);
+      controller.dispose();
+    });
+
+    test('a pick reported after leaving counts as a hand-off too', () {
+      fakeAsync((async) {
+        controller.reportExternalHandoff(ExternalHandoff.chooser);
+        controller.handleAppLifecycleState(AppLifecycleState.hidden);
+        controller.confirmExternalHandoffPick();
+        async.elapse(kExternalHandoffPickWait * 2);
+        comeBackAfter(const Duration(minutes: 1));
+
+        expect(lockImmediateOverrideContainersCalls, 0);
+        controller.dispose();
+      });
+    });
+  });
+
   group('hand-off through the system chooser', () {
     test('an app picked before leaving lets the departure through', () {
       buildController(lockOnLeave: true);
@@ -2009,7 +2085,7 @@ void main() {
       expect(lockImmediateOverrideContainersCalls, 0);
 
       controller.handleAppLifecycleState(AppLifecycleState.resumed);
-      expect(lockImmediateOverrideContainersCalls, 1);
+      expect(lockImmediateOverrideContainersCalls, 0);
       controller.dispose();
     });
 
@@ -2234,6 +2310,43 @@ void main() {
       // departure whatever the app-wide policy; it touches only those.
       expect(lockImmediateOverrideContainersCalls, 1);
       controller.dispose();
+    });
+  });
+
+  group('holdAppLock (Mask Mode "Hide vault after leaving")', () {
+    late bool held;
+
+    setUp(() {
+      held = true;
+      // App lock "Immediately" (the default): every return locks the app.
+      settings = AppSettings(
+        useMasterPassword: true,
+        masterPasswordHash: 'hash',
+      );
+      buildController(holdAppLock: () => held);
+    });
+
+    tearDown(() => controller.dispose());
+
+    void leaveAndReturn() {
+      controller.handleAppLifecycleState(AppLifecycleState.hidden);
+      controller.handleAppLifecycleState(AppLifecycleState.resumed);
+    }
+
+    test('returning does not lock while held, and does once it is not', () {
+      leaveAndReturn();
+      expect(enforceAppLockCalls, 0);
+      expect(controller.isAppLocked, isFalse);
+
+      held = false;
+      leaveAndReturn();
+      expect(enforceAppLockCalls, 1);
+    });
+
+    test('the screen turning off locks even while held', () {
+      controller.handleScreenOff();
+
+      expect(enforceAppLockCalls, 1);
     });
   });
 }

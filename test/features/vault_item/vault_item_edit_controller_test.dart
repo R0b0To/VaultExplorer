@@ -5,6 +5,7 @@ import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
+import 'package:vaultexplorer/data/services/vault_items_service.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
 
 MountedContainer _testContainer() => MountedContainer(
@@ -17,6 +18,20 @@ MountedContainer _testContainer() => MountedContainer(
       freeSpace: 500000,
       containerFormat: 'veracrypt',
     );
+
+class _CapturingItemsService extends Fake implements VaultItemsService {
+  VaultItem? saved;
+
+  @override
+  Future<bool> saveItem(
+    MountedContainer container,
+    String path,
+    VaultItem item,
+  ) async {
+    saved = item;
+    return true;
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -133,6 +148,76 @@ void main() {
       );
 
       expect(savedPath, 'vault_items/new_title.password');
+    });
+
+    for (final (newSecret, keepsSettings) in [('OLD', true), ('NEW', false)]) {
+      test('saving secret $newSecret keeps old code settings: $keepsSettings', () async {
+        final items = _CapturingItemsService();
+        final scope = ProviderContainer(
+          overrides: [
+            vaultEngineEventsProvider.overrideWithValue(VaultEngineEvents()),
+            vaultItemsServiceProvider.overrideWithValue(items),
+          ],
+        );
+        addTearDown(scope.dispose);
+        scope.listen(provider, (_, _) {});
+
+        await scope.read(provider.notifier).save(
+          container: testVault,
+          type: VaultItemType.password,
+          existing: VaultItem(
+            id: '123',
+            type: VaultItemType.password,
+            title: 'existing',
+            fields: {'totp_secret': 'OLD', 'totp_digits': '8', 'android_apps': 'a.b'},
+            createdAt: DateTime(2026, 1, 1),
+            updatedAt: DateTime(2026, 1, 1),
+          ),
+          filePath: 'vault_items/existing.password',
+          currentDirPath: 'vault_items',
+          newTitle: 'existing',
+          fieldMap: {'totp_secret': newSecret},
+        );
+
+        expect(items.saved!.fields['totp_secret'], newSecret);
+        expect(items.saved!.fields.containsKey('totp_digits'), keepsSettings);
+        expect(items.saved!.fields['android_apps'], 'a.b');
+      });
+    }
+
+    test('saving replaces the custom fields and keeps the app\'s own keys', () async {
+      final items = _CapturingItemsService();
+      final scope = ProviderContainer(
+        overrides: [
+          vaultEngineEventsProvider.overrideWithValue(VaultEngineEvents()),
+          vaultItemsServiceProvider.overrideWithValue(items),
+        ],
+      );
+      addTearDown(scope.dispose);
+      scope.listen(provider, (_, _) {});
+
+      await scope.read(provider.notifier).save(
+        container: testVault,
+        type: VaultItemType.password,
+        existing: VaultItem(
+          id: '123',
+          type: VaultItemType.password,
+          title: 'existing',
+          fields: {'username': 'bob', 'Old': '1', 'android_apps': 'a.b'},
+          hiddenFields: {'Old'},
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+        filePath: 'vault_items/existing.password',
+        currentDirPath: 'vault_items',
+        newTitle: 'existing',
+        fieldMap: {'username': 'bob'},
+        customFields: {'New': '2'},
+        hiddenFields: {'New'},
+      );
+
+      expect(items.saved!.fields, {'username': 'bob', 'android_apps': 'a.b', 'New': '2'});
+      expect(items.saved!.hiddenFields, {'New'});
     });
   });
 }

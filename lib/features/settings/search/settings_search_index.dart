@@ -142,11 +142,29 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     available: () => PlatformFeatures.maskMode,
   ),
   _e(
+    'security.mask_hide_after',
+    SettingsDestination.security,
+    (l) => l.maskHideAfterTitle,
+    section: (l) => l.discreteModeTitle,
+    fallback: (l) => l.discreteModeTitle,
+    keywords: [
+      'mask',
+      'disguise',
+      'hide',
+      'leave',
+      'minimize',
+      'background',
+      'timeout',
+      'stay',
+    ],
+    available: () => PlatformFeatures.maskMode,
+  ),
+  _e(
     'security.authenticator_enable',
     SettingsDestination.security,
     (l) => l.authenticatorEnableTitle,
     details: [(l) => l.authenticatorEnableSubtitle],
-    keywords: ['totp', '2fa', 'otp', 'two factor', 'codes', 'authenticator'],
+    keywords: ['totp', '2fa', 'otp', 'two factor', 'codes', 'authenticator', 'passwords', 'logins', 'notes', 'secure items'],
   ),
 
   // ─────────────────── Screens reached from Security & privacy ───────────────

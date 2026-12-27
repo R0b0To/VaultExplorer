@@ -31,9 +31,6 @@ import java.util.concurrent.TimeoutException
  * SYNC_VAULT hand its work to an engine that no longer exists.
  */
 object VaultAutomationUnlockedBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportUnlocked(
         volId: Int,
@@ -43,7 +40,7 @@ object VaultAutomationUnlockedBridge {
         readOnly: Boolean,
         files: List<String>,
     ) {
-        DartEvents.post(channel, "onVaultAutomationUnlocked") {
+        EngineChannels.broadcast("onVaultAutomationUnlocked") {
             mapOf(
                 "volId" to volId,
                 "uri" to uri,
@@ -54,6 +51,9 @@ object VaultAutomationUnlockedBridge {
             )
         }
     }
+
+    /** Whether a window of the app is open to take a [requestSync]. */
+    val isAppOpen: Boolean get() = EngineChannels.mainWindow() != null
 
     /** The open app's answer to [requestSync]; [code] is an Outcome result code. */
     data class SyncReply(val code: String, val message: String)
@@ -69,7 +69,7 @@ object VaultAutomationUnlockedBridge {
      */
     @JvmStatic
     fun requestSync(uri: String, timeoutMs: Long): SyncReply? {
-        val ch = channel ?: return null
+        val ch = EngineChannels.mainWindow() ?: return null
         val reply = CompletableFuture<SyncReply>()
         DartEvents.postToMain {
             ch.invokeMethod(

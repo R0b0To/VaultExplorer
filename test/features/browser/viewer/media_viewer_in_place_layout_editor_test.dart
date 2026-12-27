@@ -21,9 +21,6 @@ Widget _buildTestApp({
     home: Scaffold(
       body: MediaViewerInPlaceLayoutEditor(
         toolbarConfig: toolbarConfig,
-        isImage: false,
-        isAudio: false,
-        isPlaylistMode: true,
         onConfigChanged: onConfigChanged,
         onDone: onDone ?? () {},
         onOpenSettings: onOpenSettings ?? () {},

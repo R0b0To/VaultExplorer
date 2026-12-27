@@ -1,13 +1,15 @@
 library;
 
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
+import 'package:vaultexplorer/core/services/vault_items_changed_signal.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
+import 'package:vaultexplorer/data/services/vault_item_file_name.dart';
 import 'package:vaultexplorer/data/services/vault_items_service.dart';
-import 'package:vaultexplorer/features/tools/services/vault_file_scanner.dart';
+import 'package:vaultexplorer/data/services/vault_file_scanner.dart';
 
 class PasswordImportOutcome {
   final int imported;
@@ -121,17 +123,17 @@ class PasswordInterchangeService {
         }
 
         final names = await existingNamesFor(dirPath);
-        final desiredName = '${record.title.isEmpty ? '(untitled)' : record.title}.${record.type.name}';
+        final desiredName = '${vaultItemFileStem(record.title)}.${record.type.name}';
         final uniqueName = FileOperationService.makeUniqueName(desiredName, names);
         names.add(uniqueName.toLowerCase());
         final finalPath = dirPath.isEmpty ? uniqueName : '$dirPath/$uniqueName';
 
-        final ok = await _itemsService.saveItem(container, finalPath, record.toVaultItem());
-        if (ok) {
+        final failure = await _itemsService.trySaveItem(container, finalPath, record.toVaultItem());
+        if (failure == null) {
           imported++;
         } else {
           skipped++;
-          errors.add('Could not save "${record.title}".');
+          errors.add('Could not save "${record.title}": ${failure.message}.');
         }
       } catch (e) {
         skipped++;
@@ -139,6 +141,7 @@ class PasswordInterchangeService {
       }
     }
 
+    if (imported > 0) VaultItemsChangedSignal.notify(container);
     return PasswordImportOutcome(imported: imported, skipped: skipped, errors: errors);
   }
 }

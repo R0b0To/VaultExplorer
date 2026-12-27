@@ -12,9 +12,9 @@ sides together):
    (lib/core/engine/desktop/, windows/, linux/). A name nothing handles fails at runtime with a
    MissingPluginException, which most callers swallow and log.
 
-2. Every method name a Kotlin `when (call.method)` branch handles is named somewhere in lib/. A
-   handler no Dart code can reach is dead code that still has to be read, kept compiling and
-   security-reviewed.
+2. Every method name Kotlin handles, whether registered with `router.route("...")` or matched by a
+   `when (call.method)` branch, is named somewhere in lib/. A handler no Dart code can reach is dead
+   code that still has to be read, kept compiling and security-reviewed.
 
 It is a name check, not a signature check: it does not look at arguments or return types. Plain
 regexes and no dependencies, in the style of scripts/check_code_boundaries.py.
@@ -50,12 +50,14 @@ DART_WITHOUT_HANDLER_ALLOWLIST = {
 # A Kotlin handler no Dart code names. Each entry needs a reason.
 KOTLIN_WITHOUT_CALLER_ALLOWLIST: set = set()
 
-DART_CONST = re.compile(r"static const (\w+)\s*=\s*'([^']+)'")
+DART_CONST = re.compile(r"static const (?:String\s+)?(\w+)\s*=\s*'([^']+)'")
 DART_RAW_NAME = re.compile(r"invoke(?:Map|List)?Method(?:<[^>(]*(?:<[^>]*>)?[^>(]*>)?\(\s*'([^']+)'")
 DART_CONST_USE = re.compile(r"\bChannelMethods\.(\w+)")
 
 KT_CONST = re.compile(r'const val ([A-Z][A-Z0-9_]*)\s*=\s*"([^"]+)"')
 KT_OBJECT = re.compile(r"\bobject\s+(\w+)")
+# A ChannelRouter registration. The name has to be a literal, or this check cannot see the handler.
+KT_ROUTE = re.compile(r'\brouter\.route\(\s*(?:"([^"\n]+)")?')
 KT_WHEN = re.compile(r"\bwhen\s*\(\s*\w+\.method\s*\)\s*\{")
 KT_BRANCH_HEAD = re.compile(
     r'^([ \t]*)((?:(?:"[^"\n]+"|(?:\w+\.)?[A-Z][A-Z0-9_]*)\s*,\s*)*(?:"[^"\n]+"|(?:\w+\.)?[A-Z][A-Z0-9_]*))\s*->',
@@ -107,12 +109,19 @@ def kotlin_constants(sources):
     return qualified
 
 
-def kotlin_handlers(sources, constants):
-    """{method name: 'file:line'} for every branch of a `when (call.method)`."""
+def kotlin_handlers(sources, constants, unreadable):
+    """{method name: 'file:line'} for every router registration and `when (call.method)` branch.
+    Registrations without a literal name are added to `unreadable`."""
     handlers = {}
     for rel, text in sources:
         pairs = bracket_pairs(text)
         text = strip_comments(text)  # a `FOO ->` inside a comment is not a branch
+        for r in KT_ROUTE.finditer(text):
+            where = f"{rel}:{line_of(text, r.start())}"
+            if r.group(1):
+                handlers.setdefault(r.group(1), where)
+            else:
+                unreadable.append(where)
         for w in KT_WHEN.finditer(text):
             start = w.end() - 1
             end = pairs.get(start)
@@ -167,7 +176,11 @@ def main() -> int:
         )
 
     dart_text = "\n".join(read(p) for p in sorted(LIB.rglob("*.dart")))
-    for name, where in sorted(kotlin_handlers(sources, constants).items()):
+    unreadable = []
+    handlers = kotlin_handlers(sources, constants, unreadable)
+    for where in unreadable:
+        problems.append(f"{where}: router.route() needs the method name as a string literal, so this check can read it.")
+    for name, where in sorted(handlers.items()):
         if name in names or name in KOTLIN_WITHOUT_CALLER_ALLOWLIST:
             continue
         if re.search(r"""['"]%s['"]""" % re.escape(name), dart_text):
@@ -184,7 +197,7 @@ def main() -> int:
         return 1
     print(
         f"check_channel_contract: OK ({len(names)} Dart method names, "
-        f"{len(kotlin_handlers(sources, constants))} Kotlin handlers)"
+        f"{len(handlers)} Kotlin handlers)"
     )
     return 0
 

@@ -11,7 +11,7 @@ import java.nio.ByteBuffer
  * audio into samples outside the player (the Audio Editor's waveform).
  *
  * `MediaCodec` is the first choice everywhere, but Android doesn't guarantee an AC-3 / E-AC-3 /
- * DTS decoder (many Qualcomm phones, e.g. the Moto Edge 30, ship none), whereas the player already
+ * DTS decoder (many Qualcomm phones, ship none), whereas the player already
  * falls back to FFmpeg for exactly those formats. This gives the waveform the same fallback.
  *
  * It sits in nextlib's own package on purpose: [FfmpegAudioDecoder] is package-private, and

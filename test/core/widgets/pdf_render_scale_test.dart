@@ -151,4 +151,18 @@ void main() {
       );
     });
   });
+
+  group('pdfPrintSize', () {
+    ({int width, int height, bool turned}) fit(int pageWidth, int pageHeight) =>
+        pdfPrintSize(pageWidth: pageWidth, pageHeight: pageHeight, areaWidth: 2400, areaHeight: 3000);
+
+    test('fills the paper without cropping', () {
+      expect(fit(600, 900), (width: 2000, height: 3000, turned: false));
+      expect(fit(600, 600), (width: 2400, height: 2400, turned: false));
+    });
+
+    test('turns a landscape page on upright paper', () {
+      expect(fit(900, 600), (width: 2000, height: 3000, turned: true));
+    });
+  });
 }

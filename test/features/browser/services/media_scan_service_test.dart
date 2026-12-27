@@ -5,9 +5,9 @@ import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/utils/cancellation_token.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/file_browser_predicates.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/services/media_scan_service.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 
 /// Answers [VaultFileIoApi.listDirectory] from a fixed map of
 /// container-relative folder -> raw wire-format entries (see `RawEntry`).

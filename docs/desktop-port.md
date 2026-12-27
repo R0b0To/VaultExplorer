@@ -168,7 +168,7 @@ through libmpv. The native thumbnailers have host tests:
     build/desktop-engine/thumb_test                                                              # images
     build/desktop-engine/video_thumb_test android/app/src/main/cpp/imaging/test/fixtures         # videos
 
-All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 37 `ctest` entries, `avif_test` among them when the engine has AVIF and `heic_test` when it has FFmpeg) build and run in
+All the C++ host tests (volume manager, folder vaults, archive, containers, imaging; 40 `ctest` entries, `avif_test` among them when the engine has AVIF, `heic_test` and `media_edit_test` when it has FFmpeg, `qr_test` when it has ZXing and `tree_scan_test` always) build and run in
 the desktop configuration too:
 
     cmake --build build/desktop-engine --target host_tests
@@ -205,6 +205,38 @@ in the bundle is older than the Dart code: rebuild the engine and the app.
 On first run expect some rough edges: methods the desktop host does not implement yet reply `null`
 and are logged once in debug builds as `[desktop-engine] not implemented yet: <method>`. Paste
 those lines back and they become the to-do list.
+
+## Linux packages
+
+`build-release.yml` publishes four Linux packages. They are all made from the same bundle (`flutter build linux --release`)
+by scripts in `packaging/linux/`, which take `<bundle-dir> <version> <out-dir> [build-number]` and can be run locally:
+
+| Package | Script | Built in job | Notes |
+|---|---|---|---|
+| `.tar.gz`, `.deb` | `build_packages.sh` | `linux` (Ubuntu 24.04) | The `.deb`'s dependencies come from `dpkg-shlibdeps`. |
+| `.AppImage` | `build_appimage.sh` | `linux` (Ubuntu 24.04) | One file, nothing installed. |
+| `.rpm` | `build_rpm.sh`, `vaultexplorer.spec` | `linux_rpm` (`fedora:44` container) | Named `...-linux-x64.fc44.rpm`; installs on Fedora 44 and newer. |
+
+- **Why the RPM has its own job.** `rpmbuild` computes the package's library requirements from the bundle's ELF files, so they
+  name the sonames of the release the bundle was built on (`libjsoncpp.so.26` on Fedora, `.so.25` on Ubuntu). The job repeats
+  the engine and app build of the `linux` job: keep the two in step. The container image is pinned to the oldest supported Fedora,
+  because the build machine's glibc is the package's floor: a first build on Fedora 45 required glibc 2.44 and would not install
+  on Fedora 44. Move it up only when the older release goes end of life; the release notes read the release from the file name.
+- **AppImage contents.** Like the `.tar.gz` it uses the system's GTK 3, GLib, libsecret and libmpv. It carries only the
+  libraries the bundle needs that a distribution does not install by default (those matching `VE_APPIMAGE_EXTRA_LIBS`, default
+  jsoncpp), in `usr/lib/vaultexplorer/appimage-libs`, which `AppRun` puts on `LD_LIBRARY_PATH`. The glibc and libstdc++ of the build
+  machine are the floor; the script prints the versions the bundle needs (for 1.75.0: glibc 2.38, libstdc++ from GCC 13). `appimagetool` is downloaded once, pinned by version and
+  SHA-256. No update information is embedded unless `APPIMAGE_UPDATE_INFO` is set.
+- **OS mounts and raw drives.** Neither format is sandboxed, so they are not blocked the way they are in a Flatpak (not yet
+  tested with the AppImage on a real desktop).
+- **Not shipped.** A Flatpak would drop OS mounts and raw drives (see `docs/os-mounts.md`) and needs every engine dependency
+  declared for an offline build.
+
+Local build, for example in a Fedora toolbox with the build dependencies installed:
+
+    scripts/build_desktop_engine.sh && flutter build linux --release
+    bash packaging/linux/build_rpm.sh build/linux/x64/release/bundle 1.66.0 dist 67
+    bash packaging/linux/build_appimage.sh build/linux/x64/release/bundle 1.66.0 dist
 
 ## Windows
 
@@ -291,10 +323,10 @@ SHA-256 / SHA-512 in one pass over a vault file or a host file; also what the th
 derive its keys). LUKS reports a wrong old password as `AUTH_FAIL`; a failed change leaves the old
 password working (covered by the engine smoke test).
 
-**Single-file encryption tool** (`encryptSingleFile` / `decryptSingleFile`: .vxenc / .aes, passwords and
-keyfiles, progress, cancel): the output is built under a temporary name beside the destination and
+**Single-file encryption tool** (`encryptSingleFile` / `decryptSingleFile`: .vxenc / .aes / .age, passwords and
+keyfiles (not for age), progress, cancel): the output is built under a temporary name beside the destination and
 renamed into place only when complete, so a wrong password or a cancel never leaves a partial file. The
-tool refuses to write over its own source file.
+tool never replaces an existing file (its own source included): a taken name is saved as "name (1)".
 
 **Container splitter** (`splitContainer` / `joinContainer`): `ve_xfer_split` / `ve_xfer_join` (ABI 20) over the portable `cpp/xfer`
 code, the same code Android runs through `jni/xfer_bridge.cpp` -- part naming (`<name>.001`, `<name>.part1`), sequence resolution,
@@ -635,6 +667,114 @@ host -> DesktopImages (desktop_images.dart)
   Android's platform decoders already read HEIC. A HEIC over 8 MiB gets the viewer's downscaled preview like any large
   picture. `-DVE_WITH_FFMPEG=OFF` builds without it (`ve_avif_open` answers unsupported for a HEIC).
 
+### QR codes in pictures
+
+Android adds a 2FA code (or a Google Authenticator transfer code, or a password export) by scanning it live with the
+camera. The desktop has no camera path, so the same three places take a **picture** of the code instead: a file, or a
+screenshot on the clipboard (Ctrl+V in the dialog). `scanQrCode` (`features/camera/qr/qr_code_source.dart`)
+is the one entry point; Android still pushes `QrScannerScreen`, the desktop shows `QrImageImportDialog`.
+`PlatformFeatures.qrScan` replaces the three `!isDesktop` hides, and the Google Authenticator multi-code loop works
+unchanged (the person picks the next picture each time).
+
+- ABI 21: `ve_qr_available` / `ve_qr_decode_file` / `ve_qr_decode_mem` (`ffi/ve_image.cpp`), channel methods
+  `decodeQrImage` / `isQrImageImportAvailable` (`DesktopQr`, `VaultQrApi`), worker ops `qrAvailable` (quick) and
+  `qrDecodeFile` / `qrDecodeMem` (the long group: a 4K screenshot can take 100 ms). `VE_ERR_NO_CODE` (17) is "a picture, but
+  no QR code in it".
+- No decoding on the UI isolate, no re-encode, nothing written to disk. `imaging/qr_image.cpp` runs the thumbnailer's own
+  decoders (`veimg::decodeRaw`: a JPEG is shrunk inside its DCT, a PNG box-filtered row by row, a WebP scaled in libwebp),
+  flattens to luminance (a transparent pixel is laid over white, so a black-on-transparent code is not a black picture) and
+  hands it to ZXing. **Two looks at most**: the picture shrunk to 2048 px on its longest side, and only when that finds
+  nothing and the picture is bigger, a second look at up to 4096 px (a small code inside a big screenshot). Typical
+  pictures read in 1-2 ms, a 4K PNG screenshot in about 65 ms (nearly all of it the PNG decode) and a 4K screenshot whose
+  code needs the second look in about 125 ms (measured on the host with `qr_test`).
+- One set of ZXing options for both front-ends: `imaging/qr_decode.cpp` (`veqr::decodeGray`, `Effort::kLive` for camera
+  frames, exactly the options Android always used; `Effort::kStill` for a picture adds the finer search, inverted codes
+  (dark-mode pages) and downscaled retries). Android's `jni/qr_bridge.cpp` now only moves the Y plane across JNI.
+- `-DVE_WITH_QR=OFF` builds the desktop engine without ZXing (`ve_qr_available` answers 0, every decode answers
+  unsupported). The Android build always has it.
+- Tests: `imaging/test/qr_test.cpp` (16 fixtures from `make_qr_fixtures.py`: PNG / JPEG / WebP, a long export-style
+  payload, inverted, turned, transparent, a blurred and noisy photo of a screen, 4K screenshots with a big and a tiny code, no
+  code, GIF, truncated, not an image; the live effort and bad arguments; the size guard; an empty source; 8 threads at
+  once; run under ASan / UBSan / TSan), `test/core/api/vault_qr_api_test.dart`, `test/core/engine/desktop/desktop_qr_test.dart`.
+- Not done: scanning a region of the screen, a webcam, dropping a picture onto the dialog, AVIF / HEIC / BMP / GIF
+  pictures (answer "that kind of picture can't be read"; a BMP on the clipboard is already turned into a PNG by the
+  clipboard plugin).
+
+### Category and gallery scans of Local Storage (the native tree scan)
+
+On Android a category view (Images, Videos, Audio, Documents, Gallery) of phone storage asks MediaStore for every match
+in one query (`queryCategoryIndex`, `CategoryMediaIndexApi`, `DeviceCategoryIndex.lookup`). The desktop has no OS index,
+so it used to fall back to a Dart walk: `Directory.list` per folder on the UI isolate, an awaited `stat` per matching
+file, a `F|size|mtime|name` string built and parsed per entry. The same call is now answered by the engine:
+
+- ABI 22: `ve_tree_scan` (`ffi/ve_treescan.cpp`) over `treescan/tree_scan.cpp`, channel method `queryCategoryIndex`
+  (`DesktopCategoryIndex`), worker op `treeScan`. The provider gives the desktop a `CategoryMediaIndexApi` marked
+  `authoritative`, so the rest of the category view (seed from the last result, fresh answer, remember) is unchanged.
+- **Where the time goes**: a few threads (default `min(cores, 6)`, the same bound as `categoryScanMaxConcurrency`) list
+  folders at once from a depth-first stack, so memory is the open path, not the tree. The directory read carries what is
+  needed: Windows (`FindFirstFileExW`, `FIND_FIRST_EX_LARGE_FETCH`) returns size and last-write time with every entry, so a
+  match costs nothing extra; POSIX (`readdir`) uses `d_type` and spends one `fstatat` on a *match* only, never on a file
+  the extension list rejects. Nothing runs on the UI isolate and no string is built or parsed per entry beyond the answer
+  (the wire lines are cut in the worker isolate). Measured on the host (`VE_TREESCAN_BENCH=1`, one core, warm cache): 128 000
+  matching files among 160 000 in 4 051 folders in about 160 ms; the Dart walk it replaces could not be measured here.
+- **Same rules as the walk**, passed from the one Dart source of truth (`category_walk_policy.dart`): pruned folder names
+  (`kCategoryPrunedFolderNames`), skipped paths (`kCategorySkippedFolderPaths`), the hidden-name rule
+  (`isHiddenSingleName`, including the system folders and `found.NNN`), `.nomedia` (not for Documents, never for the root),
+  symlinks neither followed nor listed (Windows: only real links; OneDrive placeholders are files), names that are not valid
+  UTF-8 or hold a control character skipped. Dart still filters the rows afterwards (`filterCategoryIndexRows`), so a
+  difference could only ever leave a file *out*, never show a wrong one.
+- **Authoritative**: MediaStore answering "nothing" usually means "I do not know those files", so `lookup` answers null and
+  a walk runs; the scan reads the folders itself, so an empty answer is final (an empty hit, no second walk), and a
+  pull-to-refresh asks it again instead of walking (it cannot be stale). A root that cannot be listed answers null: the walk
+  takes over and reports it as it always did. "Show hidden files" and "show `.nomedia` folders" still use the walk
+  (`lookup` bails on them, as before); the engine already takes `skipHidden` / `respectNoMedia` as flags, so serving those
+  natively is a Dart-only follow-up.
+- **Cancellation**: the host registers an op id (`ve_op_register`) per scan and cancels it with `ve_op_cancel`; a newer
+  question for the same root supersedes the one still running. Leaving the view does not cancel yet (the lookup closure has
+  no token), so an abandoned scan runs to its end.
+- Limits: 50 001 results (the caller's `maxResults + 1`), 500 000 folders, depth 64; a scan that stops at one says so
+  (`truncated`).
+- Tests: `treescan/test/tree_scan_test.cpp` (the rules one by one, the limits, cancel, links, odd names, bad roots, 25
+  random trees compared with a plain `std::filesystem` walk, repeated scans on one thread; clean under ASan / UBSan / TSan),
+  `test/core/engine/desktop/desktop_category_index_test.dart`, and the authoritative cases in
+  `test/features/browser/device_category_index_test.dart` / `category_media_index_test.dart`. The Windows reader is
+  compiles and links with MinGW but has not been executed (no Windows machine or working Wine was available).
+
+### Audio and video editing (trim, cut, join, waveform, compress)
+
+The desktop answers the editors' channel methods (`videoEditProbe` / `videoEditExport`, `audioEditProbe` /
+`audioEditWaveform` / `audioEditExport`, the two cancels) from the engine, so the Flutter editors are the same code on both
+platforms and `PlatformFeatures.mediaTrimming` is true on desktop.
+
+- ABI 23: `ve_media_probe_video` / `_audio`, `ve_media_waveform`, `ve_media_cut` (`ffi/ve_mediaedit.cpp`) over
+  `mediaedit/` (platform-neutral C++ over FFmpeg), `DesktopMediaEdit` in the host, worker ops `media*`. Progress is a new
+  event (`VE_EVENT_MEDIA_PROGRESS`, with a phase: cutting / decoding, or saving into the vault); cancel is the engine op
+  registry.
+- **Stream copy, like Android**: nothing is decoded for a cut. A video segment starts on the keyframe at or before the
+  requested start and ends on the first keyframe at or after the end; containers without a keyframe index (MPEG-TS) are
+  scanned from before the request. Every audio track is kept. Output is WebM when every track allows it, else MP4, else
+  Matroska (Android stops at MP4). Audio is copied into its own file kind (MP3, M4A, FLAC, WAV, AIFF, Ogg, AC-3, E-AC-3,
+  WMA, AMR); PCM is cut to the sample, everything else to the nearest frame. A copied FLAC cut has its frames renumbered and
+  STREAMINFO patched, so it starts at zero and seeks correctly. Decode times missing from Matroska (only presentation
+  times) are back-filled.
+- **No plaintext on disk for a vault source**: the source is read in place and decrypted on demand. A Local Storage output
+  is written directly; a vault output is muxed into memory and written into the vault in order (folder vaults take chunks
+  from offset 0 only, while MP4 / WAV need to seek back). Only an output over 64 MiB spills, into the hardened staging
+  area, as an anonymous file that is zero-filled before it is closed. An export is all or nothing: a failure or cancel
+  removes what was written.
+- **Speed** (host, one core): probing a 1 h MP4 (1800 keyframes, from its index) about 0.3 s; cutting 30 minutes out of it
+  0.2 s; the waveform of 1 h of MP3 / AAC 2.5 / 3.3 s. No parallel decode was needed.
+- **Size**: the FFmpeg build gained audio demuxers and decoders, 13 muxers, the AAC encoder, three bitstream filters and
+  libswresample: about 1.5 MB of code per platform (a stripped whole-archive link on Linux x86-64: 8.5 MB before, 10.1 MB after).
+- Differences from Android: the desktop keeps a source's own audio container (Vorbis stays Ogg, not WebM audio; AIFF stays
+  AIFF), and can resample for AAC, so a high-rate source is compressible. Subtitle tracks are not carried into a video cut
+  (the editor warns, as on Android). There is no free-space check before an export; a full disk fails it and nothing is
+  left behind. FLAC cuts land on its large blocks (about 0.1 s at 44.1 kHz).
+- Tests: `mediaedit/test/media_edit_test.cpp` (every output opened again and decoded: frame counts, keyframe starts,
+  A/V alignment, decode times only forward, waveform shape, the spool against a plain file; fixtures made by
+  `make_media_fixtures.sh`; clean under ASan / UBSan and TSan), `test/core/engine/desktop/desktop_media_edit_test.dart`.
+  Not yet run: the Windows build (the sink has a Windows branch), and the editors' UI on a real desktop.
+
 ### Video thumbnails
 
 `getVideoThumbnail` / `getVideoThumbnailWithSize` are made by the engine itself where it can (ABI 16:
@@ -749,13 +889,39 @@ whatever `VE_THUMB_TRACE` says. A video that takes seconds and has a `libmpv` li
 `video native:` line before it says why (unsupported codec or container, an engine built without FFmpeg, or a decode
 failure).
 
+### PDF viewer (Linux and Windows)
+
+Android renders PDFs with the platform's PDFium. Desktop brings its own, in a process of its own, and none of it is
+built into or shipped with the Android app.
+
+| File | Role |
+|---|---|
+| `android/app/src/main/cpp/pdf/ve_pdf_renderer.cpp` | the renderer process: PDFium (loaded from its own folder), the sandbox, the pipe protocol |
+| `android/app/src/main/cpp/pdf/pdf_renderer.cmake` | builds it with the engine; fetches the pinned prebuilt PDFium (no V8, no XFA) |
+| `lib/core/engine/desktop/desktop_pdf.dart` | one renderer per open document; answers `openPdf` / `getPdfPageSize` / `renderPdfPage` / `closePdf` |
+| `lib/core/widgets/pdf_desktop_viewer.dart` | the viewer: scrolling, zoom, go to page, keyboard |
+
+- **The app never parses a PDF.** It holds vault keys, so parsing happens in `ve_pdf_renderer`, which opens no document
+  file: it asks the app for byte ranges, so a PDF in a vault is decrypted only in the parts PDFium reads and nothing is
+  staged on disk. A crash or a hang (20 s silent, 90 s for one request) ends that document only. Locking a vault kills
+  its renderers before the keys go.
+- **Sandbox, Linux.** Landlock (kernel 5.13+) leaves only the system font folders readable; seccomp refuses the
+  network, new programs, writing or changing files and looking into other processes. Without Landlock, files stay
+  readable to a compromised renderer.
+- **Sandbox, Windows.** Low integrity (no writing to the user's files, no reading the app's memory), a one-process job
+  without clipboard access, no child processes and no dynamic code. The network is **not** blocked.
+- **Keys.** Page Up / Page Down / Space, arrows, Home / End, Ctrl + wheel or Ctrl + `+` / `-` to zoom, Ctrl + `0` for
+  100%, Esc to leave.
+- **Build.** The `vaultexplorer` target depends on `ve_pdf_renderer`, so every engine build has it. `-DVE_PDFIUM_DIR=<dir>`
+  uses a PDFium of your own (for an offline build); `-DVE_WITH_PDF=OFF` leaves it out.
+- **Not there yet:** printing, text search and selection, password-protected documents.
+
 ## Not yet
 
-- Engine-channel coverage: `ChannelMethods` has 291 methods. The desktop host answers 169 of them (including the
-  crypto primitives), gives 44 more an Android-only default (`_androidOnlyDefaults`), lists 71 as Android-only
+- Engine-channel coverage: `ChannelMethods` has 310 methods. The desktop host answers 185 of them (including the
+  crypto primitives), gives 40 more an Android-only default (`_androidOnlyDefaults`), lists 84 as Android-only
   (`desktopAndroidOnlyMethods`: automation, panic, quick capture, share sheet, formatting a USB drive, SAF, APK install, Jetpack PDF, ...)
-  and 12 as pending (`desktopPendingMethods`, grouped by the plan phase that delivers them:
-  split containers, PDF, audio/video editing). The coverage test fails when a method is in none of these places or is in two of them, so the split above
+  and 1 as pending (`desktopPendingMethods`: split containers). The coverage test fails when a method is in none of these places or is in two of them, so the split above
   stays true; run it to see the current numbers. These counts cover the one engine channel only. Camera, Media3,
   picture-in-picture, brightness, panorama, disguise mode and the platform views use their own channels, which the
   desktop binding passes to Flutter (they throw `MissingPluginException` on desktop unless the Dart caller is guarded).
@@ -778,7 +944,7 @@ failure).
   `setKeepScreenOn`.
 - Windows: folder vaults on a real Windows machine (above), the new ext resize sources (`e2fsprogs/resize`, `filesystems/ext_resize_glue.c`) under
   MinGW, and re-running the engine smoke test after the rebase.
-- PDF, camera, video/audio editing -- need their
+- Camera and video/audio editing -- need their
   desktop backends (they are platform code on Android). Video **playback**, **thumbnails** and the seekbar's
   **scrub preview** are done (below); picture-in-picture and background playback / media session are not.
 - Import (`desktop_transfers.dart`, rules in `desktop_import_policy.dart`): names are checked with Android's two
@@ -808,7 +974,7 @@ failure).
   the text editor, an EPUB asks "open with", and a saved preference for the missing viewer is ignored. The text editor's
   non-UTF-8 charsets (UTF-16 files are detected from their byte-order mark) go through an Android-only channel; on desktop
   `editor_text_codecs.dart` converts UTF-16LE/BE, ISO-8859-1 and US-ASCII in Dart and the encoding picker offers those.
-  Still open: the PDF viewer, the comic reader and the real desktop HTML / EPUB viewers (Phase 6).
+  Still open: the comic reader and the real desktop HTML / EPUB viewers (Phase 6). The PDF viewer is done (below).
 
 ## Raw drives (BitLocker, VeraCrypt, LUKS disks and partitions)
 

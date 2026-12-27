@@ -9,7 +9,7 @@ import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/playlist_transition_effect.dart';
 import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/thumbnail_settings.dart';
 import 'package:vaultexplorer/data/models/media_viewer_toolbar_config.dart';
@@ -19,12 +19,6 @@ enum FileDetailColumn {
   date,
   size,
   type;
-
-  String get label => switch (this) {
-    FileDetailColumn.date => 'Date',
-    FileDetailColumn.size => 'Size',
-    FileDetailColumn.type => 'Type',
-  };
 
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
     FileDetailColumn.date => l10n.sortFieldDate,
@@ -124,6 +118,10 @@ class FileManagerToolbarConfig {
   final bool useFabForToolbar;
   final bool bottomSelectionBar;
   final Map<String, String> folderLayoutModes;
+
+  /// The layout last chosen in a vault file or folder picker, as
+  /// `BrowserLayoutMode.toJson`. Null until one is chosen there.
+  final String? pickerLayoutMode;
   final Map<String, String> folderGridAspectRatios;
   final Map<String, String> folderSortModes;
 
@@ -267,6 +265,7 @@ class FileManagerToolbarConfig {
     this.useFabForToolbar = false,
     this.bottomSelectionBar = false,
     this.folderLayoutModes = const {},
+    this.pickerLayoutMode,
     this.folderGridAspectRatios = const {},
     this.folderSortModes = const {},
     this.galleryModeStorageUris = const {},
@@ -571,6 +570,7 @@ class FileManagerToolbarConfig {
     bool? useFabForToolbar,
     bool? bottomSelectionBar,
     Map<String, String>? folderLayoutModes,
+    String? pickerLayoutMode,
     Map<String, String>? folderGridAspectRatios,
     Map<String, String>? folderSortModes,
     Set<String>? galleryModeStorageUris,
@@ -635,6 +635,7 @@ class FileManagerToolbarConfig {
     useFabForToolbar: useFabForToolbar ?? this.useFabForToolbar,
     bottomSelectionBar: bottomSelectionBar ?? this.bottomSelectionBar,
     folderLayoutModes: folderLayoutModes ?? this.folderLayoutModes,
+    pickerLayoutMode: pickerLayoutMode ?? this.pickerLayoutMode,
     folderGridAspectRatios:
         folderGridAspectRatios ?? this.folderGridAspectRatios,
     folderSortModes: folderSortModes ?? this.folderSortModes,
@@ -778,6 +779,7 @@ class FileManagerToolbarConfig {
   /// collapsed bookmark groups use the container URI.
   static const Set<String> perFolderKeys = {
     'folderLayoutModes',
+    'pickerLayoutMode',
     'folderGridAspectRatios',
     'folderSortModes',
     'galleryModeStorageUris',
@@ -850,6 +852,7 @@ class FileManagerToolbarConfig {
     'useFabForToolbar': useFabForToolbar,
     'bottomSelectionBar': bottomSelectionBar,
     'folderLayoutModes': folderLayoutModes,
+    'pickerLayoutMode': pickerLayoutMode,
     'folderGridAspectRatios': folderGridAspectRatios,
     'folderSortModes': folderSortModes,
     'galleryModeStorageUris': galleryModeStorageUris.toList()..sort(),
@@ -1115,6 +1118,7 @@ class FileManagerToolbarConfig {
       useFabForToolbar: j['useFabForToolbar'] as bool? ?? false,
       bottomSelectionBar: j['bottomSelectionBar'] as bool? ?? false,
       folderLayoutModes: rawFolderLayoutModes,
+      pickerLayoutMode: j['pickerLayoutMode'] as String?,
       folderGridAspectRatios: rawFolderGridAspectRatios,
       folderSortModes: rawFolderSortModes,
       galleryModeStorageUris: galleryModeStorageUris,

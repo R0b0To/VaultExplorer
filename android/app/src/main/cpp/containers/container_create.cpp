@@ -157,55 +157,15 @@ bool createContainer(int fd, const char* password, int pim, int64_t sizeBytes,
         }
 
         unsigned char body[VC_HEADER_BODY_SIZE];
-        memset(body, 0, sizeof(body));
-        vcStampHeaderPreamble(body);
-
-        for (int i = 7; i >= 0; --i)
-            body[VC_HDR_OFF_VOLUME_SIZE + (7 - i)] = (DATA_SIZE >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i)
-            body[VC_HDR_OFF_KEY_SCOPE_START + (7 - i)] = (VC_DATA_AREA_OFFSET >> (i * 8)) & 0xFF;
-        for (int i = 7; i >= 0; --i)
-            body[VC_HDR_OFF_KEY_SCOPE_SIZE + (7 - i)] = (DATA_SIZE >> (i * 8)) & 0xFF;
-
-        body[VC_HDR_OFF_SECTOR_SIZE]     = 0x00;
-        body[VC_HDR_OFF_SECTOR_SIZE + 1] = 0x00;
-        body[VC_HDR_OFF_SECTOR_SIZE + 2] = 0x02;
-        body[VC_HDR_OFF_SECTOR_SIZE + 3] = 0x00;
-
-        memcpy(&body[VC_KEY_OFFSET_MASTER], combinedMasterKey, masterKeyLen);
-        uint32_t keyCrc = container_crc32(&body[VC_KEY_OFFSET_MASTER], VC_HDR_KEY_CRC_COVERAGE_LEN);
-        body[VC_HDR_OFF_KEY_CRC]     = (keyCrc >> 24) & 0xFF;
-        body[VC_HDR_OFF_KEY_CRC + 1] = (keyCrc >> 16) & 0xFF;
-        body[VC_HDR_OFF_KEY_CRC + 2] = (keyCrc >>  8) & 0xFF;
-        body[VC_HDR_OFF_KEY_CRC + 3] = (keyCrc      ) & 0xFF;
-
-        uint32_t hdrCrc = container_crc32(body, VC_HDR_CRC_COVERAGE_LEN);
-        body[VC_HDR_OFF_HEADER_CRC]     = (hdrCrc >> 24) & 0xFF;
-        body[VC_HDR_OFF_HEADER_CRC + 1] = (hdrCrc >> 16) & 0xFF;
-        body[VC_HDR_OFF_HEADER_CRC + 2] = (hdrCrc >>  8) & 0xFF;
-        body[VC_HDR_OFF_HEADER_CRC + 3] = (hdrCrc      ) & 0xFF;
+        vcBuildHeaderBody(body, {.volumeSize = DATA_SIZE, .keyScopeStart = VC_DATA_AREA_OFFSET, .keyScopeSize = DATA_SIZE,
+                                 .sectorSize = 512, .masterKey = combinedMasterKey,
+                                 .masterKeyLen = static_cast<size_t>(masterKeyLen)});
 
         unsigned char encBody[VC_HEADER_BODY_SIZE];
-        {
-            CascadeContext hdrCtx;
-            if (!cascadeSetKeys(hdrCtx, createCipher, headerKey, masterKeyLen)) {
-                LOGI("createContainer: cascadeSetKeys failed for header");
-                break;
-            }
-            std::memcpy(encBody, body, VC_HEADER_BODY_SIZE);
-            for (int layer = cSpec.layerCount - 1; layer >= 0; layer--) {
-                const XtsLayerKey& lk = hdrCtx.layers[layer];
-                unsigned char T[16] = {0};
-                blockCipherEncryptBlock(lk.tweakKey, T, T);
-                for (int blk = 0; blk < 28; blk++) {
-                    unsigned char* bp = encBody + blk * 16;
-                    unsigned char tmp[16];
-                    for (int j = 0; j < 16; j++) tmp[j] = bp[j] ^ T[j];
-                    blockCipherEncryptBlock(lk.dataKeyEnc, tmp, tmp);
-                    for (int j = 0; j < 16; j++) bp[j] = tmp[j] ^ T[j];
-                    xtsMultiplyTweak(T);
-                }
-            }
+        std::memcpy(encBody, body, VC_HEADER_BODY_SIZE);
+        if (!vcEncryptHeaderBody(createCipher, headerKey, encBody)) {
+            LOGI("createContainer: cascadeSetKeys failed for header");
+            break;
         }
 
         vecrypto::zeroize(headerKey, sizeof(headerKey));
@@ -351,25 +311,17 @@ bool createLuksContainer(int fd, const char* password, int pim, int64_t sizeByte
     const unsigned char* effectivePassword = reinterpret_cast<const unsigned char*>(password);
     size_t effectivePasswordLen = strlen(password);
 
-    if (keyfileCount > 0 && keyfileFds != nullptr && keyfileFds[0] >= 0) {
-        constexpr size_t kMaxKeyfileBytes = 1024 * 1024;
-        keyfileBuf.resize(kMaxKeyfileBytes);
-        ssize_t total = 0, n;
-        while (total < static_cast<ssize_t>(kMaxKeyfileBytes) &&
-               (n = read(keyfileFds[0], keyfileBuf.data() + total, kMaxKeyfileBytes - total)) > 0) {
-            total += n;
-        }
-        keyfileBuf.resize(total > 0 ? total : 0);
-        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
-        if (keyfileBuf.empty()) {
+    switch (readFirstKeyfileAndClose(keyfileFds, keyfileCount, keyfileBuf)) {
+        case KeyfileRead::Empty:
             LOGI("createLuksContainer: keyfile unreadable or empty");
             close(fd);
             return false;
-        }
-        effectivePassword = keyfileBuf.data();
-        effectivePasswordLen = keyfileBuf.size();
-    } else {
-        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        case KeyfileRead::Ok:
+            effectivePassword = keyfileBuf.data();
+            effectivePasswordLen = keyfileBuf.size();
+            break;
+        case KeyfileRead::None:
+            break;
     }
 
     if (effectivePasswordLen == 0) {
@@ -656,48 +608,15 @@ static bool createHiddenVolumePhase(int fd, int64_t sizeBytes,
             break;
         }
 
-        unsigned char body[VC_HEADER_BODY_SIZE] = {0};
-        vcStampHeaderPreamble(body);
-
-        auto writeBE64 = [](unsigned char* buf, int offset, uint64_t val) {
-            for (int i = 7; i >= 0; --i) { buf[offset + i] = val & 0xFF; val >>= 8; }
-        };
-        auto writeBE32 = [](unsigned char* buf, int offset, uint32_t val) {
-            for (int i = 3; i >= 0; --i) { buf[offset + i] = val & 0xFF; val >>= 8; }
-        };
-
-        writeBE64(body, VC_HDR_OFF_HIDDEN_VOL_SIZE, hiddenDataSize);
-        writeBE64(body, VC_HDR_OFF_VOLUME_SIZE, hiddenDataSize);
-        writeBE64(body, VC_HDR_OFF_KEY_SCOPE_START, hiddenDataStartAbsolute);
-        writeBE64(body, VC_HDR_OFF_KEY_SCOPE_SIZE, hiddenDataSize);
-        writeBE32(body, VC_HDR_OFF_SECTOR_SIZE, VC_SUPPORTED_SECTOR_SIZE);
-
-        memcpy(&body[VC_KEY_OFFSET_MASTER], hiddenCombinedMasterKey, masterKeyLen);
-        uint32_t keyCrc = container_crc32(&body[VC_KEY_OFFSET_MASTER], VC_HDR_KEY_CRC_COVERAGE_LEN);
-        writeBE32(body, VC_HDR_OFF_KEY_CRC, keyCrc);
-
-        uint32_t hdrCrc = container_crc32(body, VC_HDR_CRC_COVERAGE_LEN);
-        writeBE32(body, VC_HDR_OFF_HEADER_CRC, hdrCrc);
+        unsigned char body[VC_HEADER_BODY_SIZE];
+        vcBuildHeaderBody(body, {.hiddenVolumeSize = hiddenDataSize, .volumeSize = hiddenDataSize,
+                                 .keyScopeStart = hiddenDataStartAbsolute, .keyScopeSize = hiddenDataSize,
+                                 .sectorSize = VC_SUPPORTED_SECTOR_SIZE, .masterKey = hiddenCombinedMasterKey,
+                                 .masterKeyLen = static_cast<size_t>(masterKeyLen)});
 
         unsigned char encBody[VC_HEADER_BODY_SIZE];
-        {
-            CascadeContext hdrCtx;
-            if (!cascadeSetKeys(hdrCtx, createCipher, hiddenHeaderKey, masterKeyLen)) break;
-            std::memcpy(encBody, body, VC_HEADER_BODY_SIZE);
-            for (int layer = cSpec.layerCount - 1; layer >= 0; layer--) {
-                const XtsLayerKey& lk = hdrCtx.layers[layer];
-                unsigned char T[16] = {0};
-                blockCipherEncryptBlock(lk.tweakKey, T, T);
-                for (int blk = 0; blk < 28; blk++) {
-                    unsigned char* bp = encBody + blk * 16;
-                    unsigned char tmp[16];
-                    for (int j = 0; j < 16; j++) tmp[j] = bp[j] ^ T[j];
-                    blockCipherEncryptBlock(lk.dataKeyEnc, tmp, tmp);
-                    for (int j = 0; j < 16; j++) bp[j] = tmp[j] ^ T[j];
-                    xtsMultiplyTweak(T);
-                }
-            }
-        }
+        std::memcpy(encBody, body, VC_HEADER_BODY_SIZE);
+        if (!vcEncryptHeaderBody(createCipher, hiddenHeaderKey, encBody)) break;
 
         // Separate salt + KDF run for the hidden backup header. Two identical
         // copies (64 KiB and V-64 KiB) would reveal that a hidden volume exists
@@ -956,26 +875,8 @@ bool changeContainerPassword(int fd,
         }
 
         unsigned char encBody[VC_HEADER_BODY_SIZE];
-        {
-            CascadeSpec cSpec = cascadeSpecFor(matchedCipher);
-            int masterKeyLen = cSpec.layerCount * 64;
-            CascadeContext hdrCtx;
-            if (!cascadeSetKeys(hdrCtx, matchedCipher, newHeaderKey, masterKeyLen)) break;
-            std::memcpy(encBody, decryptedBody, VC_HEADER_BODY_SIZE);
-            for (int layer = cSpec.layerCount - 1; layer >= 0; layer--) {
-                const XtsLayerKey& lk = hdrCtx.layers[layer];
-                unsigned char T[16] = {0};
-                blockCipherEncryptBlock(lk.tweakKey, T, T);
-                for (int blk = 0; blk < 28; blk++) {
-                    unsigned char* bp = encBody + blk * 16;
-                    unsigned char tmp[16];
-                    for (int j = 0; j < 16; j++) tmp[j] = bp[j] ^ T[j];
-                    blockCipherEncryptBlock(lk.dataKeyEnc, tmp, tmp);
-                    for (int j = 0; j < 16; j++) bp[j] = tmp[j] ^ T[j];
-                    xtsMultiplyTweak(T);
-                }
-            }
-        }
+        std::memcpy(encBody, decryptedBody, VC_HEADER_BODY_SIZE);
+        if (!vcEncryptHeaderBody(matchedCipher, newHeaderKey, encBody)) break;
 
         // Primary and backup each get their own salt and KDF run, as in
         // upstream's CoreBase::ChangePassword (one pass per header copy).

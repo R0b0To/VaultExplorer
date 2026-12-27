@@ -1,5 +1,8 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.container.ContainerDocumentsProvider
+import com.aeidolon.vaultexplorer.DocumentId
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -33,6 +36,31 @@ const val NOTIFICATION_PERMISSION_REQUEST_CODE = 9823
 const val AUTOMATION_PERMISSION_REQUEST_CODE = 9824
 
 class SystemPermissionHandlers(private val activity: MainActivity) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("setSecureScreen", ::handleSetSecureScreen)
+        router.route("setRecentsSnapshotBlocked", ::handleSetRecentsSnapshotBlocked)
+        router.route("setCoverWhileAway", ::handleSetCoverWhileAway)
+        router.route("setSensitiveClipboardText", ::handleSetSensitiveClipboardText)
+        router.route("clearSensitiveClipboardText", ::handleClearSensitiveClipboardText)
+        router.route("hasAllFilesAccess", ::handleHasAllFilesAccess)
+        router.route("requestAllFilesAccess", ::handleRequestAllFilesAccess)
+        router.route("requestOverlayPermission", ::handleRequestOverlayPermission)
+        router.route("hasUnrestrictedBattery", ::handleHasUnrestrictedBattery)
+        router.route("openBatterySettings", ::handleOpenBatterySettings)
+        router.route("requestNotificationPermission", ::handleRequestNotificationPermission)
+        router.route("getAutomationPermissionStatus", ::handleGetAutomationPermissionStatus)
+        router.route("requestAutomationPermission", ::handleRequestAutomationPermission)
+        router.route("openAppSettings", ::handleOpenAppSettings)
+        router.route("openWithApp", ::handleOpenWithApp)
+        router.route("installApk", ::handleInstallApk)
+        router.route("shareFile", ::handleShareFile)
+        router.route("setKeepScreenOn", ::handleSetKeepScreenOn)
+        router.route("launchUrl", ::handleLaunchUrl)
+        router.route("getAppVersion", ::handleGetAppVersion)
+        router.route("getAndroidSdkInt", ::handleGetAndroidSdkInt)
+    }
+
     var userWantsSecureScreen = false
         private set
 
@@ -42,27 +70,50 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
         result.success(true)
     }
 
+    private var recentsBlockedByUser = false
+
+    /**
+     * Mask Mode keeps the revealed vault view in front while the app is away
+     * ("Hide vault after leaving"). Whatever the screenshot setting says, that
+     * view must not show in the recents preview or flash on return, because it
+     * would sit there under the decoy's name and icon.
+     */
+    var coverWhileAway = false
+        private set
+
+    /** The curtain (see [PrivacyCurtain]) is wanted for the user's setting or for [coverWhileAway]. */
+    val wantsCurtain: Boolean get() = userWantsSecureScreen || coverWhileAway
+
     fun handleSetRecentsSnapshotBlocked(call: MethodCall, result: MethodChannel.Result) {
-        val blocked = call.argument<Boolean>("blocked") ?: false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.setRecentsScreenshotEnabled(!blocked)
-        }
+        recentsBlockedByUser = call.argument<Boolean>("blocked") ?: false
+        applyRecentsBlock()
         result.success(true)
     }
 
-    private fun applySecureFlag() {
-        if (userWantsSecureScreen) {
-            activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        } else {
-            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    fun handleSetCoverWhileAway(call: MethodCall, result: MethodChannel.Result) {
+        coverWhileAway = call.argument<Boolean>("enabled") ?: false
+        applyRecentsBlock()
+        applySecureFlag()
+        result.success(true)
+    }
+
+    private fun applyRecentsBlock() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            activity.setRecentsScreenshotEnabled(!(recentsBlockedByUser || coverWhileAway))
         }
     }
 
-    fun handleHasOverlayPermission(call: MethodCall, result: MethodChannel.Result) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            result.success(Settings.canDrawOverlays(activity))
+    /**
+     * Before Android 13 only FLAG_SECURE hides the recents preview, and it
+     * hides screenshots too, so [coverWhileAway] takes it only there.
+     */
+    private fun applySecureFlag() {
+        val secure = userWantsSecureScreen ||
+            (coverWhileAway && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+        if (secure) {
+            activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
-            result.success(true)
+            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
 
@@ -507,10 +558,7 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
                             result.error("NOT_MOUNTED", "Container not mounted", null)
                             return
                         }
-                    DocumentsContract.buildDocumentUri(
-                        "com.aeidolon.vaultexplorer.documents",
-                        "$volId:file:$fileName?mimeType=${MimeTypeHelper.APK}",
-                    )
+                    handOffUri(volId, fileName, MimeTypeHelper.APK)
                 }
             }
 
@@ -526,6 +574,17 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
         } catch (e: Exception) {
             result.error("INSTALL_APK_ERROR", e.message, null)
         }
+    }
+
+    /**
+     * The link handed to another app for one vault file. The documents
+     * provider serves it although the folder is not exposed to other apps.
+     */
+    private fun handOffUri(volId: Int, fileName: String, mimeType: String?): Uri {
+        val session = ContainerSessionRegistry.activeSessions[volId]
+            ?: throw java.io.FileNotFoundException("Container not mounted")
+        val docId = DocumentId(volId, "file", fileName, mimeType, session.handOffToken(fileName))
+        return DocumentsContract.buildDocumentUri(ContainerDocumentsProvider.AUTHORITY, docId.toString())
     }
 
     fun handleOpenWithApp(call: MethodCall, result: MethodChannel.Result) {
@@ -547,14 +606,7 @@ class SystemPermissionHandlers(private val activity: MainActivity) {
                     result.error("NOT_MOUNTED", "Container not mounted", null)
                     return
                 }
-            var finalDocId = "$volId:file:$fileName"
-            if (mimeTypeOverride != null) {
-                finalDocId += "?mimeType=" + mimeTypeOverride
-            }
-            val docUri = DocumentsContract.buildDocumentUri(
-                "com.aeidolon.vaultexplorer.documents",
-                finalDocId
-            )
+            val docUri = handOffUri(volId, fileName, mimeTypeOverride)
             val readOnly = ContainerSessionRegistry.activeSessions[volId]?.readOnly == true
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(

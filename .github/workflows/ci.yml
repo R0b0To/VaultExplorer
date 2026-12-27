@@ -220,6 +220,10 @@ jobs:
           flutter config --no-analytics
           flutter pub get --enforce-lockfile
 
+      # Includes one test that draws a document through the ve_pdf_renderer built above.
+      - name: PDF renderer tests
+        run: flutter test test/core/engine/desktop/desktop_pdf_test.dart
+
       # linux/CMakeLists.txt bundles build/desktop-engine/libvaultexplorer_engine.so, built above.
       - name: flutter build linux (debug)
         run: flutter build linux --debug
@@ -265,6 +269,8 @@ jobs:
           dll=build/desktop-engine-win/vaultexplorer_engine.dll
           test -s "$dll"
           test -s build/desktop-engine-win/ve_smoke_test.exe
+          test -s build/desktop-engine-win/ve_pdf_renderer.exe
+          test -s build/desktop-engine-win/pdfium.dll
           exports=$(x86_64-w64-mingw32-objdump -p "$dll")
           for symbol in ve_unlock ve_fv_unlock ve_composite_unlock ve_list_directory ve_lock; do
             if ! printf '%s\n' "$exports" | grep -qE "\] $symbol\$"; then

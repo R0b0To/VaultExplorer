@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/features/sync/data/ledger/sync_ledger_repository.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_rule.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_state_record.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 void main() {
   group('SyncRule / SyncConfig JSON', () {

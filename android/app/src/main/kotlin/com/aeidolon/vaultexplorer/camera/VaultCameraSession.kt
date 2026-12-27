@@ -23,6 +23,7 @@ import android.hardware.camera2.params.MeteringRectangle
 import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
 import android.media.ExifInterface
+import com.aeidolon.vaultexplorer.util.ImageExif
 import android.media.Image
 import android.media.ImageReader
 import android.media.MediaCodec
@@ -35,6 +36,7 @@ import android.os.SystemClock
 import android.util.Range
 import android.util.Size
 import android.view.Surface
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.view.TextureRegistry
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -96,6 +98,11 @@ class VaultCameraSession(
     private var analysisReader: ImageReader? = null
     private var videoRecorder: VaultVideoRecorder? = null
     private var isScanMode = false
+    /** Set before [open] by screens that read QR codes, whose analysis frames are bigger: a full age backup is a
+     * 177x177 module code, which gets only 2 to 3 pixels per module in the 720 px frames used otherwise. */
+    @Volatile var isQrScanner = false
+    /** Set before [open] by the photo camera: codes are a side feature there, so frames are read less often. */
+    @Volatile var isPassiveQr = false
     private var isScanningFrame = false
     private var lastScanTime = 0L
 
@@ -225,7 +232,7 @@ class VaultCameraSession(
     private var isTapToFocusActive = false
 
     // Manual controls
-    private var awbMode: Int = CaptureRequest.CONTROL_AWB_MODE_AUTO
+    private val awbMode: Int = CaptureRequest.CONTROL_AWB_MODE_AUTO
     private val effectMode: Int = CaptureRequest.CONTROL_EFFECT_MODE_OFF
 
     private var flashMode = VaultFlashMode.OFF
@@ -473,7 +480,12 @@ class VaultCameraSession(
             if (!isScanMode || isScanningFrame || nativeAnalysisUnavailable) return
             val now = System.currentTimeMillis()
             val documentScan = isDocumentScan
-            if (now - lastScanTime < (if (documentScan) 100 else 140)) return
+            val scanIntervalMs = when {
+                documentScan -> 100
+                isPassiveQr -> 300
+                else -> 140
+            }
+            if (now - lastScanTime < scanIntervalMs) return
             lastScanTime = now
             isScanningFrame = true
 
@@ -537,7 +549,7 @@ class VaultCameraSession(
                 analysisReader = null
                 previewSurface?.release()
                 previewSurface = null
-                try { textureEntry.release() } catch (_: Exception) {}
+                quietly { textureEntry.release() }
                 bgThread.quitSafely()
             }
         }
@@ -619,7 +631,7 @@ class VaultCameraSession(
             then()
             return
         }
-        try { captureSession?.close() } catch (_: Exception) {}
+        quietly { captureSession?.close() }
         captureSession = null
         videoRecorder?.releaseEncoder()
         videoRecorder = null
@@ -683,8 +695,8 @@ class VaultCameraSession(
     /** Common teardown when the device goes away underneath us (disconnect / error). */
     private fun releaseAfterDeviceLoss(device: CameraDevice) {
         dropStillFlow("camera unavailable")
-        try { captureSession?.close() } catch (_: Exception) {}
-        try { videoRecorder?.releaseEncoder() } catch (_: Exception) {}
+        quietly { captureSession?.close() }
+        quietly { videoRecorder?.releaseEncoder() }
         captureSession = null
         videoRecorder = null
          isRecording = false
@@ -700,7 +712,7 @@ class VaultCameraSession(
         recordingHasSnapshot = false
         recordingChunkWriter = null
         torchForFlash = false
-        try { device.close() } catch (_: Exception) {}
+        quietly { device.close() }
         cameraDevice = null
     }
 
@@ -830,7 +842,7 @@ class VaultCameraSession(
         val matchingYuv = yuvSizes
             .filter { abs((it.width.toFloat() / it.height.toFloat()) - photoAspect) < 0.05f }
             .ifEmpty { yuvSizes }
-        val picked = if (isPanoramaMode) {
+        val picked = if (isPanoramaMode || isQrScanner) {
             val maxPreviewLong = maxOf(currentPreviewWidth, currentPreviewHeight).coerceAtLeast(720)
             val maxPreviewArea = currentPreviewWidth.toLong() * currentPreviewHeight.toLong()
             val bounded = matchingYuv.filter {
@@ -914,7 +926,7 @@ class VaultCameraSession(
         val stateCallback = object : CameraCaptureSession.StateCallback() {
             override fun onConfigured(session: CameraCaptureSession) {
                 if (cameraDevice !== device) {
-                    try { session.close() } catch (_: Exception) {}
+                    quietly { session.close() }
                     return
                 }
                 captureSession = session
@@ -923,7 +935,7 @@ class VaultCameraSession(
             }
 
             override fun onConfigureFailed(session: CameraCaptureSession) {
-                try { session.close() } catch (_: Exception) {}
+                quietly { session.close() }
                 if (withSnapshot && retryRecordingWithoutSnapshot("configuration failed")) return
                 onSessionFailed("session configuration failed")
             }
@@ -1087,7 +1099,8 @@ class VaultCameraSession(
         val builder = device.createCaptureRequest(template)
         previewSurface?.let { builder.addTarget(it) }
         if (isRecording) videoRecorder?.inputSurface?.let { builder.addTarget(it) }
-        if (isScanMode || isPanoramaMode) analysisReader?.surface?.let { builder.addTarget(it) }
+        // A recording session has no analysis stream, so it must not be targeted there.
+        if ((isScanMode && !isRecording) || isPanoramaMode) analysisReader?.surface?.let { builder.addTarget(it) }
         applyControls(builder)
         return builder
     }
@@ -1274,19 +1287,6 @@ class VaultCameraSession(
         return CaptureRequest.CONTROL_AF_MODE_OFF
     }
 
-    fun setWhiteBalance(modeStr: String) {
-        runOnCameraThread {
-            awbMode = when (modeStr.lowercase()) {
-                "daylight" -> CaptureRequest.CONTROL_AWB_MODE_DAYLIGHT
-                "cloudy" -> CaptureRequest.CONTROL_AWB_MODE_CLOUDY_DAYLIGHT
-                "incandescent" -> CaptureRequest.CONTROL_AWB_MODE_INCANDESCENT
-                "fluorescent" -> CaptureRequest.CONTROL_AWB_MODE_FLUORESCENT
-                else -> CaptureRequest.CONTROL_AWB_MODE_AUTO
-            }
-            updateRepeatingRequest()
-        }
-    }
-
     private fun applyColorEffect(builder: CaptureRequest.Builder) {
         val mode = if (availableEffects.isEmpty() || effectMode in availableEffects) effectMode
         else CaptureRequest.CONTROL_EFFECT_MODE_OFF
@@ -1467,14 +1467,6 @@ class VaultCameraSession(
 
     fun takePhoto(volId: Int, virtualPath: String, callback: (Boolean, String?) -> Unit) {
         capturePhotoInternal(VaultChunkWriter(volId, virtualPath), callback)
-    }
-
-    fun takePhotoToScratchpad(
-        scratchpadFile: File,
-        key: SecretKey,
-        callback: (Boolean, String?) -> Unit,
-    ) {
-        capturePhotoInternal(ScratchpadChunkWriter(scratchpadFile, key), callback)
     }
 
     private fun capturePhotoInternal(writer: ChunkSink, callback: (Boolean, String?) -> Unit) {
@@ -1924,30 +1916,7 @@ class VaultCameraSession(
                             ExifInterface.TAG_ORIENTATION,
                             ExifInterface.ORIENTATION_NORMAL
                         )
-                        val matrix = Matrix()
-                        when (orientation) {
-                            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-                            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-                            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-                            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
-                            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
-                            ExifInterface.ORIENTATION_TRANSPOSE -> {
-                                matrix.postRotate(90f)
-                                matrix.postScale(-1f, 1f)
-                            }
-                            ExifInterface.ORIENTATION_TRANSVERSE -> {
-                                matrix.postRotate(270f)
-                                matrix.postScale(-1f, 1f)
-                            }
-                        }
-
-                        val orientedBmp = if (!matrix.isIdentity) {
-                            val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true)
-                            if (rotated !== bmp) bmp.recycle()
-                            rotated
-                        } else {
-                            bmp
-                        }
+                        val orientedBmp = ImageExif.applyExifOrientation(bmp, ImageExif.exifOrientationMatrix(orientation))
 
                         val thumb = ThumbnailUtils.extractThumbnail(orientedBmp, 160, 160)
                         val stream = ByteArrayOutputStream()
@@ -2190,10 +2159,10 @@ class VaultCameraSession(
             recordingHasSnapshot = false
             videoRecorder = null
             recordingChunkWriter = null
-            try {
+            quietly {
                 captureSession?.stopRepeating()
                 captureSession?.abortCaptures()
-            } catch (_: Exception) {}
+            }
             // For a segmented recording every earlier part has been queued in
             // finishedSegments by the time this returns, and the result is the
             // length of the last part (the file at tempFilePath) only.
@@ -2319,10 +2288,10 @@ class VaultCameraSession(
             recordingHasSnapshot = false
             videoRecorder = null
             recordingChunkWriter = null
-            try {
+            quietly {
                 captureSession?.stopRepeating()
                 captureSession?.abortCaptures()
-            } catch (_: Exception) {}
+            }
             val result = recorder.requestStop()
             val ok = recorder.writeTo(writer)
             recorder.releaseEncoder()

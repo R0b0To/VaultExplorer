@@ -35,6 +35,9 @@ internal object AppExecutors {
     /** PDF rendering. */
     val pdf: ThreadPoolExecutor = fixedPool(2, "ve-pdf")
 
+    /** One at a time, apart from [pdf], so thumbnails never queue in front of the viewer. */
+    val pdfThumbnail: ThreadPoolExecutor = fixedPool(1, "ve-pdf-thumb")
+
     /** Cheap metadata queries (size, listDirectory, symlinks...) from `FileOperationHandlers`. */
     val query: ThreadPoolExecutor = fixedPool(4, "ve-query")
 

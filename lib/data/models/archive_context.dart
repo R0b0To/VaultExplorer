@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/api/vault_archive_api.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
+import 'package:vaultexplorer/core/models/archive_models.dart';
 
 /// An app-private temporary copy of an archive that is itself an entry of
 /// another archive (a `.zip` inside a `.7z`, say).
@@ -439,26 +439,6 @@ class ArchiveContext {
       parent: parent,
       stagedSource: stagedSource,
     );
-  }
-
-  /// Extracts entries under [subPath] into a map of path -> bytes.
-  Future<Map<String, Uint8List>> extractAll({String subPath = ''}) async {
-    final results = <String, Uint8List>{};
-    for (final entry in _entryMap.entries) {
-      final path = entry.key;
-      final info = entry.value;
-      if (info.isDirectory) continue;
-      if (subPath.isNotEmpty &&
-          !path.startsWith('$subPath/') &&
-          path != subPath) {
-        continue;
-      }
-      final bytes = await extractEntry(path);
-      if (bytes != null) {
-        results[path] = bytes;
-      }
-    }
-    return results;
   }
 
   /// Get all directory paths that exist under [subPath].

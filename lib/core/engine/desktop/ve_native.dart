@@ -10,11 +10,12 @@
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
-const int kVeAbiVersion = 20;
+const int kVeAbiVersion = 24;
 
 // Result codes (ve_engine.h)
 const int veOk = 0;
@@ -35,6 +36,12 @@ const int veErrDeviceBusy = 13;
 const int veErrDeviceOpen = 14;
 const int veErrTooLarge = 15; // refused by a size guard (image thumbnails)
 const int veErrNoMemory = 16; // ran out of memory (image thumbnails)
+const int veTreeScanSkipHidden = 1; // ve_tree_scan flags
+const int veTreeScanRespectNoMedia = 2;
+const int veErrSegmentTooShort = 18; // ve_media_cut: nothing left once snapped to keyframes
+const int veMediaVideo = 0; // ve_media_cut kinds
+const int veMediaAudio = 1;
+const int veErrNoCode = 17; // the picture was read, but holds no QR code (ve_qr_decode_*)
 
 // Folder-vault formats for ve_fv_* (VE_FV_*), and the container-format codes an unlocked folder-vault
 // slot reports (VE_FORMAT_*, see veFormatWireName).
@@ -58,6 +65,7 @@ const int veEventRepairLog = 3;
 const int veEventCopyProgress = 4;
 const int veEventImportProgress = 5;
 const int veEventExportProgress = 6;
+const int veEventMediaProgress = 8; // op_id; i0 = 0 cutting/decoding, 1 saving; n0 = millionths
 
 /// ContainerFormat (native enum) -> the wire name the Dart layer uses.
 String veFormatWireName(int native) => switch (native) {
@@ -566,6 +574,7 @@ class VeNative {
     _xchachaOpen = _lib.lookupFunction<Int32 Function(Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<Uint8>, Size, Pointer<VeBuffer>), int Function(Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<VeBuffer>)>('ve_xchacha20poly1305_open');
     _changePassword = _lib.lookupFunction<Int32 Function(Pointer<VeChangePasswordParams>), int Function(Pointer<VeChangePasswordParams>)>('ve_change_password');
     _singleFile = _lib.lookupFunction<Int32 Function(Pointer<VeSingleFileParams>), int Function(Pointer<VeSingleFileParams>)>('ve_single_file_crypt');
+    _singleFileToBuffer = _lib.lookupFunction<Int32 Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, Size, Pointer<Size>), int Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, int, Pointer<Size>)>('ve_single_file_decrypt_buffer');
     _hashBegin = _lib.lookupFunction<Int64 Function(Uint32), int Function(int)>('ve_hash_begin');
     _hashUpdate = _lib.lookupFunction<Int32 Function(Int64, Pointer<Uint8>, Size), int Function(int, Pointer<Uint8>, int)>('ve_hash_update');
     _hashFinish = _lib.lookupFunction<Int32 Function(Int64, Int32, Pointer<Uint8>, Size, Pointer<Size>), int Function(int, int, Pointer<Uint8>, int, Pointer<Size>)>('ve_hash_finish');
@@ -685,6 +694,44 @@ class VeNative {
       _lib.lookupFunction<
           Int32 Function(Pointer<Uint8>, Size, Int32, Int32, Int32, Pointer<VeBuffer>, Pointer<Int32>),
           int Function(Pointer<Uint8>, int, int, int, int, Pointer<VeBuffer>, Pointer<Int32>)>('ve_image_thumbnail_mem');
+
+  // QR codes (ABI 21): ve_qr_available / ve_qr_decode_file / ve_qr_decode_mem (ve_engine.h).
+  late final int Function() _qrAvailable =
+      _lib.lookupFunction<Int32 Function(), int Function()>('ve_qr_available');
+  late final int Function(Pointer<Utf8>, Pointer<VeBuffer>) _qrDecodeFile = _lib.lookupFunction<
+      Int32 Function(Pointer<Utf8>, Pointer<VeBuffer>),
+      int Function(Pointer<Utf8>, Pointer<VeBuffer>)>('ve_qr_decode_file');
+  late final int Function(Pointer<Uint8>, int, Pointer<VeBuffer>) _qrDecodeMem = _lib.lookupFunction<
+      Int32 Function(Pointer<Uint8>, Size, Pointer<VeBuffer>),
+      int Function(Pointer<Uint8>, int, Pointer<VeBuffer>)>('ve_qr_decode_mem');
+
+  // Media editing (ABI 23): ve_media_* (ve_engine.h).
+  late final int Function() _mediaAvailable =
+      _lib.lookupFunction<Int32 Function(), int Function()>('ve_media_available');
+  late final int Function(int, Pointer<Utf8>, int, int, Pointer<VeBuffer>) _mediaProbeVideo = _lib.lookupFunction<
+      Int32 Function(Int32, Pointer<Utf8>, Int32, Int32, Pointer<VeBuffer>),
+      int Function(int, Pointer<Utf8>, int, int, Pointer<VeBuffer>)>('ve_media_probe_video');
+  late final int Function(int, Pointer<Utf8>, Pointer<Utf8>, int, Pointer<VeBuffer>) _mediaProbeAudio = _lib.lookupFunction<
+      Int32 Function(Int32, Pointer<Utf8>, Pointer<Utf8>, Int32, Pointer<VeBuffer>),
+      int Function(int, Pointer<Utf8>, Pointer<Utf8>, int, Pointer<VeBuffer>)>('ve_media_probe_audio');
+  late final int Function(int, Pointer<Utf8>, int, Pointer<VeBuffer>, Pointer<Double>, Pointer<Int32>) _mediaWaveform =
+      _lib.lookupFunction<
+          Int32 Function(Int32, Pointer<Utf8>, Int32, Pointer<VeBuffer>, Pointer<Double>, Pointer<Int32>),
+          int Function(int, Pointer<Utf8>, int, Pointer<VeBuffer>, Pointer<Double>, Pointer<Int32>)>('ve_media_waveform');
+  late final int Function(int, int, Pointer<Utf8>, Pointer<Utf8>, Pointer<Int64>, int, int, Pointer<Utf8>, Pointer<Utf8>,
+      int, Pointer<VeBuffer>) _mediaCut = _lib.lookupFunction<
+      Int32 Function(Int32, Int32, Pointer<Utf8>, Pointer<Utf8>, Pointer<Int64>, Int32, Int32, Pointer<Utf8>,
+          Pointer<Utf8>, Int32, Pointer<VeBuffer>),
+      int Function(int, int, Pointer<Utf8>, Pointer<Utf8>, Pointer<Int64>, int, int, Pointer<Utf8>, Pointer<Utf8>, int,
+          Pointer<VeBuffer>)>('ve_media_cut');
+
+  // Tree scan (ABI 22): ve_tree_scan (ve_engine.h).
+  late final int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int, int, int, int, int,
+      Pointer<VeBuffer>, Pointer<Int64>) _treeScan = _lib.lookupFunction<
+      Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Uint32, Uint32, Uint32, Uint32,
+          Int32, Pointer<VeBuffer>, Pointer<Int64>),
+      int Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, int, int, int, int, int,
+          Pointer<VeBuffer>, Pointer<Int64>)>('ve_tree_scan');
 
   // AVIF decoding (ABI 18): ve_avif_available / ve_avif_open / ve_avif_frame / ve_avif_close (ve_engine.h).
   late final int Function() _avifAvailable =
@@ -864,6 +911,7 @@ class VeNative {
   late final int Function(Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<Uint8>, int, Pointer<VeBuffer>) _xchachaOpen;
   late final int Function(Pointer<VeChangePasswordParams>) _changePassword;
   late final int Function(Pointer<VeSingleFileParams>) _singleFile;
+  late final int Function(Pointer<VeSingleFileParams>, Pointer<Uint8>, int, Pointer<Size>) _singleFileToBuffer;
   late final int Function(int) _hashBegin;
   late final int Function(int, Pointer<Uint8>, int) _hashUpdate;
   late final int Function(int, int, Pointer<Uint8>, int, Pointer<Size>) _hashFinish;
@@ -1378,6 +1426,61 @@ class VeNative {
       r.opId = opId;
       return _singleFile(params);
     } finally {
+      pin.release();
+      if (kfPtr != nullptr) calloc.free(kfPtr);
+      calloc.free(params);
+    }
+  }
+
+  /// Decrypts [srcPath] into memory. The native buffer is wiped here; the returned bytes live outside the
+  /// Dart heap until the receiving isolate materializes them. Result codes are those of [singleFileCrypt],
+  /// plus veErrNoMemory when the plaintext is longer than [maxBytes].
+  (int, TransferableTypedData?) singleFileDecryptToMemory({
+    required String srcPath,
+    required Uint8List password,
+    required int maxBytes,
+    List<String> keyfilePaths = const [],
+  }) {
+    final kf = <int>[];
+    final src = openFile(srcPath);
+    if (src < 0) return (-1, null);
+    for (final k in keyfilePaths) {
+      final f = openFile(k);
+      if (f < 0) {
+        closeFd(src);
+        kf.forEach(closeFd);
+        return (-1, null);
+      }
+      kf.add(f);
+    }
+
+    // No format's plaintext is longer than its file.
+    final length = File(srcPath).lengthSync();
+    final capacity = length < maxBytes ? length : maxBytes;
+    final out = calloc<Uint8>(capacity == 0 ? 1 : capacity);
+    final outLen = calloc<Size>();
+    final pin = _Pin(password);
+    final params = calloc<VeSingleFileParams>();
+    final kfPtr = kf.isEmpty ? nullptr : calloc<Int32>(kf.length);
+    for (var i = 0; i < kf.length; i++) {
+      kfPtr[i] = kf[i];
+    }
+    try {
+      final r = params.ref;
+      r.structSize = sizeOf<VeSingleFileParams>();
+      r.srcFd = src;
+      r.destFd = -1;
+      r.password = pin.ptr;
+      r.passwordLen = pin.len;
+      r.keyfileFds = kfPtr;
+      r.keyfileCount = kf.length;
+      final rc = _singleFileToBuffer(params, out, capacity, outLen);
+      if (rc != veOk) return (rc, null);
+      return (rc, TransferableTypedData.fromList([out.asTypedList(outLen.value)]));
+    } finally {
+      out.asTypedList(capacity).fillRange(0, capacity, 0);
+      calloc.free(out);
+      calloc.free(outLen);
       pin.release();
       if (kfPtr != nullptr) calloc.free(kfPtr);
       calloc.free(params);
@@ -2195,6 +2298,146 @@ class VeNative {
         (ptr, len) => _imageCall((b, info) =>
             _imageThumbnailMem(ptr, len, targetSize, quality, preserveAlpha ? 1 : 0, b, info)),
       );
+
+  // ── Media editing (ABI 23) ──────────────────────────────────────────────
+  // Lossless trim / cut / join, waveform and "compress to AAC" (ve_engine.h). [volId] >= 0: the paths are in that
+  // unlocked slot; < 0: they are host paths. rc: veOk; veErrUnsupported; veErrSegmentTooShort; veErrCancelled
+  // (opCancel after opRegister); veErrNoMemory; veErrInvalidArg; veErrFailed (unreadable, corrupt, disk full).
+
+  bool get mediaAvailable => _mediaAvailable() != 0;
+
+  (int, String?) _utf8Result((int, Uint8List?) r) =>
+      (r.$1, r.$1 == veOk && r.$2 != null ? utf8.decode(r.$2!) : null);
+
+  /// The video probe as JSON (the fields of `VideoEditProbe`).
+  (int, String?) mediaProbeVideo(int volId, String path, bool includeKeyframes, int opId) => _utf8Result(
+        _withUtf8(path, (p) => _withBuffer((b) => _mediaProbeVideo(volId, p, includeKeyframes ? 1 : 0, opId, b))),
+      );
+
+  /// The audio probe as JSON (the fields of `AudioEditProbe`). [extension] is the file's own, without the dot.
+  (int, String?) mediaProbeAudio(int volId, String path, String extension, int opId) => _utf8Result(
+        _withUtf8(
+          path,
+          (p) => _withUtf8(extension, (e) => _withBuffer((b) => _mediaProbeAudio(volId, p, e, opId, b))),
+        ),
+      );
+
+  /// (rc, one 0..255 level per slice, slices per second, whether the whole file was decoded).
+  (int, Uint8List?, double, bool) mediaWaveform(int volId, String path, int opId) {
+    final pps = calloc<Double>();
+    final complete = calloc<Int32>();
+    try {
+      final (rc, peaks) =
+          _withUtf8(path, (p) => _withBuffer((b) => _mediaWaveform(volId, p, opId, b, pps, complete)));
+      return (rc, peaks, pps.value, complete.value != 0);
+    } finally {
+      calloc.free(pps);
+      calloc.free(complete);
+    }
+  }
+
+  /// Cuts [rangesUs] (pairs of start and end, joined in order) into one output; answers the JSON
+  /// `{droppedAudioTracks, actualRangesUs}`.
+  (int, String?) mediaCut({
+    required int kind,
+    required int volId,
+    required String path,
+    required String extension,
+    required List<int> rangesUs,
+    int compressBitratePerChannel = 0,
+    required String outputPath,
+    String tempDir = '',
+    int opId = 0,
+  }) {
+    final ranges = calloc<Int64>(rangesUs.length);
+    try {
+      for (var i = 0; i < rangesUs.length; i++) {
+        ranges[i] = rangesUs[i];
+      }
+      return _utf8Result(
+        _withUtf8(
+          path,
+          (p) => _withUtf8(
+            extension,
+            (e) => _withUtf8(
+              outputPath,
+              (o) => _withUtf8(
+                tempDir,
+                (t) => _withBuffer(
+                  (b) => _mediaCut(
+                      kind, volId, p, e, ranges, rangesUs.length ~/ 2, compressBitratePerChannel, o, t, opId, b),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    } finally {
+      calloc.free(ranges);
+    }
+  }
+
+  // ── Tree scan (ABI 22) ──────────────────────────────────────────────────
+  // Every file with one of [extensions] under [root], in one blocking call (run it on a worker isolate). Returns the
+  // result code, the files in the directory-entry wire format (`F|size|mtime|path`, each followed by a NUL byte, in no
+  // particular order) and [folders listed, folders that could not be listed, 1 if it stopped at a limit, files].
+  // rc: veOk; veErrFailed (the root is missing, not a folder or cannot be listed); veErrCancelled (opCancel(opId)
+  // after opRegister(opId)); veErrInvalidArg; veErrNoMemory. opId 0 = not cancellable.
+  (int, Uint8List?, List<int>) treeScan(
+    String root, {
+    required List<String> extensions,
+    List<String> prunedNames = const [],
+    List<String> skippedPaths = const [],
+    bool skipHidden = true,
+    bool respectNoMedia = true,
+    int maxResults = 0,
+    int maxFolders = 0,
+    int threads = 0,
+    int opId = 0,
+  }) {
+    final flags = (skipHidden ? veTreeScanSkipHidden : 0) | (respectNoMedia ? veTreeScanRespectNoMedia : 0);
+    final stats = calloc<Int64>(4);
+    final exts = extensions.join('\n').toNativeUtf8();
+    final pruned = prunedNames.join('\n').toNativeUtf8();
+    final skipped = skippedPaths.join('\n').toNativeUtf8();
+    try {
+      final (rc, bytes) = _withUtf8(
+        root,
+        (r) => _withBuffer((b) => _treeScan(r, exts, pruned, skipped, flags, maxResults, maxFolders, threads, opId, b, stats)),
+      );
+      return (rc, bytes, [for (var i = 0; i < 4; i++) stats[i]]);
+    } finally {
+      calloc.free(exts);
+      calloc.free(pruned);
+      calloc.free(skipped);
+      calloc.free(stats);
+    }
+  }
+
+  // ── QR codes (ABI 21) ───────────────────────────────────────────────────
+  // rc: veOk (the text is the code's); veErrNoCode (a picture, but no QR code in it); veErrUnsupported (not a JPEG,
+  // PNG or WebP, or an engine built without ZXing); veErrTooLarge; veErrNoMemory; veErrInvalidArg; otherwise
+  // veErrFailed (missing, unreadable or corrupt). The text can be a secret (a TOTP seed): the native copy is wiped
+  // by the buffer free, and the Dart-side bytes are zeroed once decoded; the String itself is the caller's to drop.
+
+  /// Whether this engine can read QR codes at all.
+  bool get qrAvailable => _qrAvailable() != 0;
+
+  (int, String?) _qrText((int, Uint8List?) r) {
+    final (rc, bytes) = r;
+    if (rc != veOk || bytes == null) return (rc, null);
+    final text = utf8.decode(bytes, allowMalformed: true);
+    bytes.fillRange(0, bytes.length, 0);
+    return (rc, text);
+  }
+
+  /// Reads the first QR code of the picture file at [hostPath].
+  (int, String?) qrDecodeFile(String hostPath) =>
+      _qrText(_withUtf8(hostPath, (p) => _withBuffer((b) => _qrDecodeFile(p, b))));
+
+  /// Reads the first QR code of a picture that is already in memory (the clipboard).
+  (int, String?) qrDecodeMem(Uint8List data) =>
+      _qrText(_withBytes(data, (ptr, len) => _withBuffer((b) => _qrDecodeMem(ptr, len, b))));
 
   // ── AVIF and HEIC decoding (ABI 18, 19) ─────────────────────────────────
   // rc: veOk; veErrUnsupported when this engine was built without libavif (a HEIC: without FFmpeg); veErrInvalidArg (no bytes, an unknown

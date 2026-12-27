@@ -173,8 +173,11 @@ flutter {
 }
 
 dependencies {
+    implementation("androidx.autofill:autofill:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("androidx.documentfile:documentfile:1.1.0")
+    // Credential Manager provider API (passkeys). The core artifact only: no Play services.
+    implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-ui:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")
@@ -189,7 +192,7 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher" )
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine" )
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core:1.6.1")
 }

@@ -11,7 +11,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:vaultexplorer/features/browser/viewer/text_editor_theme.dart';
+import 'package:vaultexplorer/core/theme/text_editor_theme.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 
 class TextEditorAppearancePrefs {

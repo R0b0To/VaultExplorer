@@ -11,9 +11,13 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
+import 'package:vaultexplorer/core/api/vault_hash_api.dart';
+import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/data/models/password_exchange/exchange_record.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
 import 'package:vaultexplorer/data/services/password_interchange/authenticator_backup_crypto.dart';
+import 'package:vaultexplorer/data/services/password_interchange/bitwarden_passkey.dart';
+import 'package:vaultexplorer/data/services/password_interchange/passkey_import.dart';
 import 'package:vaultexplorer/data/services/password_interchange/password_format_codec.dart';
 
 const int _bwTypeLogin = 1;
@@ -21,9 +25,24 @@ const int _bwTypeSecureNote = 2;
 const int _bwTypeCard = 3;
 const int _bwTypeIdentity = 4;
 
-class BitwardenJsonCodec implements PasswordFormatCodec {
+const int _kdfPbkdf2 = 0;
+const int _kdfArgon2id = 1;
+
+class BitwardenJsonCodec implements PasswordFormatCodec, LimitsPasskeys {
   final VaultCryptoApi _crypto;
-  const BitwardenJsonCodec({this._crypto = kDefaultBackupCrypto});
+  final VaultHashApi _hash;
+  const BitwardenJsonCodec({
+    this._crypto = kDefaultBackupCrypto,
+    this._hash = kDefaultBackupHash,
+  });
+
+  @override
+  int unusablePasskeys(ExchangeRecord record) {
+    if (record.type != VaultItemType.password) return 0;
+    return passkeysOf(record.fields)
+        .where((p) => bitwardenCredential(record.fields, p.slot, created: DateTime(0)) == null)
+        .length;
+  }
 
   @override
   String get id => 'bitwarden_json';
@@ -107,7 +126,7 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
     for (final raw in rawItems) {
       if (raw is! Map) continue;
       try {
-        final record = _itemToRecord(Map<String, dynamic>.from(raw), folderNames);
+        final record = _itemToRecord(Map<String, dynamic>.from(raw), folderNames, warnings);
         if (record != null) records.add(record);
       } catch (e) {
         warnings.add('Skipped an item that could not be read: $e');
@@ -135,11 +154,31 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
     if (rawSalt is! String || data == null) {
       throw const PasswordFileFormatException('This Bitwarden export is malformed.');
     }
-    if (kdfType != 0) {
+    if (kdfType != _kdfPbkdf2 && kdfType != _kdfArgon2id) {
       throw const PasswordFileFormatException(
-        'Argon2id-encrypted Bitwarden exports are not supported. Re-export using PBKDF2.',
+        'This Bitwarden export uses a key derivation this app does not know.',
       );
     }
+
+    // The Argon2id costs come from the file and its memory is allocated up
+    // front, so only what Bitwarden itself allows is accepted.
+    int cost(String name, int min, int max) {
+      final value = root[name];
+      if (value is! int || value < min || value > max) {
+        throw PasswordFileFormatException(
+          'This Bitwarden export asks for an unsupported "$name", so it was not opened.',
+        );
+      }
+      return value;
+    }
+
+    final argon2 = kdfType == _kdfArgon2id
+        ? (
+            iterations: cost('kdfIterations', 2, 10),
+            memoryKiB: cost('kdfMemory', 16, 1024) * 1024,
+            parallelism: cost('kdfParallelism', 1, 16),
+          )
+        : null;
 
     // Helper: parses Bitwarden's "2.<iv_b64>|<ct_b64>|<mac_b64>" string format.
     ({Uint8List iv, Uint8List ct, Uint8List? mac}) parseCipherString(String cs) {
@@ -184,11 +223,32 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
     }
 
     // Candidate salt byte representations (Bitwarden uses UTF-8 string bytes,
-    // but some third-party export tools store base64-decoded bytes).
-    final candidateSalts = <Uint8List>[
-      Uint8List.fromList(utf8.encode(rawSalt)),
-      tryBase64Decode(rawSalt),
-    ].where((s) => s.isNotEmpty).toList();
+    // but some third-party export tools store base64-decoded bytes). Argon2id
+    // is salted with the SHA-256 of the string, and only that: a second guess
+    // would double the cost of every wrong password.
+    final saltText = Uint8List.fromList(utf8.encode(rawSalt));
+    final candidateSalts = argon2 != null
+        ? [await computeSha256(_hash, saltText)]
+        : <Uint8List>[saltText, tryBase64Decode(rawSalt)].where((s) => s.isNotEmpty).toList();
+
+    Future<Uint8List> deriveKey(Uint8List salt) => argon2 == null
+        ? derivePbkdf2(
+            _crypto,
+            password: password,
+            salt: salt,
+            iterations: kdfIterations,
+            keyLength: 32,
+            hash: Pbkdf2Hash.sha256,
+          )
+        : deriveArgon2id(
+            _crypto,
+            password: password,
+            salt: salt,
+            memoryKiB: argon2.memoryKiB,
+            iterations: argon2.iterations,
+            parallelism: argon2.parallelism,
+            outputLen: 32,
+          );
 
     Uint8List? masterKey;
     Uint8List? stretchedEncKey;
@@ -203,14 +263,11 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
       bool foundValidKey = false;
       for (final saltBytes in candidateSalts) {
         try {
-          masterKey = await derivePbkdf2(
-            _crypto,
-            password: password,
-            salt: saltBytes,
-            iterations: kdfIterations,
-            keyLength: 32,
-            hash: Pbkdf2Hash.sha256,
-          );
+          masterKey = await deriveKey(saltBytes);
+        } on PasswordFileFormatException {
+          // The derivation itself failed (too little memory, say), which is
+          // not a wrong password.
+          rethrow;
         } catch (_) {
           continue;
         }
@@ -292,7 +349,11 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
     }
   }
 
-  ExchangeRecord? _itemToRecord(Map<String, dynamic> item, Map<String, String> folderNames) {
+  ExchangeRecord? _itemToRecord(
+    Map<String, dynamic> item,
+    Map<String, String> folderNames,
+    List<String> warnings,
+  ) {
     final bwType = (item['type'] as num?)?.toInt();
     final name = item['name'] as String? ?? '';
     final notes = item['notes'] as String? ?? '';
@@ -303,44 +364,54 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
         : <String>[];
 
     final fields = <String, String>{};
+    final hidden = <String>{};
 
     switch (bwType) {
       case _bwTypeLogin:
         final login = (item['login'] as Map?)?.cast<String, dynamic>() ?? const {};
         final uris = login['uris'];
-        String firstUri = '';
-        if (uris is List) {
-          for (final u in uris) {
-            if (u is Map && u['uri'] is String && (u['uri'] as String).isNotEmpty) {
-              firstUri = u['uri'] as String;
-              break;
-            }
-          }
-        }
+        final links = <String>[
+          if (uris is List)
+            for (final u in uris)
+              if (u is Map && u['uri'] is String && (u['uri'] as String).isNotEmpty)
+                u['uri'] as String,
+        ];
         fields['username'] = login['username'] as String? ?? '';
         fields['password'] = login['password'] as String? ?? '';
-        fields['url'] = firstUri;
+        fields['url'] = '';
+        setWebsites(fields, links);
         final totp = login['totp'] as String?;
-        if (totp != null && totp.isNotEmpty) fields['totp_secret'] = _extractTotpSecret(totp);
+        if (totp != null && totp.isNotEmpty) fields['totp_secret'] = loginTotpValue(totp);
         fields['notes'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
+        // After the custom fields, so a passkey kept there too isn't doubled.
+        importPasskeys(
+          login['fido2Credentials'],
+          convert: (passkey) =>
+              bitwardenPasskeyFields(passkey, loginUsername: fields['username'] ?? ''),
+          loginTitle: name.isEmpty ? 'Login' : name,
+          fields: fields,
+          warnings: warnings,
+        );
         return ExchangeRecord(
           type: VaultItemType.password,
           title: name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
 
       case _bwTypeSecureNote:
         fields['content'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
         return ExchangeRecord(
           type: VaultItemType.secureNote,
           title: name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
 
       case _bwTypeCard:
@@ -354,13 +425,14 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
             : '${month.padLeft(2, '0')}/${year.length >= 2 ? year.substring(year.length - 2) : year}';
         fields['cvv'] = card['code'] as String? ?? '';
         fields['notes'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
         return ExchangeRecord(
           type: VaultItemType.paymentCard,
           title: name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
 
       case _bwTypeIdentity:
@@ -386,47 +458,57 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
         fields['phone'] = identity['phone'] as String? ?? '';
         fields['email'] = identity['email'] as String? ?? '';
         fields['notes'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
+        for (final e in const {'title': 'Title', 'company': 'Company', 'username': 'Username'}.entries) {
+          addImportedField(fields, e.value, identity[e.key] as String? ?? '');
+        }
         return ExchangeRecord(
           type: VaultItemType.identity,
           title: name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
 
       default:
         fields['content'] = notes;
-        _mergeCustomFields(item, fields);
+        _mergeCustomFields(item, fields, hidden);
+        // SSH key items.
+        final sshKey = (item['sshKey'] as Map?) ?? const {};
+        for (final e in const {
+          'privateKey': 'Private key',
+          'publicKey': 'Public key',
+          'keyFingerprint': 'Fingerprint',
+        }.entries) {
+          final key = addImportedField(fields, e.value, sshKey[e.key] as String? ?? '');
+          if (key != null && e.key == 'privateKey') hidden.add(key);
+        }
         return ExchangeRecord(
           type: VaultItemType.secureNote,
           title: name.isEmpty ? '(imported item)' : name,
           fields: fields,
           folderPath: folderPath,
           favorite: favorite,
+          hiddenFields: hidden,
         );
     }
   }
 
-  String _extractTotpSecret(String totp) {
-    if (!totp.startsWith('otpauth://')) return totp;
-    try {
-      final secret = Uri.parse(totp).queryParameters['secret'];
-      return secret ?? totp;
-    } catch (_) {
-      return totp;
-    }
-  }
-
-  void _mergeCustomFields(Map<String, dynamic> item, Map<String, String> fields) {
+  /// Bitwarden's custom fields. Type 1 is its "hidden" kind.
+  void _mergeCustomFields(
+    Map<String, dynamic> item,
+    Map<String, String> fields,
+    Set<String> hidden,
+  ) {
     final raw = item['fields'];
     if (raw is! List) return;
     for (final f in raw) {
       if (f is! Map) continue;
-      final name = f['name'] as String?;
       final value = f['value'];
-      if (name == null || name.isEmpty || value == null) continue;
-      fields.putIfAbsent(name, () => '$value');
+      if (value == null) continue;
+      final key = addImportedField(fields, f['name'] as String? ?? '', '$value');
+      if (key != null && f['type'] == 1) hidden.add(key);
     }
   }
 
@@ -444,7 +526,7 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
       });
     }
 
-    final items = records.map((r) => _recordToItem(r, folderIdFor)).toList();
+    final items = [for (final r in records) ..._recordToItems(r, folderIdFor)];
 
     final root = {
       'encrypted': false,
@@ -455,7 +537,11 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
     return Uint8List.fromList(utf8.encode(text));
   }
 
-  Map<String, dynamic> _recordToItem(ExchangeRecord r, String Function(List<String>) folderIdFor) {
+  /// The record's own item, followed by one per further passkey.
+  List<Map<String, dynamic>> _recordToItems(
+    ExchangeRecord r,
+    String Function(List<String>) folderIdFor,
+  ) {
     final f = Map<String, String>.from(r.fields);
     String take(String key) => f.remove(key) ?? '';
     final folderId = folderIdFor(r.folderPath);
@@ -470,20 +556,24 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
       'fields': const <dynamic>[],
       'reprompt': 0,
     };
+    var passkeys = const <Map<String, Object?>>[];
 
     switch (r.type) {
       case VaultItemType.password:
         final username = take('username');
         final pwd = take('password');
-        final url = take('url');
+        final urls = websitesOf(f);
+        f.removeWhere((key, _) => key == kUrlFieldKey || isAdditionalWebsiteKey(key));
         final totp = take('totp_secret');
         base['notes'] = _emptyToNull(take('notes'));
         base['type'] = _bwTypeLogin;
+        passkeys = takeBitwardenPasskeys(f, created: r.createdAt ?? DateTime.now());
         base['login'] = {
           'username': _emptyToNull(username),
           'password': _emptyToNull(pwd),
           'totp': _emptyToNull(totp),
-          'uris': url.isEmpty ? const <dynamic>[] : [{'match': null, 'uri': url}],
+          'uris': [for (final uri in urls) {'match': null, 'uri': uri}],
+          if (passkeys.isNotEmpty) 'fido2Credentials': [passkeys.first],
         };
         break;
       case VaultItemType.secureNote:
@@ -561,13 +651,34 @@ class BitwardenJsonCodec implements PasswordFormatCodec {
           (e) => {
             'name': e.key,
             'value': e.value,
-            'type': kSecretExchangeFieldKeys.contains(e.key) ? 1 : 0,
+            'type': isSecretExchangeKey(e.key) || r.hiddenFields.contains(e.key) ? 1 : 0,
             'linkedId': null,
           },
         ),
       ];
     }
-    return base;
+    // Bitwarden signs with a login's first passkey only, so each further one
+    // gets a login of its own.
+    return [
+      base,
+      for (var i = 1; i < passkeys.length; i++)
+        {
+          ...base,
+          'favorite': false,
+          'name': '${r.title} (passkey ${i + 1})',
+          'notes': null,
+          'fields': const <dynamic>[],
+          'login': {
+            'username': passkeys[i]['userName'],
+            'password': null,
+            'totp': null,
+            'uris': [
+              {'match': null, 'uri': 'https://${passkeys[i]['rpId']}'},
+            ],
+            'fido2Credentials': [passkeys[i]],
+          },
+        },
+    ];
   }
 
   dynamic _emptyToNull(String s) => s.isEmpty ? null : s;

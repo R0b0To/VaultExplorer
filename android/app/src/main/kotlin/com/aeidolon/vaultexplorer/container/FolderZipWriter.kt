@@ -1,6 +1,7 @@
 package com.aeidolon.vaultexplorer.container
 
 import com.aeidolon.vaultexplorer.DirEntryWire
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.IOException
 import java.io.OutputStream
 import java.util.zip.Deflater
@@ -130,7 +131,7 @@ class FolderZipWriter(
             // ZipOutputStream.close() would otherwise emit -- from reaching
             // the receiver, while still letting close() release the Deflater.
             sink.discard()
-            try { zos.close() } catch (_: Exception) {}
+            quietly { zos.close() }
             throw e
         }
         // Success: close() releases the Deflater; DiscardableOutput.close()

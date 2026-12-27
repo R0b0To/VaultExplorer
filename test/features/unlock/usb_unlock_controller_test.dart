@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
-import 'package:vaultexplorer/data/models/usb_device_info.dart';
+import 'package:vaultexplorer/core/models/usb_device_info.dart';
 import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/features/unlock/usb_unlock_controller.dart';
 

@@ -3,6 +3,7 @@ package com.aeidolon.vaultexplorer.camera
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.automation.VaultAutomationFolderOps
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 
 private const val TAG = "SegmentedVaultWriter"
@@ -95,10 +96,7 @@ class SegmentedVaultWriter(
             // A failed write can leave a truncated file behind. The name was
             // free when it was picked, so this can only remove that debris,
             // never a file that was already in the vault.
-            try {
-                ContainerFileSystem.deleteFile(volId, path)
-            } catch (_: Exception) {
-            }
+            quietly { ContainerFileSystem.deleteFile(volId, path) }
             VaultVideoRecorder.secureDeleteFile(file)
         }
         ok

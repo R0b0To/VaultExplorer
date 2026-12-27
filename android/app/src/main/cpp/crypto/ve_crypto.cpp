@@ -27,8 +27,6 @@ inline uint32_t sha3Rate(Hash h) {
     }
 }
 
-inline bool isSha3(Hash h) { return sha3Rate(h) != 0; }
-
 // ── Keccak-f[1600] ──────────────────────────────────────────────────────────────────────────────
 
 inline uint64_t rotl64(uint64_t x, int n) { return (x << n) | (x >> (64 - n)); }
@@ -756,6 +754,11 @@ bool pbkdf2Block(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, s
     }
     if (!ok) zeroize(out, hashSize(h));
     return ok;
+}
+
+bool scrypt(const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint64_t N, uint64_t r, uint64_t p,
+            size_t maxMem, uint8_t* out, size_t outLen) {
+    return EVP_PBE_scrypt(reinterpret_cast<const char*>(pw), pwLen, salt, saltLen, N, r, p, maxMem, out, outLen) == 1;
 }
 
 bool pbkdf2(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint32_t iterations,

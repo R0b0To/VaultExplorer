@@ -134,7 +134,7 @@ the vault locks.
 1. **Walk** the chosen folders (listing only; hidden entries are skipped).
 2. **Diff** against the saved index by `path + size + modified time`.
 3. **Read tags** only for new or changed files, with header-driven readers
-   (`lib/features/library/tags/`): a few KB per file, never the audio, embedded pictures
+   (`lib/core/tags/`): a few KB per file, never the audio, embedded pictures
    skipped over. An MP3 with an ID3v2 tag and a Xing header costs one read. Formats: MP3
    (ID3v2.2/2.3/2.4, ID3v1, Xing/VBRI), FLAC, Ogg Vorbis, Opus, MP4/M4A/M4B, WAV. Other
    audio is indexed by file name.

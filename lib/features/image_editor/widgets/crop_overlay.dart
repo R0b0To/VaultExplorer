@@ -1,26 +1,17 @@
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
 
-enum _CropHandle {
-  topLeft,
-  topRight,
-  bottomLeft,
-  bottomRight,
-  top,
-  bottom,
-  left,
-  right,
-}
+import 'package:flutter/gestures.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/features/image_editor/widgets/crop_geometry.dart';
 
 /// Interactive crop rectangle drawn on top of the image editor's preview.
 ///
-/// This widget must be sized to exactly match the displayed image (the
-/// caller sizes its parent to [imageSize] via a [SizedBox]/[Positioned]);
-/// every coordinate here -- the current rect, drag deltas, handle
-/// positions -- lives in that same local space, never normalized. The
-/// image editor screen is the one that later converts the committed rect
-/// into a fraction of the working image's pixel size.
-class CropOverlay extends StatelessWidget {
+/// The widget must cover the displayed image ([imageSize]) plus [touchMargin]
+/// on every side, so a handle on the photo's edge can also be grabbed from just
+/// outside it. The crop rect stays in image-local coordinates, never
+/// normalized. The image editor screen later converts the committed rect into a
+/// fraction of the working image's pixel size.
+class CropOverlay extends StatefulWidget {
   final Size imageSize;
 
   /// The current crop rect, in the same coordinate space as [imageSize].
@@ -34,13 +25,11 @@ class CropOverlay extends StatelessWidget {
   /// Rotation angle of the underlying image in radians.
   final double angleRad;
 
-  /// Callback when user drags horizontally on the scrim background (outside
-  /// the crop box) to rotate the image.
-  final ValueChanged<double>? onAngleDelta;
+  /// Called with the new angle in degrees (not yet snapped or clamped) while
+  /// the user drags sideways outside the crop box.
+  final ValueChanged<double>? onAngleChanged;
 
-  static const double _minSize = 40;
-  static const double _cornerHitSize = 52;
-  static const double _edgeHitSize = 48;
+  final double touchMargin;
 
   const CropOverlay({
     super.key,
@@ -48,317 +37,138 @@ class CropOverlay extends StatelessWidget {
     required this.rectNotifier,
     this.aspectRatio,
     this.angleRad = 0.0,
-    this.onAngleDelta,
+    this.onAngleChanged,
+    this.touchMargin = 0,
   });
 
   @override
+  State<CropOverlay> createState() => _CropOverlayState();
+}
+
+class _CropOverlayState extends State<CropOverlay> {
+  static const double _degreesPerPixel = 0.15;
+
+  /// The one finger being followed; others are ignored.
+  int? _pointer;
+
+  /// Null when that finger landed outside the box, which rotates.
+  CropGrab? _grab;
+  Offset _downPosition = Offset.zero;
+  Rect _startRect = Rect.zero;
+  double _startDegrees = 0;
+
+  /// Horizontal travel at which rotation started, once past the touch slop.
+  double? _rotationOrigin;
+
+  @override
+  void didUpdateWidget(CropOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The box was rebuilt for another layout: a box drag's start no longer
+    // means anything. Rotation doesn't depend on it.
+    if (_grab != null &&
+        (oldWidget.rectNotifier != widget.rectNotifier ||
+            oldWidget.imageSize != widget.imageSize)) {
+      _pointer = null;
+    }
+  }
+
+  void _onPointerDown(PointerDownEvent event) {
+    if (_pointer != null || event.buttons & kPrimaryButton == 0) return;
+    _pointer = event.pointer;
+    _downPosition = event.localPosition;
+    _startRect = widget.rectNotifier.value;
+    _grab = cropGrabAt(
+      _startRect,
+      _downPosition - Offset(widget.touchMargin, widget.touchMargin),
+    );
+    _startDegrees = widget.angleRad * 180 / math.pi;
+    _rotationOrigin = null;
+  }
+
+  void _onPointerMove(PointerMoveEvent event) {
+    if (event.pointer != _pointer) return;
+    final drag = event.localPosition - _downPosition;
+    final grab = _grab;
+    if (grab != null) {
+      widget.rectNotifier.value = dragCropRect(
+        start: _startRect,
+        grab: grab,
+        drag: drag,
+        imageSize: widget.imageSize,
+        angleRad: widget.angleRad,
+        aspectRatio: widget.aspectRatio,
+      );
+      return;
+    }
+
+    // Rotation keeps a threshold, so a stray tap doesn't reset the crop box.
+    var origin = _rotationOrigin;
+    if (origin == null) {
+      final slop =
+          MediaQuery.maybeGestureSettingsOf(context)?.touchSlop ?? kTouchSlop;
+      if (drag.dx.abs() <= slop || drag.dx.abs() < drag.dy.abs()) return;
+      origin = _rotationOrigin = drag.dx.sign * slop;
+    }
+    widget.onAngleChanged?.call(
+      _startDegrees + (drag.dx - origin) * _degreesPerPixel,
+    );
+  }
+
+  void _onPointerEnd(PointerEvent event) {
+    if (event.pointer == _pointer) _pointer = null;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Rect>(
-      valueListenable: rectNotifier,
-      builder: (context, rect, _) {
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragUpdate: (details) {
-                  onAngleDelta?.call(details.primaryDelta ?? 0.0);
-                },
-                child: CustomPaint(
-                  painter: _CropScrimPainter(rect: rect, bounds: imageSize),
-                ),
-              ),
+    return RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      // Claims the finger as it lands, so neither the surrounding
+      // InteractiveViewer nor a drag threshold delays the crop box.
+      gestures: {
+        EagerGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+              EagerGestureRecognizer.new,
+              (_) {},
             ),
-            Positioned.fromRect(
-              rect: rect,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onPanUpdate: (details) =>
-                    rectNotifier.value = _moveRect(rect, details.delta, imageSize, angleRad),
-                child: const SizedBox.expand(),
-              ),
-            ),
-            for (final handle in _CropHandle.values)
-              if (_shouldShowHandle(handle, rect))
-                _buildHandle(handle, rect),
-          ],
-        );
       },
-    );
-  }
-
-  bool _shouldShowHandle(_CropHandle handle, Rect rect) {
-    if (handle == _CropHandle.top || handle == _CropHandle.bottom) {
-      return rect.width >= 64;
-    }
-    if (handle == _CropHandle.left || handle == _CropHandle.right) {
-      return rect.height >= 64;
-    }
-    return true;
-  }
-
-  Widget _buildHandle(_CropHandle handle, Rect rect) {
-    final Offset point;
-    final double hitWidth;
-    final double hitHeight;
-
-    switch (handle) {
-      case _CropHandle.topLeft:
-        point = rect.topLeft;
-        hitWidth = _cornerHitSize;
-        hitHeight = _cornerHitSize;
-      case _CropHandle.topRight:
-        point = rect.topRight;
-        hitWidth = _cornerHitSize;
-        hitHeight = _cornerHitSize;
-      case _CropHandle.bottomLeft:
-        point = rect.bottomLeft;
-        hitWidth = _cornerHitSize;
-        hitHeight = _cornerHitSize;
-      case _CropHandle.bottomRight:
-        point = rect.bottomRight;
-        hitWidth = _cornerHitSize;
-        hitHeight = _cornerHitSize;
-      case _CropHandle.top:
-        point = rect.topCenter;
-        hitWidth = 64;
-        hitHeight = _edgeHitSize;
-      case _CropHandle.bottom:
-        point = rect.bottomCenter;
-        hitWidth = 64;
-        hitHeight = _edgeHitSize;
-      case _CropHandle.left:
-        point = rect.centerLeft;
-        hitWidth = _edgeHitSize;
-        hitHeight = 64;
-      case _CropHandle.right:
-        point = rect.centerRight;
-        hitWidth = _edgeHitSize;
-        hitHeight = 64;
-    }
-
-    return Positioned(
-      left: point.dx - hitWidth / 2,
-      top: point.dy - hitHeight / 2,
-      width: hitWidth,
-      height: hitHeight,
-      child: GestureDetector(
+      child: Listener(
         behavior: HitTestBehavior.opaque,
-        onPanUpdate: (details) {
-          rectNotifier.value = _resizeFromHandle(
-            rect: rectNotifier.value,
-            handle: handle,
-            delta: details.delta,
-            aspectRatio: aspectRatio,
-            imageSize: imageSize,
-            angleRad: angleRad,
-          );
-        },
-        child: const SizedBox.expand(),
+        onPointerDown: _onPointerDown,
+        onPointerMove: _onPointerMove,
+        onPointerUp: _onPointerEnd,
+        onPointerCancel: _onPointerEnd,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _CropScrimPainter(
+              rectNotifier: widget.rectNotifier,
+              bounds: widget.imageSize,
+              margin: widget.touchMargin,
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
       ),
-    );
-  }
-
-  static Rect _moveRect(Rect rect, Offset delta, Size imageSize, double angleRad) {
-    final nextCenter = rect.center + delta;
-    final w = rect.width;
-    final h = rect.height;
-    final W = imageSize.width;
-    final H = imageSize.height;
-
-    final cosA = math.cos(angleRad.abs());
-    final sinA = math.sin(angleRad.abs());
-
-    // Half-spans of the upright rectangle along rotated image axes U and V
-    final spanU = (w / 2.0) * cosA + (h / 2.0) * sinA;
-    final spanV = (w / 2.0) * sinA + (h / 2.0) * cosA;
-
-    final limitU = math.max(0.0, W / 2.0 - spanU);
-    final limitV = math.max(0.0, H / 2.0 - spanV);
-
-    // Center relative to image center
-    final cx = nextCenter.dx - W / 2.0;
-    final cy = nextCenter.dy - H / 2.0;
-
-    // Transform center to rotated image frame (rotate by -angleRad)
-    final cosT = math.cos(angleRad);
-    final sinT = math.sin(angleRad);
-    final u = cx * cosT + cy * sinT;
-    final v = -cx * sinT + cy * cosT;
-
-    final clampedU = u.clamp(-limitU, limitU);
-    final clampedV = v.clamp(-limitV, limitV);
-
-    // Transform back to canvas frame (rotate by +angleRad)
-    final clampedCx = clampedU * cosT - clampedV * sinT;
-    final clampedCy = clampedU * sinT + clampedV * cosT;
-
-    return Rect.fromCenter(
-      center: Offset(W / 2.0 + clampedCx, H / 2.0 + clampedCy),
-      width: w,
-      height: h,
-    );
-  }
-
-  static Rect _resizeFromHandle({
-    required Rect rect,
-    required _CropHandle handle,
-    required Offset delta,
-    required double? aspectRatio,
-    required Size imageSize,
-    required double angleRad,
-  }) {
-    double left = rect.left;
-    double top = rect.top;
-    double right = rect.right;
-    double bottom = rect.bottom;
-
-    switch (handle) {
-      case _CropHandle.topLeft:
-        left += delta.dx;
-        top += delta.dy;
-      case _CropHandle.topRight:
-        right += delta.dx;
-        top += delta.dy;
-      case _CropHandle.bottomLeft:
-        left += delta.dx;
-        bottom += delta.dy;
-      case _CropHandle.bottomRight:
-        right += delta.dx;
-        bottom += delta.dy;
-      case _CropHandle.top:
-        top += delta.dy;
-      case _CropHandle.bottom:
-        bottom += delta.dy;
-      case _CropHandle.left:
-        left += delta.dx;
-      case _CropHandle.right:
-        right += delta.dx;
-    }
-
-    final bool movesLeft = handle == _CropHandle.topLeft ||
-        handle == _CropHandle.bottomLeft ||
-        handle == _CropHandle.left;
-    final bool movesRight = handle == _CropHandle.topRight ||
-        handle == _CropHandle.bottomRight ||
-        handle == _CropHandle.right;
-    final bool movesTop = handle == _CropHandle.topLeft ||
-        handle == _CropHandle.topRight ||
-        handle == _CropHandle.top;
-    final bool movesBottom = handle == _CropHandle.bottomLeft ||
-        handle == _CropHandle.bottomRight ||
-        handle == _CropHandle.bottom;
-
-    if (movesLeft && right - left < _minSize) left = right - _minSize;
-    if (movesRight && right - left < _minSize) right = left + _minSize;
-    if (movesTop && bottom - top < _minSize) top = bottom - _minSize;
-    if (movesBottom && bottom - top < _minSize) bottom = top + _minSize;
-
-    if (aspectRatio != null && aspectRatio > 0) {
-      if (handle == _CropHandle.top || handle == _CropHandle.bottom) {
-        final height = bottom - top;
-        final width = height * aspectRatio;
-        final centerX = (left + right) / 2.0;
-        left = centerX - width / 2.0;
-        right = centerX + width / 2.0;
-      } else if (handle == _CropHandle.left || handle == _CropHandle.right) {
-        final width = right - left;
-        final height = width / aspectRatio;
-        final centerY = (top + bottom) / 2.0;
-        top = centerY - height / 2.0;
-        bottom = centerY + height / 2.0;
-      } else {
-        final fixedLeft = handle == _CropHandle.topRight || handle == _CropHandle.bottomRight;
-        final fixedTop = handle == _CropHandle.bottomLeft || handle == _CropHandle.bottomRight;
-        final anchorX = fixedLeft ? left : right;
-        final anchorY = fixedTop ? top : bottom;
-        var width = (right - left).abs();
-        var height = width / aspectRatio;
-        if (width < _minSize) {
-          width = _minSize;
-          height = width / aspectRatio;
-        }
-        if (height < _minSize) {
-          height = _minSize;
-          width = height * aspectRatio;
-        }
-        left = fixedLeft ? anchorX : anchorX - width;
-        right = fixedLeft ? anchorX + width : anchorX;
-        top = fixedTop ? anchorY : anchorY - height;
-        bottom = fixedTop ? anchorY + height : anchorY;
-      }
-    }
-
-    final W = imageSize.width;
-    final H = imageSize.height;
-    final cosA = math.cos(angleRad.abs());
-    final sinA = math.sin(angleRad.abs());
-
-    var curW = (right - left).abs().clamp(_minSize, W).toDouble();
-    var curH = (bottom - top).abs().clamp(_minSize, H).toDouble();
-
-    // Check maximum possible dimensions at this angle
-    if (aspectRatio != null && aspectRatio > 0) {
-      final denomU = aspectRatio * cosA + sinA;
-      final denomV = aspectRatio * sinA + cosA;
-      final maxH = math.min(W / denomU, H / denomV);
-      final maxW = aspectRatio * maxH;
-      if (curH > maxH) {
-        curH = maxH;
-        curW = maxW;
-      }
-      if (curW > maxW) {
-        curW = maxW;
-        curH = curW / aspectRatio;
-      }
-    } else {
-      final spanU = curW * cosA + curH * sinA;
-      final spanV = curW * sinA + curH * cosA;
-      if (spanU > W || spanV > H) {
-        final factor = math.min(W / spanU, H / spanV);
-        curW = math.max(_minSize, curW * factor);
-        curH = math.max(_minSize, curH * factor);
-      }
-    }
-
-    // Clamp center using (u, v) rotated frame projection
-    final candidateCenter = Offset((left + right) / 2.0, (top + bottom) / 2.0);
-    final spanU = (curW / 2.0) * cosA + (curH / 2.0) * sinA;
-    final spanV = (curW / 2.0) * sinA + (curH / 2.0) * cosA;
-    final limitU = math.max(0.0, W / 2.0 - spanU);
-    final limitV = math.max(0.0, H / 2.0 - spanV);
-
-    final cx = candidateCenter.dx - W / 2.0;
-    final cy = candidateCenter.dy - H / 2.0;
-
-    final cosT = math.cos(angleRad);
-    final sinT = math.sin(angleRad);
-    final u = cx * cosT + cy * sinT;
-    final v = -cx * sinT + cy * cosT;
-
-    final clampedU = u.clamp(-limitU, limitU);
-    final clampedV = v.clamp(-limitV, limitV);
-
-    final clampedCx = clampedU * cosT - clampedV * sinT;
-    final clampedCy = clampedU * sinT + clampedV * cosT;
-
-    return Rect.fromCenter(
-      center: Offset(W / 2.0 + clampedCx, H / 2.0 + clampedCy),
-      width: curW,
-      height: curH,
     );
   }
 }
 
 class _CropScrimPainter extends CustomPainter {
-  final Rect rect;
+  final ValueNotifier<Rect> rectNotifier;
   final Size bounds;
+  final double margin;
 
-  _CropScrimPainter({required this.rect, required this.bounds});
+  /// Repaints on every change of [rectNotifier] without rebuilding any widget.
+  _CropScrimPainter({
+    required this.rectNotifier,
+    required this.bounds,
+    required this.margin,
+  }) : super(repaint: rectNotifier);
 
   @override
   void paint(Canvas canvas, Size size) {
+    final rect = rectNotifier.value;
+    // Draw in image coordinates; the canvas also covers the touch margin.
+    canvas.translate(margin, margin);
     final maxDim = math.max(bounds.width, bounds.height) * 3.0;
     final center = Offset(bounds.width / 2.0, bounds.height / 2.0);
     final full = Rect.fromCenter(center: center, width: maxDim, height: maxDim);
@@ -416,5 +226,7 @@ class _CropScrimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CropScrimPainter oldDelegate) =>
-      oldDelegate.rect != rect || oldDelegate.bounds != bounds;
+      oldDelegate.rectNotifier != rectNotifier ||
+      oldDelegate.bounds != bounds ||
+      oldDelegate.margin != margin;
 }

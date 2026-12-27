@@ -38,7 +38,7 @@ extern "C" {
 #  define VE_API __attribute__((visibility("default")))
 #endif
 
-#define VE_ABI_VERSION 20 /* bump whenever a function/struct is added or changed; the Dart side checks it */
+#define VE_ABI_VERSION 24 /* bump whenever a function/struct is added or changed; the Dart side checks it */
 
 /* ---- result codes ------------------------------------------------------- */
 #define VE_OK 0
@@ -59,6 +59,8 @@ extern "C" {
 #define VE_ERR_DEVICE_OPEN 14        /* anything else: not a disk or image, already open in another slot, I/O error */
 #define VE_ERR_TOO_LARGE 15          /* refused by a size guard (e.g. ve_image_thumbnail: the picture is too big to decode) */
 #define VE_ERR_NO_MEMORY 16          /* ran out of memory (ve_image_thumbnail) */
+#define VE_ERR_SEGMENT_TOO_SHORT 18  /* a segment collapses to nothing once snapped (ve_media_cut) */
+#define VE_ERR_NO_CODE 17            /* the picture was read but holds no QR code (ve_qr_decode_*) */
 
 /* ---- library info / logging -------------------------------------------- */
 VE_API int32_t ve_abi_version(void);
@@ -367,7 +369,7 @@ typedef struct ve_single_file_params {
     int32_t src_fd;
     int32_t dest_fd;
     int32_t encrypt;             /* 1 = encrypt, 0 = decrypt */
-    int32_t cipher_index;        /* encrypt only: the tool's cipher choice (2 = ".aes" format) */
+    int32_t cipher_index;        /* encrypt only: the tool's cipher choice (2 = ".aes", 100 / 101 = age binary / armored, 102 = armored for a QR code) */
     const uint8_t* password;
     int32_t password_len;
     const int32_t* keyfile_fds;
@@ -375,7 +377,16 @@ typedef struct ve_single_file_params {
     int32_t op_id;               /* 0 = not cancellable, no progress */
 } ve_single_file_params;
 
+/* Decrypting an age file can also answer VE_ERR_UNSUPPORTED (encrypted to a public key, not a passphrase) or
+ * VE_ERR_TOO_LARGE (scrypt work factor above the supported maximum). */
 VE_API int32_t ve_single_file_crypt(const ve_single_file_params* params);
+
+/* Decrypts src_fd into out[0..out_capacity) instead of a file; encrypt, dest_fd and cipher_index of params are
+ * ignored. On VE_OK *out_len is the plaintext size. VE_ERR_NO_MEMORY means it does not fit; the other results are
+ * those of ve_single_file_crypt. src_fd and the keyfile descriptors are consumed as there. The caller wipes out,
+ * on failure too: part of the plaintext may be in it. */
+VE_API int32_t ve_single_file_decrypt_buffer(const ve_single_file_params* params, uint8_t* out, size_t out_capacity,
+                                             size_t* out_len);
 
 /* ---- split and join (the "container splitter" tool) -----------------------
  * ve_xfer_split cuts the host file source_path into "<name>.001", "<name>.002", ... of chunk_size bytes in
@@ -426,6 +437,7 @@ VE_API void ve_op_unregister(int32_t op_id);
 #define VE_EVENT_IMPORT_PROGRESS 5      /* op_id; n0=bytes since last poll */
 #define VE_EVENT_EXPORT_PROGRESS 6      /* op_id; n0=bytes since last poll */
 #define VE_EVENT_HIDDEN_VOLUME_PROTECTION 7 /* vol_id: a write hit the protected area */
+#define VE_EVENT_MEDIA_PROGRESS 8       /* op_id; i0=phase (0 decode/cut, 1 saving to the vault), n0=millionths */
 
 typedef struct ve_event {
     int32_t kind;
@@ -831,6 +843,79 @@ VE_API int32_t ve_image_thumbnail_file(const char* host_path_utf8, int32_t targe
                                        int32_t preserve_alpha, int64_t max_source_bytes, ve_buffer* out, int32_t* info);
 VE_API int32_t ve_image_thumbnail_mem(const uint8_t* data, size_t len, int32_t target_size, int32_t quality,
                                       int32_t preserve_alpha, ve_buffer* out, int32_t* info);
+
+/* ---- QR codes (ABI 21) --------------------------------------------------------------------------------------
+ * Reads the first QR code of a picture: a JPEG, PNG or WebP (the same decoders as the image thumbnails, so a big
+ * screenshot costs about as much as a small one), flattened to luminance and read by ZXing-C++. The first look is at
+ * most 2048 px on the longest side; a second look at up to 4096 px only when the first found nothing and the picture
+ * is bigger. Inverted codes (dark-mode pages) and rotated ones are read. Nothing is written anywhere.
+ *   ve_qr_available     1 when this engine can read QR codes (a build made without ZXing answers 0)
+ *   ve_qr_decode_file   a picture file on the host (UTF-8 path)
+ *   ve_qr_decode_mem    a picture already in memory (the clipboard)
+ * On VE_OK *text_out holds the code's text (UTF-8, NOT terminated) and may be a secret (a TOTP seed): free it with
+ * ve_buffer_free, which wipes it. Results: VE_OK; VE_ERR_NO_CODE (a picture, but no QR code in it); VE_ERR_UNSUPPORTED
+ * (not a JPEG / PNG / WebP, an animated WebP, a CMYK JPEG, or no ZXing in this build); VE_ERR_TOO_LARGE;
+ * VE_ERR_NO_MEMORY; VE_ERR_INVALID_ARG; otherwise VE_ERR_FAILED (missing, unreadable or corrupt). *text_out is empty
+ * on every failure. Thread-safe; run it in a worker isolate. */
+VE_API int32_t ve_qr_available(void);
+VE_API int32_t ve_qr_decode_file(const char* host_path_utf8, ve_buffer* text_out);
+VE_API int32_t ve_qr_decode_mem(const uint8_t* data, size_t len, ve_buffer* text_out);
+
+/* ---- Tree scan (ABI 22) -------------------------------------------------------------------------------------
+ * Every file with one of the given extensions under a folder, in one call: the desktop's counterpart of Android's
+ * MediaStore query for the category and gallery views of Local Storage. A few threads list folders at once; the size
+ * and date come with the directory read where the OS allows (Windows), otherwise from one fstatat per MATCH.
+ *   root_utf8      the folder to scan (an absolute path; it is never pruned itself)
+ *   extensions     file extensions wanted, '\n'-separated, no dot (compared case-insensitively); null or "" = every file
+ *   pruned_names   folder names never entered, at any depth, '\n'-separated, compared lower-cased (null = none)
+ *   skipped_paths  folders never entered, by path from the root ('/'-separated, '\n'-separated list; null = none)
+ *   flags          VE_TREE_SCAN_SKIP_HIDDEN: names with a leading '.' and the system folders (lost+found, System
+ *                  Volume Information, $RECYCLE.BIN, found.NNN ...) are left out, files and folders alike;
+ *                  VE_TREE_SCAN_RESPECT_NOMEDIA: a folder holding a `.nomedia` file is left out with everything under it
+ *   max_results    stop once this many files are held (0 = 50001); max_folders  folders listed at most (0 = 500000)
+ *   threads        folders listed at once (0 = min(cores, 6))
+ *   op_id          0, or an id registered with ve_op_register: ve_op_cancel(op_id) stops the scan (VE_ERR_CANCELLED)
+ *   entries_out    VE_OK: the files in the directory-entry wire format, `F|<size>|<modified, Unix seconds>|<path from
+ *                  the root>`, each followed by a NUL byte, in no particular order. Free with ve_buffer_free.
+ *   stats_out      null or 4 x int64: [folders listed, folders that could not be listed, 1 if the scan stopped at a
+ *                  limit (there may be more), files returned]
+ * Symbolic links are never followed or listed (on Windows only real links count: OneDrive placeholders are files);
+ * names that are not valid UTF-8 or hold a control character are skipped. Results: VE_OK; VE_ERR_FAILED (the root is
+ * missing, not a folder, or cannot be listed); VE_ERR_CANCELLED; VE_ERR_INVALID_ARG; VE_ERR_NO_MEMORY.
+ * Thread-safe; run it in a worker isolate. */
+#define VE_TREE_SCAN_SKIP_HIDDEN 1
+#define VE_TREE_SCAN_RESPECT_NOMEDIA 2
+VE_API int32_t ve_tree_scan(const char* root_utf8, const char* extensions, const char* pruned_names,
+                            const char* skipped_paths, uint32_t flags, uint32_t max_results, uint32_t max_folders,
+                            uint32_t threads, int32_t op_id, ve_buffer* entries_out, int64_t* stats_out);
+
+/* ---- Media editing (ABI 23) --------------------------------------------------------------------------------
+ * Trimming, cutting and joining audio and video without re-encoding, the audio waveform, and "compress to AAC"
+ * (mediaedit/, FFmpeg). The desktop's counterpart of Android's videoedit/ and audioedit/.
+ *   source       vol_id >= 0: `path` is a file in that unlocked slot, read in place; vol_id < 0: `path` is a host file.
+ *   output       the same side as the source: a vault path in the same slot, or a host path. A vault output is muxed
+ *                into memory (spilling, above 64 MiB, into an anonymous wiped file in `temp_dir`) and then written in
+ *                order; a host output is written in place. A failed or cancelled cut leaves nothing behind.
+ *   op_id        > 0 (registered with ve_op_register): cancellable with ve_op_cancel, progress as VE_EVENT_MEDIA_PROGRESS.
+ *   ranges_us    n_ranges pairs [start, end) in microseconds from the start of the file, joined in this order
+ *   compress_bitrate_per_channel  audio only; 0 = lossless copy (AAC only when the codec has no file kind of its own)
+ * ve_media_probe_video / _audio: a JSON object with the fields of the Dart VideoEditProbe / AudioEditProbe.
+ * ve_media_waveform: peaks_out = one 0..255 byte per slice of time, *peaks_per_second, *complete (0 when the decode
+ *   stopped early). ve_media_cut: {"droppedAudioTracks": n, "actualRangesUs": [[start,end], ...]}.
+ * Results: VE_OK; VE_ERR_UNSUPPORTED (a format, codec or container this build cannot handle); VE_ERR_SEGMENT_TOO_SHORT;
+ * VE_ERR_CANCELLED; VE_ERR_NO_MEMORY; VE_ERR_INVALID_ARG; VE_ERR_FAILED (unreadable, corrupt, disk full ...). */
+#define VE_MEDIA_VIDEO 0
+#define VE_MEDIA_AUDIO 1
+VE_API int32_t ve_media_available(void);
+VE_API int32_t ve_media_probe_video(int32_t vol_id, const char* path, int32_t include_keyframes, int32_t op_id,
+                                    ve_buffer* json_out);
+VE_API int32_t ve_media_probe_audio(int32_t vol_id, const char* path, const char* source_extension, int32_t op_id,
+                                    ve_buffer* json_out);
+VE_API int32_t ve_media_waveform(int32_t vol_id, const char* path, int32_t op_id, ve_buffer* peaks_out,
+                                 double* peaks_per_second, int32_t* complete);
+VE_API int32_t ve_media_cut(int32_t kind, int32_t vol_id, const char* path, const char* source_extension,
+                            const int64_t* ranges_us, int32_t n_ranges, int32_t compress_bitrate_per_channel,
+                            const char* output_path, const char* temp_dir, int32_t op_id, ve_buffer* json_out);
 
 /* ---- AVIF decoding (ABI 18) ---------------------------------------------------------------------------
  * Decodes an AVIF picture or animation (libavif; the same container and codecs as Android's bridge) to 8-bit RGBA

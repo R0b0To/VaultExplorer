@@ -1,34 +1,19 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:vaultexplorer/core/services/session_lock_hooks.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/container_auto_lock_policy.dart' show appWideAutoLockTimeout, isAppWideAutoLockImmediate;
 
+export 'package:vaultexplorer/core/services/session_lock_hooks.dart' show ExternalHandoff;
+
 part 'session_lock_controller.g.dart';
 
 const _kLogTag = 'SessionLockController';
 const _kPausedAtStorageKey = 'session_lock_paused_at_v1';
-
-/// A launch of another app that will read from an unlocked vault while this
-/// one is in the background, as reported to
-/// [SessionLockController.reportExternalHandoff].
-enum ExternalHandoff {
-  /// Another app is being started directly (a remembered "open with" app, the
-  /// package installer). The app is left within moments.
-  direct,
-
-  /// The system chooser is being shown. The person may look at it for a while,
-  /// may pick an app (reported through
-  /// [SessionLockController.confirmExternalHandoffPick]), or may back out or go
-  /// home without picking one.
-  chooser,
-
-  /// The launch did not start anything; whatever was announced is void.
-  withdrawn,
-}
 
 /// How long the person may spend in a chooser before an unanswered
 /// [ExternalHandoff.chooser] lapses.
@@ -45,6 +30,10 @@ const Duration kExternalHandoffLaunchGrace = Duration(seconds: 60);
 /// picked, so it normally precedes or accompanies the departure; this covers
 /// the other order.
 const Duration kExternalHandoffPickWait = Duration(seconds: 3);
+
+/// How long the person may be away in an app this one handed a file to and
+/// still come back to what is set to "Immediately" unlocked.
+const Duration kExternalHandoffReturnGrace = Duration(minutes: 5);
 
 @Riverpod(keepAlive: true)
 SessionLockController sessionLockController(Ref ref) {
@@ -115,12 +104,17 @@ bool _defaultLocksOnLeave() => PlatformFeatures.isAndroid;
 /// The two timers are independent on purpose: a container can keep running
 /// while the app still asks for the master password again, or the app gate
 /// can stay open while containers unmount on their own shorter timeout.
-class SessionLockController {
+class SessionLockController implements SessionLockHooks {
   AppSettings Function()? _settings;
   Future<void> Function()? _lockAllMountedContainers;
   Future<void> Function()? _lockImmediateOverrideContainers;
   Future<void> Function()? _lockScreenLockOnlyContainers;
   void Function()? _enforceAppLock;
+
+  /// Asked before the app gate is armed: true means "the person deliberately
+  /// kept the vault in front, do not lock the app now". Only Mask Mode's
+  /// "Hide vault after leaving" window answers true (see `MainShell`).
+  bool Function()? _holdAppLock;
   DateTime Function() _now;
   final Future<DateTime?> Function()? _readPausedAt;
   final Future<void> Function(DateTime? pausedAt)? _writePausedAt;
@@ -176,6 +170,10 @@ class SessionLockController {
   /// The app was left while a chooser was still unanswered; the lock waits for
   /// the pick report (see [kExternalHandoffPickWait]).
   bool _departedAwaitingPick = false;
+
+  /// The current absence is a hand-off: coming back within
+  /// [kExternalHandoffReturnGrace] does not lock what is set to "Immediately".
+  bool _awayOnHandoff = false;
   Timer? _pickWaitTimer;
   int _vaultAutoLockPauseDepth = 0;
 
@@ -250,6 +248,7 @@ class SessionLockController {
   }
 
   /// Runs an asynchronous operation (e.g. system file picker) while suppressing auto-lock.
+  @override
   Future<T> withLockSuppression<T>(Future<T> Function() action) async {
     suppressLock();
     try {
@@ -265,9 +264,10 @@ class SessionLockController {
   ///
   /// A container set to "Immediately" is locked the moment the app is left
   /// ([_lockOnLeave]), which would pull the file out from under the other
-  /// app. After this call the next departure is let through instead, and the
-  /// container is locked when the person is back, or when the screen turns
-  /// off, exactly as before that departure counted.
+  /// app. After this call the next departure is let through instead. The
+  /// container stays open if the person is back within
+  /// [kExternalHandoffReturnGrace]; it is locked if they return later, or
+  /// when the screen turns off.
   ///
   /// With [viaChooser] the system chooser is about to be shown and no app is
   /// known yet: the hold is only taken for real once the pick is reported
@@ -292,11 +292,13 @@ class SessionLockController {
   /// way now. Turns an unanswered chooser mark into a firm one, or, if the app
   /// was already left in the meantime, lets the pending lock-on-leave stand
   /// down.
+  @override
   void confirmExternalHandoffPick() {
     if (_departedAwaitingPick) {
       _departedAwaitingPick = false;
       _pickWaitTimer?.cancel();
       _pickWaitTimer = null;
+      _awayOnHandoff = true;
       VeLog.i(_kLogTag, 'confirmExternalHandoffPick: app picked after leaving, lock-on-leave skipped');
       return;
     }
@@ -317,6 +319,7 @@ class SessionLockController {
   }
 
   /// The single callback `VaultFileIoApi` reports its launches to.
+  @override
   void reportExternalHandoff(ExternalHandoff event) {
     switch (event) {
       case ExternalHandoff.direct:
@@ -350,12 +353,11 @@ class SessionLockController {
     this._writePausedAt,
   }) : _now = now ?? DateTime.now;
 
-  bool get isConfigured => _settings != null;
-
   void configure({
     required AppSettings Function() settings,
     required Future<void> Function() lockAllMountedContainers,
     required void Function() enforceAppLock,
+    bool Function()? holdAppLock,
     Future<void> Function()? lockImmediateOverrideContainers,
     Future<void> Function()? lockScreenLockOnlyContainers,
     DateTime Function()? now,
@@ -375,6 +377,7 @@ class SessionLockController {
     _lockImmediateOverrideContainers = lockImmediateOverrideContainers;
     _lockScreenLockOnlyContainers = lockScreenLockOnlyContainers;
     _enforceAppLock = enforceAppLock;
+    _holdAppLock = holdAppLock;
     if (now != null) _now = now;
   }
 
@@ -427,8 +430,8 @@ class SessionLockController {
   /// vault ([isVaultAutoLockPaused], inside [_lockImmediateOverrides] and
   /// [performVaultLock]) or lock is suppressed for a picker (the caller never
   /// gets here then). Also skipped for a departure that [markExternalHandoff]
-  /// announced; the resumed branch of [handleAppLifecycleState] still locks on
-  /// return.
+  /// announced; the resumed branch of [handleAppLifecycleState] then locks
+  /// only a return later than [kExternalHandoffReturnGrace].
   void _lockOnLeave() {
     if (_leaveLockHandled) return;
     _leaveLockHandled = true;
@@ -444,10 +447,10 @@ class SessionLockController {
       final grace = awaitingPick ? kExternalHandoffChooserGrace : kExternalHandoffLaunchGrace;
       if (_now().difference(markedAt) <= grace) {
         if (!awaitingPick) {
+          _awayOnHandoff = true;
           VeLog.i(
             _kLogTag,
-            '_lockOnLeave: hand-off to another app in progress, '
-            'Immediately-configured containers lock on return instead',
+            '_lockOnLeave: hand-off to another app in progress, not locking on leave',
           );
           return;
         }
@@ -700,7 +703,9 @@ class SessionLockController {
     );
   }
 
-  void performAppLock() {
+  /// [ignoreHold] skips the [configure] `holdAppLock` question: the screen
+  /// turning off always locks, whatever the person asked to keep in front.
+  void performAppLock({bool ignoreHold = false}) {
     if (_settings == null) return;
     final settings = _settings!();
     final hasMasterLock = _hasMasterLock(settings);
@@ -711,6 +716,16 @@ class SessionLockController {
     if (hasMasterLock) {
       if (_isAppLocked) {
         VeLog.d(_kLogTag, 'performAppLock: app gate is already armed/locked, skipping duplicate');
+        return;
+      }
+      if (!ignoreHold && (_holdAppLock?.call() ?? false)) {
+        // Nothing is armed, so the next trigger asks again. The inactivity
+        // countdown, if one is configured, starts over from now.
+        VeLog.i(
+          _kLogTag,
+          'performAppLock: held open by the caller, not locking',
+        );
+        _scheduleAppLockTimer();
         return;
       }
       _isAppLocked = true;
@@ -766,6 +781,8 @@ class SessionLockController {
       _departedAwaitingPick = false;
       _pickWaitTimer?.cancel();
       _pickWaitTimer = null;
+      final wasOnHandoff = _awayOnHandoff;
+      _awayOnHandoff = false;
       if (isLockSuppressed) {
         VeLog.d(_kLogTag, 'handleAppLifecycleState: resumed while lock suppressed, ignoring');
         _pausedAt = null;
@@ -792,11 +809,16 @@ class SessionLockController {
         return;
       }
 
+      final awayDuration = _now().difference(pausedAt);
+      // A quick return from an app a file was opened in carries on where the
+      // person was, instead of locking what is set to "Immediately".
+      final keepForHandoff =
+          wasOnHandoff && awayDuration <= kExternalHandoffReturnGrace;
+
       // A genuine background period just ended -- independent of
       // lockContainersOnScreenLock, see _lockImmediateOverrides.
-      _lockImmediateOverrides();
+      if (!keepForHandoff) _lockImmediateOverrides();
 
-      final awayDuration = _now().difference(pausedAt);
       // How long the *vault* has been idle. Normally the same as
       // awayDuration, but if a pauseVaultAutoLock hold (a recording) ended
       // while the app was still in the background, the vault was in use until
@@ -877,7 +899,8 @@ class SessionLockController {
         // off. Same rule foreground playback already gets (see
         // setMediaPlaying); the timers re-arm normally once playback stops.
         // Deliberately not applied to autoLockMins == 0 ("Immediately"),
-        // which is an explicit instruction to lock on return, nor to a
+        // which locks on return (see keepForHandoff for the one case that
+        // does not), nor to a
         // genuine screen-off lock, per-container "Immediately", or the
         // app-lock gate: those are separate paths and unaffected.
         VeLog.d(
@@ -898,7 +921,8 @@ class SessionLockController {
             'handleAppLifecycleState: autoLockScreenLockOnly is set, ignoring mere backgrounding',
           );
         } else {
-          final shouldLockVault = settings.autoLockMins == 0 ||
+          final shouldLockVault =
+              (settings.autoLockMins == 0 && !keepForHandoff) ||
               (settings.autoLockMins > 0 &&
                   vaultAwayDuration >= Duration(minutes: settings.autoLockMins));
           if (shouldLockVault) {
@@ -915,6 +939,8 @@ class SessionLockController {
   }
 
    void handleScreenOff() {
+    // The screen turning off ends a hand-off's grace, whatever else happens.
+    _awayOnHandoff = false;
     if (_settings == null || isLockSuppressed) return;
     final settings = _settings!();
     final hasMasterLock = _hasMasterLock(settings);
@@ -942,7 +968,7 @@ class SessionLockController {
           'appLockAfterMins=${settings.appLockAfterMins} -> performAppLock immediately',
         );
         _appLockedOnScreenOff = true;
-        performAppLock();
+        performAppLock(ignoreHold: true);
       } else {
         // A real timeout is configured: don't lock on the spot, (re)arm the
         // countdown from now so the app stays unlocked until the screen has

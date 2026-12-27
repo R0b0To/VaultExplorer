@@ -66,9 +66,6 @@ class DesktopMediaServer {
   /// Whether the loopback socket is currently open (false whenever no session is).
   bool get isListening => _server != null;
 
-  /// The port while listening, for tests and diagnostics.
-  int? get port => _server?.port;
-
   /// Registers [filePath] of volume [volId] and returns the session carrying its URL.
   Future<DesktopMediaSession> open({required int volId, required String filePath}) async {
     final server = await _ensureServer();

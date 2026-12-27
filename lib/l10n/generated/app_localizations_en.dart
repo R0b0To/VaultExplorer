@@ -54,6 +54,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfViewerPrintTooltip => 'Print document';
 
   @override
+  String get pdfViewerPrintFailed => 'Printing failed';
+
+  @override
   String get pdfViewerLoadingDocument => 'Loading document…';
 
   @override
@@ -1724,7 +1727,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => 'Could not delete original(s)';
+  String get couldNotDeleteOriginals => 'Could not securely delete original(s)';
 
   @override
   String get videoCapturedEncrypted => 'Video saved';
@@ -4132,9 +4135,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verbImport => 'Import';
 
   @override
-  String get verbExport => 'Export';
-
-  @override
   String get verbImported => 'Imported';
 
   @override
@@ -4832,6 +4832,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get singleFileCryptoDeleteOriginalLabel =>
       'Delete original files after encryption';
+
+  @override
+  String get agePassphraseOnly =>
+      'age files are protected by a passphrase only. Keyfiles can’t be used.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'This age file is encrypted to a public key, not a passphrase, so it can’t be opened here.';
+
+  @override
+  String get ageWorkFactorError =>
+      'This age file’s password work factor is higher than this app supports.';
+
+  @override
+  String get qrBackupButton => 'Show as QR code';
+
+  @override
+  String get qrBackupTitle => 'QR backup';
+
+  @override
+  String get qrBackupHint =>
+      'This code holds the encrypted file, not the passphrase. Save or print it, and keep the passphrase somewhere else.';
+
+  @override
+  String get qrBackupFailedError =>
+      'Couldn’t make a QR code. A code holds about 1.9 KiB at most, so the file may be too large.';
+
+  @override
+  String get qrNotAgeError => 'That QR code doesn’t hold an age file.';
 
   @override
   String singleFileCryptoEncryptButton(num count) {
@@ -7942,9 +7971,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authenticatorScreenTitle => 'Authenticator';
 
   @override
-  String get authenticatorAppBarTooltip => 'Authenticator codes';
-
-  @override
   String get authenticatorEmptyStateTitle => 'No authenticator codes yet';
 
   @override
@@ -7953,7 +7979,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Unlock a vault to see its authenticator codes here.';
+      'Unlock a vault to see its items and codes here.';
 
   @override
   String get authenticatorCodeLabel => 'Code';
@@ -7980,14 +8006,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Copy next code';
 
   @override
-  String get authenticatorSettingsTitle => 'Authenticator Settings';
+  String get authenticatorSettingsTitle => 'Secure items settings';
 
   @override
-  String get authenticatorEnableTitle => 'Enable Authenticator';
+  String get authenticatorEnableTitle => 'Enable secure items';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Automatically scan mounted vaults for 2FA verification codes';
+      'Scan unlocked vaults for secure items and 2FA codes';
 
   @override
   String get authenticatorShowCodesTitle => 'Show Verification Codes';
@@ -8260,7 +8286,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Filled with the first account ($title). To import all, scan in the Authenticator screen.';
+    return 'Filled with the first account ($title). To import all, scan in the Secure items screen.';
   }
 
   @override
@@ -10339,45 +10365,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'Store (0) — No compression';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Instant packaging, best for videos, music & archives';
-
-  @override
   String get archiveCompressionFastTitle => 'Fast (1–3) — Quick';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Quick compression for everyday sharing';
 
   @override
   String get archiveCompressionNormalTitle => 'Normal (5) — Balanced';
 
   @override
-  String get archiveCompressionNormalDesc => 'Balanced compression and speed';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ultra (9) — Smallest size';
-
-  @override
-  String get archiveCompressionUltraDesc => 'Smallest size, slower compression';
 
   @override
   String get fileAssocDocumentViewer => 'In-app Document Viewer';
 
   @override
   String get archiveCompressionMethodLabel => 'Compression method';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Best all-round choice. Also used by .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      '7-Zip\'s older method. Also used by .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'Fastest, with larger files and the widest support. Also used by ZIP and .tar.gz.';
 
   @override
   String get browserTabsEnabledTitle => 'Use file manager tabs';
@@ -12207,21 +12207,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sets each file\'s modified date to its date taken. Files without one are skipped. The files themselves aren\'t changed.';
 
   @override
-  String get dashboardLayoutLabel => 'Layout';
-
-  @override
-  String get dashboardLayoutCards => 'Cards';
-
-  @override
-  String get dashboardLayoutGrid => 'Grid';
-
-  @override
-  String get dashboardLayoutList => 'List';
-
-  @override
-  String get dashboardLayoutDetails => 'Details';
-
-  @override
   String get dashboardColumnFree => 'Free space';
 
   @override
@@ -13041,5 +13026,313 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String defaultFolderSheetUseButton(String folder) {
     return 'Save to $folder';
+  }
+
+  @override
+  String get qrImportDialogTitle => 'Import QR code';
+
+  @override
+  String get qrImportDialogHint =>
+      'Choose a picture of the QR code, or paste a screenshot with Ctrl+V.';
+
+  @override
+  String get qrImportChoosePicture => 'Choose picture…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'Paste from clipboard';
+
+  @override
+  String get qrImportReading => 'Reading the picture…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'No QR code was found in that picture. Try a sharper or larger one.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'That kind of picture can’t be read. Use a PNG, JPEG or WebP.';
+
+  @override
+  String get qrImportClipboardEmpty => 'The clipboard doesn’t hold a picture.';
+
+  @override
+  String get qrImportFailed => 'That picture couldn’t be read.';
+
+  @override
+  String get qrImportPictureTypes => 'Pictures';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'From a picture or the clipboard: a single code or a Google Authenticator transfer QR code';
+
+  @override
+  String get maskHideAfterTitle => 'Hide vault after leaving';
+
+  @override
+  String get maskHideAfterConfirmTitle => 'Keep the vault open after leaving?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Anyone using your unlocked phone can open the vault during this time. Turning the screen off, or holding the title, hides it.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Keep open';
+
+  @override
+  String get maskHideAfterLockConflictTitle => 'Vaults lock when you leave';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Their tabs close the moment you leave the app, so only local storage stays in view. Lock vaults after $time instead?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Lock after $time';
+  }
+
+  @override
+  String get credentialsSectionHeader => 'Autofill & passkeys';
+
+  @override
+  String get credentialsAutofillTitle => 'Autofill';
+
+  @override
+  String get credentialsPasskeysTitle => 'Passkeys';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Set in Android settings';
+
+  @override
+  String get credentialsKeyboardTitle => 'Private keyboard';
+
+  @override
+  String get credentialsStatusOn => 'On';
+
+  @override
+  String get credentialsStatusOff => 'Off';
+
+  @override
+  String get credentialsVerifyTitle => 'Verify before filling';
+
+  @override
+  String get credentialsKeyboardLettersTitle => 'Letters on private keyboard';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Adds an ABC key for typing by hand';
+
+  @override
+  String get credentialsOpenFailed => 'Couldn’t open settings';
+
+  @override
+  String get fieldPasskey => 'Passkey';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'Auto-lock “Immediately” closes vaults before they can fill.';
+
+  @override
+  String get authenticatorTabCodes => 'Codes';
+
+  @override
+  String get authenticatorTabItems => 'All items';
+
+  @override
+  String get itemsFilterAll => 'All';
+
+  @override
+  String get itemsAllVaults => 'All vaults';
+
+  @override
+  String get itemsSortRecentlyModified => 'Recently modified';
+
+  @override
+  String get itemsEmptyStateTitle => 'No items yet';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Logins, notes, cards and other secure items from your unlocked vaults appear here.';
+
+  @override
+  String get secureItemsTitle => 'Secure items';
+
+  @override
+  String get customFieldsSectionLabel => 'Custom fields';
+
+  @override
+  String get addCustomField => 'Add custom field';
+
+  @override
+  String get customFieldNameLabel => 'Field name';
+
+  @override
+  String get customFieldValueLabel => 'Value';
+
+  @override
+  String get customFieldHideValue => 'Hide value';
+
+  @override
+  String get customFieldNameRequired => 'Give every custom field a name.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'There is already a field called \"$name\".';
+  }
+
+  @override
+  String get qrResultAuthenticatorCode => 'Authenticator code';
+
+  @override
+  String get qrResultAuthenticatorExport => 'Authenticator export';
+
+  @override
+  String get qrResultAgeFile => 'Age file';
+
+  @override
+  String get qrResultLink => 'Link';
+
+  @override
+  String get qrResultSms => 'Text message';
+
+  @override
+  String get qrResultWifi => 'Wi-Fi network';
+
+  @override
+  String get qrResultContact => 'Contact card';
+
+  @override
+  String get qrResultText => 'Text';
+
+  @override
+  String get qrActionCopyPassword => 'Copy password';
+
+  @override
+  String get qrActionSaveFile => 'Save file';
+
+  @override
+  String get qrNeedsVault => 'Unlock a vault first';
+
+  @override
+  String get qrOpenFailed => 'Nothing can open this';
+
+  @override
+  String get qrSaveFailed => 'Couldn’t save';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'Accounts found: $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return 'Import into “$vault”?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return 'Saved $name';
+  }
+
+  @override
+  String get decryptPromptTitle => 'Encrypted file';
+
+  @override
+  String get decryptPromptViewOnly => 'View only';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'Decrypted in memory. No file is created.';
+
+  @override
+  String get decryptPromptDecryptHere => 'Decrypt here';
+
+  @override
+  String get decryptPromptDeleteEncrypted =>
+      'Delete the encrypted file afterwards';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'Too large to view without saving. Use “Decrypt here”.';
+
+  @override
+  String get decryptPromptFailed => 'Couldn’t decrypt the file';
+
+  @override
+  String get decryptPromptDone => 'File decrypted';
+
+  @override
+  String get otpQrWarning => 'Anyone who scans it can generate your codes.';
+
+  @override
+  String get otpQrShow => 'Show';
+
+  @override
+  String get otpQrFailed => 'Couldn’t make a QR code';
+
+  @override
+  String get additionalWebsiteLabel => 'Additional website';
+
+  @override
+  String get addWebsiteButton => 'Add website';
+
+  @override
+  String get passkeysSectionLabel => 'Passkeys';
+
+  @override
+  String get passkeyRemovalHint =>
+      'Removed passkeys are deleted when you save. This can\'t be undone.';
+
+  @override
+  String get attachmentsSectionLabel => 'Attachments';
+
+  @override
+  String get attachFileButton => 'Attach file';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'An item can hold up to $limit MB of files.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'Couldn\'t read $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Save a copy';
+
+  @override
+  String attachmentSaved(String name) {
+    return 'Saved $name';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Couldn\'t save the file.';
+
+  @override
+  String get attachmentCopyTitle => 'Save an unencrypted copy?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name will be saved outside the vault, where it isn\'t encrypted. A file with the same name in that folder is replaced.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count attached files aren\'t included: only KeePass (.kdbx) exports can hold files.',
+      one:
+          '1 attached file isn\'t included: only KeePass (.kdbx) exports can hold files.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Passkeys Bitwarden can\'t sign in with (unsupported key type): $count. Keep them in your vault too.';
   }
 }

@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
@@ -22,7 +21,7 @@ import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/grid_aspect_ratio.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/video_thumbnail_fetcher.dart';
@@ -31,12 +30,12 @@ import 'package:vaultexplorer/features/browser/gallery/gallery_anchor.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_group_index.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_layout.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_sliver.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/widgets/animated_thumbnail_overlay.dart';
 import 'package:vaultexplorer/features/browser/widgets/apk_icon_support.dart';
-import 'package:vaultexplorer/features/browser/widgets/archive_thumbnail_support.dart';
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/data/services/archive_thumbnail_support.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drag.dart';
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
 import 'package:vaultexplorer/features/browser/widgets/folder_thumbnail_preview.dart';
@@ -875,8 +874,8 @@ Widget _buildAnimatedGridView(ScrollController? controller, int total) {
         MediaViewerConstants.isImage(cleanName) && !entry.isPlaceholder;
     final isVid =
         MediaViewerConstants.isVideo(cleanName) && !entry.isPlaceholder;
-    final isApk = isApkFile(cleanName) && !entry.isPlaceholder;
-    final isBook = isBookWithCover(cleanName) && !entry.isPlaceholder;
+    final isApk = hasProgramIcon(cleanName) && !entry.isPlaceholder;
+    final hasCover = hasCoverThumbnail(cleanName) && !entry.isPlaceholder;
     final hasRealThumbnail = MediaViewerConstants.hasRealThumbnail(
       cleanName,
       insideArchive: widget.archiveContext != null,
@@ -936,7 +935,7 @@ Widget _buildAnimatedGridView(ScrollController? controller, int total) {
               ),
             );
           }
-          if (isApkFile(targetName)) {
+          if (hasProgramIcon(targetName)) {
             return Center(
               child: SizedBox(
                 width: iconSize,
@@ -953,8 +952,8 @@ Widget _buildAnimatedGridView(ScrollController? controller, int total) {
               ),
             );
           }
-          if (isBookWithCover(targetName)) {
-            return _BookCoverGridThumb(
+          if (hasCoverThumbnail(targetName)) {
+            return _CoverGridThumb(
               container: targetContainer,
               filePath: targetPath,
               cacheMode: _cacheModeOf(entry),
@@ -1023,10 +1022,10 @@ Widget _buildAnimatedGridView(ScrollController? controller, int total) {
           ),
         ),
       );
-    } else if (isBook && widget.archiveContext == null) {
+    } else if (hasCover && widget.archiveContext == null) {
       // Same restriction as the APK above: a book nested inside an open
       // archive has no container/local path for the native side to open.
-      previewWidget = _BookCoverGridThumb(
+      previewWidget = _CoverGridThumb(
         container: _containerOf(entry),
         filePath: fullPath,
         cacheMode: _cacheModeOf(entry),
@@ -1456,7 +1455,7 @@ class _ApkIconGridThumb extends ConsumerWidget {
 /// the icon rather than a spinner or a broken-image glyph: most failures are
 /// permanent, and a tile that spun and then switched to an icon would flicker
 /// for every such book.
-class _BookCoverGridThumb extends ConsumerWidget {
+class _CoverGridThumb extends ConsumerWidget {
   final MountedContainer container;
   final String filePath;
   final ThumbnailCacheMode cacheMode;
@@ -1466,7 +1465,7 @@ class _BookCoverGridThumb extends ConsumerWidget {
   final Color fallbackColor;
   final double fallbackIconSize;
 
-  const _BookCoverGridThumb({
+  const _CoverGridThumb({
     required this.container,
     required this.filePath,
     required this.cacheMode,
@@ -1479,18 +1478,18 @@ class _BookCoverGridThumb extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final thumbnailCache = ref.read(thumbnailCacheServiceProvider);
-    final bookApi = ref.read(vaultBookApiProvider);
+    final coverApis = readCoverApis(ref);
 
     return AsyncThumbnail(
       key: ValueKey('book:$filePath'),
       container: container,
       filePath: filePath,
       cache: ThumbnailConcurrency.inFlightThumbnails,
-      limiter: ThumbnailConcurrency.imageLimiter,
+      limiter: coverLimiter(filePath),
       quality: quality,
-      fetchFn: (c, p) async => (await loadBookCoverThumbnail(
+      fetchFn: (c, p) async => (await loadCoverThumbnail(
         thumbnailCache: thumbnailCache,
-        bookApi: bookApi,
+        apis: coverApis,
         container: c,
         path: p,
         mode: cacheMode,

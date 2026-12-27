@@ -53,6 +53,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pdfViewerPrintTooltip => 'طباعة المستند';
 
   @override
+  String get pdfViewerPrintFailed => 'تعذّرت الطباعة';
+
+  @override
   String get pdfViewerLoadingDocument => 'جارٍ تحميل المستند…';
 
   @override
@@ -1789,7 +1792,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => 'تعذّر حذف الملفات الأصلية';
+  String get couldNotDeleteOriginals => 'تعذّر حذف الملفات الأصلية بشكل آمن';
 
   @override
   String get videoCapturedEncrypted => 'تم حفظ الفيديو';
@@ -4228,9 +4231,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verbImport => 'استيراد';
 
   @override
-  String get verbExport => 'تصدير';
-
-  @override
   String get verbImported => 'مستورَد';
 
   @override
@@ -4983,6 +4983,35 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get singleFileCryptoDeleteOriginalLabel =>
       'حذف الملفات الأصلية بعد التشفير';
+
+  @override
+  String get agePassphraseOnly =>
+      'ملفات age محمية بعبارة مرور فقط. لا يمكن استخدام ملفات المفاتيح.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'ملف age هذا مشفّر بمفتاح عام وليس بعبارة مرور، لذا لا يمكن فتحه هنا.';
+
+  @override
+  String get ageWorkFactorError =>
+      'عامل العمل لكلمة المرور في ملف age هذا أعلى مما يدعمه هذا التطبيق.';
+
+  @override
+  String get qrBackupButton => 'عرض كرمز QR';
+
+  @override
+  String get qrBackupTitle => 'نسخة احتياطية برمز QR';
+
+  @override
+  String get qrBackupHint =>
+      'يحتوي هذا الرمز على الملف المشفّر وليس على عبارة المرور. احفظه أو اطبعه، واحتفظ بعبارة المرور في مكان آخر.';
+
+  @override
+  String get qrBackupFailedError =>
+      'تعذّر إنشاء رمز QR. يتّسع الرمز لنحو 1.9 KiB كحدّ أقصى، لذا قد يكون الملف كبيرًا جدًا.';
+
+  @override
+  String get qrNotAgeError => 'رمز QR هذا لا يحتوي على ملف age.';
 
   @override
   String singleFileCryptoEncryptButton(num count) {
@@ -8118,9 +8147,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authenticatorScreenTitle => 'أداة المصادقة';
 
   @override
-  String get authenticatorAppBarTooltip => 'رموز أداة المصادقة';
-
-  @override
   String get authenticatorEmptyStateTitle => 'لا توجد رموز مصادقة بعد';
 
   @override
@@ -8129,7 +8155,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'افتح قفل خزينة لعرض رموز المصادقة الخاصة بها هنا.';
+      'افتح خزنة لعرض عناصرها ورموزها هنا.';
 
   @override
   String get authenticatorCodeLabel => 'الرمز';
@@ -8156,14 +8182,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'نسخ الرمز التالي';
 
   @override
-  String get authenticatorSettingsTitle => 'إعدادات المصادقة';
+  String get authenticatorSettingsTitle => 'إعدادات العناصر الآمنة';
 
   @override
-  String get authenticatorEnableTitle => 'تفعيل المصادقة';
+  String get authenticatorEnableTitle => 'تفعيل العناصر الآمنة';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'فحص الخزائن المفتوحة تلقائيًا بحثًا عن رموز التحقق';
+      'فحص الخزائن المفتوحة بحثًا عن العناصر الآمنة ورموز التحقق';
 
   @override
   String get authenticatorShowCodesTitle => 'إظهار رموز التحقق';
@@ -8439,7 +8465,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'تمت تعبئته بالحساب الأول ($title). لاستيراد الكل، امسح الرمز من شاشة أداة المصادقة.';
+    return 'تمت تعبئته بالحساب الأول ($title). لاستيراد الكل، امسح الرمز من شاشة العناصر الآمنة.';
   }
 
   @override
@@ -10543,44 +10569,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'تخزين (0) — بدون ضغط';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'تجميع فوري، الأفضل لمقاطع الفيديو والموسيقى والأرشيفات';
-
-  @override
   String get archiveCompressionFastTitle => 'سريع (1–3) — سريع';
-
-  @override
-  String get archiveCompressionFastDesc => 'ضغط سريع للمشاركة اليومية';
 
   @override
   String get archiveCompressionNormalTitle => 'عادي (5) — متوازن';
 
   @override
-  String get archiveCompressionNormalDesc => 'توازن بين الضغط والسرعة';
-
-  @override
   String get archiveCompressionUltraTitle => 'فائق (9) — أصغر حجم';
-
-  @override
-  String get archiveCompressionUltraDesc => 'أصغر حجم، ضغط أبطأ';
 
   @override
   String get fileAssocDocumentViewer => 'عارض المستندات المدمج';
 
   @override
   String get archiveCompressionMethodLabel => 'طريقة الضغط';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'أفضل خيار شامل. يُستخدم أيضًا في .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      'طريقة 7-Zip الأقدم. تُستخدم أيضًا في .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'الأسرع، لكن بحجم ملفات أكبر وأوسع دعم. يُستخدم أيضًا في ZIP و.tar.gz.';
 
   @override
   String get browserTabsEnabledTitle => 'استخدام علامات تبويب مدير الملفات';
@@ -12444,21 +12445,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يضبط تاريخ تعديل كل ملف على تاريخ التقاطه. تُتخطى الملفات التي لا تملك تاريخ التقاط. لا تتغير الملفات نفسها.';
 
   @override
-  String get dashboardLayoutLabel => 'التخطيط';
-
-  @override
-  String get dashboardLayoutCards => 'بطاقات';
-
-  @override
-  String get dashboardLayoutGrid => 'شبكة';
-
-  @override
-  String get dashboardLayoutList => 'قائمة';
-
-  @override
-  String get dashboardLayoutDetails => 'تفاصيل';
-
-  @override
   String get dashboardColumnFree => 'المساحة الحرة';
 
   @override
@@ -13274,5 +13260,312 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String defaultFolderSheetUseButton(String folder) {
     return 'حفظ في $folder';
+  }
+
+  @override
+  String get qrImportDialogTitle => 'استيراد رمز QR';
+
+  @override
+  String get qrImportDialogHint =>
+      'اختر صورة لرمز QR، أو الصق لقطة شاشة بالضغط على Ctrl+V.';
+
+  @override
+  String get qrImportChoosePicture => 'اختيار صورة…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'لصق من الحافظة';
+
+  @override
+  String get qrImportReading => 'جارٍ قراءة الصورة…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'لم يُعثر على رمز QR في هذه الصورة. جرّب صورة أوضح أو أكبر.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'لا يمكن قراءة هذا النوع من الصور. استخدم PNG أو JPEG أو WebP.';
+
+  @override
+  String get qrImportClipboardEmpty => 'الحافظة لا تحتوي على صورة.';
+
+  @override
+  String get qrImportFailed => 'تعذّرت قراءة هذه الصورة.';
+
+  @override
+  String get qrImportPictureTypes => 'الصور';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'من صورة أو من الحافظة: رمز واحد أو رمز QR لنقل Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'إخفاء الخزنة بعد المغادرة';
+
+  @override
+  String get maskHideAfterConfirmTitle => 'إبقاء الخزنة مفتوحة بعد المغادرة؟';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'يمكن لأي شخص يستخدم هاتفك المفتوح فتح الخزنة خلال هذه المدة. إيقاف تشغيل الشاشة أو الضغط مطولًا على العنوان يخفيها.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'إبقاؤها مفتوحة';
+
+  @override
+  String get maskHideAfterLockConflictTitle => 'تُقفل الخزائن عند مغادرتك';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'تُغلق علامات تبويبها لحظة مغادرتك التطبيق، فلا يبقى معروضًا سوى التخزين المحلي. هل تريد قفل الخزائن بعد $time بدلًا من ذلك؟';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'القفل بعد $time';
+  }
+
+  @override
+  String get credentialsSectionHeader => 'الملء التلقائي ومفاتيح المرور';
+
+  @override
+  String get credentialsAutofillTitle => 'الملء التلقائي';
+
+  @override
+  String get credentialsPasskeysTitle => 'مفاتيح المرور';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'تُضبط في إعدادات Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'لوحة مفاتيح خاصة';
+
+  @override
+  String get credentialsStatusOn => 'مفعّل';
+
+  @override
+  String get credentialsStatusOff => 'متوقف';
+
+  @override
+  String get credentialsVerifyTitle => 'التحقق قبل الملء';
+
+  @override
+  String get credentialsKeyboardLettersTitle => 'أحرف في لوحة المفاتيح الخاصة';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'يضيف مفتاح ABC للكتابة اليدوية';
+
+  @override
+  String get credentialsOpenFailed => 'تعذّر فتح الإعدادات';
+
+  @override
+  String get fieldPasskey => 'مفتاح مرور';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'القفل التلقائي «فورًا» يغلق الخزائن قبل الملء.';
+
+  @override
+  String get authenticatorTabCodes => 'الرموز';
+
+  @override
+  String get authenticatorTabItems => 'كل العناصر';
+
+  @override
+  String get itemsFilterAll => 'الكل';
+
+  @override
+  String get itemsAllVaults => 'كل الخزائن';
+
+  @override
+  String get itemsSortRecentlyModified => 'المعدلة مؤخرًا';
+
+  @override
+  String get itemsEmptyStateTitle => 'لا توجد عناصر بعد';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'تظهر هنا بيانات تسجيل الدخول والملاحظات والبطاقات والعناصر الآمنة الأخرى من خزائنك المفتوحة.';
+
+  @override
+  String get secureItemsTitle => 'العناصر الآمنة';
+
+  @override
+  String get customFieldsSectionLabel => 'الحقول المخصصة';
+
+  @override
+  String get addCustomField => 'إضافة حقل مخصص';
+
+  @override
+  String get customFieldNameLabel => 'اسم الحقل';
+
+  @override
+  String get customFieldValueLabel => 'القيمة';
+
+  @override
+  String get customFieldHideValue => 'إخفاء القيمة';
+
+  @override
+  String get customFieldNameRequired => 'أعطِ كل حقل مخصص اسمًا.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'يوجد بالفعل حقل باسم \"$name\".';
+  }
+
+  @override
+  String get qrResultAuthenticatorCode => 'رمز المصادقة';
+
+  @override
+  String get qrResultAuthenticatorExport => 'تصدير المصادقة';
+
+  @override
+  String get qrResultAgeFile => 'ملف age';
+
+  @override
+  String get qrResultLink => 'رابط';
+
+  @override
+  String get qrResultSms => 'رسالة نصية';
+
+  @override
+  String get qrResultWifi => 'شبكة Wi-Fi';
+
+  @override
+  String get qrResultContact => 'بطاقة جهة اتصال';
+
+  @override
+  String get qrResultText => 'نص';
+
+  @override
+  String get qrActionCopyPassword => 'نسخ كلمة المرور';
+
+  @override
+  String get qrActionSaveFile => 'حفظ كملف';
+
+  @override
+  String get qrNeedsVault => 'افتح قفل خزنة أولًا';
+
+  @override
+  String get qrOpenFailed => 'لا يمكن لأي تطبيق فتحه';
+
+  @override
+  String get qrSaveFailed => 'تعذّر الحفظ';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'الحسابات: $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return 'الاستيراد إلى «$vault»؟';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return 'تم حفظ $name';
+  }
+
+  @override
+  String get decryptPromptTitle => 'ملف مشفَّر';
+
+  @override
+  String get decryptPromptViewOnly => 'عرض فقط';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'يُفك التشفير في الذاكرة. لا يُنشأ أي ملف.';
+
+  @override
+  String get decryptPromptDecryptHere => 'فك التشفير هنا';
+
+  @override
+  String get decryptPromptDeleteEncrypted => 'حذف الملف المشفَّر بعد ذلك';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'الملف أكبر من أن يُعرض دون حفظه. استخدم «فك التشفير هنا».';
+
+  @override
+  String get decryptPromptFailed => 'تعذّر فك تشفير الملف';
+
+  @override
+  String get decryptPromptDone => 'تم فك تشفير الملف';
+
+  @override
+  String get otpQrWarning => 'أي شخص يمسحه يمكنه توليد رموزك.';
+
+  @override
+  String get otpQrShow => 'إظهار';
+
+  @override
+  String get otpQrFailed => 'تعذّر إنشاء رمز QR';
+
+  @override
+  String get additionalWebsiteLabel => 'موقع إضافي';
+
+  @override
+  String get addWebsiteButton => 'إضافة موقع';
+
+  @override
+  String get passkeysSectionLabel => 'مفاتيح المرور';
+
+  @override
+  String get passkeyRemovalHint =>
+      'تُحذف مفاتيح المرور المُزالة عند الحفظ. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get attachmentsSectionLabel => 'المرفقات';
+
+  @override
+  String get attachFileButton => 'إرفاق ملف';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'يمكن أن يحتوي العنصر على ملفات بحجم يصل إلى $limit ميغابايت.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'تعذّرت قراءة $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'حفظ نسخة';
+
+  @override
+  String attachmentSaved(String name) {
+    return 'تم حفظ $name';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'تعذّر حفظ الملف.';
+
+  @override
+  String get attachmentCopyTitle => 'هل تريد حفظ نسخة غير مشفّرة؟';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return 'سيُحفظ $name خارج الخزنة دون تشفير. وسيُستبدل أي ملف بالاسم نفسه في ذلك المجلد.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'لم تُضمَّن الملفات المرفقة ($count): ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.',
+      one:
+          'لم يُضمَّن ملف مرفق واحد: ملفات KeePass ‏(.kdbx) وحدها تتسع للمرفقات.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'مفاتيح المرور التي لا يستطيع Bitwarden تسجيل الدخول بها (نوع مفتاح غير مدعوم): $count. احتفظ بها في خزنتك أيضًا.';
   }
 }

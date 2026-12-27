@@ -29,7 +29,6 @@ public:
     bool isString() const { return type_ == Type::String; }
     bool isInt() const { return type_ == Type::Int; }
     bool isObject() const { return type_ == Type::Object; }
-    bool isArray() const { return type_ == Type::Array; }
 
     bool asBool(bool dflt = false) const { return type_ == Type::Bool ? b_ : dflt; }
     int64_t asInt(int64_t dflt = 0) const { return type_ == Type::Int ? i_ : (type_ == Type::Double ? (int64_t)d_ : dflt); }

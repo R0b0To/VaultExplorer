@@ -4,12 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/app/desktop_session_keeper.dart';
+import 'package:vaultexplorer/app/home_nav_row.dart';
 import 'package:vaultexplorer/app/session_lock_wiring.dart';
 import 'package:vaultexplorer/core/api/quick_capture_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
+import 'package:vaultexplorer/data/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/windowing/app_windows.dart';
 import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/windowing/view_focus.dart';
@@ -18,32 +19,36 @@ import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/core/widgets/layout/docked_content_frame.dart';
 import 'package:vaultexplorer/core/widgets/layout/resizable_split_pane.dart';
+import 'package:vaultexplorer/core/widgets/desktop_tabs_row.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
+import 'package:vaultexplorer/core/utils/mask_reveal_window.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/data/services/secure_screen_policy.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
 import 'package:vaultexplorer/features/browser/browser_tabs_host.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_session_store.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
 import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
-import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/features/browser/models/browser_viewport_options.dart';
+import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_navigation_controller.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_new_tab_sheet.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_title_bar_tabs.dart';
+import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
 import 'package:vaultexplorer/features/browser/file_manager_window.dart';
 import 'package:vaultexplorer/features/dashboard/drawer_unlock_flow.dart';
@@ -55,6 +60,7 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
 import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
 import 'package:vaultexplorer/features/share_import/share_import_flow.dart';
+import 'package:vaultexplorer/features/decoy/widgets/hide_vault_trigger.dart';
 import 'package:vaultexplorer/features/camera/quick_capture_screen.dart';
 import 'package:vaultexplorer/features/tools/widgets/desktop_tools_modal.dart';
 import 'package:vaultexplorer/features/tools/tools_screen.dart';
@@ -88,6 +94,22 @@ class _MainShellState extends ConsumerState<MainShell>
   /// assume the widget state can still be used.
   bool _isActive = true;
   bool _isEnforcingLock = false;
+
+  /// Mask Mode's "Hide vault after leaving", for a shell revealed from the
+  /// decoy: whether the app was left and for how long the vault view may stay
+  /// in front. [_revealExpiryTimer] puts it away when the time is up while the
+  /// app is still in the background, so the person never comes back to a
+  /// stale vault; the check on return covers a timer the system held back.
+  final MaskRevealWindow _revealWindow = MaskRevealWindow();
+  Timer? _revealExpiryTimer;
+
+  /// The picker's value; zero ("Immediately") outside Mask Mode's reveal.
+  int get _maskHideAfterMins => widget.returnToDecoyOnBackground
+      ? _container
+            .read(appSettingsControllerProvider)
+            .settings
+            .maskHideAfterMins
+      : 0;
   late bool _hideDashboard = widget.hideDashboardUntilShareHandled;
   final ValueNotifier<List<MountedContainer>> _mountedNotifier = ValueNotifier(
     const [],
@@ -456,6 +478,9 @@ class _MainShellState extends ConsumerState<MainShell>
     if (widget.returnToDecoyOnBackground) policy.beginRevealedVault();
     ref.read(appSettingsServiceProvider).loadSettings().then((settings) {
       policy.apply(preference: settings.blockScreenshots);
+      if (widget.returnToDecoyOnBackground) {
+        unawaited(policy.setCoverWhileAway(settings.maskHideAfterMins > 0));
+      }
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -475,6 +500,9 @@ class _MainShellState extends ConsumerState<MainShell>
     _vaultEngineEvents.addQuickCaptureRequestedListener(
       _onQuickCaptureRequested,
     );
+    if (widget.returnToDecoyOnBackground) {
+      _vaultEngineEvents.addScreenOffListener(_onScreenOffWhileRevealed);
+    }
   }
 
   Future<void> _checkPendingShareOnStart() async {
@@ -589,12 +617,16 @@ class _MainShellState extends ConsumerState<MainShell>
           !lockController.isVaultAutoLockPaused;
     }
     if (leaveToDecoy) {
-      // Nothing from the vault may keep playing in the decoy identity.
-      unawaited(BackgroundPlaybackHost.instance.closeAndWait());
-      final navigator = Navigator.of(context, rootNavigator: true);
-      if (navigator.canPop()) {
-        navigator.popUntil((route) => route.isFirst);
+      final hideAfterMins = _maskHideAfterMins;
+      if (hideAfterMins > 0) {
+        _keepRevealedWhileAway(hideAfterMins);
+      } else {
+        _hideRevealedVault();
       }
+    }
+    if (widget.returnToDecoyOnBackground &&
+        state == AppLifecycleState.resumed) {
+      _onReturnToRevealedVault();
     }
     // Background/resume locking is driven from here rather than from the
     // Dashboard: Home is replaced by the vault's tab when a vault is opened
@@ -614,8 +646,80 @@ class _MainShellState extends ConsumerState<MainShell>
     }
   }
 
+  /// Back to the decoy right now: ends any hide-after time and takes down what
+  /// the vault view holds. The one way out for leaving with "Immediately", for
+  /// the time running out, for the screen turning off and for holding the title.
+  void _hideRevealedVault() {
+    if (!mounted || !widget.returnToDecoyOnBackground) return;
+    _revealWindow.end();
+    _revealExpiryTimer?.cancel();
+    _revealExpiryTimer = null;
+    // Nothing from the vault may keep playing in the decoy identity.
+    unawaited(BackgroundPlaybackHost.instance.closeAndWait());
+    final navigator = Navigator.of(context, rootNavigator: true);
+    if (navigator.canPop()) {
+      navigator.popUntil((route) => route.isFirst);
+    }
+  }
+
+  /// The app was left and the person asked for the vault view to stay for
+  /// [hideAfterMins]: it stays, and goes back to the decoy when they are up.
+  void _keepRevealedWhileAway(int hideAfterMins) {
+    // Nothing from the vault may keep playing in the decoy identity.
+    unawaited(BackgroundPlaybackHost.instance.closeAndWait());
+    _revealWindow.leave(DateTime.now());
+    // `hidden` and `paused` both arrive for one departure: one timer.
+    _revealExpiryTimer ??= Timer(
+      Duration(minutes: hideAfterMins),
+      _hideRevealedVault,
+    );
+  }
+
+  /// The app is in front again. Within the time the vault view is just there;
+  /// after it, the decoy.
+  void _onReturnToRevealedVault() {
+    if (!_revealWindow.isAway) return;
+    _revealExpiryTimer?.cancel();
+    _revealExpiryTimer = null;
+    final stays = _revealWindow.returnAt(
+      DateTime.now(),
+      hideAfterMins: _maskHideAfterMins,
+    );
+    if (!stays) _hideRevealedVault();
+  }
+
+  /// The screen turned off: the vault view does not wait for its time.
+  void _onScreenOffWhileRevealed() {
+    if (!mounted || _maskHideAfterMins <= 0) return;
+    // Same exemptions as leaving: a recording in progress or a hand-off to
+    // another app is not a reason to take the page away.
+    final lockController = ref.read(sessionLockControllerProvider);
+    if (lockController.isLockSuppressed ||
+        lockController.isVaultAutoLockPaused) {
+      return;
+    }
+    _hideRevealedVault();
+  }
+
+  /// Answers the session lock's question "may the app gate stay open?" while
+  /// the vault view is kept in front. True only inside the time; the screen
+  /// turning off never asks (see [SessionLockController.performAppLock]).
+  bool _holdAppLockForRevealWindow() =>
+      mounted &&
+      widget.returnToDecoyOnBackground &&
+      _revealWindow.allowsStay(
+        DateTime.now(),
+        hideAfterMins: _maskHideAfterMins,
+      );
+
   void _configureSessionLock() {
-    configureSessionLock(_container, enforceAppLock: _enforceAppLock);
+    configureSessionLock(
+      _container,
+      enforceAppLock: _enforceAppLock,
+      holdAppLock: widget.returnToDecoyOnBackground
+          ? _holdAppLockForRevealWindow
+          : null,
+    );
     final lockController = ref.read(sessionLockControllerProvider);
     lockController.notifyAppUnlocked(preserveBackgroundState: true);
     unawaited(_resumePersistedVaultAutoLock());
@@ -760,7 +864,9 @@ class _MainShellState extends ConsumerState<MainShell>
     _vaultEngineEvents.removeQuickCaptureRequestedListener(
       _onQuickCaptureRequested,
     );
+    _revealExpiryTimer?.cancel();
     if (widget.returnToDecoyOnBackground) {
+      _vaultEngineEvents.removeScreenOffListener(_onScreenOffWhileRevealed);
       // Safe: calling the cached service directly without using `ref`
       unawaited(_secureScreenPolicy.endRevealedVault());
     } else {
@@ -1187,6 +1293,17 @@ class _MainShellState extends ConsumerState<MainShell>
       vaultDashboardControllerProvider.select((state) => state.mounted),
       (_, mounted) => _mountedNotifier.value = List.unmodifiable(mounted),
     );
+    if (widget.returnToDecoyOnBackground) {
+      // Changing the picker from inside the vault takes effect at once: the
+      // window is covered, and the recents preview blocked, only while a
+      // time is set.
+      ref.listen<int>(
+        appSettingsControllerProvider.select(
+          (state) => state.settings.maskHideAfterMins,
+        ),
+        (_, mins) => unawaited(_secureScreenPolicy.setCoverWhileAway(mins > 0)),
+      );
+    }
     // Switching off the record of unfinished local copies deletes the saved
     // ones at once.
     ref.listen<bool>(
@@ -1238,6 +1355,12 @@ class _MainShellState extends ConsumerState<MainShell>
     );
     final sidebarShown = docked && !sidebarCollapsed;
     final hasWindowsTitleBar = PlatformFeatures.isWindows;
+    // The row with the sidebar toggle and the tabs, across the top of the
+    // window: the Windows caption row, or a plain row on the other desktops.
+    // The sidebar and the navigation row sit under it, so the sidebar opens
+    // and closes without anything above it moving.
+    final hasTabsRow =
+        hasWindowsTitleBar || (PlatformFeatures.isDesktop && tabsEnabled);
     // Slide the sidebar when the setting changes (its hide button, a menu
     // button in a page, or a swipe that has already ended up here).
     ref.listen<bool>(
@@ -1314,10 +1437,14 @@ class _MainShellState extends ConsumerState<MainShell>
           : ref.read(browserTabsProvider(workspace).notifier);
        return AppNavigationDrawer(
         docked: docked,
-        onHideSidebar: (docked && !hasWindowsTitleBar)
-            ? _toggleDockedSidebar
-            : null,
+        onHideSidebar: (docked && !hasTabsRow) ? _toggleDockedSidebar : null,
         currentVolId: currentVolId,
+        secureItemsTabActive: switch (workspace == null
+            ? null
+            : ref.read(browserTabsProvider(workspace)).activeTab) {
+          ToolWorkspaceTab(toolType: ToolType.authenticator) => true,
+          _ => false,
+        },
         categoryTabActive:
             workspace != null &&
             (ref.read(browserTabsProvider(workspace)).activeTab?.isCategory ??
@@ -1366,6 +1493,13 @@ class _MainShellState extends ConsumerState<MainShell>
     }
 
     final browserContentVisible = _isBrowserContentVisible;
+    final maskHideAfterMins = widget.returnToDecoyOnBackground
+        ? ref.watch(
+            appSettingsControllerProvider.select(
+              (state) => state.settings.maskHideAfterMins,
+            ),
+          )
+        : 0;
     final Widget persistentBrowser = TickerMode(
       enabled: browserContentVisible,
       child: Offstage(
@@ -1387,11 +1521,22 @@ class _MainShellState extends ConsumerState<MainShell>
                       buildDrawer(currentVolId: volId, workspace: workspace),
             closeRouteWhenEmpty: false,
             includeDashboardTab: true,
-            externallyHostedTabStrip: PlatformFeatures.isWindows,
-            onDualPaneSplitFractionChanged: PlatformFeatures.isWindows
+            externallyHostedTabStrip: PlatformFeatures.isDesktop,
+            hostsNavRow: PlatformFeatures.isDesktop,
+            onDualPaneSplitFractionChanged: PlatformFeatures.isDesktop
                 ? (fraction) => _dualPaneSplitFraction.value = fraction
                 : null,
             restoredWorkspace: _restoredBrowserWorkspace,
+            // Holding the title puts the vault away, like the hold that
+            // revealed it, while it is being kept in front after leaving.
+            viewportOptions: maskHideAfterMins > 0
+                ? BrowserViewportOptions(
+                    wrapAppBarTitle: (title) => HideVaultTrigger(
+                      onHide: _hideRevealedVault,
+                      child: title,
+                    ),
+                  )
+                : const BrowserViewportOptions(),
             homeBuilder:
                 ({
                   required workspace,
@@ -1513,7 +1658,14 @@ class _MainShellState extends ConsumerState<MainShell>
         tabsEnabled &&
         workspace != null &&
         browserTabsState != null;
-    final titleBarLeadingWidth = sidebarShown ? _dockedSidebarWidth + 8 : 48.0;
+    // The toggle sits at the far left of the tab row. Side by side, the first
+    // pane's tabs line up with its pane, which starts after the sidebar, so the
+    // row's leading area is as wide as the sidebar then (and without tabs,
+    // where there is no navigation row to span).
+    final splitPanes = browserTabsState?.isSplit ?? false;
+    final titleBarLeadingWidth = sidebarShown && (splitPanes || !tabsEnabled)
+        ? _dockedSidebarWidth + 8
+        : 48.0;
     final Widget shellTitleTabs = !showWorkspaceTabs
         ? const SizedBox.shrink()
         : BrowserTitleBarTabs(
@@ -1522,51 +1674,69 @@ class _MainShellState extends ConsumerState<MainShell>
             splitFraction: _dualPaneSplitFraction,
             onNewTab: _openNewBrowserTab,
             onDuplicate: _duplicateBrowserTab,
+            trailingWidth: hasWindowsTitleBar
+                ? kDesktopTitleBarTrailingWidth
+                : 0.0,
           );
-    final Widget? windowsTitleBar = hasWindowsTitleBar
+    final Widget sidebarToggle = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(
+        width: 48,
+        height: 32,
+        child: Builder(
+          builder: (buttonContext) => IconButton(
+            icon: Icon(
+              Icons.menu_rounded,
+              size: 18,
+            ),
+            tooltip: sidebarShown
+                ? buttonContext.l10n.hideSidebarTooltip
+                : buttonContext.l10n.showSidebarTooltip,
+            onPressed: docked
+                ? _toggleDockedSidebar
+                : () => Scaffold.of(buttonContext).openDrawer(),
+            style: IconButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(32, 32),
+              maximumSize: const Size(32, 32),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.compact,
+            ),
+          ),
+        ),
+      ),
+    );
+    final Widget? tabsRow = hasWindowsTitleBar
         ? DesktopWindowTitleBar(
             height: 32,
             tabs: shellTitleTabs,
             leadingWidth: titleBarLeadingWidth,
-            leadingDraggable: sidebarShown,
-            leading: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SizedBox(
-                width: 48,
-                height: 32,
-                child: Builder(
-                  builder: (buttonContext) => IconButton(
-                    icon: Icon(
-                      sidebarShown
-                          ? Icons.menu_open_rounded
-                          : Icons.menu_rounded,
-                      size: 18,
-                    ),
-                    tooltip: sidebarShown
-                        ? buttonContext.l10n.hideSidebarTooltip
-                        : buttonContext.l10n.showSidebarTooltip,
-                    onPressed: docked
-                        ? _toggleDockedSidebar
-                        : () => Scaffold.of(buttonContext).openDrawer(),
-                    style: IconButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(32, 32),
-                      maximumSize: const Size(32, 32),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            leadingDraggable: titleBarLeadingWidth > 48,
+            leading: sidebarToggle,
+          )
+        : hasTabsRow
+        ? DesktopTabsRow(
+            leadingWidth: titleBarLeadingWidth,
+            leading: sidebarToggle,
+            tabs: shellTitleTabs,
+          )
+        : null;
+    // Between the tab row and the sidebar: the breadcrumb row of the folder in
+    // front (see [DesktopNavRowHost]).
+    final Widget? navRow = PlatformFeatures.isDesktop && tabsEnabled
+        ? DesktopNavRowHost(
+            workspace: workspace,
+            visible: showWorkspaceTabs,
+            homeRowBuilder: buildHomeNavRow,
           )
         : null;
 
-    final Widget scaffoldBody = windowsTitleBar == null
+    final Widget scaffoldBody = tabsRow == null
         ? shellBody
         : Column(
             children: [
-              windowsTitleBar,
+              tabsRow,
+              ?navRow,
               Expanded(child: shellBody),
             ],
           );
@@ -1577,7 +1747,7 @@ class _MainShellState extends ConsumerState<MainShell>
     final Widget scaffold = DockedSidebarToggle(
       collapsed: docked && sidebarCollapsed,
       onToggle: _toggleDockedSidebar,
-      hostedInTitleBar: hasWindowsTitleBar,
+      hostedInTitleBar: hasTabsRow,
       child: Scaffold(
         key: _scaffoldKey,
         onDrawerChanged: _onScaffoldDrawerChanged,

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/services/session_lock_hooks.dart';
 import 'package:vaultexplorer/core/services/thumbnail_refresh_signal.dart';
 import 'package:vaultexplorer/core/services/thumbnail_stamp_registry.dart';
 import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
@@ -16,9 +18,7 @@ import 'package:vaultexplorer/core/utils/vault_symlink.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/models/thumbnail_with_size.dart';
-import 'package:vaultexplorer/data/services/session_lock_controller.dart' show ExternalHandoff;
 import 'package:vaultexplorer/core/api/channel_methods.dart';
-import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 
 import 'local_file_io_backend.dart';
 import 'vault_engine_types.dart';
@@ -240,17 +240,6 @@ class VaultFileIoApi {
           'destPath': destPath,
           'opId': opId,
         });
-    return result ?? false;
-  }
-
-  Future<bool> exportFileToStorage(
-    MountedContainer container,
-    String sourcePath,
-  ) async {
-    final result = await _channel.invokeMethod<bool>(
-      ChannelMethods.exportFileToStorage,
-      {'filePath': container.uri, 'sourcePath': sourcePath},
-    );
     return result ?? false;
   }
 
@@ -710,10 +699,10 @@ class VaultFileIoApi {
             'targetSize': targetSize,
             'isLocalStorage': true,
             'strategy':
-                strategy ?? ThumbnailCacheService.videoThumbnailStrategy.name,
+                strategy ?? VideoThumbnailDefaults.strategy.name,
             'framePosition':
                 framePosition ??
-                ThumbnailCacheService.videoThumbnailFramePosition,
+                VideoThumbnailDefaults.framePosition,
             'timeUs': ?timeUs,
           });
       return bytes;
@@ -741,10 +730,10 @@ class VaultFileIoApi {
             'targetSize': targetSize,
             'isLocalStorage': true,
             'strategy':
-                strategy ?? ThumbnailCacheService.videoThumbnailStrategy.name,
+                strategy ?? VideoThumbnailDefaults.strategy.name,
             'framePosition':
                 framePosition ??
-                ThumbnailCacheService.videoThumbnailFramePosition,
+                VideoThumbnailDefaults.framePosition,
           });
       return ThumbnailWithSize.fromChannelResult(result);
     } catch (e) {
@@ -2202,16 +2191,21 @@ class VaultFileIoApi {
     }
   }
 
-  Future<int> deleteImportSources(int opId) async {
+  /// Deletes the originals of the import [opId]. `deleted` counts the items that were overwritten and removed;
+  /// `failed` counts those not securely deleted: still there, or removed without having been overwritten.
+  Future<({int deleted, int failed})> deleteImportSources(int opId) async {
     try {
-      final result = await _channel.invokeMethod<int>(
+      final result = await _channel.invokeMapMethod<String, Object?>(
         ChannelMethods.deleteImportSources,
         {'opId': opId},
       );
-      return result ?? 0;
+      return (
+        deleted: result?['deleted'] as int? ?? 0,
+        failed: result?['failed'] as int? ?? 0,
+      );
     } catch (e) {
       logSwallowed('deleteImportSources', e, expected: true);
-      return 0;
+      return (deleted: 0, failed: 0);
     }
   }
 
@@ -2358,10 +2352,10 @@ class VaultFileIoApi {
             'targetSize': targetSize,
             'isLocalStorage': container.isLocalStorage,
             'strategy':
-                strategy ?? ThumbnailCacheService.videoThumbnailStrategy.name,
+                strategy ?? VideoThumbnailDefaults.strategy.name,
             'framePosition':
                 framePosition ??
-                ThumbnailCacheService.videoThumbnailFramePosition,
+                VideoThumbnailDefaults.framePosition,
             'timeUs': ?timeUs,
           });
       return bytes;
@@ -2388,10 +2382,10 @@ class VaultFileIoApi {
             'targetSize': targetSize,
             'isLocalStorage': container.isLocalStorage,
             'strategy':
-                strategy ?? ThumbnailCacheService.videoThumbnailStrategy.name,
+                strategy ?? VideoThumbnailDefaults.strategy.name,
             'framePosition':
                 framePosition ??
-                ThumbnailCacheService.videoThumbnailFramePosition,
+                VideoThumbnailDefaults.framePosition,
           });
       return ThumbnailWithSize.fromChannelResult(result);
     } catch (e) {
@@ -2430,6 +2424,20 @@ class VaultFileIoApi {
       });
     } catch (e) {
       logSwallowed('setRecentsSnapshotBlocked', e, expected: true);
+    }
+  }
+
+  /// Mask Mode keeps the revealed vault view in front while the app is away
+  /// (its "Hide vault after leaving" setting). While [enabled], the window is
+  /// covered whenever the app is left and the recents preview is blocked,
+  /// whatever the screenshot setting says; see `SystemPermissionHandlers`.
+  Future<void> setCoverWhileAway(bool enabled) async {
+    try {
+      await _channel.invokeMethod(ChannelMethods.setCoverWhileAway, {
+        'enabled': enabled,
+      });
+    } catch (e) {
+      logSwallowed('setCoverWhileAway', e, expected: true);
     }
   }
 
@@ -2573,19 +2581,6 @@ class VaultFileIoApi {
     } catch (e) {
       logSwallowed('getAppVersion', e);
       return '1.0.0';
-    }
-  }
-
-  Future<bool> isCryfsVault(String uri) async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        ChannelMethods.isCryfsVault,
-        {'uri': uri},
-      );
-      return result ?? false;
-    } catch (e) {
-      logSwallowed('isCryfsVault', e);
-      return false;
     }
   }
 

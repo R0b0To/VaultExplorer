@@ -8,15 +8,16 @@ import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/features/browser/file_open_dispatch.dart';
 import 'package:vaultexplorer/features/browser/viewer/html_viewer_screen.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_screen.dart';
 import 'package:vaultexplorer/features/tools/models/vault_sync_models.dart';
+import 'package:vaultexplorer/features/browser/widgets/encrypted_file_prompt.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_sync_target_style.dart';
 
@@ -84,6 +85,16 @@ Future<void> openVaultSyncFile(
     viewer = RtfViewerScreen(container: container, filePath: path);
   } else if (action is OpenInEditor || _kTextExtensions.contains(ext)) {
     viewer = TextEditorScreen(container: container, filePath: path);
+  }
+
+  if (action is PromptDecrypt) {
+    final outcome = await openEncryptedFile(
+      context,
+      container: container,
+      path: path,
+      name: name,
+    );
+    if (outcome != EncryptedFileOutcome.openWith || !context.mounted) return;
   }
 
   if (viewer != null) {

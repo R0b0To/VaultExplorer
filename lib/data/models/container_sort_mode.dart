@@ -15,15 +15,6 @@ enum ContainerSortMode {
   newest,
   oldest;
 
-  String get label => switch (this) {
-        ContainerSortMode.manual => 'Manual (drag to reorder)',
-        ContainerSortMode.unlockStatus => 'Unlock status (unlocked first)',
-        ContainerSortMode.nameAZ => 'Name (A–Z)',
-        ContainerSortMode.nameZA => 'Name (Z–A)',
-        ContainerSortMode.newest => 'Newest first',
-        ContainerSortMode.oldest => 'Oldest first',
-      };
-
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
         ContainerSortMode.manual => l10n.sortContainersModeManual,
         ContainerSortMode.unlockStatus => l10n.sortContainersModeUnlockStatus,

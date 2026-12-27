@@ -30,24 +30,41 @@ class CategoryMediaIndexRows {
 /// behind the index's back) never shows up, and what comes back agrees with
 /// what a walk would have reported.
 class CategoryMediaIndexApi {
-  const CategoryMediaIndexApi(this._invoke);
+  const CategoryMediaIndexApi(this._invoke, {this.authoritative = false});
 
   final CategoryIndexInvoker _invoke;
+
+  /// True when an answer is the disk itself, not a possibly incomplete index:
+  /// the desktop's native tree scan reads the folders directly, so "nothing
+  /// found" means there is nothing, where Android's MediaStore answering
+  /// "nothing" more often means it does not cover those files (and a walk is
+  /// worth trying). See `DeviceCategoryIndex.lookup`.
+  final bool authoritative;
 
   /// Every file under [rootPath] whose extension is one of [extensions]
   /// (lower-case, no dot), at most [limit] of them; null when the index
   /// cannot answer (not available here, not permitted, or it failed), which
   /// means the caller has to walk instead.
+  ///
+  /// [respectNoMedia] says whether a folder holding a `.nomedia` marker is left
+  /// out. The folder rules a walk applies ([kCategoryPrunedFolderNames],
+  /// [kCategorySkippedFolderPaths]) go along, so a scan that walks the tree
+  /// itself does not enter what would be filtered out afterwards anyway;
+  /// MediaStore, which never walks, ignores them.
   Future<CategoryMediaIndexRows?> query({
     required String rootPath,
     required List<String> extensions,
     required int limit,
+    bool respectNoMedia = true,
   }) async {
     try {
       final answer = await _invoke(ChannelMethods.queryCategoryIndex, {
         'rootPath': rootPath,
         'extensions': extensions,
         'limit': limit,
+        'respectNoMedia': respectNoMedia,
+        'prunedFolderNames': kCategoryPrunedFolderNames.toList(growable: false),
+        'skippedFolderPaths': kCategorySkippedFolderPaths,
       });
       if (answer is! Map) return null;
       final raw = answer['entries'];

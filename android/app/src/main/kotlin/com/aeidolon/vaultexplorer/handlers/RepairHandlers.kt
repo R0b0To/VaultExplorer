@@ -1,6 +1,9 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.net.Uri
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
@@ -28,6 +31,16 @@ class RepairHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("diagnoseUnmountedContainerFile", ::handleDiagnoseUnmountedContainerFile)
+        router.route("diagnoseMountedVolumeFilesystem", ::handleDiagnoseMountedVolumeFilesystem)
+        router.route("restoreBackupHeaderUnmounted", ::handleRestoreBackupHeaderUnmounted)
+        router.route("runMountedVolumeFilesystemCheck", ::handleRunMountedVolumeFilesystemCheck)
+        router.route("checkFolderVault", ::handleCheckFolderVault)
+        router.route("repairFolderVault", ::handleRepairFolderVault)
+    }
+
     fun handleDiagnoseUnmountedContainerFile(call: MethodCall, result: MethodChannel.Result) {
         val uri = call.argument<String>("uri")
         val opId = call.argument<Number>("opId")?.toInt() ?: -1
@@ -50,7 +63,7 @@ class RepairHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", null, null) }
+                result.errorOnUi(activity, "IO_ERROR", null, null)
             }
         }
     }
@@ -101,7 +114,7 @@ class RepairHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", null, null) }
+                result.errorOnUi(activity, "IO_ERROR", null, null)
             } finally {
                 passwordChars?.fill(' ')
             }
@@ -119,9 +132,9 @@ class RepairHandlers(
         ioExecutor.execute {
             try {
                 val code = NativeEngine.nativeDiagnoseMountedVolumeFilesystem(volId, opId)
-                activity.runOnUiThread { result.success(mapOf("diagnosisCode" to code, "format" to null)) }
+                result.successOnUi(activity, mapOf("diagnosisCode" to code, "format" to null))
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", null, null) }
+                result.errorOnUi(activity, "IO_ERROR", null, null)
             }
         }
     }
@@ -167,9 +180,7 @@ class RepairHandlers(
                     }
                     0 -> { // VeraCrypt/TrueCrypt -- needs a password to decrypt-and-verify the backup first.
                         if (password.isNullOrEmpty()) {
-                            activity.runOnUiThread {
-                                result.error("PASSWORD_REQUIRED", null, null)
-                            }
+                            result.errorOnUi(activity, "PASSWORD_REQUIRED", null, null)
                             return@execute
                         }
                         val pfd = activity.contentResolver.openFileDescriptor(docUri, "rw")
@@ -186,13 +197,11 @@ class RepairHandlers(
                         }
                     }
                     else -> {
-                        activity.runOnUiThread {
-                            result.error("UNSUPPORTED_FORMAT", null, null)
-                        }
+                        result.errorOnUi(activity, "UNSUPPORTED_FORMAT", null, null)
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", null, null) }
+                result.errorOnUi(activity, "IO_ERROR", null, null)
             }
         }
     }
@@ -208,9 +217,9 @@ class RepairHandlers(
         ioExecutor.execute {
             try {
                 val ok = NativeEngine.nativeRunMountedVolumeFilesystemCheck(volId, opId)
-                activity.runOnUiThread { result.success(ok) }
+                result.successOnUi(activity, ok)
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", null, null) }
+                result.errorOnUi(activity, "IO_ERROR", null, null)
             }
         }
     }
@@ -272,7 +281,7 @@ class RepairHandlers(
                     }
                 }
             } catch (e: Exception) {
-                activity.runOnUiThread { result.error("IO_ERROR", null, null) }
+                result.errorOnUi(activity, "IO_ERROR", null, null)
             } finally {
                 passwordChars?.fill(' ')
             }

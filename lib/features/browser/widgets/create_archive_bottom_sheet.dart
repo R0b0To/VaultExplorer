@@ -11,7 +11,7 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/widgets/inputs/password_visibility_toggle.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
+import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
 
@@ -22,22 +22,9 @@ extension ArchiveCompressionLevelL10n on ArchiveCompressionLevel {
         ArchiveCompressionLevel.normal => l10n.archiveCompressionNormalTitle,
         ArchiveCompressionLevel.ultra => l10n.archiveCompressionUltraTitle,
       };
-
-  String localizedDescription(AppLocalizations l10n) => switch (this) {
-        ArchiveCompressionLevel.store => l10n.archiveCompressionStoreDesc,
-        ArchiveCompressionLevel.fast => l10n.archiveCompressionFastDesc,
-        ArchiveCompressionLevel.normal => l10n.archiveCompressionNormalDesc,
-        ArchiveCompressionLevel.ultra => l10n.archiveCompressionUltraDesc,
-      };
 }
 
 extension ArchiveCompressionMethodL10n on ArchiveCompressionMethod {
-  String localizedDescription(AppLocalizations l10n) => switch (this) {
-        ArchiveCompressionMethod.auto => '',
-        ArchiveCompressionMethod.lzma2 => l10n.archiveMethodLzma2Desc,
-        ArchiveCompressionMethod.lzma => l10n.archiveMethodLzmaDesc,
-        ArchiveCompressionMethod.deflate => l10n.archiveMethodDeflateDesc,
-      };
 }
 
 /// A modal bottom sheet for creating archives with modern layout, decoupled

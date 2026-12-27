@@ -68,9 +68,6 @@ class AppWindows extends ChangeNotifier {
   /// Whether a main window is open. One hidden in the tray still is.
   bool get isMainWindowOpen => _policy.isMainOpen;
 
-  /// Whether the main window is hidden in the tray.
-  bool get isMainWindowHidden => _mainHidden;
-
   /// The id of the main window's view, or null when there is none (it was
   /// closed). It is how the runner knows the window (see
   /// `windowChannelArgsFor`).

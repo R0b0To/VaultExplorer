@@ -153,6 +153,12 @@ private:
 // One-shot HMAC into `out` (hashSize(h) bytes).
 void hmac(Hash h, const uint8_t* key, size_t keyLen, const void* data, size_t dataLen, uint8_t* out);
 
+// scrypt (RFC 7914) through BoringSSL, about twice as fast as crypto/scrypt.cpp. It allocates about 128 * r * N
+// bytes and returns false when that exceeds `maxMem`, the allocation fails or a parameter is invalid; scrypt.cpp has
+// the time-memory trade-off for parameters that need more memory than the caller wants to spend.
+bool scrypt(const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint64_t N, uint64_t r, uint64_t p,
+            size_t maxMem, uint8_t* out, size_t outLen);
+
 // PBKDF2-HMAC (RFC 8018). Uses the compression-function fast path (pbkdf2Block) for the SHA-1/2 family and the
 // portable one below for MD5, SHA-3 and RIPEMD-160. Returns false for iterations == 0 or outLen == 0.
 bool pbkdf2(Hash h, const uint8_t* pw, size_t pwLen, const uint8_t* salt, size_t saltLen, uint32_t iterations,

@@ -5,7 +5,7 @@ import 'package:vaultexplorer/core/api/vault_hash_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/features/tools/models/hash_verifier_models.dart';
 import 'package:vaultexplorer/features/tools/services/hash_verifier_service.dart';
-import 'package:vaultexplorer/features/tools/services/vault_file_scanner.dart';
+import 'package:vaultexplorer/data/services/vault_file_scanner.dart';
 
 HashVerifierService _service() {
   final fileIoApi = VaultFileIoApi(const MethodChannel('test/file-io'));

@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.HeadlessUiPolicy
@@ -15,6 +16,14 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 class BackgroundServiceHandlers(private val activity: MainActivity) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("syncBackgroundService", ::handleSyncBackgroundService)
+        router.route("scheduleContainerAutoClose", ::handleScheduleContainerAutoClose)
+        router.route("updateBackgroundServiceProgress", ::handleUpdateProgress)
+        router.route("setNotificationLocale", ::handleSetNotificationLocale)
+    }
+
     fun handleSetNotificationLocale(call: MethodCall, result: MethodChannel.Result) {
         NotificationLocale.save(activity, call.argument<String>("languageCode"))
         VaultKeepAliveService.refreshNotification()

@@ -14,6 +14,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.view.Surface
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.concurrent.LinkedBlockingQueue
@@ -209,7 +210,7 @@ internal class SegmentedVideoEngine(
         } catch (e: Exception) {
             inputSurface?.release()
             inputSurface = null
-            try { codec.release() } catch (_: Exception) {}
+            quietly { codec.release() }
             throw e
         }
     }
@@ -261,7 +262,7 @@ internal class SegmentedVideoEngine(
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             audioCodec = codec
         } catch (e: Exception) {
-            try { codec.release() } catch (_: Exception) {}
+            quietly { codec.release() }
             throw e
         }
     }
@@ -339,7 +340,7 @@ internal class SegmentedVideoEngine(
             VeLog.w(TAG, e) { "signalEndOfInputStream failed; the video thread will time out" }
         }
         audioStop.set(true)
-        try { audioRecord?.stop() } catch (_: Exception) {}
+        quietly { audioRecord?.stop() }
 
         val patience = STOP_DRAIN_MS + 2_000L
         join(videoThread, patience)
@@ -370,15 +371,15 @@ internal class SegmentedVideoEngine(
         join(audioThread, 1_000L)
         join(muxThread, 2_000L)
 
-        try { audioRecord?.release() } catch (_: Exception) {}
+        quietly { audioRecord?.release() }
         audioRecord = null
         for (codec in listOf(videoCodec, audioCodec)) {
-            try { codec?.stop() } catch (_: Exception) {}
-            try { codec?.release() } catch (_: Exception) {}
+            quietly { codec?.stop() }
+            quietly { codec?.release() }
         }
         videoCodec = null
         audioCodec = null
-        try { inputSurface?.release() } catch (_: Exception) {}
+        quietly { inputSurface?.release() }
         inputSurface = null
         queue.clear()
         queuedBytes.set(0)
@@ -730,7 +731,7 @@ internal class SegmentedVideoEngine(
                 audioTrack = if (audioFormat != null) m.addTrack(audioFormat) else -1
                 m.start()
             } catch (e: Exception) {
-                try { m?.release() } catch (_: Exception) {}
+                quietly { m?.release() }
                 wipe(target)
                 throw e
             }

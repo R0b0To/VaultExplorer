@@ -7,7 +7,7 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart'
+import 'package:vaultexplorer/core/models/tool_models.dart'
     show StorageCategoryBreakdown;
 import 'package:vaultexplorer/features/tools/widgets/storage_analyzer_controller.dart';
 import 'package:vaultexplorer/features/tools/widgets/storage_analyzer_widgets.dart';

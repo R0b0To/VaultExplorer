@@ -30,7 +30,19 @@ class SettleTouchPageController extends PageController {
     super.initialPage,
     super.keepPage,
     super.viewportFraction,
+    this.startPage,
   });
+
+  /// Where a pager that attaches to this controller starts, asked each time one
+  /// does. [initialPage] is fixed when the controller is made, which is wrong
+  /// for a pager that can be rebuilt later (a window resized across a layout
+  /// breakpoint, say): the new pager would open on the page the old one had at
+  /// the very beginning, not the one it was showing. With this, the owner
+  /// answers with the page that should be showing now.
+  final int Function()? startPage;
+
+  @override
+  int get initialPage => startPage?.call() ?? super.initialPage;
 
   @override
   ScrollPosition createScrollPosition(

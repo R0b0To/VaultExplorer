@@ -20,15 +20,15 @@ import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_drag_session.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
 import 'package:vaultexplorer/features/browser/services/category_aggregate_scan.dart'
     show CategoryEntry;
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_pane_scope.dart';
 import 'package:vaultexplorer/features/browser/widgets/cut_item_dim.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_item_drop_target.dart';
@@ -1576,8 +1576,8 @@ class _DragPreviewTileState extends ConsumerState<_DragPreviewTile> {
     return widget.entry.isSymlink ||
         MediaViewerConstants.isImage(widget.rawName) ||
         MediaViewerConstants.isVideo(widget.rawName) ||
-        isApkFile(widget.rawName) ||
-        isBookWithCover(widget.rawName);
+        hasProgramIcon(widget.rawName) ||
+        hasCoverThumbnail(widget.rawName);
   }
 
   @override
@@ -1663,7 +1663,7 @@ class _DragPreviewTileState extends ConsumerState<_DragPreviewTile> {
         ? widget.skin.folderIcon
         : widget.skin.fileIcon(_effectiveName);
     final bytes = _bytes;
-    final isApk = !isDir && isApkFile(_effectiveName);
+    final isApk = !isDir && hasProgramIcon(_effectiveName);
     final isVid = !isDir && MediaViewerConstants.isVideo(_effectiveName);
 
     Widget inner;

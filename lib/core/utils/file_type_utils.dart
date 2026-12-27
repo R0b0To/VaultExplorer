@@ -1,14 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
 /// True when [name] carries the extension the Single File Crypto tool
-/// writes on encrypt -- `.vxenc` (native format) or `.aes` (AES Crypt
-/// compatible, see [StandaloneCipher.aesCrypt]). Used to decide whether the
+/// writes on encrypt -- `.vxenc` (native format), `.aes` (AES Crypt
+/// compatible, see [StandaloneCipher.aesCrypt]) or `.age` (see
+/// [StandaloneCipher.age]). Used to decide whether the
 /// file manager's selection toolbar offers "Encrypt" or "Decrypt" for a
 /// given file -- see `SingleFileCryptoHandlers.kt`'s `outName` logic, which
 /// is the source of truth this mirrors.
 bool isAppEncryptedFileName(String name) {
   final lower = name.toLowerCase();
-  return lower.endsWith('.vxenc') || lower.endsWith('.aes');
+  return appEncryptedExtensions.any((ext) => lower.endsWith('.$ext'));
+}
+
+/// Lower-case extensions (no dot) behind [isAppEncryptedFileName].
+const Set<String> appEncryptedExtensions = {'vxenc', 'aes', 'age'};
+
+/// The name decrypting [name] gives: the encryption extension removed.
+String decryptedFileName(String name) {
+  if (!isAppEncryptedFileName(name)) return name;
+  final stripped = name.substring(0, name.lastIndexOf('.'));
+  return stripped.isEmpty ? name : stripped;
 }
 
 /// True for an Android application package (`.apk`) -- used to decide
@@ -19,6 +30,18 @@ bool isApkFile(String name) {
   final ext = name.contains('.') ? name.split('.').last.toLowerCase() : '';
   return ext == 'apk';
 }
+
+/// True for a Windows program or library that can carry its own icon. See
+/// `pe_icon_reader.dart`.
+bool isWindowsProgramFile(String name) {
+  final dot = name.lastIndexOf('.');
+  if (dot < 0) return false;
+  return const {'exe', 'dll', 'scr', 'cpl'}
+      .contains(name.substring(dot + 1).toLowerCase());
+}
+
+/// Files whose tile shows the program's own icon instead of a file-type one.
+bool hasProgramIcon(String name) => isApkFile(name) || isWindowsProgramFile(name);
 
 /// Every kind of file the app gives its own icon and accent colour.
 ///
@@ -122,9 +145,9 @@ const Map<FileKind, Set<String>> fileKindExtensions = {
   FileKind.keyFile: {
     'pem', 'crt', 'cer', 'der', 'pfx', 'p12', 'jks', 'kdbx', 'kdb',
   },
-  // Files the Single File Crypto tool writes (`.vxenc`, `.aes`; see
+  // Files the Single File Crypto tool writes (`.vxenc`, `.aes`, `.age`; see
   // [isAppEncryptedFileName]) plus PGP-encrypted files.
-  FileKind.encrypted: {'vxenc', 'aes', 'gpg', 'pgp'},
+  FileKind.encrypted: {'vxenc', 'aes', 'age', 'gpg', 'pgp'},
   FileKind.apk: {'apk', 'apks', 'xapk', 'apkm', 'aab'},
 };
 

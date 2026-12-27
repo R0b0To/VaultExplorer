@@ -1,6 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
 import com.aeidolon.vaultexplorer.cancellation.SplitJoinCancellation
 import com.aeidolon.vaultexplorer.handlers.SplitJoinHandlers
 
@@ -13,12 +12,9 @@ import com.aeidolon.vaultexplorer.handlers.SplitJoinHandlers
  * independent opId spaces (see [SplitJoinCancellation]'s doc comment).
  */
 object SplitJoinProgressBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportProgress(opId: Int, bytesDone: Long, bytesTotal: Long) {
-        DartEvents.post(channel, "onSplitJoinProgress") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onSplitJoinProgress") {
             mapOf(
                 "opId" to opId,
                 "bytesDone" to bytesDone,

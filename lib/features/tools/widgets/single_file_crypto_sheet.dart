@@ -7,15 +7,18 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
+import 'package:vaultexplorer/core/utils/qr_code.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/widgets/default_folder_widgets.dart';
+import 'package:vaultexplorer/features/tools/widgets/qr_backup_dialog.dart';
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_controller.dart';
-import 'package:vaultexplorer/features/tools/widgets/vault_file_picker_sheet.dart';
+import 'package:vaultexplorer/features/vault_picker/vault_file_picker_sheet.dart';
 import 'package:vaultexplorer/features/tools/widgets/vault_folder_picker_sheet.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
@@ -27,6 +30,9 @@ class SingleFileCryptoSheet extends ConsumerStatefulWidget {
   final CryptoDirection? initialDirection;
   final bool allowEditingSelection;
 
+  /// An armored age file already read from a QR code, added as the source.
+  final String? initialScannedBackup;
+
   const SingleFileCryptoSheet({
     super.key,
     this.mountedContainers,
@@ -34,6 +40,7 @@ class SingleFileCryptoSheet extends ConsumerStatefulWidget {
     this.initialDestination,
     this.initialDirection,
     this.allowEditingSelection = true,
+    this.initialScannedBackup,
   });
 
   @override
@@ -46,6 +53,17 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
 
   Future<T> _suppressLock<T>(Future<T> Function() action) =>
       ref.read(sessionLockControllerProvider).withLockSuppression(action);
+
+  @override
+  void initState() {
+    super.initState();
+    final backup = widget.initialScannedBackup;
+    if (backup != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_notifier.addScannedBackup(backup, context.l10n));
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -169,6 +187,25 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
       onUseDefault: () => _notifier.useDefaultFolder(),
       onClearDefault: () => unawaited(_notifier.setDefaultFolderEnabled(false)),
     );
+  }
+
+  Future<void> _showQrCode(CryptoSourceItem source) async {
+    final text = await _notifier.makeQrCodeText(passphrase: _passwordCtrl.text, l10n: context.l10n);
+    if (!mounted || text == null) return;
+    // Armored age is ASCII, and the engine's size limit keeps it within a code.
+    final code = QrCode.encode(text.codeUnits);
+    if (code == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => QrBackupDialog(code: code, sourceName: source.displayName),
+    );
+  }
+
+  Future<void> _scanBackup() async {
+    final l10n = context.l10n;
+    final text = await scanQrCode(context);
+    if (text == null || !mounted) return;
+    await _notifier.addScannedBackup(text, l10n);
   }
 
   Future<void> _run() async {
@@ -782,6 +819,14 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (!isEncrypt && widget.allowEditingSelection) ...[
+          OutlinedButton.icon(
+            onPressed: state.busy ? null : _scanBackup,
+            icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+            label: Text(context.l10n.scanQrCodeTooltip),
+          ),
+          const SizedBox(height: 8),
+        ],
         AutofillGroup(
           onDisposeAction: AutofillContextAction.cancel,
           child: TextField(
@@ -804,19 +849,26 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
           ),
         ),
         const SizedBox(height: 8),
-        KeyfilesPicker(
-          keyfiles: state.keyfiles,
-          picking: state.pickingKeyfiles,
-          onPick: () => _suppressLock(
-            () => ref
+        // age has no keyfiles, so a note takes the picker's place.
+        if (isEncrypt && state.cipher.isAge)
+          Text(
+            context.l10n.agePassphraseOnly,
+            style: textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          )
+        else
+          KeyfilesPicker(
+            keyfiles: state.keyfiles,
+            picking: state.pickingKeyfiles,
+            onPick: () => _suppressLock(
+              () => ref
+                  .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
+                  .pickKeyfiles(),
+            ),
+            onRemove: (k) => ref
                 .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
-                .pickKeyfiles(),
+                .removeKeyfile(k),
+            enabled: !state.busy,
           ),
-          onRemove: (k) => ref
-              .read(singleFileCryptoProvider(widget.initialSources, widget.initialDestination, widget.initialDirection).notifier)
-              .removeKeyfile(k),
-          enabled: !state.busy,
-        ),
         if (isEncrypt) ...[
           const SizedBox(height: 8),
           OptionPickerTile<StandaloneCipher>(
@@ -824,6 +876,7 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
             value: state.cipher,
             prefixIcon: Icons.security_rounded,
             options: StandaloneCipher.values
+                .where((c) => c.isPickable)
                 .map((c) => SelectOption(value: c, label: c.label))
                 .toList(),
             onChanged: state.busy
@@ -846,6 +899,12 @@ class _SingleFileCryptoSheetState extends ConsumerState<SingleFileCryptoSheet> {
               style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
+          if (state.cipher.isAge && state.sources.length == 1)
+            OutlinedButton.icon(
+              onPressed: state.busy ? null : () => _showQrCode(state.sources.single),
+              icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+              label: Text(context.l10n.qrBackupButton),
+            ),
         ],
       ],
     );

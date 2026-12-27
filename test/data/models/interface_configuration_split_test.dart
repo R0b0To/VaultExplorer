@@ -21,13 +21,13 @@ import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/data/models/playlist_scroll_mode.dart';
 import 'package:vaultexplorer/data/models/playlist_transition_effect.dart';
 import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
-import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
-import 'package:vaultexplorer/data/models/toast_mode.dart';
+import 'package:vaultexplorer/core/models/toast_mode.dart';
 import 'package:vaultexplorer/data/models/video_playback_mode.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 
 // Settings -> Export carries how the app *behaves*; App skin -> Export carries
 // how it *looks and is laid out*. These tests pin the line between the two:
@@ -84,6 +84,7 @@ AppSettings _customSettings() => AppSettings(
   lockAppOnScreenLock: false,
   appLockAfterMins: 3,
   appLockScreenLockOnly: true,
+  maskHideAfterMins: 30,
   extensionPreferences: {'pdf': 'com.example.reader'},
   autoOpenOnUnlock: true,
   htmlEnableJavaScript: true,

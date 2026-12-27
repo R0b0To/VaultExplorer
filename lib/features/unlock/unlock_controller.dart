@@ -19,7 +19,7 @@ import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
 import 'package:vaultexplorer/features/unlock/typed_password.dart';
-import 'package:vaultexplorer/features/unlock/unlock_lockout_throttle.dart';
+import 'package:vaultexplorer/data/services/unlock_lockout_throttle.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'unlock_controller.g.dart';

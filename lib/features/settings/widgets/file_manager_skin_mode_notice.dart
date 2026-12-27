@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/core/theme/app_skin_settings_provider.dart';
+import 'package:vaultexplorer/data/providers/app_skin_settings_provider.dart';
 
 /// Explains when the File Manager is using its own skin instead of App Skin.
 class FileManagerSkinModeNotice extends ConsumerWidget {

@@ -5,12 +5,6 @@ enum DeleteAfterImportMode {
   keep,
   delete;
 
-  String get label => switch (this) {
-        DeleteAfterImportMode.ask => 'Ask every time',
-        DeleteAfterImportMode.keep => 'Keep originals (do not delete)',
-        DeleteAfterImportMode.delete => 'Delete originals automatically',
-      };
-
   String getLocalizedLabel(AppLocalizations l10n) => switch (this) {
         DeleteAfterImportMode.ask => l10n.deleteAfterImportModeAsk,
         DeleteAfterImportMode.keep => l10n.deleteAfterImportModeKeep,

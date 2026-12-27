@@ -112,23 +112,6 @@ internal object NativeFolderVault {
     @JvmStatic external fun nativeProbeCryptomator(rawRoot: String?, storage: FolderVaultStorage?): Int
 
     @JvmStatic external fun nativeClose(handle: Long)
-    @JvmStatic external fun nativeListDirectory(handle: Long, path: String): Array<String>?
-    // Symlinks (Cryptomator). Deliberately not part of nativeListDirectory: the entries come back in the same
-    // wire shape with kind "L" and only callers that know how to present one ask for them.
-    @JvmStatic external fun nativeListSymlinks(handle: Long, path: String): Array<String>?
-    @JvmStatic external fun nativeReadSymlink(handle: Long, path: String): String?
-    @JvmStatic external fun nativeCreateSymlink(handle: Long, path: String, target: String): Boolean
-    /** Entries that exist on disk but are not listed (sync-conflict copies, undecryptable names). -1 = unknown. */
-    @JvmStatic external fun nativeHiddenEntryCount(handle: Long, path: String): Int
-    @JvmStatic external fun nativeCreateDirectory(handle: Long, path: String): Boolean
-    @JvmStatic external fun nativeDeleteFile(handle: Long, path: String): Boolean
-    @JvmStatic external fun nativeFinishWrite(handle: Long, path: String): Boolean
-    @JvmStatic external fun nativeRenameFile(handle: Long, from: String, to: String): Boolean
-    @JvmStatic external fun nativeSetLastModified(handle: Long, path: String, epochSeconds: Long): Boolean
-    @JvmStatic external fun nativeGetFileSize(handle: Long, path: String): Long
-    @JvmStatic external fun nativeGetFolderSize(handle: Long, path: String): Long
-    @JvmStatic external fun nativeReadFileChunk(handle: Long, path: String, offset: Long, length: Int): ByteArray?
-    @JvmStatic external fun nativeWriteFileChunk(handle: Long, path: String, offset: Long, data: ByteArray): Boolean
     @JvmStatic external fun nativeWriteBackFile(handle: Long, path: String, sourcePath: String, opId: Int, singlePass: Boolean): Boolean
     @JvmStatic external fun nativeImportStream(handle: Long, path: String, input: java.io.InputStream): Boolean
     @JvmStatic external fun nativeExtractFile(handle: Long, path: String, destPath: String, opId: Int, singlePass: Boolean): Boolean
@@ -137,7 +120,6 @@ internal object NativeFolderVault {
     @JvmStatic external fun nativeBeginBatchDelete(handle: Long)
     @JvmStatic external fun nativeEndBatchDelete(handle: Long)
     @JvmStatic external fun nativeInvalidateCache(handle: Long, path: String)
-    @JvmStatic external fun nativeSpaceInfo(handle: Long): LongArray?
 
     /** Flat triples: key, kind ("s" | "i" | "b"), value. */
     @JvmStatic external fun nativeInfo(handle: Long): Array<String>?

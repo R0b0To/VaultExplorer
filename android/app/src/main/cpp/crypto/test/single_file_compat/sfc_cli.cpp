@@ -1,7 +1,9 @@
 // Command-line wrapper around encryptSingleFile / decryptSingleFile for the differential tests (t_single_file.py).
 //   sfc_cli enc <cipherIndex> <src> <dst> <passwordFile>
 //   sfc_cli dec <src> <dst> <passwordFile>
-// Exit status 0 = success, 1 = the operation failed (wrong password, tampered file, ...), 2 = usage / I/O error.
+//   sfc_cli mem <src> <dst> <passwordFile> <capacity>   decrypt into a buffer; dst is written only on success
+// Exit status 0 = success, 1 = the operation failed (wrong password, tampered file, ...), 2 = usage / I/O error,
+// 3 = mem: the plaintext does not fit, 4 = mem: a byte past the buffer was written.
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -23,7 +25,29 @@ static bool readAll(const char* path, std::vector<unsigned char>& out) {
     return true;
 }
 
+// The plaintext goes to memory; guard bytes behind the buffer show an overrun.
+static int decryptToMemory(char** argv) {
+    std::vector<unsigned char> pw;
+    if (!readAll(argv[4], pw)) return 2;
+    const size_t capacity = static_cast<size_t>(std::strtoull(argv[5], nullptr, 10));
+    const int src = ::open(argv[2], O_RDONLY);
+    if (src < 0) return 2;
+    std::vector<unsigned char> buffer(capacity + 64, 0xA5);
+    veplain::BufferSink sink(buffer.data(), capacity);
+    const bool ok = decryptSingleFileTo(src, sink, pw.data(), pw.size(), nullptr, 0, 0, nullptr, nullptr);
+    ::close(src);
+    for (size_t i = capacity; i < buffer.size(); i++) {
+        if (buffer[i] != 0xA5) return 4;
+    }
+    if (!ok) return sink.overflowed() ? 3 : 1;
+    FILE* f = std::fopen(argv[3], "wb");
+    if (!f) return 2;
+    const bool wrote = std::fwrite(buffer.data(), 1, sink.size(), f) == sink.size();
+    return std::fclose(f) == 0 && wrote ? 0 : 2;
+}
+
 int main(int argc, char** argv) {
+    if (argc == 6 && std::strcmp(argv[1], "mem") == 0) return decryptToMemory(argv);
     if (argc < 5) {
         std::fprintf(stderr, "usage: %s enc <cipher> <src> <dst> <pwfile> | dec <src> <dst> <pwfile>\n", argv[0]);
         return 2;

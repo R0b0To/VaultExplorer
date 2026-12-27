@@ -11,20 +11,12 @@ import 'package:vaultexplorer/data/models/media_viewer_action.dart';
 import 'package:vaultexplorer/data/models/media_viewer_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/resume_playback_mode.dart';
 import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
-import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/models/video_aspect_ratio_mode.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_session_bridge.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/media_viewer_action_glyph.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
-
-/// The settings sections for the Media Player Controls page, mirroring the
-/// master-detail / hub-and-spoke pattern used in [AppSettingsScreen].
-enum MediaViewerSection {
-  playback,
-  toolbarLayout,
-  advanced,
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SHARED ACTION REORDERING & MOVE HELPERS

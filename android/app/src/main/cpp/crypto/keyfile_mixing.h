@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <unistd.h>
 #include <algorithm>
+#include <vector>
 #include "crypto/ve_crypto.h"
 
 static constexpr size_t KEYFILE_POOL_LEGACY_SIZE = 64;
@@ -40,6 +41,34 @@ static inline void closeUnusedKeyfileFds(const int* keyfileFds, int keyfileCount
     for (int i = 0; i < keyfileCount; i++) {
         if (keyfileFds[i] >= 0) close(keyfileFds[i]);
     }
+}
+
+
+// Outcome of readFirstKeyfileAndClose().
+enum class KeyfileRead {
+    None,   // no keyfile was supplied; [out] untouched
+    Ok,     // [out] holds the keyfile's bytes
+    Empty,  // a keyfile was supplied but unreadable or empty
+};
+
+// For the LUKS flows, where the first keyfile's raw bytes replace the password: reads up to
+// KEYFILE_MAX_READ_LEN bytes of keyfileFds[0] into [out] and closes every keyfile fd, whatever the outcome.
+// The caller wipes [out] when done.
+static inline KeyfileRead readFirstKeyfileAndClose(const int* keyfileFds, int keyfileCount,
+                                                   std::vector<unsigned char>& out) {
+    if (!(keyfileCount > 0 && keyfileFds != nullptr && keyfileFds[0] >= 0)) {
+        closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+        return KeyfileRead::None;
+    }
+    out.resize(KEYFILE_MAX_READ_LEN);
+    ssize_t total = 0, n;
+    while (total < static_cast<ssize_t>(KEYFILE_MAX_READ_LEN) &&
+           (n = read(keyfileFds[0], out.data() + total, KEYFILE_MAX_READ_LEN - total)) > 0) {
+        total += n;
+    }
+    out.resize(total > 0 ? total : 0);
+    closeUnusedKeyfileFds(keyfileFds, keyfileCount);
+    return out.empty() ? KeyfileRead::Empty : KeyfileRead::Ok;
 }
 
 

@@ -95,6 +95,27 @@ void main() {
       },
     );
 
+    test('sends the walk rules, so a scan that walks does not enter what is filtered anyway', () async {
+      Map<String, Object?>? args;
+      await ask((m, a) async {
+        args = a;
+        return {'entries': <String>[]};
+      });
+      expect(args!['respectNoMedia'], isTrue);
+      expect(args!['prunedFolderNames'], unorderedEquals(kCategoryPrunedFolderNames));
+      expect(args!['skippedFolderPaths'], kCategorySkippedFolderPaths);
+      expect(kCategorySkippedFolderPaths, ['Android/data', 'Android/obb']);
+    });
+
+    test('respectNoMedia is passed on as chosen', () async {
+      Map<String, Object?>? args;
+      await CategoryMediaIndexApi((m, a) async {
+        args = a;
+        return {'entries': <String>[]};
+      }).query(rootPath: '/r', extensions: const ['pdf'], limit: 5, respectNoMedia: false);
+      expect(args!['respectNoMedia'], isFalse);
+    });
+
     test('parses wire entries and the truncated flag', () async {
       final rows = (await ask(
         (m, a) async => {

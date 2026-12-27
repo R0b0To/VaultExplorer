@@ -32,10 +32,6 @@ class MetadataEditOutcome {
   const MetadataEditOutcome(this.status, [this.failure]);
   final MetadataEditStatus status;
   final MetadataEditFailure? failure;
-
-  bool get ok =>
-      status == MetadataEditStatus.changed ||
-      status == MetadataEditStatus.unchanged;
 }
 
 /// Reads a file of a vault, phone storage or SAF location through

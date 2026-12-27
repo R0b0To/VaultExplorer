@@ -154,6 +154,9 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
   TabId? _lastActiveTabId;
   int? _lastActiveIndex;
 
+  /// The room the strip had on its last layout, to notice a window resize.
+  double? _lastStripWidth;
+
   /// The tab being dragged, and the other pane it is currently held over.
   TabId? _draggingTabId;
   TabPane? _hoverPane;
@@ -819,7 +822,7 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
     return pane == null ? state.tabs : state.tabsInPane(pane);
   }
 
-  void _scrollActiveIntoView({bool force = false}) {
+  void _scrollActiveIntoView({bool force = false, bool animate = true}) {
     final state = ref.read(browserTabsProvider(widget.workspaceConfig));
     final active = _shownTabId(state);
     final activeIndex = active == null
@@ -869,6 +872,10 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
           .clamp(position.minScrollExtent, position.maxScrollExtent)
           .toDouble();
       if ((clamped - position.pixels).abs() < 0.5) return;
+      if (!animate) {
+        _scrollController.jumpTo(clamped);
+        return;
+      }
       unawaited(
         _scrollController.animateTo(
           clamped,
@@ -1119,6 +1126,17 @@ class _BrowserTabStripState extends ConsumerState<BrowserTabStrip> {
                           )
                           .toDouble()
                     : constraints.maxWidth;
+                // Narrowing the window leaves the list scrolled where it was,
+                // which can push the tab in front out of view. Bring it back
+                // whenever the room for the strip changes. (Tabs being added or
+                // removed already do this through didUpdateWidget.) It jumps
+                // rather than animates: during a resize this runs every frame.
+                final previousStripWidth = _lastStripWidth;
+                _lastStripWidth = constraints.maxWidth;
+                if (previousStripWidth != null &&
+                    (previousStripWidth - constraints.maxWidth).abs() > 0.5) {
+                  _scrollActiveIntoView(force: true, animate: false);
+                }
                 final trailingBlankStart = listWidth + 48;
                 return Stack(
                   fit: StackFit.expand,

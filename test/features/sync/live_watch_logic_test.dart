@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_rule.dart';
 import 'package:vaultexplorer/features/sync/domain/rule_watcher.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_debouncer.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_rule_validation.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_run_scheduler.dart';
 

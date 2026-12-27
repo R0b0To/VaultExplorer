@@ -579,6 +579,22 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
     _navNotifier.updateArchiveContext(verifiedArchive);
     _navNotifier.setLoading(true);
     try {
+      final shortfall = await ArchiveService.extractSpaceShortfall(
+        widget.container,
+        verifiedArchive,
+      );
+      if (shortfall != null) {
+        if (mounted) {
+          _setStatus(
+            context.l10n.fileOpNotEnoughSpace(
+              formatBytes(shortfall.required),
+              formatBytes(shortfall.free),
+            ),
+            error: true,
+          );
+        }
+        return;
+      }
       // Same handling as FileOperationService._runArchiveExtract: entries
       // that differ only by case would replace one another on a
       // case-insensitive destination, so they are extracted one by one under
@@ -604,6 +620,10 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
           autoClear: const Duration(seconds: 3),
         );
         _opSvc.notifyVolumeContentChanged(widget.container.volId);
+      }
+    } on ArchiveNoSpaceException {
+      if (mounted) {
+        _setStatus(context.l10n.fileOpDiskFull, error: true);
       }
     } catch (e) {
       if (mounted) {

@@ -111,12 +111,16 @@ class OtpAuthUriListCodec implements PasswordFormatCodec {
   }
 
   /// The otpauth:// URI for [record], or null if it has no OTP secret. An
-  /// item whose `totp_secret` already *is* a full URI is written as-is.
+  /// item whose `totp_secret` already *is* a full URI is written as-is, unless
+  /// a stored HOTP counter has moved past the one in the URI.
   String? _uriFor(ExchangeRecord record) {
     final f = record.fields;
     final secretField = (f['totp_secret'] ?? '').trim();
     if (secretField.isEmpty) return null;
-    if (secretField.toLowerCase().startsWith('otpauth://')) return secretField;
+    if (secretField.toLowerCase().startsWith('otpauth://') &&
+        (f['hotp_counter'] ?? '').trim().isEmpty) {
+      return secretField;
+    }
 
     final config = TotpConfig.fromFields(f);
     final issuer = (f['issuer'] ?? '').trim().isNotEmpty ? f['issuer']!.trim() : record.title;

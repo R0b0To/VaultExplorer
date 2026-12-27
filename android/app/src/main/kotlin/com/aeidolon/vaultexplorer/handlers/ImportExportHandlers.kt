@@ -1,11 +1,14 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
 import com.aeidolon.vaultexplorer.RawFileResolver
+import com.aeidolon.vaultexplorer.successOnUi
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -20,7 +23,6 @@ import com.aeidolon.vaultexplorer.cancellation.ExportCancellation
 import com.aeidolon.vaultexplorer.cancellation.ExportCancelledException
 import com.aeidolon.vaultexplorer.cancellation.ImportCancellation
 import com.aeidolon.vaultexplorer.cancellation.ImportCancelledException
-import com.aeidolon.vaultexplorer.container.ContainerEngine
 import com.aeidolon.vaultexplorer.container.ContainerFileSystem
 import com.aeidolon.vaultexplorer.container.ContainerSessionRegistry
 import com.aeidolon.vaultexplorer.container.VaultBackendRegistry
@@ -50,6 +52,21 @@ class ImportExportHandlers(
     private val ioExecutor: ExecutorService,
     private val nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("cancelImport", ::handleCancelImport)
+        router.route("deleteImportSources", ::handleDeleteImportSources)
+        router.route("clearImportSources", ::handleClearImportSources)
+        router.route("importFile", ::handleImportFile)
+        router.route("exportFilesToFolder", ::handleExportFilesFolder)
+        router.route("cancelExport", ::handleCancelExport)
+        router.route("importFolder", ::handleImportFolder)
+        router.route("pickImportFiles", ::handlePickImportFiles)
+        router.route("pickImportFolder", ::handlePickImportFolder)
+        router.route("cancelPickedImport", ::handleCancelPickedImport)
+        router.route("prepareShareImport", ::handlePrepareShareImport)
+    }
+
     private data class ImportVerification(val path: String, val expectedSha256: ByteArray)
 
    private data class ImportedItemReport(
@@ -106,10 +123,6 @@ class ImportExportHandlers(
          * VaultCreationHandlers.isMissingCredentials.
          */
         fun isMissingContainerUri(containerUri: String?): Boolean = containerUri == null
-
-        /** Same, for [handleExportFile], which additionally requires sourcePath. */
-        fun isMissingContainerOrSource(containerUri: String?, sourcePath: String?): Boolean =
-            containerUri == null || sourcePath == null
 
         /**
          * Folds [name] for comparison: unchanged when [caseSensitive],
@@ -187,8 +200,6 @@ class ImportExportHandlers(
     )
     private var pendingExportMulti: PendingExportMulti? = null
 
-    private data class PendingExportFile(val containerUri: String, val sourcePath: String, val volId: Int)
-    private var pendingExportFile: PendingExportFile? = null
 
     // ── Two-phase import: pick + conflict-detect, then complete ────────────
     // handlePickImportFiles/handlePickImportFolder launch the system picker
@@ -766,7 +777,7 @@ class ImportExportHandlers(
                     } catch (e: Exception) {
                         wroteDirectly = false
                     } finally {
-                        try { pfd?.close() } catch (e: Exception) {}
+                        quietly { pfd?.close() }
                     }
 
                     if (wroteDirectly) {
@@ -783,7 +794,7 @@ class ImportExportHandlers(
                             rawStream
                         }
                         progressStream.use { inp ->
-                            ContainerEngine.importStream(targetFatPath, inp, volId)
+                            ContainerFileSystem.importStream(volId, targetFatPath, inp)
                         }
                     }
                 }
@@ -1036,7 +1047,11 @@ class ImportExportHandlers(
     ): Map<String, Any?>? {
         val entries = uris.mapNotNull { uri ->
             val doc = DocumentFile.fromSingleUri(activity, uri) ?: return@mapNotNull null
-            val raw = rawFileFor(uri)
+            // An import source already exists. If the resolved raw path doesn't, the
+            // docId->path mapping was wrong for this URI (e.g. another Android user's
+            // storage): read it through the ContentResolver instead of failing later
+            // with ENOENT in FileInputStream.
+            val raw = rawFileFor(uri)?.takeIf { it.exists() }
             val name = raw?.name ?: doc.name ?: return@mapNotNull null
             VeLog.d("VaultExplorer_Import") {
                 if (raw != null) {
@@ -1214,7 +1229,8 @@ class ImportExportHandlers(
             )
             val srcRoot = DocumentFile.fromTreeUri(activity, treeUri)
             if (srcRoot != null) {
-                val rawRoot = rawFileFor(treeUri)
+                // Same reasoning as the file pick: a source folder must exist.
+                val rawRoot = rawFileFor(treeUri)?.takeIf { it.isDirectory }
                 VeLog.d("VaultExplorer_Import") {
                     if (rawRoot != null) {
                         "IMPORT_SOURCE_PATH name=${rawRoot.name} path=RAW file=${rawRoot.absolutePath}"
@@ -1261,54 +1277,6 @@ class ImportExportHandlers(
         }
     }
 
-    private val exportFileLauncher = activity.registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { activityResult ->
-        val res = pendingResult.take() ?: return@registerForActivityResult
-        val pending = pendingExportFile
-        pendingExportFile = null
-        val data = activityResult.data
-
-        if (activityResult.resultCode == Activity.RESULT_OK && data?.data != null && pending != null) {
-            val destUri = data.data!!
-            ioExecutor.execute {
-                try {
-                    val rawDest = rawFileFor(destUri)
-                    if (rawDest != null) {
-                        val ok = ContainerFileSystem.extractToFile(pending.volId, pending.sourcePath, rawDest.absolutePath)
-                        if (ok && rawDest.exists()) {
-                            val modifiedSecs = containerModifiedSecs(pending.volId, pending.sourcePath)
-                            if (modifiedSecs > 0L) {
-                                try { rawDest.setLastModified(modifiedSecs * 1000L) } catch (_: Exception) {}
-                            }
-                        }
-                        activity.runOnUiThread { res.success(ok && rawDest.exists()) }
-                    } else {
-                        val tempFile = File(activity.cacheDir, "export_${System.nanoTime()}")
-                        try {
-                            val ok = ContainerFileSystem.extractToFile(pending.volId, pending.sourcePath, tempFile.absolutePath)
-
-                            if (ok && tempFile.exists()) {
-                                activity.contentResolver.openOutputStream(destUri)?.use { out ->
-                                    tempFile.inputStream().use { it.copyTo(out) }
-                                }
-                                activity.runOnUiThread { res.success(true) }
-                            } else {
-                                activity.runOnUiThread { res.success(false) }
-                            }
-                        } finally {
-                            SecureFileWipe.secureDeleteFile(tempFile)
-                        }
-                    }
-                } catch (e: Exception) {
-                    nativeOps.failOnUi(e, res)
-                }
-            }
-        } else {
-            res.success(false)
-        }
-    }
-
     fun handleCancelImport(call: MethodCall, result: MethodChannel.Result) {
         val opId = call.argument<Number>("opId")?.toInt()
         if (opId == null) {
@@ -1336,12 +1304,13 @@ class ImportExportHandlers(
         }
         val recorded = ImportSourceRegistry.takeForDeletion(opId)
         if (recorded == null) {
-            result.success(0)
+            result.success(mapOf("deleted" to 0, "failed" to 0))
             return
         }
         val (uris, isTree) = recorded
         ioExecutor.execute {
             var deleted = 0
+            var failed = 0
             for (uri in uris) {
                 try {
                     val doc = if (isTree) DocumentFile.fromTreeUri(activity, uri)
@@ -1354,12 +1323,13 @@ class ImportExportHandlers(
                         isTree -> SecureFileWipe.secureDeleteSafTree(activity, doc)
                         else -> SecureFileWipe.secureDeleteSafDocument(activity, doc)
                     }
-                    if (wiped) deleted++
+                    if (wiped) deleted++ else failed++
                 } catch (_: Exception) {
-                    // Best-effort — skip and keep going.
+                    // Best-effort — keep going, but report it.
+                    failed++
                 }
             }
-            activity.runOnUiThread { result.success(deleted) }
+            result.successOnUi(activity, mapOf("deleted" to deleted, "failed" to failed))
         }
     }
 
@@ -1446,7 +1416,7 @@ class ImportExportHandlers(
         ioExecutor.execute {
             try {
                 val response = buildPickedImportFiles(uris, containerUri, targetDir, volId, caseSensitive)
-                activity.runOnUiThread { result.success(response) }
+                result.successOnUi(activity, response)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             }
@@ -1575,7 +1545,7 @@ class ImportExportHandlers(
                     "IMPORT_FILES done opId=$opId successCount=$successCount totalMs=${System.currentTimeMillis() - opStart}"
                 }
                 ImportProgressBridge.flushFileResults(opId)
-                activity.runOnUiThread { result.success(successCount) }
+                result.successOnUi(activity, successCount)
             } catch (e: Exception) {
                 ImportProgressBridge.flushFileResults(opId)
                 nativeOps.failOnUi(e, result)
@@ -1681,14 +1651,14 @@ class ImportExportHandlers(
                 val issues = FilesystemNameValidator.validate(picked.folderName, fsKind)
                 if (issues.isNotEmpty()) {
                     ImportProgressBridge.reportSkippedInvalidName(opId, picked.folderName, issues)
-                    activity.runOnUiThread { result.success(0) }
+                    result.successOnUi(activity, 0)
                     return@execute
                 }
                 val folderName = resolveImportName(
                     picked.volId, picked.targetDir, picked.folderName, conflictPlan, picked.caseSensitive,
                 )
                 if (folderName == null) {
-                    activity.runOnUiThread { result.success(0) }
+                    result.successOnUi(activity, 0)
                     return@execute
                 }
                 val targetFatPath = if (picked.targetDir.isEmpty()) folderName else "${picked.targetDir}/$folderName"
@@ -1743,7 +1713,7 @@ class ImportExportHandlers(
                     ImportSourceRegistry.markVerifiedForDeletion(opId)
                 }
                 ImportProgressBridge.flushFileResults(opId)
-                activity.runOnUiThread { result.success(count) }
+                result.successOnUi(activity, count)
             } catch (e: Exception) {
                 ImportProgressBridge.flushFileResults(opId)
                 nativeOps.failOnUi(e, result)
@@ -1770,30 +1740,5 @@ class ImportExportHandlers(
             pickedFolderByToken.remove(pickToken)
         }
         result.success(null)
-    }
-
-    fun handleExportFile(call: MethodCall, result: MethodChannel.Result) {
-        val containerUriArg = call.argument<String>("filePath")
-        val sourcePathArg = call.argument<String>("sourcePath")
-        if (isMissingContainerOrSource(containerUriArg, sourcePathArg)) {
-            result.invalidArgs("filePath and sourcePath required")
-            return
-        }
-        val containerUri = containerUriArg!!
-        val sourcePath = sourcePathArg!!
-        val volId = ContainerSessionRegistry.getVolumeIdByUri(containerUri)
-        if (volId == null) {
-            result.error("NOT_MOUNTED", "Container is not mounted", null)
-            return
-        }
-        pendingExportFile = PendingExportFile(containerUri, sourcePath, volId)
-        pendingResult.stash(result)
-        val fileName = sourcePath.split("/").last()
-        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = MimeTypeHelper.getMimeType(fileName)
-            putExtra(Intent.EXTRA_TITLE, fileName)
-        }
-        exportFileLauncher.launch(intent)
     }
 }

@@ -1,6 +1,7 @@
 package com.aeidolon.vaultexplorer.camera
 
 import android.media.MediaDataSource
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -133,10 +134,7 @@ class ScratchpadReader(file: File, private val key: SecretKey) : Closeable {
     @Synchronized
     override fun close() {
         cipher = null
-        try {
-            raf.close()
-        } catch (_: Exception) {
-        }
+        quietly { raf.close() }
     }
 }
 

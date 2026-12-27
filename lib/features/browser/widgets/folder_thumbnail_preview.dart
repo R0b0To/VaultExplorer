@@ -7,10 +7,10 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 
 class FolderThumbnailPreview extends ConsumerStatefulWidget {
   final MountedContainer container;
@@ -35,9 +35,6 @@ class FolderThumbnailPreview extends ConsumerStatefulWidget {
   static const int _maxSessionCacheEntries = 300;
 
   static void clearSessionCache() => _sessionCache.clear();
-  static void invalidate(String containerUri, String folderPath) {
-    _sessionCache.remove('$containerUri:$folderPath');
-  }
 
   const FolderThumbnailPreview({
     super.key,

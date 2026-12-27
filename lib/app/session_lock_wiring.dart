@@ -17,9 +17,13 @@ import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 ///
 /// [settings] defaults to the live app settings. The decoy file manager passes
 /// its own, with the app-password gate switched off.
+///
+/// [holdAppLock] is asked before the app lock fires; true keeps the app
+/// unlocked this time. Only the vault shell revealed from Mask Mode passes it.
 void configureSessionLock(
   ProviderContainer container, {
   required void Function() enforceAppLock,
+  bool Function()? holdAppLock,
   AppSettings Function()? settings,
 }) {
   container
@@ -51,5 +55,6 @@ void configureSessionLock(
             .read(vaultDashboardControllerProvider.notifier)
             .cancelBackgroundLockDeadlines(),
         enforceAppLock: enforceAppLock,
+        holdAppLock: holdAppLock,
       );
 }

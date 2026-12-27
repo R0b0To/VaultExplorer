@@ -9,7 +9,7 @@ import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/core/api/vault_engine_events.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/core/providers/external_storage_locations_provider.dart';
+import 'package:vaultexplorer/data/providers/external_storage_locations_provider.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
@@ -22,7 +22,7 @@ import 'package:vaultexplorer/core/widgets/layout/resizable_split_pane.dart';
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart' show NativeWindowChrome;
 import 'package:vaultexplorer/core/widgets/desktop_window_title_bar.dart';
 import 'package:vaultexplorer/core/widgets/tool_tab_scope.dart';
-import 'package:vaultexplorer/core/widgets/activity/app_bar_authenticator_button.dart';
+import 'package:vaultexplorer/features/activity/app_bar_authenticator_button.dart';
 import 'package:vaultexplorer/data/models/container_sort_mode.dart';
 import 'package:vaultexplorer/features/browser/widgets/address_search_field.dart';
 import 'package:vaultexplorer/features/dashboard/dashboard_toolbar_actions.dart';
@@ -30,7 +30,7 @@ import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart
 import 'package:vaultexplorer/features/dashboard/widgets/lock_all_vaults.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/dashboard_tools_menu.dart';
 import 'package:vaultexplorer/core/widgets/adaptive_action_strip.dart';
-import 'package:vaultexplorer/core/widgets/activity/app_bar_transfer_button.dart';
+import 'package:vaultexplorer/features/activity/app_bar_transfer_button.dart';
 import 'package:vaultexplorer/data/models/tab_swipe_gestures.dart';
 import 'package:vaultexplorer/data/models/external_storage_location.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
@@ -49,6 +49,7 @@ import 'package:vaultexplorer/features/browser/widgets/adaptive_browser_app_bar.
 import 'package:vaultexplorer/features/browser/widgets/browser_app_bar_factory.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_new_tab_sheet.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_tab_strip.dart';
+import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
 import 'package:vaultexplorer/features/browser/widgets/category_content_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/directory_content_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
@@ -154,6 +155,12 @@ class BrowserTabsShell extends ConsumerStatefulWidget {
   final bool externallyHostedTabStrip;
   final ValueChanged<double>? onDualPaneSplitFractionChanged;
 
+  /// True when the window around this shell shows the navigation row (back /
+  /// forward / path / search) of the folder in front above its sidebar, from
+  /// [BrowserChromeHub.navRow]. The shell then leaves it out of the folder
+  /// pages, except in dual pane, where each pane keeps a row of its own.
+  final bool hostsNavRow;
+
   const BrowserTabsShell({
     super.key,
     this.initialContainer,
@@ -174,6 +181,7 @@ class BrowserTabsShell extends ConsumerStatefulWidget {
     this.restoredWorkspace,
     this.externallyHostedTabStrip = false,
     this.onDualPaneSplitFractionChanged,
+    this.hostsNavRow = false,
   });
 
   @override
@@ -325,6 +333,20 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
   BrowserTabs get _workspaceActions =>
       ref.read(browserTabsProvider(_workspace).notifier);
 
+  /// The page of the single pager that shows the tab in front, kept inside the
+  /// pages that exist.
+  int _activePageIndex() {
+    final state = _workspaceState;
+    if (state.tabs.isEmpty) return 0;
+    return state.activeIndex.clamp(0, state.tabs.length - 1);
+  }
+
+  /// Whether exactly one pager is attached to [_pageController] and so can be
+  /// asked where it is or told to move. While the pager is being rebuilt in
+  /// another place, the new one attaches before the old one lets go, and for
+  /// that frame the controller holds two positions: asking it then throws.
+  bool get _pagerAttached => _pageController.positions.length == 1;
+
   /// What the tabs have contributed to the window chrome. Held alive for the
   /// lifetime of this shell; viewports reach the same instance through the
   /// provider.
@@ -346,6 +368,14 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     // pager's spring to come fully to rest.
     _pageController = SettleTouchPageController(
       initialPage: initialState.activeIndex,
+      // The workspace decides which tab is in front, never the pager: a page
+      // remembered by the route's PageStorage (shared with the panes' pagers,
+      // which have no storage key of their own) could only disagree with it.
+      keepPage: false,
+      // A pager rebuilt later (the window resized across a layout breakpoint)
+      // opens on the tab that is in front now, not the one that was at the
+      // moment this shell was made.
+      startPage: _activePageIndex,
     );
     _chromeSubscription = ref.listenManual<BrowserChromeHub>(
       browserChromeProvider(_workspace),
@@ -466,7 +496,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
         next.tabs.isNotEmpty &&
         next.activeIndex >= 0;
     if (_isPureTabReorder(previous, next) || tabsShrank) {
-      if (_pageController.hasClients) {
+      if (_pagerAttached) {
         final target = next.activeIndex;
         final current = _pageController.page;
         if (current == null || (current - target).abs() > 0.01) {
@@ -547,7 +577,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
   void _schedulePageSync() {
     if (_workspaceState.tabs.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_pageController.hasClients) return;
+      if (!mounted || !_pagerAttached) return;
       final state = _workspaceState;
       if (state.tabs.isEmpty) return;
       final target = state.activeIndex;
@@ -608,6 +638,10 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     BuildContext context,
     TabId tabId, {
     bool showSidebarButton = true,
+
+    /// False when the window's navigation row has the search (see
+    /// [BrowserTabsShell.hostsNavRow]); the toolbar then has no box of its own.
+    bool showSearch = true,
   }) {
     final scheme = Theme.of(context).colorScheme;
     final toolbar = ref.read(dashboardToolbarActionsProvider).forTab(tabId);
@@ -775,17 +809,19 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                     size: 40,
                   ),
                   const SizedBox(width: 8),
-                  SizedBox(
-                    width: searchWidth,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: _DashboardSearchBox(
-                        key: ValueKey<TabId>(tabId),
-                        query: toolbar.searchQuery,
+                  if (showSearch) ...[
+                    SizedBox(
+                      width: searchWidth,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: _DashboardSearchBox(
+                          key: ValueKey<TabId>(tabId),
+                          query: toolbar.searchQuery,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 8),
+                  ],
                 ],
               );
             },
@@ -1087,6 +1123,20 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
   /// Tells the tab engine whether the layout can show two panes. The width
   /// that decides this is only known while building, so it is published from a
   /// frame callback; only a change is worth one.
+  bool? _publishedNavRowHoisted;
+
+  /// Tells the window (through the chrome hub) whether it shows the navigation
+  /// row. Told after the frame, since the window rebuilds from it.
+  void _publishNavRowHoisted(bool hoisted) {
+    if (_publishedNavRowHoisted == hoisted) return;
+    _publishedNavRowHoisted = hoisted;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _publishedNavRowHoisted == hoisted) {
+        _chrome.setNavRowHoisted(hoisted);
+      }
+    });
+  }
+
   void _publishSplitAvailable(bool available) {
     if (_requestedSplitAvailable == available) return;
     _requestedSplitAvailable = available;
@@ -1558,7 +1608,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
     _loopingPane = null;
     if (index < 0 || index >= state.tabs.length) return;
     if (index == state.activeIndex) return;
-    if (!_pageController.hasClients) {
+    if (!_pagerAttached) {
       _workspaceActions.activateIndex(index);
       return;
     }
@@ -1866,6 +1916,11 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
       ),
     );
     final dualPaneForTabStrip = splitAvailable && paneTabIds != null;
+    // The folder's navigation row lives in the window, above the sidebar,
+    // except side by side, where each pane has its own.
+    final navRowHoisted =
+        widget.hostsNavRow && desktopFileManagerChrome && !dualPaneForTabStrip;
+    _publishNavRowHoisted(navRowHoisted);
     // Side by side, each pane swipes between its own tabs, and a swipe is
     // about the pane it starts in, whichever pane was used last. Only the left
     // pane's first tab hands its right swipe to the side menu: that is the
@@ -1954,7 +2009,9 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
           : regularChromeHeight;
       final desktopSubChromeHeight = desktopDashboardChrome
           ? 40.0
-          : (desktopFileManagerChrome && activeTab.isFolder ? 80.0 : 0.0);
+          : (desktopFileManagerChrome && activeTab.isFolder
+                ? (navRowHoisted ? 40.0 : 80.0)
+                : 0.0);
       final totalTopChromeHeight = topChromeHeight + desktopSubChromeHeight;
       return MediaQuery.paddingOf(context).top +
           (appBarAtBottom && !desktopFileManagerChrome
@@ -2093,7 +2150,11 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
                   tabStripSlot,
                 // Below the strip, where a storage's breadcrumb row sits.
                 if (dashboardChrome && !dualPaneForTabStrip)
-                  _buildDesktopDashboardChrome(context, activeTabId!),
+                  _buildDesktopDashboardChrome(
+                    context,
+                    activeTabId!,
+                    showSearch: !navRowHoisted,
+                  ),
                 Expanded(
                   child: NotificationListener<FastScrollbarDragNotification>(
                     onNotification: _onScrollbarDrag,
@@ -2409,7 +2470,7 @@ class _BrowserTabsShellState extends ConsumerState<BrowserTabsShell>
         backGestureInsetLeft: systemBackGestureInsetLeft < 24
             ? 24
             : systemBackGestureInsetLeft,
-        child: shell,
+        child: HoistedNavRowScope(hoisted: navRowHoisted, child: shell),
       ),
     );
   }
@@ -3022,7 +3083,16 @@ class _PaneTabPagerState extends State<_PaneTabPager> {
   void initState() {
     super.initState();
     final index = _indexOf(widget.tabs, widget.shownTabId);
-    _controller = SettleTouchPageController(initialPage: index < 0 ? 0 : index);
+    _controller = SettleTouchPageController(
+      initialPage: index < 0 ? 0 : index,
+      // Both panes' pagers would otherwise share one remembered page (see the
+      // single pager), and the workspace is what says which tab each shows.
+      keepPage: false,
+      startPage: () {
+        final shown = _indexOf(widget.tabs, widget.shownTabId);
+        return shown < 0 ? 0 : shown;
+      },
+    );
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:vaultexplorer/core/locking/pre_lock_flush.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 
 import 'media_index.dart';
@@ -98,6 +99,7 @@ class MediaIndexService {
   /// Loads the container's stored index (once per mount) and applies
   /// [access]. Safe to call again; calls that overlap share one read.
   Future<void> attach(MountedContainer container, MediaIndexAccess access) {
+    PreLockFlush.register('flushMediaIndex', flushForUri);
     final state = _states.putIfAbsent(
       container.uri,
       () => _ContainerState(container),
@@ -208,10 +210,6 @@ class MediaIndexService {
     // More arrived while writing, or the write failed: try again later.
     if (state.index.hasUnsavedChanges && state.canWrite) _schedule(state);
   }
-
-  /// Saves everything pending for every container.
-  Future<void> flushAll() =>
-      Future.wait([for (final s in _states.values.toList()) _flushState(s)]);
 
   /// Drops the in-memory index of [uri] (the container was locked).
   void forget(String uri) {

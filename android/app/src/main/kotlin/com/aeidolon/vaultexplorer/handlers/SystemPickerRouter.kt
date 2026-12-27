@@ -67,7 +67,7 @@ internal class RoutedPickerLauncher(
  * way to let apps *read* the files the user selects, and on HyperOS 3 the
  * grant it hands back has no write access. A container picked through it
  * then fails the `rw` open in SafContainerProbe and is mounted read-only
- * (READ_ONLY_REASON_WRITE_NOT_GRANTED), and a picked folder vault cannot be
+ * (UnlockOpenPolicy.WRITE_NOT_GRANTED), and a picked folder vault cannot be
  * written either.
  *
  * The AOSP / Google DocumentsUI keeps granting read+write, so for picks that

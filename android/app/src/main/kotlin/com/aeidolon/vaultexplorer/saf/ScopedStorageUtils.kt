@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import androidx.documentfile.provider.DocumentFile
+import java.io.File
 
 /**
  * Helpers for deciding whether a destination path can be written via plain
@@ -29,13 +30,43 @@ object ScopedStorageUtils {
      */
     fun canWriteRawPath(context: Context, path: String): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val isAppPrivate =
-                path.startsWith(context.filesDir.absolutePath) ||
-                    context.getExternalFilesDirs(null)
-                        .any { it != null && path.startsWith(it.absolutePath) }
-            if (!isAppPrivate && !Environment.isExternalStorageManager()) return false
+            if (!isAppPrivate(context, path) && !Environment.isExternalStorageManager()) return false
         }
         return true
+    }
+
+    /**
+     * The cache folders count: Dart's `Directory.systemTemp` is under them, and the tools write vault output
+     * and QR backups there.
+     */
+    private fun isAppPrivate(context: Context, path: String): Boolean {
+        val target = File(path).canonicalPath
+        val roots = listOf(context.filesDir, context.cacheDir, context.codeCacheDir) +
+            context.getExternalFilesDirs(null).filterNotNull()
+        return roots.any { root ->
+            val base = root.canonicalPath
+            target == base || target.startsWith(base + File.separator)
+        }
+    }
+
+    /**
+     * [canWriteRawPath] for a destination that arrives as a (path, tree URI) pair
+     * from the system folder picker, which is how every tool hands one over.
+     *
+     * The raw [path] must not be used when its tree URI belongs to another
+     * Android user (a folder picked from the Private Space or a work profile):
+     * the path then names the *current* user's storage -- an old pick can still
+     * have one saved with it -- so writing there, and `mkdirs()` creating the
+     * missing folder, would put the output in the wrong profile. Such a
+     * destination is written through the tree URI only.
+     */
+    fun canWriteRawDestination(context: Context, path: String, destinationTreeUri: String?): Boolean {
+        if (!destinationTreeUri.isNullOrEmpty() &&
+            com.aeidolon.vaultexplorer.RawFileResolver.isOtherUserUri(Uri.parse(destinationTreeUri))
+        ) {
+            return false
+        }
+        return canWriteRawPath(context, path)
     }
 
     /**

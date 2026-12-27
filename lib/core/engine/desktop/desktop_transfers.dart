@@ -8,7 +8,7 @@
 //                                           (no dialog; files and folders may be mixed)
 //   importFile / importFolder            -> resumes a pick by token with a conflictPlan; returns the
 //                                           number of entries written
-//   exportFilesToFolder / exportFileToStorage / decryptFile / cancel* / deleteImportSources ...
+//   exportFilesToFolder / decryptFile / cancel* / deleteImportSources ...
 //
 // Progress reaches Dart as the same `onImportProgress` / `onImportItemFinished` /
 // `onExportProgress` / `onExportItemFinished` / `onCopyProgress` pushes. The byte counts come from
@@ -647,25 +647,26 @@ class DesktopTransfers {
   /// Delete-after-import: only offered (non-zero) when every picked item was written.
   ///
   /// These are the user's own plaintext originals, so each file is overwritten with zeros before it is
-  /// unlinked, as Android does (SecureFileWipe). An item counts as deleted only when that completed; one that
-  /// could only be unlinked, or not removed at all, is left out of the count.
-  Future<int> deleteImportSources(int opId) async {
+  /// unlinked, as Android does (SecureFileWipe). An item counts as `deleted` only when that completed; one
+  /// that could only be unlinked, or not removed at all, counts as `failed`.
+  Future<Map<String, int>> deleteImportSources(int opId) async {
     final record = _importSources.remove(opId);
-    if (record == null || !record.verified) return 0;
+    if (record == null || !record.verified) return const {'deleted': 0, 'failed': 0};
     var deleted = 0;
+    var failed = 0;
     for (final path in record.paths) {
       try {
         final type = FileSystemEntity.typeSync(path, followLinks: false);
         if (type == FileSystemEntityType.directory) {
-          if (await SecureTempFile.wipeAndDeleteDir(Directory(path))) deleted++;
+          await SecureTempFile.wipeAndDeleteDir(Directory(path)) ? deleted++ : failed++;
         } else if (type == FileSystemEntityType.file) {
-          if (await SecureTempFile.wipeAndDelete(File(path))) deleted++;
+          await SecureTempFile.wipeAndDelete(File(path)) ? deleted++ : failed++;
         }
       } on FileSystemException {
-        // leave it; the caller reports how many were removed
+        failed++; // leave it; the caller reports it
       }
     }
-    return deleted;
+    return {'deleted': deleted, 'failed': failed};
   }
 
   void clearImportSources(int opId) => _importSources.remove(opId);
@@ -790,25 +791,6 @@ class DesktopTransfers {
     }
     if (!_isCancelled(opId)) await _stampHost(destPath, modifiedSecs);
     return count;
-  }
-
-  /// Single-file export with a "save as" dialog.
-  Future<bool> exportFileToStorage(Map<Object?, Object?> args) async {
-    final vol = volFor(args['filePath']);
-    final sourcePath = args['sourcePath'] as String;
-    final location = await getSaveLocation(suggestedName: sourcePath.split('/').last);
-    if (location == null) return false;
-    final rc = await withActivity(() => pool.call('export', [vol, sourcePath, location.path, 0])) as int;
-    if (rc != veOk) {
-      try {
-        await File(location.path).delete();
-      } on FileSystemException {
-        // nothing was created
-      }
-    } else {
-      await _stampHost(location.path, await _vaultModifiedSecs(vol, sourcePath));
-    }
-    return rc == veOk;
   }
 
   /// Extracts one vault file to a host path chosen by the app (cache file for viewers, etc.).

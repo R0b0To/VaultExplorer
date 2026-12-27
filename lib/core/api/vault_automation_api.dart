@@ -1,5 +1,4 @@
 // Extracted from vault_explorer_api_automation.dart (old _AutomationOps mixin) as part of the Riverpod migration, Phase 2.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
@@ -33,12 +32,6 @@ enum AutomationTier {
     AutomationTier.none => l10n.automationTierOffSubtitle,
     AutomationTier.lifecycle => l10n.automationTierLifecycleSubtitle,
     AutomationTier.full => l10n.automationTierFullSubtitle,
-  };
-
-  IconData get icon => switch (this) {
-    AutomationTier.none => Icons.block_rounded,
-    AutomationTier.lifecycle => Icons.lock_open_rounded,
-    AutomationTier.full => Icons.sync_alt_rounded,
   };
 }
 

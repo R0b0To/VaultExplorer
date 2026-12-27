@@ -53,6 +53,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pdfViewerPrintTooltip => '문서 인쇄';
 
   @override
+  String get pdfViewerPrintFailed => '인쇄하지 못했습니다';
+
+  @override
   String get pdfViewerLoadingDocument => '문서 로드 중…';
 
   @override
@@ -1659,7 +1662,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => '원본을 삭제할 수 없습니다';
+  String get couldNotDeleteOriginals => '원본을 안전하게 삭제할 수 없습니다';
 
   @override
   String get videoCapturedEncrypted => '동영상이 저장되었습니다';
@@ -3982,9 +3985,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get verbImport => '가져오기';
 
   @override
-  String get verbExport => '내보내기';
-
-  @override
   String get verbImported => '가져옴';
 
   @override
@@ -4648,6 +4648,33 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get singleFileCryptoDeleteOriginalLabel => '암호화 후 원본 파일 삭제';
+
+  @override
+  String get agePassphraseOnly => 'age 파일은 암호문으로만 보호됩니다. 키파일은 사용할 수 없습니다.';
+
+  @override
+  String get ageNotPassphraseError =>
+      '이 age 파일은 암호문이 아닌 공개 키로 암호화되어 있어 여기에서 열 수 없습니다.';
+
+  @override
+  String get ageWorkFactorError => '이 age 파일의 비밀번호 작업 계수가 이 앱이 지원하는 값보다 높습니다.';
+
+  @override
+  String get qrBackupButton => 'QR 코드로 표시';
+
+  @override
+  String get qrBackupTitle => 'QR 백업';
+
+  @override
+  String get qrBackupHint =>
+      '이 코드에는 암호화된 파일만 들어 있고 암호문은 들어 있지 않습니다. 저장하거나 인쇄하고, 암호문은 다른 곳에 보관하세요.';
+
+  @override
+  String get qrBackupFailedError =>
+      'QR 코드를 만들 수 없습니다. 코드에는 최대 약 1.9 KiB까지 담을 수 있어 파일이 너무 클 수 있습니다.';
+
+  @override
+  String get qrNotAgeError => '이 QR 코드에는 age 파일이 없습니다.';
 
   @override
   String singleFileCryptoEncryptButton(num count) {
@@ -7622,9 +7649,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authenticatorScreenTitle => '인증기';
 
   @override
-  String get authenticatorAppBarTooltip => '인증기 코드';
-
-  @override
   String get authenticatorEmptyStateTitle => '아직 인증기 코드가 없습니다';
 
   @override
@@ -7633,7 +7657,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      '보관함을 잠금 해제하여 인증기 코드를 확인하세요.';
+      '금고를 잠금 해제하면 항목과 코드가 여기에 표시됩니다.';
 
   @override
   String get authenticatorCodeLabel => '코드';
@@ -7660,13 +7684,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => '다음 코드 복사';
 
   @override
-  String get authenticatorSettingsTitle => '인증기 설정';
+  String get authenticatorSettingsTitle => '보안 항목 설정';
 
   @override
-  String get authenticatorEnableTitle => '인증기 활성화';
+  String get authenticatorEnableTitle => '보안 항목 사용';
 
   @override
-  String get authenticatorEnableSubtitle => '열린 금고를 자동으로 검색하여 2FA 코드 찾기';
+  String get authenticatorEnableSubtitle => '열린 금고에서 보안 항목과 2FA 코드 검색';
 
   @override
   String get authenticatorShowCodesTitle => '인증 코드 표시';
@@ -7932,7 +7956,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return '첫 번째 계정($title)으로 채웠습니다. 모두 가져오려면 인증기 화면에서 스캔하세요.';
+    return '첫 번째 계정($title)으로 채웠습니다. 모두 가져오려면 보안 항목 화면에서 스캔하세요.';
   }
 
   @override
@@ -9917,41 +9941,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get archiveCompressionStoreTitle => '저장 (0) — 압축 안 함';
 
   @override
-  String get archiveCompressionStoreDesc => '즉시 압축, 비디오, 음악 및 아카이브에 적합';
-
-  @override
   String get archiveCompressionFastTitle => '빠름 (1–3) — 빠른 속도';
-
-  @override
-  String get archiveCompressionFastDesc => '일상적인 공유를 위한 빠른 압축';
 
   @override
   String get archiveCompressionNormalTitle => '보통 (5) — 균형';
 
   @override
-  String get archiveCompressionNormalDesc => '압축률과 속도의 균형';
-
-  @override
   String get archiveCompressionUltraTitle => '최대 (9) — 최소 크기';
-
-  @override
-  String get archiveCompressionUltraDesc => '최소 크기, 압축 속도 느림';
 
   @override
   String get fileAssocDocumentViewer => '앱 내장 문서 뷰어';
 
   @override
   String get archiveCompressionMethodLabel => '압축 방식';
-
-  @override
-  String get archiveMethodLzma2Desc => '가장 균형 잡힌 선택입니다. .tar.xz에서도 사용됩니다.';
-
-  @override
-  String get archiveMethodLzmaDesc => '7-Zip의 이전 방식입니다. .tar.lzma에서도 사용됩니다.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      '가장 빠르지만 파일이 더 커지며 호환성이 가장 넓습니다. ZIP과 .tar.gz에서도 사용됩니다.';
 
   @override
   String get browserTabsEnabledTitle => '파일 관리자 탭 사용';
@@ -11738,21 +11740,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '각 파일의 수정 날짜를 촬영 날짜로 설정합니다. 촬영 날짜가 없는 파일은 건너뜁니다. 파일 자체는 변경되지 않습니다.';
 
   @override
-  String get dashboardLayoutLabel => '레이아웃';
-
-  @override
-  String get dashboardLayoutCards => '카드';
-
-  @override
-  String get dashboardLayoutGrid => '격자';
-
-  @override
-  String get dashboardLayoutList => '목록';
-
-  @override
-  String get dashboardLayoutDetails => '자세히';
-
-  @override
   String get dashboardColumnFree => '여유 공간';
 
   @override
@@ -12544,5 +12531,304 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String defaultFolderSheetUseButton(String folder) {
     return '$folder에 저장';
+  }
+
+  @override
+  String get qrImportDialogTitle => 'QR 코드 가져오기';
+
+  @override
+  String get qrImportDialogHint => 'QR 코드 이미지를 선택하거나 Ctrl+V로 스크린샷을 붙여넣으세요.';
+
+  @override
+  String get qrImportChoosePicture => '이미지 선택…';
+
+  @override
+  String get qrImportPasteFromClipboard => '클립보드에서 붙여넣기';
+
+  @override
+  String get qrImportReading => '이미지를 읽는 중…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      '이 이미지에서 QR 코드를 찾지 못했습니다. 더 선명하거나 더 큰 이미지를 사용해 보세요.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      '이 형식의 이미지는 읽을 수 없습니다. PNG, JPEG 또는 WebP를 사용하세요.';
+
+  @override
+  String get qrImportClipboardEmpty => '클립보드에 이미지가 없습니다.';
+
+  @override
+  String get qrImportFailed => '이 이미지를 읽을 수 없습니다.';
+
+  @override
+  String get qrImportPictureTypes => '이미지';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      '이미지 또는 클립보드에서: 단일 코드 또는 Google Authenticator 이전용 QR 코드';
+
+  @override
+  String get maskHideAfterTitle => '나간 후 볼트 숨기기';
+
+  @override
+  String get maskHideAfterConfirmTitle => '나간 후에도 볼트를 열어 둘까요?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      '이 시간 동안에는 잠금이 해제된 휴대폰을 사용하는 누구나 볼트를 열 수 있습니다. 화면을 끄거나 제목을 길게 누르면 숨겨집니다.';
+
+  @override
+  String get maskHideAfterConfirmButton => '열어 두기';
+
+  @override
+  String get maskHideAfterLockConflictTitle => '나가면 볼트가 잠깁니다';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return '앱을 나가는 순간 탭이 닫히므로 로컬 저장소만 계속 표시됩니다. 대신 $time 후에 볼트를 잠글까요?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return '$time 후 잠금';
+  }
+
+  @override
+  String get credentialsSectionHeader => '자동 완성 및 패스키';
+
+  @override
+  String get credentialsAutofillTitle => '자동 완성';
+
+  @override
+  String get credentialsPasskeysTitle => '패스키';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Android 설정에서 지정';
+
+  @override
+  String get credentialsKeyboardTitle => '비공개 키보드';
+
+  @override
+  String get credentialsStatusOn => '켜짐';
+
+  @override
+  String get credentialsStatusOff => '꺼짐';
+
+  @override
+  String get credentialsVerifyTitle => '입력 전 본인 확인';
+
+  @override
+  String get credentialsKeyboardLettersTitle => '비공개 키보드 문자 입력';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle => '직접 입력할 수 있는 ABC 키를 추가합니다';
+
+  @override
+  String get credentialsOpenFailed => '설정을 열 수 없음';
+
+  @override
+  String get fieldPasskey => '패스키';
+
+  @override
+  String get credentialsAutoLockHint => '자동 잠금이 “즉시”이면 입력 전에 보관함이 닫힙니다.';
+
+  @override
+  String get authenticatorTabCodes => '코드';
+
+  @override
+  String get authenticatorTabItems => '모든 항목';
+
+  @override
+  String get itemsFilterAll => '전체';
+
+  @override
+  String get itemsAllVaults => '모든 금고';
+
+  @override
+  String get itemsSortRecentlyModified => '최근 수정순';
+
+  @override
+  String get itemsEmptyStateTitle => '아직 항목이 없습니다';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      '열린 금고의 로그인, 메모, 카드 및 기타 보안 항목이 여기에 표시됩니다.';
+
+  @override
+  String get secureItemsTitle => '보안 항목';
+
+  @override
+  String get customFieldsSectionLabel => '사용자 지정 필드';
+
+  @override
+  String get addCustomField => '사용자 지정 필드 추가';
+
+  @override
+  String get customFieldNameLabel => '필드 이름';
+
+  @override
+  String get customFieldValueLabel => '값';
+
+  @override
+  String get customFieldHideValue => '값 숨기기';
+
+  @override
+  String get customFieldNameRequired => '모든 사용자 지정 필드에 이름을 입력하세요.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return '\"$name\" 필드가 이미 있습니다.';
+  }
+
+  @override
+  String get qrResultAuthenticatorCode => '인증 코드';
+
+  @override
+  String get qrResultAuthenticatorExport => '인증 앱 내보내기';
+
+  @override
+  String get qrResultAgeFile => 'age 파일';
+
+  @override
+  String get qrResultLink => '링크';
+
+  @override
+  String get qrResultSms => '문자 메시지';
+
+  @override
+  String get qrResultWifi => 'Wi-Fi 네트워크';
+
+  @override
+  String get qrResultContact => '연락처';
+
+  @override
+  String get qrResultText => '텍스트';
+
+  @override
+  String get qrActionCopyPassword => '비밀번호 복사';
+
+  @override
+  String get qrActionSaveFile => '파일로 저장';
+
+  @override
+  String get qrNeedsVault => '먼저 볼트를 잠금 해제하세요';
+
+  @override
+  String get qrOpenFailed => '열 수 있는 앱이 없습니다';
+
+  @override
+  String get qrSaveFailed => '저장할 수 없습니다';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return '찾은 계정: $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return '“$vault”(으)로 가져올까요?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name 저장됨';
+  }
+
+  @override
+  String get decryptPromptTitle => '암호화된 파일';
+
+  @override
+  String get decryptPromptViewOnly => '보기만';
+
+  @override
+  String get decryptPromptViewOnlyHint => '메모리에서 복호화합니다. 파일은 생성되지 않습니다.';
+
+  @override
+  String get decryptPromptDecryptHere => '여기에 복호화';
+
+  @override
+  String get decryptPromptDeleteEncrypted => '복호화 후 암호화 파일 삭제';
+
+  @override
+  String get decryptPromptTooLarge =>
+      '너무 커서 저장하지 않고는 볼 수 없습니다. ‘여기에 복호화’를 사용하세요.';
+
+  @override
+  String get decryptPromptFailed => '파일을 복호화할 수 없습니다';
+
+  @override
+  String get decryptPromptDone => '파일을 복호화했습니다';
+
+  @override
+  String get otpQrWarning => '스캔하는 사람은 누구나 코드를 생성할 수 있습니다.';
+
+  @override
+  String get otpQrShow => '표시';
+
+  @override
+  String get otpQrFailed => 'QR 코드를 만들 수 없습니다';
+
+  @override
+  String get additionalWebsiteLabel => '추가 웹사이트';
+
+  @override
+  String get addWebsiteButton => '웹사이트 추가';
+
+  @override
+  String get passkeysSectionLabel => '패스키';
+
+  @override
+  String get passkeyRemovalHint => '삭제한 패스키는 저장할 때 지워지며 되돌릴 수 없습니다.';
+
+  @override
+  String get attachmentsSectionLabel => '첨부 파일';
+
+  @override
+  String get attachFileButton => '파일 첨부';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return '항목 하나에는 파일을 최대 $limit MB까지 첨부할 수 있습니다.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return '$name 파일을 읽을 수 없습니다.';
+  }
+
+  @override
+  String get attachmentSaveCopy => '사본 저장';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name 저장됨';
+  }
+
+  @override
+  String get attachmentSaveFailed => '파일을 저장할 수 없습니다.';
+
+  @override
+  String get attachmentCopyTitle => '암호화되지 않은 사본을 저장할까요?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name 파일이 보관소 밖에 암호화되지 않은 상태로 저장됩니다. 해당 폴더에 같은 이름의 파일이 있으면 대체됩니다.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '첨부 파일 $count개는 포함되지 않습니다. 파일은 KeePass(.kdbx) 내보내기에만 담을 수 있습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Bitwarden에서 로그인에 사용할 수 없는 패스키(지원되지 않는 키 유형): $count. 보관함에도 그대로 두세요.';
   }
 }

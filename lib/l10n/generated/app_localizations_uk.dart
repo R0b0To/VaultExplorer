@@ -54,6 +54,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pdfViewerPrintTooltip => 'Друкувати документ';
 
   @override
+  String get pdfViewerPrintFailed => 'Не вдалося надрукувати';
+
+  @override
   String get pdfViewerLoadingDocument => 'Завантаження документа…';
 
   @override
@@ -1775,7 +1778,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => 'Не вдалося видалити оригінал(и)';
+  String get couldNotDeleteOriginals =>
+      'Не вдалося безпечно видалити оригінал(и)';
 
   @override
   String get videoCapturedEncrypted => 'Відео збережено';
@@ -4216,9 +4220,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get verbImport => 'Імпортувати';
 
   @override
-  String get verbExport => 'Експортувати';
-
-  @override
   String get verbImported => 'Імпортовано';
 
   @override
@@ -4950,6 +4951,35 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get singleFileCryptoDeleteOriginalLabel =>
       'Видалити оригінальні файли після шифрування';
+
+  @override
+  String get agePassphraseOnly =>
+      'Файли age захищаються лише парольною фразою. Ключові файли використати не можна.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'Цей файл age зашифровано відкритим ключем, а не парольною фразою, тому тут його не відкрити.';
+
+  @override
+  String get ageWorkFactorError =>
+      'Фактор складності пароля цього файлу age вищий, ніж підтримує цей застосунок.';
+
+  @override
+  String get qrBackupButton => 'Показати як QR-код';
+
+  @override
+  String get qrBackupTitle => 'Резервна копія в QR';
+
+  @override
+  String get qrBackupHint =>
+      'Цей код містить зашифрований файл, а не парольну фразу. Збережіть або роздрукуйте його, а парольну фразу тримайте окремо.';
+
+  @override
+  String get qrBackupFailedError =>
+      'Не вдалося створити QR-код. Код вміщує щонайбільше близько 1,9 КіБ, тож файл може бути завеликим.';
+
+  @override
+  String get qrNotAgeError => 'Цей QR-код не містить файлу age.';
 
   @override
   String singleFileCryptoEncryptButton(num count) {
@@ -8137,9 +8167,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authenticatorScreenTitle => 'Автентифікатор';
 
   @override
-  String get authenticatorAppBarTooltip => 'Коди автентифікатора';
-
-  @override
   String get authenticatorEmptyStateTitle => 'Кодів автентифікатора ще немає';
 
   @override
@@ -8148,7 +8175,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Розблокуйте сховище, щоб переглянути його коди автентифікатора.';
+      'Розблокуйте сховище, щоб побачити тут його записи та коди.';
 
   @override
   String get authenticatorCodeLabel => 'Код';
@@ -8175,14 +8202,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Скопіювати наступний код';
 
   @override
-  String get authenticatorSettingsTitle => 'Налаштування автентифікатора';
+  String get authenticatorSettingsTitle => 'Налаштування захищених записів';
 
   @override
-  String get authenticatorEnableTitle => 'Увімкнути автентифікатор';
+  String get authenticatorEnableTitle => 'Увімкнути захищені записи';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Автоматично сканувати відкриті сховища на наявність 2FA-кодів';
+      'Сканувати відкриті сховища на захищені записи та 2FA-коди';
 
   @override
   String get authenticatorShowCodesTitle => 'Показувати коди підтвердження';
@@ -8456,7 +8483,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Заповнено першим обліковим записом ($title). Щоб імпортувати всі, скануйте на екрані Автентифікатора.';
+    return 'Заповнено першим обліковим записом ($title). Щоб імпортувати всі, скануйте на екрані захищених записів.';
   }
 
   @override
@@ -10579,47 +10606,19 @@ class AppLocalizationsUk extends AppLocalizations {
       'Без стиснення (0) — Тільки пакування';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Миттєве пакування, найкраще для відео, музики та архівів';
-
-  @override
   String get archiveCompressionFastTitle => 'Швидке (1–3) — Прискорене';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Швидке стиснення для щоденного обміну';
 
   @override
   String get archiveCompressionNormalTitle => 'Звичайне (5) — Збалансовано';
 
   @override
-  String get archiveCompressionNormalDesc =>
-      'Збалансоване стиснення та швидкість';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ультра (9) — Найменший розмір';
-
-  @override
-  String get archiveCompressionUltraDesc =>
-      'Найменший розмір, повільніше стиснення';
 
   @override
   String get fileAssocDocumentViewer => 'Вбудований переглядач документів';
 
   @override
   String get archiveCompressionMethodLabel => 'Метод стиснення';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Найкращий універсальний вибір. Також використовується в .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      'Старіший метод 7-Zip. Також використовується в .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'Найшвидший, але файли більші, а сумісність найширша. Також використовується в ZIP і .tar.gz.';
 
   @override
   String get browserTabsEnabledTitle =>
@@ -12486,21 +12485,6 @@ class AppLocalizationsUk extends AppLocalizations {
       'Встановлює дату зміни кожного файлу відповідно до дати зйомки. Файли без дати зйомки пропускаються. Самі файли не змінюються.';
 
   @override
-  String get dashboardLayoutLabel => 'Макет';
-
-  @override
-  String get dashboardLayoutCards => 'Картки';
-
-  @override
-  String get dashboardLayoutGrid => 'Сітка';
-
-  @override
-  String get dashboardLayoutList => 'Список';
-
-  @override
-  String get dashboardLayoutDetails => 'Подробиці';
-
-  @override
   String get dashboardColumnFree => 'Вільне місце';
 
   @override
@@ -13328,5 +13312,320 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String defaultFolderSheetUseButton(String folder) {
     return 'Зберегти в $folder';
+  }
+
+  @override
+  String get qrImportDialogTitle => 'Імпорт QR-коду';
+
+  @override
+  String get qrImportDialogHint =>
+      'Виберіть зображення QR-коду або вставте знімок екрана за допомогою Ctrl+V.';
+
+  @override
+  String get qrImportChoosePicture => 'Вибрати зображення…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'Вставити з буфера обміну';
+
+  @override
+  String get qrImportReading => 'Читання зображення…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'На цьому зображенні не знайдено QR-коду. Спробуйте чіткіше або більше зображення.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'Цей тип зображення неможливо прочитати. Використовуйте PNG, JPEG або WebP.';
+
+  @override
+  String get qrImportClipboardEmpty => 'У буфері обміну немає зображення.';
+
+  @override
+  String get qrImportFailed => 'Не вдалося прочитати це зображення.';
+
+  @override
+  String get qrImportPictureTypes => 'Зображення';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'З зображення або буфера обміну: окремий код або QR-код перенесення Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'Ховати сховище після виходу';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      'Залишити сховище відкритим після виходу?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Будь-хто, хто користується вашим розблокованим телефоном, може відкрити сховище впродовж цього часу. Вимкнення екрана або утримання заголовка приховує його.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Залишити відкритим';
+
+  @override
+  String get maskHideAfterLockConflictTitle =>
+      'Сховища блокуються, коли ви виходите';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Їхні вкладки закриваються, щойно ви виходите із застосунку, тому на екрані залишається лише локальна пам’ять. Блокувати сховища через $time?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Блокувати через $time';
+  }
+
+  @override
+  String get credentialsSectionHeader => 'Автозаповнення й ключі доступу';
+
+  @override
+  String get credentialsAutofillTitle => 'Автозаповнення';
+
+  @override
+  String get credentialsPasskeysTitle => 'Ключі доступу';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'Налаштовується в Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'Приватна клавіатура';
+
+  @override
+  String get credentialsStatusOn => 'Увімкнено';
+
+  @override
+  String get credentialsStatusOff => 'Вимкнено';
+
+  @override
+  String get credentialsVerifyTitle => 'Перевіряти перед заповненням';
+
+  @override
+  String get credentialsKeyboardLettersTitle =>
+      'Літери на приватній клавіатурі';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Додає клавішу ABC для введення вручну';
+
+  @override
+  String get credentialsOpenFailed => 'Не вдалося відкрити';
+
+  @override
+  String get fieldPasskey => 'Ключ доступу';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'Автоблокування «Одразу» закриває сховища до заповнення.';
+
+  @override
+  String get authenticatorTabCodes => 'Коди';
+
+  @override
+  String get authenticatorTabItems => 'Усі записи';
+
+  @override
+  String get itemsFilterAll => 'Усі';
+
+  @override
+  String get itemsAllVaults => 'Усі сховища';
+
+  @override
+  String get itemsSortRecentlyModified => 'Нещодавно змінені';
+
+  @override
+  String get itemsEmptyStateTitle => 'Ще немає записів';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Тут з’являються логіни, нотатки, картки та інші захищені записи з відкритих сховищ.';
+
+  @override
+  String get secureItemsTitle => 'Захищені записи';
+
+  @override
+  String get customFieldsSectionLabel => 'Власні поля';
+
+  @override
+  String get addCustomField => 'Додати власне поле';
+
+  @override
+  String get customFieldNameLabel => 'Назва поля';
+
+  @override
+  String get customFieldValueLabel => 'Значення';
+
+  @override
+  String get customFieldHideValue => 'Приховати значення';
+
+  @override
+  String get customFieldNameRequired => 'Дайте назву кожному власному полю.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'Поле з назвою «$name» вже є.';
+  }
+
+  @override
+  String get qrResultAuthenticatorCode => 'Код автентифікації';
+
+  @override
+  String get qrResultAuthenticatorExport => 'Експорт автентифікатора';
+
+  @override
+  String get qrResultAgeFile => 'Файл age';
+
+  @override
+  String get qrResultLink => 'Посилання';
+
+  @override
+  String get qrResultSms => 'SMS';
+
+  @override
+  String get qrResultWifi => 'Мережа Wi-Fi';
+
+  @override
+  String get qrResultContact => 'Картка контакту';
+
+  @override
+  String get qrResultText => 'Текст';
+
+  @override
+  String get qrActionCopyPassword => 'Копіювати пароль';
+
+  @override
+  String get qrActionSaveFile => 'Зберегти файл';
+
+  @override
+  String get qrNeedsVault => 'Спочатку розблокуйте сховище';
+
+  @override
+  String get qrOpenFailed => 'Жоден застосунок не може це відкрити';
+
+  @override
+  String get qrSaveFailed => 'Не вдалося зберегти';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'Знайдено облікових записів: $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return 'Імпортувати в «$vault»?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name збережено';
+  }
+
+  @override
+  String get decryptPromptTitle => 'Зашифрований файл';
+
+  @override
+  String get decryptPromptViewOnly => 'Лише переглянути';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'Розшифровується в пам’яті. Жоден файл не створюється.';
+
+  @override
+  String get decryptPromptDecryptHere => 'Розшифрувати тут';
+
+  @override
+  String get decryptPromptDeleteEncrypted => 'Потім видалити зашифрований файл';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'Завеликий для перегляду без збереження. Скористайтеся «Розшифрувати тут».';
+
+  @override
+  String get decryptPromptFailed => 'Не вдалося розшифрувати файл';
+
+  @override
+  String get decryptPromptDone => 'Файл розшифровано';
+
+  @override
+  String get otpQrWarning =>
+      'Кожен, хто його відсканує, зможе генерувати ваші коди.';
+
+  @override
+  String get otpQrShow => 'Показати';
+
+  @override
+  String get otpQrFailed => 'Не вдалося створити QR-код';
+
+  @override
+  String get additionalWebsiteLabel => 'Додатковий вебсайт';
+
+  @override
+  String get addWebsiteButton => 'Додати вебсайт';
+
+  @override
+  String get passkeysSectionLabel => 'Ключі доступу';
+
+  @override
+  String get passkeyRemovalHint =>
+      'Вилучені ключі доступу буде видалено під час збереження. Це не можна скасувати.';
+
+  @override
+  String get attachmentsSectionLabel => 'Вкладення';
+
+  @override
+  String get attachFileButton => 'Прикріпити файл';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Запис може вміщувати до $limit МБ файлів.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'Не вдалося прочитати $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Зберегти копію';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name збережено';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Не вдалося зберегти файл.';
+
+  @override
+  String get attachmentCopyTitle => 'Зберегти незашифровану копію?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name буде збережено поза сховищем без шифрування. Файл із такою самою назвою в тій папці буде замінено.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).',
+      many:
+          '$count вкладених файлів не включено: файли вміщує лише експорт KeePass (.kdbx).',
+      few:
+          '$count вкладені файли не включено: файли вміщує лише експорт KeePass (.kdbx).',
+      one:
+          '$count вкладений файл не включено: файли вміщує лише експорт KeePass (.kdbx).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Ключі доступу, з якими Bitwarden не зможе увійти (непідтримуваний тип ключа): $count. Залиште їх також у своєму сховищі.';
   }
 }

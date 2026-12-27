@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
-
 /**
  * Export-side counterpart to [ImportProgressBridge]. Reports progress for
  * exportFilesToFolder (see ImportExportHandlers.kt) back to Dart so bulk or
@@ -25,9 +23,6 @@ import io.flutter.plugin.common.MethodChannel
  * reports via [reportProgress]/[reportItemFinished].
  */
 object ExportProgressBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     private val tracker = TransferProgressTracker("onExportProgress")
 
     /** Marks opId as a tracked export -- called once when
@@ -50,7 +45,7 @@ object ExportProgressBridge {
         transferredBytes: Long = 0L,
         totalBytes: Long = 0L,
     ) {
-        tracker.reportProgress(channel, opId, done, total, currentName, transferredBytes, totalBytes)
+        tracker.reportProgress(EngineChannels.forOperation(opId), opId, done, total, currentName, transferredBytes, totalBytes)
     }
 
     /** Called once, from Kotlin, right before extracting one entry -- see [TransferProgressTracker.beginFileChunks]. */
@@ -68,7 +63,7 @@ object ExportProgressBridge {
      */
     @JvmStatic
     fun reportChunk(opId: Int, bytesDelta: Long) {
-        tracker.reportChunk(channel, opId, bytesDelta)
+        tracker.reportChunk(EngineChannels.forOperation(opId), opId, bytesDelta)
     }
 
     /** Drops all state for a finished/cancelled export -- see the `finally`
@@ -91,7 +86,7 @@ object ExportProgressBridge {
         isDir: Boolean,
         success: Boolean,
     ) {
-        DartEvents.post(channel, "onExportItemFinished") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onExportItemFinished") {
             mapOf(
                 "opId" to opId,
                 "sourceName" to sourceName,

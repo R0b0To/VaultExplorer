@@ -142,8 +142,8 @@ abstract final class ScratchpadHandle {
 ///
 /// The raw AES key for a session never appears here, or anywhere else in
 /// Dart: [openSession] returns only an opaque token,
-/// [VaultCameraController.takePhotoToScratchpad]/[VaultCameraController.startVideoRecordingToScratchpad]
-/// pass that token straight back to the native camera plugin, which
+/// [VaultCameraController.startVideoRecordingToScratchpad]
+/// passes that token straight back to the native camera plugin, which
 /// resolves it to the actual key itself (ScratchpadKeyStore, same
 /// process, no channel round trip). This class only ever moves the
 /// token and the scratchpad file's path.

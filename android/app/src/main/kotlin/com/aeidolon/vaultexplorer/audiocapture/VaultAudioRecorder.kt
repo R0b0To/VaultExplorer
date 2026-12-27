@@ -10,6 +10,7 @@ import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.camera.VaultVideoRecorder
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 
@@ -297,10 +298,7 @@ class VaultAudioRecorder(private val context: Context) {
         }
         discardFinishedParts()
         if (detached == null) return
-        try {
-            detached.recorder.stop()
-        } catch (_: Exception) {
-        }
+        quietly { detached.recorder.stop() }
         releaseQuietly(detached.recorder)
         VaultVideoRecorder.secureDeleteFile(detached.file)
         detached.pendingNext?.let { VaultVideoRecorder.secureDeleteFile(it) }
@@ -389,14 +387,8 @@ class VaultAudioRecorder(private val context: Context) {
         }
 
     private fun releaseQuietly(rec: MediaRecorder) {
-        try {
-            rec.reset()
-        } catch (_: Exception) {
-        }
-        try {
-            rec.release()
-        } catch (_: Exception) {
-        }
+        quietly { rec.reset() }
+        quietly { rec.release() }
     }
 
     /** The muxed file's own duration is more accurate than wall-clock time
@@ -413,10 +405,7 @@ class VaultAudioRecorder(private val context: Context) {
             VeLog.w(TAG, e) { "duration probe failed" }
             null
         } finally {
-            try {
-                retriever.release()
-            } catch (_: Exception) {
-            }
+            quietly { retriever.release() }
         }
     }
 }

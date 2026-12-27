@@ -53,24 +53,6 @@ class BookReaderState {
     'bookmarks': bookmarks.map((e) => e.toMap()).toList(growable: false),
     'epubSettings': epubSettings,
   };
-
-  BookReaderState copyWith({
-    int? position,
-    double? fraction,
-    bool? rtl,
-    bool? showComicThumbnails,
-    String? mode,
-    List<BookReaderBookmark>? bookmarks,
-    Map<String, Object?>? epubSettings,
-  }) => BookReaderState(
-    position: position ?? this.position,
-    fraction: fraction ?? this.fraction,
-    rtl: rtl ?? this.rtl,
-    showComicThumbnails: showComicThumbnails ?? this.showComicThumbnails,
-    mode: mode ?? this.mode,
-    bookmarks: bookmarks ?? this.bookmarks,
-    epubSettings: epubSettings ?? this.epubSettings,
-  );
 }
 
 class BookReaderBookmark {

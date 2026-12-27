@@ -9,6 +9,7 @@ add_library(${PLUGIN_NAME} SHARED
   "ve_engine_bridge_linux.cc"
   "ve_dnd_linux.cc"
   "ve_clipboard_linux.cc"
+  "ve_print_job_linux.cc"
 )
 
 apply_standard_settings(${PLUGIN_NAME})

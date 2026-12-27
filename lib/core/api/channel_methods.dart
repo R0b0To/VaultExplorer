@@ -35,6 +35,8 @@ abstract final class ChannelMethods {
   static const getAvifInfo = 'getAvifInfo';
   static const decodeAvifFrame = 'decodeAvifFrame';
   static const decodeAvif = 'decodeAvif';
+  static const decodeQrImage = 'decodeQrImage';
+  static const isQrImageImportAvailable = 'isQrImageImportAvailable';
   static const mountContainerFolder = 'mountContainerFolder';
   static const unmountContainerFolder = 'unmountContainerFolder';
   static const getMountedContainerFolders = 'getMountedContainerFolders';
@@ -42,7 +44,6 @@ abstract final class ChannelMethods {
   static const revealOsMountPoint = 'revealOsMountPoint';
   static const hasAllFilesAccess = 'hasAllFilesAccess';
   static const requestAllFilesAccess = 'requestAllFilesAccess';
-  static const hasOverlayPermission = 'hasOverlayPermission';
   static const requestOverlayPermission = 'requestOverlayPermission';
   static const hasUnrestrictedBattery = 'hasUnrestrictedBattery';
   static const openBatterySettings = 'openBatterySettings';
@@ -64,14 +65,11 @@ abstract final class ChannelMethods {
   static const unlockGocryptfsVault = 'unlockGocryptfsVault';
   static const createGocryptfsVault = 'createGocryptfsVault';
   static const changeGocryptfsVaultPassword = 'changeGocryptfsVaultPassword';
-  static const isGocryptfsVault = 'isGocryptfsVault';
   static const pickCryfsVault = 'pickCryfsVault';
   static const unlockCryfsVault = 'unlockCryfsVault';
   static const createCryfsVault = 'createCryfsVault';
   static const changeCryfsVaultPassword = 'changeCryfsVaultPassword';
-  static const isCryfsVault = 'isCryfsVault';
   static const decryptFile = 'decryptFile';
-  static const exportFileToStorage = 'exportFileToStorage';
   static const exportFilesToFolder = 'exportFilesToFolder';
   static const importFile = 'importFile';
   static const importFolder = 'importFolder';
@@ -128,6 +126,7 @@ abstract final class ChannelMethods {
   static const unlockSplitContainer = 'unlockSplitContainer';
   static const encryptSingleFile = 'encryptSingleFile';
   static const decryptSingleFile = 'decryptSingleFile';
+  static const decryptSingleFileToMemory = 'decryptSingleFileToMemory';
   static const computeExternalFileHash = 'computeExternalFileHash';
   static const cancelHashCompute = 'cancelHashCompute';
   static const readExternalFileBytes = 'readExternalFileBytes';
@@ -201,9 +200,14 @@ abstract final class ChannelMethods {
   static const getAutomationPim = 'getAutomationPim';
   static const setAutomationPim = 'setAutomationPim';
   static const setAutomationCaptureEnabled = 'setAutomationCaptureEnabled';
+  static const getCredentialServicesStatus = 'getCredentialServicesStatus';
+  static const openCredentialServiceSettings = 'openCredentialServiceSettings';
+  static const setCredentialVerification = 'setCredentialVerification';
+  static const setKeyboardLetters = 'setKeyboardLetters';
   static const getActiveContainerSessions = 'getActiveContainerSessions';
   static const setSecureScreen = 'setSecureScreen';
   static const setRecentsSnapshotBlocked = 'setRecentsSnapshotBlocked';
+  static const setCoverWhileAway = 'setCoverWhileAway';
   static const notifyResumedFramePainted = 'notifyResumedFramePainted';
   static const setSensitiveClipboardText = 'setSensitiveClipboardText';
   static const clearSensitiveClipboardText = 'clearSensitiveClipboardText';
@@ -227,6 +231,12 @@ abstract final class ChannelMethods {
   static const getPdfPageSize = 'getPdfPageSize';
   static const renderPdfPage = 'renderPdfPage';
   static const closePdf = 'closePdf';
+  // Page 1 as a picture, through the sandboxed viewer's loader (Android only).
+  static const renderPdfThumbnail = 'renderPdfThumbnail';
+
+  // Text and links of a page, for the desktop viewer (Android's sandboxed viewer has its own).
+  static const getPdfPageText = 'getPdfPageText';
+  static const getPdfPageLinks = 'getPdfPageLinks';
 
   // Hybrid PDF viewer -- Jetpack androidx.pdf.PdfViewerFragment, falling
   // back to the openPdf/renderPdfPage path above.
@@ -295,8 +305,7 @@ abstract final class ChannelMethods {
 
   // Quick Capture: Quick Settings tile / pinned shortcut integration
   // (see QuickCaptureSettingsHandlers.kt, QuickCaptureBridge.kt,
-  // lib/core/api/quick_capture_api.dart). Names match MainActivity.kt's
-  // own ChannelMethods object exactly.
+  // lib/core/api/quick_capture_api.dart).
   static const checkPendingQuickCaptureRequest =
       'checkPendingQuickCaptureRequest';
   static const getQuickCaptureSettings = 'getQuickCaptureSettings';
@@ -309,9 +318,8 @@ abstract final class ChannelMethods {
       'requestPinQuickCaptureShortcut';
 
   // Panic, PanicKit & Emergency Tile integration (see PanicSettingsHandlers.kt,
-  // lib/core/api/vault_panic_api.dart). Names match MainActivity.kt's own
-  // ChannelMethods object exactly -- this side and the native side are two
-  // independent copies of the same wire contract, not a shared constant.
+  // lib/core/api/vault_panic_api.dart). The native side repeats these names as
+  // route literals; scripts/check_channel_contract.py keeps the two in step.
   static const getPanicSettings = 'getPanicSettings';
   static const setPanicTier = 'setPanicTier';
   static const setPanicLevel2ShredsAppVaults =

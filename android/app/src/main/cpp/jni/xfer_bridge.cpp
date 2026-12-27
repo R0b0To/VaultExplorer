@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "jni_bridge_common.h"
+#include "jni_utf8.h"
 #include "../platform/xfer_observer.h"
 #include "../xfer/xfer_host.h"
 
@@ -32,82 +33,6 @@ constexpr jint kCancelled = 2;
 // One shared transfer array for every stream of a call. 256 KiB keeps the Java heap use small; the native loops
 // work in 1 MiB steps, so each step is a handful of upcalls.
 constexpr jsize kJavaBufBytes = 256 * 1024;
-
-// ---- UTF-8 <-> Java strings ---------------------------------------------------------------------------------
-// JNI's own UTF conversions speak *modified* UTF-8 (supplementary characters as surrogate pairs of 3 bytes), which
-// is not what std::filesystem and the part names are; go through UTF-16 instead (see jni_password_utf8.h).
-
-std::string utf8FromJString(JNIEnv* env, jstring s) {
-    std::string out;
-    if (!s) return out;
-    const jsize n = env->GetStringLength(s);
-    const jchar* u = env->GetStringChars(s, nullptr);
-    if (!u) return out;
-    out.reserve(static_cast<size_t>(n) * 3);
-    for (jsize i = 0; i < n; ++i) {
-        uint32_t cp = u[i];
-        if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < n && u[i + 1] >= 0xDC00 && u[i + 1] <= 0xDFFF) {
-            cp = 0x10000 + ((cp - 0xD800) << 10) + (static_cast<uint32_t>(u[i + 1]) - 0xDC00);
-            ++i;
-        } else if (cp >= 0xD800 && cp <= 0xDFFF) {
-            cp = 0xFFFD;
-        }
-        if (cp < 0x80) {
-            out.push_back(static_cast<char>(cp));
-        } else if (cp < 0x800) {
-            out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        } else if (cp < 0x10000) {
-            out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        } else {
-            out.push_back(static_cast<char>(0xF0 | (cp >> 18)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        }
-    }
-    env->ReleaseStringChars(s, u);
-    return out;
-}
-
-jstring jstringFromUtf8(JNIEnv* env, const std::string& s) {
-    std::vector<jchar> u;
-    u.reserve(s.size());
-    const auto cont = [&](size_t i) { return i < s.size() && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80; };
-    for (size_t i = 0; i < s.size();) {
-        const unsigned char c = static_cast<unsigned char>(s[i]);
-        uint32_t cp = 0xFFFD;
-        size_t len = 1;
-        if (c < 0x80) {
-            cp = c;
-        } else if ((c & 0xE0) == 0xC0 && cont(i + 1)) {
-            cp = ((c & 0x1Fu) << 6) | (static_cast<unsigned char>(s[i + 1]) & 0x3Fu);
-            len = 2;
-            if (cp < 0x80) cp = 0xFFFD;
-        } else if ((c & 0xF0) == 0xE0 && cont(i + 1) && cont(i + 2)) {
-            cp = ((c & 0x0Fu) << 12) | ((static_cast<unsigned char>(s[i + 1]) & 0x3Fu) << 6) |
-                 (static_cast<unsigned char>(s[i + 2]) & 0x3Fu);
-            len = 3;
-            if (cp < 0x800 || (cp >= 0xD800 && cp <= 0xDFFF)) cp = 0xFFFD;
-        } else if ((c & 0xF8) == 0xF0 && cont(i + 1) && cont(i + 2) && cont(i + 3)) {
-            cp = ((c & 0x07u) << 18) | ((static_cast<unsigned char>(s[i + 1]) & 0x3Fu) << 12) |
-                 ((static_cast<unsigned char>(s[i + 2]) & 0x3Fu) << 6) | (static_cast<unsigned char>(s[i + 3]) & 0x3Fu);
-            len = 4;
-            if (cp < 0x10000 || cp > 0x10FFFF) cp = 0xFFFD;
-        }
-        i += len;
-        if (cp >= 0x10000) {
-            cp -= 0x10000;
-            u.push_back(static_cast<jchar>(0xD800 + (cp >> 10)));
-            u.push_back(static_cast<jchar>(0xDC00 + (cp & 0x3FF)));
-        } else {
-            u.push_back(static_cast<jchar>(cp));
-        }
-    }
-    return env->NewString(u.data(), static_cast<jsize>(u.size()));
-}
 
 // ---- upcalls ------------------------------------------------------------------------------------------------
 
@@ -146,7 +71,7 @@ bool clearedException(JNIEnv* env) {
 
 void reportError(JNIEnv* env, jobject host, const Ids& ids, const std::string& message) {
     if (message.empty()) return;
-    jstring js = jstringFromUtf8(env, message);
+    jstring js = jniStringFromUtf8(env, message);
     if (!js) { clearedException(env); return; }
     env->CallVoidMethod(host, ids.hostError, js);
     clearedException(env);
@@ -217,7 +142,7 @@ public:
             clearedException(env_);
         }
         release();
-        jstring js = jstringFromUtf8(env_, name_);
+        jstring js = jniStringFromUtf8(env_, name_);
         if (js) {
             env_->CallVoidMethod(host_, ids_.hostDelete, js);
             clearedException(env_);
@@ -243,7 +168,7 @@ private:
 // Asks the host for the output `name` (replacing an existing one); null, with the host's reason reported, when it cannot.
 std::unique_ptr<xfer::ByteSink> createHostOutput(JNIEnv* env, jobject host, const Ids& ids, jbyteArray buf,
                                                  const std::string& name) {
-    jstring js = jstringFromUtf8(env, name);
+    jstring js = jniStringFromUtf8(env, name);
     if (!js) { clearedException(env); return nullptr; }
     jobject stream = env->CallObjectMethod(host, ids.hostCreate, js);
     const bool threw = clearedException(env);
@@ -277,7 +202,7 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_xferSplitNative(
     jbyteArray buf = env->NewByteArray(kJavaBufBytes);
     if (!buf) { clearedException(env); return kFailed; }
 
-    const std::string name = utf8FromJString(env, displayName);
+    const std::string name = jniStringToUtf8(env, displayName);
     JavaInputSource src(env, input, ids, buf);
     EngineXferObserver obs(opId);
     const xfer::OutputOpener open = [&](const std::string& n) { return createHostOutput(env, host, ids, buf, n); };
@@ -303,10 +228,10 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_xferJoinNative(
     jbyteArray buf = env->NewByteArray(kJavaBufBytes);
     if (!buf) { clearedException(env); return kFailed; }
 
-    const std::string name = utf8FromJString(env, outputName);
-    const std::filesystem::path first = xfer::pathFromUtf8(utf8FromJString(env, firstPartPath));
+    const std::string name = jniStringToUtf8(env, outputName);
+    const std::filesystem::path first = xfer::pathFromUtf8(jniStringToUtf8(env, firstPartPath));
     const std::filesystem::path hint =
-            outputPathHint ? xfer::pathFromUtf8(utf8FromJString(env, outputPathHint)) : std::filesystem::path();
+            outputPathHint ? xfer::pathFromUtf8(jniStringToUtf8(env, outputPathHint)) : std::filesystem::path();
     // Before the output is created: creating it replaces a file of that name, and that must not be a part.
     if (xfer::isPartOfSequence(first, hint)) {
         reportError(env, host, ids, "the output file is one of the parts");
@@ -334,11 +259,11 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_xferPartSequenceNative(JNIEnv* env,
     JNI_TRY
     jclass stringClass = env->FindClass("java/lang/String");
     if (!stringClass || !firstPartPath) return nullptr;
-    const std::vector<std::string> names = xfer::partSequenceNames(xfer::pathFromUtf8(utf8FromJString(env, firstPartPath)));
+    const std::vector<std::string> names = xfer::partSequenceNames(xfer::pathFromUtf8(jniStringToUtf8(env, firstPartPath)));
     jobjectArray arr = env->NewObjectArray(static_cast<jsize>(names.size()), stringClass, nullptr);
     if (!arr) return nullptr;
     for (size_t i = 0; i < names.size(); ++i) {
-        jstring js = jstringFromUtf8(env, names[i]);
+        jstring js = jniStringFromUtf8(env, names[i]);
         if (!js) { clearedException(env); return nullptr; }
         env->SetObjectArrayElement(arr, static_cast<jsize>(i), js);
         env->DeleteLocalRef(js);

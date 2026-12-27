@@ -16,13 +16,13 @@ import 'package:vaultexplorer/features/sync/domain/models/sync_plan.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_rule.dart';
 import 'package:vaultexplorer/features/sync/domain/scheduled_run_tracker.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_cancellation.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_rule_runner.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_rule_validation.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_ledger_key.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_run_scheduler.dart';
 import 'package:vaultexplorer/features/sync/services/live_watch_service.dart';
-import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
+import 'package:vaultexplorer/core/locking/sync_lock_barrier.dart';
 import 'package:vaultexplorer/features/sync/services/sync_notification_bridge.dart';
 import 'package:vaultexplorer/features/sync/services/sync_status.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart'

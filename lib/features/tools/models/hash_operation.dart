@@ -2,7 +2,7 @@ library;
 
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/tools/models/hash_verifier_models.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 
 /// What kind of checksum work a run of the File Checksum & Hash Verifier
 /// tool represents: individually-picked files, or every file discovered by
@@ -95,16 +95,6 @@ class HashOperationProgress {
   double? get hashingFraction {
     if (phase != HashOperationPhase.hashing || discoveredBytes <= 0) return null;
     return (processedBytes / discoveredBytes).clamp(0.0, 1.0);
-  }
-
-  /// 0.0-1.0 estimate for the *current file's* progress bar, for a file
-  /// large enough that a sub-progress readout is worth showing. `null`
-  /// when either figure isn't known yet.
-  double? get currentFileFraction {
-    final total = currentFileBytes;
-    final done = currentFileProcessedBytes;
-    if (total == null || done == null || total <= 0) return null;
-    return (done / total).clamp(0.0, 1.0);
   }
 }
 

@@ -10,12 +10,13 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
+import 'package:vaultexplorer/core/services/vault_items_changed_signal.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/core/utils/totp_engine.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/data/services/vault_items_service.dart';
-import 'package:vaultexplorer/features/authenticator/authenticator_registry_controller.dart';
 
 part 'vault_item_edit_controller.g.dart';
 
@@ -48,6 +49,45 @@ class VaultItemEdit extends _$VaultItemEdit {
     return const VaultItemEditState();
   }
 
+  /// The form doesn't show the app's own keys (passkey, app associations), so
+  /// keep them. A null [customFields] means the caller didn't edit those;
+  /// otherwise it's the complete list, and a missing one was deleted.
+  Map<String, String> _mergeFields(
+    VaultItem existing,
+    Map<String, String> fieldMap,
+    Map<String, String>? customFields,
+  ) {
+    final merged = {...existing.fields};
+    if (customFields != null) {
+      for (final field in existing.customFields()) {
+        merged.remove(field.key);
+      }
+    }
+    merged
+      ..addAll(fieldMap)
+      ..addAll(customFields ?? const {});
+    // A login's code settings aren't on the form, and describe the old secret.
+    final secret = fieldMap['totp_secret'];
+    if (existing.type == VaultItemType.password &&
+        secret != null &&
+        secret != (existing.fields['totp_secret'] ?? '').trim()) {
+      kTotpSettingKeys.forEach(merged.remove);
+    }
+    return merged;
+  }
+
+  /// Applies the edits the form keeps apart from its single-value fields.
+  static void _applyLoginExtras(
+    Map<String, String> fields,
+    List<String>? extraWebsites,
+    Set<int> removedPasskeys,
+  ) {
+    if (extraWebsites != null) {
+      setWebsites(fields, [fields[kUrlFieldKey] ?? '', ...extraWebsites]);
+    }
+    removePasskeys(fields, removedPasskeys);
+  }
+
   /// Runs validation-adjacent-but-not-validation logic: resolves a unique
   /// on-disk name, renames on-disk if an existing item's title changed,
   /// and persists the item. Returns the final saved path on success, null
@@ -61,6 +101,11 @@ class VaultItemEdit extends _$VaultItemEdit {
     required String currentDirPath,
     required String newTitle,
     required Map<String, String> fieldMap,
+    Map<String, String>? customFields,
+    Set<String>? hiddenFields,
+    List<String>? extraWebsites,
+    Set<int> removedPasskeys = const {},
+    List<ItemAttachment>? attachments,
   }) async {
     final fileIoApi = ref.read(vaultFileIoApiProvider);
     state = VaultItemEditState(
@@ -70,6 +115,7 @@ class VaultItemEdit extends _$VaultItemEdit {
     try {
       final isNew = existing == null;
       String finalPath = filePath ?? '';
+      String? renamedFrom;
 
       final destDirPath = isNew
           ? currentDirPath
@@ -114,24 +160,27 @@ class VaultItemEdit extends _$VaultItemEdit {
 
         await fileIoApi.renameFile(container, oldPath, newPath);
         finalPath = newPath;
+        renamedFrom = oldPath;
       }
 
-      final item = isNew
-          ? VaultItem.create(type, newTitle).copyWithFields(fieldMap, newTitle)
-          : existing.copyWithFields(fieldMap, newTitle);
+      final fields = isNew
+          ? {...fieldMap, ...?customFields}
+          : _mergeFields(existing, fieldMap, customFields);
+      _applyLoginExtras(fields, extraWebsites, removedPasskeys);
+      final item = (existing ?? VaultItem.create(type, newTitle)).copyWithFields(
+        fields,
+        newTitle,
+        newHiddenFields: hiddenFields,
+        newAttachments: attachments,
+      );
 
       final ok = await ref
           .read(vaultItemsServiceProvider)
           .saveItem(container, finalPath, item);
 
-      // Fire-and-forget: keeps the Authenticator screen/AppBar icon live
-      // for this vault immediately after a TOTP-capable item is added,
-      // edited, or has its title changed -- rather than only refreshing on
-      // the next lock/unlock cycle. Cheap even when the saved item has
-      // nothing to do with TOTP (one rescan of just this vault, not every
-      // mounted one).
-      if (ok) {
-        unawaited(ref.read(authenticatorRegistryProvider.notifier).refreshContainer(container));
+      // A rename stands even if the save after it failed.
+      if (ok || renamedFrom != null) {
+        VaultItemsChangedSignal.notify(container, paths: [?renamedFrom, finalPath]);
       }
 
       return ok ? finalPath : null;

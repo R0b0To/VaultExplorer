@@ -1,5 +1,7 @@
 #include <jni.h>
 #include <cstring>
+#include <algorithm>
+#include <sys/stat.h>
 #include <vector>
 #include <mutex>
 #include <shared_mutex>
@@ -165,7 +167,9 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_encryptSingleFileNative(
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
+// 0 = done, 1 = failed (wrong password or keyfiles, damaged file, cancelled), and for age files only:
+// 2 = encrypted to a public key rather than a passphrase, 3 = scrypt work factor above the supported maximum.
+extern "C" JNIEXPORT jint JNICALL
 Java_com_aeidolon_vaultexplorer_NativeEngine_decryptSingleFileNative(
         JNIEnv* env, jobject,
         jint srcFd, jint destFd,
@@ -182,16 +186,69 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_decryptSingleFileNative(
         reportSplitJoinProgress(opId, done, total);
     };
 
+    veage::DecryptStatus ageStatus = veage::DecryptStatus::Ok;
     bool ok = decryptSingleFile(
         srcFd, destFd,
         reinterpret_cast<const unsigned char*>(nativePass), passLen,
         kfFds.empty() ? nullptr : kfFds.data(), static_cast<int>(kfFds.size()),
-        opId, cancelCheck, progressCb
+        opId, cancelCheck, progressCb, &ageStatus
     );
 
     if (nativePass) env->ReleaseStringUTFChars(password, nativePass);
-    return ok ? JNI_TRUE : JNI_FALSE;
-    JNI_CATCH_RETURN(JNI_FALSE)
+    if (ok) return 0;
+    if (ageStatus == veage::DecryptStatus::NotPassphrase) return 2;
+    if (ageStatus == veage::DecryptStatus::WorkFactorTooHigh) return 3;
+    return 1;
+    JNI_CATCH_RETURN(1)
+}
+
+// View-only decrypt: the plaintext goes to memory, never to a file. statusOut[0] takes the codes of
+// decryptSingleFileNative, plus 4 when the plaintext is larger than maxBytes.
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_aeidolon_vaultexplorer_NativeEngine_decryptSingleFileToBufferNative(
+        JNIEnv* env, jobject,
+        jint srcFd, jstring password, jintArray keyfileFds, jint maxBytes, jintArray statusOut) {
+    JNI_TRY
+    const auto report = [env, statusOut](jint code) { env->SetIntArrayRegion(statusOut, 0, 1, &code); };
+    report(1);
+
+    struct stat st{};
+    if (maxBytes <= 0 || fstat(srcFd, &st) != 0 || st.st_size < 0) return nullptr;
+    // No format's plaintext is longer than its file.
+    std::vector<uint8_t> plain(static_cast<size_t>(
+        std::min<uint64_t>(static_cast<uint64_t>(st.st_size), static_cast<uint64_t>(maxBytes))));
+    struct Wipe {
+        std::vector<uint8_t>& v;
+        ~Wipe() { vecrypto::zeroize(v.data(), v.size()); }
+    } wipe{plain};
+    veplain::BufferSink sink(plain.data(), plain.size());
+
+    std::vector<int> kfFds = extractKeyfileFds(env, keyfileFds);
+    const char* nativePass = env->GetStringUTFChars(password, nullptr);
+    const size_t passLen = nativePass ? strlen(nativePass) : 0;
+
+    veage::DecryptStatus ageStatus = veage::DecryptStatus::Ok;
+    const bool ok = decryptSingleFileTo(
+        srcFd, sink,
+        reinterpret_cast<const unsigned char*>(nativePass), passLen,
+        kfFds.empty() ? nullptr : kfFds.data(), static_cast<int>(kfFds.size()),
+        0, nullptr, nullptr, &ageStatus
+    );
+    if (nativePass) env->ReleaseStringUTFChars(password, nativePass);
+
+    if (!ok) {
+        if (sink.overflowed()) report(4);
+        else if (ageStatus == veage::DecryptStatus::NotPassphrase) report(2);
+        else if (ageStatus == veage::DecryptStatus::WorkFactorTooHigh) report(3);
+        return nullptr;
+    }
+    jbyteArray result = env->NewByteArray(static_cast<jsize>(sink.size()));
+    if (result == nullptr) return nullptr;
+    env->SetByteArrayRegion(result, 0, static_cast<jsize>(sink.size()),
+                            reinterpret_cast<const jbyte*>(plain.data()));
+    report(0);
+    return result;
+    JNI_CATCH_RETURN(nullptr)
 }
 
 extern "C" JNIEXPORT jint JNICALL
@@ -380,32 +437,6 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_scryptNative(
     jbyteArray result = env->NewByteArray(dkLen);
     env->SetByteArrayRegion(result, 0, dkLen, reinterpret_cast<const jbyte*>(out.data()));
     vecrypto::zeroize(out.data(), out.size());
-    return result;
-    JNI_CATCH_RETURN(nullptr)
-}
-
-extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_aeidolon_vaultexplorer_NativeEngine_cryfsEncryptBlockNative(
-        JNIEnv* env, jobject,
-        jint cipherId, jbyteArray key, jbyteArray plaintext) {
-    JNI_TRY
-    if (!key || !plaintext || cipherId < 0) return nullptr;
-    jsize keyLen = env->GetArrayLength(key);
-    jsize ptLen = env->GetArrayLength(plaintext);
-    jbyte* keyData = env->GetByteArrayElements(key, nullptr);
-    jbyte* ptData = ptLen > 0 ? env->GetByteArrayElements(plaintext, nullptr) : nullptr;
-    std::vector<uint8_t> out = cryfsBlockEncrypt(
-        static_cast<CryfsCipherId>(cipherId),
-        reinterpret_cast<const uint8_t*>(keyData), static_cast<size_t>(keyLen),
-        reinterpret_cast<const uint8_t*>(ptData), static_cast<size_t>(ptLen)
-    );
-    env->ReleaseByteArrayElements(key, keyData, JNI_ABORT);
-    if (ptData) env->ReleaseByteArrayElements(plaintext, ptData, JNI_ABORT);
-    if (out.empty() && ptLen != 0) return nullptr;
-    jbyteArray result = env->NewByteArray(out.size());
-    if (!out.empty()) {
-        env->SetByteArrayRegion(result, 0, out.size(), reinterpret_cast<const jbyte*>(out.data()));
-    }
     return result;
     JNI_CATCH_RETURN(nullptr)
 }

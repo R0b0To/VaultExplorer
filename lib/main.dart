@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vaultexplorer/app/app_provider_overrides.dart';
 import 'package:vaultexplorer/core/utils/last_pointer.dart';
 import 'package:vaultexplorer/app/app_bootstrap.dart';
 import 'package:vaultexplorer/app/desktop_app_host.dart';
@@ -10,14 +11,13 @@ import 'package:vaultexplorer/core/api/vault_engine_channel.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_engine_binding.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/api/vault_hash_api.dart';
-import 'package:vaultexplorer/core/providers/app_data_erase_guard.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/widgets/desktop_semantics_gate.dart';
 import 'package:vaultexplorer/core/windowing/desktop_windowing.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_screen.dart';
-import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
-import 'package:vaultexplorer/features/dashboard/widgets/lock_all_vaults.dart';
+import 'package:vaultexplorer/features/authenticator/widgets/item_totp_card.dart';
+import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 import 'package:vaultexplorer/features/sync/services/scheduled_sync_background.dart';
 import 'package:vaultexplorer/features/tools/widgets/tool_view_builder.dart';
 
@@ -75,18 +75,7 @@ void main() async {
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   }
 
-  final appContainer = ProviderContainer(
-    overrides: [
-      appDataErasePreparationProvider.overrideWithValue((context, ref) async {
-        await lockAllVaults(
-          context,
-          ref,
-          ref.read(vaultDashboardControllerProvider).mounted,
-        );
-        return ref.read(vaultDashboardControllerProvider).mounted.isEmpty;
-      }),
-    ],
-  );
+  final appContainer = ProviderContainer(overrides: appProviderOverrides());
   final vaultEngineEvents = appContainer.read(vaultEngineEventsProvider);
   final sessionLockController = appContainer.read(
     sessionLockControllerProvider,
@@ -95,6 +84,20 @@ void main() async {
 
   configurePlatformIntegrations(appContainer);
   authenticatorToolViewBuilder = (_) => const AuthenticatorScreen();
+  itemTotpCardBuilder = ({
+    required container,
+    required filePath,
+    required item,
+    required showNumbers,
+    required onItemChanged,
+  }) => ItemTotpCard(
+    key: ValueKey('totp:$filePath'),
+    container: container,
+    filePath: filePath,
+    item: item,
+    showNumbers: showNumbers,
+    onItemChanged: onItemChanged,
+  );
 
   // Linux/Windows: every window of the app, the main one included, is a native
   // window that stands on its own (see DesktopAppHost), so the root is started

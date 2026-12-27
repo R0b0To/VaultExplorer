@@ -2,10 +2,9 @@
 //
 // Kotlin side: com.aeidolon.vaultexplorer.volman.NativeVolumeManager.
 //
-// This is deliberately a thin start: the manager can already do far more (listing, chunked
-// I/O, streams -- see volman/vm_manager.h), but the Android app moves over one operation at
-// a time. Today that is copying a file between any two unlocked volumes, which is what
-// ContainerFileSystem.copyFileStreaming used to do chunk by chunk across JNI.
+// The manager can already do far more (chunked I/O, streams, the other namespace calls -- see
+// volman/vm_manager.h), but the Android app moves over one operation at a time. Today that is
+// listing a folder, and copying a file between any two unlocked volumes.
 //
 // Slots are filled lazily and cleaned up for free. Kotlin calls nativeAttach* right before
 // it needs a volume in the manager; nothing has to hook "unlocked" / "locked" events:
@@ -14,17 +13,22 @@
 //     slot on the next attach;
 //   * a folder-vault slot dies when anyone closes the vault (NativeFolderVault.nativeClose
 //     included), which fv::Vault::closed() reports.
-// Every attach carries a tag naming the session (Kotlin passes one that is unique per
-// unlock), so a slot that still belongs to another live session is never taken over.
+// Every slot carries a tag naming its unlock session (the engine's session epoch for a disk
+// image, the vault handle for a folder vault), so one left over from an earlier unlock is never
+// mistaken for the current one, and a slot belonging to another live vault is never taken over.
 //
 // Strings cross as UTF-16 -> UTF-8 (jni_utf8.h), not NewStringUTF/GetStringUTFChars.
 #include <jni.h>
 #include <android/log.h>
 
+#include <algorithm>
 #include <memory>
 #include <string>
+#include <vector>
 
+#include "container_utils.h"
 #include "jni_bridge_common.h"
+#include "session_guard_jni.h"
 #include "jni_callbacks.h"
 #include "jni_utf8.h"
 #include "foldervault_registry.h"
@@ -82,15 +86,10 @@ bool attachTagged(int volId, const std::string& tag, Make&& make) {
 VM_JNI(void, nativeInit)(JNIEnv*, jclass) {}
 
 // Puts the engine's block-device volume `volId` into manager slot `volId`. False when that
-// volume is not unlocked, or the slot belongs to another live session.
-VM_JNI(jboolean, nativeAttachBlock)(JNIEnv* env, jclass, jint volId, jstring tag) {
+// volume is not unlocked, or the slot belongs to a live folder vault.
+VM_JNI(jboolean, nativeAttachBlock)(JNIEnv* env, jclass, jint volId) {
     JNI_TRY
-    if (volId < 0 || volId >= MAX_VOLUMES) return JNI_FALSE;
-    const std::string t = jniStringToUtf8(env, tag);
-    return attachTagged(volId, t,
-                        [&]() -> std::shared_ptr<vm::Volume> { return vm::wrapBlockVolume(volId); })
-               ? JNI_TRUE
-               : JNI_FALSE;
+    return vm::attachBlockVolume(manager(), volId) ? JNI_TRUE : JNI_FALSE;
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
@@ -112,12 +111,210 @@ VM_JNI(jboolean, nativeAttachFolderVault)(JNIEnv* env, jclass, jint volId, jlong
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 
-// Does manager slot `volId` hold a live volume attached with this tag?
-VM_JNI(jboolean, nativeIsAttached)(JNIEnv* env, jclass, jint volId, jstring tag) {
+static jobjectArray toStringArray(JNIEnv* env, std::vector<std::string>& entries, bool scrub) {
+    jclass stringClass = env->FindClass("java/lang/String");
+    jobjectArray result = env->NewObjectArray(static_cast<jsize>(entries.size()), stringClass, nullptr);
+    for (size_t i = 0; result && i < entries.size(); ++i) {
+        if (scrub) sanitizeString(entries[i]);
+        jstring entry = jniStringFromUtf8(env, entries[i]);
+        env->SetObjectArrayElement(result, static_cast<jsize>(i), entry);
+        env->DeleteLocalRef(entry);
+    }
+    env->DeleteLocalRef(stringClass);
+    return result;
+}
+
+// One folder of the attached volume in slot `volId`, as wire entries (filesystems/dir_entry_wire.h).
+// null means the folder could not be read (or the slot is empty), never that it is empty.
+VM_JNI(jobjectArray, nativeListDirectory)(JNIEnv* env, jclass, jint volId, jstring path) {
     JNI_TRY
-    if (volId < 0 || volId >= MAX_VOLUMES) return JNI_FALSE;
-    vm::VolumeManager& m = manager();
-    return (m.isUnlocked(volId) && m.tagOf(volId) == jniStringToUtf8(env, tag)) ? JNI_TRUE : JNI_FALSE;
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume) return nullptr;
+    std::vector<std::string> entries;
+    if (!vm::ok(manager().listDirectory(volId, jniStringToUtf8(env, path), entries))) return nullptr;
+    // Names on a disk image come out of an untrusted filesystem: scrub control characters and
+    // malformed UTF-8. A folder vault's names are passed through as they are, so that they can
+    // be handed back to open the same entry.
+    const bool scrub = volume->family() == vm::Family::BlockDevice;
+    return toStringArray(env, entries, scrub);
+    JNI_CATCH_RETURN(nullptr)
+}
+
+// -1 when the file cannot be read.
+VM_JNI(jlong, nativeGetFileSize)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    int64_t size = -1;
+    if (!vm::ok(manager().getFileSize(volId, jniStringToUtf8(env, path), size))) return -1;
+    return size;
+    JNI_CATCH_RETURN(-1)
+}
+
+// Total size of the files under a folder. A disk image that cannot tell (and an empty slot)
+// answers 0; a folder vault's own answer, -1 included, is passed on.
+VM_JNI(jlong, nativeGetFolderSize)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume) return 0;
+    int64_t size = 0;
+    manager().getFolderSize(volId, jniStringToUtf8(env, path), size);
+    if (size < 0 && volume->family() == vm::Family::BlockDevice) return 0;
+    return size;
+    JNI_CATCH_RETURN(-1)
+}
+
+// The disk-image entry points these replaced raised READ_ONLY rather than just failing, and the
+// app words the two differently.
+static bool refusedReadOnly(JNIEnv* env, int volId, const char* operation) {
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume || volume->family() != vm::Family::BlockDevice) return false;
+    // BlockVolume is the only adapter of that family.
+    if (!std::static_pointer_cast<vm::BlockVolume>(volume)->unlockedReadOnly()) return false;
+    throwReadOnly(env, volId, operation);
+    return true;
+}
+
+VM_JNI(jboolean, nativeCreateDirectory)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "createDirectory")) return JNI_FALSE;
+    return vm::ok(manager().createDirectory(volId, jniStringToUtf8(env, path))) ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+VM_JNI(jboolean, nativeRenameFile)(JNIEnv* env, jclass, jint volId, jstring from, jstring to) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "renameFile")) return JNI_FALSE;
+    return vm::ok(manager().renameFile(volId, jniStringToUtf8(env, from), jniStringToUtf8(env, to)))
+               ? JNI_TRUE
+               : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+VM_JNI(jboolean, nativeDeleteFile)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "deleteFile")) return JNI_FALSE;
+    return vm::ok(manager().deleteFile(volId, jniStringToUtf8(env, path))) ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+VM_JNI(jboolean, nativeSetLastModifiedTime)(JNIEnv* env, jclass, jint volId, jstring path, jlong epochSeconds) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "setLastModifiedTime")) return JNI_FALSE;
+    return vm::ok(manager().setLastModifiedTime(volId, jniStringToUtf8(env, path), epochSeconds)) ? JNI_TRUE
+                                                                                                  : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+// Symlinks are not part of a folder listing; only callers that can show one ask. null: could not
+// be read.
+VM_JNI(jobjectArray, nativeListSymlinks)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    std::vector<std::string> entries;
+    if (!vm::ok(manager().listSymlinks(volId, jniStringToUtf8(env, path), entries))) return nullptr;
+    return toStringArray(env, entries, /*scrub=*/false);
+    JNI_CATCH_RETURN(nullptr)
+}
+
+VM_JNI(jstring, nativeReadSymlink)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    std::string target;
+    if (!vm::ok(manager().readSymlink(volId, jniStringToUtf8(env, path), target))) return nullptr;
+    return jniStringFromUtf8(env, target);
+    JNI_CATCH_RETURN(nullptr)
+}
+
+VM_JNI(jboolean, nativeCreateSymlink)(JNIEnv* env, jclass, jint volId, jstring path, jstring target) {
+    JNI_TRY
+    if (refusedReadOnly(env, volId, "createSymlink")) return JNI_FALSE;
+    return vm::ok(manager().createSymlink(volId, jniStringToUtf8(env, path), jniStringToUtf8(env, target)))
+               ? JNI_TRUE
+               : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+// Entries a folder vault holds but does not list (sync-conflict copies, undecryptable names).
+// -1 = unknown.
+VM_JNI(jint, nativeHiddenEntryCount)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    int count = -1;
+    if (!vm::ok(manager().hiddenEntryCount(volId, jniStringToUtf8(env, path), count))) return -1;
+    return count;
+    JNI_CATCH_RETURN(-1)
+}
+
+// Read handles come from the manager and die with the volume they were opened on, so reading and
+// closing need no attach. 0 = the file could not be opened.
+VM_JNI(jlong, nativeOpenStream)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    uint64_t handle = 0;
+    if (!vm::ok(manager().openStream(volId, jniStringToUtf8(env, path), handle))) return 0;
+    return static_cast<jlong>(handle);
+    JNI_CATCH_RETURN(0)
+}
+
+// Bytes read into the start of `out`, 0 at end of file, -1 on failure.
+VM_JNI(jint, nativeReadStream)(JNIEnv* env, jclass, jint volId, jlong handle, jlong offset, jbyteArray out, jint length) {
+    JNI_TRY
+    if (handle <= 0 || offset < 0 || out == nullptr) return -1;
+    length = std::min(length, static_cast<jint>(env->GetArrayLength(out)));   // never past the caller's array
+    if (length <= 0) return -1;
+    jbyte* destination = env->GetByteArrayElements(out, nullptr);
+    if (!destination) return -1;
+    const int64_t read = manager().readStream(volId, static_cast<uint64_t>(handle), static_cast<uint64_t>(offset),
+                                              reinterpret_cast<uint8_t*>(destination), static_cast<size_t>(length));
+    env->ReleaseByteArrayElements(out, destination, 0);
+    return static_cast<jint>(read);
+    JNI_CATCH_RETURN(-1)
+}
+
+VM_JNI(void, nativeCloseStream)(JNIEnv* env, jclass, jint volId, jlong handle) {
+    JNI_TRY
+    if (handle > 0) manager().closeStream(volId, static_cast<uint64_t>(handle));
+    JNI_CATCH_VOID
+}
+
+// The longest single request a disk image accepts, as before.
+static constexpr jint kMaxDiskRequest = 64 * 1024 * 1024;
+
+VM_JNI(jbyteArray, nativeReadFileChunk)(JNIEnv* env, jclass, jint volId, jstring path, jlong offset, jint length) {
+    JNI_TRY
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume || length < 0) return nullptr;
+    // A disk image answers null, never an empty array, at end of file and for an empty or
+    // over-long request: callers stop on null. A folder vault may answer an empty array.
+    const bool disk = volume->family() == vm::Family::BlockDevice;
+    if (disk && (length == 0 || length > kMaxDiskRequest)) return nullptr;
+    vm::Bytes plain;
+    if (!vm::ok(manager().readFileChunk(volId, jniStringToUtf8(env, path), offset, static_cast<size_t>(length), plain)))
+        return nullptr;
+    if (disk && plain.empty()) return nullptr;
+    jbyteArray result = env->NewByteArray(static_cast<jsize>(plain.size()));
+    if (result && !plain.empty())
+        env->SetByteArrayRegion(result, 0, static_cast<jsize>(plain.size()), reinterpret_cast<const jbyte*>(plain.data()));
+    vm::secureZero(plain.data(), plain.size());
+    return result;
+    JNI_CATCH_RETURN(nullptr)
+}
+
+VM_JNI(jboolean, nativeWriteFileChunk)(JNIEnv* env, jclass, jint volId, jstring path, jlong offset, jbyteArray data) {
+    JNI_TRY
+    const std::shared_ptr<vm::Volume> volume = manager().get(volId);
+    if (!volume || data == nullptr) return JNI_FALSE;
+    const jsize length = env->GetArrayLength(data);
+    if (volume->family() == vm::Family::BlockDevice && length > kMaxDiskRequest) return JNI_FALSE;
+    if (refusedReadOnly(env, volId, "writeFileChunk")) return JNI_FALSE;
+    const std::string target = jniStringToUtf8(env, path);
+    vm::Bytes plain(static_cast<size_t>(length));
+    if (length > 0) env->GetByteArrayRegion(data, 0, length, reinterpret_cast<jbyte*>(plain.data()));
+    const bool written = vm::ok(manager().writeFileChunk(volId, target, offset, plain.data(), plain.size()));
+    vm::secureZero(plain.data(), plain.size());
+    return written ? JNI_TRUE : JNI_FALSE;
+    JNI_CATCH_RETURN(JNI_FALSE)
+}
+
+// Commits a folder vault's staged writes. A disk image has nothing to commit.
+VM_JNI(jboolean, nativeFinishWrite)(JNIEnv* env, jclass, jint volId, jstring path) {
+    JNI_TRY
+    return vm::ok(manager().finishWrite(volId, jniStringToUtf8(env, path))) ? JNI_TRUE : JNI_FALSE;
     JNI_CATCH_RETURN(JNI_FALSE)
 }
 

@@ -2,7 +2,7 @@ import 'media_viewer_action.dart';
 import 'scrub_preview_style.dart';
 import 'video_aspect_ratio_mode.dart';
 import 'resume_playback_mode.dart';
-import 'thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
 import 'media_decoder_mode.dart';
 import 'audio_equalizer_settings.dart';
 

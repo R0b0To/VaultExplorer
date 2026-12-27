@@ -1,11 +1,6 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
-
 object ImportProgressBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     private val tracker = TransferProgressTracker("onImportProgress")
 
     /** Marks opId as a tracked import. */
@@ -26,7 +21,7 @@ object ImportProgressBridge {
         transferredBytes: Long = 0L,
         totalBytes: Long = 0L,
     ) {
-        tracker.reportProgress(channel, opId, done, total, currentName, transferredBytes, totalBytes)
+        tracker.reportProgress(EngineChannels.forOperation(opId), opId, done, total, currentName, transferredBytes, totalBytes)
     }
 
     /** See [TransferProgressTracker.beginFileChunks]. */
@@ -38,7 +33,7 @@ object ImportProgressBridge {
     /** See [TransferProgressTracker.reportChunk]. */
     @JvmStatic
     fun reportChunk(opId: Int, bytesDelta: Long) {
-        tracker.reportChunk(channel, opId, bytesDelta)
+        tracker.reportChunk(EngineChannels.forOperation(opId), opId, bytesDelta)
     }
 
     /**
@@ -50,7 +45,7 @@ object ImportProgressBridge {
      */
     @JvmStatic
     fun reportImportPlan(opId: Int, itemIndex: Int, entries: List<List<Any>>) {
-        val ch = channel ?: return
+        val ch = EngineChannels.forOperation(opId) ?: return
         val chunks = if (entries.isEmpty()) listOf(emptyList()) else entries.chunked(2000)
         for ((i, chunk) in chunks.withIndex()) {
             val last = i == chunks.size - 1
@@ -105,7 +100,7 @@ object ImportProgressBridge {
             batch = list.toList()
             list.clear()
         }
-        DartEvents.post(channel, "onImportFilesFinished") { mapOf("opId" to opId, "files" to batch) }
+        DartEvents.post(EngineChannels.forOperation(opId), "onImportFilesFinished") { mapOf("opId" to opId, "files" to batch) }
     }
 
     @JvmStatic
@@ -117,7 +112,7 @@ object ImportProgressBridge {
 
     @JvmStatic
     fun reportSkippedInvalidName(opId: Int, name: String, reasons: List<String>) {
-        DartEvents.post(channel, "onImportItemSkipped") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onImportItemSkipped") {
             mapOf(
                 "opId" to opId,
                 "name" to name,
@@ -134,7 +129,7 @@ object ImportProgressBridge {
         isDir: Boolean,
         success: Boolean,
     ) {
-        DartEvents.post(channel, "onImportItemFinished") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onImportItemFinished") {
             mapOf(
                 "opId" to opId,
                 "sourceName" to sourceName,

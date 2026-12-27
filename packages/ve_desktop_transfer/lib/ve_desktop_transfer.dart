@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:ve_desktop_transfer/src/transfer_models.dart';
 
 export 'src/desktop_drop_zone.dart';
+export 'src/desktop_print.dart';
 export 'src/transfer_models.dart';
 
 typedef DesktopDropListener = void Function(DesktopDropEvent event);

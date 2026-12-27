@@ -1,5 +1,4 @@
 import 'dart:async' show unawaited;
-import 'dart:ui' show FontFeature;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +8,7 @@ import 'package:vaultexplorer/core/theme/app_theme.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/features/browser/viewer/background_playback/background_playback_host.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/native_video_controller.dart';
 import 'package:vaultexplorer/core/theme/music_player_look_preferences.dart';
 import 'package:vaultexplorer/features/browser/viewer/widgets/audio_ambient_backdrop.dart';

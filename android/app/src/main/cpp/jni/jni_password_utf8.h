@@ -4,6 +4,7 @@
 #include <cstring>
 #include <string>
 #include "crypto/ve_crypto.h"
+#include "utf16_utf8.h"
 
 // ── Password text -> bytes, exactly as VeraCrypt (and cryptsetup) hash it ────
 // JNI's GetStringUTFChars() returns *modified* UTF-8: every supplementary-plane
@@ -26,32 +27,7 @@ inline char* vcGetPasswordUtf8(JNIEnv* env, jstring s) {
     }
     const jchar* u = env->GetStringChars(s, nullptr);
     if (u == nullptr) return nullptr;
-    std::string out;
-    out.reserve(static_cast<size_t>(n) * 3 + 1);
-    for (jsize i = 0; i < n; i++) {
-        uint32_t cp = u[i];
-        if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < n && u[i + 1] >= 0xDC00 && u[i + 1] <= 0xDFFF) {
-            cp = 0x10000 + ((cp - 0xD800) << 10) + (static_cast<uint32_t>(u[i + 1]) - 0xDC00);
-            i++;
-        } else if (cp >= 0xD800 && cp <= 0xDFFF) {
-            cp = 0xFFFD;
-        }
-        if (cp < 0x80) {
-            out.push_back(static_cast<char>(cp));
-        } else if (cp < 0x800) {
-            out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        } else if (cp < 0x10000) {
-            out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        } else {
-            out.push_back(static_cast<char>(0xF0 | (cp >> 18)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-            out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-        }
-    }
+    std::string out = jniutf::utf16ToUtf8(reinterpret_cast<const uint16_t*>(u), static_cast<size_t>(n));
     env->ReleaseStringChars(s, u);
     char* r = new char[out.size() + 1];
     std::memcpy(r, out.data(), out.size());

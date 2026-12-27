@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.provider.DocumentsContract
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -15,6 +16,12 @@ import com.aeidolon.vaultexplorer.invalidArgs
  * [ContainerSession.documentProvider] toggle handled in [VaultUnlockHandlers].
  */
 class FolderDocumentProviderHandlers(private val activity: MainActivity) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("mountContainerFolder", ::handleMountContainerFolder)
+        router.route("unmountContainerFolder", ::handleUnmountContainerFolder)
+        router.route("getMountedContainerFolders", ::handleGetMountedContainerFolders)
+    }
 
     companion object {
         private const val AUTHORITY = "com.aeidolon.vaultexplorer.documents"

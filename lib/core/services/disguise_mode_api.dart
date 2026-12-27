@@ -44,35 +44,6 @@ class DisguiseModeApi {
     await _channel.invokeMethod<void>('setMode', {'mode': mode.wireValue});
   }
 
-  Future<PickedLocalPdf?> consumePendingOpenRequest() async {
-    try {
-      final result = await _channel.invokeMethod<Map<dynamic, dynamic>>(
-        'consumePendingOpenRequest',
-      );
-      if (result == null) return null;
-
-      final uri = result['uri'] as String?;
-      if (uri == null || uri.isEmpty) return null;
-
-      return (
-        uri: uri,
-        displayName: (result['displayName'] as String?) ?? 'Document.pdf',
-      );
-    } catch (e) {
-      _logSwallowed('consumePendingOpenRequest', e);
-      return null;
-    }
-  }
-
-  Future<String?> cacheContentUri(String uri) async {
-    try {
-      return await _channel.invokeMethod<String>('cacheContentUri', {'uri': uri});
-    } catch (e) {
-      _logSwallowed('cacheContentUri', e);
-      return null;
-    }
-  }
-
   void setExternalOpenRequestListener(void Function(PickedLocalPdf) onRequest) {
     _channel.setMethodCallHandler((call) async {
       if (call.method != 'externalOpenRequest') return null;

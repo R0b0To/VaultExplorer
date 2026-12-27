@@ -107,6 +107,12 @@ install(CODE "
   endif()
   " COMPONENT Runtime)
 
+# The PDF viewer's renderer process and the PDFium it loads, built beside the engine.
+set(VE_ENGINE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../build/desktop-engine-win")
+install(FILES "${VE_ENGINE_DIR}/ve_pdf_renderer.exe" "${VE_ENGINE_DIR}/pdfium.dll"
+  "${VE_ENGINE_DIR}/pdfium-licenses.txt"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime OPTIONAL)
+
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"

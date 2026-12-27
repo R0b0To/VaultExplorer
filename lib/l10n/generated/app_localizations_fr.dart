@@ -54,6 +54,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfViewerPrintTooltip => 'Imprimer le document';
 
   @override
+  String get pdfViewerPrintFailed => 'Échec de l’impression';
+
+  @override
   String get pdfViewerLoadingDocument => 'Chargement du document…';
 
   @override
@@ -1765,7 +1768,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get couldNotDeleteOriginals =>
-      'Impossible de supprimer le(s) original/originaux';
+      'Impossible de supprimer le(s) original/originaux de manière sécurisée';
 
   @override
   String get videoCapturedEncrypted => 'Vidéo enregistrée';
@@ -4232,9 +4235,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get verbImport => 'Importer';
 
   @override
-  String get verbExport => 'Exporter';
-
-  @override
   String get verbImported => 'Importé';
 
   @override
@@ -4945,6 +4945,35 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get singleFileCryptoDeleteOriginalLabel =>
       'Supprimer les fichiers originaux après le chiffrement';
+
+  @override
+  String get agePassphraseOnly =>
+      'Les fichiers age sont protégés uniquement par une phrase secrète. Les fichiers-clés ne sont pas utilisables.';
+
+  @override
+  String get ageNotPassphraseError =>
+      'Ce fichier age est chiffré pour une clé publique et non avec une phrase secrète : il ne peut pas être ouvert ici.';
+
+  @override
+  String get ageWorkFactorError =>
+      'Le facteur de travail du mot de passe de ce fichier age dépasse ce que cette application prend en charge.';
+
+  @override
+  String get qrBackupButton => 'Afficher en code QR';
+
+  @override
+  String get qrBackupTitle => 'Sauvegarde QR';
+
+  @override
+  String get qrBackupHint =>
+      'Ce code contient le fichier chiffré, pas la phrase secrète. Enregistrez-le ou imprimez-le, et conservez la phrase secrète ailleurs.';
+
+  @override
+  String get qrBackupFailedError =>
+      'Impossible de créer le code QR. Un code contient au plus environ 1,9 Kio : le fichier est peut-être trop volumineux.';
+
+  @override
+  String get qrNotAgeError => 'Ce code QR ne contient pas de fichier age.';
 
   @override
   String singleFileCryptoEncryptButton(num count) {
@@ -8138,9 +8167,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authenticatorScreenTitle => 'Authentificateur';
 
   @override
-  String get authenticatorAppBarTooltip => 'Codes d\'authentification';
-
-  @override
   String get authenticatorEmptyStateTitle =>
       'Aucun code d\'authentification pour l\'instant';
 
@@ -8150,7 +8176,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authenticatorNoVaultsUnlockedMessage =>
-      'Déverrouillez un coffre pour voir ses codes d\'authentification ici.';
+      'Déverrouillez un coffre pour voir ici ses éléments et ses codes.';
 
   @override
   String get authenticatorCodeLabel => 'Code';
@@ -8177,14 +8203,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => 'Copier le code suivant';
 
   @override
-  String get authenticatorSettingsTitle => 'Paramètres de l\'authentificateur';
+  String get authenticatorSettingsTitle => 'Paramètres des éléments sécurisés';
 
   @override
-  String get authenticatorEnableTitle => 'Activer l\'authentificateur';
+  String get authenticatorEnableTitle => 'Activer les éléments sécurisés';
 
   @override
   String get authenticatorEnableSubtitle =>
-      'Analyser automatiquement les coffres ouverts pour trouver des codes 2FA';
+      'Rechercher les éléments sécurisés et les codes 2FA dans les coffres ouverts';
 
   @override
   String get authenticatorShowCodesTitle =>
@@ -8463,7 +8489,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return 'Rempli avec le premier compte ($title). Pour tout importer, scannez depuis l\'écran Authentificateur.';
+    return 'Rempli avec le premier compte ($title). Pour tout importer, scannez depuis l\'écran Éléments sécurisés.';
   }
 
   @override
@@ -10575,47 +10601,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get archiveCompressionStoreTitle => 'Stocker (0) — Aucune compression';
 
   @override
-  String get archiveCompressionStoreDesc =>
-      'Empaquetage instantané, idéal pour les vidéos, la musique et les archives';
-
-  @override
   String get archiveCompressionFastTitle => 'Rapide (1–3) — Rapide';
-
-  @override
-  String get archiveCompressionFastDesc =>
-      'Compression rapide pour le partage quotidien';
 
   @override
   String get archiveCompressionNormalTitle => 'Normal (5) — Équilibré';
 
   @override
-  String get archiveCompressionNormalDesc =>
-      'Compression et vitesse équilibrées';
-
-  @override
   String get archiveCompressionUltraTitle => 'Ultra (9) — Taille minimale';
-
-  @override
-  String get archiveCompressionUltraDesc =>
-      'Taille minimale, compression plus lente';
 
   @override
   String get fileAssocDocumentViewer => 'Visionneuse de documents intégrée';
 
   @override
   String get archiveCompressionMethodLabel => 'Méthode de compression';
-
-  @override
-  String get archiveMethodLzma2Desc =>
-      'Le meilleur choix dans l\'ensemble. Également utilisée par .tar.xz.';
-
-  @override
-  String get archiveMethodLzmaDesc =>
-      'L\'ancienne méthode de 7-Zip. Également utilisée par .tar.lzma.';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      'La plus rapide, avec des fichiers plus volumineux et la compatibilité la plus large. Également utilisée par ZIP et .tar.gz.';
 
   @override
   String get browserTabsEnabledTitle =>
@@ -12483,21 +12481,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Définit la date de modification de chaque fichier sur sa date de prise de vue. Les fichiers sans date de prise de vue sont ignorés. Les fichiers eux-mêmes ne sont pas modifiés.';
 
   @override
-  String get dashboardLayoutLabel => 'Disposition';
-
-  @override
-  String get dashboardLayoutCards => 'Cartes';
-
-  @override
-  String get dashboardLayoutGrid => 'Grille';
-
-  @override
-  String get dashboardLayoutList => 'Liste';
-
-  @override
-  String get dashboardLayoutDetails => 'Détails';
-
-  @override
   String get dashboardColumnFree => 'Espace libre';
 
   @override
@@ -13338,5 +13321,317 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String defaultFolderSheetUseButton(String folder) {
     return 'Enregistrer dans $folder';
+  }
+
+  @override
+  String get qrImportDialogTitle => 'Importer un code QR';
+
+  @override
+  String get qrImportDialogHint =>
+      'Choisissez une image du code QR, ou collez une capture d’écran avec Ctrl+V.';
+
+  @override
+  String get qrImportChoosePicture => 'Choisir une image…';
+
+  @override
+  String get qrImportPasteFromClipboard => 'Coller depuis le presse-papiers';
+
+  @override
+  String get qrImportReading => 'Lecture de l’image…';
+
+  @override
+  String get qrImportNoCodeFound =>
+      'Aucun code QR n’a été trouvé dans cette image. Essayez-en une plus nette ou plus grande.';
+
+  @override
+  String get qrImportUnsupportedPicture =>
+      'Ce type d’image ne peut pas être lu. Utilisez un PNG, JPEG ou WebP.';
+
+  @override
+  String get qrImportClipboardEmpty =>
+      'Le presse-papiers ne contient pas d’image.';
+
+  @override
+  String get qrImportFailed => 'Cette image n’a pas pu être lue.';
+
+  @override
+  String get qrImportPictureTypes => 'Images';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      'Depuis une image ou le presse-papiers : un code unique ou un code QR de transfert Google Authenticator';
+
+  @override
+  String get maskHideAfterTitle => 'Masquer le coffre après avoir quitté';
+
+  @override
+  String get maskHideAfterConfirmTitle =>
+      'Garder le coffre ouvert après avoir quitté ?';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      'Toute personne utilisant votre téléphone déverrouillé peut ouvrir le coffre pendant ce temps. Éteindre l’écran ou maintenir le titre appuyé le masque.';
+
+  @override
+  String get maskHideAfterConfirmButton => 'Garder ouvert';
+
+  @override
+  String get maskHideAfterLockConflictTitle =>
+      'Les coffres se verrouillent quand vous quittez';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return 'Leurs onglets se ferment dès que vous quittez l’appli, donc seul le stockage local reste affiché. Verrouiller plutôt les coffres après $time ?';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return 'Verrouiller après $time';
+  }
+
+  @override
+  String get credentialsSectionHeader => 'Saisie auto et clés d’accès';
+
+  @override
+  String get credentialsAutofillTitle => 'Saisie automatique';
+
+  @override
+  String get credentialsPasskeysTitle => 'Clés d’accès';
+
+  @override
+  String get credentialsPasskeysSubtitle => 'À régler dans Android';
+
+  @override
+  String get credentialsKeyboardTitle => 'Clavier privé';
+
+  @override
+  String get credentialsStatusOn => 'Activé';
+
+  @override
+  String get credentialsStatusOff => 'Désactivé';
+
+  @override
+  String get credentialsVerifyTitle => 'Vérifier avant la saisie';
+
+  @override
+  String get credentialsKeyboardLettersTitle => 'Lettres sur le clavier privé';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle =>
+      'Ajoute une touche ABC pour saisir à la main';
+
+  @override
+  String get credentialsOpenFailed => 'Impossible d’ouvrir les réglages';
+
+  @override
+  String get fieldPasskey => 'Clé d’accès';
+
+  @override
+  String get credentialsAutoLockHint =>
+      'Le verrouillage « Immédiatement » ferme les coffres avant la saisie.';
+
+  @override
+  String get authenticatorTabCodes => 'Codes';
+
+  @override
+  String get authenticatorTabItems => 'Tous';
+
+  @override
+  String get itemsFilterAll => 'Tous';
+
+  @override
+  String get itemsAllVaults => 'Tous les coffres';
+
+  @override
+  String get itemsSortRecentlyModified => 'Modifiés récemment';
+
+  @override
+  String get itemsEmptyStateTitle => 'Aucun élément';
+
+  @override
+  String get itemsEmptyStateMessage =>
+      'Les identifiants, notes, cartes et autres éléments sécurisés de vos coffres ouverts s’affichent ici.';
+
+  @override
+  String get secureItemsTitle => 'Éléments sécurisés';
+
+  @override
+  String get customFieldsSectionLabel => 'Champs personnalisés';
+
+  @override
+  String get addCustomField => 'Ajouter un champ personnalisé';
+
+  @override
+  String get customFieldNameLabel => 'Nom du champ';
+
+  @override
+  String get customFieldValueLabel => 'Valeur';
+
+  @override
+  String get customFieldHideValue => 'Masquer la valeur';
+
+  @override
+  String get customFieldNameRequired =>
+      'Donnez un nom à chaque champ personnalisé.';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return 'Un champ nommé « $name » existe déjà.';
+  }
+
+  @override
+  String get qrResultAuthenticatorCode => 'Code d’authentification';
+
+  @override
+  String get qrResultAuthenticatorExport => 'Export d’authentificateur';
+
+  @override
+  String get qrResultAgeFile => 'Fichier age';
+
+  @override
+  String get qrResultLink => 'Lien';
+
+  @override
+  String get qrResultSms => 'SMS';
+
+  @override
+  String get qrResultWifi => 'Réseau Wi-Fi';
+
+  @override
+  String get qrResultContact => 'Fiche contact';
+
+  @override
+  String get qrResultText => 'Texte';
+
+  @override
+  String get qrActionCopyPassword => 'Copier le mot de passe';
+
+  @override
+  String get qrActionSaveFile => 'Enregistrer le fichier';
+
+  @override
+  String get qrNeedsVault => 'Déverrouillez d’abord un coffre';
+
+  @override
+  String get qrOpenFailed => 'Aucune appli ne peut l’ouvrir';
+
+  @override
+  String get qrSaveFailed => 'Échec de l’enregistrement';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return 'Comptes trouvés : $count';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return 'Importer dans « $vault » ?';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '$name enregistré';
+  }
+
+  @override
+  String get decryptPromptTitle => 'Fichier chiffré';
+
+  @override
+  String get decryptPromptViewOnly => 'Consulter seulement';
+
+  @override
+  String get decryptPromptViewOnlyHint =>
+      'Déchiffré en mémoire. Aucun fichier n’est créé.';
+
+  @override
+  String get decryptPromptDecryptHere => 'Déchiffrer ici';
+
+  @override
+  String get decryptPromptDeleteEncrypted =>
+      'Supprimer ensuite le fichier chiffré';
+
+  @override
+  String get decryptPromptTooLarge =>
+      'Trop volumineux pour être consulté sans enregistrement. Utilisez « Déchiffrer ici ».';
+
+  @override
+  String get decryptPromptFailed => 'Impossible de déchiffrer le fichier';
+
+  @override
+  String get decryptPromptDone => 'Fichier déchiffré';
+
+  @override
+  String get otpQrWarning => 'Quiconque le scanne peut générer vos codes.';
+
+  @override
+  String get otpQrShow => 'Afficher';
+
+  @override
+  String get otpQrFailed => 'Impossible de créer le code QR';
+
+  @override
+  String get additionalWebsiteLabel => 'Autre site web';
+
+  @override
+  String get addWebsiteButton => 'Ajouter un site web';
+
+  @override
+  String get passkeysSectionLabel => 'Clés d’accès';
+
+  @override
+  String get passkeyRemovalHint =>
+      'Les clés d’accès retirées sont supprimées à l’enregistrement. Cette action est irréversible.';
+
+  @override
+  String get attachmentsSectionLabel => 'Pièces jointes';
+
+  @override
+  String get attachFileButton => 'Joindre un fichier';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return 'Un élément peut contenir jusqu’à $limit Mo de fichiers.';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return 'Impossible de lire $name.';
+  }
+
+  @override
+  String get attachmentSaveCopy => 'Enregistrer une copie';
+
+  @override
+  String attachmentSaved(String name) {
+    return '$name enregistré';
+  }
+
+  @override
+  String get attachmentSaveFailed => 'Impossible d’enregistrer le fichier.';
+
+  @override
+  String get attachmentCopyTitle => 'Enregistrer une copie non chiffrée ?';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name sera enregistré hors du coffre, sans chiffrement. Un fichier du même nom dans ce dossier sera remplacé.';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count pièces jointes ne sont pas incluses : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.',
+      one:
+          '1 pièce jointe n’est pas incluse : seuls les exports KeePass (.kdbx) peuvent contenir des fichiers.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Clés d’accès avec lesquelles Bitwarden ne peut pas se connecter (type de clé non pris en charge) : $count. Conservez-les aussi dans votre coffre.';
   }
 }

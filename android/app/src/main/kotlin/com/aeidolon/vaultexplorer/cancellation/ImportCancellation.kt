@@ -1,8 +1,6 @@
 package com.aeidolon.vaultexplorer.cancellation
 
 import java.util.concurrent.ConcurrentHashMap
-import com.aeidolon.vaultexplorer.container.ContainerFileSystem
-import com.aeidolon.vaultexplorer.MainActivity
 
 /**
  * Tracks which import operations (identified by the FileOperation.id that

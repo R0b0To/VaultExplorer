@@ -10,8 +10,8 @@ import 'package:vaultexplorer/core/widgets/layout/tool_page.dart';
 import 'package:vaultexplorer/core/models/container_format.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
-import 'package:vaultexplorer/features/tools/services/container_tool_service.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
+import 'package:vaultexplorer/data/services/container_tool_service.dart';
 import 'package:vaultexplorer/features/tools/widgets/container_repair_controller.dart';
 
 class ContainerRepairSheet extends ConsumerStatefulWidget {

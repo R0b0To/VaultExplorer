@@ -1,14 +1,14 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.graphics.Bitmap
 import android.net.Uri
 import android.graphics.Canvas
-import android.content.pm.PackageManager
-import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
-import androidx.media3.exoplayer.ExoPlayer
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
@@ -38,6 +38,18 @@ class ThumbnailHandlers(
     videoExecutor: ExecutorService,
     nativeOps: NativeOpSupport,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("getVideoThumbnail", ::handleGetVideoThumbnail)
+        router.route("getImageThumbnail", ::handleGetImageThumbnail)
+        router.route("getImageThumbnailWithSize", ::handleGetImageThumbnailWithSize)
+        router.route("probeImageDimensions", ::handleProbeImageDimensions)
+        router.route("getVideoThumbnailWithSize", ::handleGetVideoThumbnailWithSize)
+        router.route("getApkIcon", ::handleGetApkIcon)
+        router.route("encodeImage", ::handleEncodeImage)
+        router.route("setPlaybackActive", ::handleSetPlaybackActive)
+    }
+
     private val video = VideoThumbnailHandlers(activity, videoExecutor, nativeOps)
     private val images = ImageThumbnailHandlers(activity, imageExecutor, nativeOps)
 
@@ -227,10 +239,10 @@ class ThumbnailHandlers(
                 bitmap.recycle()
                 val bytes = stream.toByteArray()
 
-                activity.runOnUiThread { result.success(bytes) }
+                result.successOnUi(activity, bytes)
             } catch (e: Exception) {
                 VeLog.w(TAG) { "handleGetApkIcon failed for $fileName: ${e.message}" }
-                activity.runOnUiThread { result.error("APK_ICON_FAILED", e.message, null) }
+                result.errorOnUi(activity, "APK_ICON_FAILED", e.message, null)
             } finally {
                 PerfLog.end("thumb.apk.run", apkStart)
                 try {
@@ -309,13 +321,13 @@ class ThumbnailHandlers(
                 }
 
                 val out = encoded
-                activity.runOnUiThread { result.success(out) }
+                result.successOnUi(activity, out)
             } catch (e: OutOfMemoryError) {
                 VeLog.w(TAG) { "handleEncodeImage out of memory for ${width}x$height" }
-                activity.runOnUiThread { result.error("ENCODE_OOM", "Not enough memory to encode image", null) }
+                result.errorOnUi(activity, "ENCODE_OOM", "Not enough memory to encode image", null)
             } catch (e: Exception) {
                 VeLog.w(TAG) { "handleEncodeImage failed for ${width}x$height: ${e.message}" }
-                activity.runOnUiThread { result.error("ENCODE_FAILED", e.message, null) }
+                result.errorOnUi(activity, "ENCODE_FAILED", e.message, null)
             } finally {
                 bitmap?.recycle()
             }

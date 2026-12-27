@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
 import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
@@ -20,15 +19,15 @@ import 'package:vaultexplorer/data/models/archive_context.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/video_thumbnail_fetcher.dart';
 import 'package:vaultexplorer/features/browser/services/category_aggregate_scan.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/widgets/apk_icon_support.dart';
-import 'package:vaultexplorer/features/browser/widgets/archive_thumbnail_support.dart';
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/data/services/archive_thumbnail_support.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/shortcut_target_preview.dart';
 import 'package:vaultexplorer/features/browser/widgets/thumbnail_raw_fallback.dart';
 import 'package:vaultexplorer/features/browser/widgets/tile_selection_style.dart';
@@ -190,8 +189,8 @@ class FileTile extends StatelessWidget {
             : '$currentDirPath/${entry.name}');
     final isImg = MediaViewerConstants.isImage(entry.name);
     final isVid = MediaViewerConstants.isVideo(entry.name);
-    final isApk = isApkFile(entry.name);
-    final isBook = isBookWithCover(entry.name);
+    final isApk = hasProgramIcon(entry.name);
+    final hasCover = hasCoverThumbnail(entry.name);
     if (container != null && vaultIcon == null && !entry.isPlaceholder) {
       if (entry.isSymlink &&
           !entry.isDir &&
@@ -271,13 +270,14 @@ class FileTile extends StatelessWidget {
             zoomLevel: zoomLevel,
           ),
         );
-      } else if (showThumbnail && isBook && archiveContext == null) {
-        // Same restriction as the APK above. Unlike an app icon a cover is
+      } else if (showThumbnail && hasCover && archiveContext == null) {
+        // A book cover, album art or PDF first page. Same restriction as
+        // the APK above. Unlike an app icon a cover is
         // shown filled into the row's squircle, like a photo or video frame,
         // so customLeadingIsIcon stays false.
         customLeading = Material(
           type: MaterialType.transparency,
-          child: _ListBookCoverThumb(
+          child: _ListCoverThumb(
             container: container!,
             filePath: fullPath,
             cacheMode: thumbnailCacheMode,
@@ -454,7 +454,7 @@ class _ShortcutMediaThumbState extends ConsumerState<_ShortcutMediaThumb> {
             zoomLevel: widget.zoomLevel,
           );
         }
-        if (widget.showMediaThumbnail && isApkFile(targetName)) {
+        if (widget.showMediaThumbnail && hasProgramIcon(targetName)) {
           return _ListApkIconThumb(
             container: widget.container,
             filePath: targetPath,
@@ -465,8 +465,8 @@ class _ShortcutMediaThumbState extends ConsumerState<_ShortcutMediaThumb> {
             zoomLevel: widget.zoomLevel,
           );
         }
-        if (widget.showMediaThumbnail && isBookWithCover(targetName)) {
-          return _ListBookCoverThumb(
+        if (widget.showMediaThumbnail && hasCoverThumbnail(targetName)) {
+          return _ListCoverThumb(
             container: widget.container,
             filePath: targetPath,
             cacheMode: widget.cacheMode,
@@ -900,8 +900,8 @@ class _ListApkIconThumb extends ConsumerWidget {
 }
 
 /// A book's cover as the leading thumbnail of a list row. See
-/// [_BookCoverGridThumb] for why loading and failure both just show the icon.
-class _ListBookCoverThumb extends ConsumerWidget {
+/// [_CoverGridThumb] for why loading and failure both just show the icon.
+class _ListCoverThumb extends ConsumerWidget {
   final MountedContainer container;
   final String filePath;
   final ThumbnailCacheMode cacheMode;
@@ -909,7 +909,7 @@ class _ListBookCoverThumb extends ConsumerWidget {
   final IconData fallbackIcon;
   final Color fallbackColor;
   final double zoomLevel;
-  const _ListBookCoverThumb({
+  const _ListCoverThumb({
     required this.container,
     required this.filePath,
     required this.cacheMode,
@@ -922,17 +922,17 @@ class _ListBookCoverThumb extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final thumbnailCache = ref.read(thumbnailCacheServiceProvider);
-    final bookApi = ref.read(vaultBookApiProvider);
+    final coverApis = readCoverApis(ref);
     return AsyncThumbnail(
       key: ValueKey('list_book:$filePath'),
       container: container,
       filePath: filePath,
       quality: quality,
       cache: ThumbnailConcurrency.inFlightThumbnails,
-      limiter: ThumbnailConcurrency.imageLimiter,
-      fetchFn: (c, p) async => (await loadBookCoverThumbnail(
+      limiter: coverLimiter(filePath),
+      fetchFn: (c, p) async => (await loadCoverThumbnail(
         thumbnailCache: thumbnailCache,
-        bookApi: bookApi,
+        apis: coverApis,
         container: c,
         path: p,
         mode: cacheMode,

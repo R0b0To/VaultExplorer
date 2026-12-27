@@ -13,6 +13,10 @@ import 'package:vaultexplorer/core/utils/responsive.dart';
 bool prefersSheetDialog(BuildContext context) =>
     PlatformFeatures.isDesktop || context.prefersDialogs;
 
+/// Space the desktop dialog leaves above a sheet that would show a drag handle
+/// as a bottom sheet (see [showAdaptiveSheet]).
+const double kAdaptiveSheetDialogTopGap = 20;
+
 /// Shows [builder]'s content as a bottom sheet on a phone or small tablet and
 /// as a centered modal dialog on a desktop or large window.
 ///
@@ -93,6 +97,14 @@ Future<T?> showAdaptiveSheet<T>({
     constraints?.maxHeight ?? double.infinity,
   );
   final anchoredBottom = dialogAlignment == Alignment.bottomCenter;
+  // A bottom sheet's drag handle is also its top margin: sheets that show one
+  // start their content at the very top (top padding 0). The dialog has no
+  // handle, so it gives that room itself, or the title touches the top edge.
+  final handleGap =
+      !transparent &&
+          (showDragHandle ?? theme.bottomSheetTheme.showDragHandle ?? false)
+      ? kAdaptiveSheetDialogTopGap
+      : 0.0;
 
   return showDialog<T>(
     context: context,
@@ -127,11 +139,16 @@ Future<T?> showAdaptiveSheet<T>({
                 : box.maxWidth;
             return MediaQuery(
               data: media.copyWith(
-                size: Size(reportedWidth, box.maxHeight),
+                size: Size(reportedWidth, box.maxHeight - handleGap),
                 padding: EdgeInsets.zero,
                 viewPadding: EdgeInsets.zero,
               ),
-              child: Builder(builder: builder),
+              child: handleGap == 0
+                  ? Builder(builder: builder)
+                  : Padding(
+                      padding: EdgeInsets.only(top: handleGap),
+                      child: Builder(builder: builder),
+                    ),
             );
           },
         ),

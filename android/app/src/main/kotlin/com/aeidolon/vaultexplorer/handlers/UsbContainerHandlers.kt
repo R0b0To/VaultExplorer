@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.ComponentName
@@ -8,6 +9,8 @@ import android.hardware.usb.UsbManager
 import android.os.Build
 import android.content.pm.PackageManager
 import android.provider.DocumentsContract
+import com.aeidolon.vaultexplorer.errorOnUi
+import com.aeidolon.vaultexplorer.successOnUi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
@@ -41,6 +44,17 @@ class UsbContainerHandlers(
     private val nativeOps: NativeOpSupport,
     private val derivedKeyHandlers: DerivedKeyHandlers,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("listUsbDevices", ::handleListUsbDevices)
+        router.route("requestUsbPermission", ::handleRequestUsbPermission)
+        router.route("unlockUsbContainer", ::handleUnlockUsbContainer)
+        router.route("createUsbContainer", ::handleCreateUsbContainer)
+        router.route("getUsbDeviceCapacity", ::handleGetUsbDeviceCapacity)
+        router.route("setUsbAttachPromptEnabled", ::handleSetAttachPromptEnabled)
+        router.route("isUsbAttachPromptEnabled", ::handleIsAttachPromptEnabled)
+    }
+
     private val usbManager: UsbManager get() = activity.usbManager
 
     // UsbContainerHandlers is constructed as a MainActivity property, before
@@ -220,11 +234,11 @@ class UsbContainerHandlers(
                 // was waiting for a free worker thread.
                 val currentDevice = usbManager.deviceList[deviceName]
                 if (currentDevice == null) {
-                    activity.runOnUiThread { result.error("USB_NOT_FOUND", "USB device is no longer connected", null) }
+                    result.errorOnUi(activity, "USB_NOT_FOUND", "USB device is no longer connected", null)
                     return@execute
                 }
                 if (!usbManager.hasPermission(currentDevice)) {
-                    activity.runOnUiThread { result.error("USB_NO_PERMISSION", "USB permission is no longer granted for this device", null) }
+                    result.errorOnUi(activity, "USB_NO_PERMISSION", "USB permission is no longer granted for this device", null)
                     return@execute
                 }
 
@@ -232,7 +246,7 @@ class UsbContainerHandlers(
                 msd = (openResult as? UsbOpenResult.Success)?.device
                 if (msd == null) {
                     val failure = openResult as UsbOpenResult.Failure
-                    activity.runOnUiThread { result.error(failure.code, failure.message, null) }
+                    result.errorOnUi(activity, failure.code, failure.message, null)
                     return@execute
                 }
 
@@ -394,12 +408,12 @@ class UsbContainerHandlers(
                 val currentDevice = usbManager.deviceList[deviceName]
                 if (currentDevice == null) {
                     VeLog.w("VaultExplorer_C++") { "createUsbContainer[$operationId]: device disappeared before worker started" }
-                    activity.runOnUiThread { result.error("USB_NOT_FOUND", "USB device is no longer connected", null) }
+                    result.errorOnUi(activity, "USB_NOT_FOUND", "USB device is no longer connected", null)
                     return@execute
                 }
                 if (!usbManager.hasPermission(currentDevice)) {
                     VeLog.w("VaultExplorer_C++") { "createUsbContainer[$operationId]: permission revoked before worker started" }
-                    activity.runOnUiThread { result.error("USB_NO_PERMISSION", "USB permission is no longer granted for this device", null) }
+                    result.errorOnUi(activity, "USB_NO_PERMISSION", "USB permission is no longer granted for this device", null)
                     return@execute
                 }
 
@@ -408,7 +422,7 @@ class UsbContainerHandlers(
                 if (msd == null) {
                     val failure = openResult as UsbOpenResult.Failure
                     VeLog.w("VaultExplorer_C++") { "createUsbContainer[$operationId]: open failed code=${failure.code} message=${failure.message}" }
-                    activity.runOnUiThread { result.error(failure.code, failure.message, null) }
+                    result.errorOnUi(activity, failure.code, failure.message, null)
                     return@execute
                 }
 
@@ -476,7 +490,7 @@ class UsbContainerHandlers(
                 val success = resultMap?.get("success") as? Boolean ?: false
                 if (success) {
                     VeLog.i("VaultExplorer_C++") { "createUsbContainer[$operationId]: SUCCESS" }
-                    activity.runOnUiThread { result.success(true) }
+                    result.successOnUi(activity, true)
                 } else {
                     val phase = resultMap?.get("phase") as? String ?: "unknown"
                     val errorCode = resultMap?.get("errorCode") as? String ?: "USB_CREATE_FAILED"
@@ -503,7 +517,7 @@ class UsbContainerHandlers(
                         "createUsbContainer[$operationId]: FAILED phase=$phase errorCode=$finalCode message=$finalMessage" +
                             (lastIoError?.let { " scsi=${it.toLogString()}" } ?: "")
                     }
-                    activity.runOnUiThread { result.error(finalCode, finalMessage, details) }
+                    result.errorOnUi(activity, finalCode, finalMessage, details)
                 }
             } catch (e: Exception) {
                 VeLog.e("VaultExplorer_C++", e) { "createUsbContainer[$operationId]: exception" }
@@ -534,13 +548,13 @@ class UsbContainerHandlers(
                 msd = (openResult as? UsbOpenResult.Success)?.device
                 if (msd == null) {
                     val failure = openResult as UsbOpenResult.Failure
-                    activity.runOnUiThread { result.error(failure.code, failure.message, null) }
+                    result.errorOnUi(activity, failure.code, failure.message, null)
                     return@execute
                 }
                 val capacityBytes = msd.sectorCount * msd.sectorSize
                 val partitionStartBytes = 2048L * 512L
                 val usableBytes = (capacityBytes - partitionStartBytes).coerceAtLeast(0L)
-                activity.runOnUiThread { result.success(usableBytes) }
+                result.successOnUi(activity, usableBytes)
             } catch (e: Exception) {
                 nativeOps.failOnUi(e, result)
             } finally {

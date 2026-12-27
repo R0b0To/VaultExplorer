@@ -56,6 +56,9 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
   Future<void> takeScanPage() async {}
   /// Live outline from the native document detector.
   void onDocumentQuadEvent(Map<String, dynamic> event) {}
+  /// Text of a QR code seen by the live analysis. Screens that offer actions
+  /// for codes override this.
+  void onQrCodeEvent(String text) {}
 
   // Panorama / photo-sphere capture is optional too; screens that offer it
   // override these.
@@ -485,6 +488,11 @@ mixin CaptureScreenStateMixin<T extends ConsumerStatefulWidget> on ConsumerState
   void handleCameraEvent(Map<String, dynamic> event) {
     if (event['event'] == 'document_quad') {
       onDocumentQuadEvent(event);
+      return;
+    }
+    if (event['event'] == 'qr_code') {
+      final data = event['data'];
+      if (data is String) onQrCodeEvent(data);
       return;
     }
     if (event['event'] == 'video_segment') {

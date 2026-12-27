@@ -1,6 +1,7 @@
 package com.aeidolon.vaultexplorer.camera
 
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -56,7 +57,7 @@ class ScratchpadChunkWriter(
             out = buffered
             cipher = c
         } catch (e: Exception) {
-            try { stream.close() } catch (_: Exception) {}
+            quietly { stream.close() }
             throw e
         }
     }
@@ -96,8 +97,8 @@ class ScratchpadChunkWriter(
     fun abort() {
         closed = true
         aborted = true
-        try { out?.close() } catch (_: Exception) {}
-        try { raw?.close() } catch (_: Exception) {}
+        quietly { out?.close() }
+        quietly { raw?.close() }
         out = null
         raw = null
         cipher = null

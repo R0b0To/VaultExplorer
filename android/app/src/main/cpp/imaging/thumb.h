@@ -102,6 +102,24 @@ Status finishThumbnail(std::vector<uint8_t>&& rgb, int w, int h, int orientation
 // budget below).
 Status makeThumbnail(ByteSource& src, const Options& opt, Thumbnail& out);
 
+// The decoded picture itself, for a consumer that is not a thumbnail view (the QR reader). Same decoders, size guards
+// and memory budget as makeThumbnail(): a JPEG is shrunk inside its DCT, a PNG is box-filtered row by row, a WebP is
+// scaled inside libwebp, so the picture is at most about opt.targetSize on its longest side and never enlarged.
+// Nothing is re-encoded. EXIF orientation is NOT applied (a reader that cares rotates for itself); `sourceWidth` x
+// `sourceHeight` is the picture as stored.
+struct RawImage {
+    std::vector<uint8_t> px;  // row-major, no padding: 3 bytes per pixel (RGB) or 4 (RGBA, straight alpha)
+    int width = 0;
+    int height = 0;
+    int channels = 3;
+    int sourceWidth = 0;
+    int sourceHeight = 0;
+    bool hasAlpha = false;  // some pixel is not opaque (only possible with 4 channels)
+};
+
+// Decodes [src] into [out]. Thread-safe, like makeThumbnail(). Options::quality and ::preserveAlpha are ignored.
+Status decodeRaw(ByteSource& src, const Options& opt, RawImage& out);
+
 // Memory the decoders may hold at once, across threads. A decode that needs a lot (a progressive JPEG, an
 // interlaced PNG) waits until it fits; one that could never fit is refused. Default 1.5 GiB.
 void setMemoryBudget(uint64_t bytes);

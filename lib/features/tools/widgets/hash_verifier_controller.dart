@@ -3,10 +3,10 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/features/tools/models/hash_operation.dart';
 import 'package:vaultexplorer/features/tools/models/hash_verifier_models.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/services/hash_operation_controller.dart';
 import 'package:vaultexplorer/features/tools/services/hash_verifier_service.dart';
-import 'package:vaultexplorer/features/tools/services/vault_file_scanner.dart';
+import 'package:vaultexplorer/data/services/vault_file_scanner.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'hash_verifier_controller.g.dart';

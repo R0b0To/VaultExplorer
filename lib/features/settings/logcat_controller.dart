@@ -86,6 +86,7 @@ const List<String> _appKeywords = [
   'GocryptfsVault',
   'GocryptfsVaultTree',
   'ImageEditorScreen',
+  'ItemTotpCard',
   'JetpackPdfViewer',
   'LocalFileHandlers',
   'LockGateController',

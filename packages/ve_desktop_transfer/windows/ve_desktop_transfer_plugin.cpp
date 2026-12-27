@@ -1,6 +1,7 @@
 #include "include/ve_desktop_transfer/ve_desktop_transfer_plugin.h"
 
 #include <flutter/method_channel.h>
+#include <flutter/method_result_functions.h>
 #include <flutter/plugin_registrar_windows.h>
 #include <flutter/standard_method_codec.h>
 #include <flutter_windows.h>
@@ -21,6 +22,7 @@
 #include "ve_data_object.h"
 #include "ve_drop_target.h"
 #include "ve_engine_bridge_win.h"
+#include "ve_print_job_win.h"
 #include "ve_transfer_callbacks_win.h"
 
 namespace {
@@ -116,6 +118,10 @@ class VeDesktopTransferPlugin final : public flutter::Plugin,
       const flutter::MethodCall<flutter::EncodableValue>& call,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
 
+  void HandlePrintCall(
+      const flutter::MethodCall<flutter::EncodableValue>& call,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+
   HWND ResolveViewHwnd(int64_t view_id) const;
   bool RegisterView(int64_t view_id);
   void UnregisterView(int64_t view_id);
@@ -124,6 +130,8 @@ class VeDesktopTransferPlugin final : public flutter::Plugin,
 
   flutter::PluginRegistrarWindows* registrar_;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
+  // Shared with a print job that is running, which asks the app for pages over it.
+  std::shared_ptr<flutter::MethodChannel<flutter::EncodableValue>> print_channel_;
   DWORD ui_thread_id_ = 0;
   bool ole_initialized_ = false;
   HWND msg_hwnd_ = nullptr;
@@ -168,12 +176,25 @@ VeDesktopTransferPlugin::VeDesktopTransferPlugin(
       [this](const auto& call, auto result) {
         HandleMethodCall(call, std::move(result));
       });
+
+  print_channel_ = std::make_shared<flutter::MethodChannel<flutter::EncodableValue>>(
+      registrar_->messenger(),
+      "vaultexplorer/desktop_print",
+      &flutter::StandardMethodCodec::GetInstance());
+  print_channel_->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        HandlePrintCall(call, std::move(result));
+      });
 }
 
 VeDesktopTransferPlugin::~VeDesktopTransferPlugin() {
   if (channel_) {
     channel_->SetMethodCallHandler(nullptr);
     channel_.reset();
+  }
+  if (print_channel_) {
+    print_channel_->SetMethodCallHandler(nullptr);
+    print_channel_.reset();
   }
   for (auto& kv : views_) {
     if (kv.second.drop_target) {
@@ -338,6 +359,55 @@ void VeDesktopTransferPlugin::PostClipboardOwnershipLost(std::string batch_id) {
   } else {
     EnqueueUiTask(std::move(emit));
   }
+}
+
+// Printing has a channel of its own: the native side asks the app for each page ("renderPage") while "print" is
+// pending.
+void VeDesktopTransferPlugin::HandlePrintCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
+  if (call.method_name() != "print" || args == nullptr) {
+    result->NotImplemented();
+    return;
+  }
+
+  ve_transfer::PrintJobRequest job;
+  const std::string name = MapGetString(*args, "jobName");
+  const int wide = MultiByteToWideChar(CP_UTF8, 0, name.c_str(), static_cast<int>(name.size()), nullptr, 0);
+  job.job_name.resize(static_cast<size_t>(wide));
+  if (wide > 0) {
+    MultiByteToWideChar(CP_UTF8, 0, name.c_str(), static_cast<int>(name.size()), &job.job_name[0], wide);
+  }
+  job.page_count = static_cast<int>(MapGetInt64(*args, "pageCount", 0));
+  job.current_page = static_cast<int>(MapGetInt64(*args, "currentPage", 0));
+
+  const HWND view = ResolveViewHwnd(MapGetInt64(*args, "viewId", -1));
+  const auto channel = print_channel_;
+  const std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>> pending = std::move(result);
+  ve_transfer::RunPrintJobWin(
+      view != nullptr ? GetAncestor(view, GA_ROOT) : nullptr, job,
+      [channel](int page, int width, int height, ve_transfer::PrintPageReply reply) {
+        auto handler = std::make_unique<flutter::MethodResultFunctions<flutter::EncodableValue>>(
+            [reply](const flutter::EncodableValue* value) {
+              reply(value != nullptr ? std::get_if<std::vector<uint8_t>>(value) : nullptr);
+            },
+            [reply](const std::string&, const std::string&, const flutter::EncodableValue*) { reply(nullptr); },
+            [reply]() { reply(nullptr); });
+        flutter::EncodableMap request{
+            {flutter::EncodableValue("page"), flutter::EncodableValue(page)},
+            {flutter::EncodableValue("width"), flutter::EncodableValue(width)},
+            {flutter::EncodableValue("height"), flutter::EncodableValue(height)},
+        };
+        channel->InvokeMethod("renderPage", std::make_unique<flutter::EncodableValue>(std::move(request)),
+                              std::move(handler));
+      },
+      [pending](ve_transfer::PrintOutcome outcome) {
+        const char* text = outcome == ve_transfer::PrintOutcome::kPrinted     ? "printed"
+                           : outcome == ve_transfer::PrintOutcome::kCancelled ? "cancelled"
+                                                                              : "failed";
+        pending->Success(flutter::EncodableValue(text));
+      });
 }
 
 HWND VeDesktopTransferPlugin::ResolveViewHwnd(int64_t view_id) const {

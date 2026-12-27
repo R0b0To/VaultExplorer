@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicLong
  * place so the two cannot drift: which operations are tracked, the throttled `done/total` event, and
  * the mid-file byte-chunk overlay that keeps the bar moving while one big file is copied.
  *
- * Each bridge keeps its own instance (its own event name and its own opIds) and its own `channel`,
+ * Each bridge keeps its own instance (its own event name and its own opIds)
  * and exposes the same static methods to JNI and Kotlin callers as before.
  */
 internal class TransferProgressTracker(private val progressEvent: String) {

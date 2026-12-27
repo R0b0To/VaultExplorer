@@ -1,8 +1,8 @@
 package com.aeidolon.vaultexplorer.container
-import com.aeidolon.vaultexplorer.MainActivity
+import com.aeidolon.vaultexplorer.volman.NativeVolumeManager
+import com.aeidolon.vaultexplorer.foldervault.NativeVaultSession
 import com.aeidolon.vaultexplorer.NativeEngine
 import com.aeidolon.vaultexplorer.SecureFileWipe
-import com.aeidolon.vaultexplorer.VaultStreamRegistry
 import com.aeidolon.vaultexplorer.VeLog
 
 /**
@@ -173,10 +173,30 @@ object ContainerEngine {
     fun format(volId: Int): ContainerFormat =
         VaultBackendRegistry.get(volId)?.format ?: ContainerFormat.fromNative(NativeEngine.getContainerFormat(volId))
 
-    fun listDirectory(path: String, volId: Int): Array<String>? {
-        VaultBackendRegistry.get(volId)?.let { return it.listDirectory(path) }
-        return NativeEngine.listDirectory(path, volId)
+    /**
+     * Makes sure native manager slot [volId] holds what is unlocked there now: the shared
+     * folder-vault session, or the engine's disk-image volume. Attaching is lazy and the native
+     * side drops slots left over from earlier unlocks, so there is no lifecycle to keep in sync.
+     */
+    fun attachToNativeManager(volId: Int): Boolean {
+        val backend = VaultBackendRegistry.get(volId) ?: return NativeVolumeManager.nativeAttachBlock(volId)
+        val handle = (backend as? NativeVaultSession)?.nativeHandle() ?: return false
+        return handle != 0L && NativeVolumeManager.nativeAttachFolderVault(volId, handle, "fv:$handle")
     }
+
+    /**
+     * Runs [call] against native manager slot [volId], attaching it first. A folder vault closed
+     * under the caller answers [ifClosed]; a disk image that is not unlocked is an error.
+     */
+    private inline fun <T> onNativeVolume(volId: Int, operation: String, ifClosed: T, call: () -> T): T {
+        if (attachToNativeManager(volId)) return call()
+        if (VaultBackendRegistry.get(volId) != null) return ifClosed
+        throw IllegalStateException("NOT_UNLOCKED: volume $volId has no active session ($operation)")
+    }
+
+    /** One folder as wire entries; null if it could not be read. */
+    fun listDirectory(path: String, volId: Int): Array<String>? =
+        onNativeVolume(volId, "listDirectory", null) { NativeVolumeManager.nativeListDirectory(volId, path) }
 
     fun invalidateCache(path: String, volId: Int) {
         VaultBackendRegistry.get(volId)?.invalidateCache(path)
@@ -185,75 +205,63 @@ object ContainerEngine {
     // Folder-vault backends handle their own encrypted link representation.
     // Native links are intentionally exposed only for LUKS/VeraCrypt volumes;
     // fs_ops then enables them only on ext and NTFS (not FAT/exFAT).
+    private fun exposesSymlinks(volId: Int): Boolean =
+        VaultBackendRegistry.get(volId) != null || format(volId).let { it.isLuks || it.isVeraCrypt }
+
     fun listSymlinks(path: String, volId: Int): Array<String> {
-        VaultBackendRegistry.get(volId)?.let { return it.listSymlinks(path) ?: emptyArray() }
-        val format = format(volId)
-        if (!format.isLuks && !format.isVeraCrypt) return emptyArray()
-        return NativeEngine.listSymlinks(path, volId) ?: emptyArray()
+        if (!exposesSymlinks(volId)) return emptyArray()
+        return onNativeVolume(volId, "listSymlinks", null) {
+            NativeVolumeManager.nativeListSymlinks(volId, path)
+        } ?: emptyArray()
     }
 
-    fun createSymlink(path: String, target: String, volId: Int): Boolean {
-        VaultBackendRegistry.get(volId)?.let { return it.createSymlink(path, target) }
-        val format = format(volId)
-        if (!format.isLuks && !format.isVeraCrypt) return false
-        return NativeEngine.createSymlink(path, target, volId)
-    }
+    fun createSymlink(path: String, target: String, volId: Int): Boolean =
+        exposesSymlinks(volId) && onNativeVolume(volId, "createSymlink", false) {
+            NativeVolumeManager.nativeCreateSymlink(volId, path, target)
+        }
 
-    fun readSymlink(path: String, volId: Int): String? {
-        VaultBackendRegistry.get(volId)?.let { return it.readSymlink(path) }
-        val format = format(volId)
-        if (!format.isLuks && !format.isVeraCrypt) return null
-        return NativeEngine.readSymlink(path, volId)
-    }
+    fun readSymlink(path: String, volId: Int): String? =
+        if (!exposesSymlinks(volId)) null
+        else onNativeVolume(volId, "readSymlink", null) { NativeVolumeManager.nativeReadSymlink(volId, path) }
 
     fun hiddenEntryCount(path: String, volId: Int): Int =
-        VaultBackendRegistry.get(volId)?.hiddenEntryCount(path) ?: -1
+        if (VaultBackendRegistry.get(volId) == null) -1
+        else onNativeVolume(volId, "hiddenEntryCount", -1) { NativeVolumeManager.nativeHiddenEntryCount(volId, path) }
 
-    fun createDirectory(path: String, volId: Int): Boolean {
-        VaultBackendRegistry.get(volId)?.let { return it.createDirectory(path) }
-        return NativeEngine.createDirectory(path, volId)
-    }
+    fun createDirectory(path: String, volId: Int): Boolean =
+        onNativeVolume(volId, "createDirectory", false) { NativeVolumeManager.nativeCreateDirectory(volId, path) }
 
-    fun renameFile(oldPath: String, newPath: String, volId: Int): Boolean {
-        val ok = VaultBackendRegistry.get(volId)?.let { it.renameFile(oldPath, newPath) }
-            ?: NativeEngine.renameFile(oldPath, newPath, volId)
-        return ok
-    }
+    fun renameFile(oldPath: String, newPath: String, volId: Int): Boolean =
+        onNativeVolume(volId, "renameFile", false) { NativeVolumeManager.nativeRenameFile(volId, oldPath, newPath) }
 
-    fun setLastModifiedTime(path: String, epochSeconds: Long, volId: Int): Boolean {
-        VaultBackendRegistry.get(volId)?.let { return it.setLastModifiedTime(path, epochSeconds) }
-        return NativeEngine.setLastModifiedTime(path, epochSeconds, volId)
-    }
+    fun setLastModifiedTime(path: String, epochSeconds: Long, volId: Int): Boolean =
+        onNativeVolume(volId, "setLastModifiedTime", false) {
+            NativeVolumeManager.nativeSetLastModifiedTime(volId, path, epochSeconds)
+        }
 
-    fun deleteFile(path: String, volId: Int): Boolean {
-        val ok = VaultBackendRegistry.get(volId)?.let { it.deleteFile(path) }
-            ?: NativeEngine.deleteFile(path, volId)
-        return ok
-    }
+    fun deleteFile(path: String, volId: Int): Boolean =
+        onNativeVolume(volId, "deleteFile", false) { NativeVolumeManager.nativeDeleteFile(volId, path) }
 
-    fun getFileSize(path: String, volId: Int): Long {
-        VaultBackendRegistry.get(volId)?.let { return it.getFileSize(path) }
-        return NativeEngine.getFileSize(path, volId)
-    }
+    fun getFileSize(path: String, volId: Int): Long =
+        onNativeVolume(volId, "getFileSize", -1L) { NativeVolumeManager.nativeGetFileSize(volId, path) }
 
-    fun getFolderSize(path: String, volId: Int): Long {
-        VaultBackendRegistry.get(volId)?.let { return it.getFolderSize(path) }
-        return NativeEngine.getFolderSize(path, volId)
-    }
+    fun getFolderSize(path: String, volId: Int): Long =
+        onNativeVolume(volId, "getFolderSize", 0L) { NativeVolumeManager.nativeGetFolderSize(volId, path) }
 
-    fun readFileChunk(path: String, offset: Long, length: Int, volId: Int): ByteArray? {
-        VaultBackendRegistry.get(volId)?.let { return it.readFileChunk(path, offset, length) }
-        return NativeEngine.readFileChunk(path, offset, length, volId)
-    }
+    fun readFileChunk(path: String, offset: Long, length: Int, volId: Int): ByteArray? =
+        onNativeVolume(volId, "readFileChunk", null) {
+            NativeVolumeManager.nativeReadFileChunk(volId, path, offset, length)
+        }
 
-    fun writeFileChunk(path: String, offset: Long, data: ByteArray, volId: Int): Boolean {
-        VaultBackendRegistry.get(volId)?.let { return it.writeFileChunk(path, offset, data) }
-        return NativeEngine.writeFileChunk(path, offset, data, volId)
-    }
+    fun writeFileChunk(path: String, offset: Long, data: ByteArray, volId: Int): Boolean =
+        onNativeVolume(volId, "writeFileChunk", false) {
+            NativeVolumeManager.nativeWriteFileChunk(volId, path, offset, data)
+        }
 
-    fun finishWrite(path: String, volId: Int): Boolean {
-        return VaultBackendRegistry.get(volId)?.let { it.finishWrite(path) } ?: true
-    }
+    /** Commits a folder vault's staged writes. A disk image has nothing to commit, unlocked or not. */
+    fun finishWrite(path: String, volId: Int): Boolean =
+        if (VaultBackendRegistry.get(volId) == null) true
+        else onNativeVolume(volId, "finishWrite", false) { NativeVolumeManager.nativeFinishWrite(volId, path) }
 
     // [singlePass] only means anything for a backend-managed (folder vault)
     // volume -- see VaultBackend.writeBackFile's doc. The raw/disk-image
@@ -284,10 +292,8 @@ object ContainerEngine {
         return NativeEngine.getVaultInfo(volId)
     }
 
-    fun openStream(path: String, volId: Int): Long {
-        if (VaultBackendRegistry.get(volId) != null) return VaultStreamRegistry.open(volId, path)
-        return NativeEngine.openStream(path, volId)
-    }
+    fun openStream(path: String, volId: Int): Long =
+        onNativeVolume(volId, "openStream", 0L) { NativeVolumeManager.nativeOpenStream(volId, path) }
 
    fun copyFile(srcVolId: Int, srcPath: String, destVolId: Int, destPath: String, opId: Int = 0): Boolean {
         val srcIsBackend = VaultBackendRegistry.get(srcVolId) != null
@@ -410,15 +416,16 @@ object ContainerEngine {
         }
     }
 
-    fun importStream(path: String, inputStream: java.io.InputStream, volId: Int, opId: Int = 0): Boolean {
-        VaultBackendRegistry.get(volId)?.let { session ->
-            return session.importStream(path, inputStream, volId)
-        }
+    /**
+     * Runs [write] on a plaintext temp copy of [input], wiped afterwards: a
+     * disk image's native writer needs a file.
+     */
+    fun <T> withStagedCopy(input: java.io.InputStream, write: (java.io.File) -> T): T {
         val tempFile = java.io.File.createTempFile("vc_import_", ".tmp")
         activeCopyTempFiles.add(tempFile.absolutePath)
         return try {
-            tempFile.outputStream().use { out -> inputStream.copyTo(out) }
-            NativeEngine.writeBackFile(path, tempFile.absolutePath, volId, opId)
+            tempFile.outputStream().use { out -> input.copyTo(out) }
+            write(tempFile)
         } finally {
             // A plain delete() leaves the bytes on flash. Registered with
             // activeCopyTempFiles so the startup orphan sweep can clean up
@@ -428,12 +435,9 @@ object ContainerEngine {
         }
     }
 
-    fun readStream(stream: Long, offset: Long, out: ByteArray, length: Int, volId: Int): Int {
-        if (VaultBackendRegistry.get(volId) != null) {
-            return VaultStreamRegistry.read(volId, stream, offset, out, length)
-        }
-        return NativeEngine.readStream(stream, offset, out, length, volId)
-    }
+    // No attach here or in closeStream: a handle belongs to the volume it was opened on.
+    fun readStream(stream: Long, offset: Long, out: ByteArray, length: Int, volId: Int): Int =
+        NativeVolumeManager.nativeReadStream(volId, stream, offset, out, length)
 
     fun beginBatchWrite(volId: Int) {
         VaultBackendRegistry.get(volId)?.beginBatchWrite()
@@ -443,13 +447,7 @@ object ContainerEngine {
         VaultBackendRegistry.get(volId)?.endBatchWrite()
     }
 
-    fun closeStream(stream: Long, volId: Int) {
-        if (VaultBackendRegistry.get(volId) != null) {
-            VaultStreamRegistry.close(stream)
-        } else {
-            NativeEngine.closeStream(stream, volId)
-        }
-    }
+    fun closeStream(stream: Long, volId: Int) = NativeVolumeManager.nativeCloseStream(volId, stream)
 }
 
 enum class ContainerFormat {

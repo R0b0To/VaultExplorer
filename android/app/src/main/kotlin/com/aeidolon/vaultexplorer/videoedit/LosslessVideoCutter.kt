@@ -6,8 +6,8 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.os.SystemClock
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.util.GrowableSampleBuffer
 import java.io.File
-import java.nio.ByteBuffer
 
 
 object LosslessVideoCutter {
@@ -327,7 +327,7 @@ object LosslessVideoCutter {
             activeMuxer.start()
             muxerStarted = true
 
-            var buffer = ByteBuffer.allocateDirect(maxInput)
+            val samples = GrowableSampleBuffer(maxInput, MAX_SAMPLE_BUFFER)
             val info = MediaCodec.BufferInfo()
             val needVideo = plan.videoTrack >= 0 && dstIndex.containsKey(plan.videoTrack)
             val audioMapped = dstIndex.keys.count { it != plan.videoTrack }
@@ -387,18 +387,7 @@ object LosslessVideoCutter {
                     }
 
                     if (!skip) {
-                        var size = -1
-                        while (true) {
-                            try {
-                                buffer.clear()
-                                size = extractor.readSampleData(buffer, 0)
-                                break
-                            } catch (e: IllegalArgumentException) {
-                                // Sample bigger than the buffer (4K keyframes, say): grow and retry.
-                                if (buffer.capacity() >= MAX_SAMPLE_BUFFER) throw e
-                                buffer = ByteBuffer.allocateDirect(buffer.capacity() * 2)
-                            }
-                        }
+                        val size = samples.readSample { extractor.readSampleData(it, 0) }
                         if (size < 0) break
 
                         val rel = ts - baseUs
@@ -408,7 +397,7 @@ object LosslessVideoCutter {
                             0
                         }
                         info.set(0, size, rel + offsetUs, flags)
-                        activeMuxer.writeSampleData(dst!!, buffer, info)
+                        activeMuxer.writeSampleData(dst!!, samples.buffer, info)
                         if (rel > lastRelUs) lastRelUs = rel
 
                         if (segLenUs > 0) {

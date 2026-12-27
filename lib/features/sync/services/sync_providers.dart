@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/features/sync/data/config/sync_config_store.dart';
 import 'package:vaultexplorer/features/sync/services/live_watch_service.dart';
 import 'package:vaultexplorer/features/sync/services/sync_coordinator_service.dart';
-import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
+import 'package:vaultexplorer/core/locking/sync_lock_barrier.dart';
 import 'package:vaultexplorer/features/sync/services/sync_notification_bridge.dart';
 import 'package:vaultexplorer/features/sync/services/sync_status.dart';
 
@@ -82,10 +82,6 @@ class VaultSyncedFolderPathsNotifier extends Notifier<Set<String>> {
 
   void update(Set<String> paths) {
     state = paths;
-  }
-
-  void refresh() {
-    unawaited(_load());
   }
 }
 

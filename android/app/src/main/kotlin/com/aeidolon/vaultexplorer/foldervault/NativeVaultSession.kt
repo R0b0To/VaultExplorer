@@ -36,48 +36,6 @@ open class NativeVaultSession internal constructor(
         return if (h == 0L) failure else block(h)
     }
 
-    override fun listDirectory(virtualPath: String): Array<String>? =
-        withHandle(null) { NativeFolderVault.nativeListDirectory(it, virtualPath) }
-
-    override fun listSymlinks(virtualPath: String): Array<String>? =
-        withHandle(null) { NativeFolderVault.nativeListSymlinks(it, virtualPath) }
-
-    override fun readSymlink(virtualPath: String): String? =
-        withHandle(null) { NativeFolderVault.nativeReadSymlink(it, virtualPath) }
-
-    override fun createSymlink(virtualPath: String, target: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeCreateSymlink(it, virtualPath, target) }
-
-    override fun hiddenEntryCount(virtualPath: String): Int =
-        withHandle(-1) { NativeFolderVault.nativeHiddenEntryCount(it, virtualPath) }
-
-    override fun createDirectory(virtualPath: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeCreateDirectory(it, virtualPath) }
-
-    override fun renameFile(oldVirtualPath: String, newVirtualPath: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeRenameFile(it, oldVirtualPath, newVirtualPath) }
-
-    override fun setLastModifiedTime(virtualPath: String, epochSeconds: Long): Boolean =
-        withHandle(false) { NativeFolderVault.nativeSetLastModified(it, virtualPath, epochSeconds) }
-
-    override fun deleteFile(virtualPath: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeDeleteFile(it, virtualPath) }
-
-    override fun getFileSize(virtualPath: String): Long =
-        withHandle(-1L) { NativeFolderVault.nativeGetFileSize(it, virtualPath) }
-
-    override fun getFolderSize(virtualPath: String): Long =
-        withHandle(0L) { NativeFolderVault.nativeGetFolderSize(it, virtualPath) }
-
-    override fun readFileChunk(virtualPath: String, offset: Long, length: Int): ByteArray? =
-        withHandle(null) { NativeFolderVault.nativeReadFileChunk(it, virtualPath, offset, length) }
-
-    override fun writeFileChunk(virtualPath: String, offset: Long, data: ByteArray): Boolean =
-        withHandle(false) { NativeFolderVault.nativeWriteFileChunk(it, virtualPath, offset, data) }
-
-    override fun finishWrite(virtualPath: String): Boolean =
-        withHandle(false) { NativeFolderVault.nativeFinishWrite(it, virtualPath) }
-
     override fun writeBackFile(virtualPath: String, sourcePath: String, opId: Int, singlePass: Boolean): Boolean =
         withHandle(false) { NativeFolderVault.nativeWriteBackFile(it, virtualPath, sourcePath, opId, singlePass) }
 

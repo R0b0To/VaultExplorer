@@ -11,6 +11,7 @@
 // encryption (fresh salt) of the same header -- never a byte-identical clone.
 #include "../vc_header_build.h"
 #include <cassert>
+#include <initializer_list>
 #include <cstdio>
 
 // The app's real implementation lives in session_prepare.cpp (which drags in the
@@ -53,6 +54,31 @@ int main() {
     assert(b[0] == 'V' && b[1] == 'E' && b[2] == 'R' && b[3] == 'A');
     assert(b[4] == 0x00 && b[5] == 0x05);   // header format version 5
     assert(b[6] == 0x01 && b[7] == 0x0b);   // minimum program version 0x010b
+
+    // vcBuildHeaderBody: layout, master key, both checksums; an outer/normal header leaves the hidden-volume size 0
+    {
+        unsigned char key[192];
+        for (size_t i = 0; i < sizeof key; i++) key[i] = static_cast<unsigned char>(i * 5 + 1);
+        auto be64 = [](const unsigned char* p) { uint64_t v = 0; for (int i = 0; i < 8; i++) v = (v << 8) | p[i]; return v; };
+        auto be32 = [](const unsigned char* p) { return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) | (uint32_t(p[2]) << 8) | p[3]; };
+        unsigned char outer[VC_HEADER_BODY_SIZE], hidden[VC_HEADER_BODY_SIZE];
+        vcBuildHeaderBody(outer, {.volumeSize = 1000000, .keyScopeStart = 131072, .keyScopeSize = 1000000,
+                                  .sectorSize = 4096, .masterKey = key, .masterKeyLen = 64});
+        vcBuildHeaderBody(hidden, {.hiddenVolumeSize = 500000, .volumeSize = 500000, .keyScopeStart = 7777792,
+                                   .keyScopeSize = 500000, .sectorSize = 512, .masterKey = key, .masterKeyLen = 192});
+        for (const unsigned char* h : {outer, hidden}) {
+            assert(h[0] == 'V' && h[1] == 'E' && h[2] == 'R' && h[3] == 'A' && h[5] == 0x05 && h[7] == 0x0b);
+            assert(be32(h + VC_HDR_OFF_KEY_CRC) == vcCrc32(h + VC_KEY_OFFSET_MASTER, VC_HDR_KEY_CRC_COVERAGE_LEN));
+            assert(be32(h + VC_HDR_OFF_HEADER_CRC) == vcCrc32(h, VC_HDR_CRC_COVERAGE_LEN));
+        }
+        assert(be64(outer + VC_HDR_OFF_HIDDEN_VOL_SIZE) == 0);                 // an outer header must not reveal a hidden volume
+        assert(be64(outer + VC_HDR_OFF_VOLUME_SIZE) == 1000000 && be64(outer + VC_HDR_OFF_KEY_SCOPE_START) == 131072);
+        assert(be64(outer + VC_HDR_OFF_KEY_SCOPE_SIZE) == 1000000 && be32(outer + VC_HDR_OFF_SECTOR_SIZE) == 4096);
+        assert(std::memcmp(outer + VC_KEY_OFFSET_MASTER, key, 64) == 0);
+        assert(outer[VC_KEY_OFFSET_MASTER + 64] == 0 && outer[VC_KEY_OFFSET_MASTER + 191] == 0);   // unused key bytes stay zero
+        assert(be64(hidden + VC_HDR_OFF_HIDDEN_VOL_SIZE) == 500000 && be64(hidden + VC_HDR_OFF_KEY_SCOPE_START) == 7777792);
+        assert(std::memcmp(hidden + VC_KEY_OFFSET_MASTER, key, 192) == 0);
+    }
 
     const CascadeId ciphers[] = {CascadeId::kAes, CascadeId::kSerpent, CascadeId::kAesTwofishSerpent,
                                  CascadeId::kKuznyechikSerpentCamellia};

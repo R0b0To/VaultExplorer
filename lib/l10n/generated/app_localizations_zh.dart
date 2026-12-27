@@ -53,6 +53,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfViewerPrintTooltip => '打印文档';
 
   @override
+  String get pdfViewerPrintFailed => '打印失败';
+
+  @override
   String get pdfViewerLoadingDocument => '正在加载文档…';
 
   @override
@@ -1633,7 +1636,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get couldNotDeleteOriginals => '无法删除原始文件';
+  String get couldNotDeleteOriginals => '无法安全删除原始文件';
 
   @override
   String get videoCapturedEncrypted => '视频已保存';
@@ -3919,9 +3922,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get verbImport => '导入';
 
   @override
-  String get verbExport => '导出';
-
-  @override
   String get verbImported => '已导入';
 
   @override
@@ -4581,6 +4581,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get singleFileCryptoDeleteOriginalLabel => '加密后删除原始文件';
+
+  @override
+  String get agePassphraseOnly => 'age 文件仅由密码短语保护，无法使用密钥文件。';
+
+  @override
+  String get ageNotPassphraseError => '此 age 文件是用公钥而非密码短语加密的，无法在此打开。';
+
+  @override
+  String get ageWorkFactorError => '此 age 文件的密码工作因子超出了本应用支持的范围。';
+
+  @override
+  String get qrBackupButton => '显示为二维码';
+
+  @override
+  String get qrBackupTitle => '二维码备份';
+
+  @override
+  String get qrBackupHint => '此二维码只包含加密后的文件，不包含密码短语。请保存或打印，并将密码短语另行保管。';
+
+  @override
+  String get qrBackupFailedError => '无法生成二维码。二维码最多约可容纳 1.9 KiB，文件可能过大。';
+
+  @override
+  String get qrNotAgeError => '该二维码不包含 age 文件。';
 
   @override
   String singleFileCryptoEncryptButton(num count) {
@@ -7505,9 +7529,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authenticatorScreenTitle => '身份验证器';
 
   @override
-  String get authenticatorAppBarTooltip => '身份验证器代码';
-
-  @override
   String get authenticatorEmptyStateTitle => '暂无身份验证器代码';
 
   @override
@@ -7515,7 +7536,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '在任意已解锁的保险库中，为密码项添加TOTP密钥或创建身份验证器项，即可在此查看实时验证码。';
 
   @override
-  String get authenticatorNoVaultsUnlockedMessage => '解锁保管库以在此处查看其身份验证器代码。';
+  String get authenticatorNoVaultsUnlockedMessage => '解锁保险库即可在此查看其中的项目和验证码。';
 
   @override
   String get authenticatorCodeLabel => '代码';
@@ -7542,13 +7563,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authenticatorCopyNextCodeTooltip => '复制下一个验证码';
 
   @override
-  String get authenticatorSettingsTitle => '验证器设置';
+  String get authenticatorSettingsTitle => '安全项目设置';
 
   @override
-  String get authenticatorEnableTitle => '启用验证器';
+  String get authenticatorEnableTitle => '启用安全项目';
 
   @override
-  String get authenticatorEnableSubtitle => '自动扫描已挂载的保险库以查找双重验证码';
+  String get authenticatorEnableSubtitle => '扫描已解锁的保险库以查找安全项目和双重验证码';
 
   @override
   String get authenticatorShowCodesTitle => '显示验证码';
@@ -7809,7 +7830,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authenticatorSingleAccountImportedHint(String title) {
-    return '已填入第一个账户（$title）。要导入全部账户，请在身份验证器界面扫描。';
+    return '已填入第一个账户（$title）。要导入全部账户，请在安全项目界面扫描。';
   }
 
   @override
@@ -9765,41 +9786,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveCompressionStoreTitle => '仅存储 (0) — 不压缩';
 
   @override
-  String get archiveCompressionStoreDesc => '即时打包，最适合视频、音乐和压缩文件';
-
-  @override
   String get archiveCompressionFastTitle => '快速 (1–3) — 速度快';
-
-  @override
-  String get archiveCompressionFastDesc => '日常分享的快速压缩';
 
   @override
   String get archiveCompressionNormalTitle => '标准 (5) — 均衡';
 
   @override
-  String get archiveCompressionNormalDesc => '压缩比与速度的最佳平衡';
-
-  @override
   String get archiveCompressionUltraTitle => '极限 (9) — 最小体积';
-
-  @override
-  String get archiveCompressionUltraDesc => '体积最小，压缩速度较慢';
 
   @override
   String get fileAssocDocumentViewer => '应用内文档查看器';
 
   @override
   String get archiveCompressionMethodLabel => '压缩方法';
-
-  @override
-  String get archiveMethodLzma2Desc => '综合表现最佳的选择。.tar.xz 也使用该方法。';
-
-  @override
-  String get archiveMethodLzmaDesc => '7-Zip 较早的方法。.tar.lzma 也使用该方法。';
-
-  @override
-  String get archiveMethodDeflateDesc =>
-      '速度最快，但文件较大，兼容性最广。ZIP 和 .tar.gz 也使用该方法。';
 
   @override
   String get browserTabsEnabledTitle => '使用文件管理器标签页';
@@ -11551,21 +11550,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dateToModifiedNote => '将每个文件的修改日期设为其拍摄日期。没有拍摄日期的文件会被跳过。文件本身不会被更改。';
 
   @override
-  String get dashboardLayoutLabel => '布局';
-
-  @override
-  String get dashboardLayoutCards => '卡片';
-
-  @override
-  String get dashboardLayoutGrid => '网格';
-
-  @override
-  String get dashboardLayoutList => '列表';
-
-  @override
-  String get dashboardLayoutDetails => '详细信息';
-
-  @override
   String get dashboardColumnFree => '可用空间';
 
   @override
@@ -12335,5 +12319,300 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String defaultFolderSheetUseButton(String folder) {
     return '保存到 $folder';
+  }
+
+  @override
+  String get qrImportDialogTitle => '导入二维码';
+
+  @override
+  String get qrImportDialogHint => '选择二维码图片，或按 Ctrl+V 粘贴截图。';
+
+  @override
+  String get qrImportChoosePicture => '选择图片…';
+
+  @override
+  String get qrImportPasteFromClipboard => '从剪贴板粘贴';
+
+  @override
+  String get qrImportReading => '正在读取图片…';
+
+  @override
+  String get qrImportNoCodeFound => '在该图片中未找到二维码。请换一张更清晰或更大的图片。';
+
+  @override
+  String get qrImportUnsupportedPicture => '无法读取这种类型的图片。请使用 PNG、JPEG 或 WebP。';
+
+  @override
+  String get qrImportClipboardEmpty => '剪贴板中没有图片。';
+
+  @override
+  String get qrImportFailed => '无法读取该图片。';
+
+  @override
+  String get qrImportPictureTypes => '图片';
+
+  @override
+  String get authenticatorImportQrSubtitleDesktop =>
+      '来自图片或剪贴板：单个二维码或 Google Authenticator 迁移二维码';
+
+  @override
+  String get maskHideAfterTitle => '离开后隐藏保险库';
+
+  @override
+  String get maskHideAfterConfirmTitle => '离开后保持保险库打开？';
+
+  @override
+  String get maskHideAfterConfirmMessage =>
+      '在此期间，任何使用你已解锁手机的人都能打开保险库。关闭屏幕或长按标题即可将其隐藏。';
+
+  @override
+  String get maskHideAfterConfirmButton => '保持打开';
+
+  @override
+  String get maskHideAfterLockConflictTitle => '离开时保险库会锁定';
+
+  @override
+  String maskHideAfterLockConflictMessage(String time) {
+    return '你离开应用的瞬间，它们的标签页就会关闭，只剩本地存储仍可见。改为在 $time 后锁定保险库？';
+  }
+
+  @override
+  String maskHideAfterLockConflictUse(String time) {
+    return '$time后锁定';
+  }
+
+  @override
+  String get credentialsSectionHeader => '自动填充和通行密钥';
+
+  @override
+  String get credentialsAutofillTitle => '自动填充';
+
+  @override
+  String get credentialsPasskeysTitle => '通行密钥';
+
+  @override
+  String get credentialsPasskeysSubtitle => '在 Android 设置中开启';
+
+  @override
+  String get credentialsKeyboardTitle => '私密键盘';
+
+  @override
+  String get credentialsStatusOn => '已开启';
+
+  @override
+  String get credentialsStatusOff => '已关闭';
+
+  @override
+  String get credentialsVerifyTitle => '填充前验证';
+
+  @override
+  String get credentialsKeyboardLettersTitle => '专用键盘字母输入';
+
+  @override
+  String get credentialsKeyboardLettersSubtitle => '添加 ABC 键用于手动输入';
+
+  @override
+  String get credentialsOpenFailed => '无法打开设置';
+
+  @override
+  String get fieldPasskey => '通行密钥';
+
+  @override
+  String get credentialsAutoLockHint => '“立即”自动锁定会在填充前关闭保险库。';
+
+  @override
+  String get authenticatorTabCodes => '验证码';
+
+  @override
+  String get authenticatorTabItems => '全部项目';
+
+  @override
+  String get itemsFilterAll => '全部';
+
+  @override
+  String get itemsAllVaults => '所有保险库';
+
+  @override
+  String get itemsSortRecentlyModified => '最近修改';
+
+  @override
+  String get itemsEmptyStateTitle => '暂无项目';
+
+  @override
+  String get itemsEmptyStateMessage => '已解锁保险库中的登录信息、笔记、卡片及其他安全项目会显示在这里。';
+
+  @override
+  String get secureItemsTitle => '安全项目';
+
+  @override
+  String get customFieldsSectionLabel => '自定义字段';
+
+  @override
+  String get addCustomField => '添加自定义字段';
+
+  @override
+  String get customFieldNameLabel => '字段名称';
+
+  @override
+  String get customFieldValueLabel => '值';
+
+  @override
+  String get customFieldHideValue => '隐藏值';
+
+  @override
+  String get customFieldNameRequired => '请为每个自定义字段命名。';
+
+  @override
+  String customFieldNameInUse(String name) {
+    return '已存在名为“$name”的字段。';
+  }
+
+  @override
+  String get qrResultAuthenticatorCode => '验证码';
+
+  @override
+  String get qrResultAuthenticatorExport => '身份验证器导出';
+
+  @override
+  String get qrResultAgeFile => 'age 文件';
+
+  @override
+  String get qrResultLink => '链接';
+
+  @override
+  String get qrResultSms => '短信';
+
+  @override
+  String get qrResultWifi => 'Wi-Fi 网络';
+
+  @override
+  String get qrResultContact => '联系人名片';
+
+  @override
+  String get qrResultText => '文本';
+
+  @override
+  String get qrActionCopyPassword => '复制密码';
+
+  @override
+  String get qrActionSaveFile => '保存为文件';
+
+  @override
+  String get qrNeedsVault => '请先解锁保险库';
+
+  @override
+  String get qrOpenFailed => '没有应用可以打开';
+
+  @override
+  String get qrSaveFailed => '无法保存';
+
+  @override
+  String qrImportAccountsTitle(int count) {
+    return '找到 $count 个账户';
+  }
+
+  @override
+  String qrImportAccountsMessage(String vault) {
+    return '导入到“$vault”？';
+  }
+
+  @override
+  String qrFileSaved(String name) {
+    return '已保存 $name';
+  }
+
+  @override
+  String get decryptPromptTitle => '加密文件';
+
+  @override
+  String get decryptPromptViewOnly => '仅查看';
+
+  @override
+  String get decryptPromptViewOnlyHint => '在内存中解密，不创建任何文件。';
+
+  @override
+  String get decryptPromptDecryptHere => '解密到此处';
+
+  @override
+  String get decryptPromptDeleteEncrypted => '完成后删除加密文件';
+
+  @override
+  String get decryptPromptTooLarge => '文件过大，无法在不保存的情况下查看。请使用“解密到此处”。';
+
+  @override
+  String get decryptPromptFailed => '无法解密该文件';
+
+  @override
+  String get decryptPromptDone => '文件已解密';
+
+  @override
+  String get otpQrWarning => '任何扫描它的人都能生成你的验证码。';
+
+  @override
+  String get otpQrShow => '显示';
+
+  @override
+  String get otpQrFailed => '无法生成二维码';
+
+  @override
+  String get additionalWebsiteLabel => '其他网站';
+
+  @override
+  String get addWebsiteButton => '添加网站';
+
+  @override
+  String get passkeysSectionLabel => '通行密钥';
+
+  @override
+  String get passkeyRemovalHint => '移除的通行密钥会在保存时删除，且无法撤销。';
+
+  @override
+  String get attachmentsSectionLabel => '附件';
+
+  @override
+  String get attachFileButton => '添加附件';
+
+  @override
+  String attachmentsTooLarge(int limit) {
+    return '每个条目最多可附加 $limit MB 的文件。';
+  }
+
+  @override
+  String attachmentReadFailed(String name) {
+    return '无法读取 $name。';
+  }
+
+  @override
+  String get attachmentSaveCopy => '保存副本';
+
+  @override
+  String attachmentSaved(String name) {
+    return '已保存 $name';
+  }
+
+  @override
+  String get attachmentSaveFailed => '无法保存文件。';
+
+  @override
+  String get attachmentCopyTitle => '要保存未加密的副本吗？';
+
+  @override
+  String attachmentCopyMessage(String name) {
+    return '$name 将保存到保管库之外，且不加密。该文件夹中的同名文件会被替换。';
+  }
+
+  @override
+  String passwordInterchangeAttachmentsOmitted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个附件未包含在内：只有 KeePass（.kdbx）导出能携带文件。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passwordInterchangePasskeysUnusable(int count) {
+    return 'Bitwarden 无法用于登录的通行密钥（密钥类型不受支持）：$count。请同时保留在您的保险库中。';
   }
 }

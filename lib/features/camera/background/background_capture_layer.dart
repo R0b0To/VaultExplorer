@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/app/app_navigator_key.dart';
+import 'package:vaultexplorer/core/utils/app_navigator_key.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/features/camera/audio_capture_screen.dart';
 import 'package:vaultexplorer/features/camera/background/background_audio_recording.dart';
 import 'package:vaultexplorer/features/camera/background/background_capture_host.dart';

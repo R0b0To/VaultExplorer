@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
-
 /**
  * Pushes Check & Repair tool step-by-step log lines from
  * container_repair.cpp to Dart's live log panel
@@ -10,11 +8,8 @@ import io.flutter.plugin.common.MethodChannel
  * for an opId it's no longer listening to (e.g. after leaving the sheet).
  */
 object RepairLogBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportLog(opId: Int, message: String) {
-        DartEvents.post(channel, "onRepairLog") { mapOf("opId" to opId, "message" to message) }
+        DartEvents.post(EngineChannels.forOperation(opId), "onRepairLog") { mapOf("opId" to opId, "message" to message) }
     }
 }

@@ -30,9 +30,6 @@ import java.util.concurrent.atomic.AtomicLong
  * flush interval's worth -- isn't lost.
  */
 object CopyProgressBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     private const val FLUSH_INTERVAL_MS = 50L
 
     private val pendingBytes = ConcurrentHashMap<Int, AtomicLong>()
@@ -78,7 +75,7 @@ object CopyProgressBridge {
     }
 
     private fun post(opId: Int, bytesDelta: Long) {
-        DartEvents.post(channel, "onCopyProgress") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onCopyProgress") {
             mapOf(
                 "opId" to opId,
                 "bytesDelta" to bytesDelta,

@@ -4,8 +4,8 @@ import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.SystemClock
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.util.GrowableSampleBuffer
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegPcmDecoder
-import java.nio.ByteBuffer
 import java.util.concurrent.locks.LockSupport
 import kotlin.math.max
 
@@ -321,7 +321,7 @@ object AudioWaveformExtractor {
             if (activeFfmpeg != null) {
                 // No platform decoder: FFmpeg turns the samples into PCM. It decodes on its own thread and
                 // never blocks, so one loop feeds it and drains it, napping only when neither side moved.
-                var buffer = ByteBuffer.allocateDirect(64 * 1024)
+                val samples = GrowableSampleBuffer(64 * 1024, MAX_SAMPLE_BUFFER)
                 var pendingSize = -1 // a sample read from the extractor, waiting for a free decoder input
                 var pendingTimeUs = 0L
                 var inputDone = false
@@ -332,18 +332,8 @@ object AudioWaveformExtractor {
 
                     if (!inputDone) {
                         if (pendingSize < 0 && extractor.sampleTrackIndex >= 0) {
-                            var size = -1
                             val readStart = System.nanoTime()
-                            while (true) {
-                                try {
-                                    buffer.clear()
-                                    size = extractor.readSampleData(buffer, 0)
-                                    break
-                                } catch (e: IllegalArgumentException) {
-                                    if (buffer.capacity() >= MAX_SAMPLE_BUFFER) throw e
-                                    buffer = ByteBuffer.allocateDirect(buffer.capacity() * 2)
-                                }
-                            }
+                            val size = samples.readSample { extractor.readSampleData(it, 0) }
                             if (size >= 0) {
                                 pendingSize = size
                                 pendingTimeUs = extractor.sampleTime
@@ -352,7 +342,7 @@ object AudioWaveformExtractor {
                             stats.extractorNs.addAndGet(System.nanoTime() - readStart)
                         }
                         if (pendingSize >= 0) {
-                            if (activeFfmpeg.queueSample(buffer, pendingSize, pendingTimeUs)) {
+                            if (activeFfmpeg.queueSample(samples.buffer, pendingSize, pendingTimeUs)) {
                                 report(pendingTimeUs)
                                 pendingSize = -1
                                 progressed = true
@@ -386,24 +376,14 @@ object AudioWaveformExtractor {
                 }
             } else if (activeCodec == null) {
                 // Raw PCM (WAV): the extractor already hands out samples, nothing to decode.
-                var buffer = ByteBuffer.allocateDirect(64 * 1024)
+                val samples = GrowableSampleBuffer(64 * 1024, MAX_SAMPLE_BUFFER)
                 while (extractor.sampleTrackIndex >= 0) {
                     if (isCancelled()) throw CancelledException()
-                    var size = -1
                     val readStart = System.nanoTime()
-                    while (true) {
-                        try {
-                            buffer.clear()
-                            size = extractor.readSampleData(buffer, 0)
-                            break
-                        } catch (e: IllegalArgumentException) {
-                            if (buffer.capacity() >= MAX_SAMPLE_BUFFER) throw e
-                            buffer = ByteBuffer.allocateDirect(buffer.capacity() * 2)
-                        }
-                    }
+                    val size = samples.readSample { extractor.readSampleData(it, 0) }
                     stats.extractorNs.addAndGet(System.nanoTime() - readStart)
                     if (size < 0) break
-                    stats.time(stats.peaksNs) { reader.consume(buffer, 0, size) }
+                    stats.time(stats.peaksNs) { reader.consume(samples.buffer, 0, size) }
                     report(extractor.sampleTime)
                     emitPartial()
                     stats.time(stats.extractorNs) { extractor.advance() }

@@ -3,7 +3,6 @@ package com.aeidolon.vaultexplorer.saf
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
-import com.aeidolon.vaultexplorer.handlers.VaultPickerHandlers
 
 /**
  * Split-container sibling lookup (see [SafSplitResolver] in

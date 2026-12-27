@@ -11,6 +11,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/vault_crypto_api.dart';
 import 'package:vaultexplorer/core/api/vault_engine_channel.dart';
 import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
+import 'package:vaultexplorer/core/locking/pre_lock_flush.dart';
+import 'package:vaultexplorer/core/services/cache_coordinator.dart';
 import 'package:vaultexplorer/core/services/thumbnail_refresh_signal.dart';
 import 'package:vaultexplorer/core/services/thumbnail_stamp_registry.dart';
 import 'package:vaultexplorer/core/utils/byte_budget_cache.dart';
@@ -20,9 +22,9 @@ import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
-import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
 import 'package:vaultexplorer/data/services/app_cache_encryption.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
 
@@ -195,22 +197,19 @@ class ThumbnailCacheService {
       '${strategy.name}-120',
   };
 
-  static ThumbnailGenerationStrategy _videoThumbnailStrategy =
-      ThumbnailGenerationStrategy.hybrid;
-  static double _videoThumbnailFramePosition = 0.12;
-
   static ThumbnailGenerationStrategy get videoThumbnailStrategy =>
-      _videoThumbnailStrategy;
-  static double get videoThumbnailFramePosition => _videoThumbnailFramePosition;
+      VideoThumbnailDefaults.strategy;
+  static double get videoThumbnailFramePosition =>
+      VideoThumbnailDefaults.framePosition;
 
   static void setVideoThumbnailSettings(
     ThumbnailGenerationStrategy strategy,
     double framePosition,
   ) {
-    _videoThumbnailStrategy = strategy;
-    _videoThumbnailFramePosition = framePosition.clamp(0.05, 0.90).toDouble();
-    _videoThumbnailVariant =
-        '${strategy.name}-${(_videoThumbnailFramePosition * 1000).round()}';
+    final position = framePosition.clamp(0.05, 0.90).toDouble();
+    VideoThumbnailDefaults.strategy = strategy;
+    VideoThumbnailDefaults.framePosition = position;
+    _videoThumbnailVariant = '${strategy.name}-${(position * 1000).round()}';
     _knownVideoThumbnailVariants.add(_videoThumbnailVariant);
   }
 
@@ -497,6 +496,7 @@ class ThumbnailCacheService {
     if (!_looksLikeValidImage(data)) return;
 
     final key = _memKey(container, filePath, quality);
+    CacheCoordinator.register('thumbnails', trimMemoryToFraction);
     _memoryCache[key] = data;
     _noteCellSize(quality);
     _latestKeyByFile[_filePrefix(container, filePath)] = key;
@@ -929,6 +929,7 @@ class ThumbnailCacheService {
   }
 
   static _InContainerPackQueue _getPackQueue(MountedContainer container) {
+    PreLockFlush.register('flushThumbnailCache', flushInContainerCacheForUri);
     return _inContainerQueues.putIfAbsent(
       container.uri.toString(),
       () => _InContainerPackQueue(container),

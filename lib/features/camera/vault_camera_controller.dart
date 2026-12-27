@@ -179,16 +179,10 @@ class VaultCameraController {
   String? _cameraId;
   double _zoomMin = 1.0;
   double _zoomMax = 1.0;
-  double _minExposureEv = 0.0;
-  double _maxExposureEv = 0.0;
   int _previewWidth = 1920;
   int _previewHeight = 1080;
  int _sensorOrientation = 90;
   List<NativeCameraLens> _lenses = [];
-  Map<String, String> _photoResolutions = const {};
-  Map<String, String> _videoQualities = const {};
-  String? _currentPhotoResolution;
-  String? _currentVideoResolution;
 
   StreamSubscription? _eventSubscription;
   final StreamController<Map<String, dynamic>> _eventsController = StreamController.broadcast();
@@ -204,8 +198,6 @@ class VaultCameraController {
   String? get cameraId => _cameraId;
   double get zoomMin => _zoomMin;
   double get zoomMax => _zoomMax;
-  double get minExposureEv => _minExposureEv;
-  double get maxExposureEv => _maxExposureEv;
   int get previewWidth => _previewWidth;
   int get previewHeight => _previewHeight;
   int get sensorOrientation => _sensorOrientation;
@@ -219,10 +211,6 @@ class VaultCameraController {
   }
 
    List<NativeCameraLens> get lenses => _lenses;
-  Map<String, String> get photoResolutions => _photoResolutions;
-  Map<String, String> get videoQualities => _videoQualities;
-  String? get currentPhotoResolution => _currentPhotoResolution;
-  String? get currentVideoResolution => _currentVideoResolution;
   bool get isInitialized => _sessionId != null && _textureId != null;
 
   /// Quarter-turn index (0..3) of the activity's display, i.e. Android's
@@ -260,6 +248,7 @@ class VaultCameraController {
     String photoResolution = 'max',
     bool scanMode = false,
     String scanKind = 'qr',
+    bool passiveQr = false,
   }) async {
     await close();
 
@@ -270,6 +259,7 @@ class VaultCameraController {
       'photoResolution': photoResolution,
       'scanMode': scanMode,
       'scanKind': scanKind,
+      'passiveQr': passiveQr,
     });
 
     if (res == null) throw Exception('Failed to open camera');
@@ -280,16 +270,10 @@ class VaultCameraController {
     _cameraId = info.cameraId;
     _zoomMin = info.zoomMin;
     _zoomMax = info.zoomMax;
-    _minExposureEv = info.minExposureEv;
-    _maxExposureEv = info.maxExposureEv;
     _previewWidth = info.previewWidth;
     _previewHeight = info.previewHeight;
    _sensorOrientation = info.sensorOrientation;
     _lenses = info.lenses;
-    _photoResolutions = info.photoResolutions;
-    _videoQualities = info.videoQualities;
-    _currentPhotoResolution = info.currentPhotoResolution;
-    _currentVideoResolution = info.currentVideoResolution;
 
     final eventChannel = EventChannel('com.aeidolon.vaultexplorer/camera/events/$_sessionId');
     _eventSubscription = eventChannel.receiveBroadcastStream().listen((data) {
@@ -472,24 +456,6 @@ class VaultCameraController {
     return (success: ok, error: error);
   }
 
-  Future<({bool success, String? error})> takePhotoToScratchpad({
-    required String sessionToken,
-    required String scratchpadPath,
-  }) async {
-    final sId = _sessionId;
-    if (sId == null) return (success: false, error: 'Camera not open');
-
-    final res = await _channel.invokeMethod<Map<dynamic, dynamic>>('takePhotoToScratchpad', {
-      'sessionId': sId,
-      'sessionToken': sessionToken,
-      'scratchpadPath': scratchpadPath,
-    });
-
-    final ok = res?['success'] as bool? ?? false;
-    final error = res?['error'] as String?;
-    return (success: ok, error: error);
-  }
-
   /// Starts recording. [frameRate] 0 records at an adaptive rate (lower in dim
   /// light for a brighter picture); a rate the camera offers (see
   /// [VaultCameraSessionInfo.videoFrameRates]) records at exactly that rate.
@@ -646,23 +612,6 @@ class VaultCameraController {
     }
   }
 
-  Future<bool> saveVideoToScratchpad({
-    required String videoPath,
-    required String sessionToken,
-    required String scratchpadPath,
-  }) async {
-    try {
-      final res = await _channel.invokeMethod<Map<dynamic, dynamic>>('saveVideoToScratchpad', {
-        'videoPath': videoPath,
-        'sessionToken': sessionToken,
-        'scratchpadPath': scratchpadPath,
-      });
-      return res?['success'] as bool? ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
-
   Future<void> discardVideo(String videoPath) async {
     try {
       await _channel.invokeMethod('discardVideo', {'videoPath': videoPath});
@@ -683,14 +632,6 @@ class VaultCameraController {
     final durationMs = (res?['durationMs'] as num?)?.toInt() ?? 0;
     final error = res?['error'] as String?;
     return (success: ok, durationMs: durationMs, error: error);
-  }
-  Future<void> setWhiteBalance(String mode) async {
-    final sId = _sessionId;
-    if (sId == null) return;
-    await _channel.invokeMethod('setWhiteBalance', {
-      'sessionId': sId,
-      'mode': mode,
-    });
   }
 
   Future<void> resetFocusAndExposure() async {

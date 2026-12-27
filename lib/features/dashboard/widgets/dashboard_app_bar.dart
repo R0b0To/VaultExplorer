@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/responsive.dart';
-import 'package:vaultexplorer/core/widgets/activity/app_bar_authenticator_button.dart';
-import 'package:vaultexplorer/core/widgets/activity/app_bar_transfer_button.dart';
+import 'package:vaultexplorer/features/activity/app_bar_authenticator_button.dart';
+import 'package:vaultexplorer/features/activity/app_bar_transfer_button.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 
 /// The Home viewport's fixed shell chrome. Standalone Dashboard routes reuse

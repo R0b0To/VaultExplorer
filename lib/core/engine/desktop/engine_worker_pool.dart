@@ -5,6 +5,7 @@
 // process-wide, so any worker can serve any volume; the engine does its own per-volume locking.
 // A call goes to the least-loaded worker, so one long unlock never queues small calls behind it.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -30,6 +31,8 @@ const Set<String> quickEngineOps = {
   'listMounts',
   'mountSupported',
   'fvSupported',
+  'qrAvailable',
+  'mediaAvailable',
   'fvProbe',
   'fvProbeCryptomator',
   'fvCheck',
@@ -574,6 +577,17 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
           opId: m['opId'] as int,
         );
       }
+    case 'singleFileToMemory':
+      {
+        final m = Map<String, Object?>.from(a[0] as Map);
+        final (rc, data) = n.singleFileDecryptToMemory(
+          srcPath: m['src'] as String,
+          password: m['password'] as Uint8List,
+          maxBytes: m['maxBytes'] as int,
+          keyfilePaths: (m['keyfilePaths'] as List<Object?>).cast<String>(),
+        );
+        return [rc, data];
+      }
     case 'xferSplit':
       {
         final m = Map<String, Object?>.from(a[0] as Map);
@@ -1080,6 +1094,73 @@ Object? veExecute(VeNative n, String op, List<Object?> a) {
         );
         return [rc, bytes, info];
       }
+    // Media editing (ABI 23). Probes and cuts block for as long as they take: they run in the long-running group, which
+    // grows rather than making other calls wait.
+    case 'mediaAvailable':
+      return n.mediaAvailable;
+    case 'mediaProbeVideo':
+      {
+        final (rc, json) = n.mediaProbeVideo(a[0] as int, a[1] as String, a[2] as bool, a[3] as int);
+        return [rc, json];
+      }
+    case 'mediaProbeAudio':
+      {
+        final (rc, json) = n.mediaProbeAudio(a[0] as int, a[1] as String, a[2] as String, a[3] as int);
+        return [rc, json];
+      }
+    case 'mediaWaveform':
+      {
+        final (rc, peaks, peaksPerSecond, complete) = n.mediaWaveform(a[0] as int, a[1] as String, a[2] as int);
+        return [rc, peaks, peaksPerSecond, complete];
+      }
+    case 'mediaCut':
+      {
+        final (rc, json) = n.mediaCut(
+          kind: a[0] as int,
+          volId: a[1] as int,
+          path: a[2] as String,
+          extension: a[3] as String,
+          rangesUs: (a[4] as List).cast<int>(),
+          compressBitratePerChannel: a[5] as int,
+          outputPath: a[6] as String,
+          tempDir: a[7] as String,
+          opId: a[8] as int,
+        );
+        return [rc, json];
+      }
+    // Tree scan (ABI 22) -> [resultCode, List<String> wire lines, [folders, unreadable, truncated, files]]. The lines are
+    // cut here, off the UI isolate. The caller registers [opId] with the engine first, so it can cancel the scan.
+    case 'treeScan':
+      {
+        final (rc, bytes, stats) = n.treeScan(
+          a[0] as String,
+          extensions: (a[1] as List).cast<String>(),
+          prunedNames: (a[2] as List).cast<String>(),
+          skippedPaths: (a[3] as List).cast<String>(),
+          skipHidden: a[4] as bool,
+          respectNoMedia: a[5] as bool,
+          maxResults: a[6] as int,
+          maxFolders: a[7] as int,
+          threads: a[8] as int,
+          opId: a[9] as int,
+        );
+        if (rc != veOk || bytes == null) return [rc, const <String>[], stats];
+        return [rc, splitWireLines(bytes), stats];
+      }
+    // QR codes (ABI 21) -> [resultCode, text?]. Long-running ops group (a 4K screenshot can take a hundred
+    // milliseconds), so a person waiting on a listing is never queued behind one.
+    case 'qrAvailable':
+      return n.qrAvailable;
+    case 'qrDecodeFile':
+      {
+        final (rc, text) = n.qrDecodeFile(a[0] as String);
+        return [rc, text];
+      }
+    case 'qrDecodeMem':
+      {
+        final (rc, text) = n.qrDecodeMem(a[0] as Uint8List);
+        return [rc, text];
+      }
     // AVIF decoding (ABI 18). 'avifInfo' -> [rc, [width, height, frameCount, totalDurationMs]];
     // 'avifDecode' (bytes, frameIndex: -1 = every frame) -> [rc, width, height, frameCount, totalDurationMs,
     // [[rgba bytes, durationMs], ...]]. Same pool as the image thumbnails (a decode can take a while).
@@ -1180,4 +1261,14 @@ List<int>? _openKeyfiles(VeNative n, List<String> paths) {
 /// Overwrites a secret's worker-side copy once the native call is done.
 void _wipe(Uint8List? bytes) {
   if (bytes != null) bytes.fillRange(0, bytes.length, 0);
+}
+
+/// The NUL-terminated entries `ve_tree_scan` returns, as strings. Names that are not valid UTF-8 never come back from
+/// the engine; a replacement character would only show up if the engine and this disagreed.
+List<String> splitWireLines(Uint8List bytes) {
+  if (bytes.isEmpty) return const <String>[];
+  final text = utf8.decode(bytes, allowMalformed: true);
+  final lines = text.split('\u0000');
+  if (lines.isNotEmpty && lines.last.isEmpty) lines.removeLast();
+  return lines;
 }

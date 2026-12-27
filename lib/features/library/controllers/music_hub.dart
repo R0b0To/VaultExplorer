@@ -44,9 +44,6 @@ class MusicHub extends ChangeNotifier {
   List<LibraryIndex> _mergedFrom = const [];
   LibraryIndex _merged = LibraryIndex.empty();
 
-  /// Containers whose library is running, in the order they were added.
-  List<MountedContainer> get containers => [for (final s in _sources.values) s.container];
-
   int get sourceCount => _sources.length;
 
   bool isAttached(String uri) => _sources.containsKey(uri);

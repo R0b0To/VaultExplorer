@@ -12,7 +12,7 @@ import 'package:vaultexplorer/core/utils/validation_utils.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/core/models/container_format.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/usb_device_info.dart';
+import 'package:vaultexplorer/core/models/usb_device_info.dart';
 import 'package:vaultexplorer/data/services/app_secure_storage.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/biometric_enrollment_guard.dart';
@@ -20,7 +20,7 @@ import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
 import 'package:vaultexplorer/features/lock/widgets/pin_lock_view.dart';
 import 'package:vaultexplorer/features/unlock/typed_password.dart';
-import 'package:vaultexplorer/features/unlock/unlock_lockout_throttle.dart';
+import 'package:vaultexplorer/data/services/unlock_lockout_throttle.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 part 'usb_unlock_controller.g.dart';
@@ -120,8 +120,6 @@ class UsbUnlockState {
 
   bool get isLuks => ContainerFormat.isLuksWire(containerFormat);
   bool get isBitlocker => ContainerFormat.isBitlockerWire(containerFormat);
-  bool get isVeraCrypt => !isLuks && !isBitlocker;
-  bool get hasAdvancedSettings => isVeraCrypt || isLuks;
 
   DesktopMountTarget get effectiveMountTarget => DesktopMountTarget(
     mode: mountLocationMode,

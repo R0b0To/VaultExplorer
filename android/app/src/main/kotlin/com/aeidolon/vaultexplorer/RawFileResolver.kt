@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.Process
 import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
 import java.io.File
@@ -32,6 +33,34 @@ object RawFileResolver {
 
     private const val TAG = "RawFileResolver"
 
+    // Android gives every user (owner, work profile, Private Space, secondary user)
+    // a uid range of this size; uid / PER_USER_RANGE is the user id.
+    private const val PER_USER_RANGE = 100_000
+
+    /**
+     * True when [uri] is a content URI that belongs to a *different Android user*
+     * than the one this process runs as -- e.g. a file picked from the Private
+     * Space or a work profile while this app runs in the main profile.
+     *
+     * Cross-user document URIs carry the owning user id in front of the authority:
+     * `content://12@com.android.externalstorage.documents/document/primary%3ADownload%2Ffoo.pdf`.
+     * Their document ids are still `primary:<path>`, but that path lives in
+     * `/storage/emulated/12`, which this process cannot see (each user has its own
+     * storage mount, and All files access does not cross users). Mapping the id
+     * onto `Environment.getExternalStorageDirectory()` would point at the *current*
+     * user's storage instead: a file that does not exist there (ENOENT on open) or,
+     * worse, a different file that happens to share the relative path.
+     *
+     * Callers must treat such a URI as "not a raw path" and go through the
+     * ContentResolver, which routes the call to the owning user's provider using
+     * the grant the system picker gave us.
+     */
+    fun isOtherUserUri(uri: Uri): Boolean {
+        if (uri.scheme != "content") return false
+        val uriUserId = uri.userInfo?.toIntOrNull() ?: return false
+        return uriUserId != Process.myUid() / PER_USER_RANGE
+    }
+
     fun getRawFile(context: Context, documentFile: DocumentFile): File? {
         return getRawFileFromUri(context, documentFile.uri)
     }
@@ -44,6 +73,9 @@ object RawFileResolver {
         }
 
         if (uri.scheme == "content") {
+            // A document that lives in another Android user (Private Space, work
+            // profile) has no path we can open: see isOtherUserUri.
+            if (isOtherUserUri(uri)) return null
             val auth = uri.authority
             val docId = try {
                 android.provider.DocumentsContract.getDocumentId(uri)

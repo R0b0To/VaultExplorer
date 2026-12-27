@@ -74,25 +74,6 @@ class CategoryScanSnapshot {
   /// True when the walk stopped at a limit rather than running out of folders,
   /// so the list may be missing files.
   final bool limitReached;
-
-  CategoryScanSnapshot withoutPaths(Set<String> removedFullPaths) {
-    if (removedFullPaths.isEmpty) return this;
-    final kept = entries
-        .where((e) => !removedFullPaths.contains(e.name))
-        .toList(growable: false);
-    if (kept.length == entries.length) return this;
-    final folders = <String>{};
-    for (final entry in kept) {
-      _addAncestors(folders, _parentOf(entry.name));
-    }
-    return CategoryScanSnapshot(
-      entries: kept,
-      folderPaths: folders,
-      foldersChecked: foldersChecked,
-      finished: finished,
-      limitReached: limitReached,
-    );
-  }
 }
 
 String _parentOf(String path) {

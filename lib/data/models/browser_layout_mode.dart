@@ -21,36 +21,6 @@ enum BrowserLayoutMode {
 
   // ── Human-readable labels ─────────────────────────────────────────────────
 
-  String get label {
-    switch (this) {
-      case BrowserLayoutMode.list:
-        return 'Columned list';
-      case BrowserLayoutMode.detailed:
-        return 'Detailed list';
-      case BrowserLayoutMode.compact:
-        return 'Compact list';
-      case BrowserLayoutMode.grid:
-        return 'Gallery grid';
-      case BrowserLayoutMode.masonry:
-        return 'Masonry';
-    }
-  }
-
-  String get description {
-    switch (this) {
-      case BrowserLayoutMode.list:
-        return 'Shows files and folders in a single-row list with sizes and modification dates aligned in columns.';
-      case BrowserLayoutMode.detailed:
-        return 'Shows files and folders as two-line rows: the name on top, with size and modification date underneath.';
-      case BrowserLayoutMode.compact:
-        return 'Shows files and folders in a tight, high-density list view.';
-      case BrowserLayoutMode.grid:
-        return 'Shows files and folders as visual cards in a multi-column gallery grid.';
-      case BrowserLayoutMode.masonry:
-        return 'Shows files and folders in a variable-height, Pinterest-style column layout.';
-    }
-  }
-
   // ── JSON serialisation ────────────────────────────────────────────────────
 
   String toJson() {

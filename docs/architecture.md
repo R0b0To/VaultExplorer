@@ -98,13 +98,16 @@ serve the new container's files under the old container's name. `BlockVolume::cl
 detaches; locking the container stays with the session layer. `vm_block_volume.cpp` needs
 the engine, so it is compiled into the engine target, not into `volman_core`.
 
-Android status: `jni/volman_bridge.cpp` (`NativeVolumeManager.kt`) exposes attach /
-is-attached / copy. Slots are attached lazily right before use and cleaned up by the
-native side (no lock/unlock hooks), and each attach carries a session tag so a slot owned
-by another live session is never taken over. `ContainerFileSystem.copyFileStreaming` calls
-the native copy for every transfer that involves a folder vault (the block-to-block path
-already was one native call) and falls back to its Kotlin loop only when a side cannot be
-attached. Everything else -- listing, per-chunk I/O, streams, `ContainerEngine`'s
+Android status: `jni/volman_bridge.cpp` (`NativeVolumeManager.kt`) exposes attach,
+folder listing, the size lookups, the namespace calls and copy. `ContainerEngine.attachToNativeManager` fills a slot lazily right
+before use, so there are no lock/unlock hooks. Each slot is tagged with its unlock session
+(the engine's session epoch for a disk image, the vault handle for a folder vault):
+`attachBlockVolume` replaces an adapter left over from an earlier unlock, and a slot owned
+by another live vault is never taken over. Every folder listing, size lookup, create, rename,
+delete, set-modified-time, symlink call, chunk read or write and read stream goes through the manager, for both families. `ContainerFileSystem.copyFileStreaming` calls the native copy for every
+transfer that involves a folder vault (the block-to-block path already was one native call)
+and falls back to its Kotlin loop only when a side cannot be attached. Everything else --
+whole-file import and export, the rest of `ContainerEngine`'s
 dispatch, `ContainerSessionRegistry`'s locks -- still runs in Kotlin and moves over
 operation by operation.
 
@@ -243,13 +246,34 @@ features/  ──▶  data/  ──▶  core/
 ```
 
 - `core/` (the engine API, platform wrappers, shared widgets and utilities) imports neither `data/` nor `features/`.
-- `data/` (models, services, repositories) imports `core/`, never `features/`.
+- `data/` (models, services, repositories, and providers over them) imports `core/`, never `features/`.
 - `features/<a>/` may import `core/` and `data/`. Two features must not import each other in both directions.
+- `app/` is the composition root: it may import everything, and `core/` and `data/` never import it.
 
-`scripts/check_code_boundaries.py` enforces this in CI as ratchets (rules 8, 11 and 14): existing violations are
-recorded in `scripts/code_boundaries_baseline.json` and may only shrink. When you need a type from the layer above,
-move it down (`ChannelMethods` moved from `data/services/vault_engine/` to `core/api/` for this reason), or put an
-interface in the lower layer and the implementation in the upper one.
+A widget that needs a `data/` service is not a `core/` widget: it lives in a feature (the transfer and clipboard
+activity widgets are in `features/activity/`).
+
+`scripts/check_code_boundaries.py` enforces this in CI. The `core/` and `data/` rules (8 and 14) are hard failures;
+feature cycles (rule 11) are a ratchet: existing ones are recorded in `scripts/code_boundaries_baseline.json` and may
+only shrink. When you need a type from the layer above, move it down (`ChannelMethods` moved from
+`data/services/vault_engine/` to `core/api/` for this reason). When you need behaviour from above, declare it in the
+lower layer and let that layer's owner supply it:
+
+| Seam (in `core/`) | What it stands for | Supplied by |
+|---|---|---|
+| `sessionLockHooksProvider` | holding auto-lock off, and reporting launches of other apps | `appProviderOverrides()` |
+| `openContainersProvider`, `windowContainersProvider` | the containers that are unlocked now | `appProviderOverrides()` |
+| `appDataErasePreparationProvider` | locking everything before app data is erased | `appProviderOverrides()` |
+| `PreLockFlush.register` | writes that must reach a vault before it locks | the cache that buffers them |
+| `CacheCoordinator.register` | memory caches to trim under pressure | the cache itself |
+
+The provider seams have inert defaults, so a forgotten override fails quietly: add every new one to
+`lib/app/app_provider_overrides.dart` and cover it in `test/app/`.
+
+**File operations.** `data/models/file_operation.dart` is the model: it imports no service, keeps its fields private
+and is read by the UI. `data/services/file_operation_service.dart` runs it, and writes through `op.mutate` (rule 15:
+nothing else may). The service's private runners are split by job into extensions under
+`data/services/file_operation/`; its public methods stay in the class so that test fakes can `implement` it.
 
 **State: which tool for what.**
 
@@ -311,6 +335,10 @@ memory-corruption bug in it must not be able to land next to them:
   device), and `scripts/check_code_boundaries.py` fails the build if
   `android.graphics.pdf` shows up outside the isolated service or if a second
   place can enter `PdfViewerMode.fallback`.
+- **Thumbnails follow the same split.** A file view parses a PDF the user has
+  not opened, to draw page 1. Capable devices do it with
+  `SandboxedPdfLoader` (`renderPdfThumbnail`), older ones with the isolated
+  service through `openPdf`/`renderPdfPage`, one at a time.
 
 To check on a device: with a PDF open on an API < 31 device,
 `adb shell ps -AZ | grep vaultexplorer` should show an extra process under a
@@ -1198,10 +1226,12 @@ camera review and archive preview are unchanged.
 
 The stable cross-language contract for interactive use is a single
 `MethodChannel` (`com.aeidolon.vaultexplorer/engine`); every method name is
-a constant in **`ChannelMethods`** (Dart) mirrored by a Kotlin
-`ChannelMethods` object inside `MainActivity` — that pairing is the API
-contract and both sides must be updated together. The two lists are
-exact mirrors except that `onTrimMemory` exists only on the Dart side. Dart
+a constant in **`ChannelMethods`** (Dart). On Android each handler group
+registers the names it serves in its own `registerRoutes` on a `ChannelRouter`,
+next to the functions that implement them, and `MainActivity` only merges the
+groups; a name registered twice fails at startup. Both sides must be updated
+together: `scripts/check_channel_contract.py` fails CI on a name Dart sends that
+nothing handles, and on a handler Dart never names. Dart
 code that calls the engine channel uses the `ChannelMethods` constants rather
 than string literals, and the channel's name is spelled out in exactly one
 place, `lib/core/api/vault_engine_channel.dart`. Code with a `ref` takes the
@@ -1216,10 +1246,9 @@ Mask Mode (§6.3) has its own dedicated channel.
 
 ### 5.1 Dart → native (method calls)
 
-This is organized by group below rather than listed exhaustively —
-`ChannelMethods` currently defines 238 constants in Kotlin and 239 in Dart
-(the extra one is `onTrimMemory`); the groups below are a guide to them, and
-not every constant is spelled out by name.
+This is organized by group below rather than listed exhaustively:
+`ChannelMethods` is the full list, and not every constant is spelled out by
+name here.
 
 | Group | Methods |
 |---|---|
@@ -1255,6 +1284,12 @@ not every constant is spelled out by name.
 Via the same channel's method-call handler in reverse — see
 `VaultExplorerApi.initMethodCallHandler`:
 
+The main window, the share sheet and Quick Capture each run their own Flutter
+engine in one process, so no event bridge holds a channel of its own.
+`bridge/EngineChannels` picks the receiver: progress goes to the engine that
+started the operation (by its `opId`), lock and purge events go to every engine,
+and the rest go to the window used last.
+
 The handler currently dispatches 25 event names: `onAppSelected`,
 `onUsbContainerDetached`, `onScreenOff`, `onUnlockStarted`,
 `onUnlockProgress`, `onImportProgress`, `onCameraPermissionResult`,
@@ -1274,10 +1309,16 @@ but it is not part of this method-call handler and does not require one.
 ### 5.3 Kotlin-internal facades (not exposed to Dart directly)
 
 - **`ContainerEngine`** — format-neutral Tier-1/Tier-2 facade (§3.3). This is
-  the API every new file-operation or lifecycle feature should target, not
-  `NativeEngine` directly.
-- **`NativeEngine`** — raw 1:1 JNI shim. App code must use `ContainerEngine`,
-  never this object directly. Two call tiers: **Tier 1** (session
+  the API every new volume file-operation or lifecycle feature should target,
+  not `NativeEngine` directly.
+- **`NativeEngine`** — raw 1:1 JNI shim. Volume operations (unlock, create,
+  per-volume I/O, lock) go through `ContainerEngine`. Stand-alone native
+  subsystems that have no per-format dispatch to centralize call their own
+  `NativeEngine` functions directly from the one handler that owns them: the
+  archive engine, the crypto primitives, header repair and backup, container
+  expansion, composite containers, the USB transport, and the panic and
+  memory-trim hooks. Wrapping those in the facade would only add forwarders.
+  Two call tiers: **Tier 1** (session
   establishment: takes a real fd + password + PIM) and **Tier 2**
   (stateless, `volId`-only; the C++ side throws
   `IllegalStateException("NOT_UNLOCKED: ...")` via `requireActiveSession` if

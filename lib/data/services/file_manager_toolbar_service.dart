@@ -123,7 +123,4 @@ class FileManagerToolbarService {
       // failed write here only risks it not surviving an app restart.
     }
   }
-
-  /// Forces the next [load] to re-read from persisted (encrypted) storage.
-  void invalidate() => _cache = null;
 }

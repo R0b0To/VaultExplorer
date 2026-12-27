@@ -12,6 +12,7 @@
 #include "virtual_block_device.h"
 #include "filesystems/fs_ops.h"
 #include "jni_bridge_common.h"
+#include "jni_map.h"
 #include "session/session_prepare.h"
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "VaultExplorer_Composite", __VA_ARGS__)
@@ -64,68 +65,28 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_profileCarriersNative(
     unsigned pct = (safetyMarginPct > 0 && safetyMarginPct <= 100) ? static_cast<unsigned>(safetyMarginPct) : 10;
     auto profile = CarrierProfiler::profileForAllocation(carriers, pct);
 
-    jclass mapClass = env->FindClass("java/util/HashMap");
-    jmethodID mapInit = env->GetMethodID(mapClass, "<init>", "()V");
-    jmethodID mapPut = env->GetMethodID(mapClass, "put",
-        "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
-
-    jclass listClass = env->FindClass("java/util/ArrayList");
-    jmethodID listInit = env->GetMethodID(listClass, "<init>", "(I)V");
-    jmethodID listAdd = env->GetMethodID(listClass, "add", "(Ljava/lang/Object;)Z");
-
-    jclass intClass = env->FindClass("java/lang/Integer");
-    jmethodID intInit = env->GetMethodID(intClass, "<init>", "(I)V");
-    jclass longClass = env->FindClass("java/lang/Long");
-    jmethodID longInit = env->GetMethodID(longClass, "<init>", "(J)V");
-
-    jobject resMap = env->NewObject(mapClass, mapInit);
-    jobject listObj = env->NewObject(listClass, listInit, static_cast<jint>(profile.perFile.size()));
+    JavaMap resMap(env);
+    JavaList carriersList(env, static_cast<jsize>(profile.perFile.size()));
 
     for (const auto& b : profile.perFile) {
-        jobject item = env->NewObject(mapClass, mapInit);
-
-        auto putInt = [&](const char* k, int v) {
-            jstring jk = env->NewStringUTF(k);
-            jobject jv = env->NewObject(intClass, intInit, v);
-            env->CallObjectMethod(item, mapPut, jk, jv);
-            env->DeleteLocalRef(jk); env->DeleteLocalRef(jv);
-        };
-        auto putLong = [&](const char* k, uint64_t v) {
-            jstring jk = env->NewStringUTF(k);
-            jobject jv = env->NewObject(longClass, longInit, static_cast<jlong>(v));
-            env->CallObjectMethod(item, mapPut, jk, jv);
-            env->DeleteLocalRef(jk); env->DeleteLocalRef(jv);
-        };
-        auto putString = [&](const char* k, const std::string& v) {
-            jstring jk = env->NewStringUTF(k);
-            jstring jv = env->NewStringUTF(v.c_str());
-            env->CallObjectMethod(item, mapPut, jk, jv);
-            env->DeleteLocalRef(jk); env->DeleteLocalRef(jv);
-        };
-
-        putInt("fileIndex", static_cast<int>(b.fileIndex));
-        putInt("inputIndex", static_cast<int>(b.inputIndex));
-        putString("path", b.path);
-        putString("detectedFormat", b.detectedFormat);
-        putLong("fileSize", b.fileSize);
-        putLong("payloadOffset", b.payloadOffset);
-        putLong("allocatableBytes", b.allocatableBytes);
-        putInt("tier", static_cast<int>(b.tier));
-
-        env->CallBooleanMethod(listObj, listAdd, item);
-        env->DeleteLocalRef(item);
+        JavaMap item(env);
+        item.putInt("fileIndex", static_cast<int>(b.fileIndex));
+        item.putInt("inputIndex", static_cast<int>(b.inputIndex));
+        item.putString("path", b.path);
+        item.putString("detectedFormat", b.detectedFormat);
+        item.putLong("fileSize", b.fileSize);
+        item.putLong("payloadOffset", b.payloadOffset);
+        item.putLong("allocatableBytes", b.allocatableBytes);
+        item.putInt("tier", static_cast<int>(b.tier));
+        carriersList.add(item.get());
+        env->DeleteLocalRef(item.get());
     }
 
-    jstring kTotal = env->NewStringUTF("totalAllocatableBytes");
-    jobject vTotal = env->NewObject(longClass, longInit, static_cast<jlong>(profile.totalAllocatableBytes));
-    env->CallObjectMethod(resMap, mapPut, kTotal, vTotal);
-    env->DeleteLocalRef(kTotal); env->DeleteLocalRef(vTotal);
+    resMap.putLong("totalAllocatableBytes", static_cast<int64_t>(profile.totalAllocatableBytes));
+    resMap.putObject("carriers", carriersList.get());
+    env->DeleteLocalRef(carriersList.get());
 
-    jstring kCarriers = env->NewStringUTF("carriers");
-    env->CallObjectMethod(resMap, mapPut, kCarriers, listObj);
-    env->DeleteLocalRef(kCarriers); env->DeleteLocalRef(listObj);
-
-    return resMap;
+    return resMap.get();
     JNI_CATCH_RETURN(nullptr)
 }
 
@@ -219,37 +180,16 @@ Java_com_aeidolon_vaultexplorer_NativeEngine_createCompositeContainerNative(
 static jobject buildCompositeUnlockResultMap(
     JNIEnv* env, bool success, const std::string& errorCode
 ) {
-    jclass mapClass = env->FindClass("java/util/HashMap");
-    jmethodID mapInit = env->GetMethodID(mapClass, "<init>", "()V");
-    jmethodID mapPut = env->GetMethodID(mapClass, "put",
-        "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;");
-    jclass boolClass = env->FindClass("java/lang/Boolean");
-    jmethodID boolInit = env->GetMethodID(boolClass, "<init>", "(Z)V");
-
-    jobject result = env->NewObject(mapClass, mapInit);
-
-    jstring kSuccess = env->NewStringUTF("success");
-    jobject vSuccess = env->NewObject(boolClass, boolInit, static_cast<jboolean>(success));
-    env->CallObjectMethod(result, mapPut, kSuccess, vSuccess);
-    env->DeleteLocalRef(kSuccess);
-    env->DeleteLocalRef(vSuccess);
-
+    JavaMap result(env);
+    result.putBool("success", success);
     if (success) {
-        jclass listClass = env->FindClass("java/util/ArrayList");
-        jmethodID listInit = env->GetMethodID(listClass, "<init>", "()V");
-        jstring kFiles = env->NewStringUTF("files");
-        jobject vFiles = env->NewObject(listClass, listInit);
-        env->CallObjectMethod(result, mapPut, kFiles, vFiles);
-        env->DeleteLocalRef(kFiles);
-        env->DeleteLocalRef(vFiles);
+        JavaList files(env);
+        result.putObject("files", files.get());
+        env->DeleteLocalRef(files.get());
     } else {
-        jstring kErr = env->NewStringUTF("errorCode");
-        jstring vErr = env->NewStringUTF(errorCode.c_str());
-        env->CallObjectMethod(result, mapPut, kErr, vErr);
-        env->DeleteLocalRef(kErr);
-        env->DeleteLocalRef(vErr);
+        result.putString("errorCode", errorCode);
     }
-    return result;
+    return result.get();
 }
 
 extern "C" JNIEXPORT jobject JNICALL

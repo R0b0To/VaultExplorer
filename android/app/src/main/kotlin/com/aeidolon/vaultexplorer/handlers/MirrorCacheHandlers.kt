@@ -1,5 +1,6 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.saf.MirrorCacheLimit
@@ -15,6 +16,13 @@ import java.util.concurrent.Executors
  * the numbers are zero when none is unlocked.
  */
 class MirrorCacheHandlers(private val activity: MainActivity) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("getMirrorCacheInfo") { _, result -> handleGetInfo(result) }
+        router.route("setMirrorCacheLimit", ::handleSetLimit)
+        router.route("clearMirrorCache") { _, result -> handleClear(result) }
+    }
+
     // Clearing renames thousands of files in the worst case: never on the main thread.
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "MirrorCacheWorker").apply { isDaemon = true } }
 

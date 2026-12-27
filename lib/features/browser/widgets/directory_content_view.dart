@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/widgets/layout/desktop_panel_route.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 import 'package:vaultexplorer/features/browser/export_to_device.dart';
 import 'package:vaultexplorer/features/browser/metadata/metadata_edit_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
@@ -38,25 +39,24 @@ import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/utils/natural_sort.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
-import 'package:vaultexplorer/core/widgets/activity/clipboard_fab.dart';
-import 'package:vaultexplorer/core/widgets/activity/app_bar_transfer_button.dart';
+import 'package:vaultexplorer/features/activity/clipboard_fab.dart';
+import 'package:vaultexplorer/features/activity/app_bar_transfer_button.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
-import 'package:vaultexplorer/core/widgets/feedback/exposure_lock_conflict_dialog.dart';
+import 'package:vaultexplorer/features/auto_lock/exposure_lock_conflict_dialog.dart';
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/core/widgets/layout/resizable_split_pane.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
 import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
+import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
 import 'package:vaultexplorer/data/models/grid_aspect_ratio.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/vault_delete_after_import_mode.dart';
 import 'package:vaultexplorer/data/models/vault_item.dart';
@@ -92,16 +92,16 @@ import 'package:vaultexplorer/features/browser/controllers/file_browser_sort_con
 import 'package:vaultexplorer/features/browser/file_browser_listing.dart';
 import 'package:vaultexplorer/features/browser/file_browser_predicates.dart';
 import 'package:vaultexplorer/features/browser/file_open_dispatch.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/services/folder_document_provider_service.dart';
 import 'package:vaultexplorer/features/browser/services/media_scan_service.dart';
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
-import 'package:vaultexplorer/features/browser/viewer/books/comic_pages.dart'
+import 'package:vaultexplorer/core/utils/comic_pages.dart'
     hide naturalCompare;
 import 'package:vaultexplorer/features/browser/viewer/books/comic_reader_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/books/epub_reader_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/html_viewer_screen.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/pdf_viewer_screen.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_viewer_screen.dart';
@@ -119,9 +119,9 @@ import 'package:vaultexplorer/features/browser/widgets/file_manager_more_menu_bu
 import 'package:vaultexplorer/features/browser/gallery/gallery_layout.dart';
 import 'package:vaultexplorer/features/browser/gallery/gallery_scope_sheet.dart';
 import 'package:vaultexplorer/features/browser/services/category_walk_policy.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart'
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart'
     show kVaultMetaDir;
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_grid_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/compact_row_metrics.dart';
 import 'package:vaultexplorer/features/browser/widgets/file_list_view.dart';
@@ -129,9 +129,9 @@ import 'package:vaultexplorer/features/browser/widgets/file_masonry_view.dart';
 import 'package:vaultexplorer/features/browser/widgets/auto_hide_scroll_host.dart';
 import 'package:vaultexplorer/features/browser/widgets/bookmark_bar.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_preview_pane.dart';
-import 'package:vaultexplorer/features/browser/widgets/address_search_field.dart';
 import 'package:vaultexplorer/features/browser/widgets/bottom_search_bar.dart';
 import 'package:vaultexplorer/features/browser/widgets/breadcrumb_bar.dart';
+import 'package:vaultexplorer/features/browser/widgets/desktop_nav_row.dart';
 import 'package:vaultexplorer/features/browser/widgets/breadcrumb_path_codec.dart';
 import 'package:vaultexplorer/features/browser/widgets/browser_app_bar_builder.dart';
 import 'package:vaultexplorer/features/browser/widgets/category_content_view.dart';
@@ -166,14 +166,15 @@ import 'package:vaultexplorer/features/video_editor/video_editor_screen.dart';
 import 'package:vaultexplorer/features/audio_editor/audio_editor_screen.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/features/sync/ui/sync_rule_editor_sheet.dart';
-import 'package:vaultexplorer/features/tools/models/tool_models.dart';
+import 'package:vaultexplorer/core/models/tool_models.dart';
 import 'package:vaultexplorer/features/tools/widgets/single_file_crypto_sheet.dart';
+import 'package:vaultexplorer/features/browser/widgets/encrypted_file_prompt.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_screen.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
-import 'package:vaultexplorer/features/browser/models/file_category.dart';
+import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
 
 // PathSegment used to be declared in this file; it now lives in the
@@ -639,9 +640,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
 
   bool get _searchActive => _search.active;
 
-  /// Desktop search box beside the breadcrumb path. Set from build() (it
-  /// depends on the layout), read by the shortcut and the toolbar's search
-  /// action so they focus that box instead of opening the bottom search bar.
+  /// Desktop search box in the breadcrumb row. Set from build() (it depends
+  /// on the layout), read by the shortcut and the toolbar's search action so
+  /// they open that box instead of the bottom search bar.
   final FocusNode _desktopSearchFocus = FocusNode();
   bool _desktopInlineSearch = false;
 
@@ -649,6 +650,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   /// desktop, otherwise toggle the bottom search bar.
   void _toggleOrFocusSearch(FileBrowserSearch notifier) {
     if (_desktopInlineSearch) {
+      // Opens the search box in the breadcrumb row if it is closed, and puts
+      // the cursor in it.
+      if (!_searchActive) notifier.toggleActive();
       _desktopSearchFocus.requestFocus();
       return;
     }
@@ -1319,7 +1323,9 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
           if (MediaViewerConstants.isVideo(entry.name)) {
             return (16.0 / 9.0).clamp(minRatio, maxRatio);
           }
-          if (isBookWithCover(entry.name)) return (2.0 / 3.0).clamp(minRatio, maxRatio);
+          if (hasCoverThumbnail(entry.name)) {
+            return coverAspectRatio(entry.name).clamp(minRatio, maxRatio);
+          }
           return 1.0;
         }
 
@@ -2273,7 +2279,6 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         final showHidden = _toolbarConfig.showHiddenFiles;
         final chosen = await showGalleryScopeSheet(
           context,
-          container: widget.container,
           access: libraryFileAccess(fileIo, widget.container),
           initialFolders: initial,
           initialDontAskAgain: isSkipped,
@@ -2320,7 +2325,6 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     final showHidden = _toolbarConfig.showHiddenFiles;
     final chosen = await showGalleryScopeSheet(
       context,
-      container: widget.container,
       access: libraryFileAccess(fileIo, widget.container),
       initialFolders: initial,
       initialDontAskAgain: isSkipped,
@@ -2383,7 +2387,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       container: widget.container,
     );
     if (mounted) {
-      _loadToolbarConfig();
+      unawaited(_loadToolbarConfig());
     }
   }
 
@@ -2880,6 +2884,10 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
   final BreadcrumbBarController _breadcrumbController =
       BreadcrumbBarController();
 
+  /// What this tab shows in the window's navigation row when the window hosts
+  /// it above the sidebar (see [HoistedNavRowScope]).
+  final BrowserNavRowSlot _navRowSlot = BrowserNavRowSlot();
+
   /// Name of the storage the path starts from: the vault's name, the device
   /// storage's name or the drive. Replaces the home icon the bar used to show.
   String get _breadcrumbRootLabel => widget.container.displayName;
@@ -3014,10 +3022,6 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       ref.read(fileBrowserSelectionProvider(_stateKey)).isSelectionMode;
   int get selectedFolderCount =>
       ref.read(fileBrowserSelectionProvider(_stateKey)).selectedFolderCount;
-  int get selectedTotalBytes =>
-      ref.read(fileBrowserSelectionProvider(_stateKey)).selectedTotalBytes;
-  bool get hasPendingFolderSizes =>
-      ref.read(fileBrowserSelectionProvider(_stateKey)).hasPendingFolderSizes;
 
   List<_SelectedBrowserEntry> get _selectedBrowserEntries {
     final selected = <_SelectedBrowserEntry>[];
@@ -3532,8 +3536,8 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
         _buildMediaViewerRoute(mediaFiles: resolvedPaths, initialIndex: 0),
       );
       if (mounted) {
-        _loadDirectoryContents(_currentDirPath);
-        _loadToolbarConfig();
+        unawaited(_loadDirectoryContents(_currentDirPath));
+        unawaited(_loadToolbarConfig());
       }
       return;
     }
@@ -3588,8 +3592,8 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
           ),
         );
         if (mounted) {
-          _loadDirectoryContents(_currentDirPath);
-          _loadToolbarConfig();
+          unawaited(_loadDirectoryContents(_currentDirPath));
+          unawaited(_loadToolbarConfig());
         }
       } else if (result.limitReached) {
         _setStatus(context.l10n.mediaScanLimitReached, error: true);
@@ -4710,7 +4714,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
             ? appBarToolbarConfig.copyWith(
                 hidden: FileManagerAction.values.toSet(),
               )
-            : (desktopFileManager && selectionMode && desktopInlineSearch)
+            : (desktopFileManager && desktopInlineSearch)
             ? appBarToolbarConfig.copyWith(
                 hidden: {
                   ...appBarToolbarConfig.hidden,
@@ -5151,6 +5155,83 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
       );
     }
 
+    // The breadcrumb row: nav buttons, path and search box. On desktop with
+    // tabs the window shows it above its sidebar, so the sidebar opens under
+    // it and only the file area moves; elsewhere (dual pane included) it is
+    // the first row of the page. What depends on this page's own context is
+    // worked out here, so the row never reads it after the page is gone.
+    final hoistNavRow =
+        desktopFileManager &&
+        _toolbarConfig.showBreadcrumbBar &&
+        !_toolbarConfig.autoHideBreadcrumbBar &&
+        HoistedNavRowScope.of(context);
+    final breadcrumbEdit = _toolbarConfig.showBreadcrumbBar
+        ? _breadcrumbEditConfig()
+        : null;
+    // Search lives in the breadcrumb row: its button swaps the crumbs for the
+    // search box, in the same place.
+    final breadcrumbSearch = desktopInlineSearch
+        ? BreadcrumbSearchConfig(
+            active: _searchActive,
+            query: _searchQuery,
+            focusNode: _desktopSearchFocus,
+            hintText: _isDeepSearch
+                ? context.l10n.searchInSubfoldersHint
+                : context.l10n.searchInThisFolderHint,
+            tooltip: withShortcut(
+              context.l10n.searchInThisFolderTooltip,
+              'Ctrl+F',
+            ),
+            closeTooltip: context.l10n.closeSearchTooltip,
+            onOpen: () {
+              if (mounted) _toggleOrFocusSearch(_searchNotifier);
+            },
+            onChanged: _onInlineSearchChanged,
+            onClose: () {
+              if (mounted) _clearSearch();
+            },
+            isSearching: _isSearchingSubfolders,
+            isDeepSearch: _isDeepSearch,
+            onDeepSearchToggle: _onDeepSearchToggled,
+          )
+        : null;
+    Widget buildBreadcrumbRow(BuildContext navContext) => BreadcrumbBar(
+      // A row shown by the window is told apart per tab, so switching tabs
+      // never carries a half-edited path or the scroll over to another tab.
+      key: hoistNavRow ? ValueKey<TabId>(widget.tabId) : null,
+      stack: _pathStack,
+      onTap: _jumpTo,
+      forwardStack: _forwardStack,
+      onForwardTap: _navigateForward,
+      // Desktop: the arrows list the folders inside the crumb before them.
+      // Not inside an archive, which has no folders to list this way.
+      loadChildren: desktopFileManager && _archiveContext == null
+          ? _breadcrumbChildFolders
+          : null,
+      onChildPicked: _openBreadcrumbChild,
+      rootLabel: _breadcrumbRootLabel,
+      rootIcon: breadcrumbRootIconFor(widget.container),
+      edit: breadcrumbEdit,
+      controller: _breadcrumbController,
+      leading: desktopFileManager ? buildDesktopNavControls(navContext) : null,
+      search: breadcrumbSearch,
+      // On desktop this is the navigation row the selected tab flows into.
+      backgroundColor: desktopFileManager
+          ? Theme.of(navContext).colorScheme.surfaceContainer
+          : null,
+    );
+    final WidgetBuilder? hoistedNavRow = hoistNavRow
+        ? (navContext) => IgnorePointer(
+            ignoring: dragLocked,
+            child: buildBreadcrumbRow(navContext),
+          )
+        : null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _navRowSlot.content.value = hoistedNavRow;
+      _chrome.setNavRow(widget.tabId, _navRowSlot.build);
+    });
+
     final Widget browserBody = Stack(
       children: [
         SafeArea(
@@ -5191,65 +5272,11 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
                                 child: AutoHideScrollHost(
                                   enabled: _toolbarConfig.autoHideBreadcrumbBar,
                                   resetKey: _currentDirPath,
-                                bar: _toolbarConfig.showBreadcrumbBar
+                                bar: _toolbarConfig.showBreadcrumbBar && !hoistNavRow
                                       ? IgnorePointer(
                                           ignoring: dragLocked,
                                           child: Builder(
-                                            builder: (navContext) => BreadcrumbBar(
-                                              stack: _pathStack,
-                                              onTap: _jumpTo,
-                                              forwardStack: _forwardStack,
-                                              onForwardTap: _navigateForward,
-                                              // Desktop: the arrows list the folders
-                                              // inside the crumb before them. Not
-                                              // inside an archive, which has no
-                                              // folders to list this way.
-                                              loadChildren:
-                                                  desktopFileManager &&
-                                                      _archiveContext == null
-                                                  ? _breadcrumbChildFolders
-                                                  : null,
-                                              onChildPicked: _openBreadcrumbChild,
-                                              rootLabel: _breadcrumbRootLabel,
-                                              rootIcon: breadcrumbRootIconFor(widget.container),
-                                              edit: _breadcrumbEditConfig(),
-                                              controller: _breadcrumbController,
-                                              leading: desktopFileManager
-                                                  ? buildDesktopNavControls(navContext)
-                                                  : null,
-                                              trailing: desktopInlineSearch
-                                                  ? AddressSearchField(
-                                                      focusNode:
-                                                          _desktopSearchFocus,
-                                                      query: _searchQuery,
-                                                      hintText: _isDeepSearch
-                                                          ? context
-                                                                .l10n
-                                                                .searchInSubfoldersHint
-                                                          : context
-                                                                .l10n
-                                                                .searchInThisFolderHint,
-                                                      onChanged:
-                                                          _onInlineSearchChanged,
-                                                      onClear: () => setState(
-                                                        _clearSearch,
-                                                      ),
-                                                      isSearching:
-                                                          _isSearchingSubfolders,
-                                                      isDeepSearch:
-                                                          _isDeepSearch,
-                                                      onDeepSearchToggle:
-                                                          _onDeepSearchToggled,
-                                                    )
-                                                  : null,
-                                              // On desktop this is the navigation row
-                                              // the selected tab flows into.
-                                              backgroundColor: desktopFileManager
-                                                  ? Theme.of(context)
-                                                        .colorScheme
-                                                        .surfaceContainer
-                                                  : null,
-                                            ),
+                                            builder: buildBreadcrumbRow,
                                           ),
                                         )
                                       : null,

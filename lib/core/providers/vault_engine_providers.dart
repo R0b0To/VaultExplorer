@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/providers/transfer_lock_barrier_provider.dart';
-import 'package:vaultexplorer/data/services/session_lock_controller.dart';
-import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
-import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
+import 'package:vaultexplorer/core/locking/active_recording_registry.dart';
+import 'package:vaultexplorer/core/locking/sync_lock_barrier.dart';
+import 'package:vaultexplorer/core/services/session_lock_hooks.dart';
 
 import '../api/vault_archive_api.dart';
 import '../api/vault_automation_api.dart';
@@ -16,6 +16,7 @@ import '../api/vault_lifecycle_api.dart';
 import '../api/vault_local_share_api.dart';
 import '../api/vault_panic_api.dart';
 import '../api/vault_pdf_api.dart';
+import '../api/vault_qr_api.dart';
 import '../api/vault_repair_api.dart';
 import '../api/vault_split_join_api.dart';
 import '../api/vault_composite_api.dart';
@@ -44,7 +45,7 @@ VaultEngineEvents vaultEngineEvents(Ref ref) {
   // A picked app in any open-with or share chooser tells the session lock the
   // launch it was told about is under way (read at call time, never held).
   events.onAppPicked = (requestId, packageName) =>
-      ref.read(sessionLockControllerProvider).confirmExternalHandoffPick();
+      ref.read(sessionLockHooksProvider)?.confirmExternalHandoffPick();
   events.registerHandler(ref.watch(vaultEngineChannelProvider));
   return events;
 }
@@ -62,7 +63,7 @@ VaultCryptoApi vaultCryptoApi(Ref ref) =>
 VaultFileIoApi vaultFileIoApi(Ref ref) => VaultFileIoApi(
   ref.watch(vaultEngineChannelProvider),
   onExternalHandoff: (event) =>
-      ref.read(sessionLockControllerProvider).reportExternalHandoff(event),
+      ref.read(sessionLockHooksProvider)?.reportExternalHandoff(event),
 );
 
 @Riverpod(keepAlive: true)
@@ -81,6 +82,10 @@ VaultLifecycleApi vaultLifecycleApi(Ref ref) => VaultLifecycleApi(
 @Riverpod(keepAlive: true)
 VaultPdfApi vaultPdfApi(Ref ref) =>
     VaultPdfApi(ref.watch(vaultEngineChannelProvider));
+
+@Riverpod(keepAlive: true)
+VaultQrApi vaultQrApi(Ref ref) =>
+    VaultQrApi(ref.watch(vaultEngineChannelProvider));
 
 @Riverpod(keepAlive: true)
 VaultRepairApi vaultRepairApi(Ref ref) =>

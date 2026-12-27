@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
+import 'package:vaultexplorer/core/models/archive_models.dart';
 
 part 'cross_container_clipboard.g.dart';
 
@@ -10,10 +10,6 @@ enum ClipboardAction {
   move,
   archiveCreate,
   archiveExtract;
-
-  bool get isArchive =>
-      this == ClipboardAction.archiveCreate ||
-      this == ClipboardAction.archiveExtract;
 }
 
 /// Immutable snapshot of the cross-container clipboard.

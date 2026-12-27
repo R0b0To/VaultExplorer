@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
 import 'package:vaultexplorer/core/theme/file_manager_skin_scope.dart';
@@ -16,7 +15,7 @@ import 'package:vaultexplorer/data/services/thumbnail_settings_resolver.dart';
 import 'package:vaultexplorer/features/browser/controllers/bookmark_navigation_request.dart';
 import 'package:vaultexplorer/features/browser/controllers/file_browser_pins_bookmarks_controller.dart';
 import 'package:vaultexplorer/features/browser/file_manager_environment.dart';
-import 'package:vaultexplorer/features/browser/widgets/book_cover_support.dart';
+import 'package:vaultexplorer/features/browser/widgets/cover_thumbnail_support.dart';
 import 'package:vaultexplorer/features/browser/widgets/sidebar_drop_target.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_arrange_sheet.dart';
 import 'package:vaultexplorer/features/dashboard/widgets/drawer_group.dart';
@@ -251,7 +250,7 @@ class _DrawerBookmarksSectionState
 
   /// Whether [bookmark] is a book whose cover can stand in for its icon.
   static bool _showsCover(VaultBookmark bookmark) =>
-      !bookmark.isDir && isBookWithCover(bookmark.name);
+      !bookmark.isDir && hasCoverThumbnail(bookmark.name);
 
   /// The thumbnail settings that apply to [vault]'s files, exactly as its file
   /// browser resolves them (the vault's own override, else the app-wide
@@ -300,7 +299,7 @@ class _DrawerBookmarksSectionState
     final cs = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    // Same tinted panel as the vaults, storage and categories sections, with
+    // Flat group like the vaults, storage and categories sections, with
     // the title laid out like the categories one.
     return DrawerGroup(
       children: [
@@ -313,7 +312,7 @@ class _DrawerBookmarksSectionState
               () => showDrawerArrangeSheet(context),
             ),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               child: Text(
                 context.l10n.drawerBookmarksSectionTitle.toUpperCase(),
                 style: textTheme.labelSmall?.copyWith(
@@ -468,7 +467,7 @@ class _DrawerBookmarksSectionState
 /// fills.
 ///
 /// Loads through the same path and cache as the file manager's tiles
-/// ([loadBookCoverThumbnail]) and honours the same per-vault thumbnail
+/// ([loadCoverThumbnail]) and honours the same per-vault thumbnail
 /// settings, so a cover the file manager cached at this quality is reused
 /// here instead of reopening the book. Until it arrives, and for a book with
 /// no cover, it shows [fallback]: the icon the bookmark has always had, in the
@@ -495,7 +494,7 @@ class _DrawerBookCover extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final thumbnailCache = ref.read(thumbnailCacheServiceProvider);
-    final bookApi = ref.read(vaultBookApiProvider);
+    final coverApis = readCoverApis(ref);
     final quality = settings.quality;
     final cacheMode = settings.cacheMode;
 
@@ -514,11 +513,11 @@ class _DrawerBookCover extends ConsumerWidget {
         container: container,
         filePath: filePath,
         cache: ThumbnailConcurrency.inFlightThumbnails,
-        limiter: ThumbnailConcurrency.imageLimiter,
+        limiter: coverLimiter(filePath),
         quality: quality,
-        fetchFn: (c, p) async => (await loadBookCoverThumbnail(
+        fetchFn: (c, p) async => (await loadCoverThumbnail(
           thumbnailCache: thumbnailCache,
-          bookApi: bookApi,
+          apis: coverApis,
           container: c,
           path: p,
           mode: cacheMode,

@@ -1,61 +1,11 @@
 library;
 
 import 'dart:async';
-import 'dart:io';
-import 'dart:math';
-import 'package:path/path.dart' as p;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:vaultexplorer/core/api/vault_engine_channel.dart';
-import 'package:vaultexplorer/core/api/vault_engine_events.dart';
-import 'package:vaultexplorer/core/api/vault_engine_types.dart';
-import 'package:vaultexplorer/core/api/vault_file_io_api.dart';
-import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart';
-import 'package:vaultexplorer/core/filesystem/file_size.dart';
-import 'package:vaultexplorer/core/filesystem/local_path_metadata.dart';
-import 'package:vaultexplorer/core/filesystem/local_storage_container.dart';
-import 'package:vaultexplorer/core/filesystem/mounted_container_filesystem.dart';
-import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
-import 'package:vaultexplorer/core/utils/listener_registry.dart';
-import 'package:vaultexplorer/core/utils/perf_trace.dart';
-import 'package:vaultexplorer/core/utils/ve_log.dart';
-import 'package:vaultexplorer/data/models/archive_context.dart';
-import 'package:vaultexplorer/data/models/archive_models.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
-import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/core/utils/raw_entry.dart';
-import 'package:vaultexplorer/data/services/archive_service.dart';
-import 'package:vaultexplorer/data/services/transfer_journal_app.dart';
-import 'package:vaultexplorer/data/transfer/local_transfer_backend.dart';
-import 'package:vaultexplorer/data/transfer/transfer_backend.dart';
-import 'package:vaultexplorer/data/transfer/transfer_executor.dart';
-import 'package:vaultexplorer/data/transfer/transfer_delete_executor.dart';
-import 'package:vaultexplorer/data/transfer/archive_output_check.dart';
-import 'package:vaultexplorer/data/transfer/transfer_import_recorder.dart';
-import 'package:vaultexplorer/data/transfer/transfer_journal.dart';
-import 'package:vaultexplorer/data/transfer/transfer_lock_barrier.dart';
 import 'package:vaultexplorer/data/transfer/transfer_manifest.dart';
-import 'package:vaultexplorer/data/transfer/transfer_persist_policy.dart';
-import 'package:vaultexplorer/data/transfer/transfer_planner.dart';
-import 'package:vaultexplorer/data/transfer/transfer_size_probe.dart';
-import 'package:vaultexplorer/core/providers/transfer_lock_barrier_provider.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
-
-part '../services/file_operation_service.dart';
-part 'file_operation.g.dart';
-
-@Riverpod(keepAlive: true)
-Raw<FileOperationService> fileOperationService(Ref ref) =>
-    FileOperationService.withEngineApis(
-      engineEvents: ref.watch(vaultEngineEventsProvider),
-      fileIoApi: ref.watch(vaultFileIoApiProvider),
-      lifecycleApi: ref.watch(vaultLifecycleApiProvider),
-      lockBarrier: ref.watch(transferLockBarrierProvider),
-      journalStoreOpener: () =>
-          openAppTransferJournalStore(ref.read(vaultCryptoApiProvider)),
-    );
 
 // ── Operation status ──────────────────────────────────────────────────────────
 
@@ -104,13 +54,6 @@ class FileItemStatus {
     this.result = FileItemResult.pending,
     this.errorMessage,
   });
-
-  FileItemStatus copyWith({FileItemResult? result, String? errorMessage}) =>
-      FileItemStatus(
-        item: item,
-        result: result ?? this.result,
-        errorMessage: errorMessage ?? this.errorMessage,
-      );
 }
 
 // ── Conflict resolution plan ──────────────────────────────────────────────────
@@ -222,6 +165,14 @@ class FileOperation extends ChangeNotifier {
   bool _cancelRequested = false;
   bool get cancelRequested => _cancelRequested;
 
+  /// The volume id of an endpoint whose vault is no longer mounted. Never a
+  /// real native volume id.
+  static const int detachedVolumeId = -0x40000000;
+
+  /// The write side, for the service that runs operations. Everything else
+  /// only reads; `check_code_boundaries.py` enforces that.
+  FileOperationMutator get mutate => FileOperationMutator._(this);
+
   // ── Public API ────────────────────────────────────────────────────────────
 
   void requestCancel() {
@@ -322,18 +273,6 @@ class FileOperation extends ChangeNotifier {
 
   bool get isCrossContainer => isTransfer && sourceVolId != destVolId;
 
-  String get verb => isImport
-      ? l10n.verbImport
-      : isExport
-      ? l10n.verbExport
-      : isArchiveCreate
-      ? l10n.verbArchive
-      : isArchiveExtract
-      ? l10n.extract
-      : isDelete
-      ? l10n.delete
-      : (isCut ? l10n.moveAction : l10n.copy);
-
   String get verbPast => isImport
       ? l10n.verbImported
       : isExport
@@ -368,10 +307,10 @@ class FileOperation extends ChangeNotifier {
   String? get lockedEndpointName {
     final m = _manifest;
     if (m == null) return null;
-    if (m.source.isVault && _sourceVolId == _detachedVolId) {
+    if (m.source.isVault && _sourceVolId == detachedVolumeId) {
       return sourceDisplayName;
     }
-    if (m.destination.isVault && _destVolId == _detachedVolId) {
+    if (m.destination.isVault && _destVolId == detachedVolumeId) {
       return destDisplayName;
     }
     return null;
@@ -434,7 +373,7 @@ class FileOperation extends ChangeNotifier {
     return parts.join(' · ');
   }
 
-  FileOperation._internal({
+  FileOperation.forRunner({
     required this.id,
     required this.isCut,
     required this._sourceVolId,
@@ -520,8 +459,8 @@ class FileOperation extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Lets the service (same library) tell listeners something changed in the
-  /// manifest, without calling the protected [notifyListeners] from outside.
+  /// Tells listeners something changed in the manifest, which this object
+  /// cannot see for itself.
   void _touch() => notifyListeners();
 
   void _setError(String summary) {
@@ -793,4 +732,92 @@ class FileOperation extends ChangeNotifier {
     if (_destVolId == volId) _destVolId = detachedId;
     notifyListeners();
   }
+}
+
+/// What [FileOperationService] may change on an operation, reached through
+/// [FileOperation.mutate]. Keeping it here, apart from the class's own API,
+/// lets the model's fields stay private.
+extension type FileOperationMutator._(FileOperation _op) {
+  void setStatus(FileOperationStatus status) => _op._setStatus(status);
+
+  void setActivity(String message) => _op._setActivity(message);
+
+  void setError(String summary) => _op._setError(summary);
+
+  void setDoneCount(int count) => _op._setDoneCount(count);
+
+  void setTotalBytes(int bytes) => _op._setTotalBytes(bytes);
+
+  void addTransferredBytes(int bytes) => _op._addTransferredBytes(bytes);
+
+  void setArchiveTotalBytes(int bytesTotal) => _op._setArchiveTotalBytes(bytesTotal);
+
+  void setArchiveCreateBytesWritten(int bytesWritten, [int? bytesTotal]) => _op._setArchiveCreateBytesWritten(bytesWritten, bytesTotal);
+
+  void setImportProgress({
+    required int done,
+    required int total,
+    required String currentName,
+    int transferredBytes = 0,
+    int totalBytes = 0,
+  }) => _op._setImportProgress(
+    done: done,
+    total: total,
+    currentName: currentName,
+    transferredBytes: transferredBytes,
+    totalBytes: totalBytes,
+  );
+
+  void setResolvedDestName(int index, String name) => _op._setResolvedDestName(index, name);
+
+  void recordImportItemFinished({
+    required String sourceName,
+    required String resolvedName,
+    required bool isDir,
+    required bool success,
+  }) => _op._recordImportItemFinished(
+    sourceName: sourceName,
+    resolvedName: resolvedName,
+    isDir: isDir,
+    success: success,
+  );
+
+  void recordExportItemFinished({
+    required String sourceName,
+    required bool success,
+  }) => _op._recordExportItemFinished(sourceName: sourceName, success: success);
+
+  void recordItemResult(
+    int index,
+    FileItemResult result, {
+    String? errorMessage,
+  }) => _op._recordItemResult(index, result, errorMessage: errorMessage);
+
+  void recordDeletedEntry(String name) => _op._recordDeletedEntry(name);
+
+  void syncItem(TransferItem item) => _op._syncItem(item);
+
+  void syncItemsFromManifest() => _op._syncItemsFromManifest();
+
+  void requestStop(TransferStopReason reason) => _op._requestStop(reason);
+
+  void requestAbortInFlight() => _op._requestAbortInFlight();
+
+  void rebind({required int sourceVolId, required int destVolId}) => _op._rebind(sourceVolId: sourceVolId, destVolId: destVolId);
+
+  void retargetDestination({required String uri, required String displayName}) => _op._retargetDestination(uri: uri, displayName: displayName);
+
+  void detachVolume(int volId, int detachedId) => _op._detachVolume(volId, detachedId);
+
+  void touch() => _op._touch();
+
+  void markRestored() => _op._restored = true;
+
+  set manifest(TransferManifest manifest) => _op._manifest = manifest;
+
+  bool get abortInFlight => _op._abortInFlight;
+
+  /// Completed when the current run has fully stopped.
+  Completer<void>? get runDone => _op._runDone;
+  set runDone(Completer<void>? done) => _op._runDone = done;
 }

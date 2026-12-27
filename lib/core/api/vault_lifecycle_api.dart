@@ -4,15 +4,14 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/channel_methods.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
+import 'package:vaultexplorer/core/locking/pre_lock_flush.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
-import 'package:vaultexplorer/data/models/light_mode_status.dart';
-import 'package:vaultexplorer/data/models/usb_device_info.dart';
-import 'package:vaultexplorer/data/services/media_index/media_index_service.dart';
-import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
-import 'package:vaultexplorer/data/transfer/transfer_lock_barrier.dart';
-import 'package:vaultexplorer/features/camera/active_recording_registry.dart';
-import 'package:vaultexplorer/features/sync/services/sync_lock_barrier.dart';
+import 'package:vaultexplorer/core/models/light_mode_status.dart';
+import 'package:vaultexplorer/core/models/usb_device_info.dart';
+import 'package:vaultexplorer/core/locking/transfer_lock_barrier.dart';
+import 'package:vaultexplorer/core/locking/active_recording_registry.dart';
+import 'package:vaultexplorer/core/locking/sync_lock_barrier.dart';
 
 import 'dropped_vault_selection.dart';
 import 'vault_engine_events.dart';
@@ -174,17 +173,6 @@ class VaultLifecycleApi {
     try {
       final bool? result = await _channel.invokeMethod<bool>(
         ChannelMethods.hasAllFilesAccess,
-      );
-      return result ?? true;
-    } catch (e) {
-      return true;
-    }
-  }
-
-  Future<bool> hasOverlayPermission() async {
-    try {
-      final bool? result = await _channel.invokeMethod<bool>(
-        ChannelMethods.hasOverlayPermission,
       );
       return result ?? true;
     } catch (e) {
@@ -922,19 +910,6 @@ class VaultLifecycleApi {
     }
   }
 
-  Future<bool> isGocryptfsVault(String uri) async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        ChannelMethods.isGocryptfsVault,
-        {'uri': uri},
-      );
-      return result ?? false;
-    } catch (e) {
-      logSwallowed('isGocryptfsVault', e);
-      return false;
-    }
-  }
-
   Future<
     ({
       int volId,
@@ -1053,19 +1028,6 @@ class VaultLifecycleApi {
     } catch (e) {
       logSwallowed('pickCryfsVault', e);
       return null;
-    }
-  }
-
-  Future<bool> isCryfsVault(String uri) async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        ChannelMethods.isCryfsVault,
-        {'uri': uri},
-      );
-      return result ?? false;
-    } catch (e) {
-      logSwallowed('isCryfsVault', e);
-      return false;
     }
   }
 
@@ -1543,10 +1505,7 @@ class VaultLifecycleApi {
     // mid-write the moment this locks/unmounts the container out from
     // under it -- see ActiveRecordingRegistry for why this is the one
     // place that check belongs, rather than in every individual caller.
-    // ignore: deprecated_member_use_from_same_package
-    final activeRecordings =
-        _activeRecordings ?? ActiveRecordingRegistry.instance;
-    await activeRecordings.stopIfActive(filePath);
+    await _activeRecordings?.stopIfActive(filePath);
     // Same idea for auto-sync: cancel it and let it clean up its temp files
     // and commit its ledger while the container is still mounted. Never
     // throws and is bounded in time, so it can't block a lock.
@@ -1559,27 +1518,11 @@ class VaultLifecycleApi {
     final transfersQuiesced = await _transferLockBarrier?.quiesce(filePath);
     try {
       if (transfersQuiesced == false) return LockResult.failed;
-      // Thumbnails are buffered for a couple of seconds before being written
-      // into the container's pack files. Write them out while the container is
+      // Thumbnails and media index entries are buffered for a few seconds
+      // before being written into the container. Write them out while it is
       // still mounted: the container-locked event that normally triggers the
       // cache cleanup fires after the unmount, when every write would fail.
-      // Never throws and is bounded in time, so it can't hold a lock up.
-      try {
-        await ThumbnailCacheService.flushInContainerCacheForUri(
-          filePath,
-        ).timeout(const Duration(seconds: 3));
-      } catch (e) {
-        logSwallowed('lockContainer/flushThumbnailCache', e, expected: true);
-      }
-      // Same for the media index: its last measurements are only buffered for a
-      // few seconds before they are written into the vault.
-      try {
-        await MediaIndexService.flushForUri(
-          filePath,
-        ).timeout(const Duration(seconds: 3));
-      } catch (e) {
-        logSwallowed('lockContainer/flushMediaIndex', e, expected: true);
-      }
+      await PreLockFlush.run(filePath);
       try {
         final result = await _channel.invokeMethod<bool>(
           ChannelMethods.lockContainer,

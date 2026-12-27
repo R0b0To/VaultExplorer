@@ -211,7 +211,7 @@ class SafDocumentOps(
                     // handle. A cached 0 here would then permanently report
                     // as 0 (CachedDocumentFile.length() prefers the cached
                     // value over asking the delegate), even once real bytes
-                    // land on disk -- CryptomatorSession.getFileSize reads
+                    // land on disk -- the vault's size lookup reads
                     // exactly this field, so a stale 0 there silently
                     // reports (and can make callers treat) every lazily-
                     // pulled file as empty/corrupted after every lock ->

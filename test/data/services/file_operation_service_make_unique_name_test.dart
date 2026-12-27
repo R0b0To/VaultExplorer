@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vaultexplorer/data/models/file_operation.dart';
+import 'package:vaultexplorer/data/services/file_operation_service.dart';
 
 // Tests the real FileOperationService.makeUniqueName. These cases used to live in
 // test/utils_test.dart and test/file_operation_service_test.dart, which exercised

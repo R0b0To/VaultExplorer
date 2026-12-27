@@ -30,7 +30,6 @@ class MediaViewerBottomControls extends StatelessWidget {
   final MediaViewerToolbarConfig toolbarConfig;
   final bool isImage;
   final bool isAudio;
-  final bool showUI;
   final bool isPlaylistMode;
   final bool autoAdvance;
   final int slideshowDelaySeconds;
@@ -41,8 +40,6 @@ class MediaViewerBottomControls extends StatelessWidget {
   final VoidCallback onStartHideTimer;
   final ValueChanged<bool> onShowUIChanged;
   final bool isCarouselVisible;
-  final VoidCallback? onMenuOpened;
-  final VoidCallback? onMenuClosed;
 
   /// Smaller buttons and tighter spacing for a pointer-driven desktop window,
   /// where the phone-sized touch targets look oversized.
@@ -64,7 +61,6 @@ class MediaViewerBottomControls extends StatelessWidget {
     required this.toolbarConfig,
     required this.isImage,
     required this.isAudio,
-    required this.showUI,
     required this.isPlaylistMode,
     required this.autoAdvance,
     required this.slideshowDelaySeconds,
@@ -75,8 +71,6 @@ class MediaViewerBottomControls extends StatelessWidget {
     required this.onStartHideTimer,
     required this.onShowUIChanged,
     this.isCarouselVisible = false,
-    this.onMenuOpened,
-    this.onMenuClosed,
     this.compact = false,
     this.volumeListenable,
     this.onVolumeChanged,

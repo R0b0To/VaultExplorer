@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
-
 /**
  * Pushes Audio Editor progress from `AudioEditHandlers` to Dart, mirroring
  * [VideoEditProgressBridge]. Event name: `"onAudioEditProgress"`.
@@ -13,12 +11,9 @@ import io.flutter.plugin.common.MethodChannel
  * [outputCount]. Waveform progress always reports output 0 of 1.
  */
 object AudioEditProgressBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportProgress(opId: Int, outputIndex: Int, outputCount: Int, phase: String, fraction: Float) {
-        DartEvents.post(channel, "onAudioEditProgress") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onAudioEditProgress") {
             mapOf(
                 "opId" to opId,
                 "outputIndex" to outputIndex,
@@ -37,7 +32,7 @@ object AudioEditProgressBridge {
      */
     @JvmStatic
     fun reportWaveformChunk(opId: Int, start: Int, total: Int, peaksPerSecond: Double, peaks: ByteArray) {
-        DartEvents.post(channel, "onAudioWaveformChunk") {
+        DartEvents.post(EngineChannels.forOperation(opId), "onAudioWaveformChunk") {
             mapOf(
                 "opId" to opId,
                 "start" to start,

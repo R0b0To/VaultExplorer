@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_video_thumbnails.dart';
-import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
 
 /// A fake player + vault. Every grab is numbered in the order it is made; the frame it returns carries that
 /// number as its only byte, so a test can tell which grab a thumbnail came from.

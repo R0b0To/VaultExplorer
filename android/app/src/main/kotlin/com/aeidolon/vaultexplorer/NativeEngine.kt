@@ -15,11 +15,27 @@ internal object NativeEngine {
         password: String, keyfileFds: IntArray?, opId: Int
     ): Boolean
 
+    /** [decryptSingleFileNative]: done. Any other value not listed below is an ordinary failure. */
+    const val DECRYPT_OK = 0
+    /** [decryptSingleFileNative]: an age file encrypted to a public key rather than a passphrase. */
+    const val DECRYPT_AGE_NOT_PASSPHRASE = 2
+    /** [decryptSingleFileNative]: an age file whose scrypt work factor is above the supported maximum. */
+    const val DECRYPT_AGE_WORK_FACTOR = 3
+
     @JvmStatic
     external fun decryptSingleFileNative(
         srcFd: Int, destFd: Int,
         password: String, keyfileFds: IntArray?, opId: Int
-    ): Boolean
+    ): Int
+
+    /** [decryptSingleFileToBufferNative]: the plaintext is larger than the limit given. */
+    const val DECRYPT_TOO_LARGE = 4
+
+    /** Decrypts into memory. Returns null unless [statusOut]'s element is [DECRYPT_OK]. */
+    @JvmStatic
+    external fun decryptSingleFileToBufferNative(
+        srcFd: Int, password: String, keyfileFds: IntArray?, maxBytes: Int, statusOut: IntArray
+    ): ByteArray?
 
     /**
      * Container splitter (cpp/xfer, shared with the desktop build): splits [input] ([totalSize] bytes) into
@@ -238,25 +254,13 @@ internal object NativeEngine {
     @JvmStatic external fun getMatchedCipherId(volId: Int): Int
     @JvmStatic external fun getMatchedHashId(volId: Int): Int
     @JvmStatic external fun getContainerFormat(volId: Int): Int
-    @JvmStatic external fun listDirectory(dirPath: String, volId: Int): Array<String>?
-    @JvmStatic external fun listSymlinks(dirPath: String, volId: Int): Array<String>?
-    @JvmStatic external fun readSymlink(path: String, volId: Int): String?
-    @JvmStatic external fun createSymlink(path: String, target: String, volId: Int): Boolean
-    @JvmStatic external fun getFileSize(fileName: String, volId: Int): Long
-    @JvmStatic external fun getFolderSize(dirPath: String, volId: Int): Long
-    @JvmStatic external fun readFileChunk(fileName: String, offset: Long, length: Int, volId: Int): ByteArray?
-    @JvmStatic external fun writeFileChunk(fileName: String, offset: Long, data: ByteArray, volId: Int): Boolean
     // opId <= 0 means "no progress/cancellation reporting wanted" (same
     // convention as copyFile) -- native no-ops the callback in that case.
     @JvmStatic external fun writeBackFile(targetFileName: String, sourcePath: String, volId: Int, opId: Int): Boolean
     @JvmStatic external fun extractFile(targetFileName: String, destPath: String, volId: Int, opId: Int = 0): Boolean
-    @JvmStatic external fun deleteFile(targetFileName: String, volId: Int): Boolean
-    @JvmStatic external fun createDirectory(dirPath: String, volId: Int): Boolean
-    @JvmStatic external fun renameFile(oldPath: String, newPath: String, volId: Int): Boolean
     // opId <= 0 means "no progress reporting wanted" (same convention as
     // reportSplitJoinProgress) -- native no-ops the callback in that case.
     @JvmStatic external fun copyFile(srcPath: String, srcVolId: Int, destPath: String, destVolId: Int, opId: Int): Boolean
-    @JvmStatic external fun setLastModifiedTime(path: String, epochSeconds: Long, volId: Int): Boolean
     @JvmStatic external fun getSpaceInfo(volId: Int): LongArray?
     @JvmStatic external fun getVaultInfo(volId: Int): Map<String, Any?>?
 
@@ -337,11 +341,6 @@ internal object NativeEngine {
         deviceSectorSize: Int = 512,
     ): Map<String, Any?>?
 
-    @JvmStatic external fun openStream(targetFileName: String, volId: Int): Long
-    @JvmStatic external fun readStream(streamPtr: Long, offset: Long, outBuffer: ByteArray, length: Int, volId: Int): Int
-    @JvmStatic external fun closeStream(streamPtr: Long, volId: Int)
-
-    @JvmStatic external fun cryfsEncryptBlockNative(cipherId: Int, key: ByteArray, plaintext: ByteArray): ByteArray?
 
     @JvmStatic
     external fun nativeDiagnoseContainerFile(fd: Int, opId: Int = -1): IntArray?
@@ -360,18 +359,42 @@ internal object NativeEngine {
     @JvmStatic
     external fun nativeRunMountedVolumeFilesystemCheck(volId: Int, opId: Int = -1): Boolean
     
+    /**
+     * Turns the archive engine's opt-in timing lines (logcat tag `VE_PERF`, prefix `[archive-native]`) on or off.
+     * Driven by the "Debug logging" setting, together with [VeLog.enabled].
+     */
+    @JvmStatic external fun archiveTraceSetEnabledNative(enabled: Boolean)
     @JvmStatic external fun archiveScanVaultNative(volId: Int, vaultPath: String, passphrase: String?): Map<String, Any>?
     @JvmStatic external fun archiveExtractVaultEntryNative(volId: Int, vaultPath: String, targetIndex: Int, passphrase: String?): Map<String, Any>?
     @JvmStatic external fun archiveExtractVaultAllNative(
-        volId: Int, vaultPath: String, destDirPath: String, subPath: String?, passphrase: String?, opId: Int
+        volId: Int, vaultPath: String, destDirPath: String, subPath: String?, passphrase: String?, opId: Int,
+        entryIndices: IntArray?, destRelPaths: Array<String>?
     ): Map<String, Any>?
+    /**
+     * Opens the archive at [vaultPath] inside the folder vault behind [vaultHandle] (the handle of
+     * `NativeVaultSession`) for the engine to read in place. The returned number (always <= -2) is passed to the
+     * `archive*Fd*` functions where a file descriptor goes, and released with [archiveCloseFolderVaultInputNative].
+     * -1 when the vault is closed or the path is not a file; callers then copy the archive out instead.
+     */
+    @JvmStatic external fun archiveOpenFolderVaultInputNative(vaultHandle: Long, vaultPath: String): Int
+    @JvmStatic external fun archiveCloseFolderVaultInputNative(fd: Int)
     @JvmStatic external fun archiveScanFdNative(fd: Int, passphrase: String?): Map<String, Any>?
     @JvmStatic external fun archiveExtractFdEntryNative(fd: Int, targetIndex: Int, passphrase: String?): Map<String, Any>?
     @JvmStatic external fun archiveExtractFdEntryToFdNative(
         sourceFd: Int, targetIndex: Int, passphrase: String?, destFd: Int
     ): Map<String, Any>?
     @JvmStatic external fun archiveExtractFdToVaultNative(
-        fd: Int, destVolId: Int, destDirPath: String, subPath: String?, passphrase: String?, opId: Int
+        fd: Int, destVolId: Int, destDirPath: String, subPath: String?, passphrase: String?, opId: Int,
+        entryIndices: IntArray?, destRelPaths: Array<String>?
+    ): Map<String, Any>?
+
+    /**
+     * Extracts an archive straight into the folder vault behind [vaultHandle]: nothing is staged in the
+     * clear on the device. Null when the vault is gone or read-only.
+     */
+    @JvmStatic external fun archiveExtractFdToFolderVaultNative(
+        fd: Int, vaultHandle: Long, destDirPath: String, subPath: String?, passphrase: String?, opId: Int,
+        entryIndices: IntArray?, destRelPaths: Array<String>?
     ): Map<String, Any>?
 
     @JvmStatic external fun archiveCreateVaultToFdNative(
@@ -411,7 +434,8 @@ internal object NativeEngine {
     ): Boolean
     
     @JvmStatic external fun archiveExtractFdToLocalDirNative(
-        fd: Int, destDirPath: String, subPath: String?, passphrase: String?, opId: Int
+        fd: Int, destDirPath: String, subPath: String?, passphrase: String?, opId: Int,
+        entryIndices: IntArray?, destRelPaths: Array<String>?
     ): Map<String, Any>?
 
             /** See repair_bridge.cpp's doc comment for the packed return shape. */

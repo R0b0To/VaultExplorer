@@ -2,6 +2,7 @@ package com.aeidolon.vaultexplorer
 
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import com.aeidolon.vaultexplorer.util.quietly
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.atomic.AtomicInteger
@@ -79,7 +80,7 @@ class NativeOpSupport(
                 val value = block(volId)
                 if (runStart != 0L) PerfLog.end("native.$label.run", runStart)
                 if (op != null && value is Boolean && !value) logWriteReturnedFalse(op, volId)
-                activity.runOnUiThread { result.success(value) }
+                result.successOnUi(activity, value)
             } catch (e: Exception) {
                 failOnUi(e, result)
             }
@@ -161,7 +162,7 @@ class NativeOpSupport(
             return IntArray(opened.size) { i -> opened[i].detachFd() }
         } catch (e: Exception) {
             for (pfd in opened) {
-                try { pfd.close() } catch (_: Exception) {}
+                quietly { pfd.close() }
             }
             throw e
         }

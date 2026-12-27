@@ -38,7 +38,7 @@ All entries below were checked directly against upstream sources/licenses
 | dislocker (BitLocker) | Aorimn/dislocker | GPL-2.0-or-later | 38dab031 | OK |
 | cJSON | DaveGamble/cJSON | MIT | acc76239 (v1.7.18) | OK |
 | utf8proc (Unicode NFC for Cryptomator file names in the **desktop engine only**, `ffi/ve_nfc.cpp`; Android uses `java.text.Normalizer`) | JuliaStrings/utf8proc | MIT, plus the Unicode data-file license for the bundled tables (both permissive; full text in the upstream `LICENSE.md`) | v2.10.0, tarball pinned by SHA-256 `6f4f1b63...f136` in `CMakeLists.txt` | OK, added -- needs the license text shipped with desktop builds (see Distribution notes) |
-| ZXing-C++ (offline QR/barcode decoding, `jni/qr_bridge.cpp`) | zxing-cpp/zxing-cpp | Apache-2.0 | 287c85df (v3.1.1); readers only, writers/examples disabled in `CMakeLists.txt` | OK, added -- was previously missing from this table |
+| ZXing-C++ (offline QR/barcode decoding, `imaging/qr_decode.cpp`: Android's camera path and the desktop's picture import) | zxing-cpp/zxing-cpp | Apache-2.0 | 287c85df (v3.1.1); readers only, writers/examples disabled in `CMakeLists.txt` | OK, added -- was previously missing from this table |
 | libarchive (archive/ZIP/7-Zip/RAR/TAR browser engine, `archive/`) | libarchive/libarchive | BSD-2-Clause | 27cbc782 (v3.8.9) | OK |
 | bzip2 (libarchive filter) | libarchive/bzip2 | bzip2 license (BSD-style permissive) | tag `bzip2-1.0.8` | OK |
 | xz / liblzma (libarchive filter) | tukaani-project/xz | 0BSD | 4b73f2ec (v5.8.3) | OK |
@@ -47,7 +47,7 @@ All entries below were checked directly against upstream sources/licenses
 | libjpeg-turbo (desktop engine only: native image thumbnails, `imaging/`; built by `imaging_deps.cmake`, not part of the Android build) | libjpeg-turbo/libjpeg-turbo | IJG License + BSD-3-Clause (+ zlib License for the Arm SIMD code) -- all permissive | e352b02f (3.1.4) | OK |
 | libpng (desktop engine only: native image thumbnails, `imaging/`) | glennrp/libpng | libpng License (permissive, zlib-style) | cd952f49 (v1.6.59); compiled from its sources against the engine's zlib | OK |
 | libwebp (desktop engine only: native image thumbnails, `imaging/`; the decoder is linked into the engine, the encoder only into the host test) | webmproject/libwebp | BSD-3-Clause | 4fa21912 (v1.6.0) | OK |
-| FFmpeg (desktop engine only: native video thumbnails, `imaging/video_thumb.cpp`, and its HEVC decoder for HEIC pictures, `imaging/heic_decode.cpp`; a minimal static build of libavformat / libavcodec / libswscale / libavutil -- software decoders and demuxers only, no encoders, network, filters or audio -- configured without `--enable-gpl` / `--enable-nonfree` by `ffmpeg_deps.cmake`; not part of the Android build) | FFmpeg/FFmpeg | LGPL-2.1-or-later (used here under GPL-3.0-or-later, as the licence allows; the build is static and its source is the pinned tag) | 74e43935 (n9.1) | OK |
+| FFmpeg (desktop engine only: native video thumbnails, `imaging/video_thumb.cpp`, its HEVC decoder for HEIC pictures, `imaging/heic_decode.cpp`, and audio / video editing, `mediaedit/`; a small static build of libavformat / libavcodec / libswscale / libswresample / libavutil -- software codecs only, the only encoder FFmpeg's own AAC, no network or filters -- configured without `--enable-gpl` / `--enable-nonfree` by `ffmpeg_deps.cmake`; not part of the Android build) | FFmpeg/FFmpeg | LGPL-2.1-or-later (used here under GPL-3.0-or-later, as the licence allows; the build is static and its source is the pinned tag) | 74e43935 (n9.1) | OK |
 | VeraCrypt crypto primitives -- `Twofish.c`, `Serpent.c`, `Camellia.c`, `kuznyechik.c`, `Whirlpool.c`, `Streebog.c`, `blake2s.c`, `cpu.c`, Argon2 | veracrypt/VeraCrypt | Per-file permissive: Twofish (Gladman permissive), Serpent/Whirlpool/kuznyechik/cpu.c (public domain), Camellia (BSD-2-clause/NTT), Streebog (BSD-2-clause, Alexey Degtyarev), blake2/Argon2 (CC0 or Apache-2.0, at your option) | d26216c2 (1.26.29) | OK, individually |
 | CryFS extra ciphers -- `crypto/cryfs_legacy_ciphers.cpp`, generated `cryfs_legacy_tables.h` (CAST-256 / MARS / Twofish constant tables) and `cryfs_serpent_macros.inc` (bit-sliced Serpent S-boxes, after Dag Arne Osvik) | weidai11/cryptopp (Crypto++, the library official CryFS 1.x uses) | Boost Software License 1.0 (GPL-compatible) | CRYPTOPP_8_9_0 -- constants/algorithm structure only; the rest is written in-repo and verified against Crypto++ (`test/cryfs_cipher_oracle.cpp`, known answers in `fv_tests.cpp`). Needed for the twofish-*, serpent-*, cast-256-*, mars-* modes of C++ CryFS vaults | OK |
 | `Common/Tcdefs.h` and `Common/Endian.c`/`Common/Endian.h` | project contributors (clean-room; no longer sourced from veracrypt/VeraCrypt) | GPL-3.0-or-later, matching this project's own LICENSE | n/a -- written in-repo. A host test exists at `cpp/Common/test/test_endian.c`, but in this snapshot it does not compile as shipped (a `LE*/BE*` inside a block comment ends the comment early, and the build line in its header needs `-I../..` rather than `-I..`) and it is not registered in CMake or CI | OK |
@@ -69,6 +69,9 @@ else in this table, even though no file in this repository names it
 directly.
 
 ## AndroidX/Gradle (`android/app/build.gradle.kts`)
+
+`androidx.credentials:credentials` (Apache-2.0) provides the Credential Manager
+provider API used for passkeys. The Play services add-on is not included.
 
 PDF, video/camera, and audio playback and editing are handled by native Kotlin
 platform views and background services backed directly by these AndroidX/Jetpack
@@ -149,10 +152,22 @@ Android side, `junit:junit`, `org.robolectric:robolectric`, `org.json:json`, and
 `androidx.test:core` are used only for local JVM tests (`testImplementation`). None of
 these test or build-time tools ship in the release APK.
 
+## Desktop PDF renderer (Linux / Windows only)
+
+Fetched at build time and SHA-256 pinned by `android/app/src/main/cpp/pdf/pdf_renderer.cmake`; loaded at run time by
+the separate `ve_pdf_renderer` process. Not part of the Android build. The notices of PDFium and of the libraries built
+into it ship with desktop builds as `pdfium-licenses.txt`.
+
+| Component | Upstream | License | Pinned | Notes |
+|---|---|---|---|---|
+| PDFium | pdfium.googlesource.com/pdfium, prebuilt by bblanchon/pdfium-binaries (MIT build scripts) | BSD-3-Clause / Apache-2.0; bundled libraries (FreeType, libjpeg-turbo, OpenJPEG, libpng, zlib, ICU, lcms, ...) permissive | chromium/8206 (161.0.8206.0) | A prebuilt binary: not built from source by this project. V8 and XFA are off, so no PDF JavaScript. |
+
 ## Bundled assets & Fonts
 
 | Component | Upstream | License | Notes |
 |---|---|---|---|
+| Privileged browser lists (`android/app/src/main/assets/passkeys_privileged_apps_*.json`) | Google's passkey privileged-apps list and the community list shipped by KeePassDX (Kunzisoft) | GPL-3.0-or-later as distributed by KeePassDX | Package names and signing fingerprints of browsers trusted to name a website for autofill and passkeys. Refresh from upstream periodically. |
+| Autofill browser compatibility list (`res/xml/autofill_service.xml`) | KeePassDX (Kunzisoft) | GPL-3.0-or-later | Copied from KeePassDX's autofill service declaration. |
 | JetBrains Mono (Regular, Bold, Italic) | `JetBrains/JetBrainsMono` | SIL Open Font License 1.1 | Bundled as the code editor's monospace typeface (`assets/fonts/JetBrainsMono-*.ttf`), falling back to the platform's system monospace font if it fails to load. Full license text kept at `assets/licenses/JetBrainsMono-OFL.txt`. Satisfies OFL condition by not being sold on its own. |
 | EFF Large Wordlist | Electronic Frontier Foundation (EFF), Joseph Bonneau | CC-BY-3.0 US | Bundled Diceware wordlist (`assets/data/eff_large_wordlist.txt`, 7,776 words) used by `KeyfilePassphraseGeneratorService` to generate cryptographically strong passphrases and keyfile passphrases. |
 

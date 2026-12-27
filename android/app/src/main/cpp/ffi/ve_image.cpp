@@ -20,77 +20,21 @@
 #include <mutex>
 #include <new>
 #include <string>
+#include <vector>
 
 #include "../imaging/avif_decode.h"
 #include "../imaging/heic_decode.h"
+#include "../imaging/qr_decode.h"
+#include "../imaging/qr_image.h"
 #include "../imaging/thumb.h"
 #include "../imaging/video_thumb.h"
+#include "ve_sources.h"
 
 namespace {
 
 constexpr int64_t kDefaultMaxSourceBytes = 256ll << 20;
-constexpr size_t kVaultReadStep = 1u << 20;  // one ve_read_stream call never asks for more than this
-
-// A file inside an unlocked slot. The size is asked once up front, so a read never runs past the end (where the
-// block-volume and folder-vault streams do not agree on what "end" returns).
-class VaultSource final : public veimg::ByteSource {
-public:
-    VaultSource(int32_t vol, int64_t handle, int64_t size) : vol_(vol), handle_(handle), size_(size) {}
-
-    int64_t size() override { return size_; }
-
-    int64_t readAt(int64_t offset, uint8_t* dst, size_t len) override {
-        if (offset < 0) return -1;
-        if (offset >= size_) return 0;
-        len = std::min<size_t>(len, static_cast<size_t>(size_ - offset));
-        size_t done = 0;
-        while (done < len) {
-            const int32_t step = static_cast<int32_t>(std::min(len - done, kVaultReadStep));
-            const int32_t n = ve_read_stream(vol_, handle_, offset + static_cast<int64_t>(done), dst + done, step);
-            if (n < 0) return done ? static_cast<int64_t>(done) : -1;  // the error shows on the next read
-            if (n == 0) break;
-            done += static_cast<size_t>(n);
-        }
-        return static_cast<int64_t>(done);
-    }
-
-private:
-    int32_t vol_;
-    int64_t handle_;
-    int64_t size_;
-};
-
-// A file on the host.
-class HostSource final : public veimg::ByteSource {
-public:
-    explicit HostSource(const std::string& utf8Path)
-        : in_(std::filesystem::path(std::u8string(utf8Path.begin(), utf8Path.end())), std::ios::binary) {
-        if (in_) {
-            in_.seekg(0, std::ios::end);
-            const std::streamoff end = in_.tellg();
-            size_ = end < 0 ? -1 : static_cast<int64_t>(end);
-            in_.seekg(0, std::ios::beg);
-        }
-    }
-
-    bool ok() const { return static_cast<bool>(in_) && size_ >= 0; }
-    int64_t size() override { return size_; }
-
-    int64_t readAt(int64_t offset, uint8_t* dst, size_t len) override {
-        if (offset < 0) return -1;
-        if (offset >= size_) return 0;
-        in_.clear();
-        in_.seekg(static_cast<std::streamoff>(offset), std::ios::beg);
-        in_.read(reinterpret_cast<char*>(dst), static_cast<std::streamsize>(len));
-        const std::streamsize got = in_.gcount();
-        if (got <= 0 && in_.bad()) return -1;
-        return static_cast<int64_t>(std::max<std::streamsize>(got, 0));
-    }
-
-private:
-    std::ifstream in_;
-    int64_t size_ = -1;
-};
+using vesrc::HostSource;
+using vesrc::VaultSource;
 
 
 // VE_THUMB_TRACE=1 prints one line per thumbnail to stderr; any other non-empty value (except 0) is a file the lines
@@ -219,23 +163,7 @@ int32_t runVideo(veimg::ByteSource& src, int32_t targetSize, int32_t quality, in
 
 }  // namespace
 
-// Opens `path` in slot `vol_id` and calls fn(source) on it. The stream is closed afterwards.
-template <class Fn>
-int32_t withVaultSource(int32_t vol_id, const char* path, int64_t maxSourceBytes, Fn&& fn) {
-    const int64_t size = ve_get_file_size(vol_id, path);
-    if (size < -1) return static_cast<int32_t>(-size);  // a session error (not unlocked, invalid argument, ...)
-    if (size <= 0) return VE_ERR_FAILED;                // missing, a folder, or empty
-    if (maxSourceBytes > 0 && size > maxSourceBytes) return VE_ERR_TOO_LARGE;
-    const int64_t handle = ve_open_stream(vol_id, path);
-    if (handle == 0) return VE_ERR_FAILED;
-    struct Closer {
-        int32_t vol;
-        int64_t handle;
-        ~Closer() { ve_close_stream(vol, handle); }
-    } closer{vol_id, handle};
-    VaultSource src(vol_id, handle, size);
-    return fn(src);
-}
+using vesrc::withVaultSource;
 
 extern "C" VE_API int32_t ve_image_thumbnail(int32_t vol_id, const char* path, int32_t target_size, int32_t quality,
                                              int32_t preserve_alpha, int64_t max_source_bytes, ve_buffer* out,
@@ -330,6 +258,91 @@ extern "C" VE_API int32_t ve_video_thumbnail_file(const char* host_path_utf8, in
 }
 
 extern "C" VE_API int32_t ve_video_thumbnails_available(void) { return veimg::videoThumbnailsAvailable() ? 1 : 0; }
+
+// ---- QR codes (ABI 21) ---------------------------------------------------------------------------------------
+//
+// imaging/qr_image.cpp does the work (the thumbnailer's decoders, then ZXing); this only says where the bytes come
+// from and turns the answer into a code and a ve_buffer.
+namespace {
+
+void wipeString(std::string& s) {
+    volatile char* p = s.empty() ? nullptr : &s[0];
+    for (size_t i = 0; p && i < s.size(); ++i) p[i] = 0;
+}
+
+int32_t qrToCode(veqr::ImageStatus st) {
+    switch (st) {
+        case veqr::ImageStatus::kOk: return VE_OK;
+        case veqr::ImageStatus::kNoCode: return VE_ERR_NO_CODE;
+        case veqr::ImageStatus::kUnsupported: return VE_ERR_UNSUPPORTED;
+        case veqr::ImageStatus::kTooLarge: return VE_ERR_TOO_LARGE;
+        case veqr::ImageStatus::kNoMemory: return VE_ERR_NO_MEMORY;
+        case veqr::ImageStatus::kFailed:
+        case veqr::ImageStatus::kIoError: break;
+    }
+    return VE_ERR_FAILED;
+}
+
+int32_t runQr(veimg::ByteSource& src, ve_buffer* out) {
+    const auto started = std::chrono::steady_clock::now();
+    std::string text;
+    veqr::ImageReport rep;
+    const int32_t rc = qrToCode(veqr::decodeImage(src, static_cast<uint64_t>(kDefaultMaxSourceBytes), text, &rep));
+    if (rc != VE_OK) {
+        wipeString(text);
+        traceLine("[ve-qr] rc=" + std::to_string(rc) + " looks=" + std::to_string(rep.passes) + " " +
+                  std::to_string(msSince(started)) + "ms");
+        return rc;
+    }
+    auto* mem = static_cast<uint8_t*>(std::malloc(text.size()));
+    if (!mem) {
+        wipeString(text);
+        return VE_ERR_NO_MEMORY;
+    }
+    std::memcpy(mem, text.data(), text.size());
+    out->data = mem;
+    out->len = text.size();
+    wipeString(text);
+    traceLine("[ve-qr] ok looks=" + std::to_string(rep.passes) + " " + std::to_string(msSince(started)) + "ms " +
+              std::to_string(rep.sourceWidth) + "x" + std::to_string(rep.sourceHeight) + "->" +
+              std::to_string(rep.lastWidth) + "x" + std::to_string(rep.lastHeight));
+    return VE_OK;
+}
+
+}  // namespace
+
+extern "C" VE_API int32_t ve_qr_available(void) { return veqr::available() ? 1 : 0; }
+
+extern "C" VE_API int32_t ve_qr_decode_file(const char* host_path_utf8, ve_buffer* text_out) {
+    if (!text_out) return VE_ERR_INVALID_ARG;
+    text_out->data = nullptr;
+    text_out->len = 0;
+    if (!host_path_utf8) return VE_ERR_INVALID_ARG;
+    try {
+        HostSource src{std::string(host_path_utf8)};
+        if (!src.ok() || src.size() <= 0) return VE_ERR_FAILED;
+        return runQr(src, text_out);
+    } catch (const std::bad_alloc&) {
+        return VE_ERR_NO_MEMORY;
+    } catch (...) {
+        return VE_ERR_EXCEPTION;
+    }
+}
+
+extern "C" VE_API int32_t ve_qr_decode_mem(const uint8_t* data, size_t len, ve_buffer* text_out) {
+    if (!text_out) return VE_ERR_INVALID_ARG;
+    text_out->data = nullptr;
+    text_out->len = 0;
+    if (!data || len == 0) return VE_ERR_INVALID_ARG;
+    try {
+        veimg::MemorySource src{data, len};
+        return runQr(src, text_out);
+    } catch (const std::bad_alloc&) {
+        return VE_ERR_NO_MEMORY;
+    } catch (...) {
+        return VE_ERR_EXCEPTION;
+    }
+}
 
 // ---- AVIF and HEIC decoding (ABI 18, 19) -----------------------------------------------------------------------
 // The decoding is imaging/avif_decode.* (libavif behind it) or imaging/heic_decode.* (FFmpeg's HEVC decoder). This is the handle table: an id for each parsed file, a

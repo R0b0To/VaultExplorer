@@ -28,7 +28,7 @@ import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/models/playlist_transition_effect.dart';
 import 'package:vaultexplorer/data/models/playlist_scroll_mode.dart';
 import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/data/models/video_aspect_ratio_mode.dart';
 import 'package:vaultexplorer/data/models/resume_playback_mode.dart';
@@ -44,9 +44,9 @@ import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
 import 'package:vaultexplorer/data/services/video_thumbnail_fetcher.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/features/browser/browser_dialogs.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/viewer/carousel_geometry.dart';
-import 'package:vaultexplorer/features/browser/viewer/media_viewer_constants.dart';
+import 'package:vaultexplorer/core/utils/media_viewer_constants.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_viewer_lock_controller.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/browser/viewer/media_playback_paths.dart';
@@ -772,7 +772,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       }
 
       if (appSettings.videoMuted) {
-        _playbackManager.activeController?.setVolume(0);
+        unawaited(_playbackManager.activeController?.setVolume(0));
       }
       if (pinnedPaths.isNotEmpty) {
         _playlistController.updatePinnedPaths(Set<String>.from(pinnedPaths));
@@ -3067,16 +3067,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                         Positioned.fill(
                           child: MediaViewerInPlaceLayoutEditor(
                             toolbarConfig: mediaViewerConfig,
-                            containerUri: widget.container.isLocalStorage
-                                ? null
-                                : widget.container.uri,
-                            isImage: MediaViewerConstants.isImage(
-                              _playlistController.currentFile,
-                            ),
-                            isAudio: MediaViewerConstants.isAudio(
-                              _playlistController.currentFile,
-                            ),
-                            isPlaylistMode: _playlistController.isPlaylistMode,
                             onConfigChanged: (updated) {
                               unawaited(
                                 ref
@@ -3336,7 +3326,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                                                   _playlistController
                                                       .currentFile,
                                                 ),
-                                            showUI: _showUI,
                                             isPlaylistMode: _playlistController
                                                 .isPlaylistMode,
                                             autoAdvance: _autoAdvance,
@@ -3353,8 +3342,6 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                                             onShowUIChanged: _setUIVisibility,
                                             isCarouselVisible:
                                                 _isCarouselVisible,
-                                            onMenuOpened: _menuOpened,
-                                            onMenuClosed: _menuClosed,
                                           ),
                                         ],
                                       ),

@@ -51,6 +51,18 @@ class _FullScreenDragDrawerState extends State<FullScreenDragDrawer>
     duration: _settleDuration,
   );
 
+  /// Identifies the content subtree across the two shapes [build] can return:
+  /// the bare listener (no drawer) and the listener wrapped in the back-guard
+  /// and scope (drawer present). The drawer comes and goes when a window is
+  /// resized across the docking breakpoint, and without this key the content
+  /// would be torn down and rebuilt from scratch each time: its pagers, scroll
+  /// positions and half-typed fields all reset, and for a frame two copies of
+  /// the same page view would be attached to one controller. With it, the
+  /// subtree is moved to its new place instead.
+  final GlobalKey _contentKey = GlobalKey(
+    debugLabel: 'full-screen-drag-drawer-content',
+  );
+
   LocalHistoryEntry? _historyEntry;
   _DrawerPointerDrag? _pointerDrag;
   bool _reportedOpen = false;
@@ -262,6 +274,7 @@ class _FullScreenDragDrawerState extends State<FullScreenDragDrawer>
   @override
   Widget build(BuildContext context) {
     final listener = Listener(
+      key: _contentKey,
       behavior: HitTestBehavior.translucent,
       onPointerDown: _handlePointerDown,
       onPointerMove: _handlePointerMove,

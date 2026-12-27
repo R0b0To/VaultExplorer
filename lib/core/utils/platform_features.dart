@@ -25,9 +25,9 @@ abstract final class PlatformFeatures {
   static bool? debugIsDesktopOverride;
 
   /// Linux, Windows or macOS.
-  /// Video and audio trimming have no desktop engine yet (see
-  /// desktop_method_support.dart), so their entries are not offered there.
-  static bool get mediaTrimming => !isDesktop;
+  /// Video and audio trimming: Android's editors over MediaExtractor / MediaMuxer, the desktop's over the engine's
+  /// FFmpeg (mediaedit/, `ve_media_*`). Only Android and the desktop builds have either.
+  static bool get mediaTrimming => isAndroid || isDesktop;
 
   static bool get isDesktop {
     final override = debugIsDesktopOverride;
@@ -163,6 +163,11 @@ abstract final class PlatformFeatures {
 
   /// Microphone voice recorder.
   static bool get audioRecorder => isAndroid;
+
+  /// Getting a QR code into the app (a TOTP code, a Google Authenticator transfer code, a password export). Android
+  /// scans it live through the camera; the desktop reads it out of a picture (a file, or a screenshot on the
+  /// clipboard) with the engine: `scanQrCode` in `qr_code_source.dart` picks the way.
+  static bool get qrScan => isAndroid || isDesktop;
 
   // ── Viewers ───────────────────────────────────────────────────────────────
 

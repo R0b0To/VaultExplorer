@@ -11,6 +11,7 @@ import com.aeidolon.vaultexplorer.OpenDiagnostics
 import com.aeidolon.vaultexplorer.SplitPartInfo
 import com.aeidolon.vaultexplorer.VeLog
 import com.aeidolon.vaultexplorer.looksLikeRwModeUnsupported
+import com.aeidolon.vaultexplorer.util.quietly
 import java.io.FileNotFoundException
 import java.io.RandomAccessFile
 
@@ -207,6 +208,6 @@ internal object SafContainerProbe {
     }
 
     private fun closeQuietly(pfd: ParcelFileDescriptor) {
-        try { pfd.close() } catch (_: Exception) {}
+        quietly { pfd.close() }
     }
 }

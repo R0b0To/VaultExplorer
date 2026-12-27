@@ -1,7 +1,5 @@
 package com.aeidolon.vaultexplorer.bridge
 
-import io.flutter.plugin.common.MethodChannel
-
 /**
  * Notifies Dart when the user taps "Stop & Save" on the background video
  * recording notification (see [com.aeidolon.vaultexplorer.service.VaultCameraRecordingService]).
@@ -16,11 +14,8 @@ import io.flutter.plugin.common.MethodChannel
  * addBackgroundRecordingStopRequestedListener in vault_explorer_api.dart).
  */
 object VaultCameraStopRequestedBridge {
-    @Volatile
-    var channel: MethodChannel? = null
-
     @JvmStatic
     fun reportStopRequested(volId: Int) {
-        DartEvents.post(channel, "onBackgroundRecordingStopRequested") { mapOf("volId" to volId) }
+        EngineChannels.broadcast("onBackgroundRecordingStopRequested") { mapOf("volId" to volId) }
     }
 }

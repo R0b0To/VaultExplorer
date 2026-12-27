@@ -1,14 +1,17 @@
 package com.aeidolon.vaultexplorer.handlers
 
+import com.aeidolon.vaultexplorer.ChannelRouter
 import android.media.MediaExtractor
 import android.media.MediaMetadataRetriever
 import com.aeidolon.vaultexplorer.MainActivity
 import com.aeidolon.vaultexplorer.SecureFileWipe
 import com.aeidolon.vaultexplorer.VeLog
+import com.aeidolon.vaultexplorer.errorOnUi
 import com.aeidolon.vaultexplorer.invalidArgs
 import com.aeidolon.vaultexplorer.bridge.VideoEditProgressBridge
 import com.aeidolon.vaultexplorer.cancellation.VideoEditCancellation
 import com.aeidolon.vaultexplorer.container.ContainerMediaDataSource
+import com.aeidolon.vaultexplorer.successOnUi
 import com.aeidolon.vaultexplorer.videoedit.LosslessVideoCutter
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -41,6 +44,13 @@ class VideoEditHandlers(
     private val activity: MainActivity,
     private val ioExecutor: ExecutorService,
 ) {
+    /** The channel methods this group serves; see [ChannelRouter]. */
+    fun registerRoutes(router: ChannelRouter) {
+        router.route("videoEditProbe", ::handleProbe)
+        router.route("videoEditExport", ::handleExport)
+        router.route("cancelVideoEdit", ::handleCancel)
+    }
+
     private companion object {
         const val TAG = "VideoEditHandlers"
         const val TEMP_PREFIX = "vx_vid_cut_"
@@ -121,10 +131,10 @@ class VideoEditHandlers(
                     "hasSubtitles" to probe.hasSubtitles,
                     "subtitleTracks" to probe.subtitleTracks,
                 )
-                activity.runOnUiThread { result.success(map) }
+                result.successOnUi(activity, map)
             } catch (e: Exception) {
                 VeLog.w(TAG, e) { "videoEditProbe failed" }
-                activity.runOnUiThread { result.error("PROBE_FAILED", e.message ?: "Could not read this video", null) }
+                result.errorOnUi(activity, "PROBE_FAILED", e.message ?: "Could not read this video", null)
             }
         }
     }
@@ -185,8 +195,9 @@ class VideoEditHandlers(
                         throw IOException("Could not save the cut video (is there enough free space?)")
                     }
 
-                    // Wipe right away: don't keep a plaintext copy around between outputs.
-                    SecureFileWipe.secureDeleteFile(temp)
+                    // Don't keep a plaintext copy around between outputs. The last one is
+                    // left to the finally block, so its wipe does not hold up the reply.
+                    if (i < groups.lastIndex) SecureFileWipe.secureDeleteFile(temp)
                     VideoEditProgressBridge.reportProgress(opId, i, groups.size, "saving", 1f)
                 }
 
@@ -195,7 +206,7 @@ class VideoEditHandlers(
                     "droppedAudioTracks" to dropped,
                     "actualRangesUs" to actual,
                 )
-                activity.runOnUiThread { result.success(payload) }
+                result.successOnUi(activity, payload)
             } catch (e: Exception) {
                 EditExportSupport.rollBack(args, created)
                 EditExportSupport.replyFailure(

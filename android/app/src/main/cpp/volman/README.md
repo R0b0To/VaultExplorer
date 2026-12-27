@@ -79,8 +79,9 @@ mgr.close(ia);                                           // slot is NotUnlocked 
   in the engine. Three block-volume quirks are kept in the `ve_*` wrappers so the ABI did not change: listing
   an unreadable folder returns an empty list, a read at end of file returns `VE_ERR_FAILED`, and an unknown
   free-space answer is 0 / 0.
-- Kotlin still does most of the dispatch: only the cross-volume copy (`ContainerFileSystem`) goes
-  through `NativeVolumeManager`. Listing, per-chunk I/O, read streams, `ContainerEngine`'s
-  routing and `ContainerSessionRegistry`'s locks move over one operation at a time.
+- Kotlin still does most of the dispatch: folder listing, the size lookups, create / rename / delete /
+  set-modified-time, symlinks, file reads and writes, read streams and the cross-volume copy go through `NativeVolumeManager`. Whole-file import and export, the rest of
+  `ContainerEngine`'s routing and `ContainerSessionRegistry`'s locks move over one operation at
+  a time.
 - Container-level info (format, cipher, KDF) and the lock/unlock flow itself are not in the
   manager; `BlockVolume::info()` reports only the mounted filesystem's label.

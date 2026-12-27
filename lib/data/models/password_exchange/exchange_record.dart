@@ -21,6 +21,11 @@ import 'package:vaultexplorer/data/models/vault_item.dart';
 /// key here too, or it will round-trip through KDBX unprotected.
 const Set<String> kSecretExchangeFieldKeys = {
   'password',
+  // Passkeys, stored under the names KeePassXC and KeePassDX use.
+  'KPEX_PASSKEY_PRIVATE_KEY_PEM',
+  'KPEX_PASSKEY_CREDENTIAL_ID',
+  'KPEX_PASSKEY_USER_HANDLE',
+  'KPEX_PASSKEY_PRF',
   'totp_secret',
   'number', // payment card number
   'cvv',
@@ -33,14 +38,33 @@ const Set<String> kSecretExchangeFieldKeys = {
   'license_key',
 };
 
+/// [kSecretExchangeFieldKeys], including the numbered fields of a login's
+/// further passkeys.
+bool isSecretExchangeKey(String key) =>
+    kSecretExchangeFieldKeys.contains(passkeyBaseKey(key));
+
+/// Adds a value from another app's file under [name] without overwriting a
+/// different one already stored there: a clash gets " (2)", " (3)" and so on.
+/// Returns the name used, or null when there was nothing to add.
+String? addImportedField(Map<String, String> fields, String name, String value) {
+  if (value.isEmpty) return null;
+  final base = name.trim().isEmpty ? 'Field' : name.trim();
+  var key = base;
+  for (var n = 2; (fields[key] ?? '').isNotEmpty && fields[key] != value; n++) {
+    key = '$base ($n)';
+  }
+  fields[key] = value;
+  return key;
+}
+
 /// One login/note/card/... as it travels between VaultExplorer's Item Vault
 /// and an external password manager file. [type] and [fields] use exactly
 /// the same [VaultItemType] enum and field *keys* as [VaultItem] --
 /// [fromVaultItem]/[toVaultItem] are therefore a lossless, non-lossy
 /// round-trip. Fields that don't exist in [VaultItemTemplate] for [type]
 /// (e.g. a foreign format's custom field with no VaultExplorer equivalent)
-/// are still carried along in [fields] under their original key; they just
-/// won't have a dedicated widget in the edit screen.
+/// are carried in [fields] under their original name and become the item's
+/// custom fields.
 class ExchangeRecord {
   VaultItemType type;
   String title;
@@ -50,8 +74,14 @@ class ExchangeRecord {
   /// `username`, `password`, `account_number`) so a round-trip through our
   /// own export/import never loses or renames anything. Codecs may also
   /// stash extra, format-specific keys here (e.g. a foreign CSV's odd
-  /// column) -- those simply won't appear in the Item Vault's edit form.
+  /// column).
   Map<String, String> fields;
+
+  /// Names of custom fields the source marked as secret.
+  Set<String> hiddenFields;
+
+  /// Attached files.
+  List<ItemAttachment> attachments;
 
   /// Folder path, relative to the export/import root, split into segments
   /// (e.g. `['Work', 'Banking']`). Empty for a top-level item. Used to
@@ -68,11 +98,15 @@ class ExchangeRecord {
     required this.title,
     Map<String, String>? fields,
     List<String>? folderPath,
+    Set<String>? hiddenFields,
+    List<ItemAttachment>? attachments,
     this.favorite = false,
     this.createdAt,
     this.updatedAt,
   })  : fields = fields != null ? Map<String, String>.from(fields) : {},
-        folderPath = folderPath != null ? List<String>.from(folderPath) : <String>[];
+        folderPath = folderPath != null ? List<String>.from(folderPath) : <String>[],
+        hiddenFields = hiddenFields != null ? Set<String>.from(hiddenFields) : <String>{},
+        attachments = List<ItemAttachment>.of(attachments ?? const []);
 
   /// A short, human-readable secondary line for import-preview lists --
   /// the first non-secret, non-empty field, same rule as
@@ -89,27 +123,13 @@ class ExchangeRecord {
     return '';
   }
 
-  /// Value of the single field a target format is most likely to treat as
-  /// "the secret" for this record (used by formats that only have one
-  /// protected slot per item, e.g. a plain CSV's `password` column).
-  String get primarySecret {
-    const byType = {
-      VaultItemType.password: 'password',
-      VaultItemType.paymentCard: 'number',
-      VaultItemType.bankAccount: 'account_number',
-      VaultItemType.softwareLicense: 'license_key',
-      VaultItemType.identity: 'national_id',
-      VaultItemType.authenticator: 'totp_secret',
-    };
-    final key = byType[type];
-    return key == null ? '' : (fields[key] ?? '');
-  }
-
   factory ExchangeRecord.fromVaultItem(VaultItem item, {List<String> folderPath = const []}) => ExchangeRecord(
         type: item.type,
         title: item.title,
         fields: Map.from(item.fields),
         folderPath: folderPath,
+        hiddenFields: item.hiddenFields,
+        attachments: item.attachments,
         favorite: item.bookmark,
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,
@@ -121,7 +141,15 @@ class ExchangeRecord {
     // always a *new* item as far as the vault it's landing in is concerned,
     // same as creating one by hand in the Item Vault editor would be.
     final item = VaultItem.create(type, title.isEmpty ? '(untitled)' : title);
-    return item.copyWithFields(fields, item.title).copyWithBookmark(favorite);
+    final hidden = {
+      ...hiddenFields,
+      // A secret that landed on a type without a field for it stays masked.
+      for (final key in fields.keys)
+        if (isSecretExchangeKey(key) && !isReservedFieldKey(type, key)) key,
+    };
+    return item
+        .copyWithFields(fields, item.title, newHiddenFields: hidden, newAttachments: attachments)
+        .copyWithBookmark(favorite);
   }
 }
 

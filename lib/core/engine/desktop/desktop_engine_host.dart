@@ -14,6 +14,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart';
@@ -23,14 +24,16 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:vaultexplorer/core/services/desktop_thumbnail_slots.dart';
 import 'package:vaultexplorer/core/services/playback_playing_signal.dart';
+import 'package:vaultexplorer/core/utils/numbered_names.dart';
 import 'package:vaultexplorer/core/utils/secure_temp_file.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart' show kWindowChannel;
 import 'package:vaultexplorer/core/api/channel_methods.dart';
-import 'package:vaultexplorer/data/models/thumbnail_generation_strategy.dart';
+import 'package:vaultexplorer/core/models/thumbnail_generation_strategy.dart';
 
 import 'book_zip.dart';
 import 'desktop_archive.dart';
 import 'desktop_books.dart';
+import 'desktop_category_index.dart';
 import 'desktop_composite.dart';
 import 'desktop_crypto.dart';
 import 'desktop_external.dart';
@@ -39,11 +42,14 @@ import 'desktop_hash.dart';
 import 'desktop_host_info.dart';
 import 'desktop_images.dart';
 import 'desktop_image_probe.dart';
+import 'desktop_media_edit.dart';
 import 'desktop_media_server.dart';
 import 'desktop_method_support.dart';
 import 'desktop_mount_preferences.dart';
 import 'desktop_mounts.dart';
 import 'desktop_native_thumbnails.dart';
+import 'desktop_pdf.dart';
+import 'desktop_qr.dart';
 import 'desktop_repair.dart';
 import 'desktop_secure_store.dart';
 import 'desktop_storage.dart';
@@ -161,6 +167,31 @@ class DesktopEngineHost {
 
   /// Checksum tool + digest sessions (see desktop_hash.dart).
   late final DesktopHash _hash = DesktopHash(pool);
+  late final DesktopQr _qr = DesktopQr(pool);
+
+  /// The audio and video editors (see desktop_media_edit.dart). Vault exports that spill use the same hardened staging
+  /// area as the archive spool.
+  late final DesktopMediaEdit _mediaEdit = DesktopMediaEdit(
+    pool: pool,
+    emit: emit,
+    isMounted: _meta.containsKey,
+    registerOp: (opId) => _nativeLocal.opRegister(opId, veOpCopy),
+    unregisterOp: (opId) => _nativeLocal.opUnregister(opId),
+    cancelOp: (opId) => _nativeLocal.opCancel(opId),
+    withActivity: <T>(Future<T> Function() body) => _withActivity<T>(body),
+    staging: ManagedArchiveStaging(DesktopTransferService.instance.staging, () async {
+      await DesktopTransferService.instance.ensureInitialized();
+    }),
+  );
+
+  /// Every file of a kind under a storage root, for the category and gallery views: the native tree scan answers what
+  /// Android's MediaStore answers (see desktop_category_index.dart).
+  late final DesktopCategoryIndex _categoryIndex = DesktopCategoryIndex(
+    pool: pool,
+    registerOp: (opId) => _nativeLocal.opRegister(opId, veOpCopy),
+    unregisterOp: (opId) => _nativeLocal.opUnregister(opId),
+    cancelOp: (opId) => _nativeLocal.opCancel(opId),
+  );
 
   /// Hashing / KDF / AEAD primitives backed by the native engine (see desktop_crypto.dart).
   late final DesktopCrypto _crypto = DesktopCrypto(pool);
@@ -171,6 +202,9 @@ class DesktopEngineHost {
 
   /// The comic reader's engine side: `bookOpen` / `bookReadEntry` / `bookClose` / `bookCover` (desktop_books.dart).
   late final DesktopBooks _books = DesktopBooks(openSource: _openBookSource, thumbnailer: _bookThumbnail);
+
+  /// The PDF viewer's renderer processes, one per open document (see desktop_pdf.dart).
+  final DesktopPdf _pdf = DesktopPdf();
 
   /// Video thumbnails: one frame, decoded by the engine itself where it can (FFmpeg, in the thumbnail pool) and out
   /// of libmpv, read through the loopback media server like playback is, where it cannot (see
@@ -306,7 +340,6 @@ class DesktopEngineHost {
     'updateBackgroundServiceProgress': null,
     'hasAllFilesAccess': true,
     'requestAllFilesAccess': true,
-    'hasOverlayPermission': true,
     'requestOverlayPermission': true,
     'hasUnrestrictedBattery': true,
     'openBatterySettings': true,
@@ -336,6 +369,7 @@ class DesktopEngineHost {
     'clearCopyState': null,
     // Android window/OS integration with no desktop equivalent (or nothing to do): quiet no-ops.
     'setRecentsSnapshotBlocked': null,
+    'setCoverWhileAway': null,
     'setDebugLogging': null,
     'checkPendingShareRequest': null,
     'checkPendingQuickCaptureRequest': null,
@@ -488,8 +522,6 @@ class DesktopEngineHost {
         return true;
       case ChannelMethods.exportFilesToFolder:
         return _transfers.exportToFolder(args);
-      case ChannelMethods.exportFileToStorage:
-        return _transfers.exportFileToStorage(args);
       case ChannelMethods.decryptFile:
         return _transfers.decryptFile(args);
 
@@ -614,7 +646,10 @@ class DesktopEngineHost {
           expectedText: args['expectedText'] as String?,
         );
       case ChannelMethods.readExternalFileBytes:
-        return _external.readFileBytes(args['uri'] as String? ?? '');
+        return _external.readFileBytes(
+          args['uri'] as String? ?? '',
+          maxBytes: args['maxBytes'] as int?,
+        );
       case ChannelMethods.writeExternalFileBytes:
         await _external.writeFileBytes(
           (args['destinationPath'] ?? args['destinationTreeUri']) as String,
@@ -631,6 +666,30 @@ class DesktopEngineHost {
       case ChannelMethods.decodeAvif:
         return _avifAll(args);
 
+      // ── Audio and video editing (mediaedit/) ──
+      case ChannelMethods.videoEditProbe:
+        return _mediaEdit.probeVideo(args);
+      case ChannelMethods.videoEditExport:
+        return _mediaEdit.exportVideo(args);
+      case ChannelMethods.audioEditProbe:
+        return _mediaEdit.probeAudio(args);
+      case ChannelMethods.audioEditWaveform:
+        return _mediaEdit.waveform(args);
+      case ChannelMethods.audioEditExport:
+        return _mediaEdit.exportAudio(args);
+      case ChannelMethods.cancelVideoEdit:
+      case ChannelMethods.cancelAudioEdit:
+        _mediaEdit.cancel(args['opId']);
+        return null;
+
+      // ── QR codes in pictures (the desktop has no camera scan) ──
+      case ChannelMethods.queryCategoryIndex:
+        return _categoryIndex.query(args);
+      case ChannelMethods.decodeQrImage:
+        return _qr.decode(args);
+      case ChannelMethods.isQrImageImportAvailable:
+        return _qr.isAvailable();
+
       // ── comic reader (.cbz) ──
       case ChannelMethods.bookOpen:
         return _book(() => _books.open(args));
@@ -641,6 +700,36 @@ class DesktopEngineHost {
         return null;
       case ChannelMethods.bookCover:
         return _book(() => _books.cover(args));
+
+      // ── PDF viewer ──
+      case ChannelMethods.openPdf:
+        return _pdfCall(() => _openPdf(args));
+      case ChannelMethods.getPdfPageSize:
+        return _pdfCall(() => _pdf.pageSize((args['handle'] as num).toInt(), (args['pageIndex'] as num).toInt()));
+      case ChannelMethods.getPdfPageText:
+        return _pdfCall(
+          () => _pdf.text(
+            (args['handle'] as num).toInt(),
+            (args['pageIndex'] as num).toInt(),
+            boxes: args['boxes'] == true,
+          ),
+        );
+      case ChannelMethods.getPdfPageLinks:
+        return _pdfCall(() => _pdf.links((args['handle'] as num).toInt(), (args['pageIndex'] as num).toInt()));
+      case ChannelMethods.renderPdfPage:
+        return _pdfCall(
+          () => _pdf.render(
+            (args['handle'] as num).toInt(),
+            (args['pageIndex'] as num).toInt(),
+            (args['width'] as num).toInt(),
+            (args['height'] as num).toInt(),
+            forPrint: args['forPrint'] == true,
+            turned: args['turned'] == true,
+          ),
+        );
+      case ChannelMethods.closePdf:
+        await _pdf.close((args['handle'] as num).toInt());
+        return null;
 
       // ── digests ──
       case ChannelMethods.hashBytesSha256:
@@ -673,6 +762,8 @@ class DesktopEngineHost {
         return _singleFileCrypt(args, encrypt: true);
       case ChannelMethods.decryptSingleFile:
         return _singleFileCrypt(args, encrypt: false);
+      case ChannelMethods.decryptSingleFileToMemory:
+        return _singleFileToMemory(args);
       case ChannelMethods.splitContainer:
         await _splitJoin.split(args);
         return null;
@@ -843,10 +934,6 @@ class DesktopEngineHost {
         return _pickFolderVault(veFvGocryptfs);
       case ChannelMethods.pickCryfsVault:
         return _pickFolderVault(veFvCryfs);
-      case ChannelMethods.isGocryptfsVault:
-        return _isFolderVault(args['uri'], veFvGocryptfs);
-      case ChannelMethods.isCryfsVault:
-        return _isFolderVault(args['uri'], veFvCryfs);
       case ChannelMethods.unlockCryptomatorVault:
         return _unlockFolderVault(args, veFvCryptomator);
       case ChannelMethods.unlockGocryptfsVault:
@@ -975,11 +1062,6 @@ class DesktopEngineHost {
       }
     }
     return out;
-  }
-
-  Future<bool> _isFolderVault(Object? uri, int format) async {
-    if (uri is! String) return false;
-    return (await pool.call('fvProbe', [uri]) as int) == format;
   }
 
   /// Slot for [uri]: the one it already holds, else the first free one.
@@ -1634,6 +1716,7 @@ class DesktopEngineHost {
     final vol = _volByUri[uri];
     if (vol == null) return true; // already locked
     await _mediaServer?.closeVolume(vol); // stop streaming before the keys go
+    await _pdf.closeVolume(vol); // and no renderer keeps pages of it
     await pool.call('lock', [vol]);
     _forget(vol);
     await _external.cleanupVolume(vol);
@@ -1647,6 +1730,7 @@ class DesktopEngineHost {
   void _forget(int vol) {
     _videoThumbs.cancelVolume(vol);
     unawaited(_mediaServer?.closeVolume(vol));
+    unawaited(_pdf.closeVolume(vol));
     _mounts.forgetVolume(vol); // the engine unmounts a slot's mounts when it locks it
     final uri = _uriByVol.remove(vol);
     if (uri != null) _volByUri.remove(uri);
@@ -1737,41 +1821,90 @@ class DesktopEngineHost {
 
   // ── single-file encryption ─────────────────────────────────────────────
 
-  /// Output file name rules, identical to the Android handler: encrypt appends .vxenc (or .aes for
-  /// cipher index 2); decrypt strips .vxenc / .aes / .enc, otherwise adds .decrypted.
+  /// Output file name rules, identical to the Android handler: encrypt appends .vxenc (.aes for
+  /// cipher index 2, .age from 100 up); decrypt strips .vxenc / .aes / .enc / .age, otherwise adds
+  /// .decrypted.
   static String _singleFileOutName(String source, bool encrypt, int cipherIndex) {
     final name = p.basename(source);
     final lower = name.toLowerCase();
     if (encrypt) {
+      if (cipherIndex >= 100) return '$name.age';
       if (cipherIndex == 2) return lower.endsWith('.aes') ? name : '$name.aes';
       return lower.endsWith('.vxenc') ? name : '$name.vxenc';
     }
     final stripped = lower.endsWith('.vxenc')
         ? name.substring(0, name.length - 6)
-        : (lower.endsWith('.aes') || lower.endsWith('.enc'))
+        : (lower.endsWith('.aes') || lower.endsWith('.enc') || lower.endsWith('.age'))
             ? name.substring(0, name.length - 4)
             : '$name.decrypted';
     return stripped.isEmpty ? 'decrypted_file' : stripped;
   }
 
+  /// View-only decrypt: nothing is created on any file system.
+  Future<Object?> _singleFileToMemory(Map<Object?, Object?> args) async {
+    final sourceUri = args['sourceUri'] as String?;
+    final maxBytes = (args['maxBytes'] as num?)?.toInt() ?? 0;
+    if (sourceUri == null || sourceUri.isEmpty || maxBytes <= 0) {
+      throw PlatformException(code: 'INVALID_ARGS', message: 'sourceUri and maxBytes are required');
+    }
+    final source = desktopRawStoragePath(sourceUri) ?? sourceUri;
+    // Armored age is about a third larger than its plaintext.
+    if (await File(source).length() > maxBytes * 2) {
+      throw PlatformException(code: 'TOO_LARGE', message: 'Too large to view');
+    }
+    final password = Uint8List.fromList(utf8.encode((args['passphrase'] as String?) ?? ''));
+    final List<Object?> reply;
+    try {
+      reply = await _withActivity(() async => await pool.call('singleFileToMemory', [
+            {
+              'src': source,
+              'password': password,
+              'maxBytes': maxBytes,
+              'keyfilePaths': (args['keyfilePaths'] as List<Object?>?)?.cast<String>() ?? const <String>[],
+            },
+          ]) as List<Object?>);
+    } finally {
+      password.fillRange(0, password.length, 0);
+    }
+    final rc = reply[0] as int;
+    if (rc == veOk) return (reply[1] as TransferableTypedData).materialize().asUint8List();
+    throw switch (rc) {
+      -1 => PlatformException(code: 'C++_ERROR', message: 'Could not open the source file or a keyfile'),
+      veErrNoMemory => PlatformException(code: 'TOO_LARGE', message: 'Too large to view'),
+      veErrUnsupported =>
+        PlatformException(code: 'AGE_NOT_PASSPHRASE', message: 'Encrypted to a public key, not a passphrase'),
+      veErrTooLarge => PlatformException(code: 'AGE_WORK_FACTOR', message: 'Unsupported scrypt work factor'),
+      _ => PlatformException(code: 'AUTH_FAIL', message: 'Incorrect password or keyfiles, or corrupted file'),
+    };
+  }
+
   /// The output is built under a temporary name beside its destination and renamed into place only
-  /// when complete, so a wrong password, a cancel or a crash never leaves a partial file.
+  /// when complete, so a wrong password, a cancel or a crash never leaves a partial file. Nothing is
+  /// replaced: a taken name gets a number ("backup (1)").
   Future<Object?> _singleFileCrypt(Map<Object?, Object?> args, {required bool encrypt}) async {
-    final source = args['sourceUri'] as String?;
-    if (source == null || source.isEmpty) {
+    final sourceUri = args['sourceUri'] as String?;
+    if (sourceUri == null || sourceUri.isEmpty) {
       throw PlatformException(code: 'INVALID_ARGS', message: 'sourceUri is required');
     }
+    // A picked file arrives as a path, a staged vault file or scanned QR backup as a file: URI.
+    final source = desktopRawStoragePath(sourceUri) ?? sourceUri;
     final opId = (args['opId'] as num?)?.toInt() ?? 0;
     final cipher = encrypt ? ((args['cipherIndex'] as num?)?.toInt() ?? 0) : 0;
+    // 102 is armored age for a QR code, which holds a source of 1,948 bytes at most.
+    if (cipher == 102 && await File(source).length() > 1948) {
+      throw PlatformException(code: 'QR_TOO_LARGE', message: 'Too large for a QR code');
+    }
     final destArg = args['destinationPath'] as String?;
     final dir = (destArg != null && destArg.isNotEmpty && !destArg.startsWith('content:'))
         ? destArg
         : p.dirname(source);
-    final dest = p.join(dir, _singleFileOutName(source, encrypt, cipher));
-    if (p.equals(dest, source)) {
-      throw PlatformException(code: 'INVALID_ARGS', message: 'Refusing to overwrite the source file');
-    }
     await Directory(dir).create(recursive: true);
+    final wanted = _singleFileOutName(source, encrypt, cipher);
+    var dest = '';
+    for (final name in numberedNames(wanted, appended: encrypt ? p.extension(wanted) : '')) {
+      dest = p.join(dir, name);
+      if (await FileSystemEntity.type(dest, followLinks: false) == FileSystemEntityType.notFound) break;
+    }
     final staging = '$dest.vaultexplorer-part';
 
     final password = Uint8List.fromList(utf8.encode((args['passphrase'] as String?) ?? ''));
@@ -1811,6 +1944,13 @@ class DesktopEngineHost {
         throw PlatformException(code: 'C++_ERROR', message: 'Could not open the source file, a keyfile, or create the output file');
       }
       if (encrypt) throw PlatformException(code: 'CRYPTO_ERROR', message: 'Encryption failed');
+      // The engine answers these two for age files only.
+      if (rc == veErrUnsupported) {
+        throw PlatformException(code: 'AGE_NOT_PASSPHRASE', message: 'Encrypted to a public key, not a passphrase');
+      }
+      if (rc == veErrTooLarge) {
+        throw PlatformException(code: 'AGE_WORK_FACTOR', message: 'Unsupported scrypt work factor');
+      }
       throw PlatformException(code: 'AUTH_FAIL', message: 'Incorrect password or keyfiles, or corrupted file');
     }
 
@@ -1997,6 +2137,31 @@ class DesktopEngineHost {
     }
   }
 
+  /// Runs a PDF viewer call and turns its errors into the PlatformExceptions the viewer expects.
+  Future<T> _pdfCall<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on DesktopPdfError catch (e) {
+      throw PlatformException(code: e.code, message: e.message);
+    } on BookReaderError catch (e) {
+      throw PlatformException(code: e.code, message: e.message);
+    }
+  }
+
+  /// `openPdf` names either a file on this machine (`localUri`) or one in an unlocked vault (`filePath` +
+  /// `fileName`). Either way the renderer is handed ranged reads, so nothing is staged on disk.
+  Future<Map<String, Object?>> _openPdf(Map<Object?, Object?> args) async {
+    final password = args['password'] as String?;
+    final local = args['localUri'];
+    if (local is String && local.isNotEmpty) {
+      final path = local.startsWith('file:') ? Uri.parse(local).toFilePath() : local;
+      return _pdf.open(await _openBookSource({'localPathOrUri': path}), password: password);
+    }
+    final vol = _vol(args['filePath']);
+    final source = await _openBookSource({'volId': vol, 'vaultPath': args['fileName']});
+    return _pdf.open(source, volId: vol, password: password);
+  }
+
   /// The file a `bookOpen` / `bookCover` call names: `localPathOrUri` is a path on this machine, otherwise `volId` +
   /// `vaultPath` is a file of an unlocked slot (read through the engine, nothing is staged on disk).
   Future<BookByteSource> _openBookSource(Map<Object?, Object?> args) async {
@@ -2093,6 +2258,9 @@ class DesktopEngineHost {
       if (e.kind == veEventRepairLog) {
         emit('onRepairLog', {'opId': e.opId, 'message': e.text});
       }
+      if (e.kind == veEventMediaProgress) {
+        _mediaEdit.onProgress(e.opId, e.i[0], e.n0);
+      }
       _transfers.onNativeEvent(e); // copy / import / export byte progress
     }
   }
@@ -2101,6 +2269,7 @@ class DesktopEngineHost {
     _pump?.cancel();
     _videoThumbs.dispose();
     await _mediaServer?.closeAll();
+    await _pdf.closeAll();
     for (final vol in _uriByVol.keys.toList()) {
       await pool.call('lock', [vol]);
     }

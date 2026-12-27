@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:vaultexplorer/core/api/vault_book_api.dart';
 import 'package:vaultexplorer/core/utils/image_preview_exception.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
-import 'package:vaultexplorer/data/models/thumbnail_cache_mode.dart';
+import 'package:vaultexplorer/core/models/thumbnail_cache_mode.dart';
 import 'package:vaultexplorer/core/models/thumbnail_quality.dart';
 import 'package:vaultexplorer/core/models/thumbnail_with_size.dart';
 import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
@@ -103,13 +103,7 @@ bool _isPermanent(String code) {
   return false;
 }
 
-/// A book's cover thumbnail through the same three-tier [ThumbnailCacheService]
-/// image thumbnails use, so a cover is only extracted once and survives past
-/// the current browsing session (cache hit: no ZIP is opened at all).
-///
-/// Shared by the grid, masonry and list tiles, which differ only in how they
-/// lay the result out. The result carries the cover's source size (for masonry
-/// cell sizing); it is 0x0 only for a cache entry written without one.
+/// A book's cover thumbnail, cached like any other (see [loadCachedCover]).
 ///
 /// Not for books nested inside an open archive: like an APK there, such a book
 /// has no container/local path of its own for the native side to open. Callers
@@ -121,6 +115,35 @@ Future<ThumbnailWithSize> loadBookCoverThumbnail({
   required String path,
   required ThumbnailCacheMode mode,
   required ThumbnailQuality quality,
+}) => loadCachedCover(
+  thumbnailCache: thumbnailCache,
+  container: container,
+  path: path,
+  mode: mode,
+  quality: quality,
+  extract: (targetSize, jpegQuality) => fetchBookCoverForThumbnail(
+    bookApi: bookApi,
+    container: container,
+    filePath: path,
+    targetSize: targetSize,
+    quality: jpegQuality,
+  ),
+);
+
+/// A cover picture through the same three-tier [ThumbnailCacheService] image
+/// thumbnails use, so [extract] runs once per file and the result survives past
+/// the current browsing session (cache hit: the file is not opened at all).
+///
+/// The result carries the cover's source size (for masonry cell sizing); it is
+/// 0x0 only for a cache entry written without one.
+Future<ThumbnailWithSize> loadCachedCover({
+  required ThumbnailCacheService thumbnailCache,
+  required MountedContainer container,
+  required String path,
+  required ThumbnailCacheMode mode,
+  required ThumbnailQuality quality,
+  required Future<ThumbnailWithSize> Function(int targetSize, int jpegQuality)
+  extract,
 }) async {
   if (mode != ThumbnailCacheMode.disabled) {
     final cached = await thumbnailCache.fetchWithSize(
@@ -137,13 +160,7 @@ Future<ThumbnailWithSize> loadBookCoverThumbnail({
       );
     }
   }
-  final thumb = await fetchBookCoverForThumbnail(
-    bookApi: bookApi,
-    container: container,
-    filePath: path,
-    targetSize: quality.scaledSize(180),
-    quality: quality.jpegQuality,
-  );
+  final thumb = await extract(quality.scaledSize(180), quality.jpegQuality);
   thumbnailCache.cacheInMemory(
     container,
     path,

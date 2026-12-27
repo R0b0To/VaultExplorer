@@ -1,5 +1,4 @@
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
-import 'package:vaultexplorer/data/services/container_repository.dart';
 
 /// Whether the app-wide vault lock is set to "Immediately": locking is on, it
 /// is not "Screen Lock Only", and the timeout is zero. That is also what a

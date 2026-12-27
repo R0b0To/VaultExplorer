@@ -142,7 +142,6 @@ extension _CategoryScan on _CategoryContentViewState {
     );
     final chosen = await showGalleryScopeSheet(
       context,
-      container: scoped,
       access: libraryFileAccess(fileIo, scoped),
       initialFolders: _galleryRoots,
       initialDontAskAgain: isSkipped,

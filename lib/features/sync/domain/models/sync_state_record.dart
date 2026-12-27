@@ -120,14 +120,6 @@ class SyncSnapshot {
     this.leftovers = const [],
   });
 
-  const SyncSnapshot.empty()
-    : files = const {},
-      dirs = const {},
-      unreadableDirs = const {},
-      truncatedDirs = const {},
-      rootReadable = true,
-      leftovers = const [];
-
   bool get isComplete =>
       rootReadable && unreadableDirs.isEmpty && truncatedDirs.isEmpty;
 

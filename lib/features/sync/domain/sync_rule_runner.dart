@@ -6,7 +6,7 @@ import 'package:vaultexplorer/features/sync/domain/models/sync_rule.dart';
 import 'package:vaultexplorer/features/sync/domain/models/sync_state_record.dart';
 import 'package:vaultexplorer/features/sync/domain/reconciler/three_way_reconciler.dart';
 import 'package:vaultexplorer/features/sync/domain/sync_cancellation.dart';
-import 'package:vaultexplorer/features/sync/domain/sync_ignore_matcher.dart';
+import 'package:vaultexplorer/core/utils/sync_ignore_matcher.dart';
 
 /// Runs one [SyncRule] end to end: scan both sides (repairing anything an
 /// interrupted run left behind), reconcile against the ledger, execute.

@@ -8,7 +8,7 @@ import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/utils/scroll_speed_tracker.dart';
 import 'package:vaultexplorer/core/widgets/scroll_speed_scope.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
-import 'package:vaultexplorer/features/browser/mixins/sort_mixin.dart';
+import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 
 /// Sent up the tree when a [FastScrollbar] handle is grabbed or released.
 ///

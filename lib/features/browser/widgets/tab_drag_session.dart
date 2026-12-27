@@ -116,8 +116,6 @@ class TabDropTargets<T extends Object> {
 
   /// The ids of the windows that have a target.
   Set<int> get viewIds => {for (final target in _targets) target.viewId};
-
-  bool get isEmpty => _targets.isEmpty;
 }
 
 /// Where in a window (logical pixels from its content's top-left corner) the
@@ -248,9 +246,6 @@ class TabDragSession<T extends Object> {
   Future<void>? _inFlight;
 
   bool get isFinished => _finished;
-
-  /// The window carrying the tab, once there is one.
-  int? get carrierViewId => _carrier?.viewId;
 
   Future<void> start() async {
     if (_started) return;

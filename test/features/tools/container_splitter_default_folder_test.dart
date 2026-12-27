@@ -50,6 +50,11 @@ void main() {
       ],
     );
     addTearDown(c.dispose);
+    // The provider is auto-dispose. The tests read it once and then wait for
+    // the async default-folder load, so without a listener it is disposed in
+    // between and the load lands on a dead ref (what the widgets prevent by
+    // watching it).
+    c.listen(containerSplitterProvider, (_, _) {});
     return c;
   }
 

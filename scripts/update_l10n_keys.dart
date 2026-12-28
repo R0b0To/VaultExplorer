@@ -47,6 +47,9 @@ const Map<String, Map<String, String>> localizedValues = {
   'pt': {
     'textEditorEditSource': 'Editar código-fonte',
   },
+  'ru': {
+    'textEditorEditSource': 'Редактировать исходный код',
+  },
   'tr': {
     'textEditorEditSource': 'Kaynağı düzenle',
   },

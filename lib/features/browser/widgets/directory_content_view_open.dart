@@ -162,6 +162,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
               subPath,
             );
             _navNotifier.setLoading(false);
+            if (!mounted) return;
             if (extractResult?.status == ArchiveOpenStatus.ok &&
                 extractResult?.data != null) {
               await Navigator.push(
@@ -217,7 +218,7 @@ extension _DirectoryOpenActions on _DirectoryContentViewState {
           if (!mounted) return;
           unawaited(_loadDirectoryContents(_currentDirPath));
         }
-      } else {
+      } else if (mounted) {
         _setStatus(context.l10n.failedToReadSecureItem, error: true);
       }
       return;

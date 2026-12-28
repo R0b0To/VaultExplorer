@@ -3193,7 +3193,7 @@ class VeNative {
 
   // ── operations / events ────────────────────────────────────────────────
 
-  /// Cuts the host file [source] into numbered parts ("<name>.001", ...) of [chunkSize] bytes in [destDir], plus a
+  /// Cuts the host file [source] into numbered parts (`<name>.001`, ...) of [chunkSize] bytes in [destDir], plus a
   /// manifest.json (the portable xfer/ code Android's splitter also runs). `rc` is veOk / veErrCancelled /
   /// veErrFailed / veErrInvalidArg; [message] is the reason for a failure. Register [opId] with [opRegister] first to
   /// get progress events (veEventSplitJoinProgress) and to make the run cancellable.

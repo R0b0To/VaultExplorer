@@ -144,7 +144,8 @@ Map<Object?, Object?>? _entriesOf(Object? decoded) {
 /// entirely on the worker isolate so that a large library does not stall the
 /// UI isolate while it is parsed and its objects are built.
 LinkedHashMap<String, _Stored> _decodeSegments(List<String> texts) {
-  final merged = LinkedHashMap<String, _Stored>();
+  final LinkedHashMap<String, _Stored> merged =
+      LinkedHashMap<String, _Stored>();
   for (final text in texts) {
     try {
       final entries = _entriesOf(jsonDecode(text));

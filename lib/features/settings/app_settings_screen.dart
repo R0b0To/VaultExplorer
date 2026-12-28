@@ -882,6 +882,7 @@ class _SecuritySettingsScreenState
     final isDuress = await ref
         .read(duressSettingsServiceProvider)
         .verifyPassword(pw);
+    if (!mounted) return;
     if (isDuress) {
       ref
           .read(appSettingsControllerProvider.notifier)
@@ -1288,7 +1289,7 @@ class _SecuritySettingsScreenState
           // This prompt guards changing or removing the master lock, so a
           // biometric enrolled after biometric unlock was set up must not
           // pass it.
-          if (!await _masterBiometricsStillTrusted()) return false;
+          if (!await _masterBiometricsStillTrusted() || !mounted) return false;
           final ok = await _localAuth.authenticate(
             localizedReason: context.l10n.authenticateToModifySettingsPrompt,
             biometricOnly: true,
@@ -3386,6 +3387,7 @@ class AdvancedSettingsScreen extends ConsumerWidget {
             .read(appSettingsControllerProvider.notifier)
             .setUsbAttachPromptEnabled(bundle.usbAttachPromptEnabled!);
       }
+      if (!context.mounted) return;
       showAppSnackBar(
         context,
         message: context.l10n.importSettingsSuccessMessage,

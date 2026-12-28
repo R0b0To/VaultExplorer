@@ -1103,7 +1103,6 @@ class _MainShellState extends ConsumerState<MainShell>
     context: context,
     ref: ref,
     record: record,
-    isMounted: () => mounted,
     onOpen: _openBrowser,
   );
 

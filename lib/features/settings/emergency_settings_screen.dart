@@ -201,6 +201,7 @@ class _EmergencySettingsScreenState
     if (entered != null && mounted) {
       await ref.read(duressSettingsServiceProvider).setDuressPassword(entered);
       await _load();
+      if (!mounted) return;
       showAppSnackBar(
         context,
         message: context.l10n.duressPasswordSetSuccess,
@@ -236,6 +237,7 @@ class _EmergencySettingsScreenState
     if (hash != null && mounted) {
       await ref.read(duressSettingsServiceProvider).setDuressPinHash(hash);
       await _load();
+      if (!mounted) return;
       showAppSnackBar(
         context,
         message: context.l10n.duressPinSetSuccess,
@@ -271,6 +273,7 @@ class _EmergencySettingsScreenState
     if (hash != null && mounted) {
       await ref.read(duressSettingsServiceProvider).setDuressPattern(hash);
       await _load();
+      if (!mounted) return;
       showAppSnackBar(
         context,
         message: context.l10n.duressPatternSetSuccess,
@@ -297,6 +300,7 @@ class _EmergencySettingsScreenState
     final ok = await ref.read(vaultPanicApiProvider).unpairPanicKit();
     if (ok && mounted) {
       await _load();
+      if (!mounted) return;
       showAppSnackBar(
         context,
         message: context.l10n.panicKitUnpairSuccess,

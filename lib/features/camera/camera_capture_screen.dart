@@ -1345,6 +1345,7 @@ class _CameraCaptureScreenState extends ConsumerState<CameraCaptureScreen>
 
       if (!result.success) {
         _segmentedRecording = false;
+        if (!mounted) return;
         showErrorToast(
           result.error ?? context.l10n.cameraRecordingFailedMessage,
         );

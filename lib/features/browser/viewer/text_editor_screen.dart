@@ -885,6 +885,8 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen>
     _loadFileForTab(newTab);
   }
 
+  void _selectTab(int index) => setState(() => _activeTabIndex = index);
+
   void _onTabTapped(EditorTab tab, BuildContext tabContext) {
     final index = _tabs.indexOf(tab);
     if (index < 0) return;
@@ -1973,6 +1975,7 @@ class _ProjectDrawerState extends ConsumerState<_ProjectDrawer> {
         newFullPath =
             targetDir.isEmpty ? uniqueName : '$targetDir/$uniqueName';
       } else {
+        if (!mounted) return;
         final overwrite = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(

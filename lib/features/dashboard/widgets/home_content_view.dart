@@ -114,7 +114,7 @@ class _HomeContentViewState extends ConsumerState<HomeContentView> {
       for (final c in containers)
         if (!ref
             .read(fileBrowserPinsBookmarksProvider(c.volId).notifier)
-            .isLoaded)
+            .isLoaded())
           c,
     ];
     if (pending.isEmpty) return;

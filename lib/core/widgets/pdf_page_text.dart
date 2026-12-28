@@ -116,8 +116,9 @@ class PdfPageText {
       final c = chars[i];
       if (c == _noncharacter ||
           c == 0x0D ||
-          (c < 0x20 && c != 0x09 && c != 0x0A))
+          (c < 0x20 && c != 0x09 && c != 0x0A)) {
         continue;
+      }
       out.writeCharCode(c);
     }
     return out.toString();
@@ -241,8 +242,9 @@ class PdfPageText {
     for (var i = 0; i < length; i++) {
       if (!_placed(i)) continue;
       final box = _box(i);
-      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
         return i;
+      }
     }
     return null;
   }

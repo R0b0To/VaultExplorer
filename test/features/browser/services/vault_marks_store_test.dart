@@ -120,7 +120,7 @@ class _MemSecure extends AppSecureStorage {
   }
 }
 
-void registerVaultMarksStoreScenarios(
+void _registerVaultMarksStoreScenarios(
   VaultMarksStore Function(_MemIo io, _MemSecure secure, File localFile) make,
 ) {
   late Directory tmp;
@@ -322,5 +322,5 @@ void registerVaultMarksStoreScenarios(
 }
 
 void main() {
-  registerVaultMarksStoreScenarios(_make);
+  _registerVaultMarksStoreScenarios(_make);
 }

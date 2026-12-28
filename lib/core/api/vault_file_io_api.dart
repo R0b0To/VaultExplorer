@@ -45,10 +45,7 @@ class VaultFileIoApi {
   static int _archiveWriteSequence = 0;
   static int _replaceWriteSequence = 0;
   static const int _localSourceChunkSize = 4 * 1024 * 1024;
-  const VaultFileIoApi(
-    this._channel, {
-    void Function(ExternalHandoff event)? onExternalHandoff,
-  }) : _onExternalHandoff = onExternalHandoff;
+  const VaultFileIoApi(this._channel, {this._onExternalHandoff});
 
   /// A request id for a chooser nobody asked to remember a pick from. Handing
   /// one to the native launch makes the system report the picked app, which is

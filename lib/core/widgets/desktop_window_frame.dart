@@ -159,18 +159,12 @@ double desktopModalCaptionInset(BuildContext context) =>
 /// blurred and still drags the window and takes minimize / maximize / close.
 class DesktopModalRoute<T> extends RawDialogRoute<T> {
   DesktopModalRoute({
-    required RoutePageBuilder pageBuilder,
+    required super.pageBuilder,
     required this.captionInset,
-    String? barrierLabel,
+    super.barrierLabel,
     Color barrierColor = const Color(0x6B000000),
-    Duration transitionDuration = const Duration(milliseconds: 180),
-  }) : super(
-         pageBuilder: pageBuilder,
-         barrierDismissible: true,
-         barrierColor: barrierColor,
-         barrierLabel: barrierLabel,
-         transitionDuration: transitionDuration,
-       );
+    super.transitionDuration = const Duration(milliseconds: 180),
+  }) : super(barrierDismissible: true, barrierColor: barrierColor);
 
   /// Height of the strip at the top of the window that stays outside the modal.
   final double captionInset;

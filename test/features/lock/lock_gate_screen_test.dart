@@ -207,6 +207,7 @@ class _FakeLockGate extends LockGate {
 /// A gate that is still loading until [finishLoading], and counts the
 /// biometric prompts the screen asks it to start.
 class _RecordingLockGate extends LockGate {
+  @visibleForTesting
   int biometricCalls = 0;
 
   @override

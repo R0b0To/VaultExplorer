@@ -161,7 +161,7 @@ class VaultInfoDetails extends ConsumerWidget {
               style: textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
           ),
-          if (action != null) action,
+          ?action,
         ],
       ),
     );

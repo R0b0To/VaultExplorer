@@ -702,6 +702,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
         anyVideo = anyVideo || item.isVideo;
         saved.add(item);
       }
+      if (!mounted) return;
       await _finishWithoutVault(
         toast: context.l10n.quickCaptureSavedToAppStorageToast,
         isVideo: anyVideo,
@@ -791,6 +792,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
         saved.add(item);
         index++;
       }
+      if (!mounted) return;
       await _finishWithoutVault(
         toast: context.l10n.quickCaptureSavedToDeviceToast(
           targets.deviceFolderName ?? '',
@@ -1061,6 +1063,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
       await _quickCaptureApi.showToast(
         context.l10n.quickCaptureSavedToast(savedName, destination.displayName),
       );
+      if (!mounted) return;
       Navigator.pop(context, (savedName: savedName, isVideo: isVideo));
     }
   }
@@ -1100,6 +1103,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
     try {
       final session = await _quickCaptureApi.openSession();
       if (session == null) {
+        if (!mounted) return;
         showErrorToast(context.l10n.cameraRecordingFailedMessage);
         return;
       }
@@ -1121,6 +1125,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
       if (!result.success) {
         await _quickCaptureApi.discardSession(session.sessionToken);
         _recordingScratchpad = null;
+        if (!mounted) return;
         showErrorToast(
           result.error ?? context.l10n.cameraRecordingFailedMessage,
         );
@@ -1144,9 +1149,11 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
         containerName: '',
       );
     } catch (e) {
-      showErrorToast(
-        context.l10n.cameraRecordingFailedWithReasonMessage('$e'),
-      );
+      if (mounted) {
+        showErrorToast(
+          context.l10n.cameraRecordingFailedWithReasonMessage('$e'),
+        );
+      }
     } finally {
       captureSessionController.setStartingVideo(false);
       if (pendingStopAfterStart) {
@@ -1318,6 +1325,7 @@ class _QuickCaptureScreenState extends ConsumerState<QuickCaptureScreen>
         ),
       );
       if (!result.success) {
+        if (!mounted) return;
         showErrorToast(
           result.error ?? context.l10n.cameraRecordingFailedMessage,
         );

@@ -290,8 +290,6 @@ class BrowserTabs extends _$BrowserTabs {
   /// viewport and the Dashboard - once per frame.
   final Map<TabPane, double> _tabStripScrollOffsets = {};
 
-  double get tabStripScrollOffset => tabStripScrollOffsetOf(TabPane.primary);
-
   double tabStripScrollOffsetOf(TabPane pane) =>
       _tabStripScrollOffsets[pane] ?? 0;
 

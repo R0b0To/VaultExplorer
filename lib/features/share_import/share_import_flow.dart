@@ -106,7 +106,9 @@ Future<void> presentIncomingShareImport(
     conflictPlan = resolved;
   }
 
-   if (!context.mounted) return;
+  if (!context.mounted) return;
+  // Looked up now: [context] may be gone once the settings have loaded.
+  final l10n = context.l10n;
   final settings = await ref.read(appSettingsServiceProvider).loadSettings();
   final shouldRelock = switch (settings.quickActionLockMode) {
     QuickActionLockMode.alwaysLock => true,
@@ -123,7 +125,7 @@ Future<void> presentIncomingShareImport(
     destDirPath: relativePath,
     items: pick.items,
     isFolder: false,
-    sourceDisplayName: context.l10n.sharedFileDefaultDisplayName,
+    sourceDisplayName: l10n.sharedFileDefaultDisplayName,
     performImport: (opId) => vaultFileIoApi.importFiles(
       container,
       relativePath,
@@ -131,7 +133,7 @@ Future<void> presentIncomingShareImport(
       pick.pickToken,
       conflictPlan: conflictPlan.map((k, v) => MapEntry(k, v.name)),
     ),
-    l10n: context.l10n,
+    l10n: l10n,
   );
   _attachCompletionListener(
     opSvc: opSvc,

@@ -159,15 +159,21 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
       return;
     }
     _signalActivity();
-    final pick = await ref
-        .read(vaultFileIoApiProvider)
-        .pickFilesForImport(widget.container, _currentDirPath);
+    final fileIo = ref.read(vaultFileIoApiProvider);
+    final pick = await fileIo.pickFilesForImport(
+      widget.container,
+      _currentDirPath,
+    );
     if (pick == null || !mounted) return;
     final conflictPlan = await _resolveImportConflicts(
       pick,
       candidateIsDir: false,
     );
     if (conflictPlan == null) return;
+    if (!mounted) {
+      await fileIo.cancelPickedImport(pick.pickToken);
+      return;
+    }
     final op = _opSvc.enqueueImport(
       dest: widget.container,
       destDirPath: _currentDirPath,
@@ -592,15 +598,21 @@ extension _DirectoryImportActions on _DirectoryContentViewState {
       return;
     }
     _signalActivity();
-    final pick = await ref
-        .read(vaultFileIoApiProvider)
-        .pickFolderForImport(widget.container, _currentDirPath);
+    final fileIo = ref.read(vaultFileIoApiProvider);
+    final pick = await fileIo.pickFolderForImport(
+      widget.container,
+      _currentDirPath,
+    );
     if (pick == null || !mounted) return;
     final conflictPlan = await _resolveImportConflicts(
       pick,
       candidateIsDir: true,
     );
     if (conflictPlan == null) return;
+    if (!mounted) {
+      await fileIo.cancelPickedImport(pick.pickToken);
+      return;
+    }
     final op = _opSvc.enqueueImport(
       dest: widget.container,
       destDirPath: _currentDirPath,

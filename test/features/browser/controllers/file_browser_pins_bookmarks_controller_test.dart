@@ -79,7 +79,7 @@ class _FakeStore implements VaultMarksStore {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-void registerPinsBookmarksScenarios(Fx Function(_FakeStore store) make) {
+void _registerPinsBookmarksScenarios(Fx Function(_FakeStore store) make) {
   test('ensureLoaded reads once however many callers ask', () async {
     final store = _FakeStore(VaultMarks().withBookmarks([_a]));
     final fx = make(store);
@@ -91,7 +91,7 @@ void registerPinsBookmarksScenarios(Fx Function(_FakeStore store) make) {
     await fx.notifier.ensureLoaded(_vault());
 
     expect(store.loads, 1);
-    expect(fx.notifier.isLoaded, isTrue);
+    expect(fx.notifier.isLoaded(), isTrue);
     expect(fx.state.bookmarkPaths, ['Docs/a.txt']);
   });
 
@@ -119,7 +119,7 @@ void registerPinsBookmarksScenarios(Fx Function(_FakeStore store) make) {
 
     await fx.notifier.toggleBookmarks(_vault(), [_b], bookmark: true);
 
-    expect(fx.notifier.isLoaded, isFalse);
+    expect(fx.notifier.isLoaded(), isFalse);
     expect(store.saves, isEmpty);
     expect(fx.state.isEmpty, isTrue);
 
@@ -247,10 +247,10 @@ void registerPinsBookmarksScenarios(Fx Function(_FakeStore store) make) {
     store.loadGate!.complete();
     await pending;
 
-    expect(fx.notifier.isLoaded, isFalse);
+    expect(fx.notifier.isLoaded(), isFalse);
   });
 }
 
 void main() {
-  registerPinsBookmarksScenarios(_make);
+  _registerPinsBookmarksScenarios(_make);
 }

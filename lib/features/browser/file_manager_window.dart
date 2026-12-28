@@ -430,7 +430,6 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
             context: context,
             ref: ref,
             record: record,
-            isMounted: () => mounted,
             onOpen: _openContainer,
           ),
         );

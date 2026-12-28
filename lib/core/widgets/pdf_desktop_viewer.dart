@@ -396,8 +396,9 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
       return;
     }
     if (event.buttons != kPrimaryMouseButton ||
-        _onScrollbar(event.localPosition))
+        _onScrollbar(event.localPosition)) {
       return;
+    }
     final hit = _hit(event.localPosition);
     if (hit == null) return;
 
@@ -656,8 +657,9 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
       extentOffset: _findText.text.length,
     );
     _findFocus.requestFocus();
-    if (_findText.text.isNotEmpty && _text?.query != _findText.text)
+    if (_findText.text.isNotEmpty && _text?.query != _findText.text) {
       _runSearch();
+    }
   }
 
   void _closeFind() {
@@ -675,8 +677,9 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
   void _runSearch() {
     _findTimer?.cancel();
     final controller = _text;
-    if (controller != null)
+    if (controller != null) {
       unawaited(controller.search(_findText.text, fromPage: _page - 1));
+    }
   }
 
   void _findStep(int direction) {
@@ -697,8 +700,9 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
     final controller = _text;
     if (controller == null) return;
     final text = await controller.loadPlaced(match.page);
-    if (!mounted || controller.currentMatch != match || !_vertical.hasClients)
+    if (!mounted || controller.currentMatch != match || !_vertical.hasClients) {
       return;
+    }
     final rects = text.rectsBetween(match.start, match.end);
     final rect = rects.isEmpty
         ? (left: 0.0, top: 0.0, right: 0.0, bottom: 0.0)

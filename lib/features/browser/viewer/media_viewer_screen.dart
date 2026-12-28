@@ -3115,7 +3115,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                               );
                               await controller
                                   .resetMediaViewerConfigToDefaults();
-                              if (mounted) {
+                              if (context.mounted) {
                                 showAppSnackBar(
                                   context,
                                   message:

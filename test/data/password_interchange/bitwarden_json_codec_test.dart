@@ -7,7 +7,6 @@
 // the codec, from the master key, so a wrong info string, hash or byte layout
 // on the codec's side makes the MAC check fail.
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as reference;
 import 'package:flutter/services.dart';

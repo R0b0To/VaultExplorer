@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/widgets/sheets/adaptive_sheet.dart';
@@ -198,60 +197,24 @@ class _DurationPickerSheetState extends State<_DurationPickerSheet> {
                   children: [
                     // Hours Wheel (0 .. 24)
                     Expanded(
-                      child: CupertinoPicker.builder(
-                        scrollController: _hoursCtrl,
+                      child: _DurationWheel(
+                        controller: _hoursCtrl,
                         itemExtent: _itemExtent,
-                        selectionOverlay: const SizedBox.shrink(),
-                        onSelectedItemChanged: (index) {
-                          HapticFeedback.selectionClick();
-                          setState(() => _hours = index);
-                        },
-                        childCount: (widget.maxMinutes ~/ 60) + 1,
-                        itemBuilder: (context, index) {
-                          final isSelected = index == _hours;
-                          return Center(
-                            child: Text(
-                              context.l10n.nHours(index),
-                              style: isSelected
-                                  ? textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: cs.primary,
-                                    )
-                                  : textTheme.bodyLarge?.copyWith(
-                                      color: cs.onSurfaceVariant.withValues(alpha: 0.7),
-                                    ),
-                            ),
-                          );
-                        },
+                        itemCount: (widget.maxMinutes ~/ 60) + 1,
+                        selected: _hours,
+                        label: context.l10n.nHours,
+                        onChanged: (value) => setState(() => _hours = value),
                       ),
                     ),
                     // Minutes Wheel (0 .. 59)
                     Expanded(
-                      child: CupertinoPicker.builder(
-                        scrollController: _minutesCtrl,
+                      child: _DurationWheel(
+                        controller: _minutesCtrl,
                         itemExtent: _itemExtent,
-                        selectionOverlay: const SizedBox.shrink(),
-                        onSelectedItemChanged: (index) {
-                          HapticFeedback.selectionClick();
-                          setState(() => _minutes = index);
-                        },
-                        childCount: 60,
-                        itemBuilder: (context, index) {
-                          final isSelected = index == _minutes;
-                          return Center(
-                            child: Text(
-                              context.l10n.nMinutes(index),
-                              style: isSelected
-                                  ? textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: cs.primary,
-                                    )
-                                  : textTheme.bodyLarge?.copyWith(
-                                      color: cs.onSurfaceVariant.withValues(alpha: 0.7),
-                                    ),
-                            ),
-                          );
-                        },
+                        itemCount: 60,
+                        selected: _minutes,
+                        label: context.l10n.nMinutes,
+                        onChanged: (value) => setState(() => _minutes = value),
                       ),
                     ),
                   ],
@@ -281,6 +244,69 @@ class _DurationPickerSheetState extends State<_DurationPickerSheet> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One drum of the picker. Tapping an item scrolls it to the centre.
+class _DurationWheel extends StatelessWidget {
+  final FixedExtentScrollController controller;
+  final double itemExtent;
+  final int itemCount;
+  final int selected;
+  final String Function(int value) label;
+  final ValueChanged<int> onChanged;
+
+  const _DurationWheel({
+    required this.controller,
+    required this.itemExtent,
+    required this.itemCount,
+    required this.selected,
+    required this.label,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
+    return ListWheelScrollView.useDelegate(
+      controller: controller,
+      physics: const FixedExtentScrollPhysics(),
+      itemExtent: itemExtent,
+      diameterRatio: 1.07,
+      squeeze: 1.45,
+      overAndUnderCenterOpacity: 0.447,
+      onSelectedItemChanged: (index) {
+        HapticFeedback.selectionClick();
+        onChanged(index);
+      },
+      childDelegate: ListWheelChildBuilderDelegate(
+        childCount: itemCount,
+        builder: (context, index) => GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => controller.animateToItem(
+            index,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          ),
+          child: Center(
+            child: Text(
+              label(index),
+              style: index == selected
+                  ? textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: cs.primary,
+                    )
+                  : textTheme.bodyLarge?.copyWith(
+                      color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+                    ),
+            ),
+          ),
+        ),
       ),
     );
   }

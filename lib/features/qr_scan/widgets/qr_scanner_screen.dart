@@ -34,7 +34,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       final hasPerms = await VaultCameraController.hasPermissions();
       if (!hasPerms) {
         final ok = await _camera.requestPermissions();
-        if (!ok || !mounted) {
+        if (!mounted) return;
+        if (!ok) {
           Navigator.pop(context);
           return;
         }

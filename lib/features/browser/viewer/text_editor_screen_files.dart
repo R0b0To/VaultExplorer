@@ -88,7 +88,7 @@ extension _TextEditorFiles on _TextEditorScreenState {
     }
     if (failed == null) return true;
     final index = _tabs.indexOf(failed);
-    if (mounted && index >= 0) setState(() => _activeTabIndex = index);
+    if (mounted && index >= 0) _selectTab(index);
     return false;
   }
 

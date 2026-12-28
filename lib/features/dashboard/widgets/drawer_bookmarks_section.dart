@@ -93,7 +93,7 @@ class _DrawerBookmarksSectionState
       for (final v in containers)
         if (!ref
             .read(fileBrowserPinsBookmarksProvider(v.volId).notifier)
-            .isLoaded)
+            .isLoaded())
           v,
     ];
     if (pending.isEmpty) return;

@@ -473,7 +473,7 @@ class _OperationCardState extends State<_OperationCard> {
             ),
             child: Row(
               children: [
-                if (speed != null) speed,
+                ?speed,
                 if (timeLeft != null) ...[
                   if (speed != null) const SizedBox(width: 16),
                   timeLeft,

@@ -96,6 +96,7 @@ try {
         final decoded = await const GoogleAuthMigrationCodec().decode(
           Uint8List.fromList(utf8.encode(scannedUri.trim())),
         );
+        if (!mounted) return;
         if (decoded.records.isEmpty) {
           showAppSnackBar(context, message: context.l10n.invalidQrCodeError, tone: AppBannerTone.error);
           return;

@@ -71,6 +71,9 @@ Future<void> lockAllVaults(
     if (!controller.acquireLockGuard(c.volId)) continue;
     try {
       final result = await lockWithFlushPrompt(
+        // Not guarded on purpose: a lock-all started from the drawer outlives
+        // it, and lockWithFlushPrompt then asks over the root navigator.
+        // ignore: use_build_context_synchronously
         context: context,
         lifecycle: ref.read(vaultLifecycleApiProvider),
         uri: c.uri,

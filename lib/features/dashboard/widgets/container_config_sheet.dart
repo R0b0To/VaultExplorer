@@ -312,7 +312,7 @@ class _ContainerConfigScreenState extends ConsumerState<ContainerConfigScreen> {
       try {
         // This prompt releases the saved password into the form, so it is
         // held to the same rule as unlocking: no new biometric may pass it.
-        if (!await _biometricsStillTrusted()) return;
+        if (!await _biometricsStillTrusted() || !mounted) return;
         final localAuth = LocalAuthentication();
         final ok = await localAuth.authenticate(
           localizedReason: context.l10n.authenticateToModifySettingsPrompt,

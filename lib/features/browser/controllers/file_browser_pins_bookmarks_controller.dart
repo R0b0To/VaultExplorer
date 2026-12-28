@@ -50,7 +50,7 @@ class FileBrowserPinsBookmarks extends _$FileBrowserPinsBookmarks {
   }
 
   /// Whether the stored marks have been read into [state].
-  bool get isLoaded => _loaded;
+  bool isLoaded() => _loaded;
 
   /// Reads the stored marks once. Safe to call from anywhere, any number of
   /// times: later calls share the first one's result.

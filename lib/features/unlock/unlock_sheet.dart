@@ -20,7 +20,6 @@ import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/models/container_format.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
-import 'package:vaultexplorer/data/services/container_repository.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/browser/widgets/external_file_drop_zone.dart';
 import 'package:vaultexplorer/features/lock/widgets/pattern_lock_view.dart';
@@ -326,7 +325,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
         unawaited(HapticFeedback.lightImpact());
         if (_openedReadOnlyByProvider(next.container)) {
           await _notifyOpenedReadOnlyByProvider();
-          if (!mounted) return;
+          if (!context.mounted) return;
         }
         widget.onMounted(next.container, record: next.record);
         // A window has a Navigator of its own: a browser route pushed here

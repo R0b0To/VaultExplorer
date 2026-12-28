@@ -21,7 +21,7 @@ List<Override> appProviderOverrides() => [
   windowContainersProvider.overrideWithValue(() {
     final environment = FileManagerEnvironment.instance;
     final local = environment.primaryLocalContainer();
-    return [...environment.mountedContainers(), if (local != null) local];
+    return [...environment.mountedContainers(), ?local];
   }),
   appDataErasePreparationProvider.overrideWithValue((context, ref) async {
     await lockAllVaults(

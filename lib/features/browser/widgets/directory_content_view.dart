@@ -1645,6 +1645,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
             bookmark: bookmark,
           );
     }
+    if (!mounted) return;
     final count = selected.length;
     _setStatus(
       bookmark
@@ -1673,6 +1674,7 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
           .read(fileBrowserPinsBookmarksProvider(container.volId).notifier)
           .togglePins(container, paths, pin: pin);
     }
+    if (!mounted) return;
     final count = selected.length;
     _setStatus(
       pin ? context.l10n.pinnedCount(count) : context.l10n.unpinnedCount(count),

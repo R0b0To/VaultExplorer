@@ -109,10 +109,13 @@ class FileManagerToolbarSettingsScreen extends ConsumerWidget {
     BuildContext context,
   ) async {
     if (container?.isPrimaryLocalStorage == true) return container!;
+    final displayName = localStorageDisplayName(
+      context.l10n.localStorageCardTitle,
+    );
     final root = await const DecoyLocalRepository().primaryRoot();
     return buildLocalStorageContainer(
       rootPath: root.path,
-      displayName: localStorageDisplayName(context.l10n.localStorageCardTitle),
+      displayName: displayName,
     );
   }
 

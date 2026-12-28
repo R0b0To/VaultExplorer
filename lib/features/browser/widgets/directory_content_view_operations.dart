@@ -306,6 +306,7 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
             .read(crossContainerClipboardProvider.notifier)
             .removeDeletedPaths(srcVolId, missingPaths);
       }
+      if (!mounted) return;
       if (surviving.isEmpty) {
         _setStatus(context.l10n.bookmarkTargetMissing, error: true);
         _clip.clear();
@@ -353,6 +354,7 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
       if (archiveContext.isNested) {
         final localPath = archiveContext.localPathOrUri;
         if (localPath == null || !await File(localPath).exists()) {
+          if (!mounted) return;
           _setStatus(context.l10n.bookmarkTargetMissing, error: true);
           _clip.clear();
           return;
@@ -373,6 +375,7 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
             exists = await File(archiveContext.localPathOrUri!).exists();
           }
           if (!exists) {
+            if (!mounted) return;
             _setStatus(context.l10n.bookmarkTargetMissing, error: true);
             _clip.clear();
             return;
@@ -380,6 +383,7 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
         }
       }
 
+      if (!mounted) return;
       final options = await ArchivePasteOptionsSheet.show(
         context,
         isExtract: true,
@@ -485,6 +489,7 @@ extension _DirectoryFileOperations on _DirectoryContentViewState {
           .read(crossContainerClipboardProvider.notifier)
           .removeDeletedPaths(entry.key, entry.value);
     }
+    if (!mounted) return;
     if (survivingGroups.isEmpty) {
       _setStatus(context.l10n.bookmarkTargetMissing, error: true);
       _clip.clear();

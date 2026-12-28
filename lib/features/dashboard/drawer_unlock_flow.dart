@@ -20,12 +20,10 @@ import 'package:vaultexplorer/features/unlock/usb_unlock_sheet.dart';
 /// unlock path (independent of whether a Dashboard is on screen) and always
 /// opens the vault afterwards. It is shared by every window that has the
 /// sidebar; [context] is the window's own, so the unlock page opens in it.
-/// [isMounted] says whether the caller's widget is still in the tree.
 Future<void> showDrawerUnlock({
   required BuildContext context,
   required WidgetRef ref,
   required ContainerRecord record,
-  required bool Function() isMounted,
   required ValueChanged<MountedContainer> onOpen,
 }) async {
   final state = ref.read(vaultDashboardControllerProvider);
@@ -46,7 +44,7 @@ Future<void> showDrawerUnlock({
         record.unlockMethod == ContainerUnlockMethod.rememberPassword
         ? await repository.getPassword(record.uri)
         : null;
-    if (!isMounted()) return;
+    if (!context.mounted) return;
 
     // Deliberately ignores the Dashboard's "auto-open on unlock" setting:
     // that setting means "stay on the Vaults page", which has no meaning
@@ -71,7 +69,7 @@ Future<void> showDrawerUnlock({
               onMounted: (container, {record}) {
                 controller.onContainerMounted(container, record: record);
                 newlyMountedContainer = container;
-                if (isMounted()) onOpen(container);
+                if (context.mounted) onOpen(container);
               },
               onReconnected: (container, migratedRecord, oldUri) {
                 controller.onUsbContainerReconnected(
@@ -115,7 +113,7 @@ Future<void> showDrawerUnlock({
             onMounted: (container, {record}) {
               controller.onContainerMounted(container, record: record);
               newlyMountedContainer = container;
-              if (isMounted()) onOpen(container);
+              if (context.mounted) onOpen(container);
             },
           ),
         ),

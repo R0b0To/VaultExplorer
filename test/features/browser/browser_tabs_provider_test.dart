@@ -120,7 +120,7 @@ void main() {
       w.tabs.setTabStripScrollOffset(240.5);
 
       expect(w.notifications, before);
-      expect(w.tabs.tabStripScrollOffset, 240.5);
+      expect(w.tabs.tabStripScrollOffsetOf(TabPane.primary), 240.5);
     });
 
     test('tab strip offset clamps negatives and ignores non-finite values', () {
@@ -129,10 +129,10 @@ void main() {
       w.tabs.setTabStripScrollOffset(80);
       w.tabs.setTabStripScrollOffset(double.nan);
       w.tabs.setTabStripScrollOffset(double.infinity);
-      expect(w.tabs.tabStripScrollOffset, 80);
+      expect(w.tabs.tabStripScrollOffsetOf(TabPane.primary), 80);
 
       w.tabs.setTabStripScrollOffset(-30);
-      expect(w.tabs.tabStripScrollOffset, 0);
+      expect(w.tabs.tabStripScrollOffsetOf(TabPane.primary), 0);
     });
 
     test('tab strip offset survives tab changes', () {
@@ -144,7 +144,7 @@ void main() {
       w.tabs.reorderTabs(0, 1);
       w.tabs.closeTab(second);
 
-      expect(w.tabs.tabStripScrollOffset, 96);
+      expect(w.tabs.tabStripScrollOffsetOf(TabPane.primary), 96);
     });
 
     test('openTab activates the new tab and remembers the previous one', () {

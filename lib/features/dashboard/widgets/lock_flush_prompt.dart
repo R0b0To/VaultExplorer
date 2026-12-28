@@ -74,8 +74,13 @@ Future<LockResult> lockWithFlushPrompt({
 }) async {
   var result = firstResult ?? await lifecycle.lockContainerDetailed(uri);
   while (result == LockResult.flushRefused) {
-    final dialogContext = _usableContext(context);
-    if (dialogContext == null) return result;
+    // The route that started the lock may be gone by now (the navigation
+    // drawer closes itself before a lock-all runs); the app's root navigator
+    // outlives it.
+    final dialogContext = context.mounted
+        ? context
+        : appNavigatorKey.currentState?.overlay?.context;
+    if (dialogContext == null || !dialogContext.mounted) return result;
     final choice = await showLockFlushRefusedDialog(
       dialogContext,
       displayName: displayName,
@@ -90,12 +95,4 @@ Future<LockResult> lockWithFlushPrompt({
     }
   }
   return result;
-}
-
-/// [context] if it is still in the tree; otherwise the app's root navigator, which
-/// outlives the route that started the lock (the navigation drawer closes itself
-/// before a lock-all runs).
-BuildContext? _usableContext(BuildContext context) {
-  if (context.mounted) return context;
-  return appNavigatorKey.currentState?.overlay?.context;
 }

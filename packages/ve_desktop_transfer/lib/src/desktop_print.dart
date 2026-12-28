@@ -61,8 +61,9 @@ class VeDesktopPrint {
   Future<Object?> _handle(MethodCall call) async {
     final render = _render;
     final args = call.arguments;
-    if (call.method != 'renderPage' || render == null || args is! Map)
+    if (call.method != 'renderPage' || render == null || args is! Map) {
       return null;
+    }
     try {
       return await render(
         args['page'] as int,

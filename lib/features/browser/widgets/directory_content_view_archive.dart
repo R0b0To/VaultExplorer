@@ -155,6 +155,7 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
     while (mounted) {
       final result = await archive.extractEntryResult(entryPath);
       if (!result.needsPassphrase) return result;
+      if (!mounted) return null;
 
       final entered = await BrowserDialogs.showArchivePasswordPrompt(
         context,
@@ -178,6 +179,7 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
     while (mounted) {
       final result = await archive.stageEntryForBrowse(entryPath);
       if (!result.needsPassphrase) return result;
+      if (!mounted) return null;
 
       final entered = await BrowserDialogs.showArchivePasswordPrompt(
         context,
@@ -208,7 +210,8 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
     if (encryptedEntry == null) return archive;
 
     var wrongPassword = false;
-    while (mounted) {
+    while (true) {
+      if (!mounted) return null;
       final entered = await BrowserDialogs.showArchivePasswordPrompt(
         context,
         wrongPassword: wrongPassword,
@@ -227,6 +230,7 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
         continue;
       }
 
+      if (!mounted) return null;
       _setStatus(
         context.l10n.failedToReadArchive(
           candidate.indexResult.errorMessage.isEmpty
@@ -237,7 +241,6 @@ extension _DirectoryArchiveActions on _DirectoryContentViewState {
       );
       return null;
     }
-    return null;
   }
 
   Future<void> _openArchivePreview(String fileName, String previewPath) async {

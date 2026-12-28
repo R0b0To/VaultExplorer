@@ -46,6 +46,7 @@ import 'desktop_media_edit.dart';
 import 'desktop_media_server.dart';
 import 'desktop_method_support.dart';
 import 'desktop_mount_preferences.dart';
+import 'desktop_cli_agent_client.dart';
 import 'desktop_mounts.dart';
 import 'desktop_native_thumbnails.dart';
 import 'desktop_pdf.dart';
@@ -297,6 +298,14 @@ class DesktopEngineHost {
   /// "Expose this folder" as a real directory in the OS (FUSE on Linux; see desktop_mounts.dart) -- the
   /// desktop counterpart of Android's DocumentsProvider.
   late final DesktopMounts _mounts = DesktopMounts(pool: pool);
+
+  /// Read-only inspection and opt-in lock helper for the local `vaultexplorer-cli` agent.
+  late final DesktopCliAgentClient _cliAgent = DesktopCliAgentClient(
+    hmacSha256: (key, data) async {
+      final r = await pool.call('hmac', [veHashSha256, key, data]) as List<Object?>;
+      return r[0] == veOk ? r[1] as Uint8List? : null;
+    },
+  );
 
   DesktopMediaServer? _mediaServer;
 
@@ -852,6 +861,19 @@ class DesktopEngineHost {
           _reveal(vol, path);
           return true;
         }
+      case ChannelMethods.lockCliVault:
+        {
+          final name = args['name'];
+          if (name is! String || name.isEmpty) {
+            throw PlatformException(code: 'INVALID_ARGS', message: 'name required');
+          }
+          final result = await _cliAgent.lockVault(
+            name: name,
+            containerPath: args['containerPath'] as String?,
+            force: args['force'] == true,
+          );
+          return <String, Object?>{'ok': result.ok, 'code': result.code, 'message': result.message};
+        }
 
       case ChannelMethods.listDirectory:
         {
@@ -1077,6 +1099,21 @@ class DesktopEngineHost {
     throw PlatformException(code: 'MAX_CONTAINERS', message: 'Maximum $slots containers already mounted');
   }
 
+  Future<Never> _busyException(String path, {required String kind}) async {
+    final cli = await _cliAgent.findVault(path);
+    if (cli != null) {
+      throw PlatformException(
+        code: 'VAULT_BUSY_CLI',
+        message: cli.describeConflict(),
+        details: cli.toDetails(),
+      );
+    }
+    throw PlatformException(
+      code: 'C++_ERROR',
+      message: 'This $kind is already open in another VaultExplorer process (for example the command-line tool)',
+    );
+  }
+
   Never _fvFail(int rc, String? message, {String wrongPassword = 'Incorrect password'}) {
     if (rc == veErrAuthFailed) {
       throw PlatformException(code: 'AUTH_FAIL', message: wrongPassword, details: 'INCORRECT_PASSWORD');
@@ -1136,6 +1173,7 @@ class DesktopEngineHost {
     }
 
     final rc = result['rc'] as int;
+    if (rc == veErrBusy) await _busyException(root, kind: 'vault');
     if (rc != veOk) _fvFail(rc, result['message'] as String?);
 
     final wire = result['format'] as String;
@@ -1488,10 +1526,7 @@ class DesktopEngineHost {
       case veErrMountFailed:
         throw PlatformException(code: 'C++_ERROR', message: 'Container decrypted but its filesystem could not be mounted');
       case veErrBusy:
-        throw PlatformException(
-          code: 'C++_ERROR',
-          message: 'This container is already open in another VaultExplorer process (for example the command-line tool)',
-        );
+        await _busyException(uri, kind: 'container');
       default:
         throw PlatformException(code: 'C++_ERROR', message: 'Native unlock failed (code $rc)');
     }

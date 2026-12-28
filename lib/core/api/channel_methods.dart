@@ -43,6 +43,7 @@ abstract final class ChannelMethods {
   static const getMountedContainerFolders = 'getMountedContainerFolders';
   static const getOsMountStatus = 'getOsMountStatus';
   static const revealOsMountPoint = 'revealOsMountPoint';
+  static const lockCliVault = 'lockCliVault';
   static const hasAllFilesAccess = 'hasAllFilesAccess';
   static const requestAllFilesAccess = 'requestAllFilesAccess';
   static const requestOverlayPermission = 'requestOverlayPermission';

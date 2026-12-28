@@ -5,6 +5,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/api/dropped_vault_selection.dart';
 import 'package:vaultexplorer/core/api/vault_engine_types.dart';
+import 'package:vaultexplorer/core/api/vault_lifecycle_api.dart' show CliVaultConflict;
 import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/biometric_auth_utils.dart';
@@ -95,6 +96,7 @@ class UnlockState {
   final bool useBackupHeader;
   final bool hasAllStorageAccess;
   final String? error;
+  final CliVaultConflict? cliConflict;
   final int cipherId;
   final int hashId;
 
@@ -199,6 +201,7 @@ class UnlockState {
     this.useBackupHeader = false,
     this.hasAllStorageAccess = false,
     this.error,
+    this.cliConflict,
     this.cipherId = 255,
     this.hashId = 255,
     this.isPlainDiskImage = false,
@@ -247,6 +250,8 @@ class UnlockState {
     bool? hasAllStorageAccess,
     String? error,
     bool clearError = false,
+    CliVaultConflict? cliConflict,
+    bool clearCliConflict = false,
     int? cipherId,
     int? hashId,
     bool? isPlainDiskImage,
@@ -301,6 +306,7 @@ class UnlockState {
     useBackupHeader: useBackupHeader ?? this.useBackupHeader,
     hasAllStorageAccess: hasAllStorageAccess ?? this.hasAllStorageAccess,
     error: clearError ? null : (error ?? this.error),
+    cliConflict: (clearError || clearCliConflict) ? null : (cliConflict ?? this.cliConflict),
     cipherId: cipherId ?? this.cipherId,
     hashId: hashId ?? this.hashId,
     isPlainDiskImage: isPlainDiskImage ?? this.isPlainDiskImage,
@@ -1740,6 +1746,30 @@ class UnlockController extends _$UnlockController {
     }
   }
 
+  /// Asks `vaultexplorer-cli` to lock the conflicting vault session. Returns true when the lock
+  /// succeeded so the caller can immediately retry unlocking.
+  Future<bool> lockCliConflict({required bool force}) async {
+    final conflict = state.cliConflict;
+    if (conflict == null || state.loading) return false;
+    state = state._copy(loading: true);
+    final result = await ref.read(vaultLifecycleApiProvider).lockCliVault(
+      name: conflict.name,
+      containerPath: conflict.path,
+      force: force,
+    );
+    if (!ref.mounted) return false;
+    if (result.ok) {
+      state = state._copy(loading: false, clearError: true);
+      return true;
+    }
+    state = state._copy(
+      loading: false,
+      error: result.message,
+      cliConflict: result.code == 'BUSY' ? conflict.withNeedsForce(true) : conflict,
+    );
+    return false;
+  }
+
   Future<void> _unlockAttempt({
     String? passwordText,
     String? pimText,
@@ -2287,9 +2317,17 @@ class UnlockController extends _$UnlockController {
       }
     } on PlatformException catch (e) {
       if (ref.mounted && e.code != 'CANCELLED') {
+        if (e.code == 'VAULT_BUSY_CLI') {
+          state = state._copy(
+            loading: false,
+            error: e.message ?? 'This vault is open in vaultexplorer-cli.',
+            cliConflict: CliVaultConflict.fromDetails(e.details),
+          );
+          return;
+        }
         final authError = _localizedUnlockAuthError(e, l10n);
         if (authError != null) _authFailedLastAttempt = true;
-        state = state._copy(loading: false, error: authError ?? e.message ?? '$e');
+        state = state._copy(loading: false, error: authError ?? e.message ?? '$e', clearCliConflict: true);
       }
     } catch (e) {
       if (ref.mounted) {

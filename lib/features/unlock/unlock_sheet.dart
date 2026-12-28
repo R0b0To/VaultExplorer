@@ -190,6 +190,46 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
         );
   }
 
+  Future<void> _lockCliAndOpen({required bool force}) async {
+    final unlocked = await ref.read(unlockControllerProvider(_params).notifier).lockCliConflict(force: force);
+    if (unlocked && mounted) _onUnlock();
+  }
+
+  void _openReadOnlyFromConflict() {
+    ref.read(unlockControllerProvider(_params).notifier).setReadOnly(true);
+    _onUnlock();
+  }
+
+  Widget _buildUnlockErrorBanner(UnlockState state) {
+    final conflict = state.cliConflict;
+    final banner = InlineErrorBanner(state.error!);
+    if (conflict == null) return banner;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        banner,
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (conflict.readOnly && !state.readOnly)
+              OutlinedButton.icon(
+                onPressed: state.loading ? null : _openReadOnlyFromConflict,
+                icon: const Icon(Icons.visibility_outlined, size: 16),
+                label: const Text('Open read-only'),
+              ),
+            FilledButton.tonalIcon(
+              onPressed: state.loading ? null : () => _lockCliAndOpen(force: conflict.needsForce),
+              icon: Icon(conflict.needsForce ? Icons.warning_amber_rounded : Icons.lock_outline, size: 16),
+              label: Text(conflict.needsForce ? 'Force unmount & lock' : 'Lock in CLI & open'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   _UnlockCredentialState _getCredentialState(UnlockState state) {
     if (state.loadingAuth) return _UnlockCredentialState.loading;
     if (state.containerMissing) return _UnlockCredentialState.missing;
@@ -445,7 +485,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
                         ],
                         if (isPassword && state.error != null) ...[
                           const SizedBox(height: kUnlockWindowGap),
-                          InlineErrorBanner(state.error!),
+                          _buildUnlockErrorBanner(state),
                         ],
                       ],
                     ),
@@ -1892,7 +1932,7 @@ class _UnlockSheetState extends ConsumerState<UnlockSheet> with WidgetsBindingOb
     final isButtonEnabled = state.selectedUri != null && !state.checkingContainer;
 
     return [
-      if (state.error != null) ...[const SizedBox(height: 10), InlineErrorBanner(state.error!)],
+      if (state.error != null) ...[const SizedBox(height: 10), _buildUnlockErrorBanner(state)],
       const SizedBox(height: 10),
       if (state.loading) ...[
         Padding(

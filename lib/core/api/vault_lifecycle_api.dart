@@ -17,6 +17,59 @@ import 'dropped_vault_selection.dart';
 import 'vault_engine_events.dart';
 import 'vault_engine_types.dart';
 
+/// Details returned when a desktop unlock collides with a vault held open by `vaultexplorer-cli`.
+class CliVaultConflict {
+  const CliVaultConflict({
+    required this.name,
+    required this.path,
+    required this.readOnly,
+    required this.busy,
+    this.mounts = const [],
+    this.needsForce = false,
+  });
+
+  final String name;
+  final String path;
+  final bool readOnly;
+  final bool busy;
+  final List<String> mounts;
+
+  /// True after a polite lock attempt returned `BUSY` because files are open on a CLI mount.
+  final bool needsForce;
+
+  CliVaultConflict withNeedsForce(bool value) => CliVaultConflict(
+        name: name,
+        path: path,
+        readOnly: readOnly,
+        busy: busy,
+        mounts: mounts,
+        needsForce: value,
+      );
+
+  static CliVaultConflict? fromDetails(Object? raw) {
+    if (raw is! Map) return null;
+    final name = raw['name'];
+    final path = raw['path'];
+    if (name is! String || path is! String) return null;
+    final mounts = <String>[];
+    final rawMounts = raw['mounts'];
+    if (rawMounts is List) {
+      for (final m in rawMounts) {
+        if (m is Map && m['mountPoint'] is String) {
+          mounts.add(m['mountPoint'] as String);
+        }
+      }
+    }
+    return CliVaultConflict(
+      name: name,
+      path: path,
+      readOnly: raw['readOnly'] == true,
+      busy: raw['busy'] == true,
+      mounts: mounts,
+    );
+  }
+}
+
 /// Live desktop OS mount state for a vault (or capability probe when locked).
 class OsMountStatus {
   const OsMountStatus({
@@ -1769,6 +1822,38 @@ class VaultLifecycleApi {
     } catch (e) {
       logSwallowed('revealOsMountPoint', e);
       return false;
+    }
+  }
+
+  /// Asks the local `vaultexplorer-cli` background agent to lock [name] on desktop.
+  Future<({bool ok, String code, String message})> lockCliVault({
+    required String name,
+    String? containerPath,
+    bool force = false,
+  }) async {
+    if (!PlatformFeatures.isDesktop) {
+      return (ok: false, code: 'UNSUPPORTED', message: 'Not supported on this platform');
+    }
+    try {
+      final raw = await _channel.invokeMapMethod<String, dynamic>(
+        ChannelMethods.lockCliVault,
+        {
+          'name': name,
+          if (containerPath != null && containerPath.isNotEmpty) 'containerPath': containerPath,
+          'force': force,
+        },
+      );
+      if (raw == null) {
+        return (ok: false, code: 'ERROR', message: 'Could not reach vaultexplorer-cli');
+      }
+      return (
+        ok: raw['ok'] == true,
+        code: (raw['code'] as String?) ?? 'ERROR',
+        message: (raw['message'] as String?) ?? 'Lock failed',
+      );
+    } catch (e) {
+      logSwallowed('lockCliVault', e);
+      return (ok: false, code: 'ERROR', message: '$e');
     }
   }
 

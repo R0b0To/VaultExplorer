@@ -1,0 +1,3 @@
+New: Autofill, passkeys, private keyboard, Secure items with attachments, custom fields, command-line tool, QR tools, .age files, RTF viewer, scrambled PIN pad, Mask Mode timer, Russian, custom keyboard shortcuts.
+More password import/export formats. Better archives. Safer panic wipe.
+Fixes: FAT folder move data loss, NTFS rename, skipped ".." filenames, titles with / or :, login 2FA settings.

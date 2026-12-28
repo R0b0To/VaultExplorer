@@ -1,0 +1,57 @@
+## New
+- **Russian:** the app is now available in 13 languages.
+- **Keyboard shortcuts:** view, search and rebind shortcuts, with conflict warnings.
+- **Autofill (Android 8+):** fill and save logins and fill card details from your unlocked vaults.
+- **Passkeys (Android 14+):** register and sign in with passkeys stored in your vaults. They are carried through KDBX export and import.
+- **Private keyboard:** type usernames, passwords and codes from your vaults without using the clipboard. An optional ABC key adds letters for typing by hand.
+- **QR codes in the camera:** the in-app camera spots QR codes and offers actions, such as adding an authenticator code, decrypting an `age` file, copying a Wi-Fi password or saving a contact.
+- **Open encrypted files:** tap a `.vxenc`, `.aes` or `.age` file to view it in memory or decrypt it beside the original.
+- **Logins:** several websites and passkeys per login, and attached files. Attached files are included only in KeePass (`.kdbx`) and Proton Pass exports.
+- **Command line:** `vaultexplorer-cli` for Linux, Windows and the Android terminal (not included in the AppImage).
+- **Automation:** new vault status and folder listing actions, and results can be written to a private reply file instead of broadcast.
+- **RTF viewer:** formatted viewing with find, and source editing.
+- **Thumbnails:** cover art for audio and icons for Windows programs.
+- **Lock screen:** optional scrambled PIN pad and hidden pattern trace.
+- **OTP QR code:** show an item's OTP secret as a QR code to set up another authenticator. Anyone who scans it can generate your codes.
+- **Custom fields:** add, edit, hide and remove your own fields on vault items.
+- **Secure items:** the Authenticator page now has two tabs, Codes and All items, covering logins, cards, notes and more from every unlocked vault.
+- **age files:** Encrypt / Decrypt Files creates and opens passphrase-protected `.age` files, compatible with the `age` and `rage` tools. Keyfiles and public-key encryption are not supported.
+- **QR backup:** show a small encrypted file (up to about 1.9 KiB) as a QR code to save or print, and read it back later.
+- **Mask Mode:** "Hide vault after leaving" keeps a revealed vault open for a chosen time. Turning the screen off or holding the title still hides it at once.
+
+Autofill, passkeys and the private keyboard are Android only. They are unavailable in Mask Mode, and vaults set to lock "Immediately" close before they can fill.
+
+## Improved
+- **Password import and export:** passkeys from Proton and Bitwarden are now imported. New exports include Proton Pass (with passkeys, files and folders), Google Authenticator QR codes and other authenticator apps, several with optional password protection.
+- Importing from a slow source no longer blocks the vault while the file is being fetched.
+- **Password import:** extra fields from Proton, Bitwarden, KDBX and CSV become custom fields, and every Proton Pass item type is imported.
+- **Archives:** extraction into Cryptomator, gocryptfs and CryFS vaults writes straight into the vault, selected files are extracted in one pass where possible, and archives inside folder vaults are read in place.
+- **Archives:** earlier low-space warning, and faster listing of password-protected solid 7z files.
+- **Encrypt / Decrypt Files:** existing files are never replaced; a taken name is saved as `name (1)`.
+- **Image editor:** crop edges and corners are easier to grab.
+
+## Security
+- **Panic wipe:** folder-vault key files and container headers in app storage are destroyed first. BitLocker containers still need the full overwrite.
+- **Secure delete:** originals are only overwritten in place, and you are told when that could not be done.
+
+## Desktop (beta)
+- Share files and folders through the Windows share sheet or a Linux share chooser.
+- Hover over the video progress bar to preview a frame.
+- The preview pane shows sharper video, document and book previews, and can mute video.
+- PDF viewer for Linux and Windows, running in a separate sandboxed process, with text selection, search and printing.
+- Audio and video editing: trim, cut, join, waveform and compress.
+- Import QR codes from a picture or the clipboard.
+- Much faster category and gallery scans of local storage.
+- Flat sidebar below the tabs and navigation row, with search in the path bar and on Home.
+- New Linux packages: AppImage and Fedora RPM.
+
+## Fixed
+- KeePass import keeps another app's groups as folders, even ones named `Notes`, `Cards` or `2FA`, instead of treating the names as item types.
+- Double-tap skipping stays inside an A-B repeat section.
+- Moving a folder into itself on a FAT volume could lose everything in it.
+- Files with `..` in their name (such as `notes..v2.txt`) were silently skipped when extracting an archive.
+- Renaming within a folder on NTFS could leave the old name behind.
+- Items with characters such as `/` or `:` in the title could not be saved.
+- Editing a vault item no longer drops fields that its form doesn't have.
+- Login 2FA codes with non-default settings (such as Steam) now keep those settings.
+- Tool output and imports could use the wrong path for folders in Private Space or a work profile.

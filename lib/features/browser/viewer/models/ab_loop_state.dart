@@ -84,6 +84,16 @@ class AbLoopState {
     );
   }
 
+  /// Where a seek to [position] lands with this section marked: not before A,
+  /// and not past B once that is set too.
+  Duration clamp(Duration position) {
+    final start = a;
+    if (start != null && position < start) return start;
+    final end = b;
+    if (end != null && position > end) return end;
+    return position;
+  }
+
   static Duration _clampToVideo(Duration value, Duration duration) {
     if (value < Duration.zero) return Duration.zero;
     if (duration > Duration.zero && value > duration) return duration;

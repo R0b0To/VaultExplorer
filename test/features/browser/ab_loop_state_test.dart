@@ -96,6 +96,29 @@ void main() {
     });
   });
 
+  group('AbLoopState.clamp', () {
+    const one = Duration(seconds: 1);
+    const ten = Duration(seconds: 10);
+    const twenty = Duration(seconds: 20);
+    const thirty = Duration(seconds: 30);
+
+    test('leaves a position alone while nothing is marked', () {
+      expect(AbLoopState.empty.clamp(thirty), thirty);
+    });
+
+    test('only holds the lower end while B is not marked', () {
+      const pending = AbLoopState(a: ten);
+      expect(pending.clamp(one), ten);
+      expect(pending.clamp(thirty), thirty);
+    });
+
+    test('holds both ends of an active section', () {
+      const active = AbLoopState(a: ten, b: twenty);
+      expect(active.clamp(one), ten);
+      expect(active.clamp(thirty), twenty);
+    });
+  });
+
   group('AbLoopState equality', () {
     test('compares by both ends', () {
       expect(

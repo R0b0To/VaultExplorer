@@ -38,6 +38,7 @@ import 'package:vaultexplorer/data/models/scrub_preview_style.dart';
 import 'package:vaultexplorer/features/browser/viewer/screen_brightness_bridge.dart';
 import 'package:vaultexplorer/features/browser/viewer/video_playback_manager.dart';
 import '../caption_track.dart';
+import '../models/ab_loop_state.dart';
 import '../native_video_controller.dart';
 import '../native_media3_controller.dart';
 import '../video_scrub_preview_controller.dart';
@@ -131,6 +132,9 @@ class MediaPlayerWidget extends ConsumerStatefulWidget {
   final ViewerAdjustments adjustments;
   final ValueChanged<bool> onSubtitlesAvailableChanged;
   final ValueNotifier<VideoPlaybackProgress> progressNotifier;
+
+  /// The A-B repeat section, which a double-tap skip stays inside.
+  final ValueListenable<AbLoopState>? abLoopListenable;
   final void Function(int width, int height)? onSizeKnown;
   final VoidCallback? onError;
   final VideoPlaybackManager playbackManager;
@@ -194,6 +198,7 @@ class MediaPlayerWidget extends ConsumerStatefulWidget {
     this.adjustments = ViewerAdjustments.identity,
     required this.onSubtitlesAvailableChanged,
     required this.progressNotifier,
+    this.abLoopListenable,
     required this.playbackManager,
     this.posterBytes,
     this.thumbnailCacheMode = ThumbnailCacheMode.appCache,
@@ -643,7 +648,13 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
       });
     }
     if (!_isActive) return;
-    if (widget.progressNotifier.value.isDragging || _isSeeking) return;
+    // A pending double-tap skip already shows where it is heading; the old
+    // position must not overwrite it.
+    if (widget.progressNotifier.value.isDragging ||
+        _isSkipActive ||
+        _isSeeking) {
+      return;
+    }
 
     final Duration rawPos = controller.value.position;
     final Duration rawDur = controller.value.duration;
@@ -980,18 +991,52 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
     _animateVideoZoomTo(Matrix4.identity(), toBaseline: true);
   }
 
-  void _handleDoubleTapSkip({required bool backwards}) {
-    if (_isSkipActive) {
-      if (_skipBackwards == backwards) return;
-      _executePendingSeek();
+  /// Where the pending double-tap skip will land: [base] moved by every tap so
+  /// far, held inside the video and the A-B section.
+  Duration _skipTarget(NativeVideoController controller, Duration base) {
+    final skip = Duration(seconds: _accumulatedSkipSeconds);
+    var target = _skipBackwards ? base - skip : base + skip;
+    final duration = controller.value.duration;
+    if (target < Duration.zero) target = Duration.zero;
+    if (target > duration) target = duration;
+    final loop = _isActive ? widget.abLoopListenable?.value : null;
+    return loop?.clamp(target) ?? target;
+  }
+
+  /// Moves the timeline to the skip's target at once, ahead of the debounced
+  /// seek.
+  void _showSkipTarget() {
+    final controller = _boundController;
+    final base = _baseSeekPosition;
+    final progress = widget.progressNotifier.value;
+    if (!_isActive ||
+        controller == null ||
+        base == null ||
+        progress.isDragging) {
+      return;
     }
+    widget.progressNotifier.value = progress.copyWith(
+      position: _skipTarget(controller, base),
+    );
+  }
+
+  void _handleDoubleTapSkip({required bool backwards}) {
     final controller = _boundController;
     if (controller == null) return;
+    var base = controller.value.position;
+    if (_isSkipActive) {
+      if (_skipBackwards == backwards) return;
+      // The player has not moved yet, so carry on from where the pending
+      // skip is heading.
+      base = _skipTarget(controller, _baseSeekPosition ?? base);
+      _executePendingSeek();
+    }
 
     _isSkipActive = true;
     _skipBackwards = backwards;
-    _baseSeekPosition = controller.value.position;
+    _baseSeekPosition = base;
     _accumulatedSkipSeconds = widget.skipSeconds;
+    _showSkipTarget();
 
     HapticFeedback.lightImpact();
     setState(() {
@@ -1019,6 +1064,7 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
       setState(() {
         _accumulatedSkipSeconds += widget.skipSeconds;
       });
+      _showSkipTarget();
       _restartSkipTimer();
     } else {
       _executePendingSeek();
@@ -1042,27 +1088,22 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
 
     final controller = _boundController;
     final basePos = _baseSeekPosition;
-    final skipSec = _accumulatedSkipSeconds;
-    final backwards = _skipBackwards;
+    final target =
+        controller != null && basePos != null && _accumulatedSkipSeconds > 0
+        ? _skipTarget(controller, basePos)
+        : null;
 
     _baseSeekPosition = null;
     _accumulatedSkipSeconds = 0;
 
-    if (controller != null && basePos != null && skipSec > 0) {
-      final duration = controller.value.duration;
-      final target = backwards
-          ? basePos - Duration(seconds: skipSec)
-          : basePos + Duration(seconds: skipSec);
-      final clampedPos = target < Duration.zero
-          ? Duration.zero
-          : (target > duration ? duration : target);
-
+    if (controller != null && target != null) {
       _isSeeking = true;
-      await controller.seekTo(clampedPos);
+      await controller.seekTo(target);
       _isSeeking = false;
     }
 
-    if (mounted) {
+    // A skip the other way may have started while this one was seeking.
+    if (mounted && !_isSkipActive) {
       setState(() {
         _showLeftIndicator = false;
         _showRightIndicator = false;
@@ -1555,7 +1596,13 @@ class _MediaPlayerWidgetState extends ConsumerState<MediaPlayerWidget>
                                       final text =
                                           videoVal.captionText.isNotEmpty
                                           ? videoVal.captionText
-                                          : _captionTextAt(progress.position);
+                                          : _captionTextAt(
+                                              // Not the skip target shown
+                                              // ahead of the seek.
+                                              _isSkipActive
+                                                  ? videoVal.position
+                                                  : progress.position,
+                                            );
                                       return _fadeWhileDismissing(
                                         ClosedCaptionText(
                                           text: text,

@@ -2308,6 +2308,7 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
                 videoDecoderMode: gestureConfig.videoDecoderMode,
                 audioDecoderMode: gestureConfig.audioDecoderMode,
                 progressNotifier: _videoProgressNotifier,
+                abLoopListenable: _abLoopNotifier,
                 onSubtitlesAvailableChanged: (val) {
                   _playbackManager.updateSubtitleStatus(fileName, val);
                   if (fileName == _playlistController.currentFile) {

@@ -32,6 +32,8 @@ import 'package:vaultexplorer/features/authenticator/widgets/totp_code_tile.dart
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
 import 'package:vaultexplorer/features/qr_scan/widgets/qr_code_source.dart';
+import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
+import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_detail_screen.dart';
 import 'package:vaultexplorer/features/vault_item/vault_item_edit_controller.dart';
@@ -257,6 +259,13 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
     BuildContext context,
     List<MountedContainer> mounted,
   ) async {
+    final opener = PlatformFeatures.isDesktop
+        ? WorkspaceToolOpenerScope.maybeOf(context)
+        : null;
+    if (opener != null) {
+      opener.onOpenToolTab(ToolType.passwordInterchange);
+      return;
+    }
     await Navigator.push(
       context,
       desktopPanelRoute<void>(
@@ -591,10 +600,34 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: context.l10n.settingsTooltip,
-            onPressed: () => Navigator.push(
-              context,
-              desktopPanelRoute<void>(context, (_) => const AuthenticatorSettingsScreen()),
-            ),
+            onPressed: () {
+              final opener = PlatformFeatures.isDesktop
+                  ? WorkspaceToolOpenerScope.maybeOf(context)
+                  : null;
+              Navigator.push(
+                context,
+                desktopPanelRoute<void>(
+                  context,
+                  (panelContext) {
+                    const page = AuthenticatorSettingsScreen();
+                    if (opener == null) return page;
+                    return WorkspaceToolOpenerScope(
+                      onOpenToolTab: (toolType, {args}) {
+                        Navigator.of(panelContext).pop();
+                        opener.onOpenToolTab(toolType, args: args);
+                      },
+                      onOpenToolsCatalog: opener.onOpenToolsCatalog == null
+                          ? null
+                          : () {
+                              Navigator.of(panelContext).pop();
+                              opener.onOpenToolsCatalog!();
+                            },
+                      child: page,
+                    );
+                  },
+                ),
+              );
+            },
           ),
         ],
       ),

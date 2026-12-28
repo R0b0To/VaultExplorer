@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
+import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/authenticator/authenticator_registry_controller.dart';
 import 'package:vaultexplorer/features/authenticator/credential_services_section.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
+import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
+import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.dart';
 import 'package:vaultexplorer/features/tools/widgets/password_interchange/password_interchange_screen.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
@@ -110,6 +113,13 @@ class AuthenticatorSettingsScreen extends ConsumerWidget {
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () {
+                    final opener = PlatformFeatures.isDesktop
+                        ? WorkspaceToolOpenerScope.maybeOf(context)
+                        : null;
+                    if (opener != null) {
+                      opener.onOpenToolTab(ToolType.passwordInterchange);
+                      return;
+                    }
                     final mounted = ref.read(vaultDashboardControllerProvider).mounted;
                     Navigator.push(
                       context,

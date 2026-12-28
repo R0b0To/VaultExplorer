@@ -674,7 +674,9 @@ class AppNavigationDrawer extends ConsumerWidget {
     void openSettings() {
       if (PlatformFeatures.isDesktop) {
         _closeDrawer(context);
-        unawaited(showDesktopSettingsModal(context));
+        unawaited(
+          showDesktopSettingsModal(context, onOpenToolTab: onOpenToolTab),
+        );
         return;
       }
       if (docked && onSelectTab != null) {

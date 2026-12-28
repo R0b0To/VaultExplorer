@@ -694,7 +694,9 @@ class ProtonJsonCodec
       body = body.replaceAll(RegExp(r'/+$'), '');
       try {
         body = Uri.decodeComponent(body);
-      } catch (_) {}
+      } on ArgumentError {
+        // Keep the raw body if percent-decoding fails; never log it because it is the OTP secret.
+      }
       final secret = body.trim();
       if (secret.isEmpty) return null;
       return (
@@ -738,7 +740,11 @@ class ProtonJsonCodec
         period: int.tryParse(qp['period'] ?? ''),
         counter: int.tryParse(qp['counter'] ?? ''),
       );
-    } catch (_) {
+    } on FormatException {
+      // Malformed URI; never log it because the exception text can quote the OTP secret.
+      return null;
+    } on ArgumentError {
+      // Invalid percent-encoding in the URI path; never log it because it can quote the OTP secret.
       return null;
     }
   }

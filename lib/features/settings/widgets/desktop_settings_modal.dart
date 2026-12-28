@@ -8,6 +8,8 @@ import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart'
 import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart'
     show DesktopModalCard, showDesktopModal;
 import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
+import 'package:vaultexplorer/features/tabs/models/workspace_tab.dart';
+import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.dart';
 
 ModalRoute<dynamic>? _activeSettingsModalRoute;
 
@@ -20,7 +22,10 @@ bool get isDesktopSettingsModalOpen =>
 /// under the title bar, once it does not. The window's
 /// title bar stays usable either way, and the modal follows the window as it
 /// is resized. On mobile it is a full-screen route push.
-Future<void> showDesktopSettingsModal(BuildContext context) async {
+Future<void> showDesktopSettingsModal(
+  BuildContext context, {
+  void Function(ToolType toolType, {Map<String, dynamic>? args})? onOpenToolTab,
+}) async {
   final platform = Theme.of(context).platform;
   final isDesktop =
       platform == TargetPlatform.windows ||
@@ -39,12 +44,16 @@ Future<void> showDesktopSettingsModal(BuildContext context) async {
   }
 
   if (isDesktopSettingsModalOpen) return;
+  final resolvedOpenToolTab =
+      onOpenToolTab ?? WorkspaceToolOpenerScope.maybeOf(context)?.onOpenToolTab;
   final previous = _activeSettingsModalRoute;
   try {
     await showDesktopModal<void>(
       context,
-      builder: (dialogContext, captionInset) =>
-          _DesktopSettingsModalDialog(captionInset: captionInset),
+      builder: (dialogContext, captionInset) => _DesktopSettingsModalDialog(
+        captionInset: captionInset,
+        onOpenToolTab: resolvedOpenToolTab,
+      ),
     );
   } finally {
     if (_activeSettingsModalRoute != previous) {
@@ -54,10 +63,15 @@ Future<void> showDesktopSettingsModal(BuildContext context) async {
 }
 
 class _DesktopSettingsModalDialog extends StatefulWidget {
-  const _DesktopSettingsModalDialog({required this.captionInset});
+  const _DesktopSettingsModalDialog({
+    required this.captionInset,
+    this.onOpenToolTab,
+  });
 
   /// Height of the window's caption row, which the card stays clear of.
   final double captionInset;
+  final void Function(ToolType toolType, {Map<String, dynamic>? args})?
+      onOpenToolTab;
 
   @override
   State<_DesktopSettingsModalDialog> createState() =>
@@ -116,6 +130,26 @@ class _DesktopSettingsModalDialogState
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+
+    final pageNavigator = Navigator(
+      key: _pageNavKey,
+      onGenerateRoute: (settings) => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => AppSettingsScreen(
+          embeddedInModal: true,
+          modalController: _controller,
+        ),
+      ),
+    );
+    final hostedChild = widget.onOpenToolTab == null
+        ? pageNavigator
+        : WorkspaceToolOpenerScope(
+            onOpenToolTab: (toolType, {args}) {
+              Navigator.of(context).pop();
+              widget.onOpenToolTab!(toolType, args: args);
+            },
+            child: pageNavigator,
+          );
 
     return Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
@@ -191,17 +225,7 @@ class _DesktopSettingsModalDialogState
                           // opened from the narrow category list keep their
                           // app bar (with its back arrow) inside the card.
                           child: CaptionTitleHostedScope(
-                            child: Navigator(
-                              key: _pageNavKey,
-                              onGenerateRoute: (settings) =>
-                                  MaterialPageRoute<void>(
-                                    settings: settings,
-                                    builder: (_) => AppSettingsScreen(
-                                      embeddedInModal: true,
-                                      modalController: _controller,
-                                    ),
-                                  ),
-                            ),
+                            child: hostedChild,
                           ),
                         );
                       },

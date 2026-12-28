@@ -367,7 +367,7 @@ class _MainShellState extends ConsumerState<MainShell>
           keyboard,
           isMac: useMeta,
         )) {
-      unawaited(showDesktopSettingsModal(context));
+      unawaited(showDesktopSettingsModal(context, onOpenToolTab: _openToolTab));
       return true;
     }
     if (bindings.matches(

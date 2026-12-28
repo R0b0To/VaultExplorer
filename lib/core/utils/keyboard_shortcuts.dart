@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 
 /// [keys] as the platform writes them. They are given with Ctrl for the
 /// primary modifier; on macOS that reads as the Command key, as the key
@@ -17,6 +18,22 @@ String shortcutKeys(String keys) {
 /// [label] comes back as it is.
 String withShortcut(String label, String keys) =>
     PlatformFeatures.isDesktop ? '$label (${shortcutKeys(keys)})' : label;
+
+/// [label] followed by the live key binding for [action] on desktop, or
+/// [label] alone when [action] is unbound or there is no desktop keyboard.
+String withActionShortcut(
+  String label,
+  ShortcutAction action, {
+  KeyboardShortcutBindings? bindings,
+  required bool isMac,
+}) {
+  if (!PlatformFeatures.isDesktop) return label;
+  final tip = (bindings ?? appShortcutsNotifier.value).tooltipLabel(
+    action,
+    isMac: isMac,
+  );
+  return tip == null ? label : '$label ($tip)';
+}
 
 const List<LogicalKeyboardKey> _digitKeys = [
   LogicalKeyboardKey.digit1,

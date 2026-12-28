@@ -150,6 +150,8 @@ class _ResultTile extends StatelessWidget {
       SettingsHub.fileManager => (Icons.tune_rounded, Colors.blueAccent),
       SettingsHub.appearance =>
         (Icons.palette_rounded, Colors.deepPurpleAccent),
+      SettingsHub.keyboardShortcuts =>
+        (Icons.keyboard_rounded, Colors.indigoAccent),
       SettingsHub.advanced => (Icons.terminal_rounded, Colors.teal),
       SettingsHub.about => (Icons.info_outline_rounded, cs.primary),
     };

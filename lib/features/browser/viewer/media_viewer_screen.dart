@@ -43,6 +43,8 @@ import 'package:vaultexplorer/data/services/thumbnail_cache_service.dart';
 import 'package:vaultexplorer/data/services/media_aspect_ratio_cache.dart';
 import 'package:vaultexplorer/data/services/video_thumbnail_fetcher.dart';
 import 'package:vaultexplorer/core/widgets/common_widgets.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 import 'package:vaultexplorer/features/browser/browser_dialogs.dart';
 import 'package:vaultexplorer/core/utils/sort_mixin.dart';
 import 'package:vaultexplorer/features/browser/viewer/carousel_geometry.dart';
@@ -1878,8 +1880,11 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       return KeyEventResult.ignored;
     }
     final kb = HardwareKeyboard.instance;
+    final isMac = Theme.of(context).platform == TargetPlatform.macOS;
+    final bindings = appShortcutsNotifier.value;
     final isRepeat = event is KeyRepeatEvent;
     final primary = kb.isControlPressed || kb.isMetaPressed;
+    final shift = kb.isShiftPressed;
 
     KeyEventResult markHandled() {
       if (event is KeyDownEvent) {
@@ -1888,117 +1893,256 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       return KeyEventResult.handled;
     }
 
-    // Ctrl/Cmd+C copies the image (desktop clipboard).
-    if (primary &&
-        !kb.isShiftPressed &&
-        !kb.isAltPressed &&
-        key == LogicalKeyboardKey.keyC) {
-      if (!PlatformFeatures.isDesktop ||
-          !MediaViewerConstants.isImage(_playlistController.currentFile)) {
-        return KeyEventResult.ignored;
-      }
-      if (isRepeat) return markHandled();
-      unawaited(_copyCurrentImageToClipboard());
-      return markHandled();
-    }
-
-    // Everything below is a plain key (Shift only matters for < and >).
-    if (primary || kb.isAltPressed) return KeyEventResult.ignored;
-    // A menu or sheet is open, or the touch lock is on: leave the keys alone.
+    // A menu or sheet is open: leave the keys alone.
     // The carousel is not modal: it counts as an open menu only so the
     // chrome stays up, and must not swallow the keys (T has to close it).
     final blockingMenus = _activeMenuCount - (_carouselHoldsMenu ? 1 : 0);
     if (OpenMenuBackGuard.hasOpenMenu || blockingMenus > 0) {
       return KeyEventResult.ignored;
     }
+
+    if (bindings.matches(
+      ShortcutAction.appShowShortcuts,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
+      if (isRepeat) return markHandled();
+      unawaited(
+        showKeyboardShortcutsModal(
+          context,
+          initialGroup: ShortcutGroup.mediaViewer,
+        ),
+      );
+      return markHandled();
+    }
+
+    final isImage = MediaViewerConstants.isImage(_playlistController.currentFile);
+
+    // Desktop clipboard copy for images (default Ctrl/Cmd+C).
+    if (PlatformFeatures.isDesktop &&
+        isImage &&
+        bindings.matches(
+          ShortcutAction.mediaCopyImage,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      if (isRepeat) return markHandled();
+      unawaited(_copyCurrentImageToClipboard());
+      return markHandled();
+    }
+
     if (_controlsLocked) return KeyEventResult.ignored;
     if (_playlistController.isEmpty) return KeyEventResult.ignored;
 
-    final isImage = MediaViewerConstants.isImage(_playlistController.currentFile);
-    final shift = kb.isShiftPressed;
-
-    // Keys that may auto-repeat while held (seek, volume, speed).
-    if (key == LogicalKeyboardKey.arrowLeft ||
-        key == LogicalKeyboardKey.arrowRight) {
-      final forward = key == LogicalKeyboardKey.arrowRight;
+    // Keys that may auto-repeat while held (seek, volume).
+    if (bindings.matches(
+      ShortcutAction.mediaSeekBack,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       if (isImage) {
         if (isRepeat) return markHandled();
         _startHideTimer();
-        forward ? _navigateToNext() : _navigateToPrev();
+        _navigateToPrev();
       } else {
-        _seekBy(Duration(seconds: shift ? 30 : 5) * (forward ? 1 : -1));
+        _seekBy(Duration(seconds: shift ? -30 : -5));
+      }
+      return markHandled();
+    }
+    if (bindings.matches(
+      ShortcutAction.mediaSeekForward,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
+      if (isImage) {
+        if (isRepeat) return markHandled();
+        _startHideTimer();
+        _navigateToNext();
+      } else {
+        _seekBy(Duration(seconds: shift ? 30 : 5));
       }
       return markHandled();
     }
     if (!isImage &&
-        (key == LogicalKeyboardKey.keyJ || key == LogicalKeyboardKey.keyL)) {
-      _seekBy(Duration(seconds: 10) * (key == LogicalKeyboardKey.keyL ? 1 : -1));
+        bindings.matches(
+          ShortcutAction.mediaSeekBack10,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      _seekBy(const Duration(seconds: -10));
       return markHandled();
     }
     if (!isImage &&
-        (key == LogicalKeyboardKey.arrowUp ||
-            key == LogicalKeyboardKey.arrowDown)) {
-      _changeVolume(key == LogicalKeyboardKey.arrowUp ? 5 : -5);
+        bindings.matches(
+          ShortcutAction.mediaSeekForward10,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      _seekBy(const Duration(seconds: 10));
       return markHandled();
     }
     if (!isImage &&
-        (key == LogicalKeyboardKey.less ||
-            key == LogicalKeyboardKey.greater ||
-            (shift &&
-                (key == LogicalKeyboardKey.comma ||
-                    key == LogicalKeyboardKey.period)))) {
-      if (isRepeat) return markHandled();
-      final faster =
-          key == LogicalKeyboardKey.greater || key == LogicalKeyboardKey.period;
-      _stepPlaybackSpeed(faster ? 1 : -1);
+        bindings.matches(
+          ShortcutAction.mediaVolumeUp,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      _changeVolume(5);
       return markHandled();
     }
-
-    if (shift) return KeyEventResult.ignored;
+    if (!isImage &&
+        bindings.matches(
+          ShortcutAction.mediaVolumeDown,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      _changeVolume(-5);
+      return markHandled();
+    }
+    if (!isImage &&
+        bindings.matches(
+          ShortcutAction.mediaSpeedDown,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      if (!isRepeat) _stepPlaybackSpeed(-1);
+      return markHandled();
+    }
+    if (!isImage &&
+        bindings.matches(
+          ShortcutAction.mediaSpeedUp,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      if (!isRepeat) _stepPlaybackSpeed(1);
+      return markHandled();
+    }
 
     // 0-9 jump to that tenth of the video (top row or numpad).
-    if (!isImage) {
+    if (!isImage && !primary && !kb.isAltPressed && !shift) {
       final digit = _digitFor(key);
       if (digit != null) {
         if (!isRepeat) _seekToFraction(digit / 10);
         return markHandled();
       }
-      if (key == LogicalKeyboardKey.home) {
-        if (!isRepeat) _seekToFraction(0);
-        return markHandled();
-      }
-      if (key == LogicalKeyboardKey.end) {
-        if (!isRepeat) _seekToFraction(1);
-        return markHandled();
-      }
+    }
+    if (!isImage &&
+        bindings.matches(
+          ShortcutAction.mediaJumpStart,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      if (!isRepeat) _seekToFraction(0);
+      return markHandled();
+    }
+    if (!isImage &&
+        bindings.matches(
+          ShortcutAction.mediaJumpEnd,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
+      if (!isRepeat) _seekToFraction(1);
+      return markHandled();
     }
 
     MediaViewerAction? action;
-    if (key == LogicalKeyboardKey.space || key == LogicalKeyboardKey.keyK) {
+    if (bindings.matches(
+      ShortcutAction.mediaPlayPause,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.playPause;
-    } else if (key == LogicalKeyboardKey.keyN ||
-        key == LogicalKeyboardKey.pageDown) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaNext,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.next;
-    } else if (key == LogicalKeyboardKey.keyP ||
-        key == LogicalKeyboardKey.pageUp) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaPrevious,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.previous;
-    } else if (key == LogicalKeyboardKey.keyM && !isImage) {
+    } else if (!isImage &&
+        bindings.matches(
+          ShortcutAction.mediaMute,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
       action = MediaViewerAction.mute;
-    } else if (key == LogicalKeyboardKey.keyR) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaRotate,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.rotate90;
-    } else if (key == LogicalKeyboardKey.keyI) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaFileInfo,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.fileInfo;
-    } else if (key == LogicalKeyboardKey.keyB) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaBookmark,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.bookmark;
-    } else if (key == LogicalKeyboardKey.keyT) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaThumbnails,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.thumbnailCarousel;
-    } else if (key == LogicalKeyboardKey.keyA && !isImage) {
+    } else if (!isImage &&
+        bindings.matches(
+          ShortcutAction.mediaAbLoop,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
       action = MediaViewerAction.abLoop;
-    } else if (key == LogicalKeyboardKey.keyO) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaOpenWith,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.openWithApp;
-    } else if (key == LogicalKeyboardKey.f2) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaRename,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.rename;
-    } else if (key == LogicalKeyboardKey.delete) {
+    } else if (bindings.matches(
+      ShortcutAction.mediaDelete,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       action = MediaViewerAction.delete;
     }
     if (action != null) {
@@ -2006,7 +2150,13 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       return markHandled();
     }
 
-    if (key == LogicalKeyboardKey.keyC && !isImage) {
+    if (!isImage &&
+        bindings.matches(
+          ShortcutAction.mediaSubtitles,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
       if (!isRepeat) {
         _startHideTimer();
         _sessionController.setSubtitlesEnabled(!_subtitlesEnabled);
@@ -2016,17 +2166,31 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen>
       }
       return markHandled();
     }
-    if (key == LogicalKeyboardKey.keyH) {
+    if (bindings.matches(
+      ShortcutAction.mediaToggleUi,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       if (!isRepeat) _setUIVisibility(!_showUI);
       return markHandled();
     }
     if (PlatformFeatures.isDesktop &&
-        !primary &&
-        (key == LogicalKeyboardKey.keyF || key == LogicalKeyboardKey.f11)) {
+        bindings.matches(
+          ShortcutAction.mediaFullscreen,
+          event,
+          kb,
+          isMac: isMac,
+        )) {
       if (!isRepeat) _toggleDesktopFullscreen();
       return markHandled();
     }
-    if (key == LogicalKeyboardKey.escape) {
+    if (bindings.matches(
+      ShortcutAction.mediaClose,
+      event,
+      kb,
+      isMac: isMac,
+    )) {
       if (!isRepeat) {
         // Esc closes the carousel first; a second press leaves the viewer.
         if (_isCarouselVisible) {

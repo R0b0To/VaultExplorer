@@ -663,9 +663,10 @@ extension _DirectoryMenus on _DirectoryContentViewState {
         ),
         tooltip: searchActive
             ? context.l10n.closeSearchTooltip
-            : withShortcut(
+            : withActionShortcut(
                 context.l10n.searchInThisFolderTooltip,
-                'Ctrl+F',
+                ShortcutAction.browserSearch,
+                isMac: Theme.of(context).platform == TargetPlatform.macOS,
               ),
         onPressed: () => _toggleOrFocusSearch(searchNotifier),
       ),

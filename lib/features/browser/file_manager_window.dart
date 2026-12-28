@@ -21,6 +21,7 @@ import 'package:vaultexplorer/core/windowing/secondary_windows.dart';
 import 'package:vaultexplorer/core/windowing/view_focus.dart';
 import 'package:vaultexplorer/core/windowing/window_caption.dart';
 import 'package:vaultexplorer/core/models/mounted_container.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
 import 'package:vaultexplorer/features/browser/browser_tabs_host.dart';
 import 'package:vaultexplorer/features/browser/controllers/browser_tabs_provider.dart';
@@ -30,6 +31,7 @@ import 'package:vaultexplorer/features/browser/models/browser_tab_origin.dart';
 import 'package:vaultexplorer/core/models/file_category.dart';
 import 'package:vaultexplorer/features/browser/models/file_category_presentation.dart';
 import 'package:vaultexplorer/features/browser/models/tab_id.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
 import 'package:vaultexplorer/features/tabs/widgets/workspace_tool_opener_scope.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
@@ -281,33 +283,73 @@ class _FileManagerWindowState extends ConsumerState<FileManagerWindow> {
     if (!keyboardFocusIsInViewOf(context)) return false;
     final keyboard = HardwareKeyboard.instance;
     final useMeta = Theme.of(context).platform == TargetPlatform.macOS;
+    final bindings = appShortcutsNotifier.value;
+    if (bindings.matches(
+      ShortcutAction.appShowShortcuts,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      unawaited(showKeyboardShortcutsModal(context));
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.appOpenSettings,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      unawaited(showDesktopSettingsModal(context));
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.tabClose,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      _closeActiveTab();
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.appNewWindow,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      AppWindows.instance.openNewWindowFromTray();
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.tabNext,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      if (!_tabsEnabled) return false;
+      _cycleTab(1);
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.tabPrevious,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      if (!_tabsEnabled) return false;
+      _cycleTab(-1);
+      return true;
+    }
     final primary = useMeta
         ? keyboard.isMetaPressed
         : keyboard.isControlPressed;
     final key = event.logicalKey;
-    if (primary && !keyboard.isAltPressed) {
-      if (key == LogicalKeyboardKey.comma) {
-        unawaited(showDesktopSettingsModal(context));
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyW) {
-        _closeActiveTab();
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyN && !keyboard.isShiftPressed) {
-        AppWindows.instance.openNewWindowFromTray();
-        return true;
-      }
+    if (primary && !keyboard.isAltPressed && !keyboard.isShiftPressed) {
       final tabNumber = tabNumberOfKey(key);
-      if (tabNumber != null && !keyboard.isShiftPressed) {
+      if (tabNumber != null) {
         _goToTab(tabNumber);
         return true;
       }
-    }
-    if (keyboard.isControlPressed && key == LogicalKeyboardKey.tab) {
-      if (!_tabsEnabled) return false;
-      _cycleTab(keyboard.isShiftPressed ? -1 : 1);
-      return true;
     }
     return false;
   }

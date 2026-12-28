@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/widgets/adaptive_action_strip.dart';
 import 'package:vaultexplorer/core/widgets/menus/back_dismissible_menu_anchor.dart';
 import 'package:vaultexplorer/core/theme/app_theme.dart';
-import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/data/models/file_item_action.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/features/browser/widgets/item_action_menu_config.dart';
 
 class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget {
@@ -398,12 +398,13 @@ class SelectionAppBarWide extends StatelessWidget implements PreferredSizeWidget
 
     Widget buildActionButton(FileItemAction action, {bool enabled = true}) {
       final desc = describeAction(action, enabled: enabled);
-      final shortcut = action.shortcut;
+      final isMac = Theme.of(context).platform == TargetPlatform.macOS;
+      final shortcut = PlatformFeatures.isDesktop
+          ? action.shortcutIn(appShortcutsNotifier.value, isMac: isMac)
+          : null;
       return IconButton(
         icon: Icon(desc.icon, color: enabled ? desc.color : null),
-        tooltip: shortcut == null
-            ? desc.label
-            : withShortcut(desc.label, shortcut),
+        tooltip: shortcut == null ? desc.label : '${desc.label} ($shortcut)',
         onPressed: enabled ? desc.callback : null,
       );
     }

@@ -13,6 +13,7 @@ enum SettingsHub {
   fileHandling,
   fileManager,
   appearance,
+  keyboardShortcuts,
   advanced,
   about;
 
@@ -23,6 +24,7 @@ enum SettingsHub {
         SettingsHub.fileHandling => l10n.sectionVaultFileHandling,
         SettingsHub.fileManager => l10n.fileManagerSettingsTitle,
         SettingsHub.appearance => l10n.sectionAppearanceInterface,
+        SettingsHub.keyboardShortcuts => l10n.keyboardShortcutsTitle,
         SettingsHub.advanced =>
           '${l10n.sectionBackupRestore} & ${l10n.sectionDebug}',
         SettingsHub.about => l10n.aboutAppTitle,
@@ -37,6 +39,7 @@ enum SettingsDestination {
   fileHandling(SettingsHub.fileHandling, isHub: true),
   fileManager(SettingsHub.fileManager, isHub: true),
   appearance(SettingsHub.appearance, isHub: true),
+  keyboardShortcuts(SettingsHub.keyboardShortcuts, isHub: true),
   advanced(SettingsHub.advanced, isHub: true),
   about(SettingsHub.about, isHub: true),
   emergency(SettingsHub.security),

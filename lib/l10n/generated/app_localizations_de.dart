@@ -13569,4 +13569,440 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get textEditorEditSource => 'Quelltext bearbeiten';
+
+  @override
+  String get keyboardShortcutsTitle => 'Tastenkombinationen';
+
+  @override
+  String get keyboardShortcutsSubtitle =>
+      'Tastenkombinationen anzeigen und neu belegen';
+
+  @override
+  String get keyboardShortcutsSearchHint => 'Kürzel oder Tasten suchen';
+
+  @override
+  String get keyboardShortcutsFilterAll => 'Alle';
+
+  @override
+  String get keyboardShortcutsResetAll => 'Alle zurücksetzen';
+
+  @override
+  String get keyboardShortcutsResetAllTitle =>
+      'Alle Tastenkombinationen zurücksetzen?';
+
+  @override
+  String get keyboardShortcutsResetAllMessage =>
+      'Dadurch werden alle Tastenkombinationen auf ihre Standardbelegung zurückgesetzt.';
+
+  @override
+  String get keyboardShortcutsResetOneTooltip => 'Auf Standard zurücksetzen';
+
+  @override
+  String get keyboardShortcutsModifiedLabel => 'Geändert';
+
+  @override
+  String get keyboardShortcutsUnboundLabel => 'Nicht belegt';
+
+  @override
+  String get keyboardShortcutsFixedLabel => 'Fest';
+
+  @override
+  String get keyboardShortcutsNoResults =>
+      'Keine passenden Tastenkombinationen';
+
+  @override
+  String keyboardShortcutsConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Tastaturkonflikte erkannt. Belegen Sie die hervorgehobenen Tasten neu oder löschen Sie sie.',
+      one:
+          '1 Tastaturkonflikt erkannt. Belegen Sie die hervorgehobene Taste neu oder löschen Sie sie.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String keyboardShortcutsConflictTooltip(String other) {
+    return 'Konflikt mit $other';
+  }
+
+  @override
+  String get keyboardShortcutsRebindPrompt => 'Tastenkombination drücken';
+
+  @override
+  String get keyboardShortcutsRebindHint =>
+      'Esc zum Abbrechen drücken oder eine Schaltfläche unten zum Löschen oder Zurücksetzen verwenden.';
+
+  @override
+  String keyboardShortcutsCurrentLabel(String keys) {
+    return 'Aktuell: $keys';
+  }
+
+  @override
+  String keyboardShortcutsDefaultLabel(String keys) {
+    return 'Standard: $keys';
+  }
+
+  @override
+  String get keyboardShortcutsClearButton => 'Löschen';
+
+  @override
+  String get keyboardShortcutsUseEscapeButton => 'Esc verwenden';
+
+  @override
+  String get keyboardShortcutsReplaceButton => 'Ersetzen';
+
+  @override
+  String keyboardShortcutsAlreadyUsedMessage(
+    String keys,
+    String action,
+    String group,
+  ) {
+    return '$keys wird bereits von „$action“ ($group) verwendet. Durch Ersetzen wird die Belegung dort entfernt.';
+  }
+
+  @override
+  String keyboardShortcutsAlreadyUsedMultipleMessage(
+    String keys,
+    String others,
+  ) {
+    return '$keys wird bereits von $others verwendet. Durch Ersetzen wird die Belegung dort entfernt.';
+  }
+
+  @override
+  String get keyboardShortcutsGroupApp => 'App & Tabs';
+
+  @override
+  String get keyboardShortcutsGroupFileBrowser => 'Dateimanager';
+
+  @override
+  String get keyboardShortcutsGroupMediaViewer => 'Medienviewer';
+
+  @override
+  String get keyboardShortcutsGroupTextEditor => 'Texteditor';
+
+  @override
+  String get keyboardShortcutsGroupPdfViewer => 'PDF-Viewer';
+
+  @override
+  String get keyboardShortcutsGroupComicReader => 'Comic- & Buchleser';
+
+  @override
+  String get keyboardShortcutsGroupImageEditor => 'Bildeditor';
+
+  @override
+  String get keyboardShortcutsGroupAuthenticator => 'Authenticator';
+
+  @override
+  String get shortcutAppOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get shortcutAppShowShortcuts => 'Tastenkombinationen anzeigen';
+
+  @override
+  String get shortcutAppNewWindow => 'Neues Fenster';
+
+  @override
+  String get shortcutTabNew => 'Neuer Tab';
+
+  @override
+  String get shortcutTabClose => 'Tab schließen';
+
+  @override
+  String get shortcutTabNext => 'Nächster Tab';
+
+  @override
+  String get shortcutTabPrevious => 'Vorheriger Tab';
+
+  @override
+  String get shortcutTabJump => 'Zu Tab 1–8 / letztem Tab springen';
+
+  @override
+  String get shortcutBrowserBack => 'Zurück';
+
+  @override
+  String get shortcutBrowserForward => 'Vorwärts';
+
+  @override
+  String get shortcutBrowserUp => 'Einen Ordner nach oben';
+
+  @override
+  String get shortcutBrowserEditPath => 'Pfad bearbeiten';
+
+  @override
+  String get shortcutBrowserSearch => 'Im Ordner suchen';
+
+  @override
+  String get shortcutBrowserRefresh => 'Aktualisieren';
+
+  @override
+  String get shortcutBrowserNewFolder => 'Neuer Ordner';
+
+  @override
+  String get shortcutBrowserSelectAll => 'Alles auswählen';
+
+  @override
+  String get shortcutBrowserCopy => 'Kopieren';
+
+  @override
+  String get shortcutBrowserCut => 'Ausschneiden';
+
+  @override
+  String get shortcutBrowserPaste => 'Einfügen';
+
+  @override
+  String get shortcutBrowserRename => 'Umbenennen';
+
+  @override
+  String get shortcutBrowserDelete => 'Löschen';
+
+  @override
+  String get shortcutBrowserOpen => 'Ausgewähltes Element öffnen';
+
+  @override
+  String get shortcutBrowserClearSelection => 'Auswahl aufheben';
+
+  @override
+  String get shortcutBrowserJumpFirst => 'Zum ersten Element springen';
+
+  @override
+  String get shortcutBrowserJumpLast => 'Zum letzten Element springen';
+
+  @override
+  String get shortcutBrowserArrows =>
+      'Auswahl verschieben (Umschalt halten zum Erweitern)';
+
+  @override
+  String get shortcutBrowserTypeAhead => 'Per Name zum Element springen';
+
+  @override
+  String get shortcutBrowserTypeAheadKey => 'Buchstaben tippen';
+
+  @override
+  String get shortcutMediaPlayPause => 'Wiedergabe / Pause';
+
+  @override
+  String get shortcutMediaSeekBack => '5 s zurück / vorheriges Bild';
+
+  @override
+  String get shortcutMediaSeekForward => '5 s vor / nächstes Bild';
+
+  @override
+  String get shortcutMediaSeekHint =>
+      'Umschalt halten für 30-s-Sprünge in Videos';
+
+  @override
+  String get shortcutMediaSeekBack10 => '10 s zurück';
+
+  @override
+  String get shortcutMediaSeekForward10 => '10 s vor';
+
+  @override
+  String get shortcutMediaVolumeUp => 'Lauter';
+
+  @override
+  String get shortcutMediaVolumeDown => 'Leiser';
+
+  @override
+  String get shortcutMediaMute => 'Stumm / Ton an';
+
+  @override
+  String get shortcutMediaSpeedDown => 'Langsamere Wiedergabe';
+
+  @override
+  String get shortcutMediaSpeedUp => 'Schnellere Wiedergabe';
+
+  @override
+  String get shortcutMediaJumpStart => 'Zum Anfang springen';
+
+  @override
+  String get shortcutMediaJumpEnd => 'Zum Ende springen';
+
+  @override
+  String get shortcutMediaSubtitles => 'Untertitel umschalten';
+
+  @override
+  String get shortcutMediaAbLoop => 'A-B-Wiederholung';
+
+  @override
+  String get shortcutMediaNext => 'Nächste Datei';
+
+  @override
+  String get shortcutMediaPrevious => 'Vorherige Datei';
+
+  @override
+  String get shortcutMediaCopyImage => 'Bild in Zwischenablage kopieren';
+
+  @override
+  String get shortcutMediaRotate => 'Um 90° drehen';
+
+  @override
+  String get shortcutMediaFileInfo => 'Dateiinfo';
+
+  @override
+  String get shortcutMediaBookmark => 'Lesezeichen';
+
+  @override
+  String get shortcutMediaThumbnails => 'Vorschaubild-Karussell';
+
+  @override
+  String get shortcutMediaOpenWith => 'Mit App öffnen';
+
+  @override
+  String get shortcutMediaRename => 'Umbenennen';
+
+  @override
+  String get shortcutMediaDelete => 'Löschen';
+
+  @override
+  String get shortcutMediaToggleUi => 'Steuerelemente ein-/ausblenden';
+
+  @override
+  String get shortcutMediaFullscreen => 'Vollbild umschalten';
+
+  @override
+  String get shortcutMediaClose => 'Karussell / Viewer schließen';
+
+  @override
+  String get shortcutMediaJumpPercent => 'Zu 0%–90% des Videos springen';
+
+  @override
+  String get shortcutEditorSave => 'Speichern';
+
+  @override
+  String get shortcutEditorFind => 'Suchen';
+
+  @override
+  String get shortcutEditorFindNext => 'Weitersuchen (Rich Text)';
+
+  @override
+  String get shortcutEditorFindPrevious => 'Rückwärts suchen (Rich Text)';
+
+  @override
+  String get shortcutEditorGoToLine => 'Zu Zeile gehen';
+
+  @override
+  String get shortcutEditorUndo => 'Rückgängig';
+
+  @override
+  String get shortcutEditorRedo => 'Wiederholen';
+
+  @override
+  String get shortcutEditorSelectAll => 'Alles auswählen';
+
+  @override
+  String get shortcutEditorToggleComment => 'Kommentar umschalten';
+
+  @override
+  String get shortcutEditorWordWrap => 'Zeilenumbruch umschalten';
+
+  @override
+  String get shortcutEditorMoveLineUp => 'Zeile nach oben verschieben';
+
+  @override
+  String get shortcutEditorMoveLineDown => 'Zeile nach unten verschieben';
+
+  @override
+  String get shortcutEditorIndent => 'Einrücken';
+
+  @override
+  String get shortcutEditorOutdent => 'Ausrücken';
+
+  @override
+  String get shortcutEditorCloseTab => 'Tab schließen';
+
+  @override
+  String get shortcutEditorNextTab => 'Nächster Tab';
+
+  @override
+  String get shortcutEditorPreviousTab => 'Vorheriger Tab';
+
+  @override
+  String get shortcutPdfFind => 'Suchen';
+
+  @override
+  String get shortcutPdfFindNext => 'Weitersuchen';
+
+  @override
+  String get shortcutPdfFindPrevious => 'Rückwärts suchen';
+
+  @override
+  String get shortcutPdfPrint => 'Drucken';
+
+  @override
+  String get shortcutPdfZoomIn => 'Vergrößern';
+
+  @override
+  String get shortcutPdfZoomOut => 'Verkleinern';
+
+  @override
+  String get shortcutPdfFitZoom => 'An Fenster anpassen';
+
+  @override
+  String get shortcutPdfCopy => 'Auswahl kopieren';
+
+  @override
+  String get shortcutPdfSelectAll => 'Alles auswählen';
+
+  @override
+  String get shortcutPdfPageNext => 'Nächster Abschnitt';
+
+  @override
+  String get shortcutPdfPagePrevious => 'Vorheriger Abschnitt';
+
+  @override
+  String get shortcutPdfFirstPage => 'Erste Seite';
+
+  @override
+  String get shortcutPdfLastPage => 'Letzte Seite';
+
+  @override
+  String get shortcutPdfScroll => 'Vertikal scrollen';
+
+  @override
+  String get shortcutPdfPanOrTurn => 'Schwenken oder umblättern';
+
+  @override
+  String get shortcutPdfClose => 'Suche oder Viewer schließen';
+
+  @override
+  String get shortcutComicNextPage => 'Nächste Seite';
+
+  @override
+  String get shortcutComicPreviousPage => 'Vorherige Seite';
+
+  @override
+  String get shortcutComicScrollDown => 'Nach unten scrollen';
+
+  @override
+  String get shortcutComicScrollUp => 'Nach oben scrollen';
+
+  @override
+  String get shortcutComicFirstPage => 'Erste Seite';
+
+  @override
+  String get shortcutComicLastPage => 'Letzte Seite';
+
+  @override
+  String get shortcutComicTurnDirection => 'Umblättern (folgt Leserichtung)';
+
+  @override
+  String get shortcutComicClose => 'Leser schließen';
+
+  @override
+  String get shortcutImageEditorUndo => 'Rückgängig';
+
+  @override
+  String get shortcutImageEditorSave => 'Speichern';
+
+  @override
+  String get shortcutImageEditorClose => 'Werkzeug abbrechen oder schließen';
+
+  @override
+  String get shortcutAuthSearch => 'Suche fokussieren';
+
+  @override
+  String get shortcutAuthRefresh => 'Aktualisieren';
 }

@@ -18,6 +18,7 @@ import 'package:vaultexplorer/data/models/container_sort_mode.dart';
 import 'package:vaultexplorer/data/models/dashboard_layout_mode.dart';
 import 'package:vaultexplorer/data/models/drawer_section.dart';
 import 'package:vaultexplorer/data/models/home_section.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/core/models/toast_mode.dart';
 import 'package:vaultexplorer/core/utils/sort_mixin.dart';
@@ -360,6 +361,7 @@ class AppSettings {
   bool editorFollowsAppSkin;
   Map<String, dynamic> editorAppearancePrefs;
   int appSkinSchemaVersion;
+  KeyboardShortcutBindings keyboardShortcuts;
   String? _masterPasswordHash;
   String? _masterPasswordSalt;
   String? _masterPatternHash;
@@ -444,6 +446,7 @@ class AppSettings {
     this.editorFollowsAppSkin = true,
     Map<String, dynamic>? editorAppearancePrefs,
     this.appSkinSchemaVersion = 1,
+    this.keyboardShortcuts = const KeyboardShortcutBindings(),
     Map<String, String>? extensionPreferences,
     this._masterPasswordHash,
     this._masterPasswordSalt,
@@ -618,6 +621,7 @@ class AppSettings {
     bool? editorFollowsAppSkin,
     Map<String, dynamic>? editorAppearancePrefs,
     int? appSkinSchemaVersion,
+    KeyboardShortcutBindings? keyboardShortcuts,
   }) {
     return AppSettings(
       useMasterPassword: useMasterPassword ?? this.useMasterPassword,
@@ -740,6 +744,7 @@ class AppSettings {
       editorAppearancePrefs:
           editorAppearancePrefs ?? this.editorAppearancePrefs,
       appSkinSchemaVersion: appSkinSchemaVersion ?? this.appSkinSchemaVersion,
+      keyboardShortcuts: keyboardShortcuts ?? this.keyboardShortcuts,
     );
   }
 
@@ -807,6 +812,7 @@ class AppSettings {
     'autoLockOnShareImport': autoLockOnShareImport,
     'quickActionLockMode': quickActionLockMode.toJson(),
     'enableAuthenticator': enableAuthenticator,
+    'keyboardShortcuts': keyboardShortcuts.toJson(),
   };
 
   /// Look and layout: everything the "Appearance & Interface" pages and the
@@ -913,6 +919,7 @@ class AppSettings {
     autoLockOnShareImport: other.autoLockOnShareImport,
     quickActionLockMode: other.quickActionLockMode,
     enableAuthenticator: other.enableAuthenticator,
+    keyboardShortcuts: other.keyboardShortcuts,
   );
 
   /// A copy of this with every *interface* field taken from [other].
@@ -1134,6 +1141,9 @@ class AppSettings {
         ? Map<String, dynamic>.from(j['editorAppearancePrefs'] as Map)
         : {},
     appSkinSchemaVersion: j['appSkinSchemaVersion'] as int? ?? 0,
+    keyboardShortcuts: KeyboardShortcutBindings.fromJson(
+      j['keyboardShortcuts'],
+    ),
   );
 }
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/data/models/animated_thumbnail_mode.dart';
@@ -15,6 +16,7 @@ import 'package:vaultexplorer/data/models/grid_aspect_ratio.dart';
 import 'package:vaultexplorer/data/models/grid_corner_style.dart';
 import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/home_section.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/data/models/long_file_name_display_mode.dart';
 import 'package:vaultexplorer/data/models/media_viewer_toolbar_config.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
@@ -102,6 +104,10 @@ AppSettings _customSettings() => AppSettings(
   persistLocalTransferRecords: false,
   quickActionLockMode: QuickActionLockMode.alwaysLock,
   enableAuthenticator: false,
+  keyboardShortcuts: const KeyboardShortcutBindings().withBinding(
+    ShortcutAction.appShowShortcuts,
+    KeyBinding.of(LogicalKeyboardKey.f2),
+  ),
   useBrowserTabs: false,
   newTabBehavior: NewTabBehavior.specificStorage,
   newTabStorageId: kNewTabVaultsPageId,

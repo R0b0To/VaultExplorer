@@ -13452,4 +13452,439 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get textEditorEditSource => 'Kaynağı düzenle';
+
+  @override
+  String get keyboardShortcutsTitle => 'Klavye kısayolları';
+
+  @override
+  String get keyboardShortcutsSubtitle =>
+      'Klavye kısayollarını görüntüle ve yeniden ata';
+
+  @override
+  String get keyboardShortcutsSearchHint => 'Kısayol veya tuş ara';
+
+  @override
+  String get keyboardShortcutsFilterAll => 'Tümü';
+
+  @override
+  String get keyboardShortcutsResetAll => 'Tümünü sıfırla';
+
+  @override
+  String get keyboardShortcutsResetAllTitle => 'Tüm kısayollar sıfırlansın mı?';
+
+  @override
+  String get keyboardShortcutsResetAllMessage =>
+      'Bu işlem tüm klavye kısayollarını varsayılan tuş atamalarına döndürür.';
+
+  @override
+  String get keyboardShortcutsResetOneTooltip => 'Varsayılana sıfırla';
+
+  @override
+  String get keyboardShortcutsModifiedLabel => 'Değiştirildi';
+
+  @override
+  String get keyboardShortcutsUnboundLabel => 'Atanmamış';
+
+  @override
+  String get keyboardShortcutsFixedLabel => 'Sabit';
+
+  @override
+  String get keyboardShortcutsNoResults => 'Eşleşen kısayol yok';
+
+  @override
+  String keyboardShortcutsConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count kısayol çakışması algılandı. Vurgulanan tuşları yeniden atayın veya temizleyin.',
+      one:
+          '1 kısayol çakışması algılandı. Vurgulanan tuşu yeniden atayın veya temizleyin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String keyboardShortcutsConflictTooltip(String other) {
+    return '$other ile çakışıyor';
+  }
+
+  @override
+  String get keyboardShortcutsRebindPrompt => 'Bir tuş kombinasyonuna basın';
+
+  @override
+  String get keyboardShortcutsRebindHint =>
+      'İptal etmek için Esc tuşuna basın veya temizlemek ya da sıfırlamak için aşağıdaki düğmeleri kullanın.';
+
+  @override
+  String keyboardShortcutsCurrentLabel(String keys) {
+    return 'Geçerli: $keys';
+  }
+
+  @override
+  String keyboardShortcutsDefaultLabel(String keys) {
+    return 'Varsayılan: $keys';
+  }
+
+  @override
+  String get keyboardShortcutsClearButton => 'Temizle';
+
+  @override
+  String get keyboardShortcutsUseEscapeButton => 'Esc kullan';
+
+  @override
+  String get keyboardShortcutsReplaceButton => 'Değiştir';
+
+  @override
+  String keyboardShortcutsAlreadyUsedMessage(
+    String keys,
+    String action,
+    String group,
+  ) {
+    return '$keys zaten \"$action\" ($group) tarafından kullanılıyor. Değiştirmek oradaki atamayı kaldırır.';
+  }
+
+  @override
+  String keyboardShortcutsAlreadyUsedMultipleMessage(
+    String keys,
+    String others,
+  ) {
+    return '$keys zaten $others tarafından kullanılıyor. Değiştirmek oralardaki atamayı kaldırır.';
+  }
+
+  @override
+  String get keyboardShortcutsGroupApp => 'Uygulama ve Sekmeler';
+
+  @override
+  String get keyboardShortcutsGroupFileBrowser => 'Dosya Yöneticisi';
+
+  @override
+  String get keyboardShortcutsGroupMediaViewer => 'Medya Görüntüleyici';
+
+  @override
+  String get keyboardShortcutsGroupTextEditor => 'Metin Düzenleyici';
+
+  @override
+  String get keyboardShortcutsGroupPdfViewer => 'PDF Görüntüleyici';
+
+  @override
+  String get keyboardShortcutsGroupComicReader =>
+      'Çizgi Roman ve Kitap Okuyucu';
+
+  @override
+  String get keyboardShortcutsGroupImageEditor => 'Görsel Düzenleyici';
+
+  @override
+  String get keyboardShortcutsGroupAuthenticator => 'Doğrulayıcı';
+
+  @override
+  String get shortcutAppOpenSettings => 'Ayarları aç';
+
+  @override
+  String get shortcutAppShowShortcuts => 'Klavye kısayollarını göster';
+
+  @override
+  String get shortcutAppNewWindow => 'Yeni pencere';
+
+  @override
+  String get shortcutTabNew => 'Yeni sekme';
+
+  @override
+  String get shortcutTabClose => 'Sekmeyi kapat';
+
+  @override
+  String get shortcutTabNext => 'Sonraki sekme';
+
+  @override
+  String get shortcutTabPrevious => 'Önceki sekme';
+
+  @override
+  String get shortcutTabJump => '1–8. sekmeye / son sekmeye git';
+
+  @override
+  String get shortcutBrowserBack => 'Geri';
+
+  @override
+  String get shortcutBrowserForward => 'İleri';
+
+  @override
+  String get shortcutBrowserUp => 'Bir üst klasör';
+
+  @override
+  String get shortcutBrowserEditPath => 'Yolu düzenle';
+
+  @override
+  String get shortcutBrowserSearch => 'Klasörde ara';
+
+  @override
+  String get shortcutBrowserRefresh => 'Yenile';
+
+  @override
+  String get shortcutBrowserNewFolder => 'Yeni klasör';
+
+  @override
+  String get shortcutBrowserSelectAll => 'Tümünü seç';
+
+  @override
+  String get shortcutBrowserCopy => 'Kopyala';
+
+  @override
+  String get shortcutBrowserCut => 'Kes';
+
+  @override
+  String get shortcutBrowserPaste => 'Yapıştır';
+
+  @override
+  String get shortcutBrowserRename => 'Yeniden adlandır';
+
+  @override
+  String get shortcutBrowserDelete => 'Sil';
+
+  @override
+  String get shortcutBrowserOpen => 'Seçili öğeyi aç';
+
+  @override
+  String get shortcutBrowserClearSelection => 'Seçimi temizle';
+
+  @override
+  String get shortcutBrowserJumpFirst => 'İlk öğeye git';
+
+  @override
+  String get shortcutBrowserJumpLast => 'Son öğeye git';
+
+  @override
+  String get shortcutBrowserArrows =>
+      'Seçimi taşı (genişletmek için Shift basılı tut)';
+
+  @override
+  String get shortcutBrowserTypeAhead => 'Ada göre öğeye git';
+
+  @override
+  String get shortcutBrowserTypeAheadKey => 'Harf yaz';
+
+  @override
+  String get shortcutMediaPlayPause => 'Oynat / duraklat';
+
+  @override
+  String get shortcutMediaSeekBack => '5 sn geri / önceki görsel';
+
+  @override
+  String get shortcutMediaSeekForward => '5 sn ileri / sonraki görsel';
+
+  @override
+  String get shortcutMediaSeekHint =>
+      'Videoda 30 sn atlamak için Shift basılı tut';
+
+  @override
+  String get shortcutMediaSeekBack10 => '10 sn geri';
+
+  @override
+  String get shortcutMediaSeekForward10 => '10 sn ileri';
+
+  @override
+  String get shortcutMediaVolumeUp => 'Sesi artır';
+
+  @override
+  String get shortcutMediaVolumeDown => 'Sesi azalt';
+
+  @override
+  String get shortcutMediaMute => 'Sesi kapat / aç';
+
+  @override
+  String get shortcutMediaSpeedDown => 'Yavaşlat';
+
+  @override
+  String get shortcutMediaSpeedUp => 'Hızlandır';
+
+  @override
+  String get shortcutMediaJumpStart => 'Başa git';
+
+  @override
+  String get shortcutMediaJumpEnd => 'Sona git';
+
+  @override
+  String get shortcutMediaSubtitles => 'Altyazıları aç / kapat';
+
+  @override
+  String get shortcutMediaAbLoop => 'A-B döngüsü';
+
+  @override
+  String get shortcutMediaNext => 'Sonraki dosya';
+
+  @override
+  String get shortcutMediaPrevious => 'Önceki dosya';
+
+  @override
+  String get shortcutMediaCopyImage => 'Görseli panoya kopyala';
+
+  @override
+  String get shortcutMediaRotate => '90° döndür';
+
+  @override
+  String get shortcutMediaFileInfo => 'Dosya bilgisi';
+
+  @override
+  String get shortcutMediaBookmark => 'Yer işareti';
+
+  @override
+  String get shortcutMediaThumbnails => 'Küçük resim şeridi';
+
+  @override
+  String get shortcutMediaOpenWith => 'Uygulamayla aç';
+
+  @override
+  String get shortcutMediaRename => 'Yeniden adlandır';
+
+  @override
+  String get shortcutMediaDelete => 'Sil';
+
+  @override
+  String get shortcutMediaToggleUi => 'Kontrolleri göster / gizle';
+
+  @override
+  String get shortcutMediaFullscreen => 'Tam ekranı aç / kapat';
+
+  @override
+  String get shortcutMediaClose => 'Şeridi / görüntüleyiciyi kapat';
+
+  @override
+  String get shortcutMediaJumpPercent => 'Videonun %0–%90 konumuna git';
+
+  @override
+  String get shortcutEditorSave => 'Kaydet';
+
+  @override
+  String get shortcutEditorFind => 'Bul';
+
+  @override
+  String get shortcutEditorFindNext => 'Sonrakini bul (zengin metin)';
+
+  @override
+  String get shortcutEditorFindPrevious => 'Öncekini bul (zengin metin)';
+
+  @override
+  String get shortcutEditorGoToLine => 'Satıra git';
+
+  @override
+  String get shortcutEditorUndo => 'Geri al';
+
+  @override
+  String get shortcutEditorRedo => 'Yinele';
+
+  @override
+  String get shortcutEditorSelectAll => 'Tümünü seç';
+
+  @override
+  String get shortcutEditorToggleComment => 'Yorum satırını aç / kapat';
+
+  @override
+  String get shortcutEditorWordWrap => 'Sözcük kaydırmayı aç / kapat';
+
+  @override
+  String get shortcutEditorMoveLineUp => 'Satırı yukarı taşı';
+
+  @override
+  String get shortcutEditorMoveLineDown => 'Satırı aşağı taşı';
+
+  @override
+  String get shortcutEditorIndent => 'Girintiyi artır';
+
+  @override
+  String get shortcutEditorOutdent => 'Girintiyi azalt';
+
+  @override
+  String get shortcutEditorCloseTab => 'Sekmeyi kapat';
+
+  @override
+  String get shortcutEditorNextTab => 'Sonraki sekme';
+
+  @override
+  String get shortcutEditorPreviousTab => 'Önceki sekme';
+
+  @override
+  String get shortcutPdfFind => 'Bul';
+
+  @override
+  String get shortcutPdfFindNext => 'Sonrakini bul';
+
+  @override
+  String get shortcutPdfFindPrevious => 'Öncekini bul';
+
+  @override
+  String get shortcutPdfPrint => 'Yazdır';
+
+  @override
+  String get shortcutPdfZoomIn => 'Yakınlaştır';
+
+  @override
+  String get shortcutPdfZoomOut => 'Uzaklaştır';
+
+  @override
+  String get shortcutPdfFitZoom => 'Pencereye sığdır';
+
+  @override
+  String get shortcutPdfCopy => 'Seçimi kopyala';
+
+  @override
+  String get shortcutPdfSelectAll => 'Tümünü seç';
+
+  @override
+  String get shortcutPdfPageNext => 'Sonraki ekran';
+
+  @override
+  String get shortcutPdfPagePrevious => 'Önceki ekran';
+
+  @override
+  String get shortcutPdfFirstPage => 'İlk sayfa';
+
+  @override
+  String get shortcutPdfLastPage => 'Son sayfa';
+
+  @override
+  String get shortcutPdfScroll => 'Dikey kaydır';
+
+  @override
+  String get shortcutPdfPanOrTurn => 'Kaydır veya sayfa çevir';
+
+  @override
+  String get shortcutPdfClose => 'Aramayı veya görüntüleyiciyi kapat';
+
+  @override
+  String get shortcutComicNextPage => 'Sonraki sayfa';
+
+  @override
+  String get shortcutComicPreviousPage => 'Önceki sayfa';
+
+  @override
+  String get shortcutComicScrollDown => 'Aşağı kaydır';
+
+  @override
+  String get shortcutComicScrollUp => 'Yukarı kaydır';
+
+  @override
+  String get shortcutComicFirstPage => 'İlk sayfa';
+
+  @override
+  String get shortcutComicLastPage => 'Son sayfa';
+
+  @override
+  String get shortcutComicTurnDirection => 'Sayfa çevir (okuma yönünü izler)';
+
+  @override
+  String get shortcutComicClose => 'Okuyucuyu kapat';
+
+  @override
+  String get shortcutImageEditorUndo => 'Geri al';
+
+  @override
+  String get shortcutImageEditorSave => 'Kaydet';
+
+  @override
+  String get shortcutImageEditorClose => 'Aracı iptal et veya kapat';
+
+  @override
+  String get shortcutAuthSearch => 'Aramaya odaklan';
+
+  @override
+  String get shortcutAuthRefresh => 'Yenile';
 }

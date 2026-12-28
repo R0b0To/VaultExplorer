@@ -26,6 +26,7 @@ import 'package:vaultexplorer/core/widgets/desktop_window_frame.dart';
 import 'package:vaultexplorer/core/utils/mouse_nav_buttons.dart';
 import 'package:vaultexplorer/core/utils/perf_trace.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/data/services/session_lock_controller.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/features/decoy/decoy_archive_explorer_screen.dart';
@@ -234,6 +235,7 @@ class _DisguiseModeGateState extends ConsumerState<_DisguiseModeGate> {
     appToastModeNotifier.value = settings.toastMode;
     appWaveformTimelineNotifier.value = settings.useWaveformTimeline;
     appAmbientBackgroundNotifier.value = settings.useAmbientBackground;
+    appShortcutsNotifier.value = settings.keyboardShortcuts;
     SessionOnlyMode.enabled = settings.sessionOnlyVaults;
     unawaited(applyCloseToTray(settings.closeToTray));
     DesktopMountPreferences.apply(

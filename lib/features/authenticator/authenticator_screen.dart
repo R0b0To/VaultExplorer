@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show LogicalKeyboardKey, PlatformException;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
@@ -39,6 +39,7 @@ import 'package:vaultexplorer/features/vault_item/vault_item_edit_screen.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area.dart';
 import 'package:vaultexplorer/core/theme/skin/skin_area_scope.dart';
 import 'package:vaultexplorer/core/widgets/desktop_page_title_bar.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 
 class AuthenticatorScreen extends ConsumerStatefulWidget {
   const AuthenticatorScreen({super.key});
@@ -780,11 +781,24 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen>
       ),
     );
     if (!inTab) return scaffold;
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyF, control: true):
-            _searchFocus.requestFocus,
-        const SingleActivator(LogicalKeyboardKey.f5): _refresh,
+    final isMac = Theme.of(context).platform == TargetPlatform.macOS;
+    return ValueListenableBuilder<KeyboardShortcutBindings>(
+      valueListenable: appShortcutsNotifier,
+      builder: (context, bindings, child) {
+        final shortcuts = <ShortcutActivator, VoidCallback>{};
+        bindings.addActivators(
+          shortcuts,
+          ShortcutAction.authSearch,
+          _searchFocus.requestFocus,
+          isMac: isMac,
+        );
+        bindings.addActivators(
+          shortcuts,
+          ShortcutAction.authRefresh,
+          _refresh,
+          isMac: isMac,
+        );
+        return CallbackShortcuts(bindings: shortcuts, child: child!);
       },
       child: scaffold,
     );

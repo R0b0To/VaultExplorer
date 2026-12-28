@@ -1137,6 +1137,27 @@ kSettingsSearchEntries = List.unmodifiable(<SettingsSearchEntry>[
     keywords: ['amoled', 'pure black', 'true black', 'dark', 'oled', 'battery'],
   ),
 
+  // ──────────────────────────── Keyboard shortcuts ───────────────────────────
+  _e(
+    'keyboard_shortcuts.screen',
+    SettingsDestination.keyboardShortcuts,
+    (l) => l.keyboardShortcutsTitle,
+    scrollTo: false,
+    details: [(l) => l.keyboardShortcutsSubtitle],
+    keywords: [
+      'keyboard',
+      'shortcuts',
+      'keybinds',
+      'keybindings',
+      'hotkeys',
+      'rebind',
+      'remap',
+      'keymap',
+      'shortcut map',
+      'controls',
+    ],
+  ),
+
   // ──────────────────────────────── Backup & debug ───────────────────────────
   _e(
     'advanced.export_settings',

@@ -126,6 +126,51 @@ LRESULT CALLBACK CustomCaptionProc(HWND hwnd,
   return DefSubclassProc(hwnd, message, wparam, lparam);
 }
 
+// Re-applies [hwnd]'s non-client frame after a style or WM_NCCALCSIZE change
+// without changing its client size or screen origin. Passing SWP_NOSIZE keeps
+// the outer rect instead, which lets the client area jump (for example,
+// expanding by the removed OS caption height and then shrinking back when
+// setContentHeight runs) and can leave Flutter's render surface stuck at the
+// larger size.
+void ApplyFramePreservingClientSize(HWND hwnd) {
+  RECT win = {};
+  RECT client = {};
+  POINT origin = {0, 0};
+  if (IsIconic(hwnd) || IsZoomed(hwnd) || !GetWindowRect(hwnd, &win) ||
+      !GetClientRect(hwnd, &client) || !ClientToScreen(hwnd, &origin)) {
+    SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                 SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE |
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+    return;
+  }
+  const LONG client_w = client.right - client.left;
+  const LONG client_h = client.bottom - client.top;
+  RECT probe = win;
+  SendMessage(hwnd, WM_NCCALCSIZE, FALSE, reinterpret_cast<LPARAM>(&probe));
+  DWORD_PTR unused = 0;
+  const bool has_custom_caption =
+      GetWindowSubclass(hwnd, CustomCaptionProc, kCustomCaptionSubclassId,
+                        &unused) != FALSE;
+  const LONG inset_left = probe.left - win.left;
+  const LONG inset_top = (has_custom_caption && HasOsFrame(hwnd))
+                             ? 1
+                             : (probe.top - win.top);
+  const LONG inset_right = win.right - probe.right;
+  const LONG inset_bottom = win.bottom - probe.bottom;
+  if (client_w <= 0 || client_h <= 0 || inset_left < 0 || inset_top < 0 ||
+      inset_right < 0 || inset_bottom < 0) {
+    SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                 SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE |
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+    return;
+  }
+  SetWindowPos(hwnd, nullptr, static_cast<int>(origin.x - inset_left),
+               static_cast<int>(origin.y - inset_top),
+               static_cast<int>(client_w + inset_left + inset_right),
+               static_cast<int>(client_h + inset_top + inset_bottom),
+               SWP_FRAMECHANGED | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
 const flutter::EncodableValue* FindArgument(const flutter::EncodableMap& map,
                                             const char* key) {
   const auto it = map.find(flutter::EncodableValue(key));
@@ -545,9 +590,7 @@ bool FlutterWindow::OnCreate() {
                             "The window caption could not be replaced.");
               return;
             }
-            SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
-                         SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE |
-                             SWP_NOZORDER | SWP_NOACTIVATE);
+            ApplyFramePreservingClientSize(hwnd);
           }
           result->Success(flutter::EncodableValue());
         } else if (method == "isMaximized") {
@@ -564,9 +607,7 @@ bool FlutterWindow::OnCreate() {
           const LONG_PTR style = GetWindowLongPtr(hwnd, GWL_STYLE);
           SetWindowLongPtr(hwnd, GWL_STYLE,
                            style & ~(WS_THICKFRAME | WS_MAXIMIZEBOX));
-          SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
-                       SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE |
-                           SWP_NOZORDER | SWP_NOACTIVATE);
+          ApplyFramePreservingClientSize(hwnd);
           result->Success(flutter::EncodableValue());
         } else if (method == "setAlwaysOnTop") {
           // Keeps the window above every other window (the picture-in-picture
@@ -652,6 +693,10 @@ bool FlutterWindow::OnCreate() {
           int top = win.bottom - height;
           if (top < work.top) top = work.top;
           if (top + height > work.bottom) top = work.bottom - height;
+          if (top == win.top && (win.bottom - win.top) == height) {
+            result->Success(flutter::EncodableValue());
+            return;
+          }
           SetWindowPos(hwnd, nullptr, win.left, top, win.right - win.left,
                        height, SWP_NOZORDER | SWP_NOACTIVATE);
           result->Success(flutter::EncodableValue());

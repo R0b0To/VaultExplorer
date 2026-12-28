@@ -13604,4 +13604,445 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get textEditorEditSource => 'تعديل المصدر';
+
+  @override
+  String get keyboardShortcutsTitle => 'اختصارات لوحة المفاتيح';
+
+  @override
+  String get keyboardShortcutsSubtitle =>
+      'عرض اختصارات لوحة المفاتيح وإعادة تعيينها';
+
+  @override
+  String get keyboardShortcutsSearchHint => 'ابحث في الاختصارات أو المفاتيح';
+
+  @override
+  String get keyboardShortcutsFilterAll => 'الكل';
+
+  @override
+  String get keyboardShortcutsResetAll => 'إعادة تعيين الكل';
+
+  @override
+  String get keyboardShortcutsResetAllTitle => 'إعادة تعيين جميع الاختصارات؟';
+
+  @override
+  String get keyboardShortcutsResetAllMessage =>
+      'سيؤدي هذا إلى استعادة جميع اختصارات لوحة المفاتيح إلى تعييناتها الافتراضية.';
+
+  @override
+  String get keyboardShortcutsResetOneTooltip => 'إعادة التعيين إلى الافتراضي';
+
+  @override
+  String get keyboardShortcutsModifiedLabel => 'مُعدّل';
+
+  @override
+  String get keyboardShortcutsUnboundLabel => 'غير مُعيّن';
+
+  @override
+  String get keyboardShortcutsFixedLabel => 'ثابت';
+
+  @override
+  String get keyboardShortcutsNoResults => 'لا توجد اختصارات مطابقة';
+
+  @override
+  String keyboardShortcutsConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تم اكتشاف $count تعارض في اختصارات لوحة المفاتيح. أعد تعيين المفاتيح المميزة أو امسحها.',
+      many:
+          'تم اكتشاف $count تعارضًا في اختصارات لوحة المفاتيح. أعد تعيين المفاتيح المميزة أو امسحها.',
+      few:
+          'تم اكتشاف $count تعارضات في اختصارات لوحة المفاتيح. أعد تعيين المفاتيح المميزة أو امسحها.',
+      two:
+          'تم اكتشاف تعارضين في اختصارات لوحة المفاتيح. أعد تعيين المفاتيح المميزة أو امسحها.',
+      one:
+          'تم اكتشاف تعارض واحد في اختصارات لوحة المفاتيح. أعد تعيين المفتاح المميز أو امسحه.',
+      zero: 'لا توجد تعارضات في اختصارات لوحة المفاتيح.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String keyboardShortcutsConflictTooltip(String other) {
+    return 'يتعارض مع $other';
+  }
+
+  @override
+  String get keyboardShortcutsRebindPrompt => 'اضغط على مجموعة مفاتيح';
+
+  @override
+  String get keyboardShortcutsRebindHint =>
+      'اضغط على Esc للإلغاء، أو استخدم أحد الأزرار أدناه للمسح أو إعادة التعيين.';
+
+  @override
+  String keyboardShortcutsCurrentLabel(String keys) {
+    return 'الحالي: $keys';
+  }
+
+  @override
+  String keyboardShortcutsDefaultLabel(String keys) {
+    return 'الافتراضي: $keys';
+  }
+
+  @override
+  String get keyboardShortcutsClearButton => 'مسح';
+
+  @override
+  String get keyboardShortcutsUseEscapeButton => 'استخدام Esc';
+
+  @override
+  String get keyboardShortcutsReplaceButton => 'استبدال';
+
+  @override
+  String keyboardShortcutsAlreadyUsedMessage(
+    String keys,
+    String action,
+    String group,
+  ) {
+    return '$keys مستخدم بالفعل من قِبل \"$action\" ($group). سيؤدي الاستبدال إلى إلغاء تعيينه هناك.';
+  }
+
+  @override
+  String keyboardShortcutsAlreadyUsedMultipleMessage(
+    String keys,
+    String others,
+  ) {
+    return '$keys مستخدم بالفعل من قِبل $others. سيؤدي الاستبدال إلى إلغاء تعيينه هناك.';
+  }
+
+  @override
+  String get keyboardShortcutsGroupApp => 'التطبيق وعلامات التبويب';
+
+  @override
+  String get keyboardShortcutsGroupFileBrowser => 'مدير الملفات';
+
+  @override
+  String get keyboardShortcutsGroupMediaViewer => 'عارض الوسائط';
+
+  @override
+  String get keyboardShortcutsGroupTextEditor => 'محرر النصوص';
+
+  @override
+  String get keyboardShortcutsGroupPdfViewer => 'عارض PDF';
+
+  @override
+  String get keyboardShortcutsGroupComicReader => 'قارئ القصص المصورة والكتب';
+
+  @override
+  String get keyboardShortcutsGroupImageEditor => 'محرر الصور';
+
+  @override
+  String get keyboardShortcutsGroupAuthenticator => 'المصادق';
+
+  @override
+  String get shortcutAppOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get shortcutAppShowShortcuts => 'إظهار اختصارات لوحة المفاتيح';
+
+  @override
+  String get shortcutAppNewWindow => 'نافذة جديدة';
+
+  @override
+  String get shortcutTabNew => 'علامة تبويب جديدة';
+
+  @override
+  String get shortcutTabClose => 'إغلاق علامة التبويب';
+
+  @override
+  String get shortcutTabNext => 'علامة التبويب التالية';
+
+  @override
+  String get shortcutTabPrevious => 'علامة التبويب السابقة';
+
+  @override
+  String get shortcutTabJump => 'الانتقال إلى علامة التبويب 1–8 / الأخيرة';
+
+  @override
+  String get shortcutBrowserBack => 'رجوع';
+
+  @override
+  String get shortcutBrowserForward => 'إلى الأمام';
+
+  @override
+  String get shortcutBrowserUp => 'الصعود مجلدًا واحدًا';
+
+  @override
+  String get shortcutBrowserEditPath => 'تعديل المسار';
+
+  @override
+  String get shortcutBrowserSearch => 'البحث في المجلد';
+
+  @override
+  String get shortcutBrowserRefresh => 'تحديث';
+
+  @override
+  String get shortcutBrowserNewFolder => 'مجلد جديد';
+
+  @override
+  String get shortcutBrowserSelectAll => 'تحديد الكل';
+
+  @override
+  String get shortcutBrowserCopy => 'نسخ';
+
+  @override
+  String get shortcutBrowserCut => 'قص';
+
+  @override
+  String get shortcutBrowserPaste => 'لصق';
+
+  @override
+  String get shortcutBrowserRename => 'إعادة التسمية';
+
+  @override
+  String get shortcutBrowserDelete => 'حذف';
+
+  @override
+  String get shortcutBrowserOpen => 'فتح العنصر المحدد';
+
+  @override
+  String get shortcutBrowserClearSelection => 'إلغاء التحديد';
+
+  @override
+  String get shortcutBrowserJumpFirst => 'الانتقال إلى العنصر الأول';
+
+  @override
+  String get shortcutBrowserJumpLast => 'الانتقال إلى العنصر الأخير';
+
+  @override
+  String get shortcutBrowserArrows =>
+      'نقل التحديد (اضغط مطولاً على Shift للتوسيع)';
+
+  @override
+  String get shortcutBrowserTypeAhead => 'الانتقال إلى العنصر بالاسم';
+
+  @override
+  String get shortcutBrowserTypeAheadKey => 'كتابة أحرف';
+
+  @override
+  String get shortcutMediaPlayPause => 'تشغيل / إيقاف مؤقت';
+
+  @override
+  String get shortcutMediaSeekBack => 'ترجيع 5 ثوانٍ / الصورة السابقة';
+
+  @override
+  String get shortcutMediaSeekForward => 'تقديم 5 ثوانٍ / الصورة التالية';
+
+  @override
+  String get shortcutMediaSeekHint =>
+      'اضغط مطولاً على Shift للانتقال 30 ثانية في الفيديو';
+
+  @override
+  String get shortcutMediaSeekBack10 => 'ترجيع 10 ثوانٍ';
+
+  @override
+  String get shortcutMediaSeekForward10 => 'تقديم 10 ثوانٍ';
+
+  @override
+  String get shortcutMediaVolumeUp => 'رفع الصوت';
+
+  @override
+  String get shortcutMediaVolumeDown => 'خفض الصوت';
+
+  @override
+  String get shortcutMediaMute => 'كتم / إلغاء كتم الصوت';
+
+  @override
+  String get shortcutMediaSpeedDown => 'إبطاء التشغيل';
+
+  @override
+  String get shortcutMediaSpeedUp => 'تسريع التشغيل';
+
+  @override
+  String get shortcutMediaJumpStart => 'الانتقال إلى البداية';
+
+  @override
+  String get shortcutMediaJumpEnd => 'الانتقال إلى النهاية';
+
+  @override
+  String get shortcutMediaSubtitles => 'تبديل الترجمة';
+
+  @override
+  String get shortcutMediaAbLoop => 'تكرار A-B';
+
+  @override
+  String get shortcutMediaNext => 'الملف التالي';
+
+  @override
+  String get shortcutMediaPrevious => 'الملف السابق';
+
+  @override
+  String get shortcutMediaCopyImage => 'نسخ الصورة إلى الحافظة';
+
+  @override
+  String get shortcutMediaRotate => 'تدوير 90°';
+
+  @override
+  String get shortcutMediaFileInfo => 'معلومات الملف';
+
+  @override
+  String get shortcutMediaBookmark => 'إشارة مرجعية';
+
+  @override
+  String get shortcutMediaThumbnails => 'شريط الصور المصغرة';
+
+  @override
+  String get shortcutMediaOpenWith => 'فتح باستخدام تطبيق';
+
+  @override
+  String get shortcutMediaRename => 'إعادة التسمية';
+
+  @override
+  String get shortcutMediaDelete => 'حذف';
+
+  @override
+  String get shortcutMediaToggleUi => 'إظهار / إخفاء عناصر التحكم';
+
+  @override
+  String get shortcutMediaFullscreen => 'تبديل ملء الشاشة';
+
+  @override
+  String get shortcutMediaClose => 'إغلاق الشريط / العارض';
+
+  @override
+  String get shortcutMediaJumpPercent => 'الانتقال إلى 0%–90% من الفيديو';
+
+  @override
+  String get shortcutEditorSave => 'حفظ';
+
+  @override
+  String get shortcutEditorFind => 'بحث';
+
+  @override
+  String get shortcutEditorFindNext => 'البحث عن التالي (نص منسق)';
+
+  @override
+  String get shortcutEditorFindPrevious => 'البحث عن السابق (نص منسق)';
+
+  @override
+  String get shortcutEditorGoToLine => 'الانتقال إلى سطر';
+
+  @override
+  String get shortcutEditorUndo => 'تراجع';
+
+  @override
+  String get shortcutEditorRedo => 'إعادة';
+
+  @override
+  String get shortcutEditorSelectAll => 'تحديد الكل';
+
+  @override
+  String get shortcutEditorToggleComment => 'تبديل التعليق';
+
+  @override
+  String get shortcutEditorWordWrap => 'تبديل التفاف النص';
+
+  @override
+  String get shortcutEditorMoveLineUp => 'تحريك السطر لأعلى';
+
+  @override
+  String get shortcutEditorMoveLineDown => 'تحريك السطر لأسفل';
+
+  @override
+  String get shortcutEditorIndent => 'زيادة المسافة البادئة';
+
+  @override
+  String get shortcutEditorOutdent => 'تقليل المسافة البادئة';
+
+  @override
+  String get shortcutEditorCloseTab => 'إغلاق علامة التبويب';
+
+  @override
+  String get shortcutEditorNextTab => 'علامة التبويب التالية';
+
+  @override
+  String get shortcutEditorPreviousTab => 'علامة التبويب السابقة';
+
+  @override
+  String get shortcutPdfFind => 'بحث';
+
+  @override
+  String get shortcutPdfFindNext => 'البحث عن التالي';
+
+  @override
+  String get shortcutPdfFindPrevious => 'البحث عن السابق';
+
+  @override
+  String get shortcutPdfPrint => 'طباعة';
+
+  @override
+  String get shortcutPdfZoomIn => 'تكبير';
+
+  @override
+  String get shortcutPdfZoomOut => 'تصغير';
+
+  @override
+  String get shortcutPdfFitZoom => 'ملاءمة للنافذة';
+
+  @override
+  String get shortcutPdfCopy => 'نسخ التحديد';
+
+  @override
+  String get shortcutPdfSelectAll => 'تحديد الكل';
+
+  @override
+  String get shortcutPdfPageNext => 'الشاشة التالية';
+
+  @override
+  String get shortcutPdfPagePrevious => 'الشاشة السابقة';
+
+  @override
+  String get shortcutPdfFirstPage => 'الصفحة الأولى';
+
+  @override
+  String get shortcutPdfLastPage => 'الصفحة الأخيرة';
+
+  @override
+  String get shortcutPdfScroll => 'التمرير عموديًا';
+
+  @override
+  String get shortcutPdfPanOrTurn => 'تحريك أو قلب الصفحة';
+
+  @override
+  String get shortcutPdfClose => 'إغلاق البحث أو العارض';
+
+  @override
+  String get shortcutComicNextPage => 'الصفحة التالية';
+
+  @override
+  String get shortcutComicPreviousPage => 'الصفحة السابقة';
+
+  @override
+  String get shortcutComicScrollDown => 'التمرير لأسفل';
+
+  @override
+  String get shortcutComicScrollUp => 'التمرير لأعلى';
+
+  @override
+  String get shortcutComicFirstPage => 'الصفحة الأولى';
+
+  @override
+  String get shortcutComicLastPage => 'الصفحة الأخيرة';
+
+  @override
+  String get shortcutComicTurnDirection => 'قلب الصفحة (حسب اتجاه القراءة)';
+
+  @override
+  String get shortcutComicClose => 'إغلاق القارئ';
+
+  @override
+  String get shortcutImageEditorUndo => 'تراجع';
+
+  @override
+  String get shortcutImageEditorSave => 'حفظ';
+
+  @override
+  String get shortcutImageEditorClose => 'إلغاء الأداة أو الإغلاق';
+
+  @override
+  String get shortcutAuthSearch => 'التركيز على البحث';
+
+  @override
+  String get shortcutAuthRefresh => 'تحديث';
 }

@@ -5,6 +5,7 @@ import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/data/services/biometric_enrollment_guard.dart';
 import 'package:vaultexplorer/data/services/password_hasher.dart';
@@ -109,6 +110,7 @@ class AppSettingsController extends _$AppSettingsController {
     }
     if (!ref.mounted) return;
     VeLog.enabled = s.debugLoggingEnabled;
+    appShortcutsNotifier.value = s.keyboardShortcuts;
 
     bool bioAvail = false;
     try {
@@ -200,7 +202,12 @@ class AppSettingsController extends _$AppSettingsController {
         updated.debugLoggingEnabled != state.settings.debugLoggingEnabled;
     final blockScreenshotsChanged =
         updated.blockScreenshots != state.settings.blockScreenshots;
+    final shortcutsChanged =
+        updated.keyboardShortcuts != state.settings.keyboardShortcuts;
     state = state._copy(settings: updated);
+    if (shortcutsChanged) {
+      appShortcutsNotifier.value = updated.keyboardShortcuts;
+    }
     if (blockScreenshotsChanged) {
       final policy = ref.read(secureScreenPolicyProvider);
       if (state.disguiseMode == DisguiseMode.decoy) {
@@ -484,5 +491,6 @@ class AppSettingsController extends _$AppSettingsController {
           .setNotificationLocale(imported.languageCode);
     }
     state = state._copy(settings: imported);
+    appShortcutsNotifier.value = imported.keyboardShortcuts;
   }
 }

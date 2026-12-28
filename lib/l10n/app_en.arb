@@ -16021,5 +16021,374 @@
   "textEditorEditSource": "Edit source",
   "@textEditorEditSource": {
     "description": "Menu item: edit the raw markup of a rich text file"
-  }
+  },
+  "keyboardShortcutsTitle": "Keyboard shortcuts",
+  "@keyboardShortcutsTitle": {
+    "description": "Title of the keyboard shortcut map and keybinding settings screen"
+  },
+  "keyboardShortcutsSubtitle": "View and rebind keyboard shortcuts",
+  "@keyboardShortcutsSubtitle": {
+    "description": "Subtitle on the Keyboard shortcuts hub tile in Settings"
+  },
+  "keyboardShortcutsSearchHint": "Search shortcuts or keys",
+  "@keyboardShortcutsSearchHint": {
+    "description": "Placeholder text in the keyboard shortcuts search field"
+  },
+  "keyboardShortcutsFilterAll": "All",
+  "@keyboardShortcutsFilterAll": {
+    "description": "Filter chip showing all keyboard shortcut groups"
+  },
+  "keyboardShortcutsResetAll": "Reset all",
+  "@keyboardShortcutsResetAll": {
+    "description": "Button that resets all custom keyboard shortcuts to defaults"
+  },
+  "keyboardShortcutsResetAllTitle": "Reset all shortcuts?",
+  "@keyboardShortcutsResetAllTitle": {
+    "description": "Confirmation dialog title before resetting all keyboard shortcuts"
+  },
+  "keyboardShortcutsResetAllMessage": "This restores every keyboard shortcut back to its default key binding.",
+  "@keyboardShortcutsResetAllMessage": {
+    "description": "Confirmation dialog message before resetting all keyboard shortcuts"
+  },
+  "keyboardShortcutsResetOneTooltip": "Reset to default",
+  "@keyboardShortcutsResetOneTooltip": {
+    "description": "Tooltip on the per-row button that restores one shortcut to its default"
+  },
+  "keyboardShortcutsModifiedLabel": "Modified",
+  "@keyboardShortcutsModifiedLabel": {
+    "description": "Badge shown on shortcuts whose binding differs from the default"
+  },
+  "keyboardShortcutsUnboundLabel": "Unbound",
+  "@keyboardShortcutsUnboundLabel": {
+    "description": "Label shown when a shortcut has been cleared so no key triggers it"
+  },
+  "keyboardShortcutsFixedLabel": "Fixed",
+  "@keyboardShortcutsFixedLabel": {
+    "description": "Label shown on non-rebindable reference shortcuts"
+  },
+  "keyboardShortcutsNoResults": "No matching shortcuts",
+  "@keyboardShortcutsNoResults": {
+    "description": "Empty state shown when a search matches no keyboard shortcuts"
+  },
+  "keyboardShortcutsConflictBanner": "{count, plural, =1{1 shortcut conflict detected. Rebind or clear the highlighted key.} other{{count} shortcut conflicts detected. Rebind or clear the highlighted keys.}}",
+  "@keyboardShortcutsConflictBanner": {
+    "description": "Warning banner when duplicate key bindings exist in the same scope",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keyboardShortcutsConflictTooltip": "Conflicts with {other}",
+  "@keyboardShortcutsConflictTooltip": {
+    "description": "Tooltip on a shortcut row warning that it conflicts with another action",
+    "placeholders": {
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "keyboardShortcutsRebindPrompt": "Press a key combination",
+  "@keyboardShortcutsRebindPrompt": {
+    "description": "Prompt shown inside the key capture dialog while waiting for input"
+  },
+  "keyboardShortcutsRebindHint": "Press Esc to cancel, or use a button below to clear or reset.",
+  "@keyboardShortcutsRebindHint": {
+    "description": "Helper text inside the key capture dialog"
+  },
+  "keyboardShortcutsCurrentLabel": "Current: {keys}",
+  "@keyboardShortcutsCurrentLabel": {
+    "description": "Shows the currently assigned key combination inside the rebind dialog",
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "keyboardShortcutsDefaultLabel": "Default: {keys}",
+  "@keyboardShortcutsDefaultLabel": {
+    "description": "Shows the default key combination inside the rebind dialog",
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "keyboardShortcutsClearButton": "Clear",
+  "@keyboardShortcutsClearButton": {
+    "description": "Button in the rebind dialog that removes the shortcut binding"
+  },
+  "keyboardShortcutsUseEscapeButton": "Use Esc",
+  "@keyboardShortcutsUseEscapeButton": {
+    "description": "Button in the rebind dialog that binds the Escape key directly"
+  },
+  "keyboardShortcutsReplaceButton": "Replace",
+  "@keyboardShortcutsReplaceButton": {
+    "description": "Button in the rebind conflict prompt that reassigns the key and unbinds the conflicting action"
+  },
+  "keyboardShortcutsAlreadyUsedMessage": "{keys} is already used by \"{action}\" ({group}). Replacing will unbind it there.",
+  "@keyboardShortcutsAlreadyUsedMessage": {
+    "description": "Warning shown inside the rebind dialog when a pressed key conflicts with another shortcut",
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "keyboardShortcutsAlreadyUsedMultipleMessage": "{keys} is already used by {others}. Replacing will unbind it there.",
+  "@keyboardShortcutsAlreadyUsedMultipleMessage": {
+    "description": "Warning shown inside the rebind dialog when a pressed key conflicts with multiple shortcuts",
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      }
+    }
+  },
+  "keyboardShortcutsGroupApp": "App & Tabs",
+  "@keyboardShortcutsGroupApp": {
+    "description": "Keyboard shortcut group for global app and browser tab actions"
+  },
+  "keyboardShortcutsGroupFileBrowser": "File Manager",
+  "@keyboardShortcutsGroupFileBrowser": {
+    "description": "Keyboard shortcut group for file browser actions"
+  },
+  "keyboardShortcutsGroupMediaViewer": "Media Viewer",
+  "@keyboardShortcutsGroupMediaViewer": {
+    "description": "Keyboard shortcut group for image, video, and audio viewer actions"
+  },
+  "keyboardShortcutsGroupTextEditor": "Text Editor",
+  "@keyboardShortcutsGroupTextEditor": {
+    "description": "Keyboard shortcut group for text and rich text editor actions"
+  },
+  "keyboardShortcutsGroupPdfViewer": "PDF Viewer",
+  "@keyboardShortcutsGroupPdfViewer": {
+    "description": "Keyboard shortcut group for the desktop PDF viewer"
+  },
+  "keyboardShortcutsGroupComicReader": "Comic & Book Reader",
+  "@keyboardShortcutsGroupComicReader": {
+    "description": "Keyboard shortcut group for the comic/book reader"
+  },
+  "keyboardShortcutsGroupImageEditor": "Image Editor",
+  "@keyboardShortcutsGroupImageEditor": {
+    "description": "Keyboard shortcut group for the image editor"
+  },
+  "keyboardShortcutsGroupAuthenticator": "Authenticator",
+  "@keyboardShortcutsGroupAuthenticator": {
+    "description": "Keyboard shortcut group for the authenticator tab"
+  },
+  "shortcutAppOpenSettings": "Open settings",
+  "@shortcutAppOpenSettings": { "description": "Keyboard shortcut action label" },
+  "shortcutAppShowShortcuts": "Show keyboard shortcuts",
+  "@shortcutAppShowShortcuts": { "description": "Keyboard shortcut action label" },
+  "shortcutAppNewWindow": "New window",
+  "@shortcutAppNewWindow": { "description": "Keyboard shortcut action label" },
+  "shortcutTabNew": "New tab",
+  "@shortcutTabNew": { "description": "Keyboard shortcut action label" },
+  "shortcutTabClose": "Close tab",
+  "@shortcutTabClose": { "description": "Keyboard shortcut action label" },
+  "shortcutTabNext": "Next tab",
+  "@shortcutTabNext": { "description": "Keyboard shortcut action label" },
+  "shortcutTabPrevious": "Previous tab",
+  "@shortcutTabPrevious": { "description": "Keyboard shortcut action label" },
+  "shortcutTabJump": "Jump to tab 1–8 / last tab",
+  "@shortcutTabJump": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutBrowserBack": "Back",
+  "@shortcutBrowserBack": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserForward": "Forward",
+  "@shortcutBrowserForward": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserUp": "Up one folder",
+  "@shortcutBrowserUp": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserEditPath": "Edit path",
+  "@shortcutBrowserEditPath": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserSearch": "Search in folder",
+  "@shortcutBrowserSearch": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserRefresh": "Refresh",
+  "@shortcutBrowserRefresh": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserNewFolder": "New folder",
+  "@shortcutBrowserNewFolder": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserSelectAll": "Select all",
+  "@shortcutBrowserSelectAll": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserCopy": "Copy",
+  "@shortcutBrowserCopy": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserCut": "Cut",
+  "@shortcutBrowserCut": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserPaste": "Paste",
+  "@shortcutBrowserPaste": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserRename": "Rename",
+  "@shortcutBrowserRename": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserDelete": "Delete",
+  "@shortcutBrowserDelete": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserOpen": "Open selected item",
+  "@shortcutBrowserOpen": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserClearSelection": "Clear selection",
+  "@shortcutBrowserClearSelection": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserJumpFirst": "Jump to first item",
+  "@shortcutBrowserJumpFirst": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserJumpLast": "Jump to last item",
+  "@shortcutBrowserJumpLast": { "description": "Keyboard shortcut action label" },
+  "shortcutBrowserArrows": "Move selection (hold Shift to extend)",
+  "@shortcutBrowserArrows": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutBrowserTypeAhead": "Jump to item by name",
+  "@shortcutBrowserTypeAhead": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutBrowserTypeAheadKey": "Type letters",
+  "@shortcutBrowserTypeAheadKey": { "description": "Key description for type-to-select in the file manager" },
+  "shortcutMediaPlayPause": "Play / pause",
+  "@shortcutMediaPlayPause": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaSeekBack": "Seek back 5s / previous image",
+  "@shortcutMediaSeekBack": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaSeekForward": "Seek forward 5s / next image",
+  "@shortcutMediaSeekForward": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaSeekHint": "Hold Shift to seek 30s in video",
+  "@shortcutMediaSeekHint": { "description": "Subtitle on media seek shortcuts" },
+  "shortcutMediaSeekBack10": "Seek back 10s",
+  "@shortcutMediaSeekBack10": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaSeekForward10": "Seek forward 10s",
+  "@shortcutMediaSeekForward10": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaVolumeUp": "Volume up",
+  "@shortcutMediaVolumeUp": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaVolumeDown": "Volume down",
+  "@shortcutMediaVolumeDown": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaMute": "Mute / unmute",
+  "@shortcutMediaMute": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaSpeedDown": "Slower playback",
+  "@shortcutMediaSpeedDown": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaSpeedUp": "Faster playback",
+  "@shortcutMediaSpeedUp": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaJumpStart": "Jump to start",
+  "@shortcutMediaJumpStart": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaJumpEnd": "Jump to end",
+  "@shortcutMediaJumpEnd": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaSubtitles": "Toggle subtitles",
+  "@shortcutMediaSubtitles": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaAbLoop": "A-B loop",
+  "@shortcutMediaAbLoop": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaNext": "Next file",
+  "@shortcutMediaNext": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaPrevious": "Previous file",
+  "@shortcutMediaPrevious": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaCopyImage": "Copy image to clipboard",
+  "@shortcutMediaCopyImage": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaRotate": "Rotate 90°",
+  "@shortcutMediaRotate": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaFileInfo": "File info",
+  "@shortcutMediaFileInfo": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaBookmark": "Bookmark",
+  "@shortcutMediaBookmark": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaThumbnails": "Thumbnail carousel",
+  "@shortcutMediaThumbnails": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaOpenWith": "Open with app",
+  "@shortcutMediaOpenWith": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaRename": "Rename",
+  "@shortcutMediaRename": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaDelete": "Delete",
+  "@shortcutMediaDelete": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaToggleUi": "Show / hide controls",
+  "@shortcutMediaToggleUi": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaFullscreen": "Toggle fullscreen",
+  "@shortcutMediaFullscreen": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaClose": "Close carousel / viewer",
+  "@shortcutMediaClose": { "description": "Keyboard shortcut action label" },
+  "shortcutMediaJumpPercent": "Jump to 0%–90% of video",
+  "@shortcutMediaJumpPercent": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutEditorSave": "Save",
+  "@shortcutEditorSave": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorFind": "Find",
+  "@shortcutEditorFind": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorFindNext": "Find next (rich text)",
+  "@shortcutEditorFindNext": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorFindPrevious": "Find previous (rich text)",
+  "@shortcutEditorFindPrevious": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorGoToLine": "Go to line",
+  "@shortcutEditorGoToLine": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorUndo": "Undo",
+  "@shortcutEditorUndo": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorRedo": "Redo",
+  "@shortcutEditorRedo": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorSelectAll": "Select all",
+  "@shortcutEditorSelectAll": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorToggleComment": "Toggle comment",
+  "@shortcutEditorToggleComment": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorWordWrap": "Toggle word wrap",
+  "@shortcutEditorWordWrap": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorMoveLineUp": "Move line up",
+  "@shortcutEditorMoveLineUp": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorMoveLineDown": "Move line down",
+  "@shortcutEditorMoveLineDown": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorIndent": "Indent",
+  "@shortcutEditorIndent": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorOutdent": "Outdent",
+  "@shortcutEditorOutdent": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorCloseTab": "Close tab",
+  "@shortcutEditorCloseTab": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorNextTab": "Next tab",
+  "@shortcutEditorNextTab": { "description": "Keyboard shortcut action label" },
+  "shortcutEditorPreviousTab": "Previous tab",
+  "@shortcutEditorPreviousTab": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfFind": "Find",
+  "@shortcutPdfFind": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfFindNext": "Find next",
+  "@shortcutPdfFindNext": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfFindPrevious": "Find previous",
+  "@shortcutPdfFindPrevious": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfPrint": "Print",
+  "@shortcutPdfPrint": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfZoomIn": "Zoom in",
+  "@shortcutPdfZoomIn": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfZoomOut": "Zoom out",
+  "@shortcutPdfZoomOut": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfFitZoom": "Fit to window",
+  "@shortcutPdfFitZoom": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfCopy": "Copy selection",
+  "@shortcutPdfCopy": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfSelectAll": "Select all",
+  "@shortcutPdfSelectAll": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfPageNext": "Next screen",
+  "@shortcutPdfPageNext": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfPagePrevious": "Previous screen",
+  "@shortcutPdfPagePrevious": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfFirstPage": "First page",
+  "@shortcutPdfFirstPage": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfLastPage": "Last page",
+  "@shortcutPdfLastPage": { "description": "Keyboard shortcut action label" },
+  "shortcutPdfScroll": "Scroll vertically",
+  "@shortcutPdfScroll": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutPdfPanOrTurn": "Pan or turn page",
+  "@shortcutPdfPanOrTurn": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutPdfClose": "Close find or viewer",
+  "@shortcutPdfClose": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutComicNextPage": "Next page",
+  "@shortcutComicNextPage": { "description": "Keyboard shortcut action label" },
+  "shortcutComicPreviousPage": "Previous page",
+  "@shortcutComicPreviousPage": { "description": "Keyboard shortcut action label" },
+  "shortcutComicScrollDown": "Scroll down",
+  "@shortcutComicScrollDown": { "description": "Keyboard shortcut action label" },
+  "shortcutComicScrollUp": "Scroll up",
+  "@shortcutComicScrollUp": { "description": "Keyboard shortcut action label" },
+  "shortcutComicFirstPage": "First page",
+  "@shortcutComicFirstPage": { "description": "Keyboard shortcut action label" },
+  "shortcutComicLastPage": "Last page",
+  "@shortcutComicLastPage": { "description": "Keyboard shortcut action label" },
+  "shortcutComicTurnDirection": "Turn page (follows reading direction)",
+  "@shortcutComicTurnDirection": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutComicClose": "Close reader",
+  "@shortcutComicClose": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutImageEditorUndo": "Undo",
+  "@shortcutImageEditorUndo": { "description": "Keyboard shortcut action label" },
+  "shortcutImageEditorSave": "Save",
+  "@shortcutImageEditorSave": { "description": "Keyboard shortcut action label" },
+  "shortcutImageEditorClose": "Cancel tool or close",
+  "@shortcutImageEditorClose": { "description": "Fixed keyboard shortcut reference label" },
+  "shortcutAuthSearch": "Focus search",
+  "@shortcutAuthSearch": { "description": "Keyboard shortcut action label" },
+  "shortcutAuthRefresh": "Refresh",
+  "@shortcutAuthRefresh": { "description": "Keyboard shortcut action label" }
 }

@@ -8,6 +8,7 @@ import 'package:vaultexplorer/core/theme/predictive_back_preference.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_toast.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
 import 'package:vaultexplorer/features/browser/viewer/text_editor_appearance_provider.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
@@ -48,6 +49,7 @@ Future<void> refreshLiveSettings(
   appToastModeNotifier.value = settings.toastMode;
   appWaveformTimelineNotifier.value = settings.useWaveformTimeline;
   appAmbientBackgroundNotifier.value = settings.useAmbientBackground;
+  appShortcutsNotifier.value = settings.keyboardShortcuts;
   SessionOnlyMode.enabled = settings.sessionOnlyVaults;
   DesktopMountPreferences.apply(
     driveLetter: settings.mountDriveLetter,

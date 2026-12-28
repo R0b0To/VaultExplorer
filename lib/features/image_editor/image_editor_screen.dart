@@ -43,6 +43,8 @@ import 'package:vaultexplorer/features/image_editor/widgets/crop_geometry.dart';
 import 'package:vaultexplorer/features/image_editor/widgets/crop_overlay.dart';
 import 'package:vaultexplorer/features/image_editor/widgets/draw_overlay.dart';
 import 'package:vaultexplorer/features/image_editor/widgets/save_image_sheet.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 import 'package:vaultexplorer/features/image_editor/widgets/text_overlay.dart';
 import 'package:vaultexplorer/features/skin_editor/skin_edit_session.dart';
 import 'package:vaultexplorer/features/settings/widgets/skin_color_picker_sheet.dart';
@@ -351,17 +353,43 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen>
   // -------------------------------------------------------------------
 
   Widget _withEditorShortcuts(BuildContext context, Widget child) {
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): () {
-          if (_canUndo) _undo();
-        },
-        const SingleActivator(LogicalKeyboardKey.keyS, control: true): () {
-          if (_isDirty) _onSavePressed();
-        },
-        // The PopScope below cancels the tool, or asks before leaving.
-        const SingleActivator(LogicalKeyboardKey.escape): () =>
-            Navigator.of(context).maybePop(),
+    final isMac = Theme.of(context).platform == TargetPlatform.macOS;
+    return ValueListenableBuilder<KeyboardShortcutBindings>(
+      valueListenable: appShortcutsNotifier,
+      builder: (context, bindings, inner) {
+        final shortcuts = <ShortcutActivator, VoidCallback>{
+          // The PopScope below cancels the tool, or asks before leaving.
+          const SingleActivator(LogicalKeyboardKey.escape): () =>
+              Navigator.of(context).maybePop(),
+        };
+        bindings.addActivators(
+          shortcuts,
+          ShortcutAction.appShowShortcuts,
+          () => unawaited(
+            showKeyboardShortcutsModal(
+              context,
+              initialGroup: ShortcutGroup.imageEditor,
+            ),
+          ),
+          isMac: isMac,
+        );
+        bindings.addActivators(
+          shortcuts,
+          ShortcutAction.imageEditorUndo,
+          () {
+            if (_canUndo) _undo();
+          },
+          isMac: isMac,
+        );
+        bindings.addActivators(
+          shortcuts,
+          ShortcutAction.imageEditorSave,
+          () {
+            if (_isDirty) _onSavePressed();
+          },
+          isMac: isMac,
+        );
+        return CallbackShortcuts(bindings: shortcuts, child: inner!);
       },
       child: Focus(autofocus: true, child: child),
     );

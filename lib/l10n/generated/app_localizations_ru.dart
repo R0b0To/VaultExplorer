@@ -13677,4 +13677,446 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get textEditorEditSource => 'Редактировать исходный код';
+
+  @override
+  String get keyboardShortcutsTitle => 'Сочетания клавиш';
+
+  @override
+  String get keyboardShortcutsSubtitle =>
+      'Просмотр и переназначение сочетаний клавиш';
+
+  @override
+  String get keyboardShortcutsSearchHint => 'Поиск сочетаний или клавиш';
+
+  @override
+  String get keyboardShortcutsFilterAll => 'Все';
+
+  @override
+  String get keyboardShortcutsResetAll => 'Сбросить все';
+
+  @override
+  String get keyboardShortcutsResetAllTitle => 'Сбросить все сочетания клавиш?';
+
+  @override
+  String get keyboardShortcutsResetAllMessage =>
+      'Все сочетания клавиш будут возвращены к значениям по умолчанию.';
+
+  @override
+  String get keyboardShortcutsResetOneTooltip =>
+      'Сбросить к значению по умолчанию';
+
+  @override
+  String get keyboardShortcutsModifiedLabel => 'Изменено';
+
+  @override
+  String get keyboardShortcutsUnboundLabel => 'Не назначено';
+
+  @override
+  String get keyboardShortcutsFixedLabel => 'Фиксировано';
+
+  @override
+  String get keyboardShortcutsNoResults => 'Подходящие сочетания не найдены';
+
+  @override
+  String keyboardShortcutsConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Обнаружено $count конфликта сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
+      many:
+          'Обнаружено $count конфликтов сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
+      few:
+          'Обнаружено $count конфликта сочетаний клавиш. Переназначьте или очистите выделенные клавиши.',
+      one:
+          'Обнаружен $count конфликт сочетаний клавиш. Переназначьте или очистите выделенную клавишу.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String keyboardShortcutsConflictTooltip(String other) {
+    return 'Конфликт с «$other»';
+  }
+
+  @override
+  String get keyboardShortcutsRebindPrompt => 'Нажмите сочетание клавиш';
+
+  @override
+  String get keyboardShortcutsRebindHint =>
+      'Нажмите Esc для отмены или используйте кнопку ниже для очистки или сброса.';
+
+  @override
+  String keyboardShortcutsCurrentLabel(String keys) {
+    return 'Текущее: $keys';
+  }
+
+  @override
+  String keyboardShortcutsDefaultLabel(String keys) {
+    return 'По умолчанию: $keys';
+  }
+
+  @override
+  String get keyboardShortcutsClearButton => 'Очистить';
+
+  @override
+  String get keyboardShortcutsUseEscapeButton => 'Использовать Esc';
+
+  @override
+  String get keyboardShortcutsReplaceButton => 'Заменить';
+
+  @override
+  String keyboardShortcutsAlreadyUsedMessage(
+    String keys,
+    String action,
+    String group,
+  ) {
+    return '$keys уже используется для «$action» ($group). Замена снимет назначение там.';
+  }
+
+  @override
+  String keyboardShortcutsAlreadyUsedMultipleMessage(
+    String keys,
+    String others,
+  ) {
+    return '$keys уже используется для $others. Замена снимет назначение там.';
+  }
+
+  @override
+  String get keyboardShortcutsGroupApp => 'Приложение и вкладки';
+
+  @override
+  String get keyboardShortcutsGroupFileBrowser => 'Файловый менеджер';
+
+  @override
+  String get keyboardShortcutsGroupMediaViewer => 'Медиапросмотрщик';
+
+  @override
+  String get keyboardShortcutsGroupTextEditor => 'Текстовый редактор';
+
+  @override
+  String get keyboardShortcutsGroupPdfViewer => 'Просмотр PDF';
+
+  @override
+  String get keyboardShortcutsGroupComicReader => 'Чтение комиксов и книг';
+
+  @override
+  String get keyboardShortcutsGroupImageEditor => 'Редактор изображений';
+
+  @override
+  String get keyboardShortcutsGroupAuthenticator => 'Аутентификатор';
+
+  @override
+  String get shortcutAppOpenSettings => 'Открыть настройки';
+
+  @override
+  String get shortcutAppShowShortcuts => 'Показать сочетания клавиш';
+
+  @override
+  String get shortcutAppNewWindow => 'Новое окно';
+
+  @override
+  String get shortcutTabNew => 'Новая вкладка';
+
+  @override
+  String get shortcutTabClose => 'Закрыть вкладку';
+
+  @override
+  String get shortcutTabNext => 'Следующая вкладка';
+
+  @override
+  String get shortcutTabPrevious => 'Предыдущая вкладка';
+
+  @override
+  String get shortcutTabJump => 'Перейти к вкладке 1–8 / последней';
+
+  @override
+  String get shortcutBrowserBack => 'Назад';
+
+  @override
+  String get shortcutBrowserForward => 'Вперёд';
+
+  @override
+  String get shortcutBrowserUp => 'На папку вверх';
+
+  @override
+  String get shortcutBrowserEditPath => 'Изменить путь';
+
+  @override
+  String get shortcutBrowserSearch => 'Поиск в папке';
+
+  @override
+  String get shortcutBrowserRefresh => 'Обновить';
+
+  @override
+  String get shortcutBrowserNewFolder => 'Новая папка';
+
+  @override
+  String get shortcutBrowserSelectAll => 'Выбрать все';
+
+  @override
+  String get shortcutBrowserCopy => 'Копировать';
+
+  @override
+  String get shortcutBrowserCut => 'Вырезать';
+
+  @override
+  String get shortcutBrowserPaste => 'Вставить';
+
+  @override
+  String get shortcutBrowserRename => 'Переименовать';
+
+  @override
+  String get shortcutBrowserDelete => 'Удалить';
+
+  @override
+  String get shortcutBrowserOpen => 'Открыть выбранный элемент';
+
+  @override
+  String get shortcutBrowserClearSelection => 'Снять выделение';
+
+  @override
+  String get shortcutBrowserJumpFirst => 'Перейти к первому элементу';
+
+  @override
+  String get shortcutBrowserJumpLast => 'Перейти к последнему элементу';
+
+  @override
+  String get shortcutBrowserArrows =>
+      'Переместить выделение (удерживайте Shift для расширения)';
+
+  @override
+  String get shortcutBrowserTypeAhead => 'Перейти к элементу по имени';
+
+  @override
+  String get shortcutBrowserTypeAheadKey => 'Ввод букв';
+
+  @override
+  String get shortcutMediaPlayPause => 'Воспроизведение / пауза';
+
+  @override
+  String get shortcutMediaSeekBack => 'Назад на 5 с / предыдущее изображение';
+
+  @override
+  String get shortcutMediaSeekForward =>
+      'Вперёд на 5 с / следующее изображение';
+
+  @override
+  String get shortcutMediaSeekHint =>
+      'Удерживайте Shift для перемотки видео на 30 с';
+
+  @override
+  String get shortcutMediaSeekBack10 => 'Назад на 10 с';
+
+  @override
+  String get shortcutMediaSeekForward10 => 'Вперёд на 10 с';
+
+  @override
+  String get shortcutMediaVolumeUp => 'Громче';
+
+  @override
+  String get shortcutMediaVolumeDown => 'Тише';
+
+  @override
+  String get shortcutMediaMute => 'Выключить / включить звук';
+
+  @override
+  String get shortcutMediaSpeedDown => 'Медленнее';
+
+  @override
+  String get shortcutMediaSpeedUp => 'Быстрее';
+
+  @override
+  String get shortcutMediaJumpStart => 'В начало';
+
+  @override
+  String get shortcutMediaJumpEnd => 'В конец';
+
+  @override
+  String get shortcutMediaSubtitles => 'Субтитры';
+
+  @override
+  String get shortcutMediaAbLoop => 'Повтор A-B';
+
+  @override
+  String get shortcutMediaNext => 'Следующий файл';
+
+  @override
+  String get shortcutMediaPrevious => 'Предыдущий файл';
+
+  @override
+  String get shortcutMediaCopyImage => 'Копировать изображение в буфер обмена';
+
+  @override
+  String get shortcutMediaRotate => 'Повернуть на 90°';
+
+  @override
+  String get shortcutMediaFileInfo => 'Сведения о файле';
+
+  @override
+  String get shortcutMediaBookmark => 'Закладка';
+
+  @override
+  String get shortcutMediaThumbnails => 'Лента миниатюр';
+
+  @override
+  String get shortcutMediaOpenWith => 'Открыть в приложении';
+
+  @override
+  String get shortcutMediaRename => 'Переименовать';
+
+  @override
+  String get shortcutMediaDelete => 'Удалить';
+
+  @override
+  String get shortcutMediaToggleUi => 'Показать / скрыть элементы управления';
+
+  @override
+  String get shortcutMediaFullscreen => 'Полноэкранный режим';
+
+  @override
+  String get shortcutMediaClose => 'Закрыть ленту / просмотр';
+
+  @override
+  String get shortcutMediaJumpPercent => 'Перейти к 0%–90% видео';
+
+  @override
+  String get shortcutEditorSave => 'Сохранить';
+
+  @override
+  String get shortcutEditorFind => 'Найти';
+
+  @override
+  String get shortcutEditorFindNext => 'Найти далее (форматированный текст)';
+
+  @override
+  String get shortcutEditorFindPrevious =>
+      'Найти ранее (форматированный текст)';
+
+  @override
+  String get shortcutEditorGoToLine => 'Перейти к строке';
+
+  @override
+  String get shortcutEditorUndo => 'Отменить';
+
+  @override
+  String get shortcutEditorRedo => 'Повторить';
+
+  @override
+  String get shortcutEditorSelectAll => 'Выбрать все';
+
+  @override
+  String get shortcutEditorToggleComment => 'Переключить комментарий';
+
+  @override
+  String get shortcutEditorWordWrap => 'Перенос строк';
+
+  @override
+  String get shortcutEditorMoveLineUp => 'Переместить строку вверх';
+
+  @override
+  String get shortcutEditorMoveLineDown => 'Переместить строку вниз';
+
+  @override
+  String get shortcutEditorIndent => 'Увеличить отступ';
+
+  @override
+  String get shortcutEditorOutdent => 'Уменьшить отступ';
+
+  @override
+  String get shortcutEditorCloseTab => 'Закрыть вкладку';
+
+  @override
+  String get shortcutEditorNextTab => 'Следующая вкладка';
+
+  @override
+  String get shortcutEditorPreviousTab => 'Предыдущая вкладка';
+
+  @override
+  String get shortcutPdfFind => 'Найти';
+
+  @override
+  String get shortcutPdfFindNext => 'Найти далее';
+
+  @override
+  String get shortcutPdfFindPrevious => 'Найти ранее';
+
+  @override
+  String get shortcutPdfPrint => 'Печать';
+
+  @override
+  String get shortcutPdfZoomIn => 'Увеличить';
+
+  @override
+  String get shortcutPdfZoomOut => 'Уменьшить';
+
+  @override
+  String get shortcutPdfFitZoom => 'По размеру окна';
+
+  @override
+  String get shortcutPdfCopy => 'Копировать выделенное';
+
+  @override
+  String get shortcutPdfSelectAll => 'Выбрать все';
+
+  @override
+  String get shortcutPdfPageNext => 'Следующий экран';
+
+  @override
+  String get shortcutPdfPagePrevious => 'Предыдущий экран';
+
+  @override
+  String get shortcutPdfFirstPage => 'Первая страница';
+
+  @override
+  String get shortcutPdfLastPage => 'Последняя страница';
+
+  @override
+  String get shortcutPdfScroll => 'Прокрутка по вертикали';
+
+  @override
+  String get shortcutPdfPanOrTurn => 'Сдвиг или перелистывание страницы';
+
+  @override
+  String get shortcutPdfClose => 'Закрыть поиск или просмотр';
+
+  @override
+  String get shortcutComicNextPage => 'Следующая страница';
+
+  @override
+  String get shortcutComicPreviousPage => 'Предыдущая страница';
+
+  @override
+  String get shortcutComicScrollDown => 'Прокрутить вниз';
+
+  @override
+  String get shortcutComicScrollUp => 'Прокрутить вверх';
+
+  @override
+  String get shortcutComicFirstPage => 'Первая страница';
+
+  @override
+  String get shortcutComicLastPage => 'Последняя страница';
+
+  @override
+  String get shortcutComicTurnDirection =>
+      'Перелистнуть страницу (по направлению чтения)';
+
+  @override
+  String get shortcutComicClose => 'Закрыть читатель';
+
+  @override
+  String get shortcutImageEditorUndo => 'Отменить';
+
+  @override
+  String get shortcutImageEditorSave => 'Сохранить';
+
+  @override
+  String get shortcutImageEditorClose => 'Отменить инструмент или закрыть';
+
+  @override
+  String get shortcutAuthSearch => 'Фокус на поиске';
+
+  @override
+  String get shortcutAuthRefresh => 'Обновить';
 }

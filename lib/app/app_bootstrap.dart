@@ -27,6 +27,7 @@ import 'package:vaultexplorer/core/utils/crypto_scratch.dart';
 import 'package:vaultexplorer/core/utils/frame_jank_monitor.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/core/engine/desktop/desktop_transfer_service.dart';
 import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart';
 import 'package:vaultexplorer/data/services/private_record_file.dart';
@@ -93,6 +94,7 @@ Future<void> runDeferredStartupWork(ProviderContainer container) async {
     appToastModeNotifier.value = settings.toastMode;
     appWaveformTimelineNotifier.value = settings.useWaveformTimeline;
     appAmbientBackgroundNotifier.value = settings.useAmbientBackground;
+    appShortcutsNotifier.value = settings.keyboardShortcuts;
     SessionOnlyMode.enabled = settings.sessionOnlyVaults;
     DesktopMountPreferences.apply(
       driveLetter: settings.mountDriveLetter,

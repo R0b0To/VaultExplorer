@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/l10n/generated/app_localizations.dart';
 
 /// An action offered for a file or folder, in the item actions sheet and in
@@ -59,6 +60,22 @@ enum FileItemAction {
     FileItemAction.delete => 'Del',
     _ => null,
   };
+
+  /// The live key label for this action under [bindings], or null if none or
+  /// unbound.
+  String? shortcutIn(
+    KeyboardShortcutBindings bindings, {
+    required bool isMac,
+  }) {
+    final action = switch (this) {
+      FileItemAction.rename => ShortcutAction.browserRename,
+      FileItemAction.copy => ShortcutAction.browserCopy,
+      FileItemAction.move => ShortcutAction.browserCut,
+      FileItemAction.delete => ShortcutAction.browserDelete,
+      _ => null,
+    };
+    return action == null ? null : bindings.tooltipLabel(action, isMac: isMac);
+  }
 
   /// How many actions the quick row can hold. Each button needs at least
   /// 48dp, so this many still fit on a 360dp-wide phone.

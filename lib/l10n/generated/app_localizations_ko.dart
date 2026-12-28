@@ -12865,4 +12865,431 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get textEditorEditSource => '소스 편집';
+
+  @override
+  String get keyboardShortcutsTitle => '키보드 단축키';
+
+  @override
+  String get keyboardShortcutsSubtitle => '키보드 단축키 보기 및 다시 지정';
+
+  @override
+  String get keyboardShortcutsSearchHint => '단축키 또는 키 검색';
+
+  @override
+  String get keyboardShortcutsFilterAll => '전체';
+
+  @override
+  String get keyboardShortcutsResetAll => '모두 초기화';
+
+  @override
+  String get keyboardShortcutsResetAllTitle => '모든 단축키를 초기화하시겠습니까?';
+
+  @override
+  String get keyboardShortcutsResetAllMessage => '모든 키보드 단축키를 기본 키 설정으로 되돌립니다.';
+
+  @override
+  String get keyboardShortcutsResetOneTooltip => '기본값으로 초기화';
+
+  @override
+  String get keyboardShortcutsModifiedLabel => '수정됨';
+
+  @override
+  String get keyboardShortcutsUnboundLabel => '지정 안 됨';
+
+  @override
+  String get keyboardShortcutsFixedLabel => '고정됨';
+
+  @override
+  String get keyboardShortcutsNoResults => '일치하는 단축키 없음';
+
+  @override
+  String keyboardShortcutsConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '단축키 충돌 $count건이 감지되었습니다. 강조 표시된 키를 다시 지정하거나 지우세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String keyboardShortcutsConflictTooltip(String other) {
+    return '$other와(과) 충돌';
+  }
+
+  @override
+  String get keyboardShortcutsRebindPrompt => '키 조합을 누르세요';
+
+  @override
+  String get keyboardShortcutsRebindHint =>
+      'Esc를 눌러 취소하거나 아래 버튼을 사용해 지우거나 초기화하세요.';
+
+  @override
+  String keyboardShortcutsCurrentLabel(String keys) {
+    return '현재: $keys';
+  }
+
+  @override
+  String keyboardShortcutsDefaultLabel(String keys) {
+    return '기본값: $keys';
+  }
+
+  @override
+  String get keyboardShortcutsClearButton => '지우기';
+
+  @override
+  String get keyboardShortcutsUseEscapeButton => 'Esc 사용';
+
+  @override
+  String get keyboardShortcutsReplaceButton => '바꾸기';
+
+  @override
+  String keyboardShortcutsAlreadyUsedMessage(
+    String keys,
+    String action,
+    String group,
+  ) {
+    return '$keys 키는 이미 \"$action\"($group)에서 사용 중입니다. 바꾸면 기존 지정이 해제됩니다.';
+  }
+
+  @override
+  String keyboardShortcutsAlreadyUsedMultipleMessage(
+    String keys,
+    String others,
+  ) {
+    return '$keys 키는 이미 $others에서 사용 중입니다. 바꾸면 기존 지정이 해제됩니다.';
+  }
+
+  @override
+  String get keyboardShortcutsGroupApp => '앱 및 탭';
+
+  @override
+  String get keyboardShortcutsGroupFileBrowser => '파일 관리자';
+
+  @override
+  String get keyboardShortcutsGroupMediaViewer => '미디어 뷰어';
+
+  @override
+  String get keyboardShortcutsGroupTextEditor => '텍스트 편집기';
+
+  @override
+  String get keyboardShortcutsGroupPdfViewer => 'PDF 뷰어';
+
+  @override
+  String get keyboardShortcutsGroupComicReader => '만화 및 도서 리더';
+
+  @override
+  String get keyboardShortcutsGroupImageEditor => '이미지 편집기';
+
+  @override
+  String get keyboardShortcutsGroupAuthenticator => '인증기';
+
+  @override
+  String get shortcutAppOpenSettings => '설정 열기';
+
+  @override
+  String get shortcutAppShowShortcuts => '키보드 단축키 표시';
+
+  @override
+  String get shortcutAppNewWindow => '새 창';
+
+  @override
+  String get shortcutTabNew => '새 탭';
+
+  @override
+  String get shortcutTabClose => '탭 닫기';
+
+  @override
+  String get shortcutTabNext => '다음 탭';
+
+  @override
+  String get shortcutTabPrevious => '이전 탭';
+
+  @override
+  String get shortcutTabJump => '탭 1–8 / 마지막 탭으로 이동';
+
+  @override
+  String get shortcutBrowserBack => '뒤로';
+
+  @override
+  String get shortcutBrowserForward => '앞으로';
+
+  @override
+  String get shortcutBrowserUp => '상위 폴더로';
+
+  @override
+  String get shortcutBrowserEditPath => '경로 편집';
+
+  @override
+  String get shortcutBrowserSearch => '폴더에서 검색';
+
+  @override
+  String get shortcutBrowserRefresh => '새로 고침';
+
+  @override
+  String get shortcutBrowserNewFolder => '새 폴더';
+
+  @override
+  String get shortcutBrowserSelectAll => '모두 선택';
+
+  @override
+  String get shortcutBrowserCopy => '복사';
+
+  @override
+  String get shortcutBrowserCut => '잘라내기';
+
+  @override
+  String get shortcutBrowserPaste => '붙여넣기';
+
+  @override
+  String get shortcutBrowserRename => '이름 바꾸기';
+
+  @override
+  String get shortcutBrowserDelete => '삭제';
+
+  @override
+  String get shortcutBrowserOpen => '선택한 항목 열기';
+
+  @override
+  String get shortcutBrowserClearSelection => '선택 해제';
+
+  @override
+  String get shortcutBrowserJumpFirst => '첫 번째 항목으로 이동';
+
+  @override
+  String get shortcutBrowserJumpLast => '마지막 항목으로 이동';
+
+  @override
+  String get shortcutBrowserArrows => '선택 이동 (Shift를 누른 채 확장)';
+
+  @override
+  String get shortcutBrowserTypeAhead => '이름으로 항목 이동';
+
+  @override
+  String get shortcutBrowserTypeAheadKey => '문자 입력';
+
+  @override
+  String get shortcutMediaPlayPause => '재생 / 일시정지';
+
+  @override
+  String get shortcutMediaSeekBack => '5초 뒤로 / 이전 이미지';
+
+  @override
+  String get shortcutMediaSeekForward => '5초 앞으로 / 다음 이미지';
+
+  @override
+  String get shortcutMediaSeekHint => '동영상에서 Shift를 누르면 30초 이동';
+
+  @override
+  String get shortcutMediaSeekBack10 => '10초 뒤로';
+
+  @override
+  String get shortcutMediaSeekForward10 => '10초 앞으로';
+
+  @override
+  String get shortcutMediaVolumeUp => '음량 높이기';
+
+  @override
+  String get shortcutMediaVolumeDown => '음량 낮추기';
+
+  @override
+  String get shortcutMediaMute => '음소거 전환';
+
+  @override
+  String get shortcutMediaSpeedDown => '재생 속도 느리게';
+
+  @override
+  String get shortcutMediaSpeedUp => '재생 속도 빠르게';
+
+  @override
+  String get shortcutMediaJumpStart => '처음으로 이동';
+
+  @override
+  String get shortcutMediaJumpEnd => '끝으로 이동';
+
+  @override
+  String get shortcutMediaSubtitles => '자막 전환';
+
+  @override
+  String get shortcutMediaAbLoop => 'A-B 구간 반복';
+
+  @override
+  String get shortcutMediaNext => '다음 파일';
+
+  @override
+  String get shortcutMediaPrevious => '이전 파일';
+
+  @override
+  String get shortcutMediaCopyImage => '이미지를 클립보드에 복사';
+
+  @override
+  String get shortcutMediaRotate => '90° 회전';
+
+  @override
+  String get shortcutMediaFileInfo => '파일 정보';
+
+  @override
+  String get shortcutMediaBookmark => '북마크';
+
+  @override
+  String get shortcutMediaThumbnails => '썸네일 캐러셀';
+
+  @override
+  String get shortcutMediaOpenWith => '다른 앱으로 열기';
+
+  @override
+  String get shortcutMediaRename => '이름 바꾸기';
+
+  @override
+  String get shortcutMediaDelete => '삭제';
+
+  @override
+  String get shortcutMediaToggleUi => '컨트롤 표시 / 숨기기';
+
+  @override
+  String get shortcutMediaFullscreen => '전체 화면 전환';
+
+  @override
+  String get shortcutMediaClose => '캐러셀 / 뷰어 닫기';
+
+  @override
+  String get shortcutMediaJumpPercent => '동영상의 0%–90% 위치로 이동';
+
+  @override
+  String get shortcutEditorSave => '저장';
+
+  @override
+  String get shortcutEditorFind => '찾기';
+
+  @override
+  String get shortcutEditorFindNext => '다음 찾기 (서식 있는 텍스트)';
+
+  @override
+  String get shortcutEditorFindPrevious => '이전 찾기 (서식 있는 텍스트)';
+
+  @override
+  String get shortcutEditorGoToLine => '줄로 이동';
+
+  @override
+  String get shortcutEditorUndo => '실행 취소';
+
+  @override
+  String get shortcutEditorRedo => '다시 실행';
+
+  @override
+  String get shortcutEditorSelectAll => '모두 선택';
+
+  @override
+  String get shortcutEditorToggleComment => '주석 전환';
+
+  @override
+  String get shortcutEditorWordWrap => '자동 줄 바꿈 전환';
+
+  @override
+  String get shortcutEditorMoveLineUp => '줄 위로 이동';
+
+  @override
+  String get shortcutEditorMoveLineDown => '줄 아래로 이동';
+
+  @override
+  String get shortcutEditorIndent => '들여쓰기';
+
+  @override
+  String get shortcutEditorOutdent => '내어쓰기';
+
+  @override
+  String get shortcutEditorCloseTab => '탭 닫기';
+
+  @override
+  String get shortcutEditorNextTab => '다음 탭';
+
+  @override
+  String get shortcutEditorPreviousTab => '이전 탭';
+
+  @override
+  String get shortcutPdfFind => '찾기';
+
+  @override
+  String get shortcutPdfFindNext => '다음 찾기';
+
+  @override
+  String get shortcutPdfFindPrevious => '이전 찾기';
+
+  @override
+  String get shortcutPdfPrint => '인쇄';
+
+  @override
+  String get shortcutPdfZoomIn => '확대';
+
+  @override
+  String get shortcutPdfZoomOut => '축소';
+
+  @override
+  String get shortcutPdfFitZoom => '창에 맞추기';
+
+  @override
+  String get shortcutPdfCopy => '선택 영역 복사';
+
+  @override
+  String get shortcutPdfSelectAll => '모두 선택';
+
+  @override
+  String get shortcutPdfPageNext => '다음 화면';
+
+  @override
+  String get shortcutPdfPagePrevious => '이전 화면';
+
+  @override
+  String get shortcutPdfFirstPage => '첫 페이지';
+
+  @override
+  String get shortcutPdfLastPage => '마지막 페이지';
+
+  @override
+  String get shortcutPdfScroll => '세로 스크롤';
+
+  @override
+  String get shortcutPdfPanOrTurn => '이동 또는 페이지 넘기기';
+
+  @override
+  String get shortcutPdfClose => '찾기 또는 뷰어 닫기';
+
+  @override
+  String get shortcutComicNextPage => '다음 페이지';
+
+  @override
+  String get shortcutComicPreviousPage => '이전 페이지';
+
+  @override
+  String get shortcutComicScrollDown => '아래로 스크롤';
+
+  @override
+  String get shortcutComicScrollUp => '위로 스크롤';
+
+  @override
+  String get shortcutComicFirstPage => '첫 페이지';
+
+  @override
+  String get shortcutComicLastPage => '마지막 페이지';
+
+  @override
+  String get shortcutComicTurnDirection => '페이지 넘기기 (읽기 방향 따름)';
+
+  @override
+  String get shortcutComicClose => '리더 닫기';
+
+  @override
+  String get shortcutImageEditorUndo => '실행 취소';
+
+  @override
+  String get shortcutImageEditorSave => '저장';
+
+  @override
+  String get shortcutImageEditorClose => '도구 취소 또는 닫기';
+
+  @override
+  String get shortcutAuthSearch => '검색에 포커스';
+
+  @override
+  String get shortcutAuthRefresh => '새로 고침';
 }

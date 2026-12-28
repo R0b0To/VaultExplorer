@@ -12648,4 +12648,430 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get textEditorEditSource => '编辑源代码';
+
+  @override
+  String get keyboardShortcutsTitle => '键盘快捷键';
+
+  @override
+  String get keyboardShortcutsSubtitle => '查看和重新绑定键盘快捷键';
+
+  @override
+  String get keyboardShortcutsSearchHint => '搜索快捷键或按键';
+
+  @override
+  String get keyboardShortcutsFilterAll => '全部';
+
+  @override
+  String get keyboardShortcutsResetAll => '全部重置';
+
+  @override
+  String get keyboardShortcutsResetAllTitle => '重置所有快捷键？';
+
+  @override
+  String get keyboardShortcutsResetAllMessage => '这将把所有键盘快捷键恢复为默认按键绑定。';
+
+  @override
+  String get keyboardShortcutsResetOneTooltip => '恢复默认';
+
+  @override
+  String get keyboardShortcutsModifiedLabel => '已修改';
+
+  @override
+  String get keyboardShortcutsUnboundLabel => '未绑定';
+
+  @override
+  String get keyboardShortcutsFixedLabel => '固定';
+
+  @override
+  String get keyboardShortcutsNoResults => '没有匹配的快捷键';
+
+  @override
+  String keyboardShortcutsConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '检测到 $count 处快捷键冲突。请重新绑定或清除高亮显示的按键。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String keyboardShortcutsConflictTooltip(String other) {
+    return '与 $other 冲突';
+  }
+
+  @override
+  String get keyboardShortcutsRebindPrompt => '请按下组合键';
+
+  @override
+  String get keyboardShortcutsRebindHint => '按 Esc 取消，或使用下方按钮清除或重置。';
+
+  @override
+  String keyboardShortcutsCurrentLabel(String keys) {
+    return '当前：$keys';
+  }
+
+  @override
+  String keyboardShortcutsDefaultLabel(String keys) {
+    return '默认：$keys';
+  }
+
+  @override
+  String get keyboardShortcutsClearButton => '清除';
+
+  @override
+  String get keyboardShortcutsUseEscapeButton => '使用 Esc';
+
+  @override
+  String get keyboardShortcutsReplaceButton => '替换';
+
+  @override
+  String keyboardShortcutsAlreadyUsedMessage(
+    String keys,
+    String action,
+    String group,
+  ) {
+    return '$keys 已被“$action”（$group）使用。替换后将解除原有的绑定。';
+  }
+
+  @override
+  String keyboardShortcutsAlreadyUsedMultipleMessage(
+    String keys,
+    String others,
+  ) {
+    return '$keys 已被 $others 使用。替换后将解除原有的绑定。';
+  }
+
+  @override
+  String get keyboardShortcutsGroupApp => '应用与标签页';
+
+  @override
+  String get keyboardShortcutsGroupFileBrowser => '文件管理器';
+
+  @override
+  String get keyboardShortcutsGroupMediaViewer => '媒体查看器';
+
+  @override
+  String get keyboardShortcutsGroupTextEditor => '文本编辑器';
+
+  @override
+  String get keyboardShortcutsGroupPdfViewer => 'PDF 查看器';
+
+  @override
+  String get keyboardShortcutsGroupComicReader => '漫画与图书阅读器';
+
+  @override
+  String get keyboardShortcutsGroupImageEditor => '图像编辑器';
+
+  @override
+  String get keyboardShortcutsGroupAuthenticator => '身份验证器';
+
+  @override
+  String get shortcutAppOpenSettings => '打开设置';
+
+  @override
+  String get shortcutAppShowShortcuts => '显示键盘快捷键';
+
+  @override
+  String get shortcutAppNewWindow => '新建窗口';
+
+  @override
+  String get shortcutTabNew => '新建标签页';
+
+  @override
+  String get shortcutTabClose => '关闭标签页';
+
+  @override
+  String get shortcutTabNext => '下一个标签页';
+
+  @override
+  String get shortcutTabPrevious => '上一个标签页';
+
+  @override
+  String get shortcutTabJump => '跳转到第 1–8 / 最后一个标签页';
+
+  @override
+  String get shortcutBrowserBack => '返回';
+
+  @override
+  String get shortcutBrowserForward => '前进';
+
+  @override
+  String get shortcutBrowserUp => '返回上级文件夹';
+
+  @override
+  String get shortcutBrowserEditPath => '编辑路径';
+
+  @override
+  String get shortcutBrowserSearch => '在文件夹中搜索';
+
+  @override
+  String get shortcutBrowserRefresh => '刷新';
+
+  @override
+  String get shortcutBrowserNewFolder => '新建文件夹';
+
+  @override
+  String get shortcutBrowserSelectAll => '全选';
+
+  @override
+  String get shortcutBrowserCopy => '复制';
+
+  @override
+  String get shortcutBrowserCut => '剪切';
+
+  @override
+  String get shortcutBrowserPaste => '粘贴';
+
+  @override
+  String get shortcutBrowserRename => '重命名';
+
+  @override
+  String get shortcutBrowserDelete => '删除';
+
+  @override
+  String get shortcutBrowserOpen => '打开所选项';
+
+  @override
+  String get shortcutBrowserClearSelection => '清除选择';
+
+  @override
+  String get shortcutBrowserJumpFirst => '跳转到第一项';
+
+  @override
+  String get shortcutBrowserJumpLast => '跳转到最后一项';
+
+  @override
+  String get shortcutBrowserArrows => '移动选择（按住 Shift 扩展选择）';
+
+  @override
+  String get shortcutBrowserTypeAhead => '按名称跳转到项目';
+
+  @override
+  String get shortcutBrowserTypeAheadKey => '输入字母';
+
+  @override
+  String get shortcutMediaPlayPause => '播放 / 暂停';
+
+  @override
+  String get shortcutMediaSeekBack => '后退 5 秒 / 上一张图片';
+
+  @override
+  String get shortcutMediaSeekForward => '前进 5 秒 / 下一张图片';
+
+  @override
+  String get shortcutMediaSeekHint => '按住 Shift 在视频中快进/快退 30 秒';
+
+  @override
+  String get shortcutMediaSeekBack10 => '后退 10 秒';
+
+  @override
+  String get shortcutMediaSeekForward10 => '前进 10 秒';
+
+  @override
+  String get shortcutMediaVolumeUp => '增大音量';
+
+  @override
+  String get shortcutMediaVolumeDown => '减小音量';
+
+  @override
+  String get shortcutMediaMute => '静音 / 取消静音';
+
+  @override
+  String get shortcutMediaSpeedDown => '降低播放速度';
+
+  @override
+  String get shortcutMediaSpeedUp => '提高播放速度';
+
+  @override
+  String get shortcutMediaJumpStart => '跳到开头';
+
+  @override
+  String get shortcutMediaJumpEnd => '跳到结尾';
+
+  @override
+  String get shortcutMediaSubtitles => '切换字幕';
+
+  @override
+  String get shortcutMediaAbLoop => 'A-B 循环';
+
+  @override
+  String get shortcutMediaNext => '下一个文件';
+
+  @override
+  String get shortcutMediaPrevious => '上一个文件';
+
+  @override
+  String get shortcutMediaCopyImage => '复制图片到剪贴板';
+
+  @override
+  String get shortcutMediaRotate => '旋转 90°';
+
+  @override
+  String get shortcutMediaFileInfo => '文件信息';
+
+  @override
+  String get shortcutMediaBookmark => '书签';
+
+  @override
+  String get shortcutMediaThumbnails => '缩略图轮播';
+
+  @override
+  String get shortcutMediaOpenWith => '用其他应用打开';
+
+  @override
+  String get shortcutMediaRename => '重命名';
+
+  @override
+  String get shortcutMediaDelete => '删除';
+
+  @override
+  String get shortcutMediaToggleUi => '显示 / 隐藏控件';
+
+  @override
+  String get shortcutMediaFullscreen => '切换全屏';
+
+  @override
+  String get shortcutMediaClose => '关闭轮播 / 查看器';
+
+  @override
+  String get shortcutMediaJumpPercent => '跳转到视频 0%–90%';
+
+  @override
+  String get shortcutEditorSave => '保存';
+
+  @override
+  String get shortcutEditorFind => '查找';
+
+  @override
+  String get shortcutEditorFindNext => '查找下一个（富文本）';
+
+  @override
+  String get shortcutEditorFindPrevious => '查找上一个（富文本）';
+
+  @override
+  String get shortcutEditorGoToLine => '跳转到行';
+
+  @override
+  String get shortcutEditorUndo => '撤销';
+
+  @override
+  String get shortcutEditorRedo => '重做';
+
+  @override
+  String get shortcutEditorSelectAll => '全选';
+
+  @override
+  String get shortcutEditorToggleComment => '切换注释';
+
+  @override
+  String get shortcutEditorWordWrap => '切换自动换行';
+
+  @override
+  String get shortcutEditorMoveLineUp => '上移行';
+
+  @override
+  String get shortcutEditorMoveLineDown => '下移行';
+
+  @override
+  String get shortcutEditorIndent => '增加缩进';
+
+  @override
+  String get shortcutEditorOutdent => '减少缩进';
+
+  @override
+  String get shortcutEditorCloseTab => '关闭标签页';
+
+  @override
+  String get shortcutEditorNextTab => '下一个标签页';
+
+  @override
+  String get shortcutEditorPreviousTab => '上一个标签页';
+
+  @override
+  String get shortcutPdfFind => '查找';
+
+  @override
+  String get shortcutPdfFindNext => '查找下一个';
+
+  @override
+  String get shortcutPdfFindPrevious => '查找上一个';
+
+  @override
+  String get shortcutPdfPrint => '打印';
+
+  @override
+  String get shortcutPdfZoomIn => '放大';
+
+  @override
+  String get shortcutPdfZoomOut => '缩小';
+
+  @override
+  String get shortcutPdfFitZoom => '适应窗口';
+
+  @override
+  String get shortcutPdfCopy => '复制所选内容';
+
+  @override
+  String get shortcutPdfSelectAll => '全选';
+
+  @override
+  String get shortcutPdfPageNext => '下一屏';
+
+  @override
+  String get shortcutPdfPagePrevious => '上一屏';
+
+  @override
+  String get shortcutPdfFirstPage => '第一页';
+
+  @override
+  String get shortcutPdfLastPage => '最后一页';
+
+  @override
+  String get shortcutPdfScroll => '垂直滚动';
+
+  @override
+  String get shortcutPdfPanOrTurn => '平移或翻页';
+
+  @override
+  String get shortcutPdfClose => '关闭查找或查看器';
+
+  @override
+  String get shortcutComicNextPage => '下一页';
+
+  @override
+  String get shortcutComicPreviousPage => '上一页';
+
+  @override
+  String get shortcutComicScrollDown => '向下滚动';
+
+  @override
+  String get shortcutComicScrollUp => '向上滚动';
+
+  @override
+  String get shortcutComicFirstPage => '第一页';
+
+  @override
+  String get shortcutComicLastPage => '最后一页';
+
+  @override
+  String get shortcutComicTurnDirection => '翻页（跟随阅读方向）';
+
+  @override
+  String get shortcutComicClose => '关闭阅读器';
+
+  @override
+  String get shortcutImageEditorUndo => '撤销';
+
+  @override
+  String get shortcutImageEditorSave => '保存';
+
+  @override
+  String get shortcutImageEditorClose => '取消工具或关闭';
+
+  @override
+  String get shortcutAuthSearch => '聚焦搜索';
+
+  @override
+  String get shortcutAuthRefresh => '刷新';
 }

@@ -12868,4 +12868,432 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get textEditorEditSource => 'ソースを編集';
+
+  @override
+  String get keyboardShortcutsTitle => 'キーボードショートカット';
+
+  @override
+  String get keyboardShortcutsSubtitle => 'キーボードショートカットの表示と再割り当て';
+
+  @override
+  String get keyboardShortcutsSearchHint => 'ショートカットやキーを検索';
+
+  @override
+  String get keyboardShortcutsFilterAll => 'すべて';
+
+  @override
+  String get keyboardShortcutsResetAll => 'すべてリセット';
+
+  @override
+  String get keyboardShortcutsResetAllTitle => 'すべてのショートカットをリセットしますか？';
+
+  @override
+  String get keyboardShortcutsResetAllMessage =>
+      'すべてのキーボードショートカットを既定のキー割り当てに戻します。';
+
+  @override
+  String get keyboardShortcutsResetOneTooltip => '既定に戻す';
+
+  @override
+  String get keyboardShortcutsModifiedLabel => '変更済み';
+
+  @override
+  String get keyboardShortcutsUnboundLabel => '未割り当て';
+
+  @override
+  String get keyboardShortcutsFixedLabel => '固定';
+
+  @override
+  String get keyboardShortcutsNoResults => '一致するショートカットがありません';
+
+  @override
+  String keyboardShortcutsConflictBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のショートカットの競合が検出されました。強調表示されたキーを再割り当てするかクリアしてください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String keyboardShortcutsConflictTooltip(String other) {
+    return '$other と競合';
+  }
+
+  @override
+  String get keyboardShortcutsRebindPrompt => 'キーの組み合わせを押してください';
+
+  @override
+  String get keyboardShortcutsRebindHint =>
+      'Esc でキャンセルするか、下のボタンでクリアまたはリセットできます。';
+
+  @override
+  String keyboardShortcutsCurrentLabel(String keys) {
+    return '現在: $keys';
+  }
+
+  @override
+  String keyboardShortcutsDefaultLabel(String keys) {
+    return '既定: $keys';
+  }
+
+  @override
+  String get keyboardShortcutsClearButton => 'クリア';
+
+  @override
+  String get keyboardShortcutsUseEscapeButton => 'Esc を使用';
+
+  @override
+  String get keyboardShortcutsReplaceButton => '置き換え';
+
+  @override
+  String keyboardShortcutsAlreadyUsedMessage(
+    String keys,
+    String action,
+    String group,
+  ) {
+    return '$keys はすでに「$action」（$group）で使用されています。置き換えると元の割り当ては解除されます。';
+  }
+
+  @override
+  String keyboardShortcutsAlreadyUsedMultipleMessage(
+    String keys,
+    String others,
+  ) {
+    return '$keys はすでに $others で使用されています。置き換えると元の割り当ては解除されます。';
+  }
+
+  @override
+  String get keyboardShortcutsGroupApp => 'アプリとタブ';
+
+  @override
+  String get keyboardShortcutsGroupFileBrowser => 'ファイルマネージャー';
+
+  @override
+  String get keyboardShortcutsGroupMediaViewer => 'メディアビューアー';
+
+  @override
+  String get keyboardShortcutsGroupTextEditor => 'テキストエディター';
+
+  @override
+  String get keyboardShortcutsGroupPdfViewer => 'PDFビューアー';
+
+  @override
+  String get keyboardShortcutsGroupComicReader => 'コミック・ブックリーダー';
+
+  @override
+  String get keyboardShortcutsGroupImageEditor => '画像エディター';
+
+  @override
+  String get keyboardShortcutsGroupAuthenticator => '認証ツール';
+
+  @override
+  String get shortcutAppOpenSettings => '設定を開く';
+
+  @override
+  String get shortcutAppShowShortcuts => 'キーボードショートカットを表示';
+
+  @override
+  String get shortcutAppNewWindow => '新しいウィンドウ';
+
+  @override
+  String get shortcutTabNew => '新しいタブ';
+
+  @override
+  String get shortcutTabClose => 'タブを閉じる';
+
+  @override
+  String get shortcutTabNext => '次のタブ';
+
+  @override
+  String get shortcutTabPrevious => '前のタブ';
+
+  @override
+  String get shortcutTabJump => 'タブ 1–8 / 最後のタブへ移動';
+
+  @override
+  String get shortcutBrowserBack => '戻る';
+
+  @override
+  String get shortcutBrowserForward => '進む';
+
+  @override
+  String get shortcutBrowserUp => '1つ上のフォルダーへ';
+
+  @override
+  String get shortcutBrowserEditPath => 'パスを編集';
+
+  @override
+  String get shortcutBrowserSearch => 'フォルダー内を検索';
+
+  @override
+  String get shortcutBrowserRefresh => '更新';
+
+  @override
+  String get shortcutBrowserNewFolder => '新しいフォルダー';
+
+  @override
+  String get shortcutBrowserSelectAll => 'すべて選択';
+
+  @override
+  String get shortcutBrowserCopy => 'コピー';
+
+  @override
+  String get shortcutBrowserCut => '切り取り';
+
+  @override
+  String get shortcutBrowserPaste => '貼り付け';
+
+  @override
+  String get shortcutBrowserRename => '名前の変更';
+
+  @override
+  String get shortcutBrowserDelete => '削除';
+
+  @override
+  String get shortcutBrowserOpen => '選択した項目を開く';
+
+  @override
+  String get shortcutBrowserClearSelection => '選択を解除';
+
+  @override
+  String get shortcutBrowserJumpFirst => '最初の項目へ移動';
+
+  @override
+  String get shortcutBrowserJumpLast => '最後の項目へ移動';
+
+  @override
+  String get shortcutBrowserArrows => '選択を移動（Shift を押しながらで範囲拡張）';
+
+  @override
+  String get shortcutBrowserTypeAhead => '名前で項目へ移動';
+
+  @override
+  String get shortcutBrowserTypeAheadKey => '文字を入力';
+
+  @override
+  String get shortcutMediaPlayPause => '再生 / 一時停止';
+
+  @override
+  String get shortcutMediaSeekBack => '5秒戻る / 前の画像';
+
+  @override
+  String get shortcutMediaSeekForward => '5秒進む / 次の画像';
+
+  @override
+  String get shortcutMediaSeekHint => 'Shift を押しながらで動画を 30 秒移動';
+
+  @override
+  String get shortcutMediaSeekBack10 => '10秒戻る';
+
+  @override
+  String get shortcutMediaSeekForward10 => '10秒進む';
+
+  @override
+  String get shortcutMediaVolumeUp => '音量を上げる';
+
+  @override
+  String get shortcutMediaVolumeDown => '音量を下げる';
+
+  @override
+  String get shortcutMediaMute => 'ミュート切り替え';
+
+  @override
+  String get shortcutMediaSpeedDown => '再生速度を下げる';
+
+  @override
+  String get shortcutMediaSpeedUp => '再生速度を上げる';
+
+  @override
+  String get shortcutMediaJumpStart => '先頭へ移動';
+
+  @override
+  String get shortcutMediaJumpEnd => '末尾へ移動';
+
+  @override
+  String get shortcutMediaSubtitles => '字幕の切り替え';
+
+  @override
+  String get shortcutMediaAbLoop => 'A-B ループ';
+
+  @override
+  String get shortcutMediaNext => '次のファイル';
+
+  @override
+  String get shortcutMediaPrevious => '前のファイル';
+
+  @override
+  String get shortcutMediaCopyImage => '画像をクリップボードにコピー';
+
+  @override
+  String get shortcutMediaRotate => '90°回転';
+
+  @override
+  String get shortcutMediaFileInfo => 'ファイル情報';
+
+  @override
+  String get shortcutMediaBookmark => 'ブックマーク';
+
+  @override
+  String get shortcutMediaThumbnails => 'サムネイルカルーセル';
+
+  @override
+  String get shortcutMediaOpenWith => '別のアプリで開く';
+
+  @override
+  String get shortcutMediaRename => '名前の変更';
+
+  @override
+  String get shortcutMediaDelete => '削除';
+
+  @override
+  String get shortcutMediaToggleUi => 'コントロールの表示 / 非表示';
+
+  @override
+  String get shortcutMediaFullscreen => '全画面表示の切り替え';
+
+  @override
+  String get shortcutMediaClose => 'カルーセル / ビューアーを閉じる';
+
+  @override
+  String get shortcutMediaJumpPercent => '動画の 0%–90% へ移動';
+
+  @override
+  String get shortcutEditorSave => '保存';
+
+  @override
+  String get shortcutEditorFind => '検索';
+
+  @override
+  String get shortcutEditorFindNext => '次を検索（リッチテキスト）';
+
+  @override
+  String get shortcutEditorFindPrevious => '前を検索（リッチテキスト）';
+
+  @override
+  String get shortcutEditorGoToLine => '指定行へ移動';
+
+  @override
+  String get shortcutEditorUndo => '元に戻す';
+
+  @override
+  String get shortcutEditorRedo => 'やり直す';
+
+  @override
+  String get shortcutEditorSelectAll => 'すべて選択';
+
+  @override
+  String get shortcutEditorToggleComment => 'コメントの切り替え';
+
+  @override
+  String get shortcutEditorWordWrap => '折り返しの切り替え';
+
+  @override
+  String get shortcutEditorMoveLineUp => '行を上へ移動';
+
+  @override
+  String get shortcutEditorMoveLineDown => '行を下へ移動';
+
+  @override
+  String get shortcutEditorIndent => 'インデント';
+
+  @override
+  String get shortcutEditorOutdent => 'インデント解除';
+
+  @override
+  String get shortcutEditorCloseTab => 'タブを閉じる';
+
+  @override
+  String get shortcutEditorNextTab => '次のタブ';
+
+  @override
+  String get shortcutEditorPreviousTab => '前のタブ';
+
+  @override
+  String get shortcutPdfFind => '検索';
+
+  @override
+  String get shortcutPdfFindNext => '次を検索';
+
+  @override
+  String get shortcutPdfFindPrevious => '前を検索';
+
+  @override
+  String get shortcutPdfPrint => '印刷';
+
+  @override
+  String get shortcutPdfZoomIn => '拡大';
+
+  @override
+  String get shortcutPdfZoomOut => '縮小';
+
+  @override
+  String get shortcutPdfFitZoom => 'ウィンドウに合わせる';
+
+  @override
+  String get shortcutPdfCopy => '選択範囲をコピー';
+
+  @override
+  String get shortcutPdfSelectAll => 'すべて選択';
+
+  @override
+  String get shortcutPdfPageNext => '次の画面';
+
+  @override
+  String get shortcutPdfPagePrevious => '前の画面';
+
+  @override
+  String get shortcutPdfFirstPage => '最初のページ';
+
+  @override
+  String get shortcutPdfLastPage => '最後のページ';
+
+  @override
+  String get shortcutPdfScroll => '縦方向にスクロール';
+
+  @override
+  String get shortcutPdfPanOrTurn => '移動またはページめくり';
+
+  @override
+  String get shortcutPdfClose => '検索またはビューアーを閉じる';
+
+  @override
+  String get shortcutComicNextPage => '次のページ';
+
+  @override
+  String get shortcutComicPreviousPage => '前のページ';
+
+  @override
+  String get shortcutComicScrollDown => '下へスクロール';
+
+  @override
+  String get shortcutComicScrollUp => '上へスクロール';
+
+  @override
+  String get shortcutComicFirstPage => '最初のページ';
+
+  @override
+  String get shortcutComicLastPage => '最後のページ';
+
+  @override
+  String get shortcutComicTurnDirection => 'ページをめくる（読み方向に追従）';
+
+  @override
+  String get shortcutComicClose => 'リーダーを閉じる';
+
+  @override
+  String get shortcutImageEditorUndo => '元に戻す';
+
+  @override
+  String get shortcutImageEditorSave => '保存';
+
+  @override
+  String get shortcutImageEditorClose => 'ツールをキャンセルまたは閉じる';
+
+  @override
+  String get shortcutAuthSearch => '検索にフォーカス';
+
+  @override
+  String get shortcutAuthRefresh => '更新';
 }

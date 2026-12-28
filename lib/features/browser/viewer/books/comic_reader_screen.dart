@@ -23,6 +23,8 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/image_page_item.da
 import 'package:vaultexplorer/features/browser/viewer/widgets/playlist_carousel_overlay.dart';
 import 'package:vaultexplorer/core/widgets/zoom_scroll_handoff.dart';
 import 'package:vaultexplorer/core/widgets/zoom_snap_back.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 
 /// Full-screen comic (.cbz) reader.
 ///
@@ -312,23 +314,67 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
 
   /// Arrows follow the reading direction like the tap zones do; Space and
   /// Page Down always go forward.
-  Map<ShortcutActivator, VoidCallback> get _shortcuts => {
-    const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-        _onEdgeTap(true),
-    const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-        _onEdgeTap(false),
-    const SingleActivator(LogicalKeyboardKey.pageDown): () =>
-        _onEdgeTap(!_rtl),
-    const SingleActivator(LogicalKeyboardKey.space): () => _onEdgeTap(!_rtl),
-    const SingleActivator(LogicalKeyboardKey.pageUp): () => _onEdgeTap(_rtl),
-    const SingleActivator(LogicalKeyboardKey.arrowDown): () => _scrollBy(160),
-    const SingleActivator(LogicalKeyboardKey.arrowUp): () => _scrollBy(-160),
-    const SingleActivator(LogicalKeyboardKey.home): () => _goTo(0),
-    const SingleActivator(LogicalKeyboardKey.end): () =>
-        _goTo(widget.pages.length - 1),
-    const SingleActivator(LogicalKeyboardKey.escape): () =>
-        Navigator.of(context).maybePop(),
-  };
+  Map<ShortcutActivator, VoidCallback> _buildShortcuts(
+    KeyboardShortcutBindings bindings, {
+    required bool isMac,
+  }) {
+    final shortcuts = <ShortcutActivator, VoidCallback>{
+      const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+          _onEdgeTap(true),
+      const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+          _onEdgeTap(false),
+      const SingleActivator(LogicalKeyboardKey.escape): () =>
+          Navigator.of(context).maybePop(),
+    };
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.appShowShortcuts,
+      () => unawaited(
+        showKeyboardShortcutsModal(
+          context,
+          initialGroup: ShortcutGroup.comicReader,
+        ),
+      ),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.comicNextPage,
+      () => _onEdgeTap(!_rtl),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.comicPreviousPage,
+      () => _onEdgeTap(_rtl),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.comicScrollDown,
+      () => _scrollBy(160),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.comicScrollUp,
+      () => _scrollBy(-160),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.comicFirstPage,
+      () => _goTo(0),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.comicLastPage,
+      () => _goTo(widget.pages.length - 1),
+      isMac: isMac,
+    );
+    return shortcuts;
+  }
 
   List<int> get _spreadStarts {
     final starts = <int>[0];
@@ -914,8 +960,15 @@ class _ComicReaderScreenState extends ConsumerState<ComicReaderScreen>
       );
     }
 
-    return CallbackShortcuts(
-      bindings: _shortcuts,
+    return ValueListenableBuilder<KeyboardShortcutBindings>(
+      valueListenable: appShortcutsNotifier,
+      builder: (context, bindings, child) => CallbackShortcuts(
+        bindings: _buildShortcuts(
+          bindings,
+          isMac: Theme.of(context).platform == TargetPlatform.macOS,
+        ),
+        child: child!,
+      ),
       child: Focus(
         autofocus: true,
         child: Scaffold(

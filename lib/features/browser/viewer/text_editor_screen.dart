@@ -43,8 +43,10 @@ import 'package:vaultexplorer/features/browser/viewer/widgets/editor_find_panel.
 import 'package:vaultexplorer/features/browser/viewer/widgets/markdown_image.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_controller.dart';
 import 'package:vaultexplorer/core/theme/skin/file_manager_skin.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/features/browser/widgets/breadcrumb_bar.dart';
 import 'package:vaultexplorer/features/browser/widgets/fast_scrollbar.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 
 part 'text_editor_screen_editing.dart';
 part 'text_editor_screen_files.dart';

@@ -48,6 +48,7 @@ import 'package:vaultexplorer/core/widgets/layout/resizable_split_pane.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/thumbnail_concurrency.dart';
 import 'package:vaultexplorer/data/models/masonry_style.dart';
 import 'package:vaultexplorer/data/models/archive_context.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/core/models/archive_models.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
@@ -1863,9 +1864,14 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
           crossContainerClipboardProvider.select((clip) => clip.hasItems),
         );
         final canPaste = (hasItems || _hasOsClipboardContent) && !_isReadOnly;
+        final isMac = Theme.of(context).platform == TargetPlatform.macOS;
         final button = IconButton(
           icon: const Icon(Icons.content_paste_rounded),
-          tooltip: withShortcut(context.l10n.paste, 'Ctrl+V'),
+          tooltip: withActionShortcut(
+            context.l10n.paste,
+            ShortcutAction.browserPaste,
+            isMac: isMac,
+          ),
           onPressed: canPaste ? () => unawaited(_paste()) : null,
         );
         if (!PlatformFeatures.isDesktop) return button;
@@ -3306,6 +3312,8 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     if (!_isKeyboardTarget) return false;
 
     final keyboard = HardwareKeyboard.instance;
+    final isMac = Theme.of(context).platform == TargetPlatform.macOS;
+    final bindings = appShortcutsNotifier.value;
     final primary = keyboard.isControlPressed || keyboard.isMetaPressed;
     final shift = keyboard.isShiftPressed;
     final alt = keyboard.isAltPressed;
@@ -3332,111 +3340,189 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
     }
     if (isRepeat) return false;
 
-    if (alt && !primary) {
-      // Alt+Left and Alt+Right are Back and Forward, Alt+Up the folder above.
-      if (key == LogicalKeyboardKey.arrowLeft && _canGoBack) {
-        _goBack();
-        return true;
-      }
-      if (key == LogicalKeyboardKey.arrowRight && _canGoForward) {
-        _goForward();
-        return true;
-      }
-      if (key == LogicalKeyboardKey.arrowUp && !_atRoot) {
-        _navigateUp();
-        return true;
-      }
-      // Alt+D: the address bar, as in most desktop browsers and file managers.
-      if (key == LogicalKeyboardKey.keyD && _breadcrumbController.isAttached) {
-        _breadcrumbController.startEditing();
-        return true;
-      }
-      return false;
+    if (bindings.matches(
+          ShortcutAction.browserBack,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        _canGoBack) {
+      _goBack();
+      return true;
     }
-
-    if (primary && !alt) {
-      if (key == LogicalKeyboardKey.keyA) {
-        final displayed = _displayedItemsForScroll();
-        if (displayed.isEmpty) return false;
-        setSelectedItems(displayed.toSet());
-        if (selectedFolderCount > 0) {
-          fetchFolderSizes(widget.container, _currentDirPath);
-        }
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyC && hasSelection) {
-        _initClipboard(cut: false);
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyX && hasSelection && !_isReadOnly) {
-        _initClipboard(cut: true);
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyV && !_isReadOnly) {
-        unawaited(_paste());
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyN && shift && _archiveContext == null) {
-        _signalActivity();
-        BrowserDialogs.showCreateFolder(
-          context,
-          container: widget.container,
-          currentDirPath: _currentDirPath,
-          existingEntries: _currentItems,
-          onSuccess: () {},
-          readOnly: _isReadOnly,
-        );
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyF) {
-        _toggleOrFocusSearch(_searchNotifier);
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyL && _breadcrumbController.isAttached) {
-        _breadcrumbController.startEditing();
-        return true;
-      }
-      return false;
+    if (bindings.matches(
+          ShortcutAction.browserForward,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        _canGoForward) {
+      _goForward();
+      return true;
     }
-
-    if (key == LogicalKeyboardKey.home) {
+    if (bindings.matches(
+          ShortcutAction.browserUp,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        !_atRoot) {
+      _navigateUp();
+      return true;
+    }
+    if (bindings.matches(
+          ShortcutAction.browserEditPath,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        _breadcrumbController.isAttached) {
+      _breadcrumbController.startEditing();
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.browserSelectAll,
+      event,
+      keyboard,
+      isMac: isMac,
+    )) {
+      final displayed = _displayedItemsForScroll();
+      if (displayed.isEmpty) return false;
+      setSelectedItems(displayed.toSet());
+      if (selectedFolderCount > 0) {
+        fetchFolderSizes(widget.container, _currentDirPath);
+      }
+      return true;
+    }
+    if (bindings.matches(
+          ShortcutAction.browserCopy,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        hasSelection) {
+      _initClipboard(cut: false);
+      return true;
+    }
+    if (bindings.matches(
+          ShortcutAction.browserCut,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        hasSelection &&
+        !_isReadOnly) {
+      _initClipboard(cut: true);
+      return true;
+    }
+    if (bindings.matches(
+          ShortcutAction.browserPaste,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        !_isReadOnly) {
+      unawaited(_paste());
+      return true;
+    }
+    if (bindings.matches(
+          ShortcutAction.browserNewFolder,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        _archiveContext == null) {
+      _signalActivity();
+      BrowserDialogs.showCreateFolder(
+        context,
+        container: widget.container,
+        currentDirPath: _currentDirPath,
+        existingEntries: _currentItems,
+        onSuccess: () {},
+        readOnly: _isReadOnly,
+      );
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.browserSearch,
+      event,
+      keyboard,
+      isMac: isMac,
+    )) {
+      _toggleOrFocusSearch(_searchNotifier);
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.browserJumpFirst,
+      event,
+      keyboard,
+      isMac: isMac,
+    )) {
       _moveKeyboardSelection(-1, extend: shift, toEdge: true);
       return true;
     }
-    if (key == LogicalKeyboardKey.end) {
+    if (bindings.matches(
+      ShortcutAction.browserJumpLast,
+      event,
+      keyboard,
+      isMac: isMac,
+    )) {
       _moveKeyboardSelection(1, extend: shift, toEdge: true);
       return true;
     }
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.numpadEnter) {
+    if (bindings.matches(
+      ShortcutAction.browserOpen,
+      event,
+      keyboard,
+      isMac: isMac,
+    )) {
       if (selectedItems.length != 1) return false;
       _openSelectedWithKeyboard();
       return true;
     }
-    if (key == LogicalKeyboardKey.backspace && !_atRoot) {
-      _navigateUp();
-      return true;
-    }
-    if (key == LogicalKeyboardKey.delete && hasSelection && !_isReadOnly) {
+    if (bindings.matches(
+          ShortcutAction.browserDelete,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        hasSelection &&
+        !_isReadOnly) {
       _batchDelete();
       return true;
     }
-    if (key == LogicalKeyboardKey.f5 && !isRepeat) {
+    if (bindings.matches(
+          ShortcutAction.browserRefresh,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        !isRepeat) {
       _refreshListing();
       return true;
     }
-    if (key == LogicalKeyboardKey.f4 && _breadcrumbController.isAttached) {
-      _breadcrumbController.startEditing();
-      return true;
-    }
-    if (key == LogicalKeyboardKey.f2 && selectedItems.isNotEmpty) {
+    if (bindings.matches(
+          ShortcutAction.browserRename,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        selectedItems.isNotEmpty) {
       _renameSelectedWithKeyboard();
       return true;
     }
-    if (key == LogicalKeyboardKey.escape && hasSelection) {
+    if (bindings.matches(
+          ShortcutAction.browserClearSelection,
+          event,
+          keyboard,
+          isMac: isMac,
+        ) &&
+        hasSelection) {
       exitSelectionMode(ownPane: true);
       return true;
     }
+    // Preserve Alt+Arrow / primary combos from falling through to type-ahead.
+    if (primary || alt) return false;
     final typed = event.character;
     if (typed != null) return _selectByTyping(typed);
     return false;
@@ -5123,31 +5209,38 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
               ),
             IconButton(
               icon: const Icon(Icons.arrow_back_rounded),
-              tooltip: withShortcut(navContext.l10n.backTooltip, 'Alt+\u2190'),
+              tooltip: withActionShortcut(
+                navContext.l10n.backTooltip,
+                ShortcutAction.browserBack,
+                isMac: Theme.of(navContext).platform == TargetPlatform.macOS,
+              ),
               onPressed: desktopBackAction,
             ),
             IconButton(
               icon: const Icon(Icons.arrow_forward_rounded),
-              tooltip: withShortcut(
+              tooltip: withActionShortcut(
                 navContext.l10n.forwardTooltip,
-                'Alt+\u2192',
+                ShortcutAction.browserForward,
+                isMac: Theme.of(navContext).platform == TargetPlatform.macOS,
               ),
               onPressed: _canGoForward ? _goForward : null,
             ),
             if (PlatformFeatures.isDesktop)
               IconButton(
                 icon: const Icon(Icons.arrow_upward_rounded),
-                tooltip: withShortcut(
+                tooltip: withActionShortcut(
                   navContext.l10n.storageAnalyzerUpOneLevel,
-                  'Alt+\u2191',
+                  ShortcutAction.browserUp,
+                  isMac: Theme.of(navContext).platform == TargetPlatform.macOS,
                 ),
                 onPressed: _atRoot ? null : _navigateUp,
               ),
             IconButton(
               icon: const Icon(Icons.refresh_rounded),
-              tooltip: withShortcut(
+              tooltip: withActionShortcut(
                 navContext.l10n.refreshListButton,
-                'F5',
+                ShortcutAction.browserRefresh,
+                isMac: Theme.of(navContext).platform == TargetPlatform.macOS,
               ),
               onPressed: _refreshListing,
             ),
@@ -5179,9 +5272,10 @@ class _DirectoryContentViewState extends ConsumerState<DirectoryContentView>
             hintText: _isDeepSearch
                 ? context.l10n.searchInSubfoldersHint
                 : context.l10n.searchInThisFolderHint,
-            tooltip: withShortcut(
+            tooltip: withActionShortcut(
               context.l10n.searchInThisFolderTooltip,
-              'Ctrl+F',
+              ShortcutAction.browserSearch,
+              isMac: Theme.of(context).platform == TargetPlatform.macOS,
             ),
             closeTooltip: context.l10n.closeSearchTooltip,
             onOpen: () {

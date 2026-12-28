@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/utils/image_dimensions.dart';
 import 'package:vaultexplorer/core/widgets/feedback/app_feedback.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_document.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_find_bar.dart';
 import 'package:vaultexplorer/features/browser/viewer/rtf/rtf_parser.dart';
@@ -148,12 +149,30 @@ class _RtfBytesViewState extends State<RtfBytesView> {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2.5));
     }
     final find = _find;
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyF, control: true): find.open,
-        const SingleActivator(LogicalKeyboardKey.keyF, meta: true): find.open,
-        const SingleActivator(LogicalKeyboardKey.f3): find.next,
-        const SingleActivator(LogicalKeyboardKey.f3, shift: true): find.previous,
+    final isMac = Theme.of(context).platform == TargetPlatform.macOS;
+    return ValueListenableBuilder<KeyboardShortcutBindings>(
+      valueListenable: appShortcutsNotifier,
+      builder: (context, bindings, child) {
+        final shortcuts = <ShortcutActivator, VoidCallback>{};
+        bindings.addActivators(
+          shortcuts,
+          ShortcutAction.editorFind,
+          find.open,
+          isMac: isMac,
+        );
+        bindings.addActivators(
+          shortcuts,
+          ShortcutAction.editorFindNext,
+          find.next,
+          isMac: isMac,
+        );
+        bindings.addActivators(
+          shortcuts,
+          ShortcutAction.editorFindPrevious,
+          find.previous,
+          isMac: isMac,
+        );
+        return CallbackShortcuts(bindings: shortcuts, child: child!);
       },
       child: Focus(
         focusNode: _pageFocus,

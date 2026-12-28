@@ -34,6 +34,7 @@ import 'package:vaultexplorer/core/widgets/feedback/inline_banner.dart'
     show AppBannerTone;
 import 'package:vaultexplorer/core/widgets/full_screen_drag_drawer.dart';
 import 'package:vaultexplorer/data/models/browser_layout_mode.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/core/models/clipboard_item.dart';
 import 'package:vaultexplorer/data/models/file_manager_action.dart';
 import 'package:vaultexplorer/data/models/file_manager_toolbar_config.dart';
@@ -1269,23 +1270,41 @@ class _CategoryContentViewState extends ConsumerState<CategoryContentView> {
 
   bool _handleCategoryKey(KeyEvent event) {
     if (event is! KeyDownEvent || !_isCategoryKeyboardTarget) return false;
+    final isMac = Theme.of(context).platform == TargetPlatform.macOS;
     final kb = HardwareKeyboard.instance;
-    final primary = kb.isControlPressed || kb.isMetaPressed;
-    if (!primary || kb.isAltPressed || kb.isShiftPressed) return false;
+    final bindings = appShortcutsNotifier.value;
     final selected = ref
         .read(fileBrowserSelectionProvider(widget.tabId))
         .items
         .whereType<CategoryEntry>()
         .toList();
-    if (event.logicalKey == LogicalKeyboardKey.keyA && _items.isNotEmpty) {
+    if (bindings.matches(
+          ShortcutAction.browserSelectAll,
+          event,
+          kb,
+          isMac: isMac,
+        ) &&
+        _items.isNotEmpty) {
       _selectAll();
       return true;
     }
-    if (event.logicalKey == LogicalKeyboardKey.keyC && selected.isNotEmpty) {
+    if (bindings.matches(
+          ShortcutAction.browserCopy,
+          event,
+          kb,
+          isMac: isMac,
+        ) &&
+        selected.isNotEmpty) {
       _stage(selected, cut: false);
       return true;
     }
-    if (event.logicalKey == LogicalKeyboardKey.keyX && selected.isNotEmpty) {
+    if (bindings.matches(
+          ShortcutAction.browserCut,
+          event,
+          kb,
+          isMac: isMac,
+        ) &&
+        selected.isNotEmpty) {
       _stage(selected, cut: true);
       return true;
     }

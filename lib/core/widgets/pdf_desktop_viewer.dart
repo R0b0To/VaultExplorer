@@ -22,6 +22,8 @@ import 'package:vaultexplorer/core/widgets/pdf_page_text.dart';
 import 'package:vaultexplorer/core/widgets/pdf_render_scale.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_base.dart';
 import 'package:vaultexplorer/core/widgets/pdf_viewer_load_controller.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 
 /// The PDF viewer on Linux and Windows.
 ///
@@ -807,49 +809,78 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
   }
 
   /// Work wherever the focus is in the viewer, the find field included.
-  Map<ShortcutActivator, VoidCallback> get _viewerShortcuts {
+  Map<ShortcutActivator, VoidCallback> _buildViewerShortcuts(
+    KeyboardShortcutBindings bindings, {
+    required bool isMac,
+  }) {
     void zoomIn() => _setZoom(_zoom * _zoomFactor);
     void zoomOut() => _setZoom(_zoom / _zoomFactor);
     void fit() => _setZoom(1);
 
-    return {
-      const SingleActivator(LogicalKeyboardKey.keyF, control: true): _openFind,
-      const SingleActivator(LogicalKeyboardKey.keyP, control: true): () =>
-          unawaited(_print()),
-      const SingleActivator(LogicalKeyboardKey.f3): () => _findStep(1),
-      const SingleActivator(LogicalKeyboardKey.f3, shift: true): () =>
-          _findStep(-1),
-      const SingleActivator(LogicalKeyboardKey.keyG, control: true): () =>
-          _findStep(1),
-      const SingleActivator(
-        LogicalKeyboardKey.keyG,
-        control: true,
-        shift: true,
-      ): () =>
-          _findStep(-1),
-      // "+" is its own key on many layouts, and shifted "=" on others.
-      const SingleActivator(LogicalKeyboardKey.add, control: true): zoomIn,
-      const SingleActivator(LogicalKeyboardKey.add, control: true, shift: true):
-          zoomIn,
-      const SingleActivator(LogicalKeyboardKey.equal, control: true): zoomIn,
-      const SingleActivator(
-        LogicalKeyboardKey.equal,
-        control: true,
-        shift: true,
-      ): zoomIn,
-      const SingleActivator(LogicalKeyboardKey.numpadAdd, control: true):
-          zoomIn,
-      const SingleActivator(LogicalKeyboardKey.minus, control: true): zoomOut,
-      const SingleActivator(LogicalKeyboardKey.numpadSubtract, control: true):
-          zoomOut,
-      const SingleActivator(LogicalKeyboardKey.digit0, control: true): fit,
-      const SingleActivator(LogicalKeyboardKey.numpad0, control: true): fit,
+    final shortcuts = <ShortcutActivator, VoidCallback>{
       const SingleActivator(LogicalKeyboardKey.escape): _onEscape,
     };
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.appShowShortcuts,
+      () => unawaited(
+        showKeyboardShortcutsModal(
+          context,
+          initialGroup: ShortcutGroup.pdfViewer,
+        ),
+      ),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfFind,
+      _openFind,
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfPrint,
+      () => unawaited(_print()),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfFindNext,
+      () => _findStep(1),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfFindPrevious,
+      () => _findStep(-1),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfZoomIn,
+      zoomIn,
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfZoomOut,
+      zoomOut,
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfFitZoom,
+      fit,
+      isMac: isMac,
+    );
+    return shortcuts;
   }
 
   /// Only while the document has the focus: in the find field these keys edit the query.
-  Map<ShortcutActivator, VoidCallback> get _documentShortcuts {
+  Map<ShortcutActivator, VoidCallback> _buildDocumentShortcuts(
+    KeyboardShortcutBindings bindings, {
+    required bool isMac,
+  }) {
     void screen(double direction) =>
         _scrollBy(_vertical, direction * _viewport.height * 0.9);
     void sideways(int direction) {
@@ -863,26 +894,51 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
 
     void copy() => unawaited(_copySelection());
 
-    return {
-      const SingleActivator(LogicalKeyboardKey.keyC, control: true): copy,
-      const SingleActivator(LogicalKeyboardKey.insert, control: true): copy,
-      const SingleActivator(LogicalKeyboardKey.keyA, control: true): () =>
-          _text?.selectAll(),
-      const SingleActivator(LogicalKeyboardKey.pageDown): () => screen(1),
-      const SingleActivator(LogicalKeyboardKey.pageUp): () => screen(-1),
-      const SingleActivator(LogicalKeyboardKey.space): () => screen(1),
-      const SingleActivator(LogicalKeyboardKey.space, shift: true): () =>
-          screen(-1),
+    final shortcuts = <ShortcutActivator, VoidCallback>{
       const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
           _scrollBy(_vertical, _arrowStep),
       const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
           _scrollBy(_vertical, -_arrowStep),
       const SingleActivator(LogicalKeyboardKey.arrowRight): () => sideways(1),
       const SingleActivator(LogicalKeyboardKey.arrowLeft): () => sideways(-1),
-      const SingleActivator(LogicalKeyboardKey.home): () => _goToPage(1),
-      const SingleActivator(LogicalKeyboardKey.end): () =>
-          _scrollBy(_vertical, double.maxFinite),
     };
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfCopy,
+      copy,
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfSelectAll,
+      () => _text?.selectAll(),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfPageNext,
+      () => screen(1),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfPagePrevious,
+      () => screen(-1),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfFirstPage,
+      () => _goToPage(1),
+      isMac: isMac,
+    );
+    bindings.addActivators(
+      shortcuts,
+      ShortcutAction.pdfLastPage,
+      () => _scrollBy(_vertical, double.maxFinite),
+      isMac: isMac,
+    );
+    return shortcuts;
   }
 
   @override
@@ -890,9 +946,14 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
     final state = ref.watch(pdfViewerLoadProvider(_sessionKey));
     final cs = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    final isMac = Theme.of(context).platform == TargetPlatform.macOS;
 
-    return CallbackShortcuts(
-      bindings: _viewerShortcuts,
+    return ValueListenableBuilder<KeyboardShortcutBindings>(
+      valueListenable: appShortcutsNotifier,
+      builder: (context, bindings, child) => CallbackShortcuts(
+        bindings: _buildViewerShortcuts(bindings, isMac: isMac),
+        child: child!,
+      ),
       child: Focus(
         autofocus: true,
         child: CaptionScaffold(
@@ -968,8 +1029,15 @@ class _PdfDesktopViewerState extends ConsumerState<PdfDesktopViewer> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        CallbackShortcuts(
-          bindings: _documentShortcuts,
+        ValueListenableBuilder<KeyboardShortcutBindings>(
+          valueListenable: appShortcutsNotifier,
+          builder: (context, bindings, child) => CallbackShortcuts(
+            bindings: _buildDocumentShortcuts(
+              bindings,
+              isMac: Theme.of(context).platform == TargetPlatform.macOS,
+            ),
+            child: child!,
+          ),
           child: Focus(focusNode: _focus, child: _buildDocument(state)),
         ),
         if (_findOpen)

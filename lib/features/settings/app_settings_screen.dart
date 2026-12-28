@@ -55,6 +55,7 @@ import 'package:vaultexplorer/core/engine/desktop/desktop_mount_preferences.dart
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/features/settings/file_manager_skin_screen.dart';
 import 'package:vaultexplorer/features/settings/file_manager_toolbar_settings_screen.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 import 'package:vaultexplorer/features/settings/search/settings_search_index.dart';
 import 'package:vaultexplorer/features/settings/search/settings_search_matcher.dart';
 import 'package:vaultexplorer/features/settings/search/settings_search_models.dart';
@@ -114,6 +115,7 @@ enum _SettingsSection {
   fileHandling,
   fileManager,
   appearance,
+  keyboardShortcuts,
   advanced,
   about,
 }
@@ -258,6 +260,7 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
     SettingsHub.fileHandling => _SettingsSection.fileHandling,
     SettingsHub.fileManager => _SettingsSection.fileManager,
     SettingsHub.appearance => _SettingsSection.appearance,
+    SettingsHub.keyboardShortcuts => _SettingsSection.keyboardShortcuts,
     SettingsHub.advanced => _SettingsSection.advanced,
     SettingsHub.about => _SettingsSection.about,
   };
@@ -269,6 +272,8 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
         _SettingsSection.fileHandling => SettingsDestination.fileHandling,
         _SettingsSection.fileManager => SettingsDestination.fileManager,
         _SettingsSection.appearance => SettingsDestination.appearance,
+        _SettingsSection.keyboardShortcuts =>
+          SettingsDestination.keyboardShortcuts,
         _SettingsSection.advanced => SettingsDestination.advanced,
         _SettingsSection.about => SettingsDestination.about,
       };
@@ -290,6 +295,9 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
         embedded: embedded,
       ),
       SettingsDestination.appearance => AppearanceSettingsScreen(
+        embedded: embedded,
+      ),
+      SettingsDestination.keyboardShortcuts => KeyboardShortcutsScreen(
         embedded: embedded,
       ),
       SettingsDestination.advanced => AdvancedSettingsScreen(
@@ -447,6 +455,11 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
             icon: Icons.palette_rounded,
             label: l10n.sectionAppearanceInterface,
             section: _SettingsSection.appearance,
+          ),
+          _buildNavRow(
+            icon: Icons.keyboard_rounded,
+            label: l10n.keyboardShortcutsTitle,
+            section: _SettingsSection.keyboardShortcuts,
           ),
           _buildNavRow(
             icon: Icons.terminal_rounded,
@@ -722,6 +735,18 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
                       context,
                       MaterialPageRoute(
                         builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const AppearanceSettingsScreen()),
+                      ),
+                    ),
+                  ),
+                  _buildHubTile(
+                    icon: Icons.keyboard_rounded,
+                    iconColor: Colors.indigoAccent,
+                    title: context.l10n.keyboardShortcutsTitle,
+                    subtitle: context.l10n.keyboardShortcutsSubtitle,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => SkinAreaScope(area: SkinArea.settings, child: const KeyboardShortcutsScreen()),
                       ),
                     ),
                   ),

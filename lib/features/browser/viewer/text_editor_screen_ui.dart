@@ -82,74 +82,48 @@ extension _TextEditorUi on _TextEditorScreenState {
               Navigator.of(context).pop();
             }
           },
-          child: CallbackShortcuts(
-            bindings: <ShortcutActivator, VoidCallback>{
-              const SingleActivator(LogicalKeyboardKey.keyA, control: true):
-                  _handleSelectAllShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyA, meta: true):
-                  _handleSelectAllShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyS, control: true):
-                  _handleSaveShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyS, meta: true):
-                  _handleSaveShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyF, control: true):
-                  _handleFindShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyF, meta: true):
-                  _handleFindShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyW, control: true):
-                  _handleCloseTabShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyW, meta: true):
-                  _handleCloseTabShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyG, control: true):
-                  _handleGoToLineShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyG, meta: true):
-                  _handleGoToLineShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyZ, alt: true):
-                  _toggleWordWrap,
-              const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true):
-                  _handleMoveLineUp,
-              const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
-                  _handleMoveLineDown,
-              const SingleActivator(LogicalKeyboardKey.slash, control: true):
-                  _handleCommentShortcut,
-              const SingleActivator(LogicalKeyboardKey.slash, meta: true):
-                  _handleCommentShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyZ, control: true):
-                  _handleUndoShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyZ, meta: true):
-                  _handleUndoShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyY, control: true):
-                  _handleRedoShortcut,
-              const SingleActivator(LogicalKeyboardKey.keyY, meta: true):
-                  _handleRedoShortcut,
-              const SingleActivator(
-                LogicalKeyboardKey.keyZ,
-                control: true,
-                shift: true,
-              ): _handleRedoShortcut,
-              const SingleActivator(
-                LogicalKeyboardKey.keyZ,
-                meta: true,
-                shift: true,
-              ): _handleRedoShortcut,
-              const SingleActivator(LogicalKeyboardKey.tab):
-                  _handleIndentShortcut,
-              const SingleActivator(LogicalKeyboardKey.tab, shift: true):
-                  _handleOutdentShortcut,
-              const SingleActivator(LogicalKeyboardKey.tab, control: true):
-                  _handleNextTabShortcut,
-              const SingleActivator(
-                LogicalKeyboardKey.tab,
-                control: true,
-                shift: true,
-              ): _handlePreviousTabShortcut,
-              const SingleActivator(LogicalKeyboardKey.tab, meta: true):
-                  _handleNextTabShortcut,
-              const SingleActivator(
-                LogicalKeyboardKey.tab,
-                meta: true,
-                shift: true,
-              ): _handlePreviousTabShortcut,
+          child: ValueListenableBuilder<KeyboardShortcutBindings>(
+            valueListenable: appShortcutsNotifier,
+            builder: (context, bindings, child) {
+              final isMac = Theme.of(context).platform == TargetPlatform.macOS;
+              final shortcuts = <ShortcutActivator, VoidCallback>{};
+              void bind(ShortcutAction action, VoidCallback callback) {
+                bindings.addActivators(
+                  shortcuts,
+                  action,
+                  callback,
+                  isMac: isMac,
+                );
+              }
+
+              bind(
+                ShortcutAction.appShowShortcuts,
+                () => unawaited(
+                  showKeyboardShortcutsModal(
+                    context,
+                    initialGroup: ShortcutGroup.textEditor,
+                  ),
+                ),
+              );
+              bind(ShortcutAction.editorSelectAll, _handleSelectAllShortcut);
+              bind(ShortcutAction.editorSave, _handleSaveShortcut);
+              bind(ShortcutAction.editorFind, _handleFindShortcut);
+              bind(ShortcutAction.editorCloseTab, _handleCloseTabShortcut);
+              bind(ShortcutAction.editorGoToLine, _handleGoToLineShortcut);
+              bind(ShortcutAction.editorWordWrap, _toggleWordWrap);
+              bind(ShortcutAction.editorMoveLineUp, _handleMoveLineUp);
+              bind(ShortcutAction.editorMoveLineDown, _handleMoveLineDown);
+              bind(ShortcutAction.editorToggleComment, _handleCommentShortcut);
+              bind(ShortcutAction.editorUndo, _handleUndoShortcut);
+              bind(ShortcutAction.editorRedo, _handleRedoShortcut);
+              bind(ShortcutAction.editorIndent, _handleIndentShortcut);
+              bind(ShortcutAction.editorOutdent, _handleOutdentShortcut);
+              bind(ShortcutAction.editorNextTab, _handleNextTabShortcut);
+              bind(
+                ShortcutAction.editorPreviousTab,
+                _handlePreviousTabShortcut,
+              );
+              return CallbackShortcuts(bindings: shortcuts, child: child!);
             },
             child: Scaffold(
               key: _scaffoldKey,

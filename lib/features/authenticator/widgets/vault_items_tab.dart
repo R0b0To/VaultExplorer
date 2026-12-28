@@ -147,23 +147,26 @@ class _FilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cs = context.colors;
-    Widget chip(String label, VaultItemType? value) => Padding(
-          padding: const EdgeInsetsDirectional.only(end: 6),
-          child: ChoiceChip(
-            label: Text(label),
-            selected: type == value,
-            onSelected: (_) => onTypeChanged(value),
-          ),
+    Widget chip(String label, VaultItemType? value) => ChoiceChip(
+          label: Text(label),
+          selected: type == value,
+          showCheckmark: false,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          onSelected: (_) => onTypeChanged(value),
         );
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   chip(l10n.itemsFilterAll, null),
                   for (final t in types) chip(t.label(l10n), t),

@@ -29,6 +29,7 @@ import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/mask_reveal_window.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
 import 'package:vaultexplorer/core/utils/ve_log.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/data/models/vault_list_item.dart';
 import 'package:vaultexplorer/data/models/new_tab_behavior.dart';
 import 'package:vaultexplorer/data/services/app_settings_service.dart';
@@ -57,6 +58,7 @@ import 'package:vaultexplorer/features/dashboard/vault_dashboard_controller.dart
 import 'package:vaultexplorer/features/dashboard/widgets/app_navigation_drawer.dart';
 import 'package:vaultexplorer/features/lock/lock_gate_screen.dart';
 import 'package:vaultexplorer/features/settings/app_settings_controller.dart';
+import 'package:vaultexplorer/features/settings/keyboard_shortcuts_screen.dart';
 import 'package:vaultexplorer/features/settings/app_settings_screen.dart';
 import 'package:vaultexplorer/features/settings/widgets/desktop_settings_modal.dart';
 import 'package:vaultexplorer/features/share_import/share_import_flow.dart';
@@ -348,40 +350,84 @@ class _MainShellState extends ConsumerState<MainShell>
     if (!keyboardFocusIsInViewOf(context)) return false;
     final keyboard = HardwareKeyboard.instance;
     final useMeta = Theme.of(context).platform == TargetPlatform.macOS;
+    final bindings = appShortcutsNotifier.value;
+    if (bindings.matches(
+      ShortcutAction.appShowShortcuts,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      unawaited(showKeyboardShortcutsModal(context));
+      return true;
+    }
+    if (PlatformFeatures.isDesktop &&
+        bindings.matches(
+          ShortcutAction.appOpenSettings,
+          event,
+          keyboard,
+          isMac: useMeta,
+        )) {
+      unawaited(showDesktopSettingsModal(context));
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.tabNew,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      _shortcutNewTab();
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.tabClose,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      _shortcutCloseTab();
+      return true;
+    }
+    if (PlatformFeatures.isDesktop &&
+        bindings.matches(
+          ShortcutAction.appNewWindow,
+          event,
+          keyboard,
+          isMac: useMeta,
+        )) {
+      // The same new window as the tray's, which also keeps it from opening
+      // past the lock gate.
+      AppWindows.instance.openNewWindowFromTray();
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.tabNext,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      _shortcutCycleTab(1);
+      return true;
+    }
+    if (bindings.matches(
+      ShortcutAction.tabPrevious,
+      event,
+      keyboard,
+      isMac: useMeta,
+    )) {
+      _shortcutCycleTab(-1);
+      return true;
+    }
     final primary = useMeta
         ? keyboard.isMetaPressed
         : keyboard.isControlPressed;
     final key = event.logicalKey;
-    if (primary && !keyboard.isAltPressed) {
-      if (key == LogicalKeyboardKey.comma && PlatformFeatures.isDesktop) {
-        unawaited(showDesktopSettingsModal(context));
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyT) {
-        _shortcutNewTab();
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyW) {
-        _shortcutCloseTab();
-        return true;
-      }
-      if (key == LogicalKeyboardKey.keyN &&
-          !keyboard.isShiftPressed &&
-          PlatformFeatures.isDesktop) {
-        // The same new window as the tray's, which also keeps it from opening
-        // past the lock gate.
-        AppWindows.instance.openNewWindowFromTray();
-        return true;
-      }
+    if (primary && !keyboard.isAltPressed && !keyboard.isShiftPressed) {
       final tabNumber = tabNumberOfKey(key);
-      if (tabNumber != null && !keyboard.isShiftPressed) {
+      if (tabNumber != null) {
         _shortcutGoToTab(tabNumber);
         return true;
       }
-    }
-    if (keyboard.isControlPressed && key == LogicalKeyboardKey.tab) {
-      _shortcutCycleTab(keyboard.isShiftPressed ? -1 : 1);
-      return true;
     }
     return false;
   }

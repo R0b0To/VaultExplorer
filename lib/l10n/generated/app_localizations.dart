@@ -22553,6 +22553,817 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit source'**
   String get textEditorEditSource;
+
+  /// Title of the keyboard shortcut map and keybinding settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get keyboardShortcutsTitle;
+
+  /// Subtitle on the Keyboard shortcuts hub tile in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'View and rebind keyboard shortcuts'**
+  String get keyboardShortcutsSubtitle;
+
+  /// Placeholder text in the keyboard shortcuts search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search shortcuts or keys'**
+  String get keyboardShortcutsSearchHint;
+
+  /// Filter chip showing all keyboard shortcut groups
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get keyboardShortcutsFilterAll;
+
+  /// Button that resets all custom keyboard shortcuts to defaults
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all'**
+  String get keyboardShortcutsResetAll;
+
+  /// Confirmation dialog title before resetting all keyboard shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'Reset all shortcuts?'**
+  String get keyboardShortcutsResetAllTitle;
+
+  /// Confirmation dialog message before resetting all keyboard shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'This restores every keyboard shortcut back to its default key binding.'**
+  String get keyboardShortcutsResetAllMessage;
+
+  /// Tooltip on the per-row button that restores one shortcut to its default
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get keyboardShortcutsResetOneTooltip;
+
+  /// Badge shown on shortcuts whose binding differs from the default
+  ///
+  /// In en, this message translates to:
+  /// **'Modified'**
+  String get keyboardShortcutsModifiedLabel;
+
+  /// Label shown when a shortcut has been cleared so no key triggers it
+  ///
+  /// In en, this message translates to:
+  /// **'Unbound'**
+  String get keyboardShortcutsUnboundLabel;
+
+  /// Label shown on non-rebindable reference shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get keyboardShortcutsFixedLabel;
+
+  /// Empty state shown when a search matches no keyboard shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'No matching shortcuts'**
+  String get keyboardShortcutsNoResults;
+
+  /// Warning banner when duplicate key bindings exist in the same scope
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 shortcut conflict detected. Rebind or clear the highlighted key.} other{{count} shortcut conflicts detected. Rebind or clear the highlighted keys.}}'**
+  String keyboardShortcutsConflictBanner(int count);
+
+  /// Tooltip on a shortcut row warning that it conflicts with another action
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts with {other}'**
+  String keyboardShortcutsConflictTooltip(String other);
+
+  /// Prompt shown inside the key capture dialog while waiting for input
+  ///
+  /// In en, this message translates to:
+  /// **'Press a key combination'**
+  String get keyboardShortcutsRebindPrompt;
+
+  /// Helper text inside the key capture dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Press Esc to cancel, or use a button below to clear or reset.'**
+  String get keyboardShortcutsRebindHint;
+
+  /// Shows the currently assigned key combination inside the rebind dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {keys}'**
+  String keyboardShortcutsCurrentLabel(String keys);
+
+  /// Shows the default key combination inside the rebind dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {keys}'**
+  String keyboardShortcutsDefaultLabel(String keys);
+
+  /// Button in the rebind dialog that removes the shortcut binding
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get keyboardShortcutsClearButton;
+
+  /// Button in the rebind dialog that binds the Escape key directly
+  ///
+  /// In en, this message translates to:
+  /// **'Use Esc'**
+  String get keyboardShortcutsUseEscapeButton;
+
+  /// Button in the rebind conflict prompt that reassigns the key and unbinds the conflicting action
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get keyboardShortcutsReplaceButton;
+
+  /// Warning shown inside the rebind dialog when a pressed key conflicts with another shortcut
+  ///
+  /// In en, this message translates to:
+  /// **'{keys} is already used by \"{action}\" ({group}). Replacing will unbind it there.'**
+  String keyboardShortcutsAlreadyUsedMessage(
+    String keys,
+    String action,
+    String group,
+  );
+
+  /// Warning shown inside the rebind dialog when a pressed key conflicts with multiple shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'{keys} is already used by {others}. Replacing will unbind it there.'**
+  String keyboardShortcutsAlreadyUsedMultipleMessage(
+    String keys,
+    String others,
+  );
+
+  /// Keyboard shortcut group for global app and browser tab actions
+  ///
+  /// In en, this message translates to:
+  /// **'App & Tabs'**
+  String get keyboardShortcutsGroupApp;
+
+  /// Keyboard shortcut group for file browser actions
+  ///
+  /// In en, this message translates to:
+  /// **'File Manager'**
+  String get keyboardShortcutsGroupFileBrowser;
+
+  /// Keyboard shortcut group for image, video, and audio viewer actions
+  ///
+  /// In en, this message translates to:
+  /// **'Media Viewer'**
+  String get keyboardShortcutsGroupMediaViewer;
+
+  /// Keyboard shortcut group for text and rich text editor actions
+  ///
+  /// In en, this message translates to:
+  /// **'Text Editor'**
+  String get keyboardShortcutsGroupTextEditor;
+
+  /// Keyboard shortcut group for the desktop PDF viewer
+  ///
+  /// In en, this message translates to:
+  /// **'PDF Viewer'**
+  String get keyboardShortcutsGroupPdfViewer;
+
+  /// Keyboard shortcut group for the comic/book reader
+  ///
+  /// In en, this message translates to:
+  /// **'Comic & Book Reader'**
+  String get keyboardShortcutsGroupComicReader;
+
+  /// Keyboard shortcut group for the image editor
+  ///
+  /// In en, this message translates to:
+  /// **'Image Editor'**
+  String get keyboardShortcutsGroupImageEditor;
+
+  /// Keyboard shortcut group for the authenticator tab
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator'**
+  String get keyboardShortcutsGroupAuthenticator;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get shortcutAppOpenSettings;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Show keyboard shortcuts'**
+  String get shortcutAppShowShortcuts;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'New window'**
+  String get shortcutAppNewWindow;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'New tab'**
+  String get shortcutTabNew;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Close tab'**
+  String get shortcutTabClose;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Next tab'**
+  String get shortcutTabNext;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Previous tab'**
+  String get shortcutTabPrevious;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to tab 1–8 / last tab'**
+  String get shortcutTabJump;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get shortcutBrowserBack;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get shortcutBrowserForward;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Up one folder'**
+  String get shortcutBrowserUp;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Edit path'**
+  String get shortcutBrowserEditPath;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Search in folder'**
+  String get shortcutBrowserSearch;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get shortcutBrowserRefresh;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get shortcutBrowserNewFolder;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get shortcutBrowserSelectAll;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get shortcutBrowserCopy;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get shortcutBrowserCut;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get shortcutBrowserPaste;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get shortcutBrowserRename;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get shortcutBrowserDelete;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Open selected item'**
+  String get shortcutBrowserOpen;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get shortcutBrowserClearSelection;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to first item'**
+  String get shortcutBrowserJumpFirst;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to last item'**
+  String get shortcutBrowserJumpLast;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Move selection (hold Shift to extend)'**
+  String get shortcutBrowserArrows;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to item by name'**
+  String get shortcutBrowserTypeAhead;
+
+  /// Key description for type-to-select in the file manager
+  ///
+  /// In en, this message translates to:
+  /// **'Type letters'**
+  String get shortcutBrowserTypeAheadKey;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Play / pause'**
+  String get shortcutMediaPlayPause;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Seek back 5s / previous image'**
+  String get shortcutMediaSeekBack;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Seek forward 5s / next image'**
+  String get shortcutMediaSeekForward;
+
+  /// Subtitle on media seek shortcuts
+  ///
+  /// In en, this message translates to:
+  /// **'Hold Shift to seek 30s in video'**
+  String get shortcutMediaSeekHint;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Seek back 10s'**
+  String get shortcutMediaSeekBack10;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Seek forward 10s'**
+  String get shortcutMediaSeekForward10;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Volume up'**
+  String get shortcutMediaVolumeUp;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Volume down'**
+  String get shortcutMediaVolumeDown;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Mute / unmute'**
+  String get shortcutMediaMute;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Slower playback'**
+  String get shortcutMediaSpeedDown;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Faster playback'**
+  String get shortcutMediaSpeedUp;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to start'**
+  String get shortcutMediaJumpStart;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to end'**
+  String get shortcutMediaJumpEnd;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle subtitles'**
+  String get shortcutMediaSubtitles;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'A-B loop'**
+  String get shortcutMediaAbLoop;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Next file'**
+  String get shortcutMediaNext;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Previous file'**
+  String get shortcutMediaPrevious;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Copy image to clipboard'**
+  String get shortcutMediaCopyImage;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate 90°'**
+  String get shortcutMediaRotate;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'File info'**
+  String get shortcutMediaFileInfo;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get shortcutMediaBookmark;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail carousel'**
+  String get shortcutMediaThumbnails;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Open with app'**
+  String get shortcutMediaOpenWith;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get shortcutMediaRename;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get shortcutMediaDelete;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Show / hide controls'**
+  String get shortcutMediaToggleUi;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle fullscreen'**
+  String get shortcutMediaFullscreen;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Close carousel / viewer'**
+  String get shortcutMediaClose;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to 0%–90% of video'**
+  String get shortcutMediaJumpPercent;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get shortcutEditorSave;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get shortcutEditorFind;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Find next (rich text)'**
+  String get shortcutEditorFindNext;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Find previous (rich text)'**
+  String get shortcutEditorFindPrevious;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Go to line'**
+  String get shortcutEditorGoToLine;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get shortcutEditorUndo;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get shortcutEditorRedo;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get shortcutEditorSelectAll;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle comment'**
+  String get shortcutEditorToggleComment;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle word wrap'**
+  String get shortcutEditorWordWrap;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Move line up'**
+  String get shortcutEditorMoveLineUp;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Move line down'**
+  String get shortcutEditorMoveLineDown;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Indent'**
+  String get shortcutEditorIndent;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Outdent'**
+  String get shortcutEditorOutdent;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Close tab'**
+  String get shortcutEditorCloseTab;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Next tab'**
+  String get shortcutEditorNextTab;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Previous tab'**
+  String get shortcutEditorPreviousTab;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get shortcutPdfFind;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Find next'**
+  String get shortcutPdfFindNext;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Find previous'**
+  String get shortcutPdfFindPrevious;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get shortcutPdfPrint;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get shortcutPdfZoomIn;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get shortcutPdfZoomOut;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to window'**
+  String get shortcutPdfFitZoom;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Copy selection'**
+  String get shortcutPdfCopy;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get shortcutPdfSelectAll;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Next screen'**
+  String get shortcutPdfPageNext;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Previous screen'**
+  String get shortcutPdfPagePrevious;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get shortcutPdfFirstPage;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Last page'**
+  String get shortcutPdfLastPage;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll vertically'**
+  String get shortcutPdfScroll;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Pan or turn page'**
+  String get shortcutPdfPanOrTurn;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Close find or viewer'**
+  String get shortcutPdfClose;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get shortcutComicNextPage;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get shortcutComicPreviousPage;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll down'**
+  String get shortcutComicScrollDown;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll up'**
+  String get shortcutComicScrollUp;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get shortcutComicFirstPage;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Last page'**
+  String get shortcutComicLastPage;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Turn page (follows reading direction)'**
+  String get shortcutComicTurnDirection;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Close reader'**
+  String get shortcutComicClose;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get shortcutImageEditorUndo;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get shortcutImageEditorSave;
+
+  /// Fixed keyboard shortcut reference label
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel tool or close'**
+  String get shortcutImageEditorClose;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Focus search'**
+  String get shortcutAuthSearch;
+
+  /// Keyboard shortcut action label
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get shortcutAuthRefresh;
 }
 
 class _AppLocalizationsDelegate

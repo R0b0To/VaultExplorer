@@ -7,8 +7,8 @@ import 'package:vaultexplorer/core/extensions/l10n_extension.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
 import 'package:vaultexplorer/core/utils/file_type_utils.dart';
 import 'package:vaultexplorer/core/utils/last_pointer.dart';
-import 'package:vaultexplorer/core/utils/keyboard_shortcuts.dart';
 import 'package:vaultexplorer/core/utils/platform_features.dart';
+import 'package:vaultexplorer/data/models/keyboard_shortcut_bindings.dart';
 import 'package:vaultexplorer/core/utils/format_utils.dart';
 import 'package:vaultexplorer/core/utils/raw_entry.dart';
 import 'package:vaultexplorer/core/widgets/thumbnail/async_thumbnail.dart';
@@ -245,6 +245,8 @@ class FileItemActionsSheet extends ConsumerWidget {
       if (hiddenActions.contains(action)) continue;
       final spec = _specFor(context, cs, action);
       if (spec == null) continue;
+      final isMac = Theme.of(context).platform == TargetPlatform.macOS;
+      final bindings = appShortcutsNotifier.value;
       if (quickActions.contains(action)) {
         quick.add(
           _QuickSpec(
@@ -253,7 +255,7 @@ class FileItemActionsSheet extends ConsumerWidget {
             color: spec.color,
             enabled: spec.enabled,
             onTap: spec.onTap,
-            shortcut: _shortcutOf(action),
+            shortcut: _shortcutOf(action, bindings: bindings, isMac: isMac),
           ),
         );
         continue;
@@ -265,7 +267,7 @@ class FileItemActionsSheet extends ConsumerWidget {
       final color = spec.enabled
           ? (spec.color ?? cs.onSurface)
           : cs.onSurfaceVariant.withValues(alpha: 0.38);
-      final shortcut = _shortcutOf(action);
+      final shortcut = _shortcutOf(action, bindings: bindings, isMac: isMac);
       items.add(
         PopupMenuItem<VoidCallback>(
           value: spec.onTap,
@@ -288,7 +290,7 @@ class FileItemActionsSheet extends ConsumerWidget {
               if (shortcut != null) ...[
                 const SizedBox(width: 24),
                 Text(
-                  shortcutKeys(shortcut),
+                  shortcut,
                   style: TextStyle(
                     color: cs.onSurfaceVariant.withValues(
                       alpha: spec.enabled ? 1 : 0.38,
@@ -1332,10 +1334,15 @@ class _QuickSpec {
   });
 }
 
-/// The key that does [action] in the file list, or null where it has none or
-/// there is no keyboard to speak of.
-String? _shortcutOf(FileItemAction action) =>
-    PlatformFeatures.isDesktop ? action.shortcut : null;
+/// The key that does [action] in the file list, or null where it has none,
+/// is unbound, or there is no keyboard to speak of.
+String? _shortcutOf(
+  FileItemAction action, {
+  required KeyboardShortcutBindings bindings,
+  required bool isMac,
+}) => PlatformFeatures.isDesktop
+    ? action.shortcutIn(bindings, isMac: isMac)
+    : null;
 
 /// A menu entry holding a horizontal row of icon-over-label buttons, the
 /// quick actions at the top of the context menu. Choosing one closes the menu
@@ -1414,6 +1421,6 @@ class _MenuQuickButton extends StatelessWidget {
     );
     final shortcut = spec.shortcut;
     if (shortcut == null) return button;
-    return Tooltip(message: withShortcut(spec.label, shortcut), child: button);
+    return Tooltip(message: '${spec.label} ($shortcut)', child: button);
   }
 }

@@ -182,6 +182,17 @@ void main() {
         contains('file_handling.mount_location'),
       );
     });
+
+    test('keyboard shortcuts entry matches keybinds and shortcut searches', () {
+      expect(
+        _ids(searchSettingsIndex('keybinds', resolved, limit: 20)),
+        contains('keyboard_shortcuts.screen'),
+      );
+      expect(
+        _ids(searchSettingsIndex('shortcut map', resolved, limit: 20)),
+        contains('keyboard_shortcuts.screen'),
+      );
+    });
   });
 
   group('SettingsSearchTargetScope', () {

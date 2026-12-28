@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:local_auth/local_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:vaultexplorer/core/providers/vault_engine_providers.dart';
@@ -88,6 +89,12 @@ class AppSettingsController extends _$AppSettingsController {
   @override
   AppSettingsViewState build() {
     final state = AppSettingsViewState(settings: AppSettings());
+    // Settings stays alive across tabs, so refresh All files access whenever
+    // the app resumes—even if permission was granted before Settings was opened.
+    final lifecycleListener = AppLifecycleListener(
+      onResume: () => unawaited(checkStoragePermission()),
+    );
+    ref.onDispose(lifecycleListener.dispose);
     Future.microtask(load);
     return state;
   }
@@ -182,7 +189,7 @@ class AppSettingsController extends _$AppSettingsController {
     final hasAccess = await ref
         .read(vaultLifecycleApiProvider)
         .hasAllFilesAccess();
-    if (!ref.mounted) return;
+    if (!ref.mounted || state.hasAllStorageAccess == hasAccess) return;
     state = state._copy(hasAllStorageAccess: hasAccess);
   }
 

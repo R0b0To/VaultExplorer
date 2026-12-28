@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vaultexplorer/core/services/disguise_mode_api.dart';
@@ -312,6 +313,67 @@ void main() {
           (s) => s.copyWith(blockScreenshots: true),
         );
         expect(recordedCalls, [('setSecureScreen', true)]);
+      },
+    );
+
+    test(
+      'refreshes hasAllStorageAccess on app resume and skips unchanged updates',
+      () async {
+        var hasAllFilesAccess = false;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+          switch (call.method) {
+            case 'hasAllFilesAccess':
+              return hasAllFilesAccess;
+            case 'getAndroidSdkInt':
+              return 34;
+            case 'getDisguiseMode':
+              return 'vault';
+            default:
+              return null;
+          }
+        });
+
+        var notifications = 0;
+        final subscription = container.listen(
+          appSettingsControllerProvider,
+          (_, _) => notifications++,
+        );
+        addTearDown(subscription.close);
+
+        final controller = container.read(
+          appSettingsControllerProvider.notifier,
+        );
+        await controller.load();
+        expect(
+          container.read(appSettingsControllerProvider).hasAllStorageAccess,
+          isFalse,
+        );
+
+        final binding = TestWidgetsFlutterBinding.instance;
+        addTearDown(
+          () => binding.handleAppLifecycleStateChanged(
+            AppLifecycleState.resumed,
+          ),
+        );
+
+        // Resuming with the same permission state must not notify listeners.
+        final beforeUnchangedResume = notifications;
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await Future<void>.delayed(Duration.zero);
+        expect(notifications, beforeUnchangedResume);
+
+        // Granting permission while away refreshes state on resume before
+        // Settings is ever opened.
+        hasAllFilesAccess = true;
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await Future<void>.delayed(Duration.zero);
+        expect(
+          container.read(appSettingsControllerProvider).hasAllStorageAccess,
+          isTrue,
+        );
       },
     );
   });

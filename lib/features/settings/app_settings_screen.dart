@@ -120,8 +120,7 @@ enum _SettingsSection {
   about,
 }
 
-class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
-    with WidgetsBindingObserver {
+class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
   // Which hub is shown in the detail pane when the sidebar layout is
   // active. Only used on wide/landscape layouts; the narrow layout
   // navigates with the app's normal Navigator instead.
@@ -150,24 +149,15 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _attachModalController();
   }
 
   @override
   void dispose() {
     widget.modalController?._onMaybePopDetail = null;
-    WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     _searchFocus.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      ref.read(appSettingsControllerProvider.notifier).checkStoragePermission();
-    }
   }
 
   // ───────────────────────────── Settings search ─────────────────────────────
